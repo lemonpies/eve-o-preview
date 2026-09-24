@@ -128,7 +128,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.HideLoginClientThumbnail = false;
 			this.MinimizeInactiveClients = false;
 			this.CaptionOnClientsStyle = CaptionBarStyle.DoNothing;
-			this.WindowsAnimationStyle = AnimationStyle.NoAnimation;
+			this.WindowsAnimationStyle = AnimationStyle.NoAnimationGlobal;
 			this.ShowThumbnailsAlwaysOnTop = true;
 			this.EnablePerClientThumbnailLayouts = false;
 
@@ -341,15 +341,15 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonIgnore]
 		public bool BackgroundMinimizeUsed { get; set; }
 
-		// The style EVE-O works with. The default "No animation" switches the system-wide animation setting off around
-		// each minimize / restore, which misses the ones a client carries out later (EVE-O only posts those). So while a
-		// feature that minimizes or restores clients in the background is in use (minimize inactive clients, the
-		// refresh-minimized or minimize-all hotkey) and the user never picked a style, "EVE clients only" is used instead.
+		// The style EVE-O works with. The default NoAnimationGlobal switches a setting every application shares, many
+		// times a second while cycling, and refresh has no handling at all. So while a feature that minimizes or restores
+		// clients in the background is in use (minimize inactive clients, the refresh-minimized or minimize-all hotkey)
+		// and the user never picked a style, NoAnimationEve is used instead.
 		[JsonIgnore]
 		public AnimationStyle EffectiveWindowsAnimationStyle =>
-			!this.WindowsAnimationStyleChosen && this.WindowsAnimationStyle == AnimationStyle.NoAnimation
+			!this.WindowsAnimationStyleChosen && this.WindowsAnimationStyle == AnimationStyle.NoAnimationGlobal
 				&& (this.MinimizeInactiveClients || this.BackgroundMinimizeUsed)
-				? AnimationStyle.NoAnimationEveOnly
+				? AnimationStyle.NoAnimationEve
 				: this.WindowsAnimationStyle;
 
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }

@@ -312,12 +312,12 @@ namespace EveOPreview.Services.Implementation
 					case AnimationStyle.OriginalAnimation:
 						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
 						break;
-					case AnimationStyle.NoAnimation:
+					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
 						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
 						RestoreAnimation();
 						break;
-					case AnimationStyle.NoAnimationEveOnly:
+					case AnimationStyle.NoAnimationEve:
 						// The client window's own no-transitions flag covers it (see ClientTransitions)
 						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
 						break;
@@ -335,12 +335,12 @@ namespace EveOPreview.Services.Implementation
 					case AnimationStyle.OriginalAnimation:
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						break;
-					case AnimationStyle.NoAnimation:
+					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						RestoreAnimation();
 						break;
-					case AnimationStyle.NoAnimationEveOnly:
+					case AnimationStyle.NoAnimationEve:
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						break;
 				}
@@ -356,12 +356,12 @@ namespace EveOPreview.Services.Implementation
 						param.showCmd = WINDOWPLACEMENT.SW_MINIMIZE;
 						User32NativeMethods.SetWindowPlacement(handle, ref param);
 						break;
-					case AnimationStyle.NoAnimation:
+					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						RestoreAnimation();
 						break;
-					case AnimationStyle.NoAnimationEveOnly:
+					case AnimationStyle.NoAnimationEve:
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						break;
 				}
@@ -372,7 +372,7 @@ namespace EveOPreview.Services.Implementation
 		public void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation)
 		{
 #if WINDOWS
-			if (animation == AnimationStyle.NoAnimationEveOnly)
+			if (animation == AnimationStyle.NoAnimationEve)
 			{
 				// The client window's own no-transitions flag covers it; the system-wide setting stays untouched
 				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);

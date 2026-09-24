@@ -74,7 +74,7 @@ namespace EveOPreview.Services
 
         // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
         private readonly PriorityBooster _priorityBooster = new PriorityBooster();
-        // Per-window "no minimize / restore animation" on the clients for the No animation styles
+        // Per-window "no minimize / restore animation" on the clients for NoAnimationEve
         private readonly ClientTransitions _clientTransitions = new ClientTransitions();
         private Dictionary<string, int> _lastCycleOrder;
         private bool _lastCycleForwards = true;
@@ -1125,17 +1125,16 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        // Both No animation styles also switch the minimize / restore animation off on every client window itself: the
-        // system-wide switch "No animation" makes around each call misses what a client carries out later.
+        // NoAnimationEve switches the minimize / restore animation off on every client window itself; the other styles
+        // leave the windows alone (NoAnimationGlobal only uses the system-wide switch, like upstream)
         private void UpdateClientTransitions()
         {
-            AnimationStyle style = this._configuration.EffectiveWindowsAnimationStyle;
-            bool disable = style == AnimationStyle.NoAnimation || style == AnimationStyle.NoAnimationEveOnly;
+            bool disable = this._configuration.EffectiveWindowsAnimationStyle == AnimationStyle.NoAnimationEve;
             this._clientTransitions.Update(this._thumbnailViews.Values.Select(v => (v.Id, v.Title)), disable);
         }
 
         // The refresh-minimized / minimize-all hotkeys minimize and restore clients in the background too; the first use
-        // may switch the default style to EVE clients only (see EffectiveWindowsAnimationStyle), before any window moves
+        // may switch the default style to NoAnimationEve (see EffectiveWindowsAnimationStyle), before any window moves
         private void MarkBackgroundMinimizeUsed()
         {
             if (!this._configuration.BackgroundMinimizeUsed)
