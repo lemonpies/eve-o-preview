@@ -17,6 +17,12 @@ namespace EveOPreview.Services
 		// Set when Windows refused the last SetForegroundWindow (foreground lock)
 		bool LastForegroundRefused { get; set; }
 		bool SwitchToWindowAltTab(IntPtr handle);
+		// Window z-order only (see ThumbnailManager.KeepStackOrder)
+		void RaiseNoActivate(IntPtr handle);
+		void PlaceBelowNoActivate(IntPtr handle, IntPtr insertAfter);
+		bool Overlaps(IntPtr a, IntPtr b);
+		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
+		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);

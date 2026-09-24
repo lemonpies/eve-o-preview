@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -111,6 +112,18 @@ namespace EveOPreview.UI.Hotkeys
 			this._path = Path.Combine(AppContext.BaseDirectory, fileName);
 			var writer = new Thread(() =>
 			{
+				// A file written with other columns is moved aside, so every file has one header
+				try
+				{
+					if (File.Exists(this._path) && (File.ReadLines(this._path).FirstOrDefault() != header))
+					{
+						File.Move(this._path, Path.ChangeExtension(this._path, null) + ".before-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
+					}
+				}
+				catch (IOException)
+				{
+				}
+
 				foreach (string line in this._lines.GetConsumingEnumerable())
 				{
 					try
@@ -145,7 +158,7 @@ namespace EveOPreview.UI.Hotkeys
 	static class CycleLog
 	{
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-cycle.csv",
-			"key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,queued,from,to,foreground_refused,alt_tab_fallback_ok", "CycleLog");
+			"key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,queued,from,to,foreground_refused,alt_tab_fallback_ok,stack", "CycleLog");
 
 		public static void Write(string line)
 		{

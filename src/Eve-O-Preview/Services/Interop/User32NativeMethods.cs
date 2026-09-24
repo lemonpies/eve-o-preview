@@ -28,6 +28,25 @@ namespace EveOPreview.Services.Interop
 		public static readonly IntPtr HWND_TOP = new IntPtr(0);
 		public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
 
+		public const uint SWP_NOSIZE = 0x0001;
+		public const uint SWP_NOMOVE = 0x0002;
+		public const uint SWP_NOACTIVATE = 0x0010;
+		public const uint SWP_ASYNCWINDOWPOS = 0x4000;
+
+		[DllImport("user32.dll")]
+		public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+		public const uint GW_HWNDNEXT = 2;
+
+		[DllImport("user32.dll")]
+		public static extern IntPtr GetWindow(IntPtr hWnd, uint cmd);
+
+		[DllImport("user32.dll")]
+		public static extern bool IsWindowVisible(IntPtr hWnd);
+
+		[DllImport("user32.dll")]
+		public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
 		[DllImport("user32.dll")]
 		public static extern IntPtr GetForegroundWindow();
 

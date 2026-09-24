@@ -218,6 +218,89 @@ namespace EveOPreview.Services.Implementation
 			return User32NativeMethods.GetForegroundWindow() == handle;
 		}
 
+		// Window z-order only: nothing below activates a window or sends it input. Moves are ASYNC, so each is carried
+		// out by the moved window's own thread and EVE-O never waits for a busy client.
+		private const uint STACK_FLAGS = User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE | User32NativeMethods.SWP_ASYNCWINDOWPOS;
+		private static readonly uint OwnProcessId = (uint)Environment.ProcessId;
+
+		public void RaiseNoActivate(IntPtr handle)
+		{
+			User32NativeMethods.SetWindowPos(handle, User32NativeMethods.HWND_TOP, 0, 0, 0, 0, STACK_FLAGS);
+		}
+
+		// Puts handle directly below insertAfter
+		public void PlaceBelowNoActivate(IntPtr handle, IntPtr insertAfter)
+		{
+			User32NativeMethods.SetWindowPos(handle, insertAfter, 0, 0, 0, 0, STACK_FLAGS);
+		}
+
+		public bool Overlaps(IntPtr a, IntPtr b)
+		{
+			User32NativeMethods.GetWindowRect(a, out RECT ra);
+			User32NativeMethods.GetWindowRect(b, out RECT rb);
+			return (rb.Left < ra.Right) && (ra.Left < rb.Right) && (rb.Top < ra.Bottom) && (ra.Top < rb.Bottom);
+		}
+
+		// The first window below handle that a click would land on if handle moved out of the way
+		public IntPtr GetFirstVisibleWindowBelow(IntPtr handle)
+		{
+			for (IntPtr w = User32NativeMethods.GetWindow(handle, User32NativeMethods.GW_HWNDNEXT); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+			{
+				if (this.IsInStackBelow(w, handle))
+				{
+					return w;
+				}
+			}
+
+			return IntPtr.Zero;
+		}
+
+		// The lowest window of the unbroken run of clients directly below handle. The walk stops at the first other
+		// window in the way, so a client never sinks past a non-EVE window (which would then float up to the top).
+		public IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient)
+		{
+			IntPtr lowest = IntPtr.Zero;
+			for (IntPtr w = User32NativeMethods.GetWindow(handle, User32NativeMethods.GW_HWNDNEXT); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+			{
+				if (!this.IsInStackBelow(w, handle))
+				{
+					continue;
+				}
+
+				if (!isClient(w))
+				{
+					break;
+				}
+
+				lowest = w;
+			}
+
+			return lowest;
+		}
+
+		// Could w be under the cursor where reference is: shown (visible, not minimized, not cloaked), overlapping
+		// reference, and not one of EVE-O's own windows (thumbnails, main window)
+		private bool IsInStackBelow(IntPtr w, IntPtr reference)
+		{
+			if (!User32NativeMethods.IsWindowVisible(w) || User32NativeMethods.IsIconic(w))
+			{
+				return false;
+			}
+
+			User32NativeMethods.GetWindowThreadProcessId(w, out uint processId);
+			if (processId == OwnProcessId)
+			{
+				return false;
+			}
+
+			if ((DwmNativeMethods.DwmGetWindowAttribute(w, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0))
+			{
+				return false;
+			}
+
+			return this.Overlaps(reference, w);
+		}
+
 #if WINDOWS
 		public void ActivateWindow(IntPtr handle, AnimationStyle animation, bool focus)
 		{

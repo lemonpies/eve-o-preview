@@ -137,6 +137,7 @@ namespace EveOPreview.Configuration.Implementation
             this.CycleWaitForMouseRelease = true;
             this.CycleMouseReleaseSettleMs = 40;
             this.CycleMouseReleaseMaxWaitMs = 400;
+            this.CycleKeepStackOrder = true;
 
             this.PriorityBoostEnabled = true;
             this.PriorityBoostFrontGpu = true;
@@ -343,6 +344,10 @@ namespace EveOPreview.Configuration.Implementation
 		public int CycleMouseReleaseSettleMs { get; set; }
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(400)]
 		public int CycleMouseReleaseMaxWaitMs { get; set; }
+		// Keep the stacked clients in cycle order (window z-order only, see ThumbnailManager.KeepStackOrder), so a click
+		// right after the cycle key lands on the next client even while that client is still busy
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool CycleKeepStackOrder { get; set; }
 
 		// Priority boost (see PriorityBooster): the client in front gets CPU + GPU Above Normal, the client the cycle key
 		// will switch to next gets CPU Above Normal, and so does every client (window title) in PriorityBoostAlwaysCpu.

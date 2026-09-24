@@ -15,6 +15,11 @@ namespace EveOPreview.Services.Interop
 		[DllImport("dwmapi.dll", PreserveSig = false)]
 		public static extern bool DwmIsCompositionEnabled();
 
+		public const int DWMWA_CLOAKED = 14;
+
+		[DllImport("dwmapi.dll")]
+		public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out int value, int size);
+
 		[DllImport("dwmapi.dll", PreserveSig = false)]
 		public static extern void DwmGetColorizationColor(
 			out int pcrColorization,

@@ -76,6 +76,14 @@ namespace EveOPreview.Services
         private Dictionary<string, int> _lastCycleOrder;
         private bool _lastCycleForwards = true;
 
+        // Client stack kept in cycle order (see KeepStackOrder)
+        private const int STACK_TIMER_MS = 25;
+        private const int STACK_REPEAT_MS = 250;
+        private readonly DispatcherTimer _stackTimer;
+        private IntPtr _stackPendingSink;
+        private (IntPtr Next, IntPtr Under, DateTime At) _stackLastPrestack;
+        private string _lastStackMove = "";
+
         // Hot-reload support (issue #94)
         private readonly IConfigurationStorage _configurationStorage;
         private readonly Dispatcher _dispatcher;
@@ -125,6 +133,10 @@ namespace EveOPreview.Services
             this._thumbnailUpdateTimer.Tick += ThumbnailUpdateTimerTick;
             this._thumbnailUpdateTimer.Interval = new TimeSpan(0, 0, 0, 0, configuration.ThumbnailRefreshPeriod);
 
+            this._stackTimer = new DispatcherTimer();
+            this._stackTimer.Tick += (sender, e) => this.KeepStackOrder();
+            this._stackTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.STACK_TIMER_MS);
+
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
@@ -173,6 +185,24 @@ namespace EveOPreview.Services
 
 			this.GetActiveClient()?.ClearBorder();
 
+#if !LINUX
+			// Cycle key: when the next client is directly under the one in front (KeepStackOrder put it there), the client
+			// being left sinks away right now, so a click just after the key lands on the next client even while that
+			// client is still busy. Otherwise nothing extra is moved and the switch works as before.
+			bool sunkAtKey = false;
+			IntPtr leaving = this._activeClient.Handle;
+			if (this._configuration.CycleKeepStackOrder && (leaving != IntPtr.Zero) && (newClient.Key != leaving) && this._thumbnailViews.ContainsKey(leaving))
+			{
+				this._windowManager.RaiseNoActivate(newClient.Key);
+				if ((this._windowManager.GetForegroundWindowHandle() == leaving) && (this._windowManager.GetFirstVisibleWindowBelow(leaving) == newClient.Key))
+				{
+					this.SinkClient(leaving);
+					sunkAtKey = true;
+				}
+				this._lastStackMove = sunkAtKey ? "sink" : "skip";
+			}
+#endif
+
 /*
 #if LINUX
 			this._windowManager.ActivateWindow(newClient.Key, newClient.Value.Title, true);
@@ -181,6 +211,12 @@ namespace EveOPreview.Services
 #endif
 */
 			this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
+#if !LINUX
+			if (sunkAtKey)
+			{
+				this._stackPendingSink = IntPtr.Zero;
+			}
+#endif
 
             newClient.Value.SetHighlight();
             newClient.Value.Refresh(true);
@@ -441,6 +477,7 @@ namespace EveOPreview.Services
                     string from = this._activeClient.Title;
 
                     this._windowManager.LastForegroundRefused = false;
+                    this._lastStackMove = "";
                     this.CycleNextClient(cycle.IsForwards, cycle.CycleOrder);
 
                     // Windows can refuse a late SetForegroundWindow once newer input (the mouse release) went to the client
@@ -451,7 +488,7 @@ namespace EveOPreview.Services
                         cycle.KeyTime.ToString("HH:mm:ss.fff"), switchTime.ToString("HH:mm:ss.fff"),
                         cycle.DownAtKey ? "1" : "0", Math.Min(cycle.SinceReleaseAtKey, 99_999).ToString(),
                         ((int)(switchTime - cycle.KeyTime).TotalMilliseconds).ToString(), timedOut ? "1" : "0", queued.ToString(),
-                        CycleLog.Quote(from), CycleLog.Quote(this._activeClient.Title), refused ? "1" : "0", fallback));
+                        CycleLog.Quote(from), CycleLog.Quote(this._activeClient.Title), refused ? "1" : "0", fallback, this._lastStackMove));
                 }
             }
             catch (Exception ex)
@@ -600,6 +637,7 @@ namespace EveOPreview.Services
 		public void Start()
         {
             this._thumbnailUpdateTimer.Start();
+            this._stackTimer.Start();
 
             this.RefreshThumbnails();
         }
@@ -607,6 +645,7 @@ namespace EveOPreview.Services
         public void Stop()
         {
             this._thumbnailUpdateTimer.Stop();
+            this._stackTimer.Stop();
         }
 
         private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
@@ -985,9 +1024,74 @@ private async void UpdateThumbnailsList()
 					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.WindowsAnimationStyle, false);
 				}
 			}
+			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
+			this._stackPendingSink = this._activeClient.Handle;
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
 
 			this.UpdatePriorityBoost();
+        }
+
+        // Keeps the stacked clients in cycle order, by window z-order only (no activation, no input):
+        // - once a switch has completed, the client just left sinks to the bottom of the run of clients below it, never
+        //   past a non-EVE window, so over a cycle the stack becomes: current, next, the one after, ...
+        // - the client the cycle key will switch to next is placed directly under the one in front, which repairs the
+        //   order at once after any detour (FC hotkey, backward key, alt-tab)
+        // SetActive can then uncover the next client at the key press even while it is busy. Both moves happen only while
+        // the active client really is in front, so they are hidden behind it. Runs on the UI thread every STACK_TIMER_MS.
+        private void KeepStackOrder()
+        {
+#if !LINUX
+            if (!this._configuration.CycleKeepStackOrder)
+            {
+                return;
+            }
+
+            IntPtr active = this._activeClient.Handle;
+            if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || (this._windowManager.GetForegroundWindowHandle() != active))
+            {
+                return;
+            }
+
+            IntPtr left = this._stackPendingSink;
+            if (left != IntPtr.Zero)
+            {
+                this._stackPendingSink = IntPtr.Zero;
+                if ((left != active) && this._thumbnailViews.ContainsKey(left))
+                {
+                    this.SinkClient(left);
+                }
+            }
+
+            IThumbnailView next = this.PeekNextClient();
+            if ((next == null) || (next.Id == active) || this._windowManager.IsWindowMinimized(next.Id) || !this._windowManager.Overlaps(active, next.Id))
+            {
+                return;
+            }
+
+            if (this._windowManager.GetFirstVisibleWindowBelow(active) == next.Id)
+            {
+                return;
+            }
+
+            // The move is carried out by the next client's own thread; don't queue repeats while that client is busy
+            if ((this._stackLastPrestack.Next == next.Id) && (this._stackLastPrestack.Under == active)
+                && ((DateTime.UtcNow - this._stackLastPrestack.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
+            {
+                return;
+            }
+
+            this._windowManager.PlaceBelowNoActivate(next.Id, active);
+            this._stackLastPrestack = (next.Id, active, DateTime.UtcNow);
+#endif
+        }
+
+        private void SinkClient(IntPtr handle)
+        {
+            IntPtr lowest = this._windowManager.GetLowestClientInRunBelow(handle, h => this._thumbnailViews.ContainsKey(h));
+            if (lowest != IntPtr.Zero)
+            {
+                this._windowManager.PlaceBelowNoActivate(handle, lowest);
+            }
         }
 
         // Posts the wanted priority of every shown client: the active client gets the front boost, the client the

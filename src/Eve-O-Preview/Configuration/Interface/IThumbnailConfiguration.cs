@@ -33,6 +33,7 @@ namespace EveOPreview.Configuration
 		bool CycleWaitForMouseRelease { get; set; }
 		int CycleMouseReleaseSettleMs { get; set; }
 		int CycleMouseReleaseMaxWaitMs { get; set; }
+		bool CycleKeepStackOrder { get; set; }
 		bool PriorityBoostEnabled { get; set; }
 		bool PriorityBoostFrontGpu { get; set; }
 		bool PriorityBoostNextInCycle { get; set; }
