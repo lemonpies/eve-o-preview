@@ -16,7 +16,6 @@ namespace EveOPreview.Services
 #endif
 		// Set when Windows refused the last SetForegroundWindow (foreground lock)
 		bool LastForegroundRefused { get; set; }
-		bool SwitchToWindowAltTab(IntPtr handle);
 		// Window z-order only (see ThumbnailManager.KeepStackOrder)
 		void RaiseNoActivate(IntPtr handle);
 		void PlaceBelowNoActivate(IntPtr handle, IntPtr insertAfter);

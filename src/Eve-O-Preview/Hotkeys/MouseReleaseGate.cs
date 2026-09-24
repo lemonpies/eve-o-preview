@@ -158,7 +158,7 @@ namespace EveOPreview.UI.Hotkeys
 	static class CycleLog
 	{
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-cycle.csv",
-			"key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,queued,from,to,foreground_refused,alt_tab_fallback_ok,stack", "CycleLog");
+			"key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,queued,from,to,foreground_refused,stack", "CycleLog");
 
 		public static void Write(string line)
 		{

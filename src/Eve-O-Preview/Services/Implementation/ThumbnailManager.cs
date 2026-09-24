@@ -480,15 +480,14 @@ namespace EveOPreview.Services
                     this._lastStackMove = "";
                     this.CycleNextClient(cycle.IsForwards, cycle.CycleOrder);
 
-                    // Windows can refuse a late SetForegroundWindow once newer input (the mouse release) went to the client
+                    // Logged only: Windows could refuse a late SetForegroundWindow (foreground lock); not seen in 2,779 switches
                     bool refused = this._windowManager.LastForegroundRefused;
-                    string fallback = refused ? (this._windowManager.SwitchToWindowAltTab(this._activeClient.Handle) ? "yes" : "no") : "";
 
                     CycleLog.Write(string.Join(",",
                         cycle.KeyTime.ToString("HH:mm:ss.fff"), switchTime.ToString("HH:mm:ss.fff"),
                         cycle.DownAtKey ? "1" : "0", Math.Min(cycle.SinceReleaseAtKey, 99_999).ToString(),
                         ((int)(switchTime - cycle.KeyTime).TotalMilliseconds).ToString(), timedOut ? "1" : "0", queued.ToString(),
-                        CycleLog.Quote(from), CycleLog.Quote(this._activeClient.Title), refused ? "1" : "0", fallback, this._lastStackMove));
+                        CycleLog.Quote(from), CycleLog.Quote(this._activeClient.Title), refused ? "1" : "0", this._lastStackMove));
                 }
             }
             catch (Exception ex)

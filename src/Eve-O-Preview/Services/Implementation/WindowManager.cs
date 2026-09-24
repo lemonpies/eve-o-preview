@@ -211,13 +211,6 @@ namespace EveOPreview.Services.Implementation
 
 		public bool LastForegroundRefused { get; set; }
 
-		// Alt+Tab style switch, used when SetForegroundWindow was refused
-		public bool SwitchToWindowAltTab(IntPtr handle)
-		{
-			User32NativeMethods.SwitchToThisWindow(handle, true);
-			return User32NativeMethods.GetForegroundWindow() == handle;
-		}
-
 		// Window z-order only: nothing below activates a window or sends it input. Moves are ASYNC, so each is carried
 		// out by the moved window's own thread and EVE-O never waits for a busy client.
 		private const uint STACK_FLAGS = User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE | User32NativeMethods.SWP_ASYNCWINDOWPOS;
