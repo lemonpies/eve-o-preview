@@ -228,11 +228,28 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.SetWindowPos(handle, insertAfter, 0, 0, 0, 0, STACK_FLAGS);
 		}
 
+		// Windows cover each other where their visible frames overlap by at least this much each way. The window rect
+		// includes invisible resize borders, and a window a few pixels wider than its monitor reaches onto the next one;
+		// such slivers must not join the clients on two monitors into one stack.
+		private const int MIN_OVERLAP_PX = 16;
+
 		public bool Overlaps(IntPtr a, IntPtr b)
 		{
-			User32NativeMethods.GetWindowRect(a, out RECT ra);
-			User32NativeMethods.GetWindowRect(b, out RECT rb);
-			return (rb.Left < ra.Right) && (ra.Left < rb.Right) && (rb.Top < ra.Bottom) && (ra.Top < rb.Bottom);
+			RECT ra = VisibleFrame(a);
+			RECT rb = VisibleFrame(b);
+			return (Math.Min(ra.Right, rb.Right) - Math.Max(ra.Left, rb.Left) >= MIN_OVERLAP_PX)
+				&& (Math.Min(ra.Bottom, rb.Bottom) - Math.Max(ra.Top, rb.Top) >= MIN_OVERLAP_PX);
+		}
+
+		private static RECT VisibleFrame(IntPtr handle)
+		{
+			if (DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_EXTENDED_FRAME_BOUNDS, out RECT frame, Marshal.SizeOf(typeof(RECT))) == 0)
+			{
+				return frame;
+			}
+
+			User32NativeMethods.GetWindowRect(handle, out RECT rect);
+			return rect;
 		}
 
 		// The first window below handle that a click would land on if handle moved out of the way

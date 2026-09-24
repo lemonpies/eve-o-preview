@@ -16,9 +16,13 @@ namespace EveOPreview.Services.Interop
 		public static extern bool DwmIsCompositionEnabled();
 
 		public const int DWMWA_CLOAKED = 14;
+		public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
 
 		[DllImport("dwmapi.dll")]
 		public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out int value, int size);
+
+		[DllImport("dwmapi.dll")]
+		public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out RECT value, int size);
 
 		[DllImport("dwmapi.dll", PreserveSig = false)]
 		public static extern void DwmGetColorizationColor(

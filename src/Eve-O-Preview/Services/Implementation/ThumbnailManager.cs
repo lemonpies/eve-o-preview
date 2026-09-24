@@ -1026,10 +1026,12 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
+            // Only within the new client's stack: a client left for one on another monitor stays on top of its own
+            // monitor, and steps aside when a key brings up the client prepared under it
             foreach (IntPtr left in this._stackPendingSinks.ToList())
             {
                 this._stackPendingSinks.Remove(left);
-                if ((left != active) && this._thumbnailViews.ContainsKey(left))
+                if ((left != active) && this._thumbnailViews.ContainsKey(left) && this._windowManager.Overlaps(left, active))
                 {
                     this.SinkClient(left);
                 }
