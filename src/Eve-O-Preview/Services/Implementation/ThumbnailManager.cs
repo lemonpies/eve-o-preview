@@ -1195,8 +1195,8 @@ private async void UpdateThumbnailsList()
         // 1. the cycle keys of the groups the active client is in: the most recently used first, then forward before
         //    backward, then profile order
         // 2. every other key, the most recently used first: the other groups' cycle keys and the clients' own hotkeys
-        //    (such as each fleet's FC; picking the client by its thumbnail counts as a use). Never used: cycle keys
-        //    (forward before backward, profile order) before clients' own hotkeys
+        //    (such as each fleet's FC) once used; picking the client by its thumbnail counts as a use. Cycle keys never
+        //    used: forward before backward, then profile order
         // A cycle key's client is worked out by FindNextClient like the key itself, so a prediction is exactly where that
         // key goes. A client's own hotkey has Order null.
         private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
@@ -1215,11 +1215,12 @@ private async void UpdateThumbnailsList()
                 index++;
             }
 
-            // Clients with their own hotkey: the most recently picked ones, no more than a stack can prepare (a player with
-            // a key on every client doesn't make each stack check every client)
+            // Clients with their own hotkey, once it has been used: the most recently picked ones, no more than a stack can
+            // prepare (a player with a key on every client doesn't get unused ones prepared, or every client checked)
             var picks = this._thumbnailViews.Values
-                .Where(view => (view.Id != this._activeClient.Handle) && (this._configuration.GetClientHotkey(view.Title) != Keys.None))
-                .Select(view => (View: view, Used: this._clientPickLastUse.TryGetValue(view.Title, out long used) ? used : 0, Index: index++))
+                .Where(view => (view.Id != this._activeClient.Handle) && this._clientPickLastUse.ContainsKey(view.Title)
+                    && (this._configuration.GetClientHotkey(view.Title) != Keys.None))
+                .Select(view => (View: view, Used: this._clientPickLastUse[view.Title], Index: index++))
                 .OrderByDescending(x => x.Used)
                 .ThenBy(x => x.Index)
                 .Take(ThumbnailManager.STACK_MAX_DEPTH)
