@@ -56,7 +56,9 @@ namespace EveOPreview.Services
         private (IntPtr Handle, string Title, string ActiveClient, Point Location, int Delay) _enqueuedLocationChangeNotification;
 
         private bool _ignoreViewEvents;
-        private bool _isHoverEffectActive;
+        // The thumbnail with the hover effect (zoom, full opacity), IntPtr.Zero if none. While one has it, thumbnails are
+        // not moved or resized, except the one of a client that just logged in
+        private IntPtr _hoveredThumbnail;
 		private bool _hideAllPreviews = false;
 		private bool _ignoreHotkeys = false;
 
@@ -131,7 +133,7 @@ namespace EveOPreview.Services
             }
 
             this.EnableViewEvents();
-            this._isHoverEffectActive = false;
+            this._hoveredThumbnail = IntPtr.Zero;
 
             this._refreshCycleCount = 0;
             this._locationChangeNotificationSyncRoot = new object();
@@ -728,6 +730,16 @@ private async void UpdateThumbnailsList()
 
                     view.RegisterHotkey(this._configuration.GetClientHotkey(process.Title));
 
+                    // A client that just logged in goes from the login spot to its own place now, not only on the next
+                    // refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves)
+                    if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
+                    {
+                        this.DisableViewEvents();
+                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        this.EnableViewEvents();
+                    }
+
 					this.ApplyClientLayout(view);
 					this.ApplyCaptionBar(view);
 					this.ApplyCoreAffinity(view);
@@ -770,6 +782,13 @@ private async void UpdateThumbnailsList()
 
         private void RefreshThumbnails()
         {
+            // The hovered thumbnail was hidden or closed: its mouse-leave may never arrive, and until the hover effect
+            // ends no thumbnail is moved or resized
+            if ((this._hoveredThumbnail != IntPtr.Zero) && !(this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView hoveredView) && hoveredView.IsActive))
+            {
+                this.EndHoverEffect();
+            }
+
             // TODO Split this method
             IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
@@ -841,7 +860,7 @@ private async void UpdateThumbnailsList()
 
             // Snap thumbnail
             // No need to update Thumbnails while one of them is highlighted
-            if ((!this._isHoverEffectActive) && this.TryDequeueLocationChange(out var locationChange))
+            if ((this._hoveredThumbnail == IntPtr.Zero) && this.TryDequeueLocationChange(out var locationChange))
             {
                 if ((locationChange.ActiveClient == this._activeClient.Title) && this._thumbnailViews.TryGetValue(locationChange.Handle, out var view))
                 {
@@ -890,7 +909,7 @@ private async void UpdateThumbnailsList()
                 }
 
                 // No need to update Thumbnails while one of them is highlighted
-                if (!this._isHoverEffectActive)
+                if (this._hoveredThumbnail == IntPtr.Zero)
                 {
                     // Do not even move thumbnails with default caption
                     if (this.IsManageableThumbnail(view))
@@ -1371,14 +1390,16 @@ private async void UpdateThumbnailsList()
 
         private void ThumbnailViewFocused(IntPtr id)
         {
-            if (this._isHoverEffectActive)
+            if ((id == this._hoveredThumbnail) || !this._thumbnailViews.TryGetValue(id, out IThumbnailView view) || !view.IsActive)
             {
                 return;
             }
 
-            this._isHoverEffectActive = true;
+            // The pointer is over this thumbnail now, even if another one still has the hover effect: e.g. this one was
+            // shown on top of it under a resting pointer, and the other one's mouse-leave comes later or never
+            this.EndHoverEffect();
 
-            IThumbnailView view = this._thumbnailViews[id];
+            this._hoveredThumbnail = id;
 
             view.SetTopMost(true);
             view.SetOpacity(1.0);
@@ -1391,21 +1412,29 @@ private async void UpdateThumbnailsList()
 
         private void ThumbnailViewLostFocus(IntPtr id)
         {
-            if (!this._isHoverEffectActive)
+            // A late mouse-leave from a thumbnail the hover effect has already moved away from is ignored
+            if (id != this._hoveredThumbnail)
             {
                 return;
             }
 
-            IThumbnailView view = this._thumbnailViews[id];
+            this.EndHoverEffect();
+        }
 
-            if (this._configuration.ThumbnailZoomEnabled)
+        // Ends the hover effect, if a thumbnail has it
+        private void EndHoverEffect()
+        {
+            if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView view))
             {
-                this.ThumbnailZoomOut(view);
+                if (this._configuration.ThumbnailZoomEnabled)
+                {
+                    this.ThumbnailZoomOut(view);
+                }
+
+                view.SetOpacity(this._configuration.ThumbnailOpacity);
             }
 
-            view.SetOpacity(this._configuration.ThumbnailOpacity);
-
-            this._isHoverEffectActive = false;
+            this._hoveredThumbnail = IntPtr.Zero;
         }
 
         private void ThumbnailActivated(IntPtr id)
@@ -1561,7 +1590,12 @@ private async void UpdateThumbnailsList()
             this.DisableViewEvents();
 
             view.ZoomOut();
-            view.Refresh(false);
+            // A hidden thumbnail is refreshed when it is shown again (a refresh now shows the overlay of a hidden
+            // prevent-previews thumbnail)
+            if (view.IsActive)
+            {
+                view.Refresh(false);
+            }
 
             this.EnableViewEvents();
         }
