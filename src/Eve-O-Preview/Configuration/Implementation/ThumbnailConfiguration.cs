@@ -135,8 +135,8 @@ namespace EveOPreview.Configuration.Implementation
             this.UseLazyMinimize = true;
 
             this.CycleWaitForMouseRelease = true;
-            this.CycleMouseReleaseSettleMs = 40;
-            this.CycleMouseReleaseMaxWaitMs = 400;
+            this.CycleMouseReleaseSettleMs = 20;
+            this.CycleMouseReleaseMaxWaitMs = 60;
             this.CycleKeepStackOrder = true;
 
             this.PriorityBoostEnabled = true;
@@ -340,9 +340,9 @@ namespace EveOPreview.Configuration.Implementation
 		// Only written to the config file when changed from the default, so existing profiles stay untouched
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CycleWaitForMouseRelease { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(40)]
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(20)]
 		public int CycleMouseReleaseSettleMs { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(400)]
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(60)]
 		public int CycleMouseReleaseMaxWaitMs { get; set; }
 		// Keep the stacked clients in cycle order (window z-order only, see ThumbnailManager.KeepStackOrder), so a click
 		// right after the cycle key lands on the next client even while that client is still busy
