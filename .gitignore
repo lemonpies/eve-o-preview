@@ -9,3 +9,6 @@ src/*/.vs/
 *.DotSettings
 build/Fody*
 *.vs/
+
+__pycache__/
+*.pyc
