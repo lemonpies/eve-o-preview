@@ -37,6 +37,7 @@ namespace EveOPreview.Services.Interop
 		public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
 
 		public const uint GW_HWNDNEXT = 2;
+		public const uint GW_HWNDPREV = 3;
 
 		[DllImport("user32.dll")]
 		public static extern IntPtr GetWindow(IntPtr hWnd, uint cmd);

@@ -76,15 +76,20 @@ namespace EveOPreview.Services
         private readonly PriorityBooster _priorityBooster = new PriorityBooster();
         // Per-window "no minimize / restore animation" on the clients for NoAnimationEve
         private readonly ClientTransitions _clientTransitions = new ClientTransitions();
-        private Dictionary<string, int> _lastCycleOrder;
-        private bool _lastCycleForwards = true;
+        // Every registered cycle key (a group's forward or backward hotkeys, by the group's client order) and when each
+        // was last used, for the clients the keys would switch to next (see PredictNextClients)
+        private readonly List<(Dictionary<string, int> Order, bool IsForwards)> _cycleKeys = new List<(Dictionary<string, int> Order, bool IsForwards)>();
+        private readonly Dictionary<(Dictionary<string, int> Order, bool IsForwards), long> _cycleKeyLastUse = new Dictionary<(Dictionary<string, int> Order, bool IsForwards), long>();
+        private long _cycleKeyUses;
 
         // Client stack kept in cycle order (see KeepStackOrder)
         private const int STACK_TIMER_MS = 25;
         private const int STACK_REPEAT_MS = 250;
         private readonly DispatcherTimer _stackTimer;
-        private IntPtr _stackPendingSink;
-        private (IntPtr Next, IntPtr Under, DateTime At) _stackLastPrestack;
+        // At the key, at most this many windows over the next client are moved away (see SetActive)
+        private const int STACK_MAX_DEPTH = 3;
+        private readonly List<IntPtr> _stackPendingSinks = new List<IntPtr>();
+        private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
 
         // Hot-reload support (issue #94)
@@ -189,20 +194,29 @@ namespace EveOPreview.Services
 			this.GetActiveClient()?.ClearBorder();
 
 #if !LINUX
-			// Cycle key: when the next client is directly under the one in front (KeepStackOrder put it there), the client
-			// being left sinks away right now, so a click just after the key lands on the next client even while that
-			// client is still busy. Otherwise nothing extra is moved and the switch works as before.
-			bool sunkAtKey = false;
+			// Cycle key: when the next client is directly under the window on top of its stack (KeepStackOrder put it
+			// there), that window sinks away right now, so a click just after the key lands on the next client even while
+			// that client is still busy. The window on top is usually the client being left; it can also be the last
+			// client shown on another monitor. Clients KeepStackOrder placed in between for other cycle keys sink with it.
+			// Otherwise nothing extra is moved and the switch works as before.
 			IntPtr leaving = this._activeClient.Handle;
-			if (this._configuration.CycleKeepStackOrder && (leaving != IntPtr.Zero) && (newClient.Key != leaving) && this._thumbnailViews.ContainsKey(leaving))
+			IntPtr[] above = new IntPtr[0];
+			bool sunkAtKey = false;
+			if (this._configuration.CycleKeepStackOrder && (newClient.Key != leaving))
 			{
+				above = this._windowManager.GetWindowsAbove(newClient.Key);
 				this._windowManager.RaiseNoActivate(newClient.Key);
-				if ((this._windowManager.GetForegroundWindowHandle() == leaving) && (this._windowManager.GetFirstVisibleWindowBelow(leaving) == newClient.Key))
+				if ((above.Length > 0) && (above.Length <= ThumbnailManager.STACK_MAX_DEPTH) && above.All(w => this._thumbnailViews.ContainsKey(w))
+					&& ((above[0] != leaving) || (this._windowManager.GetForegroundWindowHandle() == leaving)))
 				{
-					this.SinkClient(leaving);
+					// The lowest first, the window on top last
+					for (int i = above.Length - 1; i >= 0; i--)
+					{
+						this.SinkClient(above[i]);
+					}
 					sunkAtKey = true;
 				}
-				this._lastStackMove = sunkAtKey ? "sink" : "skip";
+				this._lastStackMove = sunkAtKey ? ((above.Length == 1) ? "sink" : "sink" + above.Length) : ((above.Length == 0) ? "top" : "skip");
 			}
 #endif
 
@@ -215,9 +229,14 @@ namespace EveOPreview.Services
 */
 			this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
 #if !LINUX
-			if (sunkAtKey)
+			// Clients still over the new one sink once the switch has completed (KeepStackOrder); the ones sunk already don't
+			foreach (IntPtr w in above.Where(w => this._thumbnailViews.ContainsKey(w)))
 			{
-				this._stackPendingSink = IntPtr.Zero;
+				this._stackPendingSinks.Remove(w);
+				if (!sunkAtKey)
+				{
+					this._stackPendingSinks.Add(w);
+				}
 			}
 #endif
 
@@ -310,110 +329,22 @@ namespace EveOPreview.Services
 
 		public void CycleNextClient(bool isForwards, Dictionary<string, int> cycleOrder)
 		{
-			IOrderedEnumerable<KeyValuePair<string, int>> clientOrder;
-			Dictionary<string, int> _cycleOrder = new Dictionary<string, int>(cycleOrder);
+			// Remembered so the clients the cycle keys would switch to next can be prepared (see PredictNextClients)
+			this._cycleKeyLastUse[(cycleOrder, isForwards)] = ++this._cycleKeyUses;
 
-			// Remembered so the next client in this group and direction can be boosted ahead of time
-			this._lastCycleOrder = cycleOrder;
-			this._lastCycleForwards = isForwards;
-
-			if ( _cycleOrder.Count == 0 ) 
+			var next = this.FindNextClient(cycleOrder, isForwards, this._activeClient);
+			if (next == null)
 			{
-				int order = 0;
-				foreach( var x in _thumbnailViews )
-				{
-					if (!_cycleOrder.ContainsKey(x.Value.Title)) {
-						_cycleOrder.Add(x.Value.Title, order++);
-					}
-				}
+				// unable to select anything !
+				return;
 			}
 
-            if (isForwards)
-            {
-                clientOrder = _cycleOrder.OrderBy(x => x.Value);
-            }
-            else
-            {
-                clientOrder = _cycleOrder.OrderByDescending(x => x.Value);
-            }
-
-            bool setNextClient = false;
-            IThumbnailView lastClient = null;
-
-            foreach (var t in clientOrder)
-            {
-                if (t.Key == _activeClient.Title && t.Key != DEFAULT_CLIENT_TITLE)
-                {
-                    setNextClient = true;
-                    lastClient = _thumbnailViews.FirstOrDefault(x => x.Value.Title == t.Key).Value;
-                    continue;
-                }
-
-                // cycle through login screens ?
-                if (t.Key == _activeClient.Title && t.Key == DEFAULT_CLIENT_TITLE)
-                {
-                    lastClient = _thumbnailViews.FirstOrDefault(x => x.Value.Title == t.Key && x.Value.Id == _activeClient.Handle).Value;
-                    if (lastClient == null)
-                    {
-                        setNextClient = true;
-                        continue;
-                    }
-                    var possibleClients = (isForwards ? _thumbnailViews.OrderBy(x => x.Value.Id.ToInt64()) : _thumbnailViews.OrderByDescending(x => x.Value.Id.ToInt64())).Where(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup);
-                    foreach (var pc in possibleClients)
-                    {
-                        if (pc.Value.Id.Equals(lastClient.Id))
-                        {
-                            setNextClient = true;
-                            continue;
-                        }
-
-                        if (!setNextClient)
-                        {
-                            continue;
-                        }
-
-                        // this is the next client (at login screen)
-                        SetActive(pc);
-                        return;
-                    }
-
-                    // rolled off top of list - back to first (if any there!)
-                    // set next client ?
-                    continue;
-                }
-
-                if (!setNextClient)
-                {
-                    continue;
-                }
-
-                if (_thumbnailViews.Any(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup))
-                {
-                    var ptr = t.Key.Equals(DEFAULT_CLIENT_TITLE) ?
-                        (isForwards ? _thumbnailViews.OrderBy(x => x.Value.Id.ToInt64()) : _thumbnailViews.OrderByDescending(x => x.Value.Id.ToInt64())).FirstOrDefault(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup)
-                        : _thumbnailViews.First(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup);
-                    SetActive(ptr);
-                    return;
-                }
-            }
-
-            // we didn't get a next one. just get the first one from the start.
-            foreach (var t in clientOrder)
-            {
-                if (_thumbnailViews.Any(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup))
-                {
-                    var ptr = t.Key.Equals(DEFAULT_CLIENT_TITLE) ?
-                        (isForwards ? _thumbnailViews.OrderBy(x => x.Value.Id.ToInt64()) : _thumbnailViews.OrderByDescending(x => x.Value.Id.ToInt64())).FirstOrDefault(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup)
-                        : _thumbnailViews.First(x => x.Value.Title == t.Key && !x.Value.IsExcludedFromCycleGroup);
-                    SetActive(ptr);
-                    _activeClient = (ptr.Key, t.Key);
-                    return;
-                }
-            }
-
-            // unable to select anything !
-            return;
-        }
+			this.SetActive(next.Value.Client);
+			if (next.Value.FromStart)
+			{
+				this._activeClient = (next.Value.Client.Key, next.Value.Client.Value.Title);
+			}
+		}
 
         // Registers forward/back hotkeys for every configured cycle group, plus minimize-all.
         private void RegisterConfiguredCycleHotkeys()
@@ -448,6 +379,12 @@ namespace EveOPreview.Services
 
                 newHandler.Register();
                 this._cycleClientHotkeyHandlers.Add(newHandler);
+
+                // A key in use: the client it would switch to is prepared too (see PredictNextClients)
+                if ((cycleOrder != null) && !this._cycleKeys.Contains((cycleOrder, isForwards)))
+                {
+                    this._cycleKeys.Add((cycleOrder, isForwards));
+                }
             }
         }
 
@@ -639,6 +576,7 @@ namespace EveOPreview.Services
 				catch { }
 			}
 			this._cycleClientHotkeyHandlers.Clear();
+			this._cycleKeys.Clear();
 
 			RegisterToggleHotkeysHotkey(this._configuration.ToggleHotkeysHotkeys?.Select(x => this._configuration.StringToKey(x)));
 
@@ -1056,7 +994,8 @@ private async void UpdateThumbnailsList()
 				}
 			}
 			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
-			this._stackPendingSink = this._activeClient.Handle;
+			this._stackPendingSinks.Remove(this._activeClient.Handle);
+			this._stackPendingSinks.Add(this._activeClient.Handle);
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
 
 			this.UpdatePriorityBoost();
@@ -1065,10 +1004,14 @@ private async void UpdateThumbnailsList()
         // Keeps the stacked clients in cycle order, by window z-order only (no activation, no input):
         // - once a switch has completed, the client just left sinks to the bottom of the run of clients below it, never
         //   past a non-EVE window, so over a cycle the stack becomes: current, next, the one after, ...
-        // - the client the cycle key will switch to next is placed directly under the one in front, which repairs the
-        //   order at once after any detour (FC hotkey, backward key, alt-tab)
-        // SetActive can then uncover the next client at the key press even while it is busy. Both moves happen only while
-        // the active client really is in front, so they are hidden behind it. Runs on the UI thread every STACK_TIMER_MS.
+        // - the clients the cycle keys would switch to next (every group's forward and backward key, see
+        //   PredictNextClients) are placed directly under the window on top of their stack, the most likely first, at
+        //   most STACK_MAX_DEPTH deep. A stack is the pile of clients on one spot (usually one monitor), so a client on
+        //   another monitor goes under the last client shown there. This repairs the order at once after any detour
+        //   (FC hotkey, another group's key, backward key, alt-tab)
+        // SetActive can then uncover the next client at the key press even while it is busy. Moves happen only while the
+        // active client really is in front, and only under a client window that is on top, so they stay hidden. Runs on
+        // the UI thread every STACK_TIMER_MS.
         private void KeepStackOrder()
         {
 #if !LINUX
@@ -1083,36 +1026,59 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            IntPtr left = this._stackPendingSink;
-            if (left != IntPtr.Zero)
+            foreach (IntPtr left in this._stackPendingSinks.ToList())
             {
-                this._stackPendingSink = IntPtr.Zero;
+                this._stackPendingSinks.Remove(left);
                 if ((left != active) && this._thumbnailViews.ContainsKey(left))
                 {
                     this.SinkClient(left);
                 }
             }
 
-            IThumbnailView next = this.PeekNextClient();
-            if ((next == null) || (next.Id == active) || this._windowManager.IsWindowMinimized(next.Id) || !this._windowManager.Overlaps(active, next.Id))
+            // Window on top of a stack -> the lowest client placed under it so far, and how many
+            var placed = new Dictionary<IntPtr, (IntPtr Lowest, int Count)>();
+            foreach (IThumbnailView next in this.PredictNextClients().Select(p => p.View).Distinct())
             {
-                return;
-            }
+                if ((next.Id == active) || this._windowManager.IsWindowMinimized(next.Id))
+                {
+                    continue;
+                }
 
-            if (this._windowManager.GetFirstVisibleWindowBelow(active) == next.Id)
-            {
-                return;
-            }
+                IntPtr[] above = this._windowManager.GetWindowsAbove(next.Id);
+                if ((above.Length == 0) || !this._thumbnailViews.ContainsKey(above[0]))
+                {
+                    // Already on top of its stack, or another application's window is on top: left alone
+                    continue;
+                }
 
-            // The move is carried out by the next client's own thread; don't queue repeats while that client is busy
-            if ((this._stackLastPrestack.Next == next.Id) && (this._stackLastPrestack.Under == active)
-                && ((DateTime.UtcNow - this._stackLastPrestack.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
-            {
-                return;
-            }
+                IntPtr top = above[0];
+                placed.TryGetValue(top, out var stack);
+                if (stack.Count >= ThumbnailManager.STACK_MAX_DEPTH)
+                {
+                    continue;
+                }
 
-            this._windowManager.PlaceBelowNoActivate(next.Id, active);
-            this._stackLastPrestack = (next.Id, active, DateTime.UtcNow);
+                IntPtr under = (stack.Count == 0) ? top : stack.Lowest;
+                placed[top] = (next.Id, stack.Count + 1);
+                if (this._windowManager.GetFirstVisibleWindowBelow(under) == next.Id)
+                {
+                    continue;
+                }
+
+                // The move is carried out by the client's own thread; don't queue repeats while that client is busy
+                if (this._stackLastPrestack.TryGetValue(next.Id, out var last) && (last.Under == under)
+                    && ((DateTime.UtcNow - last.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
+                {
+                    continue;
+                }
+
+                this._windowManager.PlaceBelowNoActivate(next.Id, under);
+                if (this._stackLastPrestack.Count > 64)
+                {
+                    this._stackLastPrestack.Clear();
+                }
+                this._stackLastPrestack[next.Id] = (under, DateTime.UtcNow);
+            }
 #endif
         }
 
@@ -1144,12 +1110,30 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        // Posts the wanted priority of every shown client: the active client gets the front boost, the client the
-        // last-used cycle key would switch to next gets the CPU boost, and so do clients in PriorityBoostAlwaysCpu.
+        // Posts the wanted priority of every shown client: the active client gets the front boost; the clients the most
+        // likely cycle key and the last-used cycle key would switch to get the CPU boost (two different clients after a
+        // jump to a client of another group), and so do clients in PriorityBoostAlwaysCpu.
         private void UpdatePriorityBoost()
         {
             bool enabled = this._configuration.PriorityBoostEnabled;
-            IThumbnailView next = enabled && this._configuration.PriorityBoostNextInCycle ? this.PeekNextClient() : null;
+            var next = new List<IThumbnailView>(2);
+            if (enabled && this._configuration.PriorityBoostNextInCycle)
+            {
+                var predictions = this.PredictNextClients();
+                if (predictions.Count > 0)
+                {
+                    next.Add(predictions[0].View);
+                    IThumbnailView lastUsed = predictions
+                        .Where(p => this._cycleKeyLastUse.ContainsKey((p.Order, p.IsForwards)))
+                        .OrderByDescending(p => this._cycleKeyLastUse[(p.Order, p.IsForwards)])
+                        .Select(p => p.View)
+                        .FirstOrDefault();
+                    if ((lastUsed != null) && !next.Contains(lastUsed))
+                    {
+                        next.Add(lastUsed);
+                    }
+                }
+            }
             List<string> always = this._configuration.PriorityBoostAlwaysCpu;
 
             var wanted = new List<(int Pid, string Title, PriorityBooster.Role Role)>(this._thumbnailViews.Count);
@@ -1162,7 +1146,7 @@ private async void UpdateThumbnailsList()
                     {
                         role = PriorityBooster.Role.Front;
                     }
-                    else if (view == next)
+                    else if (next.Contains(view))
                     {
                         role = PriorityBooster.Role.Next;
                     }
@@ -1177,42 +1161,158 @@ private async void UpdateThumbnailsList()
             this._priorityBooster.Update(wanted, enabled && this._configuration.PriorityBoostFrontGpu);
         }
 
-        // The client the last-used cycle key would switch to from the active client (same order rules as CycleNextClient),
-        // or null. Before any cycle key has been used, the first cycle group containing the active client is assumed.
-        private IThumbnailView PeekNextClient()
+        // The client each registered cycle key (every group's forward and backward key) would switch to from the active
+        // client, the most likely key first: keys whose group contains the active client, then the most recently used,
+        // then forward before backward, then profile order. Worked out by FindNextClient like the key itself, so a
+        // prediction is exactly where that key goes.
+        private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
         {
-            Dictionary<string, int> order = this._lastCycleOrder;
-            bool isForwards = this._lastCycleForwards;
-            if (order == null)
+            var result = new List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>(this._cycleKeys.Count);
+            var ranked = this._cycleKeys
+                .Select((key, index) => (Key: key, Index: index))
+                .OrderBy(x => this.CycleKeyContains(x.Key.Order, this._activeClient) ? 0 : 1)
+                .ThenByDescending(x => this._cycleKeyLastUse.TryGetValue(x.Key, out long used) ? used : 0)
+                .ThenBy(x => x.Key.IsForwards ? 0 : 1)
+                .ThenBy(x => x.Index);
+            foreach (var (key, _) in ranked)
             {
-                order = this._configuration.CycleGroups?.FirstOrDefault(g => g.ClientsOrder != null && g.ClientsOrder.ContainsKey(this._activeClient.Title))?.ClientsOrder;
-                isForwards = true;
+                var next = this.FindNextClient(key.Order, key.IsForwards, this._activeClient);
+                if ((next != null) && (next.Value.Client.Key != this._activeClient.Handle))
+                {
+                    result.Add((key.Order, key.IsForwards, next.Value.Client.Value));
+                }
             }
 
-            if (order == null || order.Count == 0 || this._activeClient.Title == DEFAULT_CLIENT_TITLE)
+            return result;
+        }
+
+        // Where the cycle key with this client order and direction goes from the given client: the next member after it,
+        // or the first member when the client is not a member or is the last one. An empty order means every client, in
+        // the order EVE-O found them. null = nothing to switch to. The cycle key and PredictNextClients both use this, so
+        // a prediction always matches the switch. (The former body of CycleNextClient, with the group entries resolved
+        // through EntryWindows / EntryMatches.)
+        private (KeyValuePair<IntPtr, IThumbnailView> Client, bool FromStart)? FindNextClient(Dictionary<string, int> cycleOrder, bool isForwards, (IntPtr Handle, string Title) active)
+        {
+            if (cycleOrder == null)
             {
                 return null;
             }
 
-            List<string> titles = (isForwards ? order.OrderBy(x => x.Value) : order.OrderByDescending(x => x.Value)).Select(x => x.Key).ToList();
-            // -1 when the active client is not in the group: the cycle key then starts at the group's first client
-            int start = titles.IndexOf(this._activeClient.Title);
-            for (int i = 1; i <= titles.Count; i++)
+            Dictionary<string, int> order = cycleOrder;
+            if (order.Count == 0)
             {
-                string title = titles[(start + i) % titles.Count];
-                if (title == this._activeClient.Title || title == DEFAULT_CLIENT_TITLE)
+                order = new Dictionary<string, int>();
+                int index = 0;
+                foreach (var x in this._thumbnailViews)
+                {
+                    if (!order.ContainsKey(x.Value.Title))
+                    {
+                        order.Add(x.Value.Title, index++);
+                    }
+                }
+            }
+
+            IOrderedEnumerable<KeyValuePair<string, int>> clientOrder = isForwards ? order.OrderBy(x => x.Value) : order.OrderByDescending(x => x.Value);
+
+            bool setNextClient = false;
+            foreach (var t in clientOrder)
+            {
+                bool isActive = this.EntryMatches(t.Key, active);
+                if (isActive && (t.Key != DEFAULT_CLIENT_TITLE))
+                {
+                    setNextClient = true;
+                    continue;
+                }
+
+                // cycle through login screens ?
+                if (isActive && (t.Key == DEFAULT_CLIENT_TITLE))
+                {
+                    IThumbnailView lastClient = this._thumbnailViews.FirstOrDefault(x => x.Value.Title == t.Key && x.Value.Id == active.Handle).Value;
+                    if (lastClient == null)
+                    {
+                        setNextClient = true;
+                        continue;
+                    }
+
+                    foreach (var pc in this.EntryWindows(t.Key, isForwards))
+                    {
+                        if (pc.Value.Id.Equals(lastClient.Id))
+                        {
+                            setNextClient = true;
+                            continue;
+                        }
+
+                        if (!setNextClient)
+                        {
+                            continue;
+                        }
+
+                        // this is the next client (at login screen)
+                        return (pc, false);
+                    }
+
+                    // rolled off top of list - back to first (if any there!)
+                    continue;
+                }
+
+                if (!setNextClient)
                 {
                     continue;
                 }
 
-                IThumbnailView view = this._thumbnailViews.Values.FirstOrDefault(v => v.Title == title && !v.IsExcludedFromCycleGroup);
-                if (view != null)
+                List<KeyValuePair<IntPtr, IThumbnailView>> windows = this.EntryWindows(t.Key, isForwards);
+                if (windows.Count > 0)
                 {
-                    return view;
+                    return (windows[0], false);
                 }
             }
 
+            // we didn't get a next one. just get the first one from the start.
+            foreach (var t in clientOrder)
+            {
+                List<KeyValuePair<IntPtr, IThumbnailView>> windows = this.EntryWindows(t.Key, isForwards);
+                if (windows.Count > 0)
+                {
+                    return (windows[0], true);
+                }
+            }
+
+            // unable to select anything !
             return null;
+        }
+
+        // The windows a cycle-group entry stands for, in cycle order: the client with that title; for the nameless entry
+        // "EVE", every nameless window (a login screen, or a character that logged off), by window handle. Clients
+        // excluded from the cycle are left out. Together with EntryMatches the one place that ties group entries to
+        // windows, so a remembered identity per window (last character, or its account) can be added here later.
+        private List<KeyValuePair<IntPtr, IThumbnailView>> EntryWindows(string entry, bool isForwards)
+        {
+            if (entry == DEFAULT_CLIENT_TITLE)
+            {
+                return (isForwards ? this._thumbnailViews.OrderBy(x => x.Value.Id.ToInt64()) : this._thumbnailViews.OrderByDescending(x => x.Value.Id.ToInt64()))
+                    .Where(x => x.Value.Title == entry && !x.Value.IsExcludedFromCycleGroup)
+                    .ToList();
+            }
+
+            var client = this._thumbnailViews.FirstOrDefault(x => x.Value.Title == entry && !x.Value.IsExcludedFromCycleGroup);
+            return (client.Value == null) ? new List<KeyValuePair<IntPtr, IThumbnailView>>() : new List<KeyValuePair<IntPtr, IThumbnailView>> { client };
+        }
+
+        // Does a cycle-group entry stand for this window (by title today; see EntryWindows)
+        private bool EntryMatches(string entry, (IntPtr Handle, string Title) client)
+        {
+            return entry == client.Title;
+        }
+
+        // Is the window a member of the cycle key's group; an empty order stands for every client
+        private bool CycleKeyContains(Dictionary<string, int> order, (IntPtr Handle, string Title) client)
+        {
+            if (order == null)
+            {
+                return false;
+            }
+
+            return (order.Count == 0) ? this._thumbnailViews.ContainsKey(client.Handle) : order.Keys.Any(entry => this.EntryMatches(entry, client));
         }
 
         private void ThumbnailViewFocused(IntPtr id)

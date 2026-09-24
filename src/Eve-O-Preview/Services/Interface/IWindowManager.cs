@@ -22,6 +22,7 @@ namespace EveOPreview.Services
 		bool Overlaps(IntPtr a, IntPtr b);
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
+		IntPtr[] GetWindowsAbove(IntPtr handle);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);

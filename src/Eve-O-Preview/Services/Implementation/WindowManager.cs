@@ -1,6 +1,7 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Reflection.Metadata;
@@ -269,6 +270,23 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			return lowest;
+		}
+
+		// The windows over handle that a click on it could land on instead, topmost first: shown, overlapping handle, not
+		// EVE-O's own and not "always on top" (taskbar, overlays). The first one is the window on top of handle's stack.
+		public IntPtr[] GetWindowsAbove(IntPtr handle)
+		{
+			var above = new List<IntPtr>();
+			for (IntPtr w = User32NativeMethods.GetWindow(handle, User32NativeMethods.GW_HWNDPREV); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDPREV))
+			{
+				if (this.IsInStackBelow(w, handle) && ((User32NativeMethods.GetWindowLong(w, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOPMOST) == 0))
+				{
+					above.Add(w);
+				}
+			}
+
+			above.Reverse();
+			return above.ToArray();
 		}
 
 		// Could w be under the cursor where reference is: shown (visible, not minimized, not cloaked), overlapping
