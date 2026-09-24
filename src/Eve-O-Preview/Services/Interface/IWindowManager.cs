@@ -14,6 +14,9 @@ namespace EveOPreview.Services
 #else
 		void ActivateWindow(IntPtr handle, AnimationStyle animation, bool focus);
 #endif
+		// Set when Windows refused the last SetForegroundWindow (foreground lock)
+		bool LastForegroundRefused { get; set; }
+		bool SwitchToWindowAltTab(IntPtr handle);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);

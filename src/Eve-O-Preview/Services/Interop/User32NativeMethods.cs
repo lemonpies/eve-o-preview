@@ -38,6 +38,9 @@ namespace EveOPreview.Services.Interop
 		public static extern void SetFocus(IntPtr window);
 
 		[DllImport("user32.dll")]
+		public static extern void SwitchToThisWindow(IntPtr window, bool fAltTab);
+
+		[DllImport("user32.dll")]
 		public static extern void EnableWindow(IntPtr window, bool isEnabled);
 
 		[DllImport("user32.dll")]

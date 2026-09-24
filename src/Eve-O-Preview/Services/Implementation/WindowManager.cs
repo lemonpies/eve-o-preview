@@ -209,12 +209,21 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		public bool LastForegroundRefused { get; set; }
+
+		// Alt+Tab style switch, used when SetForegroundWindow was refused
+		public bool SwitchToWindowAltTab(IntPtr handle)
+		{
+			User32NativeMethods.SwitchToThisWindow(handle, true);
+			return User32NativeMethods.GetForegroundWindow() == handle;
+		}
+
 #if WINDOWS
 		public void ActivateWindow(IntPtr handle, AnimationStyle animation, bool focus)
 		{
 			if (focus)
 			{
-				User32NativeMethods.SetForegroundWindow(handle);
+				this.LastForegroundRefused = !User32NativeMethods.SetForegroundWindow(handle);
 				User32NativeMethods.SetFocus(handle);
 			}
 

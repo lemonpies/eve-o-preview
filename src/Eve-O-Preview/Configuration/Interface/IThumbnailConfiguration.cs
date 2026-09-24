@@ -30,6 +30,14 @@ namespace EveOPreview.Configuration
         int ThumbnailResizeTimeoutPeriod { get; set; }
         bool EnableWineCompatibilityMode { get; set; }
 		bool UseLazyMinimize { get; set; }
+		bool CycleWaitForMouseRelease { get; set; }
+		int CycleMouseReleaseSettleMs { get; set; }
+		int CycleMouseReleaseMaxWaitMs { get; set; }
+		bool PriorityBoostEnabled { get; set; }
+		bool PriorityBoostFrontGpu { get; set; }
+		bool PriorityBoostNextInCycle { get; set; }
+		List<string> PriorityBoostAlwaysCpu { get; set; }
+		bool EveOPriorityHigh { get; set; }
         double ThumbnailOpacity { get; set; }
 
 		bool EnableClientLayoutTracking { get; set; }

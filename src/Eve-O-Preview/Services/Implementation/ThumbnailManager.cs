@@ -65,6 +65,17 @@ namespace EveOPreview.Services
 
         private List<HotkeyHandler> _cycleClientHotkeyHandlers = new List<HotkeyHandler>();
 
+        // Cycle key waits for the user's own mouse release (see MouseReleaseGate)
+        private readonly MouseReleaseGate _mouseReleaseGate = new MouseReleaseGate();
+        private readonly Queue<(bool IsForwards, Dictionary<string, int> CycleOrder, DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey)> _pendingCycles
+            = new Queue<(bool, Dictionary<string, int>, DateTime, bool, long)>();
+        private bool _isWaitingForMouseRelease;
+
+        // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
+        private readonly PriorityBooster _priorityBooster = new PriorityBooster();
+        private Dictionary<string, int> _lastCycleOrder;
+        private bool _lastCycleForwards = true;
+
         // Hot-reload support (issue #94)
         private readonly IConfigurationStorage _configurationStorage;
         private readonly Dispatcher _dispatcher;
@@ -87,6 +98,18 @@ namespace EveOPreview.Services
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
+
+            if (this._configuration.EveOPriorityHigh)
+            {
+                try
+                {
+                    System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.High;
+                }
+                catch (Exception)
+                {
+                    // Not critical
+                }
+            }
 
             this.EnableViewEvents();
             this._isHoverEffectActive = false;
@@ -249,6 +272,10 @@ namespace EveOPreview.Services
 			IOrderedEnumerable<KeyValuePair<string, int>> clientOrder;
 			Dictionary<string, int> _cycleOrder = new Dictionary<string, int>(cycleOrder);
 
+			// Remembered so the next client in this group and direction can be boosted ahead of time
+			this._lastCycleOrder = cycleOrder;
+			this._lastCycleForwards = isForwards;
+
 			if ( _cycleOrder.Count == 0 ) 
 			{
 				int order = 0;
@@ -374,7 +401,7 @@ namespace EveOPreview.Services
                 var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
                 newHandler.Pressed += (object s, HandledEventArgs e) =>
                 {
-                    this.CycleNextClient(isForwards, cycleOrder);
+                    this.CycleAfterMouseRelease(isForwards, cycleOrder);
                     e.Handled = true;
                 };
 
@@ -382,6 +409,62 @@ namespace EveOPreview.Services
                 this._cycleClientHotkeyHandlers.Add(newHandler);
             }
         }
+
+        // Cycle key: switch right away, unless a mouse click on the current client is still in progress
+        // (button down, or released less than the settle time ago). Then the switch waits for the user's
+        // own release, so the click lands before the client loses focus. Presses made during a wait are
+        // queued and played in order afterwards. Everything runs on the UI thread.
+        private async void CycleAfterMouseRelease(bool isForwards, Dictionary<string, int> cycleOrder)
+        {
+            if (!this._configuration.CycleWaitForMouseRelease)
+            {
+                this.CycleNextClient(isForwards, cycleOrder);
+                return;
+            }
+
+            this._pendingCycles.Enqueue((isForwards, cycleOrder, DateTime.Now, MouseReleaseGate.IsPrimaryButtonDown(), this._mouseReleaseGate.MsSinceRelease()));
+            if (this._isWaitingForMouseRelease)
+            {
+                // The wait already running will play this press too
+                return;
+            }
+
+            this._isWaitingForMouseRelease = true;
+            try
+            {
+                bool timedOut = await this._mouseReleaseGate.WaitUntilSafeAsync(this._configuration.CycleMouseReleaseSettleMs, this._configuration.CycleMouseReleaseMaxWaitMs);
+                int queued = this._pendingCycles.Count;
+                while (this._pendingCycles.Count > 0)
+                {
+                    var cycle = this._pendingCycles.Dequeue();
+                    DateTime switchTime = DateTime.Now;
+                    string from = this._activeClient.Title;
+
+                    this._windowManager.LastForegroundRefused = false;
+                    this.CycleNextClient(cycle.IsForwards, cycle.CycleOrder);
+
+                    // Windows can refuse a late SetForegroundWindow once newer input (the mouse release) went to the client
+                    bool refused = this._windowManager.LastForegroundRefused;
+                    string fallback = refused ? (this._windowManager.SwitchToWindowAltTab(this._activeClient.Handle) ? "yes" : "no") : "";
+
+                    CycleLog.Write(string.Join(",",
+                        cycle.KeyTime.ToString("HH:mm:ss.fff"), switchTime.ToString("HH:mm:ss.fff"),
+                        cycle.DownAtKey ? "1" : "0", Math.Min(cycle.SinceReleaseAtKey, 99_999).ToString(),
+                        ((int)(switchTime - cycle.KeyTime).TotalMilliseconds).ToString(), timedOut ? "1" : "0", queued.ToString(),
+                        CycleLog.Quote(from), CycleLog.Quote(this._activeClient.Title), refused ? "1" : "0", fallback));
+                }
+            }
+            catch (Exception ex)
+            {
+                CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+                this._pendingCycles.Clear();
+            }
+            finally
+            {
+                this._isWaitingForMouseRelease = false;
+            }
+        }
+
         public void RegisterMinimizeAllClientsHotkey(IEnumerable<Keys> keys)
         {
             foreach (var hotkey in keys)
@@ -468,7 +551,11 @@ namespace EveOPreview.Services
 		// thread before touching the WinForms message pump used by hotkey (un)registration.
 		private void OnConfigurationReloaded()
         {
-            this._dispatcher.BeginInvoke(new Action(this.RefreshHotkeys));
+            this._dispatcher.BeginInvoke(new Action(() =>
+            {
+                this.RefreshHotkeys();
+                this.UpdatePriorityBoost();
+            }));
         }
 
 		// Re-applies all hotkeys from the current (possibly reloaded) configuration.
@@ -639,6 +726,12 @@ private async void UpdateThumbnailsList()
                 view.ThumbnailToggleCycleGroup = null;
 
                 view.Close();
+            }
+
+            // Clients logged in, renamed or closed: the next client in the cycle may have changed
+            if ((addedProcesses.Count > 0) || (updatedProcesses.Count > 0) || (removedProcesses.Count > 0))
+            {
+                this.UpdatePriorityBoost();
             }
 
             if ((viewsAdded.Count > 0) || (viewsRemoved.Count > 0))
@@ -893,6 +986,79 @@ private async void UpdateThumbnailsList()
 				}
 			}
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
+
+			this.UpdatePriorityBoost();
+        }
+
+        // Posts the wanted priority of every shown client: the active client gets the front boost, the client the
+        // last-used cycle key would switch to next gets the CPU boost, and so do clients in PriorityBoostAlwaysCpu.
+        private void UpdatePriorityBoost()
+        {
+            bool enabled = this._configuration.PriorityBoostEnabled;
+            IThumbnailView next = enabled && this._configuration.PriorityBoostNextInCycle ? this.PeekNextClient() : null;
+            List<string> always = this._configuration.PriorityBoostAlwaysCpu;
+
+            var wanted = new List<(int Pid, string Title, PriorityBooster.Role Role)>(this._thumbnailViews.Count);
+            foreach (IThumbnailView view in this._thumbnailViews.Values)
+            {
+                PriorityBooster.Role role = PriorityBooster.Role.None;
+                if (enabled)
+                {
+                    if (view.Id == this._activeClient.Handle)
+                    {
+                        role = PriorityBooster.Role.Front;
+                    }
+                    else if (view == next)
+                    {
+                        role = PriorityBooster.Role.Next;
+                    }
+                    else if (always != null && always.Contains(view.Title))
+                    {
+                        role = PriorityBooster.Role.Always;
+                    }
+                }
+                wanted.Add((view.ProcessId, view.Title, role));
+            }
+
+            this._priorityBooster.Update(wanted, enabled && this._configuration.PriorityBoostFrontGpu);
+        }
+
+        // The client the last-used cycle key would switch to from the active client (same order rules as CycleNextClient),
+        // or null. Before any cycle key has been used, the first cycle group containing the active client is assumed.
+        private IThumbnailView PeekNextClient()
+        {
+            Dictionary<string, int> order = this._lastCycleOrder;
+            bool isForwards = this._lastCycleForwards;
+            if (order == null)
+            {
+                order = this._configuration.CycleGroups?.FirstOrDefault(g => g.ClientsOrder != null && g.ClientsOrder.ContainsKey(this._activeClient.Title))?.ClientsOrder;
+                isForwards = true;
+            }
+
+            if (order == null || order.Count == 0 || this._activeClient.Title == DEFAULT_CLIENT_TITLE)
+            {
+                return null;
+            }
+
+            List<string> titles = (isForwards ? order.OrderBy(x => x.Value) : order.OrderByDescending(x => x.Value)).Select(x => x.Key).ToList();
+            // -1 when the active client is not in the group: the cycle key then starts at the group's first client
+            int start = titles.IndexOf(this._activeClient.Title);
+            for (int i = 1; i <= titles.Count; i++)
+            {
+                string title = titles[(start + i) % titles.Count];
+                if (title == this._activeClient.Title || title == DEFAULT_CLIENT_TITLE)
+                {
+                    continue;
+                }
+
+                IThumbnailView view = this._thumbnailViews.Values.FirstOrDefault(v => v.Title == title && !v.IsExcludedFromCycleGroup);
+                if (view != null)
+                {
+                    return view;
+                }
+            }
+
+            return null;
         }
 
         private void ThumbnailViewFocused(IntPtr id)

@@ -134,6 +134,16 @@ namespace EveOPreview.Configuration.Implementation
 
             this.UseLazyMinimize = true;
 
+            this.CycleWaitForMouseRelease = true;
+            this.CycleMouseReleaseSettleMs = 40;
+            this.CycleMouseReleaseMaxWaitMs = 400;
+
+            this.PriorityBoostEnabled = true;
+            this.PriorityBoostFrontGpu = true;
+            this.PriorityBoostNextInCycle = true;
+            this.PriorityBoostAlwaysCpu = new List<string>();
+            this.EveOPriorityHigh = true;
+
 			this.HideThumbnailsOnLostFocus = false;
 			this.PreventPreviews = false;
 			this.DefaultCoreAffinity = "11001100";
@@ -325,6 +335,29 @@ namespace EveOPreview.Configuration.Implementation
 		public AnimationStyle WindowsAnimationStyle { get; set; }
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
 		public bool UseLazyMinimize { get; set; }
+
+		// Only written to the config file when changed from the default, so existing profiles stay untouched
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool CycleWaitForMouseRelease { get; set; }
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(40)]
+		public int CycleMouseReleaseSettleMs { get; set; }
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(400)]
+		public int CycleMouseReleaseMaxWaitMs { get; set; }
+
+		// Priority boost (see PriorityBooster): the client in front gets CPU + GPU Above Normal, the client the cycle key
+		// will switch to next gets CPU Above Normal, and so does every client (window title) in PriorityBoostAlwaysCpu.
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool PriorityBoostEnabled { get; set; }
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool PriorityBoostFrontGpu { get; set; }
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool PriorityBoostNextInCycle { get; set; }
+		[JsonProperty]
+		public List<string> PriorityBoostAlwaysCpu { get; set; }
+		public bool ShouldSerializePriorityBoostAlwaysCpu() => this.PriorityBoostAlwaysCpu != null && this.PriorityBoostAlwaysCpu.Count > 0;
+		// EVE-O itself at High, so its hotkeys and switches are never delayed by a busy CPU
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool EveOPriorityHigh { get; set; }
 
 		public bool EnablePerClientThumbnailLayouts
         {
@@ -611,6 +644,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 100, 2000);
 #endif
             this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
+            this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
+            this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
             this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
