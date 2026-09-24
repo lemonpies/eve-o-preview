@@ -1037,8 +1037,8 @@ private async void UpdateThumbnailsList()
                 }
             }
 
-            // Window on top of a stack -> the lowest client placed under it so far, and how many
-            var placed = new Dictionary<IntPtr, (IntPtr Lowest, int Count)>();
+            // Window on top of a stack -> that window and the clients placed under it so far, top first
+            var piles = new Dictionary<IntPtr, List<IntPtr>>();
             foreach (IThumbnailView next in this.PredictNextClients().Select(p => p.View).Distinct())
             {
                 if ((next.Id == active) || this._windowManager.IsWindowMinimized(next.Id))
@@ -1054,15 +1054,22 @@ private async void UpdateThumbnailsList()
                 }
 
                 IntPtr top = above[0];
-                placed.TryGetValue(top, out var stack);
-                if (stack.Count >= ThumbnailManager.STACK_MAX_DEPTH)
+                if (!piles.TryGetValue(top, out List<IntPtr> pile))
+                {
+                    pile = new List<IntPtr> { top };
+                    piles[top] = pile;
+                }
+                if (pile.Count > ThumbnailManager.STACK_MAX_DEPTH)
                 {
                     continue;
                 }
 
-                IntPtr under = (stack.Count == 0) ? top : stack.Lowest;
-                placed[top] = (next.Id, stack.Count + 1);
-                if (this._windowManager.GetFirstVisibleWindowBelow(under) == next.Id)
+                // In place when exactly the pile so far lies over it, seen from the client itself (overlap is not
+                // transitive: a window can overlap the one on top without overlapping the clients in between)
+                bool inPlace = above.SequenceEqual(pile);
+                IntPtr under = pile[pile.Count - 1];
+                pile.Add(next.Id);
+                if (inPlace)
                 {
                     continue;
                 }
