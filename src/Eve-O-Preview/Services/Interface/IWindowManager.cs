@@ -23,7 +23,7 @@ namespace EveOPreview.Services
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		void ShowWindowNoActivate(IntPtr handle);
-		void MinimizeWindowNoActivate(IntPtr handle);
+		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
 		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
 		void MaximizeWindow(IntPtr handle);

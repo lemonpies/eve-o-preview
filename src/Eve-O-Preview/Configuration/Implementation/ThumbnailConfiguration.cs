@@ -334,6 +334,24 @@ namespace EveOPreview.Configuration.Implementation
 		public bool MinimizeInactiveClients { get; set; }
 		public CaptionBarStyle CaptionOnClientsStyle { get; set; }
 		public AnimationStyle WindowsAnimationStyle { get; set; }
+		// Set once the user picks an animation style in the GUI; until then the default may switch itself (see below)
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool WindowsAnimationStyleChosen { get; set; }
+		// Set (not saved) once the refresh-minimized or minimize-all hotkey has been used
+		[JsonIgnore]
+		public bool BackgroundMinimizeUsed { get; set; }
+
+		// The style EVE-O works with. The default "No animation" switches the system-wide animation setting off around
+		// each minimize / restore, which misses the ones a client carries out later (EVE-O only posts those). So while a
+		// feature that minimizes or restores clients in the background is in use (minimize inactive clients, the
+		// refresh-minimized or minimize-all hotkey) and the user never picked a style, "EVE clients only" is used instead.
+		[JsonIgnore]
+		public AnimationStyle EffectiveWindowsAnimationStyle =>
+			!this.WindowsAnimationStyleChosen && this.WindowsAnimationStyle == AnimationStyle.NoAnimation
+				&& (this.MinimizeInactiveClients || this.BackgroundMinimizeUsed)
+				? AnimationStyle.NoAnimationEveOnly
+				: this.WindowsAnimationStyle;
+
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
 		public bool UseLazyMinimize { get; set; }
 

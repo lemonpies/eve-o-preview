@@ -317,6 +317,10 @@ namespace EveOPreview.Services.Implementation
 						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
 						RestoreAnimation();
 						break;
+					case AnimationStyle.NoAnimationEveOnly:
+						// The client window's own no-transitions flag covers it (see ClientTransitions)
+						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						break;
 				}
 			}
 		}
@@ -336,6 +340,9 @@ namespace EveOPreview.Services.Implementation
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						RestoreAnimation();
 						break;
+					case AnimationStyle.NoAnimationEveOnly:
+						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
+						break;
 				}
 			}
 			else
@@ -354,14 +361,23 @@ namespace EveOPreview.Services.Implementation
 						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
 						RestoreAnimation();
 						break;
+					case AnimationStyle.NoAnimationEveOnly:
+						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
+						break;
 				}
 			}
 		}
 #endif
 
-		public void MinimizeWindowNoActivate(IntPtr handle)
+		public void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation)
 		{
 #if WINDOWS
+			if (animation == AnimationStyle.NoAnimationEveOnly)
+			{
+				// The client window's own no-transitions flag covers it; the system-wide setting stays untouched
+				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
+				return;
+			}
 			TurnOffAnimation();
 			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
 			RestoreAnimation();

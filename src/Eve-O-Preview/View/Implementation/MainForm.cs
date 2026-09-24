@@ -190,7 +190,14 @@ namespace EveOPreview.View
 		public ViewAnimationStyle WindowsAnimationStyle
 		{
 			get => (ViewAnimationStyle)this.AnimationStyleCombo.SelectedItem;
-			set => this.AnimationStyleCombo.SelectedIndex = (int)value;
+			set
+			{
+				// Also set by the presenter while saving (the default style can switch itself), so no change event
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				this.AnimationStyleCombo.SelectedIndex = (int)value;
+				this._suppressEvents = suppress;
+			}
 		}
 		public ViewOutlineStyle ActiveClientOutlineStyle
 		{

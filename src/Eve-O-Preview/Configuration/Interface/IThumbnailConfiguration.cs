@@ -47,6 +47,9 @@ namespace EveOPreview.Configuration
 		bool MinimizeInactiveClients { get; set; }
 		CaptionBarStyle CaptionOnClientsStyle { get; set; }
 		AnimationStyle WindowsAnimationStyle { get; set; }
+		bool WindowsAnimationStyleChosen { get; set; }
+		bool BackgroundMinimizeUsed { get; set; }
+		AnimationStyle EffectiveWindowsAnimationStyle { get; }
 		bool ShowThumbnailsAlwaysOnTop { get; set; }
 		bool EnablePerClientThumbnailLayouts { get; set; }
 

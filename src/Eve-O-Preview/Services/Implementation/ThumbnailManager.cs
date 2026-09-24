@@ -74,6 +74,8 @@ namespace EveOPreview.Services
 
         // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
         private readonly PriorityBooster _priorityBooster = new PriorityBooster();
+        // Per-window "no minimize / restore animation" on the clients for the No animation styles
+        private readonly ClientTransitions _clientTransitions = new ClientTransitions();
         private Dictionary<string, int> _lastCycleOrder;
         private bool _lastCycleForwards = true;
 
@@ -208,7 +210,7 @@ namespace EveOPreview.Services
 #if LINUX
 			this._windowManager.ActivateWindow(newClient.Key, newClient.Value.Title, true);
 #else
-			this._windowManager.ActivateWindow(newClient.Key, this._configuration.WindowsAnimationStyle, true);
+			this._windowManager.ActivateWindow(newClient.Key, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
 */
 			this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
@@ -225,9 +227,10 @@ namespace EveOPreview.Services
 
 		public void MinimizeAllClients()
 		{
+			this.MarkBackgroundMinimizeUsed();
 			foreach (var x in _thumbnailViews.Reverse())
 			{
-				this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.WindowsAnimationStyle, false);
+				this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
 			}
 		}
 		public void ToggleHideAllPreviews()
@@ -246,6 +249,7 @@ namespace EveOPreview.Services
 			// refresh then minimize all clients if not priority clients and it minimize all setting set
 			if (this._configuration.MinimizeInactiveClients)
 			{
+				this.MarkBackgroundMinimizeUsed();
 				IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
 				// The foreground window can be NULL in certain circumstances, such as when a window is losing activation.
@@ -299,7 +303,7 @@ namespace EveOPreview.Services
 #if LINUX
 			this._windowManager.ActivateWindow(x.Value.Id, x.Value.Title, true);
 #else
-				this._windowManager.ActivateWindow(x.Value.Id, this._configuration.WindowsAnimationStyle, true);
+				this._windowManager.ActivateWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
 			}
 		}
@@ -677,6 +681,7 @@ namespace EveOPreview.Services
         private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
         {
             this.UpdateThumbnailsList();
+            this.UpdateClientTransitions();
             this.RefreshThumbnails();
             if (_configuration.UseLazyMinimize) this.MinimizeRequiredClients();
         }
@@ -690,7 +695,7 @@ namespace EveOPreview.Services
 				IThumbnailView view = entry.Value;
                 if (view == null) continue;
                 if (!view.IsMinimizeIfRequired()) continue;
-				this._windowManager.MinimizeWindowNoActivate(view.Id);
+				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
                 view.SetToMinimize(false);
 			}
 		}
@@ -1032,14 +1037,14 @@ private async void UpdateThumbnailsList()
 #if LINUX
    			    this._windowManager.ActivateWindow(foregroundClientHandle, foregroundClientTitle, true);
 #else
-			this._windowManager.ActivateWindow(foregroundClientHandle, this._configuration.WindowsAnimationStyle, true);
+			this._windowManager.ActivateWindow(foregroundClientHandle, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
 
             // Minimize the currently active client if needed
             if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title))
             {
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
-                //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.WindowsAnimationStyle, false);
+                //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
                 if (_configuration.UseLazyMinimize)
                 {
@@ -1047,7 +1052,7 @@ private async void UpdateThumbnailsList()
                 } else
                 {
 					System.Threading.Thread.Sleep(20);
-					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.WindowsAnimationStyle, false);
+					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
 				}
 			}
 			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
@@ -1117,6 +1122,26 @@ private async void UpdateThumbnailsList()
             if (lowest != IntPtr.Zero)
             {
                 this._windowManager.PlaceBelowNoActivate(handle, lowest);
+            }
+        }
+
+        // Both No animation styles also switch the minimize / restore animation off on every client window itself: the
+        // system-wide switch "No animation" makes around each call misses what a client carries out later.
+        private void UpdateClientTransitions()
+        {
+            AnimationStyle style = this._configuration.EffectiveWindowsAnimationStyle;
+            bool disable = style == AnimationStyle.NoAnimation || style == AnimationStyle.NoAnimationEveOnly;
+            this._clientTransitions.Update(this._thumbnailViews.Values.Select(v => (v.Id, v.Title)), disable);
+        }
+
+        // The refresh-minimized / minimize-all hotkeys minimize and restore clients in the background too; the first use
+        // may switch the default style to EVE clients only (see EffectiveWindowsAnimationStyle), before any window moves
+        private void MarkBackgroundMinimizeUsed()
+        {
+            if (!this._configuration.BackgroundMinimizeUsed)
+            {
+                this._configuration.BackgroundMinimizeUsed = true;
+                this.UpdateClientTransitions();
             }
         }
 
@@ -1243,7 +1268,7 @@ private async void UpdateThumbnailsList()
 #if LINUX
 					this._windowManager.ActivateWindow(view.Id, view.Title, true);
 #else
-					this._windowManager.ActivateWindow(view.Id, this._configuration.WindowsAnimationStyle, true);
+					this._windowManager.ActivateWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
             })
                 .ContinueWith((task) =>
@@ -1264,7 +1289,7 @@ private async void UpdateThumbnailsList()
 #if LINUX
 				this._windowManager.ActivateWindow(this._externalApplication, null, true);
 #else
-				this._windowManager.ActivateWindow(this._externalApplication, this._configuration.WindowsAnimationStyle, true);
+				this._windowManager.ActivateWindow(this._externalApplication, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
             }
             else
@@ -1274,7 +1299,7 @@ private async void UpdateThumbnailsList()
                     return;
                 }
 
-                this._windowManager.MinimizeWindow(view.Id, this._configuration.WindowsAnimationStyle, true);
+                this._windowManager.MinimizeWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
                 this.RefreshThumbnails();
             }
         }

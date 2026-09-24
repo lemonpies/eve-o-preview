@@ -158,7 +158,7 @@ namespace EveOPreview.Presenters
 			this.View.MinimizeInactiveClients = this._configuration.MinimizeInactiveClients;
 			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
-			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.WindowsAnimationStyle);
+			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
 			this.View.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert(this._configuration.ActiveClientHighlightDashStyle);
 			this.View.ShowThumbnailsAlwaysOnTop = this._configuration.ShowThumbnailsAlwaysOnTop;
             this.View.UseLazyMinimize = this._configuration.UseLazyMinimize;
@@ -197,6 +197,15 @@ namespace EveOPreview.Presenters
 
         private async void SaveApplicationSettings()
         {
+            // The list shows the style in effect; one the user picks there is kept as their choice from then on
+            AnimationStyle shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
+            AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
+            if (pickedAnimationStyle != shownAnimationStyle)
+            {
+                this._configuration.WindowsAnimationStyle = pickedAnimationStyle;
+                this._configuration.WindowsAnimationStyleChosen = true;
+            }
+
             this._configuration.MinimizeToTray = this.View.MinimizeToTray;
 
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
@@ -210,7 +219,11 @@ namespace EveOPreview.Presenters
 			this._configuration.MinimizeInactiveClients = this.View.MinimizeInactiveClients;
 			this._configuration.CoreAffinity = this.View.CoreAffinity;
 
-			this._configuration.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
+			// Minimize inactive clients may have switched the default style on or off
+			if (this._configuration.EffectiveWindowsAnimationStyle != pickedAnimationStyle)
+			{
+				this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
+			}
 			this._configuration.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
 			this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
