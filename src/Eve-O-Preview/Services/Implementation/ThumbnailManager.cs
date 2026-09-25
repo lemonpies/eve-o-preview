@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
@@ -418,7 +418,6 @@ namespace EveOPreview.Services
                 else
                 {
                     string keyName = this._configuration?.KeyToString(hotkey) ?? hotkey.ToString();
-                    HotkeyHold.LogFailedRegistration(keyName, groupName);
                     CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register cycle hotkey {keyName} for group {groupName}"));
                     newHandler.Dispose();
                 }
