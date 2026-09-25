@@ -218,7 +218,13 @@ Every EVE-O Preview hotkey (a client's own hotkey, the cycle group keys, minimiz
 * **The button is taken:** like a key, a button that fires a hotkey doesn't reach the window in front (neither its press nor its release). Any other button, and every button while the hotkeys are off (see _Turning hotkeys off_), goes on untouched, so "back" keeps working in your browser outside EVE.
 * **How:** EVE-O Preview watches the mouse with a low-level mouse hook in its own process, installed only while a mouse button is a hotkey. It sends no input and puts nothing into EVE.
 
-**More side buttons:** Windows itself reports only the middle button and two side buttons. Further buttons (on mice with 3 to 10 or more side buttons) are only seen by the mouse vendor's software. Map each of them to a key nobody else uses, **F13** to **F24**, in that software (Logitech G HUB, Razer Synapse, Corsair iCUE, ...) and set that key as the hotkey here.
+**More side buttons (mice with 3 to 12 or more):** Windows itself reports only the middle button and two side buttons, to every program. Further buttons are seen only by the mouse vendor's software, so the way that works for every vendor is to have that software turn each button into a key press, and set that key as the EVE-O Preview hotkey:
+
+1. In the vendor's software (Logitech G HUB, Razer Synapse, Corsair iCUE, SteelSeries GG, ...), assign each side button a keyboard key nobody else uses. Best are **F13** to **F24**: no keyboard has them, so they never clash with EVE or typing. If the software doesn't offer F13-F24 (some versions of iCUE and SteelSeries GG don't, and neither does G HUB for onboard-memory profiles), use a combination with modifiers instead, f.e. **Ctrl+Alt+Shift+F1** to **Ctrl+Alt+Shift+F12**, or **Ctrl+Alt+NumPad0** to **Ctrl+Alt+NumPad9**. The modifiers may be Ctrl, Alt and Shift, not the Windows key.
+2. In EVE-O Preview's settings, click the hotkey box and press the side button: the box records the key the mouse sends, f.e. `F13` or `Ctrl+Alt+Shift+F1`.
+3. If the buttons must work without the vendor's software running, save the assignment to the mouse's onboard memory, if it has one, and check it still sends the key with the software closed (some wireless dongles only send F13-F24 while the software runs; then use a modifier combination).
+
+EVE-O Preview doesn't read the vendor-specific data some mice send for their extra buttons: it differs for every vendor and model, often only appears after the vendor's software switches it on, and would stop working with a firmware update.
 
 <div style="page-break-after: always;"></div>
 
