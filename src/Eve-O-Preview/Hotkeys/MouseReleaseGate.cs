@@ -35,6 +35,14 @@ namespace EveOPreview.UI.Hotkeys
 		private long _lastReleaseMs = -100_000;
 		private volatile bool _pollerSeesDown;
 
+		// Unminimize next in cycle's steal guard (PrewarmStealGuard): when a mouse button or the Alt or Windows key was last
+		// seen down, so a change of the foreground the user made (a click, Alt+Tab, the taskbar, Win+Tab) is told apart
+		// from one they didn't. Only the key state is read, as for the button above, and only while WatchActivationInput
+		// is on (the setting is on)
+		private static readonly int[] ActivationInputKeys = { 0x01, 0x02, 0x04, 0x05, 0x06, 0x12, 0x5B, 0x5C };
+		public volatile bool WatchActivationInput;
+		private long _lastActivationInputTicks;
+
 		public MouseReleaseGate()
 		{
 			// 1 ms timer precision so the poller and Task.Delay(1) really run at ~1 ms (default tick is 15.6 ms).
@@ -64,7 +72,34 @@ namespace EveOPreview.UI.Hotkeys
 				}
 				this._pollerSeesDown = down;
 				wasDown = down;
+				if (this.WatchActivationInput && (down || MouseReleaseGate.IsActivationInputDown()))
+				{
+					Interlocked.Exchange(ref this._lastActivationInputTicks, DateTime.UtcNow.Ticks);
+				}
 				Thread.Sleep(POLL_MS);
+			}
+		}
+
+		// Any mouse button (left, right, middle, X1, X2), Alt or a Windows key down
+		private static bool IsActivationInputDown()
+		{
+			foreach (int vk in MouseReleaseGate.ActivationInputKeys)
+			{
+				if ((GetAsyncKeyState(vk) & 0x8000) != 0)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		// When one of those was last seen down (UTC; null if never while watched)
+		public DateTime? LastActivationInputUtc
+		{
+			get
+			{
+				long ticks = Interlocked.Read(ref this._lastActivationInputTicks);
+				return (ticks == 0) ? (DateTime?)null : new DateTime(ticks, DateTimeKind.Utc);
 			}
 		}
 

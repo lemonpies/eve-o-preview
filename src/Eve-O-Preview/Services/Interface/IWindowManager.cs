@@ -36,6 +36,8 @@ namespace EveOPreview.Services
 		(int Left, int Top, int Right, int Bottom) GetWindowPosition(IntPtr handle);
 		bool IsWindowMaximized(IntPtr handle);
 		bool IsWindowMinimized(IntPtr handle);
+		// The window is the active window of its own thread (GetGUIThreadInfo), foreground or not
+		bool IsActiveInOwnThread(IntPtr handle);
 		IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source);
 		Image GetStaticThumbnail(IntPtr source);
 	}

@@ -134,5 +134,22 @@ namespace EveOPreview.Services.Interop
 		[DllImport("user32.dll")]
 		public static extern long SystemParametersInfo(long uAction, int lpvParam, ref ANIMATIONINFO uParam, int fuWinIni);
 
+		[StructLayout(LayoutKind.Sequential)]
+		public struct GUITHREADINFO
+		{
+			public int cbSize;
+			public uint flags;
+			public IntPtr hwndActive;
+			public IntPtr hwndFocus;
+			public IntPtr hwndCapture;
+			public IntPtr hwndMenuOwner;
+			public IntPtr hwndMoveSize;
+			public IntPtr hwndCaret;
+			public RECT rcCaret;
+		}
+
+		[DllImport("user32.dll")]
+		public static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
+
 	}
 }

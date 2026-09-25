@@ -531,6 +531,24 @@ namespace EveOPreview.Services.Implementation
 			return User32NativeMethods.IsIconic(handle);
 		}
 
+		// Is the window the active window of its own thread's input queue, whether or not that thread is in the foreground.
+		// A window's thread normally has no active window while another thread is in the foreground: it is deactivated
+		// (WM_ACTIVATE, WA_INACTIVE) when the foreground moves away. A minimized window that still is (Windows activated it
+		// while it carried out a minimize during a switch, and it was never deactivated after) takes the foreground when it
+		// is restored, even with SW_SHOWNOACTIVATE (see PrewarmStealGuard). Reads window-manager state only, as HotkeyHold's
+		// caret check does (GetGUIThreadInfo); nothing inside the client is touched
+		public bool IsActiveInOwnThread(IntPtr handle)
+		{
+			uint thread = User32NativeMethods.GetWindowThreadProcessId(handle, out uint _);
+			if (thread == 0)
+			{
+				return false;
+			}
+
+			User32NativeMethods.GUITHREADINFO info = new User32NativeMethods.GUITHREADINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.GUITHREADINFO)) };
+			return User32NativeMethods.GetGUIThreadInfo(thread, ref info) && (info.hwndActive == handle);
+		}
+
 		public IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source)
 		{
 			IDwmThumbnail thumbnail = new DwmThumbnail(this);
