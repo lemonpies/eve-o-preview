@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
@@ -756,6 +756,11 @@ namespace EveOPreview.Services
             this._stackTimer.Stop();
             this.CancelPrewarmAfterHit();
             this._hotkeyHold.Stop();
+
+            if (!this._prewarm.IsEmpty)
+            {
+                this.DropPrewarm("stopped", this._configuration.MinimizeInactiveClients);
+            }
         }
 
         private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
@@ -1663,7 +1668,13 @@ private async void UpdateThumbnailsList()
             // The ones in their grace period too, for the transitions hold of their minimize (see PostPrewarmMinimize)
             foreach (PrewarmEpisode grace in this._prewarm.Grace)
             {
-                if (this._thumbnailViews.ContainsKey(grace.Handle) && !this._windowManager.IsWindowMinimized(grace.Handle))
+                if (!this._thumbnailViews.ContainsKey(grace.Handle))
+                {
+                    this._prewarm.End(grace, false, "closed", "reminimized=0", now);
+                    continue;
+                }
+
+                if (!this._windowManager.IsWindowMinimized(grace.Handle))
                 {
                     grace.SeenUp(now);
                 }
