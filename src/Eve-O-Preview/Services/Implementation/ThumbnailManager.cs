@@ -101,31 +101,39 @@ namespace EveOPreview.Services
 
         // Unminimize next in cycle (see UpdatePrewarm): with MinimizeInactiveClients, the client the cycle key will most
         // likely switch to next is restored without activation under the client in front, PREWARM_SETTLE_MS after a
-        // switch, so it takes EVE's first-frame-after-restore stall in the background. One client at a time; one that
-        // stops being the prediction is minimized again after PREWARM_GRACE_MS
-        private const int PREWARM_SETTLE_MS = 400;
+        // switch (plus PrewarmTiming.FIRST_FRAME_MS when the switch had to restore the new client), so it takes EVE's
+        // first-frame-after-restore stall in the background. One client at a time; one that stops being the prediction
+        // is minimized again after PREWARM_GRACE_MS
+        private const int PREWARM_SETTLE_MS = PrewarmTiming.SETTLE_MS;
         private const int PREWARM_GRACE_MS = 1500;
         private const int PREWARM_CHECK_MS = 100;
-        // A restore or minimize by the prewarm under a style that animates: the window's transitions stay off until this
-        // long after it changed state (or PREWARM_TRANSITION_TIMEOUT_MS if it never does)
-        private const int PREWARM_TRANSITION_HOLD_MS = 1000;
-        private const int PREWARM_TRANSITION_TIMEOUT_MS = 15_000;
-        private IntPtr _prewarmed;
-        private string _prewarmedTitle;
-        private DateTime _prewarmedAt;
-        private bool _prewarmedSeenRestored;
-        // The client that stopped being the prediction, until it is minimized again; IntPtr.Zero if none
-        private (IntPtr Handle, string Title, DateTime Due) _prewarmGrace;
+        // A restore by the prewarm not seen carried out this long after it was posted: minimized again (see
+        // CheckPrewarmedWindow); a minimize posted by the prewarm uses the same timeout for its transitions hold
+        private const int PREWARM_TRANSITION_TIMEOUT_MS = PrewarmTransitionHold.TIMEOUT_MS;
+        // Ctrl+click on the client in front: how long its minimize waits for the prewarm's clients to be minimized first
+        private const int PREWARM_FRONT_MINIMIZE_WAIT_MS = 1000;
+        private const int PREWARM_FRONT_MINIMIZE_POLL_MS = 20;
+        // A switch noted at its start (key or thumbnail) is matched to the switch itself for this long
+        private const int PREWARM_SWITCH_START_MS = 2000;
+        // The prewarmed client and the one in its grace period (see PrewarmLedger)
+        private readonly PrewarmLedger _prewarm;
         private DateTime _prewarmSwitchAt;
         private DateTime _prewarmNotBefore;
+        private bool _prewarmFrontWasMinimized;
         private DateTime _prewarmNextCheck;
         private bool _prewarmAfterMinimizeAll;
+        // Ctrl+click minimized the client in front: nothing is prewarmed until the next switch
+        private bool _prewarmAfterFrontMinimize;
         private bool _prewarmRefreshRunning;
         // Minimized by the user or another program while prewarmed: not prewarmed again until the next switch
         private IntPtr _prewarmDeclined;
         // Skips already logged since the last switch (client and reason)
         private readonly HashSet<string> _prewarmSkipsLogged = new HashSet<string>();
-        private readonly Dictionary<IntPtr, (bool Minimize, DateTime Since, DateTime? Reached)> _prewarmTransitionHolds = new Dictionary<IntPtr, (bool Minimize, DateTime Since, DateTime? Reached)>();
+        private readonly Dictionary<IntPtr, PrewarmTransitionHold> _prewarmTransitionHolds = new Dictionary<IntPtr, PrewarmTransitionHold>();
+        // Minimizes posted by the prewarm, until seen carried out (see RestoreAfterPendingReminimize)
+        private readonly PrewarmReminimizes _prewarmReminimizes = new PrewarmReminimizes();
+        // A switch EVE-O is starting (key or thumbnail), noted before the new client is restored; Handle IntPtr.Zero if none
+        private (IntPtr Handle, bool WasMinimized, string Via, DateTime At) _prewarmSwitchStart;
         private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
 
         // Hot-reload support (issue #94)
@@ -150,6 +158,7 @@ namespace EveOPreview.Services
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
+            this._prewarm = new PrewarmLedger(this.WritePrewarmLog);
 
             if (this._configuration.EveOPriorityHigh)
             {
@@ -236,6 +245,7 @@ namespace EveOPreview.Services
 			System.Diagnostics.Debug.WriteLine($"SetActive {newClient.Value.Title}");
 
 			this.GetActiveClient()?.ClearBorder();
+			this.NotePrewarmSwitchStart(newClient.Key, "key");
 
 #if !LINUX
 			var uncovered = this.UncoverAtKey(newClient.Key);
@@ -307,11 +317,21 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
-			this.PrewarmBeforeMinimizeAll();
+			// The prewarm's clients first, so the client in front, once minimized, doesn't hand focus to one of them
+			List<IntPtr> prewarmed = this.PrewarmBeforeMinimizeAll();
+			foreach (IntPtr handle in prewarmed)
+			{
+				this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, false);
+			}
 			foreach (var x in _thumbnailViews.Reverse())
 			{
+				if (prewarmed.Contains(x.Key))
+				{
+					continue;
+				}
 				this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
 			}
+			this.PrewarmAfterMinimizeAll();
 		}
 		public void ToggleHideAllPreviews()
 		{
@@ -1068,10 +1088,21 @@ private async void UpdateThumbnailsList()
 			}
 			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
 
+            // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
+            var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
+            bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
+
 #if LINUX
    			    this._windowManager.ActivateWindow(foregroundClientHandle, foregroundClientTitle, true);
 #else
 			this._windowManager.ActivateWindow(foregroundClientHandle, this._configuration.EffectiveWindowsAnimationStyle, true);
+#endif
+
+#if !LINUX
+            if (reminimizePending && !this._windowManager.LastActivateRestored)
+            {
+                this.RestoreAfterPendingReminimize(foregroundClientHandle, foregroundClientTitle, prewarmSwitch.Via);
+            }
 #endif
 
             // The client being left is the next one in the cycle from the new client: kept restored (see UpdatePrewarm)
@@ -1098,7 +1129,7 @@ private async void UpdateThumbnailsList()
 			this._stackPendingSinks.Add(this._activeClient.Handle);
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
 
-			this.PrewarmAfterSwitch(left, keepLeft);
+			this.PrewarmAfterSwitch(left, keepLeft, prewarmSwitch);
 			this.UpdatePriorityBoost();
         }
 
@@ -1227,25 +1258,30 @@ private async void UpdateThumbnailsList()
             this._configuration.UnminimizeNextInCycle && this._configuration.MinimizeInactiveClients;
 #endif
 
+        // The prewarm is on, or still has something to finish (a client up because of it, a minimize it posted)
+        private bool PrewarmActive => this.PrewarmEnabled || !this._prewarm.IsEmpty || (this._prewarmReminimizes.Count > 0);
+
         // Unminimize next in cycle (UnminimizeNextInCycle, with MinimizeInactiveClients), on the stack timer. A switch to a
         // minimized client pays EVE's first frame after the restore (about half a second, with the client's message queue
         // blocked), and the stack order (KeepStackOrder, UncoverAtKey) can't help a minimized client. So once a switch has
-        // settled (PREWARM_SETTLE_MS, with the new client in front), the one client the cycle key will most likely switch
-        // to next (the first cycle-key prediction of PredictNextClients) is restored without activation, directly under
-        // the client in front, if it lands on that client's stack. It takes the stall in the background; at the key it is
-        // only raised, as without minimizing. Minimize inactive clients and lazy minimize leave it alone. A client that
-        // stops being the prediction is minimized again after PREWARM_GRACE_MS, unless it is in front or the prediction
-        // again by then. Nothing while the hotkeys are toggled off, after Minimize all (until the next switch) or while
-        // the refresh-minimized hotkey's clients are up. Window state and z-order only (ShowWindowAsync, SetWindowPos,
-        // the compositor's transitions flag): no activation, no input, nothing inside any client. Every step is logged
-        // to EVE-O-Preview-prewarm.csv.
+        // settled (PREWARM_SETTLE_MS, with the new client in front; after a switch that had to restore the new client,
+        // PrewarmTiming.FIRST_FRAME_MS more for that client's own first frame), the one client the cycle key will most
+        // likely switch to next (the first cycle-key prediction of PredictNextClients) is restored without activation,
+        // directly under the client in front, if it lands on that client's stack. It takes the stall in the background;
+        // at the key it is only raised, as without minimizing. Minimize inactive clients and lazy minimize leave it alone.
+        // A client that stops being the prediction is minimized again after PREWARM_GRACE_MS, unless it is in front or the
+        // prediction again by then. Nothing while the hotkeys are toggled off, after Minimize all or a Ctrl+click on the
+        // client in front (until the next switch) or while the refresh-minimized hotkey's clients are up. Window state and
+        // z-order only (ShowWindowAsync, SetWindowPos, the compositor's transitions flag): no activation, no input, nothing
+        // inside any client. Every step is logged to EVE-O-Preview-prewarm.csv.
         private void UpdatePrewarm()
         {
             this.UpdatePrewarmTransitionHolds();
+            this.ObservePrewarmReminimizes();
 
             if (!this.PrewarmEnabled)
             {
-                if ((this._prewarmed != IntPtr.Zero) || (this._prewarmGrace.Handle != IntPtr.Zero))
+                if (!this._prewarm.IsEmpty)
                 {
                     this.DropPrewarm("setting off", this._configuration.MinimizeInactiveClients);
                 }
@@ -1266,28 +1302,29 @@ private async void UpdateThumbnailsList()
             IThumbnailView next = this.PredictNextCycleClient(this._activeClient);
             string blocked = this._hotkeyHold.IsToggledOff ? "hotkeys off"
                 : this._prewarmAfterMinimizeAll ? "minimize all"
+                : this._prewarmAfterFrontMinimize ? "front minimized"
                 : this._prewarmRefreshRunning ? "refresh"
                 : null;
 
-            // A client in its grace period is the prediction again: prewarmed again as it is (if it got minimized meanwhile,
-            // it is restored like any other, below)
-            if ((next != null) && (next.Id == this._prewarmGrace.Handle) && (blocked == null) && !this._windowManager.IsWindowMinimized(next.Id)
+            // A client in its grace period is the prediction again: prewarmed again as it is, and a client prewarmed
+            // meanwhile goes into the grace period in its place (if it got minimized meanwhile, it is restored like any
+            // other, below)
+            PrewarmEpisode grace = this._prewarm.Grace;
+            if ((next != null) && (grace != null) && (next.Id == grace.Handle) && (blocked == null) && !this._windowManager.IsWindowMinimized(next.Id)
                 && (this.PrewarmBlockReason(next, active) == null))
             {
-                this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
-                if (this._prewarmed != IntPtr.Zero)
-                {
-                    this.ReleasePrewarm("prediction moved", next.Title, now);
-                }
-                this.SetPrewarmed(next, "prediction again", "front=" + this._activeClient.Title, now);
+                this._prewarm.Resume("front=" + this._activeClient.Title,
+                    "prediction moved", "grace_ms=" + ThumbnailManager.PREWARM_GRACE_MS + " next=" + next.Title, now.AddMilliseconds(ThumbnailManager.PREWARM_GRACE_MS), now);
+                next.SetToMinimize(false);
             }
 
             // The prewarmed client is no longer the prediction, or may no longer be prewarmed: into the grace period. Not
             // while it is in front: a switch to it (alt-tab) is noticed by the next thumbnail refresh
-            if ((this._prewarmed != IntPtr.Zero) && (foreground != this._prewarmed))
+            PrewarmEpisode prewarmed = this._prewarm.Prewarmed;
+            if ((prewarmed != null) && (foreground != prewarmed.Handle))
             {
                 string reason = (next == null) ? "no prediction"
-                    : (next.Id != this._prewarmed) ? "prediction moved"
+                    : (next.Id != prewarmed.Handle) ? "prediction moved"
                     : this._hotkeyHold.IsToggledOff ? "hotkeys off"
                     : this.PrewarmBlockReason(next, active);
                 if (reason != null)
@@ -1297,21 +1334,23 @@ private async void UpdateThumbnailsList()
             }
 
             // Grace period over: minimized again (not while it is in front, see above)
-            if ((this._prewarmGrace.Handle != IntPtr.Zero) && (now >= this._prewarmGrace.Due) && (foreground != this._prewarmGrace.Handle))
+            grace = this._prewarm.Grace;
+            if ((grace != null) && (now >= grace.GraceDue) && (foreground != grace.Handle))
             {
-                var grace = this._prewarmGrace;
-                this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
-                this.ReminimizePrewarm(grace.Handle, grace.Title, "grace over", now);
+                this.ReminimizePrewarm(grace, "grace over", now);
             }
 
             // Prewarm, once the switch has settled with the new client in front
-            if ((this._prewarmed != IntPtr.Zero) || (next == null) || (now < this._prewarmNotBefore) || this._isWaitingForMouseRelease
+            if ((this._prewarm.Prewarmed != null) || (next == null) || (now < this._prewarmNotBefore) || this._isWaitingForMouseRelease
                 || (active == IntPtr.Zero) || (foreground != active) || this._windowManager.IsWindowMinimized(active))
             {
                 return;
             }
 
-            string skip = blocked ?? this.PrewarmBlockReason(next, active);
+            // A minimize the prewarm posted to it and not seen carried out yet counts as minimized: it is restored once
+            // that minimize is done, not kept restored now and then minimized under the prewarm
+            string skip = blocked ?? this.PrewarmBlockReason(next, active)
+                ?? (this._prewarmReminimizes.IsPending(next.Id, now) ? "reminimize pending" : null);
             if (skip != null)
             {
                 if (this._prewarmSkipsLogged.Add(next.Id.ToString("X") + "|" + skip))
@@ -1321,7 +1360,16 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
+            // Still in its grace period here means it got minimized meanwhile (by the user or another program)
+            grace = this._prewarm.Grace;
+            if ((grace != null) && (grace.Handle == next.Id))
+            {
+                this._prewarm.End(grace, false, "minimized", "reminimized=0", now);
+            }
+
             string detail = "since_switch_ms=" + (int)(now - this._prewarmSwitchAt).TotalMilliseconds + " settle_ms=" + ThumbnailManager.PREWARM_SETTLE_MS
+                + " front_was_minimized=" + (this._prewarmFrontWasMinimized ? "1" : "0")
+                + " first_frame_ms=" + PrewarmTiming.FirstFrameAllowanceMs(this._prewarmFrontWasMinimized)
                 + " front=" + this._activeClient.Title;
             if (this._windowManager.IsWindowMinimized(next.Id))
             {
@@ -1329,12 +1377,12 @@ private async void UpdateThumbnailsList()
                 this.HoldPrewarmTransitions(next.Id, next.Title, false, now);
                 this._windowManager.ShowWindowNoActivate(next.Id);
                 this._windowManager.PlaceBelowNoActivate(next.Id, active);
-                this.SetPrewarmed(next, "restored", detail, now);
+                this.SetPrewarmed(next, true, detail, now);
             }
             else
             {
                 // Not minimized (yet): only kept from being minimized
-                this.SetPrewarmed(next, "kept restored", detail, now);
+                this.SetPrewarmed(next, false, detail, now);
             }
         }
 
@@ -1367,8 +1415,9 @@ private async void UpdateThumbnailsList()
             {
                 return "declined";
             }
-            // Only on the stack of the client in front, where it is covered: its restored rectangle has to overlap that
-            // client by the stack rule (WindowManager.Overlaps)
+            // Only on the stack of the client in front: its restored rectangle has to overlap that client by the stack
+            // rule (WindowManager.Overlaps: 16 px each way and 10% of the smaller window), so a client that overlaps it only
+            // in part is restored too, and shows where it sticks out
             if (!this._windowManager.OverlapsWhenRestored(view.Id, front))
             {
                 return "other stack";
@@ -1376,49 +1425,57 @@ private async void UpdateThumbnailsList()
             return null;
         }
 
-        private void SetPrewarmed(IThumbnailView view, string reason, string detail, DateTime now)
+        // restored: the prewarm posted the restore; otherwise the client was not minimized and is only kept restored
+        private void SetPrewarmed(IThumbnailView view, bool restored, string detail, DateTime now)
         {
-            if (this._prewarmGrace.Handle == view.Id)
-            {
-                this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
-            }
-            this._prewarmed = view.Id;
-            this._prewarmedTitle = view.Title;
-            this._prewarmedAt = now;
-            this._prewarmedSeenRestored = !this._windowManager.IsWindowMinimized(view.Id);
+            this._prewarm.Begin(view.Id, view.Title, restored, !this._windowManager.IsWindowMinimized(view.Id), detail, now);
             view.SetToMinimize(false);
-            this.WritePrewarmLog(view.Title, "prewarm", reason, detail);
         }
 
-        // The prewarmed client closed, or got minimized by someone else (Ctrl+click on its thumbnail, Windows, another
-        // program): no longer prewarmed, and not prewarmed again until the next switch
+        // The prewarmed client closed, got minimized by someone else (Ctrl+click on its thumbnail, Windows, another
+        // program) or its restore was never seen carried out: no longer prewarmed, and not prewarmed again until the next
+        // switch
         private void CheckPrewarmedWindow(DateTime now)
         {
-            if (this._prewarmed == IntPtr.Zero)
+            // The one in its grace period too, for the transitions hold of its minimize (see PostPrewarmMinimize)
+            PrewarmEpisode grace = this._prewarm.Grace;
+            if ((grace != null) && this._thumbnailViews.ContainsKey(grace.Handle) && !this._windowManager.IsWindowMinimized(grace.Handle))
+            {
+                grace.SeenRestored = true;
+            }
+
+            PrewarmEpisode prewarmed = this._prewarm.Prewarmed;
+            if (prewarmed == null)
             {
                 return;
             }
 
-            if (!this._thumbnailViews.ContainsKey(this._prewarmed))
+            if (!this._thumbnailViews.TryGetValue(prewarmed.Handle, out IThumbnailView view))
             {
-                this._prewarmed = IntPtr.Zero;
-                this.WritePrewarmLog(this._prewarmedTitle, "wasted", "closed", "since_prewarm_ms=" + (int)(now - this._prewarmedAt).TotalMilliseconds);
+                this._prewarm.End(prewarmed, false, "closed", "reminimized=0", now);
                 return;
             }
 
-            if (!this._windowManager.IsWindowMinimized(this._prewarmed))
+            if (!this._windowManager.IsWindowMinimized(prewarmed.Handle))
             {
-                this._prewarmedSeenRestored = true;
+                prewarmed.SeenRestored = true;
                 return;
             }
 
-            // Minimized while the restore is still on its way is expected, for a while
-            if (this._prewarmedSeenRestored || ((now - this._prewarmedAt).TotalMilliseconds >= ThumbnailManager.PREWARM_TRANSITION_TIMEOUT_MS))
+            if (prewarmed.SeenRestored)
             {
-                this._prewarmDeclined = this._prewarmed;
-                this._prewarmed = IntPtr.Zero;
-                this.WritePrewarmLog(this._prewarmedTitle, "wasted", this._prewarmedSeenRestored ? "minimized" : "not restored",
-                    "since_prewarm_ms=" + (int)(now - this._prewarmedAt).TotalMilliseconds);
+                this._prewarmDeclined = prewarmed.Handle;
+                this._prewarm.End(prewarmed, false, "minimized", "reminimized=0", now);
+                return;
+            }
+
+            // Minimized while the restore is still on its way is expected, for a while. After that the client may be hung
+            // with the restore still queued: a minimize is queued behind it, so it doesn't come up untracked later
+            if ((now - prewarmed.At).TotalMilliseconds >= ThumbnailManager.PREWARM_TRANSITION_TIMEOUT_MS)
+            {
+                this._prewarmDeclined = prewarmed.Handle;
+                bool posted = this.PostPrewarmMinimize(view, true, now, out bool wasMinimized);
+                this._prewarm.End(prewarmed, false, "not restored", ThumbnailManager.ReminimizeDetail(posted, wasMinimized), now);
             }
         }
 
@@ -1426,39 +1483,55 @@ private async void UpdateThumbnailsList()
         // in its grace period at a time: one there already is minimized now
         private void ReleasePrewarm(string reason, string nextTitle, DateTime now)
         {
-            IntPtr handle = this._prewarmed;
-            string title = this._prewarmedTitle;
-            this._prewarmed = IntPtr.Zero;
-
-            if (this._prewarmGrace.Handle != IntPtr.Zero)
+            if (this._prewarm.Grace != null)
             {
-                var grace = this._prewarmGrace;
-                this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
-                this.ReminimizePrewarm(grace.Handle, grace.Title, "replaced", now);
+                this.ReminimizePrewarm(this._prewarm.Grace, "replaced", now);
             }
 
-            this._prewarmGrace = (handle, title, now.AddMilliseconds(ThumbnailManager.PREWARM_GRACE_MS));
-            this.WritePrewarmLog(title, "wasted", reason, "since_prewarm_ms=" + (int)(now - this._prewarmedAt).TotalMilliseconds
-                + " grace_ms=" + ThumbnailManager.PREWARM_GRACE_MS + " next=" + (nextTitle ?? ""));
+            this._prewarm.Release(reason, "grace_ms=" + ThumbnailManager.PREWARM_GRACE_MS + " next=" + (nextTitle ?? ""),
+                now.AddMilliseconds(ThumbnailManager.PREWARM_GRACE_MS), now);
         }
 
-        // Minimizes a client the prewarm restored or kept restored, without activation; not the client in front, and only
-        // while minimize inactive clients is on (never a priority client)
-        private void ReminimizePrewarm(IntPtr handle, string title, string reason, DateTime now)
+        // Minimizes a client the prewarm restored or kept restored, and ends its episode (wasted, for this reason). true
+        // if a minimize was posted
+        private bool ReminimizePrewarm(PrewarmEpisode episode, string reason, DateTime now)
         {
-            if (!this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) || (handle == this._prewarmed)
-                || (handle == this._activeClient.Handle) || (handle == this._windowManager.GetForegroundWindowHandle())
-                || !this._configuration.MinimizeInactiveClients || this._configuration.IsPriorityClient(view.Title))
+            if (!this._thumbnailViews.TryGetValue(episode.Handle, out IThumbnailView view))
             {
-                return;
+                this._prewarm.End(episode, false, "closed", "reminimized=0", now);
+                return false;
             }
 
-            bool wasMinimized = this._windowManager.IsWindowMinimized(handle);
-            this.HoldPrewarmTransitions(handle, view.Title, true, now);
+            bool posted = this.PostPrewarmMinimize(view, !episode.SeenRestored, now, out bool wasMinimized);
+            this._prewarm.End(episode, false, reason, ThumbnailManager.ReminimizeDetail(posted, wasMinimized), now);
+            return posted;
+        }
+
+        // Posts a minimize without activation to a client the prewarm restored or kept restored; not to the client in
+        // front, and only while minimize inactive clients is on (never a priority client). restorePending: the prewarm's
+        // restore of it has not been seen carried out. true if posted
+        private bool PostPrewarmMinimize(IThumbnailView view, bool restorePending, DateTime now, out bool wasMinimized)
+        {
+            wasMinimized = false;
+            IntPtr handle = view.Id;
+            if ((handle == this._activeClient.Handle) || (handle == this._windowManager.GetForegroundWindowHandle())
+                || !this._configuration.MinimizeInactiveClients || this._configuration.IsPriorityClient(view.Title))
+            {
+                return false;
+            }
+
+            wasMinimized = this._windowManager.IsWindowMinimized(handle);
+            this.HoldPrewarmTransitions(handle, view.Title, true, now, restorePending);
             // ShowWindowAsync(SW_SHOWMINNOACTIVE) only: the window's own transitions flag covers it (the style's, or the
             // hold above), and the system-wide animation setting is left alone
             this._windowManager.MinimizeWindowNoActivate(handle, AnimationStyle.NoAnimationEve);
-            this.WritePrewarmLog(view.Title, "reminimize", reason, "grace_ms=" + ThumbnailManager.PREWARM_GRACE_MS + " was_minimized=" + (wasMinimized ? "1" : "0"));
+            this._prewarmReminimizes.Posted(handle, now);
+            return true;
+        }
+
+        private static string ReminimizeDetail(bool posted, bool wasMinimized)
+        {
+            return "reminimized=" + (posted ? "1" : "0") + (posted ? " was_minimized=" + (wasMinimized ? "1" : "0") : "");
         }
 
         // The setting went off: the prewarmed client and the one in its grace period are minimized again now (or only
@@ -1466,24 +1539,20 @@ private async void UpdateThumbnailsList()
         private void DropPrewarm(string reason, bool reminimize)
         {
             DateTime now = DateTime.UtcNow;
-            if (this._prewarmed != IntPtr.Zero)
+            foreach (PrewarmEpisode episode in new[] { this._prewarm.Prewarmed, this._prewarm.Grace })
             {
-                IntPtr handle = this._prewarmed;
-                this._prewarmed = IntPtr.Zero;
-                this.WritePrewarmLog(this._prewarmedTitle, "wasted", reason, "since_prewarm_ms=" + (int)(now - this._prewarmedAt).TotalMilliseconds);
-                if (reminimize)
+                if (episode == null)
                 {
-                    this.ReminimizePrewarm(handle, this._prewarmedTitle, reason, now);
+                    continue;
                 }
-            }
 
-            if (this._prewarmGrace.Handle != IntPtr.Zero)
-            {
-                var grace = this._prewarmGrace;
-                this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
                 if (reminimize)
                 {
-                    this.ReminimizePrewarm(grace.Handle, grace.Title, reason, now);
+                    this.ReminimizePrewarm(episode, reason, now);
+                }
+                else
+                {
+                    this._prewarm.End(episode, false, reason, "reminimized=0", now);
                 }
             }
         }
@@ -1491,7 +1560,7 @@ private async void UpdateThumbnailsList()
         // Is the client prewarmed, or in its grace period (minimize inactive clients and lazy minimize leave it alone)
         private bool IsKeptByPrewarm(IntPtr handle)
         {
-            return (handle != IntPtr.Zero) && ((handle == this._prewarmed) || (handle == this._prewarmGrace.Handle));
+            return this._prewarm.Find(handle) != null;
         }
 
         // At a switch, before the client being left is minimized: is it the client the cycle key will most likely switch
@@ -1506,7 +1575,8 @@ private async void UpdateThumbnailsList()
 
             IntPtr left = this._activeClient.Handle;
             if ((left == IntPtr.Zero) || (left == newClient.Handle) || !this._thumbnailViews.TryGetValue(left, out IThumbnailView view)
-                || this._hotkeyHold.IsToggledOff || this._prewarmRefreshRunning || this._windowManager.IsWindowMinimized(left))
+                || this._hotkeyHold.IsToggledOff || this._prewarmRefreshRunning || this._windowManager.IsWindowMinimized(left)
+                || this._prewarmReminimizes.IsPending(left, DateTime.UtcNow))
             {
                 return false;
             }
@@ -1515,62 +1585,177 @@ private async void UpdateThumbnailsList()
             return (next != null) && (next.Id == left) && (this.PrewarmBlockReason(view, newClient.Handle) == null);
         }
 
+        // A switch EVE-O starts (a cycle key, or a client's thumbnail or own hotkey): noted before anything restores the
+        // new client, for TakePrewarmSwitchStart
+        private void NotePrewarmSwitchStart(IntPtr handle, string via)
+        {
+            if (!this.PrewarmActive || (handle == IntPtr.Zero) || (handle == this._activeClient.Handle))
+            {
+                return;
+            }
+
+            this._prewarmSwitchStart = (handle, this._windowManager.IsWindowMinimized(handle), via, DateTime.UtcNow);
+        }
+
+        // At a switch, before ActivateWindow: was the new client minimized when the switch began, and how did it start
+        // (key, thumbnail, other). A switch EVE-O didn't start (a click in the window, alt-tab, Windows handing focus
+        // over) is found only after Windows has brought the client up, so it counts as having restored it, unless the
+        // prewarm kept it up or it is a priority client (never minimized by EVE-O). LeftMinimized: such a switch with the
+        // client being left minimized, i.e. the user minimized the client in front and Windows handed focus to the next
+        // window down
+        private (bool WasMinimized, string Via, bool LeftMinimized) TakePrewarmSwitchStart(IntPtr handle, string title)
+        {
+            var start = this._prewarmSwitchStart;
+            this._prewarmSwitchStart = (IntPtr.Zero, false, null, default(DateTime));
+            if (!this.PrewarmActive)
+            {
+                return (false, "", false);
+            }
+
+            DateTime now = DateTime.UtcNow;
+            if ((start.Handle == handle) && ((now - start.At).TotalMilliseconds < ThumbnailManager.PREWARM_SWITCH_START_MS))
+            {
+                return (start.WasMinimized, start.Via, false);
+            }
+
+            bool wasMinimized = this._windowManager.IsWindowMinimized(handle) || (!this.IsKeptByPrewarm(handle) && !this._configuration.IsPriorityClient(title));
+            IntPtr left = this._activeClient.Handle;
+            bool leftMinimized = (left != IntPtr.Zero) && (left != handle) && this._thumbnailViews.ContainsKey(left) && this._windowManager.IsWindowMinimized(left);
+            return (wasMinimized, "other", leftMinimized);
+        }
+
+        // A minimize the prewarm posted to this client, not seen carried out yet
+        private bool IsPrewarmReminimizePending(IntPtr handle)
+        {
+            return (this._prewarmReminimizes.Count > 0) && this._prewarmReminimizes.IsPending(handle, DateTime.UtcNow);
+        }
+
+        // A switch to a client with a minimize from the prewarm still queued: ActivateWindow found it not minimized and
+        // posted no restore, and the minimize would then land on the client in front. A restore queued after that minimize
+        private void RestoreAfterPendingReminimize(IntPtr handle, string title, string via)
+        {
+            this._windowManager.RestoreWindowAsync(handle);
+            this._prewarmReminimizes.Forget(handle);
+            this.WritePrewarmLog(title, "restore", "reminimize pending", "via=" + via);
+        }
+
+        private void ObservePrewarmReminimizes()
+        {
+            if (this._prewarmReminimizes.Count == 0)
+            {
+                return;
+            }
+
+            this._prewarmReminimizes.Observe(handle => !this._thumbnailViews.ContainsKey(handle) || this._windowManager.IsWindowMinimized(handle), DateTime.UtcNow);
+        }
+
         // A switch has happened (the active client is the new one): landed on the prewarmed client, or on the one in its
         // grace period; the client left is kept restored if PrewarmKeepsLeftClient said so. The next prewarm waits for
-        // the switch to settle
-        private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft)
+        // the switch to settle, and for the new client's first frame if the switch had to restore it
+        private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
         {
             DateTime now = DateTime.UtcNow;
             this._prewarmSwitchAt = now;
-            this._prewarmNotBefore = now.AddMilliseconds(ThumbnailManager.PREWARM_SETTLE_MS);
+            this._prewarmFrontWasMinimized = sw.WasMinimized;
+            this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized);
             this._prewarmAfterMinimizeAll = false;
+            this._prewarmAfterFrontMinimize = false;
             this._prewarmDeclined = IntPtr.Zero;
             this._prewarmSkipsLogged.Clear();
 
-            IntPtr active = this._activeClient.Handle;
-            if ((this._prewarmed != IntPtr.Zero) && (this._prewarmed == active))
+            PrewarmEpisode landed = this._prewarm.Find(this._activeClient.Handle);
+            if (landed != null)
             {
-                // restored_seen: the prewarm's restore had been carried out before the switch (0: the key came first)
-                bool seenRestored = this._prewarmedSeenRestored || !this._windowManager.IsWindowMinimized(active);
-                this._prewarmed = IntPtr.Zero;
-                this.WritePrewarmLog(this._prewarmedTitle, "kept", "prewarmed", "since_prewarm_ms=" + (int)(now - this._prewarmedAt).TotalMilliseconds
-                    + " restored_seen=" + (seenRestored ? "1" : "0"));
-            }
-
-            if ((this._prewarmGrace.Handle != IntPtr.Zero) && (this._prewarmGrace.Handle == active))
-            {
-                string title = this._prewarmGrace.Title;
-                this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
-                this.WritePrewarmLog(title, "kept", "grace", "");
+                if (sw.LeftMinimized)
+                {
+                    // Not picked: the user minimized the client in front, and Windows gave focus to the window below
+                    this._prewarm.End(landed, false, "front minimized", "via=" + sw.Via, now);
+                }
+                else
+                {
+                    // restored_seen: the prewarm's restore had been carried out before the switch (0: the key came first)
+                    bool seenRestored = landed.SeenRestored || !sw.WasMinimized;
+                    this._prewarm.End(landed, true, (landed == this._prewarm.Grace) ? "grace" : "prewarmed",
+                        "via=" + sw.Via + " restored_seen=" + (seenRestored ? "1" : "0"), now);
+                }
             }
 
             if (keepLeft && this._thumbnailViews.TryGetValue(left.Handle, out IThumbnailView view))
             {
-                if (this._prewarmed != IntPtr.Zero)
+                if (this._prewarm.Prewarmed != null)
                 {
                     this.ReleasePrewarm("prediction moved", view.Title, now);
                 }
-                this.SetPrewarmed(view, "kept restored", "since_switch_ms=0 left=1 front=" + this._activeClient.Title, now);
+                this.SetPrewarmed(view, false, "since_switch_ms=0 left=1 front=" + this._activeClient.Title, now);
             }
         }
 
-        // Minimize all: minimizes the prewarmed client too, and nothing is prewarmed until the next switch
-        private void PrewarmBeforeMinimizeAll()
+        // Minimize all: nothing is prewarmed until the next switch. The prewarm's clients (still in the ledger, see
+        // PrewarmAfterMinimizeAll) are minimized first; their handles
+        private List<IntPtr> PrewarmBeforeMinimizeAll()
         {
             this._prewarmAfterMinimizeAll = true;
 
+            // A transitions hold waiting for a restore now waits for the minimize (after the restore, if that is still to
+            // come)
             DateTime now = DateTime.UtcNow;
-            if (this._prewarmed != IntPtr.Zero)
-            {
-                this._prewarmed = IntPtr.Zero;
-                this.WritePrewarmLog(this._prewarmedTitle, "wasted", "minimize all", "since_prewarm_ms=" + (int)(now - this._prewarmedAt).TotalMilliseconds);
-            }
-            this._prewarmGrace = (IntPtr.Zero, null, default(DateTime));
-
-            // A transitions hold waiting for a restore now waits for the minimize instead
             foreach (IntPtr handle in this._prewarmTransitionHolds.Keys.ToList())
             {
-                this._prewarmTransitionHolds[handle] = (true, now, null);
+                this._prewarmTransitionHolds[handle] = PrewarmTransitionHold.Next(this._prewarmTransitionHolds[handle], true, this._windowManager.IsWindowMinimized(handle), now);
+            }
+
+            return new[] { this._prewarm.Prewarmed, this._prewarm.Grace }
+                .Where(e => (e != null) && this._thumbnailViews.ContainsKey(e.Handle))
+                .Select(e => e.Handle)
+                .ToList();
+        }
+
+        // After Minimize all's own minimizes: a restore posted by the prewarm and not carried out yet is carried out after
+        // them (a no-op on a window still minimized), and the client would come up again untracked. A minimize queued
+        // behind it covers that; the prewarm's episodes end here
+        private void PrewarmAfterMinimizeAll()
+        {
+            DateTime now = DateTime.UtcNow;
+            foreach (PrewarmEpisode episode in new[] { this._prewarm.Prewarmed, this._prewarm.Grace })
+            {
+                if (episode != null)
+                {
+                    this.ReminimizePrewarm(episode, "minimize all", now);
+                }
+            }
+        }
+
+        // Ctrl+click on the thumbnail of the client in front: the prewarm's clients are minimized again first, so Windows
+        // doesn't hand focus to one of them, and nothing is prewarmed until the next switch. The handles minimized, for the
+        // caller to wait on
+        private List<IntPtr> PrewarmBeforeFrontMinimize(IntPtr handle)
+        {
+            var posted = new List<IntPtr>();
+            if (this._prewarm.IsEmpty || ((handle != this._activeClient.Handle) && (handle != this._windowManager.GetForegroundWindowHandle())))
+            {
+                return posted;
+            }
+
+            this._prewarmAfterFrontMinimize = true;
+            DateTime now = DateTime.UtcNow;
+            foreach (PrewarmEpisode episode in new[] { this._prewarm.Prewarmed, this._prewarm.Grace })
+            {
+                if ((episode != null) && this.ReminimizePrewarm(episode, "front minimized", now))
+                {
+                    posted.Add(episode.Handle);
+                }
+            }
+            return posted;
+        }
+
+        // Until these clients are minimized (or gone), PREWARM_FRONT_MINIMIZE_WAIT_MS at most; a client in its first-frame
+        // stall carries out a minimize only once that is over
+        private async Task WaitUntilMinimized(List<IntPtr> handles)
+        {
+            DateTime until = DateTime.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_FRONT_MINIMIZE_WAIT_MS);
+            while (handles.Any(h => this._thumbnailViews.ContainsKey(h) && !this._windowManager.IsWindowMinimized(h)) && (DateTime.UtcNow < until))
+            {
+                await Task.Delay(ThumbnailManager.PREWARM_FRONT_MINIMIZE_POLL_MS);
             }
         }
 
@@ -1593,14 +1778,17 @@ private async void UpdateThumbnailsList()
 
         // No minimize / restore animation from the prewarm under any style: NoAnimationEve has the flag on every client
         // already; under the other styles the window gets it for this one restore or minimize (see ClientTransitions),
-        // and it is put back once the window has changed state (UpdatePrewarmTransitionHolds). The system-wide setting
-        // (NoAnimationGlobal) is not used here: a restore or minimize posted to a client is carried out by the client's
-        // own thread, later than a temporary system-wide switch would last.
-        private void HoldPrewarmTransitions(IntPtr handle, string title, bool minimize, DateTime now)
+        // and it is put back once the window has changed state (UpdatePrewarmTransitionHolds, PrewarmTransitionHold). The
+        // system-wide setting (NoAnimationGlobal) is not used here: a restore or minimize posted to a client is carried
+        // out by the client's own thread, later than a temporary system-wide switch would last, and the per-window flag
+        // leaves every other window alone.
+        private void HoldPrewarmTransitions(IntPtr handle, string title, bool minimize, DateTime now, bool restorePending = false)
         {
+            bool isMinimized = this._windowManager.IsWindowMinimized(handle);
             if (this._clientTransitions.HoldOff(handle, title))
             {
-                this._prewarmTransitionHolds[handle] = (minimize, now, null);
+                PrewarmTransitionHold? current = this._prewarmTransitionHolds.TryGetValue(handle, out PrewarmTransitionHold hold) ? hold : (PrewarmTransitionHold?)null;
+                this._prewarmTransitionHolds[handle] = PrewarmTransitionHold.Next(current, minimize, isMinimized, now, restorePending);
             }
         }
 
@@ -1614,23 +1802,16 @@ private async void UpdateThumbnailsList()
             DateTime now = DateTime.UtcNow;
             foreach (var entry in this._prewarmTransitionHolds.ToList())
             {
-                var hold = entry.Value;
-                bool done = !this._thumbnailViews.ContainsKey(entry.Key);
-                if (!done)
-                {
-                    if (!hold.Reached.HasValue && (this._windowManager.IsWindowMinimized(entry.Key) == hold.Minimize))
-                    {
-                        hold.Reached = now;
-                        this._prewarmTransitionHolds[entry.Key] = hold;
-                    }
-                    done = (hold.Reached.HasValue && ((now - hold.Reached.Value).TotalMilliseconds >= ThumbnailManager.PREWARM_TRANSITION_HOLD_MS))
-                        || ((now - hold.Since).TotalMilliseconds >= ThumbnailManager.PREWARM_TRANSITION_TIMEOUT_MS);
-                }
-
+                PrewarmTransitionHold hold = entry.Value;
+                bool done = !this._thumbnailViews.ContainsKey(entry.Key) || hold.Step(this._windowManager.IsWindowMinimized(entry.Key), now);
                 if (done)
                 {
                     this._prewarmTransitionHolds.Remove(entry.Key);
                     this._clientTransitions.EndHold(entry.Key);
+                }
+                else
+                {
+                    this._prewarmTransitionHolds[entry.Key] = hold;
                 }
             }
         }
@@ -1639,7 +1820,7 @@ private async void UpdateThumbnailsList()
         // by the prewarm after this step (the prewarmed one and the one in its grace period)
         private void WritePrewarmLog(string client, string action, string reason, string detail)
         {
-            int restored = ((this._prewarmed != IntPtr.Zero) ? 1 : 0) + ((this._prewarmGrace.Handle != IntPtr.Zero) ? 1 : 0);
+            int restored = this._prewarm.Restored;
             PrewarmLog.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), CsvLog.Quote(client), action, reason,
                 CsvLog.Quote("prewarm_restored=" + restored + ((detail.Length > 0) ? " " + detail : ""))));
         }
@@ -1945,6 +2126,7 @@ private async void UpdateThumbnailsList()
 			if (view.Id != this._activeClient.Handle)
 			{
 				this._clientPickLastUse[view.Title] = ++this._keyUses;
+				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
 				var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsPrimaryButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
 				string from = this._activeClient.Title;
@@ -1974,7 +2156,7 @@ private async void UpdateThumbnailsList()
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
-		private void ThumbnailDeactivated(IntPtr id, bool switchOut)
+		private async void ThumbnailDeactivated(IntPtr id, bool switchOut)
 		{
 			System.Diagnostics.Debug.WriteLine($"ThumbnailDeactivated");
 
@@ -1991,6 +2173,18 @@ private async void UpdateThumbnailsList()
                 if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
                 {
                     return;
+                }
+
+                // The client in front: Windows would activate the next window down once it is minimized, which is the
+                // prewarmed client. The prewarm's clients are minimized first (see PrewarmBeforeFrontMinimize)
+                List<IntPtr> reminimized = this.PrewarmBeforeFrontMinimize(view.Id);
+                if (reminimized.Count > 0)
+                {
+                    await this.WaitUntilMinimized(reminimized);
+                    if (!this._thumbnailViews.ContainsKey(view.Id))
+                    {
+                        return;
+                    }
                 }
 
                 this._windowManager.MinimizeWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);

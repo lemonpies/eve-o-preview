@@ -16,6 +16,8 @@ namespace EveOPreview.Services
 #endif
 		// Set when Windows refused the last SetForegroundWindow (foreground lock)
 		bool LastForegroundRefused { get; set; }
+		// Set when the last ActivateWindow on the calling thread posted a restore (the window was minimized); Windows builds
+		bool LastActivateRestored { get; }
 		// Window z-order only (see ThumbnailManager.KeepStackOrder)
 		void RaiseNoActivate(IntPtr handle);
 		void PlaceBelowNoActivate(IntPtr handle, IntPtr insertAfter);
@@ -27,6 +29,7 @@ namespace EveOPreview.Services
 		IntPtr[] GetWindowsAbove(IntPtr handle);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
+		void RestoreWindowAsync(IntPtr handle);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
 		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
 		void MaximizeWindow(IntPtr handle);

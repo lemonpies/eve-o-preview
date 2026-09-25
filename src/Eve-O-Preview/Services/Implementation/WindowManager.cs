@@ -210,7 +210,19 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The restore ActivateWindow posts at a switch (SW_RESTORE), whether or not the window is minimized now: queued
+		// behind whatever is queued for it already
+		public void RestoreWindowAsync(IntPtr handle)
+		{
+			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_RESTORE);
+		}
+
 		public bool LastForegroundRefused { get; set; }
+
+		// Did the last ActivateWindow on this thread post a restore (the window was minimized)
+		[ThreadStatic]
+		private static bool _lastActivateRestored;
+		public bool LastActivateRestored => WindowManager._lastActivateRestored;
 
 		// Window z-order only: nothing below activates a window or sends it input. Moves are ASYNC, so each is carried
 		// out by the moved window's own thread and EVE-O never waits for a busy client.
@@ -410,6 +422,7 @@ namespace EveOPreview.Services.Implementation
 
 			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
 
+			WindowManager._lastActivateRestored = (style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE;
 			if ((style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE)
 			{
 				switch (animation)
