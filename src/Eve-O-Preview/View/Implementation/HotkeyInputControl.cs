@@ -6,9 +6,9 @@ using EveOPreview.UI.Hotkeys;
 namespace EveOPreview.View
 {
     /// <summary>
-    /// A single-line control that captures a keyboard shortcut (modifier(s) + key), or a middle
-    /// or side mouse button (modifier(s) + button) clicked on it, while focused, instead of
-    /// letting the user type free text. It exposes the captured
+    /// A single-line control that captures a keyboard shortcut (modifier(s) + key), a middle
+    /// or side mouse button (modifier(s) + button) clicked on it, or the wheel turned or tilted
+    /// over it, while focused, instead of letting the user type free text. It exposes the captured
     /// combination as a <see cref="Keys"/> value, which round-trips cleanly through
     /// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both use
     /// <see cref="KeysConverter"/> under the hood) — so the GUI is just the *write* side
@@ -24,6 +24,8 @@ namespace EveOPreview.View
         private bool _suppressChangeEvent;
         private bool _capturing;
         private const string MOUSE_REFUSED = "Left and right buttons can't be hotkeys";
+        private const string WHEEL_REFUSED = "Hold Ctrl, Shift or Alt to turn the wheel";
+        private const int WM_MOUSEHWHEEL = 0x020E;
 
         public HotkeyInputControl()
         {
@@ -97,7 +99,7 @@ namespace EveOPreview.View
         protected override void OnLostFocus(EventArgs e)
         {
             this.SetCapturing(false);
-            if (this.Text == MOUSE_REFUSED)
+            if ((this.Text == MOUSE_REFUSED) || (this.Text == WHEEL_REFUSED))
             {
                 this.Text = FormatHotkey(this._hotkey);
             }
@@ -155,6 +157,54 @@ namespace EveOPreview.View
             }
         }
 
+        // The wheel turned up or down needs a modifier (without one it would stop scrolling); a
+        // tilt left or right may be alone. The box doesn't scroll the settings meanwhile.
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if (!this.Focused || e.Delta == 0)
+            {
+                base.OnMouseWheel(e);
+                return;
+            }
+
+            this.HandleWheel(e.Delta > 0 ? HotkeyText.WheelUp : HotkeyText.WheelDown);
+            if (e is HandledMouseEventArgs handled)
+            {
+                handled.Handled = true;
+            }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            // WinForms has no event for the tilt; right is positive. Answering TRUE keeps some
+            // mouse drivers repeating a held tilt.
+            if (m.Msg == WM_MOUSEHWHEEL && this.Focused)
+            {
+                int delta = (short)(((long)m.WParam >> 16) & 0xFFFF);
+                if (delta != 0)
+                {
+                    this.HandleWheel(delta > 0 ? HotkeyText.WheelRight : HotkeyText.WheelLeft);
+                }
+
+                m.Result = (IntPtr)1;
+                return;
+            }
+
+            base.WndProc(ref m);
+        }
+
+        private void HandleWheel(Keys wheel)
+        {
+            Keys hotkey = (Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | wheel;
+            if (HotkeyText.RefusalReason(hotkey) != null)
+            {
+                this.Text = WHEEL_REFUSED;
+                return;
+            }
+
+            this.Hotkey = hotkey;
+        }
+
         private void HandleKey(Keys keyData)
         {
             Keys keyCode = keyData & Keys.KeyCode;     // the "real" key
@@ -185,12 +235,12 @@ namespace EveOPreview.View
         {
             if (keys == Keys.None)
             {
-                return "(click, press a key or middle/side button — Backspace clears)";
+                return "(click, then a key, mouse button or wheel — Backspace clears)";
             }
 
-            // KeysConverter yields exactly the text the config stores, so what the user sees
-            // here matches what gets written to disk.
-            return new KeysConverter().ConvertToInvariantString(keys);
+            // The same text the config stores (KeysConverter's, plus the wheel, see HotkeyText),
+            // so what the user sees here matches what gets written to disk.
+            return HotkeyText.Format(keys);
         }
     }
 }

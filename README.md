@@ -210,12 +210,13 @@ The following hotkey is described as `modifier+key` where `modifier` can be **Co
 
 #### Mouse buttons as hotkeys
 
-Every EVE-O Preview hotkey (a client's own hotkey, the cycle group keys, minimize all, refresh minimized, toggle previews, toggle hotkeys) can also be a mouse button:
+Every EVE-O Preview hotkey (a client's own hotkey, the cycle group keys, minimize all, refresh minimized, toggle previews, toggle hotkeys) can also be a mouse button or the wheel:
 
 * **Which buttons:** the middle button (**MButton**) and the two side buttons (**XButton1**, usually "back", and **XButton2**, usually "forward"), alone or with **Ctrl**, **Shift** and **Alt**, f.e. `"XButton1"`, `"Ctrl+XButton2"` or `"Shift+Alt+MButton"`. As with keys, the modifiers must match exactly: `"XButton1"` doesn't fire while Ctrl, Shift, Alt or the Windows key is held.
-* **Left and right** can't be hotkeys. The settings refuse them, and a profile entry `"LButton"` or `"RButton"` is ignored (noted in `EVE-O-Preview-mouse-hotkeys.csv` next to the exe).
-* **In the settings:** click the hotkey box, then click it with the middle or side button, holding the modifiers you want. A button that is already a hotkey can be recorded again this way: while the box has the focus, mouse hotkeys are paused.
-* **The button is taken:** like a key, a button that fires a hotkey doesn't reach the window in front (neither its press nor its release). Any other button, and every button while the hotkeys are off (see _Turning hotkeys off_), goes on untouched, so "back" keeps working in your browser outside EVE.
+* **The wheel:** tilted left or right (**WheelLeft**, **WheelRight**, on mice with a tilting wheel), alone or with modifiers, and turned up or down with at least one of **Ctrl**, **Shift** and **Alt** (**Ctrl+WheelUp**, **Alt+WheelDown**; without a modifier the wheel stays for scrolling and EVE's camera zoom). A hotkey fires once per notch, and a tilt held down repeats like a key held down.
+* **Left and right** can't be hotkeys. The settings refuse them, and a profile entry `"LButton"` or `"RButton"` (or `"WheelUp"`/`"WheelDown"` without a modifier) is ignored (noted in `EVE-O-Preview-mouse-hotkeys.csv` next to the exe).
+* **In the settings:** click the hotkey box, then click it with the middle or side button, or turn or tilt the wheel over it, holding the modifiers you want. A button that is already a hotkey can be recorded again this way: while the box has the focus, mouse hotkeys are paused.
+* **The button is taken:** like a key, a button that fires a hotkey doesn't reach the window in front (neither its press nor its release), and neither does the wheel in a direction that is a hotkey. Any other button, and every button while the hotkeys are off (see _Turning hotkeys off_), goes on untouched, so "back" keeps working in your browser outside EVE.
 * **How:** EVE-O Preview watches the mouse with a low-level mouse hook in its own process, installed only while a mouse button is a hotkey. It sends no input and puts nothing into EVE.
 
 **More side buttons (mice with 3 to 12 or more):** Windows itself reports only the middle button and two side buttons, to every program. Further buttons are seen only by the mouse vendor's software, so the way that works for every vendor is to have that software turn each button into a key press, and set that key as the EVE-O Preview hotkey:

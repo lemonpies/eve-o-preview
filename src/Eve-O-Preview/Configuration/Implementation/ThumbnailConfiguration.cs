@@ -567,7 +567,7 @@ namespace EveOPreview.Configuration.Implementation
 
         public void SetClientHotkey(string currentClient, Keys hotkey)
         {
-            this.ClientHotkey[currentClient] = _hotkeyConverter.ConvertToInvariantString(hotkey);
+            this.ClientHotkey[currentClient] = HotkeyText.Format(hotkey);
         }
 
         public Keys StringToKey(string hotkey)
@@ -577,7 +577,7 @@ namespace EveOPreview.Configuration.Implementation
 
         public string KeyToString(Keys hotkey)
         {
-            return _hotkeyConverter.ConvertToInvariantString(hotkey);
+            return HotkeyText.Format(hotkey);
         }
 
         // Exception-safe + case-tolerant hotkey parsing (issue #15).
@@ -585,14 +585,20 @@ namespace EveOPreview.Configuration.Implementation
         // "f1" or "a") rather than returning null, so the old "!= null" guard was dead code and
         // the exception bubbled up during startup hotkey registration, crashing the app.
         // This never throws: an unparseable entry is recovered if possible, otherwise ignored.
-        // Mouse buttons are hotkey strings like any other ("MButton", "XButton1", "Ctrl+XButton2");
-        // the left and right buttons can't be hotkeys, so "LButton" and "RButton" are refused and logged.
+        // Mouse buttons are hotkey strings like any other ("MButton", "XButton1", "Ctrl+XButton2"),
+        // and so is the wheel ("Ctrl+WheelUp", "WheelLeft", see HotkeyText). What can't be a hotkey
+        // ("LButton", "RButton", "WheelUp" without a modifier) is refused and logged.
         private static Keys ParseHotkey(string hotkey)
         {
-            Keys keys = ParseHotkeyText(hotkey);
-            if (MouseHotkeyHook.IsUnbindableButton(keys & Keys.KeyCode))
+            if (!HotkeyText.TryParseWheel(hotkey, ParseHotkeyText, out Keys keys))
             {
-                RefuseHotkey(hotkey);
+                keys = ParseHotkeyText(hotkey);
+            }
+
+            string refusal = HotkeyText.RefusalReason(keys);
+            if (refusal != null)
+            {
+                RefuseHotkey(hotkey, refusal);
                 return Keys.None;
             }
 
@@ -626,7 +632,7 @@ namespace EveOPreview.Configuration.Implementation
         // The same entry is parsed again at every hotkey refresh; it is logged once.
         private static readonly HashSet<string> _refusedHotkeys = new HashSet<string>();
 
-        private static void RefuseHotkey(string hotkey)
+        private static void RefuseHotkey(string hotkey, string reason)
         {
             lock (_refusedHotkeys)
             {
@@ -636,7 +642,7 @@ namespace EveOPreview.Configuration.Implementation
                 }
             }
 
-            MouseHotkeyHook.Note("refused", "profile hotkey '" + hotkey + "' ignored: the left and right mouse buttons can't be hotkeys (use MButton, XButton1 or XButton2)");
+            MouseHotkeyHook.Note("refused", "profile hotkey '" + hotkey + "' ignored: " + reason);
         }
 
         private static bool TryConvert(string hotkey, out Keys keys)

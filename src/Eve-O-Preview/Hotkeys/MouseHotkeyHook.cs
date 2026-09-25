@@ -8,15 +8,17 @@ using System.Windows.Threading;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	// Hotkeys on the middle button and the side buttons (X1, X2), alone or with Ctrl, Shift or Alt. RegisterHotKey takes
-	// keys only, so a HotkeyHandler for a mouse button registers here instead. One low-level mouse hook (WH_MOUSE_LL) in
-	// EVE-O's own process sees the buttons; it is installed only while a mouse hotkey is registered, on a thread of its
-	// own with its own message loop, so a busy UI thread never delays anyone's mouse (Windows drops a low-level hook that
-	// keeps it waiting). The hook only decides and posts: a button that fires a hotkey is swallowed (down and up, see
-	// MouseButtonGate) and the hotkey acts on the UI thread; any other button, and every button while its hotkey is held
-	// back (see HotkeyHold) or the settings GUI records one, goes on untouched. Left and right are never bound (see
-	// MouseReleaseGate, which reads them). Events injected by other programs count like physical ones, as they do for
-	// RegisterHotKey. Nothing is sent to any window and nothing inside any client is touched
+	// Hotkeys on the middle button and the side buttons (X1, X2), alone or with Ctrl, Shift or Alt, and on the wheel:
+	// turned up or down with Ctrl, Shift or Alt, or tilted left or right with or without them (see HotkeyText).
+	// RegisterHotKey takes keys only, so a HotkeyHandler for these registers here instead. One low-level mouse hook
+	// (WH_MOUSE_LL) in EVE-O's own process sees them; it is installed only while a mouse hotkey is registered, on a thread
+	// of its own with its own message loop, so a busy UI thread never delays anyone's mouse (Windows drops a low-level
+	// hook that keeps it waiting). The hook only decides and posts: a button that fires a hotkey is swallowed (down and
+	// up, see MouseButtonGate), as is every wheel event in a bound direction, and the hotkey acts on the UI thread; any
+	// other button or wheel event, and every one while its hotkey is held back (see HotkeyHold) or the settings GUI
+	// records one, goes on untouched. Left and right are never bound (see MouseReleaseGate, which reads them). Events
+	// injected by other programs count like physical ones, as they do for RegisterHotKey. Nothing is sent to any window
+	// and nothing inside any client is touched
 	static class MouseHotkeyHook
 	{
 		private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
@@ -71,6 +73,8 @@ namespace EveOPreview.UI.Hotkeys
 		private const int WM_MBUTTONUP = 0x0208;
 		private const int WM_XBUTTONDOWN = 0x020B;
 		private const int WM_XBUTTONUP = 0x020C;
+		private const int WM_MOUSEWHEEL = 0x020A;
+		private const int WM_MOUSEHWHEEL = 0x020E;
 		private const uint WM_TIMER = 0x0113;
 		private const uint WM_CHECK_STOP = 0x8000 + 1; // WM_APP + 1
 		private const uint PM_NOREMOVE = 0;
@@ -107,18 +111,6 @@ namespace EveOPreview.UI.Hotkeys
 		private static bool _wantRunning;
 		private static Thread _thread;
 		private static uint _threadId;
-
-		// A button that can be bound: middle, X1 or X2
-		public static bool IsBindableButton(Keys keyCode)
-		{
-			return (keyCode == Keys.MButton) || (keyCode == Keys.XButton1) || (keyCode == Keys.XButton2);
-		}
-
-		// Left and right can't be bound: taking them would break every click
-		public static bool IsUnbindableButton(Keys keyCode)
-		{
-			return (keyCode == Keys.LButton) || (keyCode == Keys.RButton);
-		}
 
 		// Another registered handler has this button and these modifiers (RegisterHotKey refuses such a second one too)
 		public static bool IsTaken(Keys hotkey)
@@ -291,6 +283,26 @@ namespace EveOPreview.UI.Hotkeys
 				try
 				{
 					int message = (int)wParam;
+					if ((message == MouseHotkeyHook.WM_MOUSEWHEEL) || (message == MouseHotkeyHook.WM_MOUSEHWHEEL))
+					{
+						// Up and right are positive
+						int delta = (short)((Marshal.ReadInt32(lParam, MouseHotkeyHook.MSLLHOOKSTRUCT_MOUSEDATA) >> 16) & 0xFFFF);
+						Keys wheel = (message == MouseHotkeyHook.WM_MOUSEWHEEL)
+							? ((delta > 0) ? HotkeyText.WheelUp : HotkeyText.WheelDown)
+							: ((delta > 0) ? HotkeyText.WheelRight : HotkeyText.WheelLeft);
+						object target = MouseHotkeyHook._gate.Wheel(wheel, Math.Abs(delta), MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
+							MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0, Environment.TickCount64, out bool swallow);
+						if (target is HotkeyHandler wheelHandler)
+						{
+							MouseHotkeyHook._dispatcher.BeginInvoke(new Action(wheelHandler.OnMouseButtonPressed));
+						}
+
+						if (swallow)
+						{
+							return (IntPtr)1;
+						}
+					}
+
 					Keys button = Keys.None;
 					if ((message == MouseHotkeyHook.WM_MBUTTONDOWN) || (message == MouseHotkeyHook.WM_MBUTTONUP))
 					{
@@ -306,7 +318,7 @@ namespace EveOPreview.UI.Hotkeys
 					{
 						if ((message == MouseHotkeyHook.WM_MBUTTONDOWN) || (message == MouseHotkeyHook.WM_XBUTTONDOWN))
 						{
-							object target = MouseHotkeyHook._gate.Down(button, MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_LWIN) || MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_RWIN),
+							object target = MouseHotkeyHook._gate.Down(button, MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
 								MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0);
 							if (target is HotkeyHandler handler)
 							{
@@ -334,6 +346,11 @@ namespace EveOPreview.UI.Hotkeys
 			return (MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_CONTROL) ? Keys.Control : Keys.None)
 				| (MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_SHIFT) ? Keys.Shift : Keys.None)
 				| (MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_MENU) ? Keys.Alt : Keys.None);
+		}
+
+		private static bool IsWinDown()
+		{
+			return MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_LWIN) || MouseHotkeyHook.IsDown(MouseHotkeyHook.VK_RWIN);
 		}
 
 		private static bool IsDown(int vKey)

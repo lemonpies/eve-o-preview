@@ -21,17 +21,28 @@ namespace EveOPreview.UI.Hotkeys
 		public bool Active { get; }
 	}
 
-	// Decides for each middle and side button event whether EVE-O takes it. A down that fires a binding is swallowed,
-	// and so is that button's next up; a down that went through has its up go through as well, whatever changed in
-	// between (bindings, the hold, the GUI capturing). So no program ever sees a button go down and never come up.
-	// Only the hook thread calls Down and Up; the bindings are an array the UI thread swaps as a whole. No Windows calls,
-	// so the bookkeeping can be checked on its own
+	// Decides for each middle and side button event, and each turn or tilt of the wheel, whether EVE-O takes it. A down
+	// that fires a binding is swallowed, and so is that button's next up; a down that went through has its up go through
+	// as well, whatever changed in between (bindings, the hold, the GUI capturing). So no program ever sees a button go
+	// down and never come up. Only the hook thread calls Down, Up and Wheel; the bindings are an array the UI thread swaps
+	// as a whole. No Windows calls, so the bookkeeping can be checked on its own
 	sealed class MouseButtonGate
 	{
 		private enum State { Up, PassedDown, SwallowedDown }
 
+		// One notch of the wheel (WHEEL_DELTA); fine-grained wheels send parts of it
+		public const int NOTCH = 120;
+		// A part of a notch older than this is forgotten
+		public const long NOTCH_GAP_MS = 1000;
+
 		// Middle, X1, X2
 		private readonly State[] _states = new State[3];
+
+		// The wheel bound as a hotkey: how much of a notch has come in that direction with these modifiers
+		private Keys _wheel;
+		private Keys _wheelModifiers;
+		private int _wheelTurned;
+		private long _wheelAtMs;
 
 		// The button's down: the target of the binding it fires, or null to let it through. Modifiers must match the
 		// binding exactly (Ctrl, Shift, Alt), as with RegisterHotKey; with a Win key down no binding matches, as Keys
@@ -69,6 +80,38 @@ namespace EveOPreview.UI.Hotkeys
 			bool swallow = this._states[index] == State.SwallowedDown;
 			this._states[index] = State.Up;
 			return swallow;
+		}
+
+		// A turn of the wheel (WheelUp or WheelDown) or a tilt (WheelLeft or WheelRight), delta its size (positive; a notch
+		// is NOTCH): the target of the binding it fires, or null. Every event of a bound wheel direction is swallowed
+		// (swallow), also the parts of a notch; a hotkey fires once per notch, at most once per event. A tilt held down
+		// repeats, as a key held down repeats its hotkey. There is no up to pair, so nothing can be left stuck
+		public object Wheel(Keys wheel, int delta, Keys modifiers, bool winDown, MouseBinding[] bindings, bool capturing, long nowMs, out bool swallow)
+		{
+			object target = capturing ? null : MouseButtonGate.Match(wheel, modifiers, winDown, bindings);
+			swallow = target != null;
+			if (target == null)
+			{
+				this._wheelTurned = 0;
+				return null;
+			}
+
+			if ((wheel != this._wheel) || (modifiers != this._wheelModifiers) || (nowMs - this._wheelAtMs > MouseButtonGate.NOTCH_GAP_MS))
+			{
+				this._wheel = wheel;
+				this._wheelModifiers = modifiers;
+				this._wheelTurned = 0;
+			}
+
+			this._wheelAtMs = nowMs;
+			this._wheelTurned += Math.Max(delta, 0);
+			if (this._wheelTurned < MouseButtonGate.NOTCH)
+			{
+				return null;
+			}
+
+			this._wheelTurned %= MouseButtonGate.NOTCH;
+			return target;
 		}
 
 		// A button's down was swallowed and its up hasn't come yet: removing the hook now would let that up through alone

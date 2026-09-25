@@ -52,10 +52,11 @@ namespace EveOPreview.UI.Hotkeys
 		// The mode this hotkey turns on and off; that mode doesn't hold it back (see Hold)
 		public HotkeyDisableMode Toggles { get; set; }
 
-		// A middle or side mouse button, alone or with modifiers: registered with MouseHotkeyHook instead of RegisterHotKey
+		// A middle or side mouse button or the wheel, alone or with modifiers: registered with MouseHotkeyHook instead of
+		// RegisterHotKey
 		private bool IsMouse
 		{
-			get { return MouseHotkeyHook.IsBindableButton(this.KeyCode & Keys.KeyCode); }
+			get { return HotkeyText.IsMouseHotkey(this.KeyCode & Keys.KeyCode); }
 		}
 
 		// For MouseHotkeyHook: registered and not held back
@@ -140,8 +141,9 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
-			// Left and right can't be hotkeys; they are refused when the profile is read already (see ThumbnailConfiguration)
-			if (MouseHotkeyHook.IsUnbindableButton(this.KeyCode & Keys.KeyCode))
+			// Left and right, and the wheel up or down without a modifier, can't be hotkeys; they are refused when the
+			// profile is read already (see ThumbnailConfiguration)
+			if (HotkeyText.RefusalReason(this.KeyCode) != null)
 			{
 				return false;
 			}
