@@ -106,7 +106,10 @@ namespace EveOPreview.Configuration.Implementation
 			this.RefreshMinimizedClientsHotkeys = new List<string> { "Control+F21" };
 			this.ToggleHideAllPreviewsHotkeys = new List<string> { "Control+F20" };
 			this.ToggleHotkeysHotkeys = new List<string> { "Control+F19" };
-			this.HotkeyDisableMode = HotkeyDisableMode.GlobalDisable;
+			this.ToggleCaretDisableHotkeys = new List<string>();
+			this.ToggleContextualDisableHotkeys = new List<string>();
+			this.CaretDisableAtLaunch = true;
+			this.ContextualDisableAtLaunch = true;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.PriorityClients = new List<string>();
 
@@ -467,10 +470,17 @@ namespace EveOPreview.Configuration.Implementation
 		public List<string> ToggleHideAllPreviewsHotkeys { get; set; }
 		[JsonProperty]
 		public List<string> ToggleHotkeysHotkeys { get; set; }
-		// What turns the hotkeys off (see HotkeyHold), written as names: "GlobalDisable, CaretDisable, ContextualDisable"
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(HotkeyDisableMode.GlobalDisable)]
-		[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
-		public HotkeyDisableMode HotkeyDisableMode { get; set; }
+		// Hotkeys that turn CaretDisable (hotkeys off while typing) and ContextualDisable (hotkeys off outside EVE) off
+		// and on until EVE-O restarts; ToggleHotkeysHotkeys does it for GlobalDisable (see HotkeyHold)
+		[JsonProperty]
+		public List<string> ToggleCaretDisableHotkeys { get; set; }
+		[JsonProperty]
+		public List<string> ToggleContextualDisableHotkeys { get; set; }
+		// Whether CaretDisable and ContextualDisable are on when EVE-O starts
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool CaretDisableAtLaunch { get; set; }
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool ContextualDisableAtLaunch { get; set; }
 		[JsonProperty]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
 		[JsonProperty]

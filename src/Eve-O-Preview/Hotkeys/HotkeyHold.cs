@@ -1,25 +1,29 @@
-using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	// Turns EVE-O's hotkeys off as HotkeyDisableMode says:
-	//  - GlobalDisable: the toggle-hotkeys hotkey turned the other hotkeys off
+	// Turns EVE-O's hotkeys off while one of these modes is in force:
+	//  - GlobalDisable: the toggle-hotkeys hotkey turned the other hotkeys off (off at launch)
 	//  - CaretDisable: a text caret shows in the window in front (a text box has the focus)
 	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself
-	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
-	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
-	// once it may act. The window in front is checked every 25 ms, and again when a hotkey is pressed: a key pressed in
-	// the moment before the check caught up is still taken, but does nothing (EVE-O sends no input, so it can't hand the
-	// key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo); a text box that draws its own
-	// cursor doesn't show one. Only window state is read; nothing inside any client is touched.
+	// CaretDisable and ContextualDisable are checks, on at launch as the profile says; each has a hotkey too, which turns
+	// the check off and on until EVE-O restarts. A mode never holds back its own hotkey, so e.g. ContextualDisable can
+	// be turned off from a browser. RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that
+	// is off is unregistered beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched;
+	// it is registered again once it may act. The window in front is checked every 25 ms, and again when a hotkey is
+	// pressed: a key pressed in the moment before the check caught up is still taken, but does nothing (EVE-O sends no
+	// input, so it can't hand the key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo); a
+	// text box that draws its own cursor doesn't show one. Only window state is read; nothing inside any client is
+	// touched.
 	sealed class HotkeyHold
 	{
 		private const int CHECK_MS = 25;
 		private const uint GUI_CARETBLINKING = 0x1;
+		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
 
 		[StructLayout(LayoutKind.Sequential)]
 		private struct GUITHREADINFO
@@ -41,17 +45,21 @@ namespace EveOPreview.UI.Hotkeys
 		[DllImport("user32.dll")]
 		private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,reason,in_front", "HotkeyLog");
+		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
 		// A client's window title by its process id; null for any other process
 		private readonly Func<int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;
 		private readonly DispatcherTimer _timer;
-		private HotkeyDisableMode _mode;
-		private bool _toggledOff;
-		// Why every hotkey is off: "caret" or "outside"; "" while they aren't
-		private string _reason = "";
-		private bool _allButToggleOff;
+
+		// GlobalDisable, and the checks that are on: the modes that may be in force
+		private HotkeyDisableMode _on;
+		// The launch settings last applied (null before the first)
+		private bool? _caretAtLaunch;
+		private bool? _contextualAtLaunch;
+		// The modes in force
+		private HotkeyDisableMode _held;
+		private HotkeyDisableMode _loggedOn;
 
 		public HotkeyHold(Func<int, string> clientTitle)
 		{
@@ -64,20 +72,28 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler.BeforePressed = this.Update;
 		}
 
-		public HotkeyDisableMode Mode
+		// At launch, and when a launch setting changes, the check follows the setting; its hotkey turns it off and on in
+		// between. Without a toggle-hotkeys hotkey nothing could turn the hotkeys on again, so GlobalDisable ends
+		public void Configure(bool caretAtLaunch, bool contextualAtLaunch, bool hasGlobalToggle)
 		{
-			get => this._mode;
-			set
+			if (caretAtLaunch != this._caretAtLaunch)
 			{
-				this._mode = value;
-				if (!value.HasFlag(HotkeyDisableMode.GlobalDisable))
-				{
-					// No toggle key left to turn them on again
-					this._toggledOff = false;
-				}
-
-				this.Update();
+				this._caretAtLaunch = caretAtLaunch;
+				this.Set(HotkeyDisableMode.CaretDisable, caretAtLaunch);
 			}
+
+			if (contextualAtLaunch != this._contextualAtLaunch)
+			{
+				this._contextualAtLaunch = contextualAtLaunch;
+				this.Set(HotkeyDisableMode.ContextualDisable, contextualAtLaunch);
+			}
+
+			if (!hasGlobalToggle)
+			{
+				this.Set(HotkeyDisableMode.GlobalDisable, false);
+			}
+
+			this.Update();
 		}
 
 		public void Start()
@@ -90,58 +106,70 @@ namespace EveOPreview.UI.Hotkeys
 			this._timer.Stop();
 		}
 
-		// The toggle-hotkeys hotkey
-		public void Toggle()
+		// A mode's own hotkey
+		public void Toggle(HotkeyDisableMode mode)
 		{
-			this._toggledOff = !this._toggledOff;
+			this.Set(mode, !this._on.HasFlag(mode));
 			this.Update();
+		}
+
+		private void Set(HotkeyDisableMode mode, bool on)
+		{
+			this._on = on ? (this._on | mode) : (this._on & ~mode);
 		}
 
 		private void Update()
 		{
-			bool allButToggleOff = this._mode.HasFlag(HotkeyDisableMode.GlobalDisable) && this._toggledOff;
-			string reason = "";
+			HotkeyDisableMode held = this._on & HotkeyDisableMode.GlobalDisable;
 			string inFront = "";
 
-			if ((this._mode & (HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable)) != 0)
+			if ((this._on & HotkeyHold.WINDOW_MODES) != HotkeyDisableMode.None)
 			{
 				IntPtr window = User32NativeMethods.GetForegroundWindow();
 				if (window == IntPtr.Zero)
 				{
 					// A window is losing activation: nothing changes until the next one is in front
-					reason = this._reason;
+					held |= this._held & this._on & HotkeyHold.WINDOW_MODES;
 				}
 				else
 				{
 					uint thread = User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
 					string client = ((int)processId == this._processId) ? "EVE-O" : this._clientTitle((int)processId);
-					GUITHREADINFO info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
 
-					if (this._mode.HasFlag(HotkeyDisableMode.ContextualDisable) && (client == null))
+					if (this._on.HasFlag(HotkeyDisableMode.ContextualDisable) && (client == null))
 					{
-						reason = "outside";
+						held |= HotkeyDisableMode.ContextualDisable;
 					}
-					else if (this._mode.HasFlag(HotkeyDisableMode.CaretDisable) && GetGUIThreadInfo(thread, ref info)
+
+					GUITHREADINFO info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
+					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && GetGUIThreadInfo(thread, ref info)
 						&& ((info.flags & HotkeyHold.GUI_CARETBLINKING) != 0) && (info.hwndCaret != IntPtr.Zero))
 					{
-						reason = "caret";
+						held |= HotkeyDisableMode.CaretDisable;
 					}
 
 					inFront = client ?? "another application";
 				}
 			}
 
-			if ((reason == this._reason) && (allButToggleOff == this._allButToggleOff))
+			if ((held == this._held) && (this._on == this._loggedOn))
 			{
 				return;
 			}
 
-			this._reason = reason;
-			this._allButToggleOff = allButToggleOff;
-			HotkeyHandler.Hold(reason != "", allButToggleOff);
+			if (held != this._held)
+			{
+				this._held = held;
+				HotkeyHandler.Hold(held);
+			}
 
-			string hotkeys = (reason != "") ? "off" : (allButToggleOff ? "toggle key only" : "on");
-			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), hotkeys, (reason != "") ? reason : (allButToggleOff ? "toggled off" : ""),
+			this._loggedOn = this._on;
+			string why = string.Join("+", new[] {
+				held.HasFlag(HotkeyDisableMode.GlobalDisable) ? "toggled off" : null,
+				held.HasFlag(HotkeyDisableMode.CaretDisable) ? "caret" : null,
+				held.HasFlag(HotkeyDisableMode.ContextualDisable) ? "outside" : null }.Where(x => x != null));
+			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), (held != HotkeyDisableMode.None) ? "off" : "on", why,
+				this._on.HasFlag(HotkeyDisableMode.CaretDisable) ? "on" : "off", this._on.HasFlag(HotkeyDisableMode.ContextualDisable) ? "on" : "off",
 				CsvLog.Quote(inFront)));
 		}
 	}

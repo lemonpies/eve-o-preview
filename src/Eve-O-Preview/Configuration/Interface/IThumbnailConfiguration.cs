@@ -106,7 +106,10 @@ namespace EveOPreview.Configuration
 		List<string> RefreshMinimizedClientsHotkeys { get; set; }
 		List<string> ToggleHideAllPreviewsHotkeys { get; set; }
 		List<string> ToggleHotkeysHotkeys { get; set; }
-		HotkeyDisableMode HotkeyDisableMode { get; set; }
+		List<string> ToggleCaretDisableHotkeys { get; set; }
+		List<string> ToggleContextualDisableHotkeys { get; set; }
+		bool CaretDisableAtLaunch { get; set; }
+		bool ContextualDisableAtLaunch { get; set; }
 
 		Point LoginThumbnailLocation { get; set; }
 

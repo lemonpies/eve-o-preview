@@ -61,7 +61,7 @@ namespace EveOPreview.Services
         private IntPtr _hoveredThumbnail;
 		private bool _hideAllPreviews = false;
 
-		// Turns the hotkeys off as HotkeyDisableMode says (see HotkeyHold)
+		// Turns the hotkeys off while GlobalDisable, CaretDisable or ContextualDisable is in force (see HotkeyHold)
 		private readonly HotkeyHold _hotkeyHold;
 
 		private int _refreshCycleCount;
@@ -156,12 +156,12 @@ namespace EveOPreview.Services
 
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
 			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title);
-			this._hotkeyHold.Mode = this._configuration.HotkeyDisableMode;
+			this.ConfigureHotkeyHold();
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-			RegisterToggleHotkeysHotkey(this._configuration.ToggleHotkeysHotkeys?.Select(x => this._configuration.StringToKey(x)));
+			this.RegisterDisableToggleHotkeys();
 
 			this.RegisterConfiguredCycleHotkeys();
 			this._pipeServer = new PipeServer();
@@ -284,10 +284,6 @@ namespace EveOPreview.Services
 			_hideAllPreviews = !_hideAllPreviews;
 			_refreshCycleCount = ThumbnailManager.FORCED_REFRESH_CYCLE_THRESHOLD + 1;
 			RefreshThumbnails();
-		}
-		public void ToggleHotkeys()
-		{
-			this._hotkeyHold.Toggle();
 		}
 		public void RefreshMinimizedClients()
 		{
@@ -557,25 +553,35 @@ namespace EveOPreview.Services
 				this._cycleClientHotkeyHandlers.Add(newHandler);
 			}
 		}
-		public void RegisterToggleHotkeysHotkey(IEnumerable<Keys> keys)
-		{
-			// Only used with GlobalDisable
-			if (!this._configuration.HotkeyDisableMode.HasFlag(HotkeyDisableMode.GlobalDisable))
-			{
-				return;
-			}
 
-			foreach (var hotkey in keys)
+		// Applies the profile to the hotkey hold: the checks on at launch, and whether a toggle-hotkeys hotkey exists
+		private void ConfigureHotkeyHold()
+		{
+			bool hasGlobalToggle = (this._configuration.ToggleHotkeysHotkeys ?? new List<string>()).Any(x => this._configuration.StringToKey(x) != Keys.None);
+			this._hotkeyHold.Configure(this._configuration.CaretDisableAtLaunch, this._configuration.ContextualDisableAtLaunch, hasGlobalToggle);
+		}
+
+		// The hotkeys that turn GlobalDisable, CaretDisable and ContextualDisable on and off (see HotkeyHold)
+		private void RegisterDisableToggleHotkeys()
+		{
+			this.RegisterDisableToggleHotkey(this._configuration.ToggleHotkeysHotkeys, HotkeyDisableMode.GlobalDisable);
+			this.RegisterDisableToggleHotkey(this._configuration.ToggleCaretDisableHotkeys, HotkeyDisableMode.CaretDisable);
+			this.RegisterDisableToggleHotkey(this._configuration.ToggleContextualDisableHotkeys, HotkeyDisableMode.ContextualDisable);
+		}
+
+		private void RegisterDisableToggleHotkey(List<string> keys, HotkeyDisableMode mode)
+		{
+			foreach (Keys hotkey in (keys ?? new List<string>()).Select(x => this._configuration.StringToKey(x)))
 			{
 				if (hotkey == Keys.None)
 				{
-					return;
+					continue;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { IsToggle = true };
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = mode };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
-					this.ToggleHotkeys();
+					this._hotkeyHold.Toggle(mode);
 					e.Handled = true;
 				};
 
@@ -611,9 +617,9 @@ namespace EveOPreview.Services
 			this._cycleClientHotkeyHandlers.Clear();
 			this._cycleKeys.Clear();
 
-			this._hotkeyHold.Mode = this._configuration.HotkeyDisableMode;
+			this.ConfigureHotkeyHold();
 
-			RegisterToggleHotkeysHotkey(this._configuration.ToggleHotkeysHotkeys?.Select(x => this._configuration.StringToKey(x)));
+			this.RegisterDisableToggleHotkeys();
 
 			// Re-register cycle / minimize-all hotkeys; while hotkeys are off they are held back (see HotkeyHold)
 			this.RegisterConfiguredCycleHotkeys();

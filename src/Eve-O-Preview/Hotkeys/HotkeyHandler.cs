@@ -12,8 +12,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		// Every registered handler, also the ones held back (see Hold)
 		private static readonly List<HotkeyHandler> _registered = new List<HotkeyHandler>();
-		private static bool _holdAll;
-		private static bool _holdAllButToggle;
+		private static HotkeyDisableMode _held;
 
 		#region Private fields
 		private readonly int _hotkeyId;
@@ -50,21 +49,20 @@ namespace EveOPreview.UI.Hotkeys
 
 		public Keys KeyCode { get; private set; }
 
-		// The toggle-hotkeys hotkey: not held back when it turned the other hotkeys off (see Hold)
-		public bool IsToggle { get; set; }
+		// The mode this hotkey turns on and off; that mode doesn't hold it back (see Hold)
+		public HotkeyDisableMode Toggles { get; set; }
 
 		public event HandledEventHandler Pressed;
 
 		// Called when a hotkey is pressed, before its action: brings the hold up to date (see HotkeyHold)
 		public static Action BeforePressed { get; set; }
 
-		// Holds the registered hotkeys back, every one or every one but the toggle-hotkeys hotkey, or lets them go again.
-		// A hotkey held back is unregistered with Windows, so its key reaches the window in front untouched; a hotkey
-		// registered meanwhile waits too
-		public static void Hold(bool all, bool allButToggle)
+		// Holds the registered hotkeys back while any of these modes is in force, except each mode's own toggle hotkey,
+		// or lets them go again. A hotkey held back is unregistered with Windows, so its key reaches the window in front
+		// untouched; a hotkey registered meanwhile waits too
+		public static void Hold(HotkeyDisableMode held)
 		{
-			HotkeyHandler._holdAll = all;
-			HotkeyHandler._holdAllButToggle = allButToggle;
+			HotkeyHandler._held = held;
 
 			foreach (HotkeyHandler handler in HotkeyHandler._registered)
 			{
@@ -74,7 +72,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		private bool IsHeldBack()
 		{
-			return HotkeyHandler._holdAll || (HotkeyHandler._holdAllButToggle && !this.IsToggle);
+			return (HotkeyHandler._held & ~this.Toggles) != HotkeyDisableMode.None;
 		}
 
 		private void ApplyHold()

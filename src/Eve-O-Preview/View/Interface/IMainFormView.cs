@@ -89,7 +89,9 @@ namespace EveOPreview.View
 		void SetRefreshAllHotkey(Keys hotkey);
 		void SetToggleHideAllPreviewsHotkey(Keys hotkey);
 		void SetToggleHotkeysHotkey(Keys hotkey);
-		void SetHotkeyDisableMode(HotkeyDisableMode mode);
+		void SetToggleCaretDisableHotkey(Keys hotkey);
+		void SetToggleContextualDisableHotkey(Keys hotkey);
+		void SetDisableAtLaunch(bool caretDisable, bool contextualDisable);
 
 		Action<int> CycleGroupSelected { get; set; }
         Action<string> CycleGroupAddRequested { get; set; }
@@ -102,7 +104,9 @@ namespace EveOPreview.View
 		Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
-		Action<HotkeyDisableMode> HotkeyDisableModeChanged { get; set; }
+		Action<Keys> ToggleCaretDisableHotkeyChanged { get; set; }
+		Action<Keys> ToggleContextualDisableHotkeyChanged { get; set; }
+		Action<bool, bool> DisableAtLaunchChanged { get; set; } // (caretDisable, contextualDisable)
 		Action PushSelectedCycleGroupDetailRequested { get; set; }
 
 		// --- Profiles ---

@@ -285,17 +285,20 @@ In a similar pattern to the per client Hotkey Setup, It is possible to set a key
 
 ### Turning hotkeys off
 
-EVE-O Preview takes the keys of its hotkeys away from every other window. **HotkeyDisableMode** sets when its hotkeys are off, so their keys reach the window in front untouched. It is set on the Hotkeys tab (_hotkeys off_) or in the configuration file. The modes combine:
+EVE-O Preview takes the keys of its hotkeys away from every other window. Three switches turn its hotkeys off, so their keys reach the window in front untouched. Each has its own hotkey, set on the Hotkeys tab or in the configuration file:
 
-* **GlobalDisable** (_toggle key_, the default): the **ToggleHotkeysHotkeys** hotkey (default Control+F19) turns all other hotkeys off and on again. Without this mode the toggle hotkey isn't used.
-* **CaretDisable** (_typing_): all hotkeys are off while a text box with a blinking cursor (the Windows caret) has the focus in the window in front. An application that draws its own text cursor doesn't show a Windows caret, so check that it works where you type (see `EVE-O-Preview-hotkeys.csv` next to the exe).
-* **ContextualDisable** (_outside EVE_): all hotkeys are off unless an EVE client (any previewed application) or EVE-O Preview itself is the window in front. After _Minimize all clients_ they stay off until a client or preview is clicked.
+* **GlobalDisable** (_toggle hotkeys_, **ToggleHotkeysHotkeys**, default Control+F19): off at launch; the hotkey turns all other hotkeys off, and on again.
+* **CaretDisable** (_hotkeys off while typing_, **ToggleCaretDisableHotkeys**): all hotkeys are off while a text box with a blinking cursor (the Windows caret) has the focus in the window in front. An application that draws its own text cursor doesn't show a Windows caret, so check that it works where you type (see `EVE-O-Preview-hotkeys.csv` next to the exe).
+* **ContextualDisable** (_hotkeys off outside EVE_, **ToggleContextualDisableHotkeys**): all hotkeys are off unless an EVE client (any previewed application) or EVE-O Preview itself is the window in front. After _Minimize all clients_ they stay off until a client or preview is clicked.
 
-For example
+CaretDisable and ContextualDisable are on at launch (**CaretDisableAtLaunch**, **ContextualDisableAtLaunch**, default true; _at launch_ on the Hotkeys tab). Their hotkeys have no key by default; once set, the key turns the switch off and on until EVE-O Preview restarts. A switch never turns off its own hotkey, so for example the ContextualDisable hotkey also works while a browser is in front.
 
-    "HotkeyDisableMode": "GlobalDisable, CaretDisable, ContextualDisable",
+    "ToggleCaretDisableHotkeys": [ "Control+F18" ],
+    "ToggleContextualDisableHotkeys": [ "Control+F17" ],
+    "CaretDisableAtLaunch": true,
+    "ContextualDisableAtLaunch": false,
 
-**None** keeps the hotkeys on all the time. The window in front is checked every 25 ms and again when a hotkey is pressed; a key pressed within those 25 ms of a text box getting the focus or of another application coming to the front is still taken by EVE-O Preview, but does nothing.
+The window in front is checked every 25 ms and again when a hotkey is pressed; a key pressed within those 25 ms of a text box getting the focus or of another application coming to the front is still taken by EVE-O Preview, but does nothing.
 
 **Hints** 
 * Minimise the use of modifiers or standard keys to minimise issues with the client playing up. In the default example unusual Function keys (e.g. F14) are used which are then bound to a game pad or gaming mouse.
