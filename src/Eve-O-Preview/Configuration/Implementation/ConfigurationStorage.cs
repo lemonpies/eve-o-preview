@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using System.Windows.Forms;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
@@ -25,10 +26,11 @@ namespace EveOPreview.Configuration.Implementation
 
         private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
+        private readonly IProfileHotkeys _profileHotkeys;
         private readonly object _ioSyncRoot = new object();
 
         private FileSystemWatcher _watcher;
-        private Timer _debounceTimer;
+        private System.Threading.Timer _debounceTimer;
         private string _lastWrittenHash;
         private string _activeProfileName;
 
@@ -36,6 +38,7 @@ namespace EveOPreview.Configuration.Implementation
         {
             this._appConfig = appConfig;
             this._thumbnailConfiguration = thumbnailConfiguration;
+            this._profileHotkeys = new ProfileHotkeys();
             this._activeProfileName = DEFAULT_PROFILE_NAME;
         }
 
@@ -79,6 +82,7 @@ namespace EveOPreview.Configuration.Implementation
 
             this.WriteActiveProfilePointer(this._activeProfileName);
             this.StartWatching(activePath);
+            this._profileHotkeys.Load(this.GetProfileHotkeysPath());
         }
 
         public bool IsDirty()
@@ -213,12 +217,49 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.Delete(path);
+                this._profileHotkeys.DeleteProfile(name);
+                this.SaveProfileHotkeys();
                 return true;
             }
             catch (IOException)
             {
                 return false;
             }
+        }
+
+        public bool RenameProfile(string oldName, string newName)
+        {
+            if (!IsValidProfileName(newName))
+            {
+                return false;
+            }
+
+            string oldPath = this.GetProfilePath(oldName);
+            string newPath = this.GetProfilePath(newName);
+            if (!File.Exists(oldPath) || File.Exists(newPath))
+            {
+                return false;
+            }
+
+            try
+            {
+                File.Move(oldPath, newPath);
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+
+            if (string.Equals(this._activeProfileName, oldName, StringComparison.OrdinalIgnoreCase))
+            {
+                this._activeProfileName = newName;
+                this.WriteActiveProfilePointer(newName);
+                this.StartWatching(newPath);
+            }
+
+            this._profileHotkeys.RenameProfile(oldName, newName);
+            this.SaveProfileHotkeys();
+            return true;
         }
 
         // Loads another profile into the live configuration and re-points the watcher.
@@ -317,6 +358,8 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(this.GetProfilePath(name), rawData);
+                this._profileHotkeys.DeleteProfile(name);
+                this.SaveProfileHotkeys();
                 return name;
             }
             catch (IOException)
@@ -324,6 +367,35 @@ namespace EveOPreview.Configuration.Implementation
                 return null;
             }
         }
+
+        #region Profile Hotkeys
+        public IReadOnlyDictionary<string, Keys> GetProfileHotkeys()
+        {
+            return this._profileHotkeys.GetAll();
+        }
+
+        public Keys GetProfileHotkey(string profileName)
+        {
+            return this._profileHotkeys.GetHotkey(profileName);
+        }
+
+        public void SetProfileHotkey(string profileName, Keys hotkey)
+        {
+            this._profileHotkeys.SetHotkey(profileName, hotkey);
+            this.SaveProfileHotkeys();
+        }
+
+        private void SaveProfileHotkeys()
+        {
+            try
+            {
+                this._profileHotkeys.Save(this.GetProfileHotkeysPath());
+            }
+            catch (IOException)
+            {
+            }
+        }
+        #endregion
         #endregion
 
         #region Hot reload (issue #94)
@@ -338,7 +410,7 @@ namespace EveOPreview.Configuration.Implementation
 
             if (_debounceTimer == null)
             {
-                _debounceTimer = new Timer(_ => OnDebouncedChange(), null, Timeout.Infinite, Timeout.Infinite);
+                _debounceTimer = new System.Threading.Timer(_ => OnDebouncedChange(), null, Timeout.Infinite, Timeout.Infinite);
             }
 
             // Re-point the watcher (the active profile file can change when switching profiles).
@@ -450,6 +522,11 @@ namespace EveOPreview.Configuration.Implementation
         private string GetProfilePath(string name)
         {
             return Path.Combine(this.GetProfilesDirectory(), name + PROFILE_FILE_EXTENSION);
+        }
+
+        private string GetProfileHotkeysPath()
+        {
+            return Path.Combine(this.GetProfilesDirectory(), "profile-hotkeys.json");
         }
 
         private string GetActiveProfilePointerPath()

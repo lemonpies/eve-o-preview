@@ -298,6 +298,22 @@ For example
 
 The window in front is checked every 25 ms and again when a hotkey is pressed; a key pressed within those 25 ms of a text box getting the focus or of another application coming to the front is still taken by EVE-O Preview, but does nothing.
 
+### Profile Switching with Hotkeys
+
+You can assign a hotkey to each profile to switch profiles live while playing, without restarting EVE-O Preview or opening its window:
+
+1. Open the **Profiles** tab.
+2. Select the desired profile in the list.
+3. Click the **Profile hotkey** input box and press your desired shortcut combination (e.g. `Control+F1`, `Alt+F5`). Press `Backspace` or `Delete` to clear.
+4. If the shortcut is already used by another profile or within the active profile, a notice will let you know so conflicts can be resolved.
+
+**Storage:** Profile hotkeys are stored outside individual profile files in `Profiles\profile-hotkeys.json` (next to the profiles directory), because profiles swap with each switch. The mapping is maintained automatically when profiles are renamed, deleted, or imported.
+
+**In-game safety:**
+- Pressing the hotkey of the already active profile does nothing.
+- If the current profile has unsaved changes made in the settings window, the hotkey switch is safely blocked, and a non-modal balloon notice is shown ("unsaved changes in profile X: save or discard them in EVE-O first"). This prevents modal popups from stealing focus during gameplay.
+- Profile hotkeys follow the same global hold rules: they are held back while typing in text boxes outside EVE or when hotkeys are toggled off.
+
 **Hints** 
 * Minimise the use of modifiers or standard keys to minimise issues with the client playing up. In the default example unusual Function keys (e.g. F14) are used which are then bound to a game pad or gaming mouse.
 * The Eve client can be somewhat less than stable, often getting confused as client focus switches. It is near certain that you will experience issues such as keys sticking or even in some cases D-Scan running each time the client swaps. So far I have found no perfect solution and opt for the most stable solution instead, of sticking to the F14+ keys.

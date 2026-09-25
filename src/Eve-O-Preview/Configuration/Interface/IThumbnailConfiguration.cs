@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -121,6 +121,7 @@ namespace EveOPreview.Configuration
 
         Keys GetClientHotkey(string currentClient);
         void SetClientHotkey(string currentClient, Keys hotkey);
+        bool TryFindClientByHotkey(Keys hotkey, out string clientTitle);
         Keys StringToKey(string hotkey);
         string KeyToString(Keys hotkey);
         bool IsPriorityClient(string currentClient);

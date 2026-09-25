@@ -45,6 +45,7 @@ namespace EveOPreview.View
         private ListBox _profilesList;
         private Label _activeProfileLabel;
         private ToolStripMenuItem _profilesTrayMenuItem;
+        private HotkeyInputControl _profileHotkeyControl;
         // Base (smallest) client size that fits the standard tabs; the window auto-grows from here.
         private Size _baseClientSize;
         // Upper bound on auto-grow so a large client list can't push the window off-screen.
@@ -1147,6 +1148,55 @@ namespace EveOPreview.View
                 IntegralHeight = false
             };
             this._profilesList.DoubleClick += (sender, e) => this.RaiseActivateSelected();
+            this._profilesList.SelectedIndexChanged += (sender, e) =>
+            {
+                string selected = this._profilesList.SelectedItem?.ToString();
+                if (!string.IsNullOrEmpty(selected))
+                {
+                    this._profileHotkeyControl.Enabled = true;
+                    this.ProfileSelected?.Invoke(selected);
+                }
+                else
+                {
+                    this._profileHotkeyControl.Enabled = false;
+                    this._profileHotkeyControl.SetHotkeySilently(Keys.None);
+                }
+            };
+
+            Panel hotkeyPanel = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 32,
+                Padding = new Padding(3)
+            };
+
+            Label hotkeyLabel = new Label
+            {
+                Name = "ProfileHotkeyLabel",
+                Text = "Profile hotkey:",
+                Location = new Point(3, 7),
+                Size = new Size(110, 20),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            this._profileHotkeyControl = new HotkeyInputControl
+            {
+                Name = "ProfileHotkeyInputControl",
+                Location = new Point(116, 5),
+                Size = new Size(200, 23),
+                Enabled = false
+            };
+            this._profileHotkeyControl.HotkeyChanged += (sender, e) =>
+            {
+                string selected = this._profilesList.SelectedItem?.ToString();
+                if (!string.IsNullOrEmpty(selected))
+                {
+                    this.ProfileHotkeyChanged?.Invoke(selected, this._profileHotkeyControl.Hotkey);
+                }
+            };
+
+            hotkeyPanel.Controls.Add(hotkeyLabel);
+            hotkeyPanel.Controls.Add(this._profileHotkeyControl);
 
             FlowLayoutPanel buttons = new FlowLayoutPanel
             {
@@ -1203,6 +1253,7 @@ namespace EveOPreview.View
             // Add Fill first so it claims the remaining space after the docked edges.
             profilesTab.Controls.Add(this._profilesList);
             profilesTab.Controls.Add(buttons);
+            profilesTab.Controls.Add(hotkeyPanel);
             profilesTab.Controls.Add(this._activeProfileLabel);
 
             tabControl.TabPages.Add(profilesTab);
@@ -1361,6 +1412,22 @@ namespace EveOPreview.View
             MessageBox.Show(this, message, "EVE-O Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        public void SetProfileHotkey(string profileName, Keys hotkey)
+        {
+            if (string.Equals(this._profilesList?.SelectedItem?.ToString(), profileName, StringComparison.OrdinalIgnoreCase))
+            {
+                this._profileHotkeyControl?.SetHotkeySilently(hotkey);
+            }
+        }
+
+        public void ShowNotice(string message)
+        {
+            if (this.NotifyIcon != null && this.NotifyIcon.Visible)
+            {
+                this.NotifyIcon.ShowBalloonTip(4000, "EVE-O Preview", message, ToolTipIcon.Info);
+            }
+        }
+
         public bool PromptResetToDefaults()
         {
             return MessageBox.Show(this,
@@ -1515,6 +1582,8 @@ namespace EveOPreview.View
         public Action ProfileResetRequested { get; set; }
         public Action ProfileExportRequested { get; set; }
         public Action ProfileImportRequested { get; set; }
+        public Action<string> ProfileSelected { get; set; }
+        public Action<string, Keys> ProfileHotkeyChanged { get; set; }
 
         #region UI events
 

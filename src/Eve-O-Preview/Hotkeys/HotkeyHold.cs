@@ -45,6 +45,17 @@ namespace EveOPreview.UI.Hotkeys
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
+		public static void LogRegistrationFailure(string hotkey, string target)
+		{
+			Log.Write(string.Join(",",
+				DateTime.Now.ToString("HH:mm:ss.fff"),
+				"register_failed",
+				CsvLog.Quote(hotkey),
+				"",
+				"",
+				CsvLog.Quote(target)));
+		}
+
 		// A client's window title by its process id; null for any other process
 		private readonly Func<int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;

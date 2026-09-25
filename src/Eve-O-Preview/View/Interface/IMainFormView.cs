@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -113,6 +113,8 @@ namespace EveOPreview.View
         Action ProfileResetRequested { get; set; }
         Action ProfileExportRequested { get; set; }
         Action ProfileImportRequested { get; set; }
+        Action<string> ProfileSelected { get; set; }
+        Action<string, Keys> ProfileHotkeyChanged { get; set; }
         string PromptExportPath();
         string PromptImportPath();
         Action<bool> ThemeChanged { get; set; }
@@ -123,9 +125,11 @@ namespace EveOPreview.View
         bool IsCurrentlyMinimized { get; }
         void RestoreWindowPlacement(Point location, bool minimized);
         void SetProfiles(IReadOnlyList<string> names, string activeName);
+        void SetProfileHotkey(string profileName, Keys hotkey);
         ProfileSwitchChoice PromptSaveBeforeSwitch(string currentProfile);
         string PromptForProfileName();
         bool PromptResetToDefaults();
         void ShowMessage(string message);
+        void ShowNotice(string message);
     }
 }

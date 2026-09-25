@@ -1,8 +1,9 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
 using EveOPreview.Properties;
+using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using MediatR;
 using System;
@@ -26,6 +27,7 @@ namespace EveOPreview.Presenters
         private readonly IThumbnailConfiguration _configuration;
         private readonly IConfigurationStorage _configurationStorage;
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
+        private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
         private bool _suppressSizeNotifications;
         private int _viewPushDepth;
         // The animation style the window's list was last set to (see SaveApplicationSettings)
@@ -80,7 +82,11 @@ namespace EveOPreview.Presenters
             this.View.ProfileResetRequested = this.ResetProfileToDefaults;
             this.View.ProfileExportRequested = this.ExportConfiguration;
             this.View.ProfileImportRequested = this.ImportConfiguration;
+            this.View.ProfileSelected = this.SelectProfile;
+            this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
             this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
+
+            this.RegisterAllProfileHotkeys();
 
             using (this.PushingToView())
             {
@@ -693,6 +699,189 @@ namespace EveOPreview.Presenters
 		private void RefreshProfilesView()
         {
             this.View.SetProfiles(this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
+            if (!string.IsNullOrEmpty(this._configurationStorage.ActiveProfileName))
+            {
+                this.View.SetProfileHotkey(this._configurationStorage.ActiveProfileName, this._configurationStorage.GetProfileHotkey(this._configurationStorage.ActiveProfileName));
+            }
+        }
+
+        private void SelectProfile(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return;
+            }
+
+            Keys hotkey = this._configurationStorage.GetProfileHotkey(name);
+            this.View.SetProfileHotkey(name, hotkey);
+        }
+
+        private void SaveProfileHotkey(string profileName, Keys hotkey)
+        {
+            if (string.IsNullOrEmpty(profileName))
+            {
+                return;
+            }
+
+            Keys previousKey = this._configurationStorage.GetProfileHotkey(profileName);
+            if (hotkey == previousKey)
+            {
+                return;
+            }
+
+            if (hotkey == Keys.None)
+            {
+                this._configurationStorage.SetProfileHotkey(profileName, Keys.None);
+                this.RegisterProfileHotkey(profileName, Keys.None);
+                return;
+            }
+
+            // 1. Conflict with another profile's switch key
+            foreach (var kvp in this._configurationStorage.GetProfileHotkeys())
+            {
+                if (!string.Equals(kvp.Key, profileName, StringComparison.OrdinalIgnoreCase) && kvp.Value == hotkey)
+                {
+                    string keyStr = this._configuration.KeyToString(hotkey);
+                    this.View.ShowMessage($"The hotkey '{keyStr}' is already assigned to profile \"{kvp.Key}\".");
+                    this.View.SetProfileHotkey(profileName, previousKey);
+                    return;
+                }
+            }
+
+            // 2. Conflict with active profile's hotkeys
+            if (this.TryGetActiveProfileHotkeyConflict(hotkey, out string conflictReason))
+            {
+                string keyStr = this._configuration.KeyToString(hotkey);
+                this.View.ShowMessage($"The hotkey '{keyStr}' is already used in the active profile ({conflictReason}).");
+                this.View.SetProfileHotkey(profileName, previousKey);
+                return;
+            }
+
+            this._configurationStorage.SetProfileHotkey(profileName, hotkey);
+            this.RegisterProfileHotkey(profileName, hotkey);
+        }
+
+        private bool TryGetActiveProfileHotkeyConflict(Keys hotkey, out string conflictReason)
+        {
+            if (this._configuration.TryFindClientByHotkey(hotkey, out string clientTitle))
+            {
+                conflictReason = $"client \"{clientTitle}\"";
+                return true;
+            }
+
+            if (this._configuration.CycleGroups != null)
+            {
+                foreach (var group in this._configuration.CycleGroups)
+                {
+                    if (group.ForwardHotkeys != null && group.ForwardHotkeys.Any(k => this._configuration.StringToKey(k) == hotkey))
+                    {
+                        conflictReason = $"cycle group \"{group.Name}\" forward";
+                        return true;
+                    }
+                    if (group.BackwardHotkeys != null && group.BackwardHotkeys.Any(k => this._configuration.StringToKey(k) == hotkey))
+                    {
+                        conflictReason = $"cycle group \"{group.Name}\" backward";
+                        return true;
+                    }
+                }
+            }
+
+            if (this._configuration.MinimizeAllClientsHotkeys != null && this._configuration.MinimizeAllClientsHotkeys.Any(k => this._configuration.StringToKey(k) == hotkey))
+            {
+                conflictReason = "Minimize all clients";
+                return true;
+            }
+            if (this._configuration.RefreshMinimizedClientsHotkeys != null && this._configuration.RefreshMinimizedClientsHotkeys.Any(k => this._configuration.StringToKey(k) == hotkey))
+            {
+                conflictReason = "Refresh minimized clients";
+                return true;
+            }
+            if (this._configuration.ToggleHideAllPreviewsHotkeys != null && this._configuration.ToggleHideAllPreviewsHotkeys.Any(k => this._configuration.StringToKey(k) == hotkey))
+            {
+                conflictReason = "Hide all previews";
+                return true;
+            }
+            if (this._configuration.ToggleHotkeysHotkeys != null && this._configuration.ToggleHotkeysHotkeys.Any(k => this._configuration.StringToKey(k) == hotkey))
+            {
+                conflictReason = "Toggle hotkeys";
+                return true;
+            }
+
+            conflictReason = null;
+            return false;
+        }
+
+        private void RegisterAllProfileHotkeys()
+        {
+            foreach (var kvp in this._configurationStorage.GetProfileHotkeys())
+            {
+                if (kvp.Value != Keys.None)
+                {
+                    this.RegisterProfileHotkey(kvp.Key, kvp.Value);
+                }
+            }
+        }
+
+        private void RegisterProfileHotkey(string profileName, Keys hotkey)
+        {
+            if (this._profileHotkeyHandlers.TryGetValue(profileName, out HotkeyHandler existing))
+            {
+                try
+                {
+                    existing.Unregister();
+                    existing.Dispose();
+                }
+                catch { }
+                this._profileHotkeyHandlers.Remove(profileName);
+            }
+
+            if (hotkey == Keys.None)
+            {
+                return;
+            }
+
+            HotkeyHandler handler = new HotkeyHandler(default(IntPtr), hotkey);
+            string capturedName = profileName;
+            handler.Pressed += (sender, e) =>
+            {
+                this.OnProfileHotkeyPressed(capturedName);
+                e.Handled = true;
+            };
+
+            if (!handler.Register())
+            {
+                HotkeyHold.LogRegistrationFailure(this._configuration.KeyToString(hotkey), "profile: " + profileName);
+            }
+
+            this._profileHotkeyHandlers[profileName] = handler;
+        }
+
+        private void OnProfileHotkeyPressed(string profileName)
+        {
+            this._dispatcher.BeginInvoke(new Action(async () =>
+            {
+                if (string.IsNullOrEmpty(profileName)
+                    || string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                if (this._configurationStorage.IsDirty())
+                {
+                    this.View.ShowNotice($"Unsaved changes in profile \"{this._configurationStorage.ActiveProfileName}\": save or discard them in EVE-O first.");
+                    return;
+                }
+
+                if (!this._configurationStorage.SwitchProfile(profileName))
+                {
+                    this.View.ShowNotice("Could not switch to profile \"" + profileName + "\".");
+                    this.RefreshProfilesView();
+                    return;
+                }
+
+                await this.ApplyConfigurationToUi();
+                this.RefreshProfilesView();
+            }));
         }
 
         private async void ActivateProfile(string name)
@@ -762,6 +951,17 @@ namespace EveOPreview.Presenters
             {
                 this.View.ShowMessage("Could not delete profile \"" + name + "\". The active profile and the last remaining profile cannot be deleted.");
                 return;
+            }
+
+            if (this._profileHotkeyHandlers.TryGetValue(name, out HotkeyHandler handler))
+            {
+                try
+                {
+                    handler.Unregister();
+                    handler.Dispose();
+                }
+                catch { }
+                this._profileHotkeyHandlers.Remove(name);
             }
 
             this.RefreshProfilesView();
@@ -901,6 +1101,16 @@ namespace EveOPreview.Presenters
         private void ExitApplication()
         {
             this._exitApplication = true;
+            foreach (HotkeyHandler handler in this._profileHotkeyHandlers.Values)
+            {
+                try
+                {
+                    handler.Unregister();
+                    handler.Dispose();
+                }
+                catch { }
+            }
+            this._profileHotkeyHandlers.Clear();
             this.View.Close();
         }
     }

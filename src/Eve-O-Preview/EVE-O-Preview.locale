@@ -1,4 +1,4 @@
-﻿{
+{
   "en-US": {
     "MainForm": "EVE-O-Preview en-US",
     "MainForm.ContentTabControl.GeneralTabPage": "General",
@@ -47,7 +47,8 @@
     "MainForm.ExitMenuItem": "Exit",
     "MainForm.ContentTabControl.LanguageTabPage": "Language",
     "MainForm.ContentTabControl.LanguageTabPage.LanguageLabel": "Language",
-},
+    "MainForm.ContentTabControl.ProfilesTabPage.ProfileHotkeyLabel": "Profile hotkey:"
+  },
   "zh-CN": {
     "MainForm": "EVE-O-Preview zh-CN",
     "MainForm.ContentTabControl.GeneralTabPage": "通用",
@@ -100,7 +101,8 @@
     "MainForm.MenuConfigurationFile": "Configuration file",
     "MainForm.MenuConfigurationFile.Reload": "Reload current config",
     "MainForm.ContentTabControl.CycleGroupTabPage.HotkeyCaptureButton": "捕获",
-    "MainForm.ContentTabControl.CycleGroupTabPage.HotkeyCaptureButton_PressKey": "快捷键"
+    "MainForm.ContentTabControl.CycleGroupTabPage.HotkeyCaptureButton_PressKey": "快捷键",
+    "MainForm.ContentTabControl.ProfilesTabPage.ProfileHotkeyLabel": "配置文件快捷键:"
   },
 "de-DE": {
     "MainForm": "EVE-O-Preview de-DE",

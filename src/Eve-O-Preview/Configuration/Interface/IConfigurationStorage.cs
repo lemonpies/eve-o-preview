@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Windows.Forms;
 
 namespace EveOPreview.Configuration
 {
@@ -18,10 +19,16 @@ namespace EveOPreview.Configuration
         IReadOnlyList<string> GetProfileNames();
         bool CreateProfile(string name);
         bool DeleteProfile(string name);
+        bool RenameProfile(string oldName, string newName);
         bool SwitchProfile(string name);
         void ResetActiveProfileToDefaults();
         bool ExportProfile(string destinationPath);
         string ImportProfile(string sourcePath);
         bool IsDirty();
+
+        // --- Profile Hotkeys ---
+        IReadOnlyDictionary<string, Keys> GetProfileHotkeys();
+        Keys GetProfileHotkey(string profileName);
+        void SetProfileHotkey(string profileName, Keys hotkey);
     }
-}
+}

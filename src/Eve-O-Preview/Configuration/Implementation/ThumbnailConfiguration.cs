@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -567,6 +567,24 @@ namespace EveOPreview.Configuration.Implementation
         public void SetClientHotkey(string currentClient, Keys hotkey)
         {
             this.ClientHotkey[currentClient] = _hotkeyConverter.ConvertToInvariantString(hotkey);
+        }
+
+        public bool TryFindClientByHotkey(Keys hotkey, out string clientTitle)
+        {
+            if (hotkey != Keys.None && this.ClientHotkey != null)
+            {
+                foreach (KeyValuePair<string, string> kvp in this.ClientHotkey)
+                {
+                    if (this.GetClientHotkey(kvp.Key) == hotkey)
+                    {
+                        clientTitle = kvp.Key;
+                        return true;
+                    }
+                }
+            }
+
+            clientTitle = null;
+            return false;
         }
 
         public Keys StringToKey(string hotkey)
