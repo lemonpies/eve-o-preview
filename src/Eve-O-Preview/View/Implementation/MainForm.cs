@@ -191,14 +191,29 @@ namespace EveOPreview.View
 			get => this.UnminimizeNextInCycleCheckBox.Checked;
 			set => this.UnminimizeNextInCycleCheckBox.Checked = value;
 		}
+		public int UnminimizeNextInCycleDepth
+		{
+			get => (int)this.UnminimizeNextInCycleDepthNumericEdit.Value;
+			set => this.UnminimizeNextInCycleDepthNumericEdit.Value = Math.Max(this.UnminimizeNextInCycleDepthNumericEdit.Minimum,
+				Math.Min(this.UnminimizeNextInCycleDepthNumericEdit.Maximum, value));
+		}
 
-		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on
+		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on. The clients
+		// to prepare ahead are part of it in turn: only while it is on (and can be changed)
 		private void InitUnminimizeNextInCycle()
 		{
 			this._unminimizeNextInCycleToolTip = new ToolTip();
-			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) =>
-				this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
+			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
+			this.UnminimizeNextInCycleCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
+			this.UpdateUnminimizeNextInCycleEnabled();
+		}
+
+		private void UpdateUnminimizeNextInCycleEnabled()
+		{
 			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
+			bool depthEnabled = this.UnminimizeNextInCycleCheckBox.Enabled && this.UnminimizeNextInCycleCheckBox.Checked;
+			this.UnminimizeNextInCycleDepthNumericEdit.Enabled = depthEnabled;
+			this.UnminimizeNextInCycleDepthLabel.Enabled = depthEnabled;
 		}
 		public ViewCaptionBarStyle CaptionOnClientsStyle
 		{
@@ -1827,6 +1842,11 @@ namespace EveOPreview.View
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. One client at a time; it is minimized again when the prediction moves on"));
+			string depthToolTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleDepthLabel.Name}.ToolTip",
+				"How many clients along the cycle are restored ahead: 1 is the next one only; 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU");
+			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
+			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{

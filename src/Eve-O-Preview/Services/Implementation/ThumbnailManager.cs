@@ -151,8 +151,10 @@ namespace EveOPreview.Services
         private readonly PrewarmHandover _prewarmHandover = new PrewarmHandover();
         // The foreground on a client the prewarm restored, without a switch to it (see PrewarmStealGuard)
         private readonly PrewarmStealGuard _prewarmSteal = new PrewarmStealGuard();
-        // The pace of the cycle keys, for the clients kept ahead with UnminimizeNextInCycleAdaptive (see PrewarmPace)
-        private readonly PrewarmPace _prewarmPace = new PrewarmPace();
+        // After a hit, the next prewarm on a one-shot timer of its own, on the UI thread like the stack timer (see
+        // PrewarmAfterHit)
+        private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
+        private readonly DispatcherTimer _prewarmAfterHitTimer;
         // With more than one client ahead: one restore of the prewarm in flight at a time (see PrewarmStagger)
         private readonly PrewarmStagger _prewarmStagger = new PrewarmStagger();
         private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
@@ -214,6 +216,9 @@ namespace EveOPreview.Services
                 this.UpdatePrewarm();
             };
             this._stackTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.STACK_TIMER_MS);
+
+            this._prewarmAfterHitTimer = new DispatcherTimer();
+            this._prewarmAfterHitTimer.Tick += (sender, e) => this.PrewarmAfterHitTick();
 
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 
@@ -516,6 +521,9 @@ namespace EveOPreview.Services
         // Everything runs on the UI thread.
         private async void CycleAfterMouseRelease(bool isForwards, Dictionary<string, int> cycleOrder)
         {
+            // A new key: the prewarm after the last hit waits for this key's switch, which arms it again if it is a hit
+            this.CancelPrewarmAfterHit();
+
             if (!this._configuration.CycleWaitForMouseRelease)
             {
                 this.CycleNextClient(isForwards, cycleOrder);
@@ -688,6 +696,7 @@ namespace EveOPreview.Services
         {
             this._dispatcher.BeginInvoke(new Action(() =>
             {
+                this.CancelPrewarmAfterHit();
                 this.RefreshHotkeys();
                 this.UpdatePriorityBoost();
             }));
@@ -745,6 +754,7 @@ namespace EveOPreview.Services
         {
             this._thumbnailUpdateTimer.Stop();
             this._stackTimer.Stop();
+            this.CancelPrewarmAfterHit();
             this._hotkeyHold.Stop();
         }
 
@@ -874,6 +884,11 @@ private async void UpdateThumbnailsList()
             {
                 IThumbnailView view = this._thumbnailViews[process.Handle];
 
+                if (view.Id == this._activeClient.Handle)
+                {
+                    // The client a hit landed on is gone: no prewarm from it
+                    this.CancelPrewarmAfterHit();
+                }
                 this._thumbnailViews.Remove(view.Id);
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
@@ -1141,8 +1156,6 @@ private async void UpdateThumbnailsList()
             // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
             var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
             bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
-            // The pace of the cycle keys, before the clients kept ahead from the new client are worked out (see PrewarmPace)
-            this.NotePrewarmPace(prewarmSwitch.Via);
 
 #if LINUX
    			    this._windowManager.ActivateWindow(foregroundClientHandle, foregroundClientTitle, true);
@@ -1323,15 +1336,16 @@ private async void UpdateThumbnailsList()
         // own first frame, then PREWARM_SETTLE_MS), the client the cycle key will most likely switch to next (the first
         // cycle-key prediction of PredictNextClients) is restored without activation, directly under the client in front,
         // if it lands on that client's stack. With UnminimizeNextInCycleDepth above 1 the clients that key reaches after 2
-        // and 3 presses too (PrewarmChain; with UnminimizeNextInCycleAdaptive only as many as the pace of the cycle keys
-        // needs, see PrewarmPace), one restore at a time (PrewarmStagger). They take the stall in the background; at the
-        // key the client is only raised, as without minimizing. Minimize inactive clients and lazy minimize leave them
-        // alone. A client no longer wanted ahead is minimized again after PREWARM_GRACE_MS, unless it is in front or wanted
+        // and 3 presses too (PrewarmChain), one restore at a time (PrewarmStagger). They take the stall in the background;
+        // at the key the client is only raised, as without minimizing. Minimize inactive clients and lazy minimize leave
+        // them alone. A client no longer wanted ahead is minimized again after PREWARM_GRACE_MS, unless it is in front or wanted
         // again by then. Nothing while the hotkeys are toggled off, after Minimize all or a Ctrl+click on the client in
         // front (until the next switch) or while the refresh-minimized hotkey's clients are up. Window state and z-order
         // only (ShowWindowAsync, SetWindowPos, the compositor's transitions flag): no activation, no input, nothing inside
         // any client. Every step is logged to EVE-O-Preview-prewarm.csv.
-        private void UpdatePrewarm()
+        // The check runs every PREWARM_CHECK_MS; afterHit: run now by the one-shot timer after a hit (see
+        // PrewarmAfterHitTick), the same check with the same gates
+        private bool UpdatePrewarm(bool afterHit = false)
         {
             this.UpdatePrewarmTransitionHolds();
             this.ObservePrewarmReminimizes();
@@ -1344,8 +1358,9 @@ private async void UpdateThumbnailsList()
                 }
                 this._prewarmSteal.Clear();
                 this._prewarmStagger.Clear();
+                this.CancelPrewarmAfterHit();
                 this._mouseReleaseGate.WatchActivationInput = false;
-                return;
+                return false;
             }
 
             this.ObservePrewarmFrontRestore();
@@ -1365,23 +1380,21 @@ private async void UpdateThumbnailsList()
             }
             if (this.PrewarmForegroundStolen(foreground))
             {
-                return;
+                return false;
             }
 
-            if (now < this._prewarmNextCheck)
+            if (!afterHit && (now < this._prewarmNextCheck))
             {
-                return;
+                return false;
             }
             this._prewarmNextCheck = now.AddMilliseconds(ThumbnailManager.PREWARM_CHECK_MS);
 
             this.CheckPrewarmedWindows(now);
 
-            // The clients wanted ahead: the most likely cycle key's chain, as many as needed now (with depth 1: the one
-            // client the cycle key will most likely switch to next)
+            // The clients wanted ahead: the most likely cycle key's chain, up to the depth (with depth 1: the one client the
+            // cycle key will most likely switch to next)
             int depth = this.PrewarmDepth;
-            int needed = this._prewarmPace.Needed(depth, this._configuration.UnminimizeNextInCycleAdaptive, now);
-            List<IThumbnailView> chain = this.PredictPrewarmChain(this._activeClient, depth);
-            List<IThumbnailView> wanted = chain.Take(needed).ToList();
+            List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient, depth);
             IThumbnailView next = wanted.FirstOrDefault();
             string blocked = this._hotkeyHold.IsToggledOff ? "hotkeys off"
                 : this._prewarmAfterMinimizeAll ? "minimize all"
@@ -1406,7 +1419,7 @@ private async void UpdateThumbnailsList()
             // Prewarmed clients no longer wanted ahead, or that may no longer be prewarmed: into the grace period. Not while
             // one is in front: a switch to it (alt-tab) is noticed by the next thumbnail refresh. Right after a resume, the
             // clients it replaces go into the grace period in any case, as the client prewarmed meanwhile always did
-            this.ReleaseUnwantedPrewarm(wanted, chain, resumed ? IntPtr.Zero : foreground, now);
+            this.ReleaseUnwantedPrewarm(wanted, resumed ? IntPtr.Zero : foreground, now);
 
             // Grace period over: minimized again (not while it is in front, see above, nor during a switch's foreground
             // handover, see PrewarmHandover)
@@ -1425,11 +1438,15 @@ private async void UpdateThumbnailsList()
                 this.EnforcePrewarmCaps(depth, now);
             }
 
-            // Prewarm, once the switch has settled with the new client in front
-            if ((next == null) || (now < this._prewarmNotBefore) || this._isWaitingForMouseRelease
+            // Prewarm, once the switch has settled with the new client in front (true: not settled yet, see PrewarmAfterHit)
+            if (next == null)
+            {
+                return false;
+            }
+            if ((now < this._prewarmNotBefore) || this._isWaitingForMouseRelease
                 || (active == IntPtr.Zero) || (foreground != active) || this._windowManager.IsWindowMinimized(active))
             {
-                return;
+                return true;
             }
 
             // The nearest client ahead first
@@ -1457,7 +1474,7 @@ private async void UpdateThumbnailsList()
                     if (blocked != null)
                     {
                         // Nothing is prewarmed now: logged for the nearest client only
-                        return;
+                        return false;
                     }
                     continue;
                 }
@@ -1474,11 +1491,11 @@ private async void UpdateThumbnailsList()
                 {
                     // One restore in flight at a time, the nearer clients first: nothing further this check
                     this._prewarmStagger.Held(view.Id, now);
-                    return;
+                    return false;
                 }
                 if (!this.MakeRoomForPrewarm(depth, handover, now))
                 {
-                    return;
+                    return false;
                 }
 
                 string detail = "since_switch_ms=" + (int)(now - this._prewarmSwitchAt).TotalMilliseconds
@@ -1486,7 +1503,8 @@ private async void UpdateThumbnailsList()
                     + " front_was_minimized=" + (this._prewarmFrontWasMinimized ? "1" : "0")
                     + " first_frame_ms=" + PrewarmTiming.FirstFrameAllowanceMs(this._prewarmFrontWasMinimized)
                     + " front_stall_ms=" + this._prewarmFrontStallMs
-                    + this.PrewarmAheadDetail(i + 1, depth, needed)
+                    + this.PrewarmAfterHitDetail(now, afterHit)
+                    + this.PrewarmAheadDetail(i + 1, depth)
                     + ((minimized && (depth > 1)) ? " stagger_ms=" + this._prewarmStagger.TakeHeldMs(view.Id, now) : "")
                     + " front=" + this._activeClient.Title;
                 if (minimized)
@@ -1518,6 +1536,7 @@ private async void UpdateThumbnailsList()
                     this.SetPrewarmed(view, false, detail, now);
                 }
             }
+            return false;
         }
 
         // Clients kept ahead at most (UnminimizeNextInCycleDepth, 1-3)
@@ -1537,19 +1556,63 @@ private async void UpdateThumbnailsList()
             return PrewarmChain.Build(key.View, view => this.FindNextClient(key.Order, key.IsForwards, (view.Id, view.Title))?.Client.Value, frontView, count);
         }
 
-        // For the prewarm lines: which client ahead this is (1: the next one), the depth, and with
-        // UnminimizeNextInCycleAdaptive how many are needed now
-        private string PrewarmAheadDetail(int ahead, int depth, int needed)
+        // For the prewarm lines: which client ahead this is (1: the next one), and the depth
+        private string PrewarmAheadDetail(int ahead, int depth)
         {
-            return " ahead=" + ahead + " depth=" + depth + (this._configuration.UnminimizeNextInCycleAdaptive ? " needed=" + needed : "");
+            return " ahead=" + ahead + " depth=" + depth;
         }
 
-        // The pace of the cycle keys at a switch (see PrewarmPace); via as from TakePrewarmSwitchStart
-        private void NotePrewarmPace(string via)
+        // For the prewarm lines after a hit: the time from the hit's switch to this prewarm, whether the one-shot timer ran
+        // this check (timer) or a regular check did (check), and how many checks the timer has run since the hit (1: only
+        // the first, at the earliest prewarm). Nothing after any other switch
+        private string PrewarmAfterHitDetail(DateTime now, bool afterHit)
         {
-            if (this.PrewarmEnabled)
+            int? sinceHit = this._prewarmAfterHit.SinceHitMs(now);
+            return sinceHit.HasValue
+                ? " since_hit_ms=" + sinceHit.Value + " after_hit=" + (afterHit ? "timer" : "check") + " after_hit_tries=" + this._prewarmAfterHit.Tries
+                : "";
+        }
+
+        // After a hit: the one-shot timer set for the earliest prewarm (see PrewarmAfterHit)
+        private void StartPrewarmAfterHitTimer()
+        {
+            this._prewarmAfterHitTimer.Stop();
+            int waitMs = this._prewarmAfterHit.WaitMs(DateTime.UtcNow);
+            if (waitMs > 0)
             {
-                this._prewarmPace.Switched(via == "key", DateTime.UtcNow);
+                this._prewarmAfterHitTimer.Interval = TimeSpan.FromMilliseconds(waitMs);
+                this._prewarmAfterHitTimer.Start();
+            }
+        }
+
+        // No prewarm on the one-shot timer: a new key, the setting off, a profile switch, the client in front closed,
+        // EVE-O closing. The regular checks go on
+        private void CancelPrewarmAfterHit()
+        {
+            if (this._prewarmAfterHit.Armed || this._prewarmAfterHitTimer.IsEnabled)
+            {
+                this._prewarmAfterHit.Cancel();
+                this._prewarmAfterHitTimer.Stop();
+            }
+        }
+
+        // The one-shot timer after a hit: the regular check, run now (on the UI thread, as the stack timer's). Stopped at
+        // the gates of a switch not settled yet: run again shortly (see PrewarmAfterHit)
+        private void PrewarmAfterHitTick()
+        {
+            this._prewarmAfterHitTimer.Stop();
+            switch (this._prewarmAfterHit.Fire(DateTime.UtcNow))
+            {
+                case PrewarmAfterHit.Tick.Early:
+                    // The system timer fired before the due time: never earlier than that
+                    this.StartPrewarmAfterHitTimer();
+                    break;
+                case PrewarmAfterHit.Tick.Due:
+                    if (this.UpdatePrewarm(true) && this._prewarmAfterHit.NotSettled(DateTime.UtcNow).HasValue)
+                    {
+                        this.StartPrewarmAfterHitTimer();
+                    }
+                    break;
             }
         }
 
@@ -1648,10 +1711,10 @@ private async void UpdateThumbnailsList()
             this._prewarmDeclined.Add(handle);
         }
 
-        // The prewarmed clients not in wanted (the clients wanted ahead now; chain: the whole chain up to the depth), or
-        // that may no longer be prewarmed, go into their grace period. Not the one that has the foreground (skipForeground;
+        // The prewarmed clients not in wanted (the clients wanted ahead now: the chain up to the depth), or that may no
+        // longer be prewarmed, go into their grace period. Not the one that has the foreground (skipForeground;
         // IntPtr.Zero: none skipped)
-        private void ReleaseUnwantedPrewarm(List<IThumbnailView> wanted, List<IThumbnailView> chain, IntPtr skipForeground, DateTime now)
+        private void ReleaseUnwantedPrewarm(List<IThumbnailView> wanted, IntPtr skipForeground, DateTime now)
         {
             IThumbnailView next = wanted.FirstOrDefault();
             foreach (PrewarmEpisode prewarmed in this._prewarm.Prewarmed)
@@ -1663,7 +1726,7 @@ private async void UpdateThumbnailsList()
 
                 IThumbnailView view = wanted.FirstOrDefault(v => v.Id == prewarmed.Handle);
                 string reason = (next == null) ? "no prediction"
-                    : (view == null) ? (chain.Any(v => v.Id == prewarmed.Handle) ? "fewer ahead" : "prediction moved")
+                    : (view == null) ? "prediction moved"
                     : this._hotkeyHold.IsToggledOff ? "hotkeys off"
                     : this.PrewarmBlockReason(view, this._activeClient.Handle);
                 if (reason != null)
@@ -1812,8 +1875,7 @@ private async void UpdateThumbnailsList()
                 return false;
             }
 
-            int needed = this._prewarmPace.Needed(this.PrewarmDepth, this._configuration.UnminimizeNextInCycleAdaptive, DateTime.UtcNow);
-            return this.PredictPrewarmChain(newClient, needed).Any(v => v.Id == left) && (this.PrewarmBlockReason(view, newClient.Handle) == null);
+            return this.PredictPrewarmChain(newClient, this.PrewarmDepth).Any(v => v.Id == left) && (this.PrewarmBlockReason(view, newClient.Handle) == null);
         }
 
         // A switch EVE-O starts (a cycle key, or a client's thumbnail or own hotkey): noted before anything restores the
@@ -1936,6 +1998,18 @@ private async void UpdateThumbnailsList()
             {
                 this._prewarmNextCheck = this._prewarmNotBefore;
             }
+            // A cycle key that landed on a client the prewarm had up: the next prewarm on the one-shot timer, right at the
+            // earliest prewarm, since a regular check may have run meanwhile and put the next one up to PREWARM_CHECK_MS
+            // later (see PrewarmAfterHit). Any other switch cancels it
+            bool hit = this.PrewarmEnabled && (sw.Via == "key") && !sw.WasMinimized && !sw.LeftMinimized && (landed != null);
+            if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue)
+            {
+                this.StartPrewarmAfterHitTimer();
+            }
+            else
+            {
+                this._prewarmAfterHitTimer.Stop();
+            }
             this._prewarmAfterMinimizeAll = false;
             this._prewarmAfterFrontMinimize = false;
             this._prewarmDeclined.Clear();
@@ -1962,12 +2036,10 @@ private async void UpdateThumbnailsList()
                 // The prewarmed clients no longer wanted ahead go into their grace period now (with depth 1: the one
                 // prewarmed, which the client left replaces)
                 int depth = this.PrewarmDepth;
-                int needed = this._prewarmPace.Needed(depth, this._configuration.UnminimizeNextInCycleAdaptive, now);
-                List<IThumbnailView> chain = this.PredictPrewarmChain(this._activeClient, depth);
-                List<IThumbnailView> wanted = chain.Take(needed).ToList();
-                this.ReleaseUnwantedPrewarm(wanted, chain, IntPtr.Zero, now);
+                List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient, depth);
+                this.ReleaseUnwantedPrewarm(wanted, IntPtr.Zero, now);
                 int ahead = wanted.FindIndex(v => v.Id == left.Handle) + 1;
-                this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead, depth, needed) + " front=" + this._activeClient.Title, now);
+                this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead, depth) + " front=" + this._activeClient.Title, now);
             }
         }
 

@@ -43,59 +43,131 @@ namespace EveOPreview.Services
 		}
 	}
 
-	// How many clients ahead of the one in front are kept restored (UnminimizeNextInCycleDepth, 1-3; 1 is the single
-	// prewarmed client). With UnminimizeNextInCycleAdaptive, only 1 at rest, and more only while the user cycles fast:
-	// enough that the client a key lands on has had its restore and first frame (READY_MS after the switch before, a hit)
-	// by the time the key comes, at the pace of the last two cycle-key switches: ceil(READY_MS / interval), at most the
-	// depth. Back to 1 once no cycle key has come for IDLE_MS. A switch that isn't a cycle key (a thumbnail, a client's own
-	// hotkey, Alt+Tab) is not cycling: back to 1 too.
-	sealed class PrewarmPace
+	// After a hit (a cycle-key switch that landed on a client the prewarm had up), the next prewarm comes on a one-shot
+	// timer of its own at the earliest prewarm (PrewarmTiming.EarliestPrewarm: AFTER_HIT_MS after the switch, later only
+	// if the client switched to is still in its first frame), rather than at the next regular check. Those come every
+	// ThumbnailManager.PREWARM_CHECK_MS, and a check that ran between the switch and the earliest prewarm, or one that
+	// found the switch not settled yet, put the next one that much later (read from the code; the lab measured a median
+	// of 129-137 ms after the hit instead of 50, r018). The timer only decides when the check runs; the check itself, with every gate, is the regular one.
+	// A check that stops at the gates of a switch not settled yet (the client switched to not the foreground window yet,
+	// its first frame not over, a cycle press waiting for the mouse release) would otherwise leave the prewarm to the
+	// next regular check, up to PREWARM_CHECK_MS later: a busy client takes its activation only when it next reads its
+	// queue. Then the timer runs the check again every RETRY_MS, until RETRY_FOR_MS after the first due time; after
+	// that the regular checks alone, as before.
+	// Armed at such a switch; cancelled at any other switch (a miss, a thumbnail, a client's own hotkey, Alt+Tab), at a
+	// new cycle key, and when the prewarm stops (the setting off, a profile switch, the client in front closed, EVE-O
+	// closing). A timer that fires early (the system timer's granularity) is waited out again: never before the due time.
+	sealed class PrewarmAfterHit
+	{
+		// As the stack timer (ThumbnailManager.STACK_TIMER_MS)
+		public const int RETRY_MS = 25;
+		public const int RETRY_FOR_MS = 500;
+
+		public enum Tick { None, Early, Due }
+
+		private DateTime? _due;
+		private DateTime _firstDue;
+		private DateTime? _hitAt;
+		private int _tries;
+		// Its checks may still be run again (not cancelled, retries not over)
+		private bool _open;
+
+		public bool Armed => this._due.HasValue;
+		public DateTime? Due => this._due;
+		// The checks this timer has run since the hit (for the log: 1 is the first, at the earliest prewarm)
+		public int Tries => this._tries;
+
+		// A switch at switchAt; hit: a cycle key landed on a client the prewarm had up (see above); earliest: the earliest
+		// prewarm after it. The due time if armed, null if not
+		public DateTime? Switched(bool hit, DateTime switchAt, DateTime earliest)
+		{
+			this._tries = 0;
+			this._open = hit;
+			if (!hit)
+			{
+				this._due = null;
+				this._hitAt = null;
+				return null;
+			}
+
+			this._hitAt = switchAt;
+			this._due = (earliest > switchAt) ? earliest : switchAt;
+			this._firstDue = this._due.Value;
+			return this._due;
+		}
+
+		// The check the timer ran (at now) stopped at the gates of a switch not settled yet: armed again RETRY_MS later,
+		// while that is within RETRY_FOR_MS of the first due time. The due time if armed again, null if not
+		public DateTime? NotSettled(DateTime now)
+		{
+			if (!this._open || (this._tries == 0))
+			{
+				// Cancelled, or not a check of this timer
+				return null;
+			}
+
+			DateTime again = now.AddMilliseconds(PrewarmAfterHit.RETRY_MS);
+			if ((again - this._firstDue).TotalMilliseconds > PrewarmAfterHit.RETRY_FOR_MS)
+			{
+				this._open = false;
+				return null;
+			}
+			this._due = again;
+			return this._due;
+		}
+
+		// A new cycle key, or the prewarm stopping: no prewarm on this timer. The hit stays known for the log
+		public void Cancel()
+		{
+			this._due = null;
+			this._open = false;
+		}
+
+		// The timer fired: Due (run the check now; no longer armed), Early (not due yet; wait WaitMs again) or None (not
+		// armed: cancelled meanwhile)
+		public Tick Fire(DateTime now)
+		{
+			if (!this._due.HasValue)
+			{
+				return Tick.None;
+			}
+			if (now < this._due.Value)
+			{
+				return Tick.Early;
+			}
+
+			this._due = null;
+			this._tries++;
+			return Tick.Due;
+		}
+
+		// How long to set the timer for now, 1 ms at least; 0 if not armed
+		public int WaitMs(DateTime now)
+		{
+			if (!this._due.HasValue)
+			{
+				return 0;
+			}
+			return Math.Max(1, (int)Math.Ceiling((this._due.Value - now).TotalMilliseconds));
+		}
+
+		// For the prewarm lines: the time since the switch, if the last switch was a hit; null otherwise
+		public int? SinceHitMs(DateTime now)
+		{
+			return this._hitAt.HasValue ? (int)(now - this._hitAt.Value).TotalMilliseconds : (int?)null;
+		}
+	}
+
+	// How many clients ahead of the one in front are kept restored (UnminimizeNextInCycleDepth, 1-3, the player's choice in
+	// the main window; 1 is the single prewarmed client). Out of range is clamped
+	static class PrewarmPace
 	{
 		public const int MIN_DEPTH = 1;
 		public const int MAX_DEPTH = 3;
-		public const int READY_MS = PrewarmTiming.AFTER_HIT_MS + PrewarmTiming.FIRST_FRAME_MS;
-		public const int IDLE_MARGIN_MS = 250;
-		public const int IDLE_MS = PrewarmPace.READY_MS + PrewarmPace.IDLE_MARGIN_MS;
-
-		private DateTime? _lastKey;
-		private double? _intervalMs;
-
-		public double? IntervalMs => this._intervalMs;
 
 		public static int ClampDepth(int depth)
 		{
 			return Math.Max(PrewarmPace.MIN_DEPTH, Math.Min(PrewarmPace.MAX_DEPTH, depth));
-		}
-
-		// A switch: by a cycle key (key true) or any other way
-		public void Switched(bool key, DateTime now)
-		{
-			if (!key)
-			{
-				this._lastKey = null;
-				this._intervalMs = null;
-				return;
-			}
-
-			this._intervalMs = this._lastKey.HasValue ? (now - this._lastKey.Value).TotalMilliseconds : (double?)null;
-			this._lastKey = now;
-		}
-
-		// The clients to keep ahead now
-		public int Needed(int depth, bool adaptive, DateTime now)
-		{
-			depth = PrewarmPace.ClampDepth(depth);
-			if ((depth == 1) || !adaptive)
-			{
-				return depth;
-			}
-			if (!this._lastKey.HasValue || !this._intervalMs.HasValue || ((now - this._lastKey.Value).TotalMilliseconds > PrewarmPace.IDLE_MS))
-			{
-				return 1;
-			}
-
-			int needed = (int)Math.Ceiling(PrewarmPace.READY_MS / Math.Max(1.0, this._intervalMs.Value));
-			return Math.Max(1, Math.Min(depth, needed));
 		}
 	}
 

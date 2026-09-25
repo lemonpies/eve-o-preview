@@ -69,6 +69,8 @@ namespace EveOPreview.View
 			AnimationStyleCombo = new ComboBox();
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
+			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
+			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
 			HideActiveClientThumbnailCheckBox = new CheckBox();
 			ShowThumbnailsAlwaysOnTopCheckBox = new CheckBox();
@@ -187,6 +189,7 @@ namespace EveOPreview.View
 			ZoomSettingsPanel.SuspendLayout();
 			ZoomAnchorPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).BeginInit();
+			((System.ComponentModel.ISupportInitialize)UnminimizeNextInCycleDepthNumericEdit).BeginInit();
 			OverlayTabPage.SuspendLayout();
 			OverlaySettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).BeginInit();
@@ -272,6 +275,8 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(AnimationStyleCombo);
 			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
+			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
+			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
 			GeneralSettingsPanel.Controls.Add(HideActiveClientThumbnailCheckBox);
 			GeneralSettingsPanel.Controls.Add(ShowThumbnailsAlwaysOnTopCheckBox);
@@ -291,7 +296,7 @@ namespace EveOPreview.View
 			UseLazyMinimizeCheckBox.AutoSize = true;
 			UseLazyMinimizeCheckBox.Checked = true;
 			UseLazyMinimizeCheckBox.CheckState = CheckState.Checked;
-			UseLazyMinimizeCheckBox.Location = new Point(9, 249);
+			UseLazyMinimizeCheckBox.Location = new Point(9, 274);
 			UseLazyMinimizeCheckBox.Margin = new Padding(6, 7, 6, 7);
 			UseLazyMinimizeCheckBox.Name = "UseLazyMinimizeCheckBox";
 			UseLazyMinimizeCheckBox.Size = new Size(123, 19);
@@ -305,7 +310,7 @@ namespace EveOPreview.View
 			CoreAffinityCheckBox.AutoSize = true;
 			CoreAffinityCheckBox.Checked = true;
 			CoreAffinityCheckBox.CheckState = CheckState.Checked;
-			CoreAffinityCheckBox.Location = new Point(9, 228);
+			CoreAffinityCheckBox.Location = new Point(9, 253);
 			CoreAffinityCheckBox.Margin = new Padding(6, 7, 6, 7);
 			CoreAffinityCheckBox.Name = "CoreAffinityCheckBox";
 			CoreAffinityCheckBox.Size = new Size(136, 19);
@@ -317,7 +322,7 @@ namespace EveOPreview.View
 			// captionBarStyleLabel
 			// 
 			captionBarStyleLabel.AutoSize = true;
-			captionBarStyleLabel.Location = new Point(6, 146);
+			captionBarStyleLabel.Location = new Point(6, 171);
 			captionBarStyleLabel.Margin = new Padding(4, 0, 4, 0);
 			captionBarStyleLabel.Name = "captionBarStyleLabel";
 			captionBarStyleLabel.Size = new Size(94, 15);
@@ -328,7 +333,7 @@ namespace EveOPreview.View
 			// 
 			CaptionOnClientsStyleCombo.DropDownStyle = ComboBoxStyle.DropDownList;
 			CaptionOnClientsStyleCombo.FormattingEnabled = true;
-			CaptionOnClientsStyleCombo.Location = new Point(171, 143);
+			CaptionOnClientsStyleCombo.Location = new Point(171, 168);
 			CaptionOnClientsStyleCombo.Margin = new Padding(4);
 			CaptionOnClientsStyleCombo.Name = "CaptionOnClientsStyleCombo";
 			CaptionOnClientsStyleCombo.Size = new Size(142, 23);
@@ -338,7 +343,7 @@ namespace EveOPreview.View
 			// animationStyleLabel
 			// 
 			animationStyleLabel.AutoSize = true;
-			animationStyleLabel.Location = new Point(6, 119);
+			animationStyleLabel.Location = new Point(6, 144);
 			animationStyleLabel.Margin = new Padding(4, 0, 4, 0);
 			animationStyleLabel.Name = "animationStyleLabel";
 			animationStyleLabel.Size = new Size(91, 15);
@@ -349,7 +354,7 @@ namespace EveOPreview.View
 			// 
 			AnimationStyleCombo.DropDownStyle = ComboBoxStyle.DropDownList;
 			AnimationStyleCombo.FormattingEnabled = true;
-			AnimationStyleCombo.Location = new Point(171, 116);
+			AnimationStyleCombo.Location = new Point(171, 141);
 			AnimationStyleCombo.Margin = new Padding(4);
 			AnimationStyleCombo.Name = "AnimationStyleCombo";
 			AnimationStyleCombo.Size = new Size(142, 23);
@@ -380,6 +385,32 @@ namespace EveOPreview.View
 			UnminimizeNextInCycleCheckBox.Text = "Unminimize the next client in the cycle";
 			UnminimizeNextInCycleCheckBox.UseVisualStyleBackColor = true;
 			UnminimizeNextInCycleCheckBox.CheckedChanged += OptionChanged_Handler;
+			// 
+			// UnminimizeNextInCycleDepthNumericEdit
+			// 
+			UnminimizeNextInCycleDepthNumericEdit.BackColor = SystemColors.Window;
+			UnminimizeNextInCycleDepthNumericEdit.BorderStyle = BorderStyle.FixedSingle;
+			UnminimizeNextInCycleDepthNumericEdit.Enabled = false;
+			UnminimizeNextInCycleDepthNumericEdit.Location = new Point(45, 115);
+			UnminimizeNextInCycleDepthNumericEdit.Margin = new Padding(4);
+			UnminimizeNextInCycleDepthNumericEdit.Maximum = new decimal(new int[] { 3, 0, 0, 0 });
+			UnminimizeNextInCycleDepthNumericEdit.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+			UnminimizeNextInCycleDepthNumericEdit.Name = "UnminimizeNextInCycleDepthNumericEdit";
+			UnminimizeNextInCycleDepthNumericEdit.Size = new Size(40, 23);
+			UnminimizeNextInCycleDepthNumericEdit.TabIndex = 26;
+			UnminimizeNextInCycleDepthNumericEdit.Value = new decimal(new int[] { 1, 0, 0, 0 });
+			UnminimizeNextInCycleDepthNumericEdit.ValueChanged += OptionChanged_Handler;
+			// 
+			// UnminimizeNextInCycleDepthLabel
+			// 
+			UnminimizeNextInCycleDepthLabel.AutoSize = true;
+			UnminimizeNextInCycleDepthLabel.Enabled = false;
+			UnminimizeNextInCycleDepthLabel.Location = new Point(89, 118);
+			UnminimizeNextInCycleDepthLabel.Margin = new Padding(4, 0, 4, 0);
+			UnminimizeNextInCycleDepthLabel.Name = "UnminimizeNextInCycleDepthLabel";
+			UnminimizeNextInCycleDepthLabel.Size = new Size(141, 15);
+			UnminimizeNextInCycleDepthLabel.TabIndex = 27;
+			UnminimizeNextInCycleDepthLabel.Text = "Clients to prepare ahead";
 			// 
 			// EnableClientLayoutTrackingCheckBox
 			// 
@@ -412,7 +443,7 @@ namespace EveOPreview.View
 			ShowThumbnailsAlwaysOnTopCheckBox.AutoSize = true;
 			ShowThumbnailsAlwaysOnTopCheckBox.Checked = true;
 			ShowThumbnailsAlwaysOnTopCheckBox.CheckState = CheckState.Checked;
-			ShowThumbnailsAlwaysOnTopCheckBox.Location = new Point(9, 165);
+			ShowThumbnailsAlwaysOnTopCheckBox.Location = new Point(9, 190);
 			ShowThumbnailsAlwaysOnTopCheckBox.Margin = new Padding(4);
 			ShowThumbnailsAlwaysOnTopCheckBox.Name = "ShowThumbnailsAlwaysOnTopCheckBox";
 			ShowThumbnailsAlwaysOnTopCheckBox.RightToLeft = RightToLeft.No;
@@ -427,7 +458,7 @@ namespace EveOPreview.View
 			HideThumbnailsOnLostFocusCheckBox.AutoSize = true;
 			HideThumbnailsOnLostFocusCheckBox.Checked = true;
 			HideThumbnailsOnLostFocusCheckBox.CheckState = CheckState.Checked;
-			HideThumbnailsOnLostFocusCheckBox.Location = new Point(9, 186);
+			HideThumbnailsOnLostFocusCheckBox.Location = new Point(9, 211);
 			HideThumbnailsOnLostFocusCheckBox.Margin = new Padding(4);
 			HideThumbnailsOnLostFocusCheckBox.Name = "HideThumbnailsOnLostFocusCheckBox";
 			HideThumbnailsOnLostFocusCheckBox.Size = new Size(252, 19);
@@ -441,7 +472,7 @@ namespace EveOPreview.View
 			EnablePerClientThumbnailsLayoutsCheckBox.AutoSize = true;
 			EnablePerClientThumbnailsLayoutsCheckBox.Checked = true;
 			EnablePerClientThumbnailsLayoutsCheckBox.CheckState = CheckState.Checked;
-			EnablePerClientThumbnailsLayoutsCheckBox.Location = new Point(9, 208);
+			EnablePerClientThumbnailsLayoutsCheckBox.Location = new Point(9, 233);
 			EnablePerClientThumbnailsLayoutsCheckBox.Margin = new Padding(4);
 			EnablePerClientThumbnailsLayoutsCheckBox.Name = "EnablePerClientThumbnailsLayoutsCheckBox";
 			EnablePerClientThumbnailsLayoutsCheckBox.Size = new Size(200, 19);
@@ -1591,6 +1622,7 @@ namespace EveOPreview.View
 			ZoomAnchorPanel.ResumeLayout(false);
 			ZoomAnchorPanel.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).EndInit();
+			((System.ComponentModel.ISupportInitialize)UnminimizeNextInCycleDepthNumericEdit).EndInit();
 			OverlayTabPage.ResumeLayout(false);
 			OverlaySettingsPanel.ResumeLayout(false);
 			OverlaySettingsPanel.PerformLayout();
@@ -1647,6 +1679,8 @@ namespace EveOPreview.View
 		private Label VersionLabel;
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
+		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
+		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;
         private NumericUpDown ThumbnailSnapToGridSizeYNumericEdit;
         private Label SnapYLabel;
