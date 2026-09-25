@@ -389,7 +389,7 @@ namespace EveOPreview.Services
             {
                 if (hotkey == Keys.None)
                 {
-                    return;
+                    continue;
                 }
 
                 var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -498,7 +498,7 @@ namespace EveOPreview.Services
             {
                 if (hotkey == Keys.None)
                 {
-                    return;
+                    continue;
                 }
 
                 var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -519,7 +519,7 @@ namespace EveOPreview.Services
 			{
 				if (hotkey == Keys.None)
 				{
-					return;
+					continue;
 				}
 
 				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -539,7 +539,7 @@ namespace EveOPreview.Services
 			{
 				if (hotkey == Keys.None)
 				{
-					return;
+					continue;
 				}
 
 				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);

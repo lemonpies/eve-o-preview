@@ -10,8 +10,9 @@ namespace EveOPreview.View
     /// or side mouse button (modifier(s) + button) clicked on it, or the wheel turned or tilted
     /// over it, while focused, instead of letting the user type free text. It exposes the captured
     /// combination as a <see cref="Keys"/> value, which round-trips cleanly through
-    /// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both use
-    /// <see cref="KeysConverter"/> under the hood) — so the GUI is just the *write* side
+    /// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both go through
+    /// <see cref="HotkeyText"/>: <see cref="KeysConverter"/>'s text for keys and buttons, plus
+    /// EVE-O's own names for the wheel) — so the GUI is just the *write* side
     /// of the same canonical string contract the config loader reads. This removes the
     /// hand-edited-JSON workflow that produces the lowercase-keybind crash (issue #15).
     ///
@@ -149,7 +150,7 @@ namespace EveOPreview.View
 
             if (button != Keys.None)
             {
-                this.Hotkey = (Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | button;
+                this.Record((Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | button);
             }
             else if (e.Button == MouseButtons.Right)
             {
@@ -202,7 +203,7 @@ namespace EveOPreview.View
                 return;
             }
 
-            this.Hotkey = hotkey;
+            this.Record(hotkey);
         }
 
         private void HandleKey(Keys keyData)
@@ -213,7 +214,7 @@ namespace EveOPreview.View
             // Backspace or Delete clears the binding.
             if (keyCode == Keys.Back || keyCode == Keys.Delete)
             {
-                this.Hotkey = Keys.None;
+                this.Record(Keys.None);
                 return;
             }
 
@@ -228,7 +229,15 @@ namespace EveOPreview.View
                 return;
             }
 
-            this.Hotkey = modifiers | keyCode;
+            this.Record(modifiers | keyCode);
+        }
+
+        // A recording always ends showing the hotkey, also when it is the one already set (the
+        // setter then changes nothing) and a refusal or a pending modifier was on screen
+        private void Record(Keys hotkey)
+        {
+            this.Hotkey = hotkey;
+            this.Text = FormatHotkey(this._hotkey);
         }
 
         private static string FormatHotkey(Keys keys)

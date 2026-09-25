@@ -85,14 +85,15 @@ namespace EveOPreview.UI.Hotkeys
 		// A turn of the wheel (WheelUp or WheelDown) or a tilt (WheelLeft or WheelRight), delta its size (positive; a notch
 		// is NOTCH): the target of the binding it fires, or null. Every event of a bound wheel direction is swallowed
 		// (swallow), also the parts of a notch; a hotkey fires once per notch, at most once per event. A tilt held down
-		// repeats, as a key held down repeats its hotkey. There is no up to pair, so nothing can be left stuck
+		// repeats, as a key held down repeats its hotkey. There is no up to pair, so nothing can be left stuck. An event
+		// that fires nothing (another direction or modifiers bound to nothing, tilt jitter while turning) leaves the parts
+		// counted so far alone: they are forgotten only when a bound direction or its modifiers change, or they grow old
 		public object Wheel(Keys wheel, int delta, Keys modifiers, bool winDown, MouseBinding[] bindings, bool capturing, long nowMs, out bool swallow)
 		{
 			object target = capturing ? null : MouseButtonGate.Match(wheel, modifiers, winDown, bindings);
 			swallow = target != null;
 			if (target == null)
 			{
-				this._wheelTurned = 0;
 				return null;
 			}
 

@@ -17,8 +17,9 @@ namespace EveOPreview.UI.Hotkeys
 	// up, see MouseButtonGate), as is every wheel event in a bound direction, and the hotkey acts on the UI thread; any
 	// other button or wheel event, and every one while its hotkey is held back (see HotkeyHold) or the settings GUI
 	// records one, goes on untouched. Left and right are never bound (see MouseReleaseGate, which reads them). Events
-	// injected by other programs count like physical ones, as they do for RegisterHotKey. Nothing is sent to any window
-	// and nothing inside any client is touched
+	// injected by other programs count like physical ones, as they do for RegisterHotKey. Windows removes a low-level
+	// hook silently when its callback once runs too long, so the hook thread reinstalls it every minute (see
+	// HookReinstallSchedule). Nothing is sent to any window and nothing inside any client is touched
 	static class MouseHotkeyHook
 	{
 		private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
@@ -194,6 +195,13 @@ namespace EveOPreview.UI.Hotkeys
 			MouseHotkeyHook.Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), what, CsvLog.Quote(detail)));
 		}
 
+		// The same, written on a pool thread: the hook thread doesn't wait for the file while its hook is on
+		private static void NoteLater(string what, string detail)
+		{
+			string line = string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), what, CsvLog.Quote(detail));
+			ThreadPool.QueueUserWorkItem(_ => MouseHotkeyHook.Log.Write(line));
+		}
+
 		private static void Run()
 		{
 			// Creates this thread's message queue, so it can be told to stop
@@ -220,6 +228,9 @@ namespace EveOPreview.UI.Hotkeys
 
 			long stopAsked = -1;
 			UIntPtr timer = UIntPtr.Zero;
+			HookReinstallSchedule reinstall = new HookReinstallSchedule(Environment.TickCount64);
+			UIntPtr reinstallTimer = UIntPtr.Zero;
+			long reinstallTimerMs = 0;
 			while (true)
 			{
 				// Also checks at the start: the last binding may have gone before this thread could be told
@@ -242,7 +253,10 @@ namespace EveOPreview.UI.Hotkeys
 						if (stop)
 						{
 							// Unhooked before the next thread can hook, so two hooks never run at once
-							MouseHotkeyHook.UnhookWindowsHookEx(MouseHotkeyHook._hook);
+							if (MouseHotkeyHook._hook != IntPtr.Zero)
+							{
+								MouseHotkeyHook.UnhookWindowsHookEx(MouseHotkeyHook._hook);
+							}
 							MouseHotkeyHook._hook = IntPtr.Zero;
 							MouseHotkeyHook._thread = null;
 							MouseHotkeyHook._threadId = 0;
@@ -253,6 +267,48 @@ namespace EveOPreview.UI.Hotkeys
 				if (stop)
 				{
 					break;
+				}
+
+				// The periodic reinstall (see HookReinstallSchedule); not while waiting to stop. Only this thread hooks and
+				// unhooks, the old hook always first, so two of ours never feed the gate at once; the gate keeps its state
+				if ((stopAsked < 0) && reinstall.IsDue(Environment.TickCount64, MouseHotkeyHook._gate.AnySwallowed, out bool noteStale))
+				{
+					if (MouseHotkeyHook._hook != IntPtr.Zero)
+					{
+						MouseHotkeyHook.UnhookWindowsHookEx(MouseHotkeyHook._hook);
+					}
+
+					MouseHotkeyHook._hook = MouseHotkeyHook.SetWindowsHookEx(MouseHotkeyHook.WH_MOUSE_LL, MouseHotkeyHook.Proc, MouseHotkeyHook.GetModuleHandle(null), 0);
+					bool hooked = MouseHotkeyHook._hook != IntPtr.Zero;
+					int error = hooked ? 0 : Marshal.GetLastWin32Error();
+					if (noteStale)
+					{
+						MouseHotkeyHook.NoteLater("hook reinstalled", "a swallowed button's up hadn't come for " + (HookReinstallSchedule.SWALLOWED_STALE_MS / 1000) + " s");
+					}
+
+					if (reinstall.Done(Environment.TickCount64, hooked))
+					{
+						MouseHotkeyHook.NoteLater(hooked ? "hook back" : "hook reinstall failed",
+							hooked ? "" : "SetWindowsHookEx error " + error + "; mouse hotkeys don't work until a retry succeeds (every " + (HookReinstallSchedule.RETRY_MS / 1000) + " s)");
+					}
+				}
+
+				// Wakes the thread for the next reinstall, or sooner while one is held back or failed
+				long reinstallEveryMs = (stopAsked < 0) ? reinstall.CheckEveryMs : 0;
+				if (reinstallEveryMs != reinstallTimerMs)
+				{
+					if (reinstallEveryMs == 0)
+					{
+						MouseHotkeyHook.KillTimer(IntPtr.Zero, reinstallTimer);
+						reinstallTimer = UIntPtr.Zero;
+					}
+					else
+					{
+						// Same id: replaces the running timer. Should it fail, the next pass tries again
+						reinstallTimer = MouseHotkeyHook.SetTimer(IntPtr.Zero, reinstallTimer, (uint)reinstallEveryMs, IntPtr.Zero);
+					}
+
+					reinstallTimerMs = (reinstallTimer != UIntPtr.Zero) ? reinstallEveryMs : 0;
 				}
 
 				// Waiting out the delay, or for a swallowed button's up: look again shortly
@@ -274,6 +330,11 @@ namespace EveOPreview.UI.Hotkeys
 			if (timer != UIntPtr.Zero)
 			{
 				MouseHotkeyHook.KillTimer(IntPtr.Zero, timer);
+			}
+
+			if (reinstallTimer != UIntPtr.Zero)
+			{
+				MouseHotkeyHook.KillTimer(IntPtr.Zero, reinstallTimer);
 			}
 
 			MouseHotkeyHook.Note("hook off", "");
