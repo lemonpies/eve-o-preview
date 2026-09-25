@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
@@ -155,6 +155,9 @@ namespace EveOPreview.Services
         // PrewarmAfterHit)
         private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
         private readonly DispatcherTimer _prewarmAfterHitTimer;
+        // Bounded 25 ms re-check of prewarm restores in flight (see PrewarmRestoreTimerTick)
+        private const int PREWARM_RESTORE_POLL_MS = 25;
+        private readonly DispatcherTimer _prewarmRestoreTimer;
         // With more than one client ahead: one restore of the prewarm in flight at a time (see PrewarmStagger)
         private readonly PrewarmStagger _prewarmStagger = new PrewarmStagger();
         private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
@@ -219,6 +222,10 @@ namespace EveOPreview.Services
 
             this._prewarmAfterHitTimer = new DispatcherTimer();
             this._prewarmAfterHitTimer.Tick += (sender, e) => this.PrewarmAfterHitTick();
+
+            this._prewarmRestoreTimer = new DispatcherTimer();
+            this._prewarmRestoreTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.PREWARM_RESTORE_POLL_MS);
+            this._prewarmRestoreTimer.Tick += (sender, e) => this.PrewarmRestoreTimerTick();
 
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 
@@ -755,6 +762,7 @@ namespace EveOPreview.Services
             this._thumbnailUpdateTimer.Stop();
             this._stackTimer.Stop();
             this.CancelPrewarmAfterHit();
+            this._prewarmRestoreTimer.Stop();
             this._hotkeyHold.Stop();
         }
 
@@ -1359,6 +1367,7 @@ private async void UpdateThumbnailsList()
                 this._prewarmSteal.Clear();
                 this._prewarmStagger.Clear();
                 this.CancelPrewarmAfterHit();
+                this._prewarmRestoreTimer.Stop();
                 this._mouseReleaseGate.WatchActivationInput = false;
                 return false;
             }
@@ -1652,8 +1661,66 @@ private async void UpdateThumbnailsList()
         // restored: the prewarm posted the restore; otherwise the client was not minimized and is only kept restored
         private void SetPrewarmed(IThumbnailView view, bool restored, string detail, DateTime now)
         {
-            this._prewarm.Begin(view.Id, view.Title, restored, !this._windowManager.IsWindowMinimized(view.Id), detail, now);
+            PrewarmEpisode episode = this._prewarm.Begin(view.Id, view.Title, restored, !this._windowManager.IsWindowMinimized(view.Id), detail, now);
             view.SetToMinimize(false);
+            if (restored && !episode.SeenRestored)
+            {
+                this.StartPrewarmRestoreTimer();
+            }
+        }
+
+        private void StartPrewarmRestoreTimer()
+        {
+            if (!this._prewarmRestoreTimer.IsEnabled)
+            {
+                this._prewarmRestoreTimer.Start();
+            }
+        }
+
+        // After a prewarm restore is posted: re-checks that client every 25 ms with IsWindowMinimized until it is seen up,
+        // calling SeenUp at once so the first-frame allowance is counted from when the restore actually happened rather
+        // than when the next regular check runs. Bounded by RESTORE_BOUND_MS or when the episode ends.
+        private void PrewarmRestoreTimerTick()
+        {
+            DateTime now = DateTime.UtcNow;
+            bool pending = false;
+
+            foreach (PrewarmEpisode episode in this._prewarm.All)
+            {
+                if ((episode.How != "restored") || episode.SeenRestored)
+                {
+                    continue;
+                }
+
+                if ((now - episode.At).TotalMilliseconds >= PrewarmReminimizes.RESTORE_BOUND_MS)
+                {
+                    continue;
+                }
+
+                if (!this._thumbnailViews.ContainsKey(episode.Handle))
+                {
+                    continue;
+                }
+
+                if (!this._windowManager.IsWindowMinimized(episode.Handle))
+                {
+                    episode.SeenUp(now);
+                }
+                else
+                {
+                    pending = true;
+                }
+            }
+
+            if (this._prewarmStagger.InFlight)
+            {
+                this._prewarmStagger.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), now);
+            }
+
+            if (!pending)
+            {
+                this._prewarmRestoreTimer.Stop();
+            }
         }
 
         // A prewarmed client closed, got minimized by someone else (Ctrl+click on its thumbnail, Windows, another program)
