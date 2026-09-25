@@ -26,6 +26,7 @@ namespace EveOPreview.Presenters
         private readonly IConfigurationStorage _configurationStorage;
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
         private bool _suppressSizeNotifications;
+        private int _viewPushDepth;
 
         private bool _exitApplication;
         #endregion
@@ -45,25 +46,25 @@ namespace EveOPreview.Presenters
             this.View.FormActivated = this.Activate;
             this.View.FormMinimized = this.Minimize;
             this.View.FormCloseRequested = this.Close;
-            this.View.ApplicationSettingsChanged = this.SaveApplicationSettings;
-            this.View.ThumbnailsSizeChanged = this.UpdateThumbnailsSize;
-            this.View.ThumbnailStateChanged = this.UpdateThumbnailState;
+            this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
+            this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
+            this.View.ThumbnailStateChanged = this.UserEdit<string>(this.UpdateThumbnailState);
             this.View.DocumentationLinkActivated = this.OpenDocumentationLink;
             this.View.ApplicationExitRequested = this.ExitApplication;
-            this.View.ClientHotkeyChanged = this.SaveClientHotkey;
-            this.View.CycleGroupSelected = this.SelectCycleGroup;
+            this.View.ClientHotkeyChanged = this.UserEdit<string, Keys>(this.SaveClientHotkey);
+            this.View.CycleGroupSelected = this.UserEdit<int>(this.SelectCycleGroup);
             this.View.CycleGroupAddRequested = this.AddCycleGroup;
             this.View.CycleGroupRemoveRequested = this.RemoveCycleGroup;
             this.View.CycleGroupRenameRequested = this.RenameCycleGroup;
-            this.View.CycleGroupHotkeyChanged = this.SaveCycleGroupHotkey;
-            this.View.CycleGroupMembershipChanged = this.SaveCycleGroupMembership;
-            this.View.CycleGroupMembershipRenumberRequested = this.RenumberCycleGroupMembership;
+            this.View.CycleGroupHotkeyChanged = this.UserEdit<int, bool, Keys>(this.SaveCycleGroupHotkey);
+            this.View.CycleGroupMembershipChanged = this.UserEdit<int, string, bool>(this.SaveCycleGroupMembership);
+            this.View.CycleGroupMembershipRenumberRequested = this.UserEdit<int, List<string>>(this.RenumberCycleGroupMembership);
             this.View.PushSelectedCycleGroupDetailRequested = this.PushSelectedCycleGroupDetail;
-			this.View.MinimizeAllHotkeyChanged = this.SaveMinimizeAllHotkey;
-			this.View.RefreshAllHotkeyChanged = this.SaveRefreshAllHotkey;
-			this.View.HideAllPreviewsHotkeyChanged = this.SaveToggleHideAllPreviewsHotkey;
-			this.View.ToggleHotkeysHotkeyChanged = this.SaveToggleHotkeysHotkey;
-			this.View.HotkeysOffSettingsChanged = this.SaveHotkeysOffSettings;
+			this.View.MinimizeAllHotkeyChanged = this.UserEdit<Keys>(this.SaveMinimizeAllHotkey);
+			this.View.RefreshAllHotkeyChanged = this.UserEdit<Keys>(this.SaveRefreshAllHotkey);
+			this.View.HideAllPreviewsHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHideAllPreviewsHotkey);
+			this.View.ToggleHotkeysHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHotkeysHotkey);
+			this.View.HotkeysOffSettingsChanged = this.UserEdit<bool, bool>(this.SaveHotkeysOffSettings);
 			this.View.ProfileActivateRequested = this.ActivateProfile;
             this.View.ProfileNewRequested = this.CreateProfile;
             this.View.ProfileSaveRequested = this.SaveCurrentProfile;
@@ -71,10 +72,55 @@ namespace EveOPreview.Presenters
             this.View.ProfileResetRequested = this.ResetProfileToDefaults;
             this.View.ProfileExportRequested = this.ExportConfiguration;
             this.View.ProfileImportRequested = this.ImportConfiguration;
-            this.View.ThemeChanged = this.ChangeTheme;
+            this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
 
-            this.View.IconName = this._configuration.IconName;
+            using (this.PushingToView())
+            {
+                this.View.IconName = this._configuration.IconName;
+            }
         }
+
+        // Pushing configuration into the view makes its controls raise their change events, the same
+        // events a user edit raises. The handlers of those events copy the view into the configuration
+        // and save it, so one running in the middle of a push would save a mix of the new values and the
+        // ones the view still shows, e.g. over the profile just switched to. They are therefore wired
+        // through UserEdit and do nothing while a push runs; a push starts with PushingToView.
+        private IDisposable PushingToView()
+        {
+            this._viewPushDepth++;
+            return new ViewPush(this);
+        }
+
+        private sealed class ViewPush : IDisposable
+        {
+            private MainFormPresenter _presenter;
+
+            public ViewPush(MainFormPresenter presenter)
+            {
+                this._presenter = presenter;
+            }
+
+            public void Dispose()
+            {
+                if (this._presenter != null)
+                {
+                    this._presenter._viewPushDepth--;
+                    this._presenter = null;
+                }
+            }
+        }
+
+        private Action UserEdit(Action handler) =>
+            () => { if (this._viewPushDepth == 0) handler(); };
+
+        private Action<T> UserEdit<T>(Action<T> handler) =>
+            (a) => { if (this._viewPushDepth == 0) handler(a); };
+
+        private Action<T1, T2> UserEdit<T1, T2>(Action<T1, T2> handler) =>
+            (a, b) => { if (this._viewPushDepth == 0) handler(a, b); };
+
+        private Action<T1, T2, T3> UserEdit<T1, T2, T3>(Action<T1, T2, T3> handler) =>
+            (a, b, c) => { if (this._viewPushDepth == 0) handler(a, b, c); };
 
         private void Activate()
         {
@@ -139,6 +185,8 @@ namespace EveOPreview.Presenters
 
         private void LoadApplicationSettings()
         {
+            using IDisposable push = this.PushingToView();
+
             this._configurationStorage.Load();
 
 
@@ -353,6 +401,8 @@ namespace EveOPreview.Presenters
         // Push the group list + the selected group's detail (hotkeys + membership) into the view.
         private void PushCycleGroupsToView()
         {
+            using IDisposable push = this.PushingToView();
+
             List<CycleGroupConfiguration> groups = this.CycleGroups;
 
             if (this._selectedCycleGroupIndex >= groups.Count)
@@ -375,6 +425,8 @@ namespace EveOPreview.Presenters
 
 		private void PushSelectedCycleGroupDetail()
         {
+            using IDisposable push = this.PushingToView();
+
             List<CycleGroupConfiguration> groups = this.CycleGroups;
 
             if ((this._selectedCycleGroupIndex < 0) || (this._selectedCycleGroupIndex >= groups.Count))
