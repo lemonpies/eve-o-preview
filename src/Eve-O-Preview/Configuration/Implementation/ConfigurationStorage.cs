@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -19,6 +20,8 @@ namespace EveOPreview.Configuration.Implementation
         private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
         private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
         private const int DEBOUNCE_MS = 400;
+
+        private static readonly DefaultContractResolver ProfileContractResolver = new DefaultContractResolver();
 
         private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
@@ -107,6 +110,10 @@ namespace EveOPreview.Configuration.Implementation
             }
         }
 
+        // Loads a profile's JSON into the live configuration. Every setting the JSON leaves out takes its default: the
+        // file omits several settings while they are at their default (DefaultValueHandling.Ignore, ShouldSerialize...),
+        // and an older or hand-edited file may lack others. Populating the live object directly would keep the previous
+        // profile's values for those.
         private void ApplyRawData(string rawData)
         {
             JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
@@ -114,12 +121,36 @@ namespace EveOPreview.Configuration.Implementation
                 ObjectCreationHandling = ObjectCreationHandling.Replace
             };
 
-            _currentConfiguration = rawData; // store current configuration for dirty processing
-
-            JsonConvert.PopulateObject(rawData, this._thumbnailConfiguration, jsonSerializerSettings);
+            // Build the profile on a fresh configuration first. If the JSON can't be read, the live one stays as it was.
+            ThumbnailConfiguration loaded = new ThumbnailConfiguration();
+            JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
 
             // Validate data after loading it.
-            this._thumbnailConfiguration.ApplyRestrictions();
+            loaded.ApplyRestrictions();
+
+            // The live object is shared with the other services, so it can't be replaced: copy the profile into it.
+            CopyProfileData(loaded, this._thumbnailConfiguration);
+
+            // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
+            // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.
+            _currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+        }
+
+        // Copies every member a profile file can hold, the same members Json.NET reads and writes, so a setting added
+        // later is covered. [JsonIgnore] members are runtime state (e.g. BackgroundMinimizeUsed) and stay as they are.
+        private static void CopyProfileData(ThumbnailConfiguration source, IThumbnailConfiguration target)
+        {
+            JsonObjectContract contract = (JsonObjectContract)ProfileContractResolver.ResolveContract(typeof(ThumbnailConfiguration));
+            List<JsonProperty> members = contract.Properties
+                .Where(property => !property.Ignored && property.Readable && property.Writable)
+                .ToList();
+
+            // Plain values first, then collections and other objects: the setters of EnableClientLayoutTracking and
+            // EnablePerClientThumbnailLayouts clear the current layouts, which must be the old ones, not the new ones.
+            foreach (JsonProperty property in members.OrderBy(property => property.PropertyType.IsValueType ? 0 : 1))
+            {
+                property.ValueProvider.SetValue(target, property.ValueProvider.GetValue(source));
+            }
         }
 
         #region Profiles
