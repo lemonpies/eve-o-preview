@@ -87,7 +87,10 @@ namespace EveOPreview.UI.Hotkeys
 		private const int VK_LWIN = 0x5B;
 		private const int VK_RWIN = 0x5C;
 
-		// The hook stays until a button it swallowed is up again, so that up isn't let through alone; at most this long
+		// When the last mouse hotkey goes, the hook stays a moment: re-registering all hotkeys (a settings change, a
+		// profile reload) removes the last one and adds the next right after, and shouldn't reinstall the hook
+		private const int STOP_DELAY_MS = 500;
+		// It also stays until a button it swallowed is up again, so that up isn't let through alone; at most this long
 		private const int STOP_WAIT_MS = 10_000;
 		private const uint STOP_CHECK_MS = 50;
 
@@ -234,7 +237,8 @@ namespace EveOPreview.UI.Hotkeys
 							stopAsked = Environment.TickCount64;
 						}
 
-						stop = !MouseHotkeyHook._gate.AnySwallowed || (Environment.TickCount64 - stopAsked >= MouseHotkeyHook.STOP_WAIT_MS);
+						long waited = Environment.TickCount64 - stopAsked;
+						stop = (waited >= MouseHotkeyHook.STOP_DELAY_MS) && (!MouseHotkeyHook._gate.AnySwallowed || (waited >= MouseHotkeyHook.STOP_WAIT_MS));
 						if (stop)
 						{
 							// Unhooked before the next thread can hook, so two hooks never run at once
@@ -251,7 +255,7 @@ namespace EveOPreview.UI.Hotkeys
 					break;
 				}
 
-				// Waiting for a swallowed button's up: look again shortly
+				// Waiting out the delay, or for a swallowed button's up: look again shortly
 				if ((stopAsked >= 0) && (timer == UIntPtr.Zero))
 				{
 					timer = MouseHotkeyHook.SetTimer(IntPtr.Zero, UIntPtr.Zero, MouseHotkeyHook.STOP_CHECK_MS, IntPtr.Zero);
