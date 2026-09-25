@@ -31,6 +31,8 @@ namespace EveOPreview.Configuration
         bool EnableWineCompatibilityMode { get; set; }
 		bool UseLazyMinimize { get; set; }
 		bool UnminimizeNextInCycle { get; set; }
+		int UnminimizeNextInCycleDepth { get; set; }
+		bool UnminimizeNextInCycleAdaptive { get; set; }
 		bool CycleWaitForMouseRelease { get; set; }
 		int CycleMouseReleaseSettleMs { get; set; }
 		int CycleMouseReleaseMaxWaitMs { get; set; }

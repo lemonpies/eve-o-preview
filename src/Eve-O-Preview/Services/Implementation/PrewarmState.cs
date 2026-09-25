@@ -10,19 +10,213 @@ namespace EveOPreview.Services
 	// the switch began: every miss) is followed by EVE's first frame after the restore, about 486 ms with the client's
 	// message queue blocked. EVE-O can't see that frame, so a fixed allowance is waited out before the settle time; a
 	// restore of the next client meanwhile would compete with it.
+	// A switch that landed on a client already up and past its first frame (a hit) has nothing to compete with: the new
+	// client was drawing already. The next prewarm starts AFTER_HIT_MS after it. A client restored ahead whose restore was
+	// seen carried out less than FIRST_FRAME_MS before is still in its first frame: then not before that allowance is over.
 	static class PrewarmTiming
 	{
 		public const int SETTLE_MS = 400;
 		public const int FIRST_FRAME_MS = 500;
+		public const int AFTER_HIT_MS = 50;
 
 		public static int FirstFrameAllowanceMs(bool frontWasMinimized)
 		{
 			return frontWasMinimized ? PrewarmTiming.FIRST_FRAME_MS : 0;
 		}
 
-		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized)
+		// The wait after the first-frame allowance (a miss) or after the switch (a hit)
+		public static int SettleMs(bool frontWasMinimized)
 		{
-			return switchAt.AddMilliseconds(PrewarmTiming.FirstFrameAllowanceMs(frontWasMinimized) + PrewarmTiming.SETTLE_MS);
+			return frontWasMinimized ? PrewarmTiming.SETTLE_MS : PrewarmTiming.AFTER_HIT_MS;
+		}
+
+		// frontFirstFrameDue (a hit only): when the new client's own first frame after the prewarm's restore is over, if that
+		// restore was seen carried out; null if not restored by the prewarm
+		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized, DateTime? frontFirstFrameDue = null)
+		{
+			DateTime earliest = switchAt.AddMilliseconds(PrewarmTiming.FirstFrameAllowanceMs(frontWasMinimized) + PrewarmTiming.SettleMs(frontWasMinimized));
+			if (!frontWasMinimized && frontFirstFrameDue.HasValue && (frontFirstFrameDue.Value > earliest))
+			{
+				earliest = frontFirstFrameDue.Value;
+			}
+			return earliest;
+		}
+	}
+
+	// How many clients ahead of the one in front are kept restored (UnminimizeNextInCycleDepth, 1-3; 1 is the single
+	// prewarmed client). With UnminimizeNextInCycleAdaptive, only 1 at rest, and more only while the user cycles fast:
+	// enough that the client a key lands on has had its restore and first frame (READY_MS after the switch before, a hit)
+	// by the time the key comes, at the pace of the last two cycle-key switches: ceil(READY_MS / interval), at most the
+	// depth. Back to 1 once no cycle key has come for IDLE_MS. A switch that isn't a cycle key (a thumbnail, a client's own
+	// hotkey, Alt+Tab) is not cycling: back to 1 too.
+	sealed class PrewarmPace
+	{
+		public const int MIN_DEPTH = 1;
+		public const int MAX_DEPTH = 3;
+		public const int READY_MS = PrewarmTiming.AFTER_HIT_MS + PrewarmTiming.FIRST_FRAME_MS;
+		public const int IDLE_MARGIN_MS = 250;
+		public const int IDLE_MS = PrewarmPace.READY_MS + PrewarmPace.IDLE_MARGIN_MS;
+
+		private DateTime? _lastKey;
+		private double? _intervalMs;
+
+		public double? IntervalMs => this._intervalMs;
+
+		public static int ClampDepth(int depth)
+		{
+			return Math.Max(PrewarmPace.MIN_DEPTH, Math.Min(PrewarmPace.MAX_DEPTH, depth));
+		}
+
+		// A switch: by a cycle key (key true) or any other way
+		public void Switched(bool key, DateTime now)
+		{
+			if (!key)
+			{
+				this._lastKey = null;
+				this._intervalMs = null;
+				return;
+			}
+
+			this._intervalMs = this._lastKey.HasValue ? (now - this._lastKey.Value).TotalMilliseconds : (double?)null;
+			this._lastKey = now;
+		}
+
+		// The clients to keep ahead now
+		public int Needed(int depth, bool adaptive, DateTime now)
+		{
+			depth = PrewarmPace.ClampDepth(depth);
+			if ((depth == 1) || !adaptive)
+			{
+				return depth;
+			}
+			if (!this._lastKey.HasValue || !this._intervalMs.HasValue || ((now - this._lastKey.Value).TotalMilliseconds > PrewarmPace.IDLE_MS))
+			{
+				return 1;
+			}
+
+			int needed = (int)Math.Ceiling(PrewarmPace.READY_MS / Math.Max(1.0, this._intervalMs.Value));
+			return Math.Max(1, Math.Min(depth, needed));
+		}
+	}
+
+	// The clients the most likely cycle key reaches from the client in front after 1, 2, ... presses: first, then next(first),
+	// ... up to count, stopping at the client in front or a client already in the chain (a group smaller than the depth)
+	static class PrewarmChain
+	{
+		public static List<T> Build<T>(T first, Func<T, T> next, T front, int count) where T : class
+		{
+			var chain = new List<T>();
+			EqualityComparer<T> same = EqualityComparer<T>.Default;
+			T current = first;
+			while ((current != null) && (chain.Count < count) && !same.Equals(current, front) && !chain.Contains(current))
+			{
+				chain.Add(current);
+				if (chain.Count < count)
+				{
+					current = next(current);
+				}
+			}
+			return chain;
+		}
+	}
+
+	// With more than one client ahead: at most one restore of the prewarm in flight. The next restore is posted only once
+	// the last one has been seen carried out and its first-frame allowance (PrewarmTiming.FIRST_FRAME_MS) is over, so a
+	// fill from rest doesn't restore several clients at once. A restore not seen carried out TIMEOUT_MS after it was posted
+	// (a hung client), or of a client gone, holds nothing back any more. Also counts how long each client's restore was held
+	// back, for the log (stagger_ms).
+	sealed class PrewarmStagger
+	{
+		public const int TIMEOUT_MS = PrewarmTransitionHold.TIMEOUT_MS;
+
+		private IntPtr _handle;
+		private DateTime _postedAt;
+		private DateTime? _seenAt;
+		private readonly Dictionary<IntPtr, DateTime> _heldSince = new Dictionary<IntPtr, DateTime>();
+
+		public bool InFlight => this._handle != IntPtr.Zero;
+		public IntPtr Handle => this._handle;
+
+		public void Posted(IntPtr handle, DateTime now)
+		{
+			this._handle = handle;
+			this._postedAt = now;
+			this._seenAt = null;
+		}
+
+		// One look at the restore in flight (every stack timer tick while there is one)
+		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
+		{
+			if (this._handle == IntPtr.Zero)
+			{
+				return;
+			}
+			if (isGone(this._handle))
+			{
+				this._handle = IntPtr.Zero;
+				return;
+			}
+			if (!this._seenAt.HasValue && !isMinimized(this._handle))
+			{
+				this._seenAt = now;
+			}
+			if ((this._seenAt.HasValue && ((now - this._seenAt.Value).TotalMilliseconds >= PrewarmTiming.FIRST_FRAME_MS))
+				|| (!this._seenAt.HasValue && ((now - this._postedAt).TotalMilliseconds >= PrewarmStagger.TIMEOUT_MS)))
+			{
+				this._handle = IntPtr.Zero;
+			}
+		}
+
+		// Another restore may not be posted now
+		public bool Blocks => this._handle != IntPtr.Zero;
+
+		// A restore of this client held back now (the first time counts)
+		public void Held(IntPtr handle, DateTime now)
+		{
+			if (!this._heldSince.ContainsKey(handle))
+			{
+				this._heldSince[handle] = now;
+			}
+		}
+
+		// The restore of this client is posted now: how long it was held back (0: not)
+		public int TakeHeldMs(IntPtr handle, DateTime now)
+		{
+			if (!this._heldSince.TryGetValue(handle, out DateTime since))
+			{
+				return 0;
+			}
+			this._heldSince.Remove(handle);
+			return (int)(now - since).TotalMilliseconds;
+		}
+
+		// A switch: what was held back before it counts no more (the switch's own wait comes first)
+		public void Switched()
+		{
+			this._heldSince.Clear();
+		}
+
+		// The setting off, or back to one client ahead: nothing in flight is tracked any more
+		public void Clear()
+		{
+			this._handle = IntPtr.Zero;
+			this._heldSince.Clear();
+		}
+	}
+
+	// The clients up because of the prewarm, as allowed with this depth: at most depth clients in their grace period, and at
+	// most depth + 1 clients in all (prewarmed and in the grace period). With depth 1 that is one prewarmed and one in its
+	// grace period, as before the depth existed.
+	static class PrewarmCaps
+	{
+		public static int Grace(int depth)
+		{
+			return PrewarmPace.ClampDepth(depth);
+		}
+
+		public static int Total(int depth)
+		{
+			return PrewarmPace.ClampDepth(depth) + 1;
 		}
 	}
 
@@ -530,33 +724,67 @@ namespace EveOPreview.Services
 		public string How;
 		// Its restore has been seen carried out
 		public bool SeenRestored;
+		// When its restore was first seen carried out (null: not seen yet, or kept restored)
+		public DateTime? SeenRestoredAt;
 		// In the grace period: when it ends
 		public DateTime GraceDue;
+
+		// Seen not minimized now
+		public void SeenUp(DateTime now)
+		{
+			if (!this.SeenRestored)
+			{
+				this.SeenRestored = true;
+				this.SeenRestoredAt = now;
+			}
+		}
+
+		// When the first frame after the prewarm's restore is over, if that restore was seen carried out; null otherwise (kept
+		// restored, or not seen)
+		public DateTime? FirstFrameDue => ((this.How == "restored") && this.SeenRestoredAt.HasValue)
+			? this.SeenRestoredAt.Value.AddMilliseconds(PrewarmTiming.FIRST_FRAME_MS) : (DateTime?)null;
 	}
 
-	// The prewarmed client and the one in its grace period. They change only through Begin, Release, Resume and End, each
-	// writing one log line, so every prewarm line is followed, for that client, by exactly one kept or wasted line:
+	// The prewarmed clients (the ones the most likely cycle key reaches next, nearest first) and the ones in their grace
+	// period (oldest first). They change only through Begin, Release, Resume and End, each writing one log line, so every
+	// prewarm line is followed, for that client, by exactly one kept or wasted line:
 	//   prewarm (Begin) [released (Release) [resumed (Resume)]...] then kept or wasted (End)
+	// With one client ahead (UnminimizeNextInCycleDepth 1) there is at most one of each.
 	sealed class PrewarmLedger
 	{
 		// client, action, reason, detail (key=value pairs; a title, if any, last)
 		private readonly Action<string, string, string, string> _write;
+		private readonly List<PrewarmEpisode> _prewarmed = new List<PrewarmEpisode>();
+		private readonly List<PrewarmEpisode> _grace = new List<PrewarmEpisode>();
 
 		public PrewarmLedger(Action<string, string, string, string> write)
 		{
 			this._write = write;
 		}
 
-		public PrewarmEpisode Prewarmed { get; private set; }
-		public PrewarmEpisode Grace { get; private set; }
+		// Copies, safe to change the ledger while going through them
+		public List<PrewarmEpisode> Prewarmed => this._prewarmed.ToList();
+		public List<PrewarmEpisode> Grace => this._grace.ToList();
+		// Every episode: the prewarmed clients, then the ones in their grace period
+		public List<PrewarmEpisode> All => this._prewarmed.Concat(this._grace).ToList();
 
-		public IntPtr PrewarmedHandle => this.Prewarmed?.Handle ?? IntPtr.Zero;
-		public IntPtr GraceHandle => this.Grace?.Handle ?? IntPtr.Zero;
+		public int PrewarmedCount => this._prewarmed.Count;
+		public int GraceCount => this._grace.Count;
 
-		// Clients up because of the prewarm: the prewarmed one plus the one in its grace period, 0-2
-		public int Restored => ((this.Prewarmed != null) ? 1 : 0) + ((this.Grace != null) ? 1 : 0);
+		// Clients up because of the prewarm: the prewarmed ones plus the ones in their grace period
+		public int Restored => this._prewarmed.Count + this._grace.Count;
 
-		public bool IsEmpty => (this.Prewarmed == null) && (this.Grace == null);
+		public bool IsEmpty => (this._prewarmed.Count == 0) && (this._grace.Count == 0);
+
+		public bool IsPrewarmed(IntPtr handle)
+		{
+			return this._prewarmed.Any(e => e.Handle == handle);
+		}
+
+		public bool IsGrace(PrewarmEpisode episode)
+		{
+			return this._grace.Contains(episode);
+		}
 
 		// The episode of this client, prewarmed or in its grace period; null if none
 		public PrewarmEpisode Find(IntPtr handle)
@@ -565,75 +793,61 @@ namespace EveOPreview.Services
 			{
 				return null;
 			}
-			if (this.PrewarmedHandle == handle)
-			{
-				return this.Prewarmed;
-			}
-			return (this.GraceHandle == handle) ? this.Grace : null;
+			return this._prewarmed.FirstOrDefault(e => e.Handle == handle) ?? this._grace.FirstOrDefault(e => e.Handle == handle);
 		}
 
-		// A new prewarm (reason restored or kept restored). The caller has released the prewarmed client before; should
-		// one still be there, or this client be in its grace period, that episode is closed first, so none is left open
+		// A new prewarm (reason restored or kept restored). Should this client already have an episode (prewarmed, or in its
+		// grace period), that one is closed first, so none is left open
 		public PrewarmEpisode Begin(IntPtr handle, string title, bool restored, bool seenRestored, string detail, DateTime now)
 		{
-			if (this.Prewarmed != null)
+			PrewarmEpisode open;
+			while ((open = this.Find(handle)) != null)
 			{
-				this.End(this.Prewarmed, false, "superseded", "", now);
-			}
-			if (this.GraceHandle == handle)
-			{
-				this.End(this.Grace, false, "superseded", "", now);
+				this.End(open, false, "superseded", "", now);
 			}
 
-			this.Prewarmed = new PrewarmEpisode { Handle = handle, Title = title, At = now, How = restored ? "restored" : "kept_restored", SeenRestored = seenRestored };
+			var episode = new PrewarmEpisode
+			{
+				Handle = handle, Title = title, At = now, How = restored ? "restored" : "kept_restored",
+				SeenRestored = seenRestored, SeenRestoredAt = (restored && seenRestored) ? now : (DateTime?)null
+			};
+			this._prewarmed.Add(episode);
 			this._write(title, "prewarm", restored ? "restored" : "kept restored", detail);
-			return this.Prewarmed;
+			return episode;
 		}
 
-		// The prewarmed client is no longer the prediction: into its grace period, until due. The caller has ended the one
-		// in its grace period before (minimized again: replaced)
-		public void Release(string reason, string detail, DateTime due, DateTime now)
+		// A prewarmed client is no longer wanted ahead: into its grace period, until due. The caller has ended the oldest in
+		// their grace period before, if there were graceCap of them already (minimized again: replaced); should there still be,
+		// the oldest are closed here, so the grace period never holds more than graceCap
+		public void Release(PrewarmEpisode episode, string reason, string detail, DateTime due, DateTime now, int graceCap = 1)
 		{
-			if (this.Prewarmed == null)
+			if ((episode == null) || !this._prewarmed.Contains(episode))
 			{
 				return;
 			}
-			if (this.Grace != null)
+			while ((this._grace.Count > 0) && (this._grace.Count >= Math.Max(1, graceCap)))
 			{
-				this.End(this.Grace, false, "replaced", "reminimized=0", now);
+				this.End(this._grace[0], false, "replaced", "reminimized=0", now);
 			}
 
-			PrewarmEpisode episode = this.Prewarmed;
-			this.Prewarmed = null;
+			this._prewarmed.Remove(episode);
 			episode.GraceDue = due;
-			this.Grace = episode;
+			this._grace.Add(episode);
 			this._write(episode.Title, "released", reason, PrewarmLedger.Join("since_prewarm_ms=" + PrewarmLedger.Ms(now - episode.At), detail));
 		}
 
-		// The client in its grace period is the prediction again: prewarmed again as it is, no new prewarm line. A client
-		// prewarmed meanwhile goes into the grace period in its place (released, releaseReason)
-		public void Resume(string detail, string releaseReason, string releaseDetail, DateTime releaseDue, DateTime now)
+		// A client in its grace period is wanted ahead again: prewarmed again as it is, no new prewarm line. The caller then
+		// releases the prewarmed clients no longer wanted (with one client ahead: the one prewarmed meanwhile)
+		public void Resume(PrewarmEpisode episode, string detail, DateTime now)
 		{
-			if (this.Grace == null)
+			if ((episode == null) || !this._grace.Contains(episode))
 			{
 				return;
 			}
 
-			// Both slots change before either line is written, so prewarm_restored is right on both
-			PrewarmEpisode resumed = this.Grace;
-			PrewarmEpisode released = this.Prewarmed;
-			this.Prewarmed = resumed;
-			this.Grace = released;
-			if (released != null)
-			{
-				released.GraceDue = releaseDue;
-			}
-
-			this._write(resumed.Title, "resumed", "prediction again", PrewarmLedger.Join("since_prewarm_ms=" + PrewarmLedger.Ms(now - resumed.At), detail));
-			if (released != null)
-			{
-				this._write(released.Title, "released", releaseReason, PrewarmLedger.Join("since_prewarm_ms=" + PrewarmLedger.Ms(now - released.At), releaseDetail));
-			}
+			this._grace.Remove(episode);
+			this._prewarmed.Add(episode);
+			this._write(episode.Title, "resumed", "prediction again", PrewarmLedger.Join("since_prewarm_ms=" + PrewarmLedger.Ms(now - episode.At), detail));
 		}
 
 		// The end of an episode: kept (a switch landed on it) or wasted (minimized again, dropped, closed, ...)
@@ -644,16 +858,8 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			bool wasGrace = (episode == this.Grace);
-			if (episode == this.Prewarmed)
-			{
-				this.Prewarmed = null;
-			}
-			else if (wasGrace)
-			{
-				this.Grace = null;
-			}
-			else
+			bool wasGrace = this._grace.Contains(episode);
+			if (!this._prewarmed.Remove(episode) && !this._grace.Remove(episode))
 			{
 				// Ended already
 				return;

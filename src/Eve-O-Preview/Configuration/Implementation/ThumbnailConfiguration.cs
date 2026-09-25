@@ -136,6 +136,8 @@ namespace EveOPreview.Configuration.Implementation
 
             this.UseLazyMinimize = true;
             this.UnminimizeNextInCycle = false;
+            this.UnminimizeNextInCycleDepth = 1;
+            this.UnminimizeNextInCycleAdaptive = false;
 
             this.CycleWaitForMouseRelease = true;
             this.CycleMouseReleaseSettleMs = 20;
@@ -362,6 +364,12 @@ namespace EveOPreview.Configuration.Implementation
 		// written to the config file when on
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool UnminimizeNextInCycle { get; set; }
+		// How many clients ahead along the most likely cycle key's chain are kept restored (1-3; 1: only the next one), and
+		// whether more than one only while the user cycles fast (see PrewarmPace). No GUI; only written when changed
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(1)]
+		public int UnminimizeNextInCycleDepth { get; set; }
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool UnminimizeNextInCycleAdaptive { get; set; }
 
 		// Only written to the config file when changed from the default, so existing profiles stay untouched
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
@@ -683,6 +691,7 @@ namespace EveOPreview.Configuration.Implementation
             this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
             this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
             this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
+            this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
             this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
