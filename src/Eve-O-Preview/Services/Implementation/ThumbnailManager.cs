@@ -115,9 +115,6 @@ namespace EveOPreview.Services
         // Ctrl+click on the client in front: how long its minimize waits for the prewarm's clients to be minimized first
         private const int PREWARM_FRONT_MINIMIZE_WAIT_MS = 1000;
         private const int PREWARM_FRONT_MINIMIZE_POLL_MS = 20;
-        // Minimize all with a restore of the prewarm still to come: how long the other clients wait for that client to be
-        // restored and minimized again (see MinimizeAllAfterPrewarmRestores)
-        private const int PREWARM_MINIMIZE_ALL_WAIT_MS = 1500;
         // A switch noted at its start (key or thumbnail) is matched to the switch itself for this long
         private const int PREWARM_SWITCH_START_MS = 2000;
         // The prewarmed clients and the ones in their grace period (see PrewarmLedger)
@@ -346,8 +343,9 @@ namespace EveOPreview.Services
 			// The prewarm's clients first, so the client in front, once minimized, doesn't hand focus to one of them
 			List<IntPtr> prewarmed = this.PrewarmBeforeMinimizeAll();
 #if !LINUX
-			// A restore of the prewarm still to come: the others wait until that client is up and minimized again
-			List<IntPtr> restoresToCome = this.PrewarmRestoresToCome();
+			// A restore of the prewarm to come: the others wait while it may still be queued, or until that client, seen up,
+			// is minimized again
+			List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome = this.PrewarmRestoresToCome();
 			if (restoresToCome.Count > 0)
 			{
 				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome);
@@ -1634,7 +1632,7 @@ private async void UpdateThumbnailsList()
                 if ((now - prewarmed.At).TotalMilliseconds >= ThumbnailManager.PREWARM_TRANSITION_TIMEOUT_MS)
                 {
                     this.DeclinePrewarm(prewarmed.Handle);
-                    bool posted = this.PostPrewarmMinimize(view, true, now, out bool wasMinimized);
+                    bool posted = this.PostPrewarmMinimize(view, true, now, out bool wasMinimized, restorePostedAt: prewarmed.At);
                     this._prewarm.End(prewarmed, false, "not restored", ThumbnailManager.ReminimizeDetail(posted, wasMinimized), now);
                 }
             }
@@ -1736,16 +1734,17 @@ private async void UpdateThumbnailsList()
                 return false;
             }
 
-            bool posted = this.PostPrewarmMinimize(view, !episode.SeenRestored, now, out bool wasMinimized);
+            bool posted = this.PostPrewarmMinimize(view, !episode.SeenRestored, now, out bool wasMinimized, restorePostedAt: episode.At);
             this._prewarm.End(episode, false, reason, ThumbnailManager.ReminimizeDetail(posted, wasMinimized), now);
             return posted;
         }
 
         // Posts a minimize without activation to a client the prewarm restored or kept restored; not to the client in
         // front, and only while minimize inactive clients is on (never a priority client). restorePending: the prewarm's
-        // restore of it has not been seen carried out. evenInForeground: also when it has the foreground (after Minimize
-        // all, see HandlePrewarmSteal). true if posted
-        private bool PostPrewarmMinimize(IThumbnailView view, bool restorePending, DateTime now, out bool wasMinimized, bool evenInForeground = false)
+        // restore of it has not been seen carried out; restorePostedAt: when that restore was posted (the episode's
+        // prewarm). evenInForeground: also when it has the foreground (after Minimize all, see HandlePrewarmSteal). true if
+        // posted
+        private bool PostPrewarmMinimize(IThumbnailView view, bool restorePending, DateTime now, out bool wasMinimized, bool evenInForeground = false, DateTime? restorePostedAt = null)
         {
             wasMinimized = false;
             IntPtr handle = view.Id;
@@ -1761,7 +1760,7 @@ private async void UpdateThumbnailsList()
             // hold above), and the system-wide animation setting is left alone
             this._windowManager.MinimizeWindowNoActivate(handle, AnimationStyle.NoAnimationEve);
             // Still minimized with the prewarm's restore to come: carried out after that restore (see PrewarmReminimizes)
-            this._prewarmReminimizes.Posted(handle, now, wasMinimized && restorePending);
+            this._prewarmReminimizes.Posted(handle, now, wasMinimized && restorePending, restorePostedAt);
             return true;
         }
 
@@ -2051,15 +2050,19 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        // Minimize all: the clients with a restore of the prewarm still to come (minimized, the restore not seen carried
-        // out): the prewarmed client or the one in its grace period, and those whose minimize from the prewarm waits for
-        // such a restore (PrewarmReminimizes). None unless the prewarm is on or still has something to finish
-        private List<IntPtr> PrewarmRestoresToCome()
+        // Minimize all: the clients with a restore of the prewarm to come (minimized, the restore not seen carried out),
+        // with when it was posted: the prewarmed client or the one in its grace period, and those whose minimize from the
+        // prewarm waits for such a restore (PrewarmReminimizes). None unless the prewarm is on or still has something to
+        // finish. Minimize all waits only for the ones whose restore may still be queued (PrewarmMinimizeAllWait); a
+        // minimize from the prewarm that can't be pending any more (lab, r016: a restore and the minimize queued behind it
+        // at an earlier Minimize all, carried out between two looks, and then kept pending for 15 s) is dropped before
+        // (PrewarmReminimizes.Observe)
+        private List<(IntPtr Handle, DateTime RestorePostedAt)> PrewarmRestoresToCome()
         {
-            var handles = new List<IntPtr>();
+            var clients = new List<(IntPtr Handle, DateTime RestorePostedAt)>();
             if (!this.PrewarmActive)
             {
-                return handles;
+                return clients;
             }
 
             DateTime now = DateTime.UtcNow;
@@ -2068,32 +2071,36 @@ private async void UpdateThumbnailsList()
                 if ((episode.How == "restored") && !episode.SeenRestored && this._thumbnailViews.ContainsKey(episode.Handle)
                     && this._windowManager.IsWindowMinimized(episode.Handle))
                 {
-                    handles.Add(episode.Handle);
+                    clients.Add((episode.Handle, episode.At));
                 }
             }
-            foreach (IntPtr handle in this._prewarmReminimizes.PendingRestoreFirst(now))
+            foreach (var pending in this._prewarmReminimizes.PendingRestoreFirst(now))
             {
-                if (!handles.Contains(handle) && this._thumbnailViews.ContainsKey(handle) && this._windowManager.IsWindowMinimized(handle))
+                if (!clients.Any(c => c.Handle == pending.Handle) && this._thumbnailViews.ContainsKey(pending.Handle)
+                    && this._windowManager.IsWindowMinimized(pending.Handle))
                 {
-                    handles.Add(handle);
+                    clients.Add(pending);
                 }
             }
-            return handles;
+            return clients;
         }
 
-        // Minimize all while a restore of the prewarm is still to come (a busy client carries it out up to a few hundred ms
-        // after it was posted, then its first frame blocks it): Minimize all's own minimize is a no-op on the window still
-        // minimized, the restore lands later, and the minimize queued behind it only after the first frame. Minimizing the
-        // client in front meanwhile hands the focus to that client, the one still up, and EVE-O then followed it as a switch
-        // (lab, r015 and local-021: 8 of 44 cases). So: the prewarm's clients that are up are minimized now, the others get
-        // their minimize queued behind the restore (PrewarmAfterMinimizeAll), and every other client waits until those have
-        // been seen up and minimized again, PREWARM_MINIMIZE_ALL_WAIT_MS at most (a hung client). What the user does
-        // meanwhile wins, as for the Ctrl+click (PrewarmFrontMinimize): after a switch or an activation EVE-O started, the
-        // rest is not minimized. Nothing is prewarmed until the next switch; a foreground on one of these clients meanwhile
-        // or later is not a switch (PrewarmStealGuard)
-        private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<IntPtr> restoresToCome)
+        // Minimize all while a restore of the prewarm may still be queued (a busy client carries it out up to a few hundred
+        // ms after it was posted, then its first frame blocks it): Minimize all's own minimize is a no-op on the window
+        // still minimized, the restore lands later, and the minimize queued behind it only after the first frame.
+        // Minimizing the client in front meanwhile hands the focus to that client, the one still up, and EVE-O then
+        // followed it as a switch (lab, r015 and local-021: 8 of 44 cases). So: the prewarm's clients that are up are
+        // minimized now, the others get their minimize queued behind the restore (PrewarmAfterMinimizeAll), and every
+        // other client waits while one of those has been seen up and not minimized again yet, or has not been seen up
+        // with its restore maybe still queued (see PrewarmMinimizeAllWait: RESTORE_BOUND_MS after the restore's post;
+        // PrewarmMinimizeAllWait.MAX_MS at most). What the user does meanwhile wins, as for the Ctrl+click
+        // (PrewarmFrontMinimize): after a switch or an activation EVE-O started, the rest is not minimized. Nothing is
+        // prewarmed until the next switch; a foreground on one of these clients meanwhile or later is not a switch
+        // (PrewarmStealGuard)
+        private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome)
         {
-            foreach (IntPtr handle in prewarmed.Where(h => !restoresToCome.Contains(h)))
+            List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
+            foreach (IntPtr handle in prewarmed.Where(h => !toCome.Contains(h)))
             {
                 this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, false);
             }
@@ -2101,7 +2108,8 @@ private async void UpdateThumbnailsList()
 
             var press = this._prewarmFrontMinimize.Note(false);
             DateTime pressAt = DateTime.UtcNow;
-            await this.WaitUntilRestoredAndMinimized(restoresToCome);
+            var wait = new PrewarmMinimizeAllWait(restoresToCome, pressAt);
+            await this.WaitUntilRestoredAndMinimized(wait);
             DateTime now = DateTime.UtcNow;
             int waitedMs = (int)(now - pressAt).TotalMilliseconds;
 
@@ -2112,34 +2120,82 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            foreach (IntPtr handle in restoresToCome)
+            foreach (IntPtr handle in toCome)
             {
                 if (this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
                 {
-                    bool done = !this._prewarmReminimizes.IsPending(handle, now);
-                    this.WritePrewarmLog(view.Title, "waited", "minimize all", "waited_ms=" + waitedMs + " done=" + (done ? "1" : "0"));
+                    var result = wait.Result(handle);
+                    this.WritePrewarmLog(view.Title, "waited", "minimize all", "waited_ms=" + waitedMs
+                        + " done=" + ((result.Outcome == PrewarmMinimizeAllWait.Outcome.Done) ? "1" : "0")
+                        + " end=" + PrewarmMinimizeAllWait.Name(result.Outcome)
+                        + " seen_up=" + (result.SeenUp ? "1" : "0")
+                        + " restore_posted_ms=" + result.RestorePostedMs
+                        + " bound_ms=" + PrewarmReminimizes.RESTORE_BOUND_MS);
                 }
             }
 
-            // The rest as before; the prewarm's clients have their minimize already (one still to come is queued)
+            // The rest as before; the prewarm's clients have their minimize already (one still to come is queued). Before a
+            // client that is up is minimized (it may hand the focus on), one more look: one of the prewarm's clients up now
+            // (its restore carried out only after the wait, a client slower than the bound) waits for its minimize, queued
+            // behind that restore, as above, until PrewarmMinimizeAllWait.MAX_MS after the press at most
             foreach (var x in this._thumbnailViews.Reverse().ToList())
             {
-                if (prewarmed.Contains(x.Key) || restoresToCome.Contains(x.Key))
+                if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key))
                 {
                     continue;
+                }
+                if (!this._windowManager.IsWindowMinimized(x.Key) && !await this.WaitForPrewarmClientsUpLate(restoresToCome, pressAt, press))
+                {
+                    return;
                 }
                 this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
             }
         }
 
-        // Until each of these clients has been seen up and then minimized again (its minimize from the prewarm, queued behind
-        // the restore, no longer pending, see PrewarmReminimizes), or is gone; PREWARM_MINIMIZE_ALL_WAIT_MS at most
-        private async Task WaitUntilRestoredAndMinimized(List<IntPtr> handles)
+        // Minimize all, before a client that is up is minimized: the clients with the prewarm's restore to come that are up
+        // now wait until they are minimized again (PrewarmMinimizeAllWait.MAX_MS after the press at most), logged as waited,
+        // minimize all late. false if the user switched or EVE-O started an activation meanwhile: then the rest is not
+        // minimized (skip, minimize all undone)
+        private async Task<bool> WaitForPrewarmClientsUpLate(List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, DateTime pressAt, (int Switches, int Activations, bool WasForeground) press)
         {
-            DateTime until = DateTime.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_MINIMIZE_ALL_WAIT_MS);
-            while (handles.Any(h => this._thumbnailViews.ContainsKey(h) && this._prewarmReminimizes.IsPending(h, DateTime.UtcNow)) && (DateTime.UtcNow < until))
+            var up = restoresToCome.Where(c => this._thumbnailViews.ContainsKey(c.Handle) && !this._windowManager.IsWindowMinimized(c.Handle)).ToList();
+            if (up.Count == 0)
             {
-                await Task.Delay(ThumbnailManager.PREWARM_FRONT_MINIMIZE_POLL_MS);
+                return true;
+            }
+
+            DateTime from = DateTime.UtcNow;
+            var wait = new PrewarmMinimizeAllWait(up, pressAt);
+            await this.WaitUntilRestoredAndMinimized(wait);
+            DateTime now = DateTime.UtcNow;
+            string undone = this._prewarmFrontMinimize.Undone(press, false);
+            if (undone != null)
+            {
+                this.WritePrewarmLog(this._activeClient.Title, "skip", "minimize all undone", "by=" + undone + " waited_ms=" + (int)(now - pressAt).TotalMilliseconds);
+                return false;
+            }
+
+            foreach (var client in up)
+            {
+                if (this._thumbnailViews.TryGetValue(client.Handle, out IThumbnailView view))
+                {
+                    var result = wait.Result(client.Handle);
+                    this.WritePrewarmLog(view.Title, "waited", "minimize all late", "waited_ms=" + (int)(now - from).TotalMilliseconds
+                        + " done=" + ((result.Outcome == PrewarmMinimizeAllWait.Outcome.Done) ? "1" : "0")
+                        + " end=" + PrewarmMinimizeAllWait.Name(result.Outcome)
+                        + " since_press_ms=" + (int)(now - pressAt).TotalMilliseconds
+                        + " restore_posted_ms=" + result.RestorePostedMs);
+                }
+            }
+            return true;
+        }
+
+        // Looks at the clients every PrewarmMinimizeAllWait.POLL_MS until the wait is over (see PrewarmMinimizeAllWait)
+        private async Task WaitUntilRestoredAndMinimized(PrewarmMinimizeAllWait wait)
+        {
+            while (wait.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), DateTime.UtcNow))
+            {
+                await Task.Delay(PrewarmMinimizeAllWait.POLL_MS);
             }
         }
 

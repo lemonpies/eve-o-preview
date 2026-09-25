@@ -276,22 +276,38 @@ namespace EveOPreview.Services
 	// posted, and the minimize would then land on the client in front.
 	// A minimize posted while the window was minimized with the prewarm's restore of it not seen carried out (restoreFirst:
 	// Minimize all or a Ctrl+click shortly after a prewarm to a busy client, the setting turned off, a hung client) is
-	// carried out after that restore, and the window is up in between (its first frame). So it is pending until the
-	// window has been seen up and then minimized again, for RESTORE_FIRST_PENDING_MS at most (as its transitions hold).
+	// carried out after that restore. It is pending until the window has been seen up and then minimized again, for
+	// RESTORE_FIRST_PENDING_MS at most (as its transitions hold); or, never seen up, until RESTORE_BOUND_MS after that
+	// restore was posted: by then the client's thread has carried out the restore and the minimize queued behind it
+	// between two looks (lab, r016: 2 ms apart, the client never drew in between), so seen minimized then, nothing of the
+	// prewarm is queued for it any more. EVE-O can't see that pair carried out (the window is minimized before and after,
+	// and no call of the kinds EVE-O makes on a client window shows it), so the bound is what the thread physically needs:
+	// a busy minimized client carries a restore out within RESTORE_CARRY_OUT_MS of the post (lab, r016: 16-216 ms, with
+	// the client busy 200 ms at a time), and its first frame (PrewarmTiming.FIRST_FRAME_MS) comes on top as margin.
 	sealed class PrewarmReminimizes
 	{
 		public const int PENDING_MS = 2000;
 		public const int RESTORE_FIRST_PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
+		public const int RESTORE_CARRY_OUT_MS = 200;
+		public const int RESTORE_BOUND_MS = PrewarmTiming.FIRST_FRAME_MS + PrewarmReminimizes.RESTORE_CARRY_OUT_MS;
 
 		private struct Entry
 		{
 			public DateTime At;
 			public bool RestoreFirst;
+			// restoreFirst: when the restore it waits for was posted
+			public DateTime RestorePostedAt;
 			public bool SeenUp;
 
 			public bool Expired(DateTime now)
 			{
 				return (now - this.At).TotalMilliseconds >= (this.RestoreFirst ? PrewarmReminimizes.RESTORE_FIRST_PENDING_MS : PrewarmReminimizes.PENDING_MS);
+			}
+
+			// restoreFirst, not seen up: that restore may still be queued (not carried out)
+			public bool RestoreMayBeQueued(DateTime now)
+			{
+				return this.RestoreFirst && !this.SeenUp && PrewarmReminimizes.RestoreMayBeQueued(this.RestorePostedAt, now);
 			}
 		}
 
@@ -299,9 +315,16 @@ namespace EveOPreview.Services
 
 		public int Count => this._posted.Count;
 
-		public void Posted(IntPtr handle, DateTime now, bool restoreFirst = false)
+		// A restore of the prewarm posted then, not seen carried out, may still be queued now (see RESTORE_BOUND_MS)
+		public static bool RestoreMayBeQueued(DateTime restorePostedAt, DateTime now)
 		{
-			this._posted[handle] = new Entry { At = now, RestoreFirst = restoreFirst, SeenUp = false };
+			return (now - restorePostedAt).TotalMilliseconds < PrewarmReminimizes.RESTORE_BOUND_MS;
+		}
+
+		// restorePostedAt (restoreFirst only): when the restore this minimize is queued behind was posted; now if unknown
+		public void Posted(IntPtr handle, DateTime now, bool restoreFirst = false, DateTime? restorePostedAt = null)
+		{
+			this._posted[handle] = new Entry { At = now, RestoreFirst = restoreFirst, RestorePostedAt = restorePostedAt ?? now, SeenUp = false };
 		}
 
 		public void Forget(IntPtr handle)
@@ -309,7 +332,8 @@ namespace EveOPreview.Services
 			this._posted.Remove(handle);
 		}
 
-		// Drops the windows gone, seen minimized (after having been seen up, for restoreFirst), or past their time
+		// Drops the windows gone, seen minimized (for restoreFirst: after having been seen up, or once its restore can't be
+		// queued any more), or past their time
 		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
 		{
 			foreach (var entry in this._posted.ToList())
@@ -324,7 +348,7 @@ namespace EveOPreview.Services
 					seen.SeenUp = true;
 					this._posted[entry.Key] = seen;
 				}
-				else if (!entry.Value.RestoreFirst || entry.Value.SeenUp)
+				else if (!entry.Value.RestoreFirst || entry.Value.SeenUp || !entry.Value.RestoreMayBeQueued(now))
 				{
 					this._posted.Remove(entry.Key);
 				}
@@ -342,10 +366,108 @@ namespace EveOPreview.Services
 			return this._posted.Where(entry => !entry.Value.Expired(now)).Select(entry => entry.Key).ToList();
 		}
 
-		// The windows whose minimize waits for a restore of the prewarm not yet seen carried out (restoreFirst, not seen up)
-		public List<IntPtr> PendingRestoreFirst(DateTime now)
+		// The windows whose minimize waits for a restore of the prewarm not seen carried out (restoreFirst, not seen up), with
+		// when that restore was posted. Past RESTORE_BOUND_MS the next look drops them (see Observe)
+		public List<(IntPtr Handle, DateTime RestorePostedAt)> PendingRestoreFirst(DateTime now)
 		{
-			return this._posted.Where(entry => entry.Value.RestoreFirst && !entry.Value.SeenUp && !entry.Value.Expired(now)).Select(entry => entry.Key).ToList();
+			return this._posted.Where(entry => entry.Value.RestoreFirst && !entry.Value.SeenUp && !entry.Value.Expired(now))
+				.Select(entry => (entry.Key, entry.Value.RestorePostedAt)).ToList();
+		}
+	}
+
+	// Minimize all while a restore of the prewarm may still be queued for some clients (see
+	// ThumbnailManager.MinimizeAllAfterPrewarmRestores): the other clients wait, looked at every POLL_MS, while for one of
+	// these clients
+	// - it has been seen up since the press (its restore carried out) and not minimized again yet: the minimize queued
+	//   behind that restore is still to come (the client may be in its first frame, and the client in front, once
+	//   minimized, would hand it the focus); or
+	// - it has not been seen up, and its restore may still be queued (PrewarmReminimizes.RestoreMayBeQueued: less than
+	//   RESTORE_BOUND_MS since that restore was posted). After that, never seen up: its thread carried out the restore
+	//   and the minimize behind it between two looks (lab, r016), or it is hung and carries both out later, back to back
+	//   as they are queued, or with the client up without activation (SW_SHOWNOACTIVATE) long after the client in front
+	//   was minimized, when Windows has handed the focus on already.
+	// MAX_MS after the press at most, whatever happens (a client hung in its first frame).
+	// Each client ends as done (seen up, then minimized again), bound (never seen up; the bound is over), cap (MAX_MS) or
+	// gone (closed).
+	sealed class PrewarmMinimizeAllWait
+	{
+		public const int MAX_MS = 1500;
+		public const int POLL_MS = 20;
+
+		public enum Outcome { Waiting, Done, Bound, Cap, Gone }
+
+		private sealed class Client
+		{
+			public IntPtr Handle;
+			public DateTime RestorePostedAt;
+			public bool SeenUp;
+			public Outcome Outcome;
+		}
+
+		private readonly List<Client> _clients;
+		private readonly DateTime _pressAt;
+
+		public PrewarmMinimizeAllWait(IEnumerable<(IntPtr Handle, DateTime RestorePostedAt)> clients, DateTime pressAt)
+		{
+			this._pressAt = pressAt;
+			this._clients = clients.GroupBy(c => c.Handle).Select(g => new Client { Handle = g.Key, RestorePostedAt = g.Max(c => c.RestorePostedAt), Outcome = Outcome.Waiting }).ToList();
+		}
+
+		public List<IntPtr> Handles => this._clients.Select(c => c.Handle).ToList();
+
+		public bool Waiting => this._clients.Any(c => c.Outcome == Outcome.Waiting);
+
+		// One look at the clients; true while the others still wait
+		public bool Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
+		{
+			foreach (Client client in this._clients.Where(c => c.Outcome == Outcome.Waiting))
+			{
+				if (isGone(client.Handle))
+				{
+					client.Outcome = Outcome.Gone;
+				}
+				else if (!isMinimized(client.Handle))
+				{
+					client.SeenUp = true;
+				}
+				else if (client.SeenUp)
+				{
+					client.Outcome = Outcome.Done;
+				}
+				else if (!PrewarmReminimizes.RestoreMayBeQueued(client.RestorePostedAt, now))
+				{
+					client.Outcome = Outcome.Bound;
+				}
+			}
+
+			if ((now - this._pressAt).TotalMilliseconds >= PrewarmMinimizeAllWait.MAX_MS)
+			{
+				foreach (Client client in this._clients.Where(c => c.Outcome == Outcome.Waiting))
+				{
+					client.Outcome = Outcome.Cap;
+				}
+			}
+			return this.Waiting;
+		}
+
+		// For the log: how this client ended, whether it was seen up, and how long before the press its restore was posted
+		public (Outcome Outcome, bool SeenUp, int RestorePostedMs) Result(IntPtr handle)
+		{
+			Client client = this._clients.FirstOrDefault(c => c.Handle == handle);
+			return (client == null) ? (Outcome.Waiting, false, 0)
+				: (client.Outcome, client.SeenUp, (int)(this._pressAt - client.RestorePostedAt).TotalMilliseconds);
+		}
+
+		public static string Name(Outcome outcome)
+		{
+			switch (outcome)
+			{
+				case Outcome.Done: return "done";
+				case Outcome.Bound: return "bound";
+				case Outcome.Cap: return "cap";
+				case Outcome.Gone: return "gone";
+				default: return "waiting";
+			}
 		}
 	}
 
