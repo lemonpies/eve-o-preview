@@ -56,6 +56,11 @@ namespace EveOPreview.UI.Hotkeys
 		private HotkeyDisableMode _held;
 		private HotkeyDisableMode _loggedOn;
 
+		public static void LogFailedRegistration(string key, string groupName = null)
+		{
+			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), CsvLog.Quote(key), "failed to register", "", "", CsvLog.Quote(groupName ?? "")));
+		}
+
 		public HotkeyHold(Func<int, string> clientTitle)
 		{
 			this._clientTitle = clientTitle;
