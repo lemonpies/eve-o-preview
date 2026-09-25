@@ -63,9 +63,7 @@ namespace EveOPreview.Presenters
 			this.View.RefreshAllHotkeyChanged = this.SaveRefreshAllHotkey;
 			this.View.HideAllPreviewsHotkeyChanged = this.SaveToggleHideAllPreviewsHotkey;
 			this.View.ToggleHotkeysHotkeyChanged = this.SaveToggleHotkeysHotkey;
-			this.View.ToggleCaretDisableHotkeyChanged = this.SaveToggleCaretDisableHotkey;
-			this.View.ToggleContextualDisableHotkeyChanged = this.SaveToggleContextualDisableHotkey;
-			this.View.DisableAtLaunchChanged = this.SaveDisableAtLaunch;
+			this.View.HotkeysOffSettingsChanged = this.SaveHotkeysOffSettings;
 			this.View.ProfileActivateRequested = this.ActivateProfile;
             this.View.ProfileNewRequested = this.CreateProfile;
             this.View.ProfileSaveRequested = this.SaveCurrentProfile;
@@ -372,9 +370,7 @@ namespace EveOPreview.Presenters
 			this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
 			this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
 			this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
-			this.View.SetToggleCaretDisableHotkey(this.FirstHotkey(this._configuration.ToggleCaretDisableHotkeys));
-			this.View.SetToggleContextualDisableHotkey(this.FirstHotkey(this._configuration.ToggleContextualDisableHotkeys));
-			this.View.SetDisableAtLaunch(this._configuration.CaretDisableAtLaunch, this._configuration.ContextualDisableAtLaunch);
+			this.View.SetHotkeysOffSettings(this._configuration.CaretDisable, this._configuration.ContextualDisable);
 		}
 
 		private void PushSelectedCycleGroupDetail()
@@ -564,26 +560,10 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 			await this._mediator.Send(new RefreshHotkeys());
 		}
-		private async void SaveToggleCaretDisableHotkey(Keys hotkey)
+		private async void SaveHotkeysOffSettings(bool caretDisable, bool contextualDisable)
 		{
-			this._configuration.ToggleCaretDisableHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
-			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
-		}
-		private async void SaveToggleContextualDisableHotkey(Keys hotkey)
-		{
-			this._configuration.ToggleContextualDisableHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
-			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
-		}
-		private async void SaveDisableAtLaunch(bool caretDisable, bool contextualDisable)
-		{
-			this._configuration.CaretDisableAtLaunch = caretDisable;
-			this._configuration.ContextualDisableAtLaunch = contextualDisable;
+			this._configuration.CaretDisable = caretDisable;
+			this._configuration.ContextualDisable = contextualDisable;
 			this._configurationStorage.Save();
 			await this._mediator.Send(new RefreshHotkeys());
 		}

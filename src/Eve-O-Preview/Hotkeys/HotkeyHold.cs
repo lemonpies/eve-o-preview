@@ -7,18 +7,16 @@ using System.Windows.Threading;
 namespace EveOPreview.UI.Hotkeys
 {
 	// Turns EVE-O's hotkeys off while one of these modes is in force:
-	//  - GlobalDisable: the toggle-hotkeys hotkey turned the other hotkeys off (off at launch)
-	//  - CaretDisable: a text caret shows in the window in front (a text box has the focus)
-	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself
-	// CaretDisable and ContextualDisable are checks, on at launch as the profile says; each has a hotkey too, which turns
-	// the check off and on until EVE-O restarts. A mode never holds back its own hotkey, so e.g. ContextualDisable can
-	// be turned off from a browser. RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that
-	// is off is unregistered beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched;
-	// it is registered again once it may act. The window in front is checked every 25 ms, and again when a hotkey is
-	// pressed: a key pressed in the moment before the check caught up is still taken, but does nothing (EVE-O sends no
-	// input, so it can't hand the key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo); a
-	// text box that draws its own cursor doesn't show one. Only window state is read; nothing inside any client is
-	// touched.
+	//  - GlobalDisable: the toggle-hotkeys hotkey turned the other hotkeys off (off at launch; that hotkey stays on)
+	//  - CaretDisable: a text caret shows in the window in front (a text box has the focus); a setting
+	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself; a setting
+	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
+	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
+	// once it may act. The window in front is checked every 25 ms, and again when a hotkey is pressed: a key pressed in
+	// the moment before the check caught up is still taken, but does nothing (EVE-O sends no input, so it can't hand the
+	// key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo). EVE draws its own text cursor
+	// and shows no Windows caret, so CaretDisable only sees text boxes outside EVE. Only window state is read; nothing
+	// inside any client is touched.
 	sealed class HotkeyHold
 	{
 		private const int CHECK_MS = 25;
@@ -54,9 +52,6 @@ namespace EveOPreview.UI.Hotkeys
 
 		// GlobalDisable, and the checks that are on: the modes that may be in force
 		private HotkeyDisableMode _on;
-		// The launch settings last applied (null before the first)
-		private bool? _caretAtLaunch;
-		private bool? _contextualAtLaunch;
 		// The modes in force
 		private HotkeyDisableMode _held;
 		private HotkeyDisableMode _loggedOn;
@@ -72,21 +67,12 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler.BeforePressed = this.Update;
 		}
 
-		// At launch, and when a launch setting changes, the check follows the setting; its hotkey turns it off and on in
-		// between. Without a toggle-hotkeys hotkey nothing could turn the hotkeys on again, so GlobalDisable ends
-		public void Configure(bool caretAtLaunch, bool contextualAtLaunch, bool hasGlobalToggle)
+		// The settings: CaretDisable and ContextualDisable on or off. Without a toggle-hotkeys hotkey nothing could turn the
+		// hotkeys on again, so GlobalDisable ends
+		public void Configure(bool caretDisable, bool contextualDisable, bool hasGlobalToggle)
 		{
-			if (caretAtLaunch != this._caretAtLaunch)
-			{
-				this._caretAtLaunch = caretAtLaunch;
-				this.Set(HotkeyDisableMode.CaretDisable, caretAtLaunch);
-			}
-
-			if (contextualAtLaunch != this._contextualAtLaunch)
-			{
-				this._contextualAtLaunch = contextualAtLaunch;
-				this.Set(HotkeyDisableMode.ContextualDisable, contextualAtLaunch);
-			}
+			this.Set(HotkeyDisableMode.CaretDisable, caretDisable);
+			this.Set(HotkeyDisableMode.ContextualDisable, contextualDisable);
 
 			if (!hasGlobalToggle)
 			{
@@ -106,10 +92,10 @@ namespace EveOPreview.UI.Hotkeys
 			this._timer.Stop();
 		}
 
-		// A mode's own hotkey
-		public void Toggle(HotkeyDisableMode mode)
+		// The toggle-hotkeys hotkey
+		public void ToggleGlobal()
 		{
-			this.Set(mode, !this._on.HasFlag(mode));
+			this.Set(HotkeyDisableMode.GlobalDisable, !this._on.HasFlag(HotkeyDisableMode.GlobalDisable));
 			this.Update();
 		}
 

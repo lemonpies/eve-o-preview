@@ -161,7 +161,7 @@ namespace EveOPreview.Services
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-			this.RegisterDisableToggleHotkeys();
+			this.RegisterToggleHotkeysHotkey();
 
 			this.RegisterConfiguredCycleHotkeys();
 			this._pipeServer = new PipeServer();
@@ -554,34 +554,28 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Applies the profile to the hotkey hold: the checks on at launch, and whether a toggle-hotkeys hotkey exists
+		// Applies the profile to the hotkey hold: the CaretDisable and ContextualDisable settings, and whether a
+		// toggle-hotkeys hotkey exists
 		private void ConfigureHotkeyHold()
 		{
 			bool hasGlobalToggle = (this._configuration.ToggleHotkeysHotkeys ?? new List<string>()).Any(x => this._configuration.StringToKey(x) != Keys.None);
-			this._hotkeyHold.Configure(this._configuration.CaretDisableAtLaunch, this._configuration.ContextualDisableAtLaunch, hasGlobalToggle);
+			this._hotkeyHold.Configure(this._configuration.CaretDisable, this._configuration.ContextualDisable, hasGlobalToggle);
 		}
 
-		// The hotkeys that turn GlobalDisable, CaretDisable and ContextualDisable on and off (see HotkeyHold)
-		private void RegisterDisableToggleHotkeys()
+		// The toggle-hotkeys hotkey: turns GlobalDisable on and off (see HotkeyHold)
+		private void RegisterToggleHotkeysHotkey()
 		{
-			this.RegisterDisableToggleHotkey(this._configuration.ToggleHotkeysHotkeys, HotkeyDisableMode.GlobalDisable);
-			this.RegisterDisableToggleHotkey(this._configuration.ToggleCaretDisableHotkeys, HotkeyDisableMode.CaretDisable);
-			this.RegisterDisableToggleHotkey(this._configuration.ToggleContextualDisableHotkeys, HotkeyDisableMode.ContextualDisable);
-		}
-
-		private void RegisterDisableToggleHotkey(List<string> keys, HotkeyDisableMode mode)
-		{
-			foreach (Keys hotkey in (keys ?? new List<string>()).Select(x => this._configuration.StringToKey(x)))
+			foreach (Keys hotkey in (this._configuration.ToggleHotkeysHotkeys ?? new List<string>()).Select(x => this._configuration.StringToKey(x)))
 			{
 				if (hotkey == Keys.None)
 				{
 					continue;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = mode };
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = HotkeyDisableMode.GlobalDisable };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
-					this._hotkeyHold.Toggle(mode);
+					this._hotkeyHold.ToggleGlobal();
 					e.Handled = true;
 				};
 
@@ -619,7 +613,7 @@ namespace EveOPreview.Services
 
 			this.ConfigureHotkeyHold();
 
-			this.RegisterDisableToggleHotkeys();
+			this.RegisterToggleHotkeysHotkey();
 
 			// Re-register cycle / minimize-all hotkeys; while hotkeys are off they are held back (see HotkeyHold)
 			this.RegisterConfiguredCycleHotkeys();

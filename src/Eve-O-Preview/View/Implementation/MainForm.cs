@@ -37,10 +37,8 @@ namespace EveOPreview.View
 		private HotkeyInputControl _refreshAllControl;
 		private HotkeyInputControl _hideAllPreviewsControl;
 		private HotkeyInputControl _toggleHotkeysControl;
-		private HotkeyInputControl _toggleCaretDisableControl;
-		private HotkeyInputControl _toggleContextualDisableControl;
-		private CheckBox _caretDisableAtLaunchCheckBox;
-		private CheckBox _contextualDisableAtLaunchCheckBox;
+		private CheckBox _contextualDisableCheckBox;
+		private CheckBox _caretDisableCheckBox;
 		private bool _suppressCycleEvents;
         private int _hotkeyTopOffset;
         // Profiles tab + tray submenu.
@@ -824,46 +822,24 @@ namespace EveOPreview.View
 				}
 			};
 
-			// Hotkeys off while typing (CaretDisable) and outside EVE (ContextualDisable): each is on at launch if ticked,
-			// and its hotkey turns it off and on until EVE-O restarts
-			Label caretDisableLabel = new Label { Text = "hotkeys off while typing:", Location = new Point(6, toggleHotkeysLabel.Bottom + 3), AutoSize = true };
-			this._toggleCaretDisableControl = new HotkeyInputControl { Location = new Point(176, toggleHotkeysLabel.Bottom + 6), Size = new Size(262, 23) };
-			this._caretDisableAtLaunchCheckBox = new CheckBox { Text = "at launch", Location = new Point(446, toggleHotkeysLabel.Bottom + 8), AutoSize = true };
-			this._toggleCaretDisableControl.HotkeyChanged += (sender, e) =>
-			{
-				if (!this._suppressCycleEvents)
-				{
-					this.ToggleCaretDisableHotkeyChanged?.Invoke(this._toggleCaretDisableControl.Hotkey);
-				}
-			};
+			// Hotkeys off outside EVE (ContextualDisable) and while typing in a text box outside EVE (CaretDisable)
+			this._contextualDisableCheckBox = new CheckBox { Text = "Hotkeys off unless an EVE client or EVE-O Preview is in front", Location = new Point(6, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
+			this._caretDisableCheckBox = new CheckBox { Text = "Hotkeys off while typing in a text box outside EVE (EVE's own chat isn't detected)", Location = new Point(6, toggleHotkeysLabel.Bottom + 32), AutoSize = true };
 
-			Label contextualDisableLabel = new Label { Text = "hotkeys off outside EVE:", Location = new Point(6, caretDisableLabel.Bottom + 3), AutoSize = true };
-			this._toggleContextualDisableControl = new HotkeyInputControl { Location = new Point(176, caretDisableLabel.Bottom + 6), Size = new Size(262, 23) };
-			this._contextualDisableAtLaunchCheckBox = new CheckBox { Text = "at launch", Location = new Point(446, caretDisableLabel.Bottom + 8), AutoSize = true };
-			this._toggleContextualDisableControl.HotkeyChanged += (sender, e) =>
+			EventHandler hotkeysOffChanged = (sender, e) =>
 			{
 				if (!this._suppressCycleEvents)
 				{
-					this.ToggleContextualDisableHotkeyChanged?.Invoke(this._toggleContextualDisableControl.Hotkey);
+					this.HotkeysOffSettingsChanged?.Invoke(this._caretDisableCheckBox.Checked, this._contextualDisableCheckBox.Checked);
 				}
 			};
-
-			EventHandler atLaunchChanged = (sender, e) =>
-			{
-				if (!this._suppressCycleEvents)
-				{
-					this.DisableAtLaunchChanged?.Invoke(this._caretDisableAtLaunchCheckBox.Checked, this._contextualDisableAtLaunchCheckBox.Checked);
-				}
-			};
-			this._caretDisableAtLaunchCheckBox.CheckedChanged += atLaunchChanged;
-			this._contextualDisableAtLaunchCheckBox.CheckedChanged += atLaunchChanged;
+			this._contextualDisableCheckBox.CheckedChanged += hotkeysOffChanged;
+			this._caretDisableCheckBox.CheckedChanged += hotkeysOffChanged;
 
 			ToolTip hotkeysOffToolTip = new ToolTip();
 			hotkeysOffToolTip.SetToolTip(this._toggleHotkeysControl, "Turns all other hotkeys off and on again (they are on at launch)");
-			hotkeysOffToolTip.SetToolTip(this._toggleCaretDisableControl, "All hotkeys are off while a text box with a blinking cursor has the focus, so its keys are typed. This key turns that off and on until EVE-O Preview restarts");
-			hotkeysOffToolTip.SetToolTip(this._toggleContextualDisableControl, "All hotkeys are off unless an EVE client or EVE-O Preview is the window in front. This key turns that off and on until EVE-O Preview restarts");
-			hotkeysOffToolTip.SetToolTip(this._caretDisableAtLaunchCheckBox, "Hotkeys are off while typing from launch (a change applies right away)");
-			hotkeysOffToolTip.SetToolTip(this._contextualDisableAtLaunchCheckBox, "Hotkeys are off outside EVE from launch (a change applies right away)");
+			hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, "In other applications the keys of EVE-O Preview's hotkeys work as normal keys");
+			hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, "While a text box with a blinking cursor has the focus in another application or in these settings, its keys are typed. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected");
 
 			panel.Controls.Add(minimizeAllLabel);
 			panel.Controls.Add(this._minimizeAllControl);
@@ -877,13 +853,8 @@ namespace EveOPreview.View
 			panel.Controls.Add(toggleHotkeysLabel);
 			panel.Controls.Add(this._toggleHotkeysControl);
 
-			panel.Controls.Add(caretDisableLabel);
-			panel.Controls.Add(this._toggleCaretDisableControl);
-			panel.Controls.Add(this._caretDisableAtLaunchCheckBox);
-
-			panel.Controls.Add(contextualDisableLabel);
-			panel.Controls.Add(this._toggleContextualDisableControl);
-			panel.Controls.Add(this._contextualDisableAtLaunchCheckBox);
+			panel.Controls.Add(this._contextualDisableCheckBox);
+			panel.Controls.Add(this._caretDisableCheckBox);
 			return panel;
         }
 
@@ -963,24 +934,16 @@ namespace EveOPreview.View
 		{
 			this._toggleHotkeysControl?.SetHotkeySilently(hotkey);
 		}
-		public void SetToggleCaretDisableHotkey(Keys hotkey)
+		public void SetHotkeysOffSettings(bool caretDisable, bool contextualDisable)
 		{
-			this._toggleCaretDisableControl?.SetHotkeySilently(hotkey);
-		}
-		public void SetToggleContextualDisableHotkey(Keys hotkey)
-		{
-			this._toggleContextualDisableControl?.SetHotkeySilently(hotkey);
-		}
-		public void SetDisableAtLaunch(bool caretDisable, bool contextualDisable)
-		{
-			if (this._caretDisableAtLaunchCheckBox == null)
+			if (this._caretDisableCheckBox == null)
 			{
 				return;
 			}
 
 			this._suppressCycleEvents = true;
-			this._caretDisableAtLaunchCheckBox.Checked = caretDisable;
-			this._contextualDisableAtLaunchCheckBox.Checked = contextualDisable;
+			this._caretDisableCheckBox.Checked = caretDisable;
+			this._contextualDisableCheckBox.Checked = contextualDisable;
 			this._suppressCycleEvents = false;
 		}
 
@@ -1542,9 +1505,7 @@ namespace EveOPreview.View
 		public Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		public Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		public Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
-		public Action<Keys> ToggleCaretDisableHotkeyChanged { get; set; }
-		public Action<Keys> ToggleContextualDisableHotkeyChanged { get; set; }
-		public Action<bool, bool> DisableAtLaunchChanged { get; set; }
+		public Action<bool, bool> HotkeysOffSettingsChanged { get; set; }
 		public Action PushSelectedCycleGroupDetailRequested { get; set; }
 
 		public Action<string> ProfileActivateRequested { get; set; }

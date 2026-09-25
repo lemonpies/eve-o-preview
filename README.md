@@ -285,18 +285,16 @@ In a similar pattern to the per client Hotkey Setup, It is possible to set a key
 
 ### Turning hotkeys off
 
-EVE-O Preview takes the keys of its hotkeys away from every other window. Three switches turn its hotkeys off, so their keys reach the window in front untouched. Each has its own hotkey, set on the Hotkeys tab or in the configuration file:
+EVE-O Preview takes the keys of its hotkeys away from every other window. These settings on the Hotkeys tab turn its hotkeys off, so their keys reach the window in front untouched:
 
-* **GlobalDisable** (_toggle hotkeys_, **ToggleHotkeysHotkeys**, default Control+F19): off at launch; the hotkey turns all other hotkeys off, and on again.
-* **CaretDisable** (_hotkeys off while typing_, **ToggleCaretDisableHotkeys**): all hotkeys are off while a text box with a blinking cursor (the Windows caret) has the focus in the window in front. An application that draws its own text cursor doesn't show a Windows caret, so check that it works where you type (see `EVE-O-Preview-hotkeys.csv` next to the exe).
-* **ContextualDisable** (_hotkeys off outside EVE_, **ToggleContextualDisableHotkeys**): all hotkeys are off unless an EVE client (any previewed application) or EVE-O Preview itself is the window in front. After _Minimize all clients_ they stay off until a client or preview is clicked.
+* **Toggle hotkeys** (**ToggleHotkeysHotkeys**, default Control+F19): this hotkey turns all other hotkeys off, and on again. They are on at launch.
+* _Hotkeys off unless an EVE client or EVE-O Preview is in front_ (**ContextualDisable**, default on): in any other application (any application EVE-O Preview doesn't preview) all hotkeys are off. After _Minimize all clients_ they stay off until a client or preview is clicked.
+* _Hotkeys off while typing in a text box outside EVE_ (**CaretDisable**, default on): all hotkeys are off while a text box with a blinking cursor (the Windows caret) has the focus, in another application or in EVE-O Preview's settings. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected: for those, use the toggle hotkey, or hotkeys on keys you don't type.
 
-CaretDisable and ContextualDisable are on at launch (**CaretDisableAtLaunch**, **ContextualDisableAtLaunch**, default true; _at launch_ on the Hotkeys tab). Their hotkeys have no key by default; once set, the key turns the switch off and on until EVE-O Preview restarts. A switch never turns off its own hotkey, so for example the ContextualDisable hotkey also works while a browser is in front.
+For example
 
-    "ToggleCaretDisableHotkeys": [ "Control+F18" ],
-    "ToggleContextualDisableHotkeys": [ "Control+F17" ],
-    "CaretDisableAtLaunch": true,
-    "ContextualDisableAtLaunch": false,
+    "ContextualDisable": true,
+    "CaretDisable": false,
 
 The window in front is checked every 25 ms and again when a hotkey is pressed; a key pressed within those 25 ms of a text box getting the focus or of another application coming to the front is still taken by EVE-O Preview, but does nothing.
 
