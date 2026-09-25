@@ -578,7 +578,9 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = mode };
+				// A switch doesn't hold back its own hotkey (so ContextualDisable can be turned off from a browser), except
+				// CaretDisable: like every hotkey its key is held back while typing, so typing can't turn the check off
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = (mode == HotkeyDisableMode.CaretDisable) ? HotkeyDisableMode.None : mode };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
 					this._hotkeyHold.Toggle(mode);

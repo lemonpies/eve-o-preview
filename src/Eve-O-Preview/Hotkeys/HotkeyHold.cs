@@ -11,10 +11,11 @@ namespace EveOPreview.UI.Hotkeys
 	//  - CaretDisable: a text caret shows in the window in front (a text box has the focus)
 	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself
 	// CaretDisable and ContextualDisable are checks, on at launch as the profile says; each has a hotkey too, which turns
-	// the check off and on until EVE-O restarts. A mode never holds back its own hotkey, so e.g. ContextualDisable can
-	// be turned off from a browser. RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that
-	// is off is unregistered beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched;
-	// it is registered again once it may act. The window in front is checked every 25 ms, and again when a hotkey is
+	// the check off and on until EVE-O restarts. GlobalDisable and ContextualDisable don't hold back their own hotkey, so
+	// e.g. ContextualDisable can be turned off from a browser; CaretDisable does, so typing can't turn it off.
+	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
+	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
+	// once it may act. The window in front is checked every 25 ms, and again when a hotkey is
 	// pressed: a key pressed in the moment before the check caught up is still taken, but does nothing (EVE-O sends no
 	// input, so it can't hand the key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo); a
 	// text box that draws its own cursor doesn't show one. Only window state is read; nothing inside any client is
@@ -45,7 +46,7 @@ namespace EveOPreview.UI.Hotkeys
 		[DllImport("user32.dll")]
 		private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
+		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,caret,in_front", "HotkeyLog");
 
 		// A client's window title by its process id; null for any other process
 		private readonly Func<int, string> _clientTitle;
@@ -60,6 +61,9 @@ namespace EveOPreview.UI.Hotkeys
 		// The modes in force
 		private HotkeyDisableMode _held;
 		private HotkeyDisableMode _loggedOn;
+		// The caret of the window in front as last logged: shown, hidden (created but not shown) or none, so the log shows
+		// whether an application's text boxes use the Windows caret at all
+		private string _loggedCaret = "";
 
 		public HotkeyHold(Func<int, string> clientTitle)
 		{
@@ -122,6 +126,7 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			HotkeyDisableMode held = this._on & HotkeyDisableMode.GlobalDisable;
 			string inFront = "";
+			string caret = this._loggedCaret;
 
 			if ((this._on & HotkeyHold.WINDOW_MODES) != HotkeyDisableMode.None)
 			{
@@ -142,8 +147,10 @@ namespace EveOPreview.UI.Hotkeys
 					}
 
 					GUITHREADINFO info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
-					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && GetGUIThreadInfo(thread, ref info)
-						&& ((info.flags & HotkeyHold.GUI_CARETBLINKING) != 0) && (info.hwndCaret != IntPtr.Zero))
+					caret = !GetGUIThreadInfo(thread, ref info) ? "unknown"
+						: (info.hwndCaret == IntPtr.Zero) ? "none"
+						: ((info.flags & HotkeyHold.GUI_CARETBLINKING) != 0) ? "shown" : "hidden";
+					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && (caret == "shown"))
 					{
 						held |= HotkeyDisableMode.CaretDisable;
 					}
@@ -152,7 +159,7 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}
 
-			if ((held == this._held) && (this._on == this._loggedOn))
+			if ((held == this._held) && (this._on == this._loggedOn) && (caret == this._loggedCaret))
 			{
 				return;
 			}
@@ -164,13 +171,14 @@ namespace EveOPreview.UI.Hotkeys
 			}
 
 			this._loggedOn = this._on;
+			this._loggedCaret = caret;
 			string why = string.Join("+", new[] {
 				held.HasFlag(HotkeyDisableMode.GlobalDisable) ? "toggled off" : null,
 				held.HasFlag(HotkeyDisableMode.CaretDisable) ? "caret" : null,
 				held.HasFlag(HotkeyDisableMode.ContextualDisable) ? "outside" : null }.Where(x => x != null));
 			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), (held != HotkeyDisableMode.None) ? "off" : "on", why,
 				this._on.HasFlag(HotkeyDisableMode.CaretDisable) ? "on" : "off", this._on.HasFlag(HotkeyDisableMode.ContextualDisable) ? "on" : "off",
-				CsvLog.Quote(inFront)));
+				caret, CsvLog.Quote(inFront)));
 		}
 	}
 }
