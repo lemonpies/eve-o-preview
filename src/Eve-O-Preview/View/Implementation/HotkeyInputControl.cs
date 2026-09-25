@@ -1,12 +1,14 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.View
 {
     /// <summary>
-    /// A single-line control that captures a keyboard shortcut (modifier(s) + key) while
-    /// focused, instead of letting the user type free text. It exposes the captured
+    /// A single-line control that captures a keyboard shortcut (modifier(s) + key), or a middle
+    /// or side mouse button (modifier(s) + button) clicked on it, while focused, instead of
+    /// letting the user type free text. It exposes the captured
     /// combination as a <see cref="Keys"/> value, which round-trips cleanly through
     /// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both use
     /// <see cref="KeysConverter"/> under the hood) — so the GUI is just the *write* side
@@ -20,6 +22,8 @@ namespace EveOPreview.View
     {
         private Keys _hotkey = Keys.None;
         private bool _suppressChangeEvent;
+        private bool _capturing;
+        private const string MOUSE_REFUSED = "Left and right buttons can't be hotkeys";
 
         public HotkeyInputControl()
         {
@@ -82,6 +86,75 @@ namespace EveOPreview.View
             e.Handled = true;
         }
 
+        // While focused the mouse hotkeys let every button through (see MouseHotkeyHook), so a
+        // button that is already bound reaches this control and can be recorded again.
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            this.SetCapturing(true);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            this.SetCapturing(false);
+            if (this.Text == MOUSE_REFUSED)
+            {
+                this.Text = FormatHotkey(this._hotkey);
+            }
+
+            base.OnLostFocus(e);
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            this.SetCapturing(false);
+            base.OnHandleDestroyed(e);
+        }
+
+        private void SetCapturing(bool capturing)
+        {
+            if (this._capturing == capturing)
+            {
+                return;
+            }
+
+            this._capturing = capturing;
+            if (capturing)
+            {
+                MouseHotkeyHook.BeginCapture();
+            }
+            else
+            {
+                MouseHotkeyHook.EndCapture();
+            }
+        }
+
+        // The middle and side buttons are recorded with the modifiers held. The left click that
+        // focuses the control is not; left and right can't be hotkeys at all.
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            if (!this.Focused)
+            {
+                return;
+            }
+
+            Keys button = e.Button == MouseButtons.Middle ? Keys.MButton
+                : e.Button == MouseButtons.XButton1 ? Keys.XButton1
+                : e.Button == MouseButtons.XButton2 ? Keys.XButton2
+                : Keys.None;
+
+            if (button != Keys.None)
+            {
+                this.Hotkey = (Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | button;
+            }
+            else if (e.Button == MouseButtons.Right)
+            {
+                this.Text = MOUSE_REFUSED;
+            }
+        }
+
         private void HandleKey(Keys keyData)
         {
             Keys keyCode = keyData & Keys.KeyCode;     // the "real" key
@@ -112,7 +185,7 @@ namespace EveOPreview.View
         {
             if (keys == Keys.None)
             {
-                return "(click and press a key — Backspace to clear)";
+                return "(click, press a key or middle/side button — Backspace clears)";
             }
 
             // KeysConverter yields exactly the text the config stores, so what the user sees

@@ -208,6 +208,18 @@ The following hotkey is described as `modifier+key` where `modifier` can be **Co
 
 **Note:** Do not set hotkeys to use the key combinations already used by EVE. It won't work as "_I set hotkey for my DPS char to F1 and when I'll press F1 it will automatically open the DPS char's window and activate guns_". Key combination will be swallowed by EVE-O Preview and NOT retranslated to EVE window. So it will be only "_it will automatically open the DPS char's window_".
 
+#### Mouse buttons as hotkeys
+
+Every EVE-O Preview hotkey (a client's own hotkey, the cycle group keys, minimize all, refresh minimized, toggle previews, toggle hotkeys) can also be a mouse button:
+
+* **Which buttons:** the middle button (**MButton**) and the two side buttons (**XButton1**, usually "back", and **XButton2**, usually "forward"), alone or with **Ctrl**, **Shift** and **Alt**, f.e. `"XButton1"`, `"Ctrl+XButton2"` or `"Shift+Alt+MButton"`. As with keys, the modifiers must match exactly: `"XButton1"` doesn't fire while Ctrl, Shift, Alt or the Windows key is held.
+* **Left and right** can't be hotkeys. The settings refuse them, and a profile entry `"LButton"` or `"RButton"` is ignored (noted in `EVE-O-Preview-mouse-hotkeys.csv` next to the exe).
+* **In the settings:** click the hotkey box, then click it with the middle or side button, holding the modifiers you want. A button that is already a hotkey can be recorded again this way: while the box has the focus, mouse hotkeys are paused.
+* **The button is taken:** like a key, a button that fires a hotkey doesn't reach the window in front (neither its press nor its release). Any other button, and every button while the hotkeys are off (see _Turning hotkeys off_), goes on untouched, so "back" keeps working in your browser outside EVE.
+* **How:** EVE-O Preview watches the mouse with a low-level mouse hook in its own process, installed only while a mouse button is a hotkey. It sends no input and puts nothing into EVE.
+
+**More side buttons:** Windows itself reports only the middle button and two side buttons. Further buttons (on mice with 3 to 10 or more side buttons) are only seen by the mouse vendor's software. Map each of them to a key nobody else uses, **F13** to **F24**, in that software (Logitech G HUB, Razer Synapse, Corsair iCUE, ...) and set that key as the hotkey here.
+
 <div style="page-break-after: always;"></div>
 
 ### Cycle Clients with Hotkey Setup

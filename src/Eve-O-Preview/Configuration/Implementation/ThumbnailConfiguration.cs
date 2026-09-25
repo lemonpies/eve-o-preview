@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.NamedPipe.Messages;
+using EveOPreview.UI.Hotkeys;
 using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
@@ -584,7 +585,21 @@ namespace EveOPreview.Configuration.Implementation
         // "f1" or "a") rather than returning null, so the old "!= null" guard was dead code and
         // the exception bubbled up during startup hotkey registration, crashing the app.
         // This never throws: an unparseable entry is recovered if possible, otherwise ignored.
+        // Mouse buttons are hotkey strings like any other ("MButton", "XButton1", "Ctrl+XButton2");
+        // the left and right buttons can't be hotkeys, so "LButton" and "RButton" are refused and logged.
         private static Keys ParseHotkey(string hotkey)
+        {
+            Keys keys = ParseHotkeyText(hotkey);
+            if (MouseHotkeyHook.IsUnbindableButton(keys & Keys.KeyCode))
+            {
+                RefuseHotkey(hotkey);
+                return Keys.None;
+            }
+
+            return keys;
+        }
+
+        private static Keys ParseHotkeyText(string hotkey)
         {
             if (string.IsNullOrWhiteSpace(hotkey))
             {
@@ -606,6 +621,22 @@ namespace EveOPreview.Configuration.Implementation
 
             // 3) Give up gracefully instead of throwing.
             return Keys.None;
+        }
+
+        // The same entry is parsed again at every hotkey refresh; it is logged once.
+        private static readonly HashSet<string> _refusedHotkeys = new HashSet<string>();
+
+        private static void RefuseHotkey(string hotkey)
+        {
+            lock (_refusedHotkeys)
+            {
+                if (!_refusedHotkeys.Add(hotkey))
+                {
+                    return;
+                }
+            }
+
+            MouseHotkeyHook.Note("refused", "profile hotkey '" + hotkey + "' ignored: the left and right mouse buttons can't be hotkeys (use MButton, XButton1 or XButton2)");
         }
 
         private static bool TryConvert(string hotkey, out Keys keys)

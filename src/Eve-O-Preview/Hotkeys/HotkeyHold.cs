@@ -12,7 +12,8 @@ namespace EveOPreview.UI.Hotkeys
 	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself; a setting
 	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
 	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
-	// once it may act. The window in front is checked every 25 ms, and again when a hotkey is pressed: a key pressed in
+	// once it may act (a mouse-button hotkey stays with MouseHotkeyHook, which lets its button through meanwhile). The
+	// window in front is checked every 25 ms, and again when a hotkey is pressed: a key pressed in
 	// the moment before the check caught up is still taken, but does nothing (EVE-O sends no input, so it can't hand the
 	// key on). The caret is the Windows caret of the window's thread (GetGUIThreadInfo). EVE draws its own text cursor
 	// and shows no Windows caret, so CaretDisable only sees text boxes outside EVE. Only window state is read; nothing
