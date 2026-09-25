@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using System.ComponentModel;
 
@@ -9,9 +10,15 @@ namespace EveOPreview.UI.Hotkeys
 		private static int _currentId;
 		private const int MAX_ID = 0xBFFF;
 
+		// Every registered handler, also the ones held back (see Hold)
+		private static readonly List<HotkeyHandler> _registered = new List<HotkeyHandler>();
+		private static bool _holdAll;
+		private static bool _holdAllButToggle;
+
 		#region Private fields
 		private readonly int _hotkeyId;
 		private readonly IntPtr _hotkeyTarget;
+		private bool _isHeld; // registered, but not with Windows (see Hold)
 		#endregion
 
 		public HotkeyHandler(IntPtr target, Keys hotkey)
@@ -43,7 +50,51 @@ namespace EveOPreview.UI.Hotkeys
 
 		public Keys KeyCode { get; private set; }
 
+		// The toggle-hotkeys hotkey: not held back when it turned the other hotkeys off (see Hold)
+		public bool IsToggle { get; set; }
+
 		public event HandledEventHandler Pressed;
+
+		// Called when a hotkey is pressed, before its action: brings the hold up to date (see HotkeyHold)
+		public static Action BeforePressed { get; set; }
+
+		// Holds the registered hotkeys back, every one or every one but the toggle-hotkeys hotkey, or lets them go again.
+		// A hotkey held back is unregistered with Windows, so its key reaches the window in front untouched; a hotkey
+		// registered meanwhile waits too
+		public static void Hold(bool all, bool allButToggle)
+		{
+			HotkeyHandler._holdAll = all;
+			HotkeyHandler._holdAllButToggle = allButToggle;
+
+			foreach (HotkeyHandler handler in HotkeyHandler._registered)
+			{
+				handler.ApplyHold();
+			}
+		}
+
+		private bool IsHeldBack()
+		{
+			return HotkeyHandler._holdAll || (HotkeyHandler._holdAllButToggle && !this.IsToggle);
+		}
+
+		private void ApplyHold()
+		{
+			if (this.IsHeldBack() == this._isHeld)
+			{
+				return;
+			}
+
+			if (this._isHeld)
+			{
+				// Taken by another application meanwhile: stays held back and is tried again at the next change
+				this._isHeld = !this.RegisterWithWindows();
+			}
+			else
+			{
+				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
+				this._isHeld = true;
+			}
+		}
 
 		public bool CanRegister()
 		{
@@ -71,6 +122,24 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
+			// While hotkeys are held back, it's registered with Windows once they are let go
+			this._isHeld = this.IsHeldBack();
+			if (!this._isHeld && !this.RegisterWithWindows())
+			{
+				return false;
+			}
+
+			Application.AddMessageFilter(this);
+			HotkeyHandler._registered.Add(this);
+
+			this.IsRegistered = true;
+
+			// We successfully registered
+			return true;
+		}
+
+		private bool RegisterWithWindows()
+		{
 			// Remove all modifiers from the 'main' hotkey
 			uint key = (uint)this.KeyCode & (~(uint)Keys.Alt) & (~(uint)Keys.Control) & (~(uint)Keys.Shift);
 
@@ -80,17 +149,7 @@ namespace EveOPreview.UI.Hotkeys
 							 | (this.KeyCode.HasFlag(Keys.Shift) ? HotkeyHandlerNativeMethods.MOD_SHIFT : 0);
 
 			// Register the hotkey
-			if (!HotkeyHandlerNativeMethods.RegisterHotKey(this._hotkeyTarget, this._hotkeyId, modifiers, key))
-			{
-				return false;
-			}
-
-			Application.AddMessageFilter(this);
-
-			this.IsRegistered = true;
-
-			// We successfully registered
-			return true;
+			return HotkeyHandlerNativeMethods.RegisterHotKey(this._hotkeyTarget, this._hotkeyId, modifiers, key);
 		}
 
 		public void Unregister()
@@ -103,10 +162,14 @@ namespace EveOPreview.UI.Hotkeys
 
 			this.IsRegistered = false;
 
+			HotkeyHandler._registered.Remove(this);
 			Application.RemoveMessageFilter(this);
 
 			// Clean up after ourselves
-			HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
+			if (!this._isHeld)
+			{
+				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
+			}
 		}
 
 		#region IMessageFilter
@@ -121,6 +184,14 @@ namespace EveOPreview.UI.Hotkeys
 
 		private bool OnPressed()
 		{
+			// The hold may be due by now: a text box just got the focus, or another window just came to the front
+			HotkeyHandler.BeforePressed?.Invoke();
+			if (this._isHeld)
+			{
+				// Its key was taken before the hold caught up: no action
+				return true;
+			}
+
 			// Fire the event if we can
 			HandledEventArgs handledEventArgs = new HandledEventArgs(false);
 			this.Pressed?.Invoke(this, handledEventArgs);

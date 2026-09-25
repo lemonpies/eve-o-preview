@@ -37,6 +37,9 @@ namespace EveOPreview.View
 		private HotkeyInputControl _refreshAllControl;
 		private HotkeyInputControl _hideAllPreviewsControl;
 		private HotkeyInputControl _toggleHotkeysControl;
+		private CheckBox _globalDisableCheckBox;
+		private CheckBox _caretDisableCheckBox;
+		private CheckBox _contextualDisableCheckBox;
 		private bool _suppressCycleEvents;
         private int _hotkeyTopOffset;
         // Profiles tab + tray submenu.
@@ -778,7 +781,7 @@ namespace EveOPreview.View
 
         private Panel BuildMinimizeAllRow()
         {
-            Panel panel = new Panel { Dock = DockStyle.Top, Height = 120 };
+            Panel panel = new Panel { Dock = DockStyle.Top, Height = 146 };
 
             Label minimizeAllLabel = new Label { Text = "Minimize all clients:", Location = new Point(6, 9), AutoSize = true };
             this._minimizeAllControl = new HotkeyInputControl { Location = new Point(176, 6), Size = new Size(262, 23) };
@@ -820,6 +823,31 @@ namespace EveOPreview.View
 				}
 			};
 
+			// What turns the hotkeys off (HotkeyDisableMode); any combination
+			Label hotkeysOffLabel = new Label { Text = "hotkeys off:", Location = new Point(6, toggleHotkeysLabel.Bottom + 3), AutoSize = true };
+			this._globalDisableCheckBox = new CheckBox { Text = "toggle key", Location = new Point(176, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
+			this._caretDisableCheckBox = new CheckBox { Text = "typing", Location = new Point(266, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
+			this._contextualDisableCheckBox = new CheckBox { Text = "outside EVE", Location = new Point(336, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
+
+			ToolTip hotkeysOffToolTip = new ToolTip();
+			hotkeysOffToolTip.SetToolTip(this._globalDisableCheckBox, "The toggle hotkeys hotkey turns all other hotkeys off and on again");
+			hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, "All hotkeys are off while a text box with a blinking cursor has the focus, so its keys are typed");
+			hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, "All hotkeys are off unless an EVE client or EVE-O Preview is the window in front");
+
+			EventHandler hotkeysOffChanged = (sender, e) =>
+			{
+				if (!this._suppressCycleEvents)
+				{
+					this.HotkeyDisableModeChanged?.Invoke(
+						(this._globalDisableCheckBox.Checked ? HotkeyDisableMode.GlobalDisable : HotkeyDisableMode.None)
+						| (this._caretDisableCheckBox.Checked ? HotkeyDisableMode.CaretDisable : HotkeyDisableMode.None)
+						| (this._contextualDisableCheckBox.Checked ? HotkeyDisableMode.ContextualDisable : HotkeyDisableMode.None));
+				}
+			};
+			this._globalDisableCheckBox.CheckedChanged += hotkeysOffChanged;
+			this._caretDisableCheckBox.CheckedChanged += hotkeysOffChanged;
+			this._contextualDisableCheckBox.CheckedChanged += hotkeysOffChanged;
+
 			panel.Controls.Add(minimizeAllLabel);
 			panel.Controls.Add(this._minimizeAllControl);
 
@@ -831,6 +859,11 @@ namespace EveOPreview.View
 
 			panel.Controls.Add(toggleHotkeysLabel);
 			panel.Controls.Add(this._toggleHotkeysControl);
+
+			panel.Controls.Add(hotkeysOffLabel);
+			panel.Controls.Add(this._globalDisableCheckBox);
+			panel.Controls.Add(this._caretDisableCheckBox);
+			panel.Controls.Add(this._contextualDisableCheckBox);
 			return panel;
         }
 
@@ -909,6 +942,19 @@ namespace EveOPreview.View
 		public void SetToggleHotkeysHotkey(Keys hotkey)
 		{
 			this._toggleHotkeysControl?.SetHotkeySilently(hotkey);
+		}
+		public void SetHotkeyDisableMode(HotkeyDisableMode mode)
+		{
+			if (this._globalDisableCheckBox == null)
+			{
+				return;
+			}
+
+			this._suppressCycleEvents = true;
+			this._globalDisableCheckBox.Checked = mode.HasFlag(HotkeyDisableMode.GlobalDisable);
+			this._caretDisableCheckBox.Checked = mode.HasFlag(HotkeyDisableMode.CaretDisable);
+			this._contextualDisableCheckBox.Checked = mode.HasFlag(HotkeyDisableMode.ContextualDisable);
+			this._suppressCycleEvents = false;
 		}
 
 		public Action<bool> ThemeChanged { get; set; }
@@ -1469,6 +1515,7 @@ namespace EveOPreview.View
 		public Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		public Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		public Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
+		public Action<HotkeyDisableMode> HotkeyDisableModeChanged { get; set; }
 		public Action PushSelectedCycleGroupDetailRequested { get; set; }
 
 		public Action<string> ProfileActivateRequested { get; set; }

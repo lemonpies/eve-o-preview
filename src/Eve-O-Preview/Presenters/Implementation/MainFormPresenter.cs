@@ -63,6 +63,7 @@ namespace EveOPreview.Presenters
 			this.View.RefreshAllHotkeyChanged = this.SaveRefreshAllHotkey;
 			this.View.HideAllPreviewsHotkeyChanged = this.SaveToggleHideAllPreviewsHotkey;
 			this.View.ToggleHotkeysHotkeyChanged = this.SaveToggleHotkeysHotkey;
+			this.View.HotkeyDisableModeChanged = this.SaveHotkeyDisableMode;
 			this.View.ProfileActivateRequested = this.ActivateProfile;
             this.View.ProfileNewRequested = this.CreateProfile;
             this.View.ProfileSaveRequested = this.SaveCurrentProfile;
@@ -369,6 +370,7 @@ namespace EveOPreview.Presenters
 			this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
 			this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
 			this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
+			this.View.SetHotkeyDisableMode(this._configuration.HotkeyDisableMode);
 		}
 
 		private void PushSelectedCycleGroupDetail()
@@ -555,6 +557,12 @@ namespace EveOPreview.Presenters
 			this._configuration.ToggleHotkeysHotkeys = (hotkey == Keys.None)
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configurationStorage.Save();
+			await this._mediator.Send(new RefreshHotkeys());
+		}
+		private async void SaveHotkeyDisableMode(HotkeyDisableMode mode)
+		{
+			this._configuration.HotkeyDisableMode = mode;
 			this._configurationStorage.Save();
 			await this._mediator.Send(new RefreshHotkeys());
 		}

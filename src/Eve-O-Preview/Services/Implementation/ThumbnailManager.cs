@@ -60,7 +60,9 @@ namespace EveOPreview.Services
         // not moved or resized, except the one of a client that just logged in
         private IntPtr _hoveredThumbnail;
 		private bool _hideAllPreviews = false;
-		private bool _ignoreHotkeys = false;
+
+		// Turns the hotkeys off as HotkeyDisableMode says (see HotkeyHold)
+		private readonly HotkeyHold _hotkeyHold;
 
 		private int _refreshCycleCount;
 		private int _hideThumbnailsDelay;
@@ -151,6 +153,10 @@ namespace EveOPreview.Services
             this._stackTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.STACK_TIMER_MS);
 
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
+
+			// Set up before the hotkeys are registered, so they are held back from the start if they are off
+			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title);
+			this._hotkeyHold.Mode = this._configuration.HotkeyDisableMode;
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
@@ -281,8 +287,7 @@ namespace EveOPreview.Services
 		}
 		public void ToggleHotkeys()
 		{
-			_ignoreHotkeys= !_ignoreHotkeys;
-            RefreshHotkeys();
+			this._hotkeyHold.Toggle();
 		}
 		public void RefreshMinimizedClients()
 		{
@@ -554,6 +559,12 @@ namespace EveOPreview.Services
 		}
 		public void RegisterToggleHotkeysHotkey(IEnumerable<Keys> keys)
 		{
+			// Only used with GlobalDisable
+			if (!this._configuration.HotkeyDisableMode.HasFlag(HotkeyDisableMode.GlobalDisable))
+			{
+				return;
+			}
+
 			foreach (var hotkey in keys)
 			{
 				if (hotkey == Keys.None)
@@ -561,7 +572,7 @@ namespace EveOPreview.Services
 					return;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { IsToggle = true };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
 					this.ToggleHotkeys();
@@ -600,27 +611,26 @@ namespace EveOPreview.Services
 			this._cycleClientHotkeyHandlers.Clear();
 			this._cycleKeys.Clear();
 
+			this._hotkeyHold.Mode = this._configuration.HotkeyDisableMode;
+
 			RegisterToggleHotkeysHotkey(this._configuration.ToggleHotkeysHotkeys?.Select(x => this._configuration.StringToKey(x)));
 
-			if (!_ignoreHotkeys)
+			// Re-register cycle / minimize-all hotkeys; while hotkeys are off they are held back (see HotkeyHold)
+			this.RegisterConfiguredCycleHotkeys();
+
+			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+			RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+
+			// Re-apply per-client hotkeys to existing thumbnails.
+			foreach (IThumbnailView view in this._thumbnailViews.Values)
 			{
-				// Re-register cycle / minimize-all hotkeys.
-				this.RegisterConfiguredCycleHotkeys();
-
-				RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-				RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-				RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-
-				// Re-apply per-client hotkeys to existing thumbnails.
-				foreach (IThumbnailView view in this._thumbnailViews.Values)
+				try
 				{
-					try
-					{
-						view.UnregisterHotkey();
-					}
-					catch { }
-					view.RegisterHotkey(this._configuration.GetClientHotkey(view.Title));
+					view.UnregisterHotkey();
 				}
+				catch { }
+				view.RegisterHotkey(this._configuration.GetClientHotkey(view.Title));
 			}
 		}
 
@@ -628,6 +638,7 @@ namespace EveOPreview.Services
         {
             this._thumbnailUpdateTimer.Start();
             this._stackTimer.Start();
+            this._hotkeyHold.Start();
 
             this.RefreshThumbnails();
         }
@@ -636,6 +647,7 @@ namespace EveOPreview.Services
         {
             this._thumbnailUpdateTimer.Stop();
             this._stackTimer.Stop();
+            this._hotkeyHold.Stop();
         }
 
         private void ThumbnailUpdateTimerTick(object sender, EventArgs e)

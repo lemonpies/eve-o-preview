@@ -106,6 +106,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.RefreshMinimizedClientsHotkeys = new List<string> { "Control+F21" };
 			this.ToggleHideAllPreviewsHotkeys = new List<string> { "Control+F20" };
 			this.ToggleHotkeysHotkeys = new List<string> { "Control+F19" };
+			this.HotkeyDisableMode = HotkeyDisableMode.GlobalDisable;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.PriorityClients = new List<string>();
 
@@ -466,6 +467,10 @@ namespace EveOPreview.Configuration.Implementation
 		public List<string> ToggleHideAllPreviewsHotkeys { get; set; }
 		[JsonProperty]
 		public List<string> ToggleHotkeysHotkeys { get; set; }
+		// What turns the hotkeys off (see HotkeyHold), written as names: "GlobalDisable, CaretDisable, ContextualDisable"
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(HotkeyDisableMode.GlobalDisable)]
+		[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
+		public HotkeyDisableMode HotkeyDisableMode { get; set; }
 		[JsonProperty]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
 		[JsonProperty]
