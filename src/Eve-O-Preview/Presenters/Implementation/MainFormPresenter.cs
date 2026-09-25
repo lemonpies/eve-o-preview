@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Windows.Threading;
 
 namespace EveOPreview.Presenters
 {
@@ -27,6 +28,9 @@ namespace EveOPreview.Presenters
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
         private bool _suppressSizeNotifications;
         private int _viewPushDepth;
+        // The animation style the window's list was last set to (see SaveApplicationSettings)
+        private AnimationStyle _shownAnimationStyle;
+        private readonly Dispatcher _dispatcher;
 
         private bool _exitApplication;
         #endregion
@@ -42,6 +46,10 @@ namespace EveOPreview.Presenters
 
             this._suppressSizeNotifications = false;
             this._exitApplication = false;
+
+            // The presenter is created on the UI thread; the file watcher's reload arrives on another one
+            this._dispatcher = Dispatcher.CurrentDispatcher;
+            this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
             this.View.FormActivated = this.Activate;
             this.View.FormMinimized = this.Minimize;
@@ -183,11 +191,15 @@ namespace EveOPreview.Presenters
             }
         }
 
-        private void LoadApplicationSettings()
+        // loadFile: false when the storage has applied the profile file already (the file watcher's reload)
+        private void LoadApplicationSettings(bool loadFile = true)
         {
             using IDisposable push = this.PushingToView();
 
-            this._configurationStorage.Load();
+            if (loadFile)
+            {
+                this._configurationStorage.Load();
+            }
 
 
 			if (!string.IsNullOrEmpty(this._configuration.Language) && this._configuration.Language != "en-US")
@@ -197,6 +209,8 @@ namespace EveOPreview.Presenters
 			this.View.InitializeLanguageControls();
 
 			this.View.Language = this._configuration.Language;	
+            // Before the theme, so the rows it rebuilds get the theme too
+            this.RefreshThumbnailDescriptions();
             this.View.ApplyTheme(this._configuration.DarkMode);
             this.View.MinimizeToTray = this._configuration.MinimizeToTray;
 
@@ -207,7 +221,7 @@ namespace EveOPreview.Presenters
 			this.View.MinimizeInactiveClients = this._configuration.MinimizeInactiveClients;
 			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
-			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
+			this.ShowWindowsAnimationStyle();
 			this.View.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert(this._configuration.ActiveClientHighlightDashStyle);
 			this.View.ShowThumbnailsAlwaysOnTop = this._configuration.ShowThumbnailsAlwaysOnTop;
             this.View.UseLazyMinimize = this._configuration.UseLazyMinimize;
@@ -244,12 +258,31 @@ namespace EveOPreview.Presenters
             this.PushCycleGroupsToView();
 		}
 
+        // Sets the window's animation style list to the style in effect, and remembers it as shown
+        private void ShowWindowsAnimationStyle()
+        {
+            this._shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
+            this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
+        }
+
+        // The style in effect changed by itself (the refresh-minimized or minimize-all hotkey was used for the first
+        // time, see EffectiveWindowsAnimationStyle): show it. May be called on any thread.
+        public void UpdateWindowsAnimationStyle()
+        {
+            this._dispatcher.BeginInvoke(new Action(() =>
+            {
+                using IDisposable push = this.PushingToView();
+                this.ShowWindowsAnimationStyle();
+            }));
+        }
+
         private async void SaveApplicationSettings()
         {
-            // The list shows the style in effect; one the user picks there is kept as their choice from then on
-            AnimationStyle shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
+            // The list shows the style in effect; one the user picks there is kept as their choice from then on. Compared
+            // with the style the list was set to, not the one in effect now: that one can change by itself (the
+            // refresh-minimized or minimize-all hotkey), and the list showing the old one isn't a pick.
             AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
-            if (pickedAnimationStyle != shownAnimationStyle)
+            if (pickedAnimationStyle != this._shownAnimationStyle)
             {
                 this._configuration.WindowsAnimationStyle = pickedAnimationStyle;
                 this._configuration.WindowsAnimationStyleChosen = true;
@@ -271,7 +304,11 @@ namespace EveOPreview.Presenters
 			// Minimize inactive clients may have switched the default style on or off
 			if (this._configuration.EffectiveWindowsAnimationStyle != pickedAnimationStyle)
 			{
-				this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
+				this.ShowWindowsAnimationStyle();
+			}
+			else
+			{
+				this._shownAnimationStyle = pickedAnimationStyle;
 			}
 			this._configuration.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
 			this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
@@ -375,6 +412,38 @@ namespace EveOPreview.Presenters
             }
 
             this.View.RemoveThumbnails(descriptions);
+        }
+
+        // The client list (thumbnail on/off) and the per-client hotkey rows are built when a client appears, from the
+        // configuration of that moment. After a profile switch, Reset to Defaults or a reload of the profile file they
+        // are rebuilt from the configuration loaded. Runs within a push: the list's check event, which also changes the
+        // description it shows, saves nothing then.
+        private void RefreshThumbnailDescriptions()
+        {
+            IList<IThumbnailDescription> shown;
+            IList<IThumbnailDescription> loaded;
+
+            lock (this._descriptionsCache)
+            {
+                shown = this._descriptionsCache.Values.ToList();
+                if (shown.All(description => (description.IsDisabled == this._configuration.IsThumbnailDisabled(description.Title))
+                                             && (description.ClientHotkey == this._configuration.GetClientHotkey(description.Title))))
+                {
+                    return;
+                }
+
+                // All of them, so the list keeps its order
+                loaded = new List<IThumbnailDescription>(shown.Count);
+                foreach (IThumbnailDescription description in shown)
+                {
+                    IThumbnailDescription reloaded = this.CreateThumbnailDescription(description.Title);
+                    this._descriptionsCache[description.Title] = reloaded;
+                    loaded.Add(reloaded);
+                }
+            }
+
+            this.View.RemoveThumbnails(shown);
+            this.View.AddThumbnails(loaded);
         }
 
         private IThumbnailDescription CreateThumbnailDescription(string title)
@@ -748,6 +817,30 @@ namespace EveOPreview.Presenters
             {
                 this.View.ShowMessage("Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
             }
+        }
+
+        // The file watcher reloaded the active profile after an edit outside EVE-O. Without a push the window would keep
+        // the old values, and the next settings edit would save them over the edit. Raised on the watcher's thread.
+        private void OnConfigurationReloaded()
+        {
+            this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));
+        }
+
+        // Like ApplyConfigurationToUi, without loading the file again (the storage has applied it) and without moving,
+        // restoring or activating the clients (ThumbnailApplyAllClientsLayouts): the user is editing a file, not
+        // switching profiles. The thumbnails get the configured size only when the edit changed it, as after an edit of
+        // the size in the window. Hotkeys and the priority boost are refreshed by ThumbnailManager's own reaction.
+        private async void ApplyReloadedConfigurationToUi()
+        {
+            bool sizeChanged = this.View.ThumbnailSize != this._configuration.ThumbnailSize;
+            this.LoadApplicationSettings(loadFile: false);
+            this.View.RefreshZoomSettings();
+            if (sizeChanged)
+            {
+                await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
+            }
+            await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+            await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
         }
 
         // Re-applies the whole live configuration to the UI after a profile switch.
