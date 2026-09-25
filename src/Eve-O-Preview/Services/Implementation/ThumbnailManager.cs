@@ -130,8 +130,12 @@ namespace EveOPreview.Services
         // Skips already logged since the last switch (client and reason)
         private readonly HashSet<string> _prewarmSkipsLogged = new HashSet<string>();
         private readonly Dictionary<IntPtr, PrewarmTransitionHold> _prewarmTransitionHolds = new Dictionary<IntPtr, PrewarmTransitionHold>();
-        // Minimizes posted by the prewarm, until seen carried out (see RestoreAfterPendingReminimize)
+        // Minimizes posted by the prewarm, until seen carried out (see ResolvePendingReminimize)
         private readonly PrewarmReminimizes _prewarmReminimizes = new PrewarmReminimizes();
+        // Switches and activations since a Ctrl+click on the client in front (see ThumbnailDeactivated)
+        private readonly PrewarmFrontMinimize _prewarmFrontMinimize = new PrewarmFrontMinimize();
+        // The client in front minimized and restored again without a switch (see ObservePrewarmFrontRestore)
+        private PrewarmFrontRestore _prewarmFrontRestore;
         // A switch EVE-O is starting (key or thumbnail), noted before the new client is restored; Handle IntPtr.Zero if none
         private (IntPtr Handle, bool WasMinimized, string Via, DateTime At) _prewarmSwitchStart;
         private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
@@ -245,6 +249,7 @@ namespace EveOPreview.Services
 			System.Diagnostics.Debug.WriteLine($"SetActive {newClient.Value.Title}");
 
 			this.GetActiveClient()?.ClearBorder();
+			this._prewarmFrontMinimize.Activated();
 			this.NotePrewarmSwitchStart(newClient.Key, "key");
 
 #if !LINUX
@@ -1079,7 +1084,8 @@ private async void UpdateThumbnailsList()
             this._ignoreViewEvents = true;
         }
 
-		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle)
+		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path) posted a restore already
+		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted = false)
 		{
 			// Check if any actions are needed
 			if (this._activeClient.Handle == foregroundClientHandle)
@@ -1099,9 +1105,11 @@ private async void UpdateThumbnailsList()
 #endif
 
 #if !LINUX
-            if (reminimizePending && !this._windowManager.LastActivateRestored)
+            if (reminimizePending)
             {
-                this.RestoreAfterPendingReminimize(foregroundClientHandle, foregroundClientTitle, prewarmSwitch.Via);
+                this.ResolvePendingReminimize(foregroundClientHandle, foregroundClientTitle, restorePosted || this._windowManager.LastActivateRestored, prewarmSwitch.Via);
+                // Either way the client goes through that minimize and a restore: a new first frame
+                prewarmSwitch.WasMinimized = true;
             }
 #endif
 
@@ -1287,6 +1295,8 @@ private async void UpdateThumbnailsList()
                 }
                 return;
             }
+
+            this.ObservePrewarmFrontRestore();
 
             DateTime now = DateTime.UtcNow;
             if (now < this._prewarmNextCheck)
@@ -1525,7 +1535,8 @@ private async void UpdateThumbnailsList()
             // ShowWindowAsync(SW_SHOWMINNOACTIVE) only: the window's own transitions flag covers it (the style's, or the
             // hold above), and the system-wide animation setting is left alone
             this._windowManager.MinimizeWindowNoActivate(handle, AnimationStyle.NoAnimationEve);
-            this._prewarmReminimizes.Posted(handle, now);
+            // Still minimized with the prewarm's restore to come: carried out after that restore (see PrewarmReminimizes)
+            this._prewarmReminimizes.Posted(handle, now, wasMinimized && restorePending);
             return true;
         }
 
@@ -1630,12 +1641,20 @@ private async void UpdateThumbnailsList()
             return (this._prewarmReminimizes.Count > 0) && this._prewarmReminimizes.IsPending(handle, DateTime.UtcNow);
         }
 
-        // A switch to a client with a minimize from the prewarm still queued: ActivateWindow found it not minimized and
-        // posted no restore, and the minimize would then land on the client in front. A restore queued after that minimize
-        private void RestoreAfterPendingReminimize(IntPtr handle, string title, string via)
+        // A switch to a client with a minimize from the prewarm not seen carried out. A restore an ActivateWindow of this
+        // switch posted (it found the window minimized) is queued after that minimize and covers it. Otherwise
+        // ActivateWindow found it not minimized and posted no restore, and the minimize would then land on the client in
+        // front: a restore is queued after it. Not when a restore was posted already: the minimize may have been carried
+        // out and that restore too, and a second SW_RESTORE would take a maximized client out of maximized
+        private void ResolvePendingReminimize(IntPtr handle, string title, bool restorePosted, string via)
         {
-            this._windowManager.RestoreWindowAsync(handle);
             this._prewarmReminimizes.Forget(handle);
+            if (restorePosted)
+            {
+                return;
+            }
+
+            this._windowManager.RestoreWindowAsync(handle);
             this.WritePrewarmLog(title, "restore", "reminimize pending", "via=" + via);
         }
 
@@ -1646,7 +1665,26 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            this._prewarmReminimizes.Observe(handle => !this._thumbnailViews.ContainsKey(handle) || this._windowManager.IsWindowMinimized(handle), DateTime.UtcNow);
+            this._prewarmReminimizes.Observe(handle => !this._thumbnailViews.ContainsKey(handle), handle => this._windowManager.IsWindowMinimized(handle), DateTime.UtcNow);
+        }
+
+        // The client in front minimized and restored again without a switch: the next prewarm waits for its first frame
+        // after that restore, as after a switch that restored it (see PrewarmFrontRestore). Every stack timer tick, so a
+        // quick minimize and restore is seen too
+        private void ObservePrewarmFrontRestore()
+        {
+            IntPtr active = this._activeClient.Handle;
+            if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || !this._prewarmFrontRestore.Observe(this._windowManager.IsWindowMinimized(active)))
+            {
+                return;
+            }
+
+            DateTime notBefore = PrewarmTiming.EarliestPrewarm(DateTime.UtcNow, true);
+            if (notBefore > this._prewarmNotBefore)
+            {
+                this._prewarmNotBefore = notBefore;
+                this._prewarmFrontWasMinimized = true;
+            }
         }
 
         // A switch has happened (the active client is the new one): landed on the prewarmed client, or on the one in its
@@ -1655,6 +1693,8 @@ private async void UpdateThumbnailsList()
         private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
         {
             DateTime now = DateTime.UtcNow;
+            this._prewarmFrontMinimize.Switched();
+            this._prewarmFrontRestore.Switched();
             this._prewarmSwitchAt = now;
             this._prewarmFrontWasMinimized = sw.WasMinimized;
             this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized);
@@ -1726,30 +1766,41 @@ private async void UpdateThumbnailsList()
         }
 
         // Ctrl+click on the thumbnail of the client in front: the prewarm's clients are minimized again first, so Windows
-        // doesn't hand focus to one of them, and nothing is prewarmed until the next switch. The handles minimized, for the
-        // caller to wait on
+        // doesn't hand focus to one of them, and nothing is prewarmed until the next switch. The handles for the caller
+        // to wait on: every minimize of the prewarm not seen carried out, so the ones just posted, the ones posted
+        // shortly before (grace over, replaced) and those an earlier Ctrl+click is still waiting on (a double click,
+        // which finds the ledger empty)
         private List<IntPtr> PrewarmBeforeFrontMinimize(IntPtr handle)
         {
-            var posted = new List<IntPtr>();
-            if (this._prewarm.IsEmpty || ((handle != this._activeClient.Handle) && (handle != this._windowManager.GetForegroundWindowHandle())))
+            if ((this._prewarm.IsEmpty && (this._prewarmReminimizes.Count == 0))
+                || ((handle != this._activeClient.Handle) && (handle != this._windowManager.GetForegroundWindowHandle())))
             {
-                return posted;
+                return new List<IntPtr>();
             }
 
-            this._prewarmAfterFrontMinimize = true;
             DateTime now = DateTime.UtcNow;
+            bool hadEpisodes = !this._prewarm.IsEmpty;
             foreach (PrewarmEpisode episode in new[] { this._prewarm.Prewarmed, this._prewarm.Grace })
             {
-                if ((episode != null) && this.ReminimizePrewarm(episode, "front minimized", now))
+                if (episode != null)
                 {
-                    posted.Add(episode.Handle);
+                    this.ReminimizePrewarm(episode, "front minimized", now);
                 }
             }
-            return posted;
+
+            List<IntPtr> waitFor = this._prewarmReminimizes.Pending(now).Where(h => h != handle).ToList();
+            if (hadEpisodes || (waitFor.Count > 0))
+            {
+                // Also while waiting: a client prewarmed meanwhile would be the one Windows hands focus to
+                this._prewarmAfterFrontMinimize = true;
+            }
+            return waitFor;
         }
 
         // Until these clients are minimized (or gone), PREWARM_FRONT_MINIMIZE_WAIT_MS at most; a client in its first-frame
-        // stall carries out a minimize only once that is over
+        // stall carries out a minimize only once that is over. One still minimized with the prewarm's restore to come
+        // (see PrewarmReminimizes) doesn't hold it up: Windows doesn't hand focus to a minimized window, and that restore
+        // doesn't activate
         private async Task WaitUntilMinimized(List<IntPtr> handles)
         {
             DateTime until = DateTime.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_FRONT_MINIMIZE_WAIT_MS);
@@ -2117,6 +2168,7 @@ private async void UpdateThumbnailsList()
 			System.Diagnostics.Debug.WriteLine($"ThumbnailActivated {view.Title}");
 
 			this.CancelWaitingCycle(view.Title);
+			this._prewarmFrontMinimize.Activated();
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
 			// client of a cycle key (see UncoverAtKey)
@@ -2136,6 +2188,8 @@ private async void UpdateThumbnailsList()
 #endif
 			}
 
+			// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
+			bool restorePosted = false;
 			Task.Run(() =>
 				{
 #if LINUX
@@ -2143,11 +2197,12 @@ private async void UpdateThumbnailsList()
 #else
 					this._windowManager.ActivateWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
+					restorePosted = this._windowManager.LastActivateRestored;
             })
                 .ContinueWith((task) =>
                 {
                     // This code should be executed on UI thread
-                    this.SwitchActiveClient(view.Id, view.Title);
+                    this.SwitchActiveClient(view.Id, view.Title, restorePosted);
 #if !LINUX
                     this.QueueSinksAfterSwitch(uncovered);
 #endif
@@ -2180,14 +2235,30 @@ private async void UpdateThumbnailsList()
                 List<IntPtr> reminimized = this.PrewarmBeforeFrontMinimize(view.Id);
                 if (reminimized.Count > 0)
                 {
+                    // Undone meanwhile (a switch, or an activation such as a plain click on the same thumbnail): not
+                    // minimized, as the later action would have won when the minimize came at the click
+                    var click = this._prewarmFrontMinimize.Note(this._windowManager.GetForegroundWindowHandle() == view.Id);
+                    DateTime clickAt = DateTime.UtcNow;
                     await this.WaitUntilMinimized(reminimized);
                     if (!this._thumbnailViews.ContainsKey(view.Id))
                     {
                         return;
                     }
+
+                    string undone = this._prewarmFrontMinimize.Undone(click, this._windowManager.GetForegroundWindowHandle() == view.Id);
+                    if (undone != null)
+                    {
+                        this.WritePrewarmLog(view.Title, "skip", "front minimize undone", "by=" + undone + " waited_ms=" + (int)(DateTime.UtcNow - clickAt).TotalMilliseconds);
+                        return;
+                    }
                 }
 
                 this._windowManager.MinimizeWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
+                if (this.PrewarmEnabled && (view.Id == this._activeClient.Handle))
+                {
+                    // A restore of it without a switch is followed by its first frame (see ObservePrewarmFrontRestore)
+                    this._prewarmFrontRestore.Minimized();
+                }
                 this.RefreshThumbnails();
             }
         }

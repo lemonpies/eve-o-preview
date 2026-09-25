@@ -80,17 +80,34 @@ namespace EveOPreview.Services
 	// Minimizes posted by the prewarm (ShowWindowAsync, carried out by the client's own thread) until the window is seen
 	// minimized, for PENDING_MS at most. A switch to such a client finds it not minimized yet, so no restore would be
 	// posted, and the minimize would then land on the client in front.
+	// A minimize posted while the window was minimized with the prewarm's restore of it not seen carried out (restoreFirst:
+	// Minimize all or a Ctrl+click shortly after a prewarm to a busy client, the setting turned off, a hung client) is
+	// carried out after that restore, and the window is up in between (its first frame). So it is pending until the
+	// window has been seen up and then minimized again, for RESTORE_FIRST_PENDING_MS at most (as its transitions hold).
 	sealed class PrewarmReminimizes
 	{
 		public const int PENDING_MS = 2000;
+		public const int RESTORE_FIRST_PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
 
-		private readonly Dictionary<IntPtr, DateTime> _posted = new Dictionary<IntPtr, DateTime>();
+		private struct Entry
+		{
+			public DateTime At;
+			public bool RestoreFirst;
+			public bool SeenUp;
+
+			public bool Expired(DateTime now)
+			{
+				return (now - this.At).TotalMilliseconds >= (this.RestoreFirst ? PrewarmReminimizes.RESTORE_FIRST_PENDING_MS : PrewarmReminimizes.PENDING_MS);
+			}
+		}
+
+		private readonly Dictionary<IntPtr, Entry> _posted = new Dictionary<IntPtr, Entry>();
 
 		public int Count => this._posted.Count;
 
-		public void Posted(IntPtr handle, DateTime now)
+		public void Posted(IntPtr handle, DateTime now, bool restoreFirst = false)
 		{
-			this._posted[handle] = now;
+			this._posted[handle] = new Entry { At = now, RestoreFirst = restoreFirst, SeenUp = false };
 		}
 
 		public void Forget(IntPtr handle)
@@ -98,12 +115,22 @@ namespace EveOPreview.Services
 			this._posted.Remove(handle);
 		}
 
-		// Drops the windows seen minimized, gone, or posted PENDING_MS ago
-		public void Observe(Func<IntPtr, bool> isMinimizedOrGone, DateTime now)
+		// Drops the windows gone, seen minimized (after having been seen up, for restoreFirst), or past their time
+		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
 		{
 			foreach (var entry in this._posted.ToList())
 			{
-				if (((now - entry.Value).TotalMilliseconds >= PrewarmReminimizes.PENDING_MS) || isMinimizedOrGone(entry.Key))
+				if (entry.Value.Expired(now) || isGone(entry.Key))
+				{
+					this._posted.Remove(entry.Key);
+				}
+				else if (!isMinimized(entry.Key))
+				{
+					Entry seen = entry.Value;
+					seen.SeenUp = true;
+					this._posted[entry.Key] = seen;
+				}
+				else if (!entry.Value.RestoreFirst || entry.Value.SeenUp)
 				{
 					this._posted.Remove(entry.Key);
 				}
@@ -112,7 +139,97 @@ namespace EveOPreview.Services
 
 		public bool IsPending(IntPtr handle, DateTime now)
 		{
-			return (handle != IntPtr.Zero) && this._posted.TryGetValue(handle, out DateTime at) && ((now - at).TotalMilliseconds < PrewarmReminimizes.PENDING_MS);
+			return (handle != IntPtr.Zero) && this._posted.TryGetValue(handle, out Entry entry) && !entry.Expired(now);
+		}
+
+		// The windows with a minimize pending
+		public List<IntPtr> Pending(DateTime now)
+		{
+			return this._posted.Where(entry => !entry.Value.Expired(now)).Select(entry => entry.Key).ToList();
+		}
+	}
+
+	// Ctrl+click on the thumbnail of the client in front, whose minimize waits for the prewarm's minimizes first (see
+	// ThumbnailManager.ThumbnailDeactivated). What the user does meanwhile is later than the Ctrl+click and wins, as it
+	// did when the minimize came at the click: after a switch (away from the client, which minimized it already, or
+	// away and back) or an activation EVE-O started (a plain click on the same thumbnail to undo it, a key, a client's
+	// own hotkey), or once the client came to the foreground when it wasn't at the click, it is not minimized.
+	sealed class PrewarmFrontMinimize
+	{
+		private int _switches;
+		private int _activations;
+
+		// A switch happened (ThumbnailManager.PrewarmAfterSwitch)
+		public void Switched()
+		{
+			this._switches++;
+		}
+
+		// EVE-O started an activation of a client (a key, a thumbnail, a client's own hotkey), switch or not
+		public void Activated()
+		{
+			this._activations++;
+		}
+
+		// At the click
+		public (int Switches, int Activations, bool WasForeground) Note(bool isForeground)
+		{
+			return (this._switches, this._activations, isForeground);
+		}
+
+		// After the wait: why the minimize is no longer wanted (switch, activation, foreground); null if it still is
+		public string Undone((int Switches, int Activations, bool WasForeground) click, bool isForeground)
+		{
+			if (this._switches != click.Switches)
+			{
+				return "switch";
+			}
+			if (this._activations != click.Activations)
+			{
+				return "activation";
+			}
+			if (!click.WasForeground && isForeground)
+			{
+				return "foreground";
+			}
+			return null;
+		}
+	}
+
+	// The client in front minimized and restored again without a switch (the user's own minimize, or a Ctrl+click on its
+	// thumbnail, then a restore from the taskbar or its thumbnail): that restore is followed by EVE's first frame, as a
+	// switch's is, so the next prewarm waits for it too (PrewarmTiming). A switch's own restore is left to the switch.
+	struct PrewarmFrontRestore
+	{
+		private bool _upSeen;
+		private bool _minimizedSeen;
+
+		// A switch: the new client's own restore, if any, is counted by the switch
+		public void Switched()
+		{
+			this._upSeen = false;
+			this._minimizedSeen = false;
+		}
+
+		// EVE-O minimized the client in front (Ctrl+click on its thumbnail)
+		public void Minimized()
+		{
+			this._minimizedSeen = true;
+		}
+
+		// One look at the client in front; true when it is up again after a minimize since the switch
+		public bool Observe(bool isMinimized)
+		{
+			if (isMinimized)
+			{
+				this._minimizedSeen |= this._upSeen;
+				return false;
+			}
+
+			this._upSeen = true;
+			bool restored = this._minimizedSeen;
+			this._minimizedSeen = false;
+			return restored;
 		}
 	}
 
