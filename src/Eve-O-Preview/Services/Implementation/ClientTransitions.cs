@@ -13,6 +13,8 @@ namespace EveOPreview.Services
 	// out later, when a temporary system-wide switch would already be undone) and the refresh of minimized clients, and
 	// other applications keep their animation. Compositor state of the window only: nothing inside any client is read or
 	// written, and no input is sent. Only windows changed here are put back, when the style changes or EVE-O exits.
+	// Under the other styles a window can also have its transitions off for one restore or minimize only (HoldOff /
+	// EndHold, for the unminimize-next-in-cycle prewarm): put back once that change is done, or when EVE-O exits.
 	sealed class ClientTransitions
 	{
 		private const int DWMWA_TRANSITIONS_FORCEDISABLED = 3;
@@ -30,6 +32,8 @@ namespace EveOPreview.Services
 
 		// Every client window tried, so a window that refuses is not retried on every tick; guarded by itself
 		private readonly Dictionary<IntPtr, ClientState> _clients = new Dictionary<IntPtr, ClientState>();
+		// Windows with transitions off for one restore or minimize (see HoldOff), by title; guarded by _clients
+		private readonly Dictionary<IntPtr, string> _held = new Dictionary<IntPtr, string>();
 		private bool _disable;
 		private bool _stopped;
 
@@ -70,6 +74,11 @@ namespace EveOPreview.Services
 						if (disable)
 						{
 							client.Disabled = Set(handle, title, true);
+							if (client.Disabled)
+							{
+								// Off for good now: nothing to put back when a hold ends
+								this._held.Remove(handle);
+							}
 						}
 					}
 					else
@@ -87,6 +96,60 @@ namespace EveOPreview.Services
 				foreach (IntPtr gone in this._clients.Keys.Where(h => !current.Contains(h)).ToList())
 				{
 					this._clients.Remove(gone);
+				}
+				foreach (IntPtr gone in this._held.Keys.Where(h => !current.Contains(h)).ToList())
+				{
+					this._held.Remove(gone);
+				}
+			}
+		}
+
+		// Transitions off on this window for one restore or minimize that EVE-O is about to post. false: nothing to put
+		// back later, because they are off already (NoAnimationEve) or the window refused
+		public bool HoldOff(IntPtr handle, string title)
+		{
+			lock (this._clients)
+			{
+				if (this._stopped)
+				{
+					return false;
+				}
+
+				if (this._held.ContainsKey(handle))
+				{
+					return true;
+				}
+
+				if (this._clients.TryGetValue(handle, out ClientState client) && client.Disabled)
+				{
+					return false;
+				}
+
+				if (!Set(handle, title, true))
+				{
+					return false;
+				}
+
+				this._held.Add(handle, title);
+				return true;
+			}
+		}
+
+		// The restore or minimize is done: the window's transitions go back on, as they were before HoldOff, unless the
+		// style has switched them off for good meanwhile
+		public void EndHold(IntPtr handle)
+		{
+			lock (this._clients)
+			{
+				if (this._stopped || !this._held.TryGetValue(handle, out string title))
+				{
+					return;
+				}
+
+				this._held.Remove(handle);
+				if (!(this._clients.TryGetValue(handle, out ClientState client) && client.Disabled))
+				{
+					Set(handle, title, false);
 				}
 			}
 		}
@@ -109,11 +172,13 @@ namespace EveOPreview.Services
 					return;
 				}
 				this._stopped = true;
-				foreach (var entry in this._clients.Where(x => x.Value.Disabled))
+				var restore = this._clients.Where(x => x.Value.Disabled).Select(x => (x.Key, x.Value.Title))
+					.Concat(this._held.Select(x => (x.Key, x.Value)));
+				foreach (var (handle, title) in restore)
 				{
 					try
 					{
-						Set(entry.Key, entry.Value.Title, false);
+						Set(handle, title, false);
 					}
 					catch
 					{

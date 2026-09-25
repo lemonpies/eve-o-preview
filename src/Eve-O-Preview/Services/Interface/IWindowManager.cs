@@ -20,6 +20,8 @@ namespace EveOPreview.Services
 		void RaiseNoActivate(IntPtr handle);
 		void PlaceBelowNoActivate(IntPtr handle, IntPtr insertAfter);
 		bool Overlaps(IntPtr a, IntPtr b);
+		bool OverlapsWhenRestored(IntPtr a, IntPtr b);
+		bool IsShownAndNotCloaked(IntPtr handle);
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		IntPtr[] GetWindowsAbove(IntPtr handle);

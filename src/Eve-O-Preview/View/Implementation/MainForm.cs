@@ -39,6 +39,7 @@ namespace EveOPreview.View
 		private HotkeyInputControl _toggleHotkeysControl;
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
+		private ToolTip _unminimizeNextInCycleToolTip;
 		private bool _suppressCycleEvents;
         private int _hotkeyTopOffset;
         // Profiles tab + tray submenu.
@@ -83,6 +84,7 @@ namespace EveOPreview.View
 			this.CaptionOnClientsStyleCombo.DataSource = Enum.GetValues(typeof(CaptionBarStyle));
 			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
 			this.InitHotkeysTab();
+			this.InitUnminimizeNextInCycle();
             this.InitProfilesTab();
             this.InitThemeControls();
 			this.InitTabSeparator();
@@ -183,6 +185,20 @@ namespace EveOPreview.View
 		{
 			get => this.MinimizeInactiveClientsCheckBox.Checked;
 			set => this.MinimizeInactiveClientsCheckBox.Checked = value;
+		}
+		public bool UnminimizeNextInCycle
+		{
+			get => this.UnminimizeNextInCycleCheckBox.Checked;
+			set => this.UnminimizeNextInCycleCheckBox.Checked = value;
+		}
+
+		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on
+		private void InitUnminimizeNextInCycle()
+		{
+			this._unminimizeNextInCycleToolTip = new ToolTip();
+			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) =>
+				this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
+			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
 		}
 		public ViewCaptionBarStyle CaptionOnClientsStyle
 		{
@@ -1808,6 +1824,9 @@ namespace EveOPreview.View
 			}
 
 			LocalizationExtensions.ApplyLocalization(this);
+			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
+				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. One client at a time; it is minimized again when the prediction moves on"));
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{

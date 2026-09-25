@@ -237,8 +237,17 @@ namespace EveOPreview.Services.Implementation
 
 		public bool Overlaps(IntPtr a, IntPtr b)
 		{
-			RECT ra = VisibleFrame(a);
-			RECT rb = VisibleFrame(b);
+			return WindowManager.Overlaps(VisibleFrame(a), VisibleFrame(b));
+		}
+
+		// Overlaps, with a minimized window taken where it would be once restored
+		public bool OverlapsWhenRestored(IntPtr a, IntPtr b)
+		{
+			return WindowManager.Overlaps(RestoredFrame(a), RestoredFrame(b));
+		}
+
+		private static bool Overlaps(RECT ra, RECT rb)
+		{
 			long width = Math.Min(ra.Right, rb.Right) - Math.Max(ra.Left, rb.Left);
 			long height = Math.Min(ra.Bottom, rb.Bottom) - Math.Max(ra.Top, rb.Top);
 			if ((width < MIN_OVERLAP_PX) || (height < MIN_OVERLAP_PX))
@@ -248,6 +257,58 @@ namespace EveOPreview.Services.Implementation
 
 			long smaller = Math.Min((long)(ra.Right - ra.Left) * (ra.Bottom - ra.Top), (long)(rb.Right - rb.Left) * (rb.Bottom - rb.Top));
 			return width * height >= MIN_OVERLAP_SHARE * smaller;
+		}
+
+		// Where a minimized window will be once restored: GetWindowPlacement's rcNormalPosition, which is in workspace
+		// coordinates (relative to the work area of the window's monitor, so a taskbar at the top or left shifts it), or
+		// that monitor's work area if the window restores to maximized. This is the window rect, invisible resize borders
+		// included, which the overlap rule allows for. A window that isn't minimized: its visible frame.
+		private static RECT RestoredFrame(IntPtr handle)
+		{
+			if (!User32NativeMethods.IsIconic(handle))
+			{
+				return VisibleFrame(handle);
+			}
+
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (!User32NativeMethods.GetWindowPlacement(handle, ref placement))
+			{
+				return new RECT();
+			}
+
+			RECT frame = placement.rcNormalPosition;
+			User32NativeMethods.MONITORINFO monitor = new User32NativeMethods.MONITORINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFO)) };
+			if (!User32NativeMethods.GetMonitorInfo(User32NativeMethods.MonitorFromWindow(handle, User32NativeMethods.MONITOR_DEFAULTTONEAREST), ref monitor))
+			{
+				return frame;
+			}
+
+			if ((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0)
+			{
+				return monitor.rcWork;
+			}
+
+			if ((User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) == 0)
+			{
+				int dx = monitor.rcWork.Left - monitor.rcMonitor.Left;
+				int dy = monitor.rcWork.Top - monitor.rcMonitor.Top;
+				frame = new RECT(frame.Left + dx, frame.Top + dy, frame.Right + dx, frame.Bottom + dy);
+			}
+
+			return frame;
+		}
+
+		// Shown (visible) and not cloaked (on another virtual desktop, or hidden by the shell); a minimized window counts
+		// as shown
+		public bool IsShownAndNotCloaked(IntPtr handle)
+		{
+			if (!User32NativeMethods.IsWindowVisible(handle))
+			{
+				return false;
+			}
+
+			return !((DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0));
 		}
 
 		private static RECT VisibleFrame(IntPtr handle)

@@ -135,6 +135,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.EnablePerClientThumbnailLayouts = false;
 
             this.UseLazyMinimize = true;
+            this.UnminimizeNextInCycle = false;
 
             this.CycleWaitForMouseRelease = true;
             this.CycleMouseReleaseSettleMs = 20;
@@ -356,6 +357,11 @@ namespace EveOPreview.Configuration.Implementation
 
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
 		public bool UseLazyMinimize { get; set; }
+		// With MinimizeInactiveClients: the client the cycle key will most likely switch to next is restored without
+		// activation, under the client in front, shortly after each switch (see ThumbnailManager.UpdatePrewarm). Only
+		// written to the config file when on
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool UnminimizeNextInCycle { get; set; }
 
 		// Only written to the config file when changed from the default, so existing profiles stay untouched
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]

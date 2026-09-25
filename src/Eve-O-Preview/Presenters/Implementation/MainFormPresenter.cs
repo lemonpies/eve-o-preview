@@ -157,6 +157,7 @@ namespace EveOPreview.Presenters
 			this.View.EnableClientLayoutTracking = this._configuration.EnableClientLayoutTracking;
 			this.View.HideActiveClientThumbnail = this._configuration.HideActiveClientThumbnail;
 			this.View.MinimizeInactiveClients = this._configuration.MinimizeInactiveClients;
+			this.View.UnminimizeNextInCycle = this._configuration.UnminimizeNextInCycle;
 			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
 			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
@@ -218,6 +219,7 @@ namespace EveOPreview.Presenters
 			this._configuration.EnableClientLayoutTracking = this.View.EnableClientLayoutTracking;
 			this._configuration.HideActiveClientThumbnail = this.View.HideActiveClientThumbnail;
 			this._configuration.MinimizeInactiveClients = this.View.MinimizeInactiveClients;
+			this._configuration.UnminimizeNextInCycle = this.View.UnminimizeNextInCycle;
 			this._configuration.CoreAffinity = this.View.CoreAffinity;
 
 			// Minimize inactive clients may have switched the default style on or off
