@@ -937,6 +937,10 @@ namespace EveOPreview.Services
 		// restored, or not seen)
 		public DateTime? FirstFrameDue => ((this.How == "restored") && this.SeenRestoredAt.HasValue)
 			? this.SeenRestoredAt.Value.AddMilliseconds(PrewarmTiming.FIRST_FRAME_MS) : (DateTime?)null;
+
+		// Lag from when the prewarm restore was posted to when it was first seen carried out; null if not seen or kept restored
+		public int? SeenLagMs => ((this.How == "restored") && this.SeenRestoredAt.HasValue)
+			? (int?)Math.Max(0, (int)(this.SeenRestoredAt.Value - this.At).TotalMilliseconds) : null;
 	}
 
 	// The prewarmed clients (the ones the most likely cycle key reaches next, nearest first) and the ones in their grace
@@ -1063,6 +1067,10 @@ namespace EveOPreview.Services
 			if (kept)
 			{
 				head += " how=" + (wasGrace ? "grace" : episode.How);
+				if (episode.SeenLagMs.HasValue)
+				{
+					head += " seen_lag_ms=" + episode.SeenLagMs.Value;
+				}
 			}
 			else if (wasGrace)
 			{
