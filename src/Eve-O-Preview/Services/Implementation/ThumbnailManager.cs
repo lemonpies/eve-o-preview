@@ -276,6 +276,10 @@ namespace EveOPreview.Services
 			this.MarkBackgroundMinimizeUsed();
 			foreach (var x in _thumbnailViews.Reverse())
 			{
+				if (this._windowManager.IsWindowMinimized(x.Value.Id))
+				{
+					continue;
+				}
 				this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
 			}
 		}
