@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
@@ -379,16 +379,21 @@ namespace EveOPreview.Services
             {
                 foreach (CycleGroupConfiguration group in this._configuration.CycleGroups)
                 {
-                    RegisterCycleClientHotkey(group.ForwardHotkeys?.Select(x => this._configuration.StringToKey(x)), true, group.ClientsOrder);
-                    RegisterCycleClientHotkey(group.BackwardHotkeys?.Select(x => this._configuration.StringToKey(x)), false, group.ClientsOrder);
+                    RegisterCycleClientHotkey(group.ForwardHotkeys?.Select(x => this._configuration.StringToKey(x)), true, group.ClientsOrder, group.Name);
+                    RegisterCycleClientHotkey(group.BackwardHotkeys?.Select(x => this._configuration.StringToKey(x)), false, group.ClientsOrder, group.Name);
                 }
             }
 
             RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
         }
 
-        public void RegisterCycleClientHotkey(IEnumerable<Keys> keys, bool isForwards, Dictionary<string, int> cycleOrder)
+        public void RegisterCycleClientHotkey(IEnumerable<Keys> keys, bool isForwards, Dictionary<string, int> cycleOrder, string groupName = null)
         {
+            if (keys == null)
+            {
+                return;
+            }
+
             foreach (var hotkey in keys)
             {
                 if (hotkey == Keys.None)
@@ -403,13 +408,22 @@ namespace EveOPreview.Services
                     e.Handled = true;
                 };
 
-                newHandler.Register();
-                this._cycleClientHotkeyHandlers.Add(newHandler);
-
-                // A key in use: the client it would switch to is prepared too (see PredictNextClients)
-                if ((cycleOrder != null) && !this._cycleKeys.Contains((cycleOrder, isForwards)))
+                bool registered = newHandler.Register();
+                if (registered)
                 {
-                    this._cycleKeys.Add((cycleOrder, isForwards));
+                    this._cycleClientHotkeyHandlers.Add(newHandler);
+
+                    // A key in use: the client it would switch to is prepared too (see PredictNextClients)
+                    if ((cycleOrder != null) && !this._cycleKeys.Contains((cycleOrder, isForwards)))
+                    {
+                        this._cycleKeys.Add((cycleOrder, isForwards));
+                    }
+                }
+                else
+                {
+                    string keyName = this._configuration?.KeyToString(hotkey) ?? hotkey.ToString();
+                    CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register cycle hotkey {keyName} for group {groupName}"));
+                    newHandler.Dispose();
                 }
             }
         }

@@ -120,6 +120,15 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
+			foreach (HotkeyHandler handler in HotkeyHandler._registered)
+			{
+				const Keys mask = Keys.KeyCode | Keys.Alt | Keys.Control | Keys.Shift;
+				if ((handler.KeyCode & mask) == (this.KeyCode & mask))
+				{
+					return false;
+				}
+			}
+
 			// While hotkeys are held back, it's registered with Windows once they are let go
 			this._isHeld = this.IsHeldBack();
 			if (!this._isHeld && !this.RegisterWithWindows())
