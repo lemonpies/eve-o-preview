@@ -56,6 +56,10 @@ namespace EveOPreview.Services
         // How often a pending layout was shown on the client in front (ShowPlaced); given up after LAYOUT_SHOW_TRIES
         private readonly Dictionary<string, int> _layoutShowTries = new Dictionary<string, int>(StringComparer.Ordinal);
         private const int LAYOUT_SHOW_TRIES = 2;
+        // The client a pending layout may be shown on in this UpdateClientLayouts: the one just picked, and only when it
+        // was up at the pick (no restore of it queued, so its thread carries the placement out within a frame, while it is
+        // surely still in front)
+        private IntPtr _layoutShowTarget = IntPtr.Zero;
         private IntPtr _externalApplication;
 
         private readonly object _locationChangeNotificationSyncRoot;
@@ -1482,6 +1486,7 @@ private async void UpdateThumbnailsList()
 #endif
 			}
 
+			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
 			Task.Run(() =>
 				{
 #if LINUX
@@ -1497,7 +1502,15 @@ private async void UpdateThumbnailsList()
 #if !LINUX
                     this.QueueSinksAfterSwitch(uncovered);
 #endif
-                    this.UpdateClientLayouts();
+                    this._layoutShowTarget = upAtPick;
+                    try
+                    {
+                        this.UpdateClientLayouts();
+                    }
+                    finally
+                    {
+                        this._layoutShowTarget = IntPtr.Zero;
+                    }
                     this.RefreshThumbnails();
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
@@ -1927,14 +1940,16 @@ private async void UpdateThumbnailsList()
                 // - minimized and not in front: its place for the next restore is set (SetRestoredPlacement), with no
                 //   activation, and it is dropped
                 // - minimized and in front: its restore may still be in flight; it waits
-                // - up and in front: the layout is shown on it (ShowPlaced, posted after the restores queued for it;
-                //   activating it again changes nothing then), at most LAYOUT_SHOW_TRIES times, then given up
-                // - up and not in front: it waits
+                // - up, and just picked while up (_layoutShowTarget): the layout is shown on it (ShowPlaced; activating it
+                //   again changes nothing then), at most LAYOUT_SHOW_TRIES times, then given up
+                // - up otherwise: it waits (a client picked while minimized may be busy with its first frame, and a
+                //   placement posted to it could be carried out after the player has moved on)
                 if (this._layoutsPending.Contains(view.Title))
                 {
                     ClientLayout pending = this._configuration.GetClientLayout(view.Title);
                     bool minimized = this._windowManager.IsWindowMinimized(view.Id);
                     bool inFront = view.Id == this._activeClient.Handle;
+                    bool showHere = inFront && (view.Id == this._layoutShowTarget);
                     if ((pending != null) && minimized && !inFront)
                     {
                         this._windowManager.SetRestoredPlacement(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
@@ -1943,7 +1958,7 @@ private async void UpdateThumbnailsList()
                     }
                     if ((pending != null) && (minimized || !this.MatchesLayout(view.Id, pending)))
                     {
-                        if (!minimized && inFront)
+                        if (!minimized && showHere)
                         {
                             this._layoutShowTries.TryGetValue(view.Title, out int tries);
                             if (tries < ThumbnailManager.LAYOUT_SHOW_TRIES)
