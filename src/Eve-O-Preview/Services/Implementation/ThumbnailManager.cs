@@ -50,6 +50,9 @@ namespace EveOPreview.Services
         private readonly Dictionary<IntPtr, IThumbnailView> _thumbnailViews;
 
         private (IntPtr Handle, string Title) _activeClient;
+        // Clients whose layout a profile switch couldn't apply without activating them (ApplyAllClientLayouts): tracking
+        // doesn't record them until their window matches the layout, or the layout is applied when EVE-O has one in front
+        private readonly HashSet<string> _layoutsPending = new HashSet<string>(StringComparer.Ordinal);
         private IntPtr _externalApplication;
 
         private readonly object _locationChangeNotificationSyncRoot;
@@ -1815,6 +1818,11 @@ private async void UpdateThumbnailsList()
 		// even with tracking off, when there is nothing to apply.
 		public void ApplyAllClientLayouts()
 		{
+			this._layoutsPending.Clear();
+
+			// The new profile's highlight width and style on the client in front (a refresh only sets them when it changes)
+			this.GetActiveClient()?.SetHighlight(true);
+
 			if (!this._configuration.EnableClientLayoutTracking)
 			{
 				return;
@@ -1826,9 +1834,12 @@ private async void UpdateThumbnailsList()
 			}
 		}
 
-		// A client's layout, as it is: a minimized client gets its place for its next restore and stays minimized; a client
-		// that is up is moved (not activated), unless the layout or the window is maximized: maximizing or un-maximizing
-		// it would activate it, so that is left for its next restore
+		// A client's layout, as it is. A minimized client gets its place for its next restore and stays minimized. A client
+		// that is up is moved (not activated). Left pending (_layoutsPending) instead:
+		// - a client whose maximized state, or maximized monitor, differs from the layout: maximizing or un-maximizing it
+		//   would activate it
+		// - the client in front while still minimized: its restore is in flight (a cycle key just before the profile
+		//   hotkey), and setting its placement minimized could minimize it again as the restore is carried out
 		private void ApplyClientLayoutInPlace(IThumbnailView view)
 		{
 			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
@@ -1844,12 +1855,21 @@ private async void UpdateThumbnailsList()
 
 			if (this._windowManager.IsWindowMinimized(view.Id))
 			{
+				if (view.Id == this._activeClient.Handle)
+				{
+					this._layoutsPending.Add(view.Title);
+					return;
+				}
 				this._windowManager.SetRestoredPlacement(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height, clientLayout.IsMaximized);
 				return;
 			}
 
 			if (clientLayout.IsMaximized || this._windowManager.IsWindowMaximized(view.Id))
 			{
+				if (!this.MatchesLayout(view.Id, clientLayout))
+				{
+					this._layoutsPending.Add(view.Title);
+				}
 				return;
 			}
 
@@ -1860,6 +1880,26 @@ private async void UpdateThumbnailsList()
 				this._windowManager.MoveWindow(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
 			}
 		}
+
+        // A window as the layout has it: maximized on the layout's monitor, or normal at the layout's place
+        private bool MatchesLayout(IntPtr handle, ClientLayout clientLayout)
+        {
+            bool maximized = this._windowManager.IsWindowMaximized(handle);
+            if (maximized != clientLayout.IsMaximized)
+            {
+                return false;
+            }
+
+            if (maximized)
+            {
+                return System.Windows.Forms.Screen.FromHandle(handle).DeviceName
+                    == System.Windows.Forms.Screen.FromRectangle(new System.Drawing.Rectangle(clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height)).DeviceName;
+            }
+
+            var position = this._windowManager.GetWindowPosition(handle);
+            return (position.Left == clientLayout.X) && (position.Top == clientLayout.Y)
+                && (position.Right - position.Left == clientLayout.Width) && (position.Bottom - position.Top == clientLayout.Height);
+        }
 
         public void UpdateClientLayouts()
         {
@@ -1876,6 +1916,27 @@ private async void UpdateThumbnailsList()
                 if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     continue;
+                }
+
+                // A layout a profile switch left pending is not recorded over. It is applied once EVE-O has the client in
+                // front and up (activating it again changes nothing then), or dropped when the window matches it
+                if (this._layoutsPending.Contains(view.Title))
+                {
+                    ClientLayout pending = this._configuration.GetClientLayout(view.Title);
+                    if ((pending == null) || this._windowManager.IsWindowMinimized(view.Id))
+                    {
+                        continue;
+                    }
+                    if (!this.MatchesLayout(view.Id, pending))
+                    {
+                        if (view.Id == this._activeClient.Handle)
+                        {
+                            this._windowManager.ShowPlaced(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
+                            this._layoutsPending.Remove(view.Title);
+                        }
+                        continue;
+                    }
+                    this._layoutsPending.Remove(view.Title);
                 }
 
                 (int Left, int Top, int Right, int Bottom) position = this._windowManager.GetWindowPosition(view.Id);

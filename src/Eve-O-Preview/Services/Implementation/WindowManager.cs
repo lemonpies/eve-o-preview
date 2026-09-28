@@ -433,9 +433,8 @@ namespace EveOPreview.Services.Implementation
 		private const int WPF_RESTORETOMAXIMIZED = 0x0002;
 
 		// Where a minimized window comes back when it's restored, without restoring or activating it: its placement's
-		// rcNormalPosition and restore-to-maximized flag, with SW_SHOWMINNOACTIVE, so it stays minimized and inactive. The
-		// place is in workspace coordinates for a window that isn't a tool window: screen coordinates less the offset of
-		// the work area on the monitor the place is on (a taskbar at the top or left). Nothing when it isn't minimized.
+		// rcNormalPosition and restore-to-maximized flag, with SW_SHOWMINNOACTIVE, so it stays minimized and inactive.
+		// Nothing when it isn't minimized. Not for a window whose restore may be in flight (see ApplyClientLayoutInPlace).
 		public void SetRestoredPlacement(IntPtr handle, int left, int top, int width, int height, bool maximized)
 		{
 			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
@@ -445,6 +444,33 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			placement.rcNormalPosition = WindowManager.WorkspaceRect(handle, left, top, width, height);
+			placement.flags = maximized ? (placement.flags | WPF_RESTORETOMAXIMIZED) : (placement.flags & ~WPF_RESTORETOMAXIMIZED);
+			placement.showCmd = WINDOWPLACEMENT.SW_SHOWMINNOACTIVE;
+			User32NativeMethods.SetWindowPlacement(handle, ref placement);
+		}
+
+		// A window that is up, shown at a place, maximized there or normal: SW_SHOWMAXIMIZED or SW_SHOWNORMAL, which activate
+		// it. Only for the client EVE-O has in front already
+		public void ShowPlaced(IntPtr handle, int left, int top, int width, int height, bool maximized)
+		{
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (User32NativeMethods.IsIconic(handle) || !User32NativeMethods.GetWindowPlacement(handle, ref placement))
+			{
+				return;
+			}
+
+			placement.rcNormalPosition = WindowManager.WorkspaceRect(handle, left, top, width, height);
+			placement.flags &= ~WPF_RESTORETOMAXIMIZED;
+			placement.showCmd = maximized ? WINDOWPLACEMENT.SW_SHOWMAXIMIZED : WINDOWPLACEMENT.SW_SHOWNORMAL;
+			User32NativeMethods.SetWindowPlacement(handle, ref placement);
+		}
+
+		// A place in screen coordinates as a placement's rcNormalPosition: in workspace coordinates for a window that isn't
+		// a tool window, i.e. less the offset of the work area on the monitor the place is on (a taskbar at the top or left)
+		private static RECT WorkspaceRect(IntPtr handle, int left, int top, int width, int height)
+		{
 			int dx = 0, dy = 0;
 			if ((User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) == 0)
 			{
@@ -453,10 +479,7 @@ namespace EveOPreview.Services.Implementation
 				dy = screen.WorkingArea.Top - screen.Bounds.Top;
 			}
 
-			placement.rcNormalPosition = new RECT(left - dx, top - dy, left - dx + width, top - dy + height);
-			placement.flags = maximized ? (placement.flags | WPF_RESTORETOMAXIMIZED) : (placement.flags & ~WPF_RESTORETOMAXIMIZED);
-			placement.showCmd = WINDOWPLACEMENT.SW_SHOWMINNOACTIVE;
-			User32NativeMethods.SetWindowPlacement(handle, ref placement);
+			return new RECT(left - dx, top - dy, left - dx + width, top - dy + height);
 		}
 
 		public void MoveWindow(IntPtr handle, int left, int top, int width, int height)
