@@ -57,7 +57,6 @@
     "MainForm.ProfileHotkey.UseRefreshAll": "Refresh all clients",
     "MainForm.ProfileHotkey.UseHideAllPreviews": "Hide all clients toggle",
     "MainForm.ProfileHotkey.UseToggleHotkeys": "Toggle hotkeys",
-    "MainForm.ProfileHotkey.UnsavedChanges": "Profile \"{0}\" has unsaved changes: save or discard them in EVE-O first.",
     "MainForm.ProfileHotkey.SwitchFailed": "Could not switch to profile \"{0}\"."
 },
   "zh-CN": {

@@ -127,7 +127,6 @@ namespace EveOPreview.View
         void RestoreWindowPlacement(Point location, bool minimized);
         void SetProfiles(IReadOnlyList<string> names, string activeName);
         void SetProfileHotkey(string profileName, Keys hotkey);
-        ProfileSwitchChoice PromptSaveBeforeSwitch(string currentProfile);
         string PromptForProfileName();
         bool PromptResetToDefaults();
         void ShowMessage(string message);

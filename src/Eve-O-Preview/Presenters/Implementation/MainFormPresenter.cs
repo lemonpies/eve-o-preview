@@ -635,6 +635,9 @@ namespace EveOPreview.Presenters
 				}
 			}
 
+			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
+			this._configurationStorage.Save();
+			await this._mediator.Send(new RefreshHotkeys());
 		}
 
 		private async void SaveCycleGroupMembership(int index, string clientTitle, bool isMember)
@@ -924,9 +927,8 @@ namespace EveOPreview.Presenters
             this._profileHotkeyHandlers.Clear();
         }
 
-        // A profile hotkey: switches like Activate, but never opens a dialog, since the player is in EVE. With unsaved
-        // changes it refuses, with a notice from the tray icon. After the hotkey's message has been handled: the switch
-        // registers the profile hotkeys anew.
+        // A profile hotkey: switches like Activate. A failure is told by a notice from the tray icon, never a dialog, since
+        // the player is in EVE. After the hotkey's message has been handled: the switch registers the profile hotkeys anew.
         private void OnProfileHotkeyPressed(string profileName)
         {
             this._dispatcher.BeginInvoke(new Action(async () =>
@@ -936,14 +938,7 @@ namespace EveOPreview.Presenters
                     return;
                 }
 
-                if (this._configurationStorage.IsDirty())
-                {
-                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("UnsavedChanges", "Profile \"{0}\" has unsaved changes: save or discard them in EVE-O first.",
-                        this._configurationStorage.ActiveProfileName));
-                    return;
-                }
-
-                if (!this._configurationStorage.SwitchProfile(profileName))
+                if (!this.SaveAndSwitchProfile(profileName))
                 {
                     this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", profileName));
                     return;
@@ -962,21 +957,7 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            if (this._configurationStorage.IsDirty())
-            {
-                ProfileSwitchChoice choice = this.View.PromptSaveBeforeSwitch(this._configurationStorage.ActiveProfileName);
-                if (choice == ProfileSwitchChoice.Cancel)
-                {
-                    this.RefreshProfilesView(); // revert the list selection
-                    return;
-                }
-
-                if (choice == ProfileSwitchChoice.Save)
-                {
-                    this._configurationStorage.Save();
-                }
-            }
-            if (!this._configurationStorage.SwitchProfile(name))
+            if (!this.SaveAndSwitchProfile(name))
             {
                 this.View.ShowMessage("Could not switch to profile \"" + name + "\".");
                 this.RefreshProfilesView();
@@ -985,6 +966,20 @@ namespace EveOPreview.Presenters
 
             await this.ApplyConfigurationToUi();
             this.RefreshProfilesView();
+        }
+
+        // Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved
+        // at once, so what's left is what EVE-O tracks by itself (the clients' window positions with layout tracking on, a
+        // thumbnail just dragged), which it would save at its next save or at exit anyway. Discarding it would lose it,
+        // and a question about it would ask about something the player didn't edit. Nothing is written when nothing changed
+        private bool SaveAndSwitchProfile(string name)
+        {
+            if (this._configurationStorage.IsDirty())
+            {
+                this._configurationStorage.Save();
+            }
+
+            return this._configurationStorage.SwitchProfile(name);
         }
 
         private void CreateProfile()

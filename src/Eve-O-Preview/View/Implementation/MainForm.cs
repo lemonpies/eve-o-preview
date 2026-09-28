@@ -1388,20 +1388,6 @@ namespace EveOPreview.View
             }
         }
 
-        public ProfileSwitchChoice PromptSaveBeforeSwitch(string currentProfile)
-        {
-            DialogResult result = MessageBox.Show(this,
-                "Save changes to the current profile \"" + currentProfile + "\" before switching?",
-                "Switch Profile", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
-
-            switch (result)
-            {
-                case DialogResult.Yes: return ProfileSwitchChoice.Save;
-                case DialogResult.No: return ProfileSwitchChoice.Discard;
-                default: return ProfileSwitchChoice.Cancel;
-            }
-        }
-
         public string PromptForProfileName()
         {
             return this.ShowTextInputDialog("Profile name:", "New Profile","");
