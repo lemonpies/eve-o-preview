@@ -488,6 +488,12 @@ namespace EveOPreview.Services
         // group whose setting was turned on while its member was in front has that place too), then the new one.
         private void NoteCycleGroupPlaces((IntPtr Handle, string Title) client)
         {
+            // By the window's title now (see FindNextClient): it may have logged in since it came to the front
+            if (this._thumbnailViews.TryGetValue(client.Handle, out IThumbnailView current))
+            {
+                client = (client.Handle, current.Title);
+            }
+
             foreach (var group in this._cycleGroupsByOrder)
             {
                 if (!group.Value.KeepPlace)
@@ -1204,6 +1210,10 @@ private async void UpdateThumbnailsList()
 			}
 			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
 
+			// The cycle groups' places first (KeepPlace): the prewarm's decisions below (PrewarmKeepsLeftClient) follow them
+			this.NoteCycleGroupPlaces(this._activeClient);
+			this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
+
             // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
             var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
             bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
@@ -1246,8 +1256,6 @@ private async void UpdateThumbnailsList()
 			this._stackPendingSinks.Remove(this._activeClient.Handle);
 			this._stackPendingSinks.Add(this._activeClient.Handle);
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
-			this.NoteCycleGroupPlaces(left);
-			this.NoteCycleGroupPlaces(this._activeClient);
 
 			this.PrewarmAfterSwitch(left, keepLeft, prewarmSwitch);
 			this.UpdatePriorityBoost();
@@ -2721,6 +2729,15 @@ private async void UpdateThumbnailsList()
             CyclePlace? place = null;
             if (keepPlace)
             {
+                // The title the window in front has now: _activeClient keeps the one it had when it came to the front, and a
+                // character that logged in on that window since (or swapped in place) would count as not a member, so the key
+                // would resume onto the window already in front: a key that does nothing, press after press
+                if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView current) && (current.Title != active.Title))
+                {
+                    active = (active.Handle, current.Title);
+                    front = this.PlaceInCycle(entries, windows, active, false);
+                }
+
                 frontIsMember = this.CycleKeyContains(cycleOrder, active);
                 if (!frontIsMember && this._cycleGroupPlaces.TryGetValue(cycleOrder, out var remembered))
                 {
@@ -2747,7 +2764,10 @@ private async void UpdateThumbnailsList()
 
                 if (entry != DEFAULT_CLIENT_TITLE)
                 {
-                    return (mustBeThere && (windows[index].Count == 0)) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
+                    // A remembered member left out of the cycle (its thumbnail's toggle) is still there: the key goes on after it,
+                    // as it would with that member in front
+                    bool there = (windows[index].Count > 0) || this._thumbnailViews.Any(x => x.Value.Title == entry);
+                    return (mustBeThere && !there) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
                 }
 
                 // cycle through login screens

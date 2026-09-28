@@ -946,6 +946,7 @@ namespace EveOPreview.View
             this._cycleForwardControl.SetHotkeySilently(forward);
             this._cycleBackwardControl.SetHotkeySilently(backward);
             this._cycleKeepPlaceCheckBox.Checked = keepPlace;
+            this._cycleKeepPlaceCheckBox.Enabled = this._cycleGroupsList.SelectedIndex >= 0;
 
             // Show every known client title (live rows + any members not currently running) and
             // tick the ones that belong to the selected group.
