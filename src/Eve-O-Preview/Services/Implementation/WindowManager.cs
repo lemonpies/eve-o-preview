@@ -214,7 +214,24 @@ namespace EveOPreview.Services.Implementation
 		// behind whatever is queued for it already
 		public void RestoreWindowAsync(IntPtr handle)
 		{
-			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_RESTORE);
+			User32NativeMethods.ShowWindowAsync(handle, WindowManager.RestoreCommand(handle));
+		}
+
+		// SW_RESTORE, or SW_SHOWMAXIMIZED for a window that is maximized or restores to maximized. For a minimized window
+		// both show it as it was. But a restore can be posted twice for one switch (the thumbnail path activates on a pool
+		// thread and again in SwitchActiveClient, and a busy client still minimized at the second carries out both), and a
+		// second SW_RESTORE would take a maximized window out of maximized, where a second SW_SHOWMAXIMIZED changes nothing
+		private static int RestoreCommand(IntPtr handle)
+		{
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (User32NativeMethods.GetWindowPlacement(handle, ref placement)
+				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == WINDOWPLACEMENT.SW_SHOWMAXIMIZED)))
+			{
+				return InteropConstants.SW_SHOWMAXIMIZED;
+			}
+
+			return InteropConstants.SW_RESTORE;
 		}
 
 		public bool LastForegroundRefused { get; set; }
@@ -425,19 +442,20 @@ namespace EveOPreview.Services.Implementation
 			WindowManager._lastActivateRestored = (style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE;
 			if ((style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE)
 			{
+				int restore = WindowManager.RestoreCommand(handle);
 				switch (animation)
 				{
 					case AnimationStyle.OriginalAnimation:
-						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						User32NativeMethods.ShowWindowAsync(handle, restore);
 						break;
 					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
-						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						User32NativeMethods.ShowWindowAsync(handle, restore);
 						RestoreAnimation();
 						break;
 					case AnimationStyle.NoAnimationEve:
 						// The client window's own no-transitions flag covers it (see ClientTransitions)
-						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						User32NativeMethods.ShowWindowAsync(handle, restore);
 						break;
 				}
 			}
