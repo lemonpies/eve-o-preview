@@ -2339,19 +2339,27 @@ private async void UpdateThumbnailsList()
                 }
             }
 
-            // The rest as before; the prewarm's clients have their minimize already (one still to come is queued). Before a
-            // client that is up is minimized (it may hand the focus on), one more look: one of the prewarm's clients up now
-            // (its restore carried out only after the wait, a client slower than the bound) waits for its minimize, queued
-            // behind that restore, as above, until PrewarmMinimizeAllWait.MAX_MS after the press at most
+            // The rest as before; the prewarm's clients have their minimize already (one still to come is queued). A client
+            // minimized already is skipped, as heavy's Minimize all does (PR #26): MinimizeWindow waits for each client to
+            // take the minimize (SendMessage, or SetWindowPlacement), and for busy clients minimized already that held the
+            // client in front back by about 550 ms in the lab (3-12 ms with the skip, r022). Before a client that is up is
+            // minimized (it may hand the focus on), one more look: one of the prewarm's clients up now (its restore carried
+            // out only after the wait, a client slower than the bound) waits for its minimize, queued behind that restore,
+            // as above, until PrewarmMinimizeAllWait.MAX_MS after the press at most
             foreach (var x in this._thumbnailViews.Reverse().ToList())
             {
-                if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key))
+                if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key) || this._windowManager.IsWindowMinimized(x.Key))
                 {
                     continue;
                 }
-                if (!this._windowManager.IsWindowMinimized(x.Key) && !await this.WaitForPrewarmClientsUpLate(restoresToCome, pressAt, press))
+                if (!await this.WaitForPrewarmClientsUpLate(restoresToCome, pressAt, press))
                 {
                     return;
+                }
+                // Minimized during that wait: skipped too
+                if (this._windowManager.IsWindowMinimized(x.Key))
+                {
+                    continue;
                 }
                 this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
             }
