@@ -664,8 +664,9 @@ namespace EveOPreview.Configuration.Implementation
             {
                 File.WriteAllText(this.GetActiveProfilePointerPath(), name);
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                // A read-only pointer file ends no switch (it used to end EVE-O)
             }
         }
 
