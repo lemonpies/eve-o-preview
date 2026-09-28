@@ -80,6 +80,7 @@ CCP Grimmi wrote:
 | Track client locations | Determines whether the client's window position should be restored when it is activated or started |
 | Hide preview of active EVE client | Determines whether the thumbnail corresponding to the active EVE client is not displayed |
 | Minimize inactive EVE clients | Allows to auto-minimize inactive EVE clients to save CPU and GPU |
+| Unminimize the next client in the cycle | Only with **Minimize inactive EVE clients** (**UnminimizeNextInCycle**, default off). Shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, without activation, under the client in front (same stack only), so the switch to it doesn't wait for EVE's first frame after a restore. **Clients to prepare ahead** (**UnminimizeNextInCycleDepth**, 1-3, default 1; only while the option is on) sets how many clients along the cycle are kept restored: 1 is the next one only, 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU. A client no longer wanted ahead is minimized again 1.5 s after the prediction moves on. |
 | Animation Style | Use original animation style (0) or No Animation style (1). You may find Original is cleaner with fixed window mode and No Animation is cleaner with windowed mode. Especially when using minimize inactive clients.
 | CaptionBar Style | Force show caption bar, force No caption bar or do Nothing on all eve clients. |
 | Previews always on top | Determines whether EVE client thumbnails should stay on top of all other windows |
@@ -266,6 +267,10 @@ Should you wish to remove these HotKeys completely, Simply set the values to emp
 	  "CycleGroup5ForwardHotkeys": [],
 	  "CycleGroup5BackwardHotkeys": [],
 	  "CycleGroup5ClientsOrder": {}
+
+#### Keep place (per cycle group)
+
+Normally a cycle group's key goes to the member after the client in front, and when the client in front is not one of the group's members (you were playing with another group) it starts again at the group's first member. With **Keep place: resume after this group's last client** ticked for a group (Hotkeys tab, under the group's member list; off by default), the group remembers which of its members was last in front, however it got there (its cycle key, the client's own hotkey, a thumbnail click, Alt+Tab), and coming back from another group its forward key goes on to the member after that one, its backward key to the member before it, skipping members that aren't running. If that client has gone (closed, logged off, renamed), it starts at the first member as before. While a member is in front nothing changes. The place is kept only while EVE-O runs; the setting is saved per group in the profile (`"KeepPlace": true` in the group's entry under `CycleGroups`).
 
 ### Minimize All Clients with Hotkey Setup
 

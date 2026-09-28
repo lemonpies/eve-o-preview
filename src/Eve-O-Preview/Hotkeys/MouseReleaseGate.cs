@@ -11,8 +11,9 @@ namespace EveOPreview.UI.Hotkeys
 {
 	// Holds a cycle-key switch back until the user's own mouse click has finished.
 	// EVE fires buttons on mouse release; if the client loses focus before it has handled the release,
-	// the click is lost. So when the cycle key is pressed while the primary button is still down (or was
-	// released only a moment ago), the switch waits for the physical release plus a short settle time.
+	// the click is lost. So when the cycle key is pressed while the left or the right button is still down (or
+	// was released only a moment ago), the switch waits for the physical release plus a short settle time.
+	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
 	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
 	// generated or sent, and nothing inside any client is touched.
 	sealed class MouseReleaseGate
@@ -20,20 +21,28 @@ namespace EveOPreview.UI.Hotkeys
 		[DllImport("user32.dll")]
 		private static extern short GetAsyncKeyState(int vKey);
 
-		[DllImport("user32.dll")]
-		private static extern int GetSystemMetrics(int nIndex);
-
 		[DllImport("winmm.dll")]
 		private static extern uint timeBeginPeriod(uint uPeriod);
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
-		private const int SM_SWAPBUTTON = 23;
 		private const int POLL_MS = 1;
 
 		private readonly Stopwatch _clock = Stopwatch.StartNew();
 		private long _lastReleaseMs = -100_000;
 		private volatile bool _pollerSeesDown;
+
+		// Unminimize next in cycle's steal guard (PrewarmStealGuard): when a mouse button or the Alt or Windows key was last
+		// seen down, and when one of them last went down (a press), so a change of the foreground the user made (a click,
+		// Alt+Tab, the taskbar, Win+Tab) is told apart from one they didn't, and a new press from a key or button held since
+		// before (a cycle key's modifier). Only the key state is read, as for the button above, and only while
+		// WatchActivationInput is on (the setting is on)
+		private static readonly int[] ActivationInputKeys = { 0x01, 0x02, 0x04, 0x05, 0x06, 0x12, 0x5B, 0x5C };
+		public volatile bool WatchActivationInput;
+		private long _lastActivationInputTicks;
+		private long _lastActivationPressTicks;
+		// The poller's own: which of ActivationInputKeys were down at its last look (one bit each)
+		private int _activationInputDown;
 
 		public MouseReleaseGate()
 		{
@@ -44,34 +53,89 @@ namespace EveOPreview.UI.Hotkeys
 			poller.Start();
 		}
 
-		// GetAsyncKeyState reports physical buttons; the primary (click) button is the right one when swapped.
-		public static bool IsPrimaryButtonDown()
+		// GetAsyncKeyState reports physical buttons. Left or right down (so swapped buttons need no special case); with
+		// both down, the click is over only when both are up
+		public static bool IsClickButtonDown()
 		{
-			int vk = GetSystemMetrics(SM_SWAPBUTTON) != 0 ? VK_RBUTTON : VK_LBUTTON;
-			return (GetAsyncKeyState(vk) & 0x8000) != 0;
+			return ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
 		}
 
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
 		private void Poll()
 		{
-			bool wasDown = IsPrimaryButtonDown();
+			bool wasDown = IsClickButtonDown();
 			while (true)
 			{
-				bool down = IsPrimaryButtonDown();
+				bool down = IsClickButtonDown();
 				if (wasDown && !down)
 				{
 					Interlocked.Exchange(ref this._lastReleaseMs, this._clock.ElapsedMilliseconds);
 				}
 				this._pollerSeesDown = down;
 				wasDown = down;
+				this.PollActivationInput();
 				Thread.Sleep(POLL_MS);
 			}
+		}
+
+		// Which mouse buttons (left, right, middle, X1, X2), Alt and Windows keys are down, one bit each
+		private static int ActivationInputDown()
+		{
+			int down = 0;
+			for (int i = 0; i < MouseReleaseGate.ActivationInputKeys.Length; i++)
+			{
+				if ((GetAsyncKeyState(MouseReleaseGate.ActivationInputKeys[i]) & 0x8000) != 0)
+				{
+					down |= 1 << i;
+				}
+			}
+			return down;
+		}
+
+		// One look at those, while watched. A key or button down now that wasn't at the last look is a press. The press is
+		// written before the time seen down, and ActivationInput reads them the other way round, so a press read is never
+		// older than the time seen down it goes with
+		private void PollActivationInput()
+		{
+			if (!this.WatchActivationInput)
+			{
+				this._activationInputDown = 0;
+				return;
+			}
+
+			int down = MouseReleaseGate.ActivationInputDown();
+			if (down != 0)
+			{
+				long ticks = DateTime.UtcNow.Ticks;
+				if ((down & ~this._activationInputDown) != 0)
+				{
+					Interlocked.Exchange(ref this._lastActivationPressTicks, ticks);
+				}
+				Interlocked.Exchange(ref this._lastActivationInputTicks, ticks);
+			}
+			this._activationInputDown = down;
+		}
+
+		// When one of those was last seen down, and when one last went down (UTC; null if never while watched)
+		public (DateTime? LastDown, DateTime? LastPress) ActivationInput
+		{
+			get
+			{
+				long down = Interlocked.Read(ref this._lastActivationInputTicks);
+				long press = Interlocked.Read(ref this._lastActivationPressTicks);
+				return (MouseReleaseGate.Utc(down), MouseReleaseGate.Utc(press));
+			}
+		}
+
+		private static DateTime? Utc(long ticks)
+		{
+			return (ticks == 0) ? (DateTime?)null : new DateTime(ticks, DateTimeKind.Utc);
 		}
 
 		// 0 while the button is (or, per the poller, was just) down; otherwise ms since the last release.
 		public long MsSinceRelease()
 		{
-			if (this._pollerSeesDown || IsPrimaryButtonDown())
+			if (this._pollerSeesDown || IsClickButtonDown())
 			{
 				return 0;
 			}

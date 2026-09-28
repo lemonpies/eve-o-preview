@@ -20,6 +20,8 @@ namespace EveOPreview.View
 		bool EnableClientLayoutTracking { get; set; }
 		bool HideActiveClientThumbnail { get; set; }
 		bool MinimizeInactiveClients { get; set; }
+		bool UnminimizeNextInCycle { get; set; }
+		int UnminimizeNextInCycleDepth { get; set; }
 		ViewCaptionBarStyle CaptionOnClientsStyle { get; set; }
 		ViewAnimationStyle WindowsAnimationStyle { get; set; }
 		ViewOutlineStyle ActiveClientOutlineStyle { get; set; }
@@ -83,8 +85,8 @@ namespace EveOPreview.View
         // Cycle-group master/detail (issue: unlimited named cycle groups).
         // Master list:
         void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex);
-        // Detail for the selected group: its forward/back hotkeys and the titles of its member clients.
-        void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients);
+        // Detail for the selected group: its forward/back hotkeys, the titles of its member clients and its KeepPlace.
+        void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace);
 		void SetMinimizeAllHotkey(Keys hotkey);
 		void SetRefreshAllHotkey(Keys hotkey);
 		void SetToggleHideAllPreviewsHotkey(Keys hotkey);
@@ -98,6 +100,7 @@ namespace EveOPreview.View
         Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }      // (groupIndex, isForward, hotkey)
 		Action<int, string, bool> CycleGroupMembershipChanged { get; set; } // (groupIndex, clientTitle, isMember)
 		Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; } // (groupIndex)
+		Action<int, bool> CycleGroupKeepPlaceChanged { get; set; } // (groupIndex, keepPlace)
 		Action<Keys> MinimizeAllHotkeyChanged { get; set; }
 		Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }

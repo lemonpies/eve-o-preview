@@ -16,21 +16,28 @@ namespace EveOPreview.Services
 #endif
 		// Set when Windows refused the last SetForegroundWindow (foreground lock)
 		bool LastForegroundRefused { get; set; }
+		// Set when the last ActivateWindow on the calling thread posted a restore (the window was minimized); Windows builds
+		bool LastActivateRestored { get; }
 		// Window z-order only (see ThumbnailManager.KeepStackOrder)
 		void RaiseNoActivate(IntPtr handle);
 		void PlaceBelowNoActivate(IntPtr handle, IntPtr insertAfter);
 		bool Overlaps(IntPtr a, IntPtr b);
+		bool OverlapsWhenRestored(IntPtr a, IntPtr b);
+		bool IsShownAndNotCloaked(IntPtr handle);
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		IntPtr[] GetWindowsAbove(IntPtr handle);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
+		void RestoreWindowAsync(IntPtr handle);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
 		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
 		void MaximizeWindow(IntPtr handle);
 		(int Left, int Top, int Right, int Bottom) GetWindowPosition(IntPtr handle);
 		bool IsWindowMaximized(IntPtr handle);
 		bool IsWindowMinimized(IntPtr handle);
+		// The window is the active window of its own thread (GetGUIThreadInfo), foreground or not
+		bool IsActiveInOwnThread(IntPtr handle);
 		IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source);
 		Image GetStaticThumbnail(IntPtr source);
 	}

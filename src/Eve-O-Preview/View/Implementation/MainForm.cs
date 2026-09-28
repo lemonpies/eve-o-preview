@@ -32,6 +32,8 @@ namespace EveOPreview.View
         private HotkeyInputControl _cycleForwardControl;
         private HotkeyInputControl _cycleBackwardControl;
         private CheckedListBox _cycleMembersList;
+        private CheckBox _cycleKeepPlaceCheckBox;
+        private ToolTip _cycleKeepPlaceToolTip;
 		private bool _allowCycleMemberListCheckToggle;
 		private HotkeyInputControl _minimizeAllControl;
 		private HotkeyInputControl _refreshAllControl;
@@ -39,6 +41,7 @@ namespace EveOPreview.View
 		private HotkeyInputControl _toggleHotkeysControl;
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
+		private ToolTip _unminimizeNextInCycleToolTip;
 		private bool _suppressCycleEvents;
         private int _hotkeyTopOffset;
         // Profiles tab + tray submenu.
@@ -83,6 +86,7 @@ namespace EveOPreview.View
 			this.CaptionOnClientsStyleCombo.DataSource = Enum.GetValues(typeof(CaptionBarStyle));
 			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
 			this.InitHotkeysTab();
+			this.InitUnminimizeNextInCycle();
             this.InitProfilesTab();
             this.InitThemeControls();
 			this.InitTabSeparator();
@@ -183,6 +187,35 @@ namespace EveOPreview.View
 		{
 			get => this.MinimizeInactiveClientsCheckBox.Checked;
 			set => this.MinimizeInactiveClientsCheckBox.Checked = value;
+		}
+		public bool UnminimizeNextInCycle
+		{
+			get => this.UnminimizeNextInCycleCheckBox.Checked;
+			set => this.UnminimizeNextInCycleCheckBox.Checked = value;
+		}
+		public int UnminimizeNextInCycleDepth
+		{
+			get => (int)this.UnminimizeNextInCycleDepthNumericEdit.Value;
+			set => this.UnminimizeNextInCycleDepthNumericEdit.Value = Math.Max(this.UnminimizeNextInCycleDepthNumericEdit.Minimum,
+				Math.Min(this.UnminimizeNextInCycleDepthNumericEdit.Maximum, value));
+		}
+
+		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on. The clients
+		// to prepare ahead are part of it in turn: only while it is on (and can be changed)
+		private void InitUnminimizeNextInCycle()
+		{
+			this._unminimizeNextInCycleToolTip = new ToolTip();
+			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
+			this.UnminimizeNextInCycleCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
+			this.UpdateUnminimizeNextInCycleEnabled();
+		}
+
+		private void UpdateUnminimizeNextInCycleEnabled()
+		{
+			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
+			bool depthEnabled = this.UnminimizeNextInCycleCheckBox.Enabled && this.UnminimizeNextInCycleCheckBox.Checked;
+			this.UnminimizeNextInCycleDepthNumericEdit.Enabled = depthEnabled;
+			this.UnminimizeNextInCycleDepthLabel.Enabled = depthEnabled;
 		}
 		public ViewCaptionBarStyle CaptionOnClientsStyle
 		{
@@ -575,6 +608,8 @@ namespace EveOPreview.View
             this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
 		}
 
+		private const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one";
+
 		private Label CreateSectionLabel(string text)
         {
             return new Label
@@ -591,7 +626,7 @@ namespace EveOPreview.View
         // Master/detail editor for unlimited named cycle groups.
         private Panel BuildCycleGroupsPanel()
         {
-            Panel panel = new Panel { Dock = DockStyle.Top, Height = 220 };
+            Panel panel = new Panel { Dock = DockStyle.Top, Height = 234 };
 
             Label header = new Label
             {
@@ -762,6 +797,24 @@ namespace EveOPreview.View
 				}
 			};
 
+			// KeepPlace: from another group, the group's key continues after its member last in front (see CycleGroupResume)
+			this._cycleKeepPlaceCheckBox = new CheckBox
+			{
+				Name = "CycleGroupKeepPlaceCheckBox",
+				Text = "Keep place: resume after this group's last client",
+				Location = new Point(176, this._cycleMembersList.Bottom + 6),
+				AutoSize = true
+			};
+			this._cycleKeepPlaceCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
+				{
+					this.CycleGroupKeepPlaceChanged?.Invoke(this._cycleGroupsList.SelectedIndex, this._cycleKeepPlaceCheckBox.Checked);
+				}
+			};
+			this._cycleKeepPlaceToolTip = new ToolTip();
+			this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
+
 			panel.Controls.Add(header);
             panel.Controls.Add(this._cycleGroupsList);
             panel.Controls.Add(addButton);
@@ -775,6 +828,7 @@ namespace EveOPreview.View
             panel.Controls.Add(this._cycleMembersList);
 			panel.Controls.Add(upButton);
 			panel.Controls.Add(downButton);
+			panel.Controls.Add(this._cycleKeepPlaceCheckBox);
 			return panel;
         }
 
@@ -880,7 +934,7 @@ namespace EveOPreview.View
             this._suppressCycleEvents = false;
         }
 
-        public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients)
+        public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
         {
             if (this._cycleForwardControl == null)
             {
@@ -891,6 +945,8 @@ namespace EveOPreview.View
 
             this._cycleForwardControl.SetHotkeySilently(forward);
             this._cycleBackwardControl.SetHotkeySilently(backward);
+            this._cycleKeepPlaceCheckBox.Checked = keepPlace;
+            this._cycleKeepPlaceCheckBox.Enabled = this._cycleGroupsList.SelectedIndex >= 0;
 
             // Show every known client title (live rows + any members not currently running) and
             // tick the ones that belong to the selected group.
@@ -1501,6 +1557,7 @@ namespace EveOPreview.View
         public Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }
         public Action<int, string, bool> CycleGroupMembershipChanged { get; set; }
 		public Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; } 
+		public Action<int, bool> CycleGroupKeepPlaceChanged { get; set; }
 		public Action<Keys> MinimizeAllHotkeyChanged { get; set; }
 		public Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		public Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
@@ -1808,6 +1865,19 @@ namespace EveOPreview.View
 			}
 
 			LocalizationExtensions.ApplyLocalization(this);
+			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
+				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. One client at a time; it is minimized again when the prediction moves on"));
+			string depthToolTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleDepthLabel.Name}.ToolTip",
+				"How many clients along the cycle are restored ahead: 1 is the next one only; 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU");
+			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
+			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
+			if (this._cycleKeepPlaceCheckBox != null)
+			{
+				this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.HotkeysTabPage.{this._cycleKeepPlaceCheckBox.Name}.ToolTip", MainForm.CycleKeepPlaceToolTipText));
+			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{

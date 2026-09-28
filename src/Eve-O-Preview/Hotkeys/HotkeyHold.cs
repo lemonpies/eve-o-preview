@@ -92,6 +92,9 @@ namespace EveOPreview.UI.Hotkeys
 			this._timer.Stop();
 		}
 
+		// The toggle-hotkeys hotkey turned the hotkeys off
+		public bool IsToggledOff => this._held.HasFlag(HotkeyDisableMode.GlobalDisable);
+
 		// The toggle-hotkeys hotkey
 		public void ToggleGlobal()
 		{

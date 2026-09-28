@@ -135,6 +135,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.EnablePerClientThumbnailLayouts = false;
 
             this.UseLazyMinimize = true;
+            this.UnminimizeNextInCycle = false;
+            this.UnminimizeNextInCycleDepth = 1;
 
             this.CycleWaitForMouseRelease = true;
             this.CycleMouseReleaseSettleMs = 20;
@@ -356,6 +358,16 @@ namespace EveOPreview.Configuration.Implementation
 
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
 		public bool UseLazyMinimize { get; set; }
+		// With MinimizeInactiveClients: the client the cycle key will most likely switch to next is restored without
+		// activation, under the client in front, shortly after each switch (see ThumbnailManager.UpdatePrewarm). Only
+		// written to the config file when on
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool UnminimizeNextInCycle { get; set; }
+		// How many clients ahead along the most likely cycle key's chain are kept restored (1-3; 1: only the next one; "Clients
+		// to prepare ahead" in the main window). Only written when changed. The former UnminimizeNextInCycleAdaptive key, if a
+		// profile still has it, is ignored when loaded (no member of that name: Json.NET skips it) and dropped at the next save
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(1)]
+		public int UnminimizeNextInCycleDepth { get; set; }
 
 		// Only written to the config file when changed from the default, so existing profiles stay untouched
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
@@ -677,6 +689,7 @@ namespace EveOPreview.Configuration.Implementation
             this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
             this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
             this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
+            this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
             this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;

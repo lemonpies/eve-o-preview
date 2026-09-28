@@ -210,7 +210,36 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The restore ActivateWindow posts at a switch (SW_RESTORE), whether or not the window is minimized now: queued
+		// behind whatever is queued for it already
+		public void RestoreWindowAsync(IntPtr handle)
+		{
+			User32NativeMethods.ShowWindowAsync(handle, WindowManager.RestoreCommand(handle));
+		}
+
+		// SW_RESTORE, or SW_SHOWMAXIMIZED for a window that is maximized or restores to maximized. For a minimized window
+		// both show it as it was. But a restore can be posted twice for one switch (the thumbnail path activates on a pool
+		// thread and again in SwitchActiveClient, and a busy client still minimized at the second carries out both), and a
+		// second SW_RESTORE would take a maximized window out of maximized, where a second SW_SHOWMAXIMIZED changes nothing
+		private static int RestoreCommand(IntPtr handle)
+		{
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (User32NativeMethods.GetWindowPlacement(handle, ref placement)
+				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == WINDOWPLACEMENT.SW_SHOWMAXIMIZED)))
+			{
+				return InteropConstants.SW_SHOWMAXIMIZED;
+			}
+
+			return InteropConstants.SW_RESTORE;
+		}
+
 		public bool LastForegroundRefused { get; set; }
+
+		// Did the last ActivateWindow on this thread post a restore (the window was minimized)
+		[ThreadStatic]
+		private static bool _lastActivateRestored;
+		public bool LastActivateRestored => WindowManager._lastActivateRestored;
 
 		// Window z-order only: nothing below activates a window or sends it input. Moves are ASYNC, so each is carried
 		// out by the moved window's own thread and EVE-O never waits for a busy client.
@@ -237,8 +266,17 @@ namespace EveOPreview.Services.Implementation
 
 		public bool Overlaps(IntPtr a, IntPtr b)
 		{
-			RECT ra = VisibleFrame(a);
-			RECT rb = VisibleFrame(b);
+			return WindowManager.Overlaps(VisibleFrame(a), VisibleFrame(b));
+		}
+
+		// Overlaps, with a minimized window taken where it would be once restored
+		public bool OverlapsWhenRestored(IntPtr a, IntPtr b)
+		{
+			return WindowManager.Overlaps(RestoredFrame(a), RestoredFrame(b));
+		}
+
+		private static bool Overlaps(RECT ra, RECT rb)
+		{
 			long width = Math.Min(ra.Right, rb.Right) - Math.Max(ra.Left, rb.Left);
 			long height = Math.Min(ra.Bottom, rb.Bottom) - Math.Max(ra.Top, rb.Top);
 			if ((width < MIN_OVERLAP_PX) || (height < MIN_OVERLAP_PX))
@@ -248,6 +286,58 @@ namespace EveOPreview.Services.Implementation
 
 			long smaller = Math.Min((long)(ra.Right - ra.Left) * (ra.Bottom - ra.Top), (long)(rb.Right - rb.Left) * (rb.Bottom - rb.Top));
 			return width * height >= MIN_OVERLAP_SHARE * smaller;
+		}
+
+		// Where a minimized window will be once restored: GetWindowPlacement's rcNormalPosition, which is in workspace
+		// coordinates (relative to the work area of the window's monitor, so a taskbar at the top or left shifts it), or
+		// that monitor's work area if the window restores to maximized. This is the window rect, invisible resize borders
+		// included, which the overlap rule allows for. A window that isn't minimized: its visible frame.
+		private static RECT RestoredFrame(IntPtr handle)
+		{
+			if (!User32NativeMethods.IsIconic(handle))
+			{
+				return VisibleFrame(handle);
+			}
+
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (!User32NativeMethods.GetWindowPlacement(handle, ref placement))
+			{
+				return new RECT();
+			}
+
+			RECT frame = placement.rcNormalPosition;
+			User32NativeMethods.MONITORINFO monitor = new User32NativeMethods.MONITORINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFO)) };
+			if (!User32NativeMethods.GetMonitorInfo(User32NativeMethods.MonitorFromWindow(handle, User32NativeMethods.MONITOR_DEFAULTTONEAREST), ref monitor))
+			{
+				return frame;
+			}
+
+			if ((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0)
+			{
+				return monitor.rcWork;
+			}
+
+			if ((User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) == 0)
+			{
+				int dx = monitor.rcWork.Left - monitor.rcMonitor.Left;
+				int dy = monitor.rcWork.Top - monitor.rcMonitor.Top;
+				frame = new RECT(frame.Left + dx, frame.Top + dy, frame.Right + dx, frame.Bottom + dy);
+			}
+
+			return frame;
+		}
+
+		// Shown (visible) and not cloaked (on another virtual desktop, or hidden by the shell); a minimized window counts
+		// as shown
+		public bool IsShownAndNotCloaked(IntPtr handle)
+		{
+			if (!User32NativeMethods.IsWindowVisible(handle))
+			{
+				return false;
+			}
+
+			return !((DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0));
 		}
 
 		private static RECT VisibleFrame(IntPtr handle)
@@ -276,7 +366,8 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The lowest window of the unbroken run of clients directly below handle. The walk stops at the first other
-		// window in the way, so a client never sinks past a non-EVE window (which would then float up to the top).
+		// window in the way, so a client never sinks past a window that isn't a client (which would then float up to the
+		// top). A previewed window of another program counts as a client here (isClient).
 		public IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient)
 		{
 			IntPtr lowest = IntPtr.Zero;
@@ -349,21 +440,23 @@ namespace EveOPreview.Services.Implementation
 
 			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
 
+			WindowManager._lastActivateRestored = (style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE;
 			if ((style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE)
 			{
+				int restore = WindowManager.RestoreCommand(handle);
 				switch (animation)
 				{
 					case AnimationStyle.OriginalAnimation:
-						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						User32NativeMethods.ShowWindowAsync(handle, restore);
 						break;
 					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
-						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						User32NativeMethods.ShowWindowAsync(handle, restore);
 						RestoreAnimation();
 						break;
 					case AnimationStyle.NoAnimationEve:
 						// The client window's own no-transitions flag covers it (see ClientTransitions)
-						User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+						User32NativeMethods.ShowWindowAsync(handle, restore);
 						break;
 				}
 			}
@@ -455,6 +548,24 @@ namespace EveOPreview.Services.Implementation
 		public bool IsWindowMinimized(IntPtr handle)
 		{
 			return User32NativeMethods.IsIconic(handle);
+		}
+
+		// Is the window the active window of its own thread's input queue, whether or not that thread is in the foreground.
+		// A window's thread normally has no active window while another thread is in the foreground: it is deactivated
+		// (WM_ACTIVATE, WA_INACTIVE) when the foreground moves away. A minimized window that still is (Windows activated it
+		// while it carried out a minimize during a switch, and it was never deactivated after) takes the foreground when it
+		// is restored, even with SW_SHOWNOACTIVATE (see PrewarmStealGuard). Reads window-manager state only, as HotkeyHold's
+		// caret check does (GetGUIThreadInfo); nothing inside the client is touched
+		public bool IsActiveInOwnThread(IntPtr handle)
+		{
+			uint thread = User32NativeMethods.GetWindowThreadProcessId(handle, out uint _);
+			if (thread == 0)
+			{
+				return false;
+			}
+
+			User32NativeMethods.GUITHREADINFO info = new User32NativeMethods.GUITHREADINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.GUITHREADINFO)) };
+			return User32NativeMethods.GetGUIThreadInfo(thread, ref info) && (info.hwndActive == handle);
 		}
 
 		public IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source)
