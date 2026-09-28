@@ -306,7 +306,7 @@ namespace EveOPreview.Services
 			{
 				using (var process = System.Diagnostics.Process.GetProcessById(pid))
 				{
-					return string.Equals(process.ProcessName, "exefile", StringComparison.OrdinalIgnoreCase);
+					return Implementation.ProcessMonitor.IsEveProcessName(process.ProcessName);
 				}
 			}
 			catch

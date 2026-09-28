@@ -102,6 +102,9 @@ namespace EveOPreview.Services
         private readonly List<IntPtr> _stackPendingSinks = new List<IntPtr>();
         private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
+        // The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
+        // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder)
+        private readonly HashSet<IntPtr> _otherProgramWindows = new HashSet<IntPtr>();
 
         // Unminimize next in cycle (see UpdatePrewarm): with MinimizeInactiveClients, the client the cycle key will most
         // likely switch to next is restored without activation under the client in front, PREWARM_AFTER_HIT_MS after a
@@ -317,7 +320,9 @@ namespace EveOPreview.Services
 		// the window on top of its stack (the client being left, or the last client shown on another monitor), so only
 		// that window and the clients prepared in between for other keys move; a client that wasn't prepared is uncovered
 		// the same way, however deep it lies. A window of another application over it: nothing extra is moved and the
-		// switch works as before.
+		// switch works as before. The new window is another program's (previewed, not an EVE client): it is raised, and
+		// nothing over it sinks, now or once the switch has completed (see KeepStackOrder).
+		// Sunk: nothing left over the new window to sink once the switch has completed
 		private (IntPtr[] Above, bool Sunk) UncoverAtKey(IntPtr target)
 		{
 			IntPtr leaving = this._activeClient.Handle;
@@ -328,6 +333,11 @@ namespace EveOPreview.Services
 
 			IntPtr[] above = this._windowManager.GetWindowsAbove(target);
 			this._windowManager.RaiseNoActivate(target);
+			if ((above.Length > 0) && this._otherProgramWindows.Contains(target) && above.All(w => this._thumbnailViews.ContainsKey(w)))
+			{
+				this._lastStackMove = "other";
+				return (above, true);
+			}
 			bool sunk = false;
 			if ((above.Length > 0) && above.All(w => this._thumbnailViews.ContainsKey(w))
 				&& ((above[0] != leaving) || (this._windowManager.GetForegroundWindowHandle() == leaving)))
@@ -884,6 +894,10 @@ private async void UpdateThumbnailsList()
                                             : this._configuration.LoginThumbnailLocation;
 
                 this._thumbnailViews.Add(view.Id, view);
+                if (!process.IsEveClient)
+                {
+                    this._otherProgramWindows.Add(view.Id);
+                }
 
                 view.ThumbnailResized = this.ThumbnailViewResized;
                 view.ThumbnailMoved = this.ThumbnailViewMoved;
@@ -951,6 +965,7 @@ private async void UpdateThumbnailsList()
                     this.CancelPrewarmAfterHit();
                 }
                 this._thumbnailViews.Remove(view.Id);
+                this._otherProgramWindows.Remove(view.Id);
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     viewsRemoved.Add(view.Title);
@@ -1274,8 +1289,10 @@ private async void UpdateThumbnailsList()
         //   (usually one monitor), so a client on another monitor goes under the last client shown there. This repairs
         //   the order at once after any detour (FC hotkey, another group's key, backward key, alt-tab)
         // SetActive can then uncover the next client at the key press even while it is busy. Moves happen only while the
-        // active client really is in front, and only under a client window that is on top, so they stay hidden. Runs on
-        // the UI thread every STACK_TIMER_MS.
+        // active client really is in front, and only under an EVE client's window that is on top, so they stay hidden.
+        // Another program's window previewed through ExecutablesToPreview (such as a browser) may cover the clients only
+        // in part, so with one in front nothing sinks, and a stack with one on top is left alone. Runs on the UI thread
+        // every STACK_TIMER_MS.
         private void KeepStackOrder()
         {
 #if !LINUX
@@ -1288,6 +1305,13 @@ private async void UpdateThumbnailsList()
             if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || (this._windowManager.GetForegroundWindowHandle() != active))
             {
                 return;
+            }
+
+            // Another program's window in front: the clients left sink no further, since they would show where it doesn't
+            // cover them
+            if (this._otherProgramWindows.Contains(active))
+            {
+                this._stackPendingSinks.Clear();
             }
 
             // Only within the new client's stack: a client left for one on another monitor stays on top of its own
@@ -1311,9 +1335,10 @@ private async void UpdateThumbnailsList()
                 }
 
                 IntPtr[] above = this._windowManager.GetWindowsAbove(next.Id);
-                if ((above.Length == 0) || !this._thumbnailViews.ContainsKey(above[0]))
+                if ((above.Length == 0) || !this._thumbnailViews.ContainsKey(above[0]) || this._otherProgramWindows.Contains(above[0]))
                 {
-                    // Already on top of its stack, or another application's window is on top: left alone
+                    // Already on top of its stack, or another application's window is on top (also a previewed one): left
+                    // alone
                     continue;
                 }
 
