@@ -366,7 +366,8 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The lowest window of the unbroken run of clients directly below handle. The walk stops at the first other
-		// window in the way, so a client never sinks past a non-EVE window (which would then float up to the top).
+		// window in the way, so a client never sinks past a window that isn't a client (which would then float up to the
+		// top). A previewed window of another program counts as a client here (isClient).
 		public IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient)
 		{
 			IntPtr lowest = IntPtr.Zero;
