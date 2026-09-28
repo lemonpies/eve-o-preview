@@ -1809,32 +1809,56 @@ private async void UpdateThumbnailsList()
 				this.ApplyCoreAffinity(entry.Value);
 			}
 		}
+		// After a profile switch or a reset (the only caller): the profile's client layouts, with "Track client locations"
+		// on. A switch can come from a profile hotkey mid-fight, so no client is restored, activated or minimized for it.
+		// This used to bring every client to the front in turn (ShowAllClients) and then activate the one in front again,
+		// even with tracking off, when there is nothing to apply.
 		public void ApplyAllClientLayouts()
 		{
-			this.DisableViewEvents();
-			this.Stop();
-			//this._processMonitor.ClearAllProcesses();
+			if (!this._configuration.EnableClientLayoutTracking)
+			{
+				return;
+			}
 
-			var activeClient = this.GetActiveClient();
-
-			this.ShowAllClients();
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
-//				entry.Value.Close();
-				//this.ThumbnailActivated(entry.Value.Id);
-				//this.SwitchActiveClient(entry.Value.Id, entry.Value.Title);
-				this.ApplyClientLayout(entry.Value);
+				this.ApplyClientLayoutInPlace(entry.Value);
 			}
-			//			this._thumbnailViews.Clear();
+		}
 
-			this.EnableViewEvents();
-			if (activeClient != null)
+		// A client's layout, as it is: a minimized client gets its place for its next restore and stays minimized; a client
+		// that is up is moved (not activated), unless the layout or the window is maximized: maximizing or un-maximizing
+		// it would activate it, so that is left for its next restore
+		private void ApplyClientLayoutInPlace(IThumbnailView view)
+		{
+			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
 			{
-				this.ThumbnailActivated(activeClient.Id);
-				this.SwitchActiveClient(activeClient.Id, activeClient.Title);
+				return;
 			}
 
-			this.Start();
+			ClientLayout clientLayout = this._configuration.GetClientLayout(view.Title);
+			if (clientLayout == null)
+			{
+				return;
+			}
+
+			if (this._windowManager.IsWindowMinimized(view.Id))
+			{
+				this._windowManager.SetRestoredPlacement(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height, clientLayout.IsMaximized);
+				return;
+			}
+
+			if (clientLayout.IsMaximized || this._windowManager.IsWindowMaximized(view.Id))
+			{
+				return;
+			}
+
+			var position = this._windowManager.GetWindowPosition(view.Id);
+			if ((position.Left != clientLayout.X) || (position.Top != clientLayout.Y)
+				|| (position.Right - position.Left != clientLayout.Width) || (position.Bottom - position.Top != clientLayout.Height))
+			{
+				this._windowManager.MoveWindow(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
+			}
 		}
 
         public void UpdateClientLayouts()

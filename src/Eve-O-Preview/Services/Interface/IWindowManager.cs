@@ -27,6 +27,8 @@ namespace EveOPreview.Services
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
 		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
+		// A minimized window's place for its next restore, without restoring or activating it
+		void SetRestoredPlacement(IntPtr handle, int left, int top, int width, int height, bool maximized);
 		void MaximizeWindow(IntPtr handle);
 		(int Left, int Top, int Right, int Bottom) GetWindowPosition(IntPtr handle);
 		bool IsWindowMaximized(IntPtr handle);

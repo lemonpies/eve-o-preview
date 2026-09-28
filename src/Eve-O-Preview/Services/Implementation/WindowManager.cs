@@ -430,6 +430,35 @@ namespace EveOPreview.Services.Implementation
 #endif
 		}
 
+		private const int WPF_RESTORETOMAXIMIZED = 0x0002;
+
+		// Where a minimized window comes back when it's restored, without restoring or activating it: its placement's
+		// rcNormalPosition and restore-to-maximized flag, with SW_SHOWMINNOACTIVE, so it stays minimized and inactive. The
+		// place is in workspace coordinates for a window that isn't a tool window: screen coordinates less the offset of
+		// the work area on the monitor the place is on (a taskbar at the top or left). Nothing when it isn't minimized.
+		public void SetRestoredPlacement(IntPtr handle, int left, int top, int width, int height, bool maximized)
+		{
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (!User32NativeMethods.IsIconic(handle) || !User32NativeMethods.GetWindowPlacement(handle, ref placement))
+			{
+				return;
+			}
+
+			int dx = 0, dy = 0;
+			if ((User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) == 0)
+			{
+				var screen = System.Windows.Forms.Screen.FromRectangle(new Rectangle(left, top, width, height));
+				dx = screen.WorkingArea.Left - screen.Bounds.Left;
+				dy = screen.WorkingArea.Top - screen.Bounds.Top;
+			}
+
+			placement.rcNormalPosition = new RECT(left - dx, top - dy, left - dx + width, top - dy + height);
+			placement.flags = maximized ? (placement.flags | WPF_RESTORETOMAXIMIZED) : (placement.flags & ~WPF_RESTORETOMAXIMIZED);
+			placement.showCmd = WINDOWPLACEMENT.SW_SHOWMINNOACTIVE;
+			User32NativeMethods.SetWindowPlacement(handle, ref placement);
+		}
+
 		public void MoveWindow(IntPtr handle, int left, int top, int width, int height)
 		{
 			User32NativeMethods.MoveWindow(handle, left, top, width, height, true);

@@ -303,6 +303,15 @@ namespace EveOPreview.Configuration.Implementation
             this.WriteActiveProfilePointer(name);
             this.StartWatching(path);
 
+            // An edit saved between the read above and the new watcher raised no event: read the file again for it
+            if (this.HasUnappliedEdit())
+            {
+                ConfigurationStorage.ArmDebounce(_debounceTimer);
+            }
+
+            // The profile hotkeys file, read again at each switch as at the start (a hand edit of it shows then)
+            this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
+
             return true;
         }
 
