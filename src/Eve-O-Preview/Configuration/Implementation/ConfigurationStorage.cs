@@ -18,6 +18,8 @@ namespace EveOPreview.Configuration.Implementation
         private const string PROFILE_FILE_EXTENSION = ".json";
         private const string DEFAULT_PROFILE_NAME = "Default";
         private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
+        // The profile hotkeys (ProfileHotkeyMap), next to the pointer. Not a .json name: that would list it as a profile
+        private const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
         private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
         private const int DEBOUNCE_MS = 400;
 
@@ -25,6 +27,9 @@ namespace EveOPreview.Configuration.Implementation
 
         private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
+        private readonly ProfileHotkeyMap _profileHotkeys = new ProfileHotkeyMap();
+        // The mapping's file couldn't be read: a copy is kept before it's written over
+        private bool _profileHotkeysUnreadable;
         private readonly object _ioSyncRoot = new object();
 
         private FileSystemWatcher _watcher;
@@ -79,6 +84,7 @@ namespace EveOPreview.Configuration.Implementation
 
             this.WriteActiveProfilePointer(this._activeProfileName);
             this.StartWatching(activePath);
+            this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
         }
 
         public bool IsDirty()
@@ -107,6 +113,32 @@ namespace EveOPreview.Configuration.Implementation
                 {
                     // Ignore error if for some reason the updated config cannot be written down.
                 }
+                catch (UnauthorizedAccessException)
+                {
+                    // A read-only file, the same
+                }
+            }
+        }
+
+        // True when the active profile's file was changed outside EVE-O and the change isn't applied: the reload still
+        // waits for quiet, or the file can't be read as a profile. A save now would write over that edit
+        public bool HasUnappliedEdit()
+        {
+            string filename = this.GetProfilePath(this._activeProfileName);
+            lock (_ioSyncRoot)
+            {
+                try
+                {
+                    return File.Exists(filename) && (ComputeHash(File.ReadAllText(filename)) != _lastWrittenHash);
+                }
+                catch (IOException)
+                {
+                    return true; // still being written
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return true;
+                }
             }
         }
 
@@ -116,17 +148,8 @@ namespace EveOPreview.Configuration.Implementation
         // profile's values for those.
         private void ApplyRawData(string rawData)
         {
-            JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
-            {
-                ObjectCreationHandling = ObjectCreationHandling.Replace
-            };
-
             // Build the profile on a fresh configuration first. If the JSON can't be read, the live one stays as it was.
-            ThumbnailConfiguration loaded = new ThumbnailConfiguration();
-            JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
-
-            // Validate data after loading it.
-            loaded.ApplyRestrictions();
+            ThumbnailConfiguration loaded = ParseProfile(rawData);
 
             // The live object is shared with the other services, so it can't be replaced: copy the profile into it.
             CopyProfileData(loaded, this._thumbnailConfiguration);
@@ -134,6 +157,22 @@ namespace EveOPreview.Configuration.Implementation
             // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
             // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.
             _currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+        }
+
+        // A profile's JSON as a configuration of its own, validated
+        private static ThumbnailConfiguration ParseProfile(string rawData)
+        {
+            JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
+            {
+                ObjectCreationHandling = ObjectCreationHandling.Replace
+            };
+
+            ThumbnailConfiguration loaded = new ThumbnailConfiguration();
+            JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
+
+            // Validate data after loading it.
+            loaded.ApplyRestrictions();
+            return loaded;
         }
 
         // Copies every member a profile file can hold, the same members Json.NET reads and writes, so a setting added
@@ -188,6 +227,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(path, rawData);
+                this.ForgetProfileHotkey(name);
                 return true;
             }
             catch (IOException)
@@ -213,6 +253,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.Delete(path);
+                this.ForgetProfileHotkey(name);
                 return true;
             }
             catch (IOException)
@@ -317,11 +358,98 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(this.GetProfilePath(name), rawData);
+                this.ForgetProfileHotkey(name);
                 return name;
             }
             catch (IOException)
             {
                 return null;
+            }
+        }
+
+        // Every profile's settings: the live ones for the active profile, the file's for the others. A profile that can't
+        // be read is left out. For the conflict checks of the profile hotkeys.
+        public IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations()
+        {
+            List<KeyValuePair<string, IThumbnailConfiguration>> configurations = new List<KeyValuePair<string, IThumbnailConfiguration>>();
+            foreach (string name in this.GetProfileNames())
+            {
+                if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, this._thumbnailConfiguration));
+                    continue;
+                }
+
+                try
+                {
+                    string rawData;
+                    lock (_ioSyncRoot)
+                    {
+                        rawData = File.ReadAllText(this.GetProfilePath(name));
+                    }
+
+                    configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, ParseProfile(rawData)));
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return configurations;
+        }
+        #endregion
+
+        #region Profile hotkeys
+        // Profile name -> key text, for the profiles that exist, named as their files are
+        public IReadOnlyDictionary<string, string> GetProfileHotkeys()
+        {
+            return this.GetProfileNames()
+                .Select(name => new KeyValuePair<string, string>(name, this._profileHotkeys.Get(name)))
+                .Where(entry => entry.Value != null)
+                .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Sets a profile's key, or clears it (null). The file is written only when the mapping changed: players who set
+        // no profile hotkey never get one
+        public bool SetProfileHotkey(string profileName, string hotkey)
+        {
+            if (!File.Exists(this.GetProfilePath(profileName)) || !this._profileHotkeys.Set(profileName, hotkey))
+            {
+                return false;
+            }
+
+            this.SaveProfileHotkeys();
+            return true;
+        }
+
+        private void ForgetProfileHotkey(string profileName)
+        {
+            if (this._profileHotkeys.Remove(profileName))
+            {
+                this.SaveProfileHotkeys();
+            }
+        }
+
+        // Also drops the keys of profiles deleted outside EVE-O, since it writes anyway
+        private void SaveProfileHotkeys()
+        {
+            this._profileHotkeys.RemoveMissing(name => File.Exists(this.GetProfilePath(name)));
+            string path = this.GetProfileHotkeysPath();
+            try
+            {
+                if (this._profileHotkeysUnreadable)
+                {
+                    File.Copy(path, path + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
+                    this._profileHotkeysUnreadable = false;
+                }
+
+                this._profileHotkeys.Save(path);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
         #endregion
@@ -450,6 +578,11 @@ namespace EveOPreview.Configuration.Implementation
         private string GetProfilePath(string name)
         {
             return Path.Combine(this.GetProfilesDirectory(), name + PROFILE_FILE_EXTENSION);
+        }
+
+        private string GetProfileHotkeysPath()
+        {
+            return Path.Combine(this.GetProfilesDirectory(), PROFILE_HOTKEYS_NAME);
         }
 
         private string GetActiveProfilePointerPath()

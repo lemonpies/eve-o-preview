@@ -45,6 +45,13 @@ namespace EveOPreview.UI.Hotkeys
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
+		// A hotkey left unregistered, such as a profile hotkey (MainFormPresenter.SyncProfileHotkeys): hotkeys is
+		// "not registered", why says which key, for what, and the reason; the checks and the window in front stay empty
+		public static void LogNotRegistered(string hotkey, string what, string reason)
+		{
+			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), "not registered", CsvLog.Quote(hotkey + " for " + what + ": " + reason), "", "", ""));
+		}
+
 		// A client's window title by its process id; null for any other process
 		private readonly Func<int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;

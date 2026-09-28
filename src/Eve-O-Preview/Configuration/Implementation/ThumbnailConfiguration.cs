@@ -569,6 +569,15 @@ namespace EveOPreview.Configuration.Implementation
             this.ClientHotkey[currentClient] = _hotkeyConverter.ConvertToInvariantString(hotkey);
         }
 
+        // Every client with a hotkey of its own, and that key
+        public IReadOnlyList<KeyValuePair<string, Keys>> GetClientHotkeys()
+        {
+            return (this.ClientHotkey ?? new Dictionary<string, string>())
+                .Select(entry => new KeyValuePair<string, Keys>(entry.Key, ParseHotkey(entry.Value)))
+                .Where(entry => entry.Value != Keys.None)
+                .ToList();
+        }
+
         public Keys StringToKey(string hotkey)
         {
             return ParseHotkey(hotkey);

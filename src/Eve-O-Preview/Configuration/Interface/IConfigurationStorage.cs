@@ -23,5 +23,11 @@ namespace EveOPreview.Configuration
         bool ExportProfile(string destinationPath);
         string ImportProfile(string sourcePath);
         bool IsDirty();
+        bool HasUnappliedEdit();
+        IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations();
+
+        // --- Profile hotkeys: one mapping for all profiles, profile name -> key text ---
+        IReadOnlyDictionary<string, string> GetProfileHotkeys();
+        bool SetProfileHotkey(string profileName, string hotkey);
     }
 }
