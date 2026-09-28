@@ -1,4 +1,4 @@
-using EveOPreview.Configuration;
+﻿using EveOPreview.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -79,6 +79,7 @@ namespace EveOPreview.View
 
         // Raised when the user assigns/clears a per-client hotkey on the Hotkeys tab (issue #13).
         Action<string, Keys> ClientHotkeyChanged { get; set; }
+        void SetClientHotkey(string title, Keys hotkey);
 
         // Cycle-group master/detail (issue: unlimited named cycle groups).
         // Master list:

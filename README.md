@@ -298,27 +298,23 @@ For example
 
 The window in front is checked every 25 ms and again when a hotkey is pressed; a key pressed within those 25 ms of a text box getting the focus or of another application coming to the front is still taken by EVE-O Preview, but does nothing.
 
-### Profile Switching with Hotkeys
-
-You can assign a hotkey to each profile to switch profiles live while playing, without restarting EVE-O Preview or opening its window:
-
-1. Open the **Profiles** tab.
-2. Select the desired profile in the list.
-3. Click the **Profile hotkey** input box and press your desired shortcut combination (e.g. `Control+F1`, `Alt+F5`). Press `Backspace` or `Delete` to clear.
-4. If the shortcut is already used by another profile or within the active profile, a notice will let you know so conflicts can be resolved.
-
-**Storage:** Profile hotkeys are stored outside individual profile files in `Profiles\profile-hotkeys.json` (next to the profiles directory), because profiles swap with each switch. The mapping is maintained automatically when profiles are renamed, deleted, or imported.
-
-**In-game safety:**
-- Pressing the hotkey of the already active profile does nothing.
-- If the current profile has unsaved changes made in the settings window, the hotkey switch is safely blocked, and a non-modal balloon notice is shown ("unsaved changes in profile X: save or discard them in EVE-O first"). This prevents modal popups from stealing focus during gameplay.
-- Profile hotkeys follow the same global hold rules: they are held back while typing in text boxes outside EVE or when hotkeys are toggled off.
-
 **Hints** 
 * Minimise the use of modifiers or standard keys to minimise issues with the client playing up. In the default example unusual Function keys (e.g. F14) are used which are then bound to a game pad or gaming mouse.
 * The Eve client can be somewhat less than stable, often getting confused as client focus switches. It is near certain that you will experience issues such as keys sticking or even in some cases D-Scan running each time the client swaps. So far I have found no perfect solution and opt for the most stable solution instead, of sticking to the F14+ keys.
 * For the best experience try to use the Control modifier. In the default example F14 is used to cycle to the next client, but if pressed mid locking a target (Control + Clicking) then the client will not cycle. By registering Control+F4 as an additional hotkey, the client will cycle.
 * For a list of supported keys, see: https://docs.microsoft.com/en-us/dotnet/api/system.windows.forms.keys
+
+### Switching profiles with hotkeys
+A profile can have a hotkey that switches to it while you play, without opening EVE-O Preview's window:
+
+1. Open the **Profiles** tab and select the profile in the list.
+2. Click the **Profile hotkey** box and press the keys, for example `Control+F10`. Backspace or Delete clears it.
+
+* **One key, one use, in every profile.** A profile hotkey works whichever profile is active. So the Profiles tab refuses a key that switches to another profile, or that any profile uses for a client, a cycle group or one of the Hotkeys tab's keys; and the Hotkeys tab refuses a key that switches to a profile.
+* **No dialogs while you play.** The hotkey of the profile already active does nothing. If the active profile has unsaved changes, the hotkey doesn't switch: a notice from the tray icon says so, and you save or discard them in EVE-O first.
+* **The same rules as the other hotkeys:** profile hotkeys are held back when the others are: while the toggle hotkey has turned hotkeys off, and, with those settings on, while you type in a text box outside EVE or while no EVE client or EVE-O is in front (see _Turning hotkeys off_).
+* **Where they are kept:** one file for all profiles, `Profiles\EVE-O-Preview.profile-hotkeys`, since a switch swaps the profile files. It's written only when a profile hotkey is set or cleared, or a profile that has one is deleted, so nothing changes for players who set none. A new or imported profile starts without a hotkey.
+* **A key that can't be registered** is left out and logged in `EVE-O-Preview-hotkeys.csv` as `not registered`, with the reason: another application holds it, or the active profile uses it itself (after a hand edit of a profile file).
 
 ### Per Client Border Color
 Have you ever wanted your main client to show up in a different color so that it more easily catches your eye? Or maybe your Logi to stand out?

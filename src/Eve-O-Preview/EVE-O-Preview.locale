@@ -1,4 +1,4 @@
-{
+﻿{
   "en-US": {
     "MainForm": "EVE-O-Preview en-US",
     "MainForm.ContentTabControl.GeneralTabPage": "General",
@@ -47,8 +47,19 @@
     "MainForm.ExitMenuItem": "Exit",
     "MainForm.ContentTabControl.LanguageTabPage": "Language",
     "MainForm.ContentTabControl.LanguageTabPage.LanguageLabel": "Language",
-    "MainForm.ContentTabControl.ProfilesTabPage.ProfileHotkeyLabel": "Profile hotkey:"
-  },
+    "MainForm.ContentTabControl.ProfilesTabPage.ProfileHotkeyLabel": "Profile hotkey:",
+    "MainForm.ProfileHotkey.InUseByProfile": "{0} already switches to profile \"{1}\".",
+    "MainForm.ProfileHotkey.InUseInProfile": "{0} is already used in profile \"{1}\": {2}.",
+    "MainForm.ProfileHotkey.UseClient": "the hotkey of client \"{0}\"",
+    "MainForm.ProfileHotkey.UseCycleForward": "cycle group \"{0}\", forward",
+    "MainForm.ProfileHotkey.UseCycleBackward": "cycle group \"{0}\", backward",
+    "MainForm.ProfileHotkey.UseMinimizeAll": "Minimize all clients",
+    "MainForm.ProfileHotkey.UseRefreshAll": "Refresh all clients",
+    "MainForm.ProfileHotkey.UseHideAllPreviews": "Hide all clients toggle",
+    "MainForm.ProfileHotkey.UseToggleHotkeys": "Toggle hotkeys",
+    "MainForm.ProfileHotkey.UnsavedChanges": "Profile \"{0}\" has unsaved changes: save or discard them in EVE-O first.",
+    "MainForm.ProfileHotkey.SwitchFailed": "Could not switch to profile \"{0}\"."
+},
   "zh-CN": {
     "MainForm": "EVE-O-Preview zh-CN",
     "MainForm.ContentTabControl.GeneralTabPage": "通用",

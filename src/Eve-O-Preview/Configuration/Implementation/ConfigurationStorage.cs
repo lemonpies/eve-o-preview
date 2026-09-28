@@ -1,11 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using System.Windows.Forms;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
@@ -19,6 +18,8 @@ namespace EveOPreview.Configuration.Implementation
         private const string PROFILE_FILE_EXTENSION = ".json";
         private const string DEFAULT_PROFILE_NAME = "Default";
         private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
+        // The profile hotkeys (ProfileHotkeyMap), next to the pointer. Not a .json name: that would list it as a profile
+        private const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
         private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
         private const int DEBOUNCE_MS = 400;
 
@@ -26,11 +27,11 @@ namespace EveOPreview.Configuration.Implementation
 
         private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
-        private readonly IProfileHotkeys _profileHotkeys;
+        private readonly ProfileHotkeyMap _profileHotkeys = new ProfileHotkeyMap();
         private readonly object _ioSyncRoot = new object();
 
         private FileSystemWatcher _watcher;
-        private System.Threading.Timer _debounceTimer;
+        private Timer _debounceTimer;
         private string _lastWrittenHash;
         private string _activeProfileName;
 
@@ -38,7 +39,6 @@ namespace EveOPreview.Configuration.Implementation
         {
             this._appConfig = appConfig;
             this._thumbnailConfiguration = thumbnailConfiguration;
-            this._profileHotkeys = new ProfileHotkeys();
             this._activeProfileName = DEFAULT_PROFILE_NAME;
         }
 
@@ -120,17 +120,8 @@ namespace EveOPreview.Configuration.Implementation
         // profile's values for those.
         private void ApplyRawData(string rawData)
         {
-            JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
-            {
-                ObjectCreationHandling = ObjectCreationHandling.Replace
-            };
-
             // Build the profile on a fresh configuration first. If the JSON can't be read, the live one stays as it was.
-            ThumbnailConfiguration loaded = new ThumbnailConfiguration();
-            JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
-
-            // Validate data after loading it.
-            loaded.ApplyRestrictions();
+            ThumbnailConfiguration loaded = ParseProfile(rawData);
 
             // The live object is shared with the other services, so it can't be replaced: copy the profile into it.
             CopyProfileData(loaded, this._thumbnailConfiguration);
@@ -138,6 +129,22 @@ namespace EveOPreview.Configuration.Implementation
             // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
             // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.
             _currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+        }
+
+        // A profile's JSON as a configuration of its own, validated
+        private static ThumbnailConfiguration ParseProfile(string rawData)
+        {
+            JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
+            {
+                ObjectCreationHandling = ObjectCreationHandling.Replace
+            };
+
+            ThumbnailConfiguration loaded = new ThumbnailConfiguration();
+            JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
+
+            // Validate data after loading it.
+            loaded.ApplyRestrictions();
+            return loaded;
         }
 
         // Copies every member a profile file can hold, the same members Json.NET reads and writes, so a setting added
@@ -192,6 +199,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(path, rawData);
+                this.ForgetProfileHotkey(name);
                 return true;
             }
             catch (IOException)
@@ -217,49 +225,13 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.Delete(path);
-                this._profileHotkeys.DeleteProfile(name);
-                this.SaveProfileHotkeys();
+                this.ForgetProfileHotkey(name);
                 return true;
             }
             catch (IOException)
             {
                 return false;
             }
-        }
-
-        public bool RenameProfile(string oldName, string newName)
-        {
-            if (!IsValidProfileName(newName))
-            {
-                return false;
-            }
-
-            string oldPath = this.GetProfilePath(oldName);
-            string newPath = this.GetProfilePath(newName);
-            if (!File.Exists(oldPath) || File.Exists(newPath))
-            {
-                return false;
-            }
-
-            try
-            {
-                File.Move(oldPath, newPath);
-            }
-            catch (IOException)
-            {
-                return false;
-            }
-
-            if (string.Equals(this._activeProfileName, oldName, StringComparison.OrdinalIgnoreCase))
-            {
-                this._activeProfileName = newName;
-                this.WriteActiveProfilePointer(newName);
-                this.StartWatching(newPath);
-            }
-
-            this._profileHotkeys.RenameProfile(oldName, newName);
-            this.SaveProfileHotkeys();
-            return true;
         }
 
         // Loads another profile into the live configuration and re-points the watcher.
@@ -358,8 +330,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(this.GetProfilePath(name), rawData);
-                this._profileHotkeys.DeleteProfile(name);
-                this.SaveProfileHotkeys();
+                this.ForgetProfileHotkey(name);
                 return name;
             }
             catch (IOException)
@@ -368,25 +339,72 @@ namespace EveOPreview.Configuration.Implementation
             }
         }
 
-        #region Profile Hotkeys
-        public IReadOnlyDictionary<string, Keys> GetProfileHotkeys()
+        // Every profile's settings: the live ones for the active profile, the file's for the others. A profile that can't
+        // be read is left out. For the conflict checks of the profile hotkeys.
+        public IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations()
         {
-            return this._profileHotkeys.GetAll();
+            List<KeyValuePair<string, IThumbnailConfiguration>> configurations = new List<KeyValuePair<string, IThumbnailConfiguration>>();
+            foreach (string name in this.GetProfileNames())
+            {
+                if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, this._thumbnailConfiguration));
+                    continue;
+                }
+
+                try
+                {
+                    string rawData;
+                    lock (_ioSyncRoot)
+                    {
+                        rawData = File.ReadAllText(this.GetProfilePath(name));
+                    }
+
+                    configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, ParseProfile(rawData)));
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return configurations;
+        }
+        #endregion
+
+        #region Profile hotkeys
+        // Profile name -> key text, for the profiles that exist
+        public IReadOnlyDictionary<string, string> GetProfileHotkeys()
+        {
+            return this._profileHotkeys.Hotkeys
+                .Where(entry => File.Exists(this.GetProfilePath(entry.Key)))
+                .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
         }
 
-        public Keys GetProfileHotkey(string profileName)
+        // Sets a profile's key, or clears it (null). The file is written only when the mapping changed: players who set
+        // no profile hotkey never get one
+        public bool SetProfileHotkey(string profileName, string hotkey)
         {
-            return this._profileHotkeys.GetHotkey(profileName);
-        }
+            if (!File.Exists(this.GetProfilePath(profileName)) || !this._profileHotkeys.Set(profileName, hotkey))
+            {
+                return false;
+            }
 
-        public void SetProfileHotkey(string profileName, Keys hotkey)
-        {
-            this._profileHotkeys.SetHotkey(profileName, hotkey);
             this.SaveProfileHotkeys();
+            return true;
         }
 
+        private void ForgetProfileHotkey(string profileName)
+        {
+            if (this._profileHotkeys.Remove(profileName))
+            {
+                this.SaveProfileHotkeys();
+            }
+        }
+
+        // Also drops the keys of profiles deleted outside EVE-O, since it writes anyway
         private void SaveProfileHotkeys()
         {
+            this._profileHotkeys.RemoveMissing(name => File.Exists(this.GetProfilePath(name)));
             try
             {
                 this._profileHotkeys.Save(this.GetProfileHotkeysPath());
@@ -394,8 +412,10 @@ namespace EveOPreview.Configuration.Implementation
             catch (IOException)
             {
             }
+            catch (UnauthorizedAccessException)
+            {
+            }
         }
-        #endregion
         #endregion
 
         #region Hot reload (issue #94)
@@ -410,7 +430,7 @@ namespace EveOPreview.Configuration.Implementation
 
             if (_debounceTimer == null)
             {
-                _debounceTimer = new System.Threading.Timer(_ => OnDebouncedChange(), null, Timeout.Infinite, Timeout.Infinite);
+                _debounceTimer = new Timer(_ => OnDebouncedChange(), null, Timeout.Infinite, Timeout.Infinite);
             }
 
             // Re-point the watcher (the active profile file can change when switching profiles).
@@ -526,7 +546,7 @@ namespace EveOPreview.Configuration.Implementation
 
         private string GetProfileHotkeysPath()
         {
-            return Path.Combine(this.GetProfilesDirectory(), "profile-hotkeys.json");
+            return Path.Combine(this.GetProfilesDirectory(), PROFILE_HOTKEYS_NAME);
         }
 
         private string GetActiveProfilePointerPath()

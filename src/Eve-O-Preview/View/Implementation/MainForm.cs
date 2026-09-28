@@ -1503,6 +1503,15 @@ namespace EveOPreview.View
             }
         }
 
+        // Shows a client's hotkey in its row without reporting it back (a key the presenter refused)
+        public void SetClientHotkey(string title, Keys hotkey)
+        {
+            if (this._clientHotkeyRows.TryGetValue(title, out Panel row))
+            {
+                row.Controls.OfType<HotkeyInputControl>().FirstOrDefault()?.SetHotkeySilently(hotkey);
+            }
+        }
+
         // One row = client title + a HotkeyInputControl that reports changes back to the presenter.
         private Panel CreateHotkeyRow(string title, Keys hotkey)
         {
