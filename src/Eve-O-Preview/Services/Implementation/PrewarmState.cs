@@ -914,6 +914,93 @@ namespace EveOPreview.Services
 		}
 	}
 
+	// After a Ctrl+click on the thumbnail of the client in front has minimized it (see ThumbnailManager.ThumbnailDeactivated).
+	// Seen in live play (r025): the click gives EVE-O's thumbnail the foreground, so once the client in front is minimized
+	// Windows doesn't hand the foreground to the next window down, as it does when the user minimizes the client in front: a
+	// hook reported a foreground event for the priority client on top, but GetForegroundWindow, polled every 10 ms, stayed on
+	// EVE-O's thumbnail for 3.5 s, until the next key. EVE-O follows only a client in the foreground, so its active client,
+	// highlight, prewarm and priority boost stayed on the minimized client, while the keys went to the thumbnail. With
+	// priority clients up (never minimized) the focus can't go to none of the clients. So for WAIT_MS after that minimize, at
+	// each look:
+	// - a client other than the minimized one in the foreground (Windows handed it over): followed at once, as any switch
+	//   EVE-O didn't start (Follow)
+	// - EVE-O's own window still in the foreground: the client that was next down under the client in front, if still
+	//   up, gets it through the switch's own activation, as Windows would have given it (HandOver)
+	// - another application's window in the foreground, the minimized client back in front, a switch, or WAIT_MS over:
+	//   nothing more (Done)
+	// - no foreground window (a handover going on): the next look (Wait)
+	sealed class PrewarmFrontHandover
+	{
+		public const int WAIT_MS = 1000;
+
+		public enum Foreground { None, Own, Client, Other }
+
+		public enum Step { Nothing, Wait, Follow, HandOver, Done }
+
+		private bool _pending;
+		private IntPtr _minimized;
+		private DateTime _at;
+
+		// The client that was next down under the client in front (IntPtr.Zero: none, or not a client)
+		public IntPtr Target { get; private set; }
+
+		public bool Pending => this._pending;
+
+		// The client in front was minimized by the Ctrl+click; target: the client next down under it, if any
+		public void Minimized(IntPtr minimized, IntPtr target, DateTime now)
+		{
+			this._pending = true;
+			this._minimized = minimized;
+			this.Target = target;
+			this._at = now;
+		}
+
+		// A switch (EVE-O's or the user's): nothing more to do
+		public void Switched()
+		{
+			this._pending = false;
+		}
+
+		public void Clear()
+		{
+			this._pending = false;
+		}
+
+		public int SinceMs(DateTime now)
+		{
+			return (int)(now - this._at).TotalMilliseconds;
+		}
+
+		// One look: what the foreground is (foregroundHandle: the window, for a client)
+		public Step Look(Foreground foreground, IntPtr foregroundHandle, DateTime now)
+		{
+			if (!this._pending)
+			{
+				return Step.Nothing;
+			}
+
+			switch (foreground)
+			{
+				case Foreground.Client:
+					this._pending = false;
+					return (foregroundHandle == this._minimized) ? Step.Done : Step.Follow;
+				case Foreground.Own:
+					this._pending = false;
+					return (this.Target != IntPtr.Zero) ? Step.HandOver : Step.Done;
+				case Foreground.Other:
+					this._pending = false;
+					return Step.Done;
+				default:
+					if ((now - this._at).TotalMilliseconds >= PrewarmFrontHandover.WAIT_MS)
+					{
+						this._pending = false;
+						return Step.Done;
+					}
+					return Step.Wait;
+			}
+		}
+	}
+
 	// The client in front minimized and restored again without a switch (the user's own minimize, or a Ctrl+click on its
 	// thumbnail, then a restore from the taskbar or its thumbnail): that restore is followed by EVE's first frame, as a
 	// switch's is, so the next prewarm waits for it too (PrewarmTiming). A switch's own restore is left to the switch.
