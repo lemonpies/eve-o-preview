@@ -584,8 +584,8 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Hot-reload reaction (issue #94). Fires on a background thread, so marshal to the UI
-		// thread before touching the WinForms message pump used by hotkey (un)registration.
+		// Hot-reload reaction (issue #94). Fires on the UI thread as the storage applies the
+		// reload; the hotkeys are registered anew after it.
 		private void OnConfigurationReloaded()
         {
             this._dispatcher.BeginInvoke(new Action(() =>

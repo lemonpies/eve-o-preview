@@ -9,8 +9,7 @@ namespace EveOPreview.Configuration
         void Save();
 
         // Raised after an external edit to the active profile file is reloaded into the live
-        // config. Fires on a background thread — subscribers must marshal to the UI thread
-        // before re-registering hotkeys or touching WinForms controls (issue #94).
+        // config. Fires on the UI thread, where the reload is applied (issue #94).
         event Action ConfigurationReloaded;
 
         // --- Profiles ---

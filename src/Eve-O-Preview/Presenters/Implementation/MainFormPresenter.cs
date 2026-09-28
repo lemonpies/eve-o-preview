@@ -1126,7 +1126,8 @@ namespace EveOPreview.Presenters
         }
 
         // The file watcher reloaded the active profile after an edit outside EVE-O. Without a push the window would keep
-        // the old values, and the next settings edit would save them over the edit. Raised on the watcher's thread.
+        // the old values, and the next settings edit would save them over the edit. Raised on the window thread, as the
+        // storage applies the reload: the view follows after it.
         private void OnConfigurationReloaded()
         {
             this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));
