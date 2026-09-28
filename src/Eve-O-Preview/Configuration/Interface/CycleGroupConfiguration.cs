@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration
 {
@@ -18,5 +19,10 @@ namespace EveOPreview.Configuration
         public List<string> ForwardHotkeys { get; set; }
         public List<string> BackwardHotkeys { get; set; }
         public Dictionary<string, int> ClientsOrder { get; set; }
+
+        // The group's keys resume after the member last in front of this group when the client in front is not one of
+        // its members, instead of starting again at the first member (see CycleGroupResume). Off by default.
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+        public bool KeepPlace { get; set; }
     }
 }

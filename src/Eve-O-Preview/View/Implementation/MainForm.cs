@@ -32,6 +32,8 @@ namespace EveOPreview.View
         private HotkeyInputControl _cycleForwardControl;
         private HotkeyInputControl _cycleBackwardControl;
         private CheckedListBox _cycleMembersList;
+        private CheckBox _cycleKeepPlaceCheckBox;
+        private ToolTip _cycleKeepPlaceToolTip;
 		private bool _allowCycleMemberListCheckToggle;
 		private HotkeyInputControl _minimizeAllControl;
 		private HotkeyInputControl _refreshAllControl;
@@ -606,6 +608,8 @@ namespace EveOPreview.View
             this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
 		}
 
+		private const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one";
+
 		private Label CreateSectionLabel(string text)
         {
             return new Label
@@ -622,7 +626,7 @@ namespace EveOPreview.View
         // Master/detail editor for unlimited named cycle groups.
         private Panel BuildCycleGroupsPanel()
         {
-            Panel panel = new Panel { Dock = DockStyle.Top, Height = 220 };
+            Panel panel = new Panel { Dock = DockStyle.Top, Height = 234 };
 
             Label header = new Label
             {
@@ -793,6 +797,24 @@ namespace EveOPreview.View
 				}
 			};
 
+			// KeepPlace: from another group, the group's key continues after its member last in front (see CycleGroupResume)
+			this._cycleKeepPlaceCheckBox = new CheckBox
+			{
+				Name = "CycleGroupKeepPlaceCheckBox",
+				Text = "Keep place: resume after this group's last client",
+				Location = new Point(176, this._cycleMembersList.Bottom + 6),
+				AutoSize = true
+			};
+			this._cycleKeepPlaceCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
+				{
+					this.CycleGroupKeepPlaceChanged?.Invoke(this._cycleGroupsList.SelectedIndex, this._cycleKeepPlaceCheckBox.Checked);
+				}
+			};
+			this._cycleKeepPlaceToolTip = new ToolTip();
+			this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
+
 			panel.Controls.Add(header);
             panel.Controls.Add(this._cycleGroupsList);
             panel.Controls.Add(addButton);
@@ -806,6 +828,7 @@ namespace EveOPreview.View
             panel.Controls.Add(this._cycleMembersList);
 			panel.Controls.Add(upButton);
 			panel.Controls.Add(downButton);
+			panel.Controls.Add(this._cycleKeepPlaceCheckBox);
 			return panel;
         }
 
@@ -911,7 +934,7 @@ namespace EveOPreview.View
             this._suppressCycleEvents = false;
         }
 
-        public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients)
+        public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
         {
             if (this._cycleForwardControl == null)
             {
@@ -922,6 +945,7 @@ namespace EveOPreview.View
 
             this._cycleForwardControl.SetHotkeySilently(forward);
             this._cycleBackwardControl.SetHotkeySilently(backward);
+            this._cycleKeepPlaceCheckBox.Checked = keepPlace;
 
             // Show every known client title (live rows + any members not currently running) and
             // tick the ones that belong to the selected group.
@@ -1532,6 +1556,7 @@ namespace EveOPreview.View
         public Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }
         public Action<int, string, bool> CycleGroupMembershipChanged { get; set; }
 		public Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; } 
+		public Action<int, bool> CycleGroupKeepPlaceChanged { get; set; }
 		public Action<Keys> MinimizeAllHotkeyChanged { get; set; }
 		public Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		public Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
@@ -1847,6 +1872,11 @@ namespace EveOPreview.View
 				"How many clients along the cycle are restored ahead: 1 is the next one only; 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU");
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
+			if (this._cycleKeepPlaceCheckBox != null)
+			{
+				this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.HotkeysTabPage.{this._cycleKeepPlaceCheckBox.Name}.ToolTip", MainForm.CycleKeepPlaceToolTipText));
+			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{
