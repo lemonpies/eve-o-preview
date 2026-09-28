@@ -11,8 +11,9 @@ namespace EveOPreview.UI.Hotkeys
 {
 	// Holds a cycle-key switch back until the user's own mouse click has finished.
 	// EVE fires buttons on mouse release; if the client loses focus before it has handled the release,
-	// the click is lost. So when the cycle key is pressed while the primary button is still down (or was
-	// released only a moment ago), the switch waits for the physical release plus a short settle time.
+	// the click is lost. So when the cycle key is pressed while the left or the right button is still down (or
+	// was released only a moment ago), the switch waits for the physical release plus a short settle time.
+	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
 	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
 	// generated or sent, and nothing inside any client is touched.
 	sealed class MouseReleaseGate
@@ -20,15 +21,11 @@ namespace EveOPreview.UI.Hotkeys
 		[DllImport("user32.dll")]
 		private static extern short GetAsyncKeyState(int vKey);
 
-		[DllImport("user32.dll")]
-		private static extern int GetSystemMetrics(int nIndex);
-
 		[DllImport("winmm.dll")]
 		private static extern uint timeBeginPeriod(uint uPeriod);
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
-		private const int SM_SWAPBUTTON = 23;
 		private const int POLL_MS = 1;
 
 		private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -56,20 +53,20 @@ namespace EveOPreview.UI.Hotkeys
 			poller.Start();
 		}
 
-		// GetAsyncKeyState reports physical buttons; the primary (click) button is the right one when swapped.
-		public static bool IsPrimaryButtonDown()
+		// GetAsyncKeyState reports physical buttons. Left or right down (so swapped buttons need no special case); with
+		// both down, the click is over only when both are up
+		public static bool IsClickButtonDown()
 		{
-			int vk = GetSystemMetrics(SM_SWAPBUTTON) != 0 ? VK_RBUTTON : VK_LBUTTON;
-			return (GetAsyncKeyState(vk) & 0x8000) != 0;
+			return ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
 		}
 
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
 		private void Poll()
 		{
-			bool wasDown = IsPrimaryButtonDown();
+			bool wasDown = IsClickButtonDown();
 			while (true)
 			{
-				bool down = IsPrimaryButtonDown();
+				bool down = IsClickButtonDown();
 				if (wasDown && !down)
 				{
 					Interlocked.Exchange(ref this._lastReleaseMs, this._clock.ElapsedMilliseconds);
@@ -138,7 +135,7 @@ namespace EveOPreview.UI.Hotkeys
 		// 0 while the button is (or, per the poller, was just) down; otherwise ms since the last release.
 		public long MsSinceRelease()
 		{
-			if (this._pollerSeesDown || IsPrimaryButtonDown())
+			if (this._pollerSeesDown || IsClickButtonDown())
 			{
 				return 0;
 			}

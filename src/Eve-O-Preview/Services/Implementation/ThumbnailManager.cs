@@ -601,7 +601,7 @@ namespace EveOPreview.Services
                 return;
             }
 
-            var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsPrimaryButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
+            var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
             if (this._isWaitingForMouseRelease)
             {
                 this._waitPresses++;
@@ -2979,7 +2979,7 @@ private async void UpdateThumbnailsList()
 				this._clientPickLastUse[view.Title] = ++this._keyUses;
 				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
-				var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsPrimaryButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
+				var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
 				string from = this._activeClient.Title;
 				this._lastStackMove = "";
 				uncovered = this.UncoverAtKey(view.Id);
