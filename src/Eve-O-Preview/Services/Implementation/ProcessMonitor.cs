@@ -8,9 +8,12 @@ namespace EveOPreview.Services.Implementation
 	sealed class ProcessMonitor : IProcessMonitor
 	{
 		#region Private constants
-		private const string DEFAULT_PROCESS_NAME = "ExeFile";
 		private const string CURRENT_PROCESS_NAME = "EVE-O-Preview";
 		#endregion
+
+		// EVE's process name, as the system process list gives it (the default ExecutablesToPreview names it too). A build
+		// for the test suite replaces both with the test client's, so it treats the test clients as EVE clients here too
+		internal const string EVE_PROCESS_NAME = "exefile";
 
 		#region Private fields
 		private readonly IDictionary<IntPtr, string> _processCache;
@@ -26,6 +29,12 @@ namespace EveOPreview.Services.Implementation
 			// This field cannot be initialized properly in constructor
 			// At the moment this code is executed the main application window is not yet initialized
 			this._currentProcessInfo = new ProcessInfo(IntPtr.Zero, "", 0);
+		}
+
+		// An EVE client, not another program's window previewed through ExecutablesToPreview (such as a browser)
+		internal static bool IsEveProcessName(string processName)
+		{
+			return string.Equals(processName, ProcessMonitor.EVE_PROCESS_NAME, StringComparison.OrdinalIgnoreCase);
 		}
 
 		private bool IsMonitoredProcess(string processName)
@@ -100,7 +109,7 @@ namespace EveOPreview.Services.Implementation
 				{
 					// This is a new process in the list
 					this._processCache.Add(mainWindowHandle, mainWindowTitle);
-					addedProcesses.Add(new ProcessInfo(mainWindowHandle, mainWindowTitle, Id));
+					addedProcesses.Add(new ProcessInfo(mainWindowHandle, mainWindowTitle, Id, ProcessMonitor.IsEveProcessName(processName)));
 				}
 				else
 				{
@@ -108,7 +117,7 @@ namespace EveOPreview.Services.Implementation
 					if (cachedTitle != mainWindowTitle)
 					{
 						this._processCache[mainWindowHandle] = mainWindowTitle;
-						updatedProcesses.Add(new ProcessInfo(mainWindowHandle, mainWindowTitle, Id));
+						updatedProcesses.Add(new ProcessInfo(mainWindowHandle, mainWindowTitle, Id, ProcessMonitor.IsEveProcessName(processName)));
 					}
 
 					knownProcesses.Remove(mainWindowHandle);
