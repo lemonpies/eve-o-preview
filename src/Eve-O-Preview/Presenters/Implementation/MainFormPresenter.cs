@@ -58,6 +58,7 @@ namespace EveOPreview.Presenters
             this.View.CycleGroupHotkeyChanged = this.SaveCycleGroupHotkey;
             this.View.CycleGroupMembershipChanged = this.SaveCycleGroupMembership;
             this.View.CycleGroupMembershipRenumberRequested = this.RenumberCycleGroupMembership;
+            this.View.CycleGroupKeepPlaceChanged = this.SaveCycleGroupKeepPlace;
             this.View.PushSelectedCycleGroupDetailRequested = this.PushSelectedCycleGroupDetail;
 			this.View.MinimizeAllHotkeyChanged = this.SaveMinimizeAllHotkey;
 			this.View.RefreshAllHotkeyChanged = this.SaveRefreshAllHotkey;
@@ -383,7 +384,7 @@ namespace EveOPreview.Presenters
 
             if ((this._selectedCycleGroupIndex < 0) || (this._selectedCycleGroupIndex >= groups.Count))
             {
-                this.View.SetCycleGroupDetail(Keys.None, Keys.None, new List<string>());
+                this.View.SetCycleGroupDetail(Keys.None, Keys.None, new List<string>(), false);
                 return;
             }
 
@@ -393,7 +394,7 @@ namespace EveOPreview.Presenters
                 .Select(pair => pair.Key)
                 .ToList();
 
-            this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members);
+            this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members, group.KeepPlace);
         }
 
         private Keys FirstHotkey(List<string> list)
@@ -499,6 +500,20 @@ namespace EveOPreview.Presenters
 				}
 			}
 
+		}
+
+		// KeepPlace on or off for a group, saved at once. The cycle keys read it from the group when pressed, so the hotkeys
+		// don't need registering again.
+		private void SaveCycleGroupKeepPlace(int index, bool keepPlace)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count))
+			{
+				return;
+			}
+
+			groups[index].KeepPlace = keepPlace;
+			this._configurationStorage.Save();
 		}
 
 		private async void SaveCycleGroupMembership(int index, string clientTitle, bool isMember)

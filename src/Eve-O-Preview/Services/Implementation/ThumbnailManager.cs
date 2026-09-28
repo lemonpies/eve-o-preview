@@ -87,6 +87,10 @@ namespace EveOPreview.Services
         private readonly Dictionary<(Dictionary<string, int> Order, bool IsForwards), long> _cycleKeyLastUse = new Dictionary<(Dictionary<string, int> Order, bool IsForwards), long>();
         private readonly Dictionary<string, long> _clientPickLastUse = new Dictionary<string, long>();
         private long _keyUses;
+        // Each cycle group by its client order, which is how its keys know it; and for the groups with KeepPlace on, the
+        // member that was last in front of each (runtime only, see FindNextClient and NoteCycleGroupPlaces)
+        private readonly Dictionary<Dictionary<string, int>, CycleGroupConfiguration> _cycleGroupsByOrder = new Dictionary<Dictionary<string, int>, CycleGroupConfiguration>();
+        private readonly Dictionary<Dictionary<string, int>, (IntPtr Handle, string Title)> _cycleGroupPlaces = new Dictionary<Dictionary<string, int>, (IntPtr Handle, string Title)>();
 
         // Client stack kept in cycle order (see KeepStackOrder)
         private const int STACK_TIMER_MS = 25;
@@ -475,18 +479,58 @@ namespace EveOPreview.Services
 			if (next.Value.FromStart)
 			{
 				this._activeClient = (next.Value.Client.Key, next.Value.Client.Value.Title);
+				this.NoteCycleGroupPlaces(this._activeClient);
 			}
 		}
+
+        // KeepPlace: each group with it on remembers this client when it is one of its members; groups with it off
+        // remember nothing (see FindNextClient). Called whenever the client in front changes: for the client left (so a
+        // group whose setting was turned on while its member was in front has that place too), then the new one.
+        private void NoteCycleGroupPlaces((IntPtr Handle, string Title) client)
+        {
+            // By the window's title now (see FindNextClient): it may have logged in since it came to the front
+            if (this._thumbnailViews.TryGetValue(client.Handle, out IThumbnailView current))
+            {
+                client = (client.Handle, current.Title);
+            }
+
+            foreach (var group in this._cycleGroupsByOrder)
+            {
+                if (!group.Value.KeepPlace)
+                {
+                    this._cycleGroupPlaces.Remove(group.Key);
+                }
+                else if (this.CycleKeyContains(group.Key, client))
+                {
+                    this._cycleGroupPlaces[group.Key] = client;
+                }
+            }
+        }
 
         // Registers forward/back hotkeys for every configured cycle group, plus minimize-all.
         private void RegisterConfiguredCycleHotkeys()
         {
+            this._cycleGroupsByOrder.Clear();
             if (this._configuration.CycleGroups != null)
             {
                 foreach (CycleGroupConfiguration group in this._configuration.CycleGroups)
                 {
+                    if ((group.ClientsOrder != null) && !this._cycleGroupsByOrder.ContainsKey(group.ClientsOrder))
+                    {
+                        this._cycleGroupsByOrder.Add(group.ClientsOrder, group);
+                    }
+
                     RegisterCycleClientHotkey(group.ForwardHotkeys?.Select(x => this._configuration.StringToKey(x)), true, group.ClientsOrder);
                     RegisterCycleClientHotkey(group.BackwardHotkeys?.Select(x => this._configuration.StringToKey(x)), false, group.ClientsOrder);
+                }
+            }
+
+            // Places of groups that are gone (a profile switch, a removed group) or have KeepPlace off are forgotten
+            foreach (Dictionary<string, int> order in this._cycleGroupPlaces.Keys.ToList())
+            {
+                if (!this._cycleGroupsByOrder.TryGetValue(order, out CycleGroupConfiguration group) || !group.KeepPlace)
+                {
+                    this._cycleGroupPlaces.Remove(order);
                 }
             }
 
@@ -1165,6 +1209,10 @@ private async void UpdateThumbnailsList()
 				return;
 			}
 			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
+
+			// The cycle groups' places first (KeepPlace): the prewarm's decisions below (PrewarmKeepsLeftClient) follow them
+			this.NoteCycleGroupPlaces(this._activeClient);
+			this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
             // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
             var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
@@ -2644,10 +2692,11 @@ private async void UpdateThumbnailsList()
         }
 
         // Where the cycle key with this client order and direction goes from the given client: the next member after it,
-        // or the first member when the client is not a member or is the last one. An empty order means every client, in
-        // the order EVE-O found them. null = nothing to switch to. The cycle key and PredictNextClients both use this, so
-        // a prediction always matches the switch. (The former body of CycleNextClient, with the group entries resolved
-        // through EntryWindows / EntryMatches.)
+        // or the first member when the client is not a member or is the last one; with the group's KeepPlace on and the
+        // client not a member, the next member after the one last in front of the group instead, while that one is still
+        // there (see CycleGroupResume). An empty order means every client, in the order EVE-O found them. null = nothing
+        // to switch to. The cycle key and PredictNextClients both use this, so a prediction always matches the switch.
+        // (The former body of CycleNextClient, with the group entries resolved through EntryWindows / EntryMatches.)
         private (KeyValuePair<IntPtr, IThumbnailView> Client, bool FromStart)? FindNextClient(Dictionary<string, int> cycleOrder, bool isForwards, (IntPtr Handle, string Title) active)
         {
             if (cycleOrder == null)
@@ -2669,72 +2718,69 @@ private async void UpdateThumbnailsList()
                 }
             }
 
-            IOrderedEnumerable<KeyValuePair<string, int>> clientOrder = isForwards ? order.OrderBy(x => x.Value) : order.OrderByDescending(x => x.Value);
+            List<string> entries = CycleGroupResume.InKeyOrder(order, isForwards);
+            List<List<KeyValuePair<IntPtr, IThumbnailView>>> windows = entries.Select(entry => this.EntryWindows(entry, isForwards)).ToList();
 
-            bool setNextClient = false;
-            foreach (var t in clientOrder)
+            CyclePlace? front = this.PlaceInCycle(entries, windows, active, false);
+
+            // KeepPlace: from the member last in front of this group when the client in front is not one of its members
+            bool keepPlace = this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration group) && group.KeepPlace;
+            bool frontIsMember = true;
+            CyclePlace? place = null;
+            if (keepPlace)
             {
-                bool isActive = this.EntryMatches(t.Key, active);
-                if (isActive && (t.Key != DEFAULT_CLIENT_TITLE))
+                // The title the window in front has now: _activeClient keeps the one it had when it came to the front, and a
+                // character that logged in on that window since (or swapped in place) would count as not a member, so the key
+                // would resume onto the window already in front: a key that does nothing, press after press
+                if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView current) && (current.Title != active.Title))
                 {
-                    setNextClient = true;
-                    continue;
+                    active = (active.Handle, current.Title);
+                    front = this.PlaceInCycle(entries, windows, active, false);
                 }
 
-                // cycle through login screens ?
-                if (isActive && (t.Key == DEFAULT_CLIENT_TITLE))
+                frontIsMember = this.CycleKeyContains(cycleOrder, active);
+                if (!frontIsMember && this._cycleGroupPlaces.TryGetValue(cycleOrder, out var remembered))
                 {
-                    IThumbnailView lastClient = this._thumbnailViews.FirstOrDefault(x => x.Value.Title == t.Key && x.Value.Id == active.Handle).Value;
-                    if (lastClient == null)
-                    {
-                        setNextClient = true;
-                        continue;
-                    }
-
-                    foreach (var pc in this.EntryWindows(t.Key, isForwards))
-                    {
-                        if (pc.Value.Id.Equals(lastClient.Id))
-                        {
-                            setNextClient = true;
-                            continue;
-                        }
-
-                        if (!setNextClient)
-                        {
-                            continue;
-                        }
-
-                        // this is the next client (at login screen)
-                        return (pc, false);
-                    }
-
-                    // rolled off top of list - back to first (if any there!)
-                    continue;
-                }
-
-                if (!setNextClient)
-                {
-                    continue;
-                }
-
-                List<KeyValuePair<IntPtr, IThumbnailView>> windows = this.EntryWindows(t.Key, isForwards);
-                if (windows.Count > 0)
-                {
-                    return (windows[0], false);
+                    place = this.PlaceInCycle(entries, windows, remembered, true);
                 }
             }
 
-            // we didn't get a next one. just get the first one from the start.
-            foreach (var t in clientOrder)
+            return CycleGroupResume.Next<KeyValuePair<IntPtr, IThumbnailView>>(windows, front, frontIsMember, place, keepPlace);
+        }
+
+        // Where a client is in a cycle key's entries (see CyclePlace): for a named entry, past its window; for the nameless
+        // entry "EVE", past this window among its windows (by window handle; a nameless window unknown to EVE-O: past all
+        // of them). null = not among the entries, or a nameless window left out of the cycle (the key then starts from
+        // the start). mustBeThere (a remembered place): null too when the client's window isn't there any more.
+        private CyclePlace? PlaceInCycle(List<string> entries, List<List<KeyValuePair<IntPtr, IThumbnailView>>> windows, (IntPtr Handle, string Title) client, bool mustBeThere)
+        {
+            for (int index = 0; index < entries.Count; index++)
             {
-                List<KeyValuePair<IntPtr, IThumbnailView>> windows = this.EntryWindows(t.Key, isForwards);
-                if (windows.Count > 0)
+                string entry = entries[index];
+                if (!this.EntryMatches(entry, client))
                 {
-                    return (windows[0], true);
+                    continue;
                 }
+
+                if (entry != DEFAULT_CLIENT_TITLE)
+                {
+                    // A remembered member left out of the cycle (its thumbnail's toggle) is still there: the key goes on after it,
+                    // as it would with that member in front
+                    bool there = (windows[index].Count > 0) || this._thumbnailViews.Any(x => x.Value.Title == entry);
+                    return (mustBeThere && !there) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
+                }
+
+                // cycle through login screens
+                int window = windows[index].FindIndex(pc => pc.Value.Id.Equals(client.Handle));
+                if (window >= 0)
+                {
+                    return new CyclePlace(index, window + 1);
+                }
+
+                bool known = this._thumbnailViews.Any(x => x.Value.Title == entry && x.Value.Id == client.Handle);
+                return (mustBeThere || known) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
             }
 
-            // unable to select anything !
             return null;
         }
 

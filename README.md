@@ -268,6 +268,10 @@ Should you wish to remove these HotKeys completely, Simply set the values to emp
 	  "CycleGroup5BackwardHotkeys": [],
 	  "CycleGroup5ClientsOrder": {}
 
+#### Keep place (per cycle group)
+
+Normally a cycle group's key goes to the member after the client in front, and when the client in front is not one of the group's members (you were playing with another group) it starts again at the group's first member. With **Keep place: resume after this group's last client** ticked for a group (Hotkeys tab, under the group's member list; off by default), the group remembers which of its members was last in front, however it got there (its cycle key, the client's own hotkey, a thumbnail click, Alt+Tab), and coming back from another group its forward key goes on to the member after that one, its backward key to the member before it, skipping members that aren't running. If that client has gone (closed, logged off, renamed), it starts at the first member as before. While a member is in front nothing changes. The place is kept only while EVE-O runs; the setting is saved per group in the profile (`"KeepPlace": true` in the group's entry under `CycleGroups`).
+
 ### Minimize All Clients with Hotkey Setup
 
 In a similar pattern to the per client Hotkey Setup, It is possible to set a key combinations to Minimize all the Eve Windows. EVE-O Preview doesn't provide any GUI to set the these hotkeys. It should be done via editing the configuration file directly. Don't forget to make a backup copy of the file before editing it.
