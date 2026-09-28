@@ -607,9 +607,12 @@ namespace EveOPreview.Services
 	// window EVE-O activated. Seen in live play (r025): the prewarm restored the main group's next client, and a
 	// millisecond later the other group's key switched to a client on another monitor; Windows gave the foreground to the
 	// restored client instead, and the key's own activation and press made that a switch. So an activation EVE-O started
-	// for another window (since the arming) doesn't make it one, and neither does input seen up to ACTIVATION_MS after
-	// such an activation (the key that started it): a steal, handed back to the window EVE-O activated. An activation for
-	// the client itself, or one EVE-O can't attribute (all clients shown), is still a switch, as is input seen later.
+	// for another window (since the arming) doesn't make it one, and neither does the input that started it: a button, Alt
+	// or Windows key pressed no later than PRESS_MARGIN_MS after that activation (the key's own modifier, the thumbnail
+	// click) and seen down no later than ACTIVATION_MS after it. A steal, handed back to the window EVE-O activated while
+	// EVE-O still has that window in front or is switching to it (a later switch to another client, such as a click EVE-O
+	// followed, supersedes it). An activation for the client itself, or one EVE-O can't attribute (all clients shown), is
+	// still a switch, as is a press later than that margin (a click on the client, Alt+Tab), whenever it comes.
 	sealed class PrewarmStealGuard
 	{
 		public const int WINDOW_MS = 1000;
@@ -618,6 +621,14 @@ namespace EveOPreview.Services
 		// An activation EVE-O started for another window explains a steal seen up to this long after it, and the input
 		// seen meanwhile (a busy client takes its activation only when it next reads its queue)
 		public const int ACTIVATION_MS = 500;
+		// The input of such an activation was pressed before it (the cycle key's or hotkey's modifier), or at about the same
+		// time (the thumbnail click, whose activation comes at the button's press). Its press may be seen a little after
+		// the activation: the poller that sees it (MouseReleaseGate) looks every 1 ms, but on a busy PC its thread can be
+		// scheduled some ms late, while the UI thread already runs the activation. A press that soon after the key is no
+		// reaction to anything the key changed on screen (the restored client shows only once the client in front is
+		// minimized, 20 ms after the switch at the earliest, and a visual reaction takes 150 ms or more). The same size as
+		// INPUT_MARGIN_MS, which allows for the same kind of timing on the looks
+		public const int PRESS_MARGIN_MS = 50;
 		// A hand-back that hasn't moved the foreground away by then counts as not taken
 		public const int HANDBACK_WAIT_MS = 500;
 
@@ -645,8 +656,8 @@ namespace EveOPreview.Services
 			public DateTime? RestoredSeenAt;
 			// The foreground before it moved to the client (IntPtr.Zero: none)
 			public IntPtr Before;
-			// A steal that came with an activation EVE-O started for another window: that window, to hand the foreground
-			// back to (IntPtr.Zero: none; back to the client in front)
+			// A steal that came with an activation EVE-O started for another window, which EVE-O still has in front or is
+			// switching to: that window, to hand the foreground back to (IntPtr.Zero: none; back to the client in front)
 			public IntPtr ActivatedFor;
 		}
 
@@ -663,10 +674,14 @@ namespace EveOPreview.Services
 			public DateTime? StolenAt;
 			public bool HandedBack;
 
-			// Input seen at lastInput is taken for the key of an activation for another window
-			public bool InputForOther(DateTime lastInput)
+			// Input last seen down at lastDown, last pressed at lastPress, is taken for the key or click of an activation
+			// for another window: pressed no later than PRESS_MARGIN_MS after it, and not seen down later than ACTIVATION_MS
+			// after it. A later press (a click on this client, Alt+Tab to it) is the user's own
+			public bool InputForOther(DateTime lastDown, DateTime lastPress)
 			{
-				return this.OtherActivationAt.HasValue && (lastInput <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS));
+				return this.OtherActivationAt.HasValue
+					&& (lastPress <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS))
+					&& (lastDown <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS));
 			}
 		}
 
@@ -800,8 +815,10 @@ namespace EveOPreview.Services
 		}
 
 		// What the foreground on this window is. active: the client EVE-O has in front; lastInput: when a mouse button, Alt
-		// or Windows key was last seen down (null: never)
-		public Judgement Judge(IntPtr foreground, IntPtr active, DateTime? lastInput, DateTime now)
+		// or Windows key was last seen down (null: never); lastPress: when one of them last went down (null: taken as
+		// lastInput, the latest it can be); switching: the client of a switch EVE-O started and hasn't carried out yet (the
+		// thumbnail path activates on a pool thread first; IntPtr.Zero: none)
+		public Judgement Judge(IntPtr foreground, IntPtr active, DateTime? lastInput, DateTime now, DateTime? lastPress = null, IntPtr switching = default(IntPtr))
 		{
 			this.Track(foreground, now);
 			var judgement = new Judgement { Verdict = Verdict.None, Before = this._before };
@@ -823,7 +840,7 @@ namespace EveOPreview.Services
 			if (arming.StolenAt.HasValue)
 			{
 				// Handled already. The user's input or an activation EVE-O started for it since makes it theirs: a switch
-				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastInput.Value)))
+				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
 				{
 					this._armed.Remove(foreground);
 					judgement.Verdict = Verdict.Switch;
@@ -836,7 +853,7 @@ namespace EveOPreview.Services
 			}
 
 			if (arming.Activated
-				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._changeFrom) && !arming.InputForOther(lastInput.Value)))
+				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._changeFrom) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
@@ -844,8 +861,10 @@ namespace EveOPreview.Services
 			}
 
 			// With an activation EVE-O started for another window shortly before the change (or after it), the foreground
-			// goes back to that window
-			if (arming.OtherActivationAt.HasValue && (arming.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS) >= this._changeFrom))
+			// goes back to that window, while EVE-O still has it in front or is switching to it. After a later switch to
+			// another client (a click EVE-O followed, Alt+Tab) it goes back to the client in front, as for any steal
+			if (arming.OtherActivationAt.HasValue && (arming.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS) >= this._changeFrom)
+				&& ((arming.OtherActivationFor == active) || (arming.OtherActivationFor == switching)))
 			{
 				judgement.ActivatedFor = arming.OtherActivationFor;
 			}
@@ -925,9 +944,11 @@ namespace EveOPreview.Services
 	// - a client other than the minimized one in the foreground (Windows handed it over): followed at once, as any switch
 	//   EVE-O didn't start (Follow)
 	// - EVE-O's own window still in the foreground: the client that was next down under the client in front, if still
-	//   up, gets it through the switch's own activation, as Windows would have given it (HandOver)
-	// - another application's window in the foreground, the minimized client back in front, a switch, or WAIT_MS over:
-	//   nothing more (Done)
+	//   up and one EVE-O keeps up (see TargetRejected), gets it through the switch's own activation, as Windows would have
+	//   given it (HandOver)
+	// - another application's window in the foreground, the minimized client back in front, a switch or an activation
+	//   EVE-O started (the user's later key or click wins), or WAIT_MS over whatever the foreground: nothing more (Done,
+	//   with Why for the log)
 	// - no foreground window (a handover going on): the next look (Wait)
 	sealed class PrewarmFrontHandover
 	{
@@ -940,23 +961,60 @@ namespace EveOPreview.Services
 		private bool _pending;
 		private IntPtr _minimized;
 		private DateTime _at;
+		private string _noTarget;
 
-		// The client that was next down under the client in front (IntPtr.Zero: none, or not a client)
+		// The client that was next down under the client in front (IntPtr.Zero: none, or not one to hand over to)
 		public IntPtr Target { get; private set; }
+
+		// After Done: why nothing more was done, one token for the log (no_client_next or why the client next down was
+		// not taken, other_application, restored, timed_out)
+		public string Why { get; private set; }
 
 		public bool Pending => this._pending;
 
-		// The client in front was minimized by the Ctrl+click; target: the client next down under it, if any
-		public void Minimized(IntPtr minimized, IntPtr target, DateTime now)
+		// May the client next down under the client in front get the foreground after that minimize? null if it may, or why
+		// not, one token for the log. Never one of the prewarm's clients (prewarmed, in its grace period, or a minimize of it
+		// pending) or the client just left (its lazy minimize pending): EVE-O is about to minimize those. With Minimize
+		// inactive clients on, every other client up that isn't a priority client is one EVE-O minimizes too (such as one the
+		// refresh-minimized hotkey brought up), so only a priority client
+		public static string TargetRejected(bool minimizeInactive, bool isPriority, bool keptByPrewarm, bool reminimizePending, bool lazyMinimizePending)
+		{
+			if (keptByPrewarm || reminimizePending)
+			{
+				return "next_prewarm";
+			}
+			if (lazyMinimizePending)
+			{
+				return "next_minimizing";
+			}
+			if (minimizeInactive && !isPriority)
+			{
+				return "next_not_priority";
+			}
+			return null;
+		}
+
+		// The client in front was minimized by the Ctrl+click; target: the client next down under it to hand over to, if
+		// any; noTarget: without one, why (for Why; null: no client next down)
+		public void Minimized(IntPtr minimized, IntPtr target, DateTime now, string noTarget = null)
 		{
 			this._pending = true;
 			this._minimized = minimized;
 			this.Target = target;
+			this._noTarget = noTarget;
 			this._at = now;
+			this.Why = null;
 		}
 
 		// A switch (EVE-O's or the user's): nothing more to do
 		public void Switched()
+		{
+			this._pending = false;
+		}
+
+		// EVE-O started an activation (a key, a thumbnail, a client's own hotkey): that later action wins, before its switch
+		// is carried out (the thumbnail path activates on a pool thread first)
+		public void Activated()
 		{
 			this._pending = false;
 		}
@@ -979,25 +1037,40 @@ namespace EveOPreview.Services
 				return Step.Nothing;
 			}
 
+			if ((now - this._at).TotalMilliseconds >= PrewarmFrontHandover.WAIT_MS)
+			{
+				// Over, whatever the foreground is now (a look can come late: a steal handled first, EVE-O stopped a while)
+				return this.Done("timed_out");
+			}
+
 			switch (foreground)
 			{
 				case Foreground.Client:
-					this._pending = false;
-					return (foregroundHandle == this._minimized) ? Step.Done : Step.Follow;
-				case Foreground.Own:
-					this._pending = false;
-					return (this.Target != IntPtr.Zero) ? Step.HandOver : Step.Done;
-				case Foreground.Other:
-					this._pending = false;
-					return Step.Done;
-				default:
-					if ((now - this._at).TotalMilliseconds >= PrewarmFrontHandover.WAIT_MS)
+					if (foregroundHandle == this._minimized)
 					{
-						this._pending = false;
-						return Step.Done;
+						return this.Done("restored");
 					}
+					this._pending = false;
+					return Step.Follow;
+				case Foreground.Own:
+					if (this.Target == IntPtr.Zero)
+					{
+						return this.Done(this._noTarget ?? "no_client_next");
+					}
+					this._pending = false;
+					return Step.HandOver;
+				case Foreground.Other:
+					return this.Done("other_application");
+				default:
 					return Step.Wait;
 			}
+		}
+
+		private Step Done(string why)
+		{
+			this._pending = false;
+			this.Why = why;
+			return Step.Done;
 		}
 	}
 
