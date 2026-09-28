@@ -593,23 +593,31 @@ namespace EveOPreview.Services
 	}
 
 	// The foreground on a client the prewarm restored (or, after Minimize all, one of the prewarm's clients) without a
-	// switch to it: a steal, not a switch.
-	// Seen on the lab PC (r015, local-021): a client that carried out a minimize while a switch's activation was pending
-	// was activated by Windows during that minimize and never deactivated after it: minimized, it stayed its thread's
-	// active window. The prewarm's restore of such a client (SW_SHOWNOACTIVATE) brought its thread to the foreground: the
-	// client in front was deactivated, GetForegroundWindow returned the restored client, which itself got no WM_ACTIVATE.
-	// EVE-O took that as a switch and minimized the client in front. The prewarm doesn't restore such a client
-	// (WindowManager.IsActiveInOwnThread); this guard is for any steal that happens anyway.
+	// switch to it: a steal, not a switch. Seen on the lab PC (r015, local-021): a client that carried out a minimize
+	// while a switch's activation was pending was activated by Windows during that minimize and never deactivated after
+	// it: minimized, it stayed its thread's active window. The prewarm's restore of such a client (SW_SHOWNOACTIVATE)
+	// brought its thread to the foreground: the client in front was deactivated, GetForegroundWindow returned the restored
+	// client, which itself got no WM_ACTIVATE. EVE-O took that as a switch and minimized the client in front. The prewarm
+	// doesn't restore such a client (WindowManager.IsActiveInOwnThread); this guard is for any steal that happens anyway.
 	// Rule: within WINDOW_MS after the restore was seen carried out (15 s at most while it isn't), the foreground moves to
 	// the client, and since it was armed EVE-O started no activation (a cycle key, a thumbnail, a client's own hotkey),
 	// and no mouse button, Alt or Windows key was seen down from the last look before the change (less INPUT_MARGIN_MS)
 	// on: a steal. A user's click on a partly visible client, Alt+Tab or the taskbar all need one of those, so they stay
-	// switches. After Minimize all the prewarm's clients stay armed until the next switch.
+	// switches. After Minimize all the prewarm's clients stay armed until the next switch. An activation counts for the
+	// window EVE-O activated. Seen in live play (r025): the prewarm restored the main group's next client, and a
+	// millisecond later the other group's key switched to a client on another monitor; Windows gave the foreground to the
+	// restored client instead, and the key's own activation and press made that a switch. So an activation EVE-O started
+	// for another window (since the arming) doesn't make it one, and neither does input seen up to ACTIVATION_MS after
+	// such an activation (the key that started it): a steal, handed back to the window EVE-O activated. An activation for
+	// the client itself, or one EVE-O can't attribute (all clients shown), is still a switch, as is input seen later.
 	sealed class PrewarmStealGuard
 	{
 		public const int WINDOW_MS = 1000;
 		public const int TIMEOUT_MS = PrewarmTransitionHold.TIMEOUT_MS;
 		public const int INPUT_MARGIN_MS = 50;
+		// An activation EVE-O started for another window explains a steal seen up to this long after it, and the input
+		// seen meanwhile (a busy client takes its activation only when it next reads its queue)
+		public const int ACTIVATION_MS = 500;
 		// A hand-back that hasn't moved the foreground away by then counts as not taken
 		public const int HANDBACK_WAIT_MS = 500;
 
@@ -637,6 +645,9 @@ namespace EveOPreview.Services
 			public DateTime? RestoredSeenAt;
 			// The foreground before it moved to the client (IntPtr.Zero: none)
 			public IntPtr Before;
+			// A steal that came with an activation EVE-O started for another window: that window, to hand the foreground
+			// back to (IntPtr.Zero: none; back to the client in front)
+			public IntPtr ActivatedFor;
 		}
 
 		private sealed class Arming
@@ -644,13 +655,22 @@ namespace EveOPreview.Services
 			public Kind Kind;
 			public DateTime ArmedAt;
 			public DateTime? RestoredSeenAt;
-			public int Activations;
+			// Since the arming: an activation of this client, or one not attributed to a window
+			public bool Activated;
+			// Since the arming: the last activation EVE-O started for another window, and when
+			public IntPtr OtherActivationFor;
+			public DateTime? OtherActivationAt;
 			public DateTime? StolenAt;
 			public bool HandedBack;
+
+			// Input seen at lastInput is taken for the key of an activation for another window
+			public bool InputForOther(DateTime lastInput)
+			{
+				return this.OtherActivationAt.HasValue && (lastInput <= this.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS));
+			}
 		}
 
 		private readonly Dictionary<IntPtr, Arming> _armed = new Dictionary<IntPtr, Arming>();
-		private int _activations;
 		// The foreground at the last look, the one before it, and the last look at which the foreground was not the current one
 		private IntPtr _foreground;
 		private IntPtr _before;
@@ -664,16 +684,33 @@ namespace EveOPreview.Services
 			return this._armed.ContainsKey(handle);
 		}
 
-		// EVE-O started an activation of a client (a key, a thumbnail, a client's own hotkey)
+		// EVE-O started an activation of clients it can't name one by one (all clients shown)
 		public void Activated()
 		{
-			this._activations++;
+			this.Activated(IntPtr.Zero, DateTime.MinValue);
+		}
+
+		// EVE-O started an activation of this client (a key, a thumbnail, a client's own hotkey)
+		public void Activated(IntPtr handle, DateTime now)
+		{
+			foreach (var entry in this._armed)
+			{
+				if ((handle == IntPtr.Zero) || (handle == entry.Key))
+				{
+					entry.Value.Activated = true;
+				}
+				else
+				{
+					entry.Value.OtherActivationFor = handle;
+					entry.Value.OtherActivationAt = now;
+				}
+			}
 		}
 
 		// The prewarm posted a restore of this client
 		public void ArmRestore(IntPtr handle, DateTime now)
 		{
-			this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now, Activations = this._activations };
+			this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now };
 		}
 
 		// Minimize all: the prewarm's clients, until the next switch
@@ -681,7 +718,7 @@ namespace EveOPreview.Services
 		{
 			foreach (IntPtr handle in handles.Where(h => h != IntPtr.Zero))
 			{
-				this._armed[handle] = new Arming { Kind = Kind.MinimizeAll, ArmedAt = now, Activations = this._activations };
+				this._armed[handle] = new Arming { Kind = Kind.MinimizeAll, ArmedAt = now };
 			}
 		}
 
@@ -785,8 +822,8 @@ namespace EveOPreview.Services
 
 			if (arming.StolenAt.HasValue)
 			{
-				// Handled already. The user's input or an activation EVE-O started since makes it theirs: a switch
-				if ((this._activations != arming.Activations) || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value)))
+				// Handled already. The user's input or an activation EVE-O started for it since makes it theirs: a switch
+				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastInput.Value)))
 				{
 					this._armed.Remove(foreground);
 					judgement.Verdict = Verdict.Switch;
@@ -798,14 +835,20 @@ namespace EveOPreview.Services
 				return judgement;
 			}
 
-			if ((this._activations != arming.Activations)
-				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._changeFrom)))
+			if (arming.Activated
+				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._changeFrom) && !arming.InputForOther(lastInput.Value)))
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
 				return judgement;
 			}
 
+			// With an activation EVE-O started for another window shortly before the change (or after it), the foreground
+			// goes back to that window
+			if (arming.OtherActivationAt.HasValue && (arming.OtherActivationAt.Value.AddMilliseconds(PrewarmStealGuard.ACTIVATION_MS) >= this._changeFrom))
+			{
+				judgement.ActivatedFor = arming.OtherActivationFor;
+			}
 			arming.StolenAt = now;
 			judgement.Verdict = Verdict.Steal;
 			return judgement;

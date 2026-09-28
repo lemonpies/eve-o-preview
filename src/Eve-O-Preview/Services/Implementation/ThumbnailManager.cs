@@ -279,7 +279,7 @@ namespace EveOPreview.Services
 
 			this.GetActiveClient()?.ClearBorder();
 			this._prewarmFrontMinimize.Activated();
-			this._prewarmSteal.Activated();
+			this._prewarmSteal.Activated(newClient.Key, DateTime.UtcNow);
 			this.NotePrewarmSwitchStart(newClient.Key, "key");
 
 #if !LINUX
@@ -2406,6 +2406,9 @@ private async void UpdateThumbnailsList()
         //   under it, still restored ahead. Windows may refuse that (foreground lock, LastForegroundRefused): then EVE-O
         //   follows Windows (AcceptPrewarmSteal), so the keys go on from the window that has the keyboard, but the client
         //   that was in front is not minimized
+        // - the same with an activation EVE-O started for another client (judgement.ActivatedFor: another group's key, a
+        //   thumbnail, a client's own hotkey): back to that client while it is up, whichever client had the foreground
+        //   before
         // - anything else (the client in front minimized, or the foreground on another application before): not handled
         //   here; as a switch EVE-O didn't start, as before
         private bool HandlePrewarmSteal(IntPtr stolen, PrewarmStealGuard.Judgement judgement, DateTime now)
@@ -2427,9 +2430,11 @@ private async void UpdateThumbnailsList()
                 return true;
             }
 
-            IntPtr front = this._activeClient.Handle;
+            bool activated = (judgement.ActivatedFor != IntPtr.Zero) && this._thumbnailViews.ContainsKey(judgement.ActivatedFor);
+            IntPtr front = activated ? judgement.ActivatedFor : this._activeClient.Handle;
             if ((front == IntPtr.Zero) || (front == stolen) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView)
-                || this._windowManager.IsWindowMinimized(front) || ((judgement.Before != front) && (judgement.Before != IntPtr.Zero)))
+                || this._windowManager.IsWindowMinimized(front)
+                || ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && this._thumbnailViews.ContainsKey(judgement.Before))))
             {
                 this._prewarmSteal.Disarm(stolen);
                 return false;
@@ -2829,7 +2834,7 @@ private async void UpdateThumbnailsList()
 
 			this.CancelWaitingCycle(view.Title);
 			this._prewarmFrontMinimize.Activated();
-			this._prewarmSteal.Activated();
+			this._prewarmSteal.Activated(view.Id, DateTime.UtcNow);
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
 			// client of a cycle key (see UncoverAtKey)
