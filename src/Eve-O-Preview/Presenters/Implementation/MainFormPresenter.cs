@@ -471,7 +471,7 @@ namespace EveOPreview.Presenters
 
             this._configuration.SetClientHotkey(title, hotkey);
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
         }
 
         // Ids of the cycle-group / minimize-all hotkey boxes on the Hotkeys tab.
@@ -545,7 +545,7 @@ namespace EveOPreview.Presenters
             this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
             this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
             this.PushCycleGroupsToView();
         }
 
@@ -564,7 +564,7 @@ namespace EveOPreview.Presenters
             }
 
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
             this.PushCycleGroupsToView();
         }
 
@@ -609,7 +609,7 @@ namespace EveOPreview.Presenters
             }
 
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
         }
 
         private async void RenumberCycleGroupMembership(int index, List<string> members)
@@ -637,7 +637,7 @@ namespace EveOPreview.Presenters
 
 			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 
 		private async void SaveCycleGroupMembership(int index, string clientTitle, bool isMember)
@@ -668,7 +668,7 @@ namespace EveOPreview.Presenters
             }
 
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
         }
 
 		private async void SaveMinimizeAllHotkey(Keys hotkey)
@@ -683,7 +683,7 @@ namespace EveOPreview.Presenters
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveRefreshAllHotkey(Keys hotkey)
 		{
@@ -697,7 +697,7 @@ namespace EveOPreview.Presenters
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveToggleHideAllPreviewsHotkey(Keys hotkey)
 		{
@@ -711,7 +711,7 @@ namespace EveOPreview.Presenters
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveToggleHotkeysHotkey(Keys hotkey)
 		{
@@ -725,14 +725,14 @@ namespace EveOPreview.Presenters
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveHotkeysOffSettings(bool caretDisable, bool contextualDisable)
 		{
 			this._configuration.CaretDisable = caretDisable;
 			this._configuration.ContextualDisable = contextualDisable;
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 
 		// --- Profiles ---
@@ -784,8 +784,42 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            this._configurationStorage.SetProfileHotkey(profileName, (hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey));
+            if (!this._configurationStorage.SetProfileHotkey(profileName, (hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey)))
+            {
+                // Its file is gone
+                this.RefreshProfilesView();
+                return;
+            }
+
             this.SyncProfileHotkeys();
+        }
+
+        // Tells the player which profile hotkeys a profile's own keys take after an import or Reset to Defaults: while that
+        // profile is active, those keys do its own work, and those profile hotkeys are left out (see SyncProfileHotkeys)
+        private void ShowProfileHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
+        {
+            if (configuration == null)
+            {
+                return;
+            }
+
+            List<(Keys Key, string Use)> own = MainFormPresenter.HotkeysOf(configuration).ToList();
+            List<string> taken = new List<string>();
+            foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
+            {
+                Keys hotkey = this._configuration.StringToKey(entry.Value);
+                if ((hotkey != Keys.None) && !string.Equals(entry.Key, profileName, StringComparison.OrdinalIgnoreCase) && own.Any(used => used.Key == hotkey))
+                {
+                    taken.Add(MainFormPresenter.ProfileHotkeyText("TakenItem", "{0} (switches to \"{1}\")", this._configuration.KeyToString(hotkey), entry.Key));
+                }
+            }
+
+            if (taken.Count > 0)
+            {
+                this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("TakenByProfile",
+                    "Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work.",
+                    profileName, string.Join(", ", taken)));
+            }
         }
 
         // Why a key can't be a profile's key, or null: another profile's key, or a key any profile uses itself
@@ -841,7 +875,7 @@ namespace EveOPreview.Presenters
                 yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key));
             }
 
-            foreach (CycleGroupConfiguration group in configuration.CycleGroups ?? new List<CycleGroupConfiguration>())
+            foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
             {
                 foreach (string key in group.ForwardHotkeys ?? new List<string>())
                 {
@@ -873,11 +907,22 @@ namespace EveOPreview.Presenters
             return string.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), args);
         }
 
-        // Registers one handler per profile key, from the mapping as loaded: at the start, after every load of a profile
-        // (switch, Reset to Defaults, reload of an edited file) and after every change of the mapping. It runs before the
-        // active profile's own hotkeys are registered (RefreshHotkeys), and a key the active profile uses itself is left to
-        // that profile: this way neither takes the other's key. Such a key can only come from an edit of a file, since
-        // the Profiles and Hotkeys tabs refuse it; it's logged, as is a key another application holds.
+        // Registers every hotkey anew, whenever the active profile's own keys may have changed (an edit in the Hotkeys tab,
+        // a profile switch, Reset to Defaults, a reload of the edited file), in an order where neither kind finds its key
+        // taken by the other: the profile hotkeys are let go, the active profile's own are registered (ThumbnailManager),
+        // then the profile hotkeys again, leaving out the keys the active profile uses. A key freed is picked up at once.
+        private async System.Threading.Tasks.Task RefreshAllHotkeys()
+        {
+            this.UnregisterProfileHotkeys();
+            await this._mediator.Send(new RefreshHotkeys());
+            this.SyncProfileHotkeys();
+        }
+
+        // Registers one handler per profile key, from the mapping as loaded. On its own when only the mapping changed, and
+        // at the start before StartService registers the active profile's own; otherwise through RefreshAllHotkeys. A key
+        // the active profile uses itself is left to that profile. The Profiles and Hotkeys tabs refuse such a key, so it
+        // comes from a hand edit, an import or Reset to Defaults (the last two say so); it's logged, as is a key another
+        // application holds.
         private void SyncProfileHotkeys()
         {
             this.UnregisterProfileHotkeys();
@@ -971,10 +1016,11 @@ namespace EveOPreview.Presenters
         // Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved
         // at once, so what's left is what EVE-O tracks by itself (the clients' window positions with layout tracking on, a
         // thumbnail just dragged), which it would save at its next save or at exit anyway. Discarding it would lose it,
-        // and a question about it would ask about something the player didn't edit. Nothing is written when nothing changed
+        // and a question about it would ask about something the player didn't edit. Nothing is written when nothing changed,
+        // or over an edit of the file that isn't applied (still waiting for quiet, or unreadable): the edit wins
         private bool SaveAndSwitchProfile(string name)
         {
-            if (this._configurationStorage.IsDirty())
+            if (this._configurationStorage.IsDirty() && !this._configurationStorage.HasUnappliedEdit())
             {
                 this._configurationStorage.Save();
             }
@@ -1033,6 +1079,7 @@ namespace EveOPreview.Presenters
             this._configurationStorage.ResetActiveProfileToDefaults();
             await this.ApplyConfigurationToUi();
             this.RefreshProfilesView();
+            this.ShowProfileHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
         }
 
         private void ChangeTheme(bool dark)
@@ -1069,6 +1116,8 @@ namespace EveOPreview.Presenters
                 this.SyncProfileHotkeys();
                 this.RefreshProfilesView();
                 this.View.ShowMessage("Imported as profile \"" + name + "\". Select it in the list and click Activate to use it.");
+                this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
+                    .Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
             }
             else
             {
@@ -1086,7 +1135,7 @@ namespace EveOPreview.Presenters
         // Like ApplyConfigurationToUi, without loading the file again (the storage has applied it) and without moving,
         // restoring or activating the clients (ThumbnailApplyAllClientsLayouts): the user is editing a file, not
         // switching profiles. The thumbnails get the configured size only when the edit changed it, as after an edit of
-        // the size in the window. Hotkeys and the priority boost are refreshed by ThumbnailManager's own reaction.
+        // the size in the window. The priority boost is refreshed by ThumbnailManager's own reaction.
         private async void ApplyReloadedConfigurationToUi()
         {
             bool sizeChanged = this.View.ThumbnailSize != this._configuration.ThumbnailSize;
@@ -1099,10 +1148,9 @@ namespace EveOPreview.Presenters
             await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
             await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 
-            // The edit may have given the active profile a profile hotkey's key. ThumbnailManager registers the profile's
-            // own hotkeys on the reload too, maybe before this ran and while that key was still a profile hotkey: once more
-            this.SyncProfileHotkeys();
-            await this._mediator.Send(new RefreshHotkeys());
+            // The edit may have given the active profile a profile hotkey's key, or freed one. ThumbnailManager registers
+            // the profile's own hotkeys on the reload too, after this (it subscribed later), which changes nothing then
+            await this.RefreshAllHotkeys();
         }
 
         // Re-applies the whole live configuration to the UI after a profile switch.
@@ -1114,8 +1162,7 @@ namespace EveOPreview.Presenters
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
             await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			await this._mediator.Publish(new ThumbnailApplyAllClientsLayouts());
-			this.SyncProfileHotkeys();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 
 		private async void UpdateThumbnailState(String title)

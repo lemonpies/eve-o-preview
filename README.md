@@ -312,10 +312,10 @@ A profile can have a hotkey that switches to it while you play, without opening 
 
 * **One key, one use, in every profile.** A profile hotkey works whichever profile is active. So the Profiles tab refuses a key that switches to another profile, or that any profile uses for a client, a cycle group or one of the Hotkeys tab's keys; and the Hotkeys tab refuses a key that switches to a profile.
 * **No dialogs while you play.** The hotkey of the profile already active does nothing. A switch that fails is told by a notice from the tray icon.
-* **Switching saves first,** by hotkey or in the Profiles tab, without asking. Every edit in the window is saved at once, so what's left to save is what EVE-O tracks by itself, such as the clients' window positions with _Track client locations_ on.
+* **Switching saves first,** by hotkey or in the Profiles tab, without asking. Every edit in the window is saved at once, so what's left to save is what EVE-O tracks by itself, such as the clients' window positions with _Track client locations_ on. An edit of the profile file that EVE-O hasn't applied yet (or can't read) is never saved over.
 * **The same rules as the other hotkeys:** profile hotkeys are held back when the others are: while the toggle hotkey has turned hotkeys off, and, with those settings on, while you type in a text box outside EVE or while no EVE client or EVE-O is in front (see _Turning hotkeys off_).
 * **Where they are kept:** one file for all profiles, `Profiles\EVE-O-Preview.profile-hotkeys`, since a switch swaps the profile files. It's written only when a profile hotkey is set or cleared, or a profile that has one is deleted, so nothing changes for players who set none. A new or imported profile starts without a hotkey.
-* **A key that can't be registered** is left out and logged in `EVE-O-Preview-hotkeys.csv` as `not registered`, with the reason: another application holds it, or the active profile uses it itself (after a hand edit of a profile file).
+* **A key that can't be registered** is left out and logged in `EVE-O-Preview-hotkeys.csv` as `not registered`, with the reason: another application holds it, or the active profile uses it itself. The tabs refuse such a key, so that comes from a hand edit of a profile file, an import or _Reset to Defaults_; the last two tell you which profile hotkeys the profile takes.
 
 ### Per Client Border Color
 Have you ever wanted your main client to show up in a different color so that it more easily catches your eye? Or maybe your Logi to stand out?

@@ -28,6 +28,8 @@ namespace EveOPreview.Configuration.Implementation
         private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
         private readonly ProfileHotkeyMap _profileHotkeys = new ProfileHotkeyMap();
+        // The mapping's file couldn't be read: a copy is kept before it's written over
+        private bool _profileHotkeysUnreadable;
         private readonly object _ioSyncRoot = new object();
 
         private FileSystemWatcher _watcher;
@@ -82,7 +84,7 @@ namespace EveOPreview.Configuration.Implementation
 
             this.WriteActiveProfilePointer(this._activeProfileName);
             this.StartWatching(activePath);
-            this._profileHotkeys.Load(this.GetProfileHotkeysPath());
+            this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
         }
 
         public bool IsDirty()
@@ -110,6 +112,32 @@ namespace EveOPreview.Configuration.Implementation
                 catch (IOException)
                 {
                     // Ignore error if for some reason the updated config cannot be written down.
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // A read-only file, the same
+                }
+            }
+        }
+
+        // True when the active profile's file was changed outside EVE-O and the change isn't applied: the reload still
+        // waits for quiet, or the file can't be read as a profile. A save now would write over that edit
+        public bool HasUnappliedEdit()
+        {
+            string filename = this.GetProfilePath(this._activeProfileName);
+            lock (_ioSyncRoot)
+            {
+                try
+                {
+                    return File.Exists(filename) && (ComputeHash(File.ReadAllText(filename)) != _lastWrittenHash);
+                }
+                catch (IOException)
+                {
+                    return true; // still being written
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return true;
                 }
             }
         }
@@ -372,11 +400,12 @@ namespace EveOPreview.Configuration.Implementation
         #endregion
 
         #region Profile hotkeys
-        // Profile name -> key text, for the profiles that exist
+        // Profile name -> key text, for the profiles that exist, named as their files are
         public IReadOnlyDictionary<string, string> GetProfileHotkeys()
         {
-            return this._profileHotkeys.Hotkeys
-                .Where(entry => File.Exists(this.GetProfilePath(entry.Key)))
+            return this.GetProfileNames()
+                .Select(name => new KeyValuePair<string, string>(name, this._profileHotkeys.Get(name)))
+                .Where(entry => entry.Value != null)
                 .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
         }
 
@@ -405,9 +434,16 @@ namespace EveOPreview.Configuration.Implementation
         private void SaveProfileHotkeys()
         {
             this._profileHotkeys.RemoveMissing(name => File.Exists(this.GetProfilePath(name)));
+            string path = this.GetProfileHotkeysPath();
             try
             {
-                this._profileHotkeys.Save(this.GetProfileHotkeysPath());
+                if (this._profileHotkeysUnreadable)
+                {
+                    File.Copy(path, path + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
+                    this._profileHotkeysUnreadable = false;
+                }
+
+                this._profileHotkeys.Save(path);
             }
             catch (IOException)
             {

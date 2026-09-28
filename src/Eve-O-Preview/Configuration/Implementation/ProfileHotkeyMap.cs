@@ -89,11 +89,14 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Writes the mapping, sorted by profile name. Throws as File.WriteAllText does
+		// Writes the mapping, sorted by profile name, to a temporary file first, so a write cut short leaves the old file
+		// whole. Throws as File.WriteAllText and File.Move do
 		public void Save(string path)
 		{
 			SortedDictionary<string, string> sorted = new SortedDictionary<string, string>(this._hotkeys, StringComparer.OrdinalIgnoreCase);
-			File.WriteAllText(path, JsonConvert.SerializeObject(sorted, Formatting.Indented));
+			string temporary = path + ".tmp";
+			File.WriteAllText(temporary, JsonConvert.SerializeObject(sorted, Formatting.Indented));
+			File.Move(temporary, path, true);
 		}
 	}
 }
