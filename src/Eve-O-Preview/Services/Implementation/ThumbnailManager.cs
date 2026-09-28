@@ -53,6 +53,9 @@ namespace EveOPreview.Services
         // Clients whose layout a profile switch couldn't apply without activating them (ApplyAllClientLayouts): tracking
         // doesn't record them until their window matches the layout, or the layout is applied when EVE-O has one in front
         private readonly HashSet<string> _layoutsPending = new HashSet<string>(StringComparer.Ordinal);
+        // How often a pending layout was shown on the client in front (ShowPlaced); given up after LAYOUT_SHOW_TRIES
+        private readonly Dictionary<string, int> _layoutShowTries = new Dictionary<string, int>(StringComparer.Ordinal);
+        private const int LAYOUT_SHOW_TRIES = 2;
         private IntPtr _externalApplication;
 
         private readonly object _locationChangeNotificationSyncRoot;
@@ -1819,6 +1822,7 @@ private async void UpdateThumbnailsList()
 		public void ApplyAllClientLayouts()
 		{
 			this._layoutsPending.Clear();
+			this._layoutShowTries.Clear();
 
 			// The new profile's highlight width and style on the client in front (a refresh only sets them when it changes)
 			this.GetActiveClient()?.SetHighlight(true);
@@ -1918,25 +1922,45 @@ private async void UpdateThumbnailsList()
                     continue;
                 }
 
-                // A layout a profile switch left pending is not recorded over. It is applied once EVE-O has the client in
-                // front and up (activating it again changes nothing then), or dropped when the window matches it
+                // A layout a profile switch left pending is not recorded over. It is dropped (and the window recorded as
+                // usual) once the window matches it, or when there is no layout left to keep. Until then:
+                // - minimized and not in front: its place for the next restore is set (SetRestoredPlacement), with no
+                //   activation, and it is dropped
+                // - minimized and in front: its restore may still be in flight; it waits
+                // - up and in front: the layout is shown on it (ShowPlaced, posted after the restores queued for it;
+                //   activating it again changes nothing then), at most LAYOUT_SHOW_TRIES times, then given up
+                // - up and not in front: it waits
                 if (this._layoutsPending.Contains(view.Title))
                 {
                     ClientLayout pending = this._configuration.GetClientLayout(view.Title);
-                    if ((pending == null) || this._windowManager.IsWindowMinimized(view.Id))
+                    bool minimized = this._windowManager.IsWindowMinimized(view.Id);
+                    bool inFront = view.Id == this._activeClient.Handle;
+                    if ((pending != null) && minimized && !inFront)
                     {
+                        this._windowManager.SetRestoredPlacement(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
+                        this._layoutsPending.Remove(view.Title);
                         continue;
                     }
-                    if (!this.MatchesLayout(view.Id, pending))
+                    if ((pending != null) && (minimized || !this.MatchesLayout(view.Id, pending)))
                     {
-                        if (view.Id == this._activeClient.Handle)
+                        if (!minimized && inFront)
                         {
-                            this._windowManager.ShowPlaced(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
-                            this._layoutsPending.Remove(view.Title);
+                            this._layoutShowTries.TryGetValue(view.Title, out int tries);
+                            if (tries < ThumbnailManager.LAYOUT_SHOW_TRIES)
+                            {
+                                this._windowManager.ShowPlaced(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
+                                this._layoutShowTries[view.Title] = tries + 1;
+                                continue;
+                            }
+                            // Given up (EVE may keep the window from that size): recorded as it is from now on
                         }
-                        continue;
+                        else
+                        {
+                            continue;
+                        }
                     }
                     this._layoutsPending.Remove(view.Title);
+                    this._layoutShowTries.Remove(view.Title);
                 }
 
                 (int Left, int Top, int Right, int Bottom) position = this._windowManager.GetWindowPosition(view.Id);

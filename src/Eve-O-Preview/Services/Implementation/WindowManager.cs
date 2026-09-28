@@ -431,6 +431,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		private const int WPF_RESTORETOMAXIMIZED = 0x0002;
+		private const int WPF_ASYNCWINDOWPLACEMENT = 0x0004;
 
 		// Where a minimized window comes back when it's restored, without restoring or activating it: its placement's
 		// rcNormalPosition and restore-to-maximized flag, with SW_SHOWMINNOACTIVE, so it stays minimized and inactive.
@@ -450,8 +451,10 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.SetWindowPlacement(handle, ref placement);
 		}
 
-		// A window that is up, shown at a place, maximized there or normal: SW_SHOWMAXIMIZED or SW_SHOWNORMAL, which activate
-		// it. Only for the client EVE-O has in front already
+		// A window that is up, shown at a place, normal there or then maximized there (SW_SHOWNORMAL at the place first, so a
+		// window maximized on another monitor moves). These activate it: only for the client EVE-O has in front already.
+		// Posted (WPF_ASYNCWINDOWPLACEMENT), so they are carried out after any restore still queued for the window, and EVE-O
+		// never waits for a busy client
 		public void ShowPlaced(IntPtr handle, int left, int top, int width, int height, bool maximized)
 		{
 			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
@@ -462,9 +465,14 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			placement.rcNormalPosition = WindowManager.WorkspaceRect(handle, left, top, width, height);
-			placement.flags &= ~WPF_RESTORETOMAXIMIZED;
-			placement.showCmd = maximized ? WINDOWPLACEMENT.SW_SHOWMAXIMIZED : WINDOWPLACEMENT.SW_SHOWNORMAL;
+			placement.flags = (placement.flags & ~WPF_RESTORETOMAXIMIZED) | WPF_ASYNCWINDOWPLACEMENT;
+			placement.showCmd = WINDOWPLACEMENT.SW_SHOWNORMAL;
 			User32NativeMethods.SetWindowPlacement(handle, ref placement);
+			if (maximized)
+			{
+				placement.showCmd = WINDOWPLACEMENT.SW_SHOWMAXIMIZED;
+				User32NativeMethods.SetWindowPlacement(handle, ref placement);
+			}
 		}
 
 		// A place in screen coordinates as a placement's rcNormalPosition: in workspace coordinates for a window that isn't
