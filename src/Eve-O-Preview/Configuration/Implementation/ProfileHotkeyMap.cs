@@ -62,19 +62,30 @@ namespace EveOPreview.Configuration.Implementation
 			return missing.Count > 0;
 		}
 
-		// Reads the mapping. A missing or empty file gives an empty one, and so does a file that can't be read: then the
-		// result is false
+		// Reads the mapping. A missing or empty file gives an empty one. The result is false when the file can't be read:
+		// one that isn't a mapping gives an empty one; one another program holds for a moment leaves what was read before
 		public bool Load(string path)
 		{
-			this._hotkeys.Clear();
+			string json;
 			try
 			{
 				if (!File.Exists(path))
 				{
+					this._hotkeys.Clear();
 					return true;
 				}
 
-				Dictionary<string, string> read = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(path));
+				json = File.ReadAllText(path);
+			}
+			catch (IOException)
+			{
+				return false;
+			}
+
+			this._hotkeys.Clear();
+			try
+			{
+				Dictionary<string, string> read = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
 				foreach (KeyValuePair<string, string> entry in read ?? new Dictionary<string, string>())
 				{
 					this.Set(entry.Key, entry.Value);
