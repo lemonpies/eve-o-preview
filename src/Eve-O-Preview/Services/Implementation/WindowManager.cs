@@ -589,6 +589,14 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.MoveWindow(handle, left, top, width, height, true);
 		}
 
+		// A window moved and sized without activating it or changing its z-order, posted (SWP_ASYNCWINDOWPOS) like the stack
+		// moves: carried out by the window's own thread, so EVE-O never waits for a busy client
+		public void MoveWindowNoActivateAsync(IntPtr handle, int left, int top, int width, int height)
+		{
+			User32NativeMethods.SetWindowPos(handle, IntPtr.Zero, left, top, width, height,
+				User32NativeMethods.SWP_NOZORDER | User32NativeMethods.SWP_NOACTIVATE | User32NativeMethods.SWP_ASYNCWINDOWPOS);
+		}
+
 		public void MaximizeWindow(IntPtr handle)
 		{
 			User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_SHOWMAXIMIZED);

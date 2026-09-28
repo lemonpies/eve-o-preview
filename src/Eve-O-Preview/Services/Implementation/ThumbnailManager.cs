@@ -3503,6 +3503,14 @@ private async void UpdateThumbnailsList()
 				return;
 			}
 
+			// A client the prewarm restored ahead (or keeps in its grace period) may be busy with its first frame, or have
+			// its restore still in flight: pending, like the client in front below
+			if (this.IsKeptByPrewarm(view.Id))
+			{
+				this._layoutsPending.Add(view.Title);
+				return;
+			}
+
 			if (this._windowManager.IsWindowMinimized(view.Id))
 			{
 				if (view.Id == this._activeClient.Handle)
@@ -3527,7 +3535,7 @@ private async void UpdateThumbnailsList()
 			if ((position.Left != clientLayout.X) || (position.Top != clientLayout.Y)
 				|| (position.Right - position.Left != clientLayout.Width) || (position.Bottom - position.Top != clientLayout.Height))
 			{
-				this._windowManager.MoveWindow(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
+				this._windowManager.MoveWindowNoActivateAsync(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
 			}
 		}
 
@@ -3583,7 +3591,7 @@ private async void UpdateThumbnailsList()
                     bool minimized = this._windowManager.IsWindowMinimized(view.Id);
                     bool inFront = view.Id == this._activeClient.Handle;
                     bool showHere = inFront && (view.Id == this._layoutShowTarget);
-                    if ((pending != null) && minimized && !inFront)
+                    if ((pending != null) && minimized && !inFront && !this.IsKeptByPrewarm(view.Id))
                     {
                         this._windowManager.SetRestoredPlacement(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
                         this._layoutsPending.Remove(view.Title);
