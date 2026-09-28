@@ -285,8 +285,9 @@ namespace EveOPreview.Configuration.Implementation
                 {
                     rawData = File.ReadAllText(path);
                 }
-                catch (IOException)
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
                 {
+                    // Held or being replaced by an editor at this moment: no switch (the caller says so)
                     return false;
                 }
             }
@@ -475,13 +476,20 @@ namespace EveOPreview.Configuration.Implementation
             // Another file gets a timer of its own, and the old one is let go with any debounce it has pending: an edit
             // of the profile switched away from is never read from the new profile's file, nor applied to it. A load of
             // the same file keeps the timer, and so an edit that is waiting for quiet.
-            if (_debounceTimer == null || !string.Equals(filename, _watchedPath, StringComparison.OrdinalIgnoreCase))
+            bool sameFile = _debounceTimer != null && string.Equals(filename, _watchedPath, StringComparison.OrdinalIgnoreCase);
+            if (!sameFile)
             {
                 _debounceTimer?.Dispose();
                 Timer timer = null;
                 timer = new Timer(_ => OnDebouncedChange(timer, filename), null, Timeout.Infinite, Timeout.Infinite);
                 _debounceTimer = timer;
                 _watchedPath = filename;
+            }
+
+            // The same file watched already: the watcher is kept too, so no change is lost between two watchers
+            if (sameFile && _watcher != null)
+            {
+                return;
             }
 
             // Re-point the watcher (the active profile file can change when switching profiles).

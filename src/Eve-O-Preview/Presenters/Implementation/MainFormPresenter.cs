@@ -50,7 +50,7 @@ namespace EveOPreview.Presenters
             this._suppressSizeNotifications = false;
             this._exitApplication = false;
 
-            // The presenter is created on the UI thread; the file watcher's reload arrives on another one
+            // The presenter is created on the UI thread, as the storage is: the storage raises its reload there too
             this._dispatcher = Dispatcher.CurrentDispatcher;
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
@@ -1154,10 +1154,12 @@ namespace EveOPreview.Presenters
             await this.RefreshAllHotkeys();
         }
 
-        // Re-applies the whole live configuration to the UI after a profile switch.
+        // Re-applies the whole live configuration to the UI after a profile switch or a reset. The storage has applied the
+        // profile already (SwitchProfile, ResetActiveProfileToDefaults): loading the files again would read the pointer
+        // again, and one that couldn't be written would undo the switch without a word
         private async System.Threading.Tasks.Task ApplyConfigurationToUi()
         {
-            this.LoadApplicationSettings();
+            this.LoadApplicationSettings(loadFile: false);
             this.View.RefreshZoomSettings();
 			await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
