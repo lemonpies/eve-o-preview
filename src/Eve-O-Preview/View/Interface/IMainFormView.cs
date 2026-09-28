@@ -81,6 +81,7 @@ namespace EveOPreview.View
 
         // Raised when the user assigns/clears a per-client hotkey on the Hotkeys tab (issue #13).
         Action<string, Keys> ClientHotkeyChanged { get; set; }
+        void SetClientHotkey(string title, Keys hotkey);
 
         // Cycle-group master/detail (issue: unlimited named cycle groups).
         // Master list:
@@ -116,6 +117,8 @@ namespace EveOPreview.View
         Action ProfileResetRequested { get; set; }
         Action ProfileExportRequested { get; set; }
         Action ProfileImportRequested { get; set; }
+        Action<string> ProfileSelected { get; set; }
+        Action<string, Keys> ProfileHotkeyChanged { get; set; }
         string PromptExportPath();
         string PromptImportPath();
         Action<bool> ThemeChanged { get; set; }
@@ -126,9 +129,10 @@ namespace EveOPreview.View
         bool IsCurrentlyMinimized { get; }
         void RestoreWindowPlacement(Point location, bool minimized);
         void SetProfiles(IReadOnlyList<string> names, string activeName);
-        ProfileSwitchChoice PromptSaveBeforeSwitch(string currentProfile);
+        void SetProfileHotkey(string profileName, Keys hotkey);
         string PromptForProfileName();
         bool PromptResetToDefaults();
         void ShowMessage(string message);
+        void ShowNotice(string message);
     }
 }

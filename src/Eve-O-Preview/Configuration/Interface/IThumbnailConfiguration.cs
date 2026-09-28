@@ -123,6 +123,7 @@ namespace EveOPreview.Configuration
 
         Keys GetClientHotkey(string currentClient);
         void SetClientHotkey(string currentClient, Keys hotkey);
+        IReadOnlyList<KeyValuePair<string, Keys>> GetClientHotkeys();
         Keys StringToKey(string hotkey);
         string KeyToString(Keys hotkey);
         bool IsPriorityClient(string currentClient);

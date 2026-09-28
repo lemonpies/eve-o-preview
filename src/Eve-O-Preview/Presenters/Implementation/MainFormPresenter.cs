@@ -3,6 +3,7 @@ using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
 using EveOPreview.Properties;
+using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using MediatR;
 using System;
@@ -11,6 +12,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Windows.Threading;
 
 namespace EveOPreview.Presenters
 {
@@ -25,7 +27,13 @@ namespace EveOPreview.Presenters
         private readonly IThumbnailConfiguration _configuration;
         private readonly IConfigurationStorage _configurationStorage;
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
+        // The profile hotkeys registered, by profile (see SyncProfileHotkeys)
+        private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
         private bool _suppressSizeNotifications;
+        private int _viewPushDepth;
+        // The animation style the window's list was last set to (see SaveApplicationSettings)
+        private AnimationStyle _shownAnimationStyle;
+        private readonly Dispatcher _dispatcher;
 
         private bool _exitApplication;
         #endregion
@@ -42,29 +50,33 @@ namespace EveOPreview.Presenters
             this._suppressSizeNotifications = false;
             this._exitApplication = false;
 
+            // The presenter is created on the UI thread, as the storage is: the storage raises its reload there too
+            this._dispatcher = Dispatcher.CurrentDispatcher;
+            this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
+
             this.View.FormActivated = this.Activate;
             this.View.FormMinimized = this.Minimize;
             this.View.FormCloseRequested = this.Close;
-            this.View.ApplicationSettingsChanged = this.SaveApplicationSettings;
-            this.View.ThumbnailsSizeChanged = this.UpdateThumbnailsSize;
-            this.View.ThumbnailStateChanged = this.UpdateThumbnailState;
+            this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
+            this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
+            this.View.ThumbnailStateChanged = this.UserEdit<string>(this.UpdateThumbnailState);
             this.View.DocumentationLinkActivated = this.OpenDocumentationLink;
             this.View.ApplicationExitRequested = this.ExitApplication;
-            this.View.ClientHotkeyChanged = this.SaveClientHotkey;
-            this.View.CycleGroupSelected = this.SelectCycleGroup;
+            this.View.ClientHotkeyChanged = this.UserEdit<string, Keys>(this.SaveClientHotkey);
+            this.View.CycleGroupSelected = this.UserEdit<int>(this.SelectCycleGroup);
             this.View.CycleGroupAddRequested = this.AddCycleGroup;
             this.View.CycleGroupRemoveRequested = this.RemoveCycleGroup;
             this.View.CycleGroupRenameRequested = this.RenameCycleGroup;
-            this.View.CycleGroupHotkeyChanged = this.SaveCycleGroupHotkey;
-            this.View.CycleGroupMembershipChanged = this.SaveCycleGroupMembership;
-            this.View.CycleGroupMembershipRenumberRequested = this.RenumberCycleGroupMembership;
-            this.View.CycleGroupKeepPlaceChanged = this.SaveCycleGroupKeepPlace;
+            this.View.CycleGroupHotkeyChanged = this.UserEdit<int, bool, Keys>(this.SaveCycleGroupHotkey);
+            this.View.CycleGroupMembershipChanged = this.UserEdit<int, string, bool>(this.SaveCycleGroupMembership);
+            this.View.CycleGroupMembershipRenumberRequested = this.UserEdit<int, List<string>>(this.RenumberCycleGroupMembership);
+            this.View.CycleGroupKeepPlaceChanged = this.UserEdit<int, bool>(this.SaveCycleGroupKeepPlace);
             this.View.PushSelectedCycleGroupDetailRequested = this.PushSelectedCycleGroupDetail;
-			this.View.MinimizeAllHotkeyChanged = this.SaveMinimizeAllHotkey;
-			this.View.RefreshAllHotkeyChanged = this.SaveRefreshAllHotkey;
-			this.View.HideAllPreviewsHotkeyChanged = this.SaveToggleHideAllPreviewsHotkey;
-			this.View.ToggleHotkeysHotkeyChanged = this.SaveToggleHotkeysHotkey;
-			this.View.HotkeysOffSettingsChanged = this.SaveHotkeysOffSettings;
+			this.View.MinimizeAllHotkeyChanged = this.UserEdit<Keys>(this.SaveMinimizeAllHotkey);
+			this.View.RefreshAllHotkeyChanged = this.UserEdit<Keys>(this.SaveRefreshAllHotkey);
+			this.View.HideAllPreviewsHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHideAllPreviewsHotkey);
+			this.View.ToggleHotkeysHotkeyChanged = this.UserEdit<Keys>(this.SaveToggleHotkeysHotkey);
+			this.View.HotkeysOffSettingsChanged = this.UserEdit<bool, bool>(this.SaveHotkeysOffSettings);
 			this.View.ProfileActivateRequested = this.ActivateProfile;
             this.View.ProfileNewRequested = this.CreateProfile;
             this.View.ProfileSaveRequested = this.SaveCurrentProfile;
@@ -72,15 +84,64 @@ namespace EveOPreview.Presenters
             this.View.ProfileResetRequested = this.ResetProfileToDefaults;
             this.View.ProfileExportRequested = this.ExportConfiguration;
             this.View.ProfileImportRequested = this.ImportConfiguration;
-            this.View.ThemeChanged = this.ChangeTheme;
+            this.View.ProfileSelected = this.SelectProfile;
+            this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
+            this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
 
-            this.View.IconName = this._configuration.IconName;
+            using (this.PushingToView())
+            {
+                this.View.IconName = this._configuration.IconName;
+            }
         }
+
+        // Pushing configuration into the view makes its controls raise their change events, the same
+        // events a user edit raises. The handlers of those events copy the view into the configuration
+        // and save it, so one running in the middle of a push would save a mix of the new values and the
+        // ones the view still shows, e.g. over the profile just switched to. They are therefore wired
+        // through UserEdit and do nothing while a push runs; a push starts with PushingToView.
+        private IDisposable PushingToView()
+        {
+            this._viewPushDepth++;
+            return new ViewPush(this);
+        }
+
+        private sealed class ViewPush : IDisposable
+        {
+            private MainFormPresenter _presenter;
+
+            public ViewPush(MainFormPresenter presenter)
+            {
+                this._presenter = presenter;
+            }
+
+            public void Dispose()
+            {
+                if (this._presenter != null)
+                {
+                    this._presenter._viewPushDepth--;
+                    this._presenter = null;
+                }
+            }
+        }
+
+        private Action UserEdit(Action handler) =>
+            () => { if (this._viewPushDepth == 0) handler(); };
+
+        private Action<T> UserEdit<T>(Action<T> handler) =>
+            (a) => { if (this._viewPushDepth == 0) handler(a); };
+
+        private Action<T1, T2> UserEdit<T1, T2>(Action<T1, T2> handler) =>
+            (a, b) => { if (this._viewPushDepth == 0) handler(a, b); };
+
+        private Action<T1, T2, T3> UserEdit<T1, T2, T3>(Action<T1, T2, T3> handler) =>
+            (a, b, c) => { if (this._viewPushDepth == 0) handler(a, b, c); };
 
         private void Activate()
         {
             this._suppressSizeNotifications = true;
             this.LoadApplicationSettings();
+            // Before StartService registers the active profile's own hotkeys
+            this.SyncProfileHotkeys();
 
             this.RefreshProfilesView();
 
@@ -138,9 +199,15 @@ namespace EveOPreview.Presenters
             }
         }
 
-        private void LoadApplicationSettings()
+        // loadFile: false when the storage has applied the profile file already (the file watcher's reload)
+        private void LoadApplicationSettings(bool loadFile = true)
         {
-            this._configurationStorage.Load();
+            using IDisposable push = this.PushingToView();
+
+            if (loadFile)
+            {
+                this._configurationStorage.Load();
+            }
 
 
 			if (!string.IsNullOrEmpty(this._configuration.Language) && this._configuration.Language != "en-US")
@@ -150,6 +217,8 @@ namespace EveOPreview.Presenters
 			this.View.InitializeLanguageControls();
 
 			this.View.Language = this._configuration.Language;	
+            // Before the theme, so the rows it rebuilds get the theme too
+            this.RefreshThumbnailDescriptions();
             this.View.ApplyTheme(this._configuration.DarkMode);
             this.View.MinimizeToTray = this._configuration.MinimizeToTray;
 
@@ -162,7 +231,7 @@ namespace EveOPreview.Presenters
 			this.View.UnminimizeNextInCycleDepth = this._configuration.UnminimizeNextInCycleDepth;
 			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
-			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
+			this.ShowWindowsAnimationStyle();
 			this.View.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert(this._configuration.ActiveClientHighlightDashStyle);
 			this.View.ShowThumbnailsAlwaysOnTop = this._configuration.ShowThumbnailsAlwaysOnTop;
             this.View.UseLazyMinimize = this._configuration.UseLazyMinimize;
@@ -199,12 +268,31 @@ namespace EveOPreview.Presenters
             this.PushCycleGroupsToView();
 		}
 
+        // Sets the window's animation style list to the style in effect, and remembers it as shown
+        private void ShowWindowsAnimationStyle()
+        {
+            this._shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
+            this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
+        }
+
+        // The style in effect changed by itself (the refresh-minimized or minimize-all hotkey was used for the first
+        // time, see EffectiveWindowsAnimationStyle): show it. May be called on any thread.
+        public void UpdateWindowsAnimationStyle()
+        {
+            this._dispatcher.BeginInvoke(new Action(() =>
+            {
+                using IDisposable push = this.PushingToView();
+                this.ShowWindowsAnimationStyle();
+            }));
+        }
+
         private async void SaveApplicationSettings()
         {
-            // The list shows the style in effect; one the user picks there is kept as their choice from then on
-            AnimationStyle shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
+            // The list shows the style in effect; one the user picks there is kept as their choice from then on. Compared
+            // with the style the list was set to, not the one in effect now: that one can change by itself (the
+            // refresh-minimized or minimize-all hotkey), and the list showing the old one isn't a pick.
             AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
-            if (pickedAnimationStyle != shownAnimationStyle)
+            if (pickedAnimationStyle != this._shownAnimationStyle)
             {
                 this._configuration.WindowsAnimationStyle = pickedAnimationStyle;
                 this._configuration.WindowsAnimationStyleChosen = true;
@@ -228,7 +316,11 @@ namespace EveOPreview.Presenters
 			// Minimize inactive clients may have switched the default style on or off
 			if (this._configuration.EffectiveWindowsAnimationStyle != pickedAnimationStyle)
 			{
-				this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._configuration.EffectiveWindowsAnimationStyle);
+				this.ShowWindowsAnimationStyle();
+			}
+			else
+			{
+				this._shownAnimationStyle = pickedAnimationStyle;
 			}
 			this._configuration.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
 			this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
@@ -334,6 +426,38 @@ namespace EveOPreview.Presenters
             this.View.RemoveThumbnails(descriptions);
         }
 
+        // The client list (thumbnail on/off) and the per-client hotkey rows are built when a client appears, from the
+        // configuration of that moment. After a profile switch, Reset to Defaults or a reload of the profile file they
+        // are rebuilt from the configuration loaded. Runs within a push: the list's check event, which also changes the
+        // description it shows, saves nothing then.
+        private void RefreshThumbnailDescriptions()
+        {
+            IList<IThumbnailDescription> shown;
+            IList<IThumbnailDescription> loaded;
+
+            lock (this._descriptionsCache)
+            {
+                shown = this._descriptionsCache.Values.ToList();
+                if (shown.All(description => (description.IsDisabled == this._configuration.IsThumbnailDisabled(description.Title))
+                                             && (description.ClientHotkey == this._configuration.GetClientHotkey(description.Title))))
+                {
+                    return;
+                }
+
+                // All of them, so the list keeps its order
+                loaded = new List<IThumbnailDescription>(shown.Count);
+                foreach (IThumbnailDescription description in shown)
+                {
+                    IThumbnailDescription reloaded = this.CreateThumbnailDescription(description.Title);
+                    this._descriptionsCache[description.Title] = reloaded;
+                    loaded.Add(reloaded);
+                }
+            }
+
+            this.View.RemoveThumbnails(shown);
+            this.View.AddThumbnails(loaded);
+        }
+
         private IThumbnailDescription CreateThumbnailDescription(string title)
         {
             bool isDisabled = this._configuration.IsThumbnailDisabled(title);
@@ -344,9 +468,15 @@ namespace EveOPreview.Presenters
         // Apply a per-client hotkey change from the GUI live, without a restart (issue #13).
         private async void SaveClientHotkey(string title, Keys hotkey)
         {
+            if (this.RefuseProfileHotkey(hotkey))
+            {
+                this.View.SetClientHotkey(title, this._configuration.GetClientHotkey(title));
+                return;
+            }
+
             this._configuration.SetClientHotkey(title, hotkey);
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
         }
 
         // Ids of the cycle-group / minimize-all hotkey boxes on the Hotkeys tab.
@@ -358,6 +488,8 @@ namespace EveOPreview.Presenters
         // Push the group list + the selected group's detail (hotkeys + membership) into the view.
         private void PushCycleGroupsToView()
         {
+            using IDisposable push = this.PushingToView();
+
             List<CycleGroupConfiguration> groups = this.CycleGroups;
 
             if (this._selectedCycleGroupIndex >= groups.Count)
@@ -380,6 +512,8 @@ namespace EveOPreview.Presenters
 
 		private void PushSelectedCycleGroupDetail()
         {
+            using IDisposable push = this.PushingToView();
+
             List<CycleGroupConfiguration> groups = this.CycleGroups;
 
             if ((this._selectedCycleGroupIndex < 0) || (this._selectedCycleGroupIndex >= groups.Count))
@@ -416,7 +550,7 @@ namespace EveOPreview.Presenters
             this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
             this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
             this.PushCycleGroupsToView();
         }
 
@@ -435,7 +569,7 @@ namespace EveOPreview.Presenters
             }
 
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
             this.PushCycleGroupsToView();
         }
 
@@ -460,6 +594,12 @@ namespace EveOPreview.Presenters
                 return;
             }
 
+            if (this.RefuseProfileHotkey(hotkey))
+            {
+                this.PushSelectedCycleGroupDetail();
+                return;
+            }
+
             List<string> list = (hotkey == Keys.None)
                 ? new List<string>()
                 : new List<string> { this._configuration.KeyToString(hotkey) };
@@ -474,7 +614,7 @@ namespace EveOPreview.Presenters
             }
 
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
         }
 
         private async void RenumberCycleGroupMembership(int index, List<string> members)
@@ -500,6 +640,9 @@ namespace EveOPreview.Presenters
 				}
 			}
 
+			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
 		}
 
 		// KeepPlace on or off for a group, saved at once. The cycle keys read it from the group when pressed, so the hotkeys
@@ -544,53 +687,330 @@ namespace EveOPreview.Presenters
             }
 
             this._configurationStorage.Save();
-            await this._mediator.Send(new RefreshHotkeys());
+            await this.RefreshAllHotkeys();
         }
 
 		private async void SaveMinimizeAllHotkey(Keys hotkey)
 		{
+			if (this.RefuseProfileHotkey(hotkey))
+			{
+				this.View.SetMinimizeAllHotkey(this.FirstHotkey(this._configuration.MinimizeAllClientsHotkeys));
+				return;
+			}
+
 			this._configuration.MinimizeAllClientsHotkeys = (hotkey == Keys.None)
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveRefreshAllHotkey(Keys hotkey)
 		{
+			if (this.RefuseProfileHotkey(hotkey))
+			{
+				this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
+				return;
+			}
+
 			this._configuration.RefreshMinimizedClientsHotkeys = (hotkey == Keys.None)
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveToggleHideAllPreviewsHotkey(Keys hotkey)
 		{
+			if (this.RefuseProfileHotkey(hotkey))
+			{
+				this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
+				return;
+			}
+
 			this._configuration.ToggleHideAllPreviewsHotkeys = (hotkey == Keys.None)
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveToggleHotkeysHotkey(Keys hotkey)
 		{
+			if (this.RefuseProfileHotkey(hotkey))
+			{
+				this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
+				return;
+			}
+
 			this._configuration.ToggleHotkeysHotkeys = (hotkey == Keys.None)
 				? new List<string>()
 				: new List<string> { this._configuration.KeyToString(hotkey) };
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 		private async void SaveHotkeysOffSettings(bool caretDisable, bool contextualDisable)
 		{
 			this._configuration.CaretDisable = caretDisable;
 			this._configuration.ContextualDisable = contextualDisable;
 			this._configurationStorage.Save();
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 
 		// --- Profiles ---
 		private void RefreshProfilesView()
         {
             this.View.SetProfiles(this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
+            this.SelectProfile(this._configurationStorage.ActiveProfileName);
+        }
+
+        // --- Profile hotkeys ---
+        // A key per profile, set in the Profiles tab, that switches to that profile whichever one is active. They live in
+        // one mapping for all profiles (ConfigurationStorage), so every profile's own hotkeys are checked against them:
+        // a key can do only one thing in any profile.
+
+        // Shows the selected profile's key in the Profiles tab
+        private void SelectProfile(string name)
+        {
+            if (!string.IsNullOrEmpty(name))
+            {
+                this.View.SetProfileHotkey(name, this.GetProfileHotkey(name));
+            }
+        }
+
+        private Keys GetProfileHotkey(string profileName)
+        {
+            return this._configurationStorage.GetProfileHotkeys().TryGetValue(profileName, out string hotkey)
+                ? this._configuration.StringToKey(hotkey)
+                : Keys.None;
+        }
+
+        private void SaveProfileHotkey(string profileName, Keys hotkey)
+        {
+            if (string.IsNullOrEmpty(profileName))
+            {
+                return;
+            }
+
+            Keys current = this.GetProfileHotkey(profileName);
+            if (hotkey == current)
+            {
+                return;
+            }
+
+            string conflict = (hotkey == Keys.None) ? null : this.FindProfileHotkeyConflict(hotkey, profileName);
+            if (conflict != null)
+            {
+                this.View.ShowMessage(conflict);
+                this.View.SetProfileHotkey(profileName, current);
+                return;
+            }
+
+            if (!this._configurationStorage.SetProfileHotkey(profileName, (hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey)))
+            {
+                // Its file is gone
+                this.RefreshProfilesView();
+                return;
+            }
+
+            this.SyncProfileHotkeys();
+        }
+
+        // Tells the player which profile hotkeys a profile's own keys take after an import or Reset to Defaults: while that
+        // profile is active, those keys do its own work, and those profile hotkeys are left out (see SyncProfileHotkeys)
+        private void ShowProfileHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
+        {
+            if (configuration == null)
+            {
+                return;
+            }
+
+            List<(Keys Key, string Use)> own = MainFormPresenter.HotkeysOf(configuration).ToList();
+            List<string> taken = new List<string>();
+            foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
+            {
+                Keys hotkey = this._configuration.StringToKey(entry.Value);
+                if ((hotkey != Keys.None) && !string.Equals(entry.Key, profileName, StringComparison.OrdinalIgnoreCase) && own.Any(used => used.Key == hotkey))
+                {
+                    taken.Add(MainFormPresenter.ProfileHotkeyText("TakenItem", "{0} (switches to \"{1}\")", this._configuration.KeyToString(hotkey), entry.Key));
+                }
+            }
+
+            if (taken.Count > 0)
+            {
+                this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("TakenByProfile",
+                    "Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work.",
+                    profileName, string.Join(", ", taken)));
+            }
+        }
+
+        // Why a key can't be a profile's key, or null: another profile's key, or a key any profile uses itself
+        private string FindProfileHotkeyConflict(Keys hotkey, string profileName)
+        {
+            string keyText = this._configuration.KeyToString(hotkey);
+            foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
+            {
+                if (!string.Equals(entry.Key, profileName, StringComparison.OrdinalIgnoreCase) && (this._configuration.StringToKey(entry.Value) == hotkey))
+                {
+                    return MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".", keyText, entry.Key);
+                }
+            }
+
+            foreach (KeyValuePair<string, IThumbnailConfiguration> profile in this._configurationStorage.GetProfileConfigurations())
+            {
+                string use = MainFormPresenter.HotkeysOf(profile.Value).Where(used => used.Key == hotkey).Select(used => used.Use).FirstOrDefault();
+                if (use != null)
+                {
+                    return MainFormPresenter.ProfileHotkeyText("InUseInProfile", "{0} is already used in profile \"{1}\": {2}.", keyText, profile.Key, use);
+                }
+            }
+
+            return null;
+        }
+
+        // A key set in the active profile that switches to a profile: refused with a message, true then
+        private bool RefuseProfileHotkey(Keys hotkey)
+        {
+            if (hotkey == Keys.None)
+            {
+                return false;
+            }
+
+            foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
+            {
+                if (this._configuration.StringToKey(entry.Value) == hotkey)
+                {
+                    this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".",
+                        this._configuration.KeyToString(hotkey), entry.Key));
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Every hotkey a profile's settings use, with what it does
+        private static IEnumerable<(Keys Key, string Use)> HotkeysOf(IThumbnailConfiguration configuration)
+        {
+            foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
+            {
+                yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key));
+            }
+
+            foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
+            {
+                foreach (string key in group.ForwardHotkeys ?? new List<string>())
+                {
+                    yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name));
+                }
+
+                foreach (string key in group.BackwardHotkeys ?? new List<string>())
+                {
+                    yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name));
+                }
+            }
+
+            foreach ((List<string> keys, string name, string english) in new[] {
+                (configuration.MinimizeAllClientsHotkeys, "UseMinimizeAll", "Minimize all clients"),
+                (configuration.RefreshMinimizedClientsHotkeys, "UseRefreshAll", "Refresh all clients"),
+                (configuration.ToggleHideAllPreviewsHotkeys, "UseHideAllPreviews", "Hide all clients toggle"),
+                (configuration.ToggleHotkeysHotkeys, "UseToggleHotkeys", "Toggle hotkeys") })
+            {
+                foreach (string key in keys ?? new List<string>())
+                {
+                    yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english));
+                }
+            }
+        }
+
+        // The profile hotkeys' texts, in the window's language when EVE-O-Preview.locale has them
+        private static string ProfileHotkeyText(string name, string english, params object[] args)
+        {
+            return string.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), args);
+        }
+
+        // Registers every hotkey anew, whenever the active profile's own keys may have changed (an edit in the Hotkeys tab,
+        // a profile switch, Reset to Defaults, a reload of the edited file), in an order where neither kind finds its key
+        // taken by the other: the profile hotkeys are let go, the active profile's own are registered (ThumbnailManager),
+        // then the profile hotkeys again, leaving out the keys the active profile uses. A key freed is picked up at once.
+        private async System.Threading.Tasks.Task RefreshAllHotkeys()
+        {
+            this.UnregisterProfileHotkeys();
+            await this._mediator.Send(new RefreshHotkeys());
+            this.SyncProfileHotkeys();
+        }
+
+        // Registers one handler per profile key, from the mapping as loaded. On its own when only the mapping changed, and
+        // at the start before StartService registers the active profile's own; otherwise through RefreshAllHotkeys. A key
+        // the active profile uses itself is left to that profile. The Profiles and Hotkeys tabs refuse such a key, so it
+        // comes from a hand edit, an import or Reset to Defaults (the last two say so); it's logged, as is a key another
+        // application holds.
+        private void SyncProfileHotkeys()
+        {
+            this.UnregisterProfileHotkeys();
+
+            List<(Keys Key, string Use)> ownHotkeys = MainFormPresenter.HotkeysOf(this._configuration).ToList();
+            foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
+            {
+                Keys hotkey = this._configuration.StringToKey(entry.Value);
+                if (hotkey == Keys.None)
+                {
+                    continue;
+                }
+
+                string profileName = entry.Key;
+                string use = ownHotkeys.Where(own => own.Key == hotkey).Select(own => own.Use).FirstOrDefault();
+                if (use != null)
+                {
+                    HotkeyHold.LogNotRegistered(entry.Value, "profile " + profileName, "the active profile uses it: " + use);
+                    continue;
+                }
+
+                HotkeyHandler handler = new HotkeyHandler(default(IntPtr), hotkey);
+                handler.Pressed += (sender, e) =>
+                {
+                    this.OnProfileHotkeyPressed(profileName);
+                    e.Handled = true;
+                };
+
+                if (!handler.Register())
+                {
+                    HotkeyHold.LogNotRegistered(entry.Value, "profile " + profileName, "another application holds it");
+                    handler.Dispose();
+                    continue;
+                }
+
+                this._profileHotkeyHandlers[profileName] = handler;
+            }
+        }
+
+        private void UnregisterProfileHotkeys()
+        {
+            foreach (HotkeyHandler handler in this._profileHotkeyHandlers.Values)
+            {
+                handler.Dispose();
+            }
+
+            this._profileHotkeyHandlers.Clear();
+        }
+
+        // A profile hotkey: switches like Activate. A failure is told by a notice from the tray icon, never a dialog, since
+        // the player is in EVE. After the hotkey's message has been handled: the switch registers the profile hotkeys anew.
+        private void OnProfileHotkeyPressed(string profileName)
+        {
+            this._dispatcher.BeginInvoke(new Action(async () =>
+            {
+                if (string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                if (!this.SaveAndSwitchProfile(profileName))
+                {
+                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", profileName));
+                    return;
+                }
+
+                await this.ApplyConfigurationToUi();
+                this.RefreshProfilesView();
+            }));
         }
 
         private async void ActivateProfile(string name)
@@ -601,21 +1021,7 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            if (this._configurationStorage.IsDirty())
-            {
-                ProfileSwitchChoice choice = this.View.PromptSaveBeforeSwitch(this._configurationStorage.ActiveProfileName);
-                if (choice == ProfileSwitchChoice.Cancel)
-                {
-                    this.RefreshProfilesView(); // revert the list selection
-                    return;
-                }
-
-                if (choice == ProfileSwitchChoice.Save)
-                {
-                    this._configurationStorage.Save();
-                }
-            }
-            if (!this._configurationStorage.SwitchProfile(name))
+            if (!this.SaveAndSwitchProfile(name))
             {
                 this.View.ShowMessage("Could not switch to profile \"" + name + "\".");
                 this.RefreshProfilesView();
@@ -624,6 +1030,21 @@ namespace EveOPreview.Presenters
 
             await this.ApplyConfigurationToUi();
             this.RefreshProfilesView();
+        }
+
+        // Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved
+        // at once, so what's left is what EVE-O tracks by itself (the clients' window positions with layout tracking on, a
+        // thumbnail just dragged), which it would save at its next save or at exit anyway. Discarding it would lose it,
+        // and a question about it would ask about something the player didn't edit. Nothing is written when nothing changed,
+        // or over an edit of the file that isn't applied (still waiting for quiet, or unreadable): the edit wins
+        private bool SaveAndSwitchProfile(string name)
+        {
+            if (this._configurationStorage.IsDirty() && !this._configurationStorage.HasUnappliedEdit())
+            {
+                this._configurationStorage.Save();
+            }
+
+            return this._configurationStorage.SwitchProfile(name);
         }
 
         private void CreateProfile()
@@ -640,6 +1061,7 @@ namespace EveOPreview.Presenters
                 return;
             }
 
+            this.SyncProfileHotkeys();
             this.RefreshProfilesView();
         }
 
@@ -662,6 +1084,7 @@ namespace EveOPreview.Presenters
                 return;
             }
 
+            this.SyncProfileHotkeys();
             this.RefreshProfilesView();
         }
 
@@ -675,6 +1098,7 @@ namespace EveOPreview.Presenters
             this._configurationStorage.ResetActiveProfileToDefaults();
             await this.ApplyConfigurationToUi();
             this.RefreshProfilesView();
+            this.ShowProfileHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
         }
 
         private void ChangeTheme(bool dark)
@@ -708,8 +1132,11 @@ namespace EveOPreview.Presenters
             string name = this._configurationStorage.ImportProfile(path);
             if (name != null)
             {
+                this.SyncProfileHotkeys();
                 this.RefreshProfilesView();
                 this.View.ShowMessage("Imported as profile \"" + name + "\". Select it in the list and click Activate to use it.");
+                this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
+                    .Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
             }
             else
             {
@@ -717,16 +1144,47 @@ namespace EveOPreview.Presenters
             }
         }
 
-        // Re-applies the whole live configuration to the UI after a profile switch.
+        // The file watcher reloaded the active profile after an edit outside EVE-O. Without a push the window would keep
+        // the old values, and the next settings edit would save them over the edit. Raised on the window thread, as the
+        // storage applies the reload: the view follows after it.
+        private void OnConfigurationReloaded()
+        {
+            this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));
+        }
+
+        // Like ApplyConfigurationToUi, without loading the file again (the storage has applied it) and without moving,
+        // restoring or activating the clients (ThumbnailApplyAllClientsLayouts): the user is editing a file, not
+        // switching profiles. The thumbnails get the configured size only when the edit changed it, as after an edit of
+        // the size in the window. The priority boost is refreshed by ThumbnailManager's own reaction.
+        private async void ApplyReloadedConfigurationToUi()
+        {
+            bool sizeChanged = this.View.ThumbnailSize != this._configuration.ThumbnailSize;
+            this.LoadApplicationSettings(loadFile: false);
+            this.View.RefreshZoomSettings();
+            if (sizeChanged)
+            {
+                await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
+            }
+            await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+            await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
+
+            // The edit may have given the active profile a profile hotkey's key, or freed one. ThumbnailManager registers
+            // the profile's own hotkeys on the reload too, after this (it subscribed later), which changes nothing then
+            await this.RefreshAllHotkeys();
+        }
+
+        // Re-applies the whole live configuration to the UI after a profile switch or a reset. The storage has applied the
+        // profile already (SwitchProfile, ResetActiveProfileToDefaults): loading the files again would read the pointer
+        // again, and one that couldn't be written would undo the switch without a word
         private async System.Threading.Tasks.Task ApplyConfigurationToUi()
         {
-            this.LoadApplicationSettings();
+            this.LoadApplicationSettings(loadFile: false);
             this.View.RefreshZoomSettings();
 			await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
             await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
 			await this._mediator.Publish(new ThumbnailApplyAllClientsLayouts());
-			await this._mediator.Send(new RefreshHotkeys());
+			await this.RefreshAllHotkeys();
 		}
 
 		private async void UpdateThumbnailState(String title)
@@ -775,6 +1233,7 @@ namespace EveOPreview.Presenters
         private void ExitApplication()
         {
             this._exitApplication = true;
+            this.UnregisterProfileHotkeys();
             this.View.Close();
         }
     }

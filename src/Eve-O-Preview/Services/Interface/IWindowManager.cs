@@ -32,6 +32,10 @@ namespace EveOPreview.Services
 		void RestoreWindowAsync(IntPtr handle);
 		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
 		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
+		// A minimized window's place for its next restore, without restoring or activating it
+		void SetRestoredPlacement(IntPtr handle, int left, int top, int width, int height, bool maximized);
+		// A window that is up, shown at a place, maximized or normal (activates it: only for the client in front)
+		void ShowPlaced(IntPtr handle, int left, int top, int width, int height, bool maximized);
 		void MaximizeWindow(IntPtr handle);
 		(int Left, int Top, int Right, int Bottom) GetWindowPosition(IntPtr handle);
 		bool IsWindowMaximized(IntPtr handle);

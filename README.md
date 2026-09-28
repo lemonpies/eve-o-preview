@@ -309,6 +309,20 @@ The window in front is checked every 25 ms and again when a hotkey is pressed; a
 * For the best experience try to use the Control modifier. In the default example F14 is used to cycle to the next client, but if pressed mid locking a target (Control + Clicking) then the client will not cycle. By registering Control+F4 as an additional hotkey, the client will cycle.
 * For a list of supported keys, see: https://docs.microsoft.com/en-us/dotnet/api/system.windows.forms.keys
 
+### Switching profiles with hotkeys
+A profile can have a hotkey that switches to it while you play, without opening EVE-O Preview's window:
+
+1. Open the **Profiles** tab and select the profile in the list.
+2. Click the **Profile hotkey** box and press the keys, for example `Control+F10`. Backspace or Delete clears it.
+
+* **One key, one use, in every profile.** A profile hotkey works whichever profile is active. So the Profiles tab refuses a key that switches to another profile, or that any profile uses for a client, a cycle group or one of the Hotkeys tab's keys; and the Hotkeys tab refuses a key that switches to a profile.
+* **No dialogs while you play.** The hotkey of the profile already active does nothing. A switch that fails is told by a notice from the tray icon.
+* **Your clients stay where they are.** A switch doesn't restore, activate or minimize any client. With _Track client locations_ on, the new profile's window positions are applied as they are: a client that is up is moved, and a minimized one comes back at its new place when it's next restored. A client that would have to be maximized or un-maximized gets its new layout the next time you bring it to the front.
+* **Switching saves first,** by hotkey or in the Profiles tab, without asking. Every edit in the window is saved at once, so what's left to save is what EVE-O tracks by itself, such as the clients' window positions with _Track client locations_ on. Switching never saves over an edit of the profile file that EVE-O hasn't applied yet (or can't read).
+* **The same rules as the other hotkeys:** profile hotkeys are held back when the others are: while the toggle hotkey has turned hotkeys off, and, with those settings on, while you type in a text box outside EVE or while no EVE client or EVE-O is in front (see _Turning hotkeys off_).
+* **Where they are kept:** one file for all profiles, `Profiles\EVE-O-Preview.profile-hotkeys`, since a switch swaps the profile files. It's written only when a profile hotkey is set or cleared, or a profile that has one is deleted, so nothing changes for players who set none. A new or imported profile starts without a hotkey.
+* **A key that can't be registered** is left out and logged in `EVE-O-Preview-hotkeys.csv` as `not registered`, with the reason: another application holds it, or the active profile uses it itself. The tabs refuse such a key, so that comes from a hand edit of a profile file, an import or _Reset to Defaults_; the last two tell you which profile hotkeys the profile takes.
+
 ### Per Client Border Color
 Have you ever wanted your main client to show up in a different color so that it more easily catches your eye? Or maybe your Logi to stand out?
 

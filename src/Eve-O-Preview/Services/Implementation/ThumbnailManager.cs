@@ -50,6 +50,16 @@ namespace EveOPreview.Services
         private readonly Dictionary<IntPtr, IThumbnailView> _thumbnailViews;
 
         private (IntPtr Handle, string Title) _activeClient;
+        // Clients whose layout a profile switch couldn't apply without activating them (ApplyAllClientLayouts): tracking
+        // doesn't record them until their window matches the layout, or the layout is applied when EVE-O has one in front
+        private readonly HashSet<string> _layoutsPending = new HashSet<string>(StringComparer.Ordinal);
+        // How often a pending layout was shown on the client in front (ShowPlaced); given up after LAYOUT_SHOW_TRIES
+        private readonly Dictionary<string, int> _layoutShowTries = new Dictionary<string, int>(StringComparer.Ordinal);
+        private const int LAYOUT_SHOW_TRIES = 2;
+        // The client a pending layout may be shown on in this UpdateClientLayouts: the one just picked, and only when it
+        // was up at the pick (no restore of it queued, so its thread carries the placement out within a frame, while it is
+        // surely still in front)
+        private IntPtr _layoutShowTarget = IntPtr.Zero;
         private IntPtr _externalApplication;
 
         private readonly object _locationChangeNotificationSyncRoot;
@@ -775,8 +785,8 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Hot-reload reaction (issue #94). Fires on a background thread, so marshal to the UI
-		// thread before touching the WinForms message pump used by hotkey (un)registration.
+		// Hot-reload reaction (issue #94). Fires on the UI thread as the storage applies the
+		// reload; the hotkeys are registered anew after it.
 		private void OnConfigurationReloaded()
         {
             this._dispatcher.BeginInvoke(new Action(() =>
@@ -1426,6 +1436,8 @@ private async void UpdateThumbnailsList()
             {
                 this._configuration.BackgroundMinimizeUsed = true;
                 this.UpdateClientTransitions();
+                // The main window shows the style in effect
+                this._mediator.Publish(new WindowsAnimationStyleUpdated());
             }
         }
 
@@ -3003,6 +3015,7 @@ private async void UpdateThumbnailsList()
 
 			// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
 			bool restorePosted = false;
+			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
 			Task.Run(() =>
 				{
 #if LINUX
@@ -3019,7 +3032,15 @@ private async void UpdateThumbnailsList()
 #if !LINUX
                     this.QueueSinksAfterSwitch(uncovered);
 #endif
-                    this.UpdateClientLayouts();
+                    this._layoutShowTarget = upAtPick;
+                    try
+                    {
+                        this.UpdateClientLayouts();
+                    }
+                    finally
+                    {
+                        this._layoutShowTarget = IntPtr.Zero;
+                    }
                     this.RefreshThumbnails();
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
@@ -3440,33 +3461,95 @@ private async void UpdateThumbnailsList()
 				this.ApplyCoreAffinity(entry.Value);
 			}
 		}
+		// After a profile switch or a reset (the only caller): the profile's client layouts, with "Track client locations"
+		// on. A switch can come from a profile hotkey mid-fight, so no client is restored, activated or minimized for it.
+		// This used to bring every client to the front in turn (ShowAllClients) and then activate the one in front again,
+		// even with tracking off, when there is nothing to apply.
 		public void ApplyAllClientLayouts()
 		{
-			this.DisableViewEvents();
-			this.Stop();
-			//this._processMonitor.ClearAllProcesses();
+			this._layoutsPending.Clear();
+			this._layoutShowTries.Clear();
 
-			var activeClient = this.GetActiveClient();
+			// The new profile's highlight width and style on the client in front (a refresh only sets them when it changes)
+			this.GetActiveClient()?.SetHighlight(true);
 
-			this.ShowAllClients();
+			if (!this._configuration.EnableClientLayoutTracking)
+			{
+				return;
+			}
+
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
-//				entry.Value.Close();
-				//this.ThumbnailActivated(entry.Value.Id);
-				//this.SwitchActiveClient(entry.Value.Id, entry.Value.Title);
-				this.ApplyClientLayout(entry.Value);
+				this.ApplyClientLayoutInPlace(entry.Value);
 			}
-			//			this._thumbnailViews.Clear();
-
-			this.EnableViewEvents();
-			if (activeClient != null)
-			{
-				this.ThumbnailActivated(activeClient.Id);
-				this.SwitchActiveClient(activeClient.Id, activeClient.Title);
-			}
-
-			this.Start();
 		}
+
+		// A client's layout, as it is. A minimized client gets its place for its next restore and stays minimized. A client
+		// that is up is moved (not activated). Left pending (_layoutsPending) instead:
+		// - a client whose maximized state, or maximized monitor, differs from the layout: maximizing or un-maximizing it
+		//   would activate it
+		// - the client in front while still minimized: its restore is in flight (a cycle key just before the profile
+		//   hotkey), and setting its placement minimized could minimize it again as the restore is carried out
+		private void ApplyClientLayoutInPlace(IThumbnailView view)
+		{
+			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+			{
+				return;
+			}
+
+			ClientLayout clientLayout = this._configuration.GetClientLayout(view.Title);
+			if (clientLayout == null)
+			{
+				return;
+			}
+
+			if (this._windowManager.IsWindowMinimized(view.Id))
+			{
+				if (view.Id == this._activeClient.Handle)
+				{
+					this._layoutsPending.Add(view.Title);
+					return;
+				}
+				this._windowManager.SetRestoredPlacement(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height, clientLayout.IsMaximized);
+				return;
+			}
+
+			if (clientLayout.IsMaximized || this._windowManager.IsWindowMaximized(view.Id))
+			{
+				if (!this.MatchesLayout(view.Id, clientLayout))
+				{
+					this._layoutsPending.Add(view.Title);
+				}
+				return;
+			}
+
+			var position = this._windowManager.GetWindowPosition(view.Id);
+			if ((position.Left != clientLayout.X) || (position.Top != clientLayout.Y)
+				|| (position.Right - position.Left != clientLayout.Width) || (position.Bottom - position.Top != clientLayout.Height))
+			{
+				this._windowManager.MoveWindow(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
+			}
+		}
+
+        // A window as the layout has it: maximized on the layout's monitor, or normal at the layout's place
+        private bool MatchesLayout(IntPtr handle, ClientLayout clientLayout)
+        {
+            bool maximized = this._windowManager.IsWindowMaximized(handle);
+            if (maximized != clientLayout.IsMaximized)
+            {
+                return false;
+            }
+
+            if (maximized)
+            {
+                return System.Windows.Forms.Screen.FromHandle(handle).DeviceName
+                    == System.Windows.Forms.Screen.FromRectangle(new System.Drawing.Rectangle(clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height)).DeviceName;
+            }
+
+            var position = this._windowManager.GetWindowPosition(handle);
+            return (position.Left == clientLayout.X) && (position.Top == clientLayout.Y)
+                && (position.Right - position.Left == clientLayout.Width) && (position.Bottom - position.Top == clientLayout.Height);
+        }
 
         public void UpdateClientLayouts()
         {
@@ -3483,6 +3566,49 @@ private async void UpdateThumbnailsList()
                 if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     continue;
+                }
+
+                // A layout a profile switch left pending is not recorded over. It is dropped (and the window recorded as
+                // usual) once the window matches it, or when there is no layout left to keep. Until then:
+                // - minimized and not in front: its place for the next restore is set (SetRestoredPlacement), with no
+                //   activation, and it is dropped
+                // - minimized and in front: its restore may still be in flight; it waits
+                // - up, and just picked while up (_layoutShowTarget): the layout is shown on it (ShowPlaced; activating it
+                //   again changes nothing then), at most LAYOUT_SHOW_TRIES times, then given up
+                // - up otherwise: it waits (a client picked while minimized may be busy with its first frame, and a
+                //   placement posted to it could be carried out after the player has moved on)
+                if (this._layoutsPending.Contains(view.Title))
+                {
+                    ClientLayout pending = this._configuration.GetClientLayout(view.Title);
+                    bool minimized = this._windowManager.IsWindowMinimized(view.Id);
+                    bool inFront = view.Id == this._activeClient.Handle;
+                    bool showHere = inFront && (view.Id == this._layoutShowTarget);
+                    if ((pending != null) && minimized && !inFront)
+                    {
+                        this._windowManager.SetRestoredPlacement(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
+                        this._layoutsPending.Remove(view.Title);
+                        continue;
+                    }
+                    if ((pending != null) && (minimized || !this.MatchesLayout(view.Id, pending)))
+                    {
+                        if (!minimized && showHere)
+                        {
+                            this._layoutShowTries.TryGetValue(view.Title, out int tries);
+                            if (tries < ThumbnailManager.LAYOUT_SHOW_TRIES)
+                            {
+                                this._windowManager.ShowPlaced(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
+                                this._layoutShowTries[view.Title] = tries + 1;
+                                continue;
+                            }
+                            // Given up (EVE may keep the window from that size): recorded as it is from now on
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
+                    this._layoutsPending.Remove(view.Title);
+                    this._layoutShowTries.Remove(view.Title);
                 }
 
                 (int Left, int Top, int Right, int Bottom) position = this._windowManager.GetWindowPosition(view.Id);

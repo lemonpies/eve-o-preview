@@ -5,7 +5,9 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using System.Windows.Threading;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -17,29 +19,42 @@ namespace EveOPreview.Configuration.Implementation
         private const string PROFILE_FILE_EXTENSION = ".json";
         private const string DEFAULT_PROFILE_NAME = "Default";
         private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
+        // The profile hotkeys (ProfileHotkeyMap), next to the pointer. Not a .json name: that would list it as a profile
+        private const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
         private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
         private const int DEBOUNCE_MS = 400;
 
+        private static readonly DefaultContractResolver ProfileContractResolver = new DefaultContractResolver();
+
         private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
+        private readonly ProfileHotkeyMap _profileHotkeys = new ProfileHotkeyMap();
+        // The mapping's file couldn't be read: a copy is kept before it's written over
+        private bool _profileHotkeysUnreadable;
         private readonly object _ioSyncRoot = new object();
 
         private FileSystemWatcher _watcher;
+        // Reads the watched file once it's quiet. One timer per file: it reads only the file it was made for
         private Timer _debounceTimer;
+        private string _watchedPath;
         private string _lastWrittenHash;
         private string _activeProfileName;
+        // The window thread, where a reload is checked and applied (see ApplyReload)
+        private readonly Dispatcher _dispatcher;
 
         public ConfigurationStorage(IAppConfig appConfig, IThumbnailConfiguration thumbnailConfiguration)
         {
             this._appConfig = appConfig;
             this._thumbnailConfiguration = thumbnailConfiguration;
             this._activeProfileName = DEFAULT_PROFILE_NAME;
+
+            // Created on the window thread, as MainFormPresenter's dependency (like ThumbnailManager's dispatcher)
+            this._dispatcher = Dispatcher.CurrentDispatcher;
         }
 
         /// <summary>
-        /// Raised on a background thread after the active profile file is edited externally and
-        /// successfully reloaded. Subscribers MUST marshal to the UI thread before re-registering
-        /// hotkeys / refreshing thumbnails (issue #94).
+        /// Raised on the window thread after the active profile file is edited externally and
+        /// successfully reloaded (issue #94).
         /// </summary>
         public event Action ConfigurationReloaded;
 
@@ -76,6 +91,7 @@ namespace EveOPreview.Configuration.Implementation
 
             this.WriteActiveProfilePointer(this._activeProfileName);
             this.StartWatching(activePath);
+            this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
         }
 
         public bool IsDirty()
@@ -104,22 +120,83 @@ namespace EveOPreview.Configuration.Implementation
                 {
                     // Ignore error if for some reason the updated config cannot be written down.
                 }
+                catch (UnauthorizedAccessException)
+                {
+                    // A read-only file, the same
+                }
             }
         }
 
+        // True when the active profile's file was changed outside EVE-O and the change isn't applied: the reload still
+        // waits for quiet, or the file can't be read as a profile. A save now would write over that edit
+        public bool HasUnappliedEdit()
+        {
+            string filename = this.GetProfilePath(this._activeProfileName);
+            lock (_ioSyncRoot)
+            {
+                try
+                {
+                    return File.Exists(filename) && (ComputeHash(File.ReadAllText(filename)) != _lastWrittenHash);
+                }
+                catch (IOException)
+                {
+                    return true; // still being written
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return true;
+                }
+            }
+        }
+
+        // Loads a profile's JSON into the live configuration. Every setting the JSON leaves out takes its default: the
+        // file omits several settings while they are at their default (DefaultValueHandling.Ignore, ShouldSerialize...),
+        // and an older or hand-edited file may lack others. Populating the live object directly would keep the previous
+        // profile's values for those.
         private void ApplyRawData(string rawData)
+        {
+            // Build the profile on a fresh configuration first. If the JSON can't be read, the live one stays as it was.
+            ThumbnailConfiguration loaded = ParseProfile(rawData);
+
+            // The live object is shared with the other services, so it can't be replaced: copy the profile into it.
+            CopyProfileData(loaded, this._thumbnailConfiguration);
+
+            // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
+            // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.
+            _currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+        }
+
+        // A profile's JSON as a configuration of its own, validated
+        private static ThumbnailConfiguration ParseProfile(string rawData)
         {
             JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
             {
                 ObjectCreationHandling = ObjectCreationHandling.Replace
             };
 
-            _currentConfiguration = rawData; // store current configuration for dirty processing
-
-            JsonConvert.PopulateObject(rawData, this._thumbnailConfiguration, jsonSerializerSettings);
+            ThumbnailConfiguration loaded = new ThumbnailConfiguration();
+            JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
 
             // Validate data after loading it.
-            this._thumbnailConfiguration.ApplyRestrictions();
+            loaded.ApplyRestrictions();
+            return loaded;
+        }
+
+        // Copies every member a profile file can hold, the same members Json.NET reads and writes, so a setting added
+        // later is covered. [JsonIgnore] members are runtime state (e.g. BackgroundMinimizeUsed) and stay as they are.
+        private static void CopyProfileData(ThumbnailConfiguration source, IThumbnailConfiguration target)
+        {
+            JsonObjectContract contract = (JsonObjectContract)ProfileContractResolver.ResolveContract(typeof(ThumbnailConfiguration));
+            List<JsonProperty> members = contract.Properties
+                .Where(property => !property.Ignored && property.Readable && property.Writable)
+                .ToList();
+
+            // Plain values first, then collections and other objects: the setters of EnableClientLayoutTracking and
+            // EnablePerClientThumbnailLayouts clear the current layouts, which must be the old ones, not the new ones.
+            foreach (JsonProperty property in members.OrderBy(property => property.PropertyType.IsValueType ? 0 : 1))
+            {
+                property.ValueProvider.SetValue(target, property.ValueProvider.GetValue(source));
+            }
         }
 
         #region Profiles
@@ -157,6 +234,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(path, rawData);
+                this.ForgetProfileHotkey(name);
                 return true;
             }
             catch (IOException)
@@ -182,6 +260,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.Delete(path);
+                this.ForgetProfileHotkey(name);
                 return true;
             }
             catch (IOException)
@@ -206,8 +285,9 @@ namespace EveOPreview.Configuration.Implementation
                 {
                     rawData = File.ReadAllText(path);
                 }
-                catch (IOException)
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
                 {
+                    // Held or being replaced by an editor at this moment: no switch (the caller says so)
                     return false;
                 }
             }
@@ -222,6 +302,15 @@ namespace EveOPreview.Configuration.Implementation
             _lastWrittenHash = ComputeHash(rawData);
             this.WriteActiveProfilePointer(name);
             this.StartWatching(path);
+
+            // An edit saved between the read above and the new watcher raised no event: read the file again for it
+            if (this.HasUnappliedEdit())
+            {
+                ConfigurationStorage.ArmDebounce(_debounceTimer);
+            }
+
+            // The profile hotkeys file, read again at each switch as at the start (a hand edit of it shows then)
+            this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
 
             return true;
         }
@@ -286,6 +375,7 @@ namespace EveOPreview.Configuration.Implementation
             try
             {
                 File.WriteAllText(this.GetProfilePath(name), rawData);
+                this.ForgetProfileHotkey(name);
                 return name;
             }
             catch (IOException)
@@ -293,9 +383,96 @@ namespace EveOPreview.Configuration.Implementation
                 return null;
             }
         }
+
+        // Every profile's settings: the live ones for the active profile, the file's for the others. A profile that can't
+        // be read is left out. For the conflict checks of the profile hotkeys.
+        public IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations()
+        {
+            List<KeyValuePair<string, IThumbnailConfiguration>> configurations = new List<KeyValuePair<string, IThumbnailConfiguration>>();
+            foreach (string name in this.GetProfileNames())
+            {
+                if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, this._thumbnailConfiguration));
+                    continue;
+                }
+
+                try
+                {
+                    string rawData;
+                    lock (_ioSyncRoot)
+                    {
+                        rawData = File.ReadAllText(this.GetProfilePath(name));
+                    }
+
+                    configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, ParseProfile(rawData)));
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return configurations;
+        }
+        #endregion
+
+        #region Profile hotkeys
+        // Profile name -> key text, for the profiles that exist, named as their files are
+        public IReadOnlyDictionary<string, string> GetProfileHotkeys()
+        {
+            return this.GetProfileNames()
+                .Select(name => new KeyValuePair<string, string>(name, this._profileHotkeys.Get(name)))
+                .Where(entry => entry.Value != null)
+                .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Sets a profile's key, or clears it (null). The file is written only when the mapping changed: players who set
+        // no profile hotkey never get one
+        public bool SetProfileHotkey(string profileName, string hotkey)
+        {
+            if (!File.Exists(this.GetProfilePath(profileName)) || !this._profileHotkeys.Set(profileName, hotkey))
+            {
+                return false;
+            }
+
+            this.SaveProfileHotkeys();
+            return true;
+        }
+
+        private void ForgetProfileHotkey(string profileName)
+        {
+            if (this._profileHotkeys.Remove(profileName))
+            {
+                this.SaveProfileHotkeys();
+            }
+        }
+
+        // Also drops the keys of profiles deleted outside EVE-O, since it writes anyway
+        private void SaveProfileHotkeys()
+        {
+            this._profileHotkeys.RemoveMissing(name => File.Exists(this.GetProfilePath(name)));
+            string path = this.GetProfileHotkeysPath();
+            try
+            {
+                if (this._profileHotkeysUnreadable)
+                {
+                    File.Copy(path, path + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
+                    this._profileHotkeysUnreadable = false;
+                }
+
+                this._profileHotkeys.Save(path);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
         #endregion
 
         #region Hot reload (issue #94)
+        // On the window thread, from Load and SwitchProfile
         private void StartWatching(string filename)
         {
             string dir = Path.GetDirectoryName(filename);
@@ -305,34 +482,58 @@ namespace EveOPreview.Configuration.Implementation
                 return;
             }
 
-            if (_debounceTimer == null)
+            // Another file gets a timer of its own, and the old one is let go with any debounce it has pending: an edit
+            // of the profile switched away from is never read from the new profile's file, nor applied to it. A load of
+            // the same file keeps the timer, and so an edit that is waiting for quiet.
+            bool sameFile = _debounceTimer != null && string.Equals(filename, _watchedPath, StringComparison.OrdinalIgnoreCase);
+            if (!sameFile)
             {
-                _debounceTimer = new Timer(_ => OnDebouncedChange(), null, Timeout.Infinite, Timeout.Infinite);
+                _debounceTimer?.Dispose();
+                Timer timer = null;
+                timer = new Timer(_ => OnDebouncedChange(timer, filename), null, Timeout.Infinite, Timeout.Infinite);
+                _debounceTimer = timer;
+                _watchedPath = filename;
+            }
+
+            // The same file watched already: the watcher is kept too, so no change is lost between two watchers
+            if (sameFile && _watcher != null)
+            {
+                return;
             }
 
             // Re-point the watcher (the active profile file can change when switching profiles).
+            Timer debounceTimer = _debounceTimer;
             _watcher?.Dispose();
             _watcher = new FileSystemWatcher(dir, name)
             {
                 // FileName matters: many editors save atomically via temp-file + rename.
                 NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName
             };
-            _watcher.Changed += OnRawChange;
-            _watcher.Created += OnRawChange;
-            _watcher.Renamed += OnRawChange;
+            _watcher.Changed += (sender, e) => ArmDebounce(debounceTimer);
+            _watcher.Created += (sender, e) => ArmDebounce(debounceTimer);
+            _watcher.Renamed += (sender, e) => ArmDebounce(debounceTimer);
             _watcher.EnableRaisingEvents = true;
         }
 
-        // Editors fire several events per save; coalesce them and wait for quiet.
-        private void OnRawChange(object sender, FileSystemEventArgs e)
+        // Editors fire several events per save; coalesce them and wait for quiet. A timer let go meanwhile (another
+        // profile activated, or EVE-O closing) is left alone.
+        private static void ArmDebounce(Timer timer)
         {
-            _debounceTimer?.Change(DEBOUNCE_MS, Timeout.Infinite);
+            try
+            {
+                timer.Change(DEBOUNCE_MS, Timeout.Infinite);
+            }
+            catch (ObjectDisposedException)
+            {
+            }
         }
 
-        private void OnDebouncedChange()
+        // On the timer's thread: reads the file the timer was made for. The check and the apply are left to the window
+        // thread, where the profile switches, loads and saves run, so they happen one at a time.
+        private void OnDebouncedChange(Timer timer, string filename)
         {
-            string filename = this.GetProfilePath(this._activeProfileName);
             string rawData;
+            string lastWrittenHash;
 
             lock (_ioSyncRoot)
             {
@@ -348,12 +549,19 @@ namespace EveOPreview.Configuration.Implementation
                 catch (IOException)
                 {
                     // Still locked by the editor — retry shortly.
-                    _debounceTimer?.Change(DEBOUNCE_MS, Timeout.Infinite);
+                    ArmDebounce(timer);
+                    return;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // The same: a file an editor is replacing can't be opened for a moment.
+                    ArmDebounce(timer);
                     return;
                 }
 
                 // This content is the result of our own Save() — not an external edit.
-                if (ComputeHash(rawData) == _lastWrittenHash)
+                lastWrittenHash = _lastWrittenHash;
+                if (ComputeHash(rawData) == lastWrittenHash)
                 {
                     return;
                 }
@@ -365,8 +573,31 @@ namespace EveOPreview.Configuration.Implementation
                 return;
             }
 
+            // Queued: the timer's thread never waits for the window thread.
+            this._dispatcher.BeginInvoke(new Action(() => this.ApplyReload(timer, filename, rawData, lastWrittenHash)));
+        }
+
+        // On the window thread: applies what OnDebouncedChange read, if the file is still the active profile's and
+        // hasn't been saved or loaded since.
+        private void ApplyReload(Timer timer, string filename, string rawData, string lastWrittenHash)
+        {
             try
             {
+                // Another profile was activated since the read: the edit stays in its own file, loaded with its profile.
+                // The new profile's HasUnappliedEdit compares its own file with what was loaded from it.
+                if (timer != _debounceTimer
+                    || !string.Equals(filename, this.GetProfilePath(this._activeProfileName), StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                // Saved, loaded or reset since the read, which may have written over it: read the file again.
+                if (_lastWrittenHash != lastWrittenHash)
+                {
+                    ArmDebounce(timer);
+                    return;
+                }
+
                 ApplyRawData(rawData);
                 _lastWrittenHash = ComputeHash(rawData);
             }
@@ -421,6 +652,11 @@ namespace EveOPreview.Configuration.Implementation
             return Path.Combine(this.GetProfilesDirectory(), name + PROFILE_FILE_EXTENSION);
         }
 
+        private string GetProfileHotkeysPath()
+        {
+            return Path.Combine(this.GetProfilesDirectory(), PROFILE_HOTKEYS_NAME);
+        }
+
         private string GetActiveProfilePointerPath()
         {
             return Path.Combine(this.GetProfilesDirectory(), ACTIVE_PROFILE_POINTER_NAME);
@@ -445,8 +681,9 @@ namespace EveOPreview.Configuration.Implementation
             {
                 File.WriteAllText(this.GetActiveProfilePointerPath(), name);
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                // A read-only pointer file ends no switch (it used to end EVE-O)
             }
         }
 
@@ -499,6 +736,7 @@ namespace EveOPreview.Configuration.Implementation
         {
             _watcher?.Dispose();
             _debounceTimer?.Dispose();
+            _debounceTimer = null; // a reload still queued for the window thread is dropped
         }
     }
 }

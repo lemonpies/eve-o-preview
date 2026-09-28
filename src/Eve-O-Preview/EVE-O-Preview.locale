@@ -53,6 +53,19 @@
     "MainForm.ContentTabControl.LanguageTabPage.LanguageLabel": "Language",
     "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupKeepPlaceCheckBox": "Keep place: resume after this group's last client",
     "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupKeepPlaceCheckBox.ToolTip": "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one",
+    "MainForm.ContentTabControl.ProfilesTabPage.ProfileHotkeyLabel": "Profile hotkey:",
+    "MainForm.ProfileHotkey.InUseByProfile": "{0} already switches to profile \"{1}\".",
+    "MainForm.ProfileHotkey.InUseInProfile": "{0} is already used in profile \"{1}\": {2}.",
+    "MainForm.ProfileHotkey.UseClient": "the hotkey of client \"{0}\"",
+    "MainForm.ProfileHotkey.UseCycleForward": "cycle group \"{0}\", forward",
+    "MainForm.ProfileHotkey.UseCycleBackward": "cycle group \"{0}\", backward",
+    "MainForm.ProfileHotkey.UseMinimizeAll": "Minimize all clients",
+    "MainForm.ProfileHotkey.UseRefreshAll": "Refresh all clients",
+    "MainForm.ProfileHotkey.UseHideAllPreviews": "Hide all clients toggle",
+    "MainForm.ProfileHotkey.UseToggleHotkeys": "Toggle hotkeys",
+    "MainForm.ProfileHotkey.SwitchFailed": "Could not switch to profile \"{0}\".",
+    "MainForm.ProfileHotkey.TakenItem": "{0} (switches to \"{1}\")",
+    "MainForm.ProfileHotkey.TakenByProfile": "Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work."
 },
   "zh-CN": {
     "MainForm": "EVE-O-Preview zh-CN",
@@ -110,7 +123,8 @@
     "MainForm.MenuConfigurationFile": "Configuration file",
     "MainForm.MenuConfigurationFile.Reload": "Reload current config",
     "MainForm.ContentTabControl.CycleGroupTabPage.HotkeyCaptureButton": "捕获",
-    "MainForm.ContentTabControl.CycleGroupTabPage.HotkeyCaptureButton_PressKey": "快捷键"
+    "MainForm.ContentTabControl.CycleGroupTabPage.HotkeyCaptureButton_PressKey": "快捷键",
+    "MainForm.ContentTabControl.ProfilesTabPage.ProfileHotkeyLabel": "配置文件快捷键:"
   },
 "de-DE": {
     "MainForm": "EVE-O-Preview de-DE",
