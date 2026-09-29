@@ -78,7 +78,8 @@ namespace EveOPreview.View
 
             InitializeComponent();
 
-            this.ThumbnailsList.DisplayMember = "Title";
+            // The row's text: the client's title, or "Wanderer (chrome)" for another program's entry
+            this.ThumbnailsList.DisplayMember = "Label";
 
             this.InitZoomAnchorMap();
             this.InitOverlayLabelMap();
@@ -89,6 +90,7 @@ namespace EveOPreview.View
 			this.CaptionOnClientsStyleCombo.DataSource = Enum.GetValues(typeof(CaptionBarStyle));
 			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
 			this.InitHotkeysTab();
+			this.InitOtherProgramsTab();
 			this.InitUnminimizeNextInCycle();
             this.InitProfilesTab();
             this.InitThemeControls();
@@ -539,7 +541,7 @@ namespace EveOPreview.View
             {
                 if (!this._clientHotkeyRows.ContainsKey(view.Title))
                 {
-                    Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey);
+                    Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey, view.Label);
                     this._clientHotkeyRows[view.Title] = row;
                     this._hotkeyRowsPanel?.Controls.Add(row);
                 }
@@ -740,7 +742,7 @@ namespace EveOPreview.View
 				{
 					return;
 				}
-				string title = this._cycleMembersList.Items[e.Index].ToString();
+				string title = MainForm.ClientKeyOf(this._cycleMembersList.Items[e.Index]);
 				this.CycleGroupMembershipChanged?.Invoke(this._cycleGroupsList.SelectedIndex, title, e.NewValue == CheckState.Checked);
 			};
 
@@ -774,7 +776,7 @@ namespace EveOPreview.View
 
 				if (index > 0)
 				{
-					string item = this._cycleMembersList.Items[index].ToString();
+					object item = this._cycleMembersList.Items[index];
 					var itemChecked = this._cycleMembersList.GetItemChecked(index);
 					this._cycleMembersList.Items.RemoveAt(index);
 					this._cycleMembersList.Items.Insert(index - 1, item);
@@ -784,7 +786,7 @@ namespace EveOPreview.View
 					_allowCycleMemberListCheckToggle = false;
 					List<string> _clientMembers = Enumerable.Range(0, this._cycleMembersList.Items.Count)
 						.Where(i => this._cycleMembersList.GetItemChecked(i))
-						.Select(i => this._cycleMembersList.Items[i].ToString())
+						.Select(i => MainForm.ClientKeyOf(this._cycleMembersList.Items[i]))
 						.ToList(); 
                     this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, _clientMembers);
 				}
@@ -798,7 +800,7 @@ namespace EveOPreview.View
 				if ((index >= 0) &&
 					(index < (this._cycleMembersList.Items.Count - 1)))
 				{
-					string item = this._cycleMembersList.Items[index].ToString();
+					object item = this._cycleMembersList.Items[index];
 					var itemChecked = this._cycleMembersList.GetItemChecked(index);
 					this._cycleMembersList.Items.RemoveAt(index);
 					this._cycleMembersList.Items.Insert(index + 1, item);
@@ -809,7 +811,7 @@ namespace EveOPreview.View
 
 					List<string> _clientMembers = Enumerable.Range(0, this._cycleMembersList.Items.Count)
 						.Where(i => this._cycleMembersList.GetItemChecked(i))
-						.Select(i => this._cycleMembersList.Items[i].ToString())
+						.Select(i => MainForm.ClientKeyOf(this._cycleMembersList.Items[i]))
 						.ToList();
 					this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, _clientMembers);
 				}
@@ -985,7 +987,7 @@ namespace EveOPreview.View
             _allowCycleMemberListCheckToggle = true;
             foreach (string title in titles)
             {
-                this._cycleMembersList.Items.Add(title, members.Contains(title));
+                this._cycleMembersList.Items.Add(new ClientListItem(title, this.LabelOf(title)), members.Contains(title));
             }
 			_allowCycleMemberListCheckToggle = false;
 			this._cycleMembersList.EndUpdate();
@@ -1131,6 +1133,18 @@ namespace EveOPreview.View
                     link.BackColor = back;
                     link.ForeColor = fore;
                     link.LinkColor = dark ? Color.FromArgb(120, 170, 255) : Color.Blue;
+                    break;
+                case DataGridView grid:
+                    // The Other programs tab's entries
+                    grid.EnableHeadersVisualStyles = !dark;
+                    grid.BackgroundColor = dark ? back : SystemColors.AppWorkspace;
+                    grid.GridColor = dark ? Color.FromArgb(70, 70, 74) : SystemColors.ControlDark;
+                    grid.DefaultCellStyle.BackColor = inputBack;
+                    grid.DefaultCellStyle.ForeColor = inputFore;
+                    grid.DefaultCellStyle.SelectionBackColor = dark ? Color.FromArgb(62, 62, 66) : SystemColors.Highlight;
+                    grid.DefaultCellStyle.SelectionForeColor = dark ? Color.White : SystemColors.HighlightText;
+                    grid.ColumnHeadersDefaultCellStyle.BackColor = dark ? Color.FromArgb(45, 45, 48) : SystemColors.Control;
+                    grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
                     break;
                 default:
                     control.BackColor = back;
@@ -1389,6 +1403,15 @@ namespace EveOPreview.View
                     Math.Max(this._baseClientSize.Height, neededHeight + extraHeight));
 			}
 
+			// The Other programs tab's entries grid wants room for its columns and a few rows
+			if (tabControl.SelectedTab.Name == MainForm.OtherProgramsTab)
+			{
+				int extraWidth = this.ClientSize.Width - tabControl.DisplayRectangle.Width + 20;
+				int extraHeight = this.ClientSize.Height - tabControl.DisplayRectangle.Height + 20;
+				target = new Size(Math.Max(target.Width, MainForm.OTHER_PROGRAMS_TAB_WIDTH + extraWidth),
+					Math.Max(target.Height, MainForm.OTHER_PROGRAMS_TAB_HEIGHT + extraHeight));
+			}
+
 			// Cap growth so a large number of clients can't push the window off-screen.
 			// Beyond this the Hotkeys panel scrolls (it is AutoScroll).
 			Rectangle workingArea = Screen.FromControl(this).WorkingArea;
@@ -1578,8 +1601,9 @@ namespace EveOPreview.View
             }
         }
 
-        // One row = client title + a HotkeyInputControl that reports changes back to the presenter.
-        private Panel CreateHotkeyRow(string title, Keys hotkey)
+        // One row = client title (its label: another program's entry with the program in brackets) + a HotkeyInputControl
+        // that reports changes back to the presenter.
+        private Panel CreateHotkeyRow(string title, Keys hotkey, string label = null)
         {
             Panel row = new Panel
             {
@@ -1590,7 +1614,7 @@ namespace EveOPreview.View
 
             Label titleLabel = new Label
             {
-                Text = title,
+                Text = label ?? this.LabelOf(title),
                 AutoEllipsis = true,
                 Location = new Point(3, 6),
                 Size = new Size(170, 20)
@@ -1972,6 +1996,7 @@ namespace EveOPreview.View
 				this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, this.TabText("HotkeysTabPage", $"{this._caretDisableCheckBox.Name}.ToolTip", MainForm.CaretDisableToolTipText));
 			}
 			this.RefreshActiveProfileLabel();
+			this.RefreshOtherProgramsTexts();
 			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))
 			{
 				hotkeyBox.RefreshText();
