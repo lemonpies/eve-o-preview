@@ -583,6 +583,7 @@ namespace EveOPreview.View
 			ThumbnailSnapToGridSizeYNumericEdit.Location = new Point(173, 141);
 			ThumbnailSnapToGridSizeYNumericEdit.Margin = new Padding(4);
 			ThumbnailSnapToGridSizeYNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
+			ThumbnailSnapToGridSizeYNumericEdit.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
 			ThumbnailSnapToGridSizeYNumericEdit.Name = "ThumbnailSnapToGridSizeYNumericEdit";
 			ThumbnailSnapToGridSizeYNumericEdit.Size = new Size(56, 23);
 			ThumbnailSnapToGridSizeYNumericEdit.TabIndex = 31;
@@ -608,6 +609,7 @@ namespace EveOPreview.View
 			ThumbnailSnapToGridSizeXNumericEdit.Location = new Point(86, 141);
 			ThumbnailSnapToGridSizeXNumericEdit.Margin = new Padding(4);
 			ThumbnailSnapToGridSizeXNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
+			ThumbnailSnapToGridSizeXNumericEdit.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
 			ThumbnailSnapToGridSizeXNumericEdit.Name = "ThumbnailSnapToGridSizeXNumericEdit";
 			ThumbnailSnapToGridSizeXNumericEdit.Size = new Size(56, 23);
 			ThumbnailSnapToGridSizeXNumericEdit.TabIndex = 29;

@@ -14,6 +14,10 @@ namespace EveOPreview.Configuration.Implementation
         #region Private fields
         private bool _enablePerClientThumbnailLayouts;
         private bool _enableClientLayoutTracking;
+
+        // The snap grid's cell, in pixels: the default, and what a value below 1 read from a file becomes
+        private const int DefaultSnapToGridSizeX = 100;
+        private const int DefaultSnapToGridSizeY = 50;
         #endregion
 
         public ThumbnailConfiguration()
@@ -151,7 +155,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.HideThumbnailsOnLostFocus = false;
 			this.PreventPreviews = false;
-			this.DefaultCoreAffinity = "11001100";
+			this.DefaultCoreAffinity = ""; // empty = every logical core (it used to be "11001100": cores 0, 1, 4 and 5 only)
 			this.HideThumbnailsDelay = 2; // 2 thumbnails refresh cycles (1.0 sec)
 
             this.ThumbnailSize = new Size(384, 216);
@@ -172,8 +176,8 @@ namespace EveOPreview.Configuration.Implementation
             this.LockThumbnailLocation = false;
 
             this.ThumbnailSnapToGrid = true;
-            this.ThumbnailSnapToGridSizeX = 100;
-            this.ThumbnailSnapToGridSizeY = 50;
+            this.ThumbnailSnapToGridSizeX = ThumbnailConfiguration.DefaultSnapToGridSizeX;
+            this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
 
             this.EnableActiveClientHighlight = false;
             this.ActiveClientHighlightColor = Color.GreenYellow;
@@ -706,6 +710,16 @@ namespace EveOPreview.Configuration.Implementation
 			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, 0, 10);
 			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, 0, 10);
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, 1, 6);
+
+			// A grid cell of 0 (or less) would snap a dropped thumbnail to x or y 0: it takes the default
+			if (this.ThumbnailSnapToGridSizeX < 1)
+			{
+				this.ThumbnailSnapToGridSizeX = ThumbnailConfiguration.DefaultSnapToGridSizeX;
+			}
+			if (this.ThumbnailSnapToGridSizeY < 1)
+			{
+				this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
+			}
 
 			if (this.AlertColors == null || this.AlertColors.Length != 10)
 			{

@@ -79,7 +79,6 @@ namespace EveOPreview.Presenters
 			this.View.HotkeysOffSettingsChanged = this.UserEdit<bool, bool>(this.SaveHotkeysOffSettings);
 			this.View.ProfileActivateRequested = this.ActivateProfile;
             this.View.ProfileNewRequested = this.CreateProfile;
-            this.View.ProfileSaveRequested = this.SaveCurrentProfile;
             this.View.ProfileDeleteRequested = this.DeleteProfile;
             this.View.ProfileResetRequested = this.ResetProfileToDefaults;
             this.View.ProfileExportRequested = this.ExportConfiguration;
@@ -543,6 +542,16 @@ namespace EveOPreview.Presenters
                 : Keys.None;
         }
 
+        // What saving a hotkey box does to its list: the box shows the first key (FirstHotkey), so it replaces the first
+        // entry (Keys.None removes it) and keeps the rest, which the window doesn't show.
+        private List<string> WithFirstHotkey(List<string> list, Keys hotkey)
+        {
+            return HotkeyListEdit.ReplaceFirst(
+                list,
+                (hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey),
+                other => this._configuration.StringToKey(other) == hotkey);
+        }
+
         private void SelectCycleGroup(int index)
         {
             this._selectedCycleGroupIndex = index;
@@ -605,17 +614,14 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            List<string> list = (hotkey == Keys.None)
-                ? new List<string>()
-                : new List<string> { this._configuration.KeyToString(hotkey) };
-
+            // The box shows the first key: it sets or clears that one and keeps the group's other keys
             if (isForward)
             {
-                groups[index].ForwardHotkeys = list;
+                groups[index].ForwardHotkeys = this.WithFirstHotkey(groups[index].ForwardHotkeys, hotkey);
             }
             else
             {
-                groups[index].BackwardHotkeys = list;
+                groups[index].BackwardHotkeys = this.WithFirstHotkey(groups[index].BackwardHotkeys, hotkey);
             }
 
             this._configurationStorage.Save();
@@ -703,9 +709,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.MinimizeAllClientsHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.MinimizeAllClientsHotkeys = this.WithFirstHotkey(this._configuration.MinimizeAllClientsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -717,9 +721,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.RefreshMinimizedClientsHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.RefreshMinimizedClientsHotkeys = this.WithFirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -731,9 +733,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.ToggleHideAllPreviewsHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.ToggleHideAllPreviewsHotkeys = this.WithFirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -745,9 +745,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.ToggleHotkeysHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.ToggleHotkeysHotkeys = this.WithFirstHotkey(this._configuration.ToggleHotkeysHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -931,6 +929,12 @@ namespace EveOPreview.Presenters
             return string.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), args);
         }
 
+        // The Profiles tab's messages, the same way (the tab's own texts are in MainForm.TabText)
+        private static string ProfilesTabText(string name, string english, params object[] args)
+        {
+            return string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage." + name, english), args);
+        }
+
         // Registers every hotkey anew, whenever the active profile's own keys may have changed (an edit in the Hotkeys tab,
         // a profile switch, Reset to Defaults, a reload of the edited file), in an order where neither kind finds its key
         // taken by the other: the profile hotkeys are let go, the active profile's own are registered (ThumbnailManager),
@@ -1028,7 +1032,7 @@ namespace EveOPreview.Presenters
 
             if (!this.SaveAndSwitchProfile(name))
             {
-                this.View.ShowMessage("Could not switch to profile \"" + name + "\".");
+                this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
                 this.RefreshProfilesView();
                 return;
             }
@@ -1062,18 +1066,12 @@ namespace EveOPreview.Presenters
 
             if (!this._configurationStorage.CreateProfile(name))
             {
-                this.View.ShowMessage("Could not create profile. The name may be invalid or already in use.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("CreateFailed", "Could not create profile. The name may be invalid or already in use."));
                 return;
             }
 
             this.SyncProfileHotkeys();
             this.RefreshProfilesView();
-        }
-
-        private void SaveCurrentProfile()
-        {
-            this._configurationStorage.Save();
-            this.View.ShowMessage("Profile \"" + this._configurationStorage.ActiveProfileName + "\" saved.");
         }
 
         private void DeleteProfile(string name)
@@ -1085,7 +1083,7 @@ namespace EveOPreview.Presenters
 
             if (!this._configurationStorage.DeleteProfile(name))
             {
-                this.View.ShowMessage("Could not delete profile \"" + name + "\". The active profile and the last remaining profile cannot be deleted.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("DeleteFailed", "Could not delete profile \"{0}\". The active profile and the last remaining profile cannot be deleted.", name));
                 return;
             }
 
@@ -1122,8 +1120,8 @@ namespace EveOPreview.Presenters
             }
 
             this.View.ShowMessage(this._configurationStorage.ExportProfile(path)
-                ? "Configuration exported."
-                : "Could not export the configuration.");
+                ? MainFormPresenter.ProfilesTabText("ExportDone", "Configuration exported.")
+                : MainFormPresenter.ProfilesTabText("ExportFailed", "Could not export the configuration."));
         }
 
         private void ImportConfiguration()
@@ -1139,13 +1137,13 @@ namespace EveOPreview.Presenters
             {
                 this.SyncProfileHotkeys();
                 this.RefreshProfilesView();
-                this.View.ShowMessage("Imported as profile \"" + name + "\". Select it in the list and click Activate to use it.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
                 this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
                     .Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
             }
             else
             {
-                this.View.ShowMessage("Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
             }
         }
 

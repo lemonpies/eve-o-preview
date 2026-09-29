@@ -34,6 +34,8 @@ namespace EveOPreview.View
         private CheckedListBox _cycleMembersList;
         private CheckBox _cycleKeepPlaceCheckBox;
         private ToolTip _cycleKeepPlaceToolTip;
+        private ToolTip _hotkeysOffToolTip;
+        private string _activeProfileName;
 		private bool _allowCycleMemberListCheckToggle;
 		private HotkeyInputControl _minimizeAllControl;
 		private HotkeyInputControl _refreshAllControl;
@@ -594,7 +596,7 @@ namespace EveOPreview.View
                 WrapContents = false,
                 AutoScroll = true
             };
-            this._hotkeyRowsPanel.Controls.Add(this.CreateSectionLabel("Per-Client Switch Hotkeys"));
+            this._hotkeyRowsPanel.Controls.Add(this.CreateSectionLabel("PerClientHotkeysLabel", "Per-Client Switch Hotkeys"));
 
             Panel minimizePanel = this.BuildMinimizeAllRow();
             Panel cyclePanel = this.BuildCycleGroupsPanel();
@@ -610,11 +612,23 @@ namespace EveOPreview.View
 		}
 
 		private const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one";
+		private const string ToggleHotkeysToolTipText = "Turns all other hotkeys off and on again (they are on at launch)";
+		private const string ContextualDisableToolTipText = "In other applications the keys of EVE-O Preview's hotkeys work as normal keys";
+		private const string CaretDisableToolTipText = "While a text box with a blinking cursor has the focus in another application or in these settings, its keys are typed. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected";
 
-		private Label CreateSectionLabel(string text)
+		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
+		// control of that name on that tab page (<form>.ContentTabControl.<tab page>.<name>), so a text with no control of
+		// its own (a tooltip, a dialog) gets a name of its own. english is what shows when EVE-O-Preview.locale has no text
+		private string TabText(string tabPageName, string name, string english)
+		{
+			return LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.{tabPageName}.{name}", english);
+		}
+
+		private Label CreateSectionLabel(string name, string text)
         {
             return new Label
             {
+                Name = name,
                 Text = text,
                 AutoSize = false,
                 Width = 360,
@@ -631,6 +645,7 @@ namespace EveOPreview.View
 
             Label header = new Label
             {
+                Name = "CycleGroupsLabel",
                 Text = "Cycle Groups",
                 Font = new Font(this.Font, FontStyle.Bold),
                 Location = new Point(3, 3),
@@ -651,17 +666,18 @@ namespace EveOPreview.View
                 }
             };
 
-            Button addButton = new Button { Text = "Add", Location = new Point(6, 148), Size = new Size(55, 32) };
+            Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Location = new Point(6, 148), Size = new Size(55, 32) };
             addButton.Click += (sender, e) =>
             {
-                string name = this.ShowTextInputDialog("Cycle group name:", "Add Cycle Group","");
+                string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+                    this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"), "");
                 if (!string.IsNullOrWhiteSpace(name))
                 {
                     this.CycleGroupAddRequested?.Invoke(name);
                 }
             };
 
-            Button removeButton = new Button { Text = "Remove", Location = new Point(addButton.Right + 3, 148), Size = new Size(90, 32) };
+            Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Location = new Point(addButton.Right + 3, 148), Size = new Size(90, 32) };
             removeButton.Click += (sender, e) =>
             {
                 if (this._cycleGroupsList.SelectedIndex >= 0)
@@ -670,12 +686,13 @@ namespace EveOPreview.View
                 }
             };
 
-            Button renameButton = new Button { Text = "Rename", Location = new Point(addButton.Left, addButton.Bottom+3), Size = new Size(148, 32) };
+            Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Location = new Point(addButton.Left, addButton.Bottom+3), Size = new Size(148, 32) };
             renameButton.Click += (sender, e) =>
             {
                 if (this._cycleGroupsList.SelectedIndex >= 0)
                 {
-                    string name = this.ShowTextInputDialog("New name:", "Rename Cycle Group", this._cycleGroupsList.Items[this._cycleGroupsList.SelectedIndex].ToString());
+                    string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
+                        this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"), this._cycleGroupsList.Items[this._cycleGroupsList.SelectedIndex].ToString());
                     if (!string.IsNullOrWhiteSpace(name))
                     {
                         this.CycleGroupRenameRequested?.Invoke(this._cycleGroupsList.SelectedIndex, name);
@@ -683,7 +700,7 @@ namespace EveOPreview.View
                 }
             };
 
-            Label forwardLabel = new Label { Text = "Forward:", Location = new Point(176, 28), AutoSize = true };
+            Label forwardLabel = new Label { Name = "CycleGroupForwardLabel", Text = "Forward:", Location = new Point(176, 28), AutoSize = true };
             this._cycleForwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 25), Size = new Size(200, 23) };
             this._cycleForwardControl.HotkeyChanged += (sender, e) =>
             {
@@ -693,7 +710,7 @@ namespace EveOPreview.View
                 }
             };
 
-            Label backLabel = new Label { Text = "Back:", Location = new Point(176, 56), AutoSize = true };
+            Label backLabel = new Label { Name = "CycleGroupBackLabel", Text = "Back:", Location = new Point(176, 56), AutoSize = true };
             this._cycleBackwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right+3, 53), Size = new Size(200, 23) };
             this._cycleBackwardControl.HotkeyChanged += (sender, e) =>
             {
@@ -703,7 +720,7 @@ namespace EveOPreview.View
                 }
             };
 
-            Label membersLabel = new Label { Text = "Members:", Location = new Point(176, 84), AutoSize = true };
+            Label membersLabel = new Label { Name = "CycleGroupMembersLabel", Text = "Members:", Location = new Point(176, 84), AutoSize = true };
             this._cycleMembersList = new CheckedListBox
             {
                 Location = new Point(176, 102),
@@ -837,7 +854,7 @@ namespace EveOPreview.View
         {
             Panel panel = new Panel { Dock = DockStyle.Top, Height = 172 };
 
-            Label minimizeAllLabel = new Label { Text = "Minimize all clients:", Location = new Point(6, 9), AutoSize = true };
+            Label minimizeAllLabel = new Label { Name = "MinimizeAllLabel", Text = "Minimize all clients:", Location = new Point(6, 9), AutoSize = true };
             this._minimizeAllControl = new HotkeyInputControl { Location = new Point(176, 6), Size = new Size(262, 23) };
             this._minimizeAllControl.HotkeyChanged += (sender, e) =>
             {
@@ -847,7 +864,7 @@ namespace EveOPreview.View
                 }
             };
 
-			Label refreshAllLabel = new Label { Text = "Refresh all clients:", Location = new Point(6, minimizeAllLabel.Bottom+3), AutoSize = true };
+			Label refreshAllLabel = new Label { Name = "RefreshAllLabel", Text = "Refresh all clients:", Location = new Point(6, minimizeAllLabel.Bottom+3), AutoSize = true };
 			this._refreshAllControl = new HotkeyInputControl { Location = new Point(176, minimizeAllLabel.Bottom+6), Size = new Size(262, 23) };
 			this._refreshAllControl.HotkeyChanged += (sender, e) =>
 			{
@@ -857,7 +874,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			Label hideAllPreviewsLabel = new Label { Text = "Hide all clients toggle :", Location = new Point(6, refreshAllLabel.Bottom + 3), AutoSize = true };
+			Label hideAllPreviewsLabel = new Label { Name = "HideAllPreviewsLabel", Text = "Hide all clients toggle :", Location = new Point(6, refreshAllLabel.Bottom + 3), AutoSize = true };
 			this._hideAllPreviewsControl = new HotkeyInputControl { Location = new Point(176, refreshAllLabel.Bottom + 6), Size = new Size(262, 23) };
 			this._hideAllPreviewsControl.HotkeyChanged += (sender, e) =>
 			{
@@ -867,7 +884,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			Label toggleHotkeysLabel = new Label { Text = "toggle hotkeys:", Location = new Point(6, hideAllPreviewsLabel.Bottom + 3), AutoSize = true };
+			Label toggleHotkeysLabel = new Label { Name = "ToggleHotkeysLabel", Text = "toggle hotkeys:", Location = new Point(6, hideAllPreviewsLabel.Bottom + 3), AutoSize = true };
 			this._toggleHotkeysControl = new HotkeyInputControl { Location = new Point(176, hideAllPreviewsLabel.Bottom + 6), Size = new Size(262, 23) };
 			this._toggleHotkeysControl.HotkeyChanged += (sender, e) =>
 			{
@@ -878,8 +895,8 @@ namespace EveOPreview.View
 			};
 
 			// Hotkeys off outside EVE (ContextualDisable) and while typing in a text box outside EVE (CaretDisable)
-			this._contextualDisableCheckBox = new CheckBox { Text = "Hotkeys off unless an EVE client or EVE-O Preview is in front", Location = new Point(6, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
-			this._caretDisableCheckBox = new CheckBox { Text = "Hotkeys off while typing in a text box outside EVE (EVE's own chat isn't detected)", Location = new Point(6, toggleHotkeysLabel.Bottom + 32), AutoSize = true };
+			this._contextualDisableCheckBox = new CheckBox { Name = "ContextualDisableCheckBox", Text = "Hotkeys off unless an EVE client or EVE-O Preview is in front", Location = new Point(6, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
+			this._caretDisableCheckBox = new CheckBox { Name = "CaretDisableCheckBox", Text = "Hotkeys off while typing in a text box outside EVE (EVE's own chat isn't detected)", Location = new Point(6, toggleHotkeysLabel.Bottom + 32), AutoSize = true };
 
 			EventHandler hotkeysOffChanged = (sender, e) =>
 			{
@@ -891,10 +908,11 @@ namespace EveOPreview.View
 			this._contextualDisableCheckBox.CheckedChanged += hotkeysOffChanged;
 			this._caretDisableCheckBox.CheckedChanged += hotkeysOffChanged;
 
-			ToolTip hotkeysOffToolTip = new ToolTip();
-			hotkeysOffToolTip.SetToolTip(this._toggleHotkeysControl, "Turns all other hotkeys off and on again (they are on at launch)");
-			hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, "In other applications the keys of EVE-O Preview's hotkeys work as normal keys");
-			hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, "While a text box with a blinking cursor has the focus in another application or in these settings, its keys are typed. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected");
+			// English until InitializeLanguageControls puts them in the window's language
+			this._hotkeysOffToolTip = new ToolTip();
+			this._hotkeysOffToolTip.SetToolTip(this._toggleHotkeysControl, MainForm.ToggleHotkeysToolTipText);
+			this._hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, MainForm.ContextualDisableToolTipText);
+			this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, MainForm.CaretDisableToolTipText);
 
 			panel.Controls.Add(minimizeAllLabel);
 			panel.Controls.Add(this._minimizeAllControl);
@@ -1021,6 +1039,7 @@ namespace EveOPreview.View
 
                 this._darkModeCheckBox = new CheckBox
                 {
+                    Name = "DarkModeCheckBox",
                     Text = "Dark mode",
                     AutoSize = true,
                     Location = new Point(9, y)
@@ -1039,7 +1058,7 @@ namespace EveOPreview.View
 
             if (this.NotifyIcon?.ContextMenuStrip != null)
             {
-                this._darkModeTrayItem = new ToolStripMenuItem("Dark Mode");
+                this._darkModeTrayItem = new ToolStripMenuItem("Dark Mode") { Name = "DarkModeTrayMenuItem" };
                 this._darkModeTrayItem.Click += (sender, e) =>
                 {
                     if (!this._suppressThemeEvents)
@@ -1263,16 +1282,13 @@ namespace EveOPreview.View
                 WrapContents = true
             };
 
-            Button activateButton = new Button { Text = "Activate", Width = 90, Height = 32, Margin = new Padding(3) };
+            Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Width = 90, Height = 32, Margin = new Padding(3) };
             activateButton.Click += (sender, e) => this.RaiseActivateSelected();
 
-            Button newButton = new Button { Text = "New", Width = 70, Height = 32, Margin = new Padding(3) };
+            Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Width = 70, Height = 32, Margin = new Padding(3) };
             newButton.Click += (sender, e) => this.ProfileNewRequested?.Invoke();
 
-            Button saveButton = new Button { Text = "Save", Width = 70, Height = 32, Margin = new Padding(3) };
-            saveButton.Click += (sender, e) => this.ProfileSaveRequested?.Invoke();
-
-            Button deleteButton = new Button { Text = "Delete", Width = 70, Height = 32, Margin = new Padding(3) };
+            Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Width = 70, Height = 32, Margin = new Padding(3) };
             deleteButton.Click += (sender, e) =>
             {
                 if (this._profilesList.SelectedItem != null)
@@ -1281,18 +1297,17 @@ namespace EveOPreview.View
                 }
             };
 
-            Button exportButton = new Button { Text = "Export", Width = 80, Height = 32, Margin = new Padding(3) };
+            Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export", Width = 80, Height = 32, Margin = new Padding(3) };
             exportButton.Click += (sender, e) => this.ProfileExportRequested?.Invoke();
 
-            Button importButton = new Button { Text = "Import", Width = 80, Height = 32, Margin = new Padding(3) };
+            Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Width = 80, Height = 32, Margin = new Padding(3) };
             importButton.Click += (sender, e) => this.ProfileImportRequested?.Invoke();
 
-			Button resetButton = new Button { Text = "Reset to Defaults", Width = 180, Height = 32, Margin = new Padding(3) };
+			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset to Defaults", Width = 180, Height = 32, Margin = new Padding(3) };
 			resetButton.Click += (sender, e) => this.ProfileResetRequested?.Invoke();
 
 			buttons.Controls.Add(activateButton);
             buttons.Controls.Add(newButton);
-            buttons.Controls.Add(saveButton);
             buttons.Controls.Add(deleteButton);
             buttons.Controls.Add(exportButton);
             buttons.Controls.Add(importButton);
@@ -1410,12 +1425,20 @@ namespace EveOPreview.View
                 this._profilesList.EndUpdate();
             }
 
-            if (this._activeProfileLabel != null)
-            {
-                this._activeProfileLabel.Text = "Active profile: " + activeName;
-            }
+            this._activeProfileName = activeName;
+            this.RefreshActiveProfileLabel();
 
             this.RebuildProfilesTrayMenu(names, activeName);
+        }
+
+        // "Active profile: <name>", in the window's language. The label has no name of its own: ApplyLocalization would
+        // replace its text with the text without the profile's name
+        private void RefreshActiveProfileLabel()
+        {
+            if (this._activeProfileLabel != null)
+            {
+                this._activeProfileLabel.Text = string.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), this._activeProfileName);
+            }
         }
 
         private void RebuildProfilesTrayMenu(IReadOnlyList<string> names, string activeName)
@@ -1427,7 +1450,7 @@ namespace EveOPreview.View
 
             if (this._profilesTrayMenuItem == null)
             {
-                this._profilesTrayMenuItem = new ToolStripMenuItem("Profiles");
+                this._profilesTrayMenuItem = new ToolStripMenuItem(LocalizationExtensions.GetString($"{this.Name}.ProfilesTrayMenuItem", "Profiles")) { Name = "ProfilesTrayMenuItem" };
                 this.NotifyIcon.ContextMenuStrip.Items.Insert(0, this._profilesTrayMenuItem);
             }
 
@@ -1446,7 +1469,8 @@ namespace EveOPreview.View
 
         public string PromptForProfileName()
         {
-            return this.ShowTextInputDialog("Profile name:", "New Profile","");
+            return this.ShowTextInputDialog(this.TabText("ProfilesTabPage", "NewProfilePrompt", "Profile name:"),
+                this.TabText("ProfilesTabPage", "NewProfileTitle", "New Profile"), "");
         }
 
         public void ShowMessage(string message)
@@ -1473,15 +1497,15 @@ namespace EveOPreview.View
         public bool PromptResetToDefaults()
         {
             return MessageBox.Show(this,
-                "Reset the current profile to default settings? This cannot be undone.",
-                "Reset to Defaults", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+                this.TabText("ProfilesTabPage", "ResetPrompt", "Reset the current profile to default settings? This cannot be undone."),
+                this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
         }
 
         public string PromptExportPath()
         {
             using (SaveFileDialog dialog = new SaveFileDialog())
             {
-                dialog.Title = "Export Configuration";
+                dialog.Title = this.TabText("ProfilesTabPage", "ExportTitle", "Export Configuration");
                 dialog.Filter = "EVE-O Preview config (*.json)|*.json|All files (*.*)|*.*";
                 dialog.FileName = "eve-o-preview-config.json";
                 return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.FileName : null;
@@ -1492,7 +1516,7 @@ namespace EveOPreview.View
         {
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
-                dialog.Title = "Import Configuration";
+                dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
                 dialog.Filter = "EVE-O Preview config (*.json)|*.json|All files (*.*)|*.*";
                 dialog.CheckFileExists = true;
                 return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.FileName : null;
@@ -1519,10 +1543,10 @@ namespace EveOPreview.View
                 textBox.SetBounds(12, 34, 296, 23);
                 textBox.Text = currentValue;
 
-                Button okButton = new Button { Text = "OK", DialogResult = DialogResult.OK };
+                Button okButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"), DialogResult = DialogResult.OK };
                 okButton.SetBounds(150, 70, 75, 26);
 
-                Button cancelButton = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
+                Button cancelButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"), DialogResult = DialogResult.Cancel };
                 cancelButton.SetBounds(233, 70, 75, 26);
 
                 dialog.Controls.Add(label);
@@ -1629,7 +1653,6 @@ namespace EveOPreview.View
 
 		public Action<string> ProfileActivateRequested { get; set; }
         public Action ProfileNewRequested { get; set; }
-        public Action ProfileSaveRequested { get; set; }
         public Action<string> ProfileDeleteRequested { get; set; }
         public Action ProfileResetRequested { get; set; }
         public Action ProfileExportRequested { get; set; }
@@ -1942,6 +1965,17 @@ namespace EveOPreview.View
 				this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.HotkeysTabPage.{this._cycleKeepPlaceCheckBox.Name}.ToolTip", MainForm.CycleKeepPlaceToolTipText));
 			}
+			if (this._hotkeysOffToolTip != null)
+			{
+				this._hotkeysOffToolTip.SetToolTip(this._toggleHotkeysControl, this.TabText("HotkeysTabPage", "ToggleHotkeysInputControl.ToolTip", MainForm.ToggleHotkeysToolTipText));
+				this._hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, this.TabText("HotkeysTabPage", $"{this._contextualDisableCheckBox.Name}.ToolTip", MainForm.ContextualDisableToolTipText));
+				this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, this.TabText("HotkeysTabPage", $"{this._caretDisableCheckBox.Name}.ToolTip", MainForm.CaretDisableToolTipText));
+			}
+			this.RefreshActiveProfileLabel();
+			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))
+			{
+				hotkeyBox.RefreshText();
+			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{
@@ -1952,6 +1986,23 @@ namespace EveOPreview.View
 				}
 				catch
 				{
+				}
+			}
+		}
+
+		// Every hotkey box in the window, the ones of the client rows too
+		private static IEnumerable<HotkeyInputControl> HotkeyBoxes(Control parent)
+		{
+			foreach (Control child in parent.Controls)
+			{
+				if (child is HotkeyInputControl hotkeyBox)
+				{
+					yield return hotkeyBox;
+				}
+
+				foreach (HotkeyInputControl inner in MainForm.HotkeyBoxes(child))
+				{
+					yield return inner;
 				}
 			}
 		}

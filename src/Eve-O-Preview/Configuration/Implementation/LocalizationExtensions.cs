@@ -30,12 +30,15 @@ namespace EveOPreview.Configuration.Implementation
 		private static void InitializeLocalizations()
 		{
 			_localizations = new Dictionary<string, Dictionary<string, string>>();
-			if (!File.Exists(LOCALIZATION_FILENAME))
+
+			// Next to the exe, not in the current directory: a shortcut's "Start in" folder can be anywhere
+			string path = System.IO.Path.Combine(AppContext.BaseDirectory, LOCALIZATION_FILENAME);
+			if (!File.Exists(path))
 			{
 				return;
 			}
 
-			string rawData = File.ReadAllText(LOCALIZATION_FILENAME);
+			string rawData = File.ReadAllText(path);
 			JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings()
 			{
 				ObjectCreationHandling = ObjectCreationHandling.Replace
