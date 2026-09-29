@@ -65,7 +65,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		public OtherProgramPreview GetOtherProgramPreview(string processName)
 		{
-			return this.GetOtherProgram(processName)?.Preview ?? OtherProgramPreview.MainWindowOnly;
+			return OtherProgramPreviews.Effective(this.GetOtherProgram(processName)?.Preview ?? OtherProgramPreview.MainWindowOnly);
 		}
 
 		public bool HasClientSettings(string client)
@@ -94,12 +94,18 @@ namespace EveOPreview.Configuration.Implementation
 
 		// Every per-client setting: cycle membership (same place in each group), own hotkey, hidden preview, preview places,
 		// window position, colours, alias, fake preview, size, zoom anchor, core affinity, priority lists. A setting the new
-		// name has already stays, and so does the old name's for that setting
+		// name has already stays, and so does the old name's for that setting; a hidden preview wins over a leftover "not
+		// hidden". Never from or to a name an EVE client has
 		public bool MoveClientSettings(string from, string to)
 		{
+			if (EveOPreview.Services.WindowIdentity.LooksLikeEve(from) || EveOPreview.Services.WindowIdentity.LooksLikeEve(to))
+			{
+				return false;
+			}
+
 			bool moved = false;
 			moved |= ClientKeyMove.Move(this.ClientHotkey, from, to);
-			moved |= ClientKeyMove.Move(this.DisableThumbnail, from, to);
+			moved |= ClientKeyMove.MoveHidden(this.DisableThumbnail, from, to);
 			moved |= ClientKeyMove.Move(this.FlatLayout, from, to);
 			moved |= ClientKeyMove.MoveNested(this.PerClientLayout, from, to);
 			moved |= ClientKeyMove.Move(this.ClientLayout, from, to);

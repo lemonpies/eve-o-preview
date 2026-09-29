@@ -56,10 +56,18 @@ namespace EveOPreview.Services.Interop
 		[DllImport("ole32.dll")]
 		private static extern int PropVariantClear(ref PropVariant value);
 
-		// The window's AppUserModelID, or null (none set, or not readable here, e.g. under Wine)
-		public static string GetAppUserModelId(IntPtr window)
+		// The window's AppUserModelID, or null (none set, or not readable here, e.g. under Wine). Only while the window
+		// still belongs to processId, the other program's process it was found in: a handle Windows has given to a new
+		// window since (an EVE client's, say) is never read
+		public static string GetAppUserModelId(IntPtr window, int processId)
 		{
 			if (window == IntPtr.Zero)
+			{
+				return null;
+			}
+
+			User32NativeMethods.GetWindowThreadProcessId(window, out uint owner);
+			if ((processId <= 0) || (owner != (uint)processId))
 			{
 				return null;
 			}

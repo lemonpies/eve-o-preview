@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
@@ -54,6 +55,19 @@ namespace EveOPreview.Configuration
 
 		[JsonProperty("Entries")]
 		public List<OtherProgramEntry> Entries { get; set; }
+
+		// A hand-edited profile: a null in the entries (or no list at all) would shift the Other programs tab's rows
+		// against the list
+		[OnDeserialized]
+		internal void DropNullEntries(StreamingContext context)
+		{
+			if (this.Entries == null)
+			{
+				this.Entries = new List<OtherProgramEntry>();
+			}
+
+			this.Entries.RemoveAll(entry => entry == null);
+		}
 
 		public OtherProgramConfiguration Clone()
 		{
@@ -126,19 +140,37 @@ namespace EveOPreview.Configuration
 		}
 	}
 
-	// An enum written by name. A name it doesn't know (a typo in a hand-edited profile) reads as the enum's default
-	// instead of making the whole profile unreadable
+	// The Preview setting as discovery (ProcessMonitor) and naming (WindowIdentity) both read it, so they never disagree
+	public static class OtherProgramPreviews
+	{
+		// A value the enum doesn't define (a number in a hand-edited profile) is "main window only (as before)"
+		public static OtherProgramPreview Effective(OtherProgramPreview preview)
+		{
+			return Enum.IsDefined(typeof(OtherProgramPreview), preview) ? preview : OtherProgramPreview.MainWindowOnly;
+		}
+
+		// Every window of the program is found, not only its main window
+		public static bool FindsEveryWindow(OtherProgramPreview preview)
+		{
+			OtherProgramPreview effective = OtherProgramPreviews.Effective(preview);
+			return (effective == OtherProgramPreview.WithEntry) || (effective == OtherProgramPreview.EveryWindow);
+		}
+	}
+
+	// An enum written by name. A name it doesn't know (a typo in a hand-edited profile), or a number it doesn't define,
+	// reads as the enum's default instead of making the whole profile unreadable
 	public sealed class TolerantEnumConverter : StringEnumConverter
 	{
 		public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
 		{
+			Type type = Nullable.GetUnderlyingType(objectType) ?? objectType;
 			try
 			{
-				return base.ReadJson(reader, objectType, existingValue, serializer);
+				object value = base.ReadJson(reader, objectType, existingValue, serializer);
+				return ((value == null) || Enum.IsDefined(type, value)) ? value : Activator.CreateInstance(type);
 			}
 			catch (JsonSerializationException)
 			{
-				Type type = Nullable.GetUnderlyingType(objectType) ?? objectType;
 				return Activator.CreateInstance(type);
 			}
 		}

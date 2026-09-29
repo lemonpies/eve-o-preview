@@ -118,8 +118,11 @@ namespace EveOPreview.Services
 
 		// The name a window goes by now; at its discovery and at each change of its title, and when the other programs'
 		// settings change. Binds a window of another program to the first free entry of its program it matches, and lets
-		// it go as the entry says. isEve: the window's process is EVE's (IsEveClient).
-		public WindowName Resolve(long handle, bool isEve, string program, string liveTitle, string appId, IEnumerable<OtherProgramConfiguration> programs)
+		// it go as the entry says. isEve: the window's process is EVE's (IsEveClient). isHidden: an entry's preview is
+		// hidden (Active Clients): its window keeps it even with "keep until closed" off, so it never comes back as a
+		// visible preview under another name when its page changes (a hidden entry stays hidden)
+		public WindowName Resolve(long handle, bool isEve, string program, string liveTitle, string appId, IEnumerable<OtherProgramConfiguration> programs,
+			Func<string, bool> isHidden = null)
 		{
 			string title = liveTitle ?? "";
 			if (isEve)
@@ -148,7 +151,7 @@ namespace EveOPreview.Services
 						return WindowName.OfEntry(entry, program, false);
 					}
 
-					if (entry.KeepUntilClosed)
+					if (entry.KeepUntilClosed || (isHidden?.Invoke(entry.Name) ?? false))
 					{
 						return WindowName.OfEntry(entry, program, true);
 					}
@@ -167,7 +170,7 @@ namespace EveOPreview.Services
 				}
 			}
 
-			switch (record?.Preview ?? OtherProgramPreview.MainWindowOnly)
+			switch (OtherProgramPreviews.Effective(record?.Preview ?? OtherProgramPreview.MainWindowOnly))
 			{
 				case OtherProgramPreview.WithEntry:
 					return WindowName.NoPreview(program);
@@ -315,6 +318,17 @@ namespace EveOPreview.Services
 			bool duplicate = records.SelectMany(record => record.Entries ?? new List<OtherProgramEntry>())
 				.Any(entry => (entry != null) && !object.ReferenceEquals(entry, self) && string.Equals((entry.Name ?? "").Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
 			return duplicate ? EntryNameProblem.Duplicate : EntryNameProblem.None;
+		}
+
+		// A window title settings may be moved from to a new entry ("New entry from window…"): a plain page title, not a
+		// name something else goes by (an EVE client's, a program's, an entry's), whose settings aren't the window's to take
+		public static bool IsPlainTitle(string title, IEnumerable<OtherProgramConfiguration> programs, IEnumerable<string> listedPrograms)
+		{
+			List<string> listed = (listedPrograms ?? Enumerable.Empty<string>()).ToList();
+			List<OtherProgramConfiguration> records = (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).Where(record => record != null).ToList();
+			bool programKey = listed.Concat(records.Select(record => record.Executable))
+				.Any(program => string.Equals(WindowIdentity.ProgramKey(program), (title ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+			return !programKey && (WindowIdentity.ProblemWithEntryName(title, records, null, listed) == EntryNameProblem.None);
 		}
 
 		// The entries the resolver uses, with their program, in the profile's order: a name that is empty, looks like an

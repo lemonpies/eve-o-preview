@@ -105,7 +105,7 @@ namespace EveOPreview.Services.Implementation
 
 				bool isEve = ProcessMonitor.IsEveProcessName(processName);
 				monitored.Add((process, processName, isEve));
-				if (!isEve && (this._configuration.GetOtherProgramPreview(processName) != OtherProgramPreview.MainWindowOnly))
+				if (!isEve && OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
 				{
 					everyWindowProcesses.Add(process.Id);
 				}
@@ -197,8 +197,8 @@ namespace EveOPreview.Services.Implementation
 				return new List<(IntPtr Handle, string Title, string AppId)>();
 			}
 
-			return ProcessMonitor.GetTopLevelWindows(ids).Values.SelectMany(list => list)
-				.Select(window => (window.Handle, window.Title.Replace("—", "-"), Shell32NativeMethods.GetAppUserModelId(window.Handle)))
+			return ProcessMonitor.GetTopLevelWindows(ids)
+				.SelectMany(process => process.Value.Select(window => (window.Handle, window.Title.Replace("—", "-"), Shell32NativeMethods.GetAppUserModelId(window.Handle, process.Key))))
 				.ToList();
 		}
 

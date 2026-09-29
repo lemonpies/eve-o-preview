@@ -81,7 +81,7 @@ namespace EveOPreview.Presenters
 			bool isEve = MainFormPresenter.IsEveProgram(this._selectedOtherProgram);
 			OtherProgramConfiguration record = isEve ? null : this._configuration.GetOtherProgram(this._selectedOtherProgram);
 			this.View.SetOtherProgramDetail(this._selectedOtherProgram, isEve,
-				record?.Preview ?? OtherProgramPreview.MainWindowOnly,
+				OtherProgramPreviews.Effective(record?.Preview ?? OtherProgramPreview.MainWindowOnly),
 				(record?.Entries ?? new List<OtherProgramEntry>()).Where(entry => entry != null).Select(entry => entry.Clone()).ToList());
 		}
 
@@ -217,6 +217,9 @@ namespace EveOPreview.Presenters
 			OtherProgramEntry entry = record.Entries[index];
 			string oldName = entry.Name;
 			bool renamed = !string.Equals(edited.Name, oldName, StringComparison.Ordinal);
+			// The settings go along only from a name that was this entry's own: not one the resolver left out (an EVE
+			// client's, a program's, another entry's, as a hand edit can give), whose settings belong to that one
+			bool oldNameUsable = WindowIdentity.ProblemWithEntryName(oldName, this._configuration.OtherPrograms, entry, this._configuration.GetExecutablesToPreview()) == EntryNameProblem.None;
 			if (renamed)
 			{
 				string problem = this.EntryNameProblemText(edited.Name, entry);
@@ -235,7 +238,7 @@ namespace EveOPreview.Presenters
 			entry.Background = edited.Background;
 			entry.RestorePosition = edited.RestorePosition;
 
-			bool moved = renamed && !string.IsNullOrEmpty(oldName) && this._configuration.MoveClientSettings(oldName, entry.Name);
+			bool moved = renamed && oldNameUsable && this._configuration.MoveClientSettings(oldName, entry.Name);
 			await this.SaveOtherPrograms(moved);
 		}
 
@@ -248,9 +251,10 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// A page titled like an EVE client ("EVE - Pilot") is never moved from: those settings are that character's
+			// Settings are moved only from a plain page title: not a name something else goes by (an EVE client's, a program's,
+			// another entry's, such as a web app window titled exactly like an entry), whose settings aren't this window's
 			List<OtherProgramWindow> windows = this._processMonitor.GetProgramWindows(program)
-				.Select(window => new OtherProgramWindow(window.Title, window.AppId, !WindowIdentity.LooksLikeEve(window.Title) && this._configuration.HasClientSettings(window.Title)))
+				.Select(window => new OtherProgramWindow(window.Title, window.AppId, this.IsPlainWindowTitle(window.Title) && this._configuration.HasClientSettings(window.Title)))
 				.ToList();
 			if (windows.Count == 0)
 			{
@@ -266,6 +270,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			// Judged before the new entry exists, against the names things go by now
+			bool move = choice.MoveSettings && this.IsPlainWindowTitle(choice.WindowTitle);
+
 			OtherProgramConfiguration record = this.OtherProgramRecord(program);
 			record.Entries.Add(new OtherProgramEntry
 			{
@@ -274,7 +281,7 @@ namespace EveOPreview.Presenters
 				AppWindow = string.IsNullOrWhiteSpace(choice.AppWindow) ? null : choice.AppWindow.Trim()
 			});
 
-			bool moved = choice.MoveSettings && !WindowIdentity.LooksLikeEve(choice.WindowTitle) && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
+			bool moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
 			await this.SaveOtherPrograms(moved);
 		}
 
@@ -300,6 +307,11 @@ namespace EveOPreview.Presenters
 			}
 
 			return record;
+		}
+
+		private bool IsPlainWindowTitle(string title)
+		{
+			return WindowIdentity.IsPlainTitle(title, this._configuration.OtherPrograms, this._configuration.GetExecutablesToPreview());
 		}
 
 		// "Entry", "Entry 2", …: a name no entry, program or EVE client has

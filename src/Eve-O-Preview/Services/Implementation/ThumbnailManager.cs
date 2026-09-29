@@ -130,12 +130,14 @@ namespace EveOPreview.Services
             public string Program;
             public string Title;
             public int ProcessId;
-            // The window's AppUserModelID, read once, and only while one of its program's entries matches by it
+            // The window's AppUserModelID, and how often it was read while none was found (see ResolveOtherWindow)
             public string AppId;
-            public bool AppIdRead;
+            public int AppIdReads;
             public WindowName Name;
         }
         private readonly Dictionary<IntPtr, OtherWindow> _otherWindows = new Dictionary<IntPtr, OtherWindow>();
+        // How often a window's AppUserModelID is read while none is found (it may be set a moment after the window appears)
+        private const int APP_ID_READS = 5;
         // A name several windows share (a program's windows without an entry): the window that holds its own hotkey. One
         // key can be held by one window only, so it isn't asked for twice (see RegisterClientHotkey)
         private readonly Dictionary<string, IntPtr> _sharedHotkeyHolders = new Dictionary<string, IntPtr>(StringComparer.Ordinal);
@@ -940,6 +942,8 @@ private async void UpdateThumbnailsList()
 
             List<string> viewsAdded = new List<string>();
             List<string> viewsRemoved = new List<string>();
+            // The names with a row in the settings window now: the rows change by the net change (see PublishRowChanges)
+            HashSet<string> listedBefore = this.ListedNames();
             // Programs whose entry a window let go of this round (closed, or no longer matching): their other windows may
             // take it now
             HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -953,24 +957,28 @@ private async void UpdateThumbnailsList()
                 }
 
                 // An EVE client goes by its title, exactly as before
-                this.AddClientView(process, process.Title, null, viewsAdded);
+                this.AddClientView(process, process.Title, null, viewsAdded, true);
             }
 
             foreach (IProcessInfo process in updatedProcesses)
             {
                 bool knownAsOther = this._otherWindows.TryGetValue(process.Handle, out OtherWindow other);
-                if (knownAsOther && !process.IsEveClient)
+                // The same window: known as an EVE client and still one, or known as another program's window of this very
+                // process
+                bool sameWindow = knownAsOther ? (!process.IsEveClient && (other.ProcessId == process.Id)) : process.IsEveClient;
+                if (knownAsOther && sameWindow)
                 {
                     other.Title = process.Title;
                     this.UpdateOtherProgramWindow(process.Handle, other, viewsAdded, viewsRemoved, freedPrograms);
                     continue;
                 }
 
-                if (knownAsOther != !process.IsEveClient)
+                if (!sameWindow)
                 {
-                    // Windows gave the handle of a window that closed to a new window of the other kind within one
-                    // refresh: the old one is gone, and the new one comes as new, so an EVE client never takes another
-                    // program's path, nor the other way round
+                    // Windows gave the handle of a window that closed to a new window of the other kind, or of another
+                    // program, within one refresh: the old one is gone, and the new one comes as new, so an EVE client never
+                    // takes another program's path, nor the other way round, and a window never takes another program's
+                    // entries
                     if (knownAsOther)
                     {
                         this._otherWindows.Remove(process.Handle);
@@ -988,7 +996,7 @@ private async void UpdateThumbnailsList()
 
                     if (process.IsEveClient)
                     {
-                        this.AddClientView(process, process.Title, null, viewsAdded);
+                        this.AddClientView(process, process.Title, null, viewsAdded, true);
                     }
                     else
                     {
@@ -1053,15 +1061,32 @@ private async void UpdateThumbnailsList()
                 this.UpdatePriorityBoost();
             }
 
-            if ((viewsAdded.Count > 0) || (viewsRemoved.Count > 0))
+            await this.PublishRowChanges(listedBefore, viewsAdded, viewsRemoved);
+        }
+
+        // The names with a row in the settings window (Active Clients, the Hotkeys tab): every preview's name but the login
+        // title's, which keeps its own handling (see ClientRowChanges)
+        private HashSet<string> ListedNames()
+        {
+            return new HashSet<string>(this._thumbnailViews.Values.Select(view => view.Title).Where(title => title != ThumbnailManager.DEFAULT_CLIENT_TITLE), StringComparer.Ordinal);
+        }
+
+        // The settings window's rows change by the net change of the listed names: a name held before and after keeps its
+        // row, even when one window let it go and another took it in this update (an entry handed on at a close)
+        private async Task PublishRowChanges(HashSet<string> listedBefore, List<string> viewsAdded, List<string> viewsRemoved)
+        {
+            (List<string> added, List<string> removed) = ClientRowChanges.Net(listedBefore, this.ListedNames(), viewsAdded, viewsRemoved, ThumbnailManager.DEFAULT_CLIENT_TITLE);
+            if ((added.Count > 0) || (removed.Count > 0))
             {
-                await this._mediator.Publish(new ThumbnailListUpdated(viewsAdded, viewsRemoved));
+                await this._mediator.Publish(new ThumbnailListUpdated(added, removed));
             }
         }
 
         // A new window's preview, under its name (key): an EVE client's title, or the name another program's window goes by
-        // (other: that window, see AddOtherProgramWindow)
-        private IThumbnailView AddClientView(IProcessInfo process, string key, OtherWindow other, List<string> viewsAdded)
+        // (other: that window, see AddOtherProgramWindow). firstFound: the window was just found, which is when a window
+        // layout is applied (an EVE client's, or an entry's "Restore this window's position"); never when a window gets a
+        // preview at a title change or a settings change
+        private IThumbnailView AddClientView(IProcessInfo process, string key, OtherWindow other, List<string> viewsAdded, bool firstFound)
         {
                 Size initialSize = this._configuration.ThumbnailSize;
                 if (this._configuration.PerClientThumbnailSize.Any(x => x.Key == key))
@@ -1078,12 +1103,14 @@ private async void UpdateThumbnailsList()
                 view.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
                 view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
 
-                view.ThumbnailLocation = this.IsManageableThumbnail(view)
-                                            ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
-                                            : this._configuration.LoginThumbnailLocation;
-
-                // A shared name (a program's windows without an entry) has one row in the settings window for all its windows
-                bool listed = (other != null) && other.Name.IsShared && this.IsNameHeldByAnother(key, view.Id);
+                // A program's windows without an entry (a shared name) start where Windows puts a new window, one apart
+                // from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail)
+                if ((other == null) || !other.Name.IsShared)
+                {
+                    view.ThumbnailLocation = this.IsManageableThumbnail(view)
+                                                ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
+                                                : this._configuration.LoginThumbnailLocation;
+                }
 
                 this._thumbnailViews.Add(view.Id, view);
                 if (!process.IsEveClient)
@@ -1107,14 +1134,17 @@ private async void UpdateThumbnailsList()
 
                 this.RegisterClientHotkey(view);
 
-				// For another program's window only its entry's "Restore this window's position" applies, and only here, when
-				// the window appears (see RestoresPosition); caption and affinity never
-				this.ApplyClientLayout(view);
+				// For another program's window only its entry's "Restore this window's position" applies, and only when the
+				// window is first found (see RestoresPosition); caption and affinity never
+				if (firstFound)
+				{
+					this.ApplyClientLayout(view);
+				}
 				this.ApplyCaptionBar(view);
 				this.ApplyCoreAffinity(view);
 
                 // TODO Add extension filter here later
-                if ((view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE) && !listed)
+                if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     viewsAdded.Add(view.Title);
                 }
@@ -1127,17 +1157,9 @@ private async void UpdateThumbnailsList()
         private void RenameClientView(IThumbnailView view, string key, List<string> viewsAdded, List<string> viewsRemoved)
         {
                     string oldKey = view.Title;
-                    bool wasShared = this.IsSharedName(oldKey);
-                    if (!(wasShared && this.IsNameHeldByAnother(oldKey, view.Id)))
-                    {
-                        viewsRemoved.Add(view.Title);
-                    }
+                    viewsRemoved.Add(view.Title);
                     view.Title = key;
-                    bool isShared = this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared;
-                    if (!(isShared && this.IsNameHeldByAnother(key, view.Id)))
-                    {
-                        viewsAdded.Add(view.Title);
-                    }
+                    viewsAdded.Add(view.Title);
 
                     // The window in front changed its title to a name (a login "EVE" to "EVE - Name", a rename, a browser's
                     // tab): the client in front goes by the new title from now on. It kept the old one until the next
@@ -1172,10 +1194,9 @@ private async void UpdateThumbnailsList()
                     // The client a hit landed on is gone: no prewarm from it
                     this.CancelPrewarmAfterHit();
                 }
-                bool shared = this.IsSharedName(view.Title);
                 this._thumbnailViews.Remove(view.Id);
                 this._otherProgramWindows.Remove(view.Id);
-                if ((view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE) && !(shared && this.IsNameHeldByAnother(view.Title, view.Id)))
+                if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     viewsRemoved.Add(view.Title);
                 }
@@ -1210,7 +1231,7 @@ private async void UpdateThumbnailsList()
             other.Name = this.ResolveOtherWindow(process.Handle, other);
             if (!other.Name.IsNone)
             {
-                this.AddClientView(process, other.Name.Key, other, viewsAdded);
+                this.AddClientView(process, other.Name.Key, other, viewsAdded, true);
             }
         }
 
@@ -1251,7 +1272,8 @@ private async void UpdateThumbnailsList()
                     return;
                 }
 
-                this.AddClientView(new Implementation.ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), other.Name.Key, other, viewsAdded);
+                // A preview at a title or settings change: no window layout (see AddClientView)
+                this.AddClientView(new Implementation.ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), other.Name.Key, other, viewsAdded, false);
                 return;
             }
 
@@ -1291,20 +1313,23 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        // The name another program's window goes by now (see WindowIdentity.Resolve). Its AppUserModelID is read only when
-        // one of its program's entries matches by it, once per window, and never for an EVE client's window
+        // The name another program's window goes by now (see WindowIdentity.Resolve; an entry whose preview is hidden keeps
+        // its window). Its AppUserModelID is read only when one of its program's entries matches by it: while none has been
+        // read, at most APP_ID_READS times (at its discovery, title changes and settings changes), only while the handle
+        // still belongs to the window's process, and never for an EVE client's window
         private WindowName ResolveOtherWindow(IntPtr handle, OtherWindow other)
         {
             List<OtherProgramConfiguration> programs = this._configuration.OtherPrograms;
-            if (!other.AppIdRead && !Implementation.ProcessMonitor.IsEveProcessName(other.Program)
+            if ((other.AppId == null) && (other.AppIdReads < ThumbnailManager.APP_ID_READS) && !Implementation.ProcessMonitor.IsEveProcessName(other.Program)
                 && WindowIdentity.UsableEntries(programs).Any(usable => string.Equals(usable.Program, other.Program, StringComparison.OrdinalIgnoreCase)
                     && !string.IsNullOrWhiteSpace(usable.Entry.AppWindow)))
             {
-                other.AppId = Shell32NativeMethods.GetAppUserModelId(handle);
-                other.AppIdRead = true;
+                other.AppId = Shell32NativeMethods.GetAppUserModelId(handle, other.ProcessId);
+                other.AppIdReads++;
             }
 
-            return this._identity.Resolve(handle.ToInt64(), false, other.Program, other.Title, other.AppId, programs);
+            return this._identity.Resolve(handle.ToInt64(), false, other.Program, other.Title, other.AppId, programs,
+                entry => this._configuration.IsThumbnailDisabled(entry));
         }
 
         // The other programs' settings changed (the Other programs tab, a profile switch, a reset, an edit of the file):
@@ -1314,12 +1339,13 @@ private async void UpdateThumbnailsList()
         {
             List<string> viewsAdded = new List<string>();
             List<string> viewsRemoved = new List<string>();
+            HashSet<string> listedBefore = this.ListedNames();
             this.UpdateOtherProgramWindows(null, false, viewsAdded, viewsRemoved);
 
             if ((viewsAdded.Count > 0) || (viewsRemoved.Count > 0))
             {
                 this.UpdatePriorityBoost();
-                await this._mediator.Publish(new ThumbnailListUpdated(viewsAdded, viewsRemoved));
+                await this.PublishRowChanges(listedBefore, viewsAdded, viewsRemoved);
             }
         }
 
@@ -1327,11 +1353,6 @@ private async void UpdateThumbnailsList()
         private bool IsSharedName(string key)
         {
             return this._otherWindows.Values.Any(other => other.Name.IsShared && (other.Name.Key == key));
-        }
-
-        private bool IsNameHeldByAnother(string key, IntPtr handle)
-        {
-            return this._thumbnailViews.Values.Any(view => (view.Id != handle) && (view.Title == key));
         }
 
         // A client's own hotkey, by its name. A name several windows share has it on one of them only: the first to come,
@@ -4148,7 +4169,8 @@ private async void UpdateThumbnailsList()
         // in front) was written with the next save of anything and never read
         private void SaveThumbnailLocation(IThumbnailView view, string activeClientTitle)
         {
-            if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+            // Nor for a preview under a program's shared name: it stays where it is dragged, unsaved, like a login screen's
+            if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
             {
                 return;
             }
@@ -4217,11 +4239,18 @@ private async void UpdateThumbnailsList()
             await this._mediator.Send(new SaveConfiguration());
         }
 
-        // We shouldn't manage some thumbnails (like thumbnail of the EVE client sitting on the login screen)
+        // We shouldn't manage some thumbnails (like thumbnail of the EVE client sitting on the login screen), nor the ones of a
+        // program's windows without an entry, which share its name: one saved place would pile them all on one spot
         // TODO Move to a service (?)
         private bool IsManageableThumbnail(IThumbnailView view)
         {
-            return view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE;
+            return (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE) && !this.IsSharedView(view);
+        }
+
+        // A preview under a name several windows share (a program's windows without an entry)
+        private bool IsSharedView(IThumbnailView view)
+        {
+            return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared;
         }
 
         // Quick sanity check that the window is not minimized
