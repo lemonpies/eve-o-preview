@@ -113,7 +113,9 @@ namespace EveOPreview.Services
         private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
         // The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
-        // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder)
+        // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and
+        // EVE-O leaves the windows themselves as they are: no caption bar style, core affinity or window position (see
+        // IsOtherProgramWindow)
         private readonly HashSet<IntPtr> _otherProgramWindows = new HashSet<IntPtr>();
 
         // Unminimize next in cycle (see UpdatePrewarm): with MinimizeInactiveClients, the client the cycle key will most
@@ -976,6 +978,18 @@ private async void UpdateThumbnailsList()
                     view.Title = process.Title;
                     viewsAdded.Add(view.Title);
 
+                    // The window in front changed its title to a name (a login "EVE" to "EVE - Name", a rename, a browser's
+                    // tab): the client in front goes by the new title from now on. It kept the old one until the next
+                    // switch: a priority client that logged in while in front was minimized once when the player switched
+                    // away, and per-client thumbnail places were looked up and saved under the old title (e.g. "EVE").
+                    // A log-off (back to "EVE") keeps the character's title, as before: a priority character that logs off
+                    // while in front stays up when the player switches away, and "Unique layout for each EVE client" keeps
+                    // its layout rather than switching to the login screens' one
+                    if ((view.Id == this._activeClient.Handle) && (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE))
+                    {
+                        this._activeClient = (view.Id, view.Title);
+                    }
+
                     view.RegisterHotkey(this._configuration.GetClientHotkey(process.Title));
 
                     // A client that just logged in goes from the login spot to its own place now, not only on the next
@@ -988,9 +1002,14 @@ private async void UpdateThumbnailsList()
                         this.EnableViewEvents();
                     }
 
-					this.ApplyClientLayout(view);
-					this.ApplyCaptionBar(view);
-					this.ApplyCoreAffinity(view);
+					// Another program's window (a browser shows another tab, a page changes its title) is left as it is: its
+					// window isn't moved or maximized for the new title, nor its caption or affinity touched
+					if (!this.IsOtherProgramWindow(view))
+					{
+						this.ApplyClientLayout(view);
+						this.ApplyCaptionBar(view);
+						this.ApplyCoreAffinity(view);
+					}
 				}
 			}
 
@@ -2854,9 +2873,10 @@ private async void UpdateThumbnailsList()
             CyclePlace? place = null;
             if (keepPlace)
             {
-                // The title the window in front has now: _activeClient keeps the one it had when it came to the front, and a
-                // character that logged in on that window since (or swapped in place) would count as not a member, so the key
-                // would resume onto the window already in front: a key that does nothing, press after press
+                // The title the window in front has now (_activeClient follows a log-in or rename on it, not a log-off, see
+                // UpdateThumbnailsList). With the old title kept, a character that logged in on that window (or swapped in
+                // place) would count as not a member, so the key would resume onto the window already in front: a key that
+                // does nothing, press after press
                 if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView current) && (current.Title != active.Title))
                 {
                     active = (active.Handle, current.Title);
@@ -3323,7 +3343,7 @@ private async void UpdateThumbnailsList()
                 }
 
                 view.ThumbnailLocation = new Point(view.ThumbnailLocation.X + delta.X, view.ThumbnailLocation.Y + delta.Y);
-                this._configuration.SetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                this.SaveThumbnailLocation(view, this._activeClient.Title);
                 break;
             }
         }
@@ -3371,10 +3391,19 @@ private async void UpdateThumbnailsList()
             }
             return false;
         }
+        // Another program's window previewed through ExecutablesToPreview (such as a browser), not an EVE client. The
+        // client settings that change a window or its process (caption bar style, core affinity, window position) are for
+        // EVE clients only: for a browser the affinity would pin the whole browser to EVE's cores
+        private bool IsOtherProgramWindow(IThumbnailView view)
+        {
+            return this._otherProgramWindows.Contains(view.Id);
+        }
+
         private void ApplyCaptionBar(IThumbnailView view)
 
 		{
 			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) return;
+			if (this.IsOtherProgramWindow(view)) return;
 			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing) return;
 
 			bool enable = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar ? true : false) ;
@@ -3388,6 +3417,11 @@ private async void UpdateThumbnailsList()
 			string clientTitle = view.Title;
 
 			if (!this._configuration.CoreAffinity)
+			{
+				return;
+			}
+
+			if (this.IsOtherProgramWindow(view))
 			{
 				return;
 			}
@@ -3436,6 +3470,12 @@ private async void UpdateThumbnailsList()
 
             // No need to apply layout for not yet logged-in clients
             if (clientTitle == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+            {
+                return;
+            }
+
+            // Window positions are for EVE clients only (see UpdateClientLayouts)
+            if (this.IsOtherProgramWindow(view))
             {
                 return;
             }
@@ -3500,7 +3540,7 @@ private async void UpdateThumbnailsList()
 		//   hotkey), and setting its placement minimized could minimize it again as the restore is carried out
 		private void ApplyClientLayoutInPlace(IThumbnailView view)
 		{
-			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsOtherProgramWindow(view))
 			{
 				return;
 			}
@@ -3584,6 +3624,14 @@ private async void UpdateThumbnailsList()
                     continue;
                 }
 
+                // Nor for another program's window (such as a browser): its title changes with every tab or page, and each
+                // pick recorded it under whatever title it had, keys never read again. Its position isn't applied either
+                // (ApplyClientLayout, ApplyClientLayoutInPlace), so it stays where the player puts it
+                if (this.IsOtherProgramWindow(view))
+                {
+                    continue;
+                }
+
                 // A layout a profile switch left pending is not recorded over. It is dropped (and the window recorded as
                 // usual) once the window matches it, or when there is no layout left to keep. Until then:
                 // - minimized and not in front: its place for the next restore is set (SetRestoredPlacement), with no
@@ -3642,11 +3690,23 @@ private async void UpdateThumbnailsList()
             }
         }
 
+        // A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
+        // always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
+        // in front) was written with the next save of anything and never read
+        private void SaveThumbnailLocation(IThumbnailView view, string activeClientTitle)
+        {
+            if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+            {
+                return;
+            }
+
+            this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+        }
+
         private void EnqueueLocationChange(IThumbnailView view)
         {
             string activeClientTitle = this._activeClient.Title;
-            // TODO ??
-            this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+            this.SaveThumbnailLocation(view, activeClientTitle);
 
             lock (this._locationChangeNotificationSyncRoot)
             {
