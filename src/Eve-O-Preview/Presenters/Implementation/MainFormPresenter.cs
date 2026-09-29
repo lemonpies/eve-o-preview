@@ -79,7 +79,6 @@ namespace EveOPreview.Presenters
 			this.View.HotkeysOffSettingsChanged = this.UserEdit<bool, bool>(this.SaveHotkeysOffSettings);
 			this.View.ProfileActivateRequested = this.ActivateProfile;
             this.View.ProfileNewRequested = this.CreateProfile;
-            this.View.ProfileSaveRequested = this.SaveCurrentProfile;
             this.View.ProfileDeleteRequested = this.DeleteProfile;
             this.View.ProfileResetRequested = this.ResetProfileToDefaults;
             this.View.ProfileExportRequested = this.ExportConfiguration;
@@ -1062,12 +1061,6 @@ namespace EveOPreview.Presenters
 
             this.SyncProfileHotkeys();
             this.RefreshProfilesView();
-        }
-
-        private void SaveCurrentProfile()
-        {
-            this._configurationStorage.Save();
-            this.View.ShowMessage("Profile \"" + this._configurationStorage.ActiveProfileName + "\" saved.");
         }
 
         private void DeleteProfile(string name)

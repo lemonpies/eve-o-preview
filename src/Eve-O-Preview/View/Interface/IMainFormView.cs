@@ -112,7 +112,6 @@ namespace EveOPreview.View
 		// --- Profiles ---
 		Action<string> ProfileActivateRequested { get; set; }
         Action ProfileNewRequested { get; set; }
-        Action ProfileSaveRequested { get; set; }
         Action<string> ProfileDeleteRequested { get; set; }
         Action ProfileResetRequested { get; set; }
         Action ProfileExportRequested { get; set; }

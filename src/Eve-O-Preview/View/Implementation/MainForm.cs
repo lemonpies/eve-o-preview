@@ -1269,9 +1269,6 @@ namespace EveOPreview.View
             Button newButton = new Button { Text = "New", Width = 70, Height = 32, Margin = new Padding(3) };
             newButton.Click += (sender, e) => this.ProfileNewRequested?.Invoke();
 
-            Button saveButton = new Button { Text = "Save", Width = 70, Height = 32, Margin = new Padding(3) };
-            saveButton.Click += (sender, e) => this.ProfileSaveRequested?.Invoke();
-
             Button deleteButton = new Button { Text = "Delete", Width = 70, Height = 32, Margin = new Padding(3) };
             deleteButton.Click += (sender, e) =>
             {
@@ -1292,7 +1289,6 @@ namespace EveOPreview.View
 
 			buttons.Controls.Add(activateButton);
             buttons.Controls.Add(newButton);
-            buttons.Controls.Add(saveButton);
             buttons.Controls.Add(deleteButton);
             buttons.Controls.Add(exportButton);
             buttons.Controls.Add(importButton);
@@ -1629,7 +1625,6 @@ namespace EveOPreview.View
 
 		public Action<string> ProfileActivateRequested { get; set; }
         public Action ProfileNewRequested { get; set; }
-        public Action ProfileSaveRequested { get; set; }
         public Action<string> ProfileDeleteRequested { get; set; }
         public Action ProfileResetRequested { get; set; }
         public Action ProfileExportRequested { get; set; }
