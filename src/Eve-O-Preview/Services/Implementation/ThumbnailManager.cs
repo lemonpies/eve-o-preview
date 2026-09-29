@@ -113,7 +113,9 @@ namespace EveOPreview.Services
         private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
         // The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
-        // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder)
+        // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and
+        // EVE-O leaves the windows themselves as they are: no caption bar style, core affinity or window position (see
+        // IsOtherProgramWindow)
         private readonly HashSet<IntPtr> _otherProgramWindows = new HashSet<IntPtr>();
 
         // Unminimize next in cycle (see UpdatePrewarm): with MinimizeInactiveClients, the client the cycle key will most
@@ -3363,10 +3365,19 @@ private async void UpdateThumbnailsList()
             }
             return false;
         }
+        // Another program's window previewed through ExecutablesToPreview (such as a browser), not an EVE client. The
+        // client settings that change a window or its process (caption bar style, core affinity, window position) are for
+        // EVE clients only: for a browser the affinity would pin the whole browser to EVE's cores
+        private bool IsOtherProgramWindow(IThumbnailView view)
+        {
+            return this._otherProgramWindows.Contains(view.Id);
+        }
+
         private void ApplyCaptionBar(IThumbnailView view)
 
 		{
 			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) return;
+			if (this.IsOtherProgramWindow(view)) return;
 			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing) return;
 
 			bool enable = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar ? true : false) ;
@@ -3380,6 +3391,11 @@ private async void UpdateThumbnailsList()
 			string clientTitle = view.Title;
 
 			if (!this._configuration.CoreAffinity)
+			{
+				return;
+			}
+
+			if (this.IsOtherProgramWindow(view))
 			{
 				return;
 			}
