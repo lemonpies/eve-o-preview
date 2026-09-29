@@ -77,16 +77,16 @@ CCP Grimmi wrote:
 | Option | Description |
 | --- | --- |
 | Minimize to System Tray | Determines whether the main window form be minimized to windows tray when it is closed |
-| Track client locations | Determines whether the client's window position should be restored when it is activated or started |
+| Track client locations | Determines whether the client's window position should be restored when it is activated or started. EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved |
 | Hide preview of active EVE client | Determines whether the thumbnail corresponding to the active EVE client is not displayed |
 | Minimize inactive EVE clients | Allows to auto-minimize inactive EVE clients to save CPU and GPU |
 | Unminimize the next client in the cycle | Only with **Minimize inactive EVE clients** (**UnminimizeNextInCycle**, default off). Shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, without activation, under the client in front (same stack only), so the switch to it doesn't wait for EVE's first frame after a restore. **Clients to prepare ahead** (**UnminimizeNextInCycleDepth**, 1-3, default 1; only while the option is on) sets how many clients along the cycle are kept restored: 1 is the next one only, 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU. A client no longer wanted ahead is minimized again 1.5 s after the prediction moves on. |
 | Animation Style | Use original animation style (0) or No Animation style (1). You may find Original is cleaner with fixed window mode and No Animation is cleaner with windowed mode. Especially when using minimize inactive clients.
-| CaptionBar Style | Force show caption bar, force No caption bar or do Nothing on all eve clients. |
+| CaptionBar Style | Force show caption bar, force No caption bar or do Nothing on all eve clients. Windows of other programs in **ExecutablesToPreview** are left as they are. |
 | Previews always on top | Determines whether EVE client thumbnails should stay on top of all other windows |
 | Hide previews when EVE client is not active | Determines whether all thumbnails should be visible only when an EVE client is active |
 | Unique layout for each EVE client | Determines whether thumbnails positions are different depending on the EVE client being active |
-| Enforce Core Affinity | Request EVEOnline clients to have CPU core affinity as per configuration. Configuration exists for per client affinity and a default value.
+| Enforce Core Affinity | Request EVEOnline clients to have CPU core affinity as per configuration. Configuration exists for per client affinity and a default value. EVE clients only: other programs in **ExecutablesToPreview** (a browser, for example) keep their own affinity.
 #### **Thumbnail** Tab
 | Option | Description |
 | --- | --- |
@@ -124,6 +124,7 @@ CCP Grimmi wrote:
 | Option | Description |
 | --- | --- |
 | Thumbnails list | List of currently active EVE client thumbnails. Checking an element in this list will hide the corresponding thumbnail. However these checks are not persisted and on the next EVE client or EVE-O Preview run the thumbnail will be visible again |
+| Clean up saved window names… | Lists entries the active profile keeps under window names that are likely left over: names that aren't an EVE character's (a browser's tab titles, for example) in window positions, preview places, hidden previews, hotkeys and the per-client settings; entries with no effect (a preview not hidden, a hotkey "None"); and entries under the login screen's name "EVE". The ones whose removal changes nothing you use are ticked; the others are listed unticked with what uses them (a window has that name now, a cycle group, its own hotkey, the priority lists, set by hand, or it applies to login screens). Characters' own entries are never listed. **Remove ticked** first writes a copy of the profile file next to it (`<profile>.json.bak-<date>-<time>`), then removes the ticked entries and saves. Nothing is changed while an edit of the profile file waits to be applied. |
 
 <div style="page-break-after: always;"></div>
 
@@ -162,7 +163,7 @@ Some of the application options are not exposed in the GUI. They can be adjusted
 | **ThumbnailMaximumSize** | <div style="font-size: small">Maximum thumbnail size that can be set either via GUI or by resizing a thumbnail window. Value is written in the form "width, height"<br />The default value is **"960, 540"**.<br />For example: **"ThumbnailMaximumSize": "960, 540"**</div> |
 | **ThumbnailRefreshPeriod** | <div style="font-size: small">Thumbnail refresh period in milliseconds. This option accepts values between **100** and **2000** on Windows (between **10** and **1000** on Linux).<br />The default value is **500** milliseconds.<br />For example: **"ThumbnailRefreshPeriod": 500**</div> |
 | **ThumbnailResizeTimeoutPeriod** | <div style="font-size: small">Thumbnail Resize Timeout period in milliseconds. This option accepts values between **200** and **5000** only.<br />The default value is **500** milliseconds.<br />For example: **"ThumbnailResizeTimeoutPeriod": 500**. If you are having the preview windows resize incorrectly on startup increase this value.</div> |
-| **ExecutablesToPreview** | <div style="font-size: small">List of executables to display preview windows for. List of strings.<br />The default value is **"exefile"**.<br />For example: **"ExecutablesToPreview": ["exefile","wow","Diablo IV"]**. If you are having the preview windows resize incorrectly on startup increase this value.</div> |
+| **ExecutablesToPreview** | <div style="font-size: small">List of executables to display preview windows for. List of strings.<br />The default value is **"exefile"**.<br />For example: **"ExecutablesToPreview": ["exefile","wow","Diablo IV"]**. Windows of other programs get a preview, hotkeys and cycle groups, but EVE-O leaves the windows themselves as they are: no window position (**Track client locations**), caption bar style or core affinity. If you are having the preview windows resize incorrectly on startup increase this value.</div> |
 | **IconName** | <div style="font-size: small">The icon you wish to use for Eve-O-Preview.<br />The default value is **""** which would equate to **IconOriginal**.<br />If an invalid or empty value is used, **IconOriginal** will be used.<br />Valid values are : **IconOriginal**, **IconDefault**, **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** and **IconUrns**</div> |
 | **DarkMode** | Enable dark mode for the main application window. The default value is **false**. For example: **"DarkMode": true** |
 | **UseLazyMinimize** | Delays some minimize operations to reduce client focus issues during rapid window switching. The default value is **true**. For example: **"UseLazyMinimize": true** |
