@@ -3332,7 +3332,7 @@ private async void UpdateThumbnailsList()
                 }
 
                 view.ThumbnailLocation = new Point(view.ThumbnailLocation.X + delta.X, view.ThumbnailLocation.Y + delta.Y);
-                this._configuration.SetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                this.SaveThumbnailLocation(view, this._activeClient.Title);
                 break;
             }
         }
@@ -3679,11 +3679,23 @@ private async void UpdateThumbnailsList()
             }
         }
 
+        // A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
+        // always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
+        // in front) was written with the next save of anything and never read
+        private void SaveThumbnailLocation(IThumbnailView view, string activeClientTitle)
+        {
+            if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+            {
+                return;
+            }
+
+            this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+        }
+
         private void EnqueueLocationChange(IThumbnailView view)
         {
             string activeClientTitle = this._activeClient.Title;
-            // TODO ??
-            this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+            this.SaveThumbnailLocation(view, activeClientTitle);
 
             lock (this._locationChangeNotificationSyncRoot)
             {
