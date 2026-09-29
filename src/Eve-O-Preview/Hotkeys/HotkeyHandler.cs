@@ -138,6 +138,15 @@ namespace EveOPreview.UI.Hotkeys
 
 		private bool RegisterWithWindows()
 		{
+			(uint key, uint modifiers) = this.NativeKey();
+
+			// Register the hotkey
+			return HotkeyHandlerNativeMethods.RegisterHotKey(this._hotkeyTarget, this._hotkeyId, modifiers, key);
+		}
+
+		// The key and its modifiers as RegisterHotKey takes them, and WM_HOTKEY gives them back
+		private (uint Key, uint Modifiers) NativeKey()
+		{
 			// Remove all modifiers from the 'main' hotkey
 			uint key = (uint)this.KeyCode & (~(uint)Keys.Alt) & (~(uint)Keys.Control) & (~(uint)Keys.Shift);
 
@@ -146,8 +155,7 @@ namespace EveOPreview.UI.Hotkeys
 							 | (this.KeyCode.HasFlag(Keys.Control) ? HotkeyHandlerNativeMethods.MOD_CONTROL : 0)
 							 | (this.KeyCode.HasFlag(Keys.Shift) ? HotkeyHandlerNativeMethods.MOD_SHIFT : 0);
 
-			// Register the hotkey
-			return HotkeyHandlerNativeMethods.RegisterHotKey(this._hotkeyTarget, this._hotkeyId, modifiers, key);
+			return (key, modifiers);
 		}
 
 		public void Unregister()
@@ -175,8 +183,26 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			return this.IsRegistered
 					&& (message.Msg == HotkeyHandlerNativeMethods.WM_HOTKEY)
-					&& (message.WParam.ToInt32() == this._hotkeyId)
+					&& ((message.WParam.ToInt32() == this._hotkeyId) || this.HasKeyOfRetiredHotkey(message))
 					&& this.OnPressed();
+		}
+
+		// A press Windows queued for a hotkey that has been let go since: a profile switch, a reload or an edit in the
+		// Hotkeys tab registers every hotkey anew, each under a new id, while the press still waits in the queue under
+		// the old one. It goes to the hotkey that has its key now, as if pressed after the change, rather than to none:
+		// a profile hotkey pressed while a reload ran was lost so (the lab, r027), and so could a key pressed just after
+		// a profile hotkey, while the switch ran
+		private bool HasKeyOfRetiredHotkey(Message message)
+		{
+			int id = message.WParam.ToInt32();
+			if ((id < 0) || this._isHeld || HotkeyHandler._registered.Exists(handler => handler._hotkeyId == id))
+			{
+				return false;
+			}
+
+			long lParam = message.LParam.ToInt64();
+			(uint key, uint modifiers) = this.NativeKey();
+			return ((uint)((lParam >> 16) & 0xFFFF) == key) && ((uint)(lParam & 0xFFFF) == modifiers);
 		}
 		#endregion
 
