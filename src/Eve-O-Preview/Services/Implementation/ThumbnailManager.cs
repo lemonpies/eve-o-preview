@@ -970,6 +970,15 @@ private async void UpdateThumbnailsList()
                     view.Title = process.Title;
                     viewsAdded.Add(view.Title);
 
+                    // The window in front changed its title (a login "EVE" to "EVE - Name", a log-off, a browser's tab): the
+                    // client in front goes by the new title from now on. It kept the old one until the next switch: a
+                    // priority client that logged in while in front was minimized once when the player switched away, and
+                    // per-client thumbnail places were looked up and saved under the old title (e.g. "EVE")
+                    if (view.Id == this._activeClient.Handle)
+                    {
+                        this._activeClient = (view.Id, view.Title);
+                    }
+
                     view.RegisterHotkey(this._configuration.GetClientHotkey(process.Title));
 
                     // A client that just logged in goes from the login spot to its own place now, not only on the next
@@ -2853,9 +2862,10 @@ private async void UpdateThumbnailsList()
             CyclePlace? place = null;
             if (keepPlace)
             {
-                // The title the window in front has now: _activeClient keeps the one it had when it came to the front, and a
-                // character that logged in on that window since (or swapped in place) would count as not a member, so the key
-                // would resume onto the window already in front: a key that does nothing, press after press
+                // The title the window in front has now (a safeguard: _activeClient follows its title changes, see
+                // UpdateThumbnailsList). A character that logged in on that window with the old title kept (or swapped in
+                // place) would count as not a member, so the key would resume onto the window already in front: a key that
+                // does nothing, press after press
                 if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView current) && (current.Title != active.Title))
                 {
                     active = (active.Handle, current.Title);
