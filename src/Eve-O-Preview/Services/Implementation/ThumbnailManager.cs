@@ -982,9 +982,14 @@ private async void UpdateThumbnailsList()
                         this.EnableViewEvents();
                     }
 
-					this.ApplyClientLayout(view);
-					this.ApplyCaptionBar(view);
-					this.ApplyCoreAffinity(view);
+					// Another program's window (a browser shows another tab, a page changes its title) is left as it is: its
+					// window isn't moved or maximized for the new title, nor its caption or affinity touched
+					if (!this.IsOtherProgramWindow(view))
+					{
+						this.ApplyClientLayout(view);
+						this.ApplyCaptionBar(view);
+						this.ApplyCoreAffinity(view);
+					}
 				}
 			}
 
@@ -3448,6 +3453,12 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
+            // Window positions are for EVE clients only (see UpdateClientLayouts)
+            if (this.IsOtherProgramWindow(view))
+            {
+                return;
+            }
+
             ClientLayout clientLayout = this._configuration.GetClientLayout(clientTitle);
 
             if (clientLayout == null)
@@ -3508,7 +3519,7 @@ private async void UpdateThumbnailsList()
 		//   hotkey), and setting its placement minimized could minimize it again as the restore is carried out
 		private void ApplyClientLayoutInPlace(IThumbnailView view)
 		{
-			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsOtherProgramWindow(view))
 			{
 				return;
 			}
@@ -3588,6 +3599,14 @@ private async void UpdateThumbnailsList()
 
                 // No need to save layout for not yet logged-in clients
                 if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+                {
+                    continue;
+                }
+
+                // Nor for another program's window (such as a browser): its title changes with every tab or page, and each
+                // pick recorded it under whatever title it had, keys never read again. Its position isn't applied either
+                // (ApplyClientLayout, ApplyClientLayoutInPlace), so it stays where the player puts it
+                if (this.IsOtherProgramWindow(view))
                 {
                     continue;
                 }
