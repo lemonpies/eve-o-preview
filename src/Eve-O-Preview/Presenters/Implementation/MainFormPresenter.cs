@@ -402,7 +402,12 @@ namespace EveOPreview.Presenters
                 }
             }
 
-            this.View.AddThumbnails(descriptions);
+            // A push: the list ticks the row of a title whose preview is hidden, which raises its check event, and that
+            // saved the profile again each time such a window appeared or showed that title again
+            using (this.PushingToView())
+            {
+                this.View.AddThumbnails(descriptions);
+            }
         }
 
         public void RemoveThumbnails(IList<string> thumbnailTitles)
