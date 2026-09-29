@@ -538,6 +538,16 @@ namespace EveOPreview.Presenters
                 : Keys.None;
         }
 
+        // What saving a hotkey box does to its list: the box shows the first key (FirstHotkey), so it replaces the first
+        // entry (Keys.None removes it) and keeps the rest, which the window doesn't show.
+        private List<string> WithFirstHotkey(List<string> list, Keys hotkey)
+        {
+            return HotkeyListEdit.ReplaceFirst(
+                list,
+                (hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey),
+                other => this._configuration.StringToKey(other) == hotkey);
+        }
+
         private void SelectCycleGroup(int index)
         {
             this._selectedCycleGroupIndex = index;
@@ -600,17 +610,14 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            List<string> list = (hotkey == Keys.None)
-                ? new List<string>()
-                : new List<string> { this._configuration.KeyToString(hotkey) };
-
+            // The box shows the first key: it sets or clears that one and keeps the group's other keys
             if (isForward)
             {
-                groups[index].ForwardHotkeys = list;
+                groups[index].ForwardHotkeys = this.WithFirstHotkey(groups[index].ForwardHotkeys, hotkey);
             }
             else
             {
-                groups[index].BackwardHotkeys = list;
+                groups[index].BackwardHotkeys = this.WithFirstHotkey(groups[index].BackwardHotkeys, hotkey);
             }
 
             this._configurationStorage.Save();
@@ -698,9 +705,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.MinimizeAllClientsHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.MinimizeAllClientsHotkeys = this.WithFirstHotkey(this._configuration.MinimizeAllClientsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -712,9 +717,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.RefreshMinimizedClientsHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.RefreshMinimizedClientsHotkeys = this.WithFirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -726,9 +729,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.ToggleHideAllPreviewsHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.ToggleHideAllPreviewsHotkeys = this.WithFirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
@@ -740,9 +741,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configuration.ToggleHotkeysHotkeys = (hotkey == Keys.None)
-				? new List<string>()
-				: new List<string> { this._configuration.KeyToString(hotkey) };
+			this._configuration.ToggleHotkeysHotkeys = this.WithFirstHotkey(this._configuration.ToggleHotkeysHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 		}
