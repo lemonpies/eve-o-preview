@@ -132,6 +132,15 @@ namespace EveOPreview.Configuration
         bool IsThumbnailDisabled(string currentClient);
         void ToggleThumbnail(string currentClient, bool isDisabled);
 
+        // For "Clean up saved window names" (see ProfileCleanup). The titles saved per client, by the profile key they are
+        // under: ClientLayout, FlatLayout, DisableThumbnail, ClientHotkey and the PerClient* settings (copies)
+        IReadOnlyDictionary<string, IReadOnlyList<string>> GetSavedTitles();
+        // PerClientLayout: the client in front -> the previews placed in its layout (copies)
+        IReadOnlyDictionary<string, IReadOnlyList<string>> GetPerClientLayoutTitles();
+        // Removes one of those entries; inner: PerClientLayout only, one preview's place in the layout of the client in front
+        // "title" (null: that whole layout). False when there was no such entry
+        bool RemoveSavedTitle(string place, string title, string inner);
+
         void ApplyRestrictions();
     }
 }

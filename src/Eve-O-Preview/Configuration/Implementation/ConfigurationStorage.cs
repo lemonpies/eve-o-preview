@@ -149,6 +149,42 @@ namespace EveOPreview.Configuration.Implementation
             }
         }
 
+        // A copy of the active profile's file next to it, "<profile>.json.bak-<yyyyMMdd-HHmmss>", before a change the player may
+        // want to undo by hand (Clean up saved window names). Not a .json name, so it never shows up as a profile. Returns
+        // its path; null when there is no file or it couldn't be copied
+        public string BackupActiveProfile()
+        {
+            string filename = this.GetProfilePath(this._activeProfileName);
+            lock (_ioSyncRoot)
+            {
+                try
+                {
+                    if (!File.Exists(filename))
+                    {
+                        return null;
+                    }
+
+                    string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+                    string backup = filename + ".bak-" + stamp;
+                    for (int n = 2; File.Exists(backup); n++)
+                    {
+                        backup = filename + ".bak-" + stamp + "-" + n;
+                    }
+
+                    File.Copy(filename, backup);
+                    return backup;
+                }
+                catch (IOException)
+                {
+                    return null;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    return null;
+                }
+            }
+        }
+
         // Loads a profile's JSON into the live configuration. Every setting the JSON leaves out takes its default: the
         // file omits several settings while they are at their default (DefaultValueHandling.Ignore, ShouldSerialize...),
         // and an older or hand-edited file may lack others. Populating the live object directly would keep the previous

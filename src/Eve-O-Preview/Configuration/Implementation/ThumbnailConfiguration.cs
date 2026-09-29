@@ -684,6 +684,71 @@ namespace EveOPreview.Configuration.Implementation
             this.DisableThumbnail[currentClient] = isDisabled;
         }
 
+        // The settings kept per window title, by the profile key they are saved under (PerClientLayout apart)
+        private IEnumerable<(string Place, System.Collections.IDictionary Entries)> PerTitleSettings()
+        {
+            yield return (nameof(this.ClientLayout), this.ClientLayout);
+            yield return (nameof(this.FlatLayout), this.FlatLayout);
+            yield return (nameof(this.DisableThumbnail), this.DisableThumbnail);
+            yield return (nameof(this.ClientHotkey), this.ClientHotkey);
+            yield return (nameof(this.PerClientAliases), this.PerClientAliases);
+            yield return (nameof(this.PerClientActiveClientHighlightColor), this.PerClientActiveClientHighlightColor);
+            yield return (nameof(this.PerClientPreventPreviews), this.PerClientPreventPreviews);
+            yield return (nameof(this.PerClientPreventPreviewColor), this.PerClientPreventPreviewColor);
+            yield return (nameof(this.PerClientCoreAffinity), this.PerClientCoreAffinity);
+            yield return (nameof(this.PerClientThumbnailSize), this.PerClientThumbnailSize);
+            yield return (nameof(this.PerClientZoomAnchor), this.PerClientZoomAnchor);
+        }
+
+        public IReadOnlyDictionary<string, IReadOnlyList<string>> GetSavedTitles()
+        {
+            var titles = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            foreach ((string place, System.Collections.IDictionary entries) in this.PerTitleSettings())
+            {
+                titles[place] = (entries == null) ? new List<string>() : entries.Keys.Cast<string>().ToList();
+            }
+
+            return titles;
+        }
+
+        public IReadOnlyDictionary<string, IReadOnlyList<string>> GetPerClientLayoutTitles()
+        {
+            var titles = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, Dictionary<string, Point>> layout in this.PerClientLayout ?? new Dictionary<string, Dictionary<string, Point>>())
+            {
+                titles[layout.Key] = (layout.Value == null) ? new List<string>() : layout.Value.Keys.ToList();
+            }
+
+            return titles;
+        }
+
+        public bool RemoveSavedTitle(string place, string title, string inner)
+        {
+            if (title == null)
+            {
+                return false;
+            }
+
+            if (place == nameof(this.PerClientLayout))
+            {
+                if ((this.PerClientLayout == null) || !this.PerClientLayout.TryGetValue(title, out Dictionary<string, Point> layout))
+                {
+                    return false;
+                }
+
+                return (inner == null) ? this.PerClientLayout.Remove(title) : ((layout != null) && layout.Remove(inner));
+            }
+
+            System.Collections.IDictionary entries = this.PerTitleSettings().FirstOrDefault(setting => setting.Place == place).Entries;
+            if ((entries == null) || !entries.Contains(title))
+            {
+                return false;
+            }
+
+            entries.Remove(title);
+            return true;
+        }
+
         /// <summary>
         /// Applies restrictions to different parameters of the config
         /// </summary>

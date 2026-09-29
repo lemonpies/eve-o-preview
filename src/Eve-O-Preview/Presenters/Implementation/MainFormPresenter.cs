@@ -86,6 +86,7 @@ namespace EveOPreview.Presenters
             this.View.ProfileImportRequested = this.ImportConfiguration;
             this.View.ProfileSelected = this.SelectProfile;
             this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
+            this.View.ProfileCleanupRequested = this.CleanupSavedWindowNames;
             this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
 
             using (this.PushingToView())
@@ -923,6 +924,142 @@ namespace EveOPreview.Presenters
                     yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english));
                 }
             }
+        }
+
+        // "Clean up saved window names…" (Active Clients tab): lists the active profile's per-title entries that are likely
+        // left over (see ProfileCleanup), and removes the ones the player leaves ticked. A dated copy of the profile file
+        // is written next to it first; then the removal is saved like any edit, but never over an edit of the file that
+        // EVE-O hasn't applied yet (build A's rule): then nothing is changed
+        private async void CleanupSavedWindowNames()
+        {
+            if (this._configurationStorage.HasUnappliedEdit())
+            {
+                this.View.ShowMessage(MainFormPresenter.CleanupText("UnappliedEdit",
+                    "The profile file was changed outside EVE-O and the change isn't applied yet. Nothing was changed; try again in a moment."));
+                return;
+            }
+
+            List<ProfileCleanupEntry> entries = ProfileCleanup.Find(this.GetProfileCleanupInput());
+            if (entries.Count == 0)
+            {
+                this.View.ShowMessage(MainFormPresenter.CleanupText("NothingFound", "Profile \"{0}\" has no saved window names to clean up.",
+                    this._configurationStorage.ActiveProfileName));
+                return;
+            }
+
+            IList<ProfileCleanupEntry> chosen = this.View.PromptProfileCleanup(this._configurationStorage.ActiveProfileName, entries);
+            if ((chosen == null) || (chosen.Count == 0))
+            {
+                return;
+            }
+
+            // The file may have been edited while the list was open
+            if (this._configurationStorage.HasUnappliedEdit())
+            {
+                this.View.ShowMessage(MainFormPresenter.CleanupText("UnappliedEdit",
+                    "The profile file was changed outside EVE-O and the change isn't applied yet. Nothing was changed; try again in a moment."));
+                return;
+            }
+
+            string backup = this._configurationStorage.BackupActiveProfile();
+            if (backup == null)
+            {
+                this.View.ShowMessage(MainFormPresenter.CleanupText("BackupFailed",
+                    "Could not write a backup copy of the profile file, so nothing was changed."));
+                return;
+            }
+
+            List<ProfileCleanupEntry> removed = chosen.Where(entry => this._configuration.RemoveSavedTitle(entry.Place, entry.Title, entry.Inner)).ToList();
+            this._configurationStorage.Save();
+            // A save that couldn't write the file leaves it different from what EVE-O wrote last
+            bool saved = !this._configurationStorage.HasUnappliedEdit();
+
+            // The Active Clients and Hotkeys tabs' rows, and the hotkeys, from what is left
+            using (this.PushingToView())
+            {
+                this.RefreshThumbnailDescriptions();
+            }
+            await this.RefreshAllHotkeys();
+
+            const int SHOWN = 15;
+            List<string> lines = removed.Take(SHOWN).Select(MainFormPresenter.DescribeCleanupEntry).ToList();
+            if (removed.Count > SHOWN)
+            {
+                lines.Add(MainFormPresenter.CleanupText("More", "... and {0} more", removed.Count - SHOWN));
+            }
+
+            this.View.ShowMessage(MainFormPresenter.CleanupText("Removed", "Removed {0} saved entries:", removed.Count)
+                + Environment.NewLine + string.Join(Environment.NewLine, lines) + Environment.NewLine + Environment.NewLine
+                + MainFormPresenter.CleanupText("Backup", "Backup of the profile as it was: {0}", backup)
+                + (saved ? "" : Environment.NewLine + Environment.NewLine + MainFormPresenter.CleanupText("NotSaved",
+                    "The profile file could not be written now; the entries are removed in EVE-O and are saved with the next change.")));
+        }
+
+        // What the cleanup looks at: the active profile's per-title entries, the titles windows have now (the Active
+        // Clients list), and the titles cycle groups, hotkeys and the priority lists use
+        private ProfileCleanupInput GetProfileCleanupInput()
+        {
+            ProfileCleanupInput input = new ProfileCleanupInput();
+            var titles = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (KeyValuePair<string, IReadOnlyList<string>> place in this._configuration.GetSavedTitles())
+            {
+                titles.UnionWith(place.Value);
+                if (place.Key == ProfileCleanup.DISABLE_THUMBNAIL)
+                {
+                    foreach (string title in place.Value)
+                    {
+                        input.DisableThumbnail[title] = this._configuration.IsThumbnailDisabled(title);
+                    }
+                }
+                else if (place.Key == ProfileCleanup.CLIENT_HOTKEY)
+                {
+                    foreach (string title in place.Value)
+                    {
+                        input.ClientHotkey[title] = this._configuration.GetClientHotkey(title) != Keys.None;
+                    }
+                }
+                else
+                {
+                    input.Titles[place.Key] = place.Value.ToList();
+                }
+            }
+
+            foreach (KeyValuePair<string, IReadOnlyList<string>> layout in this._configuration.GetPerClientLayoutTitles())
+            {
+                titles.Add(layout.Key);
+                titles.UnionWith(layout.Value);
+                input.PerClientLayout[layout.Key] = layout.Value.ToList();
+            }
+
+            lock (this._descriptionsCache)
+            {
+                input.OpenTitles.UnionWith(this._descriptionsCache.Keys);
+            }
+
+            foreach (CycleGroupConfiguration group in this.CycleGroups)
+            {
+                foreach (string member in group.ClientsOrder?.Keys ?? Enumerable.Empty<string>())
+                {
+                    input.CycleGroupMembers.TryAdd(member, group.Name);
+                }
+            }
+
+            input.PriorityTitles.UnionWith(titles.Where(title => this._configuration.IsPriorityClient(title)));
+            input.PriorityTitles.UnionWith(this._configuration.PriorityBoostAlwaysCpu ?? new List<string>());
+
+            return input;
+        }
+
+        private static string DescribeCleanupEntry(ProfileCleanupEntry entry)
+        {
+            return entry.Place + ": " + entry.Title + ((entry.Inner != null) ? " / " + entry.Inner : "");
+        }
+
+        // The cleanup's texts, in the window's language when EVE-O-Preview.locale has them
+        private static string CleanupText(string name, string english, params object[] args)
+        {
+            return string.Format(LocalizationExtensions.GetString("MainForm.ProfileCleanup." + name, english), args);
         }
 
         // The profile hotkeys' texts, in the window's language when EVE-O-Preview.locale has them
