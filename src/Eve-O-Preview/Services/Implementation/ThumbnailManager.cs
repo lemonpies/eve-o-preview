@@ -958,10 +958,42 @@ private async void UpdateThumbnailsList()
 
             foreach (IProcessInfo process in updatedProcesses)
             {
-                if (this._otherWindows.TryGetValue(process.Handle, out OtherWindow other))
+                bool knownAsOther = this._otherWindows.TryGetValue(process.Handle, out OtherWindow other);
+                if (knownAsOther && !process.IsEveClient)
                 {
                     other.Title = process.Title;
                     this.UpdateOtherProgramWindow(process.Handle, other, viewsAdded, viewsRemoved, freedPrograms);
+                    continue;
+                }
+
+                if (knownAsOther != !process.IsEveClient)
+                {
+                    // Windows gave the handle of a window that closed to a new window of the other kind within one
+                    // refresh: the old one is gone, and the new one comes as new, so an EVE client never takes another
+                    // program's path, nor the other way round
+                    if (knownAsOther)
+                    {
+                        this._otherWindows.Remove(process.Handle);
+                        string freed = this._identity.Forget(process.Handle.ToInt64());
+                        if (freed != null)
+                        {
+                            freedPrograms.Add(freed);
+                        }
+                    }
+
+                    if (this._thumbnailViews.TryGetValue(process.Handle, out IThumbnailView previous))
+                    {
+                        this.RemoveClientView(previous, viewsRemoved);
+                    }
+
+                    if (process.IsEveClient)
+                    {
+                        this.AddClientView(process, process.Title, null, viewsAdded);
+                    }
+                    else
+                    {
+                        this.AddOtherProgramWindow(process, viewsAdded, viewsRemoved);
+                    }
                     continue;
                 }
 
