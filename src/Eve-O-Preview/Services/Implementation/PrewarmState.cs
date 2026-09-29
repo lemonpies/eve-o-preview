@@ -593,16 +593,16 @@ namespace EveOPreview.Services
 	}
 
 	// The foreground on a client the prewarm restored (or, after Minimize all, one of the prewarm's clients) without a
-	// switch to it: a steal, not a switch. Seen on the lab PC (r015, local-021): a client that carried out a minimize
-	// while a switch's activation was pending was activated by Windows during that minimize and never deactivated after
-	// it: minimized, it stayed its thread's active window. The prewarm's restore of such a client (SW_SHOWNOACTIVATE)
-	// brought its thread to the foreground: the client in front was deactivated, GetForegroundWindow returned the restored
-	// client, which itself got no WM_ACTIVATE. EVE-O took that as a switch and minimized the client in front. The prewarm
-	// doesn't restore such a client (WindowManager.IsActiveInOwnThread); this guard is for any steal that happens anyway.
-	// Rule: within WINDOW_MS after the restore was seen carried out (15 s at most while it isn't), the foreground moves to
-	// the client, and since it was armed EVE-O started no activation (a cycle key, a thumbnail, a client's own hotkey),
-	// and no mouse button, Alt or Windows key was seen down from the last look before the change (less INPUT_MARGIN_MS)
-	// on: a steal. A user's click on a partly visible client, Alt+Tab or the taskbar all need one of those, so they stay
+	// switch to it: a steal, not a switch. Seen on the lab PC (r015, local-021): a client that carried out a minimize while
+	// a switch's activation was pending was activated by Windows during that minimize and never deactivated after it:
+	// minimized, it stayed its thread's active window. The prewarm's restore of such a client (SW_SHOWNOACTIVATE) brought
+	// its thread to the foreground: the client in front was deactivated, GetForegroundWindow returned the restored client,
+	// which itself got no WM_ACTIVATE. EVE-O took that as a switch and minimized the client in front. The prewarm doesn't
+	// restore such a client (WindowManager.IsActiveInOwnThread); this guard is for any steal that happens anyway. Rule:
+	// within WINDOW_MS after the restore was seen carried out (15 s at most while it isn't), the foreground moves to the
+	// client, and since it was armed EVE-O started no activation (a cycle key, a thumbnail, a client's own hotkey), and no
+	// mouse button, Alt or Windows key was seen down from the last look before the change (less INPUT_MARGIN_MS) on: a
+	// steal. A user's click on a partly visible client, Alt+Tab or the taskbar all need one of those, so they stay
 	// switches. After Minimize all the prewarm's clients stay armed until the next switch. An activation counts for the
 	// window EVE-O activated. Seen in live play (r025): the prewarm restored the main group's next client, and a
 	// millisecond later the other group's key switched to a client on another monitor; Windows gave the foreground to the
@@ -612,7 +612,18 @@ namespace EveOPreview.Services
 	// click) and seen down no later than ACTIVATION_MS after it. A steal, handed back to the window EVE-O activated while
 	// EVE-O still has that window in front or is switching to it (a later switch to another client, such as a click EVE-O
 	// followed, supersedes it). An activation for the client itself, or one EVE-O can't attribute (all clients shown), is
-	// still a switch, as is a press later than that margin (a click on the client, Alt+Tab), whenever it comes.
+	// still a switch, as is a press later than that margin (a click on the client, Alt+Tab), whenever it comes. A switch's
+	// own restore superseded by a later switch (Kind.Superseded), with the prewarm on or off. Seen on the lab PC (r028,
+	// r029): a key to a minimized client, then another group's key 1 ms later. The first activation's SetForegroundWindow
+	// and restore wait in that client's queue while it is busy (2 to 20 ms; 415 to 435 ms when it hitches) and the second
+	// brings its own client to the front; carried out then, they take the foreground from it. So each activation EVE-O
+	// starts (Activating) arms the client of the activation before it, if that is another client and still minimized (its
+	// restore not seen carried out): the foreground on it is judged by the rules above, the later activation's window being
+	// the one EVE-O activated. The client's own activation with nothing after it stays a switch, and so does a later
+	// activation of it or the user's input. A steal handed back while the client is still minimized leaves it armed: its
+	// restore, carried out after that, can take the foreground once more. Such a client, left by that later switch or never
+	// switched to, is minimized only once seen up and not in the foreground (MinimizeWhenUp): a minimize queued behind its
+	// restore would be carried out right after it, with the client perhaps in the foreground.
 	sealed class PrewarmStealGuard
 	{
 		public const int WINDOW_MS = 1000;
@@ -632,7 +643,7 @@ namespace EveOPreview.Services
 		// A hand-back that hasn't moved the foreground away by then counts as not taken
 		public const int HANDBACK_WAIT_MS = 500;
 
-		public enum Kind { Restore, MinimizeAll }
+		public enum Kind { Restore, MinimizeAll, Superseded }
 
 		public enum Verdict
 		{
@@ -691,8 +702,22 @@ namespace EveOPreview.Services
 		private IntPtr _before;
 		private DateTime _changeFrom = DateTime.MinValue;
 		private DateTime _lastLook = DateTime.MinValue;
+		// The client of the last activation EVE-O started, while its restore from that activation hasn't been seen carried
+		// out (IntPtr.Zero: none, or it wasn't minimized), and when
+		private IntPtr _restoring;
+		private DateTime _restoringAt;
+		// The activations EVE-O started so far, and the client of the last one (IntPtr.Zero: not attributed)
+		private int _activations;
+		private IntPtr _lastActivated;
+		// The clients to minimize once seen up (MinimizeWhenUp), and since when
+		private readonly Dictionary<IntPtr, DateTime> _minimizeWhenUp = new Dictionary<IntPtr, DateTime>();
 
 		public bool IsArmed => this._armed.Count > 0;
+
+		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post
+		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0);
+
+		public int Activations => this._activations;
 
 		public bool IsArmedFor(IntPtr handle)
 		{
@@ -720,6 +745,91 @@ namespace EveOPreview.Services
 					entry.Value.OtherActivationAt = now;
 				}
 			}
+
+			this._activations++;
+			this._lastActivated = handle;
+			this._restoring = IntPtr.Zero;
+			if (handle == IntPtr.Zero)
+			{
+				this._minimizeWhenUp.Clear();
+			}
+			else
+			{
+				this._minimizeWhenUp.Remove(handle);
+			}
+		}
+
+		// EVE-O starts an activation of this client (a key, a thumbnail, a client's own hotkey, a handover), before it:
+		// minimized, the client is minimized now, so the activation posts a restore of it; foreground, the foreground window
+		// now. The client of the activation before, if it is another one and still minimized, is armed: superseded by this
+		// one (see above). That client; IntPtr.Zero if none
+		public IntPtr Activating(IntPtr handle, bool minimized, IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now)
+		{
+			IntPtr superseded = IntPtr.Zero;
+			if ((handle != IntPtr.Zero) && (this._restoring != IntPtr.Zero) && (this._restoring != handle) && isMinimized(this._restoring))
+			{
+				superseded = this._restoring;
+				// A look: the foreground's next change is judged from here on
+				this.Track(foreground, now);
+				this._armed[superseded] = new Arming { Kind = Kind.Superseded, ArmedAt = now };
+			}
+
+			// Counts for every arming, the new one too: this activation is for another window
+			this.Activated(handle, now);
+			if (minimized && (handle != IntPtr.Zero))
+			{
+				this._restoring = handle;
+				this._restoringAt = now;
+			}
+			return superseded;
+		}
+
+		// The switch of an activation EVE-O started, carried out later (the thumbnail path activates on a pool thread
+		// first): activations is Activations just after it. The last activation EVE-O started since, if for another client,
+		// has superseded it (not one EVE-O can't attribute: all clients shown)
+		public bool SupersededSince(int activations, IntPtr handle)
+		{
+			return (this._activations != activations) && (this._lastActivated != handle) && (this._lastActivated != IntPtr.Zero);
+		}
+
+		// Armed as superseded, with its restore not seen carried out yet
+		public bool AwaitsRestore(IntPtr handle)
+		{
+			return this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded) && !arming.RestoredSeenAt.HasValue;
+		}
+
+		// This client is to be minimized (Minimize inactive clients) once it has been seen up, and not while it has the
+		// foreground (see TakeMinimizeDue)
+		public void MinimizeWhenUp(IntPtr handle, DateTime now)
+		{
+			this._minimizeWhenUp[handle] = now;
+		}
+
+		// The clients whose minimize may be posted now: up, neither the foreground (a steal is handed back first) nor the
+		// client in front, with a window in front (see PrewarmHandover). Each is returned once. One gone, in front (EVE-O
+		// switched to it) or not seen up within TIMEOUT_MS is dropped
+		public IReadOnlyList<IntPtr> TakeMinimizeDue(IntPtr foreground, IntPtr active, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
+		{
+			if (this._minimizeWhenUp.Count == 0)
+			{
+				return Array.Empty<IntPtr>();
+			}
+
+			var due = new List<IntPtr>();
+			foreach (var entry in this._minimizeWhenUp.ToList())
+			{
+				if (isGone(entry.Key) || (entry.Key == active) || ((now - entry.Value).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS))
+				{
+					this._minimizeWhenUp.Remove(entry.Key);
+				}
+				else if ((foreground != IntPtr.Zero) && (foreground != entry.Key) && !isMinimized(entry.Key)
+					&& !(this._armed.TryGetValue(entry.Key, out Arming arming) && arming.StolenAt.HasValue))
+				{
+					this._minimizeWhenUp.Remove(entry.Key);
+					due.Add(entry.Key);
+				}
+			}
+			return due;
 		}
 
 		// The prewarm posted a restore of this client
@@ -751,9 +861,18 @@ namespace EveOPreview.Services
 			this._armed.Remove(handle);
 		}
 
-		public void Clear()
+		// The prewarm off: its own armings go; a switch's restore superseded by a later switch is still looked after
+		public void ClearPrewarm()
 		{
-			this._armed.Clear();
+			if (this._armed.Count == 0)
+			{
+				return;
+			}
+
+			foreach (var entry in this._armed.Where(e => e.Value.Kind != Kind.Superseded).ToList())
+			{
+				this._armed.Remove(entry.Key);
+			}
 		}
 
 		// The foreground handed back to the client in front after a steal (ok: Windows allowed it)
@@ -773,6 +892,12 @@ namespace EveOPreview.Services
 		public void Observe(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
 			this.Track(foreground, now);
+			if ((this._restoring != IntPtr.Zero)
+				&& (isGone(this._restoring) || !isMinimized(this._restoring) || ((now - this._restoringAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)))
+			{
+				this._restoring = IntPtr.Zero;
+			}
+
 			foreach (var entry in this._armed.ToList())
 			{
 				Arming arming = entry.Value;
@@ -785,27 +910,35 @@ namespace EveOPreview.Services
 				if (!arming.RestoredSeenAt.HasValue && !isMinimized(entry.Key))
 				{
 					arming.RestoredSeenAt = now;
+					if ((arming.Kind == Kind.Superseded) && arming.HandedBack)
+					{
+						// Handed back while still minimized: its restore, carried out since, activates it once more, a steal of
+						// its own if it has the foreground again (not the hand-back left untaken)
+						arming.StolenAt = null;
+						arming.HandedBack = false;
+					}
 				}
 
 				if (arming.StolenAt.HasValue)
 				{
 					if (foreground != entry.Key)
 					{
-						// That steal is over (handed back, or the client minimized and the focus gone on)
-						if (arming.Kind == Kind.Restore)
-						{
-							this._armed.Remove(entry.Key);
-						}
-						else
+						// That steal is over (handed back, or the client minimized and the focus gone on). After Minimize all,
+						// and for a superseded restore not seen carried out yet, the client stays armed for the next one
+						if ((arming.Kind == Kind.MinimizeAll) || ((arming.Kind == Kind.Superseded) && !arming.RestoredSeenAt.HasValue))
 						{
 							arming.StolenAt = null;
 							arming.HandedBack = false;
+						}
+						else
+						{
+							this._armed.Remove(entry.Key);
 						}
 					}
 					continue;
 				}
 
-				if ((arming.Kind == Kind.Restore) && (foreground != entry.Key)
+				if ((arming.Kind != Kind.MinimizeAll) && (foreground != entry.Key)
 					&& ((arming.RestoredSeenAt.HasValue && ((now - arming.RestoredSeenAt.Value).TotalMilliseconds >= PrewarmStealGuard.WINDOW_MS))
 						|| ((now - arming.ArmedAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)))
 				{
@@ -871,6 +1004,22 @@ namespace EveOPreview.Services
 			arming.StolenAt = now;
 			judgement.Verdict = Verdict.Steal;
 			return judgement;
+		}
+
+		// A steal of the stolen client just judged: the window the foreground goes back to, IntPtr.Zero if none (not handled,
+		// as a switch EVE-O didn't start). The window EVE-O activated (judgement.ActivatedFor), whichever client had the
+		// foreground before; otherwise the client in front (active), if the foreground was on it or on none before. Only a
+		// client (isClient: one EVE-O previews, so not one gone) that is up, and never the stolen client itself
+		public static IntPtr HandBackTo(Judgement judgement, IntPtr stolen, IntPtr active, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isMinimized)
+		{
+			bool activated = (judgement.ActivatedFor != IntPtr.Zero) && isClient(judgement.ActivatedFor);
+			IntPtr front = activated ? judgement.ActivatedFor : active;
+			if ((front == IntPtr.Zero) || (front == stolen) || !isClient(front) || isMinimized(front)
+				|| ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && isClient(judgement.Before))))
+			{
+				return IntPtr.Zero;
+			}
+			return front;
 		}
 
 		// Follows the foreground from look to look: when it changes, the change happened after the last look

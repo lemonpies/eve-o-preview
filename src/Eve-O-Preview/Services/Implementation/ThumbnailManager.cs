@@ -304,7 +304,7 @@ namespace EveOPreview.Services
 			this.GetActiveClient()?.ClearBorder();
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
-			this._prewarmSteal.Activated(newClient.Key, DateTime.UtcNow);
+			this.NotePrewarmActivation(newClient.Key, DateTime.UtcNow);
 			this.NotePrewarmSwitchStart(newClient.Key, "key");
 
 #if !LINUX
@@ -1324,7 +1324,13 @@ private async void UpdateThumbnailsList()
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
-                if (_configuration.UseLazyMinimize)
+                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle))
+                {
+                    // Its restore from its own switch is still to come, and this switch supersedes it: minimized once
+                    // seen up (see PrewarmStealGuard)
+                    this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, DateTime.UtcNow);
+                }
+                else if (_configuration.UseLazyMinimize)
                 {
                     view?.SetToMinimize(true);
                 } else
@@ -1510,12 +1516,15 @@ private async void UpdateThumbnailsList()
                 {
                     this.DropPrewarm("setting off", this._configuration.MinimizeInactiveClients);
                 }
-                this._prewarmSteal.Clear();
+                this._prewarmSteal.ClearPrewarm();
                 this._prewarmStagger.Clear();
                 this._prewarmFrontHandover.Clear();
                 this.CancelPrewarmAfterHit();
                 this._prewarmRestoreTimer.Stop();
-                this._mouseReleaseGate.WatchActivationInput = false;
+                // A switch's restore superseded by a later switch is looked after with the setting off too (see
+                // PrewarmStealGuard), and the input watched only while one is armed
+                this.LookAfterSupersededRestores();
+                this._mouseReleaseGate.WatchActivationInput = this._prewarmSteal.IsArmed;
                 return false;
             }
 
@@ -1531,6 +1540,7 @@ private async void UpdateThumbnailsList()
             this._prewarmHandover.Observe(foreground, active, now);
             this._mouseReleaseGate.WatchActivationInput = true;
             this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
+            this.MinimizeSupersededUp(foreground, now);
             if (this._prewarmStagger.InFlight)
             {
                 this._prewarmStagger.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), now);
@@ -2099,11 +2109,28 @@ private async void UpdateThumbnailsList()
             return this.PredictPrewarmChain(newClient, this.PrewarmDepth).Any(v => v.Id == left) && (this.PrewarmBlockReason(view, newClient.Handle) == null);
         }
 
+        // EVE-O starts an activation of this client (a cycle key, its thumbnail or own hotkey, a handover), before anything
+        // activates it: for the steal guard, which also arms the client of the activation before, if that one's restore is
+        // still to come (see PrewarmStealGuard). With the prewarm off too; the input is then watched while it is armed
+        private void NotePrewarmActivation(IntPtr handle, DateTime now)
+        {
+            IntPtr superseded = this._prewarmSteal.Activating(handle, this._windowManager.IsWindowMinimized(handle), this._windowManager.GetForegroundWindowHandle(),
+                h => this._windowManager.IsWindowMinimized(h), now);
+            if ((superseded == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(superseded, out IThumbnailView view))
+            {
+                return;
+            }
+
+            this._mouseReleaseGate.WatchActivationInput = true;
+            this.WritePrewarmLog(view.Title, "armed", "superseded restore", "by=" + (this._thumbnailViews.TryGetValue(handle, out IThumbnailView by) ? by.Title : ""));
+        }
+
         // A switch EVE-O starts (a cycle key, or a client's thumbnail or own hotkey): noted before anything restores the
-        // new client, for TakePrewarmSwitchStart
+        // new client, for TakePrewarmSwitchStart. With the prewarm off too, for the steal guard's superseded restores (see
+        // PrewarmSwitchPending); TakePrewarmSwitchStart uses it only with the prewarm on
         private void NotePrewarmSwitchStart(IntPtr handle, string via)
         {
-            if (!this.PrewarmActive || (handle == IntPtr.Zero) || (handle == this._activeClient.Handle))
+            if ((handle == IntPtr.Zero) || (handle == this._activeClient.Handle))
             {
                 return;
             }
@@ -2524,7 +2551,8 @@ private async void UpdateThumbnailsList()
 
         // Is the foreground on this client a steal and not a switch (see PrewarmStealGuard)? Then it is handled here, and the
         // caller doesn't treat it as a switch: true. Every stack timer tick (UpdatePrewarm) and thumbnail refresh; only while
-        // the guard is armed (the prewarm restored a client, or Minimize all with the prewarm's clients)
+        // the guard is armed (the prewarm restored a client, Minimize all with the prewarm's clients, or a switch's restore
+        // superseded by a later switch)
         private bool PrewarmForegroundStolen(IntPtr foreground)
         {
 #if LINUX
@@ -2558,6 +2586,46 @@ private async void UpdateThumbnailsList()
 #endif
         }
 
+        // With the prewarm off, the steal guard's look at each stack timer tick, only while it has something to look after
+        // (a switch's restore superseded by a later switch, see PrewarmStealGuard): as UpdatePrewarm's with it on
+        private void LookAfterSupersededRestores()
+        {
+            if (!this._prewarmSteal.IsWatching)
+            {
+                return;
+            }
+
+            DateTime now = DateTime.UtcNow;
+            IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
+            this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
+            this.MinimizeSupersededUp(foreground, now);
+            this.PrewarmForegroundStolen(foreground);
+        }
+
+        // The clients whose minimize waited for their superseded restore (PrewarmStealGuard.MinimizeWhenUp), up now and not
+        // in the foreground: minimized as the client left by a switch is, by the lazy minimize, or else at once (without
+        // activation, as the lazy minimize does)
+        private void MinimizeSupersededUp(IntPtr foreground, DateTime now)
+        {
+            foreach (IntPtr handle in this._prewarmSteal.TakeMinimizeDue(foreground, this._activeClient.Handle, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now))
+            {
+                if (!this._configuration.MinimizeInactiveClients || this.IsKeptByPrewarm(handle) || !this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
+                    || this._configuration.IsPriorityClient(view.Title))
+                {
+                    continue;
+                }
+
+                if (this._configuration.UseLazyMinimize)
+                {
+                    view.SetToMinimize(true);
+                }
+                else
+                {
+                    this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
+                }
+            }
+        }
+
 #if !LINUX
         // A steal, just seen:
         // - after Minimize all (until the next switch): not a switch, so the client is neither restored nor kept up; its
@@ -2570,8 +2638,11 @@ private async void UpdateThumbnailsList()
         // - the same with an activation EVE-O started for another client (judgement.ActivatedFor: another group's key, a
         //   thumbnail, a client's own hotkey; while that client is still in front or being switched to): back to that
         //   client while it is up, whichever client had the foreground before
-        // - anything else (the client in front minimized, or the foreground on another application before): not handled
-        //   here; as a switch EVE-O didn't start, as before
+        // - a switch's restore superseded by a later switch (Kind.Superseded, the prewarm on or off): as the two above, the
+        //   later switch's client being the one EVE-O activated; the stolen client is minimized once up, with Minimize
+        //   inactive clients (MinimizeSupersededUp)
+        // - anything else (the client in front minimized, or the foreground on another application before; see
+        //   PrewarmStealGuard.HandBackTo): not handled here; as a switch EVE-O didn't start, as before
         // After a hand-back the stolen client goes back under the window on top of its own stack (see PlaceStolenBack)
         private bool HandlePrewarmSteal(IntPtr stolen, PrewarmStealGuard.Judgement judgement, DateTime now)
         {
@@ -2581,7 +2652,7 @@ private async void UpdateThumbnailsList()
                 return false;
             }
 
-            if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || this._prewarmAfterMinimizeAll)
+            if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || ((judgement.Kind == PrewarmStealGuard.Kind.Restore) && this._prewarmAfterMinimizeAll))
             {
                 bool posted = false;
                 if (!this._windowManager.IsWindowMinimized(stolen) && !this._prewarmReminimizes.IsPending(stolen, now))
@@ -2592,11 +2663,8 @@ private async void UpdateThumbnailsList()
                 return true;
             }
 
-            bool activated = (judgement.ActivatedFor != IntPtr.Zero) && this._thumbnailViews.ContainsKey(judgement.ActivatedFor);
-            IntPtr front = activated ? judgement.ActivatedFor : this._activeClient.Handle;
-            if ((front == IntPtr.Zero) || (front == stolen) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView)
-                || this._windowManager.IsWindowMinimized(front)
-                || ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && this._thumbnailViews.ContainsKey(judgement.Before))))
+            IntPtr front = PrewarmStealGuard.HandBackTo(judgement, stolen, this._activeClient.Handle, h => this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h));
+            if ((front == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
             {
                 this._prewarmSteal.Disarm(stolen);
                 return false;
@@ -2609,7 +2677,8 @@ private async void UpdateThumbnailsList()
             if (!refused)
             {
                 string placed = this.PlaceStolenBack(stolen, front);
-                this.WritePrewarmLog(view.Title, "stolen", "handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=0 placed=" + placed + " front=" + frontView.Title);
+                this.WritePrewarmLog(view.Title, "stolen", (judgement.Kind == PrewarmStealGuard.Kind.Superseded) ? "superseded restore" : "handed back",
+                    ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=0 placed=" + placed + " front=" + frontView.Title);
                 return true;
             }
 
@@ -2657,7 +2726,7 @@ private async void UpdateThumbnailsList()
 
         private static string StolenDetail(PrewarmStealGuard.Judgement judgement, DateTime now)
         {
-            return "armed=" + ((judgement.Kind == PrewarmStealGuard.Kind.Restore) ? "restore" : "minimize_all")
+            return "armed=" + ((judgement.Kind == PrewarmStealGuard.Kind.Restore) ? "restore" : (judgement.Kind == PrewarmStealGuard.Kind.Superseded) ? "superseded" : "minimize_all")
                 + " since_armed_ms=" + (int)(now - judgement.ArmedAt).TotalMilliseconds
                 + " since_restored_ms=" + (judgement.RestoredSeenAt.HasValue ? ((int)(now - judgement.RestoredSeenAt.Value).TotalMilliseconds).ToString() : "-1")
                 + " before=" + ((judgement.Before == IntPtr.Zero) ? "none" : "0x" + judgement.Before.ToString("X"));
@@ -3025,7 +3094,8 @@ private async void UpdateThumbnailsList()
 			this.CancelWaitingCycle(view.Title);
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
-			this._prewarmSteal.Activated(view.Id, DateTime.UtcNow);
+			this.NotePrewarmActivation(view.Id, DateTime.UtcNow);
+			int activation = this._prewarmSteal.Activations;
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
 			// client of a cycle key (see UncoverAtKey)
@@ -3060,6 +3130,13 @@ private async void UpdateThumbnailsList()
                 .ContinueWith((task) =>
                 {
                     // This code should be executed on UI thread
+                    // Another client's activation EVE-O started meanwhile (another key right after this one) came first:
+                    // its switch stands, and this client isn't switched to or activated again (see PickSuperseded)
+                    if (this._prewarmSteal.SupersededSince(activation, view.Id))
+                    {
+                        this.PickSuperseded(view, restorePosted);
+                        return;
+                    }
                     this.SwitchActiveClient(view.Id, view.Title, restorePosted);
 #if !LINUX
                     this.QueueSinksAfterSwitch(uncovered);
@@ -3075,6 +3152,32 @@ private async void UpdateThumbnailsList()
                     }
                     this.RefreshThumbnails();
                 }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        // A client picked by its thumbnail or own hotkey whose switch an activation EVE-O started for another client (a key
+        // right after it) superseded: that key's switch ran first, while this one waited for the activation on the pool
+        // thread. Seen on the lab PC (r029): run then, this switch activated the client a second time, and it took the
+        // foreground from the later key's client once its thread got to it. Now the client ends as when the keys come far
+        // enough apart for its switch to run first: not activated again, its group's place noted (KeepPlace, then the
+        // client in front's again), and with Minimize inactive clients minimized as the client that later switch left, once
+        // up (its restore from the pool thread may still be queued; should it take the foreground, the steal guard armed at
+        // that later activation hands it back, see PrewarmStealGuard)
+        private void PickSuperseded(IThumbnailView view, bool restorePosted)
+        {
+            if (!this._thumbnailViews.ContainsKey(view.Id) || (view.Id == this._activeClient.Handle))
+            {
+                return;
+            }
+
+            this.NoteCycleGroupPlaces((view.Id, view.Title));
+            this.NoteCycleGroupPlaces(this._activeClient);
+            bool minimize = this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(view.Title) && !this.IsKeptByPrewarm(view.Id);
+            if (minimize)
+            {
+                this._prewarmSteal.MinimizeWhenUp(view.Id, DateTime.UtcNow);
+            }
+            this.WritePrewarmLog(view.Title, "skip", "superseded switch", "restore_posted=" + (restorePosted ? "1" : "0") + " minimize=" + (minimize ? "1" : "0") + " front=" + this._activeClient.Title);
+            this.RefreshThumbnails();
         }
 
 		private async void ThumbnailDeactivated(IntPtr id, bool switchOut)
@@ -3188,7 +3291,7 @@ private async void UpdateThumbnailsList()
                         this.WritePrewarmLog(this._activeClient.Title, "handover", "none", since + " why=next_gone" + front);
                         return false;
                     }
-                    this._prewarmSteal.Activated(target, now);
+                    this.NotePrewarmActivation(target, now);
                     this.NotePrewarmSwitchStart(target, "handover");
                     this._windowManager.LastForegroundRefused = false;
                     this.SwitchActiveClient(target, view.Title);

@@ -36,7 +36,7 @@ namespace EveOPreview.UI.Hotkeys
 		// seen down, and when one of them last went down (a press), so a change of the foreground the user made (a click,
 		// Alt+Tab, the taskbar, Win+Tab) is told apart from one they didn't, and a new press from a key or button held since
 		// before (a cycle key's modifier). Only the key state is read, as for the button above, and only while
-		// WatchActivationInput is on (the setting is on)
+		// WatchActivationInput is on (the setting is on, or the guard has a switch's superseded restore armed)
 		private static readonly int[] ActivationInputKeys = { 0x01, 0x02, 0x04, 0x05, 0x06, 0x12, 0x5B, 0x5C };
 		public volatile bool WatchActivationInput;
 		private long _lastActivationInputTicks;
