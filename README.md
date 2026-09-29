@@ -446,9 +446,11 @@ Open the file using any text editor. find the entry **PerClientZoomAnchor**. Mos
 
 You should modify this entry with a list of each of your clients replacing "Example Toon 1", etc with the name of your character. The values on the right allow you to set CPU Core affinity. You will need to find how many cores you have (look in Windows Task Manager, Performance Tab). Set string to have 1 in each position you wish core allocated. For example "1100" allocates cores 0 and 1.
 
-If a client does not appear in this list, then it will use the global Core Affinty by default.
+If a client does not appear in this list, then it will use the global Core Affinty by default. That is the entry **DefaultCoreAffinity**. A new or reset profile has it empty, which allows every core:
 
-    "DefaultCoreAffinity": "11001100",
+    "DefaultCoreAffinity": "",
+
+A profile that already has a mask keeps it, for example `"11001100"` allows cores 0, 1, 4 and 5 only (a core beyond the end of the string is off).
 
 
 

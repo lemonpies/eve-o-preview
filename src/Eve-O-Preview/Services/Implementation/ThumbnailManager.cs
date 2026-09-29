@@ -1,4 +1,5 @@
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
@@ -3398,25 +3399,8 @@ private async void UpdateThumbnailsList()
 				coreAffinity = this._configuration.PerClientCoreAffinity[view.Title];
 			}
 
-			var affinityBits = "";
-			for (int i = 0; i < ProcessorCount; i++)
-			{
-				var bit = '1';
-				if (i > coreAffinity.Length - 1)
-				{
-					bit = '0';
-				}
-				else
-				{
-					bit = coreAffinity.Substring(i, 1)[0];
-				}
-
-				if (i < ProcessorCount)
-				{
-					affinityBits = bit + affinityBits;
-				}
-			}
-			IntPtr affinity = new IntPtr(Convert.ToInt64(affinityBits.ToString(), 2));
+			// An empty mask (the default of a new profile) allows every logical core
+			IntPtr affinity = new IntPtr(CoreAffinityMask.Build(coreAffinity, ProcessorCount));
 			var actualProcess = System.Diagnostics.Process.GetProcessById(view.ProcessId);
 			if (actualProcess.ProcessorAffinity != affinity)
 			{
