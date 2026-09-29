@@ -813,6 +813,19 @@ namespace EveOPreview.Services
 			this._cycleClientHotkeyHandlers.Clear();
 			this._cycleKeys.Clear();
 
+			// Every client's own hotkey is let go too, before any hotkey is registered again. A key that moves between
+			// clients, or from a client to a cycle group, would otherwise still be held by its old owner when the new one
+			// asks for it, and Windows refuses it. Registered one client at a time, a switch back from a profile that gave
+			// F14 to T3 left T1's F14 refused while T3 still held it, and T3 then let it go: dead until the next reload
+			foreach (IThumbnailView view in this._thumbnailViews.Values)
+			{
+				try
+				{
+					view.UnregisterHotkey();
+				}
+				catch { }
+			}
+
 			this.ConfigureHotkeyHold();
 
 			this.RegisterToggleHotkeysHotkey();
@@ -824,14 +837,9 @@ namespace EveOPreview.Services
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 
-			// Re-apply per-client hotkeys to existing thumbnails.
+			// Re-apply per-client hotkeys to existing thumbnails (all let go above).
 			foreach (IThumbnailView view in this._thumbnailViews.Values)
 			{
-				try
-				{
-					view.UnregisterHotkey();
-				}
-				catch { }
 				view.RegisterHotkey(this._configuration.GetClientHotkey(view.Title));
 			}
 		}
