@@ -185,9 +185,23 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			bool onlyWithEntry = this.AskOnlyWindowsWithEntry(program);
 			OtherProgramConfiguration record = this.OtherProgramRecord(program);
 			record.Entries.Add(new OtherProgramEntry { Name = this.FreeEntryName(MainFormPresenter.OtherProgramsText("NewEntryName", "Entry")) });
+			if (onlyWithEntry)
+			{
+				record.Preview = OtherProgramPreview.WithEntry;
+			}
 			await this.SaveOtherPrograms(false);
+		}
+
+		// At a program's first entry, on "main window only (as before)": ask whether to show only its windows that have an
+		// entry (the design rule; see WindowIdentity.OffersEntryMode). Asked once: its next entries aren't its first
+		private bool AskOnlyWindowsWithEntry(string program)
+		{
+			OtherProgramConfiguration record = this._configuration.GetOtherProgram(program);
+			int entries = record?.Entries?.Count(entry => entry != null) ?? 0;
+			return WindowIdentity.OffersEntryMode(record, entries) && this.View.PromptOnlyWindowsWithEntry(program);
 		}
 
 		// The settings saved under the entry's name stay in the profile, as a removed cycle group member's do
@@ -272,6 +286,7 @@ namespace EveOPreview.Presenters
 
 			// Judged before the new entry exists, against the names things go by now
 			bool move = choice.MoveSettings && this.IsPlainWindowTitle(choice.WindowTitle);
+			bool onlyWithEntry = this.AskOnlyWindowsWithEntry(program);
 
 			OtherProgramConfiguration record = this.OtherProgramRecord(program);
 			record.Entries.Add(new OtherProgramEntry
@@ -280,6 +295,10 @@ namespace EveOPreview.Presenters
 				TitleContains = choice.TitleContains ?? "",
 				AppWindow = string.IsNullOrWhiteSpace(choice.AppWindow) ? null : choice.AppWindow.Trim()
 			});
+			if (onlyWithEntry)
+			{
+				record.Preview = OtherProgramPreview.WithEntry;
+			}
 
 			bool moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
 			await this.SaveOtherPrograms(moved);

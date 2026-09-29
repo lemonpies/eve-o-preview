@@ -535,6 +535,13 @@ namespace EveOPreview.View
 				&& (a.KeepUntilClosed == b.KeepUntilClosed) && (a.Background == b.Background) && (a.RestorePosition == b.RestorePosition);
 		}
 
+		public bool PromptOnlyWindowsWithEntry(string program)
+		{
+			return MessageBox.Show(this,
+				string.Format(this.OtherProgramsText("EntryModePrompt", "Show only the windows of {0} that have an entry? Its other windows get no preview."), program),
+				this.OtherProgramsText("EntryModeTitle", "Only windows with an entry"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+		}
+
 		public string PromptAddProgram(IReadOnlyList<string> runningPrograms)
 		{
 			using (Form dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330)))

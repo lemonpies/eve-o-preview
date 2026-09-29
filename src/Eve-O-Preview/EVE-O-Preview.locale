@@ -141,6 +141,8 @@
     "MainForm.ContentTabControl.OtherProgramsTabPage.NewEntryNoAppWindow": "Match by app window: this window has no app ID",
     "MainForm.ContentTabControl.OtherProgramsTabPage.NewEntryAppWindow": "Match by app window (an installed web app): {0}",
     "MainForm.ContentTabControl.OtherProgramsTabPage.NewEntryPickWindow": "Pick a window.",
+    "MainForm.ContentTabControl.OtherProgramsTabPage.EntryModePrompt": "Show only the windows of {0} that have an entry? Its other windows get no preview.",
+    "MainForm.ContentTabControl.OtherProgramsTabPage.EntryModeTitle": "Only windows with an entry",
     "MainForm.ContentTabControl.OtherProgramsTabPage.EntryLabel": "{0} ({1})",
     "MainForm.ContentTabControl.OtherProgramsTabPage.OtherWindowsLabel": "{0} (other windows)",
     "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNameInvalid": "\"{0}\" isn't a program name.",

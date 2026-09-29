@@ -144,6 +144,8 @@ namespace EveOPreview.View
         void SetClientLabels(IReadOnlyDictionary<string, string> labels);
         // A program to add: one of these running programs, or a name typed in; null if cancelled
         string PromptAddProgram(IReadOnlyList<string> runningPrograms);
+        // A program's first entry: show only its windows that have an entry? (Yes/No)
+        bool PromptOnlyWindowsWithEntry(string program);
         // "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
         // suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
         NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);

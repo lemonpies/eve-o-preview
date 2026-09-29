@@ -320,6 +320,16 @@ namespace EveOPreview.Services
 			return duplicate ? EntryNameProblem.Duplicate : EntryNameProblem.None;
 		}
 
+		// Whether the settings window asks, as a program gets its first entry, to show only its windows that have an entry
+		// (the design rule): only at the first one (entryCountBefore 0), and only while the program's windows are found as
+		// before (main window only: no record, or a number the setting doesn't have, reads so). A program on "only windows
+		// with an entry" is there already, and one on "every window" chose it
+		public static bool OffersEntryMode(OtherProgramConfiguration record, int entryCountBefore)
+		{
+			return (entryCountBefore == 0)
+				&& (OtherProgramPreviews.Effective(record?.Preview ?? OtherProgramPreview.MainWindowOnly) == OtherProgramPreview.MainWindowOnly);
+		}
+
 		// A window title settings may be moved from to a new entry ("New entry from window…"): a plain page title, not a
 		// name something else goes by (an EVE client's, a program's, an entry's), whose settings aren't the window's to take
 		public static bool IsPlainTitle(string title, IEnumerable<OtherProgramConfiguration> programs, IEnumerable<string> listedPrograms)
