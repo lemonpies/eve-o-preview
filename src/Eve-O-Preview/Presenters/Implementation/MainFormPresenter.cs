@@ -924,6 +924,12 @@ namespace EveOPreview.Presenters
             return string.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), args);
         }
 
+        // The Profiles tab's messages, the same way (the tab's own texts are in MainForm.TabText)
+        private static string ProfilesTabText(string name, string english, params object[] args)
+        {
+            return string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage." + name, english), args);
+        }
+
         // Registers every hotkey anew, whenever the active profile's own keys may have changed (an edit in the Hotkeys tab,
         // a profile switch, Reset to Defaults, a reload of the edited file), in an order where neither kind finds its key
         // taken by the other: the profile hotkeys are let go, the active profile's own are registered (ThumbnailManager),
@@ -1021,7 +1027,7 @@ namespace EveOPreview.Presenters
 
             if (!this.SaveAndSwitchProfile(name))
             {
-                this.View.ShowMessage("Could not switch to profile \"" + name + "\".");
+                this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
                 this.RefreshProfilesView();
                 return;
             }
@@ -1055,7 +1061,7 @@ namespace EveOPreview.Presenters
 
             if (!this._configurationStorage.CreateProfile(name))
             {
-                this.View.ShowMessage("Could not create profile. The name may be invalid or already in use.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("CreateFailed", "Could not create profile. The name may be invalid or already in use."));
                 return;
             }
 
@@ -1072,7 +1078,7 @@ namespace EveOPreview.Presenters
 
             if (!this._configurationStorage.DeleteProfile(name))
             {
-                this.View.ShowMessage("Could not delete profile \"" + name + "\". The active profile and the last remaining profile cannot be deleted.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("DeleteFailed", "Could not delete profile \"{0}\". The active profile and the last remaining profile cannot be deleted.", name));
                 return;
             }
 
@@ -1109,8 +1115,8 @@ namespace EveOPreview.Presenters
             }
 
             this.View.ShowMessage(this._configurationStorage.ExportProfile(path)
-                ? "Configuration exported."
-                : "Could not export the configuration.");
+                ? MainFormPresenter.ProfilesTabText("ExportDone", "Configuration exported.")
+                : MainFormPresenter.ProfilesTabText("ExportFailed", "Could not export the configuration."));
         }
 
         private void ImportConfiguration()
@@ -1126,13 +1132,13 @@ namespace EveOPreview.Presenters
             {
                 this.SyncProfileHotkeys();
                 this.RefreshProfilesView();
-                this.View.ShowMessage("Imported as profile \"" + name + "\". Select it in the list and click Activate to use it.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
                 this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
                     .Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
             }
             else
             {
-                this.View.ShowMessage("Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
+                this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
             }
         }
 

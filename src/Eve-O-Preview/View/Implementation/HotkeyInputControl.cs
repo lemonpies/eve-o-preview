@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EveOPreview.Configuration.Implementation;
+using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
@@ -31,6 +32,12 @@ namespace EveOPreview.View
 
         /// <summary>Raised whenever the captured hotkey changes (including being cleared).</summary>
         public event EventHandler HotkeyChanged;
+
+        // Shows the hotkey again, in the window's language: an empty box is worded in it
+        public void RefreshText()
+        {
+            this.Text = FormatHotkey(this._hotkey);
+        }
 
         // Assigns the hotkey without raising HotkeyChanged. Used when the presenter pushes
         // stored values into the control so it doesn't echo back as a user edit.
@@ -112,7 +119,7 @@ namespace EveOPreview.View
         {
             if (keys == Keys.None)
             {
-                return "(click and press a key — Backspace to clear)";
+                return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click and press a key — Backspace to clear)");
             }
 
             // KeysConverter yields exactly the text the config stores, so what the user sees
