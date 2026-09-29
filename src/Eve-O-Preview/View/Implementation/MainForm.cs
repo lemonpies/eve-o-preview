@@ -1477,13 +1477,17 @@ namespace EveOPreview.View
             switch (entry.Reason)
             {
                 case ProfileCleanupReason.NotEveName:
-                    return MainForm.CleanupText("Reason.NotEveName", "not an EVE character's name, and nothing uses it");
+                    return MainForm.CleanupText("Reason.NotEveName", "not an EVE character's name; used again only if a window shows this name");
                 case ProfileCleanupReason.NoEffect:
                     return MainForm.CleanupText("Reason.NoEffect", "no effect (not hidden, or no key)");
                 case ProfileCleanupReason.LoginNeverRead:
                     return MainForm.CleanupText("Reason.LoginNeverRead", "under the login screen's name \"EVE\", never used");
                 case ProfileCleanupReason.LoginLayout:
-                    return MainForm.CleanupText("Reason.LoginLayout", "preview places while a login screen is in front; mostly left by a character that logged in while in front");
+                    return MainForm.CleanupText("Reason.LoginLayout", "preview places while a login screen is in front; used at the login screens with Unique layout for each EVE client on");
+                case ProfileCleanupReason.HiddenByYou:
+                    return MainForm.CleanupText("Reason.HiddenByYou", "hidden by you; shows again if a window has this name");
+                case ProfileCleanupReason.UnreadableHotkey:
+                    return MainForm.CleanupText("Reason.UnreadableHotkey", "a key this version can't read; kept");
                 case ProfileCleanupReason.OpenNow:
                     return MainForm.CleanupText("Reason.OpenNow", "a window has this name now");
                 case ProfileCleanupReason.InCycleGroup:
@@ -1537,11 +1541,13 @@ namespace EveOPreview.View
                 Label intro = new Label
                 {
                     Dock = DockStyle.Top,
-                    Height = 52,
+                    Height = 68,
                     Padding = new Padding(6, 6, 6, 0),
                     Text = string.Format(MainForm.CleanupText("Intro",
-                        "Entries in profile \"{0}\" saved under window names that are likely left over. The ticked ones change nothing you use; "
-                        + "the others say what uses them. A backup copy of the profile file is written before anything is removed."), profileName)
+                        "Entries in profile \"{0}\" saved under window names that are likely left over. Ticked are names no window has now "
+                        + "and no cycle group, hotkey or priority list uses, and entries that have no effect; a window that shows such a name "
+                        + "again starts from the defaults. The others say what uses them. A backup copy of the profile file is written before "
+                        + "anything is removed."), profileName)
                 };
 
                 ListView list = new ListView

@@ -61,6 +61,11 @@ namespace EveOPreview.Configuration.Implementation
         public string ActiveProfileName => this._activeProfileName;
         private string _currentConfiguration = "";
 
+        // Counts every load of a profile into the live configuration: Load, SwitchProfile, the reload of a hand edit and
+        // ResetActiveProfileToDefaults (all through ApplyRawData, and Load also when it writes a new default profile). A
+        // dialog that shows the live configuration (Clean up saved window names) compares it before acting
+        public int LoadGeneration { get; private set; }
+
         public void Load()
         {
             string profilesDir = this.GetProfilesDirectory();
@@ -87,6 +92,7 @@ namespace EveOPreview.Configuration.Implementation
                 // Nothing on disk: write a default profile from the current (default) configuration.
                 this._thumbnailConfiguration.ApplyRestrictions();
                 this.Save();
+                this.LoadGeneration++;
             }
 
             this.WriteActiveProfilePointer(this._activeProfileName);
@@ -196,6 +202,7 @@ namespace EveOPreview.Configuration.Implementation
 
             // The live object is shared with the other services, so it can't be replaced: copy the profile into it.
             CopyProfileData(loaded, this._thumbnailConfiguration);
+            this.LoadGeneration++;
 
             // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
             // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.

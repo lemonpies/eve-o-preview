@@ -14,6 +14,8 @@ namespace EveOPreview.Configuration
 
         // --- Profiles ---
         string ActiveProfileName { get; }
+        // Goes up at every load of a profile into the live configuration (a load, a switch, a reset, a reloaded hand edit)
+        int LoadGeneration { get; }
         IReadOnlyList<string> GetProfileNames();
         bool CreateProfile(string name);
         bool DeleteProfile(string name);

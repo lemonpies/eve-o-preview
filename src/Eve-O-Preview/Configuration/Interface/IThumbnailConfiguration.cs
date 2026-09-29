@@ -122,6 +122,8 @@ namespace EveOPreview.Configuration
         void SetClientLayout(string currentClient, ClientLayout layout);
 
         Keys GetClientHotkey(string currentClient);
+        // The client hotkey's text as saved (null if none), also when it isn't a key this build reads
+        string GetClientHotkeyText(string currentClient);
         void SetClientHotkey(string currentClient, Keys hotkey);
         IReadOnlyList<KeyValuePair<string, Keys>> GetClientHotkeys();
         Keys StringToKey(string hotkey);

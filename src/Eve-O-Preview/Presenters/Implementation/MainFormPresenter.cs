@@ -929,7 +929,10 @@ namespace EveOPreview.Presenters
         // "Clean up saved window names…" (Active Clients tab): lists the active profile's per-title entries that are likely
         // left over (see ProfileCleanup), and removes the ones the player leaves ticked. A dated copy of the profile file
         // is written next to it first; then the removal is saved like any edit, but never over an edit of the file that
-        // EVE-O hasn't applied yet (build A's rule): then nothing is changed
+        // EVE-O hasn't applied yet (build A's rule): then nothing is changed.
+        // The list is modal, but a profile hotkey can switch profiles and a hand edit be reloaded while it is open: then
+        // nothing is removed. Otherwise the list is worked out again when the player confirms, and only what is still
+        // listed is removed (see ProfileCleanup.StillChosen): a window may have opened with a listed name meanwhile
         private async void CleanupSavedWindowNames()
         {
             if (this._configurationStorage.HasUnappliedEdit())
@@ -947,9 +950,20 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            IList<ProfileCleanupEntry> chosen = this.View.PromptProfileCleanup(this._configurationStorage.ActiveProfileName, entries);
+            string profile = this._configurationStorage.ActiveProfileName;
+            int generation = this._configurationStorage.LoadGeneration;
+            IList<ProfileCleanupEntry> chosen = this.View.PromptProfileCleanup(profile, entries);
             if ((chosen == null) || (chosen.Count == 0))
             {
+                return;
+            }
+
+            // Another profile, or this one loaded again (a switch back, a reset, a reloaded hand edit), while the list was open
+            if (!string.Equals(profile, this._configurationStorage.ActiveProfileName, StringComparison.Ordinal)
+                || (generation != this._configurationStorage.LoadGeneration))
+            {
+                this.View.ShowMessage(MainFormPresenter.CleanupText("ProfileChanged",
+                    "The profile changed while the list was open; nothing was removed. Open the list again."));
                 return;
             }
 
@@ -961,6 +975,16 @@ namespace EveOPreview.Presenters
                 return;
             }
 
+            // Only what is still listed, and of the entries ticked at first only the ones still safe
+            List<ProfileCleanupEntry> stillChosen = ProfileCleanup.StillChosen(chosen, ProfileCleanup.Find(this.GetProfileCleanupInput()));
+            int leftOut = chosen.Count - stillChosen.Count;
+            if (stillChosen.Count == 0)
+            {
+                this.View.ShowMessage(MainFormPresenter.CleanupText("NoneLeft",
+                    "Nothing was removed: the chosen entries are gone or in use now (a window may have opened with that name)."));
+                return;
+            }
+
             string backup = this._configurationStorage.BackupActiveProfile();
             if (backup == null)
             {
@@ -969,7 +993,7 @@ namespace EveOPreview.Presenters
                 return;
             }
 
-            List<ProfileCleanupEntry> removed = chosen.Where(entry => this._configuration.RemoveSavedTitle(entry.Place, entry.Title, entry.Inner)).ToList();
+            List<ProfileCleanupEntry> removed = stillChosen.Where(entry => this._configuration.RemoveSavedTitle(entry.Place, entry.Title, entry.Inner)).ToList();
             this._configurationStorage.Save();
             // A save that couldn't write the file leaves it different from what EVE-O wrote last
             bool saved = !this._configurationStorage.HasUnappliedEdit();
@@ -990,6 +1014,9 @@ namespace EveOPreview.Presenters
 
             this.View.ShowMessage(MainFormPresenter.CleanupText("Removed", "Removed {0} saved entries:", removed.Count)
                 + Environment.NewLine + string.Join(Environment.NewLine, lines) + Environment.NewLine + Environment.NewLine
+                + ((leftOut > 0) ? MainFormPresenter.CleanupText("LeftOut",
+                    "{0} chosen entries were kept: gone or in use now (a window may have opened with that name).", leftOut)
+                    + Environment.NewLine + Environment.NewLine : "")
                 + MainFormPresenter.CleanupText("Backup", "Backup of the profile as it was: {0}", backup)
                 + (saved ? "" : Environment.NewLine + Environment.NewLine + MainFormPresenter.CleanupText("NotSaved",
                     "The profile file could not be written now; the entries are removed in EVE-O and are saved with the next change.")));
@@ -1014,9 +1041,12 @@ namespace EveOPreview.Presenters
                 }
                 else if (place.Key == ProfileCleanup.CLIENT_HOTKEY)
                 {
+                    // Only "None" or empty text is no key; text this build can't read as a key (another build's key, a
+                    // typo) is kept
                     foreach (string title in place.Value)
                     {
-                        input.ClientHotkey[title] = this._configuration.GetClientHotkey(title) != Keys.None;
+                        input.ClientHotkey[title] = ProfileCleanup.ClassifyHotkey(this._configuration.GetClientHotkeyText(title),
+                            this._configuration.GetClientHotkey(title) != Keys.None);
                     }
                 }
                 else

@@ -576,6 +576,11 @@ namespace EveOPreview.Configuration.Implementation
                 : Keys.None;
         }
 
+        public string GetClientHotkeyText(string currentClient)
+        {
+            return this.ClientHotkey.TryGetValue(currentClient, out string hotkey) ? hotkey : null;
+        }
+
         public void SetClientHotkey(string currentClient, Keys hotkey)
         {
             this.ClientHotkey[currentClient] = _hotkeyConverter.ConvertToInvariantString(hotkey);

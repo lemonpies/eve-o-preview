@@ -4,21 +4,28 @@ using System.Linq;
 
 namespace EveOPreview.Configuration
 {
-	// Why "Clean up saved window names" lists an entry. The first four are ticked at first: removing them changes nothing
-	// the player uses. The others are listed unticked, with the reason
+	// Why "Clean up saved window names" lists an entry. The first three are ticked at first (see ProfileCleanup.IsSafe): a
+	// name no window has now and nothing else uses, or an entry EVE-O never acts on. The others are listed unticked, with
+	// the reason
 	public enum ProfileCleanupReason
 	{
-		// Not an EVE character's name ("EVE - …"), and nothing else uses the title: left by another program's window (a
-		// browser's tab titles) or by a character name no longer in use
+		// Not an EVE character's name ("EVE - …"), not open now, and not used by a cycle group, a hotkey or the priority
+		// lists: left by another program's window (a browser's tab titles). Used again only if a window shows that name,
+		// which then starts from the defaults
 		NotEveName,
-		// A DisableThumbnail entry that is false, or a ClientHotkey entry without a key ("None"): the same as no entry
+		// A DisableThumbnail entry that is false, or a ClientHotkey entry "None" (or empty): the same as no entry
 		NoEffect,
 		// Under the login title "EVE" where EVE-O never reads it (a login screen's thumbnail or window position)
 		LoginNeverRead,
-		// PerClientLayout["EVE"]: the previews' places while a login screen is in front. Mostly written under a stale title
-		// (a character that logged in while in front)
-		LoginLayout,
 
+		// PerClientLayout["EVE"]: the previews' places while a login screen is in front, with "Unique layout for each EVE
+		// client" on. Mostly written under a stale title (a character that logged in while in front), but read then
+		LoginLayout,
+		// DisableThumbnail true under a name that isn't a character's, not open now and not otherwise used: the player hid
+		// that preview, and it shows again if a window has this name
+		HiddenByYou,
+		// A ClientHotkey entry whose text isn't a key this build reads (a key of another build, a typo): kept
+		UnreadableHotkey,
 		// A window has this title now
 		OpenNow,
 		// A member of a cycle group (Detail: the group's name)
@@ -65,6 +72,17 @@ namespace EveOPreview.Configuration
 		}
 	}
 
+	// A ClientHotkey entry's text
+	public enum ProfileCleanupHotkey
+	{
+		// "None" or empty: no key
+		None,
+		// A key this build reads
+		Key,
+		// Text that isn't a key this build reads
+		Unreadable,
+	}
+
 	// What the cleanup looks at: the active profile's per-title entries, and what uses a title
 	public sealed class ProfileCleanupInput
 	{
@@ -75,8 +93,8 @@ namespace EveOPreview.Configuration
 		public Dictionary<string, List<string>> PerClientLayout { get; } = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 		// DisableThumbnail: title -> preview hidden
 		public Dictionary<string, bool> DisableThumbnail { get; } = new Dictionary<string, bool>(StringComparer.Ordinal);
-		// ClientHotkey: title -> has a key (false: "None", or text that is no key)
-		public Dictionary<string, bool> ClientHotkey { get; } = new Dictionary<string, bool>(StringComparer.Ordinal);
+		// ClientHotkey: title -> what its text is (see ProfileCleanup.ClassifyHotkey)
+		public Dictionary<string, ProfileCleanupHotkey> ClientHotkey { get; } = new Dictionary<string, ProfileCleanupHotkey>(StringComparer.Ordinal);
 		// The titles windows have now
 		public HashSet<string> OpenTitles { get; } = new HashSet<string>(StringComparer.Ordinal);
 		// Title -> the (first) cycle group it is a member of
@@ -88,7 +106,8 @@ namespace EveOPreview.Configuration
 	// "Clean up saved window names": the per-title entries of a profile that are likely left over. Titles are keys by exact
 	// text, and every title a previewed window ever had could be written: window positions at every pick, thumbnail
 	// places, a hidden preview per browser tab title. EVE characters' own entries ("EVE - …", "EVE Frontier - …") are
-	// never listed, so alts not played for a while keep theirs; nor are cycle groups or the priority lists.
+	// listed only when they have no effect (or a hotkey this build can't read, unticked), so alts not played for a while
+	// keep theirs; cycle groups and the priority lists are never listed.
 	public static class ProfileCleanup
 	{
 		// The title of an EVE window with no character logged in
@@ -107,9 +126,66 @@ namespace EveOPreview.Configuration
 			return (title != null) && (title.StartsWith("EVE - ", StringComparison.Ordinal) || title.StartsWith("EVE Frontier - ", StringComparison.Ordinal));
 		}
 
+		// Ticked at first
 		public static bool IsSafe(ProfileCleanupReason reason)
 		{
-			return reason <= ProfileCleanupReason.LoginLayout;
+			switch (reason)
+			{
+				case ProfileCleanupReason.NotEveName:
+				case ProfileCleanupReason.NoEffect:
+				case ProfileCleanupReason.LoginNeverRead:
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		// A ClientHotkey entry's text: isKey, whether this build reads it as a key. Only "None" or empty text is no key; any
+		// other text that isn't read as one (a key of another build, a typo) is Unreadable, and kept
+		public static ProfileCleanupHotkey ClassifyHotkey(string text, bool isKey)
+		{
+			if (isKey)
+			{
+				return ProfileCleanupHotkey.Key;
+			}
+
+			if (string.IsNullOrWhiteSpace(text) || string.Equals(text.Trim(), "None", StringComparison.OrdinalIgnoreCase))
+			{
+				return ProfileCleanupHotkey.None;
+			}
+
+			return ProfileCleanupHotkey.Unreadable;
+		}
+
+		// When the player confirms: the entries chosen from the list shown (chosen), checked against the list worked out
+		// again on the profile as it is now (current). Only an entry still listed (same place, title and inner key) is
+		// removed; one that was ticked at first only while it is still safe (a window may have opened with that name, or a
+		// group or hotkey taken it up meanwhile). One the player ticked himself stays chosen while still listed
+		public static List<ProfileCleanupEntry> StillChosen(IEnumerable<ProfileCleanupEntry> chosen, IEnumerable<ProfileCleanupEntry> current)
+		{
+			var now = new Dictionary<(string, string, string), ProfileCleanupEntry>();
+			foreach (ProfileCleanupEntry entry in current)
+			{
+				now[(entry.Place, entry.Title, entry.Inner)] = entry;
+			}
+
+			var result = new List<ProfileCleanupEntry>();
+			foreach (ProfileCleanupEntry entry in chosen)
+			{
+				if (!now.TryGetValue((entry.Place, entry.Title, entry.Inner), out ProfileCleanupEntry again))
+				{
+					continue;
+				}
+
+				if (entry.Ticked && !again.Ticked)
+				{
+					continue;
+				}
+
+				result.Add(again);
+			}
+
+			return result;
 		}
 
 		// The entries to list, by title, then by where they are saved
@@ -169,15 +245,21 @@ namespace EveOPreview.Configuration
 				}
 				else if (!ProfileCleanup.LooksLikeEveCharacter(hidden.Key))
 				{
-					entries.Add(ProfileCleanup.Unused(input, ProfileCleanup.DISABLE_THUMBNAIL, hidden.Key, null, ProfileCleanupReason.NotEveName));
+					// Hidden by the player: it would show again if a window has this name, so not ticked
+					entries.Add(ProfileCleanup.Unused(input, ProfileCleanup.DISABLE_THUMBNAIL, hidden.Key, null, ProfileCleanupReason.HiddenByYou));
 				}
 			}
 
-			foreach (KeyValuePair<string, bool> hotkey in input.ClientHotkey)
+			foreach (KeyValuePair<string, ProfileCleanupHotkey> hotkey in input.ClientHotkey)
 			{
-				if (!hotkey.Value)
+				if (hotkey.Value == ProfileCleanupHotkey.None)
 				{
 					entries.Add(new ProfileCleanupEntry(ProfileCleanup.CLIENT_HOTKEY, hotkey.Key, null, ProfileCleanupReason.NoEffect));
+				}
+				else if (hotkey.Value == ProfileCleanupHotkey.Unreadable)
+				{
+					// For any name, characters' included: listed so it can be seen, and kept
+					entries.Add(new ProfileCleanupEntry(ProfileCleanup.CLIENT_HOTKEY, hotkey.Key, null, ProfileCleanupReason.UnreadableHotkey));
 				}
 				else if (hotkey.Key == ProfileCleanup.LOGIN_TITLE)
 				{
@@ -242,7 +324,8 @@ namespace EveOPreview.Configuration
 				return ProfileCleanupReason.InCycleGroup;
 			}
 
-			if (input.ClientHotkey.TryGetValue(title, out bool hasKey) && hasKey)
+			// A key this build can't read counts too: it may be one of another build
+			if (input.ClientHotkey.TryGetValue(title, out ProfileCleanupHotkey hotkey) && (hotkey != ProfileCleanupHotkey.None))
 			{
 				return ProfileCleanupReason.HasHotkey;
 			}
