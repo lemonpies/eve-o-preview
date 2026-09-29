@@ -61,11 +61,6 @@ namespace EveOPreview.Configuration.Implementation
         public string ActiveProfileName => this._activeProfileName;
         private string _currentConfiguration = "";
 
-        // Counts every load of a profile into the live configuration: Load, SwitchProfile, the reload of a hand edit and
-        // ResetActiveProfileToDefaults (all through ApplyRawData, and Load also when it writes a new default profile). A
-        // dialog that shows the live configuration (Clean up saved window names) compares it before acting
-        public int LoadGeneration { get; private set; }
-
         public void Load()
         {
             string profilesDir = this.GetProfilesDirectory();
@@ -92,7 +87,6 @@ namespace EveOPreview.Configuration.Implementation
                 // Nothing on disk: write a default profile from the current (default) configuration.
                 this._thumbnailConfiguration.ApplyRestrictions();
                 this.Save();
-                this.LoadGeneration++;
             }
 
             this.WriteActiveProfilePointer(this._activeProfileName);
@@ -155,42 +149,6 @@ namespace EveOPreview.Configuration.Implementation
             }
         }
 
-        // A copy of the active profile's file next to it, "<profile>.json.bak-<yyyyMMdd-HHmmss>", before a change the player may
-        // want to undo by hand (Clean up saved window names). Not a .json name, so it never shows up as a profile. Returns
-        // its path; null when there is no file or it couldn't be copied
-        public string BackupActiveProfile()
-        {
-            string filename = this.GetProfilePath(this._activeProfileName);
-            lock (_ioSyncRoot)
-            {
-                try
-                {
-                    if (!File.Exists(filename))
-                    {
-                        return null;
-                    }
-
-                    string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
-                    string backup = filename + ".bak-" + stamp;
-                    for (int n = 2; File.Exists(backup); n++)
-                    {
-                        backup = filename + ".bak-" + stamp + "-" + n;
-                    }
-
-                    File.Copy(filename, backup);
-                    return backup;
-                }
-                catch (IOException)
-                {
-                    return null;
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    return null;
-                }
-            }
-        }
-
         // Loads a profile's JSON into the live configuration. Every setting the JSON leaves out takes its default: the
         // file omits several settings while they are at their default (DefaultValueHandling.Ignore, ShouldSerialize...),
         // and an older or hand-edited file may lack others. Populating the live object directly would keep the previous
@@ -202,7 +160,6 @@ namespace EveOPreview.Configuration.Implementation
 
             // The live object is shared with the other services, so it can't be replaced: copy the profile into it.
             CopyProfileData(loaded, this._thumbnailConfiguration);
-            this.LoadGeneration++;
 
             // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
             // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.

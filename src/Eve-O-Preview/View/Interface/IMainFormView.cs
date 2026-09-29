@@ -119,10 +119,6 @@ namespace EveOPreview.View
         Action ProfileImportRequested { get; set; }
         Action<string> ProfileSelected { get; set; }
         Action<string, Keys> ProfileHotkeyChanged { get; set; }
-        // "Clean up saved window names…" (Active Clients tab)
-        Action ProfileCleanupRequested { get; set; }
-        // Lists the entries, each with a checkbox (ticked: entry.Ticked); the ones left ticked, or null when cancelled
-        IList<ProfileCleanupEntry> PromptProfileCleanup(string profileName, IReadOnlyList<ProfileCleanupEntry> entries);
         string PromptExportPath();
         string PromptImportPath();
         Action<bool> ThemeChanged { get; set; }

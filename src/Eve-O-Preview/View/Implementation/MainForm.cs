@@ -89,7 +89,6 @@ namespace EveOPreview.View
 			this.InitHotkeysTab();
 			this.InitUnminimizeNextInCycle();
             this.InitProfilesTab();
-            this.InitProfileCleanupButton();
             this.InitThemeControls();
 			this.InitTabSeparator();
 			this.InitTabAutoSizing();
@@ -1445,168 +1444,6 @@ namespace EveOPreview.View
             }
         }
 
-        // "Clean up saved window names…", in the Active Clients tab between its label and the list. Built in code, like the
-        // other additions, so the generated designer file is left untouched; named so ApplyLocalization finds its text
-        private void InitProfileCleanupButton()
-        {
-            Panel clientsPanel = this.Controls.Find("ClientsPanel", true).FirstOrDefault() as Panel;
-            if (clientsPanel == null)
-            {
-                return;
-            }
-
-            Button cleanupButton = new Button
-            {
-                Name = "CleanupSavedNamesButton",
-                Text = "Clean up saved window names…",
-                AutoSize = true,
-                Location = new Point(9, 40),
-                Height = 28
-            };
-            cleanupButton.Click += (sender, e) => this.ProfileCleanupRequested?.Invoke();
-            clientsPanel.Controls.Add(cleanupButton);
-        }
-
-        private static string CleanupText(string name, string english)
-        {
-            return LocalizationExtensions.GetString("MainForm.ProfileCleanup." + name, english);
-        }
-
-        private static string CleanupReasonText(ProfileCleanupEntry entry)
-        {
-            switch (entry.Reason)
-            {
-                case ProfileCleanupReason.NotEveName:
-                    return MainForm.CleanupText("Reason.NotEveName", "not an EVE character's name; used again only if a window shows this name");
-                case ProfileCleanupReason.NoEffect:
-                    return MainForm.CleanupText("Reason.NoEffect", "no effect (not hidden, or no key)");
-                case ProfileCleanupReason.LoginNeverRead:
-                    return MainForm.CleanupText("Reason.LoginNeverRead", "under the login screen's name \"EVE\", never used");
-                case ProfileCleanupReason.LoginLayout:
-                    return MainForm.CleanupText("Reason.LoginLayout", "preview places while a login screen is in front; used at the login screens with Unique layout for each EVE client on");
-                case ProfileCleanupReason.HiddenByYou:
-                    return MainForm.CleanupText("Reason.HiddenByYou", "hidden by you; shows again if a window has this name");
-                case ProfileCleanupReason.UnreadableHotkey:
-                    return MainForm.CleanupText("Reason.UnreadableHotkey", "a key this version can't read; kept");
-                case ProfileCleanupReason.OpenNow:
-                    return MainForm.CleanupText("Reason.OpenNow", "a window has this name now");
-                case ProfileCleanupReason.InCycleGroup:
-                    return string.Format(MainForm.CleanupText("Reason.InCycleGroup", "in cycle group \"{0}\""), entry.Detail);
-                case ProfileCleanupReason.HasHotkey:
-                    return MainForm.CleanupText("Reason.HasHotkey", "has a hotkey of its own");
-                case ProfileCleanupReason.PriorityClient:
-                    return MainForm.CleanupText("Reason.PriorityClient", "in PriorityClients or PriorityBoostAlwaysCpu");
-                case ProfileCleanupReason.SetByHand:
-                    return MainForm.CleanupText("Reason.SetByHand", "set by hand in the profile file");
-                case ProfileCleanupReason.LoginSetting:
-                    return MainForm.CleanupText("Reason.LoginSetting", "applies to the login screens");
-                default:
-                    return entry.Reason.ToString();
-            }
-        }
-
-        private static string CleanupPlaceText(ProfileCleanupEntry entry)
-        {
-            switch (entry.Place)
-            {
-                case ProfileCleanup.CLIENT_LAYOUT:
-                    return MainForm.CleanupText("Place.ClientLayout", "window position (ClientLayout)");
-                case ProfileCleanup.FLAT_LAYOUT:
-                    return MainForm.CleanupText("Place.FlatLayout", "preview place (FlatLayout)");
-                case ProfileCleanup.PER_CLIENT_LAYOUT:
-                    return (entry.Inner == null)
-                        ? MainForm.CleanupText("Place.PerClientLayout", "preview places while it is in front (PerClientLayout)")
-                        : string.Format(MainForm.CleanupText("Place.PerClientLayoutOf", "preview place while \"{0}\" is in front (PerClientLayout)"), entry.Title);
-                case ProfileCleanup.DISABLE_THUMBNAIL:
-                    return MainForm.CleanupText("Place.DisableThumbnail", "preview hidden (DisableThumbnail)");
-                case ProfileCleanup.CLIENT_HOTKEY:
-                    return MainForm.CleanupText("Place.ClientHotkey", "client hotkey (ClientHotkey)");
-                default:
-                    return entry.Place;
-            }
-        }
-
-        public IList<ProfileCleanupEntry> PromptProfileCleanup(string profileName, IReadOnlyList<ProfileCleanupEntry> entries)
-        {
-            using (Form dialog = new Form())
-            {
-                dialog.Text = MainForm.CleanupText("Title", "Clean up saved window names");
-                dialog.StartPosition = FormStartPosition.CenterParent;
-                dialog.ClientSize = new Size(820, 440);
-                dialog.MinimumSize = new Size(480, 280);
-                dialog.MinimizeBox = false;
-                dialog.MaximizeBox = true;
-                dialog.ShowInTaskbar = false;
-
-                Label intro = new Label
-                {
-                    Dock = DockStyle.Top,
-                    Height = 68,
-                    Padding = new Padding(6, 6, 6, 0),
-                    Text = string.Format(MainForm.CleanupText("Intro",
-                        "Entries in profile \"{0}\" saved under window names that are likely left over. Ticked are names no window has now "
-                        + "and no cycle group, hotkey or priority list uses, and entries that have no effect; a window that shows such a name "
-                        + "again starts from the defaults. The others say what uses them. A backup copy of the profile file is written before "
-                        + "anything is removed."), profileName)
-                };
-
-                ListView list = new ListView
-                {
-                    Dock = DockStyle.Fill,
-                    View = System.Windows.Forms.View.Details,
-                    CheckBoxes = true,
-                    FullRowSelect = true,
-                    HideSelection = false
-                };
-                list.Columns.Add(MainForm.CleanupText("ColumnName", "Name"), 300);
-                list.Columns.Add(MainForm.CleanupText("ColumnPlace", "Saved as"), 250);
-                list.Columns.Add(MainForm.CleanupText("ColumnReason", "Why"), 250);
-
-                list.BeginUpdate();
-                foreach (ProfileCleanupEntry entry in entries)
-                {
-                    ListViewItem item = new ListViewItem(entry.Inner ?? entry.Title) { Tag = entry, Checked = entry.Ticked };
-                    item.SubItems.Add(MainForm.CleanupPlaceText(entry));
-                    item.SubItems.Add(MainForm.CleanupReasonText(entry));
-                    list.Items.Add(item);
-                }
-                list.EndUpdate();
-
-                FlowLayoutPanel buttons = new FlowLayoutPanel
-                {
-                    Dock = DockStyle.Bottom,
-                    AutoSize = true,
-                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                    FlowDirection = FlowDirection.RightToLeft,
-                    Padding = new Padding(3)
-                };
-                Button cancelButton = new Button { Text = MainForm.CleanupText("CancelButton", "Cancel"), DialogResult = DialogResult.Cancel, AutoSize = true, Height = 28 };
-                Button removeButton = new Button { Text = MainForm.CleanupText("RemoveButton", "Remove ticked"), DialogResult = DialogResult.OK, AutoSize = true, Height = 28 };
-                buttons.Controls.Add(cancelButton);
-                buttons.Controls.Add(removeButton);
-
-                // Fill first, so the docked label and buttons keep their room
-                dialog.Controls.Add(list);
-                dialog.Controls.Add(intro);
-                dialog.Controls.Add(buttons);
-                dialog.CancelButton = cancelButton;
-
-                dialog.Shown += (s, e) =>
-                {
-                    dialog.TopMost = true;
-                    dialog.TopMost = false;
-                    dialog.Activate();
-                };
-
-                if (dialog.ShowDialog(this) != DialogResult.OK)
-                {
-                    return null;
-                }
-
-                return list.Items.Cast<ListViewItem>().Where(item => item.Checked).Select(item => (ProfileCleanupEntry)item.Tag).ToList();
-            }
-        }
-
         public string PromptForProfileName()
         {
             return this.ShowTextInputDialog("Profile name:", "New Profile","");
@@ -1799,7 +1636,6 @@ namespace EveOPreview.View
         public Action ProfileImportRequested { get; set; }
         public Action<string> ProfileSelected { get; set; }
         public Action<string, Keys> ProfileHotkeyChanged { get; set; }
-        public Action ProfileCleanupRequested { get; set; }
 
         #region UI events
 
