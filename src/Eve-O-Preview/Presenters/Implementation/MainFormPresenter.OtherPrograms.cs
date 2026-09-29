@@ -77,8 +77,10 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			OtherProgramConfiguration record = this._configuration.GetOtherProgram(this._selectedOtherProgram);
-			this.View.SetOtherProgramDetail(this._selectedOtherProgram, MainFormPresenter.IsEveProgram(this._selectedOtherProgram),
+			// EVE's program has no settings here (a record a hand edit gave it is never read)
+			bool isEve = MainFormPresenter.IsEveProgram(this._selectedOtherProgram);
+			OtherProgramConfiguration record = isEve ? null : this._configuration.GetOtherProgram(this._selectedOtherProgram);
+			this.View.SetOtherProgramDetail(this._selectedOtherProgram, isEve,
 				record?.Preview ?? OtherProgramPreview.MainWindowOnly,
 				(record?.Entries ?? new List<OtherProgramEntry>()).Where(entry => entry != null).Select(entry => entry.Clone()).ToList());
 		}

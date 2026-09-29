@@ -135,6 +135,20 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The tab's requests go to the presenter in the order they were made, after the grid's own events: an edit a click
+		// ended (a cell left for a button, the list or the Preview choice) comes before what the click asks for
+		private void PostOtherProgramRequest(Action request)
+		{
+			if (this.IsHandleCreated)
+			{
+				this.BeginInvoke(request);
+			}
+			else
+			{
+				request();
+			}
+		}
+
 		private string OtherProgramsText(string name, string english)
 		{
 			return this.TabText(MainForm.OtherProgramsTab, name, english);
@@ -156,7 +170,7 @@ namespace EveOPreview.View
 			{
 				if (!this._suppressOtherProgramEvents && (this._otherProgramsList.SelectedItem is ProgramListItem item))
 				{
-					this.OtherProgramSelected?.Invoke(item.Program);
+					this.PostOtherProgramRequest(() => this.OtherProgramSelected?.Invoke(item.Program));
 				}
 			};
 
@@ -180,7 +194,7 @@ namespace EveOPreview.View
 				if (!this._suppressOtherProgramEvents && !string.IsNullOrEmpty(this._otherProgramShown) && (index >= 0) && (index < MainForm.PreviewChoices.Length))
 				{
 					string program = this._otherProgramShown;
-					this.BeginInvoke(new Action(() => this.OtherProgramPreviewChanged?.Invoke(program, MainForm.PreviewChoices[index])));
+					this.PostOtherProgramRequest(() => this.OtherProgramPreviewChanged?.Invoke(program, MainForm.PreviewChoices[index]));
 				}
 			};
 
@@ -245,9 +259,15 @@ namespace EveOPreview.View
 
 				string program = this._otherProgramShown;
 				int index = e.RowIndex;
-				OtherProgramEntry entry = this.EntryFromRow(this._entriesGrid.Rows[index]);
-				// After the grid is done with its event: the presenter may fill it again
-				this.BeginInvoke(new Action(() => this.OtherProgramEntryChanged?.Invoke(program, index, entry)));
+				// After the grid is done with its event (the presenter may fill it again), with the row as it is then: an
+				// edit of another cell of it meanwhile goes along, and a row filled anew in between sends what it shows
+				this.PostOtherProgramRequest(() =>
+				{
+					if (string.Equals(program, this._otherProgramShown, StringComparison.OrdinalIgnoreCase) && (index < this._entriesGrid.Rows.Count))
+					{
+						this.OtherProgramEntryChanged?.Invoke(program, index, this.EntryFromRow(this._entriesGrid.Rows[index]));
+					}
+				});
 			};
 			this._entriesGrid.DataError += (sender, e) => e.ThrowException = false;
 
@@ -265,7 +285,10 @@ namespace EveOPreview.View
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown))
 				{
-					this.OtherProgramEntryAddRequested?.Invoke(this._otherProgramShown);
+					// A cell being edited is taken first
+					string program = this._otherProgramShown;
+					this._entriesGrid.EndEdit();
+					this.PostOtherProgramRequest(() => this.OtherProgramEntryAddRequested?.Invoke(program));
 				}
 			};
 
@@ -275,8 +298,10 @@ namespace EveOPreview.View
 				int index = this._entriesGrid.CurrentCell?.RowIndex ?? -1;
 				if (!string.IsNullOrEmpty(this._otherProgramShown) && (index >= 0))
 				{
-					this._entriesGrid.EndEdit();
-					this.OtherProgramEntryRemoveRequested?.Invoke(this._otherProgramShown, index);
+					// The cell being edited is in the row that goes
+					string program = this._otherProgramShown;
+					this._entriesGrid.CancelEdit();
+					this.PostOtherProgramRequest(() => this.OtherProgramEntryRemoveRequested?.Invoke(program, index));
 				}
 			};
 
@@ -285,8 +310,9 @@ namespace EveOPreview.View
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown))
 				{
+					string program = this._otherProgramShown;
 					this._entriesGrid.EndEdit();
-					this.OtherProgramNewEntryFromWindowRequested?.Invoke(this._otherProgramShown);
+					this.PostOtherProgramRequest(() => this.OtherProgramNewEntryFromWindowRequested?.Invoke(program));
 				}
 			};
 

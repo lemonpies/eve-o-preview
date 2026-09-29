@@ -948,7 +948,7 @@ private async void UpdateThumbnailsList()
             {
                 if (!process.IsEveClient)
                 {
-                    this.AddOtherProgramWindow(process, viewsAdded);
+                    this.AddOtherProgramWindow(process, viewsAdded, viewsRemoved);
                     continue;
                 }
 
@@ -1163,8 +1163,16 @@ private async void UpdateThumbnailsList()
 
         // Another program's window, just found: its name, and a preview unless it gets none (only windows with an entry,
         // none matched). Kept either way, so a later title can bind it
-        private void AddOtherProgramWindow(IProcessInfo process, List<string> viewsAdded)
+        private void AddOtherProgramWindow(IProcessInfo process, List<string> viewsAdded, List<string> viewsRemoved)
         {
+            if (this._otherWindows.TryGetValue(process.Handle, out OtherWindow known) && this._thumbnailViews.ContainsKey(process.Handle))
+            {
+                // Known already, with its preview (not expected: see ProcessMonitor.Forget): named again, as at a title change
+                known.Title = process.Title ?? "";
+                this.UpdateOtherProgramWindow(process.Handle, known, viewsAdded, viewsRemoved, null);
+                return;
+            }
+
             OtherWindow other = new OtherWindow { Program = process.ProgramName ?? "", Title = process.Title ?? "", ProcessId = process.Id };
             this._otherWindows[process.Handle] = other;
             other.Name = this.ResolveOtherWindow(process.Handle, other);
