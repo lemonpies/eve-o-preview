@@ -882,9 +882,12 @@ namespace EveOPreview.Services
         private void MinimizeRequiredClients()
         {
 			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
-			// Unminimize next in cycle: not while the last switch's foreground handover is going on (see PrewarmHandover);
-			// the clients stay marked and are minimized on a later round
-			this._prewarmLazyMinimizeDeferred = this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, DateTime.UtcNow);
+			// Unminimize next in cycle: not while the last switch's foreground handover is going on (see PrewarmHandover).
+			// Nor while no window is in front: the last switch's foreground is still on its way (a busy client takes its
+			// activation late), and a client minimized now can be activated by Windows for a moment as it goes (r028: the
+			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round
+			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, DateTime.UtcNow))
+				|| (foregroundWindowHandle == IntPtr.Zero);
 			if (this._prewarmLazyMinimizeDeferred)
 			{
 				return;
