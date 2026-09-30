@@ -1,6 +1,7 @@
 using EveOPreview.Configuration;
 using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
+using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.ComponentModel;
@@ -26,6 +27,8 @@ namespace EveOPreview.View
 		// was moved to the view due to the performance reasons
 		private bool _isOverlayVisible;
 		private bool _isTopMost;
+		// The window's own topmost state, for its creation: topmost from the start, as the designer's TopMost = true made it
+		private bool _windowTopMost = true;
 		private bool _isHighlightEnabled;
 		private bool _isHighlightRequested;
 		private int _highlightWidth;
@@ -312,10 +315,25 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._overlay.TopMost = enableTopmost;
-			this.TopMost = enableTopmost;
+			// Not through Form.TopMost: its setter moves the window without SWP_NOACTIVATE (and again when the handle is
+			// created), and Show() focuses a TopMost form whatever ShowWithoutActivation says, so each took the foreground
+			// from the client in front (the suite's login-storm, r036: every preview and overlay took it twice at EVE-O's
+			// start, and the last one kept it until the first hotkey)
+			this._overlay.IsTopMost = enableTopmost;
+			ThumbnailView.SetTopMostWithoutActivation(this._overlay, enableTopmost);
+			this._windowTopMost = enableTopmost;
+			ThumbnailView.SetTopMostWithoutActivation(this, enableTopmost);
 
 			this._isTopMost = enableTopmost;
+		}
+
+		private static void SetTopMostWithoutActivation(Form form, bool topMost)
+		{
+			if (form.IsHandleCreated)
+			{
+				User32NativeMethods.SetWindowPos(form.Handle, topMost ? User32NativeMethods.HWND_TOPMOST : User32NativeMethods.HWND_NOTOPMOST,
+					0, 0, 0, 0, User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
+			}
 		}
 
 		public void SetHighlight(bool forceSet=false)
@@ -570,6 +588,10 @@ namespace EveOPreview.View
 			{
 				var Params = base.CreateParams;
 				Params.ExStyle |= (int)InteropConstants.WS_EX_TOOLWINDOW;
+				if (this._windowTopMost)
+				{
+					Params.ExStyle |= (int)InteropConstants.WS_EX_TOPMOST;
+				}
 				return Params;
 			}
 		}

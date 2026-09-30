@@ -47,6 +47,9 @@ namespace EveOPreview.View
 		private DashStyle _showBorderDashStyle = DashStyle.Solid;
 		#endregion
 
+		// Topmost for the window's creation; set by ThumbnailView.SetTopMost, which doesn't use Form.TopMost
+		public bool IsTopMost { get; set; }
+
 		public ThumbnailOverlay(Form owner,
 			Action<object, EventArgs> areaMouseEnterAction,
 			Action<object, EventArgs> areaMouseLeaveAction,
@@ -656,6 +659,10 @@ namespace EveOPreview.View
 			{
 				var Params = base.CreateParams;
 				Params.ExStyle |= (int)InteropConstants.WS_EX_TOOLWINDOW;
+				if (this.IsTopMost)
+				{
+					Params.ExStyle |= (int)InteropConstants.WS_EX_TOPMOST;
+				}
 				return Params;
 			}
 		}
