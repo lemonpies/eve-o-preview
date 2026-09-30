@@ -1731,8 +1731,9 @@ private async void UpdateThumbnailsList()
                 var view = GetClientByPointer(this._activeClient.Handle);
                 if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle))
                 {
-                    // Its restore from its own switch is still to come, and this switch supersedes it: minimized once
-                    // seen up (see PrewarmStealGuard)
+                    // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
+                    // since), and this switch supersedes it: minimized once seen up and not in the foreground (see
+                    // PrewarmStealGuard)
                     this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, DateTime.UtcNow);
                 }
                 else if (_configuration.UseLazyMinimize)
@@ -2521,7 +2522,8 @@ private async void UpdateThumbnailsList()
 
         // EVE-O starts an activation of this client (a cycle key, its thumbnail or own hotkey, a handover), before anything
         // activates it: for the steal guard, which also arms the client of the activation before, if that one's restore is
-        // still to come (see PrewarmStealGuard). With the prewarm off too; the input is then watched while it is armed
+        // still to come, or its activation (up at its switch: late activation, SW-10) (see PrewarmStealGuard). With the
+        // prewarm off too; the input is then watched while it is armed
         private void NotePrewarmActivation(IntPtr handle, DateTime now)
         {
             IntPtr superseded = this._prewarmSteal.Activating(handle, this._windowManager.IsWindowMinimized(handle), this._windowManager.GetForegroundWindowHandle(),
@@ -2532,7 +2534,9 @@ private async void UpdateThumbnailsList()
             }
 
             this._mouseReleaseGate.WatchActivationInput = true;
-            this.WritePrewarmLog(view.Title, "armed", "superseded restore", "by=" + (this._thumbnailViews.TryGetValue(handle, out IThumbnailView by) ? by.Title : ""));
+            // Minimized: armed for its restore; up: for its activation (see PrewarmStealGuard.LateActivationPending)
+            this.WritePrewarmLog(view.Title, "armed", this._windowManager.IsWindowMinimized(superseded) ? "superseded restore" : "superseded activation",
+                "by=" + (this._thumbnailViews.TryGetValue(handle, out IThumbnailView by) ? by.Title : ""));
         }
 
         // A switch EVE-O starts (a cycle key, or a client's thumbnail or own hotkey): noted before anything restores the
@@ -3087,7 +3091,7 @@ private async void UpdateThumbnailsList()
             if (!refused)
             {
                 string placed = this.PlaceStolenBack(stolen, front);
-                this.WritePrewarmLog(view.Title, "stolen", (judgement.Kind == PrewarmStealGuard.Kind.Superseded) ? "superseded restore" : "handed back",
+                this.WritePrewarmLog(view.Title, "stolen", (judgement.Kind != PrewarmStealGuard.Kind.Superseded) ? "handed back" : judgement.WasUp ? "superseded activation" : "superseded restore",
                     ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=0 placed=" + placed + " front=" + frontView.Title);
                 return true;
             }
