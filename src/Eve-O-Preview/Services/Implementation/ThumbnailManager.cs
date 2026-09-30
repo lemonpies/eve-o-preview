@@ -967,6 +967,21 @@ namespace EveOPreview.Services
             return false;
         }
 
+        // Before EVE-O activates a client (or follows a switch to it): a minimize of it EVE-O stopped waiting for may still
+        // be queued (see LateMinimizes). While the client is up, the activation would post no restore, and that minimize,
+        // carried out later, would leave it minimized in front: a restore is queued behind it (the one a switch posts, as
+        // for a minimize of the prewarm not seen carried out). Minimized already, the activation's own restore covers it
+        private void RestoreBehindLateMinimize(IntPtr handle, string via)
+        {
+            if ((this._lateMinimizes.Count == 0) || !this._lateMinimizes.TakePending(handle, DateTime.UtcNow) || this._windowManager.IsWindowMinimized(handle))
+            {
+                return;
+            }
+
+            this._windowManager.RestoreWindowAsync(handle);
+            this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "restore", "minimize late", "via=" + via);
+        }
+
 private async void UpdateThumbnailsList()
         {
             this._processMonitor.GetUpdatedProcesses(out ICollection<IProcessInfo> addedProcesses, out ICollection<IProcessInfo> updatedProcesses, out ICollection<IProcessInfo> removedProcesses);
@@ -1728,6 +1743,8 @@ private async void UpdateThumbnailsList()
             // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
             var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
             bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
+            // A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
+            this.RestoreBehindLateMinimize(foregroundClientHandle, "switch");
 
 #if LINUX
    			    this._windowManager.ActivateWindow(foregroundClientHandle, this.WindowTitleOf(foregroundClientHandle, foregroundClientTitle), true);
@@ -1743,15 +1760,6 @@ private async void UpdateThumbnailsList()
                 prewarmSwitch.WasMinimized = true;
             }
 #endif
-            // A minimize of it EVE-O stopped waiting for may still be queued (see LateMinimizes): unless this switch posted a
-            // restore (it found the client minimized: that minimize was carried out) or one is queued above, a restore is
-            // queued behind it, so it doesn't leave the client minimized in front
-            if ((this._lateMinimizes.Count > 0) && this._lateMinimizes.TakePending(foregroundClientHandle, DateTime.UtcNow)
-                && !reminimizePending && !restorePosted && !this._windowManager.LastActivateRestored)
-            {
-                this._windowManager.RestoreWindowAsync(foregroundClientHandle);
-                this.WritePrewarmLog(foregroundClientTitle, "restore", "minimize late", "via=" + prewarmSwitch.Via);
-            }
 
             // The client being left is the next one in the cycle from the new client: kept restored (see UpdatePrewarm)
             (IntPtr Handle, string Title) left = this._activeClient;
@@ -2573,6 +2581,8 @@ private async void UpdateThumbnailsList()
         // prewarm off too; the input is then watched while it is armed
         private void NotePrewarmActivation(IntPtr handle, DateTime now)
         {
+            this.RestoreBehindLateMinimize(handle, "activation");
+
             IntPtr superseded = this._prewarmSteal.Activating(handle, this._windowManager.IsWindowMinimized(handle), this._windowManager.GetForegroundWindowHandle(),
                 h => this._windowManager.IsWindowMinimized(h), now);
             if ((superseded == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(superseded, out IThumbnailView view))
