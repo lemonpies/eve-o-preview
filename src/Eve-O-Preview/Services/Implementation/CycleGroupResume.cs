@@ -50,6 +50,19 @@ namespace EveOPreview.Services
 			return front;
 		}
 
+		// When the window in front has changed title (for example, a character logged off to "EVE"): if the group has a place
+		// for the current title (currentPlace.HasValue), cycle from that current place; otherwise stay with the previous place
+		// (previousPlace, continuing from after the logged-off character).
+		public static (TClient Active, CyclePlace? Place) ResolveActivePlace<TClient>(TClient previousClient, CyclePlace? previousPlace, TClient currentClient, CyclePlace? currentPlace)
+		{
+			if (currentPlace.HasValue)
+			{
+				return (currentClient, currentPlace);
+			}
+
+			return (previousClient, previousPlace);
+		}
+
 		// The next window from a place. entries: the group's entries in the key's direction (see InKeyOrder), each with the
 		// windows it stands for right now, in cycle order (none = not there). No place, or no window after it: the first
 		// window from the start (FromStart). null = no window at all.

@@ -2940,6 +2940,19 @@ private async void UpdateThumbnailsList()
 
             CyclePlace? front = this.PlaceInCycle(entries, windows, active, false);
 
+            // When a client logs off while in front, UpdateThumbnailsList preserves its character title in _activeClient so
+            // priority and layout stay put. If this group contains an entry for the window's current title (e.g. "EVE"),
+            // calculate its place in this group. Without this, the group would calculate from the old character entry and
+            // could pick the login screen right after it—which is the window already in front, doing nothing press after press.
+            // If the group has no place for the current title, leave active and front as they are so cycling continues after
+            // the logged-off character.
+            if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView currentView) && (currentView.Title != active.Title))
+            {
+                var currentClient = (active.Handle, currentView.Title);
+                CyclePlace? currentPlace = this.PlaceInCycle(entries, windows, currentClient, false);
+                (active, front) = CycleGroupResume.ResolveActivePlace(active, front, currentClient, currentPlace);
+            }
+
             // KeepPlace: from the member last in front of this group when the client in front is not one of its members
             bool keepPlace = this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration group) && group.KeepPlace;
             bool frontIsMember = true;
