@@ -188,10 +188,9 @@ namespace EveOPreview.Services
         private readonly PrewarmFrontMinimize _prewarmFrontMinimize = new PrewarmFrontMinimize();
         // The client in front minimized and restored again without a switch (see ObservePrewarmFrontRestore)
         private PrewarmFrontRestore _prewarmFrontRestore;
-        // After a Ctrl+click minimized the client in front: the foreground followed or handed on (see PrewarmFrontHandover)
+        // After a Ctrl+click minimized the client in front: the foreground followed or handed on (see PrewarmFrontHandover),
+        // and before it the foreground at UpdatePrewarm's looks (PrewarmFrontHandover.Seen)
         private readonly PrewarmFrontHandover _prewarmFrontHandover = new PrewarmFrontHandover();
-        // The foreground at the last look of UpdatePrewarm
-        private IntPtr _prewarmForegroundAtLook;
         // A switch EVE-O is starting (key or thumbnail), noted before the new client is restored; Handle IntPtr.Zero if none
         private (IntPtr Handle, bool WasMinimized, string Via, DateTime At) _prewarmSwitchStart;
         // The foreground handover of the last switch (see PrewarmHandover)
@@ -1893,7 +1892,7 @@ private async void UpdateThumbnailsList()
             DateTime now = DateTime.UtcNow;
             IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
             IntPtr active = this._activeClient.Handle;
-            this._prewarmForegroundAtLook = foreground;
+            this._prewarmFrontHandover.Seen(foreground);
             this._prewarmHandover.Observe(foreground, active, now);
             this._mouseReleaseGate.WatchActivationInput = true;
             this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
@@ -3565,9 +3564,9 @@ private async void UpdateThumbnailsList()
                 }
 
                 // The client in front had the foreground until this click, which gave it to the thumbnail (see
-                // PrewarmFrontHandover)
-                bool frontHadForeground = this.PrewarmEnabled && (view.Id == this._activeClient.Handle)
-                    && ((this._prewarmForegroundAtLook == view.Id) || (this._windowManager.GetForegroundWindowHandle() == view.Id));
+                // PrewarmFrontHandover; a look during the click's own change of the foreground doesn't count, see Seen)
+                var atClick = this._prewarmFrontHandover.AtClick(view.Id, this._windowManager.GetForegroundWindowHandle());
+                bool frontHadForeground = this.PrewarmEnabled && (view.Id == this._activeClient.Handle) && atClick.Had;
 
                 // The client in front: Windows would activate the next window down once it is minimized, which is the
                 // prewarmed client. The prewarm's clients are minimized first (see PrewarmBeforeFrontMinimize)
@@ -3600,7 +3599,13 @@ private async void UpdateThumbnailsList()
                     this._prewarmFrontRestore.Minimized();
                     if (frontHadForeground)
                     {
-                        this._prewarmFrontHandover.Minimized(view.Id, next.Target, DateTime.UtcNow, next.Rejected);
+                        this._prewarmFrontHandover.Minimized(view.Id, next.Target, DateTime.UtcNow, next.Rejected, atClick.SawNone);
+                    }
+                    else
+                    {
+                        // Another window had the foreground before the click: nothing to follow or hand over (logged, so every
+                        // Ctrl+click on the client in front has its handover line)
+                        this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=not_foreground front=" + view.Title);
                     }
                 }
                 if (!this.PrewarmFrontHandoverLook(this._windowManager.GetForegroundWindowHandle()))
@@ -3641,7 +3646,8 @@ private async void UpdateThumbnailsList()
                 : (this.IsClientWindowActive(foreground) || this.IsMainWindowActive(foreground)) ? PrewarmFrontHandover.Foreground.Own
                 : PrewarmFrontHandover.Foreground.Other;
             DateTime now = DateTime.UtcNow;
-            string since = "since_minimize_ms=" + this._prewarmFrontHandover.SinceMs(now);
+            // look_saw_none: the last look before the click saw no foreground window (see PrewarmFrontHandover.Seen)
+            string since = "since_minimize_ms=" + this._prewarmFrontHandover.SinceMs(now) + (this._prewarmFrontHandover.LookSawNone ? " look_saw_none=1" : "");
             string front = " front=" + this._activeClient.Title;
             IntPtr target = this._prewarmFrontHandover.Target;
             switch (this._prewarmFrontHandover.Look(kind, foreground, now))
