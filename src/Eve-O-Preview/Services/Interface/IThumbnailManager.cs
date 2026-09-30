@@ -18,6 +18,9 @@ namespace EveOPreview.Services
 
 		void RefreshHotkeys();
 
+		// The other programs' settings changed: their windows are named again (see WindowIdentity)
+		void RefreshOtherPrograms();
+
         void ProcessPipeMessage(string type, JsonElement payload);
 
 		IThumbnailView GetClientByTitle(string title);

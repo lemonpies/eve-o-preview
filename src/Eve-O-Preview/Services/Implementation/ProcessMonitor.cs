@@ -1,7 +1,10 @@
 ﻿using EveOPreview.Configuration;
+using EveOPreview.Services.Interop;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+using System.Text;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -85,6 +88,12 @@ namespace EveOPreview.Services.Implementation
 			removedProcesses = new List<IProcessInfo>(16);
 
 			IList<IntPtr> knownProcesses = new List<IntPtr>(this._processCache.Keys);
+
+			// The listed programs' processes. An EVE client's window is its main window, exactly as before; so is another
+			// program's, unless the program's Preview setting asks for every window (only windows with an entry, every
+			// window): then all its windows come from one pass over the top-level windows (see GetTopLevelWindows)
+			List<(Process Process, string Name, bool IsEve)> monitored = new List<(Process Process, string Name, bool IsEve)>();
+			HashSet<int> everyWindowProcesses = new HashSet<int>();
 			foreach (Process process in Process.GetProcesses())
 			{
 				string processName = process.ProcessName;
@@ -94,34 +103,43 @@ namespace EveOPreview.Services.Implementation
 					continue;
 				}
 
+				bool isEve = ProcessMonitor.IsEveProcessName(processName);
+				monitored.Add((process, processName, isEve));
+				if (!isEve && OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
+				{
+					everyWindowProcesses.Add(process.Id);
+				}
+			}
+
+			Dictionary<int, List<(IntPtr Handle, string Title)>> windows = (everyWindowProcesses.Count > 0)
+				? ProcessMonitor.GetTopLevelWindows(everyWindowProcesses)
+				: new Dictionary<int, List<(IntPtr Handle, string Title)>>();
+
+			foreach ((Process process, string processName, bool isEve) in monitored)
+			{
+				int Id = process.Id;
+
+				if (everyWindowProcesses.Contains(Id))
+				{
+					if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title)> processWindows))
+					{
+						foreach ((IntPtr handle, string title) in processWindows)
+						{
+							this.Report(handle, title.Replace("—", "-"), Id, false, processName, addedProcesses, updatedProcesses, knownProcesses);
+						}
+					}
+
+					continue;
+				}
+
 				IntPtr mainWindowHandle = process.MainWindowHandle;
 				if (mainWindowHandle == IntPtr.Zero)
 				{
 					continue; // No need to monitor non-visual processes
 				}
 
-				int Id = process.Id;
-
 				string mainWindowTitle = process.MainWindowTitle.Replace("—", "-");
-				this._processCache.TryGetValue(mainWindowHandle, out string cachedTitle);
-
-				if (cachedTitle == null)
-				{
-					// This is a new process in the list
-					this._processCache.Add(mainWindowHandle, mainWindowTitle);
-					addedProcesses.Add(new ProcessInfo(mainWindowHandle, mainWindowTitle, Id, ProcessMonitor.IsEveProcessName(processName)));
-				}
-				else
-				{
-					// This is an already known process
-					if (cachedTitle != mainWindowTitle)
-					{
-						this._processCache[mainWindowHandle] = mainWindowTitle;
-						updatedProcesses.Add(new ProcessInfo(mainWindowHandle, mainWindowTitle, Id, ProcessMonitor.IsEveProcessName(processName)));
-					}
-
-					knownProcesses.Remove(mainWindowHandle);
-				}
+				this.Report(mainWindowHandle, mainWindowTitle, Id, isEve, processName, addedProcesses, updatedProcesses, knownProcesses);
 			}
 
 			foreach (IntPtr index in knownProcesses)
@@ -130,6 +148,133 @@ namespace EveOPreview.Services.Implementation
 				removedProcesses.Add(new ProcessInfo(index, title, 0));
 				this._processCache.Remove(index);
 			}
+		}
+
+		public void Forget(IntPtr handle)
+		{
+			this._processCache.Remove(handle);
+		}
+
+		// A window seen this round: new, retitled, or known as it was
+		private void Report(IntPtr handle, string title, int processId, bool isEve, string processName,
+			ICollection<IProcessInfo> addedProcesses, ICollection<IProcessInfo> updatedProcesses, IList<IntPtr> knownProcesses)
+		{
+			this._processCache.TryGetValue(handle, out string cachedTitle);
+
+			if (cachedTitle == null)
+			{
+				// This is a new process in the list
+				this._processCache.Add(handle, title);
+				addedProcesses.Add(new ProcessInfo(handle, title, processId, isEve, processName));
+			}
+			else
+			{
+				// This is an already known process
+				if (cachedTitle != title)
+				{
+					this._processCache[handle] = title;
+					updatedProcesses.Add(new ProcessInfo(handle, title, processId, isEve, processName));
+				}
+
+				knownProcesses.Remove(handle);
+			}
+		}
+
+		// The windows of a running program other than EVE's, as the every-window discovery finds them, top first, with their
+		// AppUserModelID where they have one; empty for EVE's program (the Other programs tab's "New entry from window…")
+		public IReadOnlyList<(IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName)
+		{
+			if (string.IsNullOrWhiteSpace(processName) || ProcessMonitor.IsEveProcessName(processName.Trim()))
+			{
+				return new List<(IntPtr Handle, string Title, string AppId)>();
+			}
+
+			HashSet<int> ids = new HashSet<int>(Process.GetProcesses()
+				.Where(process => string.Equals(process.ProcessName, processName.Trim(), StringComparison.OrdinalIgnoreCase))
+				.Select(process => process.Id));
+			if (ids.Count == 0)
+			{
+				return new List<(IntPtr Handle, string Title, string AppId)>();
+			}
+
+			return ProcessMonitor.GetTopLevelWindows(ids)
+				.SelectMany(process => process.Value.Select(window => (window.Handle, window.Title.Replace("—", "-"), Shell32NativeMethods.GetAppUserModelId(window.Handle, process.Key))))
+				.ToList();
+		}
+
+		// The running programs that have a window a user sees, by process name; EVE's and EVE-O's own left out (the Other
+		// programs tab's "Add running program…")
+		public IReadOnlyList<string> GetProgramsWithWindows()
+		{
+			Dictionary<int, string> names = new Dictionary<int, string>();
+			foreach (Process process in Process.GetProcesses())
+			{
+				string processName = process.ProcessName;
+				if (!ProcessMonitor.IsEveProcessName(processName) && !string.Equals(processName, ProcessMonitor.CURRENT_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
+				{
+					names[process.Id] = processName;
+				}
+			}
+
+			return ProcessMonitor.GetTopLevelWindows(names.Keys).Keys
+				.Select(id => names[id])
+				.Distinct(StringComparer.OrdinalIgnoreCase)
+				.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+				.ToList();
+		}
+
+		// The top-level windows of these processes that a user sees as windows of their own: visible, not owned by another
+		// window, not tool windows, and titled; by process id, top of the z-order first. Window metadata only, no process
+		// handles: for every top-level window its process id (as Process.MainWindowHandle reads it), and for the windows of
+		// these processes their visibility, owner, extended style and title
+		private static Dictionary<int, List<(IntPtr Handle, string Title)>> GetTopLevelWindows(ICollection<int> processIds)
+		{
+			Dictionary<int, List<(IntPtr Handle, string Title)>> result = new Dictionary<int, List<(IntPtr Handle, string Title)>>();
+			User32NativeMethods.EnumWindows((window, parameter) =>
+			{
+				User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
+				if (!processIds.Contains((int)processId))
+				{
+					return true;
+				}
+
+				if (!User32NativeMethods.IsWindowVisible(window)
+					|| (User32NativeMethods.GetWindow(window, User32NativeMethods.GW_OWNER) != IntPtr.Zero)
+					|| ((User32NativeMethods.GetWindowLong(window, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) != 0))
+				{
+					return true;
+				}
+
+				string title = ProcessMonitor.GetWindowTitle(window);
+				if (string.IsNullOrEmpty(title))
+				{
+					return true;
+				}
+
+				if (!result.TryGetValue((int)processId, out List<(IntPtr Handle, string Title)> list))
+				{
+					list = new List<(IntPtr Handle, string Title)>();
+					result[(int)processId] = list;
+				}
+
+				list.Add((window, title));
+				return true;
+			}, IntPtr.Zero);
+
+			return result;
+		}
+
+		private static string GetWindowTitle(IntPtr window)
+		{
+			int length = User32NativeMethods.GetWindowTextLength(window);
+			if (length <= 0)
+			{
+				return "";
+			}
+
+			StringBuilder text = new StringBuilder(length + 1);
+			User32NativeMethods.GetWindowText(window, text, text.Capacity);
+			return text.ToString();
 		}
 	}
 }

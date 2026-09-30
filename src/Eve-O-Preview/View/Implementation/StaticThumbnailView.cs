@@ -43,6 +43,13 @@ namespace EveOPreview.View
 			}
 		}
 
+		protected override void DropThumbnail()
+		{
+			var oldImage = this._thumbnail.Image;
+			this._thumbnail.Image = null;
+			oldImage?.Dispose();
+		}
+
 		protected override void ResizeThumbnail(int baseWidth, int baseHeight, int highlightWidthTop, int highlightWidthRight, int highlightWidthBottom, int highlightWidthLeft)
 		{
 			var left = 0 + highlightWidthLeft;
