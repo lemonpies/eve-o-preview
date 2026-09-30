@@ -91,6 +91,8 @@ namespace EveOPreview.View
 				this.MouseUp_Handler,
 				this.MouseMove_Handler
 				);
+			// Created in the same band as its preview, so it's above it until SetTopMost moves both
+			this._overlay.IsTopMost = this._windowTopMost;
 
 			SetDefaultBorderColor();
 			SetPreventPreviews();
@@ -219,6 +221,10 @@ namespace EveOPreview.View
 			this._isOverlayVisible = false;
 
 			this.Refresh(true);
+
+			// On top of its band, as Show() put it while it activated the window; the overlay stays above it
+			User32NativeMethods.SetWindowPos(this.Handle, User32NativeMethods.HWND_TOP, 0, 0, 0, 0,
+				User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
 
 			this.IsActive = true;
 		}
