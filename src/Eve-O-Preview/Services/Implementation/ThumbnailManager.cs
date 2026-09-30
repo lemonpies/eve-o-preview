@@ -1699,6 +1699,11 @@ private async void UpdateThumbnailsList()
 			this._stackPendingSinks.Remove(this._activeClient.Handle);
 			this._stackPendingSinks.Add(this._activeClient.Handle);
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
+			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back
+			// before the lazy minimize's round) would minimize it under the next window that comes to the front. Not cleared
+			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
+			// switch's activation is on its way
+			this.GetClientByPointer(foregroundClientHandle)?.SetToMinimize(false);
 
 			this.PrewarmAfterSwitch(left, keepLeft, prewarmSwitch);
 			this.UpdatePriorityBoost();
