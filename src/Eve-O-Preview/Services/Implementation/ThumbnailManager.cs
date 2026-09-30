@@ -901,7 +901,9 @@ namespace EveOPreview.Services
             this.UpdateThumbnailsList();
             this.UpdateClientTransitions();
             this.RefreshThumbnails();
-            if (_configuration.UseLazyMinimize) this.MinimizeRequiredClients();
+            // The marked clients, whatever UseLazyMinimize says: with it off only the refresh-minimized hotkey marks clients
+            // (a switch minimizes the client it leaves at once), and they are minimized again here as with it on
+            this.MinimizeRequiredClients();
             this.EndPrewarmRefresh();
         }
 
@@ -3098,8 +3100,8 @@ private async void UpdateThumbnailsList()
         // prewarm may go on, once settled
         private void EndPrewarmRefresh()
         {
-            // Not while the lazy minimize waits (the refreshed clients are still up)
-            if (!this._prewarmRefreshRunning || (this._configuration.UseLazyMinimize && this._prewarmLazyMinimizeDeferred))
+            // Not while the lazy minimize waits (the refreshed clients are still up), with UseLazyMinimize on or off
+            if (!this._prewarmRefreshRunning || this._prewarmLazyMinimizeDeferred)
             {
                 return;
             }
