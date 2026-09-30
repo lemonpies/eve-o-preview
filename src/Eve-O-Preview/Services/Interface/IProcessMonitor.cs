@@ -7,5 +7,12 @@ namespace EveOPreview.Services
 		IProcessInfo GetMainProcess();
 		ICollection<IProcessInfo> GetAllProcesses();
 		void GetUpdatedProcesses(out ICollection<IProcessInfo> addedProcesses, out ICollection<IProcessInfo> updatedProcesses, out ICollection<IProcessInfo> removedProcesses);
+
+		// For the Other programs tab: a program's windows (never EVE's), and the running programs that have windows
+		IReadOnlyList<(System.IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName);
+		IReadOnlyList<string> GetProgramsWithWindows();
+
+		// The window is reported as new the next time it is found
+		void Forget(System.IntPtr handle);
 	}
 }

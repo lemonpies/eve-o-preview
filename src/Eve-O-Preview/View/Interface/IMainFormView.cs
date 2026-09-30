@@ -133,5 +133,29 @@ namespace EveOPreview.View
         bool PromptResetToDefaults();
         void ShowMessage(string message);
         void ShowNotice(string message);
+
+        // --- Other programs tab ---
+        // The programs of ExecutablesToPreview; eveProgram (EVE's) is listed but can't be removed
+        void SetOtherPrograms(IReadOnlyList<string> programs, string eveProgram, string selected);
+        // The selected program's Preview setting and entries (copies: the view edits them and hands them back)
+        void SetOtherProgramDetail(string program, bool isEve, OtherProgramPreview preview, IReadOnlyList<OtherProgramEntry> entries);
+        // How the settings window shows a client's name: "Wanderer (chrome)" for an entry, "chrome (other windows)"; names
+        // not in it show as they are
+        void SetClientLabels(IReadOnlyDictionary<string, string> labels);
+        // A program to add: one of these running programs, or a name typed in; null if cancelled
+        string PromptAddProgram(IReadOnlyList<string> runningPrograms);
+        // A program's first entry: show only its windows that have an entry? (Yes/No)
+        bool PromptOnlyWindowsWithEntry(string program);
+        // "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
+        // suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
+        NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
+        Action<string> OtherProgramSelected { get; set; }
+        Action OtherProgramAddRequested { get; set; }
+        Action<string> OtherProgramRemoveRequested { get; set; }
+        Action<string, OtherProgramPreview> OtherProgramPreviewChanged { get; set; }
+        Action<string> OtherProgramEntryAddRequested { get; set; }
+        Action<string, int> OtherProgramEntryRemoveRequested { get; set; }
+        Action<string, int, OtherProgramEntry> OtherProgramEntryChanged { get; set; }
+        Action<string> OtherProgramNewEntryFromWindowRequested { get; set; }
     }
 }

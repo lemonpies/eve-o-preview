@@ -1088,8 +1088,8 @@ namespace EveOPreview.Services
 	// hook reported a foreground event for the priority client on top, but GetForegroundWindow, polled every 10 ms, stayed on
 	// EVE-O's thumbnail for 3.5 s, until the next key. EVE-O follows only a client in the foreground, so its active client,
 	// highlight, prewarm and priority boost stayed on the minimized client, while the keys went to the thumbnail. With
-	// priority clients up (never minimized) the focus can't go to none of the clients. So for WAIT_MS after that minimize, at
-	// each look:
+	// priority clients up (never minimized) the focus can't go to none of the clients. So, if the client in front had the
+	// foreground until the click (AtClick, from the looks before it, see Seen), for WAIT_MS after that minimize, at each look:
 	// - a client other than the minimized one in the foreground (Windows handed it over): followed at once, as any switch
 	//   EVE-O didn't start (Follow)
 	// - EVE-O's own window still in the foreground: the client that was next down under the client in front, if still
@@ -1111,6 +1111,10 @@ namespace EveOPreview.Services
 		private IntPtr _minimized;
 		private DateTime _at;
 		private string _noTarget;
+		// Before a Ctrl+click (see Seen): the window in the foreground at the last look that saw one, and whether the last
+		// look saw none
+		private IntPtr _seen;
+		private bool _lastLookSawNone;
 
 		// The client that was next down under the client in front (IntPtr.Zero: none, or not one to hand over to)
 		public IntPtr Target { get; private set; }
@@ -1119,7 +1123,35 @@ namespace EveOPreview.Services
 		// not taken, other_application, restored, timed_out)
 		public string Why { get; private set; }
 
+		// The last look before the Ctrl+click saw no foreground window (see Seen), for the log
+		public bool LookSawNone { get; private set; }
+
 		public bool Pending => this._pending;
+
+		// One look at the foreground (UpdatePrewarm, every stack timer tick), kept for the next Ctrl+click (see AtClick). A
+		// look that sees no foreground window keeps the window seen before it. Seen on the lab PC (r034, r035: 2 of 72
+		// Ctrl+clicks on the thumbnail of the client in front with no handover line, the thumbnail left in the foreground):
+		// the click takes the foreground from the client in front at the button's press, when Windows makes EVE-O's thread
+		// the foreground one with no window active yet (GetForegroundWindow NULL, 1 to 5 ms) until that thread reads the
+		// click and activates the thumbnail. A stack timer tick already running at the press looks in between and sees
+		// none; taken as the foreground before the click, the client in front hadn't had it, and nothing was armed
+		public void Seen(IntPtr foreground)
+		{
+			this._lastLookSawNone = (foreground == IntPtr.Zero);
+			if (foreground != IntPtr.Zero)
+			{
+				this._seen = foreground;
+			}
+		}
+
+		// At a Ctrl+click on the thumbnail of the client in front (front; foregroundNow: the foreground now, the thumbnail's
+		// as a rule): Had, that client had the foreground until the click (seen at the last look that saw a window, or in
+		// the foreground still); SawNone, the last look saw none (the click's own change of the foreground, see Seen)
+		public (bool Had, bool SawNone) AtClick(IntPtr front, IntPtr foregroundNow)
+		{
+			bool had = (front != IntPtr.Zero) && ((this._seen == front) || (foregroundNow == front));
+			return (had, this._lastLookSawNone);
+		}
 
 		// May the client next down under the client in front get the foreground after that minimize? null if it may, or why
 		// not, one token for the log. Never one of the prewarm's clients (prewarmed, in its grace period, or a minimize of it
@@ -1144,8 +1176,8 @@ namespace EveOPreview.Services
 		}
 
 		// The client in front was minimized by the Ctrl+click; target: the client next down under it to hand over to, if
-		// any; noTarget: without one, why (for Why; null: no client next down)
-		public void Minimized(IntPtr minimized, IntPtr target, DateTime now, string noTarget = null)
+		// any; noTarget: without one, why (for Why; null: no client next down); lookSawNone: AtClick's SawNone (for the log)
+		public void Minimized(IntPtr minimized, IntPtr target, DateTime now, string noTarget = null, bool lookSawNone = false)
 		{
 			this._pending = true;
 			this._minimized = minimized;
@@ -1153,6 +1185,7 @@ namespace EveOPreview.Services
 			this._noTarget = noTarget;
 			this._at = now;
 			this.Why = null;
+			this.LookSawNone = lookSawNone;
 		}
 
 		// A switch (EVE-O's or the user's): nothing more to do

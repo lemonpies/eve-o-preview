@@ -9,7 +9,7 @@ using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
 {
-    sealed class ThumbnailConfiguration : IThumbnailConfiguration
+    sealed partial class ThumbnailConfiguration : IThumbnailConfiguration
     {
         #region Private fields
         private bool _enablePerClientThumbnailLayouts;

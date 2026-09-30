@@ -12,7 +12,13 @@ namespace EveOPreview.View
 	{
 		IntPtr Id { get; set; }
 		int ProcessId { get; set; }
+		// The key every per-client setting uses: an EVE client's title; for another program's window the name of the entry
+		// it is bound to, its program's name, or its title (see WindowIdentity)
 		string Title { get; set; }
+		// The window's own title now: the same as Title for an EVE client; for another program's window its page title
+		string WindowTitle { get; set; }
+		// The label shows WindowTitle instead of Title (a program's windows without an entry, which share its name)
+		bool LabelsWindowTitle { get; set; }
 		string ClientName { get; set; }
 		bool IsActive { get; set; }
 		Point ThumbnailLocation { get; set; }
@@ -33,6 +39,8 @@ namespace EveOPreview.View
 		void SetHighlight(bool enabled, int width, OutlineStyle ds, bool forceSet = false);
 		bool IsPreventPreviews();
 		void SetPreventPreviews();
+		// The fake-preview fill instead of the window, labelled with the name (an entry's window showing another tab)
+		void SetPlaceholder(bool placeholder);
 		void ZoomIn(ViewZoomAnchor anchor, int zoomFactor);
 		void ZoomOut();
 

@@ -16,7 +16,7 @@ using System.Windows.Threading;
 
 namespace EveOPreview.Presenters
 {
-    public class MainFormPresenter : Presenter<IMainFormView>, IMainFormPresenter
+    public partial class MainFormPresenter : Presenter<IMainFormView>, IMainFormPresenter
     {
         #region Private constants
         private const string FORUM_URL = @"https://forums.eveonline.com/t/eve-o-preview-v8-0-2-0";
@@ -26,6 +26,8 @@ namespace EveOPreview.Presenters
         private readonly IMediator _mediator;
         private readonly IThumbnailConfiguration _configuration;
         private readonly IConfigurationStorage _configurationStorage;
+        // The Other programs tab's lists of running programs and a program's windows
+        private readonly Services.IProcessMonitor _processMonitor;
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
         // The profile hotkeys registered, by profile (see SyncProfileHotkeys)
         private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
@@ -38,12 +40,14 @@ namespace EveOPreview.Presenters
         private bool _exitApplication;
         #endregion
 
-        public MainFormPresenter(IApplicationController controller, IMainFormView view, IMediator mediator, IThumbnailConfiguration configuration, IConfigurationStorage configurationStorage)
+        public MainFormPresenter(IApplicationController controller, IMainFormView view, IMediator mediator, IThumbnailConfiguration configuration, IConfigurationStorage configurationStorage,
+            Services.IProcessMonitor processMonitor)
             : base(controller, view)
         {
             this._mediator = mediator;
             this._configuration = configuration;
             this._configurationStorage = configurationStorage;
+            this._processMonitor = processMonitor;
 
             this._descriptionsCache = new Dictionary<string, IThumbnailDescription>();
 
@@ -86,6 +90,7 @@ namespace EveOPreview.Presenters
             this.View.ProfileSelected = this.SelectProfile;
             this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
             this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
+            this.WireOtherProgramsTab();
 
             using (this.PushingToView())
             {
@@ -216,6 +221,8 @@ namespace EveOPreview.Presenters
 			this.View.InitializeLanguageControls();
 
 			this.View.Language = this._configuration.Language;	
+            // Before the rows: they show another program's entry by its label
+            this.PushOtherProgramsToView();
             // Before the theme, so the rows it rebuilds get the theme too
             this.RefreshThumbnailDescriptions();
             this.View.ApplyTheme(this._configuration.DarkMode);
@@ -443,7 +450,8 @@ namespace EveOPreview.Presenters
             {
                 shown = this._descriptionsCache.Values.ToList();
                 if (shown.All(description => (description.IsDisabled == this._configuration.IsThumbnailDisabled(description.Title))
-                                             && (description.ClientHotkey == this._configuration.GetClientHotkey(description.Title))))
+                                             && (description.ClientHotkey == this._configuration.GetClientHotkey(description.Title))
+                                             && (description.Label == this.ClientLabelOf(description.Title))))
                 {
                     return;
                 }
@@ -466,7 +474,7 @@ namespace EveOPreview.Presenters
         {
             bool isDisabled = this._configuration.IsThumbnailDisabled(title);
             Keys hotkey = this._configuration.GetClientHotkey(title);
-            return new ThumbnailDescription(title, isDisabled, hotkey);
+            return new ThumbnailDescription(title, isDisabled, hotkey, this.ClientLabelOf(title));
         }
 
         // Apply a per-client hotkey change from the GUI live, without a restart (issue #13).
