@@ -447,6 +447,48 @@ namespace EveOPreview.Services
 		}
 	}
 
+	// The minimizes EVE-O sent and stopped waiting for (WindowManager.MinimizeWindow's timeout: the client busy or hung past
+	// it). The message stays queued, and the client carries it out when it next reads its queue: a switch back to it before
+	// then would find it up, post no restore, and have it minimized while in front. So a switch to a client with one of
+	// these still pending queues a restore behind it, as for a minimize of the prewarm (see
+	// ThumbnailManager.SwitchActiveClient). Forgotten once the client is seen minimized, is gone, or after PENDING_MS
+	sealed class LateMinimizes
+	{
+		public const int PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
+
+		private readonly Dictionary<IntPtr, DateTime> _sent = new Dictionary<IntPtr, DateTime>();
+
+		public int Count => this._sent.Count;
+
+		public void Sent(IntPtr handle, DateTime now)
+		{
+			this._sent[handle] = now;
+		}
+
+		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
+		{
+			foreach (var entry in this._sent.ToList())
+			{
+				if (((now - entry.Value).TotalMilliseconds >= LateMinimizes.PENDING_MS) || isGone(entry.Key) || isMinimized(entry.Key))
+				{
+					this._sent.Remove(entry.Key);
+				}
+			}
+		}
+
+		// A switch to this client: true if a minimize of it may still be to come; forgotten either way (the restore the switch
+		// queues behind it covers it)
+		public bool TakePending(IntPtr handle, DateTime now)
+		{
+			if (!this._sent.TryGetValue(handle, out DateTime at))
+			{
+				return false;
+			}
+			this._sent.Remove(handle);
+			return (now - at).TotalMilliseconds < LateMinimizes.PENDING_MS;
+		}
+	}
+
 	// Minimize all while a restore of the prewarm may still be queued for some clients (see
 	// ThumbnailManager.MinimizeAllAfterPrewarmRestores): the other clients wait, looked at every POLL_MS, while for one of
 	// these clients

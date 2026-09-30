@@ -30,7 +30,8 @@ namespace EveOPreview.Services
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
 		void RestoreWindowAsync(IntPtr handle);
-		void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
+		// false: the minimize message wasn't carried out within its timeout (a busy or hung client); it may still be later
+		bool MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation);
 		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
 		// Moved and sized without activation or a z-order change, posted: EVE-O never waits for a busy client
 		void MoveWindowNoActivateAsync(IntPtr handle, int left, int top, int width, int height);

@@ -197,6 +197,8 @@ namespace EveOPreview.Services
         private readonly PrewarmHandover _prewarmHandover = new PrewarmHandover();
         // The foreground on a client the prewarm restored, without a switch to it (see PrewarmStealGuard)
         private readonly PrewarmStealGuard _prewarmSteal = new PrewarmStealGuard();
+        // Minimizes EVE-O stopped waiting for, which a client may still carry out (see MinimizeWaiting, LateMinimizes)
+        private readonly LateMinimizes _lateMinimizes = new LateMinimizes();
         // After a hit, the next prewarm on a one-shot timer of its own, on the UI thread like the stack timer (see
         // PrewarmAfterHit)
         private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
@@ -420,7 +422,7 @@ namespace EveOPreview.Services
 #endif
 			foreach (IntPtr handle in prewarmed)
 			{
-				this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, false);
+				this.MinimizeWaiting(handle, false, "minimize_all");
 			}
 			foreach (var x in _thumbnailViews.Reverse())
 			{
@@ -433,7 +435,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
+				this.MinimizeWaiting(x.Value.Id, false, "minimize_all");
 			}
 			this.PrewarmAfterMinimizeAll();
 		}
@@ -941,6 +943,26 @@ namespace EveOPreview.Services
                 view.SetToMinimize(false);
 			}
 		}
+
+        // The minimize EVE-O waits for (Ctrl+click, Minimize all, the switch's with lazy minimize off): the minimize message,
+        // waited for WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
+        // NoAnimationGlobal, Windows' animation setting) for as long as it doesn't respond. false: not carried out by then;
+        // the client may carry it out once it reads its queue: logged (via: ctrl_click, switch, minimize_all), and a switch
+        // back to it queues a restore behind it (see LateMinimizes)
+        private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via)
+        {
+            DateTime start = DateTime.UtcNow;
+            if (this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation))
+            {
+                return true;
+            }
+
+            DateTime now = DateTime.UtcNow;
+            this._lateMinimizes.Sent(handle, now);
+            this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
+                "via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds);
+            return false;
+        }
 
 private async void UpdateThumbnailsList()
         {
@@ -1718,6 +1740,15 @@ private async void UpdateThumbnailsList()
                 prewarmSwitch.WasMinimized = true;
             }
 #endif
+            // A minimize of it EVE-O stopped waiting for may still be queued (see LateMinimizes): unless this switch posted a
+            // restore (it found the client minimized: that minimize was carried out) or one is queued above, a restore is
+            // queued behind it, so it doesn't leave the client minimized in front
+            if ((this._lateMinimizes.Count > 0) && this._lateMinimizes.TakePending(foregroundClientHandle, DateTime.UtcNow)
+                && !reminimizePending && !restorePosted && !this._windowManager.LastActivateRestored)
+            {
+                this._windowManager.RestoreWindowAsync(foregroundClientHandle);
+                this.WritePrewarmLog(foregroundClientTitle, "restore", "minimize late", "via=" + prewarmSwitch.Via);
+            }
 
             // The client being left is the next one in the cycle from the new client: kept restored (see UpdatePrewarm)
             (IntPtr Handle, string Title) left = this._activeClient;
@@ -1742,7 +1773,7 @@ private async void UpdateThumbnailsList()
                 } else
                 {
 					System.Threading.Thread.Sleep(20);
-					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
+					this.MinimizeWaiting(this._activeClient.Handle, false, "switch");
 				}
 			}
 			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
@@ -1920,6 +1951,10 @@ private async void UpdateThumbnailsList()
         {
             this.UpdatePrewarmTransitionHolds();
             this.ObservePrewarmReminimizes();
+            if (this._lateMinimizes.Count > 0)
+            {
+                this._lateMinimizes.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), DateTime.UtcNow);
+            }
 
             if (!this.PrewarmEnabled)
             {
@@ -2845,7 +2880,7 @@ private async void UpdateThumbnailsList()
             List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
             foreach (IntPtr handle in prewarmed.Where(h => !toCome.Contains(h)))
             {
-                this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, false);
+                this.MinimizeWaiting(handle, false, "minimize_all");
             }
             this.PrewarmAfterMinimizeAll();
 
@@ -2899,7 +2934,7 @@ private async void UpdateThumbnailsList()
                 {
                     continue;
                 }
-                this._windowManager.MinimizeWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, false);
+                this.MinimizeWaiting(x.Value.Id, false, "minimize_all");
             }
         }
 
@@ -3673,12 +3708,21 @@ private async void UpdateThumbnailsList()
                 }
 
                 var next = (frontHadForeground && !this._windowManager.IsWindowMinimized(view.Id)) ? this.PrewarmHandoverTarget(view.Id) : (IntPtr.Zero, null);
-                this._windowManager.MinimizeWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
+                bool minimized = this.MinimizeWaiting(view.Id, true, "ctrl_click");
                 if (this.PrewarmEnabled && (view.Id == this._activeClient.Handle))
                 {
                     // A restore of it without a switch is followed by its first frame (see ObservePrewarmFrontRestore)
-                    this._prewarmFrontRestore.Minimized();
-                    if (frontHadForeground)
+                    if (minimized)
+                    {
+                        this._prewarmFrontRestore.Minimized();
+                    }
+                    if (!minimized)
+                    {
+                        // Not carried out within the timeout (the client busy or hung): the handover assumes the client
+                        // minimized when the call returns, so none is armed; the client may still minimize later
+                        this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=minimize_late front=" + view.Title);
+                    }
+                    else if (frontHadForeground)
                     {
                         this._prewarmFrontHandover.Minimized(view.Id, next.Target, DateTime.UtcNow, next.Rejected, atClick.SawNone);
                     }
