@@ -520,14 +520,14 @@ namespace EveOPreview.Services.Implementation
 		// about 500 ms) stay under it and are waited out as before
 		public const uint MINIMIZE_TIMEOUT_MS = 1000;
 
-		// The minimize message (WM_SYSCOMMAND, SC_MINIMIZE), as SendMessage sent it, waited for MINIMIZE_TIMEOUT_MS at most
-		// and not at all for a client Windows takes as hung (SMTO_ABORTIFHUNG: not reading its queue for 5 s). false: not
-		// carried out within that time; a message the wait timed out on stays queued, so the client may carry it out when it
-		// next reads its queue
+		// The minimize message (WM_SYSCOMMAND, SC_MINIMIZE), as SendMessage sent it, waited for MINIMIZE_TIMEOUT_MS at most.
+		// false: not carried out within that time; a message the wait timed out on stays queued, so the client may carry it
+		// out when it next reads its queue. Not SMTO_ABORTIFHUNG: for a client Windows takes as hung (not reading its queue
+		// for 5 s, a long load) it returns at once without sending, and the minimize would be lost, not late
 		private static bool SendMinimize(IntPtr handle)
 		{
 			return User32NativeMethods.SendMessageTimeout(handle, (uint)InteropConstants.WM_SYSCOMMAND, new IntPtr(InteropConstants.SC_MINIMIZE), IntPtr.Zero,
-				User32NativeMethods.SMTO_NORMAL | User32NativeMethods.SMTO_ABORTIFHUNG, WindowManager.MINIMIZE_TIMEOUT_MS, out IntPtr _) != IntPtr.Zero;
+				User32NativeMethods.SMTO_NORMAL, WindowManager.MINIMIZE_TIMEOUT_MS, out IntPtr _) != IntPtr.Zero;
 		}
 #endif
 
