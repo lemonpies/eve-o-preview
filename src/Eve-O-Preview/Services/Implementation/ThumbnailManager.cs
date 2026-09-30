@@ -426,7 +426,8 @@ namespace EveOPreview.Services
 			}
 			foreach (var x in _thumbnailViews.Reverse())
 			{
-				if (prewarmed.Contains(x.Key))
+				// Another program's window (a browser) is left as it is (the prewarm's own clients are minimized again above)
+				if (prewarmed.Contains(x.Key) || this._otherProgramWindows.Contains(x.Key))
 				{
 					continue;
 				}
@@ -480,7 +481,9 @@ namespace EveOPreview.Services
 					foregroundWindowTitle = foregroundView.Title;
 				}
 
-                var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
+                // Not another program's window (a browser): left as it is
+                var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
+                    && _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
 				if (this.PrewarmEnabled)
 				{
 					// A client still its thread's active window would take the foreground when restored (see
@@ -927,7 +930,7 @@ namespace EveOPreview.Services
 			{
 				return;
 			}
-			var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) );
+			var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key));
 			foreach (var entry in views)
 			{
 				IThumbnailView view = entry.Value;
@@ -1754,8 +1757,9 @@ private async void UpdateThumbnailsList()
             (IntPtr Handle, string Title) left = this._activeClient;
             bool keepLeft = this.PrewarmKeepsLeftClient((foregroundClientHandle, foregroundClientTitle));
 
-            // Minimize the currently active client if needed
-            if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp)
+            // Minimize the currently active client if needed; not another program's window (a browser), which is left as it is
+            if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp
+                && !this._otherProgramWindows.Contains(this._activeClient.Handle))
             {
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
@@ -2100,6 +2104,12 @@ private async void UpdateThumbnailsList()
                 }
 
                 bool minimized = this._windowManager.IsWindowMinimized(view.Id);
+                if (!minimized && this._otherProgramWindows.Contains(view.Id))
+                {
+                    // Another program's window (a browser) that is up: EVE-O doesn't minimize it (see SwitchActiveClient),
+                    // so there is nothing to keep it from, and it isn't minimized again later as a client kept up is
+                    continue;
+                }
                 if (minimized && (depth > 1) && this._prewarmStagger.Blocks)
                 {
                     // One restore in flight at a time, the nearer clients first: nothing further this check
@@ -2544,10 +2554,12 @@ private async void UpdateThumbnailsList()
                 return false;
             }
 
+            // Not another program's window (a browser): it isn't minimized when left (see SwitchActiveClient), so there is
+            // nothing to keep it from
             IntPtr left = this._activeClient.Handle;
             if ((left == IntPtr.Zero) || (left == newClient.Handle) || !this._thumbnailViews.TryGetValue(left, out IThumbnailView view)
                 || this._hotkeyHold.IsToggledOff || this._prewarmRefreshRunning || this._windowManager.IsWindowMinimized(left)
-                || this._prewarmReminimizes.IsPending(left, DateTime.UtcNow))
+                || this._prewarmReminimizes.IsPending(left, DateTime.UtcNow) || this._otherProgramWindows.Contains(left))
             {
                 return false;
             }
@@ -2921,7 +2933,8 @@ private async void UpdateThumbnailsList()
             // as above, until PrewarmMinimizeAllWait.MAX_MS after the press at most
             foreach (var x in this._thumbnailViews.Reverse().ToList())
             {
-                if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key) || this._windowManager.IsWindowMinimized(x.Key))
+                // Another program's window (a browser) is left as it is, as in MinimizeAllClients
+                if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key) || this._otherProgramWindows.Contains(x.Key) || this._windowManager.IsWindowMinimized(x.Key))
                 {
                     continue;
                 }
@@ -3059,7 +3072,7 @@ private async void UpdateThumbnailsList()
             foreach (IntPtr handle in this._prewarmSteal.TakeMinimizeDue(foreground, this._activeClient.Handle, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now))
             {
                 if (!this._configuration.MinimizeInactiveClients || this.IsKeptByPrewarm(handle) || !this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
-                    || this._configuration.IsPriorityClient(view.Title))
+                    || this._configuration.IsPriorityClient(view.Title) || this.IsOtherProgramWindow(view))
                 {
                     continue;
                 }
@@ -3651,7 +3664,8 @@ private async void UpdateThumbnailsList()
 
             this.NoteCycleGroupPlaces((view.Id, view.Title));
             this.NoteCycleGroupPlaces(this._activeClient);
-            bool minimize = this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(view.Title) && !this.IsKeptByPrewarm(view.Id);
+            bool minimize = this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(view.Title) && !this.IsKeptByPrewarm(view.Id)
+                && !this.IsOtherProgramWindow(view);
             if (minimize)
             {
                 this._prewarmSteal.MinimizeWhenUp(view.Id, DateTime.UtcNow);
