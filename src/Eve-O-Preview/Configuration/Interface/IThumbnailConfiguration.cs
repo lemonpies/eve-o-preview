@@ -6,7 +6,7 @@ using System.Windows.Shapes;
 
 namespace EveOPreview.Configuration
 {
-    public interface IThumbnailConfiguration
+    public partial interface IThumbnailConfiguration
     {
 
 		string Language { get; set; }

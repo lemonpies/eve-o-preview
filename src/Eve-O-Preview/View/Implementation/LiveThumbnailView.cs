@@ -57,6 +57,12 @@ namespace EveOPreview.View
 			this._thumbnail?.Update();
 		}
 
+		protected override void DropThumbnail()
+		{
+			this._thumbnail?.Unregister();
+			this._thumbnail = null;
+		}
+
 		private void RegisterThumbnail()
 		{
 			this._thumbnail = this.WindowManager.GetLiveThumbnail(this.Handle, this.Id);

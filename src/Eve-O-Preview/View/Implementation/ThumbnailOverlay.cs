@@ -47,6 +47,9 @@ namespace EveOPreview.View
 		private DashStyle _showBorderDashStyle = DashStyle.Solid;
 		#endregion
 
+		// Topmost for the window's creation; set by ThumbnailView.SetTopMost, which doesn't use Form.TopMost
+		public bool IsTopMost { get; set; }
+
 		public ThumbnailOverlay(Form owner,
 			Action<object, EventArgs> areaMouseEnterAction,
 			Action<object, EventArgs> areaMouseLeaveAction,
@@ -645,12 +648,21 @@ namespace EveOPreview.View
 			if (this._showOverlayText) PaintDrawText(e, OverlayLabel);
 		}
 
+		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a
+		// hover over the login screens' pile) never takes the keys from the client in front. A click still activates it
+		// (the suite's login-storm, r035: the overlay of the last login held the foreground until the next hotkey)
+		protected override bool ShowWithoutActivation => true;
+
 		protected override CreateParams CreateParams
 		{
 			get
 			{
 				var Params = base.CreateParams;
 				Params.ExStyle |= (int)InteropConstants.WS_EX_TOOLWINDOW;
+				if (this.IsTopMost)
+				{
+					Params.ExStyle |= (int)InteropConstants.WS_EX_TOPMOST;
+				}
 				return Params;
 			}
 		}

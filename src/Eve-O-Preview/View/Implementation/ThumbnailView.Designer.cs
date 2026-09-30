@@ -34,7 +34,6 @@ namespace EveOPreview.View
 			this.ShowIcon = false;
 			this.ShowInTaskbar = false;
 			this.Text = "Preview";
-			this.TopMost = true;
 			this.MouseDown += new System.Windows.Forms.MouseEventHandler(this.MouseDown_Handler);
 			this.MouseEnter += new System.EventHandler(this.MouseEnter_Handler);
 			this.MouseLeave += new System.EventHandler(this.MouseLeave_Handler);

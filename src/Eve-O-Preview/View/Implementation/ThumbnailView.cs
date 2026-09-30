@@ -1,6 +1,7 @@
 using EveOPreview.Configuration;
 using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
+using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.ComponentModel;
@@ -26,6 +27,8 @@ namespace EveOPreview.View
 		// was moved to the view due to the performance reasons
 		private bool _isOverlayVisible;
 		private bool _isTopMost;
+		// The window's own topmost state, for its creation: topmost from the start, as the designer's TopMost = true made it
+		private bool _windowTopMost = true;
 		private bool _isHighlightEnabled;
 		private bool _isHighlightRequested;
 		private int _highlightWidth;
@@ -53,6 +56,10 @@ namespace EveOPreview.View
 		private Lazy<bool> _preventPreviews;
 		private Lazy<string> _coreAffinity;
 		private IThumbnailManager _thumbnailManager;
+
+		private string _windowTitle;
+		private bool _labelsWindowTitle;
+		private bool _placeholder;
 		#endregion
 
 		protected ThumbnailView(IWindowManager windowManager, IThumbnailConfiguration config, IThumbnailManager thumbnailManager)
@@ -88,6 +95,8 @@ namespace EveOPreview.View
 				this.MouseUp_Handler,
 				this.MouseMove_Handler
 				);
+			// Created in the same band as its preview, so it's above it until SetTopMost moves both
+			this._overlay.IsTopMost = this._windowTopMost;
 
 			SetDefaultBorderColor();
 			SetPreventPreviews();
@@ -109,18 +118,64 @@ namespace EveOPreview.View
 
 				this.ClientName = value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 
-				if (this._config.PerClientAliases.Any(x => x.Key == this.Title))
-				{
-					value = this._config.PerClientAliases[Title];
-				}
-
-				this._overlay.SetOverlayLabel(value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*"));
+				this.SetLabel();
 				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 				SetDefaultBorderColor();
 				SetPreventPreviews();
-				this._overlay.EnableFakePreview(this._preventPreviews.Value, false, 0, this._preventPreviewColor.Value);
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(), false, 0, this._preventPreviewColor.Value);
 				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup , _config.CycleGroupIndicatorAnchor);
 			}
+		}
+
+		// The window's own title; the label follows it only where LabelsWindowTitle says so, and nothing else does (a
+		// browser's tab switch changes only this)
+		public string WindowTitle
+		{
+			get => this._windowTitle ?? this.Title;
+			set
+			{
+				if (this._windowTitle == value)
+				{
+					return;
+				}
+
+				this._windowTitle = value;
+				if (this._labelsWindowTitle)
+				{
+					this.SetLabel();
+				}
+			}
+		}
+
+		public bool LabelsWindowTitle
+		{
+			get => this._labelsWindowTitle;
+			set
+			{
+				if (this._labelsWindowTitle == value)
+				{
+					return;
+				}
+
+				this._labelsWindowTitle = value;
+				this.SetLabel();
+			}
+		}
+
+		// The alias of the key, or the key; for a program's windows without an entry their own title
+		private void SetLabel()
+		{
+			string label = this.Title ?? "";
+			if (this._config.PerClientAliases.Any(x => x.Key == this.Title))
+			{
+				label = this._config.PerClientAliases[Title];
+			}
+			else if (this._labelsWindowTitle && !string.IsNullOrEmpty(this._windowTitle))
+			{
+				label = this._windowTitle;
+			}
+
+			this._overlay.SetOverlayLabel(label.Replace("EVE - ", "").Replace("EVE Frontier - ", "*"));
 		}
 
 		public bool IsActive { get; set; }
@@ -175,10 +230,33 @@ namespace EveOPreview.View
 			});
 		}
 
+		// The fake preview: the client's (or the global) "do not display previews", or an entry's placeholder
 		public bool IsPreventPreviews()
 		{
-			return this._preventPreviews.Value;
+			return this._preventPreviews.Value || this._placeholder;
 		}
+
+		public void SetPlaceholder(bool placeholder)
+		{
+			if (this._placeholder == placeholder)
+			{
+				return;
+			}
+
+			this._placeholder = placeholder;
+			if (placeholder)
+			{
+				// The window's picture goes, not only covered by the fill: it shows the unrelated page
+				this.DropThumbnail();
+			}
+
+			this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._isHighlightEnabled, this._highlightWidth, this._preventPreviewColor.Value);
+			// The next refresh shows the overlay (the fill and its label) if needed
+			this._isSizeChanged = true;
+		}
+
+		// Lets go of the window's picture; the next refresh takes a new one, unless the fake preview is on
+		protected abstract void DropThumbnail();
 		public void SetPreventPreviews()
 		{
 			this._preventPreviews = new Lazy<bool>(() =>
@@ -216,6 +294,10 @@ namespace EveOPreview.View
 			this._isOverlayVisible = false;
 
 			this.Refresh(true);
+
+			// On top of its band, as Show() put it while it activated the window; the overlay stays above it
+			User32NativeMethods.SetWindowPos(this.Handle, User32NativeMethods.HWND_TOP, 0, 0, 0, 0,
+				User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
 
 			this.IsActive = true;
 		}
@@ -312,10 +394,25 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._overlay.TopMost = enableTopmost;
-			this.TopMost = enableTopmost;
+			// Not through Form.TopMost: its setter moves the window without SWP_NOACTIVATE (and again when the handle is
+			// created), and Show() focuses a TopMost form whatever ShowWithoutActivation says, so each took the foreground
+			// from the client in front (the suite's login-storm, r036: every preview and overlay took it twice at EVE-O's
+			// start, and the last one kept it until the first hotkey)
+			this._overlay.IsTopMost = enableTopmost;
+			ThumbnailView.SetTopMostWithoutActivation(this._overlay, enableTopmost);
+			this._windowTopMost = enableTopmost;
+			ThumbnailView.SetTopMostWithoutActivation(this, enableTopmost);
 
 			this._isTopMost = enableTopmost;
+		}
+
+		private static void SetTopMostWithoutActivation(Form form, bool topMost)
+		{
+			if (form.IsHandleCreated)
+			{
+				User32NativeMethods.SetWindowPos(form.Handle, topMost ? User32NativeMethods.HWND_TOPMOST : User32NativeMethods.HWND_NOTOPMOST,
+					0, 0, 0, 0, User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
+			}
 		}
 
 		public void SetHighlight(bool forceSet=false)
@@ -472,7 +569,7 @@ namespace EveOPreview.View
 			{
 				//No highlighting enabled, so no math required
 				this.ResizeThumbnail(baseWidth, baseHeight, 0, 0, 0, 0);
-				this._overlay.EnableFakePreview(this._preventPreviews.Value,false, 0, this._preventPreviewColor.Value);
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(),false, 0, this._preventPreviewColor.Value);
 				return;
 			}
 
@@ -484,7 +581,7 @@ namespace EveOPreview.View
 			int highlightWidthLeft = (baseWidth - actualWidth) / 2;
 			int highlightWidthRight = baseWidth - actualWidth - highlightWidthLeft;
 
-			this._overlay.EnableFakePreview(this._preventPreviews.Value, true, this._highlightWidth, this._preventPreviewColor.Value);
+			this._overlay.EnableFakePreview(this.IsPreventPreviews(), true, this._highlightWidth, this._preventPreviewColor.Value);
 			this.ResizeThumbnail(this.ClientSize.Width, this.ClientSize.Height, this._highlightWidth, highlightWidthRight, this._highlightWidth, highlightWidthLeft);
 		}
 
@@ -496,10 +593,11 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// Only show overlay if enabled AND thumbnail is active/visible.
-			this._overlay.EnableOverlayLabel(this.IsOverlayEnabled && this.Visible);
+			// Only show overlay if enabled AND thumbnail is active/visible. A placeholder always has its label: it is the
+			// only way to tell which entry it stands for
+			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 
-			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this.IsPreventPreviews() ) && !_config.IsThumbnailDisabled(this.Title) )
+			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title) )
 			{
 				// One-time action to show the Overlay before it is set up
 				// Otherwise its position won't be set
@@ -559,12 +657,21 @@ namespace EveOPreview.View
 
 
 		#region GUI events
+		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a
+		// hover over the login screens' pile) never takes the keys from the client in front. A click still activates it
+		// (the suite's login-storm, r035: the overlay of the last login held the foreground until the next hotkey)
+		protected override bool ShowWithoutActivation => true;
+
 		protected override CreateParams CreateParams
 		{
 			get
 			{
 				var Params = base.CreateParams;
 				Params.ExStyle |= (int)InteropConstants.WS_EX_TOOLWINDOW;
+				if (this._windowTopMost)
+				{
+					Params.ExStyle |= (int)InteropConstants.WS_EX_TOPMOST;
+				}
 				return Params;
 			}
 		}
