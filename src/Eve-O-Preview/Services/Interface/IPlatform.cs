@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using EveOPreview.NamedPipe;
 using EveOPreview.UI.Hotkeys;
@@ -23,6 +23,12 @@ namespace EveOPreview.Services
 		event EventHandler Tick;
 	}
 
+	public interface IProcessControl
+	{
+		void SetProcessAffinity(int processId, IntPtr affinity);
+		void SetCurrentProcessHighPriority();
+	}
+
 	public interface IPlatform
 	{
 		IClock Clock { get; }
@@ -31,6 +37,7 @@ namespace EveOPreview.Services
 		void Post(Action action);
 		MouseReleaseGate MouseReleaseGate { get; }
 		IPriorityBooster PriorityBooster { get; }
+		IProcessControl ProcessControl { get; }
 		void StartPipe(EventHandler<PipeEnvelope> received);
 	}
 }
