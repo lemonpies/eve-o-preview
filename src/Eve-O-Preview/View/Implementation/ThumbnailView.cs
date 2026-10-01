@@ -51,7 +51,23 @@ namespace EveOPreview.View
 		private HotkeyHandler _hotkeyHandler;
 
 		private IThumbnailConfiguration _config;
-		private Lazy<Color> _myBorderColor;
+		private Color _highlightColor;
+		private OutlineStyle _highlightDashStyle;
+
+		private Color BorderColor
+		{
+			get
+			{
+				if (this._config.PerClientActiveClientHighlightColor != null &&
+				    this._config.PerClientActiveClientHighlightColor.TryGetValue(this.Title, out Color color))
+				{
+					return color;
+				}
+
+				return this._config.ActiveClientHighlightColor;
+			}
+		}
+
 		private Lazy<Color> _preventPreviewColor;
 		private Lazy<bool> _preventPreviews;
 		private Lazy<string> _coreAffinity;
@@ -217,17 +233,6 @@ namespace EveOPreview.View
 
 		public void SetDefaultBorderColor()
 		{
-			this._myBorderColor = new Lazy<Color>(() =>
-			{
-				if (this._config.PerClientActiveClientHighlightColor.Any(x => x.Key == this.Title))
-				{
-					return this._config.PerClientActiveClientHighlightColor[Title];
-				}
-				else
-				{
-					return _config.ActiveClientHighlightColor;
-				}
-			});
 		}
 
 		// The fake preview: the client's (or the global) "do not display previews", or an entry's placeholder
@@ -261,7 +266,7 @@ namespace EveOPreview.View
 		{
 			this._preventPreviews = new Lazy<bool>(() =>
 			{
-				if (this._config.PerClientPreventPreviews.Any(x => x.Key == this.Title))
+				if (this._config.PerClientPreventPreviews != null && this._config.PerClientPreventPreviews.Any(x => x.Key == this.Title))
 				{
 					return this._config.PerClientPreventPreviews[Title];
 				}
@@ -273,7 +278,7 @@ namespace EveOPreview.View
 
 			this._preventPreviewColor = new Lazy<Color>(() =>
 			{
-				if (this._config.PerClientPreventPreviewColor.Any(x => x.Key == this.Title))
+				if (this._config.PerClientPreventPreviewColor != null && this._config.PerClientPreventPreviewColor.Any(x => x.Key == this.Title))
 				{
 					return this._config.PerClientPreventPreviewColor[Title];
 				}
@@ -282,6 +287,17 @@ namespace EveOPreview.View
 					return _config.PreventPreviewColor;
 				}
 			});
+
+			if (this.IsPreventPreviews())
+			{
+				this.DropThumbnail();
+			}
+
+			if (this._overlay != null)
+			{
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._isHighlightEnabled, this._highlightWidth, this._preventPreviewColor.Value);
+				this._isSizeChanged = true;
+			}
 		}
 		public new void Show()
 		{
@@ -423,23 +439,24 @@ namespace EveOPreview.View
 
 		public void SetHighlight(bool enabled, int width, OutlineStyle ds, bool forceSet = false)
 		{
-
-			if (this._isHighlightRequested == enabled && !forceSet )
+			Color color = this.BorderColor;
+			if (this._isHighlightRequested == enabled && this._highlightWidth == width && this._highlightColor == color && this._highlightDashStyle == ds && !forceSet)
 			{
 				return;
 			}
+
+			this._isHighlightRequested = enabled;
+			this._highlightWidth = width;
+			this._highlightColor = color;
+			this._highlightDashStyle = ds;
+
 			if (enabled)
 			{
-				this._isHighlightRequested = true;
-				this._highlightWidth = width;
-				//this.BackColor = _myBorderColor.Value;
-				this._overlay.SetBorder(true, _myBorderColor.Value, width, ds);
+				this._overlay.SetBorder(true, color, width, ds);
 			}
 			else
 			{
-				this._isHighlightRequested = false;
-				//this.BackColor = Color.Black;
-				this._overlay.SetBorder(false, _myBorderColor.Value, width, ds);
+				this._overlay.SetBorder(false, color, width, ds);
 			}
 
 			this._isSizeChanged = true;

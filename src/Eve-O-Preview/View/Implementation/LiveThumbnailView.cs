@@ -24,16 +24,22 @@ namespace EveOPreview.View
 
 		protected override void RefreshThumbnail(bool forceRefresh)
 		{
+			if (this.IsPreventPreviews())
+			{
+				this.DropThumbnail();
+				return;
+			}
+
 			// To prevent flickering the old broken thumbnail is removed AFTER the new shiny one is created
 			IDwmThumbnail obsoleteThumbnail = forceRefresh ? this._thumbnail : null;
 
-			if (  (this._thumbnail == null|| forceRefresh) && ! this.IsPreventPreviews() )
+			if (this._thumbnail == null || forceRefresh)
 			{
 				this.RegisterThumbnail();
 				obsoleteThumbnail?.Unregister();
 			}
 
-			if ( this._config.CoreAffinity )
+			if (this._config.CoreAffinity)
 			{
 
 			}
