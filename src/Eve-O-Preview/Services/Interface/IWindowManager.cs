@@ -44,6 +44,8 @@ namespace EveOPreview.Services
 		bool IsWindowMaximized(IntPtr handle);
 		bool IsWindowMinimized(IntPtr handle);
 		bool IsOnMonitorOf(IntPtr handle, Rectangle place);
+		Rectangle GetNearestWorkArea(Rectangle rect);
+		(Rectangle MonitorBounds, Rectangle WorkArea) GetNearestMonitor(Rectangle rect);
 		// The window is the active window of its own thread (GetGUIThreadInfo), foreground or not
 		bool IsActiveInOwnThread(IntPtr handle);
 		IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source);

@@ -25,6 +25,7 @@ using System.Windows.Forms;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.Services
 {
@@ -1153,9 +1154,10 @@ private async void UpdateThumbnailsList()
                 // from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail)
                 if ((other == null) || !other.Name.IsShared)
                 {
-                    view.ThumbnailLocation = this.IsManageableThumbnail(view)
+                    Point savedLocation = this.IsManageableThumbnail(view)
                                                 ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
                                                 : this._configuration.LoginThumbnailLocation;
+                    view.ThumbnailLocation = this.GetClampedThumbnailLocation(view, savedLocation, view.ThumbnailSize);
                 }
 
                 this._thumbnailViews.Add(view.Id, view);
@@ -1226,8 +1228,10 @@ private async void UpdateThumbnailsList()
                     if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
                     {
                         this.DisableViewEvents();
-                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                        view.ThumbnailLocation = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                        view.ThumbnailSize = size;
                         this.EnableViewEvents();
                     }
         }
@@ -1580,8 +1584,12 @@ private async void UpdateThumbnailsList()
                     // Do not even move thumbnails with default caption
                     if (this.IsManageableThumbnail(view))
                     {
-                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        this.DisableViewEvents();
+                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                        view.ThumbnailLocation = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                        view.ThumbnailSize = size;
+                        this.EnableViewEvents();
                     }
 
                     view.SetOpacity(this._configuration.ThumbnailOpacity);
@@ -4079,6 +4087,34 @@ private async void UpdateThumbnailsList()
 			this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, affinity);
 		}
 
+		private Point GetClampedThumbnailLocation(IThumbnailView view, Point savedLocation, Size size)
+		{
+			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(savedLocation, size));
+			return MonitorClamping.ClampPreview(new Rectangle(savedLocation, size), workArea);
+		}
+
+		private ClientLayout GetEffectiveClientLayout(string title)
+		{
+			ClientLayout layout = this._configuration.GetClientLayout(title);
+			if (layout == null)
+			{
+				return null;
+			}
+
+			var (monitorBounds, workArea) = this._windowManager.GetNearestMonitor(new Rectangle(layout.X, layout.Y, layout.Width, layout.Height));
+			Rectangle clamped = MonitorClamping.EnsureClientLayoutOnMonitor(
+				new Rectangle(layout.X, layout.Y, layout.Width, layout.Height),
+				monitorBounds,
+				workArea);
+
+			if (clamped.X == layout.X && clamped.Y == layout.Y && clamped.Width == layout.Width && clamped.Height == layout.Height)
+			{
+				return layout;
+			}
+
+			return new ClientLayout(clamped.X, clamped.Y, clamped.Width, clamped.Height, layout.IsMaximized);
+		}
+
 		private void ApplyClientLayout(IThumbnailView view)
 		{
 			IntPtr clientHandle = view.Id;
@@ -4102,7 +4138,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            ClientLayout clientLayout = this._configuration.GetClientLayout(clientTitle);
+            ClientLayout clientLayout = this.GetEffectiveClientLayout(clientTitle);
 
             if (clientLayout == null)
             {
@@ -4170,7 +4206,7 @@ private async void UpdateThumbnailsList()
 				return;
 			}
 
-			ClientLayout clientLayout = this._configuration.GetClientLayout(view.Title);
+			ClientLayout clientLayout = this.GetEffectiveClientLayout(view.Title);
 			if (clientLayout == null)
 			{
 				return;
@@ -4268,7 +4304,7 @@ private async void UpdateThumbnailsList()
                 //   placement posted to it could be carried out after the player has moved on)
                 if (this._layoutsPending.Contains(view.Title))
                 {
-                    ClientLayout pending = this._configuration.GetClientLayout(view.Title);
+                    ClientLayout pending = this.GetEffectiveClientLayout(view.Title);
                     bool minimized = this._windowManager.IsWindowMinimized(view.Id);
                     bool inFront = view.Id == this._activeClient.Handle;
                     bool showHere = inFront && (view.Id == this._layoutShowTarget);

@@ -1,6 +1,7 @@
 using EveOPreview.Configuration;
 using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using System;
@@ -453,54 +454,23 @@ namespace EveOPreview.View
 
 		public void ZoomIn(ViewZoomAnchor anchor, int zoomFactor)
 		{
-			int oldWidth = this._baseZoomSize.Width;
-			int oldHeight = this._baseZoomSize.Height;
+			Rectangle workArea = this.WindowManager != null
+				? this.WindowManager.GetNearestWorkArea(new Rectangle(this.Location, this.Size))
+				: Screen.FromControl(this).WorkingArea;
 
-			int locationX = this.Location.X;
-			int locationY = this.Location.Y;
-
-			int clientSizeWidth = this.ClientSize.Width;
-			int clientSizeHeight = this.ClientSize.Height;
-			int newWidth = (zoomFactor * clientSizeWidth) + (this.Size.Width - clientSizeWidth);
-			int newHeight = (zoomFactor * clientSizeHeight) + (this.Size.Height - clientSizeHeight);
+			var (newLocation, newSize, _) = MonitorClamping.CalculateZoomedPreview(
+				new Rectangle(this.Location, this.Size),
+				this.ClientSize,
+				anchor,
+				zoomFactor,
+				workArea);
 
 			// First change size, THEN move the window
 			// Otherwise there is a chance to fail in a loop
 			// Zoom required -> Moved the windows 1st -> Focus is lost -> Window is moved back -> Focus is back on -> Zoom required -> ...
 			this.MaximumSize = new Size(0, 0);
-			this.Size = new Size(newWidth, newHeight);
-
-			switch (anchor)
-			{
-				case ViewZoomAnchor.NW:
-					break;
-				case ViewZoomAnchor.N:
-					this.Location = new Point(locationX - newWidth / 2 + oldWidth / 2, locationY);
-					break;
-				case ViewZoomAnchor.NE:
-					this.Location = new Point(locationX - newWidth + oldWidth, locationY);
-					break;
-
-				case ViewZoomAnchor.W:
-					this.Location = new Point(locationX, locationY - newHeight / 2 + oldHeight / 2);
-					break;
-				case ViewZoomAnchor.C:
-					this.Location = new Point(locationX - newWidth / 2 + oldWidth / 2, locationY - newHeight / 2 + oldHeight / 2);
-					break;
-				case ViewZoomAnchor.E:
-					this.Location = new Point(locationX - newWidth + oldWidth, locationY - newHeight / 2 + oldHeight / 2);
-					break;
-
-				case ViewZoomAnchor.SW:
-					this.Location = new Point(locationX, locationY - newHeight + this._baseZoomSize.Height);
-					break;
-				case ViewZoomAnchor.S:
-					this.Location = new Point(locationX - newWidth / 2 + oldWidth / 2, locationY - newHeight + oldHeight);
-					break;
-				case ViewZoomAnchor.SE:
-					this.Location = new Point(locationX - newWidth + oldWidth, locationY - newHeight + oldHeight);
-					break;
-			}
+			this.Size = newSize;
+			this.Location = newLocation;
 		}
 
 		public void ZoomOut()
