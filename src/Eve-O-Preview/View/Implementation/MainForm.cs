@@ -1616,6 +1616,7 @@ namespace EveOPreview.View
             {
                 Text = label ?? this.LabelOf(title),
                 AutoEllipsis = true,
+                UseMnemonic = false,
                 Location = new Point(3, 6),
                 Size = new Size(170, 20)
             };
