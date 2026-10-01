@@ -512,6 +512,22 @@ You can build using :
 * dotnet build src\\Eve-O-Preview\\Eve-O-Preview.csproj --configuration Release -p:EVEOTARGET="Linux" -p:AssemblyVersion="8.0.2.0"
 * dotnet build src\\Eve-O-Preview\\Eve-O-Preview.csproj --configuration Release   -p:EVEOTARGET="Windows" -p:AssemblyVersion="8.0.2.0"
 
+## Diagnostic logs
+
+EVE-O Preview writes five CSV diagnostic logs in its folder (next to the executable):
+
+* **EVE-O-Preview-cycle.csv**: Records cycle key presses, thumbnail clicks, and per-client switch hotkeys. Written only when **CycleWaitForMouseRelease** is enabled.
+* **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
+* **EVE-O-Preview-priority.csv**: Records process CPU and GPU priority boosts and resets (**PriorityBoostEnabled**).
+* **EVE-O-Preview-animation.csv**: Records per-window DWM animation disables and restores (**WindowsAnimationStyle**).
+* **EVE-O-Preview-prewarm.csv**: Records background client unminimizes, pre-stacking steps, and predictions (**UnminimizeNextInCycle**).
+
+At startup, any log file exceeding 10 MB is moved aside to `<name>.old.csv`. A log file with different columns (e.g. from an older version) is moved aside as `<name>.before-<timestamp>.csv`.
+
+### Reporting a Problem
+
+When reporting an issue, attach the relevant `.csv` log files and your active profile (`Profiles\<ProfileName>.json`). Note that window titles in the logs contain character names; you may blank them out before sharing if you prefer.
+
 <div style="page-break-after: always;"></div>
 
 ## Credits
