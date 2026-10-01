@@ -1,0 +1,82 @@
+﻿using System;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Threading;
+using EveOPreview.NamedPipe;
+using EveOPreview.UI.Hotkeys;
+
+namespace EveOPreview.Services.Implementation
+{
+	sealed class WindowsPlatform : IPlatform, IClock
+	{
+		private sealed class WindowsUiTimer : IUiTimer
+		{
+			private readonly DispatcherTimer _timer = new DispatcherTimer();
+
+			public TimeSpan Interval
+			{
+				get => this._timer.Interval;
+				set => this._timer.Interval = value;
+			}
+
+			public bool IsEnabled
+			{
+				get => this._timer.IsEnabled;
+				set => this._timer.IsEnabled = value;
+			}
+
+			public void Start() => this._timer.Start();
+
+			public void Stop() => this._timer.Stop();
+
+			public event EventHandler Tick
+			{
+				add => this._timer.Tick += value;
+				remove => this._timer.Tick -= value;
+			}
+		}
+
+		private static readonly Stopwatch _stopwatch = Stopwatch.StartNew();
+		private readonly Dispatcher _dispatcher;
+		private readonly MouseReleaseGate _mouseReleaseGate;
+		private readonly PriorityBooster _priorityBooster;
+		private PipeServer _pipeServer;
+
+		public WindowsPlatform()
+		{
+			this._dispatcher = Dispatcher.CurrentDispatcher;
+			this._mouseReleaseGate = new MouseReleaseGate(this, pollThread: true);
+			this._priorityBooster = new PriorityBooster();
+		}
+
+		public IClock Clock => this;
+
+		public IUiTimer CreateTimer() => new WindowsUiTimer();
+
+		public Task Run(Action work) => Task.Run(work);
+
+		public void Post(Action action) => this._dispatcher.BeginInvoke(action);
+
+		public MouseReleaseGate MouseReleaseGate => this._mouseReleaseGate;
+
+		public IPriorityBooster PriorityBooster => this._priorityBooster;
+
+		public void StartPipe(EventHandler<PipeEnvelope> received)
+		{
+			this._pipeServer = new PipeServer();
+			this._pipeServer.MessageReceived += received;
+			this._pipeServer.Start();
+		}
+
+		public DateTime UtcNow => DateTime.UtcNow;
+
+		public DateTime Now => DateTime.Now;
+
+		public long Milliseconds => _stopwatch.ElapsedMilliseconds;
+
+		public Task Delay(int ms) => Task.Delay(ms);
+
+		public void Sleep(int ms) => Thread.Sleep(ms);
+	}
+}

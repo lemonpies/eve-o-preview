@@ -6,7 +6,7 @@ namespace EveOPreview.Services.Interop
 	// A window's AppUserModelID (an installed web app's window has its own, while it runs as the browser's process), for
 	// the Other programs tab's "app window" match. Read from the window's shell property store: window metadata, no process
 	// handle. Only ever asked for another program's window, never an EVE client's (see ThumbnailManager, ProcessMonitor).
-	static class Shell32NativeMethods
+	static partial class Shell32NativeMethods
 	{
 		[ComImport]
 		[Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
@@ -50,11 +50,6 @@ namespace EveOPreview.Services.Interop
 
 		private static readonly Guid PropertyStoreId = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
 
-		[DllImport("shell32.dll")]
-		private static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore propertyStore);
-
-		[DllImport("ole32.dll")]
-		private static extern int PropVariantClear(ref PropVariant value);
 
 		// The window's AppUserModelID, or null (none set, or not readable here, e.g. under Wine). Only while the window
 		// still belongs to processId, the other program's process it was found in: a handle Windows has given to a new

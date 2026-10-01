@@ -46,7 +46,7 @@ namespace EveOPreview.Services
         private readonly IProcessMonitor _processMonitor;
         private readonly IWindowManager _windowManager;
         private readonly IThumbnailConfiguration _configuration;
-        private readonly DispatcherTimer _thumbnailUpdateTimer;
+        private readonly IUiTimer _thumbnailUpdateTimer;
         private readonly IThumbnailViewFactory _thumbnailViewFactory;
         private readonly Dictionary<IntPtr, IThumbnailView> _thumbnailViews;
 
@@ -81,14 +81,14 @@ namespace EveOPreview.Services
         private List<HotkeyHandler> _cycleClientHotkeyHandlers = new List<HotkeyHandler>();
 
         // Cycle key waits for the user's own mouse release (see MouseReleaseGate)
-        private readonly MouseReleaseGate _mouseReleaseGate = new MouseReleaseGate();
+        private readonly MouseReleaseGate _mouseReleaseGate;
         private bool _isWaitingForMouseRelease;
         private (DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) _waitPress;
         private int _waitPresses;
         private bool _waitCancelled;
 
         // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
-        private readonly PriorityBooster _priorityBooster = new PriorityBooster();
+        private readonly IPriorityBooster _priorityBooster;
         // Per-window "no minimize / restore animation" on the clients for NoAnimationEve
         private readonly ClientTransitions _clientTransitions = new ClientTransitions();
         // Every registered cycle key (a group's forward or backward hotkeys, by the group's client order) and when each
@@ -106,7 +106,7 @@ namespace EveOPreview.Services
         // Client stack kept in cycle order (see KeepStackOrder)
         private const int STACK_TIMER_MS = 25;
         private const int STACK_REPEAT_MS = 250;
-        private readonly DispatcherTimer _stackTimer;
+        private readonly IUiTimer _stackTimer;
         // At most this many clients are prepared under the window on top of a stack (see KeepStackOrder): room for a
         // group's forward and backward client and two fleet commanders' clients
         private const int STACK_MAX_DEPTH = 4;
@@ -202,22 +202,21 @@ namespace EveOPreview.Services
         // After a hit, the next prewarm on a one-shot timer of its own, on the UI thread like the stack timer (see
         // PrewarmAfterHit)
         private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
-        private readonly DispatcherTimer _prewarmAfterHitTimer;
+        private readonly IUiTimer _prewarmAfterHitTimer;
         // Bounded 25 ms re-check of prewarm restores in flight (see PrewarmRestoreTimerTick)
         private const int PREWARM_RESTORE_POLL_MS = 25;
-        private readonly DispatcherTimer _prewarmRestoreTimer;
+        private readonly IUiTimer _prewarmRestoreTimer;
         // With more than one client ahead: one restore of the prewarm in flight at a time (see PrewarmStagger)
         private readonly PrewarmStagger _prewarmStagger = new PrewarmStagger();
         private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
 
         // Hot-reload support (issue #94)
         private readonly IConfigurationStorage _configurationStorage;
-        private readonly Dispatcher _dispatcher;
-
-		private readonly PipeServer _pipeServer;
+        private readonly IPlatform _platform;
+        private readonly IClock _clock;
 		#endregion
 
-		public ThumbnailManager(IMediator mediator, IThumbnailConfiguration configuration, IProcessMonitor processMonitor, IWindowManager windowManager, IThumbnailViewFactory factory, IConfigurationStorage configurationStorage)
+		public ThumbnailManager(IMediator mediator, IThumbnailConfiguration configuration, IProcessMonitor processMonitor, IWindowManager windowManager, IThumbnailViewFactory factory, IConfigurationStorage configurationStorage, IPlatform platform)
         {
             this._mediator = mediator;
             this._processMonitor = processMonitor;
@@ -228,7 +227,10 @@ namespace EveOPreview.Services
             // Hot-reload support (issue #94): capture the UI dispatcher now (ctor runs on the UI
             // thread) and react to external config edits by re-applying hotkeys.
             this._configurationStorage = configurationStorage;
-            this._dispatcher = Dispatcher.CurrentDispatcher;
+            this._platform = platform;
+            this._clock = platform.Clock;
+            this._mouseReleaseGate = platform.MouseReleaseGate;
+            this._priorityBooster = platform.PriorityBooster;
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
@@ -255,12 +257,12 @@ namespace EveOPreview.Services
 
             this._thumbnailViews = new Dictionary<IntPtr, IThumbnailView>();
 
-            //  DispatcherTimer setup
-            this._thumbnailUpdateTimer = new DispatcherTimer();
+            //  UI timer setup
+            this._thumbnailUpdateTimer = this._platform.CreateTimer();
             this._thumbnailUpdateTimer.Tick += ThumbnailUpdateTimerTick;
             this._thumbnailUpdateTimer.Interval = new TimeSpan(0, 0, 0, 0, configuration.ThumbnailRefreshPeriod);
 
-            this._stackTimer = new DispatcherTimer();
+            this._stackTimer = this._platform.CreateTimer();
             this._stackTimer.Tick += (sender, e) =>
             {
                 this.KeepStackOrder();
@@ -268,17 +270,17 @@ namespace EveOPreview.Services
             };
             this._stackTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.STACK_TIMER_MS);
 
-            this._prewarmAfterHitTimer = new DispatcherTimer();
+            this._prewarmAfterHitTimer = this._platform.CreateTimer();
             this._prewarmAfterHitTimer.Tick += (sender, e) => this.PrewarmAfterHitTick();
 
-            this._prewarmRestoreTimer = new DispatcherTimer();
+            this._prewarmRestoreTimer = this._platform.CreateTimer();
             this._prewarmRestoreTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.PREWARM_RESTORE_POLL_MS);
             this._prewarmRestoreTimer.Tick += (sender, e) => this.PrewarmRestoreTimerTick();
 
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
-			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title);
+			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
 			this.ConfigureHotkeyHold();
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
@@ -287,9 +289,7 @@ namespace EveOPreview.Services
 			this.RegisterToggleHotkeysHotkey();
 
 			this.RegisterConfiguredCycleHotkeys();
-			this._pipeServer = new PipeServer();
-            this._pipeServer.MessageReceived += this.PipeMessageReceived;
-			this._pipeServer.Start();
+			this._platform.StartPipe(this.PipeMessageReceived);
 		}
 
         private void PipeMessageReceived(object sender, PipeEnvelope e)
@@ -328,7 +328,7 @@ namespace EveOPreview.Services
 			this.GetActiveClient()?.ClearBorder();
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
-			this.NotePrewarmActivation(newClient.Key, DateTime.UtcNow);
+			this.NotePrewarmActivation(newClient.Key, this._clock.UtcNow);
 			this.NotePrewarmSwitchStart(newClient.Key, "key");
 
 #if !LINUX
@@ -498,7 +498,7 @@ namespace EveOPreview.Services
 						this._windowManager.ShowWindowNoActivate(view.Id);
 					}
 				}
-				//Thread.Sleep(35);
+				//this._clock.Sleep(35);
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
@@ -638,7 +638,7 @@ namespace EveOPreview.Services
                 else
                 {
                     string keyName = this._configuration?.KeyToString(hotkey) ?? hotkey.ToString();
-                    CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register cycle hotkey {keyName} for group {groupName}"));
+                    CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register cycle hotkey {keyName} for group {groupName}"));
                     newHandler.Dispose();
                 }
             }
@@ -661,7 +661,7 @@ namespace EveOPreview.Services
                 return;
             }
 
-            var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
+            var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
             if (this._isWaitingForMouseRelease)
             {
                 this._waitPresses++;
@@ -681,7 +681,7 @@ namespace EveOPreview.Services
                     return;
                 }
 
-                DateTime switchTime = DateTime.Now;
+                DateTime switchTime = this._clock.Now;
 
                 this._windowManager.LastForegroundRefused = false;
                 this._lastStackMove = "";
@@ -695,7 +695,7 @@ namespace EveOPreview.Services
             }
             catch (Exception ex)
             {
-                CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+                CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
             }
             finally
             {
@@ -712,7 +712,7 @@ namespace EveOPreview.Services
             }
 
             this._waitCancelled = true;
-            ThumbnailManager.WriteCycleLog(this._waitPress, DateTime.Now, "", this._waitPresses, this._activeClient.Title, pickedClient, "", "", "cancelled");
+            ThumbnailManager.WriteCycleLog(this._waitPress, this._clock.Now, "", this._waitPresses, this._activeClient.Title, pickedClient, "", "", "cancelled");
         }
 
         // One line per cycle press. outcome: switched; dropped (a press was already waiting); cancelled (switch_time is
@@ -824,7 +824,7 @@ namespace EveOPreview.Services
 		// reload; the hotkeys are registered anew after it.
 		private void OnConfigurationReloaded()
         {
-            this._dispatcher.BeginInvoke(new Action(() =>
+            this._platform.Post(new Action(() =>
             {
                 this.CancelPrewarmAfterHit();
                 this.RefreshOtherPrograms();
@@ -924,7 +924,7 @@ namespace EveOPreview.Services
 			// Nor while no window is in front: the last switch's foreground is still on its way (a busy client takes its
 			// activation late), and a client minimized now can be activated by Windows for a moment as it goes (r028: the
 			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round
-			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, DateTime.UtcNow))
+			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow))
 				|| (foregroundWindowHandle == IntPtr.Zero);
 			if (this._prewarmLazyMinimizeDeferred)
 			{
@@ -954,13 +954,13 @@ namespace EveOPreview.Services
         // back to it queues a restore behind it (see LateMinimizes)
         private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via)
         {
-            DateTime start = DateTime.UtcNow;
+            DateTime start = this._clock.UtcNow;
             if (this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation))
             {
                 return true;
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             this._lateMinimizes.Sent(handle, now);
             this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
                 "via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds);
@@ -973,7 +973,7 @@ namespace EveOPreview.Services
         // for a minimize of the prewarm not seen carried out). Minimized already, the activation's own restore covers it
         private void RestoreBehindLateMinimize(IntPtr handle, string via)
         {
-            if ((this._lateMinimizes.Count == 0) || !this._lateMinimizes.TakePending(handle, DateTime.UtcNow) || this._windowManager.IsWindowMinimized(handle))
+            if ((this._lateMinimizes.Count == 0) || !this._lateMinimizes.TakePending(handle, this._clock.UtcNow) || this._windowManager.IsWindowMinimized(handle))
             {
                 return;
             }
@@ -1649,7 +1649,7 @@ private async void UpdateThumbnailsList()
             IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
             bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
             string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
-                this.PrewarmSwitchPending(DateTime.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
+                this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
             if (rejected != null)
             {
                 return;
@@ -1778,14 +1778,14 @@ private async void UpdateThumbnailsList()
                     // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
                     // since), and this switch supersedes it: minimized once seen up and not in the foreground (see
                     // PrewarmStealGuard)
-                    this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, DateTime.UtcNow);
+                    this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
                 }
                 else if (_configuration.UseLazyMinimize)
                 {
                     view?.SetToMinimize(true);
                 } else
                 {
-					System.Threading.Thread.Sleep(20);
+					this._clock.Sleep(20);
 					this.MinimizeWaiting(this._activeClient.Handle, false, "switch");
 				}
 			}
@@ -1888,7 +1888,7 @@ private async void UpdateThumbnailsList()
 
                 // The move is carried out by the client's own thread; don't queue repeats while that client is busy
                 if (this._stackLastPrestack.TryGetValue(next.Id, out var last) && (last.Under == under)
-                    && ((DateTime.UtcNow - last.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
+                    && ((this._clock.UtcNow - last.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
                 {
                     continue;
                 }
@@ -1898,7 +1898,7 @@ private async void UpdateThumbnailsList()
                 {
                     this._stackLastPrestack.Clear();
                 }
-                this._stackLastPrestack[next.Id] = (under, DateTime.UtcNow);
+                this._stackLastPrestack[next.Id] = (under, this._clock.UtcNow);
             }
 #endif
         }
@@ -1966,7 +1966,7 @@ private async void UpdateThumbnailsList()
             this.ObservePrewarmReminimizes();
             if (this._lateMinimizes.Count > 0)
             {
-                this._lateMinimizes.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), DateTime.UtcNow);
+                this._lateMinimizes.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), this._clock.UtcNow);
             }
 
             if (!this.PrewarmEnabled)
@@ -1992,7 +1992,7 @@ private async void UpdateThumbnailsList()
             // Every tick: the foreground handover of the last switch, the restore in flight (more than one client ahead
             // only), and a client restored ahead that took the foreground without a switch (handled here, then nothing
             // else this tick)
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
             IntPtr active = this._activeClient.Handle;
             this._prewarmFrontHandover.Seen(foreground);
@@ -2209,7 +2209,7 @@ private async void UpdateThumbnailsList()
         private void StartPrewarmAfterHitTimer()
         {
             this._prewarmAfterHitTimer.Stop();
-            int waitMs = this._prewarmAfterHit.WaitMs(DateTime.UtcNow);
+            int waitMs = this._prewarmAfterHit.WaitMs(this._clock.UtcNow);
             if (waitMs > 0)
             {
                 this._prewarmAfterHitTimer.Interval = TimeSpan.FromMilliseconds(waitMs);
@@ -2233,14 +2233,14 @@ private async void UpdateThumbnailsList()
         private void PrewarmAfterHitTick()
         {
             this._prewarmAfterHitTimer.Stop();
-            switch (this._prewarmAfterHit.Fire(DateTime.UtcNow))
+            switch (this._prewarmAfterHit.Fire(this._clock.UtcNow))
             {
                 case PrewarmAfterHit.Tick.Early:
                     // The system timer fired before the due time: never earlier than that
                     this.StartPrewarmAfterHitTimer();
                     break;
                 case PrewarmAfterHit.Tick.Due:
-                    if (this.UpdatePrewarm(true) && this._prewarmAfterHit.NotSettled(DateTime.UtcNow).HasValue)
+                    if (this.UpdatePrewarm(true) && this._prewarmAfterHit.NotSettled(this._clock.UtcNow).HasValue)
                     {
                         this.StartPrewarmAfterHitTimer();
                     }
@@ -2305,7 +2305,7 @@ private async void UpdateThumbnailsList()
         // than when the next regular check runs. Bounded by RESTORE_BOUND_MS or when the episode ends.
         private void PrewarmRestoreTimerTick()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             bool pending = false;
 
             foreach (PrewarmEpisode episode in this._prewarm.All)
@@ -2532,7 +2532,7 @@ private async void UpdateThumbnailsList()
         // forgotten, when minimize inactive clients went off)
         private void DropPrewarm(string reason, bool reminimize)
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             foreach (PrewarmEpisode episode in this._prewarm.All)
             {
                 if (reminimize)
@@ -2568,7 +2568,7 @@ private async void UpdateThumbnailsList()
             IntPtr left = this._activeClient.Handle;
             if ((left == IntPtr.Zero) || (left == newClient.Handle) || !this._thumbnailViews.TryGetValue(left, out IThumbnailView view)
                 || this._hotkeyHold.IsToggledOff || this._prewarmRefreshRunning || this._windowManager.IsWindowMinimized(left)
-                || this._prewarmReminimizes.IsPending(left, DateTime.UtcNow) || this._otherProgramWindows.Contains(left))
+                || this._prewarmReminimizes.IsPending(left, this._clock.UtcNow) || this._otherProgramWindows.Contains(left))
             {
                 return false;
             }
@@ -2607,7 +2607,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            this._prewarmSwitchStart = (handle, this._windowManager.IsWindowMinimized(handle), via, DateTime.UtcNow);
+            this._prewarmSwitchStart = (handle, this._windowManager.IsWindowMinimized(handle), via, this._clock.UtcNow);
         }
 
         // The client of a switch EVE-O started (NotePrewarmSwitchStart) whose SwitchActiveClient hasn't run yet: the
@@ -2633,7 +2633,7 @@ private async void UpdateThumbnailsList()
                 return (false, "", false);
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             if ((start.Handle == handle) && ((now - start.At).TotalMilliseconds < ThumbnailManager.PREWARM_SWITCH_START_MS))
             {
                 return (start.WasMinimized, start.Via, false);
@@ -2648,7 +2648,7 @@ private async void UpdateThumbnailsList()
         // A minimize the prewarm posted to this client, not seen carried out yet
         private bool IsPrewarmReminimizePending(IntPtr handle)
         {
-            return (this._prewarmReminimizes.Count > 0) && this._prewarmReminimizes.IsPending(handle, DateTime.UtcNow);
+            return (this._prewarmReminimizes.Count > 0) && this._prewarmReminimizes.IsPending(handle, this._clock.UtcNow);
         }
 
         // A switch to a client with a minimize from the prewarm not seen carried out. A restore an ActivateWindow of this
@@ -2675,7 +2675,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            this._prewarmReminimizes.Observe(handle => !this._thumbnailViews.ContainsKey(handle), handle => this._windowManager.IsWindowMinimized(handle), DateTime.UtcNow);
+            this._prewarmReminimizes.Observe(handle => !this._thumbnailViews.ContainsKey(handle), handle => this._windowManager.IsWindowMinimized(handle), this._clock.UtcNow);
         }
 
         // The client in front minimized and restored again without a switch: the next prewarm waits for its first frame
@@ -2689,7 +2689,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            DateTime notBefore = PrewarmTiming.EarliestPrewarm(DateTime.UtcNow, true);
+            DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true);
             if (notBefore > this._prewarmNotBefore)
             {
                 this._prewarmNotBefore = notBefore;
@@ -2706,7 +2706,7 @@ private async void UpdateThumbnailsList()
         // first frame and PREWARM_SETTLE_MS
         private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             this._prewarmFrontMinimize.Switched();
             this._prewarmFrontRestore.Switched();
             this._prewarmFrontHandover.Switched();
@@ -2780,7 +2780,7 @@ private async void UpdateThumbnailsList()
 
             // A transitions hold waiting for a restore now waits for the minimize (after the restore, if that is still to
             // come)
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             foreach (IntPtr handle in this._prewarmTransitionHolds.Keys.ToList())
             {
                 this._prewarmTransitionHolds[handle] = PrewarmTransitionHold.Next(this._prewarmTransitionHolds[handle], true, this._windowManager.IsWindowMinimized(handle), now);
@@ -2797,7 +2797,7 @@ private async void UpdateThumbnailsList()
         // behind it covers that; the prewarm's episodes end here
         private void PrewarmAfterMinimizeAll()
         {
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             // Until the next switch, the foreground on one of the prewarm's clients is not a switch (see PrewarmStealGuard)
             if (this.PrewarmActive)
             {
@@ -2822,7 +2822,7 @@ private async void UpdateThumbnailsList()
                 return new List<IntPtr>();
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             bool hadEpisodes = !this._prewarm.IsEmpty;
             foreach (PrewarmEpisode episode in this._prewarm.All)
             {
@@ -2844,10 +2844,10 @@ private async void UpdateThumbnailsList()
         // doesn't activate
         private async Task WaitUntilMinimized(List<IntPtr> handles)
         {
-            DateTime until = DateTime.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_FRONT_MINIMIZE_WAIT_MS);
-            while (handles.Any(h => this._thumbnailViews.ContainsKey(h) && !this._windowManager.IsWindowMinimized(h)) && (DateTime.UtcNow < until))
+            DateTime until = this._clock.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_FRONT_MINIMIZE_WAIT_MS);
+            while (handles.Any(h => this._thumbnailViews.ContainsKey(h) && !this._windowManager.IsWindowMinimized(h)) && (this._clock.UtcNow < until))
             {
-                await Task.Delay(ThumbnailManager.PREWARM_FRONT_MINIMIZE_POLL_MS);
+                await this._clock.Delay(ThumbnailManager.PREWARM_FRONT_MINIMIZE_POLL_MS);
             }
         }
 
@@ -2866,7 +2866,7 @@ private async void UpdateThumbnailsList()
                 return clients;
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             foreach (PrewarmEpisode episode in this._prewarm.All)
             {
                 if ((episode.How == "restored") && !episode.SeenRestored && this._thumbnailViews.ContainsKey(episode.Handle)
@@ -2908,10 +2908,10 @@ private async void UpdateThumbnailsList()
             this.PrewarmAfterMinimizeAll();
 
             var press = this._prewarmFrontMinimize.Note(false);
-            DateTime pressAt = DateTime.UtcNow;
+            DateTime pressAt = this._clock.UtcNow;
             var wait = new PrewarmMinimizeAllWait(restoresToCome, pressAt);
             await this.WaitUntilRestoredAndMinimized(wait);
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             int waitedMs = (int)(now - pressAt).TotalMilliseconds;
 
             string undone = this._prewarmFrontMinimize.Undone(press, false);
@@ -2974,10 +2974,10 @@ private async void UpdateThumbnailsList()
                 return true;
             }
 
-            DateTime from = DateTime.UtcNow;
+            DateTime from = this._clock.UtcNow;
             var wait = new PrewarmMinimizeAllWait(up, pressAt);
             await this.WaitUntilRestoredAndMinimized(wait);
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             string undone = this._prewarmFrontMinimize.Undone(press, false);
             if (undone != null)
             {
@@ -3003,9 +3003,9 @@ private async void UpdateThumbnailsList()
         // Looks at the clients every PrewarmMinimizeAllWait.POLL_MS until the wait is over (see PrewarmMinimizeAllWait)
         private async Task WaitUntilRestoredAndMinimized(PrewarmMinimizeAllWait wait)
         {
-            while (wait.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), DateTime.UtcNow))
+            while (wait.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), this._clock.UtcNow))
             {
-                await Task.Delay(PrewarmMinimizeAllWait.POLL_MS);
+                await this._clock.Delay(PrewarmMinimizeAllWait.POLL_MS);
             }
         }
 
@@ -3036,7 +3036,7 @@ private async void UpdateThumbnailsList()
                 return false;
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             var input = this._mouseReleaseGate.ActivationInput;
             PrewarmStealGuard.Judgement judgement = this._prewarmSteal.Judge(foreground, this._activeClient.Handle, input.LastDown, now, input.LastPress, this.PrewarmSwitchPending(now));
             switch (judgement.Verdict)
@@ -3068,7 +3068,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
             this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
             this.MinimizeSupersededUp(foreground, now);
@@ -3181,7 +3181,7 @@ private async void UpdateThumbnailsList()
                 return "none";
             }
             IntPtr top = this._windowManager.GetFirstVisibleWindowBelow(stolen);
-            if ((top == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(top) || this.IsKeptByPrewarm(top) || this._prewarmReminimizes.IsPending(top, DateTime.UtcNow))
+            if ((top == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(top) || this.IsKeptByPrewarm(top) || this._prewarmReminimizes.IsPending(top, this._clock.UtcNow))
             {
                 return "none";
             }
@@ -3193,7 +3193,7 @@ private async void UpdateThumbnailsList()
         // front left up (not minimized)
         private void AcceptPrewarmSteal(IntPtr stolen, string title)
         {
-            this._prewarmSwitchStart = (stolen, true, "stolen", DateTime.UtcNow);
+            this._prewarmSwitchStart = (stolen, true, "stolen", this._clock.UtcNow);
             this.SwitchActiveClient(stolen, title, false, true);
         }
 
@@ -3217,7 +3217,7 @@ private async void UpdateThumbnailsList()
             }
 
             this._prewarmRefreshRunning = false;
-            DateTime notBefore = DateTime.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_SETTLE_MS);
+            DateTime notBefore = this._clock.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_SETTLE_MS);
             if (notBefore > this._prewarmNotBefore)
             {
                 this._prewarmNotBefore = notBefore;
@@ -3248,7 +3248,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             foreach (var entry in this._prewarmTransitionHolds.ToList())
             {
                 PrewarmTransitionHold hold = entry.Value;
@@ -3270,7 +3270,7 @@ private async void UpdateThumbnailsList()
         private void WritePrewarmLog(string client, string action, string reason, string detail)
         {
             int restored = this._prewarm.Restored;
-            PrewarmLog.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), CsvLog.Quote(client), action, reason,
+            PrewarmLog.Value.Write(string.Join(",", this._clock.Now.ToString("HH:mm:ss.fff"), CsvLog.Quote(client), action, reason,
                 CsvLog.Quote("prewarm_restored=" + restored + ((detail.Length > 0) ? " " + detail : ""))));
         }
 
@@ -3591,7 +3591,7 @@ private async void UpdateThumbnailsList()
 			this.FollowForegroundAtKey("thumbnail");
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
-			this.NotePrewarmActivation(view.Id, DateTime.UtcNow);
+			this.NotePrewarmActivation(view.Id, this._clock.UtcNow);
 			int activation = this._prewarmSteal.Activations;
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
@@ -3604,7 +3604,7 @@ private async void UpdateThumbnailsList()
 				this._clientPickLastUse[view.Title] = ++this._keyUses;
 				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
-				var press = (KeyTime: DateTime.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
+				var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
 				string from = this._activeClient.Title;
 				this._lastStackMove = "";
 				uncovered = this.UncoverAtKey(view.Id);
@@ -3615,7 +3615,7 @@ private async void UpdateThumbnailsList()
 			// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
 			bool restorePosted = false;
 			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
-			Task.Run(() =>
+			this._platform.Run(() =>
 				{
 #if LINUX
 					this._windowManager.ActivateWindow(view.Id, view.WindowTitle, true);
@@ -3679,7 +3679,7 @@ private async void UpdateThumbnailsList()
                 && !this.IsOtherProgramWindow(view);
             if (minimize)
             {
-                this._prewarmSteal.MinimizeWhenUp(view.Id, DateTime.UtcNow);
+                this._prewarmSteal.MinimizeWhenUp(view.Id, this._clock.UtcNow);
             }
             this.WritePrewarmLog(view.Title, "skip", "superseded switch", "restore_posted=" + (restorePosted ? "1" : "0") + " minimize=" + (minimize ? "1" : "0") + " front=" + this._activeClient.Title);
             this.RefreshThumbnails();
@@ -3717,7 +3717,7 @@ private async void UpdateThumbnailsList()
                     // Undone meanwhile (a switch, or an activation such as a plain click on the same thumbnail): not
                     // minimized, as the later action would have won when the minimize came at the click
                     var click = this._prewarmFrontMinimize.Note(this._windowManager.GetForegroundWindowHandle() == view.Id);
-                    DateTime clickAt = DateTime.UtcNow;
+                    DateTime clickAt = this._clock.UtcNow;
                     await this.WaitUntilMinimized(reminimized);
                     if (!this._thumbnailViews.ContainsKey(view.Id))
                     {
@@ -3727,7 +3727,7 @@ private async void UpdateThumbnailsList()
                     string undone = this._prewarmFrontMinimize.Undone(click, this._windowManager.GetForegroundWindowHandle() == view.Id);
                     if (undone != null)
                     {
-                        this.WritePrewarmLog(view.Title, "skip", "front minimize undone", "by=" + undone + " waited_ms=" + (int)(DateTime.UtcNow - clickAt).TotalMilliseconds);
+                        this.WritePrewarmLog(view.Title, "skip", "front minimize undone", "by=" + undone + " waited_ms=" + (int)(this._clock.UtcNow - clickAt).TotalMilliseconds);
                         return;
                     }
                 }
@@ -3749,7 +3749,7 @@ private async void UpdateThumbnailsList()
                     }
                     else if (frontHadForeground)
                     {
-                        this._prewarmFrontHandover.Minimized(view.Id, next.Target, DateTime.UtcNow, next.Rejected, atClick.SawNone);
+                        this._prewarmFrontHandover.Minimized(view.Id, next.Target, this._clock.UtcNow, next.Rejected, atClick.SawNone);
                     }
                     else
                     {
@@ -3777,7 +3777,7 @@ private async void UpdateThumbnailsList()
             }
 
             string rejected = PrewarmFrontHandover.TargetRejected(this._configuration.MinimizeInactiveClients, this._configuration.IsPriorityClient(view.Title),
-                this.IsKeptByPrewarm(below), this._prewarmReminimizes.IsPending(below, DateTime.UtcNow), view.IsMinimizeIfRequired());
+                this.IsKeptByPrewarm(below), this._prewarmReminimizes.IsPending(below, this._clock.UtcNow), view.IsMinimizeIfRequired());
             return (rejected == null) ? (below, null) : (IntPtr.Zero, rejected);
         }
 
@@ -3795,7 +3795,7 @@ private async void UpdateThumbnailsList()
                 : this._thumbnailViews.ContainsKey(foreground) ? PrewarmFrontHandover.Foreground.Client
                 : (this.IsClientWindowActive(foreground) || this.IsMainWindowActive(foreground)) ? PrewarmFrontHandover.Foreground.Own
                 : PrewarmFrontHandover.Foreground.Other;
-            DateTime now = DateTime.UtcNow;
+            DateTime now = this._clock.UtcNow;
             // look_saw_none: the last look before the click saw no foreground window (see PrewarmFrontHandover.Seen)
             string since = "since_minimize_ms=" + this._prewarmFrontHandover.SinceMs(now) + (this._prewarmFrontHandover.LookSawNone ? " look_saw_none=1" : "");
             string front = " front=" + this._activeClient.Title;

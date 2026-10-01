@@ -1,8 +1,8 @@
+using EveOPreview.Services;
 using EveOPreview.Services.Interop;
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Windows.Threading;
 
 namespace EveOPreview.UI.Hotkeys
 {
@@ -23,25 +23,7 @@ namespace EveOPreview.UI.Hotkeys
 		private const uint GUI_CARETBLINKING = 0x1;
 		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
 
-		[StructLayout(LayoutKind.Sequential)]
-		private struct GUITHREADINFO
-		{
-			public int cbSize;
-			public uint flags;
-			public IntPtr hwndActive;
-			public IntPtr hwndFocus;
-			public IntPtr hwndCapture;
-			public IntPtr hwndMenuOwner;
-			public IntPtr hwndMoveSize;
-			public IntPtr hwndCaret;
-			public int caretLeft;
-			public int caretTop;
-			public int caretRight;
-			public int caretBottom;
-		}
 
-		[DllImport("user32.dll")]
-		private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
@@ -49,13 +31,14 @@ namespace EveOPreview.UI.Hotkeys
 		// "not registered", why says which key, for what, and the reason; the checks and the window in front stay empty
 		public static void LogNotRegistered(string hotkey, string what, string reason)
 		{
-			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), "not registered", CsvLog.Quote(hotkey + " for " + what + ": " + reason), "", "", ""));
+			Log.Write(string.Join(",", (_clock?.Now ?? DateTime.Now).ToString("HH:mm:ss.fff"), "not registered", CsvLog.Quote(hotkey + " for " + what + ": " + reason), "", "", ""));
 		}
 
+		private static IClock _clock;
 		// A client's window title by its process id; null for any other process
 		private readonly Func<int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;
-		private readonly DispatcherTimer _timer;
+		private readonly IUiTimer _timer;
 
 		// GlobalDisable, and the checks that are on: the modes that may be in force
 		private HotkeyDisableMode _on;
@@ -63,11 +46,12 @@ namespace EveOPreview.UI.Hotkeys
 		private HotkeyDisableMode _held;
 		private HotkeyDisableMode _loggedOn;
 
-		public HotkeyHold(Func<int, string> clientTitle)
+		public HotkeyHold(Func<int, string> clientTitle, IPlatform platform)
 		{
 			this._clientTitle = clientTitle;
+			_clock = platform.Clock;
 
-			this._timer = new DispatcherTimer();
+			this._timer = platform.CreateTimer();
 			this._timer.Tick += (sender, e) => this.Update();
 			this._timer.Interval = TimeSpan.FromMilliseconds(HotkeyHold.CHECK_MS);
 
@@ -137,8 +121,8 @@ namespace EveOPreview.UI.Hotkeys
 						held |= HotkeyDisableMode.ContextualDisable;
 					}
 
-					GUITHREADINFO info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
-					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && GetGUIThreadInfo(thread, ref info)
+					User32NativeMethods.GUITHREADINFO info = new User32NativeMethods.GUITHREADINFO { cbSize = Marshal.SizeOf<User32NativeMethods.GUITHREADINFO>() };
+					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && User32NativeMethods.GetGUIThreadInfo(thread, ref info)
 						&& ((info.flags & HotkeyHold.GUI_CARETBLINKING) != 0) && (info.hwndCaret != IntPtr.Zero))
 					{
 						held |= HotkeyDisableMode.CaretDisable;
@@ -164,7 +148,7 @@ namespace EveOPreview.UI.Hotkeys
 				held.HasFlag(HotkeyDisableMode.GlobalDisable) ? "toggled off" : null,
 				held.HasFlag(HotkeyDisableMode.CaretDisable) ? "caret" : null,
 				held.HasFlag(HotkeyDisableMode.ContextualDisable) ? "outside" : null }.Where(x => x != null));
-			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), (held != HotkeyDisableMode.None) ? "off" : "on", why,
+			Log.Write(string.Join(",", _clock.Now.ToString("HH:mm:ss.fff"), (held != HotkeyDisableMode.None) ? "off" : "on", why,
 				this._on.HasFlag(HotkeyDisableMode.CaretDisable) ? "on" : "off", this._on.HasFlag(HotkeyDisableMode.ContextualDisable) ? "on" : "off",
 				CsvLog.Quote(inFront)));
 		}
