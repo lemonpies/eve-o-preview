@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
+using EveOPreview.NamedPipe;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services
 {
@@ -27,5 +29,8 @@ namespace EveOPreview.Services
 		IUiTimer CreateTimer();
 		Task Run(Action work);
 		void Post(Action action);
+		MouseReleaseGate MouseReleaseGate { get; }
+		IPriorityBooster PriorityBooster { get; }
+		void StartPipe(EventHandler<PipeEnvelope> received);
 	}
 }

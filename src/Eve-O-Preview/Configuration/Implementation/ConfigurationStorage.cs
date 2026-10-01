@@ -167,7 +167,7 @@ namespace EveOPreview.Configuration.Implementation
         }
 
         // A profile's JSON as a configuration of its own, validated
-        private static ThumbnailConfiguration ParseProfile(string rawData)
+        internal static ThumbnailConfiguration ParseProfile(string rawData)
         {
             JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings
             {
@@ -184,7 +184,7 @@ namespace EveOPreview.Configuration.Implementation
 
         // Copies every member a profile file can hold, the same members Json.NET reads and writes, so a setting added
         // later is covered. [JsonIgnore] members are runtime state (e.g. BackgroundMinimizeUsed) and stay as they are.
-        private static void CopyProfileData(ThumbnailConfiguration source, IThumbnailConfiguration target)
+        internal static void CopyProfileData(ThumbnailConfiguration source, IThumbnailConfiguration target)
         {
             JsonObjectContract contract = (JsonObjectContract)ProfileContractResolver.ResolveContract(typeof(ThumbnailConfiguration));
             List<JsonProperty> members = contract.Properties
