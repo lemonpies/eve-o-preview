@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using EveOPreview.NamedPipe;
 using EveOPreview.UI.Hotkeys;
