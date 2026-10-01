@@ -1,5 +1,6 @@
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services.Interop;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -1165,9 +1166,9 @@ namespace EveOPreview.View
             {
                 int useDark = dark ? 1 : 0;
                 // DWMWA_USE_IMMERSIVE_DARK_MODE = 20 on Win10 2004+, 19 on older builds.
-                if (DwmSetWindowAttribute(this.Handle, 20, ref useDark, sizeof(int)) != 0)
+                if (DwmNativeMethods.DwmSetWindowAttribute(this.Handle, 20, ref useDark, sizeof(int)) != 0)
                 {
-                    DwmSetWindowAttribute(this.Handle, 19, ref useDark, sizeof(int));
+                    DwmNativeMethods.DwmSetWindowAttribute(this.Handle, 19, ref useDark, sizeof(int));
                 }
             }
             catch
@@ -1175,9 +1176,6 @@ namespace EveOPreview.View
                 // dwmapi is unavailable on Linux/Wine — ignore.
             }
         }
-
-        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
         // --- Window placement persistence ---
         // When minimized/maximized, Location is the minimized position, so use RestoreBounds.

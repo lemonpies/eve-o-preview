@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using EveOPreview.Services.Interop;
 
 namespace EveOPreview.UI.Hotkeys
 {
@@ -18,11 +19,7 @@ namespace EveOPreview.UI.Hotkeys
 	// generated or sent, and nothing inside any client is touched.
 	sealed class MouseReleaseGate
 	{
-		[DllImport("user32.dll")]
-		private static extern short GetAsyncKeyState(int vKey);
 
-		[DllImport("winmm.dll")]
-		private static extern uint timeBeginPeriod(uint uPeriod);
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
@@ -47,7 +44,7 @@ namespace EveOPreview.UI.Hotkeys
 		public MouseReleaseGate()
 		{
 			// 1 ms timer precision so the poller and Task.Delay(1) really run at ~1 ms (default tick is 15.6 ms).
-			timeBeginPeriod(1);
+			WinmmNativeMethods.timeBeginPeriod(1);
 
 			var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
 			poller.Start();
@@ -57,7 +54,7 @@ namespace EveOPreview.UI.Hotkeys
 		// both down, the click is over only when both are up
 		public static bool IsClickButtonDown()
 		{
-			return ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
+			return ((User32NativeMethods.GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((User32NativeMethods.GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
 		}
 
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
@@ -84,7 +81,7 @@ namespace EveOPreview.UI.Hotkeys
 			int down = 0;
 			for (int i = 0; i < MouseReleaseGate.ActivationInputKeys.Length; i++)
 			{
-				if ((GetAsyncKeyState(MouseReleaseGate.ActivationInputKeys[i]) & 0x8000) != 0)
+				if ((User32NativeMethods.GetAsyncKeyState(MouseReleaseGate.ActivationInputKeys[i]) & 0x8000) != 0)
 				{
 					down |= 1 << i;
 				}

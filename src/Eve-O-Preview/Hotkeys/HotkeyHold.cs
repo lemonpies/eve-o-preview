@@ -23,25 +23,7 @@ namespace EveOPreview.UI.Hotkeys
 		private const uint GUI_CARETBLINKING = 0x1;
 		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
 
-		[StructLayout(LayoutKind.Sequential)]
-		private struct GUITHREADINFO
-		{
-			public int cbSize;
-			public uint flags;
-			public IntPtr hwndActive;
-			public IntPtr hwndFocus;
-			public IntPtr hwndCapture;
-			public IntPtr hwndMenuOwner;
-			public IntPtr hwndMoveSize;
-			public IntPtr hwndCaret;
-			public int caretLeft;
-			public int caretTop;
-			public int caretRight;
-			public int caretBottom;
-		}
 
-		[DllImport("user32.dll")]
-		private static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO info);
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
@@ -137,8 +119,8 @@ namespace EveOPreview.UI.Hotkeys
 						held |= HotkeyDisableMode.ContextualDisable;
 					}
 
-					GUITHREADINFO info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
-					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && GetGUIThreadInfo(thread, ref info)
+					User32NativeMethods.GUITHREADINFO info = new User32NativeMethods.GUITHREADINFO { cbSize = Marshal.SizeOf<User32NativeMethods.GUITHREADINFO>() };
+					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && User32NativeMethods.GetGUIThreadInfo(thread, ref info)
 						&& ((info.flags & HotkeyHold.GUI_CARETBLINKING) != 0) && (info.hwndCaret != IntPtr.Zero))
 					{
 						held |= HotkeyDisableMode.CaretDisable;
