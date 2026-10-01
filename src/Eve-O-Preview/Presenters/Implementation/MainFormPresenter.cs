@@ -224,10 +224,8 @@ namespace EveOPreview.Presenters
             }
 
 
-			if (!string.IsNullOrEmpty(this._configuration.Language) && this._configuration.Language != "en-US")
-			{
-				LocalizationExtensions.SetLanguage(this._configuration.Language);
-			}
+			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
+			LocalizationExtensions.SetLanguage(language);
 			this.View.InitializeLanguageControls();
 
 			this.View.Language = this._configuration.Language;	
@@ -379,8 +377,15 @@ namespace EveOPreview.Presenters
             this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
             this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
 
+            bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||
+                                    (this._configuration.ActiveClientHighlightColor != this.View.ActiveClientHighlightColor);
             this._configuration.EnableActiveClientHighlight = this.View.EnableActiveClientHighlight;
             this._configuration.ActiveClientHighlightColor = this.View.ActiveClientHighlightColor;
+
+            if (highlightChanged)
+            {
+                await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+            }
 
             if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
             {

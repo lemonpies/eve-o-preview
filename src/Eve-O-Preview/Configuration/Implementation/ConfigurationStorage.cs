@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -169,6 +169,11 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Save()
         {
+            if (this._activeProfileUnreadableAtStart)
+            {
+                return;
+            }
+
             string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
             _currentConfiguration = rawData;
 
@@ -365,6 +370,7 @@ namespace EveOPreview.Configuration.Implementation
             }
 
             ApplyRawData(rawData);
+            this._activeProfileUnreadableAtStart = false;
             this._activeProfileName = name;
             _lastWrittenHash = ComputeHash(rawData);
             this.WriteActiveProfilePointer(name);

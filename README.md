@@ -215,7 +215,7 @@ Some of the application options are not exposed in the GUI. They can be adjusted
 | **PriorityBoostNextInCycle** | <div style="font-size: small">Boosts CPU priority of the predicted next client in the cycle to Above Normal.<br />The default value is **true**.<br />For example: **"PriorityBoostNextInCycle": true**</div> |
 | **PriorityBoostAlwaysCpu** | <div style="font-size: small">List of client window titles that are always given CPU Above Normal priority.<br />The default value is empty list **[]**.<br />For example: **"PriorityBoostAlwaysCpu": [ "EVE - Fleet Commander" ]**</div> |
 | **EveOPriorityHigh** | <div style="font-size: small">Runs EVE-O Preview at High process priority so hotkey switching is not delayed by CPU load.<br />The default value is **true**.<br />For example: **"EveOPriorityHigh": true**</div> |
-| **IconName** | <div style="font-size: small">The icon you wish to use for Eve-O-Preview.<br />The default value is **""** which would equate to **IconOriginal**.<br />If an invalid or empty value is used, **IconOriginal** will be used.<br />Valid values are : **IconOriginal**, **IconDefault**, **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** and **IconUrns**</div> |
+| **IconName** | <div style="font-size: small">The icon you wish to use for Eve-O-Preview.<br />The default value is **""** which would equate to **IconDefault**.<br />If an invalid or empty value is used, **IconDefault** will be used.<br />Valid values are : **IconDefault**, **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** and **IconUrns**</div> |
 | **SystemNameLabelAnchor** | Position of the system-name overlay label. Valid values are **0-8**: 0-NW, 1-North, 2-NE, 3-West, 4-Center, 5-East, 6-SW, 7-South, 8-SE. The default value is **2** (NE). For example: **"SystemNameLabelAnchor": 2**|
 | **SystemNameLabelColor** |Font colour of the system-name overlay label.The default value is **Orange**.For example: **"SystemNameLabelColor": "Orange"**|
 | **SystemNameLabelOutlineColor** |Outline colour of the system-name overlay label. The default value is **Black**. For example: **"SystemNameLabelOutlineColor": "Black"** |
@@ -511,6 +511,22 @@ You can build using :
 
 * dotnet build src\\Eve-O-Preview\\Eve-O-Preview.csproj --configuration Release -p:EVEOTARGET="Linux" -p:AssemblyVersion="8.0.2.0"
 * dotnet build src\\Eve-O-Preview\\Eve-O-Preview.csproj --configuration Release   -p:EVEOTARGET="Windows" -p:AssemblyVersion="8.0.2.0"
+
+## Diagnostic logs
+
+EVE-O Preview writes five CSV diagnostic logs in its folder (next to the executable):
+
+* **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated when **CycleWaitForMouseRelease** is enabled), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys.
+* **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
+* **EVE-O-Preview-priority.csv**: Records process CPU and GPU priority boosts and resets (**PriorityBoostEnabled**).
+* **EVE-O-Preview-animation.csv**: Records per-window DWM animation disables and restores (**WindowsAnimationStyle**).
+* **EVE-O-Preview-prewarm.csv**: Records background client unminimizes, pre-stacking steps, and predictions (**UnminimizeNextInCycle**). Created on its first write.
+
+At log initialization (or on its first write for prewarm), any log file exceeding 10 MB is moved aside to `<name>.old.csv` first. If the file is within 10 MB but has different header columns (e.g. from an older version), it is moved aside as `<name>.before-<timestamp>.csv`.
+
+### Reporting a Problem
+
+When reporting an issue, attach the relevant `.csv` log files and your active profile (`Profiles\<ProfileName>.json`). Note that window titles in the logs contain character names; you may blank them out before sharing if you prefer.
 
 <div style="page-break-after: always;"></div>
 

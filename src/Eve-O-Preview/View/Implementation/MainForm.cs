@@ -105,26 +105,30 @@ namespace EveOPreview.View
             set => this.MinimizeToTrayCheckBox.Checked = value;
         }
 
+		public const string DEFAULT_ICON_NAME = "IconDefault";
+
+		public static string NormalizeIconName(string iconName)
+		{
+			if (string.IsNullOrEmpty(iconName))
+			{
+				return DEFAULT_ICON_NAME;
+			}
+
+			var iconObject = Properties.Resources.ResourceManager.GetObject(iconName);
+			return iconObject != null ? iconName : DEFAULT_ICON_NAME;
+		}
+
         public string IconName
         {
             get => this._iconName;
             set
             {
-
-
-                this._iconName = value;
-
-				// Set Icon 
-				var iconObject = Properties.Resources.ResourceManager.GetObject(this._iconName);
-                if (iconObject == null)
-                {
-                    this._iconName = "IconOriginal";
-                    iconObject = Properties.Resources.ResourceManager.GetObject(this._iconName);
-                }
+                this._iconName = NormalizeIconName(value);
 
 				// pull icon from resources
 				try
 				{
+					var iconObject = Properties.Resources.ResourceManager.GetObject(this._iconName);
 					if (iconObject is Icon icon)
 					{
 						this.Icon = icon;
@@ -140,11 +144,6 @@ namespace EveOPreview.View
 				catch (Exception)
                 {
                     // Log ?
-                }
-
-                if (value != "")
-                {
-                    this.ApplicationSettingsChanged?.Invoke();
                 }
             }
         }
@@ -1829,10 +1828,22 @@ namespace EveOPreview.View
             base.Show();
             this.WindowState = FormWindowState.Normal;
             this.BringToFront();
+            this.Activate();
+            User32NativeMethods.SetForegroundWindow(this.Handle);
         }
 
 		private static readonly uint RESTORE_INSTANCE_MESSAGE =
-			Services.Interop.User32NativeMethods.RegisterWindowMessage(Program.RESTORE_INSTANCE_MESSAGE_NAME);
+			User32NativeMethods.RegisterWindowMessage(Program.RESTORE_INSTANCE_MESSAGE_NAME);
+
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg == RESTORE_INSTANCE_MESSAGE && RESTORE_INSTANCE_MESSAGE != 0)
+			{
+				this.RestoreMainForm_Handler(this, EventArgs.Empty);
+			}
+
+			base.WndProc(ref m);
+		}
 
 		private void ExitMenuItemClick_Handler(object sender, EventArgs e)
         {
