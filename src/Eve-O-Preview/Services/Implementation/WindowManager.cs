@@ -601,9 +601,14 @@ namespace EveOPreview.Services.Implementation
 			int dx = 0, dy = 0;
 			if ((User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) == 0)
 			{
-				var screen = System.Windows.Forms.Screen.FromRectangle(new Rectangle(left, top, width, height));
-				dx = screen.WorkingArea.Left - screen.Bounds.Left;
-				dy = screen.WorkingArea.Top - screen.Bounds.Top;
+				RECT rect = new RECT(left, top, left + width, top + height);
+				IntPtr hMonitor = User32NativeMethods.MonitorFromRect(ref rect, User32NativeMethods.MONITOR_DEFAULTTONEAREST);
+				User32NativeMethods.MONITORINFO monitor = new User32NativeMethods.MONITORINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFO)) };
+				if (User32NativeMethods.GetMonitorInfo(hMonitor, ref monitor))
+				{
+					dx = monitor.rcWork.Left - monitor.rcMonitor.Left;
+					dy = monitor.rcWork.Top - monitor.rcMonitor.Top;
+				}
 			}
 
 			return new RECT(left - dx, top - dy, left - dx + width, top - dy + height);
@@ -642,6 +647,28 @@ namespace EveOPreview.Services.Implementation
 		public bool IsWindowMinimized(IntPtr handle)
 		{
 			return User32NativeMethods.IsIconic(handle);
+		}
+
+		public bool IsOnMonitorOf(IntPtr handle, Rectangle place)
+		{
+			IntPtr hMonitorWindow = User32NativeMethods.MonitorFromWindow(handle, User32NativeMethods.MONITOR_DEFAULTTONEAREST);
+			RECT rect = new RECT(place.Left, place.Top, place.Right, place.Bottom);
+			IntPtr hMonitorRect = User32NativeMethods.MonitorFromRect(ref rect, User32NativeMethods.MONITOR_DEFAULTTONEAREST);
+
+			if (hMonitorWindow == hMonitorRect && hMonitorWindow != IntPtr.Zero)
+			{
+				return true;
+			}
+
+			User32NativeMethods.MONITORINFOEX infoWindow = new User32NativeMethods.MONITORINFOEX { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFOEX)) };
+			User32NativeMethods.MONITORINFOEX infoRect = new User32NativeMethods.MONITORINFOEX { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFOEX)) };
+
+			if (User32NativeMethods.GetMonitorInfo(hMonitorWindow, ref infoWindow) && User32NativeMethods.GetMonitorInfo(hMonitorRect, ref infoRect))
+			{
+				return string.Equals(infoWindow.szDevice, infoRect.szDevice, StringComparison.OrdinalIgnoreCase);
+			}
+
+			return false;
 		}
 
 		// Is the window the active window of its own thread's input queue, whether or not that thread is in the foreground.
