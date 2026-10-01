@@ -8,7 +8,7 @@ using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services.Implementation
 {
-	sealed class WindowsPlatform : IPlatform, IClock
+	sealed class WindowsPlatform : IPlatform, IClock, IProcessControl
 	{
 		private sealed class WindowsUiTimer : IUiTimer
 		{
@@ -61,6 +61,27 @@ namespace EveOPreview.Services.Implementation
 		public MouseReleaseGate MouseReleaseGate => this._mouseReleaseGate;
 
 		public IPriorityBooster PriorityBooster => this._priorityBooster;
+
+		public IProcessControl ProcessControl => this;
+
+		public void SetProcessAffinity(int processId, IntPtr affinity)
+		{
+			using (var process = Process.GetProcessById(processId))
+			{
+				if (process.ProcessorAffinity != affinity)
+				{
+					process.ProcessorAffinity = affinity;
+				}
+			}
+		}
+
+		public void SetCurrentProcessHighPriority()
+		{
+			using (var currentProcess = Process.GetCurrentProcess())
+			{
+				currentProcess.PriorityClass = ProcessPriorityClass.High;
+			}
+		}
 
 		public void StartPipe(EventHandler<PipeEnvelope> received)
 		{
