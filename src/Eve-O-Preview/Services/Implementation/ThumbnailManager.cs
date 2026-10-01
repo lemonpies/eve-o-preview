@@ -3601,7 +3601,10 @@ private async void UpdateThumbnailsList()
 #endif
 			if (view.Id != this._activeClient.Handle)
 			{
-				this._clientPickLastUse[view.Title] = ++this._keyUses;
+				if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
+				{
+					this._clientPickLastUse[view.Title] = ++this._keyUses;
+				}
 				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
 				var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
