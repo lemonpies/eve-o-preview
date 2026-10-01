@@ -169,7 +169,7 @@ namespace EveOPreview.Presenters
 
 			this._configuration.RemoveExecutableToPreview(program);
 			this._selectedOtherProgram = null;
-			await this.SaveOtherPrograms(false);
+			await this.SaveOtherPrograms(false, entries > 0);
 		}
 
 		private async void SaveOtherProgramPreview(string program, OtherProgramPreview preview)
@@ -198,7 +198,7 @@ namespace EveOPreview.Presenters
 			{
 				record.Preview = OtherProgramPreview.WithEntry;
 			}
-			await this.SaveOtherPrograms(false);
+			await this.SaveOtherPrograms(false, true);
 		}
 
 		// At a program's first entry, on "main window only (as before)": ask whether to show only its windows that have an
@@ -220,7 +220,7 @@ namespace EveOPreview.Presenters
 			}
 
 			record.Entries.RemoveAt(index);
-			await this.SaveOtherPrograms(false);
+			await this.SaveOtherPrograms(false, true);
 		}
 
 		// An edit of an entry's row. A new name must be free (see WindowIdentity.ProblemWithEntryName); the entry's settings
@@ -307,7 +307,7 @@ namespace EveOPreview.Presenters
 			}
 
 			bool moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
-			await this.SaveOtherPrograms(moved, move);
+			await this.SaveOtherPrograms(moved, true);
 		}
 
 		// The program's record, made if it has none. A program listed before this tab existed keeps "main window only (as
@@ -383,7 +383,8 @@ namespace EveOPreview.Presenters
 		// Saves the other programs' settings and brings the window and the previews up to date. A record that says
 		// nothing (main window only, no entries) is dropped: the profile writes OtherPrograms only when used.
 		// settingsMoved: client settings went from one name to another (a hotkey, a cycle group member, a hidden preview)
-		private async System.Threading.Tasks.Task SaveOtherPrograms(bool settingsMoved, bool renamed = false)
+		// entriesChanged: the set of entry names changed (added, removed, renamed, or a program with entries removed)
+		private async System.Threading.Tasks.Task SaveOtherPrograms(bool settingsMoved, bool entriesChanged = false)
 		{
 			this._configuration.OtherPrograms?.RemoveAll(record => (record == null)
 				|| ((record.Preview == OtherProgramPreview.MainWindowOnly) && ((record.Entries == null) || (record.Entries.Count == 0))));
@@ -397,9 +398,13 @@ namespace EveOPreview.Presenters
 				this.RefreshThumbnailDescriptions();
 			}
 
-			if (settingsMoved || renamed)
+			if (settingsMoved || entriesChanged)
 			{
 				this.PushCycleGroupsToView();
+			}
+
+			if (settingsMoved)
+			{
 				await this.RefreshAllHotkeys();
 			}
 		}
