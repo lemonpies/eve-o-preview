@@ -462,7 +462,8 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		public void MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation)
+		// false: the minimize message wasn't carried out within MINIMIZE_TIMEOUT_MS (see SendMinimize)
+		public bool MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation)
 		{
 			System.Diagnostics.Debug.WriteLine($"MinimizeWindow");
 			if (enableAnimation)
@@ -470,16 +471,20 @@ namespace EveOPreview.Services.Implementation
 				switch (animation)
 				{
 					case AnimationStyle.OriginalAnimation:
-						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
-						break;
+						return WindowManager.SendMinimize(handle);
 					case AnimationStyle.NoAnimationGlobal:
+						// The system-wide animation is off only while EVE-O waits, and back on however that ends
 						TurnOffAnimation();
-						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
-						RestoreAnimation();
-						break;
+						try
+						{
+							return WindowManager.SendMinimize(handle);
+						}
+						finally
+						{
+							RestoreAnimation();
+						}
 					case AnimationStyle.NoAnimationEve:
-						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
-						break;
+						return WindowManager.SendMinimize(handle);
 				}
 			}
 			else
@@ -495,14 +500,34 @@ namespace EveOPreview.Services.Implementation
 						break;
 					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
-						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
-						RestoreAnimation();
-						break;
+						try
+						{
+							return WindowManager.SendMinimize(handle);
+						}
+						finally
+						{
+							RestoreAnimation();
+						}
 					case AnimationStyle.NoAnimationEve:
-						User32NativeMethods.SendMessage(handle, InteropConstants.WM_SYSCOMMAND, InteropConstants.SC_MINIMIZE, 0);
-						break;
+						return WindowManager.SendMinimize(handle);
 				}
 			}
+			return true;
+		}
+
+		// How long EVE-O waits for a client to carry out the minimize message it sends (defect 6, SW-05: a Ctrl+click on a
+		// frozen client blocked EVE-O for as long as the client was frozen). Ordinary hitches (a first frame after a restore,
+		// about 500 ms) stay under it and are waited out as before
+		public const uint MINIMIZE_TIMEOUT_MS = 1000;
+
+		// The minimize message (WM_SYSCOMMAND, SC_MINIMIZE), as SendMessage sent it, waited for MINIMIZE_TIMEOUT_MS at most.
+		// false: not carried out within that time; a message the wait timed out on stays queued, so the client may carry it
+		// out when it next reads its queue. Not SMTO_ABORTIFHUNG: for a client Windows takes as hung (not reading its queue
+		// for 5 s, a long load) it returns at once without sending, and the minimize would be lost, not late
+		private static bool SendMinimize(IntPtr handle)
+		{
+			return User32NativeMethods.SendMessageTimeout(handle, (uint)InteropConstants.WM_SYSCOMMAND, new IntPtr(InteropConstants.SC_MINIMIZE), IntPtr.Zero,
+				User32NativeMethods.SMTO_NORMAL, WindowManager.MINIMIZE_TIMEOUT_MS, out IntPtr _) != IntPtr.Zero;
 		}
 #endif
 

@@ -85,6 +85,12 @@ namespace EveOPreview.Services.Interop
 		[DllImport("User32.dll")]
 		public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
 
+		// SendMessage that waits uTimeout ms at most; 0 if it failed or timed out
+		public const uint SMTO_NORMAL = 0x0000;
+
+		[DllImport("user32.dll", SetLastError = true)]
+		public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
+
 		[DllImport("user32.dll", SetLastError = true)]
 		public static extern UInt32 GetWindowLong(IntPtr hWnd, int nIndex);
 
