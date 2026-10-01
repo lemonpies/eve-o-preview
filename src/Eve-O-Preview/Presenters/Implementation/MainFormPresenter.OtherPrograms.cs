@@ -161,6 +161,12 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			int entries = this._configuration.GetOtherProgram(program)?.Entries?.Count ?? 0;
+			if (!this.View.PromptRemoveOtherProgram(program, entries))
+			{
+				return;
+			}
+
 			this._configuration.RemoveExecutableToPreview(program);
 			this._selectedOtherProgram = null;
 			await this.SaveOtherPrograms(false);
@@ -253,7 +259,7 @@ namespace EveOPreview.Presenters
 			entry.RestorePosition = edited.RestorePosition;
 
 			bool moved = renamed && oldNameUsable && this._configuration.MoveClientSettings(oldName, entry.Name);
-			await this.SaveOtherPrograms(moved);
+			await this.SaveOtherPrograms(moved, renamed);
 		}
 
 		// "New entry from window…": an entry for one of the program's open windows, and, if the player says so, the settings
@@ -301,7 +307,7 @@ namespace EveOPreview.Presenters
 			}
 
 			bool moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
-			await this.SaveOtherPrograms(moved);
+			await this.SaveOtherPrograms(moved, move);
 		}
 
 		// The program's record, made if it has none. A program listed before this tab existed keeps "main window only (as
@@ -377,7 +383,7 @@ namespace EveOPreview.Presenters
 		// Saves the other programs' settings and brings the window and the previews up to date. A record that says
 		// nothing (main window only, no entries) is dropped: the profile writes OtherPrograms only when used.
 		// settingsMoved: client settings went from one name to another (a hotkey, a cycle group member, a hidden preview)
-		private async System.Threading.Tasks.Task SaveOtherPrograms(bool settingsMoved)
+		private async System.Threading.Tasks.Task SaveOtherPrograms(bool settingsMoved, bool renamed = false)
 		{
 			this._configuration.OtherPrograms?.RemoveAll(record => (record == null)
 				|| ((record.Preview == OtherProgramPreview.MainWindowOnly) && ((record.Entries == null) || (record.Entries.Count == 0))));
@@ -391,7 +397,7 @@ namespace EveOPreview.Presenters
 				this.RefreshThumbnailDescriptions();
 			}
 
-			if (settingsMoved)
+			if (settingsMoved || renamed)
 			{
 				this.PushCycleGroupsToView();
 				await this.RefreshAllHotkeys();
