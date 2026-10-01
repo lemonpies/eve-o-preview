@@ -59,10 +59,16 @@ namespace EveOPreview.Configuration.Implementation
         public event Action ConfigurationReloaded;
 
         public string ActiveProfileName => this._activeProfileName;
+        public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
+        public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
+        private bool _activeProfileCorruptedAtStart;
+        private bool _activeProfileUnreadableAtStart;
         private string _currentConfiguration = "";
 
         public void Load()
         {
+            this._activeProfileCorruptedAtStart = false;
+            this._activeProfileUnreadableAtStart = false;
             string profilesDir = this.GetProfilesDirectory();
 
             this.MigrateToProfiles(profilesDir);
@@ -78,9 +84,70 @@ namespace EveOPreview.Configuration.Implementation
 
             if (File.Exists(activePath))
             {
-                string rawData = File.ReadAllText(activePath);
-                ApplyRawData(rawData);
-                _lastWrittenHash = ComputeHash(rawData);
+                string rawData = null;
+                bool readSucceeded = false;
+                for (int attempt = 0; attempt < 5; attempt++)
+                {
+                    try
+                    {
+                        rawData = File.ReadAllText(activePath);
+                        readSucceeded = true;
+                        break;
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        if (attempt < 4)
+                        {
+                            Thread.Sleep(200);
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        break;
+                    }
+                }
+
+                if (!readSucceeded)
+                {
+                    this._activeProfileUnreadableAtStart = true;
+                    string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+                    ApplyRawData(defaults);
+                    this._thumbnailConfiguration.ApplyRestrictions();
+                }
+                else
+                {
+                    bool valid = rawData != null && IsValidConfig(rawData);
+                    if (valid)
+                    {
+                        try
+                        {
+                            ApplyRawData(rawData);
+                            _lastWrittenHash = ComputeHash(rawData);
+                        }
+                        catch (Exception)
+                        {
+                            valid = false;
+                        }
+                    }
+
+                    if (!valid)
+                    {
+                        string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
+                        try
+                        {
+                            File.Move(activePath, badPath, true);
+                        }
+                        catch (Exception)
+                        {
+                        }
+
+                        this._activeProfileCorruptedAtStart = true;
+                        string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+                        ApplyRawData(defaults);
+                        this._thumbnailConfiguration.ApplyRestrictions();
+                        this.Save();
+                    }
+                }
             }
             else
             {
@@ -102,6 +169,11 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Save()
         {
+            if (this._activeProfileUnreadableAtStart)
+            {
+                return;
+            }
+
             string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
             _currentConfiguration = rawData;
 
@@ -298,6 +370,7 @@ namespace EveOPreview.Configuration.Implementation
             }
 
             ApplyRawData(rawData);
+            this._activeProfileUnreadableAtStart = false;
             this._activeProfileName = name;
             _lastWrittenHash = ComputeHash(rawData);
             this.WriteActiveProfilePointer(name);

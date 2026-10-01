@@ -659,6 +659,12 @@ namespace EveOPreview.View
 		}
 		public void PipeAlertClient(PipeAlertClient alertClient)
 		{
+			if (alertClient == null || this._config?.AlertColors == null || alertClient.AlertType < 0 || alertClient.AlertType >= this._config.AlertColors.Length)
+			{
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"PipeAlertClient: invalid alert type {alertClient?.AlertType}"));
+				return;
+			}
+
 			this._overlay.SetAlertClient(alertClient.AlertJumps, alertClient.AlertType, _config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds);
 			this._isLocationChanged = true;
 		}
