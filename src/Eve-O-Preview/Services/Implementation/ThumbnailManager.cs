@@ -1725,6 +1725,8 @@ private async void UpdateThumbnailsList()
                 entry.Value.SetPreventPreviews();
             }
 
+            this.GetActiveClient()?.SetHighlight(true);
+
             this.EnableViewEvents();
         }
 
@@ -4088,6 +4090,22 @@ private async void UpdateThumbnailsList()
 			bool changed = false;
 			changed = changed | SetWindowStyle(view, InteropConstants.WS_CAPTION, enable);
 			changed = changed | SetWindowStyle(view, InteropConstants.WS_THICKFRAME, enable);
+
+			if (changed)
+			{
+				User32NativeMethods.SetWindowPos(
+					view.Id,
+					IntPtr.Zero,
+					0,
+					0,
+					0,
+					0,
+					User32NativeMethods.SWP_FRAMECHANGED |
+					User32NativeMethods.SWP_NOMOVE |
+					User32NativeMethods.SWP_NOSIZE |
+					User32NativeMethods.SWP_NOZORDER |
+					User32NativeMethods.SWP_NOACTIVATE);
+			}
 		}
 		private void ApplyCoreAffinity(IThumbnailView view)
 		{
