@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
@@ -15,6 +15,7 @@ namespace EveOPreview.Configuration
         // --- Profiles ---
         string ActiveProfileName { get; }
         bool ActiveProfileCorruptedAtStart { get; }
+        bool ActiveProfileUnreadableAtStart { get; }
         IReadOnlyList<string> GetProfileNames();
         bool CreateProfile(string name);
         bool DeleteProfile(string name);

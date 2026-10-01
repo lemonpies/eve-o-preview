@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -60,12 +60,15 @@ namespace EveOPreview.Configuration.Implementation
 
         public string ActiveProfileName => this._activeProfileName;
         public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
+        public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
         private bool _activeProfileCorruptedAtStart;
+        private bool _activeProfileUnreadableAtStart;
         private string _currentConfiguration = "";
 
         public void Load()
         {
             this._activeProfileCorruptedAtStart = false;
+            this._activeProfileUnreadableAtStart = false;
             string profilesDir = this.GetProfilesDirectory();
 
             this.MigrateToProfiles(profilesDir);
@@ -82,44 +85,68 @@ namespace EveOPreview.Configuration.Implementation
             if (File.Exists(activePath))
             {
                 string rawData = null;
-                try
-                {
-                    rawData = File.ReadAllText(activePath);
-                }
-                catch (Exception)
-                {
-                }
-
-                bool valid = rawData != null && IsValidConfig(rawData);
-                if (valid)
+                bool readSucceeded = false;
+                for (int attempt = 0; attempt < 5; attempt++)
                 {
                     try
                     {
-                        ApplyRawData(rawData);
-                        _lastWrittenHash = ComputeHash(rawData);
+                        rawData = File.ReadAllText(activePath);
+                        readSucceeded = true;
+                        break;
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        if (attempt < 4)
+                        {
+                            Thread.Sleep(200);
+                        }
                     }
                     catch (Exception)
                     {
-                        valid = false;
+                        break;
                     }
                 }
 
-                if (!valid)
+                if (!readSucceeded)
                 {
-                    string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
-                    try
-                    {
-                        File.Move(activePath, badPath, true);
-                    }
-                    catch (Exception)
-                    {
-                    }
-
-                    this._activeProfileCorruptedAtStart = true;
+                    this._activeProfileUnreadableAtStart = true;
                     string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
                     ApplyRawData(defaults);
                     this._thumbnailConfiguration.ApplyRestrictions();
-                    this.Save();
+                }
+                else
+                {
+                    bool valid = rawData != null && IsValidConfig(rawData);
+                    if (valid)
+                    {
+                        try
+                        {
+                            ApplyRawData(rawData);
+                            _lastWrittenHash = ComputeHash(rawData);
+                        }
+                        catch (Exception)
+                        {
+                            valid = false;
+                        }
+                    }
+
+                    if (!valid)
+                    {
+                        string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
+                        try
+                        {
+                            File.Move(activePath, badPath, true);
+                        }
+                        catch (Exception)
+                        {
+                        }
+
+                        this._activeProfileCorruptedAtStart = true;
+                        string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+                        ApplyRawData(defaults);
+                        this._thumbnailConfiguration.ApplyRestrictions();
+                        this.Save();
+                    }
                 }
             }
             else
