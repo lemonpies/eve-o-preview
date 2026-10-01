@@ -213,6 +213,14 @@ namespace EveOPreview.Presenters
             if (loadFile)
             {
                 this._configurationStorage.Load();
+                if (this._configurationStorage.ActiveProfileCorruptedAtStart)
+                {
+                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ProfileCorrupted", "Could not load profile \"{0}\". Moved to .bad and started with defaults.", this._configurationStorage.ActiveProfileName));
+                }
+                else if (this._configurationStorage.ActiveProfileUnreadableAtStart)
+                {
+                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ProfileUnreadable", "Profile \"{0}\" couldn't be read; using defaults until restart.", this._configurationStorage.ActiveProfileName));
+                }
             }
 
 
@@ -369,8 +377,15 @@ namespace EveOPreview.Presenters
             this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
             this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
 
+            bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||
+                                    (this._configuration.ActiveClientHighlightColor != this.View.ActiveClientHighlightColor);
             this._configuration.EnableActiveClientHighlight = this.View.EnableActiveClientHighlight;
             this._configuration.ActiveClientHighlightColor = this.View.ActiveClientHighlightColor;
+
+            if (highlightChanged)
+            {
+                await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+            }
 
             if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
             {
