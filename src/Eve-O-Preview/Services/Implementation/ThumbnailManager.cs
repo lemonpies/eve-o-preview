@@ -240,7 +240,7 @@ namespace EveOPreview.Services
             {
                 try
                 {
-                    System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.High;
+                    this._platform.ProcessControl.SetCurrentProcessHighPriority();
                 }
                 catch (Exception)
                 {
@@ -4076,11 +4076,7 @@ private async void UpdateThumbnailsList()
 
 			// An empty mask (the default of a new profile) allows every logical core
 			IntPtr affinity = new IntPtr(CoreAffinityMask.Build(coreAffinity, ProcessorCount));
-			var actualProcess = System.Diagnostics.Process.GetProcessById(view.ProcessId);
-			if (actualProcess.ProcessorAffinity != affinity)
-			{
-				actualProcess.ProcessorAffinity = affinity;
-			}
+			this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, affinity);
 		}
 
 		private void ApplyClientLayout(IThumbnailView view)
@@ -4227,8 +4223,7 @@ private async void UpdateThumbnailsList()
 
             if (maximized)
             {
-                return System.Windows.Forms.Screen.FromHandle(handle).DeviceName
-                    == System.Windows.Forms.Screen.FromRectangle(new System.Drawing.Rectangle(clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height)).DeviceName;
+                return this._windowManager.IsOnMonitorOf(handle, new System.Drawing.Rectangle(clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height));
             }
 
             var position = this._windowManager.GetWindowPosition(handle);
