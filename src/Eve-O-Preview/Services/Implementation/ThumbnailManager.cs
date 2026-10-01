@@ -1142,7 +1142,9 @@ private async void UpdateThumbnailsList()
 
                 IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, this._configuration.ThumbnailSize, process.Id);
                 view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
-                view.IsExcludedFromCycleGroup = false;
+                view.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions != null
+                    && this._configuration.CycleGroupExclusions.TryGetValue(key, out bool isExcluded)
+                    && isExcluded;
                 view.SetFrames(this._configuration.ShowThumbnailFrames);
                 // Max/Min size limitations should be set AFTER the frames are disabled
                 // Otherwise thumbnail window will be unnecessary resized
@@ -1170,6 +1172,7 @@ private async void UpdateThumbnailsList()
                 }
 
                 view.ThumbnailResized = this.ThumbnailViewResized;
+                view.ThumbnailResizeEnded = this.ThumbnailViewResizeEnded;
                 view.ThumbnailMoved = this.ThumbnailViewMoved;
                 view.ThumbnailFocused = this.ThumbnailViewFocused;
                 view.ThumbnailLostFocus = this.ThumbnailViewLostFocus;
@@ -1221,6 +1224,11 @@ private async void UpdateThumbnailsList()
 
                     this.RegisterClientHotkey(view, oldKey);
 
+                    view.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions != null
+                        && this._configuration.CycleGroupExclusions.TryGetValue(view.Title, out bool isExcluded)
+                        && isExcluded;
+                    view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+
                     // A client that just logged in goes from the login spot to its own place now, not only on the next
                     // refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves)
                     if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
@@ -1251,6 +1259,7 @@ private async void UpdateThumbnailsList()
                 this.HandOnSharedHotkey(view);
 
                 view.ThumbnailResized = null;
+                view.ThumbnailResizeEnded = null;
                 view.ThumbnailMoved = null;
                 view.ThumbnailFocused = null;
                 view.ThumbnailLostFocus = null;
@@ -1682,6 +1691,9 @@ private async void UpdateThumbnailsList()
 
             foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
             {
+                entry.Value.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions != null
+                    && this._configuration.CycleGroupExclusions.TryGetValue(entry.Value.Title, out bool excluded)
+                    && excluded;
                 entry.Value.SetCycleGroupIndicator(entry.Value.IsExcludedFromCycleGroup, anchor);
                 entry.Value.Refresh(false);
             }
@@ -1803,6 +1815,8 @@ private async void UpdateThumbnailsList()
 
 			this.PrewarmAfterSwitch(left, keepLeft, prewarmSwitch);
 			this.UpdatePriorityBoost();
+
+			this.SaveForegroundClientLayout(foregroundClientHandle, foregroundClientTitle);
         }
 
         // Keeps the stacked clients in cycle order, by window z-order only (no activation, no input):
@@ -3603,7 +3617,10 @@ private async void UpdateThumbnailsList()
 #endif
 			if (view.Id != this._activeClient.Handle)
 			{
-				this._clientPickLastUse[view.Title] = ++this._keyUses;
+				if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
+				{
+					this._clientPickLastUse[view.Title] = ++this._keyUses;
+				}
 				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
 				var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
@@ -3830,7 +3847,7 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        private void ThumbnailToggleCycleGroup(IntPtr id)
+        private async void ThumbnailToggleCycleGroup(IntPtr id)
         {
             var view = GetClientByPointer(id);
             if (view != null)
@@ -3838,6 +3855,12 @@ private async void UpdateThumbnailsList()
                 view.IsExcludedFromCycleGroup = !view.IsExcludedFromCycleGroup;
                 view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
 
+                if (this._configuration.CycleGroupExclusions == null)
+                {
+                    this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
+                }
+                this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
+                await this._mediator.Send(new SaveConfiguration());
             }
 			_refreshCycleCount = ThumbnailManager.FORCED_REFRESH_CYCLE_THRESHOLD + 1;
 			RefreshThumbnails();
@@ -3858,6 +3881,19 @@ private async void UpdateThumbnailsList()
             view.Refresh(false);
 
             await this._mediator.Publish(new ThumbnailActiveSizeUpdated(view.ThumbnailSize));
+        }
+
+        private async void ThumbnailViewResizeEnded(IntPtr id)
+        {
+            if (this._ignoreViewEvents)
+            {
+                return;
+            }
+
+            if (this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
+            {
+                await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
+            }
         }
 
         private void ThumbnailViewMoved(IntPtr id)
@@ -4330,6 +4366,46 @@ private async void UpdateThumbnailsList()
                 }
 
                 this._configuration.SetClientLayout(view.Title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
+            }
+        }
+
+        private void SaveForegroundClientLayout(IntPtr handle, string title)
+        {
+            if (!this._configuration.EnableClientLayoutTracking)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(title) || (title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || (handle == IntPtr.Zero))
+            {
+                return;
+            }
+
+            if (this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) && this.IsOtherProgramWindow(view) && !this.RestoresPosition(view))
+            {
+                return;
+            }
+
+            if (this._layoutsPending.Contains(title))
+            {
+                ClientLayout pending = this._configuration.GetClientLayout(title);
+                if (pending != null && !this.MatchesLayout(handle, pending))
+                {
+                    return;
+                }
+                this._layoutsPending.Remove(title);
+                this._layoutShowTries.Remove(title);
+            }
+
+            if (this._windowManager.GetWindowPlacement(handle, out var position, out bool isMaximized))
+            {
+                int width = Math.Abs(position.Right - position.Left);
+                int height = Math.Abs(position.Bottom - position.Top);
+
+                if (isMaximized || this.IsValidWindowPosition(position.Left, position.Top, width, height))
+                {
+                    this._configuration.SetClientLayout(title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
+                }
             }
         }
 
