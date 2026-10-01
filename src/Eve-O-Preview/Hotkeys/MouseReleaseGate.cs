@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using EveOPreview.Services;
 
 namespace EveOPreview.UI.Hotkeys
 {
@@ -16,7 +16,7 @@ namespace EveOPreview.UI.Hotkeys
 	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
 	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
 	// generated or sent, and nothing inside any client is touched.
-	sealed class MouseReleaseGate
+	public sealed class MouseReleaseGate
 	{
 		[DllImport("user32.dll")]
 		private static extern short GetAsyncKeyState(int vKey);
@@ -28,7 +28,10 @@ namespace EveOPreview.UI.Hotkeys
 		private const int VK_RBUTTON = 0x02;
 		private const int POLL_MS = 1;
 
-		private readonly Stopwatch _clock = Stopwatch.StartNew();
+		internal static IClock Clock;
+
+		private readonly IClock _clock;
+		private bool _wasDown;
 		private long _lastReleaseMs = -100_000;
 		private volatile bool _pollerSeesDown;
 
@@ -44,13 +47,19 @@ namespace EveOPreview.UI.Hotkeys
 		// The poller's own: which of ActivationInputKeys were down at its last look (one bit each)
 		private int _activationInputDown;
 
-		public MouseReleaseGate()
+		public MouseReleaseGate(IClock clock, bool pollThread)
 		{
-			// 1 ms timer precision so the poller and Task.Delay(1) really run at ~1 ms (default tick is 15.6 ms).
-			timeBeginPeriod(1);
+			this._clock = clock;
+			Clock = clock;
 
-			var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
-			poller.Start();
+			if (pollThread)
+			{
+				// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms).
+				timeBeginPeriod(1);
+
+				var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
+				poller.Start();
+			}
 		}
 
 		// GetAsyncKeyState reports physical buttons. Left or right down (so swapped buttons need no special case); with
@@ -60,20 +69,25 @@ namespace EveOPreview.UI.Hotkeys
 			return ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
 		}
 
+		internal void PollOnce()
+		{
+			bool down = IsClickButtonDown();
+			if (this._wasDown && !down)
+			{
+				Interlocked.Exchange(ref this._lastReleaseMs, this._clock.Milliseconds);
+			}
+			this._pollerSeesDown = down;
+			this._wasDown = down;
+			this.PollActivationInput();
+		}
+
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
 		private void Poll()
 		{
-			bool wasDown = IsClickButtonDown();
+			this._wasDown = IsClickButtonDown();
 			while (true)
 			{
-				bool down = IsClickButtonDown();
-				if (wasDown && !down)
-				{
-					Interlocked.Exchange(ref this._lastReleaseMs, this._clock.ElapsedMilliseconds);
-				}
-				this._pollerSeesDown = down;
-				wasDown = down;
-				this.PollActivationInput();
+				this.PollOnce();
 				Thread.Sleep(POLL_MS);
 			}
 		}
@@ -106,7 +120,7 @@ namespace EveOPreview.UI.Hotkeys
 			int down = MouseReleaseGate.ActivationInputDown();
 			if (down != 0)
 			{
-				long ticks = DateTime.UtcNow.Ticks;
+				long ticks = this._clock.UtcNow.Ticks;
 				if ((down & ~this._activationInputDown) != 0)
 				{
 					Interlocked.Exchange(ref this._lastActivationPressTicks, ticks);
@@ -139,7 +153,7 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				return 0;
 			}
-			return this._clock.ElapsedMilliseconds - Interlocked.Read(ref this._lastReleaseMs);
+			return this._clock.Milliseconds - Interlocked.Read(ref this._lastReleaseMs);
 		}
 
 		public bool IsSafeToSwitch(int settleMs)
@@ -152,14 +166,14 @@ namespace EveOPreview.UI.Hotkeys
 		// ordinary key press switches exactly as fast as before.
 		public async Task<bool> WaitUntilSafeAsync(int settleMs, int maxWaitMs)
 		{
-			var waited = Stopwatch.StartNew();
+			long startMs = this._clock.Milliseconds;
 			while (!this.IsSafeToSwitch(settleMs))
 			{
-				if (waited.ElapsedMilliseconds >= maxWaitMs)
+				if (this._clock.Milliseconds - startMs >= maxWaitMs)
 				{
 					return true;
 				}
-				await Task.Delay(POLL_MS);
+				await this._clock.Delay(POLL_MS);
 			}
 			return false;
 		}
@@ -168,12 +182,20 @@ namespace EveOPreview.UI.Hotkeys
 	// A CSV file next to the exe, written on a background thread so a slow disk never delays the caller.
 	sealed class CsvLog
 	{
+		internal static Action<string, string> Sink;
+
+		private readonly string _fileName;
 		private readonly string _path;
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
 
 		public CsvLog(string fileName, string header, string threadName)
 		{
+			this._fileName = fileName;
 			this._path = Path.Combine(AppContext.BaseDirectory, fileName);
+			if (Sink != null)
+			{
+				return;
+			}
 			var writer = new Thread(() =>
 			{
 				// A file written with other columns is moved aside, so every file has one header
@@ -181,7 +203,7 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					if (File.Exists(this._path) && (File.ReadLines(this._path).FirstOrDefault() != header))
 					{
-						File.Move(this._path, Path.ChangeExtension(this._path, null) + ".before-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
+						File.Move(this._path, Path.ChangeExtension(this._path, null) + ".before-" + (MouseReleaseGate.Clock?.Now.ToString("yyyyMMdd-HHmmss") ?? "") + ".csv");
 					}
 				}
 				catch (IOException)
@@ -209,6 +231,12 @@ namespace EveOPreview.UI.Hotkeys
 
 		public void Write(string line)
 		{
+			var sink = Sink;
+			if (sink != null)
+			{
+				sink(this._fileName, line);
+				return;
+			}
 			this._lines.Add(line);
 		}
 

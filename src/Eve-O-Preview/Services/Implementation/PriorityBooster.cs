@@ -14,7 +14,12 @@ namespace EveOPreview.Services
 	// (the rights EVE-O already uses for core affinity). Nothing inside any client is read or written, and no input is sent.
 	// Only clients at Normal are raised, and only clients raised here are put back, so priorities set by hand or by
 	// other tools are left alone. The UI thread only posts the wanted state; one background thread applies it.
-	sealed class PriorityBooster
+	public interface IPriorityBooster
+	{
+		void Update(List<(int Pid, string Title, PriorityBooster.Role Role)> clients, bool frontGpu);
+	}
+
+	public sealed class PriorityBooster : IPriorityBooster
 	{
 		public enum Role { None, Always, Next, Front }
 

@@ -81,14 +81,14 @@ namespace EveOPreview.Services
         private List<HotkeyHandler> _cycleClientHotkeyHandlers = new List<HotkeyHandler>();
 
         // Cycle key waits for the user's own mouse release (see MouseReleaseGate)
-        private readonly MouseReleaseGate _mouseReleaseGate = new MouseReleaseGate();
+        private readonly MouseReleaseGate _mouseReleaseGate;
         private bool _isWaitingForMouseRelease;
         private (DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) _waitPress;
         private int _waitPresses;
         private bool _waitCancelled;
 
         // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
-        private readonly PriorityBooster _priorityBooster = new PriorityBooster();
+        private readonly IPriorityBooster _priorityBooster;
         // Per-window "no minimize / restore animation" on the clients for NoAnimationEve
         private readonly ClientTransitions _clientTransitions = new ClientTransitions();
         // Every registered cycle key (a group's forward or backward hotkeys, by the group's client order) and when each
@@ -214,8 +214,6 @@ namespace EveOPreview.Services
         private readonly IConfigurationStorage _configurationStorage;
         private readonly IPlatform _platform;
         private readonly IClock _clock;
-
-		private readonly PipeServer _pipeServer;
 		#endregion
 
 		public ThumbnailManager(IMediator mediator, IThumbnailConfiguration configuration, IProcessMonitor processMonitor, IWindowManager windowManager, IThumbnailViewFactory factory, IConfigurationStorage configurationStorage, IPlatform platform)
@@ -231,6 +229,8 @@ namespace EveOPreview.Services
             this._configurationStorage = configurationStorage;
             this._platform = platform;
             this._clock = platform.Clock;
+            this._mouseReleaseGate = platform.MouseReleaseGate;
+            this._priorityBooster = platform.PriorityBooster;
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
@@ -280,7 +280,7 @@ namespace EveOPreview.Services
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
-			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title);
+			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
 			this.ConfigureHotkeyHold();
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
@@ -289,9 +289,7 @@ namespace EveOPreview.Services
 			this.RegisterToggleHotkeysHotkey();
 
 			this.RegisterConfiguredCycleHotkeys();
-			this._pipeServer = new PipeServer();
-            this._pipeServer.MessageReceived += this.PipeMessageReceived;
-			this._pipeServer.Start();
+			this._platform.StartPipe(this.PipeMessageReceived);
 		}
 
         private void PipeMessageReceived(object sender, PipeEnvelope e)
