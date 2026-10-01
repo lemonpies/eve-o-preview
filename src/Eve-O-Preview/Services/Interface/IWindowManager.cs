@@ -41,8 +41,10 @@ namespace EveOPreview.Services
 		void ShowPlaced(IntPtr handle, int left, int top, int width, int height, bool maximized);
 		void MaximizeWindow(IntPtr handle);
 		(int Left, int Top, int Right, int Bottom) GetWindowPosition(IntPtr handle);
+		bool GetWindowPlacement(IntPtr handle, out (int Left, int Top, int Right, int Bottom) position, out bool isMaximized);
 		bool IsWindowMaximized(IntPtr handle);
 		bool IsWindowMinimized(IntPtr handle);
+		bool IsOnMonitorOf(IntPtr handle, Rectangle place);
 		// The window is the active window of its own thread (GetGUIThreadInfo), foreground or not
 		bool IsActiveInOwnThread(IntPtr handle);
 		IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source);

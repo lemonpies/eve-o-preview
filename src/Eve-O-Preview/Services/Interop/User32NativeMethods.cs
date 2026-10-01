@@ -47,6 +47,7 @@ namespace EveOPreview.Services.Interop
 
 		public const uint MONITOR_DEFAULTTONEAREST = 2;
 		public const int WPF_RESTORETOMAXIMIZED = 0x0002;
+		public const int CCHDEVICENAME = 32;
 
 		[StructLayout(LayoutKind.Sequential)]
 		public struct MONITORINFO
@@ -55,6 +56,17 @@ namespace EveOPreview.Services.Interop
 			public RECT rcMonitor;
 			public RECT rcWork;
 			public uint dwFlags;
+		}
+
+		[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+		public struct MONITORINFOEX
+		{
+			public int cbSize;
+			public RECT rcMonitor;
+			public RECT rcWork;
+			public uint dwFlags;
+			[MarshalAs(UnmanagedType.ByValTStr, SizeConst = CCHDEVICENAME)]
+			public string szDevice;
 		}
 
 		[StructLayout(LayoutKind.Sequential)]

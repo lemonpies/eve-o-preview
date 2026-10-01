@@ -7,14 +7,18 @@ using System.Threading;
 using System.Windows.Forms;
 using EveOPreview.Services.Interop;
 
+using EveOPreview.Services.Implementation;
+
 namespace EveOPreview.Services
 {
 	// Raises the scheduling priority of chosen EVE clients the way Process Lasso's foreground boost does:
 	// Windows CPU priority class Above Normal and, for the client in front, GPU scheduling priority class Above Normal.
 	// OS scheduling only: each client is opened with PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION
 	// (the rights EVE-O already uses for core affinity). Nothing inside any client is read or written, and no input is sent.
-	// Only clients at Normal are raised, and only clients raised here are put back, so priorities set by hand or by
-	// other tools are left alone. The UI thread only posts the wanted state; one background thread applies it.
+	// A persistent ledger (EVE-O-Preview-priority.ledger) records the pid and process creation time (via GetProcessTimes)
+	// of clients EVE-O raised itself. Leftovers from a crashed EVE-O run are adopted and restored when no longer wanted;
+	// clients raised by hand or by other tools are left alone. The UI thread only posts the wanted state; one background
+	// thread applies it.
 	public interface IPriorityBooster
 	{
 		void Update(List<(int Pid, string Title, PriorityBooster.Role Role)> clients, bool frontGpu);
@@ -36,12 +40,15 @@ namespace EveOPreview.Services
 		{
 			public string Title;
 			public bool IsEve;
+			public long StartTime;
+			public bool LoggedNotOurs;
 			public bool Cpu; // raised by us
 			public bool Gpu; // raised by us
 		}
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,gpu,note", "PriorityLog");
 
+		private readonly PriorityLedger _ledger;
 		private readonly object _wantedSync = new object();
 		private readonly AutoResetEvent _signal = new AutoResetEvent(false);
 		private List<(int Pid, string Title, Role Role)> _wanted;
@@ -52,7 +59,13 @@ namespace EveOPreview.Services
 		private bool _stopped;
 
 		public PriorityBooster()
+			: this(new PriorityLedger())
 		{
+		}
+
+		internal PriorityBooster(PriorityLedger ledger)
+		{
+			this._ledger = ledger ?? new PriorityLedger();
 			new Thread(this.Run) { IsBackground = true, Name = "PriorityBooster" }.Start();
 
 			// Never leave a client raised after EVE-O has gone
@@ -74,6 +87,11 @@ namespace EveOPreview.Services
 
 		private void Run()
 		{
+			lock (this._clients)
+			{
+				this.PruneLedgerAtStart();
+			}
+
 			while (true)
 			{
 				this._signal.WaitOne();
@@ -105,6 +123,48 @@ namespace EveOPreview.Services
 				{
 					Log.Write(Now() + ",,,,,," + CsvLog.Quote("error: " + ex.Message));
 				}
+			}
+		}
+
+		private void PruneLedgerAtStart()
+		{
+			try
+			{
+				this._ledger.Load();
+				if (this._ledger.Count == 0)
+				{
+					return;
+				}
+
+				bool changed = this._ledger.Prune((pid, recordedStartTime) =>
+				{
+					IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+					if (handle == IntPtr.Zero)
+					{
+						return false;
+					}
+					try
+					{
+						if (Kernel32NativeMethods.GetProcessTimes(handle, out long startTime, out _, out _, out _))
+						{
+							return startTime == recordedStartTime;
+						}
+						return false;
+					}
+					finally
+					{
+						Kernel32NativeMethods.CloseHandle(handle);
+					}
+				});
+
+				if (changed)
+				{
+					this._ledger.Save();
+				}
+			}
+			catch (Exception ex)
+			{
+				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger prune error: " + ex.Message));
 			}
 		}
 
@@ -158,7 +218,7 @@ namespace EveOPreview.Services
 		}
 
 		// A client already raised when first seen was left behind by an earlier EVE-O run (or raised by another tool):
-		// take it over, so it goes back to Normal when it is not wanted.
+		// take it over only if it was recorded in our ledger, so it goes back to Normal when it is not wanted.
 		private void Adopt(int pid, ClientState client)
 		{
 			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
@@ -168,11 +228,40 @@ namespace EveOPreview.Services
 			}
 			try
 			{
-				client.Cpu = Kernel32NativeMethods.GetPriorityClass(handle) == ABOVE_NORMAL_PRIORITY_CLASS;
-				client.Gpu = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int gpu) == 0 && gpu == GPU_ABOVE_NORMAL;
-				if (client.Cpu || client.Gpu)
+				if (Kernel32NativeMethods.GetProcessTimes(handle, out long startTime, out _, out _, out _))
 				{
-					Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", client.Cpu ? "AboveNormal" : "", client.Gpu ? "3" : "", "found raised, taken over"));
+					client.StartTime = startTime;
+				}
+
+				bool isCpuRaised = Kernel32NativeMethods.GetPriorityClass(handle) == ABOVE_NORMAL_PRIORITY_CLASS;
+				bool isGpuRaised = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int gpu) == 0 && gpu == GPU_ABOVE_NORMAL;
+
+				if (isCpuRaised || isGpuRaised)
+				{
+					if (client.StartTime != 0 && this._ledger.TryGet(pid, client.StartTime, out bool wasCpu, out bool wasGpu))
+					{
+						client.Cpu = isCpuRaised && wasCpu;
+						client.Gpu = isGpuRaised && wasGpu;
+						if (client.Cpu || client.Gpu)
+						{
+							Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", client.Cpu ? "AboveNormal" : "", client.Gpu ? "3" : "", "found raised, taken over"));
+						}
+						else
+						{
+							this._ledger.Remove(pid);
+							this._ledger.Save();
+						}
+					}
+					else
+					{
+						client.Cpu = false;
+						client.Gpu = false;
+						if (!client.LoggedNotOurs)
+						{
+							client.LoggedNotOurs = true;
+							Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", isCpuRaised ? "AboveNormal" : "", isGpuRaised ? "3" : "", "found raised, not ours, left alone"));
+						}
+					}
 				}
 			}
 			finally
@@ -193,11 +282,21 @@ namespace EveOPreview.Services
 			{
 				int error = Marshal.GetLastWin32Error();
 				client.Cpu = client.Gpu = false;
+				this._ledger.Remove(pid);
+				this._ledger.Save();
 				Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, role, "", "", "open failed " + error));
 				return;
 			}
 
+			if (client.StartTime == 0 && Kernel32NativeMethods.GetProcessTimes(handle, out long creation, out _, out _, out _))
+			{
+				client.StartTime = creation;
+			}
+
 			string cpu = "", gpu = "", note = "";
+			bool prevCpu = client.Cpu;
+			bool prevGpu = client.Gpu;
+
 			try
 			{
 				if (client.Cpu != wantCpu)
@@ -260,6 +359,23 @@ namespace EveOPreview.Services
 				Kernel32NativeMethods.CloseHandle(handle);
 			}
 
+			if (client.Cpu != prevCpu || client.Gpu != prevGpu)
+			{
+				if (client.Cpu || client.Gpu)
+				{
+					if (client.StartTime != 0)
+					{
+						this._ledger.Record(pid, client.StartTime, client.Cpu, client.Gpu);
+						this._ledger.Save();
+					}
+				}
+				else
+				{
+					this._ledger.Remove(pid);
+					this._ledger.Save();
+				}
+			}
+
 			if (cpu != "" || gpu != "" || note != "")
 			{
 				Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, role, cpu, gpu, CsvLog.Quote(note.TrimEnd(' ', ';'))));
@@ -288,6 +404,16 @@ namespace EveOPreview.Services
 							// Best effort while shutting down
 						}
 					}
+				}
+
+				try
+				{
+					this._ledger.Clear();
+					this._ledger.Save();
+				}
+				catch
+				{
+					// Best effort while shutting down
 				}
 			}
 		}

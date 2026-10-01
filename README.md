@@ -77,7 +77,7 @@ CCP Grimmi wrote:
 | Option | Description |
 | --- | --- |
 | Minimize to System Tray | Determines whether the main window form be minimized to windows tray when it is closed |
-| Track client locations | Determines whether the client's window position should be restored when it is activated or started. EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
+| Track client locations | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
 | Hide preview of active EVE client | Determines whether the thumbnail corresponding to the active EVE client is not displayed |
 | Minimize inactive EVE clients | Allows to auto-minimize inactive EVE clients to save CPU and GPU |
 | Unminimize the next client in the cycle | Only with **Minimize inactive EVE clients** (**UnminimizeNextInCycle**, default off). Shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, without activation, under the client in front (same stack only), so the switch to it doesn't wait for EVE's first frame after a restore. **Clients to prepare ahead** (**UnminimizeNextInCycleDepth**, 1-3, default 1; only while the option is on) sets how many clients along the cycle are kept restored: 1 is the next one only, 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU. A client no longer wanted ahead is minimized again 1.5 s after the prediction moves on. |
@@ -179,11 +179,11 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 | --- | --- |
 | Activate the EVE Online client and bring it to front  | Click the thumbnail |
 | Minimize the EVE Online client | Hold Control key and click the thumbnail |
-| Toggle the EVE Online client inclusion in the configured cycle groups | Hold Shift key and click the thumbnail |
+| Toggle the EVE Online client inclusion in the configured cycle groups | Hold Shift key and click the thumbnail (persisted in profile across restarts) |
 | Switch to the last used application that is not an EVE Online client | Hold Control + Shift keys and click any thumbnail |
 | Move thumbnail to a new position | Press right mouse button and move the mouse |
-| Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down |
-| Adjust thumbnail width | Press both left and right mouse buttons and move the mouse left or right |
+| Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down (saved to profile on mouse release) |
+| Adjust thumbnail width | Press both left and right mouse buttons and move the mouse left or right (saved to profile on mouse release) |
 
 <div style="page-break-after: always;"></div>
 
