@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
 using System.Collections.Generic;
@@ -632,6 +632,37 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.GetWindowRect(handle, out RECT windowRectangle);
 
 			return (windowRectangle.Left, windowRectangle.Top, windowRectangle.Right, windowRectangle.Bottom);
+		}
+
+		public bool GetWindowPlacement(IntPtr handle, out (int Left, int Top, int Right, int Bottom) position, out bool isMaximized)
+		{
+			position = (0, 0, 0, 0);
+			isMaximized = false;
+
+			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
+			if (!User32NativeMethods.GetWindowPlacement(handle, ref placement))
+			{
+				return false;
+			}
+
+			isMaximized = (placement.showCmd == WINDOWPLACEMENT.SW_SHOWMAXIMIZED)
+				|| ((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0);
+
+			RECT frame = placement.rcNormalPosition;
+			User32NativeMethods.MONITORINFO monitor = new User32NativeMethods.MONITORINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFO)) };
+			if (User32NativeMethods.GetMonitorInfo(User32NativeMethods.MonitorFromWindow(handle, User32NativeMethods.MONITOR_DEFAULTTONEAREST), ref monitor))
+			{
+				if ((User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOOLWINDOW) == 0)
+				{
+					int dx = monitor.rcWork.Left - monitor.rcMonitor.Left;
+					int dy = monitor.rcWork.Top - monitor.rcMonitor.Top;
+					frame = new RECT(frame.Left + dx, frame.Top + dy, frame.Right + dx, frame.Bottom + dy);
+				}
+			}
+
+			position = (frame.Left, frame.Top, frame.Right, frame.Bottom);
+			return true;
 		}
 
 		public bool IsWindowMaximized(IntPtr handle)

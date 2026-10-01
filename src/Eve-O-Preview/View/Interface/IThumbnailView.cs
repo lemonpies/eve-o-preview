@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -54,6 +54,7 @@ namespace EveOPreview.View
 		void Refresh(bool forceRefresh);
 
 		Action<IntPtr> ThumbnailResized { get; set; }
+		Action<IntPtr> ThumbnailResizeEnded { get; set; }
 		Action<IntPtr> ThumbnailMoved { get; set; }
 		Action<IntPtr> ThumbnailFocused { get; set; }
 		Action<IntPtr> ThumbnailLostFocus { get; set; }

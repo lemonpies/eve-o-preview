@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace EveOPreview.Presenters
@@ -9,6 +9,7 @@ namespace EveOPreview.Presenters
 		void RemoveThumbnails(IList<string> thumbnailTitles);
 
 		void UpdateThumbnailSize(Size size);
+		void CommitThumbnailSize(Size size);
 
 		// The animation style in effect changed by itself; may be called on any thread
 		void UpdateWindowsAnimationStyle();
