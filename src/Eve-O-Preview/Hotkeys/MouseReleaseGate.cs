@@ -182,7 +182,7 @@ namespace EveOPreview.UI.Hotkeys
 	// A CSV file next to the exe, written on a background thread so a slow disk never delays the caller.
 	sealed class CsvLog
 	{
-		internal static Action<string, string> Sink;
+		internal static Action<string, string> Sink { get; set; }
 
 		private readonly string _fileName;
 		private readonly string _path;

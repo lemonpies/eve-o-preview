@@ -49,7 +49,7 @@ namespace EveOPreview.UI.Hotkeys
 		// "not registered", why says which key, for what, and the reason; the checks and the window in front stay empty
 		public static void LogNotRegistered(string hotkey, string what, string reason)
 		{
-			Log.Write(string.Join(",", _clock?.Now.ToString("HH:mm:ss.fff"), "not registered", CsvLog.Quote(hotkey + " for " + what + ": " + reason), "", "", ""));
+			Log.Write(string.Join(",", (_clock?.Now ?? DateTime.Now).ToString("HH:mm:ss.fff"), "not registered", CsvLog.Quote(hotkey + " for " + what + ": " + reason), "", "", ""));
 		}
 
 		private static IClock _clock;
