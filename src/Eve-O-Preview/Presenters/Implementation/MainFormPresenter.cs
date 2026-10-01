@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
@@ -214,10 +214,8 @@ namespace EveOPreview.Presenters
             }
 
 
-			if (!string.IsNullOrEmpty(this._configuration.Language) && this._configuration.Language != "en-US")
-			{
-				LocalizationExtensions.SetLanguage(this._configuration.Language);
-			}
+			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
+			LocalizationExtensions.SetLanguage(language);
 			this.View.InitializeLanguageControls();
 
 			this.View.Language = this._configuration.Language;	
