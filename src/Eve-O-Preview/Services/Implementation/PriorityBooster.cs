@@ -5,6 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+using EveOPreview.Services.Interop;
 
 namespace EveOPreview.Services
 {
@@ -14,7 +15,12 @@ namespace EveOPreview.Services
 	// (the rights EVE-O already uses for core affinity). Nothing inside any client is read or written, and no input is sent.
 	// Only clients at Normal are raised, and only clients raised here are put back, so priorities set by hand or by
 	// other tools are left alone. The UI thread only posts the wanted state; one background thread applies it.
-	sealed class PriorityBooster
+	public interface IPriorityBooster
+	{
+		void Update(List<(int Pid, string Title, PriorityBooster.Role Role)> clients, bool frontGpu);
+	}
+
+	public sealed class PriorityBooster : IPriorityBooster
 	{
 		public enum Role { None, Always, Next, Front }
 
@@ -25,19 +31,6 @@ namespace EveOPreview.Services
 		// D3DKMT_SCHEDULINGPRIORITYCLASS
 		private const int GPU_NORMAL = 2;
 		private const int GPU_ABOVE_NORMAL = 3;
-
-		[DllImport("kernel32.dll", SetLastError = true)]
-		private static extern IntPtr OpenProcess(uint desiredAccess, bool inheritHandle, uint processId);
-		[DllImport("kernel32.dll")]
-		private static extern bool CloseHandle(IntPtr handle);
-		[DllImport("kernel32.dll", SetLastError = true)]
-		private static extern uint GetPriorityClass(IntPtr process);
-		[DllImport("kernel32.dll", SetLastError = true)]
-		private static extern bool SetPriorityClass(IntPtr process, uint priorityClass);
-		[DllImport("gdi32.dll")]
-		private static extern int D3DKMTGetProcessSchedulingPriorityClass(IntPtr process, out int priorityClass);
-		[DllImport("gdi32.dll")]
-		private static extern int D3DKMTSetProcessSchedulingPriorityClass(IntPtr process, int priorityClass);
 
 		private sealed class ClientState
 		{
@@ -168,15 +161,15 @@ namespace EveOPreview.Services
 		// take it over, so it goes back to Normal when it is not wanted.
 		private void Adopt(int pid, ClientState client)
 		{
-			IntPtr handle = OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 			if (handle == IntPtr.Zero)
 			{
 				return;
 			}
 			try
 			{
-				client.Cpu = GetPriorityClass(handle) == ABOVE_NORMAL_PRIORITY_CLASS;
-				client.Gpu = D3DKMTGetProcessSchedulingPriorityClass(handle, out int gpu) == 0 && gpu == GPU_ABOVE_NORMAL;
+				client.Cpu = Kernel32NativeMethods.GetPriorityClass(handle) == ABOVE_NORMAL_PRIORITY_CLASS;
+				client.Gpu = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int gpu) == 0 && gpu == GPU_ABOVE_NORMAL;
 				if (client.Cpu || client.Gpu)
 				{
 					Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", client.Cpu ? "AboveNormal" : "", client.Gpu ? "3" : "", "found raised, taken over"));
@@ -184,7 +177,7 @@ namespace EveOPreview.Services
 			}
 			finally
 			{
-				CloseHandle(handle);
+				Kernel32NativeMethods.CloseHandle(handle);
 			}
 		}
 
@@ -195,7 +188,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			IntPtr handle = OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 			if (handle == IntPtr.Zero)
 			{
 				int error = Marshal.GetLastWin32Error();
@@ -211,7 +204,7 @@ namespace EveOPreview.Services
 				{
 					uint from = wantCpu ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS;
 					uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
-					uint current = GetPriorityClass(handle);
+					uint current = Kernel32NativeMethods.GetPriorityClass(handle);
 					if (current != from)
 					{
 						// Changed by someone else: not ours to touch
@@ -221,10 +214,10 @@ namespace EveOPreview.Services
 							note += "cpu left at " + ClassName(current) + "; ";
 						}
 					}
-					else if (SetPriorityClass(handle, to))
+					else if (Kernel32NativeMethods.SetPriorityClass(handle, to))
 					{
 						client.Cpu = wantCpu;
-						cpu = ClassName(from) + "->" + ClassName(GetPriorityClass(handle));
+						cpu = ClassName(from) + "->" + ClassName(Kernel32NativeMethods.GetPriorityClass(handle));
 					}
 					else
 					{
@@ -236,7 +229,7 @@ namespace EveOPreview.Services
 				{
 					int from = wantGpu ? GPU_NORMAL : GPU_ABOVE_NORMAL;
 					int to = wantGpu ? GPU_ABOVE_NORMAL : GPU_NORMAL;
-					int status = D3DKMTGetProcessSchedulingPriorityClass(handle, out int current);
+					int status = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int current);
 					if (status != 0)
 					{
 						client.Gpu = false;
@@ -250,10 +243,10 @@ namespace EveOPreview.Services
 							note += "gpu left at " + current + "; ";
 						}
 					}
-					else if ((status = D3DKMTSetProcessSchedulingPriorityClass(handle, to)) == 0)
+					else if ((status = Gdi32NativeMethods.D3DKMTSetProcessSchedulingPriorityClass(handle, to)) == 0)
 					{
 						client.Gpu = wantGpu;
-						D3DKMTGetProcessSchedulingPriorityClass(handle, out int now);
+						Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int now);
 						gpu = from + "->" + now;
 					}
 					else
@@ -264,7 +257,7 @@ namespace EveOPreview.Services
 			}
 			finally
 			{
-				CloseHandle(handle);
+				Kernel32NativeMethods.CloseHandle(handle);
 			}
 
 			if (cpu != "" || gpu != "" || note != "")

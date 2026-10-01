@@ -104,6 +104,7 @@ namespace EveOPreview
 			// Low-level services
 			container.Register<IWindowManager>();
 			container.Register<IProcessMonitor>();
+			container.Register<IPlatform>();
 
 			// MediatR
 			container.Register<IMediator, MediatR.Mediator>();

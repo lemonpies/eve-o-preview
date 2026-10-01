@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using EveOPreview.Services;
+using EveOPreview.Services.Interop;
 
 namespace EveOPreview.UI.Hotkeys
 {
@@ -16,19 +17,18 @@ namespace EveOPreview.UI.Hotkeys
 	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
 	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
 	// generated or sent, and nothing inside any client is touched.
-	sealed class MouseReleaseGate
+	public sealed class MouseReleaseGate
 	{
-		[DllImport("user32.dll")]
-		private static extern short GetAsyncKeyState(int vKey);
 
-		[DllImport("winmm.dll")]
-		private static extern uint timeBeginPeriod(uint uPeriod);
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
 		private const int POLL_MS = 1;
 
-		private readonly Stopwatch _clock = Stopwatch.StartNew();
+		internal static IClock Clock;
+
+		private readonly IClock _clock;
+		private bool _wasDown;
 		private long _lastReleaseMs = -100_000;
 		private volatile bool _pollerSeesDown;
 
@@ -44,36 +44,47 @@ namespace EveOPreview.UI.Hotkeys
 		// The poller's own: which of ActivationInputKeys were down at its last look (one bit each)
 		private int _activationInputDown;
 
-		public MouseReleaseGate()
+		public MouseReleaseGate(IClock clock, bool pollThread)
 		{
-			// 1 ms timer precision so the poller and Task.Delay(1) really run at ~1 ms (default tick is 15.6 ms).
-			timeBeginPeriod(1);
+			this._clock = clock;
+			Clock = clock;
 
-			var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
-			poller.Start();
+			if (pollThread)
+			{
+				// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms).
+				WinmmNativeMethods.timeBeginPeriod(1);
+
+				var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
+				poller.Start();
+			}
 		}
 
 		// GetAsyncKeyState reports physical buttons. Left or right down (so swapped buttons need no special case); with
 		// both down, the click is over only when both are up
 		public static bool IsClickButtonDown()
 		{
-			return ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
+			return ((User32NativeMethods.GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0) || ((User32NativeMethods.GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0);
+		}
+
+		internal void PollOnce()
+		{
+			bool down = IsClickButtonDown();
+			if (this._wasDown && !down)
+			{
+				Interlocked.Exchange(ref this._lastReleaseMs, this._clock.Milliseconds);
+			}
+			this._pollerSeesDown = down;
+			this._wasDown = down;
+			this.PollActivationInput();
 		}
 
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
 		private void Poll()
 		{
-			bool wasDown = IsClickButtonDown();
+			this._wasDown = IsClickButtonDown();
 			while (true)
 			{
-				bool down = IsClickButtonDown();
-				if (wasDown && !down)
-				{
-					Interlocked.Exchange(ref this._lastReleaseMs, this._clock.ElapsedMilliseconds);
-				}
-				this._pollerSeesDown = down;
-				wasDown = down;
-				this.PollActivationInput();
+				this.PollOnce();
 				Thread.Sleep(POLL_MS);
 			}
 		}
@@ -84,7 +95,7 @@ namespace EveOPreview.UI.Hotkeys
 			int down = 0;
 			for (int i = 0; i < MouseReleaseGate.ActivationInputKeys.Length; i++)
 			{
-				if ((GetAsyncKeyState(MouseReleaseGate.ActivationInputKeys[i]) & 0x8000) != 0)
+				if ((User32NativeMethods.GetAsyncKeyState(MouseReleaseGate.ActivationInputKeys[i]) & 0x8000) != 0)
 				{
 					down |= 1 << i;
 				}
@@ -106,7 +117,7 @@ namespace EveOPreview.UI.Hotkeys
 			int down = MouseReleaseGate.ActivationInputDown();
 			if (down != 0)
 			{
-				long ticks = DateTime.UtcNow.Ticks;
+				long ticks = this._clock.UtcNow.Ticks;
 				if ((down & ~this._activationInputDown) != 0)
 				{
 					Interlocked.Exchange(ref this._lastActivationPressTicks, ticks);
@@ -139,7 +150,7 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				return 0;
 			}
-			return this._clock.ElapsedMilliseconds - Interlocked.Read(ref this._lastReleaseMs);
+			return this._clock.Milliseconds - Interlocked.Read(ref this._lastReleaseMs);
 		}
 
 		public bool IsSafeToSwitch(int settleMs)
@@ -152,99 +163,16 @@ namespace EveOPreview.UI.Hotkeys
 		// ordinary key press switches exactly as fast as before.
 		public async Task<bool> WaitUntilSafeAsync(int settleMs, int maxWaitMs)
 		{
-			var waited = Stopwatch.StartNew();
+			long startMs = this._clock.Milliseconds;
 			while (!this.IsSafeToSwitch(settleMs))
 			{
-				if (waited.ElapsedMilliseconds >= maxWaitMs)
+				if (this._clock.Milliseconds - startMs >= maxWaitMs)
 				{
 					return true;
 				}
-				await Task.Delay(POLL_MS);
+				await this._clock.Delay(POLL_MS);
 			}
 			return false;
-		}
-	}
-
-	// A CSV file next to the exe, written on a background thread so a slow disk never delays the caller.
-	sealed class CsvLog
-	{
-		internal const long DefaultMaxLogBytes = 10 * 1024 * 1024; // 10 MB
-
-		private readonly string _path;
-		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
-
-		public CsvLog(string fileName, string header, string threadName)
-			: this(fileName, header, threadName, DefaultMaxLogBytes)
-		{
-		}
-
-		internal CsvLog(string fileName, string header, string threadName, long maxBytes)
-		{
-			this._path = Path.IsPathRooted(fileName) ? fileName : Path.Combine(AppContext.BaseDirectory, fileName);
-			var writer = new Thread(() =>
-			{
-				EnsureLogCapped(this._path, header, maxBytes);
-
-				foreach (string line in this._lines.GetConsumingEnumerable())
-				{
-					try
-					{
-						if (!File.Exists(this._path))
-						{
-							File.WriteAllText(this._path, header + Environment.NewLine);
-						}
-						File.AppendAllText(this._path, line + Environment.NewLine);
-					}
-					catch (IOException)
-					{
-						// Logging is diagnostic only.
-					}
-				}
-			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
-			writer.Start();
-		}
-
-		internal static void EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
-		{
-			try
-			{
-				if (!File.Exists(path))
-				{
-					return;
-				}
-
-				var fileInfo = new FileInfo(path);
-				if (fileInfo.Length > maxBytes)
-				{
-					string oldPath = Path.ChangeExtension(path, null) + ".old.csv";
-					if (File.Exists(oldPath))
-					{
-						File.Delete(oldPath);
-					}
-					File.Move(path, oldPath);
-					File.WriteAllText(path, header + Environment.NewLine);
-					return;
-				}
-
-				// A file written with other columns is moved aside, so every file has one header
-				if (File.ReadLines(path).FirstOrDefault() != header)
-				{
-					File.Move(path, Path.ChangeExtension(path, null) + ".before-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
-				}
-			}
-			catch (IOException)
-			{
-			}
-		}
-
-		public void Write(string line)
-		{
-			this._lines.Add(line);
-		}
-
-		public static string Quote(string s)
-		{
-			return "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
 		}
 	}
 

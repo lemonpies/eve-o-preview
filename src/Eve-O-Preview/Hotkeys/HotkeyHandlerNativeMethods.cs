@@ -3,13 +3,8 @@ using System.Runtime.InteropServices;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	static class HotkeyHandlerNativeMethods
+	static partial class HotkeyHandlerNativeMethods
 	{
-		[DllImport("user32.dll")]
-		public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
-
-		[DllImport("user32.dll")]
-		public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
 		public const uint WM_HOTKEY = 0x0312;
 
