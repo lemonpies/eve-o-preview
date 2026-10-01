@@ -100,7 +100,13 @@ namespace EveOPreview.Services.Interop
 		public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
 
 		[DllImport("user32.dll")]
+		public static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
+
+		[DllImport("user32.dll")]
 		public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO info);
+
+		[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+		public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFOEX info);
 
 		[DllImport("user32.dll")]
 		public static extern long SystemParametersInfo(long uAction, int lpvParam, ref ANIMATIONINFO uParam, int fuWinIni);

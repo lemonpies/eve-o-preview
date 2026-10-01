@@ -16,5 +16,13 @@ namespace EveOPreview.Services.Interop
 
 		[DllImport("kernel32.dll", SetLastError = true)]
 		public static extern bool SetPriorityClass(IntPtr process, uint priorityClass);
+
+		[DllImport("kernel32.dll", SetLastError = true)]
+		public static extern bool GetProcessTimes(
+			IntPtr hProcess,
+			out long lpCreationTime,
+			out long lpExitTime,
+			out long lpKernelTime,
+			out long lpUserTime);
 	}
 }
