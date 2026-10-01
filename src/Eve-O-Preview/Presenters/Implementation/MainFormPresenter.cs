@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
@@ -211,6 +211,10 @@ namespace EveOPreview.Presenters
             if (loadFile)
             {
                 this._configurationStorage.Load();
+                if (this._configurationStorage.ActiveProfileCorruptedAtStart)
+                {
+                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ProfileCorrupted", "Could not load profile \"{0}\". Moved to .bad and started with defaults.", this._configurationStorage.ActiveProfileName));
+                }
             }
 
 

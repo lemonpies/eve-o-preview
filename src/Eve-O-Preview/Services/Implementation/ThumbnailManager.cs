@@ -214,6 +214,7 @@ namespace EveOPreview.Services
         private readonly IConfigurationStorage _configurationStorage;
         private readonly IPlatform _platform;
         private readonly IClock _clock;
+        private readonly HashSet<string> _invalidAffinityLogged = new HashSet<string>();
 		#endregion
 
 		public ThumbnailManager(IMediator mediator, IThumbnailConfiguration configuration, IProcessMonitor processMonitor, IWindowManager windowManager, IThumbnailViewFactory factory, IConfigurationStorage configurationStorage, IPlatform platform)
@@ -614,7 +615,7 @@ namespace EveOPreview.Services
             {
                 if (hotkey == Keys.None)
                 {
-                    return;
+                    continue;
                 }
 
                 var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -730,11 +731,16 @@ namespace EveOPreview.Services
 
         public void RegisterMinimizeAllClientsHotkey(IEnumerable<Keys> keys)
         {
+            if (keys == null)
+            {
+                return;
+            }
+
             foreach (var hotkey in keys)
             {
                 if (hotkey == Keys.None)
                 {
-                    return;
+                    continue;
                 }
 
                 var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -751,11 +757,16 @@ namespace EveOPreview.Services
 
 		public void RegisterRefreshMinimizedClientsHotkey(IEnumerable<Keys> keys)
 		{
+			if (keys == null)
+			{
+				return;
+			}
+
 			foreach (var hotkey in keys)
 			{
 				if (hotkey == Keys.None)
 				{
-					return;
+					continue;
 				}
 
 				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -771,11 +782,16 @@ namespace EveOPreview.Services
 		}
 		public void RegisterToggleHideAllPreviewsHotkey(IEnumerable<Keys> keys)
 		{
+			if (keys == null)
+			{
+				return;
+			}
+
 			foreach (var hotkey in keys)
 			{
 				if (hotkey == Keys.None)
 				{
-					return;
+					continue;
 				}
 
 				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
@@ -4074,12 +4090,30 @@ private async void UpdateThumbnailsList()
 				coreAffinity = this._configuration.PerClientCoreAffinity[view.Title];
 			}
 
-			// An empty mask (the default of a new profile) allows every logical core
-			IntPtr affinity = new IntPtr(CoreAffinityMask.Build(coreAffinity, ProcessorCount));
-			var actualProcess = System.Diagnostics.Process.GetProcessById(view.ProcessId);
-			if (actualProcess.ProcessorAffinity != affinity)
+			if (!CoreAffinityMask.IsValidAndNonZero(coreAffinity, ProcessorCount))
 			{
-				actualProcess.ProcessorAffinity = affinity;
+				if (this._invalidAffinityLogged.Add(view.Title))
+				{
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"invalid or zero core affinity mask '{coreAffinity}' for client '{view.Title}', treating as no affinity set"));
+				}
+			}
+
+			try
+			{
+				// An empty mask (the default of a new profile) allows every logical core
+				IntPtr affinity = new IntPtr(CoreAffinityMask.Build(coreAffinity, ProcessorCount));
+				var actualProcess = System.Diagnostics.Process.GetProcessById(view.ProcessId);
+				if (actualProcess.ProcessorAffinity != affinity)
+				{
+					actualProcess.ProcessorAffinity = affinity;
+				}
+			}
+			catch (Exception ex)
+			{
+				if (this._invalidAffinityLogged.Add(view.Title))
+				{
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+				}
 			}
 		}
 
@@ -4433,7 +4467,6 @@ private async void UpdateThumbnailsList()
 							view?.PipeAlertClient(payloadAlertClient);
 						});
 					}
-					break;
 					break;
 				case PipeSystemUpdate.MessageType:
 					PipeSystemUpdate payloadSystemUpdate = JsonSerializer.Deserialize<PipeSystemUpdate>(payload);

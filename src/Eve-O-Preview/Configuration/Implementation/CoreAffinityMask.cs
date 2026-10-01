@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -13,7 +13,16 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (string.IsNullOrWhiteSpace(coreAffinity))
 			{
-				coreAffinity = new string('1', processorCount);
+				return AllCores(processorCount);
+			}
+
+			for (int i = 0; i < coreAffinity.Length; i++)
+			{
+				char c = coreAffinity[i];
+				if (c != '0' && c != '1')
+				{
+					return AllCores(processorCount);
+				}
 			}
 
 			// Core 0 is the lowest bit, so the bits are written last core first
@@ -21,6 +30,61 @@ namespace EveOPreview.Configuration.Implementation
 			for (int i = 0; i < processorCount; i++)
 			{
 				char bit = (i > coreAffinity.Length - 1) ? '0' : coreAffinity[i];
+				affinityBits = bit + affinityBits;
+			}
+
+			long mask;
+			try
+			{
+				mask = Convert.ToInt64(affinityBits, 2);
+			}
+			catch (FormatException)
+			{
+				return AllCores(processorCount);
+			}
+
+			if (mask == 0L)
+			{
+				return AllCores(processorCount);
+			}
+
+			return mask;
+		}
+
+		public static bool IsValidAndNonZero(string coreAffinity, int processorCount)
+		{
+			if (string.IsNullOrWhiteSpace(coreAffinity))
+			{
+				return true;
+			}
+
+			for (int i = 0; i < coreAffinity.Length; i++)
+			{
+				char c = coreAffinity[i];
+				if (c != '0' && c != '1')
+				{
+					return false;
+				}
+			}
+
+			for (int i = 0; i < processorCount && i < coreAffinity.Length; i++)
+			{
+				if (coreAffinity[i] == '1')
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static long AllCores(int processorCount)
+		{
+			string allOnes = new string('1', processorCount);
+			string affinityBits = "";
+			for (int i = 0; i < processorCount; i++)
+			{
+				char bit = (i > allOnes.Length - 1) ? '0' : allOnes[i];
 				affinityBits = bit + affinityBits;
 			}
 

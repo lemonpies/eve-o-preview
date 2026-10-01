@@ -1,4 +1,4 @@
-﻿{
+{
   "en-US": {
     "MainForm": "EVE-O-Preview en-US",
     "MainForm.ContentTabControl.GeneralTabPage": "General",
@@ -163,6 +163,7 @@
     "MainForm.ProfileHotkey.UseHideAllPreviews": "Hide all clients toggle",
     "MainForm.ProfileHotkey.UseToggleHotkeys": "Toggle hotkeys",
     "MainForm.ProfileHotkey.SwitchFailed": "Could not switch to profile \"{0}\".",
+    "MainForm.ProfileHotkey.ProfileCorrupted": "Could not load profile \"{0}\". Moved to .bad and started with defaults.",
     "MainForm.ProfileHotkey.TakenItem": "{0} (switches to \"{1}\")",
     "MainForm.ProfileHotkey.TakenByProfile": "Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work.",
     "MainForm.DialogOkButton": "OK",

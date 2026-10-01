@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -59,10 +59,13 @@ namespace EveOPreview.Configuration.Implementation
         public event Action ConfigurationReloaded;
 
         public string ActiveProfileName => this._activeProfileName;
+        public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
+        private bool _activeProfileCorruptedAtStart;
         private string _currentConfiguration = "";
 
         public void Load()
         {
+            this._activeProfileCorruptedAtStart = false;
             string profilesDir = this.GetProfilesDirectory();
 
             this.MigrateToProfiles(profilesDir);
@@ -78,9 +81,46 @@ namespace EveOPreview.Configuration.Implementation
 
             if (File.Exists(activePath))
             {
-                string rawData = File.ReadAllText(activePath);
-                ApplyRawData(rawData);
-                _lastWrittenHash = ComputeHash(rawData);
+                string rawData = null;
+                try
+                {
+                    rawData = File.ReadAllText(activePath);
+                }
+                catch (Exception)
+                {
+                }
+
+                bool valid = rawData != null && IsValidConfig(rawData);
+                if (valid)
+                {
+                    try
+                    {
+                        ApplyRawData(rawData);
+                        _lastWrittenHash = ComputeHash(rawData);
+                    }
+                    catch (Exception)
+                    {
+                        valid = false;
+                    }
+                }
+
+                if (!valid)
+                {
+                    string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
+                    try
+                    {
+                        File.Move(activePath, badPath, true);
+                    }
+                    catch (Exception)
+                    {
+                    }
+
+                    this._activeProfileCorruptedAtStart = true;
+                    string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+                    ApplyRawData(defaults);
+                    this._thumbnailConfiguration.ApplyRestrictions();
+                    this.Save();
+                }
             }
             else
             {
