@@ -1255,6 +1255,7 @@ private async void UpdateThumbnailsList()
                 view.ThumbnailFocused = null;
                 view.ThumbnailLostFocus = null;
                 view.ThumbnailActivated = null;
+                view.ThumbnailDeactivated = null;
                 view.ThumbnailToggleCycleGroup = null;
 
                 view.Close();

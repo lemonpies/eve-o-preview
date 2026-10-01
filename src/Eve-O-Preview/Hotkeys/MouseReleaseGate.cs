@@ -181,31 +181,28 @@ namespace EveOPreview.UI.Hotkeys
 	{
 		internal static Action<string, string> Sink { get; set; }
 
+		internal const long DefaultMaxLogBytes = 10 * 1024 * 1024; // 10 MB
+
 		private readonly string _fileName;
 		private readonly string _path;
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
 
 		public CsvLog(string fileName, string header, string threadName)
+			: this(fileName, header, threadName, DefaultMaxLogBytes)
+		{
+		}
+
+		internal CsvLog(string fileName, string header, string threadName, long maxBytes)
 		{
 			this._fileName = fileName;
-			this._path = Path.Combine(AppContext.BaseDirectory, fileName);
+			this._path = Path.IsPathRooted(fileName) ? fileName : Path.Combine(AppContext.BaseDirectory, fileName);
 			if (Sink != null)
 			{
 				return;
 			}
 			var writer = new Thread(() =>
 			{
-				// A file written with other columns is moved aside, so every file has one header
-				try
-				{
-					if (File.Exists(this._path) && (File.ReadLines(this._path).FirstOrDefault() != header))
-					{
-						File.Move(this._path, Path.ChangeExtension(this._path, null) + ".before-" + (MouseReleaseGate.Clock?.Now.ToString("yyyyMMdd-HHmmss") ?? "") + ".csv");
-					}
-				}
-				catch (IOException)
-				{
-				}
+				EnsureLogCapped(this._path, header, maxBytes);
 
 				foreach (string line in this._lines.GetConsumingEnumerable())
 				{
@@ -224,6 +221,39 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
 			writer.Start();
+		}
+
+		internal static void EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
+		{
+			try
+			{
+				if (!File.Exists(path))
+				{
+					return;
+				}
+
+				var fileInfo = new FileInfo(path);
+				if (fileInfo.Length > maxBytes)
+				{
+					string oldPath = Path.ChangeExtension(path, null) + ".old.csv";
+					if (File.Exists(oldPath))
+					{
+						File.Delete(oldPath);
+					}
+					File.Move(path, oldPath);
+					File.WriteAllText(path, header + Environment.NewLine);
+					return;
+				}
+
+				// A file written with other columns is moved aside, so every file has one header
+				if (File.ReadLines(path).FirstOrDefault() != header)
+				{
+					File.Move(path, Path.ChangeExtension(path, null) + ".before-" + (MouseReleaseGate.Clock?.Now ?? DateTime.Now).ToString("yyyyMMdd-HHmmss") + ".csv");
+				}
+			}
+			catch (IOException)
+			{
+			}
 		}
 
 		public void Write(string line)

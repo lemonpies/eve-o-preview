@@ -48,8 +48,10 @@ namespace EveOPreview.Services.Implementation
 
 		private IProcessInfo GetCurrentProcessInfo()
 		{
-			var currentProcess = Process.GetCurrentProcess();
-			return new ProcessInfo(currentProcess.MainWindowHandle, currentProcess.MainWindowTitle, currentProcess.Id);
+			using (var currentProcess = Process.GetCurrentProcess())
+			{
+				return new ProcessInfo(currentProcess.MainWindowHandle, currentProcess.MainWindowTitle, currentProcess.Id);
+			}
 		}
 
 		public IProcessInfo GetMainProcess()
@@ -94,52 +96,63 @@ namespace EveOPreview.Services.Implementation
 			// window): then all its windows come from one pass over the top-level windows (see GetTopLevelWindows)
 			List<(Process Process, string Name, bool IsEve)> monitored = new List<(Process Process, string Name, bool IsEve)>();
 			HashSet<int> everyWindowProcesses = new HashSet<int>();
-			foreach (Process process in Process.GetProcesses())
+			Process[] allProcesses = Process.GetProcesses();
+			try
 			{
-				string processName = process.ProcessName;
-
-				if (!this.IsMonitoredProcess(processName))
+				foreach (Process process in allProcesses)
 				{
-					continue;
-				}
+					string processName = process.ProcessName;
 
-				bool isEve = ProcessMonitor.IsEveProcessName(processName);
-				monitored.Add((process, processName, isEve));
-				if (!isEve && OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
-				{
-					everyWindowProcesses.Add(process.Id);
-				}
-			}
-
-			Dictionary<int, List<(IntPtr Handle, string Title)>> windows = (everyWindowProcesses.Count > 0)
-				? ProcessMonitor.GetTopLevelWindows(everyWindowProcesses)
-				: new Dictionary<int, List<(IntPtr Handle, string Title)>>();
-
-			foreach ((Process process, string processName, bool isEve) in monitored)
-			{
-				int Id = process.Id;
-
-				if (everyWindowProcesses.Contains(Id))
-				{
-					if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title)> processWindows))
+					if (!this.IsMonitoredProcess(processName))
 					{
-						foreach ((IntPtr handle, string title) in processWindows)
-						{
-							this.Report(handle, title.Replace("—", "-"), Id, false, processName, addedProcesses, updatedProcesses, knownProcesses);
-						}
+						continue;
 					}
 
-					continue;
+					bool isEve = ProcessMonitor.IsEveProcessName(processName);
+					monitored.Add((process, processName, isEve));
+					if (!isEve && OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
+					{
+						everyWindowProcesses.Add(process.Id);
+					}
 				}
 
-				IntPtr mainWindowHandle = process.MainWindowHandle;
-				if (mainWindowHandle == IntPtr.Zero)
+				Dictionary<int, List<(IntPtr Handle, string Title)>> windows = (everyWindowProcesses.Count > 0)
+					? ProcessMonitor.GetTopLevelWindows(everyWindowProcesses)
+					: new Dictionary<int, List<(IntPtr Handle, string Title)>>();
+
+				foreach ((Process process, string processName, bool isEve) in monitored)
 				{
-					continue; // No need to monitor non-visual processes
-				}
+					int Id = process.Id;
 
-				string mainWindowTitle = process.MainWindowTitle.Replace("—", "-");
-				this.Report(mainWindowHandle, mainWindowTitle, Id, isEve, processName, addedProcesses, updatedProcesses, knownProcesses);
+					if (everyWindowProcesses.Contains(Id))
+					{
+						if (windows.TryGetValue(Id, out List<(IntPtr Handle, string Title)> processWindows))
+						{
+							foreach ((IntPtr handle, string title) in processWindows)
+							{
+								this.Report(handle, title.Replace("—", "-"), Id, false, processName, addedProcesses, updatedProcesses, knownProcesses);
+							}
+						}
+
+						continue;
+					}
+
+					IntPtr mainWindowHandle = process.MainWindowHandle;
+					if (mainWindowHandle == IntPtr.Zero)
+					{
+						continue; // No need to monitor non-visual processes
+					}
+
+					string mainWindowTitle = process.MainWindowTitle.Replace("—", "-");
+					this.Report(mainWindowHandle, mainWindowTitle, Id, isEve, processName, addedProcesses, updatedProcesses, knownProcesses);
+				}
+			}
+			finally
+			{
+				foreach (Process process in allProcesses)
+				{
+					process.Dispose();
+				}
 			}
 
 			foreach (IntPtr index in knownProcesses)
@@ -189,9 +202,26 @@ namespace EveOPreview.Services.Implementation
 				return new List<(IntPtr Handle, string Title, string AppId)>();
 			}
 
-			HashSet<int> ids = new HashSet<int>(Process.GetProcesses()
-				.Where(process => string.Equals(process.ProcessName, processName.Trim(), StringComparison.OrdinalIgnoreCase))
-				.Select(process => process.Id));
+			HashSet<int> ids = new HashSet<int>();
+			Process[] processes = Process.GetProcesses();
+			try
+			{
+				foreach (Process process in processes)
+				{
+					if (string.Equals(process.ProcessName, processName.Trim(), StringComparison.OrdinalIgnoreCase))
+					{
+						ids.Add(process.Id);
+					}
+				}
+			}
+			finally
+			{
+				foreach (Process process in processes)
+				{
+					process.Dispose();
+				}
+			}
+
 			if (ids.Count == 0)
 			{
 				return new List<(IntPtr Handle, string Title, string AppId)>();
@@ -207,12 +237,23 @@ namespace EveOPreview.Services.Implementation
 		public IReadOnlyList<string> GetProgramsWithWindows()
 		{
 			Dictionary<int, string> names = new Dictionary<int, string>();
-			foreach (Process process in Process.GetProcesses())
+			Process[] processes = Process.GetProcesses();
+			try
 			{
-				string processName = process.ProcessName;
-				if (!ProcessMonitor.IsEveProcessName(processName) && !string.Equals(processName, ProcessMonitor.CURRENT_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
+				foreach (Process process in processes)
 				{
-					names[process.Id] = processName;
+					string processName = process.ProcessName;
+					if (!ProcessMonitor.IsEveProcessName(processName) && !string.Equals(processName, ProcessMonitor.CURRENT_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
+					{
+						names[process.Id] = processName;
+					}
+				}
+			}
+			finally
+			{
+				foreach (Process process in processes)
+				{
+					process.Dispose();
 				}
 			}
 
