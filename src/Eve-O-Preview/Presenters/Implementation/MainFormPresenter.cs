@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using System.Windows.Threading;
 
@@ -32,6 +33,7 @@ namespace EveOPreview.Presenters
         // The profile hotkeys registered, by profile (see SyncProfileHotkeys)
         private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
         private bool _suppressSizeNotifications;
+        private CancellationTokenSource _sizeSaveCts;
         private int _viewPushDepth;
         // The animation style the window's list was last set to (see SaveApplicationSettings)
         private AnimationStyle _shownAnimationStyle;
@@ -1211,6 +1213,26 @@ namespace EveOPreview.Presenters
             this._suppressSizeNotifications = true;
             this.View.ThumbnailSize = size;
             this._suppressSizeNotifications = false;
+            this._configuration.ThumbnailSize = size;
+
+            this._sizeSaveCts?.Cancel();
+            this._sizeSaveCts = new CancellationTokenSource();
+            CancellationToken token = this._sizeSaveCts.Token;
+            _ = System.Threading.Tasks.Task.Delay(500, token).ContinueWith(t =>
+            {
+                if (!t.IsCanceled)
+                {
+                    this.SaveApplicationSettings();
+                }
+            }, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        public void CommitThumbnailSize(Size size)
+        {
+            this._sizeSaveCts?.Cancel();
+            this._sizeSaveCts = null;
+            this._configuration.ThumbnailSize = size;
+            this.SaveApplicationSettings();
         }
 
         private void OpenDocumentationLink()
