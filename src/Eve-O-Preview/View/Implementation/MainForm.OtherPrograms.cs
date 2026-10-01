@@ -224,7 +224,7 @@ namespace EveOPreview.View
 				ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
 			};
 			this._entriesGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
-			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryNameColumn", HeaderText = "Name", Width = 110 });
+			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryNameColumn", HeaderText = "Name", Width = 110, MaxInputLength = 256 });
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryTitleContainsColumn", HeaderText = "Title contains", Width = 130 });
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryAppWindowColumn", HeaderText = "App window", Width = 90 });
 			this._entriesGrid.Columns.Add(new DataGridViewCheckBoxColumn { Name = "EntryKeepUntilClosedColumn", HeaderText = "Keep until closed", Width = 70 });
@@ -542,6 +542,16 @@ namespace EveOPreview.View
 				this.OtherProgramsText("EntryModeTitle", "Only windows with an entry"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 		}
 
+		public bool PromptRemoveOtherProgram(string program, int entryCount)
+		{
+			string prompt = (entryCount == 1)
+				? string.Format(this.OtherProgramsText("RemoveProgramPromptSingle", "Remove {0} and its 1 entry?"), program)
+				: string.Format(this.OtherProgramsText("RemoveProgramPromptPlural", "Remove {0} and its {1} entries?"), program, entryCount);
+			return MessageBox.Show(this, prompt,
+				this.OtherProgramsText("RemoveProgramTitle", "Remove Program"),
+				MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+		}
+
 		public string PromptAddProgram(IReadOnlyList<string> runningPrograms)
 		{
 			using (Form dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330)))
@@ -584,7 +594,7 @@ namespace EveOPreview.View
 				}
 
 				Label nameLabel = new Label { Text = this.OtherProgramsText("NewEntryNameLabel", "Name:"), Location = new Point(9, 192), AutoSize = true };
-				TextBox name = new TextBox { Location = new Point(130, 189), Size = new Size(318, 23) };
+				TextBox name = new TextBox { Location = new Point(130, 189), Size = new Size(318, 23), MaxLength = 256 };
 				Label matchLabel = new Label { Text = this.OtherProgramsText("NewEntryMatchLabel", "Title contains:"), Location = new Point(9, 222), AutoSize = true };
 				TextBox match = new TextBox { Location = new Point(130, 219), Size = new Size(318, 23) };
 				CheckBox appWindow = new CheckBox { Location = new Point(12, 252), Size = new Size(436, 40), Enabled = false };

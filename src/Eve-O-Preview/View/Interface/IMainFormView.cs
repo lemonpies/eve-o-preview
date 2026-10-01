@@ -146,6 +146,8 @@ namespace EveOPreview.View
         string PromptAddProgram(IReadOnlyList<string> runningPrograms);
         // A program's first entry: show only its windows that have an entry? (Yes/No)
         bool PromptOnlyWindowsWithEntry(string program);
+        // Remove a program and all its entries? (Yes/No)
+        bool PromptRemoveOtherProgram(string program, int entryCount);
         // "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
         // suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
         NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
