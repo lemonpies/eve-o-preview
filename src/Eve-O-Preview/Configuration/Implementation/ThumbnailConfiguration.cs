@@ -113,6 +113,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.CaretDisable = true;
 			this.ContextualDisable = true;
 			this.DisableThumbnail = new Dictionary<string, bool>();
+			this.CycleGroupExclusions = new Dictionary<string, bool>();
 			this.PriorityClients = new List<string>();
 
             this.ExecutablesToPreview = new List<string> { "exefile" };
@@ -220,8 +221,13 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty("Language")]
 		public string Language { get; set; }
 
-		[JsonIgnore]
-		public Dictionary<string, bool> CycleGroupExclusions { get; set; }
+		private Dictionary<string, bool> _cycleGroupExclusions;
+		[JsonProperty("CycleGroupExclusions")]
+		public Dictionary<string, bool> CycleGroupExclusions
+		{
+			get => this._cycleGroupExclusions ?? (this._cycleGroupExclusions = new Dictionary<string, bool>());
+			set => this._cycleGroupExclusions = value ?? new Dictionary<string, bool>();
+		}
 
         [JsonProperty("CycleGroup1ForwardHotkeys")]
         public List<string> CycleGroup1ForwardHotkeys { get; set; }

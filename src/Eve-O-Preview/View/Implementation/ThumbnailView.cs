@@ -202,6 +202,7 @@ namespace EveOPreview.View
 		}
 
 		public Action<IntPtr> ThumbnailResized { get; set; }
+		public Action<IntPtr> ThumbnailResizeEnded { get; set; }
 
 		public Action<IntPtr> ThumbnailMoved { get; set; }
 
@@ -664,6 +665,11 @@ namespace EveOPreview.View
 			this.ThumbnailResized?.Invoke(this.Id);
 		}
 
+		private void ResizeEnd_Handler(object sender, EventArgs e)
+		{
+			this.ThumbnailResizeEnded?.Invoke(this.Id);
+		}
+
 		private void MouseEnter_Handler(object sender, EventArgs e)
 		{
 			this.ExitCustomMouseMode();
@@ -775,7 +781,15 @@ namespace EveOPreview.View
 
 		private void ExitCustomMouseMode()
 		{
-			this._isCustomMouseModeActive = false;
+			if (this._isCustomMouseModeActive)
+			{
+				this._isCustomMouseModeActive = false;
+				if (this._isSizeChanged)
+				{
+					this._isSizeChanged = false;
+					this.ThumbnailResizeEnded?.Invoke(this.Id);
+				}
+			}
 		}
 		#endregion
 

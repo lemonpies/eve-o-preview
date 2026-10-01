@@ -77,7 +77,7 @@ CCP Grimmi wrote:
 | Option | Description |
 | --- | --- |
 | Minimize to System Tray | Determines whether the main window form be minimized to windows tray when it is closed |
-| Track client locations | Determines whether the client's window position should be restored when it is activated or started. EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
+| Track client locations | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
 | Hide preview of active EVE client | Determines whether the thumbnail corresponding to the active EVE client is not displayed |
 | Minimize inactive EVE clients | Allows to auto-minimize inactive EVE clients to save CPU and GPU |
 | Unminimize the next client in the cycle | Only with **Minimize inactive EVE clients** (**UnminimizeNextInCycle**, default off). Shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, without activation, under the client in front (same stack only), so the switch to it doesn't wait for EVE's first frame after a restore. **Clients to prepare ahead** (**UnminimizeNextInCycleDepth**, 1-3, default 1; only while the option is on) sets how many clients along the cycle are kept restored: 1 is the next one only, 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU. A client no longer wanted ahead is minimized again 1.5 s after the prediction moves on. |
@@ -179,11 +179,11 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 | --- | --- |
 | Activate the EVE Online client and bring it to front  | Click the thumbnail |
 | Minimize the EVE Online client | Hold Control key and click the thumbnail |
-| Toggle the EVE Online client inclusion in the configured cycle groups | Hold Shift key and click the thumbnail |
+| Toggle the EVE Online client inclusion in the configured cycle groups | Hold Shift key and click the thumbnail (persisted in profile across restarts) |
 | Switch to the last used application that is not an EVE Online client | Hold Control + Shift keys and click any thumbnail |
 | Move thumbnail to a new position | Press right mouse button and move the mouse |
-| Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down |
-| Adjust thumbnail width | Press both left and right mouse buttons and move the mouse left or right |
+| Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down (saved to profile on mouse release) |
+| Adjust thumbnail width | Press both left and right mouse buttons and move the mouse left or right (saved to profile on mouse release) |
 
 <div style="page-break-after: always;"></div>
 
@@ -215,7 +215,7 @@ Some of the application options are not exposed in the GUI. They can be adjusted
 | **PriorityBoostNextInCycle** | <div style="font-size: small">Boosts CPU priority of the predicted next client in the cycle to Above Normal.<br />The default value is **true**.<br />For example: **"PriorityBoostNextInCycle": true**</div> |
 | **PriorityBoostAlwaysCpu** | <div style="font-size: small">List of client window titles that are always given CPU Above Normal priority.<br />The default value is empty list **[]**.<br />For example: **"PriorityBoostAlwaysCpu": [ "EVE - Fleet Commander" ]**</div> |
 | **EveOPriorityHigh** | <div style="font-size: small">Runs EVE-O Preview at High process priority so hotkey switching is not delayed by CPU load.<br />The default value is **true**.<br />For example: **"EveOPriorityHigh": true**</div> |
-| **IconName** | <div style="font-size: small">The icon you wish to use for Eve-O-Preview.<br />The default value is **""** which would equate to **IconOriginal**.<br />If an invalid or empty value is used, **IconOriginal** will be used.<br />Valid values are : **IconOriginal**, **IconDefault**, **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** and **IconUrns**</div> |
+| **IconName** | <div style="font-size: small">The icon you wish to use for Eve-O-Preview.<br />The default value is **""** which would equate to **IconDefault**.<br />If an invalid or empty value is used, **IconDefault** will be used.<br />Valid values are : **IconDefault**, **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** and **IconUrns**</div> |
 | **SystemNameLabelAnchor** | Position of the system-name overlay label. Valid values are **0-8**: 0-NW, 1-North, 2-NE, 3-West, 4-Center, 5-East, 6-SW, 7-South, 8-SE. The default value is **2** (NE). For example: **"SystemNameLabelAnchor": 2**|
 | **SystemNameLabelColor** |Font colour of the system-name overlay label.The default value is **Orange**.For example: **"SystemNameLabelColor": "Orange"**|
 | **SystemNameLabelOutlineColor** |Outline colour of the system-name overlay label. The default value is **Black**. For example: **"SystemNameLabelOutlineColor": "Black"** |
@@ -511,6 +511,22 @@ You can build using :
 
 * dotnet build src\\Eve-O-Preview\\Eve-O-Preview.csproj --configuration Release -p:EVEOTARGET="Linux" -p:AssemblyVersion="8.0.2.0"
 * dotnet build src\\Eve-O-Preview\\Eve-O-Preview.csproj --configuration Release   -p:EVEOTARGET="Windows" -p:AssemblyVersion="8.0.2.0"
+
+## Diagnostic logs
+
+EVE-O Preview writes five CSV diagnostic logs in its folder (next to the executable):
+
+* **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated when **CycleWaitForMouseRelease** is enabled), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys.
+* **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
+* **EVE-O-Preview-priority.csv**: Records process CPU and GPU priority boosts and resets (**PriorityBoostEnabled**).
+* **EVE-O-Preview-animation.csv**: Records per-window DWM animation disables and restores (**WindowsAnimationStyle**).
+* **EVE-O-Preview-prewarm.csv**: Records background client unminimizes, pre-stacking steps, and predictions (**UnminimizeNextInCycle**). Created on its first write.
+
+At log initialization (or on its first write for prewarm), any log file exceeding 10 MB is moved aside to `<name>.old.csv` first. If the file is within 10 MB but has different header columns (e.g. from an older version), it is moved aside as `<name>.before-<timestamp>.csv`.
+
+### Reporting a Problem
+
+When reporting an issue, attach the relevant `.csv` log files and your active profile (`Profiles\<ProfileName>.json`). Note that window titles in the logs contain character names; you may blank them out before sharing if you prefer.
 
 <div style="page-break-after: always;"></div>
 

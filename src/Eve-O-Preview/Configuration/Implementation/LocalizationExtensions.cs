@@ -216,9 +216,17 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
+		public static string CurrentLanguage => _currentLanguage;
+
 		public static void SetLanguage(string languageCode)
 		{
-			if (_localizations.ContainsKey(languageCode))
+			if (string.IsNullOrEmpty(languageCode) || languageCode == "en-US")
+			{
+				_currentLanguage = "en-US";
+				return;
+			}
+
+			if (_localizations != null && _localizations.ContainsKey(languageCode))
 			{
 				_currentLanguage = languageCode;
 				//Thread.CurrentThread.CurrentUICulture = new CultureInfo(languageCode);
