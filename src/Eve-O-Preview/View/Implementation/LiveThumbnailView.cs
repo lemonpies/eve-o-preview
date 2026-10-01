@@ -57,6 +57,21 @@ namespace EveOPreview.View
 			this._thumbnail?.Update();
 		}
 
+		public override void Close()
+		{
+			this.DropThumbnail();
+			base.Close();
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				this.DropThumbnail();
+			}
+			base.Dispose(disposing);
+		}
+
 		protected override void DropThumbnail()
 		{
 			this._thumbnail?.Unregister();
