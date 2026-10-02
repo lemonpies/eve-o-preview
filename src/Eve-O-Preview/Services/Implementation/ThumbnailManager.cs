@@ -25,6 +25,7 @@ using System.Windows.Forms;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.Services
 {
@@ -49,6 +50,7 @@ namespace EveOPreview.Services
         private readonly IUiTimer _thumbnailUpdateTimer;
         private readonly IThumbnailViewFactory _thumbnailViewFactory;
         private readonly Dictionary<IntPtr, IThumbnailView> _thumbnailViews;
+        private readonly Dictionary<string, Point> _clampedThumbnailLocations = new Dictionary<string, Point>();
 
         private (IntPtr Handle, string Title) _activeClient;
         // Clients whose layout a profile switch couldn't apply without activating them (ApplyAllClientLayouts): tracking
@@ -98,6 +100,14 @@ namespace EveOPreview.Services
         private readonly Dictionary<(Dictionary<string, int> Order, bool IsForwards), long> _cycleKeyLastUse = new Dictionary<(Dictionary<string, int> Order, bool IsForwards), long>();
         private readonly Dictionary<string, long> _clientPickLastUse = new Dictionary<string, long>();
         private long _keyUses;
+        private readonly Dictionary<(IntPtr Handle, string Title), List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>> _predictionsCache = new Dictionary<(IntPtr Handle, string Title), List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>>();
+
+        public int PredictionsComputationCount { get; private set; }
+
+        internal void InvalidatePredictionsCache()
+        {
+            this._predictionsCache.Clear();
+        }
         // Each cycle group by its client order, which is how its keys know it; and for the groups with KeepPlace on, the
         // member that was last in front of each (runtime only, see FindNextClient and NoteCycleGroupPlaces)
         private readonly Dictionary<Dictionary<string, int>, CycleGroupConfiguration> _cycleGroupsByOrder = new Dictionary<Dictionary<string, int>, CycleGroupConfiguration>();
@@ -177,6 +187,9 @@ namespace EveOPreview.Services
         private bool _prewarmRefreshRunning;
         // The last lazy minimize round waited for a switch's foreground handover (see MinimizeRequiredClients)
         private bool _prewarmLazyMinimizeDeferred;
+        // A lazy minimize round that waited runs again shortly, on a one-shot timer of its own (see LazyMinimizeRetry)
+        private readonly LazyMinimizeRetry _lazyMinimizeRetry = new LazyMinimizeRetry();
+        private readonly IUiTimer _lazyMinimizeRetryTimer;
         // Minimized by the user or another program while prewarmed: not prewarmed again until the next switch
         private readonly HashSet<IntPtr> _prewarmDeclined = new HashSet<IntPtr>();
         // Skips already logged since the last switch (client and reason)
@@ -234,6 +247,14 @@ namespace EveOPreview.Services
             this._priorityBooster = platform.PriorityBooster;
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 
+            try
+            {
+                Microsoft.Win32.SystemEvents.DisplaySettingsChanged += this.OnDisplaySettingsChanged;
+            }
+            catch (Exception)
+            {
+            }
+
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
             this._prewarm = new PrewarmLedger(this.WritePrewarmLog);
 
@@ -283,6 +304,9 @@ namespace EveOPreview.Services
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
 			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
 			this.ConfigureHotkeyHold();
+
+			this._lazyMinimizeRetryTimer = this._platform.CreateTimer();
+			this._lazyMinimizeRetryTimer.Tick += (sender, e) => this.LazyMinimizeRetryTick();
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
@@ -529,6 +553,7 @@ namespace EveOPreview.Services
 		{
 			// Remembered so the clients the cycle keys would switch to next can be prepared (see PredictNextClients)
 			this._cycleKeyLastUse[(cycleOrder, isForwards)] = ++this._keyUses;
+			this.InvalidatePredictionsCache();
 
 			// A client the user brought to the front since EVE-O's last look: the key goes on from it
 			this.FollowForegroundAtKey("key");
@@ -546,6 +571,7 @@ namespace EveOPreview.Services
 			{
 				this._activeClient = (next.Value.Client.Key, next.Value.Client.Value.Title);
 				this.NoteCycleGroupPlaces(this._activeClient);
+				this.InvalidatePredictionsCache();
 			}
 			return from;
 		}
@@ -555,6 +581,7 @@ namespace EveOPreview.Services
         // group whose setting was turned on while its member was in front has that place too), then the new one.
         private void NoteCycleGroupPlaces((IntPtr Handle, string Title) client)
         {
+            this.InvalidatePredictionsCache();
             // By the window's title now (see FindNextClient): it may have logged in since it came to the front
             if (this._thumbnailViews.TryGetValue(client.Handle, out IThumbnailView current))
             {
@@ -578,6 +605,7 @@ namespace EveOPreview.Services
         private void RegisterConfiguredCycleHotkeys()
         {
             this._cycleGroupsByOrder.Clear();
+            this.InvalidatePredictionsCache();
             if (this._configuration.CycleGroups != null)
             {
                 foreach (CycleGroupConfiguration group in this._configuration.CycleGroups)
@@ -843,9 +871,11 @@ namespace EveOPreview.Services
             this._platform.Post(new Action(() =>
             {
                 this.CancelPrewarmAfterHit();
+                this.CancelLazyMinimizeRetry();
                 this.RefreshOtherPrograms();
                 this.RefreshHotkeys();
                 this.UpdatePriorityBoost();
+                this.ReclampAllThumbnailLocations();
             }));
         }
 
@@ -864,6 +894,7 @@ namespace EveOPreview.Services
 			}
 			this._cycleClientHotkeyHandlers.Clear();
 			this._cycleKeys.Clear();
+			this.InvalidatePredictionsCache();
 
 			// Every client's own hotkey is let go too, before any hotkey is registered again. A key that moves between
 			// clients, or from a client to a cycle group, would otherwise still be held by its old owner when the new one
@@ -912,9 +943,18 @@ namespace EveOPreview.Services
             this._thumbnailUpdateTimer.Stop();
             this._stackTimer.Stop();
             this.CancelPrewarmAfterHit();
+            this.CancelLazyMinimizeRetry();
             this._prewarmRestoreTimer.Stop();
             this._prewarmFrontHandover.Clear();
             this._hotkeyHold.Stop();
+
+            try
+            {
+                Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= this.OnDisplaySettingsChanged;
+            }
+            catch (Exception)
+            {
+            }
 
             if (!this._prewarm.IsEmpty)
             {
@@ -933,19 +973,23 @@ namespace EveOPreview.Services
             this.EndPrewarmRefresh();
         }
 
-        private void MinimizeRequiredClients()
+        // retry: the round the lazy minimize's retry runs (see LazyMinimizeRetry), not a thumbnail refresh's
+        private void MinimizeRequiredClients(bool retry = false)
         {
 			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 			// Unminimize next in cycle: not while the last switch's foreground handover is going on (see PrewarmHandover).
 			// Nor while no window is in front: the last switch's foreground is still on its way (a busy client takes its
 			// activation late), and a client minimized now can be activated by Windows for a moment as it goes (r028: the
-			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round
+			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round:
+			// with Use Lazy Minimize on, a retry shortly after (see LazyMinimizeRetry), else the next refresh
 			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow))
 				|| (foregroundWindowHandle == IntPtr.Zero);
 			if (this._prewarmLazyMinimizeDeferred)
 			{
+				this.RetryLazyMinimize(retry);
 				return;
 			}
+			this.CancelLazyMinimizeRetry();
 			var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key));
 			foreach (var entry in views)
 			{
@@ -960,8 +1004,69 @@ namespace EveOPreview.Services
                 }
 				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
                 view.SetToMinimize(false);
+                if (retry)
+                {
+                    DateTime now = this._clock.UtcNow;
+                    this.WritePrewarmLog(view.Title, "minimize", "lazy retry",
+                        "since_wait_ms=" + this._lazyMinimizeRetry.SinceFirstWaitMs(now) + " tries=" + this._lazyMinimizeRetry.Tries);
+                }
 			}
 		}
+
+        // A lazy minimize round waited (retry: the retry's own round): run again RETRY_MS later while a client is marked,
+        // with Use Lazy Minimize on (see LazyMinimizeRetry). With it off, the next refresh as before
+        private void RetryLazyMinimize(bool retry)
+        {
+            if (!this._configuration.UseLazyMinimize || !this._thumbnailViews.Values.Any(view => (view != null) && view.IsMinimizeIfRequired()))
+            {
+                this.CancelLazyMinimizeRetry();
+                return;
+            }
+
+            if (this._lazyMinimizeRetry.Waited(this._clock.UtcNow, retry).HasValue)
+            {
+                this.StartLazyMinimizeRetryTimer();
+            }
+        }
+
+        private void StartLazyMinimizeRetryTimer()
+        {
+            this._lazyMinimizeRetryTimer.Stop();
+            int waitMs = this._lazyMinimizeRetry.WaitMs(this._clock.UtcNow);
+            if (waitMs > 0)
+            {
+                this._lazyMinimizeRetryTimer.Interval = TimeSpan.FromMilliseconds(waitMs);
+                this._lazyMinimizeRetryTimer.Start();
+            }
+        }
+
+        // No retry: a round ran, a profile switch, EVE-O stopping
+        private void CancelLazyMinimizeRetry()
+        {
+            if (this._lazyMinimizeRetry.Armed || this._lazyMinimizeRetryTimer.IsEnabled)
+            {
+                this._lazyMinimizeRetry.Cancel();
+                this._lazyMinimizeRetryTimer.Stop();
+            }
+        }
+
+        // The retry's one-shot timer: the lazy minimize's round, run now (on the UI thread, as the refresh's), and the end
+        // of a refresh-minimized round once its clients are minimized again (see EndPrewarmRefresh)
+        private void LazyMinimizeRetryTick()
+        {
+            this._lazyMinimizeRetryTimer.Stop();
+            switch (this._lazyMinimizeRetry.Fire(this._clock.UtcNow))
+            {
+                case LazyMinimizeRetry.Tick.Early:
+                    // The system timer fired before the due time: never earlier than that
+                    this.StartLazyMinimizeRetryTimer();
+                    break;
+                case LazyMinimizeRetry.Tick.Due:
+                    this.MinimizeRequiredClients(true);
+                    this.EndPrewarmRefresh();
+                    break;
+            }
+        }
 
         // The minimize EVE-O waits for (Ctrl+click, Minimize all, the switch's with lazy minimize off): the minimize message,
         // waited for WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
@@ -1169,12 +1274,16 @@ private async void UpdateThumbnailsList()
                 // from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail)
                 if ((other == null) || !other.Name.IsShared)
                 {
-                    view.ThumbnailLocation = this.IsManageableThumbnail(view)
+                    Point savedLocation = this.IsManageableThumbnail(view)
                                                 ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
                                                 : this._configuration.LoginThumbnailLocation;
+                    Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, view.ThumbnailSize);
+                    this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+                    view.ThumbnailLocation = clamped;
                 }
 
                 this._thumbnailViews.Add(view.Id, view);
+                this.InvalidatePredictionsCache();
                 if (!process.IsEveClient)
                 {
                     this._otherProgramWindows.Add(view.Id);
@@ -1223,6 +1332,7 @@ private async void UpdateThumbnailsList()
                     viewsRemoved.Add(view.Title);
                     view.Title = key;
                     viewsAdded.Add(view.Title);
+                    this.InvalidatePredictionsCache();
 
                     // The window in front changed its title to a name (a login "EVE" to "EVE - Name", a rename, a browser's
                     // tab): the client in front goes by the new title from now on. It kept the old one until the next
@@ -1245,8 +1355,12 @@ private async void UpdateThumbnailsList()
                     if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
                     {
                         this.DisableViewEvents();
-                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                        Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                        this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+                        view.ThumbnailLocation = clamped;
+                        view.ThumbnailSize = size;
                         this.EnableViewEvents();
                     }
         }
@@ -1260,6 +1374,7 @@ private async void UpdateThumbnailsList()
                     this.CancelPrewarmAfterHit();
                 }
                 this._thumbnailViews.Remove(view.Id);
+                this.InvalidatePredictionsCache();
                 this._otherProgramWindows.Remove(view.Id);
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
@@ -1600,8 +1715,16 @@ private async void UpdateThumbnailsList()
                     // Do not even move thumbnails with default caption
                     if (this.IsManageableThumbnail(view))
                     {
-                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
+                        if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
+                        {
+                            Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                            clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                            this._clampedThumbnailLocations[locationKey] = clamped;
+                        }
+                        view.ThumbnailLocation = clamped;
+                        view.ThumbnailSize = size;
                     }
 
                     view.SetOpacity(this._configuration.ThumbnailOpacity);
@@ -1699,6 +1822,7 @@ private async void UpdateThumbnailsList()
         private void SetCycleGroupIndicator(ZoomAnchor anchor)
         {
             this.DisableViewEvents();
+            this.InvalidatePredictionsCache();
 
             foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
             {
@@ -1806,6 +1930,11 @@ private async void UpdateThumbnailsList()
                 else if (_configuration.UseLazyMinimize)
                 {
                     view?.SetToMinimize(true);
+                    if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
+                        && this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
+                    {
+                        this._windowManager.PlaceBelowNoActivate(this._activeClient.Handle, foregroundClientHandle);
+                    }
                 } else
                 {
 					this._clock.Sleep(20);
@@ -1816,6 +1945,7 @@ private async void UpdateThumbnailsList()
 			this._stackPendingSinks.Remove(this._activeClient.Handle);
 			this._stackPendingSinks.Add(this._activeClient.Handle);
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
+			this.InvalidatePredictionsCache();
 			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back
 			// before the lazy minimize's round) would minimize it under the next window that comes to the front. Not cleared
 			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
@@ -1873,7 +2003,7 @@ private async void UpdateThumbnailsList()
                 }
             }
 
-            // Window on top of a stack -> that window and the clients placed under it so far, top first
+            // Window on top of a stack -> that window and the clients placed under it so far, top first (see ClientStacks.Pile)
             var piles = new Dictionary<IntPtr, List<IntPtr>>();
             foreach (IThumbnailView next in this.PredictNextClients().Select(p => p.View).Distinct())
             {
@@ -1882,34 +2012,17 @@ private async void UpdateThumbnailsList()
                     continue;
                 }
 
+                // Left alone when already on top of its stack, or another application's window is on top (also a previewed
+                // one), or its pile is full; nothing to move when the pile so far lies over it already
                 IntPtr[] above = this._windowManager.GetWindowsAbove(next.Id);
-                if ((above.Length == 0) || !this._thumbnailViews.ContainsKey(above[0]) || this._otherProgramWindows.Contains(above[0]))
-                {
-                    // Already on top of its stack, or another application's window is on top (also a previewed one): left
-                    // alone
-                    continue;
-                }
-
-                IntPtr top = above[0];
-                if (!piles.TryGetValue(top, out List<IntPtr> pile))
-                {
-                    pile = new List<IntPtr> { top };
-                    piles[top] = pile;
-                }
-                if (pile.Count > ThumbnailManager.STACK_MAX_DEPTH)
+                var spot = ClientStacks.Pile(piles, next.Id, above,
+                    w => this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w), ThumbnailManager.STACK_MAX_DEPTH);
+                if ((spot == null) || spot.Value.InPlace)
                 {
                     continue;
                 }
 
-                // In place when exactly the pile so far lies over it, seen from the client itself (overlap is not
-                // transitive: a window can overlap the one on top without overlapping the clients in between)
-                bool inPlace = above.SequenceEqual(pile);
-                IntPtr under = pile[pile.Count - 1];
-                pile.Add(next.Id);
-                if (inPlace)
-                {
-                    continue;
-                }
+                IntPtr under = spot.Value.Under;
 
                 // The move is carried out by the client's own thread; don't queue repeats while that client is busy
                 if (this._stackLastPrestack.TryGetValue(next.Id, out var last) && (last.Under == under)
@@ -1934,6 +2047,14 @@ private async void UpdateThumbnailsList()
             if (lowest != IntPtr.Zero)
             {
                 this._windowManager.PlaceBelowNoActivate(handle, lowest);
+            }
+            else
+            {
+                IntPtr active = this._activeClient.Handle;
+                if ((active != IntPtr.Zero) && (active != handle) && !this._windowManager.IsWindowMinimized(active) && this._windowManager.Overlaps(handle, active))
+                {
+                    this._windowManager.PlaceBelowNoActivate(handle, active);
+                }
             }
         }
 
@@ -2664,7 +2785,24 @@ private async void UpdateThumbnailsList()
                 return (start.WasMinimized, start.Via, false);
             }
 
-            bool wasMinimized = this._windowManager.IsWindowMinimized(handle) || (!this.IsKeptByPrewarm(handle) && !this._configuration.IsPriorityClient(title));
+            bool wasMinimized;
+            if (this._windowManager.IsWindowMinimized(handle))
+            {
+                wasMinimized = true;
+            }
+            else
+            {
+                var view = this.GetClientByPointer(handle);
+                bool pendingLazyMinimize = (view != null) && view.IsMinimizeIfRequired();
+                if (pendingLazyMinimize || (this._activeClient.Handle == IntPtr.Zero) || this._otherProgramWindows.Contains(handle))
+                {
+                    wasMinimized = false;
+                }
+                else
+                {
+                    wasMinimized = !this.IsKeptByPrewarm(handle) && !this._configuration.IsPriorityClient(title);
+                }
+            }
             IntPtr left = this._activeClient.Handle;
             bool leftMinimized = (left != IntPtr.Zero) && (left != handle) && this._thumbnailViews.ContainsKey(left) && this._windowManager.IsWindowMinimized(left);
             return (wasMinimized, "other", leftMinimized);
@@ -3358,60 +3496,67 @@ private async void UpdateThumbnailsList()
         //    (such as each fleet's FC) once used; picking the client by its thumbnail counts as a use. Cycle keys never
         //    used: forward before backward, then profile order
         // A cycle key's client is worked out by FindNextClient like the key itself, so a prediction is exactly where that
-        // key goes. A client's own hotkey has Order null.
-        private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
+        // key goes. A client's own hotkey has Order null. The ranking is KeyRanking's; this hands it the keys.
+        internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
         {
             return this.PredictNextClients(this._activeClient);
         }
 
-        // The same, from the given client instead of the active one
-        private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients((IntPtr Handle, string Title) active)
+        // The same, from the given client instead of the active one; cached until inputs change
+        internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients((IntPtr Handle, string Title) active)
         {
-            var candidates = new List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View, int Tier, long Used, int Kind, int Index)>();
+            if (this._predictionsCache.TryGetValue(active, out var cached))
+            {
+                return cached;
+            }
+
+            this.PredictionsComputationCount++;
+            var result = this.ComputePredictions(active);
+            this._predictionsCache[active] = result;
+            return result;
+        }
+
+        internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> ComputePredictions((IntPtr Handle, string Title) active)
+        {
+            var candidates = new List<KeyCandidate<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>>();
             int index = 0;
             foreach (var key in this._cycleKeys)
             {
                 var next = this.FindNextClient(key.Order, key.IsForwards, active);
                 if ((next != null) && (next.Value.Client.Key != active.Handle))
                 {
-                    candidates.Add((key.Order, key.IsForwards, next.Value.Client.Value,
-                        this.CycleKeyContains(key.Order, active) ? 0 : 1,
-                        this._cycleKeyLastUse.TryGetValue(key, out long used) ? used : 0, 0, index));
+                    candidates.Add(new KeyCandidate<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>(
+                        (key.Order, key.IsForwards, next.Value.Client.Value),
+                        inGroupOfFront: this.CycleKeyContains(key.Order, active),
+                        lastUse: this._cycleKeyLastUse.TryGetValue(key, out long used) ? used : 0,
+                        isClientHotkey: false, isForwards: key.IsForwards, index: index));
                 }
                 index++;
             }
 
             // Clients with their own hotkey, once it has been used: the most recently picked ones, no more than a stack can
-            // prepare (a player with a key on every client doesn't get unused ones prepared, or every client checked)
-            var picks = this._thumbnailViews.Values
+            // prepare (see KeyRanking.RecentPicks)
+            var picks = KeyRanking.RecentPicks(this._thumbnailViews.Values
                 .Where(view => (view.Id != active.Handle) && this._clientPickLastUse.ContainsKey(view.Title)
                     && (this._configuration.GetClientHotkey(view.Title) != Keys.None))
-                .Select(view => (View: view, Used: this._clientPickLastUse[view.Title], Index: index++))
-                .OrderByDescending(x => x.Used)
-                .ThenBy(x => x.Index)
-                .Take(ThumbnailManager.STACK_MAX_DEPTH)
-                .ToList();
+                .Select(view => (Item: view, LastUse: this._clientPickLastUse[view.Title], Index: index++)),
+                ThumbnailManager.STACK_MAX_DEPTH);
             foreach (var pick in picks)
             {
-                candidates.Add((null, true, pick.View, 1, pick.Used, 1, pick.Index));
+                candidates.Add(new KeyCandidate<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>(
+                    (null, true, pick.Item),
+                    inGroupOfFront: false, lastUse: pick.LastUse, isClientHotkey: true, isForwards: true, index: pick.Index));
             }
 
-            return candidates
-                .OrderBy(x => x.Tier)
-                .ThenByDescending(x => x.Used)
-                .ThenBy(x => x.Kind)
-                .ThenBy(x => x.IsForwards ? 0 : 1)
-                .ThenBy(x => x.Index)
-                .Select(x => (x.Order, x.IsForwards, x.View))
-                .ToList();
+            return KeyRanking.Rank(candidates);
         }
 
         // Where the cycle key with this client order and direction goes from the given client: the next member after it,
         // or the first member when the client is not a member or is the last one; with the group's KeepPlace on and the
         // client not a member, the next member after the one last in front of the group instead, while that one is still
-        // there (see CycleGroupResume). An empty order means every client, in the order EVE-O found them. null = nothing
-        // to switch to. The cycle key and PredictNextClients both use this, so a prediction always matches the switch.
-        // (The former body of CycleNextClient, with the group entries resolved through EntryWindows / EntryMatches.)
+        // there. An empty order means every client, in the order EVE-O found them. null = nothing to switch to. The cycle
+        // key and PredictNextClients both use this, so a prediction always matches the switch. The rule is
+        // CycleKeyTarget's (with CycleGroupResume); this hands it the clients and the group's settings.
         private (KeyValuePair<IntPtr, IThumbnailView> Client, bool FromStart)? FindNextClient(Dictionary<string, int> cycleOrder, bool isForwards, (IntPtr Handle, string Title) active)
         {
             if (cycleOrder == null)
@@ -3419,122 +3564,12 @@ private async void UpdateThumbnailsList()
                 return null;
             }
 
-            Dictionary<string, int> order = cycleOrder;
-            if (order.Count == 0)
-            {
-                order = new Dictionary<string, int>();
-                int index = 0;
-                foreach (var x in this._thumbnailViews)
-                {
-                    if (!order.ContainsKey(x.Value.Title))
-                    {
-                        order.Add(x.Value.Title, index++);
-                    }
-                }
-            }
-
-            List<string> entries = CycleGroupResume.InKeyOrder(order, isForwards);
-            List<List<KeyValuePair<IntPtr, IThumbnailView>>> windows = entries.Select(entry => this.EntryWindows(entry, isForwards)).ToList();
-
-            CyclePlace? front = this.PlaceInCycle(entries, windows, active, false);
-
-            // When a client logs off while in front, UpdateThumbnailsList preserves its character title in _activeClient so
-            // priority and layout stay put. If this group contains an entry for the window's current title (e.g. "EVE"),
-            // calculate its place in this group. Without this, the group would calculate from the old character entry and
-            // could pick the login screen right after it—which is the window already in front, doing nothing press after press.
-            // If the group has no place for the current title, leave active and front as they are so cycling continues after
-            // the logged-off character.
-            if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView currentView) && (currentView.Title != active.Title))
-            {
-                var currentClient = (active.Handle, currentView.Title);
-                CyclePlace? currentPlace = this.PlaceInCycle(entries, windows, currentClient, false);
-                (active, front) = CycleGroupResume.ResolveActivePlace(active, front, currentClient, currentPlace);
-            }
-
-            // KeepPlace: from the member last in front of this group when the client in front is not one of its members
+            List<CycleClient<KeyValuePair<IntPtr, IThumbnailView>>> clients = this._thumbnailViews
+                .Select(x => new CycleClient<KeyValuePair<IntPtr, IThumbnailView>>(x.Key, x.Value.Title, x.Value.IsExcludedFromCycleGroup, x))
+                .ToList();
             bool keepPlace = this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration group) && group.KeepPlace;
-            bool frontIsMember = true;
-            CyclePlace? place = null;
-            if (keepPlace)
-            {
-                // The title the window in front has now (_activeClient follows a log-in or rename on it, not a log-off, see
-                // UpdateThumbnailsList). With the old title kept, a character that logged in on that window (or swapped in
-                // place) would count as not a member, so the key would resume onto the window already in front: a key that
-                // does nothing, press after press
-                if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView current) && (current.Title != active.Title))
-                {
-                    active = (active.Handle, current.Title);
-                    front = this.PlaceInCycle(entries, windows, active, false);
-                }
-
-                frontIsMember = this.CycleKeyContains(cycleOrder, active);
-                if (!frontIsMember && this._cycleGroupPlaces.TryGetValue(cycleOrder, out var remembered))
-                {
-                    place = this.PlaceInCycle(entries, windows, remembered, true);
-                }
-            }
-
-            return CycleGroupResume.Next<KeyValuePair<IntPtr, IThumbnailView>>(windows, front, frontIsMember, place, keepPlace);
-        }
-
-        // Where a client is in a cycle key's entries (see CyclePlace): for a named entry, past its window; for the nameless
-        // entry "EVE", past this window among its windows (by window handle; a nameless window unknown to EVE-O: past all
-        // of them). null = not among the entries, or a nameless window left out of the cycle (the key then starts from
-        // the start). mustBeThere (a remembered place): null too when the client's window isn't there any more.
-        private CyclePlace? PlaceInCycle(List<string> entries, List<List<KeyValuePair<IntPtr, IThumbnailView>>> windows, (IntPtr Handle, string Title) client, bool mustBeThere)
-        {
-            for (int index = 0; index < entries.Count; index++)
-            {
-                string entry = entries[index];
-                if (!this.EntryMatches(entry, client))
-                {
-                    continue;
-                }
-
-                if (!this.IsSharedEntry(entry))
-                {
-                    // A remembered member left out of the cycle (its thumbnail's toggle) is still there: the key goes on after it,
-                    // as it would with that member in front
-                    bool there = (windows[index].Count > 0) || this._thumbnailViews.Any(x => x.Value.Title == entry);
-                    return (mustBeThere && !there) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
-                }
-
-                // cycle through login screens
-                int window = windows[index].FindIndex(pc => pc.Value.Id.Equals(client.Handle));
-                if (window >= 0)
-                {
-                    return new CyclePlace(index, window + 1);
-                }
-
-                bool known = this._thumbnailViews.Any(x => x.Value.Title == entry && x.Value.Id == client.Handle);
-                return (mustBeThere || known) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
-            }
-
-            return null;
-        }
-
-        // The windows a cycle-group entry stands for, in cycle order: the client with that title; for the nameless entry
-        // "EVE", every nameless window (a login screen, or a character that logged off), by window handle, and so for a
-        // program's name that stands for its windows without an entry (see IsSharedEntry). Clients excluded from the cycle
-        // are left out. Together with EntryMatches the one place that ties group entries to windows, so a remembered
-        // identity per window (last character, or its account) can be added here later.
-        private List<KeyValuePair<IntPtr, IThumbnailView>> EntryWindows(string entry, bool isForwards)
-        {
-            if (this.IsSharedEntry(entry))
-            {
-                return (isForwards ? this._thumbnailViews.OrderBy(x => x.Value.Id.ToInt64()) : this._thumbnailViews.OrderByDescending(x => x.Value.Id.ToInt64()))
-                    .Where(x => x.Value.Title == entry && !x.Value.IsExcludedFromCycleGroup)
-                    .ToList();
-            }
-
-            var client = this._thumbnailViews.FirstOrDefault(x => x.Value.Title == entry && !x.Value.IsExcludedFromCycleGroup);
-            return (client.Value == null) ? new List<KeyValuePair<IntPtr, IThumbnailView>>() : new List<KeyValuePair<IntPtr, IThumbnailView>> { client };
-        }
-
-        // Does a cycle-group entry stand for this window (by title today; see EntryWindows)
-        private bool EntryMatches(string entry, (IntPtr Handle, string Title) client)
-        {
-            return entry == client.Title;
+            (IntPtr Handle, string Title)? remembered = this._cycleGroupPlaces.TryGetValue(cycleOrder, out var place) ? place : ((IntPtr Handle, string Title)?)null;
+            return CycleKeyTarget.Find(cycleOrder, isForwards, active, clients, this.IsSharedEntry, keepPlace, remembered);
         }
 
         // A group entry that stands for several windows, by window handle: the nameless "EVE", and a program's name while
@@ -3544,15 +3579,10 @@ private async void UpdateThumbnailsList()
             return (entry == DEFAULT_CLIENT_TITLE) || this.IsSharedName(entry);
         }
 
-        // Is the window a member of the cycle key's group; an empty order stands for every client
+        // Is the window a member of the cycle key's group; an empty order stands for every client (see CycleKeyTarget)
         private bool CycleKeyContains(Dictionary<string, int> order, (IntPtr Handle, string Title) client)
         {
-            if (order == null)
-            {
-                return false;
-            }
-
-            return (order.Count == 0) ? this._thumbnailViews.ContainsKey(client.Handle) : order.Keys.Any(entry => this.EntryMatches(entry, client));
+            return CycleKeyTarget.IsMember(order, client, this._thumbnailViews.ContainsKey);
         }
 
         private void ThumbnailViewFocused(IntPtr id)
@@ -3629,6 +3659,7 @@ private async void UpdateThumbnailsList()
 				if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
 				{
 					this._clientPickLastUse[view.Title] = ++this._keyUses;
+					this.InvalidatePredictionsCache();
 				}
 				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
@@ -3862,6 +3893,7 @@ private async void UpdateThumbnailsList()
             if (view != null)
             {
                 view.IsExcludedFromCycleGroup = !view.IsExcludedFromCycleGroup;
+                this.InvalidatePredictionsCache();
                 view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
 
                 bool isLoginScreen = (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE);
@@ -4186,6 +4218,64 @@ private async void UpdateThumbnailsList()
 			}
 		}
 
+				private string GetLocationKey(string viewTitle, string activeTitle)
+		{
+			return $"{viewTitle}::{(this._configuration.EnablePerClientThumbnailLayouts ? activeTitle : string.Empty)}";
+		}
+
+		public void ReclampAllThumbnailLocations()
+		{
+			this._clampedThumbnailLocations.Clear();
+			this.DisableViewEvents();
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				IThumbnailView view = entry.Value;
+				if (this.IsManageableThumbnail(view))
+				{
+					Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+					Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+					Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+					view.ThumbnailLocation = clamped;
+					view.ThumbnailSize = size;
+				}
+			}
+			this.EnableViewEvents();
+		}
+
+		private void OnDisplaySettingsChanged(object sender, EventArgs e)
+		{
+			this._platform.Post(this.ReclampAllThumbnailLocations);
+		}
+
+		private Point GetClampedThumbnailLocation(IThumbnailView view, Point savedLocation, Size size)
+		{
+			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(savedLocation, size));
+			return MonitorClamping.ClampPreview(new Rectangle(savedLocation, size), workArea);
+		}
+
+		private ClientLayout GetEffectiveClientLayout(string title)
+		{
+			ClientLayout layout = this._configuration.GetClientLayout(title);
+			if (layout == null)
+			{
+				return null;
+			}
+
+			var (monitorBounds, workArea) = this._windowManager.GetNearestMonitor(new Rectangle(layout.X, layout.Y, layout.Width, layout.Height));
+			Rectangle clamped = MonitorClamping.EnsureClientLayoutOnMonitor(
+				new Rectangle(layout.X, layout.Y, layout.Width, layout.Height),
+				monitorBounds,
+				workArea);
+
+			if (clamped.X == layout.X && clamped.Y == layout.Y && clamped.Width == layout.Width && clamped.Height == layout.Height)
+			{
+				return layout;
+			}
+
+			return new ClientLayout(clamped.X, clamped.Y, clamped.Width, clamped.Height, layout.IsMaximized);
+		}
+
 		private void ApplyClientLayout(IThumbnailView view)
 		{
 			IntPtr clientHandle = view.Id;
@@ -4209,7 +4299,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            ClientLayout clientLayout = this._configuration.GetClientLayout(clientTitle);
+            ClientLayout clientLayout = this.GetEffectiveClientLayout(clientTitle);
 
             if (clientLayout == null)
             {
@@ -4246,6 +4336,7 @@ private async void UpdateThumbnailsList()
 		{
 			// The profile's other programs' settings first: their windows' names (and so their layouts) may change
 			this.RefreshOtherPrograms();
+			this.ReclampAllThumbnailLocations();
 
 			this._layoutsPending.Clear();
 			this._layoutShowTries.Clear();
@@ -4277,7 +4368,7 @@ private async void UpdateThumbnailsList()
 				return;
 			}
 
-			ClientLayout clientLayout = this._configuration.GetClientLayout(view.Title);
+			ClientLayout clientLayout = this.GetEffectiveClientLayout(view.Title);
 			if (clientLayout == null)
 			{
 				return;
@@ -4375,7 +4466,7 @@ private async void UpdateThumbnailsList()
                 //   placement posted to it could be carried out after the player has moved on)
                 if (this._layoutsPending.Contains(view.Title))
                 {
-                    ClientLayout pending = this._configuration.GetClientLayout(view.Title);
+                    ClientLayout pending = this.GetEffectiveClientLayout(view.Title);
                     bool minimized = this._windowManager.IsWindowMinimized(view.Id);
                     bool inFront = view.Id == this._activeClient.Handle;
                     bool showHere = inFront && (view.Id == this._layoutShowTarget);
@@ -4474,6 +4565,7 @@ private async void UpdateThumbnailsList()
             }
 
             this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+            this._clampedThumbnailLocations[this.GetLocationKey(view.Title, activeClientTitle)] = view.ThumbnailLocation;
         }
 
         private void EnqueueLocationChange(IThumbnailView view)

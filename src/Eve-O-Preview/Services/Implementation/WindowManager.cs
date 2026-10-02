@@ -257,13 +257,7 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.SetWindowPos(handle, insertAfter, 0, 0, 0, 0, STACK_FLAGS);
 		}
 
-		// Windows cover each other where their visible frames overlap by at least MIN_OVERLAP_PX each way and by at least
-		// MIN_OVERLAP_SHARE of the smaller window. The window rect includes invisible resize borders, and a window a few
-		// pixels wider than its monitor (EVE in Windowed mode) reaches onto the next one; such strips must not join the
-		// clients on two monitors into one stack.
-		private const int MIN_OVERLAP_PX = 16;
-		private const double MIN_OVERLAP_SHARE = 0.10;
-
+		// Windows cover each other where their visible frames overlap enough (the stack rule, see ClientStacks.Overlaps)
 		public bool Overlaps(IntPtr a, IntPtr b)
 		{
 			return WindowManager.Overlaps(VisibleFrame(a), VisibleFrame(b));
@@ -277,15 +271,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static bool Overlaps(RECT ra, RECT rb)
 		{
-			long width = Math.Min(ra.Right, rb.Right) - Math.Max(ra.Left, rb.Left);
-			long height = Math.Min(ra.Bottom, rb.Bottom) - Math.Max(ra.Top, rb.Top);
-			if ((width < MIN_OVERLAP_PX) || (height < MIN_OVERLAP_PX))
-			{
-				return false;
-			}
-
-			long smaller = Math.Min((long)(ra.Right - ra.Left) * (ra.Bottom - ra.Top), (long)(rb.Right - rb.Left) * (rb.Bottom - rb.Top));
-			return width * height >= MIN_OVERLAP_SHARE * smaller;
+			return ClientStacks.Overlaps(Rectangle.FromLTRB(ra.Left, ra.Top, ra.Right, ra.Bottom), Rectangle.FromLTRB(rb.Left, rb.Top, rb.Right, rb.Bottom));
 		}
 
 		// Where a minimized window will be once restored: GetWindowPlacement's rcNormalPosition, which is in workspace
@@ -492,12 +478,6 @@ namespace EveOPreview.Services.Implementation
 				switch (animation)
 				{
 					case AnimationStyle.OriginalAnimation:
-						WINDOWPLACEMENT param = new WINDOWPLACEMENT();
-						param.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
-						User32NativeMethods.GetWindowPlacement(handle, ref param);
-						param.showCmd = WINDOWPLACEMENT.SW_MINIMIZE;
-						User32NativeMethods.SetWindowPlacement(handle, ref param);
-						break;
 					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
 						try
@@ -700,6 +680,26 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			return false;
+		}
+
+		public (Rectangle MonitorBounds, Rectangle WorkArea) GetNearestMonitor(Rectangle rect)
+		{
+			RECT r = new RECT(rect.Left, rect.Top, rect.Right, rect.Bottom);
+			IntPtr hMonitor = User32NativeMethods.MonitorFromRect(ref r, User32NativeMethods.MONITOR_DEFAULTTONEAREST);
+			User32NativeMethods.MONITORINFO info = new User32NativeMethods.MONITORINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFO)) };
+			if (User32NativeMethods.GetMonitorInfo(hMonitor, ref info))
+			{
+				Rectangle monitorBounds = new Rectangle(info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right - info.rcMonitor.Left, info.rcMonitor.Bottom - info.rcMonitor.Top);
+				Rectangle workArea = new Rectangle(info.rcWork.Left, info.rcWork.Top, info.rcWork.Right - info.rcWork.Left, info.rcWork.Bottom - info.rcWork.Top);
+				return (monitorBounds, workArea);
+			}
+
+			return (Rectangle.Empty, Rectangle.Empty);
+		}
+
+		public Rectangle GetNearestWorkArea(Rectangle rect)
+		{
+			return this.GetNearestMonitor(rect).WorkArea;
 		}
 
 		// Is the window the active window of its own thread's input queue, whether or not that thread is in the foreground.
