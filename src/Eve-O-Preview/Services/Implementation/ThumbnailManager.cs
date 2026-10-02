@@ -25,6 +25,7 @@ using System.Windows.Forms;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.Services
 {
@@ -49,6 +50,7 @@ namespace EveOPreview.Services
         private readonly IUiTimer _thumbnailUpdateTimer;
         private readonly IThumbnailViewFactory _thumbnailViewFactory;
         private readonly Dictionary<IntPtr, IThumbnailView> _thumbnailViews;
+        private readonly Dictionary<string, Point> _clampedThumbnailLocations = new Dictionary<string, Point>();
 
         private (IntPtr Handle, string Title) _activeClient;
         // Clients whose layout a profile switch couldn't apply without activating them (ApplyAllClientLayouts): tracking
@@ -233,6 +235,14 @@ namespace EveOPreview.Services
             this._mouseReleaseGate = platform.MouseReleaseGate;
             this._priorityBooster = platform.PriorityBooster;
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
+
+            try
+            {
+                Microsoft.Win32.SystemEvents.DisplaySettingsChanged += this.OnDisplaySettingsChanged;
+            }
+            catch (Exception)
+            {
+            }
 
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
             this._prewarm = new PrewarmLedger(this.WritePrewarmLog);
@@ -846,6 +856,7 @@ namespace EveOPreview.Services
                 this.RefreshOtherPrograms();
                 this.RefreshHotkeys();
                 this.UpdatePriorityBoost();
+                this.ReclampAllThumbnailLocations();
             }));
         }
 
@@ -915,6 +926,14 @@ namespace EveOPreview.Services
             this._prewarmRestoreTimer.Stop();
             this._prewarmFrontHandover.Clear();
             this._hotkeyHold.Stop();
+
+            try
+            {
+                Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= this.OnDisplaySettingsChanged;
+            }
+            catch (Exception)
+            {
+            }
 
             if (!this._prewarm.IsEmpty)
             {
@@ -1171,9 +1190,12 @@ private async void UpdateThumbnailsList()
                 // from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail)
                 if ((other == null) || !other.Name.IsShared)
                 {
-                    view.ThumbnailLocation = this.IsManageableThumbnail(view)
+                    Point savedLocation = this.IsManageableThumbnail(view)
                                                 ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
                                                 : this._configuration.LoginThumbnailLocation;
+                    Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, view.ThumbnailSize);
+                    this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+                    view.ThumbnailLocation = clamped;
                 }
 
                 this._thumbnailViews.Add(view.Id, view);
@@ -1250,8 +1272,12 @@ private async void UpdateThumbnailsList()
                     if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
                     {
                         this.DisableViewEvents();
-                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                        Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                        this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+                        view.ThumbnailLocation = clamped;
+                        view.ThumbnailSize = size;
                         this.EnableViewEvents();
                     }
         }
@@ -1605,8 +1631,18 @@ private async void UpdateThumbnailsList()
                     // Do not even move thumbnails with default caption
                     if (this.IsManageableThumbnail(view))
                     {
-                        view.ThumbnailLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        view.ThumbnailSize = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        this.DisableViewEvents();
+                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
+                        if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
+                        {
+                            Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+                            clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                            this._clampedThumbnailLocations[locationKey] = clamped;
+                        }
+                        view.ThumbnailLocation = clamped;
+                        view.ThumbnailSize = size;
+                        this.EnableViewEvents();
                     }
 
                     view.SetOpacity(this._configuration.ThumbnailOpacity);
@@ -4029,6 +4065,64 @@ private async void UpdateThumbnailsList()
 			}
 		}
 
+				private string GetLocationKey(string viewTitle, string activeTitle)
+		{
+			return $"{viewTitle}::{(this._configuration.EnablePerClientThumbnailLayouts ? activeTitle : string.Empty)}";
+		}
+
+		public void ReclampAllThumbnailLocations()
+		{
+			this._clampedThumbnailLocations.Clear();
+			this.DisableViewEvents();
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				IThumbnailView view = entry.Value;
+				if (this.IsManageableThumbnail(view))
+				{
+					Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+					Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+					Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+					view.ThumbnailLocation = clamped;
+					view.ThumbnailSize = size;
+				}
+			}
+			this.EnableViewEvents();
+		}
+
+		private void OnDisplaySettingsChanged(object sender, EventArgs e)
+		{
+			this._platform.Post(this.ReclampAllThumbnailLocations);
+		}
+
+		private Point GetClampedThumbnailLocation(IThumbnailView view, Point savedLocation, Size size)
+		{
+			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(savedLocation, size));
+			return MonitorClamping.ClampPreview(new Rectangle(savedLocation, size), workArea);
+		}
+
+		private ClientLayout GetEffectiveClientLayout(string title)
+		{
+			ClientLayout layout = this._configuration.GetClientLayout(title);
+			if (layout == null)
+			{
+				return null;
+			}
+
+			var (monitorBounds, workArea) = this._windowManager.GetNearestMonitor(new Rectangle(layout.X, layout.Y, layout.Width, layout.Height));
+			Rectangle clamped = MonitorClamping.EnsureClientLayoutOnMonitor(
+				new Rectangle(layout.X, layout.Y, layout.Width, layout.Height),
+				monitorBounds,
+				workArea);
+
+			if (clamped.X == layout.X && clamped.Y == layout.Y && clamped.Width == layout.Width && clamped.Height == layout.Height)
+			{
+				return layout;
+			}
+
+			return new ClientLayout(clamped.X, clamped.Y, clamped.Width, clamped.Height, layout.IsMaximized);
+		}
+
 		private void ApplyClientLayout(IThumbnailView view)
 		{
 			IntPtr clientHandle = view.Id;
@@ -4052,7 +4146,7 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            ClientLayout clientLayout = this._configuration.GetClientLayout(clientTitle);
+            ClientLayout clientLayout = this.GetEffectiveClientLayout(clientTitle);
 
             if (clientLayout == null)
             {
@@ -4089,6 +4183,7 @@ private async void UpdateThumbnailsList()
 		{
 			// The profile's other programs' settings first: their windows' names (and so their layouts) may change
 			this.RefreshOtherPrograms();
+			this.ReclampAllThumbnailLocations();
 
 			this._layoutsPending.Clear();
 			this._layoutShowTries.Clear();
@@ -4120,7 +4215,7 @@ private async void UpdateThumbnailsList()
 				return;
 			}
 
-			ClientLayout clientLayout = this._configuration.GetClientLayout(view.Title);
+			ClientLayout clientLayout = this.GetEffectiveClientLayout(view.Title);
 			if (clientLayout == null)
 			{
 				return;
@@ -4218,7 +4313,7 @@ private async void UpdateThumbnailsList()
                 //   placement posted to it could be carried out after the player has moved on)
                 if (this._layoutsPending.Contains(view.Title))
                 {
-                    ClientLayout pending = this._configuration.GetClientLayout(view.Title);
+                    ClientLayout pending = this.GetEffectiveClientLayout(view.Title);
                     bool minimized = this._windowManager.IsWindowMinimized(view.Id);
                     bool inFront = view.Id == this._activeClient.Handle;
                     bool showHere = inFront && (view.Id == this._layoutShowTarget);
@@ -4317,6 +4412,7 @@ private async void UpdateThumbnailsList()
             }
 
             this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+            this._clampedThumbnailLocations[this.GetLocationKey(view.Title, activeClientTitle)] = view.ThumbnailLocation;
         }
 
         private void EnqueueLocationChange(IThumbnailView view)
