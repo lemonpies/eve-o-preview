@@ -98,6 +98,14 @@ namespace EveOPreview.Services
         private readonly Dictionary<(Dictionary<string, int> Order, bool IsForwards), long> _cycleKeyLastUse = new Dictionary<(Dictionary<string, int> Order, bool IsForwards), long>();
         private readonly Dictionary<string, long> _clientPickLastUse = new Dictionary<string, long>();
         private long _keyUses;
+        private readonly Dictionary<(IntPtr Handle, string Title), List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>> _predictionsCache = new Dictionary<(IntPtr Handle, string Title), List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>>();
+
+        public int PredictionsComputationCount { get; private set; }
+
+        internal void InvalidatePredictionsCache()
+        {
+            this._predictionsCache.Clear();
+        }
         // Each cycle group by its client order, which is how its keys know it; and for the groups with KeepPlace on, the
         // member that was last in front of each (runtime only, see FindNextClient and NoteCycleGroupPlaces)
         private readonly Dictionary<Dictionary<string, int>, CycleGroupConfiguration> _cycleGroupsByOrder = new Dictionary<Dictionary<string, int>, CycleGroupConfiguration>();
@@ -529,6 +537,7 @@ namespace EveOPreview.Services
 		{
 			// Remembered so the clients the cycle keys would switch to next can be prepared (see PredictNextClients)
 			this._cycleKeyLastUse[(cycleOrder, isForwards)] = ++this._keyUses;
+			this.InvalidatePredictionsCache();
 
 			// A client the user brought to the front since EVE-O's last look: the key goes on from it
 			this.FollowForegroundAtKey("key");
@@ -546,6 +555,7 @@ namespace EveOPreview.Services
 			{
 				this._activeClient = (next.Value.Client.Key, next.Value.Client.Value.Title);
 				this.NoteCycleGroupPlaces(this._activeClient);
+				this.InvalidatePredictionsCache();
 			}
 			return from;
 		}
@@ -555,6 +565,7 @@ namespace EveOPreview.Services
         // group whose setting was turned on while its member was in front has that place too), then the new one.
         private void NoteCycleGroupPlaces((IntPtr Handle, string Title) client)
         {
+            this.InvalidatePredictionsCache();
             // By the window's title now (see FindNextClient): it may have logged in since it came to the front
             if (this._thumbnailViews.TryGetValue(client.Handle, out IThumbnailView current))
             {
@@ -578,6 +589,7 @@ namespace EveOPreview.Services
         private void RegisterConfiguredCycleHotkeys()
         {
             this._cycleGroupsByOrder.Clear();
+            this.InvalidatePredictionsCache();
             if (this._configuration.CycleGroups != null)
             {
                 foreach (CycleGroupConfiguration group in this._configuration.CycleGroups)
@@ -864,6 +876,7 @@ namespace EveOPreview.Services
 			}
 			this._cycleClientHotkeyHandlers.Clear();
 			this._cycleKeys.Clear();
+			this.InvalidatePredictionsCache();
 
 			// Every client's own hotkey is let go too, before any hotkey is registered again. A key that moves between
 			// clients, or from a client to a cycle group, would otherwise still be held by its old owner when the new one
@@ -1177,6 +1190,7 @@ private async void UpdateThumbnailsList()
                 }
 
                 this._thumbnailViews.Add(view.Id, view);
+                this.InvalidatePredictionsCache();
                 if (!process.IsEveClient)
                 {
                     this._otherProgramWindows.Add(view.Id);
@@ -1225,6 +1239,7 @@ private async void UpdateThumbnailsList()
                     viewsRemoved.Add(view.Title);
                     view.Title = key;
                     viewsAdded.Add(view.Title);
+                    this.InvalidatePredictionsCache();
 
                     // The window in front changed its title to a name (a login "EVE" to "EVE - Name", a rename, a browser's
                     // tab): the client in front goes by the new title from now on. It kept the old one until the next
@@ -1265,6 +1280,7 @@ private async void UpdateThumbnailsList()
                     this.CancelPrewarmAfterHit();
                 }
                 this._thumbnailViews.Remove(view.Id);
+                this.InvalidatePredictionsCache();
                 this._otherProgramWindows.Remove(view.Id);
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
@@ -1704,6 +1720,7 @@ private async void UpdateThumbnailsList()
         private void SetCycleGroupIndicator(ZoomAnchor anchor)
         {
             this.DisableViewEvents();
+            this.InvalidatePredictionsCache();
 
             foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
             {
@@ -1823,6 +1840,7 @@ private async void UpdateThumbnailsList()
 			this._stackPendingSinks.Remove(this._activeClient.Handle);
 			this._stackPendingSinks.Add(this._activeClient.Handle);
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
+			this.InvalidatePredictionsCache();
 			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back
 			// before the lazy minimize's round) would minimize it under the next window that comes to the front. Not cleared
 			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
@@ -3366,13 +3384,26 @@ private async void UpdateThumbnailsList()
         //    used: forward before backward, then profile order
         // A cycle key's client is worked out by FindNextClient like the key itself, so a prediction is exactly where that
         // key goes. A client's own hotkey has Order null.
-        private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
+        internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
         {
             return this.PredictNextClients(this._activeClient);
         }
 
-        // The same, from the given client instead of the active one
-        private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients((IntPtr Handle, string Title) active)
+        // The same, from the given client instead of the active one; cached until inputs change
+        internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients((IntPtr Handle, string Title) active)
+        {
+            if (this._predictionsCache.TryGetValue(active, out var cached))
+            {
+                return cached;
+            }
+
+            this.PredictionsComputationCount++;
+            var result = this.ComputePredictions(active);
+            this._predictionsCache[active] = result;
+            return result;
+        }
+
+        internal List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> ComputePredictions((IntPtr Handle, string Title) active)
         {
             var candidates = new List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View, int Tier, long Used, int Kind, int Index)>();
             int index = 0;
@@ -3636,6 +3667,7 @@ private async void UpdateThumbnailsList()
 				if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
 				{
 					this._clientPickLastUse[view.Title] = ++this._keyUses;
+					this.InvalidatePredictionsCache();
 				}
 				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
 #if !LINUX
@@ -3869,6 +3901,7 @@ private async void UpdateThumbnailsList()
             if (view != null)
             {
                 view.IsExcludedFromCycleGroup = !view.IsExcludedFromCycleGroup;
+                this.InvalidatePredictionsCache();
                 view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
 
                 if (this._configuration.CycleGroupExclusions == null)
