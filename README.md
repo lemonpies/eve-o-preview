@@ -117,6 +117,7 @@ CCP Grimmi wrote:
 | Color | Color used to highlight the active client's thumbnail in case the corresponding option is set |
 | Outline Style | Dash style of the active client's highlight border (**ActiveClientHighlightDashStyle**): **Solid**, **Dash**, **Dot**, **DashDot**, or **DashDotDot** (default **DashDotDot**) |
 | Cycle Group Indicator Position | The position of Exclude from Cycle Group Indicator (**CycleGroupIndicatorAnchor**). Valid values in the configuration file are **0-8**: 0-NW, 1-North, 2-NE, 3-West, 4-Center, 5-East, 6-SW, 7-South, 8-SE. The default value is **0** (NW) |
+| Exclude login screens together | When ticked, a Shift+click excluding or including one login screen excludes or includes all login screens together across restarts (**ExcludeLoginScreensTogether**). When unticked (default), a Shift+click excludes only that one window for the current session |
 | Label Font | The font name, style and size of the overlay label (Character Name) |
 | Label Color | The color of the Font for the Overlay Label |
 | Outline Color | The color of the outline of the for for the Overlay Label (if same as Label Color drawing method is original method) |

@@ -383,6 +383,12 @@ namespace EveOPreview.View
             }
         }
 
+        public bool ExcludeLoginScreensTogether
+        {
+            get => this.ExcludeLoginScreensTogetherCheckBox.Checked;
+            set => this.ExcludeLoginScreensTogetherCheckBox.Checked = value;
+        }
+
         public bool ShowThumbnailOverlays
         {
             get => this.ShowThumbnailOverlaysCheckBox.Checked;

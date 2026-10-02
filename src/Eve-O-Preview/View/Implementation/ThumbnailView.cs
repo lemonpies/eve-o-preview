@@ -26,7 +26,7 @@ namespace EveOPreview.View
 		// Part of the logic (namely current size / position management)
 		// was moved to the view due to the performance reasons
 		private bool _isOverlayVisible;
-		private bool _isTopMost;
+		private bool _isTopMost = true;
 		// The window's own topmost state, for its creation: topmost from the start, as the designer's TopMost = true made it
 		private bool _windowTopMost = true;
 		private bool _isHighlightEnabled;
@@ -91,7 +91,7 @@ namespace EveOPreview.View
 			this._isOverlayVisible = false;
 			this.IsExcludedFromCycleGroup = false;
 
-			this._isTopMost = false;
+			this._isTopMost = true;
 			this._isHighlightEnabled = false;
 			this._isHighlightRequested = false;
 

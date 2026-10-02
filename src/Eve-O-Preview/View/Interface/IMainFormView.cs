@@ -38,6 +38,7 @@ namespace EveOPreview.View
         ViewZoomAnchor ThumbnailZoomAnchor { get; set; }
         ViewZoomAnchor OverlayLabelAnchor { get; set; }
         ViewZoomAnchor CycleGroupIndicatorAnchor { get; set; }
+        bool ExcludeLoginScreensTogether { get; set; }
 
         bool ShowThumbnailOverlays { get; set; }
         bool ShowThumbnailFrames { get; set; }

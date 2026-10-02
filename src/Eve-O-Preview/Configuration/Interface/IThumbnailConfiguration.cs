@@ -21,6 +21,7 @@ namespace EveOPreview.Configuration
 		Dictionary<string, bool> PerClientPreventPreviews { get; set; }
 		Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 		Dictionary<string, bool> CycleGroupExclusions { get; set; }
+		bool ExcludeLoginScreensTogether { get; set; }
 
         bool MinimizeToTray { get; set; }
         bool DarkMode { get; set; }

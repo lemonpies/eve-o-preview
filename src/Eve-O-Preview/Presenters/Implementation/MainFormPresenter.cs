@@ -261,6 +261,7 @@ namespace EveOPreview.Presenters
             this.View.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this._configuration.ThumbnailZoomAnchor);
             this.View.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this._configuration.OverlayLabelAnchor);
             this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
+            this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
 
             this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
             this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
@@ -362,6 +363,12 @@ namespace EveOPreview.Presenters
             if (this._configuration.CycleGroupIndicatorAnchor != ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor))
             {
                 this._configuration.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this.View.CycleGroupIndicatorAnchor);
+                await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
+            }
+
+            if (this._configuration.ExcludeLoginScreensTogether != this.View.ExcludeLoginScreensTogether)
+            {
+                this._configuration.ExcludeLoginScreensTogether = this.View.ExcludeLoginScreensTogether;
                 await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
             }
 
