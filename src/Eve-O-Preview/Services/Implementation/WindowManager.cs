@@ -478,12 +478,6 @@ namespace EveOPreview.Services.Implementation
 				switch (animation)
 				{
 					case AnimationStyle.OriginalAnimation:
-						WINDOWPLACEMENT param = new WINDOWPLACEMENT();
-						param.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
-						User32NativeMethods.GetWindowPlacement(handle, ref param);
-						param.showCmd = WINDOWPLACEMENT.SW_MINIMIZE;
-						User32NativeMethods.SetWindowPlacement(handle, ref param);
-						break;
 					case AnimationStyle.NoAnimationGlobal:
 						TurnOffAnimation();
 						try
