@@ -1631,7 +1631,6 @@ private async void UpdateThumbnailsList()
                     // Do not even move thumbnails with default caption
                     if (this.IsManageableThumbnail(view))
                     {
-                        this.DisableViewEvents();
                         Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
                         string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
                         if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
@@ -1642,7 +1641,6 @@ private async void UpdateThumbnailsList()
                         }
                         view.ThumbnailLocation = clamped;
                         view.ThumbnailSize = size;
-                        this.EnableViewEvents();
                     }
 
                     view.SetOpacity(this._configuration.ThumbnailOpacity);
