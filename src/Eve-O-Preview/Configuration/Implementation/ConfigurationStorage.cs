@@ -8,6 +8,7 @@ using System.Threading;
 using System.Windows.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -132,20 +133,52 @@ namespace EveOPreview.Configuration.Implementation
 
                     if (!valid)
                     {
+                        // Retry read once more after 200 ms before calling the file malformed (mid-write protection)
+                        try
+                        {
+                            Thread.Sleep(200);
+                            string retryData = File.ReadAllText(activePath);
+                            if (retryData != null && IsValidConfig(retryData))
+                            {
+                                ApplyRawData(retryData);
+                                _lastWrittenHash = ComputeHash(retryData);
+                                valid = true;
+                            }
+                        }
+                        catch (Exception)
+                        {
+                        }
+                    }
+
+                    if (!valid)
+                    {
                         string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
+                        bool moveSucceeded = false;
                         try
                         {
                             File.Move(activePath, badPath, true);
+                            moveSucceeded = true;
                         }
                         catch (Exception)
                         {
                         }
 
-                        this._activeProfileCorruptedAtStart = true;
-                        string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
-                        ApplyRawData(defaults);
-                        this._thumbnailConfiguration.ApplyRestrictions();
-                        this.Save();
+                        if (moveSucceeded)
+                        {
+                            this._activeProfileCorruptedAtStart = true;
+                            string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+                            ApplyRawData(defaults);
+                            this._thumbnailConfiguration.ApplyRestrictions();
+                            this.Save();
+                        }
+                        else
+                        {
+                            // If move to .bad fails, do not overwrite original file: treat like unreadable at start
+                            this._activeProfileUnreadableAtStart = true;
+                            string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+                            ApplyRawData(defaults);
+                            this._thumbnailConfiguration.ApplyRestrictions();
+                        }
                     }
                 }
             }
@@ -169,7 +202,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Save()
         {
-            if (this._activeProfileUnreadableAtStart)
+            if (this._activeProfileUnreadableAtStart || this.HasUnappliedEdit())
             {
                 return;
             }
@@ -643,6 +676,7 @@ namespace EveOPreview.Configuration.Implementation
             // Validate BEFORE mutating the live config (same philosophy as issue #15).
             if (!IsValidConfig(rawData))
             {
+                CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: invalid JSON"));
                 return;
             }
 
@@ -673,6 +707,7 @@ namespace EveOPreview.Configuration.Implementation
 
                 ApplyRawData(rawData);
                 _lastWrittenHash = ComputeHash(rawData);
+                this._activeProfileUnreadableAtStart = false;
             }
             catch (Exception)
             {

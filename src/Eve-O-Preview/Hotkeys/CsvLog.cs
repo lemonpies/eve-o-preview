@@ -16,6 +16,9 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly string _fileName;
 		private readonly string _path;
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
+		private volatile bool _stopped;
+
+		internal bool IsWritingStopped => this._stopped;
 
 		public CsvLog(string fileName, string header, string threadName)
 			: this(fileName, header, threadName, DefaultMaxLogBytes)
@@ -32,7 +35,11 @@ namespace EveOPreview.UI.Hotkeys
 			}
 			var writer = new Thread(() =>
 			{
-				EnsureLogCapped(this._path, header, maxBytes);
+				if (!EnsureLogCapped(this._path, header, maxBytes))
+				{
+					this._stopped = true;
+					return;
+				}
 
 				foreach (string line in this._lines.GetConsumingEnumerable())
 				{
@@ -44,22 +51,24 @@ namespace EveOPreview.UI.Hotkeys
 						}
 						File.AppendAllText(this._path, line + Environment.NewLine);
 					}
-					catch (IOException)
+					catch (Exception)
 					{
-						// Logging is diagnostic only.
+						// Logging is diagnostic only; stop writing that log after its first failure
+						this._stopped = true;
+						break;
 					}
 				}
 			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
 			writer.Start();
 		}
 
-		internal static void EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
+		internal static bool EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
 		{
 			try
 			{
 				if (!File.Exists(path))
 				{
-					return;
+					return true;
 				}
 
 				var fileInfo = new FileInfo(path);
@@ -72,7 +81,7 @@ namespace EveOPreview.UI.Hotkeys
 					}
 					File.Move(path, oldPath);
 					File.WriteAllText(path, header + Environment.NewLine);
-					return;
+					return true;
 				}
 
 				// A file written with other columns is moved aside, so every file has one header
@@ -80,14 +89,20 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					File.Move(path, Path.ChangeExtension(path, null) + ".before-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
 				}
+				return true;
 			}
-			catch (IOException)
+			catch (Exception)
 			{
+				return false;
 			}
 		}
 
 		public void Write(string line)
 		{
+			if (this._stopped)
+			{
+				return;
+			}
 			var sink = Sink;
 			if (sink != null)
 			{
@@ -100,6 +115,23 @@ namespace EveOPreview.UI.Hotkeys
 		public static string Quote(string s)
 		{
 			return "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+		}
+	}
+
+	// One CSV line per cycle-key press.
+	static class CycleLog
+	{
+		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-cycle.csv",
+			"key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,presses,from,to,foreground_refused,stack,outcome", "CycleLog");
+
+		public static void Write(string line)
+		{
+			Log.Write(line);
+		}
+
+		public static string Quote(string s)
+		{
+			return CsvLog.Quote(s);
 		}
 	}
 }
