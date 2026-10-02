@@ -1864,6 +1864,11 @@ private async void UpdateThumbnailsList()
                 else if (_configuration.UseLazyMinimize)
                 {
                     view?.SetToMinimize(true);
+                    if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
+                        && this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
+                    {
+                        this._windowManager.PlaceBelowNoActivate(this._activeClient.Handle, foregroundClientHandle);
+                    }
                 } else
                 {
 					this._clock.Sleep(20);
@@ -1976,6 +1981,14 @@ private async void UpdateThumbnailsList()
             if (lowest != IntPtr.Zero)
             {
                 this._windowManager.PlaceBelowNoActivate(handle, lowest);
+            }
+            else
+            {
+                IntPtr active = this._activeClient.Handle;
+                if ((active != IntPtr.Zero) && (active != handle) && !this._windowManager.IsWindowMinimized(active) && this._windowManager.Overlaps(handle, active))
+                {
+                    this._windowManager.PlaceBelowNoActivate(handle, active);
+                }
             }
         }
 
