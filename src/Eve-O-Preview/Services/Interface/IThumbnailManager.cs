@@ -15,6 +15,7 @@ namespace EveOPreview.Services
 		void ApplyAllClientLayouts();
 		void ApplyAllCoreAffinities();
 		void UpdateClientLayouts();
+		void ReclampAllThumbnailLocations();
 
 		void RefreshHotkeys();
 
