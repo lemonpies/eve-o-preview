@@ -1809,7 +1809,7 @@ namespace EveOPreview.View
 
         private void MainFormClosing_Handler(object sender, FormClosingEventArgs e)
         {
-            ViewCloseRequest request = new ViewCloseRequest();
+            ViewCloseRequest request = new ViewCloseRequest(e.CloseReason);
 
             this.FormCloseRequested?.Invoke(request);
 
