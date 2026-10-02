@@ -1916,7 +1916,7 @@ private async void UpdateThumbnailsList()
                 }
             }
 
-            // Window on top of a stack -> that window and the clients placed under it so far, top first
+            // Window on top of a stack -> that window and the clients placed under it so far, top first (see ClientStacks.Pile)
             var piles = new Dictionary<IntPtr, List<IntPtr>>();
             foreach (IThumbnailView next in this.PredictNextClients().Select(p => p.View).Distinct())
             {
@@ -1925,34 +1925,17 @@ private async void UpdateThumbnailsList()
                     continue;
                 }
 
+                // Left alone when already on top of its stack, or another application's window is on top (also a previewed
+                // one), or its pile is full; nothing to move when the pile so far lies over it already
                 IntPtr[] above = this._windowManager.GetWindowsAbove(next.Id);
-                if ((above.Length == 0) || !this._thumbnailViews.ContainsKey(above[0]) || this._otherProgramWindows.Contains(above[0]))
-                {
-                    // Already on top of its stack, or another application's window is on top (also a previewed one): left
-                    // alone
-                    continue;
-                }
-
-                IntPtr top = above[0];
-                if (!piles.TryGetValue(top, out List<IntPtr> pile))
-                {
-                    pile = new List<IntPtr> { top };
-                    piles[top] = pile;
-                }
-                if (pile.Count > ThumbnailManager.STACK_MAX_DEPTH)
+                var spot = ClientStacks.Pile(piles, next.Id, above,
+                    w => this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w), ThumbnailManager.STACK_MAX_DEPTH);
+                if ((spot == null) || spot.Value.InPlace)
                 {
                     continue;
                 }
 
-                // In place when exactly the pile so far lies over it, seen from the client itself (overlap is not
-                // transitive: a window can overlap the one on top without overlapping the clients in between)
-                bool inPlace = above.SequenceEqual(pile);
-                IntPtr under = pile[pile.Count - 1];
-                pile.Add(next.Id);
-                if (inPlace)
-                {
-                    continue;
-                }
+                IntPtr under = spot.Value.Under;
 
                 // The move is carried out by the client's own thread; don't queue repeats while that client is busy
                 if (this._stackLastPrestack.TryGetValue(next.Id, out var last) && (last.Under == under)
@@ -3401,7 +3384,7 @@ private async void UpdateThumbnailsList()
         //    (such as each fleet's FC) once used; picking the client by its thumbnail counts as a use. Cycle keys never
         //    used: forward before backward, then profile order
         // A cycle key's client is worked out by FindNextClient like the key itself, so a prediction is exactly where that
-        // key goes. A client's own hotkey has Order null.
+        // key goes. A client's own hotkey has Order null. The ranking is KeyRanking's; this hands it the keys.
         private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients()
         {
             return this.PredictNextClients(this._activeClient);
@@ -3410,51 +3393,45 @@ private async void UpdateThumbnailsList()
         // The same, from the given client instead of the active one
         private List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)> PredictNextClients((IntPtr Handle, string Title) active)
         {
-            var candidates = new List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View, int Tier, long Used, int Kind, int Index)>();
+            var candidates = new List<KeyCandidate<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>>();
             int index = 0;
             foreach (var key in this._cycleKeys)
             {
                 var next = this.FindNextClient(key.Order, key.IsForwards, active);
                 if ((next != null) && (next.Value.Client.Key != active.Handle))
                 {
-                    candidates.Add((key.Order, key.IsForwards, next.Value.Client.Value,
-                        this.CycleKeyContains(key.Order, active) ? 0 : 1,
-                        this._cycleKeyLastUse.TryGetValue(key, out long used) ? used : 0, 0, index));
+                    candidates.Add(new KeyCandidate<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>(
+                        (key.Order, key.IsForwards, next.Value.Client.Value),
+                        inGroupOfFront: this.CycleKeyContains(key.Order, active),
+                        lastUse: this._cycleKeyLastUse.TryGetValue(key, out long used) ? used : 0,
+                        isClientHotkey: false, isForwards: key.IsForwards, index: index));
                 }
                 index++;
             }
 
             // Clients with their own hotkey, once it has been used: the most recently picked ones, no more than a stack can
-            // prepare (a player with a key on every client doesn't get unused ones prepared, or every client checked)
-            var picks = this._thumbnailViews.Values
+            // prepare (see KeyRanking.RecentPicks)
+            var picks = KeyRanking.RecentPicks(this._thumbnailViews.Values
                 .Where(view => (view.Id != active.Handle) && this._clientPickLastUse.ContainsKey(view.Title)
                     && (this._configuration.GetClientHotkey(view.Title) != Keys.None))
-                .Select(view => (View: view, Used: this._clientPickLastUse[view.Title], Index: index++))
-                .OrderByDescending(x => x.Used)
-                .ThenBy(x => x.Index)
-                .Take(ThumbnailManager.STACK_MAX_DEPTH)
-                .ToList();
+                .Select(view => (Item: view, LastUse: this._clientPickLastUse[view.Title], Index: index++)),
+                ThumbnailManager.STACK_MAX_DEPTH);
             foreach (var pick in picks)
             {
-                candidates.Add((null, true, pick.View, 1, pick.Used, 1, pick.Index));
+                candidates.Add(new KeyCandidate<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>(
+                    (null, true, pick.Item),
+                    inGroupOfFront: false, lastUse: pick.LastUse, isClientHotkey: true, isForwards: true, index: pick.Index));
             }
 
-            return candidates
-                .OrderBy(x => x.Tier)
-                .ThenByDescending(x => x.Used)
-                .ThenBy(x => x.Kind)
-                .ThenBy(x => x.IsForwards ? 0 : 1)
-                .ThenBy(x => x.Index)
-                .Select(x => (x.Order, x.IsForwards, x.View))
-                .ToList();
+            return KeyRanking.Rank(candidates);
         }
 
         // Where the cycle key with this client order and direction goes from the given client: the next member after it,
         // or the first member when the client is not a member or is the last one; with the group's KeepPlace on and the
         // client not a member, the next member after the one last in front of the group instead, while that one is still
-        // there (see CycleGroupResume). An empty order means every client, in the order EVE-O found them. null = nothing
-        // to switch to. The cycle key and PredictNextClients both use this, so a prediction always matches the switch.
-        // (The former body of CycleNextClient, with the group entries resolved through EntryWindows / EntryMatches.)
+        // there. An empty order means every client, in the order EVE-O found them. null = nothing to switch to. The cycle
+        // key and PredictNextClients both use this, so a prediction always matches the switch. The rule is
+        // CycleKeyTarget's (with CycleGroupResume); this hands it the clients and the group's settings.
         private (KeyValuePair<IntPtr, IThumbnailView> Client, bool FromStart)? FindNextClient(Dictionary<string, int> cycleOrder, bool isForwards, (IntPtr Handle, string Title) active)
         {
             if (cycleOrder == null)
@@ -3462,122 +3439,12 @@ private async void UpdateThumbnailsList()
                 return null;
             }
 
-            Dictionary<string, int> order = cycleOrder;
-            if (order.Count == 0)
-            {
-                order = new Dictionary<string, int>();
-                int index = 0;
-                foreach (var x in this._thumbnailViews)
-                {
-                    if (!order.ContainsKey(x.Value.Title))
-                    {
-                        order.Add(x.Value.Title, index++);
-                    }
-                }
-            }
-
-            List<string> entries = CycleGroupResume.InKeyOrder(order, isForwards);
-            List<List<KeyValuePair<IntPtr, IThumbnailView>>> windows = entries.Select(entry => this.EntryWindows(entry, isForwards)).ToList();
-
-            CyclePlace? front = this.PlaceInCycle(entries, windows, active, false);
-
-            // When a client logs off while in front, UpdateThumbnailsList preserves its character title in _activeClient so
-            // priority and layout stay put. If this group contains an entry for the window's current title (e.g. "EVE"),
-            // calculate its place in this group. Without this, the group would calculate from the old character entry and
-            // could pick the login screen right after it—which is the window already in front, doing nothing press after press.
-            // If the group has no place for the current title, leave active and front as they are so cycling continues after
-            // the logged-off character.
-            if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView currentView) && (currentView.Title != active.Title))
-            {
-                var currentClient = (active.Handle, currentView.Title);
-                CyclePlace? currentPlace = this.PlaceInCycle(entries, windows, currentClient, false);
-                (active, front) = CycleGroupResume.ResolveActivePlace(active, front, currentClient, currentPlace);
-            }
-
-            // KeepPlace: from the member last in front of this group when the client in front is not one of its members
+            List<CycleClient<KeyValuePair<IntPtr, IThumbnailView>>> clients = this._thumbnailViews
+                .Select(x => new CycleClient<KeyValuePair<IntPtr, IThumbnailView>>(x.Key, x.Value.Title, x.Value.IsExcludedFromCycleGroup, x))
+                .ToList();
             bool keepPlace = this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration group) && group.KeepPlace;
-            bool frontIsMember = true;
-            CyclePlace? place = null;
-            if (keepPlace)
-            {
-                // The title the window in front has now (_activeClient follows a log-in or rename on it, not a log-off, see
-                // UpdateThumbnailsList). With the old title kept, a character that logged in on that window (or swapped in
-                // place) would count as not a member, so the key would resume onto the window already in front: a key that
-                // does nothing, press after press
-                if (this._thumbnailViews.TryGetValue(active.Handle, out IThumbnailView current) && (current.Title != active.Title))
-                {
-                    active = (active.Handle, current.Title);
-                    front = this.PlaceInCycle(entries, windows, active, false);
-                }
-
-                frontIsMember = this.CycleKeyContains(cycleOrder, active);
-                if (!frontIsMember && this._cycleGroupPlaces.TryGetValue(cycleOrder, out var remembered))
-                {
-                    place = this.PlaceInCycle(entries, windows, remembered, true);
-                }
-            }
-
-            return CycleGroupResume.Next<KeyValuePair<IntPtr, IThumbnailView>>(windows, front, frontIsMember, place, keepPlace);
-        }
-
-        // Where a client is in a cycle key's entries (see CyclePlace): for a named entry, past its window; for the nameless
-        // entry "EVE", past this window among its windows (by window handle; a nameless window unknown to EVE-O: past all
-        // of them). null = not among the entries, or a nameless window left out of the cycle (the key then starts from
-        // the start). mustBeThere (a remembered place): null too when the client's window isn't there any more.
-        private CyclePlace? PlaceInCycle(List<string> entries, List<List<KeyValuePair<IntPtr, IThumbnailView>>> windows, (IntPtr Handle, string Title) client, bool mustBeThere)
-        {
-            for (int index = 0; index < entries.Count; index++)
-            {
-                string entry = entries[index];
-                if (!this.EntryMatches(entry, client))
-                {
-                    continue;
-                }
-
-                if (!this.IsSharedEntry(entry))
-                {
-                    // A remembered member left out of the cycle (its thumbnail's toggle) is still there: the key goes on after it,
-                    // as it would with that member in front
-                    bool there = (windows[index].Count > 0) || this._thumbnailViews.Any(x => x.Value.Title == entry);
-                    return (mustBeThere && !there) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
-                }
-
-                // cycle through login screens
-                int window = windows[index].FindIndex(pc => pc.Value.Id.Equals(client.Handle));
-                if (window >= 0)
-                {
-                    return new CyclePlace(index, window + 1);
-                }
-
-                bool known = this._thumbnailViews.Any(x => x.Value.Title == entry && x.Value.Id == client.Handle);
-                return (mustBeThere || known) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
-            }
-
-            return null;
-        }
-
-        // The windows a cycle-group entry stands for, in cycle order: the client with that title; for the nameless entry
-        // "EVE", every nameless window (a login screen, or a character that logged off), by window handle, and so for a
-        // program's name that stands for its windows without an entry (see IsSharedEntry). Clients excluded from the cycle
-        // are left out. Together with EntryMatches the one place that ties group entries to windows, so a remembered
-        // identity per window (last character, or its account) can be added here later.
-        private List<KeyValuePair<IntPtr, IThumbnailView>> EntryWindows(string entry, bool isForwards)
-        {
-            if (this.IsSharedEntry(entry))
-            {
-                return (isForwards ? this._thumbnailViews.OrderBy(x => x.Value.Id.ToInt64()) : this._thumbnailViews.OrderByDescending(x => x.Value.Id.ToInt64()))
-                    .Where(x => x.Value.Title == entry && !x.Value.IsExcludedFromCycleGroup)
-                    .ToList();
-            }
-
-            var client = this._thumbnailViews.FirstOrDefault(x => x.Value.Title == entry && !x.Value.IsExcludedFromCycleGroup);
-            return (client.Value == null) ? new List<KeyValuePair<IntPtr, IThumbnailView>>() : new List<KeyValuePair<IntPtr, IThumbnailView>> { client };
-        }
-
-        // Does a cycle-group entry stand for this window (by title today; see EntryWindows)
-        private bool EntryMatches(string entry, (IntPtr Handle, string Title) client)
-        {
-            return entry == client.Title;
+            (IntPtr Handle, string Title)? remembered = this._cycleGroupPlaces.TryGetValue(cycleOrder, out var place) ? place : ((IntPtr Handle, string Title)?)null;
+            return CycleKeyTarget.Find(cycleOrder, isForwards, active, clients, this.IsSharedEntry, keepPlace, remembered);
         }
 
         // A group entry that stands for several windows, by window handle: the nameless "EVE", and a program's name while
@@ -3587,15 +3454,10 @@ private async void UpdateThumbnailsList()
             return (entry == DEFAULT_CLIENT_TITLE) || this.IsSharedName(entry);
         }
 
-        // Is the window a member of the cycle key's group; an empty order stands for every client
+        // Is the window a member of the cycle key's group; an empty order stands for every client (see CycleKeyTarget)
         private bool CycleKeyContains(Dictionary<string, int> order, (IntPtr Handle, string Title) client)
         {
-            if (order == null)
-            {
-                return false;
-            }
-
-            return (order.Count == 0) ? this._thumbnailViews.ContainsKey(client.Handle) : order.Keys.Any(entry => this.EntryMatches(entry, client));
+            return CycleKeyTarget.IsMember(order, client, this._thumbnailViews.ContainsKey);
         }
 
         private void ThumbnailViewFocused(IntPtr id)
