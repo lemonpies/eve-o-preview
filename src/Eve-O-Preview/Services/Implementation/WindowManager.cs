@@ -688,6 +688,26 @@ namespace EveOPreview.Services.Implementation
 			return false;
 		}
 
+		public (Rectangle MonitorBounds, Rectangle WorkArea) GetNearestMonitor(Rectangle rect)
+		{
+			RECT r = new RECT(rect.Left, rect.Top, rect.Right, rect.Bottom);
+			IntPtr hMonitor = User32NativeMethods.MonitorFromRect(ref r, User32NativeMethods.MONITOR_DEFAULTTONEAREST);
+			User32NativeMethods.MONITORINFO info = new User32NativeMethods.MONITORINFO { cbSize = Marshal.SizeOf(typeof(User32NativeMethods.MONITORINFO)) };
+			if (User32NativeMethods.GetMonitorInfo(hMonitor, ref info))
+			{
+				Rectangle monitorBounds = new Rectangle(info.rcMonitor.Left, info.rcMonitor.Top, info.rcMonitor.Right - info.rcMonitor.Left, info.rcMonitor.Bottom - info.rcMonitor.Top);
+				Rectangle workArea = new Rectangle(info.rcWork.Left, info.rcWork.Top, info.rcWork.Right - info.rcWork.Left, info.rcWork.Bottom - info.rcWork.Top);
+				return (monitorBounds, workArea);
+			}
+
+			return (Rectangle.Empty, Rectangle.Empty);
+		}
+
+		public Rectangle GetNearestWorkArea(Rectangle rect)
+		{
+			return this.GetNearestMonitor(rect).WorkArea;
+		}
+
 		// Is the window the active window of its own thread's input queue, whether or not that thread is in the foreground.
 		// A window's thread normally has no active window while another thread is in the foreground: it is deactivated
 		// (WM_ACTIVATE, WA_INACTIVE) when the foreground moves away. A minimized window that still is (Windows activated it
