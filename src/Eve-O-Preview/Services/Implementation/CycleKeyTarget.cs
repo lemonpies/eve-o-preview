@@ -79,22 +79,16 @@ namespace EveOPreview.Services
 				(active, front) = CycleGroupResume.ResolveActivePlace(active, front, currentClient, currentPlace);
 			}
 
-			// KeepPlace: from the member last in front of this group when the client in front is not one of its members
+			// KeepPlace: from the member last in front of this group when the client in front is not one of its members.
+			// Judged by the client the key goes on from above, so a member that logged off while in front is still the member
+			// in front, as with KeepPlace off. (A log-in or rename on the window in front needs nothing here: _activeClient
+			// follows those, see UpdateThumbnailsList.) Taking the window's title now instead ("EVE") made such a member count
+			// as not a member, in a group without the "EVE" entry: the key resumed from the remembered member, which is that
+			// same character, gone by that title, so it started again from the first member.
 			bool frontIsMember = true;
 			CyclePlace? place = null;
 			if (keepPlace)
 			{
-				// The title the window in front has now (_activeClient follows a log-in or rename on it, not a log-off, see
-				// UpdateThumbnailsList). With the old title kept, a character that logged in on that window (or swapped in
-				// place) would count as not a member, so the key would resume onto the window already in front: a key that
-				// does nothing, press after press
-				current = CycleKeyTarget.IndexOf(clients, active.Handle);
-				if ((current >= 0) && (clients[current].Title != active.Title))
-				{
-					active = (active.Handle, clients[current].Title);
-					front = CycleKeyTarget.PlaceInCycle(entries, windows, active, false, clients, isShared);
-				}
-
 				frontIsMember = CycleKeyTarget.IsMember(cycleOrder, active, handle => CycleKeyTarget.IndexOf(clients, handle) >= 0);
 				if (!frontIsMember && remembered.HasValue)
 				{
