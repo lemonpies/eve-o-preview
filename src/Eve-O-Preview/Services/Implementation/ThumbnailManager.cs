@@ -187,6 +187,9 @@ namespace EveOPreview.Services
         private bool _prewarmRefreshRunning;
         // The last lazy minimize round waited for a switch's foreground handover (see MinimizeRequiredClients)
         private bool _prewarmLazyMinimizeDeferred;
+        // A lazy minimize round that waited runs again shortly, on a one-shot timer of its own (see LazyMinimizeRetry)
+        private readonly LazyMinimizeRetry _lazyMinimizeRetry = new LazyMinimizeRetry();
+        private readonly IUiTimer _lazyMinimizeRetryTimer;
         // Minimized by the user or another program while prewarmed: not prewarmed again until the next switch
         private readonly HashSet<IntPtr> _prewarmDeclined = new HashSet<IntPtr>();
         // Skips already logged since the last switch (client and reason)
@@ -301,6 +304,9 @@ namespace EveOPreview.Services
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
 			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
 			this.ConfigureHotkeyHold();
+
+			this._lazyMinimizeRetryTimer = this._platform.CreateTimer();
+			this._lazyMinimizeRetryTimer.Tick += (sender, e) => this.LazyMinimizeRetryTick();
 
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
@@ -865,6 +871,7 @@ namespace EveOPreview.Services
             this._platform.Post(new Action(() =>
             {
                 this.CancelPrewarmAfterHit();
+                this.CancelLazyMinimizeRetry();
                 this.RefreshOtherPrograms();
                 this.RefreshHotkeys();
                 this.UpdatePriorityBoost();
@@ -936,6 +943,7 @@ namespace EveOPreview.Services
             this._thumbnailUpdateTimer.Stop();
             this._stackTimer.Stop();
             this.CancelPrewarmAfterHit();
+            this.CancelLazyMinimizeRetry();
             this._prewarmRestoreTimer.Stop();
             this._prewarmFrontHandover.Clear();
             this._hotkeyHold.Stop();
@@ -965,19 +973,23 @@ namespace EveOPreview.Services
             this.EndPrewarmRefresh();
         }
 
-        private void MinimizeRequiredClients()
+        // retry: the round the lazy minimize's retry runs (see LazyMinimizeRetry), not a thumbnail refresh's
+        private void MinimizeRequiredClients(bool retry = false)
         {
 			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 			// Unminimize next in cycle: not while the last switch's foreground handover is going on (see PrewarmHandover).
 			// Nor while no window is in front: the last switch's foreground is still on its way (a busy client takes its
 			// activation late), and a client minimized now can be activated by Windows for a moment as it goes (r028: the
-			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round
+			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round:
+			// with Use Lazy Minimize on, a retry shortly after (see LazyMinimizeRetry), else the next refresh
 			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow))
 				|| (foregroundWindowHandle == IntPtr.Zero);
 			if (this._prewarmLazyMinimizeDeferred)
 			{
+				this.RetryLazyMinimize(retry);
 				return;
 			}
+			this.CancelLazyMinimizeRetry();
 			var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key));
 			foreach (var entry in views)
 			{
@@ -992,8 +1004,69 @@ namespace EveOPreview.Services
                 }
 				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
                 view.SetToMinimize(false);
+                if (retry)
+                {
+                    DateTime now = this._clock.UtcNow;
+                    this.WritePrewarmLog(view.Title, "minimize", "lazy retry",
+                        "since_wait_ms=" + this._lazyMinimizeRetry.SinceFirstWaitMs(now) + " tries=" + this._lazyMinimizeRetry.Tries);
+                }
 			}
 		}
+
+        // A lazy minimize round waited (retry: the retry's own round): run again RETRY_MS later while a client is marked,
+        // with Use Lazy Minimize on (see LazyMinimizeRetry). With it off, the next refresh as before
+        private void RetryLazyMinimize(bool retry)
+        {
+            if (!this._configuration.UseLazyMinimize || !this._thumbnailViews.Values.Any(view => (view != null) && view.IsMinimizeIfRequired()))
+            {
+                this.CancelLazyMinimizeRetry();
+                return;
+            }
+
+            if (this._lazyMinimizeRetry.Waited(this._clock.UtcNow, retry).HasValue)
+            {
+                this.StartLazyMinimizeRetryTimer();
+            }
+        }
+
+        private void StartLazyMinimizeRetryTimer()
+        {
+            this._lazyMinimizeRetryTimer.Stop();
+            int waitMs = this._lazyMinimizeRetry.WaitMs(this._clock.UtcNow);
+            if (waitMs > 0)
+            {
+                this._lazyMinimizeRetryTimer.Interval = TimeSpan.FromMilliseconds(waitMs);
+                this._lazyMinimizeRetryTimer.Start();
+            }
+        }
+
+        // No retry: a round ran, a profile switch, EVE-O stopping
+        private void CancelLazyMinimizeRetry()
+        {
+            if (this._lazyMinimizeRetry.Armed || this._lazyMinimizeRetryTimer.IsEnabled)
+            {
+                this._lazyMinimizeRetry.Cancel();
+                this._lazyMinimizeRetryTimer.Stop();
+            }
+        }
+
+        // The retry's one-shot timer: the lazy minimize's round, run now (on the UI thread, as the refresh's), and the end
+        // of a refresh-minimized round once its clients are minimized again (see EndPrewarmRefresh)
+        private void LazyMinimizeRetryTick()
+        {
+            this._lazyMinimizeRetryTimer.Stop();
+            switch (this._lazyMinimizeRetry.Fire(this._clock.UtcNow))
+            {
+                case LazyMinimizeRetry.Tick.Early:
+                    // The system timer fired before the due time: never earlier than that
+                    this.StartLazyMinimizeRetryTimer();
+                    break;
+                case LazyMinimizeRetry.Tick.Due:
+                    this.MinimizeRequiredClients(true);
+                    this.EndPrewarmRefresh();
+                    break;
+            }
+        }
 
         // The minimize EVE-O waits for (Ctrl+click, Minimize all, the switch's with lazy minimize off): the minimize message,
         // waited for WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
