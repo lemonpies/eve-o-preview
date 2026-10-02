@@ -257,13 +257,7 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.SetWindowPos(handle, insertAfter, 0, 0, 0, 0, STACK_FLAGS);
 		}
 
-		// Windows cover each other where their visible frames overlap by at least MIN_OVERLAP_PX each way and by at least
-		// MIN_OVERLAP_SHARE of the smaller window. The window rect includes invisible resize borders, and a window a few
-		// pixels wider than its monitor (EVE in Windowed mode) reaches onto the next one; such strips must not join the
-		// clients on two monitors into one stack.
-		private const int MIN_OVERLAP_PX = 16;
-		private const double MIN_OVERLAP_SHARE = 0.10;
-
+		// Windows cover each other where their visible frames overlap enough (the stack rule, see ClientStacks.Overlaps)
 		public bool Overlaps(IntPtr a, IntPtr b)
 		{
 			return WindowManager.Overlaps(VisibleFrame(a), VisibleFrame(b));
@@ -277,15 +271,7 @@ namespace EveOPreview.Services.Implementation
 
 		private static bool Overlaps(RECT ra, RECT rb)
 		{
-			long width = Math.Min(ra.Right, rb.Right) - Math.Max(ra.Left, rb.Left);
-			long height = Math.Min(ra.Bottom, rb.Bottom) - Math.Max(ra.Top, rb.Top);
-			if ((width < MIN_OVERLAP_PX) || (height < MIN_OVERLAP_PX))
-			{
-				return false;
-			}
-
-			long smaller = Math.Min((long)(ra.Right - ra.Left) * (ra.Bottom - ra.Top), (long)(rb.Right - rb.Left) * (rb.Bottom - rb.Top));
-			return width * height >= MIN_OVERLAP_SHARE * smaller;
+			return ClientStacks.Overlaps(Rectangle.FromLTRB(ra.Left, ra.Top, ra.Right, ra.Bottom), Rectangle.FromLTRB(rb.Left, rb.Top, rb.Right, rb.Bottom));
 		}
 
 		// Where a minimized window will be once restored: GetWindowPlacement's rcNormalPosition, which is in workspace
