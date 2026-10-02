@@ -23,7 +23,8 @@ namespace EveOPreview.View
         private bool _suppressEvents;
         private Size _minimumSize;
         private Size _maximumSize;
-        private string _iconName;
+        // EVE-O's own icon: applied only when it changes (see AppIcon.Set)
+        private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null);
 
         // Hotkeys tab (issue #13): live per-client hotkey rows, keyed by client title.
         private FlowLayoutPanel _hotkeyRowsPanel;
@@ -105,40 +106,33 @@ namespace EveOPreview.View
             set => this.MinimizeToTrayCheckBox.Checked = value;
         }
 
-		public const string DEFAULT_ICON_NAME = "IconDefault";
-
-		public static string NormalizeIconName(string iconName)
-		{
-			if (string.IsNullOrEmpty(iconName))
-			{
-				return DEFAULT_ICON_NAME;
-			}
-
-			var iconObject = Properties.Resources.ResourceManager.GetObject(iconName);
-			return iconObject != null ? iconName : DEFAULT_ICON_NAME;
-		}
-
         public string IconName
         {
-            get => this._iconName;
+            get => this._appIcon.Name;
             set
             {
-                this._iconName = NormalizeIconName(value);
+                // The same icon as shown: nothing is loaded or applied (every profile switch sets it)
+                if (!this._appIcon.Set(value))
+                {
+                    return;
+                }
 
 				// pull icon from resources
 				try
 				{
-					var iconObject = Properties.Resources.ResourceManager.GetObject(this._iconName);
+					var iconObject = Properties.Resources.ResourceManager.GetObject(this._appIcon.Name);
 					if (iconObject is Icon icon)
 					{
 						this.Icon = icon;
 						this.NotifyIcon.Icon = icon;
+						this._appIcon.Applied();
 					}
 					else if (iconObject is byte[] iconBytes)
 					{
 						using var ms = new MemoryStream(iconBytes);
 						this.Icon = new Icon(ms);
 						this.NotifyIcon.Icon = this.Icon;
+						this._appIcon.Applied();
 					}
 				}
 				catch (Exception)
