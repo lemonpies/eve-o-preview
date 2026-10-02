@@ -2708,7 +2708,24 @@ private async void UpdateThumbnailsList()
                 return (start.WasMinimized, start.Via, false);
             }
 
-            bool wasMinimized = this._windowManager.IsWindowMinimized(handle) || (!this.IsKeptByPrewarm(handle) && !this._configuration.IsPriorityClient(title));
+            bool wasMinimized;
+            if (this._windowManager.IsWindowMinimized(handle))
+            {
+                wasMinimized = true;
+            }
+            else
+            {
+                var view = this.GetClientByPointer(handle);
+                bool pendingLazyMinimize = (view != null) && view.IsMinimizeIfRequired();
+                if (pendingLazyMinimize || (this._activeClient.Handle == IntPtr.Zero) || this._otherProgramWindows.Contains(handle))
+                {
+                    wasMinimized = false;
+                }
+                else
+                {
+                    wasMinimized = !this.IsKeptByPrewarm(handle) && !this._configuration.IsPriorityClient(title);
+                }
+            }
             IntPtr left = this._activeClient.Handle;
             bool leftMinimized = (left != IntPtr.Zero) && (left != handle) && this._thumbnailViews.ContainsKey(left) && this._windowManager.IsWindowMinimized(left);
             return (wasMinimized, "other", leftMinimized);
