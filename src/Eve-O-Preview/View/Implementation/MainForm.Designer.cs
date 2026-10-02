@@ -108,6 +108,7 @@ namespace EveOPreview.View
 			OverlayLabelOutlineColorButton = new Panel();
 			CycleGroupIndicatorPositionLabel = new Label();
 			panel2 = new Panel();
+			ExcludeLoginScreensTogetherCheckBox = new CheckBox();
 			CycleGroupIndicatorNWRadioButton = new RadioButton();
 			CycleGroupIndicatorNRadioButton = new RadioButton();
 			CycleGroupIndicatorNERadioButton = new RadioButton();
@@ -936,6 +937,7 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.Controls.Add(OverlayLabelOutlineColorButton);
 			OverlaySettingsPanel.Controls.Add(CycleGroupIndicatorPositionLabel);
 			OverlaySettingsPanel.Controls.Add(panel2);
+			OverlaySettingsPanel.Controls.Add(ExcludeLoginScreensTogetherCheckBox);
 			OverlaySettingsPanel.Controls.Add(LabelOverlayLabelFont);
 			OverlaySettingsPanel.Controls.Add(btnLabelFont);
 			OverlaySettingsPanel.Controls.Add(OverlayPositionLabel);
@@ -1154,6 +1156,19 @@ namespace EveOPreview.View
 			CycleGroupIndicatorSWRadioButton.TabStop = true;
 			CycleGroupIndicatorSWRadioButton.UseVisualStyleBackColor = true;
 			CycleGroupIndicatorSWRadioButton.CheckedChanged += OptionChanged_Handler;
+			// 
+			// ExcludeLoginScreensTogetherCheckBox
+			// 
+			ExcludeLoginScreensTogetherCheckBox.AutoSize = true;
+			ExcludeLoginScreensTogetherCheckBox.Location = new Point(305, 65);
+			ExcludeLoginScreensTogetherCheckBox.Margin = new Padding(4);
+			ExcludeLoginScreensTogetherCheckBox.Name = "ExcludeLoginScreensTogetherCheckBox";
+			ExcludeLoginScreensTogetherCheckBox.RightToLeft = RightToLeft.No;
+			ExcludeLoginScreensTogetherCheckBox.Size = new Size(185, 19);
+			ExcludeLoginScreensTogetherCheckBox.TabIndex = 48;
+			ExcludeLoginScreensTogetherCheckBox.Text = "Exclude login screens together";
+			ExcludeLoginScreensTogetherCheckBox.UseVisualStyleBackColor = true;
+			ExcludeLoginScreensTogetherCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// LabelOverlayLabelFont
 			// 
@@ -1710,6 +1725,7 @@ namespace EveOPreview.View
 		private Panel PreventPreviewColorButton;
 		private Label CycleGroupIndicatorPositionLabel;
 		private Panel panel2;
+		private CheckBox ExcludeLoginScreensTogetherCheckBox;
 		private RadioButton CycleGroupIndicatorNWRadioButton;
 		private RadioButton CycleGroupIndicatorNRadioButton;
 		private RadioButton CycleGroupIndicatorNERadioButton;

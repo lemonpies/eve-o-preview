@@ -1263,9 +1263,7 @@ private async void UpdateThumbnailsList()
 
                 IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, this._configuration.ThumbnailSize, process.Id);
                 view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
-                view.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions != null
-                    && this._configuration.CycleGroupExclusions.TryGetValue(key, out bool isExcluded)
-                    && isExcluded;
+                view.IsExcludedFromCycleGroup = this.IsTitleExcluded(key);
                 view.SetFrames(this._configuration.ShowThumbnailFrames);
                 // Max/Min size limitations should be set AFTER the frames are disabled
                 // Otherwise thumbnail window will be unnecessary resized
@@ -1349,10 +1347,7 @@ private async void UpdateThumbnailsList()
                     }
 
                     this.RegisterClientHotkey(view, oldKey);
-
-                    view.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions != null
-                        && this._configuration.CycleGroupExclusions.TryGetValue(view.Title, out bool isExcluded)
-                        && isExcluded;
+                    view.IsExcludedFromCycleGroup = this.IsTitleExcluded(view.Title);
                     view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
 
                     // A client that just logged in goes from the login spot to its own place now, not only on the next
@@ -1831,9 +1826,7 @@ private async void UpdateThumbnailsList()
 
             foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
             {
-                entry.Value.IsExcludedFromCycleGroup = this._configuration.CycleGroupExclusions != null
-                    && this._configuration.CycleGroupExclusions.TryGetValue(entry.Value.Title, out bool excluded)
-                    && excluded;
+                entry.Value.IsExcludedFromCycleGroup = this.IsTitleExcluded(entry.Value.Title);
                 entry.Value.SetCycleGroupIndicator(entry.Value.IsExcludedFromCycleGroup, anchor);
                 entry.Value.Refresh(false);
             }
@@ -3903,12 +3896,38 @@ private async void UpdateThumbnailsList()
                 this.InvalidatePredictionsCache();
                 view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
 
-                if (this._configuration.CycleGroupExclusions == null)
+                bool isLoginScreen = (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE);
+                if (isLoginScreen)
                 {
-                    this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
+                    if (this._configuration.ExcludeLoginScreensTogether)
+                    {
+                        if (this._configuration.CycleGroupExclusions == null)
+                        {
+                            this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
+                        }
+                        this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
+
+                        foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+                        {
+                            if (entry.Value.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+                            {
+                                entry.Value.IsExcludedFromCycleGroup = view.IsExcludedFromCycleGroup;
+                                entry.Value.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+                            }
+                        }
+
+                        await this._mediator.Send(new SaveConfiguration());
+                    }
                 }
-                this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
-                await this._mediator.Send(new SaveConfiguration());
+                else if (!this.IsSharedView(view))
+                {
+                    if (this._configuration.CycleGroupExclusions == null)
+                    {
+                        this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
+                    }
+                    this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
+                    await this._mediator.Send(new SaveConfiguration());
+                }
             }
 			_refreshCycleCount = ThumbnailManager.FORCED_REFRESH_CYCLE_THRESHOLD + 1;
 			RefreshThumbnails();
@@ -4608,6 +4627,26 @@ private async void UpdateThumbnailsList()
             }
 
             await this._mediator.Send(new SaveConfiguration());
+        }
+
+        private bool IsTitleExcluded(string title)
+        {
+            if (string.IsNullOrEmpty(title) || this.IsSharedName(title))
+            {
+                return false;
+            }
+
+            if (title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+            {
+                if (!this._configuration.ExcludeLoginScreensTogether)
+                {
+                    return false;
+                }
+            }
+
+            return this._configuration.CycleGroupExclusions != null
+                && this._configuration.CycleGroupExclusions.TryGetValue(title, out bool isExcluded)
+                && isExcluded;
         }
 
         // We shouldn't manage some thumbnails (like thumbnail of the EVE client sitting on the login screen), nor the ones of a
