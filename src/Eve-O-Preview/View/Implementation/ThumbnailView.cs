@@ -226,7 +226,7 @@ namespace EveOPreview.View
 
 		public Action<IntPtr> ThumbnailLostFocus { get; set; }
 
-		public Action<IntPtr> ThumbnailActivated { get; set; }
+		public Action<IntPtr, string> ThumbnailActivated { get; set; }
 
 		public Action<IntPtr, bool> ThumbnailDeactivated { get; set; }
 		public Action<IntPtr> ThumbnailToggleCycleGroup { get; set; }
@@ -742,7 +742,7 @@ namespace EveOPreview.View
 		private void HotkeyPressed_Handler(object sender, HandledEventArgs e)
 		{
 			this.SetHighlight();
-			this.ThumbnailActivated?.Invoke(this.Id);
+			this.ThumbnailActivated?.Invoke(this.Id, "hotkey");
 
 			e.Handled = true;
 		}
@@ -832,7 +832,7 @@ namespace EveOPreview.View
 					break;
 				case MouseButtons.Left:
 					var oldWindow = this._thumbnailManager.GetActiveClient();
-					this.ThumbnailActivated?.Invoke(this.Id);
+					this.ThumbnailActivated?.Invoke(this.Id, "thumbnail");
 					this.SetHighlight();
 					this.Refresh(true);
 
