@@ -3634,7 +3634,7 @@ private async void UpdateThumbnailsList()
             this._hoveredThumbnail = IntPtr.Zero;
         }
 
-        private void ThumbnailActivated(IntPtr id)
+        private void ThumbnailActivated(IntPtr id, string via = "thumbnail")
         {
             IThumbnailView view = this._thumbnailViews[id];
 
@@ -3643,7 +3643,7 @@ private async void UpdateThumbnailsList()
 			this.CancelWaitingCycle(view.Title);
 			// A client the user brought to the front since EVE-O's last look is the one this pick leaves (with a thumbnail
 			// click EVE-O's thumbnail has the foreground: nothing to follow)
-			this.FollowForegroundAtKey("thumbnail");
+			this.FollowForegroundAtKey(via);
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
 			this.NotePrewarmActivation(view.Id, this._clock.UtcNow);
@@ -3661,7 +3661,7 @@ private async void UpdateThumbnailsList()
 					this._clientPickLastUse[view.Title] = ++this._keyUses;
 					this.InvalidatePredictionsCache();
 				}
-				this.NotePrewarmSwitchStart(view.Id, "thumbnail");
+				this.NotePrewarmSwitchStart(view.Id, via);
 #if !LINUX
 				var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
 				string from = this._activeClient.Title;
