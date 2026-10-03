@@ -230,6 +230,11 @@ namespace EveOPreview.Configuration.Implementation
 			set => this._cycleGroupExclusions = value ?? new Dictionary<string, bool>();
 		}
 
+		public bool ShouldSerializeCycleGroupExclusions()
+		{
+			return this._cycleGroupExclusions != null && this._cycleGroupExclusions.Count > 0;
+		}
+
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 

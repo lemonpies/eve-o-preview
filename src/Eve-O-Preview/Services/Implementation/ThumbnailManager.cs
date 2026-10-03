@@ -4570,6 +4570,11 @@ private async void UpdateThumbnailsList()
 
         private void EnqueueLocationChange(IThumbnailView view)
         {
+            if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
+            {
+                return;
+            }
+
             string activeClientTitle = this._activeClient.Title;
             this.SaveThumbnailLocation(view, activeClientTitle);
 
