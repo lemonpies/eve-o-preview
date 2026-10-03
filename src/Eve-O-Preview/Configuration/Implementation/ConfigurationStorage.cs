@@ -167,7 +167,8 @@ namespace EveOPreview.Configuration.Implementation
                         {
                             this._activeProfileCorruptedAtStart = true;
                             string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
-                            ApplyRawData(defaults);
+                            ThumbnailConfiguration loaded = ParseProfile(defaults);
+                            CopyProfileData(loaded, this._thumbnailConfiguration);
                             this._thumbnailConfiguration.ApplyRestrictions();
                             this.Save(true);
                         }
@@ -212,30 +213,61 @@ namespace EveOPreview.Configuration.Implementation
 				return;
 			}
 
-            string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
-            _currentConfiguration = rawData;
+			string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+			string filename = this.GetProfilePath(this._activeProfileName);
 
-            string filename = this.GetProfilePath(this._activeProfileName);
+			lock (_ioSyncRoot)
+			{
+				string previousHash = _lastWrittenHash;
+				string previousConfiguration = _currentConfiguration;
+				try
+				{
+					// Record the hash *before* writing so the watcher recognises this write
+					// as our own and doesn't treat it as an external edit (issue #94).
+					_lastWrittenHash = ComputeHash(rawData);
+					File.WriteAllText(filename, rawData);
+					_currentConfiguration = rawData;
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					_currentConfiguration = previousConfiguration;
 
-            lock (_ioSyncRoot)
-            {
-                try
-                {
-                    // Record the hash *before* writing so the watcher recognises this write
-                    // as our own and doesn't treat it as an external edit (issue #94).
-                    _lastWrittenHash = ComputeHash(rawData);
-                    File.WriteAllText(filename, rawData);
-                }
-                catch (IOException)
-                {
-                    // Ignore error if for some reason the updated config cannot be written down.
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    // A read-only file, the same
-                }
-            }
-        }
+					// If the write threw, check whether the file on disk was untouched or partially written/truncated.
+					try
+					{
+						if (File.Exists(filename))
+						{
+							string diskContent = File.ReadAllText(filename);
+							string diskHash = ComputeHash(diskContent);
+							if (!IsValidConfig(diskContent))
+							{
+								// The write failed partway, leaving a partial or corrupted file.
+								// Adopt its hash as _lastWrittenHash so:
+								// 1) The watcher recognizes this event as our own write and does not reload the broken file as an outside edit.
+								// 2) HasUnappliedEdit() evaluates to false instead of permanently blocking future saves.
+								// 3) IsDirty() remains true, allowing the next Save() to repair the file.
+								_lastWrittenHash = diskHash;
+							}
+							else
+							{
+								// The file on disk is valid JSON (e.g. untouched with previousHash, or an outside edit).
+								_lastWrittenHash = previousHash;
+							}
+						}
+						else
+						{
+							_lastWrittenHash = previousHash;
+						}
+					}
+					catch
+					{
+						_lastWrittenHash = previousHash;
+					}
+
+					// Ignore error if for some reason the updated config cannot be written down.
+				}
+			}
+		}
 
         // True when the active profile's file was changed outside EVE-O and the change isn't applied: the reload still
         // waits for quiet, or the file can't be read as a profile. A save now would write over that edit
@@ -430,7 +462,8 @@ namespace EveOPreview.Configuration.Implementation
         public void ResetActiveProfileToDefaults()
         {
             string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
-            ApplyRawData(defaults);
+            ThumbnailConfiguration loaded = ParseProfile(defaults);
+            CopyProfileData(loaded, this._thumbnailConfiguration);
             this.Save(true);
         }
 
