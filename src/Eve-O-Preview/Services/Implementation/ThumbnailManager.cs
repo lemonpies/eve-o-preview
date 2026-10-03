@@ -369,11 +369,22 @@ namespace EveOPreview.Services
 */
 			this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
 #if !LINUX
-			this.QueueSinksAfterSwitch(uncovered);
+			if (!this._windowManager.LastForegroundRefused)
+			{
+				this.QueueSinksAfterSwitch(uncovered);
+			}
 #endif
 
-            newClient.Value.SetHighlight();
-            newClient.Value.Refresh(true);
+            if (!this._windowManager.LastForegroundRefused)
+            {
+                newClient.Value.SetHighlight();
+                newClient.Value.Refresh(true);
+            }
+            else
+            {
+                this.GetActiveClient()?.SetHighlight();
+                this.GetActiveClient()?.Refresh(true);
+            }
         }
 
 #if !LINUX
@@ -567,7 +578,7 @@ namespace EveOPreview.Services
 			}
 
 			this.SetActive(next.Value.Client);
-			if (next.Value.FromStart)
+			if (next.Value.FromStart && !this._windowManager.LastForegroundRefused)
 			{
 				this._activeClient = (next.Value.Client.Key, next.Value.Client.Value.Title);
 				this.NoteCycleGroupPlaces(this._activeClient);
@@ -1886,7 +1897,6 @@ private async void UpdateThumbnailsList()
 
 			// The cycle groups' places first (KeepPlace): the prewarm's decisions below (PrewarmKeepsLeftClient) follow them
 			this.NoteCycleGroupPlaces(this._activeClient);
-			this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
             // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
             var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
@@ -1894,11 +1904,20 @@ private async void UpdateThumbnailsList()
             // A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
             this.RestoreBehindLateMinimize(foregroundClientHandle, "switch");
 
+            this._windowManager.LastForegroundRefused = false;
 #if LINUX
    			    this._windowManager.ActivateWindow(foregroundClientHandle, this.WindowTitleOf(foregroundClientHandle, foregroundClientTitle), true);
 #else
 			this._windowManager.ActivateWindow(foregroundClientHandle, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
+
+            if (this._windowManager.LastForegroundRefused)
+            {
+                this.InvalidatePredictionsCache();
+                return;
+            }
+
+            this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
 #if !LINUX
             if (reminimizePending)
@@ -3695,16 +3714,22 @@ private async void UpdateThumbnailsList()
                     }
                     this.SwitchActiveClient(view.Id, view.Title, restorePosted);
 #if !LINUX
-                    this.QueueSinksAfterSwitch(uncovered);
-#endif
-                    this._layoutShowTarget = upAtPick;
-                    try
+                    if (!this._windowManager.LastForegroundRefused)
                     {
-                        this.UpdateClientLayouts();
+                        this.QueueSinksAfterSwitch(uncovered);
                     }
-                    finally
+#endif
+                    if (!this._windowManager.LastForegroundRefused)
                     {
-                        this._layoutShowTarget = IntPtr.Zero;
+                        this._layoutShowTarget = upAtPick;
+                        try
+                        {
+                            this.UpdateClientLayouts();
+                        }
+                        finally
+                        {
+                            this._layoutShowTarget = IntPtr.Zero;
+                        }
                     }
                     this.RefreshThumbnails();
                 }, TaskScheduler.FromCurrentSynchronizationContext());
