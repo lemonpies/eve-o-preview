@@ -1878,7 +1878,8 @@ private async void UpdateThumbnailsList()
 		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted = false, bool keepLeftUp = false)
 		{
 			// Check if any actions are needed
-			if (this._activeClient.Handle == foregroundClientHandle)
+			if ((this._activeClient.Handle == foregroundClientHandle)
+				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
 				return;
 			}
@@ -1915,7 +1916,8 @@ private async void UpdateThumbnailsList()
 
             // Minimize the currently active client if needed; not another program's window (a browser), which is left as it is
             if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp
-                && !this._otherProgramWindows.Contains(this._activeClient.Handle))
+                && !this._otherProgramWindows.Contains(this._activeClient.Handle)
+                && (this._activeClient.Handle != foregroundClientHandle))
             {
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
@@ -1942,8 +1944,11 @@ private async void UpdateThumbnailsList()
 				}
 			}
 			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
-			this._stackPendingSinks.Remove(this._activeClient.Handle);
-			this._stackPendingSinks.Add(this._activeClient.Handle);
+			if (this._activeClient.Handle != foregroundClientHandle)
+			{
+				this._stackPendingSinks.Remove(this._activeClient.Handle);
+				this._stackPendingSinks.Add(this._activeClient.Handle);
+			}
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
 			this.InvalidatePredictionsCache();
 			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back

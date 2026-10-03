@@ -666,5 +666,15 @@ namespace EveOPreview.View
 				return Params;
 			}
 		}
+
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg == InteropConstants.WM_MOUSEACTIVATE)
+			{
+				m.Result = (IntPtr)InteropConstants.MA_NOACTIVATE;
+				return;
+			}
+			base.WndProc(ref m);
+		}
 	}
 }

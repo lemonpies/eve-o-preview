@@ -670,6 +670,17 @@ namespace EveOPreview.View
 			}
 		}
 
+		protected override void WndProc(ref Message m)
+		{
+			if (m.Msg == InteropConstants.WM_MOUSEACTIVATE)
+			{
+				m.Result = (IntPtr)InteropConstants.MA_NOACTIVATE;
+				return;
+			}
+			base.WndProc(ref m);
+		}
+
+
 		private void Move_Handler(object sender, EventArgs e)
 		{
 			this._isLocationChanged = true;
