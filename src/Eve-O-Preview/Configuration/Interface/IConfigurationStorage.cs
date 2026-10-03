@@ -7,6 +7,7 @@ namespace EveOPreview.Configuration
     {
         void Load();
         void Save();
+        void Save(bool force);
 
         // Raised after an external edit to the active profile file is reloaded into the live
         // config. Fires on the UI thread, where the reload is applied (issue #94).

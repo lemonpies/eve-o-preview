@@ -2082,7 +2082,7 @@ private async void UpdateThumbnailsList()
         private void UpdateClientTransitions()
         {
             bool disable = this._configuration.EffectiveWindowsAnimationStyle == AnimationStyle.NoAnimationEve;
-            this._clientTransitions.Update(this._thumbnailViews.Values.Select(v => (v.Id, v.Title)), disable);
+            this._clientTransitions.Update(this._thumbnailViews.Values.Where(v => !this.IsOtherProgramWindow(v)).Select(v => (v.Id, v.Title)), disable);
         }
 
         // The refresh-minimized / minimize-all hotkeys minimize and restore clients in the background too; the first use
@@ -4595,6 +4595,11 @@ private async void UpdateThumbnailsList()
 
         private void EnqueueLocationChange(IThumbnailView view)
         {
+            if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
+            {
+                return;
+            }
+
             string activeClientTitle = this._activeClient.Title;
             this.SaveThumbnailLocation(view, activeClientTitle);
 
