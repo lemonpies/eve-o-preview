@@ -169,7 +169,7 @@ namespace EveOPreview.Configuration.Implementation
                             string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
                             ApplyRawData(defaults);
                             this._thumbnailConfiguration.ApplyRestrictions();
-                            this.Save();
+                            this.Save(true);
                         }
                         else
                         {
@@ -186,7 +186,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 // Nothing on disk: write a default profile from the current (default) configuration.
                 this._thumbnailConfiguration.ApplyRestrictions();
-                this.Save();
+                this.Save(true);
             }
 
             this.WriteActiveProfilePointer(this._activeProfileName);
@@ -201,11 +201,16 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		public void Save()
-        {
-            if (this._activeProfileUnreadableAtStart || this.HasUnappliedEdit())
-            {
-                return;
-            }
+		{
+			this.Save(false);
+		}
+
+		public void Save(bool force)
+		{
+			if (this._activeProfileUnreadableAtStart || this.HasUnappliedEdit() || (!force && !this.IsDirty()))
+			{
+				return;
+			}
 
             string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
             _currentConfiguration = rawData;
@@ -426,7 +431,7 @@ namespace EveOPreview.Configuration.Implementation
         {
             string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
             ApplyRawData(defaults);
-            this.Save();
+            this.Save(true);
         }
 
         // Writes the current live configuration to an arbitrary file the user picked.
