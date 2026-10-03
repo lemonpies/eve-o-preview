@@ -92,14 +92,21 @@ namespace EveOPreview.Services
 					}
 				}
 
-				// Closed clients: nothing left to put back
+				// Windows no longer passed in: restore animation if switched off, rather than forgetting it
 				foreach (IntPtr gone in this._clients.Keys.Where(h => !current.Contains(h)).ToList())
 				{
+					ClientState client = this._clients[gone];
+					if (client.Disabled)
+					{
+						Set(gone, client.Title, false);
+					}
 					this._clients.Remove(gone);
 				}
 				foreach (IntPtr gone in this._held.Keys.Where(h => !current.Contains(h)).ToList())
 				{
+					string title = this._held[gone];
 					this._held.Remove(gone);
+					Set(gone, title, false);
 				}
 			}
 		}
