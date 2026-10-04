@@ -13,6 +13,28 @@ dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --se
 
 ---
 
+## How 8.0.2.67 is tested
+
+Automated testing for `heavy` relies on three distinct layers to ensure stability and correctness:
+
+* **Unit tests (`tests/unit`):** Tests pure domain rules and window logic functions in isolation without Win32 UI calls.
+* **L1 Desktop Simulation:** Runs EVE-O Preview's actual application code on a simulated Windows desktop model. Every code change must pass a 1,000-seed randomized test gate (`test-gate`), and nightlies run a 2,400-seed soak (`test-nightly`).
+* **The Lab Suite:** Executes multi-client scenarios on the test PC using standalone test client executables (`test clients`) in place of real EVE Online clients. Scenario families cover cycle hotkeys and client stacking, prewarm background restores, priority boosting, mouse release gating, profile switching, login screens, non-EVE program entries, preview window creation, IPC pipe alerts, and long-session soak runs. Every scenario run measures click/key targeting (counting target hits, bounces, third-window lands, and wrong-client activations) and compares outcomes against verified baseline YAML files.
+* **8.0.2.67 Test Results:** Verified Ctrl+click thumbnail handover (3 of 3 runs pass) and 20 of 20 scenarios across pipe alert, login screen, and other-programs scenario families. The last full pass across all scenario families was r066 on version 8.0.2.66.
+
+### Testing Gaps & Known Open Findings
+* **No preconfigured display emulator plugs:** Monitor layouts use only the physical multi-monitor display configurations available on the test machine (Blueprint decision D22, §5.6). Custom resolution/scaling topologies outside these physical monitors are not automatically tested.
+* **Real EVE Online clients are never automated:** Per EULA requirements, automated tests interact only with synthetic test clients that replicate EVE windowing behavior. Real-client rendering stalls and system load are simulated via scripted delays rather than live client execution.
+* **Environment dependency:** Execution timing and OS window manager scheduling are measured on a single test hardware configuration (Ryzen 9 9900X, RX 6700 XT, Windows 10).
+* **Known open findings on 8.0.2.67:**
+  - A client hitching during a switch may remain minimized after a mouse click (#349).
+  - A malformed or empty line on the IPC pipe drops the connection (#350).
+  - Two L1 seeds are retained as documented known failure repros.
+  - The L1 verification oracle cannot evaluate invariants I7–I9 on a subset of gate seeds (#341).
+  - One Ctrl+click run under heavy client load left EVE-O's settings window in front for ~1 second before completing focus handover.
+
+---
+
 ## Bounce mitigations (what heavy adds to EVE-O 8.0.2.36)
 
 EVE-O `heavy` exists primarily to prevent **bounces**—where a click or hotkey meant for a newly activated client lands on the client just left (or a third window) because the window switch or activation has not completed.
@@ -20,13 +42,13 @@ EVE-O `heavy` exists primarily to prevent **bounces**—where a click or hotkey 
 | Mechanism | Description | Setting / Details | Arrived | Fixes & Enhancements |
 |---|---|---|---|---|
 | **Mouse Release Gating** | Waits for mouse release + settle time before switching clients if a mouse button is down | `CycleWaitForMouseRelease` (Default: ON) | 8.0.2.37-pre | Extended to right-click in 8.0.2.42 |
-| **Priority Boosting** | Boosts CPU & GPU priority class of active client (and CPU for predicted next client) | `PriorityBoostEnabled` (Default: ON) | 8.0.2.37-pre | Ledger tracking (8.0.2.56, #120/#132) |
+| **Priority Boosting** | Raises CPU priority of front client & predicted next client, and GPU scheduling priority of front client | `PriorityBoostEnabled` (Default: ON) | 8.0.2.37-pre | Ledger tracking (8.0.2.56, #120/#132) |
 | **Stack Order Maintenance** | Pre-stacks cycle target clients directly behind the active client in z-order | `CycleKeepStackOrder` (Default: ON) | 8.0.2.37-pre | Multi-group/FC support (8.0.2.41) |
 | **Per-Client Animation Disable** | Forces DWM transition animations off specifically for EVE clients | `WindowsAnimationStyle` = 2 (NoAnimationEve) | 8.0.2.39-pre | Preserves non-EVE animations (8.0.2.65, #303) |
 | **Unminimize Target Client (Prewarm)** | Restores predicted target client in background without activation | `UnminimizeNextInCycle` (Default: OFF) | 8.0.2.38-pre | Multi-client depth 1-3 (8.0.2.42) |
 | **Keep Place per Group** | Resumes cycling from the member last active in front rather than resetting | `KeepPlace` (Default: OFF) | 8.0.2.42-pre | Preserves place on log-off (8.0.2.62, #188) |
 | **Late Activation Protection** | Prevents late background activations from stealing focus from rapid keypresses | Automated focus guard | 8.0.2.48-pre (#40) | Later key wins (8.0.2.52 #62, 8.0.2.66 #317) |
-| **No-Focus Thumbnail Creation** | Prevents new thumbnails/overlays from stealing foreground focus on creation | Automated window creation guard | 8.0.2.50-pre (#50) | Topmost start fix (8.0.2.64, #207) |
+| **No-Focus Thumbnail Creation** | Prevents new thumbnails/overlays from stealing foreground focus on creation | Automated window creation guard | 8.0.2.50-pre (#53) | Topmost start fix (8.0.2.64, #207) |
 | **Immediate Switch-Back Sinking** | Places left client directly under new active client instantly under lazy minimize | `UseLazyMinimize` (Default: ON) | 8.0.2.63-pre (#249) | Deferred retry every 50ms (8.0.2.63, #183) |
 | **Ctrl+Click Focus Handover** | Hands foreground focus directly to priority client behind when minimizing front client | Ctrl+Click gesture | 8.0.2.49-pre (#41) | Handover state fix (8.0.2.67, #345) |
 | **Shift+Click Focus Protection** | Prevents Shift+click thumbnail exclusions from stealing active client focus | Shift+Click gesture | 8.0.2.66-pre (#320) | Session vs persistent login screen (8.0.2.64) |
@@ -41,7 +63,7 @@ EVE-O `heavy` exists primarily to prevent **bounces**—where a click or hotkey 
 | **Stack Timer Optimization** | Stops recomputing cycle predictions when client z-order stack is unchanged | Automated timer optimization | 8.0.2.62-pre (#191) | Reduces CPU overhead during idle stack checks |
 | **Bounded Minimize Execution** | Bounds window minimize calls to 1s under Original animation style | Automated timeout guard | 8.0.2.62-pre (#254) | Prevents hung clients from freezing EVE-O |
 | **Crash & Save Hardening** | Prevents crashes on unwritable logs, invalid affinity, locked or bad profiles | Automated storage & IPC guards | 8.0.2.60 (#152), 8.0.2.62 (#203) | Atomic profile saves & rollback (8.0.2.66, #302) |
-| **Persistent Layout & Exclusions** | Ensures dragged sizes, positions, and Shift+click exclusions persist across restarts | `TrackClientLocations` | 8.0.2.58-pre (#155) | Prevents profile loss on launch/restart |
+| **Persistent Layout & Exclusions** | Ensures dragged sizes, positions, and Shift+click exclusions persist across restarts | `EnableClientLayoutTracking` | 8.0.2.58-pre (#155) | Prevents profile loss on launch/restart |
 | **Display & Resolution Clamping** | Clamps saved positions/layouts to nearest monitor work area on screen change | Automated layout clamping | 8.0.2.61-pre (#163) | Prevents previews from disappearing off-screen |
 
 ---
@@ -226,7 +248,7 @@ EVE-O `heavy` exists primarily to prevent **bounces**—where a click or hotkey 
 *2026-09-30* | Commit: [`06c3ed313`](https://github.com/lemonpies/eve-o-preview/commit/06c3ed313)
 
 ### Fixed
-- **Bounce:** Newly created thumbnails and overlays never steal foreground window focus when appearing (#50).
+- **Bounce:** Newly created thumbnails and overlays never steal foreground window focus when appearing (#53).
 
 ---
 
