@@ -2,12 +2,47 @@
 
 EVE-O Preview `heavy` is a specialized fork developed for large multibox setups (such as 14+ stacked full-screen clients), focusing on client z-order stability, cycle hotkey responsiveness, CPU/GPU priority scheduling, profile hotkeys, and robust window management. Base version: release 8.0.2.36.
 
+> **Note on Version Numbering & Gaps:** Version numbers from `8.0.2.49-pre` onward are incremented on every merge into `heavy`. Earlier builds were tagged (`8.0.2.37-pre` through `8.0.2.42-pre`) while the `.csproj` remained at `8.0.1.9`. Missing version numbers reflect internal test builds: `8.0.2.40` was an untagged fleet harness test build replaced the same day by `8.0.2.41`, and `8.0.2.43` through `8.0.2.47` were experimental lab branch builds (e.g. `8.0.2.45-play`).
+
 
 To build any specific version listed below from its commit SHA:
 ```powershell
 git checkout <commit-sha>
-dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:EVEOTARGET="Windows" -p:AssemblyVersion="<version>"
+dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=<version> -p:FileVersion=<version>
 ```
+
+---
+
+## Bounce mitigations (what heavy adds to EVE-O 8.0.2.36)
+
+EVE-O `heavy` exists primarily to prevent **bounces**—where a click or hotkey meant for a newly activated client lands on the client just left (or a third window) because the window switch or activation has not completed.
+
+| Mechanism | Description | Setting / Details | Arrived | Fixes & Enhancements |
+|---|---|---|---|---|
+| **Mouse Release Gating** | Waits for mouse release + settle time before switching clients if a mouse button is down | `CycleWaitForMouseRelease` (Default: ON) | 8.0.2.37-pre | Extended to right-click in 8.0.2.42 |
+| **Priority Boosting** | Boosts CPU & GPU priority class of active client (and CPU for predicted next client) | `PriorityBoostEnabled` (Default: ON) | 8.0.2.37-pre | Ledger tracking (8.0.2.56, #120/#132) |
+| **Stack Order Maintenance** | Pre-stacks cycle target clients directly behind the active client in z-order | `CycleKeepStackOrder` (Default: ON) | 8.0.2.37-pre | Multi-group/FC support (8.0.2.41) |
+| **Per-Client Animation Disable** | Forces DWM transition animations off specifically for EVE clients | `WindowsAnimationStyle` = 2 (NoAnimationEve) | 8.0.2.39-pre | Preserves non-EVE animations (8.0.2.65, #303) |
+| **Unminimize Target Client (Prewarm)** | Restores predicted target client in background without activation | `UnminimizeNextInCycle` (Default: OFF) | 8.0.2.38-pre | Multi-client depth 1-3 (8.0.2.42) |
+| **Keep Place per Group** | Resumes cycling from the member last active in front rather than resetting | `KeepPlace` (Default: OFF) | 8.0.2.42-pre | Preserves place on log-off (8.0.2.62, #188) |
+| **Late Activation Protection** | Prevents late background activations from stealing focus from rapid keypresses | Automated focus guard | 8.0.2.48-pre (#40) | Later key wins (8.0.2.52 #62, 8.0.2.66 #317) |
+| **No-Focus Thumbnail Creation** | Prevents new thumbnails/overlays from stealing foreground focus on creation | Automated window creation guard | 8.0.2.50-pre (#50) | Topmost start fix (8.0.2.64, #207) |
+| **Immediate Switch-Back Sinking** | Places left client directly under new active client instantly under lazy minimize | `UseLazyMinimize` (Default: ON) | 8.0.2.63-pre (#249) | Deferred retry every 50ms (8.0.2.63, #183) |
+| **Ctrl+Click Focus Handover** | Hands foreground focus directly to priority client behind when minimizing front client | Ctrl+Click gesture | 8.0.2.49-pre (#41) | Handover state fix (8.0.2.67, #345) |
+| **Shift+Click Focus Protection** | Prevents Shift+click thumbnail exclusions from stealing active client focus | Shift+Click gesture | 8.0.2.66-pre (#320) | Session vs persistent login screen (8.0.2.64) |
+
+---
+
+## Performance and reliability (what heavy adds to EVE-O 8.0.2.36)
+
+| Mechanism | Description | Setting / Details | Arrived | Fixes & Enhancements |
+|---|---|---|---|---|
+| **Resource & Leak Cleanup** | Disposes process objects, unregisters closed DWM thumbnails, rotates CSV logs > 10 MB | Automated cleanup | 8.0.2.53-pre (#89) | Prevents memory/handle growth over long runs |
+| **Stack Timer Optimization** | Stops recomputing cycle predictions when client z-order stack is unchanged | Automated timer optimization | 8.0.2.62-pre (#191) | Reduces CPU overhead during idle stack checks |
+| **Bounded Minimize Execution** | Bounds window minimize calls to 1s under Original animation style | Automated timeout guard | 8.0.2.62-pre (#254) | Prevents hung clients from freezing EVE-O |
+| **Crash & Save Hardening** | Prevents crashes on unwritable logs, invalid affinity, locked or bad profiles | Automated storage & IPC guards | 8.0.2.60 (#152), 8.0.2.62 (#203) | Atomic profile saves & rollback (8.0.2.66, #302) |
+| **Persistent Layout & Exclusions** | Ensures dragged sizes, positions, and Shift+click exclusions persist across restarts | `TrackClientLocations` | 8.0.2.58-pre (#155) | Prevents profile loss on launch/restart |
+| **Display & Resolution Clamping** | Clamps saved positions/layouts to nearest monitor work area on screen change | Automated layout clamping | 8.0.2.61-pre (#163) | Prevents previews from disappearing off-screen |
 
 ---
 
@@ -15,7 +50,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-04* | Commit: [`74a96f414`](https://github.com/lemonpies/eve-o-preview/commit/74a96f414)
 
 ### Fixed
-- A Ctrl+click on the front client's thumbnail minimizes it and correctly hands keyboard focus to the priority client directly behind it (#345).
+- **Bounce:** A Ctrl+click on the front client's thumbnail minimizes it and correctly hands keyboard focus to the priority client directly behind it (#345).
 
 ---
 
@@ -23,12 +58,12 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-03* | Commit: [`986bdb1d3`](https://github.com/lemonpies/eve-o-preview/commit/986bdb1d3)
 
 ### Changed
-- Profiles are no longer saved to disk when no settings have changed, avoiding unnecessary disk writes (#302).
+- **Performance:** Profiles are no longer saved to disk when no settings have changed, avoiding unnecessary disk writes (#302).
 
 ### Fixed
-- When Windows refuses a cycle window activation, EVE-O Preview retains its active client state and cycle group position so the next cycle key retries the target client (#317).
-- Shift+click on a thumbnail no longer takes foreground focus away from the active client in front (#320).
-- Fixed profile saving so a failed file write safely rolls back without corrupting configuration files (#302).
+- **Bounce:** When Windows refuses a cycle window activation, EVE-O Preview retains its active client state and cycle group position so the next cycle key retries the target client (#317).
+- **Bounce:** Shift+click on a thumbnail no longer takes foreground focus away from the active client in front (#320).
+- **Reliability:** Fixed profile saving so a failed file write safely rolls back without corrupting configuration files (#302).
 
 ---
 
@@ -36,8 +71,8 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-03* | Commit: [`75a56a120`](https://github.com/lemonpies/eve-o-preview/commit/75a56a120)
 
 ### Changed
-- The diagnostic prewarm log now distinguishes client switches triggered via direct hotkey (`via=hotkey`) from thumbnail clicks (#287).
-- With **No animation (EVE clients only)** enabled, windows of non-EVE programs listed in **ExecutablesToPreview** retain their standard Windows minimize/restore animations (#303).
+- **Performance:** The diagnostic prewarm log now distinguishes client switches triggered via direct hotkey (`via=hotkey`) from thumbnail clicks (#287).
+- **Bounce:** With **No animation (EVE clients only)** enabled, windows of non-EVE programs listed in **ExecutablesToPreview** retain their standard Windows minimize/restore animations (#303).
 
 ---
 
@@ -45,10 +80,10 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-02* | Commit: [`7dbafc6e1`](https://github.com/lemonpies/eve-o-preview/commit/7dbafc6e1)
 
 ### Added
-- **Exclude login screens together** option on the **Overlay** tab (`ExcludeLoginScreensTogether`, default off). When enabled, Shift+clicking one login screen thumbnail excludes/includes all login screens together across application restarts (#207).
+- **Bounce:** **Exclude login screens together** option on the **Overlay** tab (`ExcludeLoginScreensTogether`, default off). When enabled, Shift+clicking one login screen thumbnail excludes/includes all login screens together across application restarts (#207).
 
 ### Fixed
-- Thumbnails no longer force-start topmost on launch unless **Previews always on top** is checked (#207).
+- **Bounce:** Thumbnails no longer force-start topmost on launch unless **Previews always on top** is checked (#207).
 
 ---
 
@@ -56,8 +91,8 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-02* | Commit: [`841f8545e`](https://github.com/lemonpies/eve-o-preview/commit/841f8545e)
 
 ### Fixed
-- With **Use Lazy Minimize** enabled, a client left during a cycle switch is moved directly behind the new active client immediately so rapid mouse clicks cannot land on the old client (#249).
-- A lazy minimize operation that is deferred retries every 50 ms (up to 250 ms) instead of waiting for the full thumbnail refresh cycle (#183).
+- **Bounce:** With **Use Lazy Minimize** enabled, a client left during a cycle switch is moved directly behind the new active client immediately so rapid mouse clicks cannot land on the old client (#249).
+- **Bounce:** A lazy minimize operation that is deferred retries every 50 ms (up to 250 ms) instead of waiting for the full thumbnail refresh cycle (#183).
 
 ---
 
@@ -65,17 +100,17 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-02* | Commit: [`a8b870d34`](https://github.com/lemonpies/eve-o-preview/commit/a8b870d34)
 
 ### Changed
-- Thumbnail refresh ticks no longer redundantly rewrite profile configuration files to disk (#236).
+- **Performance:** Thumbnail refresh ticks no longer redundantly rewrite profile configuration files to disk (#236).
 
 ### Fixed
-- EVE-O Preview no longer crashes when writing to an unwritable log folder (#203).
-- Saving configuration no longer overwrites pending hand edits in active profile files (#203).
-- **Minimize to system tray** allows Windows shutdown to proceed cleanly while saving active settings (#203).
-- Fixed profile loading so re-locking or re-reading a profile locked at startup succeeds without losing settings (#203).
-- **Keep place: resume after this group's last client** retains member position even if a client logs off while in front (#188).
-- Stack ordering timer stops recomputing cycle predictions when client stack z-order is unchanged (#191).
-- With **Original animation** selected and system animations disabled, window minimize operations are capped at 1 second to prevent hung clients from freezing EVE-O Preview (#254).
-- Switching back from another program to EVE-O Preview no longer triggers an unnecessary prewarm delay (#256).
+- **Reliability:** EVE-O Preview no longer crashes when writing to an unwritable log folder (#203).
+- **Reliability:** Saving configuration no longer overwrites pending hand edits in active profile files (#203).
+- **Reliability:** **Minimize to system tray** allows Windows shutdown to proceed cleanly while saving active settings (#203).
+- **Reliability:** Fixed profile loading so re-locking or re-reading a profile locked at startup succeeds without losing settings (#203).
+- **Bounce:** **Keep place: resume after this group's last client** retains member position even if a client logs off while in front (#188).
+- **Performance:** Stack ordering timer stops recomputing cycle predictions when client stack z-order is unchanged (#191).
+- **Reliability:** With **Original animation** selected and system animations disabled, window minimize operations are capped at 1 second to prevent hung clients from freezing EVE-O Preview (#254).
+- **Bounce:** Switching back from another program to EVE-O Preview no longer triggers an unnecessary prewarm delay (#256).
 
 ---
 
@@ -83,8 +118,8 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-02* | Commit: [`36abca50c`](https://github.com/lemonpies/eve-o-preview/commit/36abca50c)
 
 ### Fixed
-- Application icon is updated only when changed, eliminating unnecessary system tray refreshes and icon reloads on profile switch (#189).
-- Saved thumbnail positions, client layouts, and zoomed thumbnails are automatically clamped to the nearest monitor work area if display resolution or monitor layout changes (#163).
+- **Performance:** Application icon is updated only when changed, eliminating unnecessary system tray refreshes and icon reloads on profile switch (#189).
+- **Reliability:** Saved thumbnail positions, client layouts, and zoomed thumbnails are automatically clamped to the nearest monitor work area if display resolution or monitor layout changes (#163).
 
 ---
 
@@ -92,13 +127,13 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-02* | Commit: [`ec1953ad0`](https://github.com/lemonpies/eve-o-preview/commit/ec1953ad0)
 
 ### Fixed
-- Changing highlight color now updates existing active preview borders immediately (#154).
-- **Do not display previews** reliably clears live DWM thumbnail frames (#154).
-- **CaptionBar Style** changes redraw thumbnail window borders immediately (#154).
-- Unbound (`None`) hotkeys or empty hotkey lists no longer prevent remaining configured hotkeys from registering (#152).
-- Unknown IPC pipe alert message types are safely ignored without crashing (#152).
-- Invalid or zero CPU core affinity masks fall back to using all available logical cores (#152).
-- Malformed profile files on startup are moved aside to `.bad` while locked profiles are preserved (#152).
+- **Performance:** Changing highlight color now updates existing active preview borders immediately (#154).
+- **Performance:** **Do not display previews** reliably clears live DWM thumbnail frames (#154).
+- **Performance:** **CaptionBar Style** changes redraw thumbnail window borders immediately (#154).
+- **Reliability:** Unbound (`None`) hotkeys or empty hotkey lists no longer prevent remaining configured hotkeys from registering (#152).
+- **Reliability:** Unknown IPC pipe alert message types are safely ignored without crashing (#152).
+- **Reliability:** Invalid or zero CPU core affinity masks fall back to using all available logical cores (#152).
+- **Reliability:** Malformed profile files on startup are moved aside to `.bad` while locked profiles are preserved (#152).
 
 ---
 
@@ -106,9 +141,9 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-02* | Commit: [`6fc52032a`](https://github.com/lemonpies/eve-o-preview/commit/6fc52032a)
 
 ### Fixed
-- Switching profiles correctly resets application language to `en-US` unless specified (#156).
-- An unknown icon name in configuration falls back to the default icon without modifying the saved profile on launch (#156).
-- Launching a second EVE-O Preview instance brings the existing instance window to the front (#156).
+- **Reliability:** Switching profiles correctly resets application language to `en-US` unless specified (#156).
+- **Reliability:** An unknown icon name in configuration falls back to the default icon without modifying the saved profile on launch (#156).
+- **Reliability:** Launching a second EVE-O Preview instance brings the existing instance window to the front (#156).
 
 ---
 
@@ -116,7 +151,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-01* | Commit: [`787b2f2c2`](https://github.com/lemonpies/eve-o-preview/commit/787b2f2c2)
 
 ### Fixed
-- Saved settings (dragged thumbnail sizes, client window positions with **Track client locations** enabled, and Shift+click exclusions) are reliably preserved across application restarts (#155).
+- **Reliability:** Saved settings (dragged thumbnail sizes, client window positions with **Track client locations** enabled, and Shift+click exclusions) are reliably preserved across application restarts (#155).
 
 ---
 
@@ -124,8 +159,8 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-01* | Commit: [`8fa7da439`](https://github.com/lemonpies/eve-o-preview/commit/8fa7da439)
 
 ### Changed
-- Recent client selection history tracks only clients configured with dedicated switch hotkeys (#119).
-- Cycle Groups member lists automatically update when entries on the **Other programs** tab are added, removed, or renamed (#119).
+- **Performance:** Recent client selection history tracks only clients configured with dedicated switch hotkeys (#119).
+- **Bounce:** Cycle Groups member lists automatically update when entries on the **Other programs** tab are added, removed, or renamed (#119).
 
 ---
 
@@ -133,7 +168,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-01* | Commit: [`d19ddfb90`](https://github.com/lemonpies/eve-o-preview/commit/d19ddfb90)
 
 ### Changed
-- Process priority boosting tracks process ID and creation time in `EVE-O-Preview-priority.ledger`, ensuring EVE-O Preview resets priority only for clients it boosted itself (#120, #132).
+- **Bounce:** Process priority boosting tracks process ID and creation time in `EVE-O-Preview-priority.ledger`, ensuring EVE-O Preview resets priority only for clients it boosted itself (#120, #132).
 
 ---
 
@@ -149,12 +184,12 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-01* | Commit: [`920ea53d3`](https://github.com/lemonpies/eve-o-preview/commit/920ea53d3)
 
 ### Added
-- Confirmation dialog when clicking **Remove program** on the **Other programs** tab (#105).
+- **Reliability:** Confirmation dialog when clicking **Remove program** on the **Other programs** tab (#105).
 
 ### Fixed
-- Renaming an entry in **Other programs** propagates the new name to configured **Cycle Groups** lists (#105).
-- Character `&` displays correctly in hotkey labels on the **Hotkeys** tab (#105).
-- Other program entry names are capped at 256 characters (#105).
+- **Bounce:** Renaming an entry in **Other programs** propagates the new name to configured **Cycle Groups** lists (#105).
+- **Reliability:** Character `&` displays correctly in hotkey labels on the **Hotkeys** tab (#105).
+- **Reliability:** Other program entry names are capped at 256 characters (#105).
 
 ---
 
@@ -162,8 +197,8 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-01* | Commit: [`3665ef905`](https://github.com/lemonpies/eve-o-preview/commit/3665ef905)
 
 ### Fixed
-- Properly disposes process handle objects and unregisters DWM thumbnails for closed client windows to prevent resource leaks (#89).
-- CSV diagnostic log files exceeding 10 MB are automatically moved aside at startup to `<name>.old.csv` (#89).
+- **Reliability:** Properly disposes process handle objects and unregisters DWM thumbnails for closed client windows to prevent resource leaks (#89).
+- **Reliability:** CSV diagnostic log files exceeding 10 MB are automatically moved aside at startup to `<name>.old.csv` (#89).
 
 ---
 
@@ -171,11 +206,11 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-10-01* | Commit: [`35879fa32`](https://github.com/lemonpies/eve-o-preview/commit/35879fa32)
 
 ### Fixed
-- Lazy minimize now triggers cleanly after switching focus back from non-EVE windows (#62).
-- **Refresh all clients** hotkey properly restores minimized clients (#62).
-- Pressing a cycle key immediately after a mouse click or Alt+Tab correctly determines the next client from the current front client (#62).
-- Prevents late activation of a busy client from overriding a subsequent cycle keypress (#62).
-- Hung client minimize calls are bounded to prevent application freezes (#62).
+- **Bounce:** Lazy minimize now triggers cleanly after switching focus back from non-EVE windows (#62).
+- **Bounce:** **Refresh all clients** hotkey properly restores minimized clients (#62).
+- **Bounce:** Pressing a cycle key immediately after a mouse click or Alt+Tab correctly determines the next client from the current front client (#62).
+- **Bounce:** Prevents late activation of a busy client from overriding a subsequent cycle keypress (#62).
+- **Reliability:** Hung client minimize calls are bounded to prevent application freezes (#62).
 
 ---
 
@@ -183,7 +218,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-30* | Commit: [`6749cc45e`](https://github.com/lemonpies/eve-o-preview/commit/6749cc45e)
 
 ### Fixed
-- Cycle group hotkeys continue working correctly when the frontmost client logs off or closes (#52).
+- **Bounce:** Cycle group hotkeys continue working correctly when the frontmost client logs off or closes (#52).
 
 ---
 
@@ -191,7 +226,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-30* | Commit: [`06c3ed313`](https://github.com/lemonpies/eve-o-preview/commit/06c3ed313)
 
 ### Fixed
-- Newly created thumbnails and overlays never steal foreground window focus when appearing (#50).
+- **Bounce:** Newly created thumbnails and overlays never steal foreground window focus when appearing (#50).
 
 ---
 
@@ -199,10 +234,10 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-30* | Commit: [`0d0f7642`](https://github.com/lemonpies/eve-o-preview/commit/0d0f7642)
 
 ### Added
-- **Other programs** tab: configure non-EVE windows (e.g. web browsers listed in `ExecutablesToPreview`) by entry name, title matching rules, or AppUserModelID (#41).
+- **Bounce:** **Other programs** tab: configure non-EVE windows (e.g. web browsers listed in `ExecutablesToPreview`) by entry name, title matching rules, or AppUserModelID (#41).
 
 ### Fixed
-- Handover focus handling on Ctrl+click thumbnail minimize (#41).
+- **Bounce:** Handover focus handling on Ctrl+click thumbnail minimize (#41).
 
 ---
 
@@ -210,7 +245,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-30* | Commit: [`45b946d4`](https://github.com/lemonpies/eve-o-preview/commit/45b946d4)
 
 ### Fixed
-- Mitigated late client activation steals during rapid cycle switching (#40).
+- **Bounce:** Mitigated late client activation steals during rapid cycle switching (#40).
 
 ---
 
@@ -218,8 +253,8 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-24* | Commit: [`0a364bd1`](https://github.com/lemonpies/eve-o-preview/commit/0a364bd1)
 
 ### Added
-- Integrated **Keep place: resume after this group's last client** option per cycle group in the **Hotkeys** tab.
-- Integrated profile switching hotkeys (**Profiles** tab).
+- **Bounce:** Integrated **Keep place: resume after this group's last client** option per cycle group in the **Hotkeys** tab.
+- **Bounce:** Integrated profile switching hotkeys (**Profiles** tab).
 
 ---
 
@@ -227,7 +262,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-24* | Commit: [`3674894f0`](https://github.com/lemonpies/eve-o-preview/commit/3674894f0)
 
 ### Changed
-- Extended stack pre-stacking and z-order sorting to handle multiple cycle groups and dedicated FC/client hotkeys simultaneously.
+- **Bounce:** Extended stack pre-stacking and z-order sorting to handle multiple cycle groups and dedicated FC/client hotkeys simultaneously.
 
 ---
 
@@ -235,7 +270,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-24* | Commit: [`cbe4f28b9`](https://github.com/lemonpies/eve-o-preview/commit/cbe4f28b9)
 
 ### Added
-- Added **No animation (EVE clients only)** (`NoAnimationEve`) setting to disable window minimize/restore transition animations specifically for EVE client windows using DWM per-window attributes.
+- **Bounce:** Added **No animation (EVE clients only)** (`NoAnimationEve`) setting to disable window minimize/restore transition animations specifically for EVE client windows using DWM per-window attributes.
 
 ---
 
@@ -243,7 +278,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-24* | Commit: [`19371a16d`](https://github.com/lemonpies/eve-o-preview/commit/19371a16d)
 
 ### Added
-- Added **Unminimize the next client in the cycle** (`UnminimizeNextInCycle`) option on the **General** tab to pre-restore predicted cycle target clients in the background.
+- **Bounce:** Added **Unminimize the next client in the cycle** (`UnminimizeNextInCycle`) option on the **General** tab to pre-restore predicted cycle target clients in the background.
 
 ---
 
@@ -251,5 +286,5 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 *2026-09-24* | Commit: [`287926de9`](https://github.com/lemonpies/eve-o-preview/commit/287926de9)
 
 ### Added
-- Initial implementation of mouse release gating (`CycleWaitForMouseRelease`) to prevent lost mouse clicks during client switching.
-- Initial implementation of built-in CPU and GPU process priority boosting (`PriorityBoostEnabled`) for active and next-in-cycle clients.
+- **Bounce:** Initial implementation of mouse release gating (`CycleWaitForMouseRelease`) to prevent lost mouse clicks during client switching.
+- **Bounce:** Initial implementation of built-in CPU and GPU process priority boosting (`PriorityBoostEnabled`) for active and next-in-cycle clients.
