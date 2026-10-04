@@ -1315,13 +1315,12 @@ namespace EveOPreview.Services
 	// foreground until the click (AtClick, from the looks before it, see Seen), for WAIT_MS after that minimize, at each look:
 	// - a client other than the minimized one in the foreground (Windows handed it over): followed at once, as any switch
 	//   EVE-O didn't start (Follow)
-	// - EVE-O's own window still in the foreground: the client that was next down under the client in front, if still
+	// - EVE-O's own window or no window in the foreground: the client that was next down under the client in front, if still
 	//   up and one EVE-O keeps up (see TargetRejected), gets it through the switch's own activation, as Windows would have
 	//   given it (HandOver)
 	// - another application's window in the foreground, the minimized client back in front, a switch or an activation
 	//   EVE-O started (the user's later key or click wins), or WAIT_MS over whatever the foreground: nothing more (Done,
 	//   with Why for the log)
-	// - no foreground window (a handover going on): the next look (Wait)
 	sealed class PrewarmFrontHandover
 	{
 		public const int WAIT_MS = 1000;
@@ -1458,6 +1457,7 @@ namespace EveOPreview.Services
 					this._pending = false;
 					return Step.Follow;
 				case Foreground.Own:
+				case Foreground.None:
 					if (this.Target == IntPtr.Zero)
 					{
 						return this.Done(this._noTarget ?? "no_client_next");
