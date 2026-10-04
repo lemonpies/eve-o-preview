@@ -28,7 +28,7 @@ If you have find out that some of the features or their combination of EVE-O Pre
 
 ## How To Install & Use
 
-1. Download and extract the contents of the .zip archive to a location of your choice (ie: Desktop, CCP folder, etc)
+1. Download the latest `.zip` release archive for your operating system from the repository's GitHub Releases page (`8.0.2.67-heavy` onwards, available as a Windows `.zip` or a Linux Wine/Lutris `.zip`), and extract its contents to a location of your choice (ie: Desktop, CCP folder, etc).
 ..* **Note**: Please do not install the application into the *Program Files* or *Program files (x86)* folders. These folders in general do not allow applications to write anything there while EVE-O Preview now stores its configuration file next to its executable, thus requiring the write access to the folder it is installed into.
 2. Start up both EVE-O Preview and your EVE Clients (the order does not matter)
 3. Adjust settings as you see fit. Program options are described below
@@ -45,8 +45,8 @@ We have migrated to a unified source code where Windows and Linux share the same
 
 ## System Requirements
 
-* Windows 7, Windows 8/8.1, Windows 10, Windows 11, Linux Wine
-* Microsoft .NET Framework 4.8+
+* Windows 7, Windows 8/8.1, Windows 10, Windows 11, Linux Wine / Lutris
+* Microsoft .NET 8 Desktop Runtime (Windows) or .NET 8 Runtime (Linux)
 * EVE clients Display Mode should be set to **Fixed Window** or **Window Mode**. **Fullscreen** mode is not supported.
 
 <div style="page-break-after: always;"></div>
@@ -179,8 +179,8 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 | Action | Gesture |
 | --- | --- |
 | Activate the EVE Online client and bring it to front  | Click the thumbnail |
-| Minimize the EVE Online client | Hold Control key and click the thumbnail |
-| Toggle the EVE Online client inclusion in the configured cycle groups | Hold Shift key and click the thumbnail (persisted in profile across restarts) |
+| Minimize the EVE Online client and hand foreground to the priority client directly behind it | Hold Control key and click the thumbnail |
+| Toggle the client (or login screen) inclusion in cycle groups | Hold Shift key and click the thumbnail. For login screens, excludes only that window for the session, unless **Exclude login screens together** (**Overlay** tab) is on to exclude all login screens across restarts |
 | Switch to the last used application that is not an EVE Online client | Hold Control + Shift keys and click any thumbnail |
 | Move thumbnail to a new position | Press right mouse button and move the mouse |
 | Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down (saved to profile on mouse release) |
@@ -506,12 +506,10 @@ This setting (**WineCompatibilityMode** in the configuration file) allows to ena
 
 ### Release build
 
-Release builds are generated using github actions when a release is created from tag. If you wish to build locally the variable EVEOTARGET controls Linux or Windows source inclusion.
+Release builds are published from git tags (such as `8.0.2.67-heavy`) using `dotnet publish` with version flags. If you wish to build locally:
 
-You can build using : 
-
-* dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:EVEOTARGET="Linux" -p:AssemblyVersion="8.0.2.67"
-* dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release   -p:EVEOTARGET="Windows" -p:AssemblyVersion="8.0.2.67"
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r linux-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
 
 ## Diagnostic logs
 
