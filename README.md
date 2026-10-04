@@ -46,7 +46,7 @@ We have migrated to a unified source code where Windows and Linux share the same
 ## System Requirements
 
 * Windows 7, Windows 8/8.1, Windows 10, Windows 11, Linux Wine / Lutris
-* Microsoft .NET 8 Desktop Runtime (Windows) or .NET 8 Runtime (Linux)
+* Microsoft .NET 8 Desktop Runtime (Windows build); the Linux (Wine / Lutris) build is self-contained
 * EVE clients Display Mode should be set to **Fixed Window** or **Window Mode**. **Fullscreen** mode is not supported.
 
 <div style="page-break-after: always;"></div>
@@ -179,7 +179,7 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 | Action | Gesture |
 | --- | --- |
 | Activate the EVE Online client and bring it to front  | Click the thumbnail |
-| Minimize the EVE Online client and hand foreground to the priority client directly behind it | Hold Control key and click the thumbnail |
+| Minimize the EVE Online client; if it was in front, the foreground goes to the priority client behind it | Hold Control key and click the thumbnail |
 | Toggle the client (or login screen) inclusion in cycle groups | Hold Shift key and click the thumbnail. For login screens, excludes only that window for the session, unless **Exclude login screens together** (**Overlay** tab) is on to exclude all login screens across restarts |
 | Switch to the last used application that is not an EVE Online client | Hold Control + Shift keys and click any thumbnail |
 | Move thumbnail to a new position | Press right mouse button and move the mouse |
@@ -506,10 +506,10 @@ This setting (**WineCompatibilityMode** in the configuration file) allows to ena
 
 ### Release build
 
-Release builds are published from git tags (such as `8.0.2.67-heavy`) using `dotnet publish` with version flags. If you wish to build locally:
+Release builds are published from git tags (such as `8.0.2.67-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
 
 * `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r linux-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
 
 ## Diagnostic logs
 
