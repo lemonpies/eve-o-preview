@@ -80,7 +80,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.61-pre
-*2026-10-02* | Commit: [`982e30138`](https://github.com/lemonpies/eve-o-preview/commit/982e30138)
+*2026-10-02* | Commit: [`36abca50c`](https://github.com/lemonpies/eve-o-preview/commit/36abca50c)
 
 ### Fixed
 - Application icon is updated only when changed, eliminating unnecessary system tray refreshes and icon reloads on profile switch (#189).
@@ -89,7 +89,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.60-pre
-*2026-10-01* | Commit: [`017ab0593`](https://github.com/lemonpies/eve-o-preview/commit/017ab0593)
+*2026-10-02* | Commit: [`ec1953ad0`](https://github.com/lemonpies/eve-o-preview/commit/ec1953ad0)
 
 ### Fixed
 - Changing highlight color now updates existing active preview borders immediately (#154).
@@ -103,7 +103,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.59-pre
-*2026-10-01* | Commit: [`6a2352de5`](https://github.com/lemonpies/eve-o-preview/commit/6a2352de5)
+*2026-10-02* | Commit: [`6fc52032a`](https://github.com/lemonpies/eve-o-preview/commit/6fc52032a)
 
 ### Fixed
 - Switching profiles correctly resets application language to `en-US` unless specified (#156).
@@ -113,7 +113,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.58-pre
-*2026-10-01* | Commit: [`29af41504`](https://github.com/lemonpies/eve-o-preview/commit/29af41504)
+*2026-10-01* | Commit: [`787b2f2c2`](https://github.com/lemonpies/eve-o-preview/commit/787b2f2c2)
 
 ### Fixed
 - Saved settings (dragged thumbnail sizes, client window positions with **Track client locations** enabled, and Shift+click exclusions) are reliably preserved across application restarts (#155).
@@ -121,7 +121,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.57-pre
-*2026-10-01* | Commit: [`743739205`](https://github.com/lemonpies/eve-o-preview/commit/743739205)
+*2026-10-01* | Commit: [`8fa7da439`](https://github.com/lemonpies/eve-o-preview/commit/8fa7da439)
 
 ### Changed
 - Recent client selection history tracks only clients configured with dedicated switch hotkeys (#119).
@@ -130,7 +130,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.56-pre
-*2026-10-01* | Commit: [`33af1dcb9`](https://github.com/lemonpies/eve-o-preview/commit/33af1dcb9)
+*2026-10-01* | Commit: [`d19ddfb90`](https://github.com/lemonpies/eve-o-preview/commit/d19ddfb90)
 
 ### Changed
 - Process priority boosting tracks process ID and creation time in `EVE-O-Preview-priority.ledger`, ensuring EVE-O Preview resets priority only for clients it boosted itself (#120, #132).
@@ -138,7 +138,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.55-pre
-*2026-10-01* | Commit: [`0ac07fd9e`](https://github.com/lemonpies/eve-o-preview/commit/0ac07fd9e)
+*2026-10-01* | Commit: [`4062f5903`](https://github.com/lemonpies/eve-o-preview/commit/4062f5903)
 
 ### Changed
 - Internal architecture refactoring for cross-platform support and testability (platform abstraction layer). No user-visible behavior changes (#88).
@@ -146,7 +146,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.54-pre
-*2026-10-01* | Commit: [`0f064011a`](https://github.com/lemonpies/eve-o-preview/commit/0f064011a)
+*2026-10-01* | Commit: [`920ea53d3`](https://github.com/lemonpies/eve-o-preview/commit/920ea53d3)
 
 ### Added
 - Confirmation dialog when clicking **Remove program** on the **Other programs** tab (#105).
@@ -159,7 +159,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.53-pre
-*2026-10-01* | Commit: [`40045af8d`](https://github.com/lemonpies/eve-o-preview/commit/40045af8d)
+*2026-10-01* | Commit: [`3665ef905`](https://github.com/lemonpies/eve-o-preview/commit/3665ef905)
 
 ### Fixed
 - Properly disposes process handle objects and unregisters DWM thumbnails for closed client windows to prevent resource leaks (#89).
@@ -168,7 +168,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.52-pre
-*2026-10-01* | Commit: [`e4b920c9c`](https://github.com/lemonpies/eve-o-preview/commit/e4b920c9c)
+*2026-10-01* | Commit: [`35879fa32`](https://github.com/lemonpies/eve-o-preview/commit/35879fa32)
 
 ### Fixed
 - Lazy minimize now triggers cleanly after switching focus back from non-EVE windows (#62).
@@ -180,7 +180,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.51-pre
-*2026-09-30* | Commit: [`ba739286f`](https://github.com/lemonpies/eve-o-preview/commit/ba739286f)
+*2026-09-30* | Commit: [`6749cc45e`](https://github.com/lemonpies/eve-o-preview/commit/6749cc45e)
 
 ### Fixed
 - Cycle group hotkeys continue working correctly when the frontmost client logs off or closes (#52).
@@ -188,7 +188,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.50-pre
-*2026-09-30* | Commit: [`65c4fb95b`](https://github.com/lemonpies/eve-o-preview/commit/65c4fb95b)
+*2026-09-30* | Commit: [`06c3ed313`](https://github.com/lemonpies/eve-o-preview/commit/06c3ed313)
 
 ### Fixed
 - Newly created thumbnails and overlays never steal foreground window focus when appearing (#50).
@@ -215,7 +215,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.42-pre
-*2026-09-29* | Commit: [`0a364bd1`](https://github.com/lemonpies/eve-o-preview/commit/0a364bd1)
+*2026-09-24* | Commit: [`0a364bd1`](https://github.com/lemonpies/eve-o-preview/commit/0a364bd1)
 
 ### Added
 - Integrated **Keep place: resume after this group's last client** option per cycle group in the **Hotkeys** tab.
@@ -224,7 +224,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.41-pre
-*2026-09-29* | Commit: [`1424b7e74`](https://github.com/lemonpies/eve-o-preview/commit/1424b7e74)
+*2026-09-24* | Commit: [`3674894f0`](https://github.com/lemonpies/eve-o-preview/commit/3674894f0)
 
 ### Changed
 - Extended stack pre-stacking and z-order sorting to handle multiple cycle groups and dedicated FC/client hotkeys simultaneously.
@@ -232,7 +232,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.39-pre
-*2026-09-28* | Commit: [`3ef3b4f99`](https://github.com/lemonpies/eve-o-preview/commit/3ef3b4f99)
+*2026-09-24* | Commit: [`cbe4f28b9`](https://github.com/lemonpies/eve-o-preview/commit/cbe4f28b9)
 
 ### Added
 - Added **No animation (EVE clients only)** (`NoAnimationEve`) setting to disable window minimize/restore transition animations specifically for EVE client windows using DWM per-window attributes.
@@ -240,7 +240,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.38-pre
-*2026-09-28* | Commit: [`e85f0a3e2`](https://github.com/lemonpies/eve-o-preview/commit/e85f0a3e2)
+*2026-09-24* | Commit: [`19371a16d`](https://github.com/lemonpies/eve-o-preview/commit/19371a16d)
 
 ### Added
 - Added **Unminimize the next client in the cycle** (`UnminimizeNextInCycle`) option on the **General** tab to pre-restore predicted cycle target clients in the background.
@@ -248,7 +248,7 @@ dotnet build src\Eve-O-Preview\Eve-O-Preview.csproj --configuration Release -p:E
 ---
 
 ## 8.0.2.37-pre
-*2026-09-28* | Commit: [`2d982c8ff`](https://github.com/lemonpies/eve-o-preview/commit/2d982c8ff)
+*2026-09-24* | Commit: [`287926de9`](https://github.com/lemonpies/eve-o-preview/commit/287926de9)
 
 ### Added
 - Initial implementation of mouse release gating (`CycleWaitForMouseRelease`) to prevent lost mouse clicks during client switching.
