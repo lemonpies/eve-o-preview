@@ -43,6 +43,8 @@ Support:
 ## Development Details
 We have migrated to a unified source code where Windows and Linux share the same code base. When doing do we also implemented the ability to build the source using Github Actions. If you would like to make changed to the code for yourself, fork this repo, make changes to the code as you see fit and actions will build the .exe files. If you would like to share your code changes with the community open a PR for approval.
 
+For a full history of changes by version, see [CHANGELOG.md](CHANGELOG.md).
+
 ## System Requirements
 
 * Windows 7, Windows 8/8.1, Windows 10, Windows 11, Linux Wine / Lutris
