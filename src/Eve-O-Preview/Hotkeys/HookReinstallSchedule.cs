@@ -6,8 +6,10 @@ namespace EveOPreview.UI.Hotkeys
 	// simply unhooked and hooked again every INTERVAL_MS. Not while a swallowed button is down (MouseButtonGate
 	// .AnySwallowed): its up could come in the gap and reach a window alone. That is looked at again every RETRY_MS, and
 	// a button still swallowed after SWALLOWED_STALE_MS counts as stale (its up went past a hook Windows had removed)
-	// and no longer holds the reinstall back; otherwise a hook lost in that moment would never come back. A failed
-	// reinstall is tried again every RETRY_MS. No Windows calls, so the bookkeeping can be checked on its own
+	// and no longer holds the reinstall back (nor does it at the next ones, until every button was seen up: it stays
+	// stale in the gate, and the interval stays INTERVAL_MS); otherwise a hook lost in that moment would never come
+	// back. A failed reinstall is tried again every RETRY_MS, swallowed button or not: with no hook there is no up to wait
+	// for. No Windows calls, so the bookkeeping can be checked on its own
 	sealed class HookReinstallSchedule
 	{
 		public const long INTERVAL_MS = 60_000;
@@ -18,8 +20,8 @@ namespace EveOPreview.UI.Hotkeys
 		// Since when every look found a swallowed button down, or -1
 		private long _swallowedSinceMs = -1;
 		private bool _failing;
-		// A stale reinstall was reported, and no look since found every button up
-		private bool _staleNoted;
+		// A swallowed button was judged stale (and reported), and no look since found every button up
+		private bool _stale;
 
 		public HookReinstallSchedule(long nowMs)
 		{
@@ -39,7 +41,8 @@ namespace EveOPreview.UI.Hotkeys
 		}
 
 		// Whether to reinstall now. noteStale: it is only because a swallowed button has been down too long, for the first
-		// time since every button was seen up (the button stays swallowed in the gate until it is pressed again)
+		// time since every button was seen up (the button stays swallowed in the gate until it is pressed again, and is
+		// stale for the reinstalls after that, which then go ahead without waiting)
 		public bool IsDue(long nowMs, bool anySwallowed, out bool noteStale)
 		{
 			noteStale = false;
@@ -51,7 +54,13 @@ namespace EveOPreview.UI.Hotkeys
 			if (!anySwallowed)
 			{
 				this._swallowedSinceMs = -1;
-				this._staleNoted = false;
+				this._stale = false;
+				return true;
+			}
+
+			// No hook, so no up to wait for; or a button already judged stale
+			if (this._failing || this._stale)
+			{
 				return true;
 			}
 
@@ -65,8 +74,8 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
-			noteStale = !this._staleNoted;
-			this._staleNoted = true;
+			this._stale = true;
+			noteStale = true;
 			return true;
 		}
 

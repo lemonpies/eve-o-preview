@@ -22,53 +22,6 @@ namespace EveOPreview.UI.Hotkeys
 	// HookReinstallSchedule). Nothing is sent to any window and nothing inside any client is touched
 	static class MouseHotkeyHook
 	{
-		private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
-
-		[DllImport("user32.dll", SetLastError = true)]
-		private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelMouseProc lpfn, IntPtr hMod, uint dwThreadId);
-
-		[DllImport("user32.dll")]
-		private static extern bool UnhookWindowsHookEx(IntPtr hhk);
-
-		[DllImport("user32.dll")]
-		private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
-
-		[DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-		private static extern IntPtr GetModuleHandle(string lpModuleName);
-
-		[DllImport("kernel32.dll")]
-		private static extern uint GetCurrentThreadId();
-
-		[DllImport("user32.dll")]
-		private static extern short GetAsyncKeyState(int vKey);
-
-		[StructLayout(LayoutKind.Sequential)]
-		private struct MSG
-		{
-			public IntPtr hwnd;
-			public uint message;
-			public IntPtr wParam;
-			public IntPtr lParam;
-			public uint time;
-			public int ptX;
-			public int ptY;
-		}
-
-		[DllImport("user32.dll")]
-		private static extern int GetMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
-
-		[DllImport("user32.dll")]
-		private static extern bool PeekMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
-
-		[DllImport("user32.dll")]
-		private static extern bool PostThreadMessage(uint idThread, uint msg, IntPtr wParam, IntPtr lParam);
-
-		[DllImport("user32.dll")]
-		private static extern UIntPtr SetTimer(IntPtr hWnd, UIntPtr nIDEvent, uint uElapse, IntPtr lpTimerFunc);
-
-		[DllImport("user32.dll")]
-		private static extern bool KillTimer(IntPtr hWnd, UIntPtr uIDEvent);
-
 		private const int WH_MOUSE_LL = 14;
 		private const int WM_MBUTTONDOWN = 0x0207;
 		private const int WM_MBUTTONUP = 0x0208;
@@ -98,7 +51,7 @@ namespace EveOPreview.UI.Hotkeys
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-mouse-hotkeys.csv", "time,event,detail", "MouseHotkeyLog");
 
 		// Kept here so the garbage collector never frees the delegate Windows calls
-		private static readonly LowLevelMouseProc Proc = MouseHotkeyHook.HookProc;
+		private static readonly MouseHotkeyHookNativeMethods.LowLevelMouseProc Proc = MouseHotkeyHook.HookProc;
 
 		// The UI thread's: the handlers registered, and where their Pressed runs
 		private static readonly List<HotkeyHandler> _handlers = new List<HotkeyHandler>();
@@ -125,13 +78,19 @@ namespace EveOPreview.UI.Hotkeys
 		// UI thread
 		public static void Add(HotkeyHandler handler)
 		{
+			MouseHotkeyHook._handlers.Add(handler);
+			MouseHotkeyHook.Refresh();
+
+			// Where L1 runs EVE-O there is no mouse to hook: the handlers are only listed
+			if (!MouseHotkeyHookNativeMethods.RunsHookThread)
+			{
+				return;
+			}
+
 			if (MouseHotkeyHook._dispatcher == null)
 			{
 				MouseHotkeyHook._dispatcher = Dispatcher.CurrentDispatcher;
 			}
-
-			MouseHotkeyHook._handlers.Add(handler);
-			MouseHotkeyHook.Refresh();
 
 			lock (MouseHotkeyHook._lock)
 			{
@@ -163,7 +122,7 @@ namespace EveOPreview.UI.Hotkeys
 					MouseHotkeyHook._wantRunning = false;
 					if (MouseHotkeyHook._threadId != 0)
 					{
-						MouseHotkeyHook.PostThreadMessage(MouseHotkeyHook._threadId, MouseHotkeyHook.WM_CHECK_STOP, IntPtr.Zero, IntPtr.Zero);
+						MouseHotkeyHookNativeMethods.PostThreadMessage(MouseHotkeyHook._threadId, MouseHotkeyHook.WM_CHECK_STOP, IntPtr.Zero, IntPtr.Zero);
 					}
 				}
 			}
@@ -205,9 +164,9 @@ namespace EveOPreview.UI.Hotkeys
 		private static void Run()
 		{
 			// Creates this thread's message queue, so it can be told to stop
-			MouseHotkeyHook.PeekMessage(out MSG msg, IntPtr.Zero, 0, 0, MouseHotkeyHook.PM_NOREMOVE);
+			MouseHotkeyHookNativeMethods.PeekMessage(out MouseHotkeyHookNativeMethods.MSG msg, IntPtr.Zero, 0, 0, MouseHotkeyHook.PM_NOREMOVE);
 
-			MouseHotkeyHook._hook = MouseHotkeyHook.SetWindowsHookEx(MouseHotkeyHook.WH_MOUSE_LL, MouseHotkeyHook.Proc, MouseHotkeyHook.GetModuleHandle(null), 0);
+			MouseHotkeyHook._hook = MouseHotkeyHookNativeMethods.SetWindowsHookEx(MouseHotkeyHook.WH_MOUSE_LL, MouseHotkeyHook.Proc, MouseHotkeyHookNativeMethods.GetModuleHandle(null), 0);
 			if (MouseHotkeyHook._hook == IntPtr.Zero)
 			{
 				int error = Marshal.GetLastWin32Error();
@@ -223,7 +182,7 @@ namespace EveOPreview.UI.Hotkeys
 
 			lock (MouseHotkeyHook._lock)
 			{
-				MouseHotkeyHook._threadId = MouseHotkeyHook.GetCurrentThreadId();
+				MouseHotkeyHook._threadId = MouseHotkeyHookNativeMethods.GetCurrentThreadId();
 			}
 
 			long stopAsked = -1;
@@ -255,7 +214,7 @@ namespace EveOPreview.UI.Hotkeys
 							// Unhooked before the next thread can hook, so two hooks never run at once
 							if (MouseHotkeyHook._hook != IntPtr.Zero)
 							{
-								MouseHotkeyHook.UnhookWindowsHookEx(MouseHotkeyHook._hook);
+								MouseHotkeyHookNativeMethods.UnhookWindowsHookEx(MouseHotkeyHook._hook);
 							}
 							MouseHotkeyHook._hook = IntPtr.Zero;
 							MouseHotkeyHook._thread = null;
@@ -275,10 +234,10 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					if (MouseHotkeyHook._hook != IntPtr.Zero)
 					{
-						MouseHotkeyHook.UnhookWindowsHookEx(MouseHotkeyHook._hook);
+						MouseHotkeyHookNativeMethods.UnhookWindowsHookEx(MouseHotkeyHook._hook);
 					}
 
-					MouseHotkeyHook._hook = MouseHotkeyHook.SetWindowsHookEx(MouseHotkeyHook.WH_MOUSE_LL, MouseHotkeyHook.Proc, MouseHotkeyHook.GetModuleHandle(null), 0);
+					MouseHotkeyHook._hook = MouseHotkeyHookNativeMethods.SetWindowsHookEx(MouseHotkeyHook.WH_MOUSE_LL, MouseHotkeyHook.Proc, MouseHotkeyHookNativeMethods.GetModuleHandle(null), 0);
 					bool hooked = MouseHotkeyHook._hook != IntPtr.Zero;
 					int error = hooked ? 0 : Marshal.GetLastWin32Error();
 					if (noteStale)
@@ -299,13 +258,13 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					if (reinstallEveryMs == 0)
 					{
-						MouseHotkeyHook.KillTimer(IntPtr.Zero, reinstallTimer);
+						MouseHotkeyHookNativeMethods.KillTimer(IntPtr.Zero, reinstallTimer);
 						reinstallTimer = UIntPtr.Zero;
 					}
 					else
 					{
 						// Same id: replaces the running timer. Should it fail, the next pass tries again
-						reinstallTimer = MouseHotkeyHook.SetTimer(IntPtr.Zero, reinstallTimer, (uint)reinstallEveryMs, IntPtr.Zero);
+						reinstallTimer = MouseHotkeyHookNativeMethods.SetTimer(IntPtr.Zero, reinstallTimer, (uint)reinstallEveryMs, IntPtr.Zero);
 					}
 
 					reinstallTimerMs = (reinstallTimer != UIntPtr.Zero) ? reinstallEveryMs : 0;
@@ -314,27 +273,27 @@ namespace EveOPreview.UI.Hotkeys
 				// Waiting out the delay, or for a swallowed button's up: look again shortly
 				if ((stopAsked >= 0) && (timer == UIntPtr.Zero))
 				{
-					timer = MouseHotkeyHook.SetTimer(IntPtr.Zero, UIntPtr.Zero, MouseHotkeyHook.STOP_CHECK_MS, IntPtr.Zero);
+					timer = MouseHotkeyHookNativeMethods.SetTimer(IntPtr.Zero, UIntPtr.Zero, MouseHotkeyHook.STOP_CHECK_MS, IntPtr.Zero);
 				}
 				else if ((stopAsked < 0) && (timer != UIntPtr.Zero))
 				{
-					MouseHotkeyHook.KillTimer(IntPtr.Zero, timer);
+					MouseHotkeyHookNativeMethods.KillTimer(IntPtr.Zero, timer);
 					timer = UIntPtr.Zero;
 				}
 
 				// Hook callbacks run inside GetMessage; only our own thread messages come out of it. Nothing posts
 				// WM_QUIT here; should one come anyway, the next pass checks again
-				MouseHotkeyHook.GetMessage(out msg, IntPtr.Zero, 0, 0);
+				MouseHotkeyHookNativeMethods.GetMessage(out msg, IntPtr.Zero, 0, 0);
 			}
 
 			if (timer != UIntPtr.Zero)
 			{
-				MouseHotkeyHook.KillTimer(IntPtr.Zero, timer);
+				MouseHotkeyHookNativeMethods.KillTimer(IntPtr.Zero, timer);
 			}
 
 			if (reinstallTimer != UIntPtr.Zero)
 			{
-				MouseHotkeyHook.KillTimer(IntPtr.Zero, reinstallTimer);
+				MouseHotkeyHookNativeMethods.KillTimer(IntPtr.Zero, reinstallTimer);
 			}
 
 			MouseHotkeyHook.Note("hook off", "");
@@ -403,7 +362,7 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}
 
-			return MouseHotkeyHook.CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+			return MouseHotkeyHookNativeMethods.CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
 		}
 
 		private static Keys Modifiers()
@@ -420,7 +379,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		private static bool IsDown(int vKey)
 		{
-			return (MouseHotkeyHook.GetAsyncKeyState(vKey) & 0x8000) != 0;
+			return (MouseHotkeyHookNativeMethods.GetAsyncKeyState(vKey) & 0x8000) != 0;
 		}
 	}
 }

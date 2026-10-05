@@ -265,13 +265,17 @@ namespace EveOPreview.UI.Hotkeys
 		}
 		#endregion
 
-		// MouseHotkeyHook swallowed this handler's button; posted to the UI thread
+		// MouseHotkeyHook swallowed this handler's button; posted to the UI thread. The hook decided with the handlers as they
+		// were, and the press waits for the UI thread meanwhile: a profile switch, a reload or an edit in the Hotkeys tab
+		// may have registered every hotkey anew since, so this handler is let go. As for a key (see HasKeyOfRetiredHotkey),
+		// the press goes to the hotkey that has the button and modifiers now, as if pressed after the change, and to none
+		// if there is none
 		public void OnMouseButtonPressed()
 		{
-			if (this.IsRegistered)
-			{
-				this.OnPressed();
-			}
+			HotkeyHandler target = this.IsRegistered
+				? this
+				: HotkeyHandler._registered.Find(handler => handler.IsRegistered && (handler.KeyCode == this.KeyCode));
+			target?.OnPressed();
 		}
 
 		private bool OnPressed()

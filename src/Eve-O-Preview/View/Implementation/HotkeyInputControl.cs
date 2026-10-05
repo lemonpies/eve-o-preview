@@ -25,8 +25,15 @@ namespace EveOPreview.View
         private Keys _hotkey = Keys.None;
         private bool _suppressChangeEvent;
         private bool _capturing;
-        private const string MOUSE_REFUSED = "Left and right buttons can't be hotkeys";
-        private const string WHEEL_REFUSED = "Hold Ctrl, Shift or Alt to turn the wheel";
+        private static string MouseRefused
+        {
+            get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
+        }
+
+        private static string WheelRefused
+        {
+            get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.WheelRefused", "Hold Ctrl, Shift or Alt to turn the wheel"); }
+        }
         private const int WM_MOUSEHWHEEL = 0x020E;
 
         public HotkeyInputControl()
@@ -107,7 +114,7 @@ namespace EveOPreview.View
         protected override void OnLostFocus(EventArgs e)
         {
             this.SetCapturing(false);
-            if ((this.Text == MOUSE_REFUSED) || (this.Text == WHEEL_REFUSED))
+            if ((this.Text == MouseRefused) || (this.Text == WheelRefused))
             {
                 this.Text = FormatHotkey(this._hotkey);
             }
@@ -161,7 +168,7 @@ namespace EveOPreview.View
             }
             else if (e.Button == MouseButtons.Right)
             {
-                this.Text = MOUSE_REFUSED;
+                this.Text = MouseRefused;
             }
         }
 
@@ -206,7 +213,7 @@ namespace EveOPreview.View
             Keys hotkey = (Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | wheel;
             if (HotkeyText.RefusalReason(hotkey) != null)
             {
-                this.Text = WHEEL_REFUSED;
+                this.Text = WheelRefused;
                 return;
             }
 
