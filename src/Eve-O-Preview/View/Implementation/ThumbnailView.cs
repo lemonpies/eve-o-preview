@@ -76,6 +76,7 @@ namespace EveOPreview.View
 
 		private string _windowTitle;
 		private bool _labelsWindowTitle;
+		private bool _isLoggedOff;
 		private bool _placeholder;
 		#endregion
 
@@ -164,6 +165,22 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The window shows the login screen but goes by its last character (a log-off): "EVE (Name)"
+		public bool IsLoggedOff
+		{
+			get => this._isLoggedOff;
+			set
+			{
+				if (this._isLoggedOff == value)
+				{
+					return;
+				}
+
+				this._isLoggedOff = value;
+				this.SetLabel();
+			}
+		}
+
 		public bool LabelsWindowTitle
 		{
 			get => this._labelsWindowTitle;
@@ -179,10 +196,18 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The alias of the key, or the key; for a program's windows without an entry their own title
+		// The alias of the key, or the key; for a program's windows without an entry their own title; "EVE (Name)" or "EVE
+		// (alias)" for a logged-off window that goes by its character
 		private void SetLabel()
 		{
 			string label = this.Title ?? "";
+			if (this._isLoggedOff)
+			{
+				this._config.PerClientAliases.TryGetValue(this.Title ?? "", out string loggedOffAlias);
+				this._overlay.SetOverlayLabel(WindowIdentity.LoggedOffLabel(this.Title, loggedOffAlias));
+				return;
+			}
+
 			if (this._config.PerClientAliases.Any(x => x.Key == this.Title))
 			{
 				label = this._config.PerClientAliases[Title];

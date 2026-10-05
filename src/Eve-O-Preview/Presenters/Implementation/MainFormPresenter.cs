@@ -262,6 +262,7 @@ namespace EveOPreview.Presenters
             this.View.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this._configuration.OverlayLabelAnchor);
             this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
             this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
+            this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
 
             this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
             this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
@@ -371,6 +372,9 @@ namespace EveOPreview.Presenters
                 this._configuration.ExcludeLoginScreensTogether = this.View.ExcludeLoginScreensTogether;
                 await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
             }
+
+            // The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
+            this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
 
             this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
             if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)

@@ -46,6 +46,7 @@ namespace EveOPreview.View
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
 		private ToolTip _unminimizeNextInCycleToolTip;
+		private ToolTip _keepCharacterToolTip;
 		private bool _suppressCycleEvents;
         private int _hotkeyTopOffset;
         // Profiles tab + tray submenu.
@@ -387,6 +388,12 @@ namespace EveOPreview.View
         {
             get => this.ExcludeLoginScreensTogetherCheckBox.Checked;
             set => this.ExcludeLoginScreensTogetherCheckBox.Checked = value;
+        }
+
+        public bool KeepCharacterAfterLogOff
+        {
+            get => this.KeepCharacterAfterLogOffCheckBox.Checked;
+            set => this.KeepCharacterAfterLogOffCheckBox.Checked = value;
         }
 
         public bool ShowThumbnailOverlays
@@ -1992,6 +1999,10 @@ namespace EveOPreview.View
 			string depthToolTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleDepthLabel.Name}.ToolTip",
 				"How many clients along the cycle are restored ahead: 1 is the next one only; 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU");
+			this._keepCharacterToolTip = this._keepCharacterToolTip ?? new ToolTip();
+			this._keepCharacterToolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.KeepCharacterAfterLogOffCheckBox.Name}.ToolTip",
+				"A client that logs off to character selection keeps its character's place in cycle groups, its own hotkey, priority, thumbnail place and colours, and shows as \"EVE (Name)\", until another character logs in on it or the client closes. Login screens with no character go in the order they were opened"));
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
 			if (this._cycleKeepPlaceCheckBox != null)
