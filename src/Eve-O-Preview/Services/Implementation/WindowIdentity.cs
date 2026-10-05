@@ -233,6 +233,19 @@ namespace EveOPreview.Services
 			}
 
 			bool known = this._eve.TryGetValue(handle, out EveWindow window);
+			if (known && (processId != 0) && (window.ProcessId != 0) && (window.ProcessId != processId))
+			{
+				// Windows gave the handle of a window that closed to a window of another process: a new window, which keeps
+				// nothing of the old one (its place in the order, its character)
+				if (window.Character != null)
+				{
+					this._recordChanged = true;
+				}
+
+				this._eve.Remove(handle);
+				known = false;
+			}
+
 			if (!known)
 			{
 				window = new EveWindow { Seen = ++this._seen, ProcessId = processId };

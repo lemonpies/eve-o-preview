@@ -1221,6 +1221,12 @@ private async void UpdateThumbnailsList()
                 {
                     // A log-in or a rename is a new name for the window; a log-off keeps its character's (WindowIdentity.ResolveEve)
                     WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released);
+                    if (process.Id != 0)
+                    {
+                        // The registry knows this process now (it takes a window of another process as a new one)
+                        view.ProcessId = process.Id;
+                    }
+
                     this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
                     this.ApplyEveName(view, name, process.Title, viewsAdded, viewsRemoved);
                 }
