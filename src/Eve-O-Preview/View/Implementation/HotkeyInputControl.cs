@@ -2,15 +2,18 @@
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.View
 {
     /// <summary>
-    /// A single-line control that captures a keyboard shortcut (modifier(s) + key) while
-    /// focused, instead of letting the user type free text. It exposes the captured
+    /// A single-line control that captures a keyboard shortcut (modifier(s) + key), a middle
+    /// or side mouse button (modifier(s) + button) clicked on it, or the wheel turned or tilted
+    /// over it, while focused, instead of letting the user type free text. It exposes the captured
     /// combination as a <see cref="Keys"/> value, which round-trips cleanly through
-    /// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both use
-    /// <see cref="KeysConverter"/> under the hood) — so the GUI is just the *write* side
+    /// <c>ThumbnailConfiguration.SetClientHotkey</c> / <c>StringToKey</c> (both go through
+    /// <see cref="HotkeyText"/>: <see cref="KeysConverter"/>'s text for keys and buttons, plus
+    /// EVE-O's own names for the wheel) — so the GUI is just the *write* side
     /// of the same canonical string contract the config loader reads. This removes the
     /// hand-edited-JSON workflow that produces the lowercase-keybind crash (issue #15).
     ///
@@ -21,6 +24,13 @@ namespace EveOPreview.View
     {
         private Keys _hotkey = Keys.None;
         private bool _suppressChangeEvent;
+        private bool _capturing;
+        private static string MouseRefused
+        {
+            get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
+        }
+
+        private const int WM_MOUSEHWHEEL = 0x020E;
 
         public HotkeyInputControl()
         {
@@ -97,6 +107,123 @@ namespace EveOPreview.View
             e.Handled = true;
         }
 
+        // While focused the mouse hotkeys let every button through (see MouseHotkeyHook), so a
+        // button that is already bound reaches this control and can be recorded again.
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            this.SetCapturing(true);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            this.SetCapturing(false);
+            if (this.Text == MouseRefused)
+            {
+                this.Text = FormatHotkey(this._hotkey);
+            }
+
+            base.OnLostFocus(e);
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            this.SetCapturing(false);
+            base.OnHandleDestroyed(e);
+        }
+
+        private void SetCapturing(bool capturing)
+        {
+            if (this._capturing == capturing)
+            {
+                return;
+            }
+
+            this._capturing = capturing;
+            if (capturing)
+            {
+                MouseHotkeyHook.BeginCapture();
+            }
+            else
+            {
+                MouseHotkeyHook.EndCapture();
+            }
+        }
+
+        // The middle and side buttons are recorded with the modifiers held. The left click that
+        // focuses the control is not; left and right can't be hotkeys at all.
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            if (!this.Focused)
+            {
+                return;
+            }
+
+            Keys button = e.Button == MouseButtons.Middle ? Keys.MButton
+                : e.Button == MouseButtons.XButton1 ? Keys.XButton1
+                : e.Button == MouseButtons.XButton2 ? Keys.XButton2
+                : Keys.None;
+
+            if (button != Keys.None)
+            {
+                this.Record((Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | button);
+            }
+            else if (e.Button == MouseButtons.Right)
+            {
+                this.Text = MouseRefused;
+            }
+        }
+
+        // Windows hands the wheel to the control that has the focus, wherever the pointer is: it is recorded only
+        // while the pointer is over the box, and anywhere else it scrolls as usual
+        private bool IsRecordingWheel()
+        {
+            return this.Focused && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
+        }
+
+        // Any turn or tilt of the wheel may be a hotkey, with or without modifiers. The box doesn't
+        // scroll the settings meanwhile.
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            if (!this.IsRecordingWheel() || e.Delta == 0)
+            {
+                base.OnMouseWheel(e);
+                return;
+            }
+
+            this.HandleWheel(e.Delta > 0 ? HotkeyText.WheelUp : HotkeyText.WheelDown);
+            if (e is HandledMouseEventArgs handled)
+            {
+                handled.Handled = true;
+            }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            // WinForms has no event for the tilt; right is positive. Answering TRUE keeps some
+            // mouse drivers repeating a held tilt.
+            if (m.Msg == WM_MOUSEHWHEEL && this.IsRecordingWheel())
+            {
+                int delta = (short)(((long)m.WParam >> 16) & 0xFFFF);
+                if (delta != 0)
+                {
+                    this.HandleWheel(delta > 0 ? HotkeyText.WheelRight : HotkeyText.WheelLeft);
+                }
+
+                m.Result = (IntPtr)1;
+                return;
+            }
+
+            base.WndProc(ref m);
+        }
+
+        private void HandleWheel(Keys wheel)
+        {
+            this.Record((Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | wheel);
+        }
+
         private void HandleKey(Keys keyData)
         {
             Keys keyCode = keyData & Keys.KeyCode;     // the "real" key
@@ -105,7 +232,7 @@ namespace EveOPreview.View
             // Backspace or Delete clears the binding.
             if (keyCode == Keys.Back || keyCode == Keys.Delete)
             {
-                this.Hotkey = Keys.None;
+                this.Record(Keys.None);
                 return;
             }
 
@@ -120,19 +247,27 @@ namespace EveOPreview.View
                 return;
             }
 
-            this.Hotkey = modifiers | keyCode;
+            this.Record(modifiers | keyCode);
+        }
+
+        // A recording always ends showing the hotkey, also when it is the one already set (the
+        // setter then changes nothing) and a refusal or a pending modifier was on screen
+        private void Record(Keys hotkey)
+        {
+            this.Hotkey = hotkey;
+            this.Text = FormatHotkey(this._hotkey);
         }
 
         private static string FormatHotkey(Keys keys)
         {
             if (keys == Keys.None)
             {
-                return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click and press a key — Backspace to clear)");
+                return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click, then a key, mouse button or wheel — Backspace clears)");
             }
 
-            // KeysConverter yields exactly the text the config stores, so what the user sees
-            // here matches what gets written to disk.
-            return new KeysConverter().ConvertToInvariantString(keys);
+            // The same text the config stores (KeysConverter's, plus the wheel, see HotkeyText),
+            // so what the user sees here matches what gets written to disk.
+            return HotkeyText.Format(keys);
         }
     }
 }
