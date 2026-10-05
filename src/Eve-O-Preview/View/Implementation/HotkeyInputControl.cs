@@ -79,14 +79,6 @@ namespace EveOPreview.View
             }
         }
 
-        // A lone modifier shown as a pending prefix ("Control ...") isn't a binding: the box shows the hotkey again
-        // when it loses the focus, so it doesn't look as if the binding was cleared
-        protected override void OnLostFocus(EventArgs e)
-        {
-            base.OnLostFocus(e);
-            this.RefreshText();
-        }
-
         // Capture everything (including Tab/arrows/Enter) while focused so navigation keys
         // don't get swallowed by the dialog instead of being recorded as part of the combo.
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -118,10 +110,9 @@ namespace EveOPreview.View
         protected override void OnLostFocus(EventArgs e)
         {
             this.SetCapturing(false);
-            if (this.Text == MouseRefused)
-            {
-                this.Text = FormatHotkey(this._hotkey);
-            }
+            // A lone modifier shown as a pending prefix ("Control ...") or the refused-button text isn't a binding: the box
+            // shows the hotkey again when it loses the focus, so it doesn't look as if the binding was cleared
+            this.RefreshText();
 
             base.OnLostFocus(e);
         }
