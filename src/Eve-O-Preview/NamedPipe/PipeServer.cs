@@ -1,4 +1,5 @@
 ﻿using EveOPreview.NamedPipe;
+using EveOPreview.UI.Hotkeys;
 using System;
 using System.IO;
 using System.IO.Pipes;
@@ -8,8 +9,20 @@ using System.Threading.Tasks;
 
 public sealed class PipeServer : IDisposable
 {
+	private const string DefaultPipeName = "EVE-O-Preview-Pipe";
+
+	private readonly string _pipeName;
 	private readonly CancellationTokenSource _cts = new();
 	private Task? _serverTask;
+
+	public PipeServer() : this(DefaultPipeName)
+	{
+	}
+
+	internal PipeServer(string pipeName)
+	{
+		_pipeName = pipeName;
+	}
 
 	public event EventHandler<PipeEnvelope>? MessageReceived;
 
@@ -23,7 +36,7 @@ public sealed class PipeServer : IDisposable
 		while (!token.IsCancellationRequested)
 		{
 			var pipe = new NamedPipeServerStream(
-				"EVE-O-Preview-Pipe",
+				_pipeName,
 				PipeDirection.InOut,
 				NamedPipeServerStream.MaxAllowedServerInstances,
 				PipeTransmissionMode.Byte,
@@ -65,11 +78,25 @@ public sealed class PipeServer : IDisposable
 				if (line == null)
 					break;
 
-				var message =
-					JsonSerializer.Deserialize<PipeEnvelope>(line);
+				PipeEnvelope message = null;
+
+				try
+				{
+					if (!string.IsNullOrWhiteSpace(line))
+						message = JsonSerializer.Deserialize<PipeEnvelope>(line);
+				}
+				catch (JsonException)
+				{
+					LogError("a line that is not a message");
+					await TryAnswerBadLineAsync(writer, line);
+					continue;
+				}
 
 				if (message == null)
+				{
+					LogError("an empty line or no message");
 					continue;
+				}
 
 				MessageReceived?.Invoke(this, message);
 
@@ -82,6 +109,37 @@ public sealed class PipeServer : IDisposable
 					JsonSerializer.Serialize(response));
 			}
 		}
+	}
+
+	// A bad line is answered when it has a request id to answer to, and skipped when it has none
+	private static async Task TryAnswerBadLineAsync(StreamWriter writer, string line)
+	{
+		Guid requestId;
+
+		try
+		{
+			using var document = JsonDocument.Parse(line);
+
+			if (document.RootElement.ValueKind != JsonValueKind.Object ||
+				!document.RootElement.TryGetProperty(nameof(PipeEnvelope.RequestId), out var id) ||
+				!id.TryGetGuid(out requestId))
+				return;
+		}
+		catch (JsonException)
+		{
+			return;
+		}
+
+		await writer.WriteLineAsync(
+			JsonSerializer.Serialize(
+				new PipeResponseEnvelope(requestId, false, "Invalid message")));
+	}
+
+	private static void LogError(string message)
+	{
+		CycleLog.Write(
+			DateTime.Now.ToString("HH:mm:ss.fff") + ",error," +
+			CycleLog.Quote("NamedPipe: " + message));
 	}
 
 	public void Dispose()
