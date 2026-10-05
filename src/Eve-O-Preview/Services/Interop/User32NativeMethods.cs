@@ -42,6 +42,7 @@ namespace EveOPreview.Services.Interop
 		public const uint GW_OWNER = 4;
 
 		public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+		public delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData);
 
 		// SendMessage that waits uTimeout ms at most; 0 if it failed or timed out
 		public const uint SMTO_NORMAL = 0x0000;

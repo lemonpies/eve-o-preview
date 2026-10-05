@@ -1507,7 +1507,7 @@ private async void UpdateThumbnailsList()
                     Point savedLocation = this.IsManageableThumbnail(view)
                                                 ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
                                                 : this._configuration.LoginThumbnailLocation;
-                    Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, view.ThumbnailSize);
+                    Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, initialSize);
                     this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
                     view.ThumbnailLocation = clamped;
                 }
@@ -4343,8 +4343,9 @@ private async void UpdateThumbnailsList()
                 return;
             }
 
-            int width = this._configuration.ThumbnailSize.Width;
-            int height = this._configuration.ThumbnailSize.Height;
+            // Each preview's own size (a client may have its own)
+            int width = view.ThumbnailSize.Width;
+            int height = view.ThumbnailSize.Height;
 
             // TODO Extract method
             int baseX = view.ThumbnailLocation.X;
@@ -4360,15 +4361,18 @@ private async void UpdateThumbnailsList()
             {
                 IThumbnailView testView = entry.Value;
 
-                if (view.Id == testView.Id)
+                // A hidden preview is not on the screen to dock to
+                if ((view.Id == testView.Id) || !testView.IsActive)
                 {
                     continue;
                 }
 
                 int testX = testView.ThumbnailLocation.X;
                 int testY = testView.ThumbnailLocation.Y;
+                int testWidth = testView.ThumbnailSize.Width;
+                int testHeight = testView.ThumbnailSize.Height;
 
-                Point[] testPoints = { new Point(testX, testY), new Point(testX + width, testY), new Point(testX, testY + height), new Point(testX + width, testY + height) };
+                Point[] testPoints = { new Point(testX, testY), new Point(testX + testWidth, testY), new Point(testX, testY + testHeight), new Point(testX + testWidth, testY + testHeight) };
 
                 var delta = ThumbnailManager.TestViewPoints(viewPoints, testPoints, thresholdX, thresholdY);
 
@@ -4564,10 +4568,12 @@ private async void UpdateThumbnailsList()
 				return null;
 			}
 
-			var (monitorBounds, workArea) = this._windowManager.GetNearestMonitor(new Rectangle(layout.X, layout.Y, layout.Width, layout.Height));
+			// A client's visible part is counted over every monitor, so a window that spans several monitors is left as it is
+			// (the nearest monitor alone would see only a part of it and shrink it)
+			var (_, workArea) = this._windowManager.GetNearestMonitor(new Rectangle(layout.X, layout.Y, layout.Width, layout.Height));
 			Rectangle clamped = MonitorClamping.EnsureClientLayoutOnMonitor(
 				new Rectangle(layout.X, layout.Y, layout.Width, layout.Height),
-				monitorBounds,
+				this._windowManager.GetAllMonitorBounds(),
 				workArea);
 
 			if (clamped.X == layout.X && clamped.Y == layout.Y && clamped.Width == layout.Width && clamped.Height == layout.Height)
