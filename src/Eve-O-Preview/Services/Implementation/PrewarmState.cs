@@ -521,6 +521,27 @@ namespace EveOPreview.Services
 		}
 	}
 
+	// How long one Minimize all waits for clients to carry out the minimize message, in all (each wait is bounded by
+	// WindowManager.MINIMIZE_TIMEOUT_MS on its own, so four hung clients held EVE-O up for 4 s). What is left of it is each
+	// next wait's bound; once it is spent, the remaining clients get a posted minimize (ShowWindowAsync) that doesn't wait,
+	// recorded as a late minimize like one that timed out (see ThumbnailManager.MinimizeWaiting)
+	sealed class MinimizeBudget
+	{
+		public const int TOTAL_MS = 1000;
+
+		private int _spentMs;
+
+		public bool IsSpent => this._spentMs >= MinimizeBudget.TOTAL_MS;
+
+		// What the next wait may take at most
+		public int RemainingMs => Math.Max(0, MinimizeBudget.TOTAL_MS - this._spentMs);
+
+		public void Spend(int ms)
+		{
+			this._spentMs += Math.Max(0, ms);
+		}
+	}
+
 	// Minimize all while a restore of the prewarm may still be queued for some clients (see
 	// ThumbnailManager.MinimizeAllAfterPrewarmRestores): the other clients wait, looked at every POLL_MS, while for one of
 	// these clients

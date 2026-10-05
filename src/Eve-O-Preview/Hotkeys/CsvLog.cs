@@ -16,9 +16,21 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly string _fileName;
 		private readonly string _path;
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
+		private readonly Func<DateTime> _utcNow;
+		private readonly Action<int> _sleep;
 		private volatile bool _stopped;
+		// After a failed write no line is written (or queued) until this time (UTC ticks); then the next one is tried again
+		private long _retryAtTicks;
 
-		internal bool IsWritingStopped => this._stopped;
+		// How long writing is skipped after a failed write (an unwritable folder costs one failed write a minute, not one per line)
+		internal static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(60);
+
+		// Before that pause a failed line is tried again, after these waits in turn (on the writer thread), so a brief sharing
+		// violation (another program reading the file) loses nothing
+		internal static readonly int[] RetryBackoffMs = { 100, 300 };
+
+		// Not writing: the log couldn't be capped at start (for good), or a write failed less than RetryAfter ago
+		internal bool IsWritingStopped => this._stopped || this._utcNow().Ticks < Interlocked.Read(ref this._retryAtTicks);
 
 		public CsvLog(string fileName, string header, string threadName)
 			: this(fileName, header, threadName, DefaultMaxLogBytes)
@@ -26,7 +38,16 @@ namespace EveOPreview.UI.Hotkeys
 		}
 
 		internal CsvLog(string fileName, string header, string threadName, long maxBytes)
+			: this(fileName, header, threadName, maxBytes, null, null)
 		{
+		}
+
+		// utcNow, append and sleep: for the unit tests (a clock, a writer that may fail, and the wait between tries); null is the
+		// system clock, the file and Thread.Sleep
+		internal CsvLog(string fileName, string header, string threadName, long maxBytes, Func<DateTime> utcNow, Action<string> append, Action<int> sleep = null)
+		{
+			this._utcNow = utcNow ?? (() => DateTime.UtcNow);
+			this._sleep = sleep ?? Thread.Sleep;
 			this._fileName = fileName;
 			this._path = Path.IsPathRooted(fileName) ? fileName : Path.Combine(AppContext.BaseDirectory, fileName);
 			if (Sink != null)
@@ -43,19 +64,43 @@ namespace EveOPreview.UI.Hotkeys
 
 				foreach (string line in this._lines.GetConsumingEnumerable())
 				{
-					try
+					// Queued before a write failed: dropped, not tried one by one
+					if (this.IsWritingStopped)
 					{
-						if (!File.Exists(this._path))
-						{
-							File.WriteAllText(this._path, header + Environment.NewLine);
-						}
-						File.AppendAllText(this._path, line + Environment.NewLine);
+						continue;
 					}
-					catch (Exception)
+					bool written = false;
+					for (int attempt = 0; !written && (attempt <= CsvLog.RetryBackoffMs.Length); attempt++)
 					{
-						// Logging is diagnostic only; stop writing that log after its first failure
-						this._stopped = true;
-						break;
+						if (attempt > 0)
+						{
+							this._sleep(CsvLog.RetryBackoffMs[attempt - 1]);
+						}
+						try
+						{
+							if (append != null)
+							{
+								append(line);
+							}
+							else
+							{
+								if (!File.Exists(this._path))
+								{
+									File.WriteAllText(this._path, header + Environment.NewLine);
+								}
+								File.AppendAllText(this._path, line + Environment.NewLine);
+							}
+							written = true;
+						}
+						catch (Exception)
+						{
+							// Logging is diagnostic only: tried again after the waits above
+						}
+					}
+					if (!written)
+					{
+						// Still failing (a folder that can't be written): this log skips its lines for RetryAfter, then tries again
+						Interlocked.Exchange(ref this._retryAtTicks, (this._utcNow() + CsvLog.RetryAfter).Ticks);
 					}
 				}
 			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
@@ -99,7 +144,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		public void Write(string line)
 		{
-			if (this._stopped)
+			if (this.IsWritingStopped)
 			{
 				return;
 			}
