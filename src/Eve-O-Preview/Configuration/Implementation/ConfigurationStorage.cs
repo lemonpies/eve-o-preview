@@ -22,6 +22,8 @@ namespace EveOPreview.Configuration.Implementation
         private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
         // The profile hotkeys (ProfileHotkeyMap), next to the pointer. Not a .json name: that would list it as a profile
         private const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
+        // The restart record (ClientRecord), next to it, by the same rule: not a .json name
+        private const string CLIENT_RECORD_NAME = "EVE-O-Preview.client-record";
         private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
         private const int DEBOUNCE_MS = 400;
 
@@ -769,6 +771,36 @@ namespace EveOPreview.Configuration.Implementation
         }
         #endregion
 
+        #region Restart record
+        public IReadOnlyList<ClientRecordEntry> LoadClientRecord()
+        {
+            try
+            {
+                return ClientRecord.Load(this.GetClientRecordPath());
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return new List<ClientRecordEntry>();
+            }
+        }
+
+        // Written when a window's character changes or a window with one closes (never for a log-off), and not at all while
+        // nothing is kept. It is a convenience: a record that can't be written is left out, and false says so, so the
+        // caller tries again at a later refresh
+        public bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record)
+        {
+            try
+            {
+                ClientRecord.Save(this.GetClientRecordPath(), record);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+        #endregion
+
         #region Paths & migration (issues #94 / #128 / profiles)
         private string GetConfigDirectory()
         {
@@ -801,6 +833,11 @@ namespace EveOPreview.Configuration.Implementation
         private string GetProfileHotkeysPath()
         {
             return Path.Combine(this.GetProfilesDirectory(), PROFILE_HOTKEYS_NAME);
+        }
+
+        private string GetClientRecordPath()
+        {
+            return Path.Combine(this.GetProfilesDirectory(), CLIENT_RECORD_NAME);
         }
 
         private string GetActiveProfilePointerPath()

@@ -16,7 +16,10 @@ namespace EveOPreview.Services
 		// By its program's name, shared by all such windows of the program, by window handle (every window mode)
 		Program,
 		// No preview ("only windows with an entry", no entry matched)
-		None
+		None,
+		// An EVE client that shows the login screen ("EVE") now, by the character it had last (it logged off; see
+		// WindowIdentity.ResolveEve)
+		Remembered
 	}
 
 	// What an entry's preview shows now (see WindowIdentity.PreviewOf)
@@ -64,6 +67,7 @@ namespace EveOPreview.Services
 		public static WindowName OfEntry(OtherProgramEntry entry, string program, bool otherTabInFront) => new WindowName(entry.Name, WindowNameKind.Entry, program, entry, otherTabInFront);
 		public static WindowName OfProgram(string program) => new WindowName(WindowIdentity.ProgramKey(program), WindowNameKind.Program, program, null, false);
 		public static WindowName NoPreview(string program) => new WindowName(null, WindowNameKind.None, program, null, false);
+		public static WindowName OfRemembered(string character) => new WindowName(character, WindowNameKind.Remembered, null, null, false);
 	}
 
 	// Why an entry name can't be used (see WindowIdentity.EntryNameProblem)
@@ -83,9 +87,10 @@ namespace EveOPreview.Services
 	// cover it (tests/unit/WindowIdentity.Tests). One instance, in ThumbnailManager, also keeps the bindings: which window
 	// holds which entry, one window per entry, runtime only.
 	//
-	// - An EVE client goes by its title, exactly as before. The client-identity design (docs/client-identity 3.10, on its
-	//   branch) adds its branch here: a window keeping its character through a log-off, and the launch line as one more
-	//   input. Its bindings (one window per character) go in the same registry as the entries' (one window per entry).
+	// - An EVE client goes by its title, exactly as before, unless "Clients keep their character after logging off" is on
+	//   (the default): then by the last character its window showed, until the window closes (ResolveEve; the
+	//   client-identity design, docs/client-identity 3.3, on its branch). Those bindings (one window per character) are
+	//   in the registry beside the entries' (one window per entry). The launch line as one more input is not built.
 	// - Another program's window (a browser) goes by the entry it is bound to, or by its program's name (every window),
 	//   or gets no preview (only windows with an entry), or goes by its title ("main window only (as before)", which is
 	//   also what a program without an OtherPrograms record gets).
@@ -116,6 +121,22 @@ namespace EveOPreview.Services
 
 		private readonly Dictionary<long, Binding> _bindings = new Dictionary<long, Binding>();
 
+		// An EVE client window: when it was first seen, its process, the last character title it showed (the binding) and
+		// whether its title is a character's now
+		private sealed class EveWindow
+		{
+			public long Seen;
+			public int ProcessId;
+			public string Character;
+			public bool Live;
+		}
+
+		private readonly Dictionary<long, EveWindow> _eve = new Dictionary<long, EveWindow>();
+		private long _seen;
+		// What the restart record offers the windows found at EVE-O's start (handle -> entry), until EndRecordOffer
+		private Dictionary<long, ClientRecordEntry> _offer;
+		private bool _recordChanged;
+
 		// The name a window goes by now; at its discovery and at each change of its title, and when the other programs'
 		// settings change. Binds a window of another program to the first free entry of its program it matches, and lets
 		// it go as the entry says. isEve: the window's process is EVE's (IsEveClient). isHidden: an entry's preview is
@@ -127,6 +148,7 @@ namespace EveOPreview.Services
 			string title = liveTitle ?? "";
 			if (isEve)
 			{
+				// The registry is for ResolveEve: this is an EVE client by its title, as before
 				return WindowName.OfTitle(title, null);
 			}
 
@@ -181,6 +203,210 @@ namespace EveOPreview.Services
 					// screen (it would get the login place and cycle with the login screens), nor by an empty title
 					return ((title == WindowIdentity.LoginTitle) || (title.Length == 0)) ? WindowName.OfProgram(program) : WindowName.OfTitle(title, program);
 			}
+		}
+
+		// The login screen's title, or none yet (a window may have none for a moment at its start): no character
+		public static bool IsNameless(string liveTitle)
+		{
+			return string.IsNullOrEmpty(liveTitle) || (liveTitle == WindowIdentity.LoginTitle);
+		}
+
+		// The name an EVE client window goes by now (client-identity design 3.3). Called at the window's discovery and at
+		// each change of its title.
+		// - keepCharacter off (R9): its title, exactly as before, and nothing is kept.
+		// - on: a character title is the window's name, and its binding (R1, R2): the character is free of any window that
+		//   only remembered it (R4: a live title always wins; those windows are in released, to be named again). The login
+		//   screen's title after a character (a log-off) keeps the window's name (R3: nothing changes, nothing is
+		//   guessed): the window is Remembered. A window that never had a character goes by "EVE". A window's binding is
+		//   made only from a live title, or the restart record (OfferRecord), never from a guess.
+		// - R6: a window found in the same pass as another of the same process (EVE replaced its main window) takes over its
+		//   place in the order and its character.
+		// processId: the window's process (0: not known).
+		public WindowName ResolveEve(long handle, int processId, string liveTitle, bool keepCharacter, out IReadOnlyList<long> released)
+		{
+			List<long> freed = new List<long>();
+			released = freed;
+			string title = liveTitle ?? "";
+			if (!keepCharacter)
+			{
+				return WindowName.OfTitle(title, null);
+			}
+
+			bool known = this._eve.TryGetValue(handle, out EveWindow window);
+			if (known && (processId != 0) && (window.ProcessId != 0) && (window.ProcessId != processId))
+			{
+				// Windows gave the handle of a window that closed to a window of another process: a new window, which keeps
+				// nothing of the old one (its place in the order, its character)
+				if (window.Character != null)
+				{
+					this._recordChanged = true;
+				}
+
+				this._eve.Remove(handle);
+				known = false;
+			}
+
+			if (!known)
+			{
+				window = new EveWindow { Seen = ++this._seen, ProcessId = processId };
+				this._eve[handle] = window;
+				if (processId != 0)
+				{
+					KeyValuePair<long, EveWindow> replaced = this._eve.FirstOrDefault(pair => (pair.Key != handle) && (pair.Value.ProcessId == processId));
+					if (replaced.Value != null)
+					{
+						window.Seen = replaced.Value.Seen;
+						window.Character = replaced.Value.Character;
+						if (window.Character != null)
+						{
+							replaced.Value.Character = null;
+							this._recordChanged = true;
+						}
+					}
+				}
+
+				this.TakeOffer(handle, processId, window, WindowIdentity.IsNameless(title));
+			}
+			else if (processId != 0)
+			{
+				window.ProcessId = processId;
+			}
+
+			if (!WindowIdentity.IsNameless(title))
+			{
+				foreach (KeyValuePair<long, EveWindow> other in this._eve)
+				{
+					if ((other.Key != handle) && !other.Value.Live && (other.Value.Character == title))
+					{
+						other.Value.Character = null;
+						freed.Add(other.Key);
+						this._recordChanged = true;
+					}
+				}
+
+				window.Live = true;
+				if (window.Character != title)
+				{
+					window.Character = title;
+					this._recordChanged = true;
+				}
+
+				return WindowName.OfTitle(title, null);
+			}
+
+			window.Live = false;
+			if ((window.Character != null) && this._eve.Any(pair => (pair.Key != handle) && pair.Value.Live && (pair.Value.Character == window.Character)))
+			{
+				// Another window shows that character now: a live title wins
+				window.Character = null;
+				this._recordChanged = true;
+			}
+
+			return (window.Character != null) ? WindowName.OfRemembered(window.Character) : WindowName.OfTitle(WindowIdentity.LoginTitle, null);
+		}
+
+		// A window found at EVE-O's start takes its character from the record, when its handle and process both are the
+		// ones the record has (R8) and no other window holds that character. A live title comes first: the entry is used up
+		private void TakeOffer(long handle, int processId, EveWindow window, bool nameless)
+		{
+			if ((this._offer == null) || !this._offer.TryGetValue(handle, out ClientRecordEntry entry))
+			{
+				return;
+			}
+
+			this._offer.Remove(handle);
+			if (nameless && (window.Character == null) && (processId != 0) && (entry.ProcessId == processId)
+				&& !this._eve.Any(pair => (pair.Key != handle) && (pair.Value.Character == entry.Character)))
+			{
+				window.Character = entry.Character;
+			}
+
+			// Used or not (a live title, another process, a character held elsewhere), the entry is used up: the file is
+			// written again without it, so a stale entry is not kept for a later start
+			this._recordChanged = true;
+		}
+
+		// The restart record read at EVE-O's start (R8), offered to the windows found in the pass that follows
+		public void OfferRecord(IEnumerable<ClientRecordEntry> record)
+		{
+			this._offer = new Dictionary<long, ClientRecordEntry>();
+			foreach (ClientRecordEntry entry in record ?? Enumerable.Empty<ClientRecordEntry>())
+			{
+				this._offer[entry.Handle] = entry;
+			}
+		}
+
+		// The pass that found the windows EVE-O started with is over: what the record still holds is of windows that are
+		// gone (a later window with the same handle and process would be a stranger), so it is dropped from the file
+		public void EndRecordOffer()
+		{
+			if ((this._offer != null) && (this._offer.Count > 0))
+			{
+				this._recordChanged = true;
+			}
+
+			this._offer = null;
+		}
+
+		// An EVE client window is gone: its binding goes and the character is free (R6)
+		public void ForgetEve(long handle)
+		{
+			if (this._eve.TryGetValue(handle, out EveWindow window))
+			{
+				this._eve.Remove(handle);
+				this._recordChanged |= (window.Character != null);
+			}
+		}
+
+		// "Clients keep their character" went off: every binding goes
+		public void ForgetAllEve()
+		{
+			this._recordChanged |= this._eve.Values.Any(window => window.Character != null);
+			this._eve.Clear();
+		}
+
+		// When the window was first seen, 1, 2, 3 ... (0: not known): the launch order, as far as EVE-O saw it
+		public long SeenOf(long handle)
+		{
+			return this._eve.TryGetValue(handle, out EveWindow window) ? window.Seen : 0;
+		}
+
+		// The character a window is bound to, or null
+		public string CharacterOf(long handle)
+		{
+			return this._eve.TryGetValue(handle, out EveWindow window) ? window.Character : null;
+		}
+
+		// A binding changed since the record was last taken (a new character, a window gone): it is to be written. A
+		// log-off changes no binding
+		public bool TakeRecordChanged()
+		{
+			bool changed = this._recordChanged;
+			this._recordChanged = false;
+			return changed;
+		}
+
+		// The record taken could not be written: it is still to be written
+		public void KeepRecordChanged()
+		{
+			this._recordChanged = true;
+		}
+
+		// What the restart record holds: one entry per window that has a character, in the order they were seen
+		public List<ClientRecordEntry> Record()
+		{
+			return this._eve.Where(pair => pair.Value.Character != null)
+				.OrderBy(pair => pair.Value.Seen)
+				.Select(pair => new ClientRecordEntry(pair.Key, pair.Value.ProcessId, pair.Value.Character))
+				.ToList();
+		}
+
+		// The label of a preview whose window is logged off but goes by its character: "EVE (Pilot)", with the character's
+		// alias in place of the name when one is set
+		public static string LoggedOffLabel(string key, string alias)
+		{
+			string name = !string.IsNullOrEmpty(alias) ? alias : (key ?? "");
+			return "EVE (" + name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + ")";
 		}
 
 		// The window is gone: its entry, if it had one, is free for the next matching window. Returns the program whose

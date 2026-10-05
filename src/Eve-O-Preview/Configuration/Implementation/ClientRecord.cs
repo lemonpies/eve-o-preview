@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace EveOPreview.Configuration
+{
+	// What the restart record keeps of one EVE client window: its window handle, its process id and the character it had
+	// (the key it goes by, "EVE - Pilot"). See ClientRecord.
+	public readonly struct ClientRecordEntry
+	{
+		public ClientRecordEntry(long handle, int processId, string character)
+		{
+			this.Handle = handle;
+			this.ProcessId = processId;
+			this.Character = character;
+		}
+
+		public long Handle { get; }
+		public int ProcessId { get; }
+		public string Character { get; }
+	}
+
+	// The restart record (client-identity design 3.10, rule R8): the character each EVE client window had, so that after an
+	// EVE-O restart a window that is logged off gets its character back. A small text file in EVE-O's settings folder, next
+	// to the profile hotkeys, with a name that doesn't end in .json (so it isn't listed as a profile; see
+	// ConfigurationStorage). It stays on the PC and is about windows, not settings: nothing of it is in a profile.
+	//
+	// The first line is the format ("eveo-client-record 1"); then one line per client window that has a character, its
+	// fields separated by tabs: window handle, process id, the character's title. A file in another format, or a line that
+	// doesn't read, gives nothing (the windows then stay plain "EVE" until their next login, as without a record). No
+	// WinForms, so unit tests can cover it (tests/unit/WindowIdentity.Tests).
+	public static class ClientRecord
+	{
+		public const string Header = "eveo-client-record 1";
+
+		public static string Format(IEnumerable<ClientRecordEntry> entries)
+		{
+			StringBuilder text = new StringBuilder();
+			text.Append(ClientRecord.Header).Append('\n');
+			foreach (ClientRecordEntry entry in entries ?? new List<ClientRecordEntry>())
+			{
+				if (!ClientRecord.IsCharacterTitle(entry.Character))
+				{
+					continue;
+				}
+
+				text.Append(entry.Handle).Append('\t').Append(entry.ProcessId).Append('\t').Append(entry.Character).Append('\n');
+			}
+
+			return text.ToString();
+		}
+
+		public static List<ClientRecordEntry> Parse(string text)
+		{
+			List<ClientRecordEntry> entries = new List<ClientRecordEntry>();
+			if (string.IsNullOrEmpty(text))
+			{
+				return entries;
+			}
+
+			string[] lines = text.Split('\n');
+			if (lines[0].TrimEnd('\r') != ClientRecord.Header)
+			{
+				return entries;
+			}
+
+			for (int index = 1; index < lines.Length; index++)
+			{
+				string[] fields = lines[index].TrimEnd('\r').Split('\t');
+				if ((fields.Length >= 3) && long.TryParse(fields[0], out long handle) && int.TryParse(fields[1], out int processId)
+					&& ClientRecord.IsCharacterTitle(fields[2]))
+				{
+					entries.Add(new ClientRecordEntry(handle, processId, fields[2]));
+				}
+			}
+
+			return entries;
+		}
+
+		// A title a character can have: not the login screen's ("EVE"), not empty, one line
+		public static bool IsCharacterTitle(string title)
+		{
+			return !string.IsNullOrEmpty(title) && (title != "EVE") && (title.IndexOfAny(new[] { '\t', '\r', '\n' }) < 0);
+		}
+
+		// Reads the record. A missing file, or one that can't be read, gives an empty one
+		public static List<ClientRecordEntry> Load(string path)
+		{
+			try
+			{
+				return File.Exists(path) ? ClientRecord.Parse(File.ReadAllText(path, Encoding.UTF8)) : new List<ClientRecordEntry>();
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return new List<ClientRecordEntry>();
+			}
+		}
+
+		// Writes the record to a temporary file first, so a write cut short leaves the old file whole. false: it couldn't be
+		// written (the record is a convenience: nothing else depends on it)
+		public static bool Save(string path, IEnumerable<ClientRecordEntry> entries)
+		{
+			try
+			{
+				string temporary = path + ".tmp";
+				File.WriteAllText(temporary, ClientRecord.Format(entries), new UTF8Encoding(false));
+				File.Move(temporary, path, true);
+				return true;
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return false;
+			}
+		}
+	}
+}

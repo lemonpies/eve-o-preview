@@ -8,13 +8,22 @@ namespace EveOPreview.Services
 	// leaves it out of the cycle. Item: what the caller gets back when a key goes to it.
 	public readonly struct CycleClient<T>
 	{
-		public CycleClient(IntPtr handle, string title, bool excluded, T item)
+		// nameless, seen: only for the rules that follow the window's identity (see CycleIdentity); title is then the key
+		// the window goes by
+		public CycleClient(IntPtr handle, string title, bool excluded, T item, bool nameless = false, long seen = 0)
 		{
 			this.Handle = handle;
 			this.Title = title;
 			this.Excluded = excluded;
 			this.Item = item;
+			this.Nameless = nameless;
+			this.Seen = seen;
 		}
+
+		// An EVE client that shows the login screen now, whatever character it goes by (a log-off)
+		public bool Nameless { get; }
+		// When EVE-O first saw the window (1, 2, 3 ...): the launch order
+		public long Seen { get; }
 
 		public IntPtr Handle { get; }
 		public string Title { get; }
@@ -22,11 +31,28 @@ namespace EveOPreview.Services
 		public T Item { get; }
 	}
 
+	// The cycle rules for "Clients keep their character after logging off" (client-identity design 3.5), on: a window is
+	// found by the key it goes by (its character, also while it shows the login screen), and the "EVE" entry stands for
+	// every window that shows the login screen now and isn't claimed by a named entry of the group. null (setting off):
+	// the rules as they were, by title.
+	public sealed class CycleIdentity
+	{
+		// The cycle groups' client orders, the one whose keys were used last first; the groups never used after them, in
+		// the profile's order. They give the login order (see CycleKeyTarget.LoginOrder)
+		public CycleIdentity(IReadOnlyList<Dictionary<string, int>> referenceOrders)
+		{
+			this.ReferenceOrders = referenceOrders ?? new List<Dictionary<string, int>>();
+		}
+
+		public IReadOnlyList<Dictionary<string, int>> ReferenceOrders { get; }
+	}
+
 	// Which client a cycle key goes to, from the clients EVE-O has and the client in front, without any windows or WinForms.
 	// ThumbnailManager.FindNextClient hands over its clients and the group's settings; the cycle key and PredictNextClients
 	// both go through it, so a prediction always matches the switch. CycleGroupResume walks the entries; this works out
 	// the entries, the windows each stands for and the places:
-	// - a group entry stands for the client with that title. The nameless entry "EVE", and a program's name that stands
+	// - a group entry stands for the client with that title (with CycleIdentity: the client whose key it is; see there for
+	//   "EVE" and for an empty order). The nameless entry "EVE", and a program's name that stands
 	//   for its windows without an entry (isShared), stand for every window with that title, by window handle. Clients
 	//   left out of the cycle (their thumbnail's toggle) are skipped.
 	// - an empty order stands for every client, in the order EVE-O found them (one entry per title).
@@ -39,31 +65,64 @@ namespace EveOPreview.Services
 		// Where the key with this order and direction goes from the client in front (active: the window and the title EVE-O
 		// remembers for it). clients: every client EVE-O has, in the order it found them. null = nothing to switch to.
 		public static (T Client, bool FromStart)? Find<T>(Dictionary<string, int> cycleOrder, bool isForwards, (IntPtr Handle, string Title) active,
-			IReadOnlyList<CycleClient<T>> clients, Func<string, bool> isShared, bool keepPlace, (IntPtr Handle, string Title)? remembered)
+			IReadOnlyList<CycleClient<T>> clients, Func<string, bool> isShared, bool keepPlace, (IntPtr Handle, string Title)? remembered,
+			CycleIdentity identity = null)
 		{
 			if (cycleOrder == null)
 			{
 				return null;
 			}
 
+			bool byIdentity = identity != null;
+			Func<string, (IntPtr Handle, string Title), bool> matches = CycleKeyTarget.Matches;
+			Func<string, bool> exists = entry => clients.Any(x => x.Title == entry);
 			Dictionary<string, int> order = cycleOrder;
-			if (order.Count == 0)
+			List<string> entries;
+			List<List<CycleClient<T>>> windows;
+			if (byIdentity && (order.Count == 0))
 			{
+				// Every client, each at its own place, in the order EVE-O first saw them
 				order = new Dictionary<string, int>();
-				int index = 0;
-				foreach (CycleClient<T> x in clients)
+				int slot = 0;
+				foreach (CycleClient<T> x in clients.OrderBy(x => x.Seen))
 				{
-					if (!order.ContainsKey(x.Title))
+					order.Add(CycleKeyTarget.Token(x.Handle), slot++);
+				}
+
+				entries = CycleGroupResume.InKeyOrder(order, isForwards);
+				windows = entries.Select(entry => clients.Where(x => (CycleKeyTarget.Token(x.Handle) == entry) && !x.Excluded).ToList()).ToList();
+				matches = (entry, client) => entry == CycleKeyTarget.Token(client.Handle);
+				exists = entry => clients.Any(x => CycleKeyTarget.Token(x.Handle) == entry);
+				isShared = entry => false;
+			}
+			else
+			{
+				if (order.Count == 0)
+				{
+					order = new Dictionary<string, int>();
+					int index = 0;
+					foreach (CycleClient<T> x in clients)
 					{
-						order.Add(x.Title, index++);
+						if (!order.ContainsKey(x.Title))
+						{
+							order.Add(x.Title, index++);
+						}
 					}
+				}
+
+				entries = CycleGroupResume.InKeyOrder(order, isForwards);
+				if (byIdentity)
+				{
+					windows = entries.Select(entry => CycleKeyTarget.EntryWindowsByIdentity(entry, isForwards, order, clients, isShared, identity)).ToList();
+					matches = (entry, client) => CycleKeyTarget.MatchesByIdentity(entry, client, order, clients);
+				}
+				else
+				{
+					windows = entries.Select(entry => CycleKeyTarget.EntryWindows(entry, isForwards, clients, isShared)).ToList();
 				}
 			}
 
-			List<string> entries = CycleGroupResume.InKeyOrder(order, isForwards);
-			List<List<CycleClient<T>>> windows = entries.Select(entry => CycleKeyTarget.EntryWindows(entry, isForwards, clients, isShared)).ToList();
-
-			CyclePlace? front = CycleKeyTarget.PlaceInCycle(entries, windows, active, false, clients, isShared);
+			CyclePlace? front = CycleKeyTarget.PlaceInCycle(entries, windows, active, false, clients, isShared, matches, exists, byIdentity);
 
 			// When a client logs off while in front, ThumbnailManager.UpdateThumbnailsList preserves its character title in
 			// _activeClient so priority and layout stay put. If this group contains an entry for the window's current title
@@ -75,7 +134,7 @@ namespace EveOPreview.Services
 			if ((current >= 0) && (clients[current].Title != active.Title))
 			{
 				var currentClient = (active.Handle, clients[current].Title);
-				CyclePlace? currentPlace = CycleKeyTarget.PlaceInCycle(entries, windows, currentClient, false, clients, isShared);
+				CyclePlace? currentPlace = CycleKeyTarget.PlaceInCycle(entries, windows, currentClient, false, clients, isShared, matches, exists, byIdentity);
 				(active, front) = CycleGroupResume.ResolveActivePlace(active, front, currentClient, currentPlace);
 			}
 
@@ -89,10 +148,11 @@ namespace EveOPreview.Services
 			CyclePlace? place = null;
 			if (keepPlace)
 			{
-				frontIsMember = CycleKeyTarget.IsMember(cycleOrder, active, handle => CycleKeyTarget.IndexOf(clients, handle) >= 0);
+				frontIsMember = CycleKeyTarget.IsMember(cycleOrder, active, handle => CycleKeyTarget.IndexOf(clients, handle) >= 0,
+					byIdentity ? (Func<IntPtr, bool>)(handle => CycleKeyTarget.IsNameless(clients, handle, active.Title)) : null);
 				if (!frontIsMember && remembered.HasValue)
 				{
-					place = CycleKeyTarget.PlaceInCycle(entries, windows, remembered.Value, true, clients, isShared);
+					place = CycleKeyTarget.PlaceInCycle(entries, windows, remembered.Value, true, clients, isShared, matches, exists, byIdentity);
 				}
 			}
 
@@ -101,15 +161,134 @@ namespace EveOPreview.Services
 		}
 
 		// Is the window a member of the key's group: its title is one of the group's entries; an empty order stands for
-		// every client EVE-O has (isClient, by window handle). No order: none.
-		public static bool IsMember(Dictionary<string, int> order, (IntPtr Handle, string Title) client, Func<IntPtr, bool> isClient)
+		// every client EVE-O has (isClient, by window handle). No order: none. isNameless (CycleIdentity on): whether the
+		// window shows the login screen now; the "EVE" entry then stands for it unless a named entry claims its key
+		public static bool IsMember(Dictionary<string, int> order, (IntPtr Handle, string Title) client, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isNameless = null)
 		{
 			if (order == null)
 			{
 				return false;
 			}
 
-			return (order.Count == 0) ? isClient(client.Handle) : order.Keys.Any(entry => CycleKeyTarget.Matches(entry, client));
+			if (order.Count == 0)
+			{
+				return isClient(client.Handle);
+			}
+
+			if (isNameless == null)
+			{
+				return order.Keys.Any(entry => CycleKeyTarget.Matches(entry, client));
+			}
+
+			return order.Keys.Any(entry => (entry != CycleKeyTarget.LoginEntry)
+				? (entry == client.Title)
+				: (isNameless(client.Handle) && !CycleKeyTarget.IsClaimed(order, client.Title)));
+		}
+
+		// The nameless entry: the login screen's title (WindowIdentity.LoginTitle; not named there, so this file stands alone)
+		public const string LoginEntry = "EVE";
+
+		// A named entry of the group has this key: its window isn't the "EVE" entry's, even while it shows the login screen
+		private static bool IsClaimed(Dictionary<string, int> order, string key)
+		{
+			return (key != CycleKeyTarget.LoginEntry) && order.ContainsKey(key);
+		}
+
+		// The entry that stands for one window when a group has no order (every client)
+		private static string Token(IntPtr handle)
+		{
+			return "#" + handle.ToInt64();
+		}
+
+		// Does the window show the login screen now (the client with that handle; one EVE-O doesn't know: by its key)
+		private static bool IsNameless<T>(IReadOnlyList<CycleClient<T>> clients, IntPtr handle, string key)
+		{
+			int index = CycleKeyTarget.IndexOf(clients, handle);
+			return (index >= 0) ? clients[index].Nameless : (key == CycleKeyTarget.LoginEntry);
+		}
+
+		// The windows a cycle-group entry stands for with CycleIdentity on, in cycle order:
+		// - a named entry: the window whose key it is (of two, the first seen), unless left out of the cycle
+		// - "EVE": every window that shows the login screen now and no named entry of the group claims, in the login order
+		// - another shared entry (a program's name): as without CycleIdentity
+		private static List<CycleClient<T>> EntryWindowsByIdentity<T>(string entry, bool isForwards, Dictionary<string, int> order, IReadOnlyList<CycleClient<T>> clients,
+			Func<string, bool> isShared, CycleIdentity identity)
+		{
+			if (entry == CycleKeyTarget.LoginEntry)
+			{
+				List<CycleClient<T>> login = CycleKeyTarget.LoginOrder(
+					clients.Where(x => x.Nameless && !x.Excluded && !CycleKeyTarget.IsClaimed(order, x.Title)).ToList(), identity);
+				if (!isForwards)
+				{
+					login.Reverse();
+				}
+
+				return login;
+			}
+
+			if (isShared(entry))
+			{
+				return CycleKeyTarget.EntryWindows(entry, isForwards, clients, isShared);
+			}
+
+			CycleClient<T>? first = null;
+			foreach (CycleClient<T> client in clients)
+			{
+				if ((client.Title == entry) && !client.Excluded && (!first.HasValue || (client.Seen < first.Value.Seen)))
+				{
+					first = client;
+				}
+			}
+
+			return first.HasValue ? new List<CycleClient<T>> { first.Value } : new List<CycleClient<T>>();
+		}
+
+		// Does a cycle-group entry stand for this window with CycleIdentity on (see EntryWindowsByIdentity)
+		private static bool MatchesByIdentity<T>(string entry, (IntPtr Handle, string Title) client, Dictionary<string, int> order, IReadOnlyList<CycleClient<T>> clients)
+		{
+			if (entry != CycleKeyTarget.LoginEntry)
+			{
+				return entry == client.Title;
+			}
+
+			return CycleKeyTarget.IsNameless(clients, client.Handle, client.Title) && !CycleKeyTarget.IsClaimed(order, client.Title);
+		}
+
+		// The login order, the order of the "EVE" entry's windows going forward (the design rule, design 3.5): first the
+		// windows that go by a character, by that character's place in the cycle groups (the group whose keys were used last
+		// first; the character's place in the first group that lists it), then the other windows that go by a character (in
+		// no group), then the windows that never had one, by when they were first seen. Ties by when they were seen.
+		public static List<CycleClient<T>> LoginOrder<T>(List<CycleClient<T>> windows, CycleIdentity identity)
+		{
+			return windows
+				.Select(window => (Window: window, Place: CycleKeyTarget.ReferencePlace(window.Title, identity.ReferenceOrders)))
+				.Select(x => (x.Window, Class: (x.Window.Title == CycleKeyTarget.LoginEntry) ? 2 : (x.Place.HasValue ? 0 : 1), Place: x.Place ?? (int.MaxValue, int.MaxValue)))
+				.OrderBy(x => x.Class)
+				.ThenBy(x => x.Place.Group)
+				.ThenBy(x => x.Place.Position)
+				.ThenBy(x => x.Window.Seen)
+				.Select(x => x.Window)
+				.ToList();
+		}
+
+		// The place of a character in the cycle groups: the first group (in the given order) that lists it, and its position
+		// there. null: in none
+		public static (int Group, int Position)? ReferencePlace(string key, IReadOnlyList<Dictionary<string, int>> orders)
+		{
+			if (key == CycleKeyTarget.LoginEntry)
+			{
+				return null;
+			}
+
+			for (int group = 0; group < orders.Count; group++)
+			{
+				if ((orders[group] != null) && orders[group].TryGetValue(key, out int position))
+				{
+					return (group, position);
+				}
+			}
+
+			return null;
 		}
 
 		// Where a client is in a cycle key's entries (see CyclePlace): for a named entry, past its window; for a shared entry
@@ -117,21 +296,20 @@ namespace EveOPreview.Services
 		// them). null = not among the entries, or a shared window left out of the cycle (the key then starts from the
 		// start). mustBeThere (a remembered place): null too when the client's window isn't there any more.
 		private static CyclePlace? PlaceInCycle<T>(List<string> entries, List<List<CycleClient<T>>> windows, (IntPtr Handle, string Title) client, bool mustBeThere,
-			IReadOnlyList<CycleClient<T>> clients, Func<string, bool> isShared)
+			IReadOnlyList<CycleClient<T>> clients, Func<string, bool> isShared, Func<string, (IntPtr Handle, string Title), bool> matches, Func<string, bool> exists, bool byIdentity)
 		{
 			for (int index = 0; index < entries.Count; index++)
 			{
 				string entry = entries[index];
-				if (!CycleKeyTarget.Matches(entry, client))
+				if (!matches(entry, client))
 				{
 					continue;
 				}
-
 				if (!isShared(entry))
 				{
 					// A remembered member left out of the cycle (its thumbnail's toggle) is still there: the key goes on after it,
 					// as it would with that member in front
-					bool there = (windows[index].Count > 0) || clients.Any(x => x.Title == entry);
+					bool there = (windows[index].Count > 0) || exists(entry);
 					return (mustBeThere && !there) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
 				}
 
@@ -142,7 +320,7 @@ namespace EveOPreview.Services
 					return new CyclePlace(index, window + 1);
 				}
 
-				bool known = clients.Any(x => x.Title == entry && x.Handle == client.Handle);
+				bool known = byIdentity ? (CycleKeyTarget.IndexOf(clients, client.Handle) >= 0) : clients.Any(x => x.Title == entry && x.Handle == client.Handle);
 				return (mustBeThere || known) ? (CyclePlace?)null : new CyclePlace(index, windows[index].Count);
 			}
 
