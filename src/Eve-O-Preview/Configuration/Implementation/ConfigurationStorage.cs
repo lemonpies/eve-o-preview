@@ -329,7 +329,14 @@ namespace EveOPreview.Configuration.Implementation
             string temporary = path + ".tmp";
             try
             {
-                File.WriteAllText(temporary, content);
+                // Flushed to disk before the move: a power cut after the move must not leave an empty file in the profile's place
+                using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    byte[] bytes = new UTF8Encoding(false).GetBytes(content);
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(true);
+                }
+
                 File.Move(temporary, path, true);
             }
             catch
@@ -761,6 +768,24 @@ namespace EveOPreview.Configuration.Implementation
             // Validate BEFORE mutating the live config (same philosophy as issue #15).
             if (!TryParseProfile(rawData, out string error))
             {
+                // An editor that writes slowly leaves a half-written file for a moment: look once more after another
+                // debounce, and tell only if it is the same file and still unreadable (a changed file has its own event)
+                Thread.Sleep(DEBOUNCE_MS);
+                lock (_ioSyncRoot)
+                {
+                    try
+                    {
+                        if (File.ReadAllText(filename) != rawData)
+                        {
+                            return;
+                        }
+                    }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                    {
+                        return;
+                    }
+                }
+
                 CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: {error}"));
 
                 // Until the file is fixed no save is made, so the user is told (on the window thread, like a reload)

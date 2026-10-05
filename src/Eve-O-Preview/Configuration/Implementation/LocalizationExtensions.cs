@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Forms;
 using System.Windows.Shapes;
+using EveOPreview.UI.Hotkeys;
 
 
 namespace EveOPreview.Configuration.Implementation
@@ -19,6 +20,7 @@ namespace EveOPreview.Configuration.Implementation
 		private static Dictionary<string, Dictionary<string, string>> _localizations;
 		private static string _currentLanguage;
 		private const string LOCALIZATION_FILENAME = "EVE-O-Preview.locale";
+		private static readonly HashSet<string> FormatErrorsLogged = new HashSet<string>();
 
 		static LocalizationExtensions()
 		{
@@ -50,9 +52,10 @@ namespace EveOPreview.Configuration.Implementation
 
 				JsonConvert.PopulateObject(rawData, localizations, jsonSerializerSettings);
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
 				localizations.Clear();
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale file not read, English is used: {ex.Message}"));
 			}
 
 			foreach (string language in localizations.Where(entry => entry.Value == null).Select(entry => entry.Key).ToList())
@@ -270,8 +273,20 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				return string.Format(text, args);
 			}
-			catch (FormatException)
+			catch (FormatException ex)
 			{
+				// Once for each text: it is called at every refresh of a message
+				bool first;
+				lock (FormatErrorsLogged)
+				{
+					first = FormatErrorsLogged.Add(english);
+				}
+
+				if (first)
+				{
+					CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"translation of \"{english}\" can't be formatted, English is used: {ex.Message}"));
+				}
+
 				return string.Format(english, args);
 			}
 		}

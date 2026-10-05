@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 using EveOPreview.NamedPipe.Messages;
 using Newtonsoft.Json;
@@ -719,6 +720,7 @@ namespace EveOPreview.Configuration.Implementation
         public void ApplyRestrictions()
         {
             this.MigrateCycleGroupsIfNeeded();
+            this.ReplaceNullCollections();
 #if LINUX
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 10, 1000);
 #else
@@ -750,7 +752,12 @@ namespace EveOPreview.Configuration.Implementation
 
 			// A number an enum doesn't define (a hand-edited profile) would make the settings window throw when it shows it
 			this.CaptionOnClientsStyle = ThumbnailConfiguration.DefinedOr(this.CaptionOnClientsStyle, CaptionBarStyle.DoNothing);
-			this.WindowsAnimationStyle = ThumbnailConfiguration.DefinedOr(this.WindowsAnimationStyle, AnimationStyle.NoAnimationGlobal);
+			if (!Enum.IsDefined(typeof(AnimationStyle), this.WindowsAnimationStyle))
+			{
+				// Not a style the user picked: the profile behaves as an untouched one (the constructor's style, not chosen)
+				this.WindowsAnimationStyle = AnimationStyle.NoAnimationGlobal;
+				this.WindowsAnimationStyleChosen = false;
+			}
 			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.DefinedOr(this.ActiveClientHighlightDashStyle, OutlineStyle.DashDotDot);
 			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ZoomAnchor.NW);
 			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ZoomAnchor.NW);
@@ -817,6 +824,28 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			// Prefer FlatLayout keys as the source of known clients
 			return this.FlatLayout?.Keys?.ToList() ?? new List<string>();
+		}
+
+		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:
+		// null loads without an error, then fails at every use. Properties that are null by default (AlertColors, which
+		// ApplyRestrictions builds) stay null here
+		private void ReplaceNullCollections()
+		{
+			ThumbnailConfiguration defaults = null;
+			foreach (PropertyInfo property in typeof(ThumbnailConfiguration).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+			{
+				if (property.GetIndexParameters().Length > 0 || property.GetMethod == null || property.GetSetMethod(true) == null
+					|| property.PropertyType == typeof(string) || property.PropertyType.IsValueType
+					|| !typeof(System.Collections.IEnumerable).IsAssignableFrom(property.PropertyType)
+					|| property.GetCustomAttribute<JsonIgnoreAttribute>() != null
+					|| property.GetValue(this) != null)
+				{
+					continue;
+				}
+
+				defaults ??= new ThumbnailConfiguration();
+				property.SetValue(this, property.GetValue(defaults));
+			}
 		}
 
 		private static T DefinedOr<T>(T value, T fallback) where T : struct, Enum

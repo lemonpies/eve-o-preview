@@ -327,7 +327,8 @@ namespace EveOPreview.Presenters
 
 			this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 
-			if (this._configuration.Language != this.View.Language) {
+			// Nothing is selected when the locale file has no such language (it is missing or can't be read): the saved language stays
+			if (!string.IsNullOrEmpty(this.View.Language) && this._configuration.Language != this.View.Language) {
 				this._configuration.Language = this.View.Language;
 			}
 

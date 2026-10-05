@@ -85,6 +85,9 @@ namespace EveOPreview
 
 			if (processIds.Count == 0)
 			{
+				// No other process of this name: the running instance is a copy with another exe name (the mutex is shared). Only
+				// then the message goes to all windows, as it used to
+				Services.Interop.User32NativeMethods.PostMessage(Services.Interop.User32NativeMethods.HWND_BROADCAST, message, IntPtr.Zero, IntPtr.Zero);
 				return;
 			}
 
