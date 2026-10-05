@@ -61,6 +61,12 @@ namespace EveOPreview.Configuration.Implementation
         /// </summary>
         public event Action ConfigurationReloaded;
 
+        /// <summary>
+        /// Raised on the window thread when the active profile file is edited externally but can't be read as a profile.
+        /// The edit isn't applied and no save is made until it is fixed; the text says what is wrong and where.
+        /// </summary>
+        public event Action<string> ConfigurationReloadRejected;
+
         public string ActiveProfileName => this._activeProfileName;
         public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
         public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
@@ -155,6 +161,12 @@ namespace EveOPreview.Configuration.Implementation
                     if (!valid)
                     {
                         string badPath = Path.Combine(profilesDir, this._activeProfileName + ".bad");
+                        if (File.Exists(badPath))
+                        {
+                            // The .bad of an earlier start stays: this one has the time in its name
+                            badPath = Path.Combine(profilesDir, this._activeProfileName + "." + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".bad");
+                        }
+
                         bool moveSucceeded = false;
                         try
                         {
@@ -227,7 +239,7 @@ namespace EveOPreview.Configuration.Implementation
 					// Record the hash *before* writing so the watcher recognises this write
 					// as our own and doesn't treat it as an external edit (issue #94).
 					_lastWrittenHash = ComputeHash(rawData);
-					File.WriteAllText(filename, rawData);
+					ConfigurationStorage.WriteFileAtomic(filename, rawData);
 					_currentConfiguration = rawData;
 				}
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -310,6 +322,37 @@ namespace EveOPreview.Configuration.Implementation
             _currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
         }
 
+        // Writes to a temporary file first, then moves it over the target, so a write cut short (a full disk, EVE-O ending, a
+        // crash) leaves the old file whole instead of an empty or partial one. Throws as File.WriteAllText and File.Move do
+        private static void WriteFileAtomic(string path, string content)
+        {
+            string temporary = path + ".tmp";
+            try
+            {
+                // Flushed to disk before the move: a power cut after the move must not leave an empty file in the profile's place
+                using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    byte[] bytes = new UTF8Encoding(false).GetBytes(content);
+                    stream.Write(bytes, 0, bytes.Length);
+                    stream.Flush(true);
+                }
+
+                File.Move(temporary, path, true);
+            }
+            catch
+            {
+                try
+                {
+                    File.Delete(temporary);
+                }
+                catch (Exception)
+                {
+                }
+
+                throw;
+            }
+        }
+
         // A profile's JSON as a configuration of its own, validated
         internal static ThumbnailConfiguration ParseProfile(string rawData)
         {
@@ -354,7 +397,7 @@ namespace EveOPreview.Configuration.Implementation
                     .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
                     .ToList();
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return new List<string>();
             }
@@ -377,11 +420,11 @@ namespace EveOPreview.Configuration.Implementation
             string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
             try
             {
-                File.WriteAllText(path, rawData);
+                ConfigurationStorage.WriteFileAtomic(path, rawData);
                 this.ForgetProfileHotkey(name);
                 return true;
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
             }
@@ -407,7 +450,7 @@ namespace EveOPreview.Configuration.Implementation
                 this.ForgetProfileHotkey(name);
                 return true;
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
             }
@@ -441,7 +484,16 @@ namespace EveOPreview.Configuration.Implementation
                 return false;
             }
 
-            ApplyRawData(rawData);
+            try
+            {
+                ApplyRawData(rawData);
+            }
+            catch (Exception)
+            {
+                // The file read as a profile a moment ago, so this is not expected: no switch, as for an invalid file
+                return false;
+            }
+
             this._activeProfileUnreadableAtStart = false;
             this._activeProfileName = name;
             _lastWrittenHash = ComputeHash(rawData);
@@ -475,10 +527,10 @@ namespace EveOPreview.Configuration.Implementation
             string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
             try
             {
-                File.WriteAllText(destinationPath, rawData);
+                ConfigurationStorage.WriteFileAtomic(destinationPath, rawData);
                 return true;
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
             }
@@ -494,7 +546,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 rawData = File.ReadAllText(sourcePath);
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return null;
             }
@@ -520,11 +572,11 @@ namespace EveOPreview.Configuration.Implementation
 
             try
             {
-                File.WriteAllText(this.GetProfilePath(name), rawData);
+                ConfigurationStorage.WriteFileAtomic(this.GetProfilePath(name), rawData);
                 this.ForgetProfileHotkey(name);
                 return name;
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return null;
             }
@@ -714,9 +766,30 @@ namespace EveOPreview.Configuration.Implementation
             }
 
             // Validate BEFORE mutating the live config (same philosophy as issue #15).
-            if (!IsValidConfig(rawData))
+            if (!TryParseProfile(rawData, out string error))
             {
-                CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: invalid JSON"));
+                // An editor that writes slowly leaves a half-written file for a moment: look once more after another
+                // debounce, and tell only if it is the same file and still unreadable (a changed file has its own event)
+                Thread.Sleep(DEBOUNCE_MS);
+                lock (_ioSyncRoot)
+                {
+                    try
+                    {
+                        if (File.ReadAllText(filename) != rawData)
+                        {
+                            return;
+                        }
+                    }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                    {
+                        return;
+                    }
+                }
+
+                CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: {error}"));
+
+                // Until the file is fixed no save is made, so the user is told (on the window thread, like a reload)
+                this._dispatcher.BeginInvoke(new Action(() => this.RejectReload(timer, filename, error)));
                 return;
             }
 
@@ -757,15 +830,37 @@ namespace EveOPreview.Configuration.Implementation
             this.ConfigurationReloaded?.Invoke();
         }
 
+        // On the window thread: tells of an edit that can't be read, if the file is still the active profile's
+        private void RejectReload(Timer timer, string filename, string error)
+        {
+            if (timer != _debounceTimer
+                || !string.Equals(filename, this.GetProfilePath(this._activeProfileName), StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            this.ConfigurationReloadRejected?.Invoke(error);
+        }
+
+        // Whether the JSON is a profile a load applies: it is read as the load reads it, so an empty, blank or "null" file
+        // (which Json.NET deserializes to null, without an error) isn't one
         private static bool IsValidConfig(string rawData)
+        {
+            return TryParseProfile(rawData, out _);
+        }
+
+        // As IsValidConfig, with Json.NET's message when it isn't (it names the line and position)
+        private static bool TryParseProfile(string rawData, out string error)
         {
             try
             {
-                JsonConvert.DeserializeObject<ThumbnailConfiguration>(rawData);
+                ParseProfile(rawData);
+                error = null;
                 return true;
             }
-            catch (JsonException)
+            catch (Exception ex)
             {
+                error = ex.Message;
                 return false;
             }
         }

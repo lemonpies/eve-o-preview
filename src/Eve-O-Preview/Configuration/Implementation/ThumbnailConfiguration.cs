@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 using EveOPreview.NamedPipe.Messages;
 using Newtonsoft.Json;
@@ -18,6 +19,8 @@ namespace EveOPreview.Configuration.Implementation
         // The snap grid's cell, in pixels: the default, and what a value below 1 read from a file becomes
         private const int DefaultSnapToGridSizeX = 100;
         private const int DefaultSnapToGridSizeY = 50;
+        // What the settings window's cell boxes take at most: a larger value read from a file would make the window throw
+        private const int MaximumSnapToGridSize = 999999;
         #endregion
 
         public ThumbnailConfiguration()
@@ -717,6 +720,7 @@ namespace EveOPreview.Configuration.Implementation
         public void ApplyRestrictions()
         {
             this.MigrateCycleGroupsIfNeeded();
+            this.ReplaceNullCollections();
 #if LINUX
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 10, 1000);
 #else
@@ -728,7 +732,7 @@ namespace EveOPreview.Configuration.Implementation
             this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
-            this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
+            this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
             this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, 2, 10);
 			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, 0, 10);
 			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, 0, 10);
@@ -743,6 +747,23 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
 			}
+			this.ThumbnailSnapToGridSizeX = Math.Min(this.ThumbnailSnapToGridSizeX, ThumbnailConfiguration.MaximumSnapToGridSize);
+			this.ThumbnailSnapToGridSizeY = Math.Min(this.ThumbnailSnapToGridSizeY, ThumbnailConfiguration.MaximumSnapToGridSize);
+
+			// A number an enum doesn't define (a hand-edited profile) would make the settings window throw when it shows it
+			this.CaptionOnClientsStyle = ThumbnailConfiguration.DefinedOr(this.CaptionOnClientsStyle, CaptionBarStyle.DoNothing);
+			if (!Enum.IsDefined(typeof(AnimationStyle), this.WindowsAnimationStyle))
+			{
+				// Not a style the user picked: the profile behaves as an untouched one (the constructor's style, not chosen)
+				this.WindowsAnimationStyle = AnimationStyle.NoAnimationGlobal;
+				this.WindowsAnimationStyleChosen = false;
+			}
+			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.DefinedOr(this.ActiveClientHighlightDashStyle, OutlineStyle.DashDotDot);
+			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ZoomAnchor.NW);
+			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ZoomAnchor.NW);
+			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ZoomAnchor.NE);
+			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ZoomAnchor.NW);
+			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ZoomAnchor.E);
 
 			if (this.AlertColors == null || this.AlertColors.Length != 10)
 			{
@@ -803,6 +824,33 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			// Prefer FlatLayout keys as the source of known clients
 			return this.FlatLayout?.Keys?.ToList() ?? new List<string>();
+		}
+
+		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:
+		// null loads without an error, then fails at every use. Properties that are null by default (AlertColors, which
+		// ApplyRestrictions builds) stay null here
+		private void ReplaceNullCollections()
+		{
+			ThumbnailConfiguration defaults = null;
+			foreach (PropertyInfo property in typeof(ThumbnailConfiguration).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+			{
+				if (property.GetIndexParameters().Length > 0 || property.GetMethod == null || property.GetSetMethod(true) == null
+					|| property.PropertyType == typeof(string) || property.PropertyType.IsValueType
+					|| !typeof(System.Collections.IEnumerable).IsAssignableFrom(property.PropertyType)
+					|| property.GetCustomAttribute<JsonIgnoreAttribute>() != null
+					|| property.GetValue(this) != null)
+				{
+					continue;
+				}
+
+				defaults ??= new ThumbnailConfiguration();
+				property.SetValue(this, property.GetValue(defaults));
+			}
+		}
+
+		private static T DefinedOr<T>(T value, T fallback) where T : struct, Enum
+		{
+			return Enum.IsDefined(typeof(T), value) ? value : fallback;
 		}
 
 		private static int ApplyRestrictions(int value, int minimum, int maximum)

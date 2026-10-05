@@ -34,7 +34,7 @@ namespace EveOPreview.Presenters
 		private static string OtherProgramsText(string name, string english, params object[] args)
 		{
 			string text = LocalizationExtensions.GetString("MainForm.ContentTabControl.OtherProgramsTabPage." + name, english);
-			return (args.Length > 0) ? string.Format(text, args) : text;
+			return (args.Length > 0) ? LocalizationExtensions.Format(text, english, args) : text;
 		}
 
 		// How the settings window shows the names other programs' windows can have (see WindowIdentity.Labels)
