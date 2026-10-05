@@ -1170,6 +1170,14 @@ private async void UpdateThumbnailsList()
                 // The same window: known as an EVE client and still one, or known as another program's window of this very
                 // process
                 bool sameWindow = knownAsOther ? (!process.IsEveClient && (other.ProcessId == process.Id)) : process.IsEveClient;
+                if (sameWindow && !knownAsOther && (process.Id != 0)
+                    && this._thumbnailViews.TryGetValue(process.Handle, out IThumbnailView known) && (known.ProcessId != 0) && (known.ProcessId != process.Id))
+                {
+                    // Windows gave the handle of a client that closed to a client of another process within one refresh (the
+                    // title may be the same, e.g. two login screens): a new window, that keeps nothing of the old one
+                    sameWindow = false;
+                }
+
                 if (knownAsOther && sameWindow)
                 {
                     other.Title = process.Title;
