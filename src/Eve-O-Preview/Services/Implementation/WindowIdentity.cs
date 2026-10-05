@@ -383,6 +383,12 @@ namespace EveOPreview.Services
 			return changed;
 		}
 
+		// The record taken could not be written: it is still to be written
+		public void KeepRecordChanged()
+		{
+			this._recordChanged = true;
+		}
+
 		// What the restart record holds: one entry per window that has a character, in the order they were seen
 		public List<ClientRecordEntry> Record()
 		{

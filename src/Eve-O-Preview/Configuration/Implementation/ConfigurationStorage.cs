@@ -785,15 +785,18 @@ namespace EveOPreview.Configuration.Implementation
         }
 
         // Written when a window's character changes or a window with one closes (never for a log-off), and not at all while
-        // nothing is kept. It is a convenience: a record that can't be written is left out
-        public void SaveClientRecord(IReadOnlyList<ClientRecordEntry> record)
+        // nothing is kept. It is a convenience: a record that can't be written is left out, and false says so, so the
+        // caller tries again at a later refresh
+        public bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record)
         {
             try
             {
                 ClientRecord.Save(this.GetClientRecordPath(), record);
+                return true;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
+                return false;
             }
         }
         #endregion

@@ -34,6 +34,7 @@ namespace EveOPreview.Configuration
 
         // --- The restart record: the character each EVE client window had, for the next start of EVE-O (see ClientRecord) ---
         IReadOnlyList<ClientRecordEntry> LoadClientRecord();
-        void SaveClientRecord(IReadOnlyList<ClientRecordEntry> record);
+        // false: not written (the caller tries again later)
+        bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record);
     }
 }

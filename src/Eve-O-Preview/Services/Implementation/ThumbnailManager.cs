@@ -1271,9 +1271,10 @@ private async void UpdateThumbnailsList()
             }
 
             // A window's character changed, or a window that had one closed: the restart record is written (not for a log-off)
-            if (this._identity.TakeRecordChanged())
+            if (this._identity.TakeRecordChanged() && !this._configurationStorage.SaveClientRecord(this._identity.Record()))
             {
-                this._configurationStorage.SaveClientRecord(this._identity.Record());
+                // Not written (a locked or read-only folder): it is still to be written, at the next refresh
+                this._identity.KeepRecordChanged();
             }
 
             await this.PublishRowChanges(listedBefore, viewsAdded, viewsRemoved);
