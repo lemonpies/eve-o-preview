@@ -478,9 +478,10 @@ namespace EveOPreview.Services
 				return;
 			}
 #endif
+			var budget = new MinimizeBudget();
 			foreach (IntPtr handle in prewarmed)
 			{
-				this.MinimizeWaiting(handle, false, "minimize_all");
+				this.MinimizeWaiting(handle, false, "minimize_all", budget);
 			}
 			foreach (var x in _thumbnailViews.Reverse())
 			{
@@ -494,7 +495,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this.MinimizeWaiting(x.Value.Id, false, "minimize_all");
+				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget);
 			}
 			this.PrewarmAfterMinimizeAll();
 		}
@@ -1107,19 +1108,37 @@ namespace EveOPreview.Services
         // waited for WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
         // NoAnimationGlobal, Windows' animation setting) for as long as it doesn't respond. false: not carried out by then;
         // the client may carry it out once it reads its queue: logged (via: ctrl_click, switch, minimize_all), and a switch
-        // back to it queues a restore behind it (see LateMinimizes)
-        private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via)
+        // back to it queues a restore behind it (see LateMinimizes). The clients of one Minimize all share a budget
+        // (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the posted minimize
+        // (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients hold EVE-O up for
+        // about 1 s, not 4
+        private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null)
         {
             DateTime start = this._clock.UtcNow;
-            if (this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation))
+            bool posted = (budget != null) && budget.IsSpent;
+            if (posted)
             {
-                return true;
+                this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
+            }
+            else
+            {
+                bool carriedOut = (budget == null)
+                    ? this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation)
+                    : this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation, (uint)budget.RemainingMs);
+                if (budget != null)
+                {
+                    budget.Spend((int)(this._clock.UtcNow - start).TotalMilliseconds);
+                }
+                if (carriedOut)
+                {
+                    return true;
+                }
             }
 
             DateTime now = this._clock.UtcNow;
             this._lateMinimizes.Sent(handle, now);
             this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
-                "via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds);
+                "via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (posted ? " budget=1" : ""));
             return false;
         }
 
@@ -3296,9 +3315,10 @@ private async void UpdateThumbnailsList()
         private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome)
         {
             List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
+            var budget = new MinimizeBudget();
             foreach (IntPtr handle in prewarmed.Where(h => !toCome.Contains(h)))
             {
-                this.MinimizeWaiting(handle, false, "minimize_all");
+                this.MinimizeWaiting(handle, false, "minimize_all", budget);
             }
             this.PrewarmAfterMinimizeAll();
 
@@ -3353,7 +3373,7 @@ private async void UpdateThumbnailsList()
                 {
                     continue;
                 }
-                this.MinimizeWaiting(x.Value.Id, false, "minimize_all");
+                this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget);
             }
         }
 
