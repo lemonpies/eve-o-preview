@@ -969,13 +969,13 @@ namespace EveOPreview.Presenters
         // The profile hotkeys' texts, in the window's language when EVE-O-Preview.locale has them
         private static string ProfileHotkeyText(string name, string english, params object[] args)
         {
-            return string.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), args);
+            return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), english, args);
         }
 
         // The Profiles tab's messages, the same way (the tab's own texts are in MainForm.TabText)
         private static string ProfilesTabText(string name, string english, params object[] args)
         {
-            return string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage." + name, english), args);
+            return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage." + name, english), english, args);
         }
 
         // Registers every hotkey anew, whenever the active profile's own keys may have changed (an edit in the Hotkeys tab,

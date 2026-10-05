@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls.Primitives;
@@ -23,28 +24,43 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			// Initialize localizations first
 
-			InitializeLocalizations();
+			// Next to the exe, not in the current directory: a shortcut's "Start in" folder can be anywhere
+			_localizations = ReadLocalizations(System.IO.Path.Combine(AppContext.BaseDirectory, LOCALIZATION_FILENAME));
 			_currentLanguage = "en-US";
 		}
 
-		private static void InitializeLocalizations()
+		// The translations file's languages. A file that is missing, or can't be read (a JSON error), gives none, and a
+		// language the file holds as null is left out: the window then shows the English of the code, instead of EVE-O
+		// failing to start (this runs in the static constructor)
+		internal static Dictionary<string, Dictionary<string, string>> ReadLocalizations(string path)
 		{
-			_localizations = new Dictionary<string, Dictionary<string, string>>();
-
-			// Next to the exe, not in the current directory: a shortcut's "Start in" folder can be anywhere
-			string path = System.IO.Path.Combine(AppContext.BaseDirectory, LOCALIZATION_FILENAME);
-			if (!File.Exists(path))
+			Dictionary<string, Dictionary<string, string>> localizations = new Dictionary<string, Dictionary<string, string>>();
+			try
 			{
-				return;
+				if (!File.Exists(path))
+				{
+					return localizations;
+				}
+
+				string rawData = File.ReadAllText(path);
+				JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings()
+				{
+					ObjectCreationHandling = ObjectCreationHandling.Replace
+				};
+
+				JsonConvert.PopulateObject(rawData, localizations, jsonSerializerSettings);
+			}
+			catch (Exception)
+			{
+				localizations.Clear();
 			}
 
-			string rawData = File.ReadAllText(path);
-			JsonSerializerSettings jsonSerializerSettings = new JsonSerializerSettings()
+			foreach (string language in localizations.Where(entry => entry.Value == null).Select(entry => entry.Key).ToList())
 			{
-				ObjectCreationHandling = ObjectCreationHandling.Replace
-			};
+				localizations.Remove(language);
+			}
 
-			JsonConvert.PopulateObject(rawData, _localizations, jsonSerializerSettings);
+			return localizations;
 		}
 
 		public static void ApplyLocalization(this Form form)
@@ -226,11 +242,9 @@ namespace EveOPreview.Configuration.Implementation
 				return;
 			}
 
-			if (_localizations != null && _localizations.ContainsKey(languageCode))
-			{
-				_currentLanguage = languageCode;
-				//Thread.CurrentThread.CurrentUICulture = new CultureInfo(languageCode);
-			}
+			// A code the file has no language for is English, not the language that was set before
+			_currentLanguage = (_localizations != null && _localizations.ContainsKey(languageCode)) ? languageCode : "en-US";
+			//Thread.CurrentThread.CurrentUICulture = new CultureInfo(languageCode);
 		}
 
 		public static string GetString(string key, string current)
@@ -238,20 +252,28 @@ namespace EveOPreview.Configuration.Implementation
 
 			System.Diagnostics.Debug.WriteLine($"\"{key}\": \"{current}\"");
 
-			// Try to get string in current language
-			if (_localizations.ContainsKey(_currentLanguage) && _localizations[_currentLanguage].ContainsKey(key))
-			{
-				return _localizations[_currentLanguage][key];
-			}
+			// The current language, then English, then the text the code has
+			return Lookup(_localizations, _currentLanguage, key) ?? Lookup(_localizations, "en-US", key) ?? current;
+		}
 
-			// Fall back to English
-			if (_localizations.ContainsKey("en-US") && _localizations["en-US"].ContainsKey(key))
-			{
-				return _localizations["en-US"][key];
-			}
+		// A language's text, or null when the language or the text is missing (or null in the file)
+		internal static string Lookup(Dictionary<string, Dictionary<string, string>> localizations, string language, string key)
+		{
+			return (localizations.TryGetValue(language, out Dictionary<string, string> texts) && texts != null && texts.TryGetValue(key, out string text)) ? text : null;
+		}
 
-			// Key not found
-			return current;
+		// string.Format on a text of the translations file. A stray "{" or a placeholder without an argument in a
+		// translation throws a FormatException: the English of the code is formatted instead
+		public static string Format(string text, string english, params object[] args)
+		{
+			try
+			{
+				return string.Format(text, args);
+			}
+			catch (FormatException)
+			{
+				return string.Format(english, args);
+			}
 		}
 
 
