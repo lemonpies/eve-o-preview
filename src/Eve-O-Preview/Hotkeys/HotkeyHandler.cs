@@ -52,6 +52,19 @@ namespace EveOPreview.UI.Hotkeys
 		// The mode this hotkey turns on and off; that mode doesn't hold it back (see Hold)
 		public HotkeyDisableMode Toggles { get; set; }
 
+		// A middle or side mouse button or the wheel, alone or with modifiers: registered with MouseHotkeyHook instead of
+		// RegisterHotKey
+		private bool IsMouse
+		{
+			get { return HotkeyText.IsMouseHotkey(this.KeyCode & Keys.KeyCode); }
+		}
+
+		// For MouseHotkeyHook: registered and not held back
+		public bool IsActiveMouseBinding
+		{
+			get { return this.IsRegistered && !this._isHeld; }
+		}
+
 		public event HandledEventHandler Pressed;
 
 		// Called when a hotkey is pressed, before its action: brings the hold up to date (see HotkeyHold)
@@ -59,7 +72,8 @@ namespace EveOPreview.UI.Hotkeys
 
 		// Holds the registered hotkeys back while any of these modes is in force, except each mode's own toggle hotkey,
 		// or lets them go again. A hotkey held back is unregistered with Windows, so its key reaches the window in front
-		// untouched; a hotkey registered meanwhile waits too
+		// untouched; a hotkey registered meanwhile waits too. A mouse hotkey stays with MouseHotkeyHook, which lets its
+		// button through while it is held back
 		public static void Hold(HotkeyDisableMode held)
 		{
 			HotkeyHandler._held = held;
@@ -68,6 +82,8 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				handler.ApplyHold();
 			}
+
+			MouseHotkeyHook.Refresh();
 		}
 
 		private bool IsHeldBack()
@@ -82,7 +98,12 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
-			if (this._isHeld)
+			if (this.IsMouse)
+			{
+				// Stays with the hook, which lets its button through while it is held back (see Hold, which passes it on)
+				this._isHeld = !this._isHeld;
+			}
+			else if (this._isHeld)
 			{
 				// Taken by another application meanwhile: stays held back and is tried again at the next change
 				this._isHeld = !this.RegisterWithWindows();
@@ -120,6 +141,13 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
+			// Left and right, and the wheel up or down without a modifier, can't be hotkeys; they are refused when the
+			// profile is read already (see ThumbnailConfiguration)
+			if (HotkeyText.RefusalReason(this.KeyCode) != null)
+			{
+				return false;
+			}
+
 			foreach (HotkeyHandler handler in HotkeyHandler._registered)
 			{
 				const Keys mask = Keys.KeyCode | Keys.Alt | Keys.Control | Keys.Shift;
@@ -127,6 +155,21 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					return false;
 				}
+			}
+
+			if (this.IsMouse)
+			{
+				// Like RegisterHotKey, a button with these modifiers can be registered once
+				if (MouseHotkeyHook.IsTaken(this.KeyCode))
+				{
+					return false;
+				}
+
+				this._isHeld = this.IsHeldBack();
+				HotkeyHandler._registered.Add(this);
+				this.IsRegistered = true;
+				MouseHotkeyHook.Add(this);
+				return true;
 			}
 
 			// While hotkeys are held back, it's registered with Windows once they are let go
@@ -178,6 +221,13 @@ namespace EveOPreview.UI.Hotkeys
 			this.IsRegistered = false;
 
 			HotkeyHandler._registered.Remove(this);
+
+			if (this.IsMouse)
+			{
+				MouseHotkeyHook.Remove(this);
+				return;
+			}
+
 			Application.RemoveMessageFilter(this);
 
 			// Clean up after ourselves
@@ -214,6 +264,15 @@ namespace EveOPreview.UI.Hotkeys
 			return ((uint)((lParam >> 16) & 0xFFFF) == key) && ((uint)(lParam & 0xFFFF) == modifiers);
 		}
 		#endregion
+
+		// MouseHotkeyHook swallowed this handler's button; posted to the UI thread
+		public void OnMouseButtonPressed()
+		{
+			if (this.IsRegistered)
+			{
+				this.OnPressed();
+			}
+		}
 
 		private bool OnPressed()
 		{
