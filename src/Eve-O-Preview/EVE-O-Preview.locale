@@ -167,6 +167,7 @@
     "MainForm.ProfileHotkey.SwitchFailed": "Could not switch to profile \"{0}\".",
     "MainForm.ProfileHotkey.ProfileCorrupted": "Could not load profile \"{0}\". Moved to .bad and started with defaults.",
     "MainForm.ProfileHotkey.ProfileUnreadable": "Profile \"{0}\" couldn't be read; using defaults until restart.",
+    "MainForm.ProfileHotkey.ReloadRejected": "Profile \"{0}\" was edited but can't be read ({1}). The edit isn't applied, and nothing is saved until it is fixed.",
     "MainForm.ProfileHotkey.TakenItem": "{0} (switches to \"{1}\")",
     "MainForm.ProfileHotkey.TakenByProfile": "Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work.",
     "MainForm.DialogOkButton": "OK",

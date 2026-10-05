@@ -59,6 +59,7 @@ namespace EveOPreview.Presenters
             // The presenter is created on the UI thread, as the storage is: the storage raises its reload there too
             this._dispatcher = Dispatcher.CurrentDispatcher;
             this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
+            this._configurationStorage.ConfigurationReloadRejected += this.OnConfigurationReloadRejected;
 
             this.View.FormActivated = this.Activate;
             this.View.FormMinimized = this.Minimize;
@@ -187,6 +188,14 @@ namespace EveOPreview.Presenters
                 this._configuration.MainWindowLocation = this.View.CurrentWindowLocation;
                 this._configuration.MainWindowMinimized = this.View.IsCurrentlyMinimized;
                 this._configurationStorage.Save();
+
+                // The last save: a file another program holds for a moment (a virus scanner) gets a few more tries
+                for (int attempt = 0; attempt < 4 && this._configurationStorage.IsDirty()
+                    && !this._configurationStorage.HasUnappliedEdit() && !this._configurationStorage.ActiveProfileUnreadableAtStart; attempt++)
+                {
+                    Thread.Sleep(150);
+                    this._configurationStorage.Save();
+                }
 
                 request.Allow = true;
                 return;
@@ -1179,6 +1188,13 @@ namespace EveOPreview.Presenters
             {
                 this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
             }
+        }
+
+        // An edit of the profile file that can't be read: until it is fixed no save is made, so the user is told (the
+        // storage raises this on the window thread)
+        private void OnConfigurationReloadRejected(string error)
+        {
+            this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ReloadRejected", "Profile \"{0}\" was edited but can't be read ({1}). The edit isn't applied, and nothing is saved until it is fixed.", this._configurationStorage.ActiveProfileName, error));
         }
 
         // The file watcher reloaded the active profile after an edit outside EVE-O. Without a push the window would keep
