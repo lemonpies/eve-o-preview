@@ -1,5 +1,6 @@
 ﻿using EveOPreview.Configuration;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace EveOPreview.Services
@@ -47,6 +48,8 @@ namespace EveOPreview.Services
 		bool IsOnMonitorOf(IntPtr handle, Rectangle place);
 		Rectangle GetNearestWorkArea(Rectangle rect);
 		(Rectangle MonitorBounds, Rectangle WorkArea) GetNearestMonitor(Rectangle rect);
+		// The bounds of every monitor that is on now
+		IReadOnlyList<Rectangle> GetAllMonitorBounds();
 		// The window is the active window of its own thread (GetGUIThreadInfo), foreground or not
 		bool IsActiveInOwnThread(IntPtr handle);
 		IDwmThumbnail GetLiveThumbnail(IntPtr destination, IntPtr source);
