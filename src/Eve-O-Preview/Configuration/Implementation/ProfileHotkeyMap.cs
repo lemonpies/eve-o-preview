@@ -77,7 +77,7 @@ namespace EveOPreview.Configuration.Implementation
 
 				json = File.ReadAllText(path);
 			}
-			catch (IOException)
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
 				return false;
 			}
