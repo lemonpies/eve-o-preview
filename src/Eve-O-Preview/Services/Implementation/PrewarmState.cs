@@ -451,7 +451,9 @@ namespace EveOPreview.Services
 	// it). The message stays queued, and the client carries it out when it next reads its queue: a switch back to it before
 	// then would find it up, post no restore, and have it minimized while in front. So a switch to a client with one of
 	// these still pending queues a restore behind it, as for a minimize of the prewarm (see
-	// ThumbnailManager.SwitchActiveClient). Forgotten once the client is seen minimized, is gone, or after PENDING_MS
+	// ThumbnailManager.SwitchActiveClient). Forgotten once the client is seen minimized, is gone, or after PENDING_MS.
+	// The same record serves the minimizes EVE-O posted without waiting (the lazy minimize's): a busy client carries one out
+	// late as well (ThumbnailManager._postedMinimizes)
 	sealed class LateMinimizes
 	{
 		public const int PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
