@@ -1006,7 +1006,7 @@ namespace EveOPreview.Presenters
                     continue;
                 }
 
-                HotkeyHandler handler = new HotkeyHandler(default(IntPtr), hotkey);
+                HotkeyHandler handler = new HotkeyHandler(default(IntPtr), hotkey) { Name = "profile " + profileName };
                 handler.Pressed += (sender, e) =>
                 {
                     this.OnProfileHotkeyPressed(profileName);
