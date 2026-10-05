@@ -20,6 +20,8 @@ namespace EveOPreview.Services.Implementation
 
 		#region Private fields
 		private readonly IDictionary<IntPtr, string> _processCache;
+		// The process each cached window belonged to when it was last reported
+		private readonly IDictionary<IntPtr, int> _processIds = new Dictionary<IntPtr, int>(512);
 		private IProcessInfo _currentProcessInfo;
 		private readonly IThumbnailConfiguration _configuration;
 		#endregion
@@ -160,12 +162,14 @@ namespace EveOPreview.Services.Implementation
 				string title = this._processCache[index];
 				removedProcesses.Add(new ProcessInfo(index, title, 0));
 				this._processCache.Remove(index);
+				this._processIds.Remove(index);
 			}
 		}
 
 		public void Forget(IntPtr handle)
 		{
 			this._processCache.Remove(handle);
+			this._processIds.Remove(handle);
 		}
 
 		// A window seen this round: new, retitled, or known as it was
@@ -178,15 +182,25 @@ namespace EveOPreview.Services.Implementation
 			{
 				// This is a new process in the list
 				this._processCache.Add(handle, title);
+				this._processIds[handle] = processId;
 				addedProcesses.Add(new ProcessInfo(handle, title, processId, isEve, processName));
 			}
 			else
 			{
-				// This is an already known process
-				if (cachedTitle != title)
+				// This is an already known process. Reported as updated when its title changed, or when Windows gave the
+				// handle to a window of another process (a closed window's handle, recycled within one refresh) that
+				// happens to carry the same title: the consumer takes that as a new window
+				this._processIds.TryGetValue(handle, out int cachedProcessId);
+				bool otherProcess = (processId != 0) && (cachedProcessId != 0) && (cachedProcessId != processId);
+				if ((cachedTitle != title) || otherProcess)
 				{
 					this._processCache[handle] = title;
 					updatedProcesses.Add(new ProcessInfo(handle, title, processId, isEve, processName));
+				}
+
+				if (processId != 0)
+				{
+					this._processIds[handle] = processId;
 				}
 
 				knownProcesses.Remove(handle);

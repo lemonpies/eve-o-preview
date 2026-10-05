@@ -116,6 +116,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
 			this.ExcludeLoginScreensTogether = false;
+			this.KeepCharacterAfterLogOff = true;
 			this.PriorityClients = new List<string>();
 
             this.ExecutablesToPreview = new List<string> { "exefile" };
@@ -238,6 +239,13 @@ namespace EveOPreview.Configuration.Implementation
 
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
+
+		// A client that logs off to character selection keeps its character (its place in cycle groups, own hotkey,
+		// priority, affinity, preview place and colours, alias) until another character logs in on it or it closes, and its
+		// preview reads "EVE (Name)" (client-identity design, question 2; see WindowIdentity.ResolveEve). On by default;
+		// only written to the profile when off. General tab
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool KeepCharacterAfterLogOff { get; set; }
 
         [JsonProperty("CycleGroup1ForwardHotkeys")]
         public List<string> CycleGroup1ForwardHotkeys { get; set; }

@@ -22,6 +22,8 @@ namespace EveOPreview.Configuration
 		Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 		Dictionary<string, bool> CycleGroupExclusions { get; set; }
 		bool ExcludeLoginScreensTogether { get; set; }
+		// A client that logs off to character selection keeps its character until it closes (see WindowIdentity.ResolveEve)
+		bool KeepCharacterAfterLogOff { get; set; }
 
         bool MinimizeToTray { get; set; }
         bool DarkMode { get; set; }

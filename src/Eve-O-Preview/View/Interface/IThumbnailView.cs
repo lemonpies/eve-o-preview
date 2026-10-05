@@ -19,6 +19,9 @@ namespace EveOPreview.View
 		string WindowTitle { get; set; }
 		// The label shows WindowTitle instead of Title (a program's windows without an entry, which share its name)
 		bool LabelsWindowTitle { get; set; }
+		// An EVE client that shows the login screen now but goes by the character it had: the label reads "EVE (Name)"
+		// (see WindowIdentity.LoggedOffLabel)
+		bool IsLoggedOff { get; set; }
 		string ClientName { get; set; }
 		bool IsActive { get; set; }
 		Point ThumbnailLocation { get; set; }

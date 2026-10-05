@@ -69,6 +69,7 @@ namespace EveOPreview.View
 			AnimationStyleCombo = new ComboBox();
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
+			KeepCharacterAfterLogOffCheckBox = new CheckBox();
 			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
 			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
@@ -276,6 +277,7 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(AnimationStyleCombo);
 			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
+			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
@@ -373,6 +375,20 @@ namespace EveOPreview.View
 			MinimizeInactiveClientsCheckBox.Text = "Minimize inactive EVE clients";
 			MinimizeInactiveClientsCheckBox.UseVisualStyleBackColor = true;
 			MinimizeInactiveClientsCheckBox.CheckedChanged += OptionChanged_Handler;
+			// 
+			// KeepCharacterAfterLogOffCheckBox
+			// 
+			KeepCharacterAfterLogOffCheckBox.AutoSize = false;
+			KeepCharacterAfterLogOffCheckBox.Checked = true;
+			KeepCharacterAfterLogOffCheckBox.CheckState = CheckState.Checked;
+			KeepCharacterAfterLogOffCheckBox.Location = new Point(300, 8);
+			KeepCharacterAfterLogOffCheckBox.Margin = new Padding(4);
+			KeepCharacterAfterLogOffCheckBox.Name = "KeepCharacterAfterLogOffCheckBox";
+			KeepCharacterAfterLogOffCheckBox.Size = new Size(195, 56);
+			KeepCharacterAfterLogOffCheckBox.TabIndex = 33;
+			KeepCharacterAfterLogOffCheckBox.Text = "Clients keep their character after logging off (until the client closes)";
+			KeepCharacterAfterLogOffCheckBox.UseVisualStyleBackColor = true;
+			KeepCharacterAfterLogOffCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// UnminimizeNextInCycleCheckBox
 			// 
@@ -1696,6 +1712,7 @@ namespace EveOPreview.View
 		private Label VersionLabel;
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
+		private CheckBox KeepCharacterAfterLogOffCheckBox;
 		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
 		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;
