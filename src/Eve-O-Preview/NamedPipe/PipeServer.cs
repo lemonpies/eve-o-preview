@@ -3,6 +3,7 @@ using EveOPreview.UI.Hotkeys;
 using System;
 using System.IO;
 using System.IO.Pipes;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +12,12 @@ public sealed class PipeServer : IDisposable
 {
 	private const string DefaultPipeName = "EVE-O-Preview-Pipe";
 
-	private readonly string _pipeName;
+	// A request line is a small JSON envelope; a longer line ends the connection
+	private const int MaxLineLength = 1024 * 1024;
+
+	// How long the listener waits after an error before it listens again
+	private const int RetryDelayMs = 1000;
+
 	private readonly CancellationTokenSource _cts = new();
 	private Task? _serverTask;
 
@@ -21,8 +27,16 @@ public sealed class PipeServer : IDisposable
 
 	internal PipeServer(string pipeName)
 	{
-		_pipeName = pipeName;
+		CreatePipe = () => new NamedPipeServerStream(
+			pipeName,
+			PipeDirection.InOut,
+			NamedPipeServerStream.MaxAllowedServerInstances,
+			PipeTransmissionMode.Byte,
+			PipeOptions.Asynchronous);
 	}
+
+	// Creates the next listening pipe instance; the tests replace it to make one fail
+	internal Func<NamedPipeServerStream> CreatePipe { get; set; }
 
 	public event EventHandler<PipeEnvelope>? MessageReceived;
 
@@ -33,27 +47,54 @@ public sealed class PipeServer : IDisposable
 
 	private async Task RunAsync(CancellationToken token)
 	{
+		bool failed = false;
+
 		while (!token.IsCancellationRequested)
 		{
-			var pipe = new NamedPipeServerStream(
-				_pipeName,
-				PipeDirection.InOut,
-				NamedPipeServerStream.MaxAllowedServerInstances,
-				PipeTransmissionMode.Byte,
-				PipeOptions.Asynchronous);
+			NamedPipeServerStream pipe = null;
 
 			try
 			{
+				pipe = CreatePipe();
+
 				await pipe.WaitForConnectionAsync(token);
 
+				var connected = pipe;
+				pipe = null;
+				failed = false;
+
 				_ = Task.Run(
-					() => HandleClientAsync(pipe, token),
+					() => HandleClientAsync(connected, token),
 					token);
 			}
 			catch (OperationCanceledException)
 			{
-				pipe.Dispose();
+				pipe?.Dispose();
 				break;
+			}
+			catch (Exception ex)
+			{
+				// A client that connects and drops, or no pipe instance to be had: listen again, so alerts are not lost for the rest of the session.
+				// The first error listens again at once; a repeated one waits first, and only the first of a run is logged.
+				pipe?.Dispose();
+
+				bool repeated = failed;
+				failed = true;
+
+				if (!repeated)
+				{
+					LogError($"listener error: {ex.Message}");
+					continue;
+				}
+
+				try
+				{
+					await Task.Delay(RetryDelayMs, token);
+				}
+				catch (OperationCanceledException)
+				{
+					break;
+				}
 			}
 		}
 	}
@@ -73,7 +114,17 @@ public sealed class PipeServer : IDisposable
 			while (!token.IsCancellationRequested &&
 				   pipe.IsConnected)
 			{
-				var line = await reader.ReadLineAsync();
+				string line;
+
+				try
+				{
+					line = await ReadLineAsync(reader, token);
+				}
+				catch (InvalidDataException)
+				{
+					LogError($"line longer than {MaxLineLength} characters, connection closed");
+					break;
+				}
 
 				if (line == null)
 					break;
@@ -133,6 +184,34 @@ public sealed class PipeServer : IDisposable
 		await writer.WriteLineAsync(
 			JsonSerializer.Serialize(
 				new PipeResponseEnvelope(requestId, false, "Invalid message")));
+	}
+
+	// ReadLineAsync with a cap on the line (a line ends at \n, with a \r before it dropped)
+	private static async Task<string> ReadLineAsync(
+		StreamReader reader,
+		CancellationToken token)
+	{
+		var line = new StringBuilder();
+		var next = new char[1];
+
+		while (true)
+		{
+			if (await reader.ReadAsync(next.AsMemory(), token) == 0)
+				return line.Length == 0 ? null : line.ToString();
+
+			if (next[0] == '\n')
+			{
+				if (line.Length > 0 && line[line.Length - 1] == '\r')
+					line.Length--;
+
+				return line.ToString();
+			}
+
+			if (line.Length >= MaxLineLength)
+				throw new InvalidDataException();
+
+			line.Append(next[0]);
+		}
 	}
 
 	private static void LogError(string message)
