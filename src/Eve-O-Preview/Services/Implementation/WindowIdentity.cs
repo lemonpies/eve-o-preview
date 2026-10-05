@@ -319,8 +319,11 @@ namespace EveOPreview.Services
 				&& !this._eve.Any(pair => (pair.Key != handle) && (pair.Value.Character == entry.Character)))
 			{
 				window.Character = entry.Character;
-				this._recordChanged = true;
 			}
+
+			// Used or not (a live title, another process, a character held elsewhere), the entry is used up: the file is
+			// written again without it, so a stale entry is not kept for a later start
+			this._recordChanged = true;
 		}
 
 		// The restart record read at EVE-O's start (R8), offered to the windows found in the pass that follows
