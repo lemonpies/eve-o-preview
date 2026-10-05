@@ -1277,6 +1277,7 @@ private async void UpdateThumbnailsList()
             }
 
             this._keepCharacters = keep;
+            this.InvalidatePredictionsCache();
             if (!keep)
             {
                 this._identity.ForgetAllEve();
@@ -1324,8 +1325,16 @@ private async void UpdateThumbnailsList()
         // changes nothing but the window's title
         private void ApplyEveName(IThumbnailView view, WindowName name, string liveTitle, List<string> viewsAdded, List<string> viewsRemoved)
         {
+            // A log-off changes which windows the "EVE" entry stands for (a window shows the login screen now), though the key
+            // stays: the cycle predictions are worked out again
+            bool loggedOff = (name.Kind == WindowNameKind.Remembered);
+            if ((view.WindowTitle != liveTitle) || (view.IsLoggedOff != loggedOff))
+            {
+                this.InvalidatePredictionsCache();
+            }
+
             view.WindowTitle = liveTitle;
-            view.IsLoggedOff = (name.Kind == WindowNameKind.Remembered);
+            view.IsLoggedOff = loggedOff;
             if (name.Key == view.Title)
             {
                 return;
