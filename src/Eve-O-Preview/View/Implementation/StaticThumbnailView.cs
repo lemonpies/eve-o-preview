@@ -43,6 +43,21 @@ namespace EveOPreview.View
 			}
 		}
 
+		public override void Close()
+		{
+			this.DropThumbnail();
+			base.Close();
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				this.DropThumbnail();
+			}
+			base.Dispose(disposing);
+		}
+
 		protected override void DropThumbnail()
 		{
 			var oldImage = this._thumbnail.Image;

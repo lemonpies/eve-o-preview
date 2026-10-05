@@ -2096,6 +2096,8 @@ private async void UpdateThumbnailsList()
                 entry.Value.SetFrames(this._configuration.ShowThumbnailFrames);
                 ApplyCaptionBar(entry.Value);
                 entry.Value.SetPreventPreviews();
+                // The aliases may have changed too (a profile switch, a reload of the profile file)
+                entry.Value.SetOverlayLabel();
             }
 
             this.GetActiveClient()?.SetHighlight(true);

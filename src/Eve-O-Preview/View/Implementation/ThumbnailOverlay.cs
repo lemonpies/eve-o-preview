@@ -29,10 +29,11 @@ namespace EveOPreview.View
 		private bool _showAlert = false;
 		private int _showAlertSeconds = 10;
 		private int _showAggressionSeconds = 60;
-		private int _showAggressionX;
-		private int _showAggressionY;
+		private ZoomAnchor _showAggressionAnchor = ZoomAnchor.NW;
+		private int _showAggressionBorderWidth = 1;
 		private bool _showCycleGroupIndicator = false;
-		private System.Drawing.Point _showCycleGroupIndicatorLocation = new System.Drawing.Point(0, 0);
+		private ZoomAnchor _showCycleGroupAnchor = ZoomAnchor.NE;
+		private int _showCycleGroupBorderWidth = 1;
 		private Color _showBorderColour = Color.White;
 		private Color _showAlertColour = Color.White;
 		private Color _showAggressionColour = Color.White;
@@ -106,49 +107,10 @@ namespace EveOPreview.View
 			this._showAggressionColour = alertColor;
 			this._showAggressionSeconds = alertSeconds;
 			this._showAggressionSize = size;
-			int margin = _showBorderWidth + 5;
-			int halfSize = size / 2;
-
-			switch (anchor)
-			{
-				case ZoomAnchor.NW:
-					this._showAggressionX = margin + halfSize;
-					this._showAggressionY = margin + halfSize;
-					break;
-				case ZoomAnchor.N:
-					this._showAggressionX = (this.Width / 2) ;
-					this._showAggressionY = margin + halfSize;
-					break;
-				case ZoomAnchor.NE:
-					this._showAggressionX = this.Width - halfSize - margin;
-					this._showAggressionY = margin + halfSize;
-					break;
-				case ZoomAnchor.W:
-					this._showAggressionX = margin + halfSize;
-					this._showAggressionY = (this.Height / 2) - halfSize;
-					break;
-				case ZoomAnchor.C:
-					this._showAggressionX = (this.Width / 2) - halfSize;
-					this._showAggressionY = (this.Height / 2) - halfSize;
-					break;
-				case ZoomAnchor.E:
-					this._showAggressionX = this.Width - halfSize - margin;
-					this._showAggressionY = (this.Height / 2) - halfSize;
-					break;
-
-				case ZoomAnchor.SW:
-					this._showAggressionX = margin + halfSize;
-					this._showAggressionY = this.Height - size - margin;
-					break;
-				case ZoomAnchor.S:
-					this._showAggressionX = (this.Width / 2) - halfSize;
-					this._showAggressionY = this.Height - size - margin;
-					break;
-				case ZoomAnchor.SE:
-					this._showAggressionX = this.Width - halfSize - margin;
-					this._showAggressionY = this.Height - size - margin;
-					break;
-			}
+			// Where the dot goes is worked out as it is painted (ShowAggression), from the overlay's size then; the border
+			// width is the one of now, as it always was
+			this._showAggressionAnchor = anchor;
+			this._showAggressionBorderWidth = this._showBorderWidth;
 		}
 
 		public void SetAlertClient(int jumps, int type, Color alertColor, int alertBorderWidth, int alertSeconds)
@@ -174,65 +136,10 @@ namespace EveOPreview.View
 		public void SetCycleGroupIndicator(bool displayCycleGroup, ZoomAnchor anchor)
 		{
 			_showCycleGroupIndicator = displayCycleGroup;
-
-			if (displayCycleGroup)
-			{
-				int margin = _showBorderWidth + 4;
-				int size = Math.Min(Math.Min(this.Height - margin, this.Width - margin),40);
-
-				int left = this.Width - size - margin;
-				int top = margin;
-
-				switch (anchor)
-				{
-					case ZoomAnchor.NW:
-						left = margin;
-						top = margin;
-						break;
-
-					case ZoomAnchor.N:
-						left = (this.Width / 2) - (size / 2);
-						top = margin;
-						break;
-
-					case ZoomAnchor.NE:
-						left = this.Width - size - margin;
-						top = margin;
-						break;
-
-					case ZoomAnchor.W:
-						left = margin;
-						top = (this.Height / 2) - (size / 2);
-						break;
-
-					case ZoomAnchor.C:
-						left = (this.Width / 2) - (size / 2);
-						top = (this.Height / 2) - (size / 2);
-						break;
-
-					case ZoomAnchor.E:
-						left = this.Width - size - margin;
-						top = (this.Height / 2) - (size / 2);
-						break;
-
-					case ZoomAnchor.SW:
-						left = margin;
-						top = this.Height - size - margin;
-						break;
-
-					case ZoomAnchor.S:
-						left = (this.Width / 2) - (size / 2);
-						top = this.Height - size - margin;
-						break;
-
-					case ZoomAnchor.SE:
-						left = this.Width - size - margin;
-						top = this.Height - size - margin;
-						break;
-				}
-
-				_showCycleGroupIndicatorLocation = new System.Drawing.Point(left, top);
-			}
+			// Where the X goes is worked out as it is painted (ShowCycleGroupIndicator), from the overlay's size then; the
+			// border width is the one of now, as it always was
+			this._showCycleGroupAnchor = anchor;
+			this._showCycleGroupBorderWidth = this._showBorderWidth;
 
 			Invalidate();
 		}
@@ -530,6 +437,7 @@ namespace EveOPreview.View
 			// alpha based on time left - SUPER nice idea - thank you LemonCreamPie
 
 			int halfFullSize = (int)Math.Round((double)(_showAggressionSize / 2), 0);
+			System.Drawing.Point dot = OverlayLayout.AggressionDot(this._showAggressionAnchor, this._showAggressionSize, this._showAggressionBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 
 			double elapsed = (DateTime.Now - _aggressionTime).TotalSeconds;
 			double t = Math.Min(elapsed / _showAggressionSeconds, 1.0);
@@ -551,15 +459,15 @@ namespace EveOPreview.View
 				{
 					e.Graphics.FillEllipse(
 						glowBrush,
-						_showAggressionX - (glowSize / 2),
-						_showAggressionY - (glowSize / 2) + halfFullSize,
+						dot.X - (glowSize / 2),
+						dot.Y - (glowSize / 2) + halfFullSize,
 						glowSize,
 						glowSize);
 				}
 			}
 
 			using (Brush bb = new SolidBrush(Color.FromArgb(aggressionAlpha, _showAggressionColour)))
-				e.Graphics.FillEllipse(bb, _showAggressionX - halfSize, _showAggressionY - halfSize + halfFullSize, aggressionSize, aggressionSize);
+				e.Graphics.FillEllipse(bb, dot.X - halfSize, dot.Y - halfSize + halfFullSize, aggressionSize, aggressionSize);
 
 			if ((DateTime.Now - _aggressionTime).TotalSeconds > _showAggressionSeconds)
 			{
@@ -575,9 +483,10 @@ namespace EveOPreview.View
 
 			const int size = 40;
 
+			System.Drawing.Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupAnchor, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 			Rectangle rect = new Rectangle(
-				_showCycleGroupIndicatorLocation.X,
-				_showCycleGroupIndicatorLocation.Y,
+				location.X,
+				location.Y,
 				size,
 				size);
 

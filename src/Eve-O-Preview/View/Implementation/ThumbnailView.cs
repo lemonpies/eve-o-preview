@@ -17,8 +17,6 @@ namespace EveOPreview.View
 	public abstract partial class ThumbnailView : Form, IThumbnailView
 	{
 		#region Private constants
-		private const double OPACITY_THRESHOLD = 0.9;
-		private const double OPACITY_EPSILON = 0.1;
 		#endregion
 
 		#region Private fields
@@ -379,15 +377,13 @@ namespace EveOPreview.View
 
 		public void SetOpacity(double opacity)
 		{
-			if (opacity >= OPACITY_THRESHOLD)
-			{
-				opacity = 1.0;
-			}
-
-			if (Math.Abs(opacity - this._opacity) < OPACITY_EPSILON)
+			// What is asked is what is shown (a change of 1% too: the settings window offers 20% to 100% in steps of 1%)
+			double? next = PreviewOpacity.Next(opacity, this._opacity);
+			if (next == null)
 			{
 				return;
 			}
+			opacity = next.Value;
 
 			try
 			{
@@ -422,8 +418,12 @@ namespace EveOPreview.View
 
 			this.FormBorderStyle = style;
 		}
+		// The label again, after the aliases changed (a profile switch, a reload of the profile file)
 		public void SetOverlayLabel()
 		{
+			this.SetLabel();
+			// The label's place follows its width: the next refresh sets it and paints the overlay again
+			this._isLocationChanged = true;
 		}
 		public void SetCycleGroupIndicator(bool displayCycleGroup, ZoomAnchor anchor)
 		{
@@ -872,7 +872,11 @@ namespace EveOPreview.View
 					this.SetHighlight();
 					this.Refresh(true);
 
-					oldWindow?.ClearBorder();
+					// Not the preview that was clicked: it is the client in front already, and its highlight stays
+					if ((oldWindow != null) && (oldWindow.Id != this.Id))
+					{
+						oldWindow.ClearBorder();
+					}
 					break;
 				case MouseButtons.Right:
 				case MouseButtons.Left | MouseButtons.Right:
