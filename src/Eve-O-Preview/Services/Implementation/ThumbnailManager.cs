@@ -324,14 +324,20 @@ namespace EveOPreview.Services
 			this._platform.StartPipe(this.PipeMessageReceived);
 		}
 
+        // Raised on a pool thread by the pipe server. The handling looks up views, which the UI thread adds and removes, so it is posted there
         private void PipeMessageReceived(object sender, PipeEnvelope e)
 		{
-            try
+            this._platform.Post(() =>
             {
-                this._mediator.Publish(new ThumbnailPipeMessage(e.Type, e.Payload));
-            }
-            catch (Exception ex) { 
-            }
+                try
+                {
+                    this._mediator.Publish(new ThumbnailPipeMessage(e.Type, e.Payload));
+                }
+                catch (Exception ex)
+                {
+                    CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {e.Type}: {ex.Message}"));
+                }
+            });
 		}
 
 		public IThumbnailView GetClientByTitle(string title)

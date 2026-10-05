@@ -1,6 +1,7 @@
 ﻿using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
+using EveOPreview.UI.Hotkeys;
 using MediatR;
 using System;
 using System.Text.Json;
@@ -27,7 +28,8 @@ namespace EveOPreview.Mediator.Handlers.Thumbnails
 				_manager.ProcessPipeMessage(message.Type, message.Payload);
 			}
 			catch (Exception ex)
-			{ 
+			{
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {message.Type}: {ex.Message}"));
 			}
 
 			return Task.CompletedTask;
