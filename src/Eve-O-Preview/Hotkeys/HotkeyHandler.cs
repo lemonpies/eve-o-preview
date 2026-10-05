@@ -18,6 +18,7 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly int _hotkeyId;
 		private readonly IntPtr _hotkeyTarget;
 		private bool _isHeld; // registered, but not with Windows (see Hold)
+		private bool _clashLogged; // its key was found taken by another application while it is held back; logged once
 		#endregion
 
 		public HotkeyHandler(IntPtr target, Keys hotkey)
@@ -48,6 +49,9 @@ namespace EveOPreview.UI.Hotkeys
 		public bool IsRegistered { get; private set; }
 
 		public Keys KeyCode { get; private set; }
+
+		// What the hotkey is for, as the hotkeys log names it when its key is taken by another application (optional)
+		public string Name { get; set; }
 
 		// The mode this hotkey turns on and off; that mode doesn't hold it back (see Hold)
 		public HotkeyDisableMode Toggles { get; set; }
@@ -86,11 +90,29 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				// Taken by another application meanwhile: stays held back and is tried again at the next change
 				this._isHeld = !this.RegisterWithWindows();
+				if (this._isHeld)
+				{
+					this.LogClash();
+				}
+				else
+				{
+					this._clashLogged = false;
+				}
 			}
 			else
 			{
 				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
 				this._isHeld = true;
+			}
+		}
+
+		// Once, until the key works again; the text is a key as the configuration writes it
+		private void LogClash()
+		{
+			if (!this._clashLogged)
+			{
+				this._clashLogged = true;
+				HotkeyHold.LogNotRegistered(new KeysConverter().ConvertToInvariantString(this.KeyCode), this.Name ?? "a hotkey", "another application holds it");
 			}
 		}
 
@@ -129,11 +151,23 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}
 
-			// While hotkeys are held back, it's registered with Windows once they are let go
+			// While hotkeys are held back, it's registered with Windows once they are let go. Its key is tried now: one that
+			// another application holds fails here as it does when nothing is held back. While held back it is logged and
+			// stays registered, held, because the other application may let go before the hotkeys come on (ApplyHold
+			// tries again at every change); callers that don't check the result need nothing more
 			this._isHeld = this.IsHeldBack();
-			if (!this._isHeld && !this.RegisterWithWindows())
+			if (!this.RegisterWithWindows())
 			{
-				return false;
+				if (!this._isHeld)
+				{
+					return false;
+				}
+
+				this.LogClash();
+			}
+			else if (this._isHeld)
+			{
+				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
 			}
 
 			Application.AddMessageFilter(this);

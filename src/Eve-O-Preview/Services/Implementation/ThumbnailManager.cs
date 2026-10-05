@@ -673,7 +673,7 @@ namespace EveOPreview.Services
                     continue;
                 }
 
-                var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
+                var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Name = $"cycle group {groupName ?? "default"} {(isForwards ? "forward" : "backward")}" };
                 newHandler.Pressed += (object s, HandledEventArgs e) =>
                 {
                     this.CycleAfterMouseRelease(isForwards, cycleOrder);
@@ -798,7 +798,7 @@ namespace EveOPreview.Services
                     continue;
                 }
 
-                var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
+                var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Name = "minimize all" };
                 newHandler.Pressed += (object s, HandledEventArgs e) =>
                 {
                     this.MinimizeAllClients();
@@ -824,7 +824,7 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Name = "refresh minimized" };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
 					this.RefreshMinimizedClients();
@@ -849,7 +849,7 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey);
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Name = "hide all previews" };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
 					this.ToggleHideAllPreviews();
@@ -879,7 +879,7 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = HotkeyDisableMode.GlobalDisable };
+				var newHandler = new HotkeyHandler(default(IntPtr), hotkey) { Toggles = HotkeyDisableMode.GlobalDisable, Name = "toggle hotkeys" };
 				newHandler.Pressed += (object s, HandledEventArgs e) =>
 				{
 					this._hotkeyHold.ToggleGlobal();
