@@ -172,11 +172,18 @@ namespace EveOPreview.View
             }
         }
 
+        // Windows hands the wheel to the control that has the focus, wherever the pointer is: it is recorded only
+        // while the pointer is over the box, and anywhere else it scrolls as usual
+        private bool IsRecordingWheel()
+        {
+            return this.Focused && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
+        }
+
         // The wheel turned up or down needs a modifier (without one it would stop scrolling); a
         // tilt left or right may be alone. The box doesn't scroll the settings meanwhile.
         protected override void OnMouseWheel(MouseEventArgs e)
         {
-            if (!this.Focused || e.Delta == 0)
+            if (!this.IsRecordingWheel() || e.Delta == 0)
             {
                 base.OnMouseWheel(e);
                 return;
@@ -193,7 +200,7 @@ namespace EveOPreview.View
         {
             // WinForms has no event for the tilt; right is positive. Answering TRUE keeps some
             // mouse drivers repeating a held tilt.
-            if (m.Msg == WM_MOUSEHWHEEL && this.Focused)
+            if (m.Msg == WM_MOUSEHWHEEL && this.IsRecordingWheel())
             {
                 int delta = (short)(((long)m.WParam >> 16) & 0xFFFF);
                 if (delta != 0)

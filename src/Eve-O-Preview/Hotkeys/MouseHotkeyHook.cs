@@ -56,6 +56,7 @@ namespace EveOPreview.UI.Hotkeys
 		// The UI thread's: the handlers registered, and where their Pressed runs
 		private static readonly List<HotkeyHandler> _handlers = new List<HotkeyHandler>();
 		private static Dispatcher _dispatcher;
+		private static bool _offUiThreadNoted;
 
 		// Read by the hook thread
 		private static volatile MouseBinding[] _bindings = new MouseBinding[0];
@@ -87,9 +88,19 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
+			// The presses act on the UI thread's dispatcher, taken from the first call here (as the other classes take
+			// theirs in their constructors, on the UI thread). A call from another thread would make a dispatcher nothing
+			// pumps, and every press would be lost: that is noted, once
+			Dispatcher caller = Dispatcher.CurrentDispatcher;
 			if (MouseHotkeyHook._dispatcher == null)
 			{
-				MouseHotkeyHook._dispatcher = Dispatcher.CurrentDispatcher;
+				MouseHotkeyHook._dispatcher = caller;
+			}
+
+			if (((caller != MouseHotkeyHook._dispatcher) || (Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)) && !MouseHotkeyHook._offUiThreadNoted)
+			{
+				MouseHotkeyHook._offUiThreadNoted = true;
+				MouseHotkeyHook.Note("off the UI thread", "a mouse hotkey was registered from a thread other than the UI thread's; its presses may be lost");
 			}
 
 			lock (MouseHotkeyHook._lock)
@@ -316,10 +327,7 @@ namespace EveOPreview.UI.Hotkeys
 							: ((delta > 0) ? HotkeyText.WheelRight : HotkeyText.WheelLeft);
 						object target = MouseHotkeyHook._gate.Wheel(wheel, Math.Abs(delta), MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
 							MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0, Environment.TickCount64, out bool swallow);
-						if (target is HotkeyHandler wheelHandler)
-						{
-							MouseHotkeyHook._dispatcher.BeginInvoke(new Action(wheelHandler.OnMouseButtonPressed));
-						}
+						MouseHotkeyHook.Post(target as HotkeyHandler);
 
 						if (swallow)
 						{
@@ -344,9 +352,11 @@ namespace EveOPreview.UI.Hotkeys
 						{
 							object target = MouseHotkeyHook._gate.Down(button, MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
 								MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0);
-							if (target is HotkeyHandler handler)
+							if (target != null)
 							{
-								MouseHotkeyHook._dispatcher.BeginInvoke(new Action(handler.OnMouseButtonPressed));
+								// The gate has recorded the down as swallowed, so it is, whatever the dispatch does: if it
+								// failed, the down would go through and its up be swallowed
+								MouseHotkeyHook.Post(target as HotkeyHandler);
 								return (IntPtr)1;
 							}
 						}
@@ -363,6 +373,23 @@ namespace EveOPreview.UI.Hotkeys
 			}
 
 			return MouseHotkeyHookNativeMethods.CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+		}
+
+		// Posts the press to the UI thread; a failure to (the dispatcher shut down) loses that press and nothing more
+		private static void Post(HotkeyHandler handler)
+		{
+			if (handler == null)
+			{
+				return;
+			}
+
+			try
+			{
+				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(handler.OnMouseButtonPressed));
+			}
+			catch (Exception)
+			{
+			}
 		}
 
 		private static Keys Modifiers()

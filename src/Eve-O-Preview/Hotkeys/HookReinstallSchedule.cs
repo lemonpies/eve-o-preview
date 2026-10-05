@@ -15,6 +15,9 @@ namespace EveOPreview.UI.Hotkeys
 		public const long INTERVAL_MS = 60_000;
 		public const long RETRY_MS = 1_000;
 		public const long SWALLOWED_STALE_MS = 60_000;
+		// The hook thread's timer is set to the wait, and a tick can come a few ms before it is up; that still counts, or the
+		// reinstall would wait for the next tick
+		public const long TICK_SLACK_MS = 100;
 
 		private long _dueMs;
 		// Since when every look found a swallowed button down, or -1
@@ -46,7 +49,7 @@ namespace EveOPreview.UI.Hotkeys
 		public bool IsDue(long nowMs, bool anySwallowed, out bool noteStale)
 		{
 			noteStale = false;
-			if (nowMs < this._dueMs)
+			if (nowMs + HookReinstallSchedule.TICK_SLACK_MS < this._dueMs)
 			{
 				return false;
 			}
