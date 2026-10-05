@@ -218,7 +218,7 @@ namespace EveOPreview.Services
         private readonly LateMinimizes _lateMinimizes = new LateMinimizes();
         // Minimizes EVE-O posted to a client without waiting (the lazy minimize's round, a superseded pick's), until seen
         // carried out: a busy client carries one out late (see RestoreBehindPendingMinimize)
-        private readonly LateMinimizes _postedMinimizes = new LateMinimizes();
+        private readonly LateMinimizes _postedMinimizes = new LateMinimizes(LateMinimizes.POSTED_PENDING_MS);
         // After a hit, the next prewarm on a one-shot timer of its own, on the UI thread like the stack timer (see
         // PrewarmAfterHit)
         private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
@@ -1029,8 +1029,9 @@ namespace EveOPreview.Services
                     view.SetToMinimize(false);
                     continue;
                 }
+				bool wasMinimized = this._windowManager.IsWindowMinimized(view.Id);
 				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
-                this._postedMinimizes.Sent(view.Id, this._clock.UtcNow);
+                this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized);
                 view.SetToMinimize(false);
                 if (retry)
                 {
@@ -3482,8 +3483,9 @@ private async void UpdateThumbnailsList()
                 }
                 else
                 {
+                    bool wasMinimized = this._windowManager.IsWindowMinimized(handle);
                     this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
-                    this._postedMinimizes.Sent(handle, this._clock.UtcNow);
+                    this._postedMinimizes.Sent(handle, this._clock.UtcNow, wasMinimized);
                 }
             }
         }
