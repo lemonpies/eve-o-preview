@@ -103,6 +103,9 @@ namespace EveOPreview.Services.Interop
 		public static extern IntPtr MonitorFromRect(ref RECT lprc, uint dwFlags);
 
 		[DllImport("user32.dll")]
+		public static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr lprcClip, MonitorEnumProc lpfnEnum, IntPtr dwData);
+
+		[DllImport("user32.dll")]
 		public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO info);
 
 		[DllImport("user32.dll", CharSet = CharSet.Unicode)]

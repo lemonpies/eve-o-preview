@@ -698,6 +698,17 @@ namespace EveOPreview.Services.Implementation
 			return (Rectangle.Empty, Rectangle.Empty);
 		}
 
+		public IReadOnlyList<Rectangle> GetAllMonitorBounds()
+		{
+			List<Rectangle> monitors = new List<Rectangle>();
+			User32NativeMethods.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (IntPtr hMonitor, IntPtr hdcMonitor, ref RECT bounds, IntPtr data) =>
+			{
+				monitors.Add(new Rectangle(bounds.Left, bounds.Top, bounds.Right - bounds.Left, bounds.Bottom - bounds.Top));
+				return true;
+			}, IntPtr.Zero);
+			return monitors;
+		}
+
 		public Rectangle GetNearestWorkArea(Rectangle rect)
 		{
 			return this.GetNearestMonitor(rect).WorkArea;
