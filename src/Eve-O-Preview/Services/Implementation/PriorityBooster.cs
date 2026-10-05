@@ -28,6 +28,7 @@ namespace EveOPreview.Services
 	{
 		public enum Role { None, Always, Next, Front }
 
+		private const int ERROR_ACCESS_DENIED = 5;
 		private const uint PROCESS_SET_INFORMATION = 0x0200;
 		private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 		private const uint NORMAL_PRIORITY_CLASS = 0x20;
@@ -42,6 +43,9 @@ namespace EveOPreview.Services
 			public bool IsEve;
 			public long StartTime;
 			public bool LoggedNotOurs;
+			// Windows refused the process handle (access denied, such as for an elevated client): not tried again for this
+			// process, so it costs no handle call, ledger save or log line at every switch (the state ends with the process)
+			public bool OpenDenied;
 			public bool Cpu; // raised by us
 			public bool Gpu; // raised by us
 		}
@@ -277,10 +281,16 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			if (client.OpenDenied)
+			{
+				return;
+			}
+
 			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 			if (handle == IntPtr.Zero)
 			{
 				int error = Marshal.GetLastWin32Error();
+				client.OpenDenied = (error == ERROR_ACCESS_DENIED);
 				client.Cpu = client.Gpu = false;
 				this._ledger.Remove(pid);
 				this._ledger.Save();
