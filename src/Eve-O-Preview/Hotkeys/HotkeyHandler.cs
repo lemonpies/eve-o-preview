@@ -18,6 +18,7 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly int _hotkeyId;
 		private readonly IntPtr _hotkeyTarget;
 		private bool _isHeld; // registered, but not with Windows (see Hold)
+		private bool _clashLogged; // its key was found taken by another application when the hold lifted; logged once
 		#endregion
 
 		public HotkeyHandler(IntPtr target, Keys hotkey)
@@ -86,6 +87,15 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				// Taken by another application meanwhile: stays held back and is tried again at the next change
 				this._isHeld = !this.RegisterWithWindows();
+				if (!this._isHeld)
+				{
+					this._clashLogged = false;
+				}
+				else if (!this._clashLogged)
+				{
+					this._clashLogged = true;
+					HotkeyHold.LogNotRegistered(new KeysConverter().ConvertToInvariantString(this.KeyCode), "a hotkey", "another application holds it");
+				}
 			}
 			else
 			{
@@ -129,11 +139,17 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}
 
-			// While hotkeys are held back, it's registered with Windows once they are let go
+			// While hotkeys are held back, it's registered with Windows once they are let go; a key another application
+			// holds is found out now by trying it, so it fails here as it does when nothing is held back
 			this._isHeld = this.IsHeldBack();
-			if (!this._isHeld && !this.RegisterWithWindows())
+			if (!this.RegisterWithWindows())
 			{
 				return false;
+			}
+
+			if (this._isHeld)
+			{
+				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
 			}
 
 			Application.AddMessageFilter(this);
