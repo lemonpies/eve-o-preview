@@ -627,7 +627,7 @@ namespace EveOPreview.Configuration.Implementation
         // This never throws: an unparseable entry is recovered if possible, otherwise ignored.
         // Mouse buttons are hotkey strings like any other ("MButton", "XButton1", "Ctrl+XButton2"),
         // and so is the wheel ("Ctrl+WheelUp", "WheelLeft", see HotkeyText). What can't be a hotkey
-        // ("LButton", "RButton", "WheelUp" without a modifier) is refused and logged.
+        // ("LButton", "RButton") is refused and logged.
         private static Keys ParseHotkey(string hotkey)
         {
             if (!HotkeyText.TryParseWheel(hotkey, ParseHotkeyText, out Keys keys))

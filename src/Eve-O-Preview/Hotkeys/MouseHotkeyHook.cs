@@ -9,7 +9,7 @@ using System.Windows.Threading;
 namespace EveOPreview.UI.Hotkeys
 {
 	// Hotkeys on the middle button and the side buttons (X1, X2), alone or with Ctrl, Shift or Alt, and on the wheel:
-	// turned up or down with Ctrl, Shift or Alt, or tilted left or right with or without them (see HotkeyText).
+	// turned up or down or tilted left or right, with or without them (see HotkeyText).
 	// RegisterHotKey takes keys only, so a HotkeyHandler for these registers here instead. One low-level mouse hook
 	// (WH_MOUSE_LL) in EVE-O's own process sees them; it is installed only while a mouse hotkey is registered, on a thread
 	// of its own with its own message loop, so a busy UI thread never delays anyone's mouse (Windows drops a low-level

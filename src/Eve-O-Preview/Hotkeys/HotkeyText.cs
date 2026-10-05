@@ -27,19 +27,14 @@ namespace EveOPreview.UI.Hotkeys
 			return (keyCode >= HotkeyText.WheelUp) && (keyCode <= HotkeyText.WheelRight);
 		}
 
-		// Why this can't be a hotkey, or null. Left and right would break every click; the wheel turned without Ctrl,
-		// Shift or Alt would stop scrolling (and EVE's camera zoom)
+		// Why this can't be a hotkey, or null. Left and right would break every click. The wheel turned up or down alone
+		// may be one: it is the user's choice, and EVE-O then takes every turn that way while its hotkeys are active
 		public static string RefusalReason(Keys hotkey)
 		{
 			Keys keyCode = hotkey & Keys.KeyCode;
 			if ((keyCode == Keys.LButton) || (keyCode == Keys.RButton))
 			{
 				return "the left and right mouse buttons can't be hotkeys";
-			}
-
-			if (((keyCode == HotkeyText.WheelUp) || (keyCode == HotkeyText.WheelDown)) && ((hotkey & Keys.Modifiers) == Keys.None))
-			{
-				return "the wheel turned up or down needs Ctrl, Shift or Alt";
 			}
 
 			return null;

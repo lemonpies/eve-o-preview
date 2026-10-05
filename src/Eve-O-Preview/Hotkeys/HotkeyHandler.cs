@@ -141,8 +141,8 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
-			// Left and right, and the wheel up or down without a modifier, can't be hotkeys; they are refused when the
-			// profile is read already (see ThumbnailConfiguration)
+			// Left and right can't be hotkeys; they are refused when the profile is read already (see
+			// ThumbnailConfiguration)
 			if (HotkeyText.RefusalReason(this.KeyCode) != null)
 			{
 				return false;

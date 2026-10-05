@@ -30,10 +30,6 @@ namespace EveOPreview.View
             get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
         }
 
-        private static string WheelRefused
-        {
-            get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.WheelRefused", "Hold Ctrl, Shift or Alt to turn the wheel"); }
-        }
         private const int WM_MOUSEHWHEEL = 0x020E;
 
         public HotkeyInputControl()
@@ -114,7 +110,7 @@ namespace EveOPreview.View
         protected override void OnLostFocus(EventArgs e)
         {
             this.SetCapturing(false);
-            if ((this.Text == MouseRefused) || (this.Text == WheelRefused))
+            if (this.Text == MouseRefused)
             {
                 this.Text = FormatHotkey(this._hotkey);
             }
@@ -179,8 +175,8 @@ namespace EveOPreview.View
             return this.Focused && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
         }
 
-        // The wheel turned up or down needs a modifier (without one it would stop scrolling); a
-        // tilt left or right may be alone. The box doesn't scroll the settings meanwhile.
+        // Any turn or tilt of the wheel may be a hotkey, with or without modifiers. The box doesn't
+        // scroll the settings meanwhile.
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             if (!this.IsRecordingWheel() || e.Delta == 0)
@@ -217,14 +213,7 @@ namespace EveOPreview.View
 
         private void HandleWheel(Keys wheel)
         {
-            Keys hotkey = (Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | wheel;
-            if (HotkeyText.RefusalReason(hotkey) != null)
-            {
-                this.Text = WheelRefused;
-                return;
-            }
-
-            this.Record(hotkey);
+            this.Record((Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | wheel);
         }
 
         private void HandleKey(Keys keyData)
