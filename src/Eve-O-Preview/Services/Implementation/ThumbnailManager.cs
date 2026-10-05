@@ -474,7 +474,11 @@ namespace EveOPreview.Services
 			{
 				this.MinimizeWaiting(handle, false, "minimize_all", budget);
 			}
-			foreach (var x in _thumbnailViews.Reverse())
+			// The client in front goes first of the rest, and with the message's own bound, not what is left of the budget: a
+			// minimize posted instead is carried out later, and the focus would not be handed on at this point. The prewarm's
+			// clients stay before it (above): its minimize hands the focus on to the client below, and that must not be one of them
+			IntPtr front = this._windowManager.GetForegroundWindowHandle();
+			foreach (var x in _thumbnailViews.Reverse().OrderBy(v => (v.Key == front) ? 0 : 1).ToList())
 			{
 				// Another program's window (a browser) is left as it is (the prewarm's own clients are minimized again above)
 				if (prewarmed.Contains(x.Key) || this._otherProgramWindows.Contains(x.Key))
@@ -486,7 +490,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget);
+				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
 			}
 			this.PrewarmAfterMinimizeAll();
 		}
@@ -1101,17 +1105,20 @@ namespace EveOPreview.Services
         // (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the posted minimize
         // (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients hold EVE-O up for
         // about 1 s, not 4
-        private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null)
+        // ownBound: the client in front of a Minimize all, always sent the message with the normal bound
+        // (MINIMIZE_TIMEOUT_MS) and never posted instead: its wait still counts against the budget, so the rest of the
+        // clients are posted sooner after it
+        private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false)
         {
             DateTime start = this._clock.UtcNow;
-            bool posted = (budget != null) && budget.IsSpent;
+            bool posted = (budget != null) && !ownBound && budget.IsSpent;
             if (posted)
             {
                 this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
             }
             else
             {
-                bool carriedOut = (budget == null)
+                bool carriedOut = ((budget == null) || ownBound)
                     ? this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation)
                     : this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation, (uint)budget.RemainingMs);
                 if (budget != null)
@@ -3336,7 +3343,9 @@ private async void UpdateThumbnailsList()
             // minimized (it may hand the focus on), one more look: one of the prewarm's clients up now (its restore carried
             // out only after the wait, a client slower than the bound) waits for its minimize, queued behind that restore,
             // as above, until PrewarmMinimizeAllWait.MAX_MS after the press at most
-            foreach (var x in this._thumbnailViews.Reverse().ToList())
+            // The client in front first, as in MinimizeAllClients
+            IntPtr front = this._windowManager.GetForegroundWindowHandle();
+            foreach (var x in this._thumbnailViews.Reverse().OrderBy(v => (v.Key == front) ? 0 : 1).ToList())
             {
                 // Another program's window (a browser) is left as it is, as in MinimizeAllClients
                 if (prewarmed.Contains(x.Key) || toCome.Contains(x.Key) || this._otherProgramWindows.Contains(x.Key) || this._windowManager.IsWindowMinimized(x.Key))
@@ -3352,7 +3361,7 @@ private async void UpdateThumbnailsList()
                 {
                     continue;
                 }
-                this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget);
+                this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
             }
         }
 
