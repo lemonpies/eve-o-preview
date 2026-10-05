@@ -31,5 +31,9 @@ namespace EveOPreview.Configuration
         // --- Profile hotkeys: one mapping for all profiles, profile name -> key text ---
         IReadOnlyDictionary<string, string> GetProfileHotkeys();
         bool SetProfileHotkey(string profileName, string hotkey);
+
+        // --- The restart record: the character each EVE client window had, for the next start of EVE-O (see ClientRecord) ---
+        IReadOnlyList<ClientRecordEntry> LoadClientRecord();
+        void SaveClientRecord(IReadOnlyList<ClientRecordEntry> record);
     }
 }
