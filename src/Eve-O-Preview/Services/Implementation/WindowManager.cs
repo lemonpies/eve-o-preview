@@ -498,7 +498,7 @@ namespace EveOPreview.Services.Implementation
 		// How long EVE-O waits for a client to carry out the minimize message it sends (defect 6, SW-05: a Ctrl+click on a
 		// frozen client blocked EVE-O for as long as the client was frozen). Ordinary hitches (a first frame after a restore,
 		// about 500 ms) stay under it and are waited out as before
-		public const uint MINIMIZE_TIMEOUT_MS = 1000;
+		public const uint MINIMIZE_TIMEOUT_MS = IWindowManager.MINIMIZE_TIMEOUT_MS;
 
 		// The minimize message (WM_SYSCOMMAND, SC_MINIMIZE), as SendMessage sent it, waited for timeoutMs at most (by default
 		// MINIMIZE_TIMEOUT_MS; less when a Minimize all has spent most of its budget, see MinimizeBudget).
