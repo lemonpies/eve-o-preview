@@ -51,6 +51,18 @@ namespace EveOPreview.View
 		// Topmost for the window's creation; set by ThumbnailView.SetTopMost, which doesn't use Form.TopMost
 		public bool IsTopMost { get; set; }
 
+		// Counts the changes of anything the overlay paints (texts, marks, label settings, a mark that ran out), so the
+		// view paints it again only when this moved since its last paint, not on every forced refresh. A paint itself can
+		// bump it (a mark that ran out), which the next refresh then paints
+		public int PaintVersion { get; private set; }
+
+		// A mark that fades with time (an alert, the aggression dot) is painted again as it fades
+		public bool IsAnimated => this._showAlert || this._showAggression;
+
+		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
+		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
+		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _systemNameLabelSetup;
+
 		public ThumbnailOverlay(Form owner,
 			Action<object, EventArgs> areaMouseEnterAction,
 			Action<object, EventArgs> areaMouseLeaveAction,
@@ -94,11 +106,26 @@ namespace EveOPreview.View
 
 		public void SetOverlayLabel(string label)
 		{
+			if (this.OverlayLabel.Text == label)
+			{
+				return;
+			}
+
 			this.OverlayLabel.Text = label;
+			// The label's place follows its width
+			this._overlayLabelSetup = null;
+			this.PaintVersion++;
 		}
 		public void SetSystemNameLabel(string label)
 		{
+			if (this.SystemNameLabel.Text == label)
+			{
+				return;
+			}
+
 			this.SystemNameLabel.Text = label;
+			this._systemNameLabelSetup = null;
+			this.PaintVersion++;
 		}
 		public void SetAggression(bool aggression, Color alertColor, int alertSeconds, int size, ZoomAnchor anchor)
 		{
@@ -111,6 +138,7 @@ namespace EveOPreview.View
 			// width is the one of now, as it always was
 			this._showAggressionAnchor = anchor;
 			this._showAggressionBorderWidth = this._showBorderWidth;
+			this.PaintVersion++;
 		}
 
 		public void SetAlertClient(int jumps, int type, Color alertColor, int alertBorderWidth, int alertSeconds)
@@ -123,6 +151,7 @@ namespace EveOPreview.View
 			this._showAlertColour = alertColor;
 			this._showAlertWidth = alertBorderWidth;
 			this._showAlertSeconds = alertSeconds;
+			this.PaintVersion++;
 		}
 		public void SetBorder(bool showBorder, Color borderColor, int borderWidth, OutlineStyle ds)
 		{
@@ -130,7 +159,7 @@ namespace EveOPreview.View
 			this._showBorderColour = borderColor;
 			this._showBorderWidth = borderWidth;
 			this._showBorderDashStyle = (DashStyle)ds;
-
+			this.PaintVersion++;
 		}
 
 		public void SetCycleGroupIndicator(bool displayCycleGroup, ZoomAnchor anchor)
@@ -140,16 +169,33 @@ namespace EveOPreview.View
 			// border width is the one of now, as it always was
 			this._showCycleGroupAnchor = anchor;
 			this._showCycleGroupBorderWidth = this._showBorderWidth;
+			this.PaintVersion++;
 
 			Invalidate();
 		}
 		public void SetPropertiesOverlayLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
 		{
+			var setup = (font, foregroundColour, outlineColour, outlineSize, anchor, this.Size);
+			if (this._overlayLabelSetup == setup)
+			{
+				return;
+			}
+
 			SetPropertiesLabel(this.OverlayLabel, font, foregroundColour, outlineColour, outlineSize, anchor);
+			this._overlayLabelSetup = setup;
+			this.PaintVersion++;
 		}
 		public void SetPropertiesSystemNameLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
 		{
+			var setup = (font, foregroundColour, outlineColour, outlineSize, anchor, this.Size);
+			if (this._systemNameLabelSetup == setup)
+			{
+				return;
+			}
+
 			SetPropertiesLabel(this.SystemNameLabel, font, foregroundColour, outlineColour, outlineSize, anchor);
+			this._systemNameLabelSetup = setup;
+			this.PaintVersion++;
 		}
 
 		private void SetPropertiesLabel(BorderLabel label, Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
@@ -225,7 +271,11 @@ namespace EveOPreview.View
 		public void EnableOverlayLabel(bool enable)
 		{
 			//this.OverlayLabel.Visible = enable;
-			this._showOverlayText = enable;
+			if (this._showOverlayText != enable)
+			{
+				this._showOverlayText = enable;
+				this.PaintVersion++;
+			}
 		}
 		public void EnableFakePreview(bool enable, bool resizeForHighlight, int highlightSize, Color bgColor)
 		{
@@ -242,11 +292,19 @@ namespace EveOPreview.View
 
 			if (!enable)
 			{
+				if (_showFakeBackground)
+				{
+					this.PaintVersion++;
+				}
 				_showFakeBackground = false;
 				this.OverlayAreaPictureBox.BackColor = Color.Transparent;
 			}
 			else
 			{
+				if (!_showFakeBackground || (_fakeBackground != bgColor))
+				{
+					this.PaintVersion++;
+				}
 				_fakeBackground = bgColor;
 				this.OverlayAreaPictureBox.BackColor = bgColor;
 				_showFakeBackground = true;
@@ -428,6 +486,8 @@ namespace EveOPreview.View
 			if ((DateTime.Now - _alertTime).TotalSeconds > _showAlertSeconds)
 			{
 				this._showAlert = false;
+				// The view paints once more without it
+				this.PaintVersion++;
 			}
 		}
 
@@ -472,6 +532,7 @@ namespace EveOPreview.View
 			if ((DateTime.Now - _aggressionTime).TotalSeconds > _showAggressionSeconds)
 			{
 				this._showAggression = false;
+				this.PaintVersion++;
 			}
 		}
 

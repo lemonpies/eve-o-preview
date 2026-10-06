@@ -36,6 +36,10 @@ namespace EveOPreview.View
 
 		private bool _isLocationChanged;
 		private bool _isSizeChanged;
+		// The overlay's PaintVersion at its last paint, and the refreshes since it last painted a fading mark
+		private int _overlayPaintedVersion = -1;
+		private int _overlayAnimationRefreshes;
+		private const int OVERLAY_ANIMATION_REFRESHES = 3;
 
 		private bool _isCustomMouseModeActive;
 
@@ -556,9 +560,26 @@ namespace EveOPreview.View
 			this.RefreshThumbnail(forceRefresh);
 			//this.HighlightThumbnail(forceRefresh || this._isSizeChanged);
 			this.HighlightThumbnail(this._isSizeChanged);
-			this.RefreshOverlay(forceRefresh || this._isSizeChanged || this._isLocationChanged);
+			this.RefreshOverlay(this._isSizeChanged || this._isLocationChanged || this.IsOverlayStale());
 
 			this._isSizeChanged = false;
+		}
+
+		// The overlay is painted again when something it paints changed (its texts, marks and settings, see
+		// ThumbnailOverlay.PaintVersion), and while a mark fades with time, as often as a forced refresh once came. Not on
+		// every forced refresh: the outline alone is (2N+1)^2 text passes
+		private bool IsOverlayStale()
+		{
+			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
+			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+
+			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
+			{
+				return true;
+			}
+
+			return this._overlay.IsAnimated && ((++this._overlayAnimationRefreshes % ThumbnailView.OVERLAY_ANIMATION_REFRESHES) == 0);
 		}
 
 		protected abstract void RefreshThumbnail(bool forceRefresh);
@@ -598,9 +619,9 @@ namespace EveOPreview.View
 			this.ResizeThumbnail(this.ClientSize.Width, this.ClientSize.Height, this._highlightWidth, highlightWidthRight, this._highlightWidth, highlightWidthLeft);
 		}
 
-		private void RefreshOverlay(bool forceRefresh)
+		private void RefreshOverlay(bool repaint)
 		{
-			if (this._isOverlayVisible && !forceRefresh)
+			if (this._isOverlayVisible && !repaint)
 			{
 				// No need to update anything. Everything is already set up
 				return;
@@ -632,6 +653,8 @@ namespace EveOPreview.View
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
 
 			this._overlay.Location = overlayLocation;
+			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh
+			this._overlayPaintedVersion = this._overlay.PaintVersion;
 			this._overlay.Refresh();
 		}
 
@@ -701,6 +724,12 @@ namespace EveOPreview.View
 			{
 				m.Result = (IntPtr)InteropConstants.MA_NOACTIVATE;
 				return;
+			}
+			if (m.Msg == InteropConstants.WM_DWMCOMPOSITIONCHANGED)
+			{
+				// Sent to every top-level window of EVE-O: DWM was restarted or composition changed, so the DWM thumbnails
+				// of the previews are new ones next refresh (a call from each window is the same as one)
+				this._thumbnailManager?.RequestFullRefresh();
 			}
 			base.WndProc(ref m);
 		}

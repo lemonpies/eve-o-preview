@@ -17,6 +17,10 @@ namespace EveOPreview.Services
 		void UpdateClientLayouts();
 		void ReclampAllThumbnailLocations();
 
+		// The previews may be blank (power resume, display change, DWM composition change, session unlock): the next
+		// refresh takes new DWM thumbnails for all of them
+		void RequestFullRefresh();
+
 		void RefreshHotkeys();
 
 		// The other programs' settings changed: their windows are named again (see WindowIdentity)
