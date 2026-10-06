@@ -24,12 +24,20 @@ namespace EveOPreview.Services.Implementation
 		private readonly IDictionary<IntPtr, int> _processIds = new Dictionary<IntPtr, int>(512);
 		private IProcessInfo _currentProcessInfo;
 		private readonly IThumbnailConfiguration _configuration;
+		// The running processes of a program, by process name (the system's own lookup, except in a test)
+		private readonly Func<string, Process[]> _processesByName;
 		#endregion
 
 		public ProcessMonitor(IThumbnailConfiguration configuration)
+			: this(configuration, Process.GetProcessesByName)
+		{
+		}
+
+		internal ProcessMonitor(IThumbnailConfiguration configuration, Func<string, Process[]> processesByName)
 		{
 			this._processCache = new Dictionary<IntPtr, string>(512);
 			this._configuration = configuration;
+			this._processesByName = processesByName;
 
 			// This field cannot be initialized properly in constructor
 			// At the moment this code is executed the main application window is not yet initialized
@@ -46,6 +54,22 @@ namespace EveOPreview.Services.Implementation
 		{
 			// This is a possible extension point
 			return _configuration.IsExecutableToPreview(processName);
+		}
+
+		// The names ExecutablesToPreview lists (EVE's among them: the default list names it, and a build for the test suite
+		// replaces it with the test client's), each once. A name no process has, or one the list holds twice, adds nothing
+		internal IReadOnlyList<string> GetExecutableNames()
+		{
+			List<string> names = new List<string>();
+			foreach (string name in this._configuration.GetExecutablesToPreview())
+			{
+				if (!string.IsNullOrEmpty(name) && !names.Contains(name, StringComparer.OrdinalIgnoreCase))
+				{
+					names.Add(name);
+				}
+			}
+
+			return names;
 		}
 
 		private IProcessInfo GetCurrentProcessInfo()
@@ -98,23 +122,29 @@ namespace EveOPreview.Services.Implementation
 			// window): then all its windows come from one pass over the top-level windows (see GetTopLevelWindows)
 			List<(Process Process, string Name, bool IsEve)> monitored = new List<(Process Process, string Name, bool IsEve)>();
 			HashSet<int> everyWindowProcesses = new HashSet<int>();
-			Process[] allProcesses = Process.GetProcesses();
+			// Only the listed programs' processes are looked up, by name, not every process of the PC. Every process object
+			// that comes back is disposed at the end, whether it is kept or not
+			List<Process> found = new List<Process>();
 			try
 			{
-				foreach (Process process in allProcesses)
+				foreach (string executable in this.GetExecutableNames())
 				{
-					string processName = process.ProcessName;
-
-					if (!this.IsMonitoredProcess(processName))
+					foreach (Process process in this._processesByName(executable))
 					{
-						continue;
-					}
+						found.Add(process);
+						string processName = process.ProcessName;
 
-					bool isEve = ProcessMonitor.IsEveProcessName(processName);
-					monitored.Add((process, processName, isEve));
-					if (!isEve && OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
-					{
-						everyWindowProcesses.Add(process.Id);
+						if (!this.IsMonitoredProcess(processName))
+						{
+							continue;
+						}
+
+						bool isEve = ProcessMonitor.IsEveProcessName(processName);
+						monitored.Add((process, processName, isEve));
+						if (!isEve && OtherProgramPreviews.FindsEveryWindow(this._configuration.GetOtherProgramPreview(processName)))
+						{
+							everyWindowProcesses.Add(process.Id);
+						}
 					}
 				}
 
@@ -151,7 +181,7 @@ namespace EveOPreview.Services.Implementation
 			}
 			finally
 			{
-				foreach (Process process in allProcesses)
+				foreach (Process process in found)
 				{
 					process.Dispose();
 				}
