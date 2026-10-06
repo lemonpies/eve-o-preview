@@ -107,6 +107,7 @@ namespace EveOPreview.Services
         internal void InvalidatePredictionsCache()
         {
             this._predictionsCache.Clear();
+            this._stackSettled = null;
         }
         // Each cycle group by its client order, which is how its keys know it; and for the groups with KeepPlace on, the
         // member that was last in front of each (runtime only, see FindNextClient and NoteCycleGroupPlaces)
@@ -123,6 +124,8 @@ namespace EveOPreview.Services
         private readonly List<IntPtr> _stackPendingSinks = new List<IntPtr>();
         private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
+        // The predictions and the z-order look of the last KeepStackOrder tick that had nothing to move (see there)
+        private (object Predictions, StackSnapshot Snapshot)? _stackSettled;
         // The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
         // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and
         // EVE-O leaves the windows themselves as they are: no caption bar style, core affinity or window position (see
@@ -2228,12 +2231,14 @@ private async void UpdateThumbnailsList()
         // every STACK_TIMER_MS.
         private void KeepStackOrder()
         {
+                this._stackSettled = null;
 #if !LINUX
             if (!this._configuration.CycleKeepStackOrder)
             {
                 return;
             }
 
+                this._stackSettled = null;
             IntPtr active = this._activeClient.Handle;
             if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || (this._windowManager.GetForegroundWindowHandle() != active))
             {
@@ -2248,6 +2253,7 @@ private async void UpdateThumbnailsList()
             }
 
             // Only within the new client's stack: a client left for one on another monitor stays on top of its own
+                this._stackSettled = null;
             // monitor, and steps aside when a key brings up the client prepared under it
             foreach (IntPtr left in this._stackPendingSinks.ToList())
             {
@@ -2258,18 +2264,40 @@ private async void UpdateThumbnailsList()
                 }
             }
 
+            var predictions = this.PredictNextClients();
+            var targets = new List<IThumbnailView>();
+            foreach (IThumbnailView next in predictions.Select(p => p.View).Distinct())
+            {
+                if ((next.Id != active) && !this._windowManager.IsWindowMinimized(next.Id))
+            }
+                {
+            if (targets.Count == 0)
+            {
+                this._stackSettled = null;
+                return;
+            }
+
+            // One look at the z-order for all of them. A tick that moved nothing, with the predictions and the look as they
+            // were then, would find the same and move nothing again
+            StackSnapshot snapshot = this._windowManager.CaptureStackSnapshot(targets.Select(t => t.Id).ToList());
+            var settled = this._stackSettled;
+            if (settled.HasValue && ReferenceEquals(settled.Value.Predictions, predictions) && snapshot.IsSameAs(settled.Value.Snapshot))
+            {
+                return;
+            }
+
+            bool moved = false;
+
             // Window on top of a stack -> that window and the clients placed under it so far, top first (see ClientStacks.Pile)
             var piles = new Dictionary<IntPtr, List<IntPtr>>();
-            foreach (IThumbnailView next in this.PredictNextClients().Select(p => p.View).Distinct())
+            foreach (IThumbnailView next in targets)
             {
-                if ((next.Id == active) || this._windowManager.IsWindowMinimized(next.Id))
-                {
-                    continue;
+                    targets.Add(next);
                 }
 
                 // Left alone when already on top of its stack, or another application's window is on top (also a previewed
                 // one), or its pile is full; nothing to move when the pile so far lies over it already
-                IntPtr[] above = this._windowManager.GetWindowsAbove(next.Id);
+                IntPtr[] above = snapshot.GetWindowsAbove(next.Id);
                 var spot = ClientStacks.Pile(piles, next.Id, above,
                     w => this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w), ThumbnailManager.STACK_MAX_DEPTH);
                 if ((spot == null) || spot.Value.InPlace)
@@ -2280,9 +2308,11 @@ private async void UpdateThumbnailsList()
                 IntPtr under = spot.Value.Under;
 
                 // The move is carried out by the client's own thread; don't queue repeats while that client is busy
+                    moved = true;
                 if (this._stackLastPrestack.TryGetValue(next.Id, out var last) && (last.Under == under)
                     && ((this._clock.UtcNow - last.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
                 {
+                moved = true;
                     continue;
                 }
 
@@ -2290,6 +2320,16 @@ private async void UpdateThumbnailsList()
                 if (this._stackLastPrestack.Count > 64)
                 {
                     this._stackLastPrestack.Clear();
+
+            // A move still waiting to be carried out (or to be repeated) is looked at again next tick
+            if (moved)
+            {
+                this._stackSettled = null;
+            }
+            else
+            {
+                this._stackSettled = (predictions, snapshot);
+            }
                 }
                 this._stackLastPrestack[next.Id] = (under, this._clock.UtcNow);
             }
