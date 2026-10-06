@@ -17,17 +17,27 @@ namespace EveOPreview.UI.Hotkeys
 	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
 	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
 	// generated or sent, and nothing inside any client is touched.
-	public sealed class MouseReleaseGate
+	public sealed class MouseReleaseGate : IDisposable
 	{
 
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
-		private const int POLL_MS = 1;
+		// How often the poller looks at the buttons. A click lasts tens of ms and the settle time is 20 ms, so 4 ms is fine
+		private const int POLL_MS = 4;
+		// How often a wait for the release looks again
+		private const int WAIT_POLL_MS = 1;
+		// The 1 ms timer period is held while a button or key is down or a switch waits for a release, and for this long
+		// after; idle, the system's own period is back (see TimerPeriodHold)
+		private const long IDLE_MS = 500;
 
 		internal static IClock Clock;
 
 		private readonly IClock _clock;
+		private readonly TimerPeriodHold _timerPeriod;
+		private volatile bool _disposed;
+		private int _waiters;
+		private long _lastActiveMs = -100_000;
 		private bool _wasDown;
 		private long _lastReleaseMs = -100_000;
 		private volatile bool _pollerSeesDown;
@@ -45,18 +55,28 @@ namespace EveOPreview.UI.Hotkeys
 		private int _activationInputDown;
 
 		public MouseReleaseGate(IClock clock, bool pollThread)
+			: this(clock, pollThread, pollThread ? TimerPeriodHold.ForSystem() : new TimerPeriodHold(null, null))
+		{
+		}
+
+		internal MouseReleaseGate(IClock clock, bool pollThread, TimerPeriodHold timerPeriod)
 		{
 			this._clock = clock;
 			Clock = clock;
+			this._timerPeriod = timerPeriod;
 
 			if (pollThread)
 			{
-				// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms).
-				WinmmNativeMethods.timeBeginPeriod(1);
-
 				var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
 				poller.Start();
 			}
+		}
+
+		// Ends the poller and gives the timer period back
+		public void Dispose()
+		{
+			this._disposed = true;
+			this._timerPeriod.Release();
 		}
 
 		// GetAsyncKeyState reports physical buttons. Left or right down (so swapped buttons need no special case); with
@@ -81,11 +101,38 @@ namespace EveOPreview.UI.Hotkeys
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
 		private void Poll()
 		{
-			this._wasDown = IsClickButtonDown();
-			while (true)
+			try
 			{
-				this.PollOnce();
-				Thread.Sleep(POLL_MS);
+				this._wasDown = IsClickButtonDown();
+				while (!this._disposed)
+				{
+					this.PollStep();
+					Thread.Sleep(POLL_MS);
+				}
+			}
+			finally
+			{
+				this._timerPeriod.Release();
+			}
+		}
+
+		// One look, and the timer period to go with it: the 1 ms period (so the sleeps and delays here really run at about
+		// 1 ms, the default tick is 15.6 ms) is held while something is down or a wait is running, and ended once all has
+		// been quiet for IDLE_MS. The poller finds the next press at the system's own pace, within a tick, and goes back
+		// to the fine pace from then on
+		internal void PollStep()
+		{
+			this.PollOnce();
+
+			long now = this._clock.Milliseconds;
+			if (this._pollerSeesDown || (this._activationInputDown != 0) || (Volatile.Read(ref this._waiters) > 0))
+			{
+				this._lastActiveMs = now;
+				this._timerPeriod.Acquire();
+			}
+			else if (now - this._lastActiveMs >= IDLE_MS)
+			{
+				this._timerPeriod.Release();
 			}
 		}
 
@@ -163,16 +210,31 @@ namespace EveOPreview.UI.Hotkeys
 		// ordinary key press switches exactly as fast as before.
 		public async Task<bool> WaitUntilSafeAsync(int settleMs, int maxWaitMs)
 		{
-			long startMs = this._clock.Milliseconds;
-			while (!this.IsSafeToSwitch(settleMs))
+			if (this.IsSafeToSwitch(settleMs))
 			{
-				if (this._clock.Milliseconds - startMs >= maxWaitMs)
-				{
-					return true;
-				}
-				await this._clock.Delay(POLL_MS);
+				return false;
 			}
-			return false;
+
+			// The delays below should run at 1 ms from the first one on, so the period is held before the poller sees the press
+			Interlocked.Increment(ref this._waiters);
+			this._timerPeriod.Acquire();
+			try
+			{
+				long startMs = this._clock.Milliseconds;
+				while (!this.IsSafeToSwitch(settleMs))
+				{
+					if (this._clock.Milliseconds - startMs >= maxWaitMs)
+					{
+						return true;
+					}
+					await this._clock.Delay(WAIT_POLL_MS);
+				}
+				return false;
+			}
+			finally
+			{
+				Interlocked.Decrement(ref this._waiters);
+			}
 		}
 	}
 }
