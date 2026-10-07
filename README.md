@@ -95,7 +95,7 @@ CCP Grimmi wrote:
 #### **Thumbnail** Tab
 | Option | Description |
 | --- | --- |
-| Opacity | Determines the inactive EVE thumbnails opacity (from almost invisible 20% to 100% solid) |
+| Opacity | Determines the inactive EVE thumbnails opacity (from almost invisible 20% to 100% solid), in steps of 1%. A preview shows the opacity as set: 90% to 99% no longer show as 100% (before 8.0.2.68 everything from 90% was shown solid) |
 | Thumbnail Width | Thumbnails width. Can be set to any value from **192** to **960** points |
 | Thumbnail Height | Thumbnails Height. Can be set to any value from **108** to **540** points |
 | Lock Thumbnail Location | Lock position of thumbnails, preventing misclicks moving your thumbnails |
@@ -271,7 +271,7 @@ Every EVE-O Preview hotkey (a client's own hotkey, the cycle group keys, minimiz
 * **Left and right** can't be hotkeys. The settings refuse them, and a profile entry `"LButton"` or `"RButton"` is ignored (noted in `EVE-O-Preview-mouse-hotkeys.csv` next to the exe).
 * **In the settings:** click the hotkey box, then click it with the middle or side button, or turn or tilt the wheel over it, holding the modifiers you want. A button that is already a hotkey can be recorded again this way: while the box has the focus, mouse hotkeys are paused.
 * **The button is taken:** like a key, a button that fires a hotkey doesn't reach the window in front (neither its press nor its release), and neither does the wheel in a direction that is a hotkey. Any other button, and every button while the hotkeys are off (see _Turning hotkeys off_), goes on untouched, so "back" keeps working in your browser outside EVE.
-* **Windows may refuse the switch:** Windows lets a program bring a window to the front only if that program got the last input, and a mouse button EVE-O Preview took isn't input it got (a key hotkey is). After you click or press Ctrl in EVE, a mouse hotkey's switch can be refused. EVE-O Preview then minimizes the client it switches to and restores it, which brings it to the front (the client shows its first frame again, as after any restore); it doesn't do this for priority clients, for another program's window, or for a client that is hidden or isn't answering. Each refusal is noted in `EVE-O-Preview-mouse-hotkeys.csv`.
+* **Windows may refuse the switch:** Windows lets a program bring a window to the front only if that program got the last input, and a mouse button EVE-O Preview took isn't input it got (a key hotkey is). After you click or press Ctrl in EVE, a mouse hotkey's switch can be refused. EVE-O Preview then briefly minimizes the client it switches to and restores it, which brings it to the front (the client shows its first frame again, as after any restore); a client that was minimized is simply restored. Key hotkeys work as they did. EVE-O Preview doesn't do this for priority clients, for another program's window, or for a client that is hidden or isn't answering. Each refusal is noted in `EVE-O-Preview-mouse-hotkeys.csv`.
 * **How:** EVE-O Preview watches the mouse with a low-level mouse hook in its own process, installed only while a mouse button is a hotkey. It sends no input and puts nothing into EVE.
 
 **More side buttons (mice with 3 to 12 or more):** Windows itself reports only the middle button and two side buttons, to every program. Further buttons are seen only by the mouse vendor's software, so the way that works for every vendor is to have that software turn each button into a key press, and set that key as the EVE-O Preview hotkey:
@@ -529,20 +529,21 @@ This setting (**WineCompatibilityMode** in the configuration file) allows to ena
 
 ### Release build
 
-Release builds are published from git tags (such as `8.0.2.67-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
+Release builds are published from git tags (such as `8.0.2.68-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
 
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.67 -p:FileVersion=8.0.2.67`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.68 -p:FileVersion=8.0.2.68`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.68 -p:FileVersion=8.0.2.68`
 
 ## Diagnostic logs
 
-EVE-O Preview writes five CSV diagnostic logs in its folder (next to the executable):
+EVE-O Preview writes six CSV diagnostic logs in its folder (next to the executable):
 
 * **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated when **CycleWaitForMouseRelease** is enabled), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys.
 * **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
 * **EVE-O-Preview-priority.csv**: Records process CPU and GPU priority boosts and resets (**PriorityBoostEnabled**).
 * **EVE-O-Preview-animation.csv**: Records per-window DWM animation disables and restores (**WindowsAnimationStyle**).
 * **EVE-O-Preview-prewarm.csv**: Records background client unminimizes, pre-stacking steps, and predictions (**UnminimizeNextInCycle**). Created on its first write.
+* **EVE-O-Preview-mouse-hotkeys.csv**: Records the mouse hook going on and off, mouse hotkeys refused in a profile (`LButton`, `RButton`), and each switch Windows refused for a mouse hotkey with what EVE-O did about it (see _Mouse buttons as hotkeys_).
 
 At log initialization (or on its first write for prewarm), any log file exceeding 10 MB is moved aside to `<name>.old.csv` first. If the file is within 10 MB but has different header columns (e.g. from an older version), it is moved aside as `<name>.before-<timestamp>.csv`.
 
