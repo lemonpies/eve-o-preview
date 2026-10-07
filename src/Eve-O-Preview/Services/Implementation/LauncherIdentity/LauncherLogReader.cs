@@ -7,6 +7,15 @@ using System.Text;
 
 namespace EveOPreview.Services.Implementation
 {
+	// Where the launcher's log text comes from: the reader below, or a fake in tests
+	public interface ILauncherLogSource
+	{
+		// What was added to the launcher's log files since the last call (see LauncherLogReader.Read)
+		LauncherLogResult Read(DateTime oldestStart);
+		// A new route starts: what was read before is read again (it was handed to a matcher that is gone)
+		void Reset();
+	}
+
 	// Reads the EVE launcher's log files (client-identity design 2.5), read only, and gives the new text to one
 	// LauncherLogParser per file.
 	//
@@ -20,7 +29,7 @@ namespace EveOPreview.Services.Implementation
 	// the end of one read is finished at the next (the parser keeps it). The folder is a parameter, so tests use a folder of
 	// their own. The caller decides when to read (design 2.5: at the start, when a window appears and while one waits for
 	// its line) and on which thread: this class is not thread-safe and does one read per call.
-	public sealed class LauncherLogReader
+	public sealed class LauncherLogReader : ILauncherLogSource
 	{
 		public const string FilePrefix = "eve-online-launcher-";
 		public const string FileSuffix = ".log";
@@ -98,6 +107,23 @@ namespace EveOPreview.Services.Implementation
 		// within a file, of its lines. A launch can come again (a file read from the start again): whoever collects them
 		// compares (LauncherLaunch is comparable).
 		public LauncherLogResult Read(DateTime oldestStart)
+		{
+			// One read at a time: a route that was switched off may still have a read on its way when a new one starts
+			lock (this._files)
+			{
+				return this.ReadFiles(oldestStart);
+			}
+		}
+
+		public void Reset()
+		{
+			lock (this._files)
+			{
+				this._files.Clear();
+			}
+		}
+
+		private LauncherLogResult ReadFiles(DateTime oldestStart)
 		{
 			LauncherLogResult result = new LauncherLogResult();
 			List<string> names = new List<string>();

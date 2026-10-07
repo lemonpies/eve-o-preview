@@ -12,6 +12,10 @@ namespace EveOPreview.Services
 		IReadOnlyList<(System.IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName);
 		IReadOnlyList<string> GetProgramsWithWindows();
 
+		// The EVE client processes that had no window at the last GetUpdatedProcesses (still starting): the launch-line route
+		// counts them in a burst of launches. Only their ids; nothing is asked of Windows for them
+		IReadOnlyCollection<int> EveProcessesWithoutWindow { get; }
+
 		// The window is reported as new the next time it is found
 		void Forget(System.IntPtr handle);
 	}

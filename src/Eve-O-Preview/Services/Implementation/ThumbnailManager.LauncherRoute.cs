@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using EveOPreview.Configuration;
+using EveOPreview.Services.Implementation;
+using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
+
+namespace EveOPreview.Services
+{
+	// The launch-line route in the thumbnail manager (client-identity design 2.5 to 2.9, 3.10): while "Tell login screens apart
+	// by the EVE launcher's log" is on (and "Clients keep their character after logging off" is, too), every refresh hands the
+	// EVE client processes to a LaunchLineRoute, which matches each to the launcher's launch line for it. A window whose launch
+	// is found goes by the character the line names, or by its account's last-played character, until its title names it (see
+	// WindowIdentity.SetLaunch); a character title on a window with a launch teaches the identity store (see OnEveTitle).
+	//
+	// With the setting off none of this runs: no route exists, no launcher file is opened, no start time is asked for, no
+	// identity log or file is written, and the windows are named exactly as before.
+	sealed partial class ThumbnailManager
+	{
+		// The identity log, only created (and written) while the route is on: what the route did, with names, never an id
+		private static readonly Lazy<CsvLog> IdentityLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-identity.csv", "time,event,detail", "IdentityLog"));
+
+		// The route; null while it is off
+		private LaunchLineRoute _launchRoute;
+		// The EVE windows that showed a character title (the first one of a window may teach a character's id)
+		private readonly HashSet<long> _titledWindows = new HashSet<long>();
+		// A save of the identity store that failed is tried again after this time (UTC)
+		private DateTime _identitySaveRetryAt = DateTime.MinValue;
+		private const string CHARACTER_TITLE_PREFIX = "EVE - ";
+		private static readonly TimeSpan IDENTITY_SAVE_RETRY = TimeSpan.FromSeconds(30);
+
+		private void WriteIdentityLog(string eventName, string detail)
+		{
+			ThumbnailManager.IdentityLog.Value.Write(string.Join(",", this._clock.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(detail)));
+		}
+
+		// The route is wanted when both settings are on. A change is taken up here, once per refresh (as SyncKeepCharacters does
+		// for its setting)
+		private void SyncLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			bool wanted = this._keepCharacters && this._configurationStorage.AppSettings.TellLoginScreensApart;
+			if (wanted == (this._launchRoute != null))
+			{
+				return;
+			}
+
+			if (wanted)
+			{
+				this.StartLaunchRoute();
+			}
+			else
+			{
+				this.StopLaunchRoute(viewsAdded, viewsRemoved);
+			}
+		}
+
+		private void StartLaunchRoute()
+		{
+			LauncherIdentityStore store = this._configurationStorage.AppSettings.LauncherIdentity;
+			store.Log = text => this.WriteIdentityLog("learn", text);
+			this._launchRoute = new LaunchLineRoute(this._platform.LauncherLog, this._platform.ProcessStartTimes, store,
+				work => this._platform.Run(work), action => this._platform.Post(action), this.WriteIdentityLog);
+
+			// The windows that already show a character: their next title is not their first
+			this._titledWindows.Clear();
+			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)))
+			{
+				if (!WindowIdentity.IsNameless(view.WindowTitle))
+				{
+					this._titledWindows.Add(view.Id.ToInt64());
+				}
+			}
+
+			this.WriteIdentityLog("route", "on");
+		}
+
+		// The route went off: the launches name no window any more, and the windows are named again without them
+		private void StopLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			this.WriteIdentityLog("route", "off");
+			this._launchRoute.Store.Log = null;
+			this._launchRoute.Stop();
+			this._launchRoute = null;
+			this._titledWindows.Clear();
+			this.SaveIdentityStore(this._configurationStorage.AppSettings.LauncherIdentity);
+
+			foreach (long handle in this._identity.ClearAllLaunches())
+			{
+				this.NameEveWindowAgain(new IntPtr(handle), viewsAdded, viewsRemoved);
+			}
+		}
+
+		// EVE-O stops: a read still on its way is dropped, and what the route learned is written once more if an earlier save failed
+		private void EndLaunchRoute()
+		{
+			if (this._launchRoute == null)
+			{
+				return;
+			}
+
+			this._launchRoute.Stop();
+			this._identitySaveRetryAt = DateTime.MinValue;
+			this.SaveIdentityStore(this._launchRoute.Store);
+		}
+
+		// A window's name worked out again from what the resolver has now (a launch set or cleared)
+		private void NameEveWindowAgain(IntPtr handle, List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			if (!this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) || this.IsOtherProgramWindow(view))
+			{
+				return;
+			}
+
+			WindowName name = this._identity.ResolveEve(handle.ToInt64(), view.ProcessId, view.WindowTitle, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+			this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
+			this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
+		}
+
+		// The process's start time (UTC ticks) when the route has asked for it, else 0 (always 0 while the route is off)
+		private long StartTicksFor(int processId)
+		{
+			return (this._launchRoute != null) ? this._launchRoute.StartTicksOf(processId) : 0;
+		}
+
+		// Each refresh while the route is on, after the windows were found, renamed and closed: the route looks for the launch
+		// lines of the clients that wait for theirs, and the windows whose lines were found are named by them
+		private void TickLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			LaunchLineRoute route = this._launchRoute;
+			if (route == null)
+			{
+				return;
+			}
+
+			List<RouteWindow> windows = this._thumbnailViews.Values
+				.Where(view => !this.IsOtherProgramWindow(view) && (view.ProcessId != 0))
+				.Select(view => new RouteWindow(view.Id.ToInt64(), view.ProcessId))
+				.ToList();
+			// The EVE processes that have no window yet are counted in, so all processes of a burst of launches are known
+			HashSet<int> withWindow = new HashSet<int>(windows.Select(window => window.ProcessId));
+			foreach (int processId in this._processMonitor.EveProcessesWithoutWindow)
+			{
+				if (!withWindow.Contains(processId))
+				{
+					windows.Add(new RouteWindow(0, processId));
+				}
+			}
+
+			IReadOnlyList<RouteMatch> matches = route.Tick(this._clock.UtcNow, windows);
+			foreach (RouteWindow window in windows.Where(window => window.Handle != 0))
+			{
+				this._identity.SetStartTicks(window.Handle, route.StartTicksOf(window.ProcessId));
+			}
+
+			foreach (RouteMatch match in matches)
+			{
+				this.ApplyLaunchMatch(route, match, viewsAdded, viewsRemoved);
+			}
+
+			this.SaveIdentityStore(route.Store);
+		}
+
+		// A window's launch line was found: it goes by the character the line names (or its account's last-played one), unless its
+		// title or its history names one. A character title it shows already teaches its account
+		private void ApplyLaunchMatch(LaunchLineRoute route, RouteMatch match, List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			IntPtr handle = new IntPtr(match.Handle);
+			if (!this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
+			{
+				return;
+			}
+
+			LaunchIdentity identity = route.Store.Lookup(match.Launch);
+			this._identity.SetLaunch(match.Handle, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
+				identity.Kind == LaunchIdentityKind.Account);
+
+			string name = ThumbnailManager.CharacterOfTitle(view.WindowTitle);
+			if (name != null)
+			{
+				// Shown already when the line was found: it says whose account this is, but not that it was the first title
+				route.Store.LearnTitle(match.Launch.Tenant, match.Launch.UserId, name, this._clock.UtcNow);
+			}
+
+			this.NameEveWindowAgain(handle, viewsAdded, viewsRemoved);
+			this.InvalidatePredictionsCache();
+		}
+
+		// An EVE window was found or its title changed, with the route on (R11): a character title on a window whose launch is
+		// known teaches the store. The first character title of a window launched for a character teaches that character's id
+		// (the launcher asks the client to select it at start); any other title only teaches the account
+		private void OnEveTitle(IntPtr handle, string title)
+		{
+			LaunchLineRoute route = this._launchRoute;
+			if (route == null)
+			{
+				return;
+			}
+
+			string name = ThumbnailManager.CharacterOfTitle(title);
+			if (name == null)
+			{
+				return;
+			}
+
+			bool first = this._titledWindows.Add(handle.ToInt64());
+			if (!route.TryGetLaunch(handle.ToInt64(), out LauncherLaunch launch))
+			{
+				return;
+			}
+
+			if (first && launch.HasCharacter)
+			{
+				route.Store.LearnLaunchTitle(launch, name, this._clock.UtcNow);
+			}
+			else
+			{
+				route.Store.LearnTitle(launch.Tenant, launch.UserId, name, this._clock.UtcNow);
+			}
+		}
+
+		// The character of a title "EVE - Name", or null for the login screen's title and any other
+		private static string CharacterOfTitle(string title)
+		{
+			if (string.IsNullOrEmpty(title) || !title.StartsWith(ThumbnailManager.CHARACTER_TITLE_PREFIX, StringComparison.Ordinal))
+			{
+				return null;
+			}
+
+			string name = title.Substring(ThumbnailManager.CHARACTER_TITLE_PREFIX.Length).Trim();
+			return (name.Length > 0) ? name : null;
+		}
+
+		// The window is gone
+		private void ForgetLaunchWindow(IntPtr handle)
+		{
+			this._titledWindows.Remove(handle.ToInt64());
+		}
+
+		// What the route learned is written to the app settings file when it changed. A save that fails is tried again later
+		private void SaveIdentityStore(LauncherIdentityStore store)
+		{
+			if (this._clock.UtcNow < this._identitySaveRetryAt)
+			{
+				return;
+			}
+
+			if (store.TakeChanged() && !this._configurationStorage.SaveAppSettings())
+			{
+				store.KeepChanged();
+				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
+			}
+		}
+	}
+}

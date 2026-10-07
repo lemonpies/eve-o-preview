@@ -80,6 +80,9 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The EVE client processes that had no main window at the last GetUpdatedProcesses (they are still starting)
+		public IReadOnlyCollection<int> EveProcessesWithoutWindow { get; private set; } = new List<int>();
+
 		public IProcessInfo GetMainProcess()
 		{
 			if (this._currentProcessInfo.Handle == IntPtr.Zero)
@@ -116,6 +119,7 @@ namespace EveOPreview.Services.Implementation
 			removedProcesses = new List<IProcessInfo>(16);
 
 			IList<IntPtr> knownProcesses = new List<IntPtr>(this._processCache.Keys);
+			List<int> withoutWindow = new List<int>();
 
 			// The listed programs' processes. An EVE client's window is its main window, exactly as before; so is another
 			// program's, unless the program's Preview setting asks for every window (only windows with an entry, every
@@ -172,6 +176,13 @@ namespace EveOPreview.Services.Implementation
 					IntPtr mainWindowHandle = process.MainWindowHandle;
 					if (mainWindowHandle == IntPtr.Zero)
 					{
+						if (isEve)
+						{
+							// Only the id, from the process object already at hand (nothing is asked of Windows for it): the
+							// launch-line route counts these processes in a burst of launches (see EveProcessesWithoutWindow)
+							withoutWindow.Add(Id);
+						}
+
 						continue; // No need to monitor non-visual processes
 					}
 
@@ -186,6 +197,8 @@ namespace EveOPreview.Services.Implementation
 					process.Dispose();
 				}
 			}
+
+			this.EveProcessesWithoutWindow = withoutWindow;
 
 			foreach (IntPtr index in knownProcesses)
 			{

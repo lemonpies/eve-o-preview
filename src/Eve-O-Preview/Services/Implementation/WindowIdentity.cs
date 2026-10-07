@@ -19,7 +19,11 @@ namespace EveOPreview.Services
 		None,
 		// An EVE client that shows the login screen ("EVE") now, by the character it had last (it logged off; see
 		// WindowIdentity.ResolveEve)
-		Remembered
+		Remembered,
+		// An EVE client that shows the login screen now and never had a character, by the character its launch line names
+		// (the launch-line route, see WindowIdentity.SetLaunch): the character it was started for, or the last-played
+		// character of the account it was started for (WindowName.ByAccount)
+		Launched
 	}
 
 	// What an entry's preview shows now (see WindowIdentity.PreviewOf)
@@ -34,8 +38,9 @@ namespace EveOPreview.Services
 	// view's Title), and how it came about
 	public readonly struct WindowName
 	{
-		private WindowName(string key, WindowNameKind kind, string program, OtherProgramEntry entry, bool otherTabInFront)
+		private WindowName(string key, WindowNameKind kind, string program, OtherProgramEntry entry, bool otherTabInFront, bool byAccount = false)
 		{
+			this.ByAccount = byAccount;
 			this.Key = key;
 			this.Kind = kind;
 			this.Program = program;
@@ -54,6 +59,9 @@ namespace EveOPreview.Services
 		public string Entry { get; }
 		// Bound (keep until closed), but the window's title doesn't match its entry now: another tab in front
 		public bool OtherTabInFront { get; }
+		// WindowNameKind.Launched: the launch names the account, not the character, so the key is the account's last-played
+		// character (the label reads "EVE (Name's account)")
+		public bool ByAccount { get; }
 		// The entry's "while another tab is in front" and "restore this window's position"
 		public EntryBackground Background { get; }
 		public bool RestorePosition { get; }
@@ -68,6 +76,7 @@ namespace EveOPreview.Services
 		public static WindowName OfProgram(string program) => new WindowName(WindowIdentity.ProgramKey(program), WindowNameKind.Program, program, null, false);
 		public static WindowName NoPreview(string program) => new WindowName(null, WindowNameKind.None, program, null, false);
 		public static WindowName OfRemembered(string character) => new WindowName(character, WindowNameKind.Remembered, null, null, false);
+		public static WindowName OfLaunched(string character, bool byAccount) => new WindowName(character, WindowNameKind.Launched, null, null, false, byAccount);
 	}
 
 	// Why an entry name can't be used (see WindowIdentity.EntryNameProblem)
@@ -129,6 +138,12 @@ namespace EveOPreview.Services
 			public int ProcessId;
 			public string Character;
 			public bool Live;
+			// The process's start time (UTC ticks) when the launch-line route asked for it, else 0
+			public long StartTicks;
+			// The character key the window's matched launch line names (the launch-line route; null: none), and whether it
+			// names the account (its last-played character) rather than the character
+			public string LaunchKey;
+			public bool LaunchByAccount;
 		}
 
 		private readonly Dictionary<long, EveWindow> _eve = new Dictionary<long, EveWindow>();
@@ -221,8 +236,12 @@ namespace EveOPreview.Services
 		//   made only from a live title, or the restart record (OfferRecord), never from a guess.
 		// - R6: a window found in the same pass as another of the same process (EVE replaced its main window) takes over its
 		//   place in the order and its character.
-		// processId: the window's process (0: not known).
-		public WindowName ResolveEve(long handle, int processId, string liveTitle, bool keepCharacter, out IReadOnlyList<long> released)
+		// - R10, the launch line (SetLaunch): a window that has no character of its own, live or remembered, goes by the
+		//   character its launch line names, unless another window holds that character (a live title, a remembered
+		//   character or, for an account's stand-in, a character launch come first; of two launches, the older window
+		//   keeps it). The label of such a window says so (WindowName.Launched).
+		// processId: the window's process (0: not known). startTicks: its start time (UTC ticks), when known (0: not).
+		public WindowName ResolveEve(long handle, int processId, string liveTitle, bool keepCharacter, out IReadOnlyList<long> released, long startTicks = 0)
 		{
 			List<long> freed = new List<long>();
 			released = freed;
@@ -248,7 +267,7 @@ namespace EveOPreview.Services
 
 			if (!known)
 			{
-				window = new EveWindow { Seen = ++this._seen, ProcessId = processId };
+				window = new EveWindow { Seen = ++this._seen, ProcessId = processId, StartTicks = startTicks };
 				this._eve[handle] = window;
 				if (processId != 0)
 				{
@@ -256,6 +275,9 @@ namespace EveOPreview.Services
 					if (replaced.Value != null)
 					{
 						window.Seen = replaced.Value.Seen;
+						window.LaunchKey = replaced.Value.LaunchKey;
+						window.LaunchByAccount = replaced.Value.LaunchByAccount;
+						replaced.Value.LaunchKey = null;
 						window.Character = replaced.Value.Character;
 						if (window.Character != null)
 						{
@@ -272,6 +294,11 @@ namespace EveOPreview.Services
 				window.ProcessId = processId;
 			}
 
+			if (startTicks != 0)
+			{
+				window.StartTicks = startTicks;
+			}
+
 			if (!WindowIdentity.IsNameless(title))
 			{
 				foreach (KeyValuePair<long, EveWindow> other in this._eve)
@@ -281,6 +308,11 @@ namespace EveOPreview.Services
 						other.Value.Character = null;
 						freed.Add(other.Key);
 						this._recordChanged = true;
+					}
+					else if ((other.Key != handle) && !other.Value.Live && (other.Value.Character == null) && (other.Value.LaunchKey == title))
+					{
+						// Its launch line named this character, which is another window's now: it is named again
+						freed.Add(other.Key);
 					}
 				}
 
@@ -302,7 +334,114 @@ namespace EveOPreview.Services
 				this._recordChanged = true;
 			}
 
-			return (window.Character != null) ? WindowName.OfRemembered(window.Character) : WindowName.OfTitle(WindowIdentity.LoginTitle, null);
+			if (window.Character != null)
+			{
+				return WindowName.OfRemembered(window.Character);
+			}
+
+			return this.IsLaunchUsable(handle, window) ? WindowName.OfLaunched(window.LaunchKey, window.LaunchByAccount) : WindowName.OfTitle(WindowIdentity.LoginTitle, null);
+		}
+
+		// The window's process start time became known (the launch-line route asked for it after the window was found). A
+		// window that has a character is written to the restart record again, now with the start time
+		public void SetStartTicks(long handle, long startTicks)
+		{
+			if ((startTicks != 0) && this._eve.TryGetValue(handle, out EveWindow window) && (window.StartTicks != startTicks))
+			{
+				window.StartTicks = startTicks;
+				if (window.Character != null)
+				{
+					this._recordChanged = true;
+				}
+			}
+		}
+
+		// The window's launch line (the launch-line route, R10) names the character key. byAccount: the line is of a launch
+		// to the login screen, and the key is its account's last-played character. The window goes by it at its next
+		// ResolveEve, if it has no character of its own and no other window holds it
+		public void SetLaunch(long handle, string characterKey, bool byAccount)
+		{
+			if (this._eve.TryGetValue(handle, out EveWindow window))
+			{
+				window.LaunchKey = WindowIdentity.IsNameless(characterKey) ? null : characterKey;
+				window.LaunchByAccount = byAccount;
+			}
+		}
+
+		// The route is off, or the window is gone from it: the launch no longer names the window. Returns whether it did
+		public bool ClearLaunch(long handle)
+		{
+			if (this._eve.TryGetValue(handle, out EveWindow window) && (window.LaunchKey != null))
+			{
+				window.LaunchKey = null;
+				window.LaunchByAccount = false;
+				return true;
+			}
+
+			return false;
+		}
+
+		// The route went off: every launch goes. Returns the windows that had one
+		public IReadOnlyList<long> ClearAllLaunches()
+		{
+			List<long> had = new List<long>();
+			foreach (KeyValuePair<long, EveWindow> pair in this._eve)
+			{
+				if (pair.Value.LaunchKey != null)
+				{
+					pair.Value.LaunchKey = null;
+					pair.Value.LaunchByAccount = false;
+					had.Add(pair.Key);
+				}
+			}
+
+			return had;
+		}
+
+		// The key the window's launch names, or null
+		public string LaunchKeyOf(long handle)
+		{
+			return this._eve.TryGetValue(handle, out EveWindow window) ? window.LaunchKey : null;
+		}
+
+		// Does the window's launch name it now: it has one, and no other window holds that character. Another window holds it
+		// when it has it as its character (live or remembered), or, for a window whose launch names the account, when a
+		// window launched for that character itself has it; of two windows with the same kind of launch the one first seen
+		// keeps it
+		private bool IsLaunchUsable(long handle, EveWindow window)
+		{
+			if (window.LaunchKey == null)
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<long, EveWindow> other in this._eve)
+			{
+				if (other.Key == handle)
+				{
+					continue;
+				}
+
+				if (other.Value.Character == window.LaunchKey)
+				{
+					return false;
+				}
+
+				if ((other.Value.Character == null) && (other.Value.LaunchKey == window.LaunchKey))
+				{
+					if (window.LaunchByAccount && !other.Value.LaunchByAccount)
+					{
+						return false;
+					}
+
+					if ((window.LaunchByAccount == other.Value.LaunchByAccount) && (other.Value.Seen < window.Seen))
+					{
+						return false;
+					}
+				}
+			}
+
+			return true;
 		}
 
 		// A window found at EVE-O's start takes its character from the record, when its handle and process both are the
@@ -315,7 +454,10 @@ namespace EveOPreview.Services
 			}
 
 			this._offer.Remove(handle);
-			if (nameless && (window.Character == null) && (processId != 0) && (entry.ProcessId == processId)
+			// The start time, when both the record and the window have it, must be the same too: a process id Windows gave to a
+			// new client while EVE-O was down is told apart
+			bool sameStart = (entry.StartTicks == 0) || (window.StartTicks == 0) || (entry.StartTicks == window.StartTicks);
+			if (nameless && (window.Character == null) && (processId != 0) && (entry.ProcessId == processId) && sameStart
 				&& !this._eve.Any(pair => (pair.Key != handle) && (pair.Value.Character == entry.Character)))
 			{
 				window.Character = entry.Character;
@@ -397,7 +539,7 @@ namespace EveOPreview.Services
 		{
 			return this._eve.Where(pair => pair.Value.Character != null)
 				.OrderBy(pair => pair.Value.Seen)
-				.Select(pair => new ClientRecordEntry(pair.Key, pair.Value.ProcessId, pair.Value.Character))
+				.Select(pair => new ClientRecordEntry(pair.Key, pair.Value.ProcessId, pair.Value.Character, pair.Value.StartTicks))
 				.ToList();
 		}
 
@@ -407,6 +549,14 @@ namespace EveOPreview.Services
 		{
 			string name = !string.IsNullOrEmpty(alias) ? alias : (key ?? "");
 			return "EVE (" + name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + ")";
+		}
+
+		// The label of a login screen that stands for its account's last-played character (the launch-line route): "EVE
+		// (a pilot's account)", with the character's alias in place of the name when one is set
+		public static string AccountLabel(string key, string alias)
+		{
+			string name = !string.IsNullOrEmpty(alias) ? alias : (key ?? "");
+			return "EVE (" + name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + "'s account)";
 		}
 
 		// The window is gone: its entry, if it had one, is free for the next matching window. Returns the program whose

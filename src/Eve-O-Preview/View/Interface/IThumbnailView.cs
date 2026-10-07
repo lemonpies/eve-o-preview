@@ -22,6 +22,9 @@ namespace EveOPreview.View
 		// An EVE client that shows the login screen now but goes by the character it had: the label reads "EVE (Name)"
 		// (see WindowIdentity.LoggedOffLabel)
 		bool IsLoggedOff { get; set; }
+		// With IsLoggedOff: the key is the last-played character of the account the window was launched for (the launch-line
+		// route), not the window's own: the label reads "EVE (Name's account)" (see WindowIdentity.AccountLabel)
+		bool IsAccountStandIn { get; set; }
 		string ClientName { get; set; }
 		bool IsActive { get; set; }
 		Point ThumbnailLocation { get; set; }

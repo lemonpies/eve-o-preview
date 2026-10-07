@@ -24,6 +24,8 @@ namespace EveOPreview.Configuration.Implementation
         private const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
         // The restart record (ClientRecord), next to it, by the same rule: not a .json name
         private const string CLIENT_RECORD_NAME = "EVE-O-Preview.client-record";
+        // The settings for the whole of EVE-O (AppSettings), next to it, by the same rule: not a .json name
+        private const string APP_SETTINGS_NAME = "EVE-O-Preview.app-settings";
         private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
         private const int DEBOUNCE_MS = 400;
 
@@ -896,6 +898,42 @@ namespace EveOPreview.Configuration.Implementation
         }
         #endregion
 
+        #region App-wide settings
+        private AppSettings _appSettings;
+
+        public AppSettings AppSettings
+        {
+            get
+            {
+                if (this._appSettings == null)
+                {
+                    try
+                    {
+                        this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        this._appSettings = new AppSettings();
+                    }
+                }
+
+                return this._appSettings;
+            }
+        }
+
+        public bool SaveAppSettings()
+        {
+            try
+            {
+                return this.AppSettings.Save(this.GetAppSettingsPath());
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+        #endregion
+
         #region Paths & migration (issues #94 / #128 / profiles)
         private string GetConfigDirectory()
         {
@@ -933,6 +971,11 @@ namespace EveOPreview.Configuration.Implementation
         private string GetClientRecordPath()
         {
             return Path.Combine(this.GetProfilesDirectory(), CLIENT_RECORD_NAME);
+        }
+
+        private string GetAppSettingsPath()
+        {
+            return Path.Combine(this.GetProfilesDirectory(), APP_SETTINGS_NAME);
         }
 
         private string GetActiveProfilePointerPath()

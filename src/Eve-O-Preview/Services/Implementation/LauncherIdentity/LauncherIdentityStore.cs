@@ -123,6 +123,8 @@ namespace EveOPreview.Services.Implementation
 		private const string DateFormat = "yyyy-MM-dd";
 
 		private readonly Dictionary<string, Tenant> _tenants = new Dictionary<string, Tenant>(StringComparer.OrdinalIgnoreCase);
+		// Something was learned or forgotten since the store was last taken for saving (TakeChanged)
+		private bool _changed;
 
 		// Where the store reports what it replaced or moved (names only). null: nowhere.
 		public Action<string> Log { get; set; }
@@ -130,6 +132,20 @@ namespace EveOPreview.Services.Implementation
 		public LauncherIdentityStore(Action<string> log = null)
 		{
 			this.Log = log;
+		}
+
+		// true once after something was learned or forgotten: the caller saves the store then. A store only read changes nothing
+		public bool TakeChanged()
+		{
+			bool changed = this._changed;
+			this._changed = false;
+			return changed;
+		}
+
+		// The save failed: it is still to be saved
+		public void KeepChanged()
+		{
+			this._changed = true;
 		}
 
 		// ---- what is known ----
@@ -261,6 +277,7 @@ namespace EveOPreview.Services.Implementation
 				}
 			}
 
+			bool changed = moved;
 			if (moved)
 			{
 				this.Write("Launcher identity: the character " + name + " moved to another account");
@@ -270,23 +287,30 @@ namespace EveOPreview.Services.Implementation
 			{
 				account = new AccountRecord();
 				tenant.Accounts[userId] = account;
+				changed = true;
 			}
 
+			// Saved only when something differs: a character that logs in again on its account changes nothing
+			changed |= (account.LastSeen != today.Date) || !string.Equals(account.LastPlayed, name, StringComparison.Ordinal);
 			account.LastSeen = today.Date;
 			account.LastPlayed = name;
 			AccountCharacter known = account.Characters.FirstOrDefault(character => LauncherIdentityStore.SameName(character.Name, name));
 			if (known == null)
 			{
 				account.Characters.Add(new AccountCharacter { Name = name, Id = characterId });
+				changed = true;
 			}
 			else
 			{
+				changed |= !string.Equals(known.Name, name, StringComparison.Ordinal) || ((characterId > 0) && (known.Id != characterId));
 				known.Name = name;
 				if (characterId > 0)
 				{
 					known.Id = characterId;
 				}
 			}
+
+			this._changed |= changed;
 		}
 
 		// An entry of the launcher's "no longer running" list (design 2.8): teaches the id -> name where the id is not known
@@ -302,9 +326,10 @@ namespace EveOPreview.Services.Implementation
 			string name = gone.Name.Trim();
 			if (tenant.Characters.TryGetValue(gone.CharacterId, out CharacterRecord known))
 			{
-				if (LauncherIdentityStore.SameName(known.Name, name))
+				if (LauncherIdentityStore.SameName(known.Name, name) && (known.LastSeen != today.Date))
 				{
 					known.LastSeen = today.Date;
+					this._changed = true;
 				}
 
 				return;
@@ -332,6 +357,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			tenant.Characters[characterId] = new CharacterRecord { Name = name, LastSeen = today.Date };
+			this._changed = true;
 		}
 
 		// ---- the player's side (design 3.9: a view, an optional name, forget) ----
@@ -342,6 +368,7 @@ namespace EveOPreview.Services.Implementation
 			if (this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account))
 			{
 				account.AccountName = string.IsNullOrWhiteSpace(accountName) ? null : accountName.Trim();
+				this._changed = true;
 				return true;
 			}
 
@@ -356,12 +383,15 @@ namespace EveOPreview.Services.Implementation
 		// Forgets one account: its characters, its last-played character and its name. The character ids -> names stay.
 		public bool ForgetAccount(string tenant, long userId)
 		{
-			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.Remove(userId);
+			bool removed = this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.Remove(userId);
+			this._changed |= removed;
+			return removed;
 		}
 
 		// Forgets everything
 		public void ForgetAll()
 		{
+			this._changed |= this._tenants.Count > 0;
 			this._tenants.Clear();
 		}
 

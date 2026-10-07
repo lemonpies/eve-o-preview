@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using EveOPreview.NamedPipe;
+using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services
@@ -38,6 +39,10 @@ namespace EveOPreview.Services
 		MouseReleaseGate MouseReleaseGate { get; }
 		IPriorityBooster PriorityBooster { get; }
 		IProcessControl ProcessControl { get; }
+		// The launch-line route's two sources (client-identity design 2.5, 2.7): the EVE launcher's log files, and a process's
+		// start time. Nothing is opened or asked until the route is on
+		ILauncherLogSource LauncherLog { get; }
+		IProcessStartTimeSource ProcessStartTimes { get; }
 		void StartPipe(EventHandler<PipeEnvelope> received);
 	}
 }

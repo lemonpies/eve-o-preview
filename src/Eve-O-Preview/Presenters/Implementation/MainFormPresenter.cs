@@ -272,6 +272,7 @@ namespace EveOPreview.Presenters
             this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
             this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
             this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+            this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
 
             this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
             this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
@@ -385,6 +386,14 @@ namespace EveOPreview.Presenters
 
             // The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
             this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+
+            // App-wide, so not in the profile but in the app settings file; written only when the player changed it
+            // (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)
+            if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
+            {
+                this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
+                this._configurationStorage.SaveAppSettings();
+            }
 
             this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
             if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
