@@ -18,6 +18,8 @@ namespace EveOPreview.Services.Implementation
 			this._handle = IntPtr.Zero;
 		}
 
+		public bool IsRegistered => this._handle != IntPtr.Zero;
+
 		public void Register(IntPtr destination, IntPtr source)
 		{
 			this._properties = new DWM_THUMBNAIL_PROPERTIES();
@@ -72,6 +74,8 @@ namespace EveOPreview.Services.Implementation
 			{
 				// This exception is raised when DWM is not available for some reason
 			}
+
+			this._handle = IntPtr.Zero;
 		}
 
 		public void Move(int left, int top, int right, int bottom)

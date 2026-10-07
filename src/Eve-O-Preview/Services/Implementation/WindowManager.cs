@@ -379,22 +379,76 @@ namespace EveOPreview.Services.Implementation
 		// EVE-O's own and not "always on top" (taskbar, overlays). The first one is the window on top of handle's stack.
 		public IntPtr[] GetWindowsAbove(IntPtr handle)
 		{
-			var above = new List<IntPtr>();
-			for (IntPtr w = User32NativeMethods.GetWindow(handle, User32NativeMethods.GW_HWNDPREV); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDPREV))
+			return this.CaptureStackSnapshot(new[] { handle }).GetWindowsAbove(handle);
+		}
+
+		// One look at the z-order for several clients at once (see StackSnapshot): the windows from the top down to the
+		// lowest of the clients, each read once. GetWindowsAbove of the look gives what GetWindowsAbove gives, per client.
+		// A client that is gone is left out of the look (it has no windows above it to tell), so it doesn't keep the walk
+		// going to the bottom of the z-order
+		public StackSnapshot CaptureStackSnapshot(IReadOnlyList<IntPtr> clients)
+		{
+			var zOrder = new List<StackSnapshot.Window>();
+
+			// The clients still to be found, and the first of them that exists, which the walk starts from
+			var pending = new HashSet<IntPtr>();
+			IntPtr first = IntPtr.Zero;
+			foreach (IntPtr client in clients)
 			{
-				if (this.IsInStackBelow(w, handle) && ((User32NativeMethods.GetWindowLong(w, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOPMOST) == 0))
+				if (User32NativeMethods.GetWindowThreadProcessId(client, out uint _) != 0)
 				{
-					above.Add(w);
+					pending.Add(client);
+					if (first == IntPtr.Zero)
+					{
+						first = client;
+					}
 				}
 			}
 
-			above.Reverse();
-			return above.ToArray();
+			if (first != IntPtr.Zero)
+			{
+				// Up from the first client to the top, then down from it to the lowest client. A client met on the way up
+				// is found already
+				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDPREV); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDPREV))
+				{
+					zOrder.Add(WindowManager.ReadStackWindow(w));
+					pending.Remove(w);
+				}
+
+				zOrder.Reverse();
+				zOrder.Add(WindowManager.ReadStackWindow(first));
+				pending.Remove(first);
+
+				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDNEXT); (w != IntPtr.Zero) && (pending.Count > 0); w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+				{
+					zOrder.Add(WindowManager.ReadStackWindow(w));
+					pending.Remove(w);
+				}
+			}
+
+			return new StackSnapshot(clients, zOrder, WindowManager.VisibleBounds);
 		}
 
-		// Could w be under the cursor where reference is: shown (visible, not minimized, not cloaked), overlapping
-		// reference, and not one of EVE-O's own windows (thumbnails, main window)
-		private bool IsInStackBelow(IntPtr w, IntPtr reference)
+		private static StackSnapshot.Window ReadStackWindow(IntPtr w)
+		{
+			if (!WindowManager.IsShownForStack(w))
+			{
+				return new StackSnapshot.Window(w, false, false, Rectangle.Empty);
+			}
+
+			User32NativeMethods.GetWindowRect(w, out RECT rect);
+			bool topMost = (User32NativeMethods.GetWindowLong(w, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOPMOST) != 0;
+			return new StackSnapshot.Window(w, true, topMost, Rectangle.FromLTRB(rect.Left, rect.Top, rect.Right, rect.Bottom));
+		}
+
+		private static Rectangle VisibleBounds(IntPtr w)
+		{
+			RECT frame = VisibleFrame(w);
+			return Rectangle.FromLTRB(frame.Left, frame.Top, frame.Right, frame.Bottom);
+		}
+
+		// Shown (visible, not minimized, not cloaked) and not one of EVE-O's own windows (thumbnails, main window)
+		private static bool IsShownForStack(IntPtr w)
 		{
 			if (!User32NativeMethods.IsWindowVisible(w) || User32NativeMethods.IsIconic(w))
 			{
@@ -407,12 +461,13 @@ namespace EveOPreview.Services.Implementation
 				return false;
 			}
 
-			if ((DwmNativeMethods.DwmGetWindowAttribute(w, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0))
-			{
-				return false;
-			}
+			return !((DwmNativeMethods.DwmGetWindowAttribute(w, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0));
+		}
 
-			return this.Overlaps(reference, w);
+		// Could w be under the cursor where reference is: shown, and overlapping reference
+		private bool IsInStackBelow(IntPtr w, IntPtr reference)
+		{
+			return WindowManager.IsShownForStack(w) && this.Overlaps(reference, w);
 		}
 
 #if WINDOWS

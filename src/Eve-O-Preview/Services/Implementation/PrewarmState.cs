@@ -828,7 +828,7 @@ namespace EveOPreview.Services
 		public const int ACTIVATION_MS = 500;
 		// The input of such an activation was pressed before it (the cycle key's or hotkey's modifier), or at about the same
 		// time (the thumbnail click, whose activation comes at the button's press). Its press may be seen a little after
-		// the activation: the poller that sees it (MouseReleaseGate) looks every 1 ms, but on a busy PC its thread can be
+		// the activation: the poller that sees it (MouseReleaseGate) looks every 4 ms, but on a busy PC its thread can be
 		// scheduled some ms late, while the UI thread already runs the activation. A press that soon after the key is no
 		// reaction to anything the key changed on screen (the restored client shows only once the client in front is
 		// minimized, 20 ms after the switch at the earliest, and a visual reaction takes 150 ms or more). The same size as

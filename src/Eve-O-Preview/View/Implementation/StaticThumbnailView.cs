@@ -11,6 +11,8 @@ namespace EveOPreview.View
 		#region Private fields
 		private readonly PictureBox _thumbnail;
 		private IThumbnailConfiguration _config;
+		private int _refreshesSincePicture;
+		private const int PICTURE_REFRESHES = 3;
 		#endregion
 
 		public StaticThumbnailView(IWindowManager windowManager, IThumbnailConfiguration config, IThumbnailManager thumbnailManager)
@@ -29,10 +31,19 @@ namespace EveOPreview.View
 
 		protected override void RefreshThumbnail(bool forceRefresh)
 		{
-			if (!forceRefresh || this.IsPreventPreviews())
+			if (this.IsPreventPreviews())
 			{
 				return;
 			}
+
+			// The picture is the preview itself, so it is taken at the old rhythm (every third refresh), not only when the
+			// refresh is forced, which is now rare (see ForcedRefreshSchedule)
+			if (!forceRefresh && (++this._refreshesSincePicture < StaticThumbnailView.PICTURE_REFRESHES))
+			{
+				return;
+			}
+
+			this._refreshesSincePicture = 0;
 
 			var thumbnail = this.WindowManager.GetStaticThumbnail(this.Id);
 			if (thumbnail != null)

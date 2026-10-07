@@ -35,7 +35,6 @@ namespace EveOPreview.Services
 		private const int WINDOW_POSITION_THRESHOLD_LOW = -10_000;
 		private const int WINDOW_POSITION_THRESHOLD_HIGH = 31_000;
 		private const int WINDOW_SIZE_THRESHOLD = 10;
-		private const int FORCED_REFRESH_CYCLE_THRESHOLD = 2;
 		private const int DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY = 2;
 		private int ProcessorCount = Environment.ProcessorCount;
 
@@ -77,7 +76,11 @@ namespace EveOPreview.Services
 		// Turns the hotkeys off while GlobalDisable, CaretDisable or ContextualDisable is in force (see HotkeyHold)
 		private readonly HotkeyHold _hotkeyHold;
 
-		private int _refreshCycleCount;
+		// When the refresh is forced: the previews take new DWM thumbnails (see ForcedRefreshSchedule)
+		private readonly ForcedRefreshSchedule _forcedRefresh;
+		// Each previewed window's look at the last refresh: one that came up from minimized or changed its size forces the
+		// next one (see ClientLook)
+		private readonly Dictionary<IntPtr, ClientLook> _clientLooks = new Dictionary<IntPtr, ClientLook>();
 		private int _hideThumbnailsDelay;
 
         private List<HotkeyHandler> _cycleClientHotkeyHandlers = new List<HotkeyHandler>();
@@ -107,6 +110,7 @@ namespace EveOPreview.Services
         internal void InvalidatePredictionsCache()
         {
             this._predictionsCache.Clear();
+            this._stackSettled = null;
         }
         // Each cycle group by its client order, which is how its keys know it; and for the groups with KeepPlace on, the
         // member that was last in front of each (runtime only, see FindNextClient and NoteCycleGroupPlaces)
@@ -123,6 +127,8 @@ namespace EveOPreview.Services
         private readonly List<IntPtr> _stackPendingSinks = new List<IntPtr>();
         private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
+        // The predictions and the z-order look of the last KeepStackOrder tick that had nothing to move (see there)
+        private (object Predictions, StackSnapshot Snapshot)? _stackSettled;
         // The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
         // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and
         // EVE-O leaves the windows themselves as they are: no caption bar style, core affinity or window position (see
@@ -257,6 +263,9 @@ namespace EveOPreview.Services
             try
             {
                 Microsoft.Win32.SystemEvents.DisplaySettingsChanged += this.OnDisplaySettingsChanged;
+                // The framework's own hidden window gets WM_POWERBROADCAST and WM_WTSSESSION_CHANGE; nothing is registered here
+                Microsoft.Win32.SystemEvents.PowerModeChanged += this.OnPowerModeChanged;
+                Microsoft.Win32.SystemEvents.SessionSwitch += this.OnSessionSwitch;
             }
             catch (Exception)
             {
@@ -280,7 +289,7 @@ namespace EveOPreview.Services
             this.EnableViewEvents();
             this._hoveredThumbnail = IntPtr.Zero;
 
-            this._refreshCycleCount = 0;
+            this._forcedRefresh = new ForcedRefreshSchedule(this._clock.Milliseconds);
             this._locationChangeNotificationSyncRoot = new object();
             this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
 
@@ -506,7 +515,7 @@ namespace EveOPreview.Services
 		public void ToggleHideAllPreviews()
 		{
 			_hideAllPreviews = !_hideAllPreviews;
-			_refreshCycleCount = ThumbnailManager.FORCED_REFRESH_CYCLE_THRESHOLD + 1;
+			this._forcedRefresh.Request();
 			RefreshThumbnails();
 		}
 		public void RefreshMinimizedClients()
@@ -989,6 +998,8 @@ namespace EveOPreview.Services
             try
             {
                 Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= this.OnDisplaySettingsChanged;
+                Microsoft.Win32.SystemEvents.PowerModeChanged -= this.OnPowerModeChanged;
+                Microsoft.Win32.SystemEvents.SessionSwitch -= this.OnSessionSwitch;
             }
             catch (Exception)
             {
@@ -1872,16 +1883,9 @@ private async void UpdateThumbnailsList()
                 this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay; // Reset the counter
             }
 
-            bool forceRefresh;
-            if (this._refreshCycleCount++ >= ThumbnailManager.FORCED_REFRESH_CYCLE_THRESHOLD)
-            {
-                this._refreshCycleCount = 0;
-                forceRefresh = true;
-            }
-            else
-            {
-                forceRefresh = false;
-            }
+            this.RequestRefreshForChangedClients();
+            bool forceRefresh = this._forcedRefresh.IsDue(this._clock.Milliseconds);
+
 
 			this.DisableViewEvents();
 
@@ -1990,6 +1994,35 @@ private async void UpdateThumbnailsList()
 			}
 
             this.EnableViewEvents();
+        }
+
+        // A window that came up from minimized, or whose size changed, may show a new picture the preview's DWM thumbnail
+        // doesn't follow: the refresh is forced for them, not left to the regular one (see ClientLook). Reads each
+        // window's state and rect, as the rest of EVE-O does
+        private void RequestRefreshForChangedClients()
+        {
+            if (this._clientLooks.Count > this._thumbnailViews.Count)
+            {
+                foreach (IntPtr gone in this._clientLooks.Keys.Where(h => !this._thumbnailViews.ContainsKey(h)).ToList())
+                {
+                    this._clientLooks.Remove(gone);
+                }
+            }
+
+            foreach (IntPtr handle in this._thumbnailViews.Keys)
+            {
+                bool minimized = this._windowManager.IsWindowMinimized(handle);
+                var position = this._windowManager.GetWindowPosition(handle);
+                var look = new ClientLook(minimized, position.Right - position.Left, position.Bottom - position.Top);
+
+                ClientLook? previous = this._clientLooks.TryGetValue(handle, out ClientLook known) ? known : (ClientLook?)null;
+                if (look.ChangedSince(previous))
+                {
+                    this._forcedRefresh.Request();
+                }
+
+                this._clientLooks[handle] = look;
+            }
         }
 
         // The thumbnail refresh's look at the foreground (not NULL): a client in front that EVE-O doesn't have in front, a
@@ -2231,12 +2264,14 @@ private async void UpdateThumbnailsList()
 #if !LINUX
             if (!this._configuration.CycleKeepStackOrder)
             {
+                this._stackSettled = null;
                 return;
             }
 
             IntPtr active = this._activeClient.Handle;
             if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || (this._windowManager.GetForegroundWindowHandle() != active))
             {
+                this._stackSettled = null;
                 return;
             }
 
@@ -2251,6 +2286,7 @@ private async void UpdateThumbnailsList()
             // monitor, and steps aside when a key brings up the client prepared under it
             foreach (IntPtr left in this._stackPendingSinks.ToList())
             {
+                this._stackSettled = null;
                 this._stackPendingSinks.Remove(left);
                 if ((left != active) && this._thumbnailViews.ContainsKey(left) && this._windowManager.Overlaps(left, active))
                 {
@@ -2258,18 +2294,40 @@ private async void UpdateThumbnailsList()
                 }
             }
 
+            var predictions = this.PredictNextClients();
+            var targets = new List<IThumbnailView>();
+            foreach (IThumbnailView next in predictions.Select(p => p.View).Distinct())
+            {
+                if ((next.Id != active) && !this._windowManager.IsWindowMinimized(next.Id))
+                {
+                    targets.Add(next);
+                }
+            }
+
+            if (targets.Count == 0)
+            {
+                this._stackSettled = null;
+                return;
+            }
+
+            // One look at the z-order for all of them. A tick that moved nothing, with the predictions and the look as they
+            // were then, would find the same and move nothing again
+            StackSnapshot snapshot = this._windowManager.CaptureStackSnapshot(targets.Select(t => t.Id).ToList());
+            var settled = this._stackSettled;
+            if (settled.HasValue && ReferenceEquals(settled.Value.Predictions, predictions) && snapshot.IsSameAs(settled.Value.Snapshot))
+            {
+                return;
+            }
+
+            bool moved = false;
+
             // Window on top of a stack -> that window and the clients placed under it so far, top first (see ClientStacks.Pile)
             var piles = new Dictionary<IntPtr, List<IntPtr>>();
-            foreach (IThumbnailView next in this.PredictNextClients().Select(p => p.View).Distinct())
+            foreach (IThumbnailView next in targets)
             {
-                if ((next.Id == active) || this._windowManager.IsWindowMinimized(next.Id))
-                {
-                    continue;
-                }
-
                 // Left alone when already on top of its stack, or another application's window is on top (also a previewed
                 // one), or its pile is full; nothing to move when the pile so far lies over it already
-                IntPtr[] above = this._windowManager.GetWindowsAbove(next.Id);
+                IntPtr[] above = snapshot.GetWindowsAbove(next.Id);
                 var spot = ClientStacks.Pile(piles, next.Id, above,
                     w => this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w), ThumbnailManager.STACK_MAX_DEPTH);
                 if ((spot == null) || spot.Value.InPlace)
@@ -2283,15 +2341,27 @@ private async void UpdateThumbnailsList()
                 if (this._stackLastPrestack.TryGetValue(next.Id, out var last) && (last.Under == under)
                     && ((this._clock.UtcNow - last.At).TotalMilliseconds < ThumbnailManager.STACK_REPEAT_MS))
                 {
+                    moved = true;
                     continue;
                 }
 
+                moved = true;
                 this._windowManager.PlaceBelowNoActivate(next.Id, under);
                 if (this._stackLastPrestack.Count > 64)
                 {
                     this._stackLastPrestack.Clear();
                 }
                 this._stackLastPrestack[next.Id] = (under, this._clock.UtcNow);
+            }
+
+            // A move still waiting to be carried out (or to be repeated) is looked at again next tick
+            if (moved)
+            {
+                this._stackSettled = null;
+            }
+            else
+            {
+                this._stackSettled = (predictions, snapshot);
             }
 #endif
         }
@@ -4233,7 +4303,7 @@ private async void UpdateThumbnailsList()
                     await this._mediator.Send(new SaveConfiguration());
                 }
             }
-			_refreshCycleCount = ThumbnailManager.FORCED_REFRESH_CYCLE_THRESHOLD + 1;
+			this._forcedRefresh.Request();
 			RefreshThumbnails();
         }
 
@@ -4554,6 +4624,38 @@ private async void UpdateThumbnailsList()
 		private void OnDisplaySettingsChanged(object sender, EventArgs e)
 		{
 			this._platform.Post(this.ReclampAllThumbnailLocations);
+			this._platform.Post(this.RequestFullRefresh);
+		}
+
+		// Raised on the thread of the framework's hidden window (WM_POWERBROADCAST: PBT_APMRESUMEAUTOMATIC and
+		// PBT_APMRESUMESUSPEND are both Resume): the previews may be blank after a sleep
+		private void OnPowerModeChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
+		{
+			if (e.Mode == Microsoft.Win32.PowerModes.Resume)
+			{
+				this._platform.Post(this.RequestFullRefresh);
+			}
+		}
+
+		// Raised on that thread too (WM_WTSSESSION_CHANGE): the previews may be blank after the desktop comes back
+		private void OnSessionSwitch(object sender, Microsoft.Win32.SessionSwitchEventArgs e)
+		{
+			switch (e.Reason)
+			{
+				case Microsoft.Win32.SessionSwitchReason.SessionUnlock:
+				case Microsoft.Win32.SessionSwitchReason.SessionLogon:
+				case Microsoft.Win32.SessionSwitchReason.ConsoleConnect:
+				case Microsoft.Win32.SessionSwitchReason.RemoteConnect:
+					this._platform.Post(this.RequestFullRefresh);
+					break;
+			}
+		}
+
+		// The next thumbnail refresh takes new DWM thumbnails for every preview, and once more shortly after (see
+		// ForcedRefreshSchedule). Also what a preview's window asks for on WM_DWMCOMPOSITIONCHANGED
+		public void RequestFullRefresh()
+		{
+			this._forcedRefresh.RequestRecovery();
 		}
 
 		private Point GetClampedThumbnailLocation(IThumbnailView view, Point savedLocation, Size size)

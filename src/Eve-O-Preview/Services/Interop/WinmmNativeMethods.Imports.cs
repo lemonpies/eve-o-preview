@@ -6,5 +6,8 @@ namespace EveOPreview.Services.Interop
 	{
 		[DllImport("winmm.dll")]
 		public static extern uint timeBeginPeriod(uint uPeriod);
+
+		[DllImport("winmm.dll")]
+		public static extern uint timeEndPeriod(uint uPeriod);
 	}
 }

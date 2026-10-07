@@ -28,6 +28,8 @@ namespace EveOPreview.Services
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		IntPtr[] GetWindowsAbove(IntPtr handle);
+		// The same for several clients from one look at the z-order, which KeepStackOrder reads once per tick
+		StackSnapshot CaptureStackSnapshot(IReadOnlyList<IntPtr> clients);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
 		void RestoreWindowAsync(IntPtr handle);

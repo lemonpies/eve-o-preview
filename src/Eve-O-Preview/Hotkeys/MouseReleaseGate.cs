@@ -17,17 +17,22 @@ namespace EveOPreview.UI.Hotkeys
 	// The right button counts as well: a right-click (EVE's menus) is lost the same way.
 	// Only the button *state* is read (GetAsyncKeyState, as the OS reports it to every app); no input is
 	// generated or sent, and nothing inside any client is touched.
-	public sealed class MouseReleaseGate
+	public sealed class MouseReleaseGate : IDisposable
 	{
 
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
-		private const int POLL_MS = 1;
+		// How often the poller looks at the buttons. A click lasts tens of ms and the settle time is 20 ms, so 4 ms is fine
+		private const int POLL_MS = 4;
+		// How often a wait for the release looks again
+		private const int WAIT_POLL_MS = 1;
 
 		internal static IClock Clock;
 
 		private readonly IClock _clock;
+		private volatile bool _disposed;
+		private int _periodBegun;
 		private bool _wasDown;
 		private long _lastReleaseMs = -100_000;
 		private volatile bool _pollerSeesDown;
@@ -51,11 +56,29 @@ namespace EveOPreview.UI.Hotkeys
 
 			if (pollThread)
 			{
-				// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms).
+				// 1 ms timer precision so the poller and delays really run at ~1 ms (default tick is 15.6 ms). Kept for
+				// the life of the process: the timers and delays of the other parts (the stack timer, the prewarm polls,
+				// the hotkey hold) are tuned to it. Ended once, by Dispose or by the poller ending, which only a test does
+				this._periodBegun = 1;
 				WinmmNativeMethods.timeBeginPeriod(1);
 
 				var poller = new Thread(this.Poll) { IsBackground = true, Name = "MouseReleaseGate" };
 				poller.Start();
+			}
+		}
+
+		// Ends the poller and gives the timer period back
+		public void Dispose()
+		{
+			this._disposed = true;
+			this.EndPeriod();
+		}
+
+		private void EndPeriod()
+		{
+			if (Interlocked.Exchange(ref this._periodBegun, 0) == 1)
+			{
+				WinmmNativeMethods.timeEndPeriod(1);
 			}
 		}
 
@@ -81,11 +104,18 @@ namespace EveOPreview.UI.Hotkeys
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
 		private void Poll()
 		{
-			this._wasDown = IsClickButtonDown();
-			while (true)
+			try
 			{
-				this.PollOnce();
-				Thread.Sleep(POLL_MS);
+				this._wasDown = IsClickButtonDown();
+				while (!this._disposed)
+				{
+					this.PollOnce();
+					Thread.Sleep(POLL_MS);
+				}
+			}
+			finally
+			{
+				this.EndPeriod();
 			}
 		}
 
@@ -170,7 +200,7 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					return true;
 				}
-				await this._clock.Delay(POLL_MS);
+				await this._clock.Delay(WAIT_POLL_MS);
 			}
 			return false;
 		}
