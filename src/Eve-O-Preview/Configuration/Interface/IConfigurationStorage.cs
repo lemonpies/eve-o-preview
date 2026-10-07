@@ -46,5 +46,8 @@ namespace EveOPreview.Configuration
         AppSettings AppSettings { get; }
         // false: not written (a locked or read-only folder); the caller tries again later
         bool SaveAppSettings();
+        // A save failed and is to be tried again (the thumbnail manager does, at its refresh, until one succeeds). Asking does not
+        // read the file
+        bool AppSettingsSavePending { get; }
     }
 }

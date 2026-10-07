@@ -395,8 +395,7 @@ namespace EveOPreview.Presenters
                 if (!this._configurationStorage.SaveAppSettings())
                 {
                     // Not written (a locked or read-only folder, or a file that can't be read): the setting holds for this session,
-                    // and the route tries to write it again with what it learns
-                    this._configurationStorage.AppSettings.LauncherIdentity.KeepChanged();
+                    // and the thumbnail manager tries to write it again at its refresh (AppSettingsSavePending)
                     this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("AppSettingsNotSaved", "The setting could not be saved (the file EVE-O-Preview.app-settings in the Profiles folder is locked or can't be written). It applies until EVE-O closes."));
                 }
             }

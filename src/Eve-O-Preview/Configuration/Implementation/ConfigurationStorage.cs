@@ -929,9 +929,13 @@ namespace EveOPreview.Configuration.Implementation
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
+                this.AppSettings.SavePending = true;
                 return false;
             }
         }
+
+        // Not loaded yet means nothing was saved or failed: asking does not load the file
+        public bool AppSettingsSavePending => (this._appSettings != null) && this._appSettings.SavePending;
         #endregion
 
         #region Paths & migration (issues #94 / #128 / profiles)

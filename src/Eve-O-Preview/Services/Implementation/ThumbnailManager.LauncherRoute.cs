@@ -40,6 +40,8 @@ namespace EveOPreview.Services
 		// for its setting)
 		private void SyncLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
 		{
+			this.RetryAppSettingsSave();
+
 			bool wanted = this._keepCharacters && this._configurationStorage.AppSettings.TellLoginScreensApart;
 			if (wanted == (this._launchRoute != null))
 			{
@@ -53,6 +55,21 @@ namespace EveOPreview.Services
 			else
 			{
 				this.StopLaunchRoute(viewsAdded, viewsRemoved);
+			}
+		}
+
+		// A save of the app settings that failed (the player's setting, on or off, or what the route learned) is tried again every
+		// 30 s until it succeeds, whether or not the route is on. Nothing is asked of the file while no save is pending
+		private void RetryAppSettingsSave()
+		{
+			if (!this._configurationStorage.AppSettingsSavePending || (this._clock.UtcNow < this._identitySaveRetryAt))
+			{
+				return;
+			}
+
+			if (!this._configurationStorage.SaveAppSettings())
+			{
+				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
 			}
 		}
 
@@ -81,9 +98,15 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// EVE-O stops: a read still on its way is dropped, and what the route learned is written once more if an earlier save failed
+		// EVE-O stops: a read still on its way is dropped, and the app settings are written once more if an earlier save failed
 		private void EndLaunchRoute()
 		{
+			if (this._configurationStorage.AppSettingsSavePending)
+			{
+				// One more try (the route's store and the player's setting are in the same file)
+				this._configurationStorage.SaveAppSettings();
+			}
+
 			if (this._launchRoute == null)
 			{
 				return;
@@ -240,14 +263,15 @@ namespace EveOPreview.Services
 		// What the route learned is written to the app settings file when it changed. A save that fails is tried again later
 		private void SaveIdentityStore(LauncherIdentityStore store)
 		{
-			if (this._clock.UtcNow < this._identitySaveRetryAt)
+			if (this._configurationStorage.AppSettingsSavePending)
 			{
+				// A save is to be tried again (RetryAppSettingsSave) and writes everything the store knows: nothing to add
+				store.TakeChanged();
 				return;
 			}
 
 			if (store.TakeChanged() && !this._configurationStorage.SaveAppSettings())
 			{
-				store.KeepChanged();
 				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
 			}
 		}

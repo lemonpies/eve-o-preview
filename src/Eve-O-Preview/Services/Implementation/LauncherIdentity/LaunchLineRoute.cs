@@ -203,7 +203,9 @@ namespace EveOPreview.Services.Implementation
 				{
 					if (this._gaveUp.Add(key))
 					{
-						this._log("gave up", "no launch line for a client within 30 s of its window");
+						this._log("gave up", process.Value.WindowAppearedUtc.HasValue
+							? "no launch line for a client within 30 s of its window"
+							: "no launch line for a client process that still has no window, 30 s after it was first seen");
 					}
 
 					continue;

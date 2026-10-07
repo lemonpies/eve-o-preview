@@ -24,8 +24,23 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 		}
 
+		private bool _tellLoginScreensApart;
+		// The player (or the code) set the checkbox since the settings were created: it is not taken from the file later
+		private bool _checkboxSet;
+
 		// Tell login screens apart by the EVE launcher's log (the launch-line route). Off by default
-		public bool TellLoginScreensApart { get; set; }
+		public bool TellLoginScreensApart
+		{
+			get => this._tellLoginScreensApart;
+			set
+			{
+				this._tellLoginScreensApart = value;
+				this._checkboxSet = true;
+			}
+		}
+
+		// A save failed: it is to be tried again (until one succeeds), whether or not the route is on
+		public bool SavePending { get; set; }
 
 		// What the route learned. Never null
 		public LauncherIdentityStore LauncherIdentity { get; private set; }
@@ -33,6 +48,9 @@ namespace EveOPreview.Configuration
 		// The file could not be read as settings, or was not read at all (locked, no access): a copy of it is kept before it is
 		// written over, and nothing is written when the copy can't be made (see Save)
 		private bool _unreadable;
+		// The file was there but could not be opened at load (locked, no access): what it holds is not known yet, and the first
+		// save reads it once more and takes it in (see Save)
+		private bool _lockedAtLoad;
 
 		public AppSettings(Action<string> log = null)
 		{
@@ -62,7 +80,7 @@ namespace EveOPreview.Configuration
 					return settings;
 				}
 
-				settings.TellLoginScreensApart = data.TellLoginScreensApart;
+				settings._tellLoginScreensApart = data.TellLoginScreensApart;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 			}
 			catch (JsonException)
@@ -84,8 +102,47 @@ namespace EveOPreview.Configuration
 			{
 				// The file is there but could not be read just now (locked by another program, no access): these are defaults,
 				// not what the file says. Save keeps what the file holds and does not write over it blind.
-				return new AppSettings(log) { _unreadable = true };
+				return new AppSettings(log) { _lockedAtLoad = true };
 			}
+		}
+
+		// The file could not be opened at load. Once the lock has cleared it is read again, and what it holds is taken in under what
+		// was set and learned since: the checkbox (unless it was set since) and the learned table, so the defaults are not
+		// written over it. A file that opens but does not parse is kept as a copy by Save, as for any unreadable file. false: it
+		// can't be opened still
+		private bool TakeInTheFile(string path)
+		{
+			string text;
+			try
+			{
+				if (!File.Exists(path))
+				{
+					this._lockedAtLoad = false;
+					return true;
+				}
+
+				text = File.ReadAllText(path, Encoding.UTF8);
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return false;
+			}
+
+			this._lockedAtLoad = false;
+			AppSettings older = AppSettings.FromJson(text);
+			if (older._unreadable)
+			{
+				this._unreadable = true;
+				return true;
+			}
+
+			if (!this._checkboxSet)
+			{
+				this._tellLoginScreensApart = older._tellLoginScreensApart;
+			}
+
+			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());
+			return true;
 		}
 
 		// Writes the file through a temporary one first, flushed to disk, then moved over the target, so a write cut short (a full
@@ -96,6 +153,13 @@ namespace EveOPreview.Configuration
 			string temporary = path + ".tmp";
 			try
 			{
+				if (this._lockedAtLoad && !this.TakeInTheFile(path))
+				{
+					// Still locked: nothing is written over what the file holds; tried again later
+					this.SavePending = true;
+					return false;
+				}
+
 				if (this._unreadable && File.Exists(path))
 				{
 					// What could not be read is kept once, not lost to the first save. A file that is still locked can't be copied
@@ -112,10 +176,12 @@ namespace EveOPreview.Configuration
 				}
 
 				File.Move(temporary, path, true);
+				this.SavePending = false;
 				return true;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
+				this.SavePending = true;
 				try
 				{
 					File.Delete(temporary);
