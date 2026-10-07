@@ -78,9 +78,10 @@ namespace EveOPreview.Services
 
 		// When the refresh is forced: the previews take new DWM thumbnails (see ForcedRefreshSchedule)
 		private readonly ForcedRefreshSchedule _forcedRefresh;
-		// Each previewed window's look at the last refresh: one that came up from minimized or changed its size forces the
-		// next one (see ClientLook)
+		// Each previewed window's look at the last refresh: one that came up from minimized or changed its size has its own
+		// preview refreshed by force at the next one (see ClientLook)
 		private readonly Dictionary<IntPtr, ClientLook> _clientLooks = new Dictionary<IntPtr, ClientLook>();
+		private readonly HashSet<IntPtr> _refreshForcedFor = new HashSet<IntPtr>();
 		private int _hideThumbnailsDelay;
 
         private List<HotkeyHandler> _cycleClientHotkeyHandlers = new List<HotkeyHandler>();
@@ -1988,17 +1989,21 @@ private async void UpdateThumbnailsList()
                 }
                 else
                 {
-					view.Refresh(forceRefresh);
+					view.Refresh(forceRefresh || this._refreshForcedFor.Contains(entry.Key));
 				}
 
 			}
 
+            this._refreshForcedFor.Clear();
             this.EnableViewEvents();
         }
 
         // A window that came up from minimized, or whose size changed, may show a new picture the preview's DWM thumbnail
-        // doesn't follow: the refresh is forced for them, not left to the regular one (see ClientLook). Reads each
-        // window's state and rect, as the rest of EVE-O does
+        // doesn't follow: its own preview is refreshed by force at this refresh, not left to the regular forced one (see
+        // ClientLook). Only its own: the other previews' thumbnails are of other windows, and a forced refresh of all of them
+        // holds the UI thread for tens of ms, on most refreshes while clients are cycled through minimized, which also pushed
+        // the lazy minimize's round (the refresh timer's, after the refresh) later. Reads each window's state and rect, as the
+        // rest of EVE-O does
         private void RequestRefreshForChangedClients()
         {
             if (this._clientLooks.Count > this._thumbnailViews.Count)
@@ -2018,7 +2023,7 @@ private async void UpdateThumbnailsList()
                 ClientLook? previous = this._clientLooks.TryGetValue(handle, out ClientLook known) ? known : (ClientLook?)null;
                 if (look.ChangedSince(previous))
                 {
-                    this._forcedRefresh.Request();
+                    this._refreshForcedFor.Add(handle);
                 }
 
                 this._clientLooks[handle] = look;
