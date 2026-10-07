@@ -316,9 +316,25 @@ namespace EveOPreview.Services
 					}
 				}
 
+				// Did the window have a character before this title (a live one, a remembered one, the restart record's, or the
+				// window it replaced)? The launch-line route learns an id from a window's first character title only
+				this.TitleHadCharacter = window.Character != null;
 				window.Live = true;
 				if (window.Character != title)
 				{
+					string left = window.Character;
+					if (left != null)
+					{
+						// The character this window gave up is free: a window whose launch names it may hold it now
+						foreach (KeyValuePair<long, EveWindow> other in this._eve)
+						{
+							if ((other.Key != handle) && (other.Value.Character == null) && (other.Value.LaunchKey == left))
+							{
+								freed.Add(other.Key);
+							}
+						}
+					}
+
 					window.Character = title;
 					this._recordChanged = true;
 				}
@@ -342,6 +358,9 @@ namespace EveOPreview.Services
 			return this.IsLaunchUsable(handle, window) ? WindowName.OfLaunched(window.LaunchKey, window.LaunchByAccount) : WindowName.OfTitle(WindowIdentity.LoginTitle, null);
 		}
 
+		// Set by the last ResolveEve that was given a character title: the window had a character before it
+		public bool TitleHadCharacter { get; private set; }
+
 		// The window's process start time became known (the launch-line route asked for it after the window was found). A
 		// window that has a character is written to the restart record again, now with the start time
 		public void SetStartTicks(long handle, long startTicks)
@@ -358,14 +377,31 @@ namespace EveOPreview.Services
 
 		// The window's launch line (the launch-line route, R10) names the character key. byAccount: the line is of a launch
 		// to the login screen, and the key is its account's last-played character. The window goes by it at its next
-		// ResolveEve, if it has no character of its own and no other window holds it
-		public void SetLaunch(long handle, string characterKey, bool byAccount)
+		// ResolveEve, if it has no character of its own and no other window holds it.
+		// Returns the other windows whose launch names the same key as the window's old or new one, and that have no
+		// character: whether each may hold it depends on this window now, so they are to be resolved again (two launches of
+		// one character: a character launch before an account's stand-in, and of two of a kind the older window)
+		public IReadOnlyList<long> SetLaunch(long handle, string characterKey, bool byAccount)
 		{
+			List<long> affected = new List<long>();
 			if (this._eve.TryGetValue(handle, out EveWindow window))
 			{
+				string before = window.LaunchKey;
 				window.LaunchKey = WindowIdentity.IsNameless(characterKey) ? null : characterKey;
 				window.LaunchByAccount = byAccount;
+				foreach (string key in new[] { before, window.LaunchKey }.Where(key => key != null).Distinct())
+				{
+					affected.AddRange(this.LaunchWindowsOf(key).Where(other => other != handle).Except(affected));
+				}
 			}
+
+			return affected;
+		}
+
+		// The windows without a character whose launch names the key
+		public IReadOnlyList<long> LaunchWindowsOf(string key)
+		{
+			return this._eve.Where(pair => (pair.Value.LaunchKey == key) && (pair.Value.Character == null)).Select(pair => pair.Key).ToList();
 		}
 
 		// The route is off, or the window is gone from it: the launch no longer names the window. Returns whether it did
@@ -387,6 +423,13 @@ namespace EveOPreview.Services
 			List<long> had = new List<long>();
 			foreach (KeyValuePair<long, EveWindow> pair in this._eve)
 			{
+				// The start times were asked for only for the route: the record carries none while it is off
+				if ((pair.Value.StartTicks != 0) && (pair.Value.Character != null))
+				{
+					this._recordChanged = true;
+				}
+
+				pair.Value.StartTicks = 0;
 				if (pair.Value.LaunchKey != null)
 				{
 					pair.Value.LaunchKey = null;
@@ -490,14 +533,22 @@ namespace EveOPreview.Services
 			this._offer = null;
 		}
 
-		// An EVE client window is gone: its binding goes and the character is free (R6)
-		public void ForgetEve(long handle)
+		// An EVE client window is gone: its binding goes and the character is free (R6). Returns the windows whose launch names
+		// the character (or launch) the window held: they may hold it now, so they are to be resolved again
+		public IReadOnlyList<long> ForgetEve(long handle)
 		{
 			if (this._eve.TryGetValue(handle, out EveWindow window))
 			{
 				this._eve.Remove(handle);
 				this._recordChanged |= (window.Character != null);
+				string key = window.Character ?? window.LaunchKey;
+				if (key != null)
+				{
+					return this.LaunchWindowsOf(key);
+				}
 			}
+
+			return new List<long>();
 		}
 
 		// "Clients keep their character" went off: every binding goes

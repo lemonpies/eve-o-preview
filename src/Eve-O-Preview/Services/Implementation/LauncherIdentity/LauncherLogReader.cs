@@ -21,7 +21,8 @@ namespace EveOPreview.Services.Implementation
 	//
 	// The files: %APPDATA%\EVE Online\logs\eve-online-launcher-<YYYY.MM.DD-HH.MM.SS>.log, one per launcher start. Which of
 	// them are read follows from their names (SelectFiles): from the newest back to the first one named more than a day
-	// before the oldest start time still to match. Nothing older.
+	// before the oldest start time still to match, and every file written since that start whatever its name (a launcher that
+	// has run for days keeps writing to its first file). Nothing older.
 	//
 	// How: each file is opened for reading only, shared with the launcher's writing, rotating and deleting
 	// (FileShare.ReadWrite | FileShare.Delete), so the launcher is never blocked. Per file the byte offset read up to is kept
@@ -38,6 +39,9 @@ namespace EveOPreview.Services.Implementation
 		// The margin of the name rule: the name's time zone is unknown (the lines are UTC, the name may be local), and no
 		// zone is a day off
 		public static readonly TimeSpan NameMargin = TimeSpan.FromDays(1);
+
+		// A file last written before the oldest start less this can't hold the launch lines of the clients still to match
+		public static readonly TimeSpan LastWriteMargin = TimeSpan.FromMinutes(1);
 
 		private const int ReadSize = 64 * 1024;
 
@@ -82,20 +86,34 @@ namespace EveOPreview.Services.Implementation
 		// including the first one named more than a day before oldestStart (the start time of the oldest client still to match,
 		// or now if there is none). The name's time is taken as it is, whatever its zone: the day's margin covers that. A file
 		// whose name isn't a launcher log's is not one.
-		public static List<string> SelectFiles(IEnumerable<string> fileNames, DateTime oldestStart)
+		// lastWriteUtc (optional): when a file was last written. Every file written since the oldest start (less LastWriteMargin) is
+		// selected too, whatever its name says: a launcher that has run for days keeps writing to the file it started with, and a
+		// short file of a later second start must not hide it.
+		public static List<string> SelectFiles(IEnumerable<string> fileNames, DateTime oldestStart, Func<string, DateTime?> lastWriteUtc = null)
 		{
 			DateTime limit = oldestStart - LauncherLogReader.NameMargin;
+			DateTime writtenSince = oldestStart - LauncherLogReader.LastWriteMargin;
 			List<string> selected = new List<string>();
+			bool nameRuleDone = false;
 			foreach (var file in (fileNames ?? Enumerable.Empty<string>())
 				.Select(name => new { Name = name, Valid = LauncherLogReader.TryParseFileName(name, out DateTime time), Time = time })
 				.Where(file => file.Valid)
 				.OrderByDescending(file => file.Time)
 				.ThenByDescending(file => file.Name, StringComparer.OrdinalIgnoreCase))
 			{
-				selected.Add(file.Name);
+				DateTime? written = lastWriteUtc?.Invoke(file.Name);
+				if (!nameRuleDone || (written.HasValue && (written.Value >= writtenSince)))
+				{
+					selected.Add(file.Name);
+				}
+
 				if (file.Time < limit)
 				{
-					break;
+					nameRuleDone = true;
+					if (lastWriteUtc == null)
+					{
+						break;
+					}
 				}
 			}
 
@@ -149,7 +167,7 @@ namespace EveOPreview.Services.Implementation
 				this._files.Remove(gone);
 			}
 
-			List<string> selected = LauncherLogReader.SelectFiles(names, oldestStart);
+			List<string> selected = LauncherLogReader.SelectFiles(names, oldestStart, this.LastWriteOf);
 			selected.Reverse();
 			foreach (string name in selected)
 			{
@@ -157,6 +175,19 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			return result;
+		}
+
+		// When a file was last written (UTC), or null when that can't be told (the file is gone or locked)
+		private DateTime? LastWriteOf(string name)
+		{
+			try
+			{
+				return File.GetLastWriteTimeUtc(Path.Combine(this._folder, name));
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return null;
+			}
 		}
 
 		private void ReadFile(string name, LauncherLogResult result)

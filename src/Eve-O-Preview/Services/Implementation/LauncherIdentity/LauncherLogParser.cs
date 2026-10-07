@@ -9,8 +9,10 @@ namespace EveOPreview.Services.Implementation
 	//
 	// 1. "Starting game client": the line's UTC time and the base64 after the literal prefix /LauncherData= (it decodes to
 	//    eve-online:<tenant>::<user id>:<character id>), nothing else. The token arguments (/ssoToken= and the others) are
-	//    never looked at, parsed, kept or logged: the parser only searches a line for the one prefix, and a launch event's
-	//    text is not kept at all (no buffer of it exists).
+	//    never looked at, parsed, kept or logged: the parser only searches a line for the one prefix, and nothing of a launch
+	//    event is kept beyond the parse. The line does pass through memory: the part of it cut at the end of a piece is held
+	//    until the rest comes, and each line is a transient string while it is searched. Those strings are not stored, logged
+	//    or passed on; only the time, the tenant and the two ids leave the parser.
 	// 2. "client(s) are no longer running [ ... ]": per entry of the list only characterId, name and tenantOrBranchId.
 	//
 	// What doesn't fit is skipped and counted (LauncherLogResult), so a launcher update that changes the format fails safe.

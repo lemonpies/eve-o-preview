@@ -30,7 +30,8 @@ namespace EveOPreview.Configuration
 		// What the route learned. Never null
 		public LauncherIdentityStore LauncherIdentity { get; private set; }
 
-		// The file could not be read as settings: a copy of it is kept before it is written over (see Save)
+		// The file could not be read as settings, or was not read at all (locked, no access): a copy of it is kept before it is
+		// written over, and nothing is written when the copy can't be made (see Save)
 		private bool _unreadable;
 
 		public AppSettings(Action<string> log = null)
@@ -81,7 +82,9 @@ namespace EveOPreview.Configuration
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
-				return new AppSettings(log);
+				// The file is there but could not be read just now (locked by another program, no access): these are defaults,
+				// not what the file says. Save keeps what the file holds and does not write over it blind.
+				return new AppSettings(log) { _unreadable = true };
 			}
 		}
 
@@ -95,7 +98,8 @@ namespace EveOPreview.Configuration
 			{
 				if (this._unreadable && File.Exists(path))
 				{
-					// What could not be read is kept once, not lost to the first save
+					// What could not be read is kept once, not lost to the first save. A file that is still locked can't be copied
+					// either: then nothing is written (false, tried again later) rather than writing over what it holds
 					File.Copy(path, path + ".unreadable", true);
 				}
 

@@ -47,7 +47,8 @@ namespace EveOPreview.Services.Implementation
 		// The process's start time (UTC), from ProcessStartTimes
 		public DateTime StartUtc { get; }
 		// When its window appeared; null for a process that has no window yet (the process list shows it before its window,
-		// and a burst needs all its processes). The 30 s wait runs from here.
+		// and a burst needs all its processes). The 30 s wait runs from here; for a process with no window it runs from when the
+		// matcher first saw it (or from its start, if later).
 		public DateTime? WindowAppearedUtc { get; }
 
 		public ProcessKey Key => new ProcessKey(this.ProcessId, this.StartUtc);
@@ -95,7 +96,8 @@ namespace EveOPreview.Services.Implementation
 	//
 	// When: a process is decided once it is MinAge old (a burst: once its processes and its last line are), so the lines of a
 	// whole burst are on disk and its processes have started. Until then, and while no line fits, it is Waiting; the caller
-	// reads the launcher's files again at each tick (LaunchMatcher.NeedsLines) until Deadline after the window appeared; then
+	// reads the launcher's files again at each tick (LaunchMatcher.NeedsLines) until Deadline after the window appeared (a process with
+	// no window: after it was first seen); then
 	// GaveUp.
 	//
 	// Constants chosen here, not given by the design: BurstGap and BurstTail (see their comments).
@@ -124,6 +126,10 @@ namespace EveOPreview.Services.Implementation
 			public MatchState State = MatchState.Waiting;
 			public LauncherLaunch Launch;
 			public bool FellBack;
+			// When the matcher first saw the process (the wait of a process that has no window runs from here)
+			public DateTime FirstSeenUtc;
+			// Gave up while the process had no window: it waits again when a window appears
+			public bool GaveUpWithoutWindow;
 			// Index into the lines of the line this process's start points at (the latest at or before start + Margin), or -1
 			public int LineIndex = -1;
 		}
@@ -196,7 +202,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				if (!this._entries.TryGetValue(process.Key, out Entry entry))
 				{
-					entry = new Entry();
+					entry = new Entry { FirstSeenUtc = nowUtc };
 					this._entries[process.Key] = entry;
 				}
 
@@ -204,6 +210,13 @@ namespace EveOPreview.Services.Implementation
 				if (!entry.Process.WindowAppearedUtc.HasValue || process.WindowAppearedUtc.HasValue)
 				{
 					entry.Process = process;
+				}
+
+				if (entry.GaveUpWithoutWindow && process.WindowAppearedUtc.HasValue)
+				{
+					// The window it was waiting for has come: the 30 s run from here
+					entry.GaveUpWithoutWindow = false;
+					entry.State = MatchState.Waiting;
 				}
 
 				entry.FellBack = false;
@@ -267,10 +280,13 @@ namespace EveOPreview.Services.Implementation
 
 			foreach (Entry entry in byStart)
 			{
-				if ((entry.State == MatchState.Waiting) && entry.Process.WindowAppearedUtc.HasValue
-					&& (nowUtc - entry.Process.WindowAppearedUtc.Value >= LaunchMatcher.Deadline))
+				// The 30 s run from the window's appearance; a process that has no window yet runs them from when it was first seen
+				// (or from its start, if that is later), so a process that never gets a window stops being waited for too
+				DateTime since = entry.Process.WindowAppearedUtc ?? (entry.FirstSeenUtc > entry.Process.StartUtc ? entry.FirstSeenUtc : entry.Process.StartUtc);
+				if ((entry.State == MatchState.Waiting) && (nowUtc - since >= LaunchMatcher.Deadline))
 				{
 					entry.State = MatchState.GaveUp;
+					entry.GaveUpWithoutWindow = !entry.Process.WindowAppearedUtc.HasValue;
 				}
 			}
 

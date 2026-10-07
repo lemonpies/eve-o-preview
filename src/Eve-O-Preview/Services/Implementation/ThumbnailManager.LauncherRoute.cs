@@ -23,8 +23,9 @@ namespace EveOPreview.Services
 
 		// The route; null while it is off
 		private LaunchLineRoute _launchRoute;
-		// The EVE windows that showed a character title (the first one of a window may teach a character's id)
-		private readonly HashSet<long> _titledWindows = new HashSet<long>();
+		// Windows whose launch names a character that another window let go of (it closed): named again at the next
+		// TickLaunchRoute, which has the lists of added and removed previews
+		private readonly HashSet<long> _launchRenamePending = new HashSet<long>();
 		// A save of the identity store that failed is tried again after this time (UTC)
 		private DateTime _identitySaveRetryAt = DateTime.MinValue;
 		private const string CHARACTER_TITLE_PREFIX = "EVE - ";
@@ -62,16 +63,6 @@ namespace EveOPreview.Services
 			this._launchRoute = new LaunchLineRoute(this._platform.LauncherLog, this._platform.ProcessStartTimes, store,
 				work => this._platform.Run(work), action => this._platform.Post(action), this.WriteIdentityLog);
 
-			// The windows that already show a character: their next title is not their first
-			this._titledWindows.Clear();
-			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)))
-			{
-				if (!WindowIdentity.IsNameless(view.WindowTitle))
-				{
-					this._titledWindows.Add(view.Id.ToInt64());
-				}
-			}
-
 			this.WriteIdentityLog("route", "on");
 		}
 
@@ -82,7 +73,6 @@ namespace EveOPreview.Services
 			this._launchRoute.Store.Log = null;
 			this._launchRoute.Stop();
 			this._launchRoute = null;
-			this._titledWindows.Clear();
 			this.SaveIdentityStore(this._configurationStorage.AppSettings.LauncherIdentity);
 
 			foreach (long handle in this._identity.ClearAllLaunches())
@@ -133,6 +123,12 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			foreach (long handle in this._launchRenamePending.ToList())
+			{
+				this.NameEveWindowAgain(new IntPtr(handle), viewsAdded, viewsRemoved);
+			}
+
+			this._launchRenamePending.Clear();
 			List<RouteWindow> windows = this._thumbnailViews.Values
 				.Where(view => !this.IsOtherProgramWindow(view) && (view.ProcessId != 0))
 				.Select(view => new RouteWindow(view.Id.ToInt64(), view.ProcessId))
@@ -172,7 +168,7 @@ namespace EveOPreview.Services
 			}
 
 			LaunchIdentity identity = route.Store.Lookup(match.Launch);
-			this._identity.SetLaunch(match.Handle, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
+			IReadOnlyList<long> others = this._identity.SetLaunch(match.Handle, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
 				identity.Kind == LaunchIdentityKind.Account);
 
 			string name = ThumbnailManager.CharacterOfTitle(view.WindowTitle);
@@ -182,7 +178,14 @@ namespace EveOPreview.Services
 				route.Store.LearnTitle(match.Launch.Tenant, match.Launch.UserId, name, this._clock.UtcNow);
 			}
 
+			// The window first (it may take the name), then the windows whose launch names the same character: one that held it
+			// as an account's stand-in gives it to a character launch, and of two launches of one character the older keeps it
 			this.NameEveWindowAgain(handle, viewsAdded, viewsRemoved);
+			foreach (long other in others)
+			{
+				this.NameEveWindowAgain(new IntPtr(other), viewsAdded, viewsRemoved);
+			}
+
 			this.InvalidatePredictionsCache();
 		}
 
@@ -203,7 +206,10 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			bool first = this._titledWindows.Add(handle.ToInt64());
+			// The first character title of a window is the first it has had: no character before it (the resolver knows: a live
+			// title, a remembered character, the restart record's or a replaced window's all count). A window that had one, and
+			// is logged in as another now, teaches the account only: the launcher's character is not this one
+			bool first = !this._identity.TitleHadCharacter;
 			if (!route.TryGetLaunch(handle.ToInt64(), out LauncherLaunch launch))
 			{
 				return;
@@ -229,12 +235,6 @@ namespace EveOPreview.Services
 
 			string name = title.Substring(ThumbnailManager.CHARACTER_TITLE_PREFIX.Length).Trim();
 			return (name.Length > 0) ? name : null;
-		}
-
-		// The window is gone
-		private void ForgetLaunchWindow(IntPtr handle)
-		{
-			this._titledWindows.Remove(handle.ToInt64());
 		}
 
 		// What the route learned is written to the app settings file when it changed. A save that fails is tried again later

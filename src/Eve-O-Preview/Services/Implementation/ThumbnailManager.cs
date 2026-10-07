@@ -1713,8 +1713,11 @@ private async void UpdateThumbnailsList()
                     this._layoutMoveFrom.Remove(view.Title);
                 }
                 // The window's binding goes with it: its character is free (rule R6)
-                this._identity.ForgetEve(view.Id.ToInt64());
-                this.ForgetLaunchWindow(view.Id);
+                foreach (long affected in this._identity.ForgetEve(view.Id.ToInt64()))
+                {
+                    // A window whose launch names the character this one held: named again at the end of the refresh
+                    this._launchRenamePending.Add(affected);
+                }
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     viewsRemoved.Add(view.Title);

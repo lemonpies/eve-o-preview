@@ -402,10 +402,12 @@ namespace EveOPreview.View
             set => this.TellLoginScreensApartCheckBox.Checked = value;
         }
 
-        // The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off
+        // The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off, and a
+        // small hint says why (a disabled control shows no tooltip)
         private void KeepCharacterAfterLogOffCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.TellLoginScreensApartCheckBox.Enabled = this.KeepCharacterAfterLogOffCheckBox.Checked;
+            this.TellLoginScreensApartHintLabel.Visible = !this.KeepCharacterAfterLogOffCheckBox.Checked;
         }
 
         public bool ShowThumbnailOverlays

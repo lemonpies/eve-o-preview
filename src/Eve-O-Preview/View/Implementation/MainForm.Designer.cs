@@ -71,6 +71,7 @@ namespace EveOPreview.View
 			UnminimizeNextInCycleCheckBox = new CheckBox();
 			KeepCharacterAfterLogOffCheckBox = new CheckBox();
 			TellLoginScreensApartCheckBox = new CheckBox();
+			TellLoginScreensApartHintLabel = new Label();
 			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
 			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
@@ -280,6 +281,7 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
 			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
 			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartCheckBox);
+			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartHintLabel);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
@@ -404,6 +406,18 @@ namespace EveOPreview.View
 			TellLoginScreensApartCheckBox.Text = "Tell login screens apart by the EVE launcher's log";
 			TellLoginScreensApartCheckBox.UseVisualStyleBackColor = true;
 			TellLoginScreensApartCheckBox.CheckedChanged += OptionChanged_Handler;
+			// 
+			// TellLoginScreensApartHintLabel (shown while the checkbox is greyed out: a disabled control shows no tooltip)
+			// 
+			TellLoginScreensApartHintLabel.AutoSize = false;
+			TellLoginScreensApartHintLabel.ForeColor = SystemColors.GrayText;
+			TellLoginScreensApartHintLabel.Location = new Point(318, 122);
+			TellLoginScreensApartHintLabel.Margin = new Padding(4, 0, 4, 0);
+			TellLoginScreensApartHintLabel.Name = "TellLoginScreensApartHintLabel";
+			TellLoginScreensApartHintLabel.Size = new Size(177, 30);
+			TellLoginScreensApartHintLabel.TabIndex = 35;
+			TellLoginScreensApartHintLabel.Text = "Needs: Clients keep their character after logging off";
+			TellLoginScreensApartHintLabel.Visible = false;
 			// 
 			// UnminimizeNextInCycleCheckBox
 			// 
@@ -1729,6 +1743,7 @@ namespace EveOPreview.View
 		private CheckBox UnminimizeNextInCycleCheckBox;
 		private CheckBox KeepCharacterAfterLogOffCheckBox;
 		private CheckBox TellLoginScreensApartCheckBox;
+		private Label TellLoginScreensApartHintLabel;
 		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
 		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;
