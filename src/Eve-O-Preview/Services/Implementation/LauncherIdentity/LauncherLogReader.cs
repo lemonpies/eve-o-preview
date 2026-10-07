@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace EveOPreview.Services.Implementation
+{
+	// Reads the EVE launcher's log files (client-identity design 2.5), read only, and gives the new text to one
+	// LauncherLogParser per file.
+	//
+	// The files: %APPDATA%\EVE Online\logs\eve-online-launcher-<YYYY.MM.DD-HH.MM.SS>.log, one per launcher start. Which of
+	// them are read follows from their names (SelectFiles): from the newest back to the first one named more than a day
+	// before the oldest start time still to match. Nothing older.
+	//
+	// How: each file is opened for reading only, shared with the launcher's writing, rotating and deleting
+	// (FileShare.ReadWrite | FileShare.Delete), so the launcher is never blocked. Per file the byte offset read up to is kept
+	// and only what was added since is read; a file that got shorter is read again from the start. A launch or a list cut at
+	// the end of one read is finished at the next (the parser keeps it). The folder is a parameter, so tests use a folder of
+	// their own. The caller decides when to read (design 2.5: at the start, when a window appears and while one waits for
+	// its line) and on which thread: this class is not thread-safe and does one read per call.
+	public sealed class LauncherLogReader
+	{
+		public const string FilePrefix = "eve-online-launcher-";
+		public const string FileSuffix = ".log";
+		private const string NameFormat = "yyyy.MM.dd-HH.mm.ss";
+
+		// The margin of the name rule: the name's time zone is unknown (the lines are UTC, the name may be local), and no
+		// zone is a day off
+		public static readonly TimeSpan NameMargin = TimeSpan.FromDays(1);
+
+		private const int ReadSize = 64 * 1024;
+
+		private sealed class FileState
+		{
+			public long Offset;
+			public LauncherLogParser Parser = new LauncherLogParser();
+			public Decoder Decoder = new UTF8Encoding(false, false).GetDecoder();
+		}
+
+		private readonly string _folder;
+		private readonly Dictionary<string, FileState> _files = new Dictionary<string, FileState>(StringComparer.OrdinalIgnoreCase);
+
+		public LauncherLogReader(string folder)
+		{
+			this._folder = folder;
+		}
+
+		public string Folder => this._folder;
+
+		// %APPDATA%\EVE Online\logs, as this process sees %APPDATA% (design 2.10: under Wine that is inside the Wine prefix)
+		public static string DefaultFolder()
+		{
+			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EVE Online", "logs");
+		}
+
+		// The time in a launcher log's file name, or false when the name isn't one
+		public static bool TryParseFileName(string fileName, out DateTime time)
+		{
+			time = default;
+			if ((fileName == null) || !fileName.StartsWith(LauncherLogReader.FilePrefix, StringComparison.OrdinalIgnoreCase)
+				|| !fileName.EndsWith(LauncherLogReader.FileSuffix, StringComparison.OrdinalIgnoreCase))
+			{
+				return false;
+			}
+
+			string stamp = fileName.Substring(LauncherLogReader.FilePrefix.Length, fileName.Length - LauncherLogReader.FilePrefix.Length - LauncherLogReader.FileSuffix.Length);
+			return DateTime.TryParseExact(stamp, LauncherLogReader.NameFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
+		}
+
+		// Which files to read (design 2.5), by their names, newest first: from the newest name back, every file down to and
+		// including the first one named more than a day before oldestStart (the start time of the oldest client still to match,
+		// or now if there is none). The name's time is taken as it is, whatever its zone: the day's margin covers that. A file
+		// whose name isn't a launcher log's is not one.
+		public static List<string> SelectFiles(IEnumerable<string> fileNames, DateTime oldestStart)
+		{
+			DateTime limit = oldestStart - LauncherLogReader.NameMargin;
+			List<string> selected = new List<string>();
+			foreach (var file in (fileNames ?? Enumerable.Empty<string>())
+				.Select(name => new { Name = name, Valid = LauncherLogReader.TryParseFileName(name, out DateTime time), Time = time })
+				.Where(file => file.Valid)
+				.OrderByDescending(file => file.Time)
+				.ThenByDescending(file => file.Name, StringComparer.OrdinalIgnoreCase))
+			{
+				selected.Add(file.Name);
+				if (file.Time < limit)
+				{
+					break;
+				}
+			}
+
+			return selected;
+		}
+
+		// Reads what was added to the files that are to be read, since the last call. oldestStart: the start time of the oldest
+		// client still to match (UTC; now if none). The launches come back in the order of the files (oldest file first) and,
+		// within a file, of its lines. A launch can come again (a file read from the start again): whoever collects them
+		// compares (LauncherLaunch is comparable).
+		public LauncherLogResult Read(DateTime oldestStart)
+		{
+			LauncherLogResult result = new LauncherLogResult();
+			List<string> names = new List<string>();
+			try
+			{
+				if (Directory.Exists(this._folder))
+				{
+					foreach (string path in Directory.EnumerateFiles(this._folder, LauncherLogReader.FilePrefix + "*" + LauncherLogReader.FileSuffix))
+					{
+						names.Add(Path.GetFileName(path));
+					}
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				result.FilesUnreadable++;
+				return result;
+			}
+
+			// A file the launcher deleted is forgotten
+			foreach (string gone in this._files.Keys.Where(name => !names.Contains(name, StringComparer.OrdinalIgnoreCase)).ToList())
+			{
+				this._files.Remove(gone);
+			}
+
+			List<string> selected = LauncherLogReader.SelectFiles(names, oldestStart);
+			selected.Reverse();
+			foreach (string name in selected)
+			{
+				this.ReadFile(name, result);
+			}
+
+			return result;
+		}
+
+		private void ReadFile(string name, LauncherLogResult result)
+		{
+			if (!this._files.TryGetValue(name, out FileState state))
+			{
+				state = new FileState();
+				this._files[name] = state;
+			}
+
+			try
+			{
+				using (FileStream stream = new FileStream(Path.Combine(this._folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+				{
+					if (stream.Length < state.Offset)
+					{
+						// The file got shorter: it is another file with the same name. Read it from the start
+						state = new FileState();
+						this._files[name] = state;
+					}
+
+					if (stream.Length == state.Offset)
+					{
+						return;
+					}
+
+					stream.Seek(state.Offset, SeekOrigin.Begin);
+					byte[] bytes = new byte[LauncherLogReader.ReadSize];
+					char[] chars = new char[Encoding.UTF8.GetMaxCharCount(LauncherLogReader.ReadSize)];
+					int read;
+					while ((read = stream.Read(bytes, 0, bytes.Length)) > 0)
+					{
+						int count = state.Decoder.GetChars(bytes, 0, read, chars, 0);
+						state.Offset += read;
+						result.Add(state.Parser.Feed(new string(chars, 0, count)));
+					}
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				// Deleted, locked or not readable just now: tried again at the next read, from the same offset
+				result.FilesUnreadable++;
+			}
+		}
+	}
+}
