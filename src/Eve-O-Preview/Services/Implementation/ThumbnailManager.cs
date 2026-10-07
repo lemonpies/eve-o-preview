@@ -58,6 +58,12 @@ namespace EveOPreview.Services
         // How often a pending layout was shown on the client in front (ShowPlaced); given up after LAYOUT_SHOW_TRIES
         private readonly Dictionary<string, int> _layoutShowTries = new Dictionary<string, int>(StringComparer.Ordinal);
         private const int LAYOUT_SHOW_TRIES = 2;
+        // The place a client was at when a profile switch posted it the move to its layout (ApplyClientLayoutInPlace): its
+        // own thread carries the move out, so a busy client stays there for a while, and that place isn't recorded over
+        // the layout. Once the window is anywhere else (the move landed, in part or not, or the player moved it) it is
+        // recorded as usual; a window that never leaves it is not recorded, which keeps the layout as it is
+        private readonly Dictionary<string, (int Left, int Top, int Right, int Bottom)> _layoutMoveFrom
+            = new Dictionary<string, (int Left, int Top, int Right, int Bottom)>(StringComparer.Ordinal);
         // The client a pending layout may be shown on in this UpdateClientLayouts: the one just picked, and only when it
         // was up at the pick (no restore of it queued, so its thread carries the placement out within a frame, while it is
         // surely still in front)
@@ -1687,6 +1693,13 @@ private async void UpdateThumbnailsList()
                 this._thumbnailViews.Remove(view.Id);
                 this.InvalidatePredictionsCache();
                 this._otherProgramWindows.Remove(view.Id);
+                // A layout kept pending for it goes too, unless another window has the title (a new one is placed anyway)
+                if (!this._thumbnailViews.Values.Any(other => other.Title == view.Title))
+                {
+                    this._layoutsPending.Remove(view.Title);
+                    this._layoutShowTries.Remove(view.Title);
+                    this._layoutMoveFrom.Remove(view.Title);
+                }
                 // The window's binding goes with it: its character is free (rule R6)
                 this._identity.ForgetEve(view.Id.ToInt64());
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
@@ -4988,6 +5001,7 @@ private async void UpdateThumbnailsList()
 
 			this._layoutsPending.Clear();
 			this._layoutShowTries.Clear();
+			this._layoutMoveFrom.Clear();
 
 			// The new profile's highlight width and style on the client in front (a refresh only sets them when it changes)
 			this.GetActiveClient()?.SetHighlight(true);
@@ -5009,6 +5023,8 @@ private async void UpdateThumbnailsList()
 		//   would activate it
 		// - the client in front while still minimized: its restore is in flight (a cycle key just before the profile
 		//   hotkey), and setting its placement minimized could minimize it again as the restore is carried out
+		// - a client the move to its place is posted to: a busy client carries it out late, and until it has, a pick would
+		//   record its old place over the layout (issue #364)
 		private void ApplyClientLayoutInPlace(IThumbnailView view)
 		{
 			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsOtherProgramWindow(view))
@@ -5055,8 +5071,18 @@ private async void UpdateThumbnailsList()
 				|| (position.Right - position.Left != clientLayout.Width) || (position.Bottom - position.Top != clientLayout.Height))
 			{
 				this._windowManager.MoveWindowNoActivateAsync(view.Id, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
+				this._layoutsPending.Add(view.Title);
+				this._layoutMoveFrom[view.Title] = position;
 			}
 		}
+
+        // A window a move to its layout was posted to (ApplyClientLayoutInPlace) that has left the place it was at then: the
+        // move landed, or the window was moved since. What it is at is recorded as usual
+        private bool LayoutMoveSettled(IntPtr handle, string title)
+        {
+            return this._layoutMoveFrom.TryGetValue(title, out var from) && !this._windowManager.IsWindowMinimized(handle)
+                && (this._windowManager.GetWindowPosition(handle) != from);
+        }
 
         // A window as the layout has it: maximized on the layout's monitor, or normal at the layout's place
         private bool MatchesLayout(IntPtr handle, ClientLayout clientLayout)
@@ -5122,11 +5148,14 @@ private async void UpdateThumbnailsList()
                     {
                         this._windowManager.SetRestoredPlacement(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);
                         this._layoutsPending.Remove(view.Title);
+                        this._layoutMoveFrom.Remove(view.Title);
                         continue;
                     }
-                    if ((pending != null) && (minimized || !this.MatchesLayout(view.Id, pending)))
+                    // A posted move is waited for (not shown again: it is on its way) while the window is where it was
+                    bool movePosted = this._layoutMoveFrom.ContainsKey(view.Title);
+                    if ((pending != null) && !this.LayoutMoveSettled(view.Id, view.Title) && (minimized || !this.MatchesLayout(view.Id, pending)))
                     {
-                        if (!minimized && showHere)
+                        if (!minimized && showHere && !movePosted)
                         {
                             this._layoutShowTries.TryGetValue(view.Title, out int tries);
                             if (tries < ThumbnailManager.LAYOUT_SHOW_TRIES)
@@ -5144,6 +5173,7 @@ private async void UpdateThumbnailsList()
                     }
                     this._layoutsPending.Remove(view.Title);
                     this._layoutShowTries.Remove(view.Title);
+                    this._layoutMoveFrom.Remove(view.Title);
                 }
 
                 (int Left, int Top, int Right, int Bottom) position = this._windowManager.GetWindowPosition(view.Id);
@@ -5187,12 +5217,13 @@ private async void UpdateThumbnailsList()
             if (this._layoutsPending.Contains(title))
             {
                 ClientLayout pending = this._configuration.GetClientLayout(title);
-                if (pending != null && !this.MatchesLayout(handle, pending))
+                if (pending != null && !this.MatchesLayout(handle, pending) && !this.LayoutMoveSettled(handle, title))
                 {
                     return;
                 }
                 this._layoutsPending.Remove(title);
                 this._layoutShowTries.Remove(title);
+                this._layoutMoveFrom.Remove(title);
             }
 
             if (this._windowManager.GetWindowPlacement(handle, out var position, out bool isMaximized))
