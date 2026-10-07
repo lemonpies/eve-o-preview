@@ -1025,7 +1025,11 @@ namespace EveOPreview.Presenters
 
                 if (!handler.Register())
                 {
-                    HotkeyHold.LogNotRegistered(entry.Value, "profile " + profileName, "another application holds it");
+                    // A mouse button is held by no other application, only by another hotkey of EVE-O's (see MouseHotkeyHook)
+                    string held = HotkeyText.IsMouseHotkey(hotkey & Keys.KeyCode)
+                        ? "another hotkey of EVE-O has that button with the same modifiers"
+                        : "another application holds it";
+                    HotkeyHold.LogNotRegistered(entry.Value, "profile " + profileName, held);
                     handler.Dispose();
                     continue;
                 }

@@ -262,6 +262,25 @@ The following hotkey is described as `modifier+key` where `modifier` can be **Co
 
 **Note:** Do not set hotkeys to use the key combinations already used by EVE. It won't work as "_I set hotkey for my DPS char to F1 and when I'll press F1 it will automatically open the DPS char's window and activate guns_". Key combination will be swallowed by EVE-O Preview and NOT retranslated to EVE window. So it will be only "_it will automatically open the DPS char's window_".
 
+#### Mouse buttons as hotkeys
+
+Every EVE-O Preview hotkey (a client's own hotkey, the cycle group keys, minimize all, refresh minimized, toggle previews, toggle hotkeys) can also be a mouse button or the wheel:
+
+* **Which buttons:** the middle button (**MButton**) and the two side buttons (**XButton1**, usually "back", and **XButton2**, usually "forward"), alone or with **Ctrl**, **Shift** and **Alt**, f.e. `"XButton1"`, `"Ctrl+XButton2"` or `"Shift+Alt+MButton"`. As with keys, the modifiers must match exactly: `"XButton1"` doesn't fire while Ctrl, Shift, Alt or the Windows key is held.
+* **The wheel:** tilted left or right (**WheelLeft**, **WheelRight**, on mice with a tilting wheel) or turned up or down (**WheelUp**, **WheelDown**), alone or with modifiers (**Ctrl+WheelUp**, **Alt+WheelDown**). A hotkey fires once per notch, and a tilt held down repeats like a key held down. Binding the plain wheel (**WheelUp** or **WheelDown** with no modifier) is your choice, and it means EVE-O Preview takes every turn in that direction while its hotkeys are active, so EVE's camera zoom no longer works in that direction.
+* **Left and right** can't be hotkeys. The settings refuse them, and a profile entry `"LButton"` or `"RButton"` is ignored (noted in `EVE-O-Preview-mouse-hotkeys.csv` next to the exe).
+* **In the settings:** click the hotkey box, then click it with the middle or side button, or turn or tilt the wheel over it, holding the modifiers you want. A button that is already a hotkey can be recorded again this way: while the box has the focus, mouse hotkeys are paused.
+* **The button is taken:** like a key, a button that fires a hotkey doesn't reach the window in front (neither its press nor its release), and neither does the wheel in a direction that is a hotkey. Any other button, and every button while the hotkeys are off (see _Turning hotkeys off_), goes on untouched, so "back" keeps working in your browser outside EVE.
+* **How:** EVE-O Preview watches the mouse with a low-level mouse hook in its own process, installed only while a mouse button is a hotkey. It sends no input and puts nothing into EVE.
+
+**More side buttons (mice with 3 to 12 or more):** Windows itself reports only the middle button and two side buttons, to every program. Further buttons are seen only by the mouse vendor's software, so the way that works for every vendor is to have that software turn each button into a key press, and set that key as the EVE-O Preview hotkey:
+
+1. In the vendor's software (Logitech G HUB, Razer Synapse, Corsair iCUE, SteelSeries GG, ...), assign each side button a keyboard key nobody else uses. Best are **F13** to **F24**: no keyboard has them, so they never clash with EVE or typing. If the software doesn't offer F13-F24 (some versions of iCUE and SteelSeries GG don't, and neither does G HUB for onboard-memory profiles), use a combination with modifiers instead, f.e. **Ctrl+Alt+Shift+F1** to **Ctrl+Alt+Shift+F12**, or **Ctrl+Alt+NumPad0** to **Ctrl+Alt+NumPad9**. The modifiers may be Ctrl, Alt and Shift, not the Windows key.
+2. In EVE-O Preview's settings, click the hotkey box and press the side button: the box records the key the mouse sends, f.e. `F13` or `Ctrl+Alt+Shift+F1`.
+3. If the buttons must work without the vendor's software running, save the assignment to the mouse's onboard memory, if it has one, and check it still sends the key with the software closed (some wireless dongles only send F13-F24 while the software runs; then use a modifier combination).
+
+EVE-O Preview doesn't read the vendor-specific data some mice send for their extra buttons: it differs for every vendor and model, often only appears after the vendor's software switches it on, and would stop working with a firmware update.
+
 <div style="page-break-after: always;"></div>
 
 ### Cycle Clients with Hotkey Setup

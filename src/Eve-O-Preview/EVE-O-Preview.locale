@@ -172,7 +172,8 @@
     "MainForm.ProfileHotkey.TakenByProfile": "Profile \"{0}\" uses keys that switch to other profiles: {1}. While it is active, those keys do its own work, and those profile hotkeys don't work.",
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Cancel",
-    "MainForm.HotkeyInputControl.NoKey": "(click and press a key — Backspace to clear)"
+    "MainForm.HotkeyInputControl.NoKey": "(click, then a key, mouse button or wheel — Backspace clears)",
+    "MainForm.HotkeyInputControl.MouseRefused": "Left and right buttons can't be hotkeys"
 },
   "zh-CN": {
     "MainForm": "EVE-O-Preview zh-CN",
