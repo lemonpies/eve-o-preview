@@ -1005,6 +1005,22 @@ namespace EveOPreview.Services
 			return superseded;
 		}
 
+		// A restore of this client was posted after its activation was refused (a mouse hotkey's switch, see
+		// ThumbnailManager.GoOnAfterRefusal), with the client up at the activation: from now it is the client whose restore is
+		// still to come, so a later activation EVE-O starts arms it as superseded, as for a client minimized at its activation
+		public void RestorePosted(IntPtr handle, DateTime now)
+		{
+			if (handle != IntPtr.Zero)
+			{
+				if (this._lastActivated == handle)
+				{
+					this._lastActivatedUp = false;
+				}
+				this._restoring = handle;
+				this._restoringAt = now;
+			}
+		}
+
 		// The activation of the client last activated, up then (lastUp) at lastAt, may still be to come at an activation of
 		// another client (handle) now: less than LATE_ACTIVATION_MS ago, the client still up and not the foreground
 		public static bool LateActivationPending(IntPtr last, bool lastUp, DateTime lastAt, IntPtr handle, IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now)

@@ -93,6 +93,31 @@ namespace EveOPreview.Services
         private int _waitPresses;
         private bool _waitCancelled;
 
+        // The switch being made is for a mouse hotkey's press (HotkeyHandler.PressedByMouse when it began), and how Windows took
+        // its SetForegroundWindow, as the cycle log's foreground_refused column writes it (see SwitchActiveClient): empty when
+        // not refused, REFUSED_* otherwise
+        private bool _mouseSwitch;
+        private string _foregroundRefusal = "";
+        private const string REFUSED = "1";
+        private const string REFUSED_RESTORE = "refused_restore";
+        private const string REFUSED_FALLBACK = "refused_fallback";
+        private const string REFUSED_FALLBACK_FAILED = "refused_fallback_failed";
+        private const string REFUSED_FALLBACK_LATE = "refused_fallback_late";
+        // A mouse hotkey's cycle key is being acted on (CycleNextClientFor): SetActive's switch is its switch
+        private bool _mousePress;
+        // A switch that went on after a refusal (GoOnAfterRefusal): the client in front then (it keeps the foreground until the
+        // restore posted for the client switched to is carried out), the client switched to, and when. Until that client is seen
+        // in front, or REFUSED_FOLLOW_MS pass, the foreground on the client left isn't a switch the user made
+        private IntPtr _refusedFront;
+        private IntPtr _refusedTarget;
+        private DateTime _refusedAt;
+        private const int REFUSED_FOLLOW_MS = 500;
+        // The clients that didn't carry out a minimize EVE-O waited for (in a refused mouse hotkey's switch, or one noted as a
+        // late minimize that a switch has found), and when: a refused mouse hotkey's switch doesn't try a minimize on them for
+        // HUNG_MS (each try holds the UI thread up to the minimize timeout)
+        private readonly Dictionary<IntPtr, DateTime> _seenHung = new Dictionary<IntPtr, DateTime>();
+        private const int HUNG_MS = 5000;
+
         // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
         private readonly IPriorityBooster _priorityBooster;
         // Per-window "no minimize / restore animation" on the clients for NoAnimationEve
@@ -399,7 +424,16 @@ namespace EveOPreview.Services
 			this._windowManager.ActivateWindow(newClient.Key, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
 */
-			this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
+			// Only this switch is the mouse hotkey's, not the follow of the client in front before it (see CycleNextClient)
+			this._mouseSwitch = this._mousePress;
+			try
+			{
+				this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
+			}
+			finally
+			{
+				this._mouseSwitch = false;
+			}
 #if !LINUX
 			if (!this._windowManager.LastForegroundRefused)
 			{
@@ -729,12 +763,15 @@ namespace EveOPreview.Services
         // Everything runs on the UI thread.
         private async void CycleAfterMouseRelease(bool isForwards, Dictionary<string, int> cycleOrder)
         {
+            // Read before the first await: a mouse hotkey's press is acted on in this call, and the switch comes later
+            bool byMouse = HotkeyHandler.PressedByMouse;
+
             // A new key: the prewarm after the last hit waits for this key's switch, which arms it again if it is a hit
             this.CancelPrewarmAfterHit();
 
             if (!this._configuration.CycleWaitForMouseRelease)
             {
-                this.CycleNextClient(isForwards, cycleOrder);
+                this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
                 return;
             }
 
@@ -762,13 +799,15 @@ namespace EveOPreview.Services
 
                 this._windowManager.LastForegroundRefused = false;
                 this._lastStackMove = "";
-                string from = this.CycleNextClient(isForwards, cycleOrder);
+                string from = this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
 
                 // Logged only: Windows could refuse a late SetForegroundWindow (foreground lock); not seen in 2,779 switches
+                // with keys, and a mouse hotkey's press gets no foreground right (see SwitchActiveClient)
                 bool refused = this._windowManager.LastForegroundRefused;
+                string foreground = (this._foregroundRefusal.Length > 0) ? this._foregroundRefusal : (refused ? ThumbnailManager.REFUSED : "0");
 
                 ThumbnailManager.WriteCycleLog(press, switchTime, timedOut ? "1" : "0", this._waitPresses,
-                    from, this._activeClient.Title, refused ? "1" : "0", this._lastStackMove, "switched");
+                    from, this._activeClient.Title, foreground, this._lastStackMove, "switched");
             }
             catch (Exception ex)
             {
@@ -777,6 +816,21 @@ namespace EveOPreview.Services
             finally
             {
                 this._isWaitingForMouseRelease = false;
+            }
+        }
+
+        // CycleNextClient for a key's press, or for a mouse hotkey's (byMouse, see SwitchActiveClient)
+        private string CycleNextClientFor(bool byMouse, bool isForwards, Dictionary<string, int> cycleOrder)
+        {
+            this._foregroundRefusal = "";
+            this._mousePress = byMouse;
+            try
+            {
+                return this.CycleNextClient(isForwards, cycleOrder);
+            }
+            finally
+            {
+                this._mousePress = false;
             }
         }
 
@@ -1171,6 +1225,15 @@ namespace EveOPreview.Services
         {
             DateTime now = this._clock.UtcNow;
             bool late = (this._lateMinimizes.Count > 0) && this._lateMinimizes.TakePending(handle, now);
+            if (late)
+            {
+                // A client that doesn't read its queue: a refused mouse hotkey's switch doesn't wait on a minimize for it
+                if (this._seenHung.Count > 64)
+                {
+                    this._seenHung.Clear();
+                }
+                this._seenHung[handle] = now;
+            }
             bool posted = (this._postedMinimizes.Count > 0) && this._postedMinimizes.TakePending(handle, now);
             if (!(late || posted) || this._windowManager.IsWindowMinimized(handle))
             {
@@ -2037,6 +2100,12 @@ private async void UpdateThumbnailsList()
         // PrewarmForegroundStolen, which also judges the client in front)
         private void FollowForeground(IntPtr foreground)
         {
+#if !LINUX
+            if (this.RefusedSwitchInFlight(foreground))
+            {
+                return;
+            }
+#endif
             string title = null;
             if (foreground == this._activeClient.Handle)
             {
@@ -2068,6 +2137,14 @@ private async void UpdateThumbnailsList()
         private void FollowForegroundAtKey(string via)
         {
             IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
+#if !LINUX
+            // The client a refused mouse hotkey's switch left, still in front until the restore of the client switched to is
+            // carried out: the key goes on from that client
+            if (this.RefusedSwitchInFlight(foreground))
+            {
+                return;
+            }
+#endif
             bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
             string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
                 this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
@@ -2158,6 +2235,7 @@ private async void UpdateThumbnailsList()
 		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted = false, bool keepLeftUp = false)
 		{
 			// Check if any actions are needed
+			this._foregroundRefusal = "";
 			if ((this._activeClient.Handle == foregroundClientHandle)
 				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
@@ -2171,6 +2249,10 @@ private async void UpdateThumbnailsList()
             // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
             var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
             bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
+#if !LINUX
+            // Before the pending minimize below is dealt with: a client that didn't carry out a minimize lately is hung or busy
+            bool seenHung = this._mouseSwitch && this.SeenHungRecently(foregroundClientHandle);
+#endif
             // A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
             this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
 
@@ -2181,7 +2263,11 @@ private async void UpdateThumbnailsList()
 			this._windowManager.ActivateWindow(foregroundClientHandle, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
 
+#if LINUX
             if (this._windowManager.LastForegroundRefused)
+#else
+            if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch))
+#endif
             {
                 this.InvalidatePredictionsCache();
                 return;
@@ -2250,6 +2336,132 @@ private async void UpdateThumbnailsList()
 
 			this.SaveForegroundClientLayout(foregroundClientHandle, foregroundClientTitle);
         }
+
+#if !LINUX
+        // Windows refused the SetForegroundWindow of a switch (the foreground lock): true if the switch goes on all the same.
+        // Windows gives the foreground to the process that got the last input, and a button the mouse hook swallowed isn't input
+        // that EVE-O got: a mouse hotkey's press after the user's own input to a client (a click, a modifier key) is refused,
+        // where a key registered with RegisterHotKey is not. A refusal leaves the client only active in its own thread, and a
+        // window that is minimized is restored by the restore ActivateWindow posts, which brings it to the front (the lab,
+        // r068: mouse-release-wait). So for a mouse hotkey's switch:
+        // - a client that was minimized is restored already: the switch goes on as one that restored it
+        // - a client that is up, shown and not cloaked is minimized by the minimize message EVE-O sends for its other minimizes,
+        //   and then restored through ActivateWindow, as above; the client comes back with a new first frame (it is flagged so,
+        //   see PrewarmAfterSwitch). Not a priority client, never minimized by EVE-O, nor another program's window, nor one
+        //   that didn't carry out a minimize lately (the wait for the message holds the UI thread up)
+        // - a client that doesn't carry out the minimize message in time keeps it queued, and would be left minimized by it
+        //   once it reads its queue: a restore is posted behind it and the switch goes on, so the client ends restored
+        // The client left keeps the foreground until the restore is carried out: that is noted (_refusedFront), so the follow of
+        // the foreground doesn't take it for the user's switch back, and the steal guard looks after the restore as for any
+        // switch's. A key's press is as before: dropped, logged (foreground_refused 1). The outcome is in _foregroundRefusal
+        // for the cycle log and, for a mouse hotkey, in the mouse hotkey log
+        private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch)
+        {
+            this._foregroundRefusal = ThumbnailManager.REFUSED;
+            if (!this._mouseSwitch)
+            {
+                return false;
+            }
+
+            DateTime now = this._clock.UtcNow;
+            IntPtr front = this._windowManager.GetForegroundWindowHandle();
+            string how;
+            bool goOn = false;
+            IThumbnailView view = this.GetClientByPointer(handle);
+            if (restorePosted || this._windowManager.LastActivateRestored)
+            {
+                this._foregroundRefusal = ThumbnailManager.REFUSED_RESTORE;
+                how = "it was minimized, restored";
+                goOn = true;
+            }
+            else if ((view == null) || this.IsOtherProgramWindow(view) || this._configuration.IsPriorityClient(title))
+            {
+                how = "dropped (a priority client or another program's window isn't minimized to come back)";
+            }
+            else if (!this._windowManager.IsShownAndNotCloaked(handle))
+            {
+                how = "dropped (the window is hidden or cloaked)";
+            }
+            else if (seenHung)
+            {
+                how = "dropped (the client didn't carry out a minimize lately)";
+            }
+            else if (!this.MinimizeWaiting(handle, false, "refused"))
+            {
+                // Its minimize stays queued and would be carried out later, with the switch dropped: a restore behind it, so the
+                // client ends restored, the switch going on (the restore, carried out then, brings it to the front). The note of
+                // the late minimize is forgotten: the restore covers it
+                DateTime late = this._clock.UtcNow;
+                this._seenHung[handle] = late;
+                this._windowManager.RestoreWindowAsync(handle);
+                this._lateMinimizes.TakePending(handle, late);
+                restorePosted = true;
+                this._foregroundRefusal = ThumbnailManager.REFUSED_FALLBACK_LATE;
+                how = "minimize not carried out in time, restore queued behind it";
+                prewarmSwitch.WasMinimized = true;
+                goOn = true;
+            }
+            else
+            {
+                // Minimized now: this activation posts the restore (the foreground it asks for is refused again, as before)
+                this._windowManager.LastForegroundRefused = false;
+                this._windowManager.ActivateWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, true);
+                goOn = this._windowManager.LastActivateRestored || !this._windowManager.LastForegroundRefused;
+                this._foregroundRefusal = goOn ? ThumbnailManager.REFUSED_FALLBACK : ThumbnailManager.REFUSED_FALLBACK_FAILED;
+                how = goOn ? "minimized and restored" : "dropped (not restored after the minimize)";
+                if (goOn)
+                {
+                    // It goes through a minimize and a restore: a new first frame
+                    prewarmSwitch.WasMinimized = true;
+                }
+            }
+
+            if (goOn)
+            {
+                // From now: the waits above (the minimize message) are over
+                now = this._clock.UtcNow;
+                this._windowManager.LastForegroundRefused = false;
+                // Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
+                // followed back to until it has been
+                this._prewarmSteal.RestorePosted(handle, now);
+                if ((front != IntPtr.Zero) && (front != handle))
+                {
+                    this._refusedFront = front;
+                    this._refusedTarget = handle;
+                    this._refusedAt = now;
+                }
+            }
+
+            MouseHotkeyHook.Note("foreground refused", title + ": " + how);
+            return goOn;
+        }
+
+        // A client that didn't carry out a minimize EVE-O waited for lately (_seenHung)
+        private bool SeenHungRecently(IntPtr handle)
+        {
+            return this._seenHung.TryGetValue(handle, out DateTime at) && ((this._clock.UtcNow - at).TotalMilliseconds < ThumbnailManager.HUNG_MS);
+        }
+
+        // The foreground is on the client a refused switch left, before the restore posted for the client switched to has been
+        // carried out (see GoOnAfterRefusal): not a switch back to it
+        private bool RefusedSwitchInFlight(IntPtr foreground)
+        {
+            if (this._refusedTarget == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            if ((foreground == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget)
+                || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS))
+            {
+                this._refusedTarget = IntPtr.Zero;
+                this._refusedFront = IntPtr.Zero;
+                return false;
+            }
+
+            return foreground == this._refusedFront;
+        }
+#endif
 
         // Keeps the stacked clients in cycle order, by window z-order only (no activation, no input):
         // - once a switch has completed, the client just left sinks to the bottom of the run of clients below it, never
@@ -4013,6 +4225,8 @@ private async void UpdateThumbnailsList()
 
 			System.Diagnostics.Debug.WriteLine($"ThumbnailActivated {view.Title}");
 
+			// A client's own hotkey on a mouse button (the switch comes later, see GoOnAfterRefusal)
+			bool byMouse = (via == "hotkey") && HotkeyHandler.PressedByMouse;
 			this.CancelWaitingCycle(view.Title);
 			// A client the user brought to the front since EVE-O's last look is the one this pick leaves (with a thumbnail
 			// click EVE-O's thumbnail has the foreground: nothing to follow)
@@ -4026,6 +4240,8 @@ private async void UpdateThumbnailsList()
 			// client of a cycle key (see UncoverAtKey)
 #if !LINUX
 			(IntPtr[] Above, bool Sunk) uncovered = (new IntPtr[0], false);
+			// The row written for this pick, for the line that follows it when Windows refuses the switch
+			((DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) Press, string From, string Stack)? picked = null;
 #endif
 			if (view.Id != this._activeClient.Handle)
 			{
@@ -4041,6 +4257,7 @@ private async void UpdateThumbnailsList()
 				this._lastStackMove = "";
 				uncovered = this.UncoverAtKey(view.Id);
 				ThumbnailManager.WriteCycleLog(press, press.KeyTime, "", 1, from, view.Title, "", this._lastStackMove, "picked");
+				picked = (press, from, this._lastStackMove);
 #endif
 			}
 
@@ -4066,8 +4283,22 @@ private async void UpdateThumbnailsList()
                         this.PickSuperseded(view, restorePosted);
                         return;
                     }
-                    this.SwitchActiveClient(view.Id, view.Title, restorePosted);
+                    this._mouseSwitch = byMouse;
+                    try
+                    {
+                        this.SwitchActiveClient(view.Id, view.Title, restorePosted);
+                    }
+                    finally
+                    {
+                        this._mouseSwitch = false;
+                    }
 #if !LINUX
+                    // The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
+                    if ((picked != null) && (this._foregroundRefusal.Length > 0))
+                    {
+                        DateTime now = this._clock.Now;
+                        ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked");
+                    }
                     if (!this._windowManager.LastForegroundRefused)
                     {
                         this.QueueSinksAfterSwitch(uncovered);
