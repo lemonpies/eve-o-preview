@@ -383,30 +383,46 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// One look at the z-order for several clients at once (see StackSnapshot): the windows from the top down to the
-		// lowest of the clients, each read once. GetWindowsAbove of the look gives what GetWindowsAbove gives, per client
+		// lowest of the clients, each read once. GetWindowsAbove of the look gives what GetWindowsAbove gives, per client.
+		// A client that is gone is left out of the look (it has no windows above it to tell), so it doesn't keep the walk
+		// going to the bottom of the z-order
 		public StackSnapshot CaptureStackSnapshot(IReadOnlyList<IntPtr> clients)
 		{
 			var zOrder = new List<StackSnapshot.Window>();
-			if (clients.Count > 0)
+
+			// The clients still to be found, and the first of them that exists, which the walk starts from
+			var pending = new HashSet<IntPtr>();
+			IntPtr first = IntPtr.Zero;
+			foreach (IntPtr client in clients)
 			{
-				// Up from the first client to the top, then down from it to the lowest client
-				IntPtr first = clients[0];
+				if (User32NativeMethods.GetWindowThreadProcessId(client, out uint _) != 0)
+				{
+					pending.Add(client);
+					if (first == IntPtr.Zero)
+					{
+						first = client;
+					}
+				}
+			}
+
+			if (first != IntPtr.Zero)
+			{
+				// Up from the first client to the top, then down from it to the lowest client. A client met on the way up
+				// is found already
 				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDPREV); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDPREV))
 				{
 					zOrder.Add(WindowManager.ReadStackWindow(w));
+					pending.Remove(w);
 				}
 
 				zOrder.Reverse();
 				zOrder.Add(WindowManager.ReadStackWindow(first));
+				pending.Remove(first);
 
-				int clientsBelow = clients.Count - 1;
-				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDNEXT); (w != IntPtr.Zero) && (clientsBelow > 0); w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDNEXT); (w != IntPtr.Zero) && (pending.Count > 0); w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
 				{
 					zOrder.Add(WindowManager.ReadStackWindow(w));
-					if (System.Linq.Enumerable.Contains(clients, w))
-					{
-						clientsBelow--;
-					}
+					pending.Remove(w);
 				}
 			}
 

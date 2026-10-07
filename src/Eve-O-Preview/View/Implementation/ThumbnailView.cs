@@ -560,14 +560,17 @@ namespace EveOPreview.View
 			this.RefreshThumbnail(forceRefresh);
 			//this.HighlightThumbnail(forceRefresh || this._isSizeChanged);
 			this.HighlightThumbnail(this._isSizeChanged);
-			this.RefreshOverlay(this._isSizeChanged || this._isLocationChanged || this.IsOverlayStale());
+			// IsOverlayStale first: it also brings the overlay's settings up to date, forced or not
+			bool overlayStale = this.IsOverlayStale();
+			this.RefreshOverlay(forceRefresh || this._isSizeChanged || this._isLocationChanged || overlayStale);
 
 			this._isSizeChanged = false;
 		}
 
-		// The overlay is painted again when something it paints changed (its texts, marks and settings, see
-		// ThumbnailOverlay.PaintVersion), and while a mark fades with time, as often as a forced refresh once came. Not on
-		// every forced refresh: the outline alone is (2N+1)^2 text passes
+		// Besides every forced refresh (now one in 10 s or after an announced event, see ForcedRefreshSchedule), the overlay
+		// is painted again when something it paints changed (its texts, marks and settings, see ThumbnailOverlay.PaintVersion),
+		// and while a mark fades with time, every few refreshes as before. Not on every refresh: the outline alone is
+		// (2N+1)^2 text passes
 		private bool IsOverlayStale()
 		{
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);

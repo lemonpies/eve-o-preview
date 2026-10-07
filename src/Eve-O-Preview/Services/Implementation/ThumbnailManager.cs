@@ -78,6 +78,9 @@ namespace EveOPreview.Services
 
 		// When the refresh is forced: the previews take new DWM thumbnails (see ForcedRefreshSchedule)
 		private readonly ForcedRefreshSchedule _forcedRefresh;
+		// Each previewed window's look at the last refresh: one that came up from minimized or changed its size forces the
+		// next one (see ClientLook)
+		private readonly Dictionary<IntPtr, ClientLook> _clientLooks = new Dictionary<IntPtr, ClientLook>();
 		private int _hideThumbnailsDelay;
 
         private List<HotkeyHandler> _cycleClientHotkeyHandlers = new List<HotkeyHandler>();
@@ -1880,6 +1883,7 @@ private async void UpdateThumbnailsList()
                 this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay; // Reset the counter
             }
 
+            this.RequestRefreshForChangedClients();
             bool forceRefresh = this._forcedRefresh.IsDue(this._clock.Milliseconds);
 
 
@@ -1990,6 +1994,35 @@ private async void UpdateThumbnailsList()
 			}
 
             this.EnableViewEvents();
+        }
+
+        // A window that came up from minimized, or whose size changed, may show a new picture the preview's DWM thumbnail
+        // doesn't follow: the refresh is forced for them, not left to the regular one (see ClientLook). Reads each
+        // window's state and rect, as the rest of EVE-O does
+        private void RequestRefreshForChangedClients()
+        {
+            if (this._clientLooks.Count > this._thumbnailViews.Count)
+            {
+                foreach (IntPtr gone in this._clientLooks.Keys.Where(h => !this._thumbnailViews.ContainsKey(h)).ToList())
+                {
+                    this._clientLooks.Remove(gone);
+                }
+            }
+
+            foreach (IntPtr handle in this._thumbnailViews.Keys)
+            {
+                bool minimized = this._windowManager.IsWindowMinimized(handle);
+                var position = this._windowManager.GetWindowPosition(handle);
+                var look = new ClientLook(minimized, position.Right - position.Left, position.Bottom - position.Top);
+
+                ClientLook? previous = this._clientLooks.TryGetValue(handle, out ClientLook known) ? known : (ClientLook?)null;
+                if (look.ChangedSince(previous))
+                {
+                    this._forcedRefresh.Request();
+                }
+
+                this._clientLooks[handle] = look;
+            }
         }
 
         // The thumbnail refresh's look at the foreground (not NULL): a client in front that EVE-O doesn't have in front, a
