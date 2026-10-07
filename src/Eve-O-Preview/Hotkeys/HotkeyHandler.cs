@@ -309,8 +309,20 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler target = this.IsRegistered
 				? this
 				: HotkeyHandler._registered.Find(handler => handler.IsRegistered && (handler.KeyCode == this.KeyCode));
-			target?.OnPressed();
+			HotkeyHandler.PressedByMouse = true;
+			try
+			{
+				target?.OnPressed();
+			}
+			finally
+			{
+				HotkeyHandler.PressedByMouse = false;
+			}
 		}
+
+		// True on the UI thread while the press of a mouse hotkey is acted on (OnMouseButtonPressed), so what the press starts
+		// (a switch) can tell it from a key's: a button the hook swallowed gives EVE-O no foreground right, a key's press does
+		public static bool PressedByMouse { get; private set; }
 
 		private bool OnPressed()
 		{
