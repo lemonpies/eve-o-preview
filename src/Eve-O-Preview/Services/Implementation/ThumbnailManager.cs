@@ -597,12 +597,9 @@ namespace EveOPreview.Services
                 // Not another program's window (a browser): left as it is
                 var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
                     && _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
-				if (this.PrewarmEnabled)
-				{
-					// A client still its thread's active window would take the foreground when restored (see
-					// PrewarmStealGuard): left minimized
-					views = views.Where(entry => !this.PrewarmRefreshSkips(entry.Value)).ToList();
-				}
+				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
+				// minimized, with the prewarm off too
+				views = views.Where(entry => !this.PrewarmRefreshSkips(entry.Value)).ToList();
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
@@ -3735,7 +3732,7 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        // The refresh-minimized hotkey, with the prewarm on: true for a client left minimized because it is still its
+        // The refresh-minimized hotkey, with the prewarm on or off: true for a client left minimized because it is still its
         // thread's active window (see PrewarmStealGuard); logged as a skip
         private bool PrewarmRefreshSkips(IThumbnailView view)
         {
