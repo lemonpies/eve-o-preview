@@ -13,7 +13,9 @@ namespace EveOPreview.Services.Implementation
 	//    event is kept beyond the parse. The line does pass through memory: the part of it cut at the end of a piece is held
 	//    until the rest comes, and each line is a transient string while it is searched. Those strings are not stored, logged
 	//    or passed on; only the time, the tenant and the two ids leave the parser.
-	// 2. "client(s) are no longer running [ ... ]": per entry of the list only characterId, name and tenantOrBranchId.
+	// 2. "client(s) are no longer running [ ... ]" (older launchers; 1.17.1 doesn't write it): per entry of the list only
+	//    characterId, name and tenantOrBranchId.
+	// 3. "Client exited with no errors { ... }" (what 1.17.1 writes instead): known, nothing is taken from it.
 	//
 	// What doesn't fit is skipped and counted (LauncherLogResult), so a launcher update that changes the format fails safe.
 	//
@@ -132,13 +134,18 @@ namespace EveOPreview.Services.Implementation
 			result.Events++;
 			this._time = time;
 			this._kind = LauncherLogLayout.KindOf(rest);
-			this._done = this._kind == LauncherLogLayout.EventKind.Other;
-			if (this._done)
+			this._done = (this._kind == LauncherLogLayout.EventKind.Other) || (this._kind == LauncherLogLayout.EventKind.Exit);
+			if (this._kind == LauncherLogLayout.EventKind.Other)
 			{
 				return;
 			}
 
 			result.Recognised++;
+			if (this._kind == LauncherLogLayout.EventKind.Exit)
+			{
+				// Known, and nothing is taken from it
+				return;
+			}
 			if (this._kind == LauncherLogLayout.EventKind.Launch)
 			{
 				this.ScanLaunchLine(rest, result);

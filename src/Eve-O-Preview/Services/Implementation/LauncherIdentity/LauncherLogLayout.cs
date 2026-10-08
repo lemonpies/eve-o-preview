@@ -5,21 +5,41 @@ using System.Text.RegularExpressions;
 namespace EveOPreview.Services.Implementation
 {
 	// EVERYTHING THE LAUNCHER-LOG PARSER ASSUMES ABOUT THE FILE'S LAYOUT IS IN THIS CLASS (client-identity design 2.5, 2.6).
-	// The design knows the shapes of the two events it reads, with their values replaced (the lab's look, r029), but not the
-	// raw layout: hasn't supplied a sample yet. So the parser is built on these assumptions, each marked "ASSUMED" below,
-	// and nothing else in the parser depends on the layout. When a real sample arrives, change this class and the samples in
-	// the tests (tests/unit/LauncherIdentity.Tests, LogSamples.cs), not the parser: A1. An event starts with a line that
-	// begins with a date and time (UTC) in ISO form, see EventStart. A2. Every line that doesn't begin so continues the
-	// event before it (one event over several lines). A3. The first line's text after the time names the event:
-	// "[client-manager]" and "Starting game client", or "[client-manager]" and "<N> client(s) are no longer running", see
-	// KindOf. A4. The launch's /LauncherData argument is on one line: its base64 doesn't wrap, and any character that isn't
-	// a base64 one (a quote, a comma, a space, the end of the line) ends it. See LauncherDataPrefix. A5. The "no longer
-	// running" list is the first "[" after the message, and ends at its matching "]" (see FindListStart). It may run over
-	// any number of lines. A6. The list is in JavaScript object notation (keys with or without quotes, strings in either
-	// quote style). No WinForms and no Windows, so unit tests can cover it.
+	//
+	// The design knew the shapes of the two events it reads, with their values replaced (the lab's look, r029), but not the raw
+	// layout. A real sample of launcher 1.17.1 has arrived since (the lab's r074, every value made up, the layout exact; it is
+	// the test fixture tests/unit/LauncherIdentity.Tests/Fixtures/launcher-1.17.1-sample.txt). Nothing else in the parser
+	// depends on the layout; when a launcher changes it, change this class and the samples in the tests (LogSamples.cs), not
+	// the parser.
+	//
+	// What the 1.17.1 sample shows (CONFIRMED):
+	//   - A line starts "2025-07-15 10:20:30.456    app     info:    [client-manager] Starting game client    {": the date, a
+	//     space, the time with milliseconds, no zone (the lines are UTC), then the program, the level and the tag. Lines of
+	//     one event after the first are indented or start with a bracket and don't begin with a date (A1, A2, A3).
+	//   - The launch event's object and its argument list run over many lines. /LauncherData=<base64> is on a line of its own
+	//     inside single quotes, and the base64 doesn't wrap (A4). It decodes to eve-online:tranquility::12345678:90000001
+	//     (product, tenant, an empty field, the account id, the character id).
+	//   - The lines of an event end in LF and the event's last line in CRLF (the parser trims a CR at the end of a line, and a
+	//     piece of the file may end between the CR and the LF).
+	//   - The same event has /autoSelectCharacter:<character id>, which is not read (the LauncherData has the character).
+	//   - Account ids are 8 digits and character ids 10 in the original, made-up values are 8 and 8: both are read as digits.
+	//   - Launcher 1.17.1 writes NO "client(s) are no longer running" event. The client-gone event it writes is
+	//     "[client-manager] Client exited with no errors { product: 'eve-online', tenant: 'tranquility', userId: 12345678 }",
+	//     with no character and no name: stage B doesn't need it, so it is recognised (EventKind.Exit) and skipped without
+	//     counting as a layout problem.
+	//
+	// Still ASSUMED (not in the 1.17.1 sample), kept because they cost nothing:
+	//   A1'. Other date forms (a "T", brackets, a zone, a comma before the fraction) are accepted too, see EventStart.
+	//   A5. The "no longer running" event of an older launcher, which the design's lab (r029) saw: its list is the first "[" after
+	//       the message, ends at its matching "]" and may run over any number of lines (see FindListStart).
+	//   A6. That list is in JavaScript object notation (keys with or without quotes, strings in either quote style), and each
+	//       entry has characterId, name and tenantOrBranchId. This is the only way a character id is mapped to a name from the
+	//       launcher; with 1.17.1 the names come from window titles alone.
+	// No WinForms and no Windows, so unit tests can cover it.
 	public static class LauncherLogLayout
 	{
-		// ASSUMED (A1): YYYY-MM-DD, then "T" or a space, HH:MM:SS, optionally "." or "," and a fraction, optionally "Z" or an
+		// CONFIRMED for 1.17.1 (A1): "2025-07-15 10:20:30.456" then the program, the level and the tag. ASSUMED as well, as they
+		// cost nothing: YYYY-MM-DD, then "T" or a space, HH:MM:SS, optionally "." or "," and a fraction, optionally "Z" or an
 		// offset, the whole optionally in square brackets; what follows on the line is the event's text. A time without a zone
 		// is UTC (the launcher's lines are, design 2.5). A byte order mark in front is allowed (the file's first line); white
 		// space in front is not: an indented line continues the event before it.
@@ -28,17 +48,19 @@ namespace EveOPreview.Services.Implementation
 			RegexOptions.CultureInvariant | RegexOptions.Compiled,
 			TimeSpan.FromMilliseconds(250));
 
-		// ASSUMED (A3): the tag and the message of a launch ...
+		// CONFIRMED for 1.17.1 (A3): the tag and the message of a launch ...
 		private const string ClientManagerTag = "[client-manager]";
 		private const string LaunchMessage = "Starting game client";
+		// ... and the client-gone message 1.17.1 writes instead of the "no longer running" one (skipped, see EventKind.Exit)
+		private const string ExitMessage = "Client exited";
 
-		// ... and of the "no longer running" event: "2 client(s) are no longer running", "1 client is no longer running"
+		// ... and of the "no longer running" event of older launchers: "2 client(s) are no longer running", "1 client is no longer running"
 		private static readonly Regex GoneMessage = new Regex(
 			@"\bclient(?:\(s\)|s)?\s+(?:are|is)\s+no\s+longer\s+running",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled,
 			TimeSpan.FromMilliseconds(250));
 
-		// ASSUMED (A4): the one launch argument that is read, and the characters its value is made of (base64, in the usual or
+		// CONFIRMED for 1.17.1 (A4): the one launch argument that is read, and the characters its value is made of (base64, in the usual or
 		// the URL-safe alphabet). No other argument is looked for.
 		public const string LauncherDataPrefix = "/LauncherData=";
 
@@ -47,7 +69,10 @@ namespace EveOPreview.Services.Implementation
 			// Any other event: skipped after its tag, not counted
 			Other,
 			Launch,
-			Gone
+			Gone,
+			// "Client exited with no errors { ... }" (launcher 1.17.1's client-gone event: no character, no name). A known event
+			// with nothing to take from it: recognised, so a log with only such events is not taken for a changed layout
+			Exit
 		}
 
 		// Reads the time at the start of a line. false: the line doesn't start an event (it continues the one before)
@@ -136,6 +161,11 @@ namespace EveOPreview.Services.Implementation
 				return EventKind.Launch;
 			}
 
+			if (rest.IndexOf(LauncherLogLayout.ExitMessage, StringComparison.Ordinal) >= 0)
+			{
+				return EventKind.Exit;
+			}
+
 			return LauncherLogLayout.TryFindGoneMessage(rest, out _) ? EventKind.Gone : EventKind.Other;
 		}
 
@@ -165,7 +195,7 @@ namespace EveOPreview.Services.Implementation
 			return false;
 		}
 
-		// ASSUMED (A5): the list starts at the first "[" after the message. -1: not (yet) in the text. (The event's own tag,
+		// ASSUMED (A5, older launchers): the list starts at the first "[" after the message. -1: not (yet) in the text. (The event's own tag,
 		// "[client-manager]", is in front of the message, so it is never taken for the list.)
 		public static int FindListStart(string eventText, int afterMessage)
 		{
