@@ -123,6 +123,9 @@ namespace EveOPreview.Services
         // HUNG_MS (each try holds the UI thread up to the minimize timeout)
         private readonly Dictionary<IntPtr, DateTime> _seenHung = new Dictionary<IntPtr, DateTime>();
         private const int HUNG_MS = 5000;
+        // The client of the last switch whose activation the client hasn't carried out yet (a busy or hung client): the
+        // foreground on another window meanwhile is not followed as a switch (see ActivationPending)
+        private readonly ActivationPending _activationPending = new ActivationPending();
 
         // Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
         private readonly IPriorityBooster _priorityBooster;
@@ -335,6 +338,7 @@ namespace EveOPreview.Services
             this._stackTimer = this._platform.CreateTimer();
             this._stackTimer.Tick += (sender, e) =>
             {
+                this.ObserveActivationPending();
                 this.KeepStackOrder();
                 this.UpdatePrewarm();
             };
@@ -597,12 +601,9 @@ namespace EveOPreview.Services
                 // Not another program's window (a browser): left as it is
                 var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
                     && _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
-				if (this.PrewarmEnabled)
-				{
-					// A client still its thread's active window would take the foreground when restored (see
-					// PrewarmStealGuard): left minimized
-					views = views.Where(entry => !this.PrewarmRefreshSkips(entry.Value)).ToList();
-				}
+				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
+				// minimized, with the prewarm off too
+				views = views.Where(entry => !this.PrewarmRefreshSkips(entry.Value)).ToList();
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
@@ -2135,6 +2136,11 @@ private async void UpdateThumbnailsList()
                 return;
             }
 #endif
+            if (this.ActivationHoldsForeground(foreground, "refresh"))
+            {
+                return;
+            }
+
             string title = null;
             if (foreground == this._activeClient.Handle)
             {
@@ -2174,6 +2180,12 @@ private async void UpdateThumbnailsList()
                 return;
             }
 #endif
+            // The same for the client of a switch whose activation is still on its way: the key goes on from that client
+            if (this.ActivationHoldsForeground(foreground, via))
+            {
+                return;
+            }
+
             bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
             string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
                 this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
@@ -2359,6 +2371,7 @@ private async void UpdateThumbnailsList()
 			// on "is the foreground" in MinimizeRequiredClients: the client just left can still be the foreground while this
 			// switch's activation is on its way
 			this.GetClientByPointer(foregroundClientHandle)?.SetToMinimize(false);
+			this.NoteActivationPending(foregroundClientHandle);
 
 			this.PrewarmAfterSwitch(left, keepLeft, prewarmSwitch);
 			this.UpdatePriorityBoost();
@@ -2463,6 +2476,62 @@ private async void UpdateThumbnailsList()
 
             MouseHotkeyHook.Note("foreground refused", title + ": " + how);
             return goOn;
+        }
+
+        // After a switch's activation (SwitchActiveClient): the client has not taken the foreground yet (it is busy or hung, so
+        // the foreground is none or another window until it reads its queue): noted, so the foreground that Windows hands to
+        // another client meanwhile, as the client left is minimized, is not followed as a switch the user made (see
+        // ActivationPending). Not for a switch Windows refused: GoOnAfterRefusal has its own note. The user's input is
+        // watched from now, as it ends the hold
+        private void NoteActivationPending(IntPtr handle)
+        {
+            if ((handle == IntPtr.Zero) || (this._foregroundRefusal.Length > 0) || (this._windowManager.GetForegroundWindowHandle() == handle))
+            {
+                this._activationPending.Clear();
+                return;
+            }
+
+            this._activationPending.Started(handle, this._clock.UtcNow);
+            this._mouseReleaseGate.WatchActivationInput = true;
+        }
+
+        // Every stack timer tick: the client of a pending activation has the foreground, or is gone, or too long has passed
+        private void ObserveActivationPending()
+        {
+            if (this._activationPending.IsPending)
+            {
+                IntPtr handle = this._activationPending.Handle;
+                this._activationPending.Observe(this._windowManager.GetForegroundWindowHandle(), this._thumbnailViews.ContainsKey(handle), this._clock.UtcNow);
+            }
+        }
+
+        // Is this foreground (not NULL) the fallout of an activation EVE-O started and the client hasn't carried out, rather
+        // than a switch to follow? Then true, and logged once. The client in front instead is left up for now, and minimized
+        // like the client a later switch superseded (MinimizeWhenUp) once the client of the activation is in front: it was in
+        // front and is no longer
+        private bool ActivationHoldsForeground(IntPtr foreground, string via)
+        {
+            if (!this._activationPending.IsPending)
+            {
+                return false;
+            }
+
+            IntPtr pending = this._activationPending.Handle;
+            if (!this._activationPending.Holds(foreground, this._thumbnailViews.ContainsKey(pending), this._clock.UtcNow, this._mouseReleaseGate.ActivationInput.LastPress))
+            {
+                return false;
+            }
+
+            bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView held);
+            if (isClient)
+            {
+                this._prewarmSteal.MinimizeWhenUp(foreground, this._clock.UtcNow);
+            }
+            if (this._activationPending.TakeFirstHold())
+            {
+                this.WritePrewarmLog(isClient ? held.Title : "", "skip", "activation pending", "via=" + via + " front=" + this._activeClient.Title);
+            }
+            return true;
         }
 
         // A client that didn't carry out a minimize EVE-O waited for lately (_seenHung)
@@ -2705,7 +2774,7 @@ private async void UpdateThumbnailsList()
                 // A switch's restore superseded by a later switch is looked after with the setting off too (see
                 // PrewarmStealGuard), and the input watched only while one is armed
                 this.LookAfterSupersededRestores();
-                this._mouseReleaseGate.WatchActivationInput = this._prewarmSteal.IsArmed;
+                this._mouseReleaseGate.WatchActivationInput = this._prewarmSteal.IsArmed || this._activationPending.IsPending;
                 return false;
             }
 
@@ -3751,7 +3820,7 @@ private async void UpdateThumbnailsList()
             }
         }
 
-        // The refresh-minimized hotkey, with the prewarm on: true for a client left minimized because it is still its
+        // The refresh-minimized hotkey, with the prewarm on or off: true for a client left minimized because it is still its
         // thread's active window (see PrewarmStealGuard); logged as a skip
         private bool PrewarmRefreshSkips(IThumbnailView view)
         {
