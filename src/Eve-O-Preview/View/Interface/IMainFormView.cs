@@ -45,7 +45,7 @@ namespace EveOPreview.View
         // The "Login screens…" button under it (enabled while TellLoginScreensApart is on)
         Action LoginScreensRequested { get; set; }
         // The Login screens dialog: one answer for each account listed, or null if cancelled
-        IReadOnlyList<LoginScreenChoice> PromptLoginScreens(IReadOnlyList<LoginScreenAccount> accounts);
+        IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts);
 
         bool ShowThumbnailOverlays { get; set; }
         bool ShowThumbnailFrames { get; set; }

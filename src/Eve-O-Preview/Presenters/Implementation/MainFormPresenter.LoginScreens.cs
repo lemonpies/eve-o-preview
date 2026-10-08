@@ -6,34 +6,76 @@ using System.Linq;
 
 namespace EveOPreview.Presenters
 {
-	// The Login screens dialog (General tab, stage B): which character a login screen started for an account goes as, and
-	// forgetting an account. What the dialog answers is applied to the identity store, which lives in the app settings
-	// (AppSettings.LauncherIdentity), and the app settings are saved at once.
+	// The Login screens dialog (General tab, stage B): which character a login screen started for an account goes as, in the
+	// active profile (each profile is a preset: the list of character names is in the profile file, and profile switching
+	// changes it), and forgetting an account, which is the identity store's (the app settings, AppSettings.LauncherIdentity).
+	// The profile is saved through the normal profile save, the app settings at once.
 	public partial class MainFormPresenter
 	{
+		// The first name of the profile's list that is one of the account's characters, or null
+		internal static string ListedFor(IReadOnlyList<string> listed, IReadOnlyList<string> accountCharacters)
+		{
+			foreach (string name in listed ?? new List<string>())
+			{
+				string character = accountCharacters.FirstOrDefault(known => string.Equals(known, name, StringComparison.OrdinalIgnoreCase));
+				if (character != null)
+				{
+					return character;
+				}
+			}
+
+			return null;
+		}
+
+		// The profile's list after the account's pick is applied: the account's other characters leave it, the pick is added
+		internal static List<string> WithPick(IReadOnlyList<string> listed, IReadOnlyList<string> accountCharacters, string pick)
+		{
+			List<string> result = (listed ?? new List<string>()).Where(name => !accountCharacters.Any(known => string.Equals(known, name, StringComparison.OrdinalIgnoreCase))).ToList();
+			if (!string.IsNullOrEmpty(pick))
+			{
+				result.Add(pick);
+			}
+
+			return result;
+		}
+
 		private void EditLoginScreens()
 		{
 			LauncherIdentityStore store = this._configurationStorage.AppSettings.LauncherIdentity;
+			List<string> preset = (this._configuration.LoginScreenCharacters ?? new List<string>()).ToList();
 			List<LoginScreenAccount> accounts = store.Accounts()
-				.Select(account => new LoginScreenAccount(account.Tenant, account.UserId, account.AccountName, account.Characters, account.LoginScreenAs))
+				.Select(account => new LoginScreenAccount(account.Tenant, account.UserId, account.AccountName, account.Characters, MainFormPresenter.ListedFor(preset, account.Characters)))
 				.ToList();
 
-			IReadOnlyList<LoginScreenChoice> choices = this.View.PromptLoginScreens(accounts);
+			IReadOnlyList<LoginScreenChoice> choices = this.View.PromptLoginScreens(this._configurationStorage.ActiveProfileName, accounts);
 			if (choices == null)
 			{
 				return;
 			}
 
+			List<string> updated = preset.ToList();
 			foreach (LoginScreenChoice choice in choices)
 			{
+				LoginScreenAccount account = accounts.FirstOrDefault(known => (known.Tenant == choice.Tenant) && (known.UserId == choice.UserId));
+				if (account == null)
+				{
+					continue;
+				}
+
 				if (choice.Forget)
 				{
 					store.ForgetAccount(choice.Tenant, choice.UserId);
 				}
-				else if (!string.Equals(store.GetLoginScreenAs(choice.Tenant, choice.UserId), choice.LoginScreenAs, StringComparison.Ordinal))
+				else if (!string.Equals(account.LoginScreenAs, choice.LoginScreenAs, StringComparison.OrdinalIgnoreCase))
 				{
-					store.SetLoginScreenAs(choice.Tenant, choice.UserId, choice.LoginScreenAs);
+					updated = MainFormPresenter.WithPick(updated, account.Characters, choice.LoginScreenAs);
 				}
+			}
+
+			if (!updated.SequenceEqual(preset, StringComparer.Ordinal))
+			{
+				this._configuration.LoginScreenCharacters = updated;
+				this._configurationStorage.Save();
 			}
 
 			// A save that is already to be tried again writes everything the store knows

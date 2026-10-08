@@ -20,7 +20,7 @@ namespace EveOPreview.View
 		public string AccountName { get; }
 		// The names of the characters known on it
 		public IReadOnlyList<string> Characters { get; }
-		// The character a login screen of the account goes as now, or null
+		// The character the active profile gives a login screen of the account now, or null
 		public string LoginScreenAs { get; }
 	}
 
@@ -31,7 +31,7 @@ namespace EveOPreview.View
 		public long UserId { get; set; }
 		// The character picked, or null: not set
 		public string LoginScreenAs { get; set; }
-		// Forget the account (its characters, its pin, its name)
+		// Forget the account (its characters and its name)
 		public bool Forget { get; set; }
 	}
 }

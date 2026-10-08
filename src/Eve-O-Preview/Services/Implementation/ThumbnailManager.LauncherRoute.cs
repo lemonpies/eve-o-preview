@@ -11,7 +11,7 @@ namespace EveOPreview.Services
 	// The launch-line route in the thumbnail manager (client-identity design 2.5 to 2.9, 3.10): while "Tell login screens apart
 	// by the EVE launcher's log" is on (and "Clients keep their character after logging off" is, too), every refresh hands the
 	// EVE client processes to a LaunchLineRoute, which matches each to the launcher's launch line for it. A window whose launch
-	// is found goes by the character the line names, or by its account's pinned or only character, until its title names it (see
+	// is found goes by the character the line names, or by its account's preset or only character, until its title names it (see
 	// WindowIdentity.SetLaunch); a character title on a window with a launch teaches the identity store (see OnEveTitle).
 	//
 	// With the setting off none of this runs: no route exists, no launcher file is opened, no start time is asked for, no
@@ -26,6 +26,8 @@ namespace EveOPreview.Services
 		// Windows whose launch names a character that another window let go of (it closed): named again at the next
 		// TickLaunchRoute, which has the lists of added and removed previews
 		private readonly HashSet<long> _launchRenamePending = new HashSet<long>();
+		// The profile's login-screen preset as of the last look (see ReapplyLoginPreset)
+		private string _loginPresetSeen = "";
 		// A save of the identity store that failed is tried again after this time (UTC)
 		private DateTime _identitySaveRetryAt = DateTime.MinValue;
 		private const string CHARACTER_TITLE_PREFIX = "EVE - ";
@@ -78,7 +80,9 @@ namespace EveOPreview.Services
 			LauncherIdentityStore store = this._configurationStorage.AppSettings.LauncherIdentity;
 			store.Log = text => this.WriteIdentityLog("learn", text);
 			this._launchRoute = new LaunchLineRoute(this._platform.LauncherLog, this._platform.ProcessStartTimes, store,
-				work => this._platform.Run(work), action => this._platform.Post(action), this.WriteIdentityLog);
+				work => this._platform.Run(work), action => this._platform.Post(action), this.WriteIdentityLog,
+				() => this._configuration.LoginScreenCharacters);
+			this._loginPresetSeen = this.LoginPresetKey();
 
 			this.WriteIdentityLog("route", "on");
 		}
@@ -146,6 +150,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			this.ReapplyLoginPreset(route, viewsAdded, viewsRemoved);
 			foreach (long handle in this._launchRenamePending.ToList())
 			{
 				this.NameEveWindowAgain(new IntPtr(handle), viewsAdded, viewsRemoved);
@@ -180,7 +185,54 @@ namespace EveOPreview.Services
 			this.SaveIdentityStore(route.Store);
 		}
 
-		// A window's launch line was found: it goes by the character the line names (or its account's pinned or only one), unless its
+		// The active profile's list of login-screen characters, as one text to tell a change by
+		private string LoginPresetKey()
+		{
+			return string.Join("\n", this._configuration.LoginScreenCharacters ?? new List<string>());
+		}
+
+		// The active profile's preset changed (a profile switch, a reload of the profile file, the Login screens dialog): the windows
+		// that were matched to a launch to the login screen and still show no character are named again by the new list, so each
+		// takes the place, hotkey and groups of the character the new preset gives its account, or goes back to plain EVE. A window
+		// whose title names a character is not touched (its title wins anyway)
+		private void ReapplyLoginPreset(LaunchLineRoute route, List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			string key = this.LoginPresetKey();
+			if (key == this._loginPresetSeen)
+			{
+				return;
+			}
+
+			this._loginPresetSeen = key;
+			bool any = false;
+			foreach (KeyValuePair<long, LauncherLaunch> pair in route.LoginLaunches())
+			{
+				if (!this._thumbnailViews.TryGetValue(new IntPtr(pair.Key), out IThumbnailView view) || this.IsOtherProgramWindow(view)
+					|| (ThumbnailManager.CharacterOfTitle(view.WindowTitle) != null))
+				{
+					continue;
+				}
+
+				LaunchIdentity identity = route.Lookup(pair.Value);
+				IReadOnlyList<long> others = this._identity.SetLaunch(pair.Key, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
+					identity.Kind == LaunchIdentityKind.Account);
+				this.NameEveWindowAgain(new IntPtr(pair.Key), viewsAdded, viewsRemoved);
+				foreach (long other in others)
+				{
+					this.NameEveWindowAgain(new IntPtr(other), viewsAdded, viewsRemoved);
+				}
+
+				any = true;
+			}
+
+			this.WriteIdentityLog("preset", "the profile's login-screen characters changed" + (any ? "; login screens named again" : ""));
+			if (any)
+			{
+				this.InvalidatePredictionsCache();
+			}
+		}
+
+		// A window's launch line was found: it goes by the character the line names (or its account's preset or only one), unless its
 		// title or its history names one. A character title it shows already teaches its account
 		private void ApplyLaunchMatch(LaunchLineRoute route, RouteMatch match, List<string> viewsAdded, List<string> viewsRemoved)
 		{
@@ -190,7 +242,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			LaunchIdentity identity = route.Store.Lookup(match.Launch);
+			LaunchIdentity identity = route.Lookup(match.Launch);
 			IReadOnlyList<long> others = this._identity.SetLaunch(match.Handle, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
 				identity.Kind == LaunchIdentityKind.Account);
 

@@ -57,6 +57,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly Action<Action> _runInBackground;
 		private readonly Action<Action> _postToUi;
 		private readonly Action<string, string> _log;
+		private readonly Func<IReadOnlyList<string>> _loginScreenCharacters;
 		private readonly LaunchMatcher _matcher = new LaunchMatcher();
 
 		// When each window was first seen by the route (the 30 s wait runs from here)
@@ -78,8 +79,10 @@ namespace EveOPreview.Services.Implementation
 		public int ReadsStarted { get; private set; }
 
 		public LaunchLineRoute(ILauncherLogSource logs, IProcessStartTimeSource startTimes, LauncherIdentityStore store,
-			Action<Action> runInBackground, Action<Action> postToUi, Action<string, string> log)
+			Action<Action> runInBackground, Action<Action> postToUi, Action<string, string> log,
+			Func<IReadOnlyList<string>> loginScreenCharacters = null)
 		{
+			this._loginScreenCharacters = loginScreenCharacters;
 			this._logs = logs;
 			this._times = new ProcessStartTimes(startTimes);
 			this._store = store;
@@ -91,6 +94,19 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		public LauncherIdentityStore Store => this._store;
+
+		// What a launch stands for now: a login launch goes by the active profile's list of characters (asked at each call, so
+		// a profile switch is seen), see LauncherIdentityStore.Lookup
+		public LaunchIdentity Lookup(LauncherLaunch launch)
+		{
+			return this._store.Lookup(launch, this._loginScreenCharacters?.Invoke());
+		}
+
+		// The matched windows whose launch was to a login screen (no character named), with that launch
+		public IReadOnlyList<KeyValuePair<long, LauncherLaunch>> LoginLaunches()
+		{
+			return this._launchOf.Where(pair => !pair.Value.HasCharacter).ToList();
+		}
 
 		// The launch a window was matched to, if it was
 		public bool TryGetLaunch(long handle, out LauncherLaunch launch)
@@ -242,7 +258,7 @@ namespace EveOPreview.Services.Implementation
 		// What the match says, with names only
 		private string Describe(LauncherLaunch launch)
 		{
-			LaunchIdentity identity = this._store.Lookup(launch);
+			LaunchIdentity identity = this.Lookup(launch);
 			switch (identity.Kind)
 			{
 				case LaunchIdentityKind.Character:

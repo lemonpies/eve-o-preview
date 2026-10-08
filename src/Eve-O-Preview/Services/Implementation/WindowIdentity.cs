@@ -22,7 +22,7 @@ namespace EveOPreview.Services
 		Remembered,
 		// An EVE client that shows the login screen now and never had a character, by the character its launch line names
 		// (the launch-line route, see WindowIdentity.SetLaunch): the character it was started for, or the character
-		// the player pinned for the account it was started for, or that account's only known character (WindowName.ByAccount)
+		// the active profile lists for the account it was started for, or that account's only known character (WindowName.ByAccount)
 		Launched
 	}
 
@@ -59,7 +59,7 @@ namespace EveOPreview.Services
 		public string Entry { get; }
 		// Bound (keep until closed), but the window's title doesn't match its entry now: another tab in front
 		public bool OtherTabInFront { get; }
-		// WindowNameKind.Launched: the launch names the account, not the character, so the key is the account's pinned or only
+		// WindowNameKind.Launched: the launch names the account, not the character, so the key is the account's preset or only
 		// character (the label reads "EVE (Name's account)")
 		public bool ByAccount { get; }
 		// The entry's "while another tab is in front" and "restore this window's position"
@@ -141,7 +141,7 @@ namespace EveOPreview.Services
 			// The process's start time (UTC ticks) when the launch-line route asked for it, else 0
 			public long StartTicks;
 			// The character key the window's matched launch line names (the launch-line route; null: none), and whether it
-			// names the account (its pinned or only character) rather than the character
+			// names the account (its preset or only character) rather than the character
 			public string LaunchKey;
 			public bool LaunchByAccount;
 		}
@@ -376,7 +376,7 @@ namespace EveOPreview.Services
 		}
 
 		// The window's launch line (the launch-line route, R10) names the character key. byAccount: the line is of a launch
-		// to the login screen, and the key is its account's pinned or only character. The window goes by it at its next
+		// to the login screen, and the key is its account's preset or only character. The window goes by it at its next
 		// ResolveEve, if it has no character of its own and no other window holds it.
 		// Returns the other windows whose launch names the same key as the window's old or new one, and that have no
 		// character: whether each may hold it depends on this window now, so they are to be resolved again (two launches of
@@ -602,7 +602,7 @@ namespace EveOPreview.Services
 			return "EVE (" + name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + ")";
 		}
 
-		// The label of a login screen that stands for its account's pinned or only character (the launch-line route): "EVE
+		// The label of a login screen that stands for its account's preset or only character (the launch-line route): "EVE
 		// (a pilot's account)", with the character's alias in place of the name when one is set
 		public static string AccountLabel(string key, string alias)
 		{

@@ -27,7 +27,7 @@ namespace EveOPreview.View
 			public bool Forget;
 		}
 
-		public IReadOnlyList<LoginScreenChoice> PromptLoginScreens(IReadOnlyList<LoginScreenAccount> accounts)
+		public IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts)
 		{
 			string notSet = this.LoginScreensText("LoginScreensNotSet", "(not set)");
 			string forgetText = this.LoginScreensText("LoginScreensForget", "Forget");
@@ -36,17 +36,17 @@ namespace EveOPreview.View
 			ToolTip toolTip = new ToolTip();
 
 			using (toolTip)
-			using (Form dialog = this.CreateDialog(this.LoginScreensText("LoginScreensTitle", "Login screens"), new Size(560, 392)))
+			using (Form dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392)))
 			{
 				Label note = new Label
 				{
-					Text = this.LoginScreensText("LoginScreensNote", "A login screen started by the EVE launcher goes as the character picked for its account. Without a pick it goes by the account's only known character, and stays plain EVE when the account has several."),
+					Text = this.LoginScreensText("LoginScreensNote", "A login screen started by the EVE launcher goes as the character picked here for its account, in this profile. Each profile is a preset: switch profiles to switch presets. Without a pick it goes by the account's only known character, and stays plain EVE when the account has several."),
 					Location = new Point(12, 10),
-					Size = new Size(536, 42)
+					Size = new Size(536, 56)
 				};
-				Label accountHeader = new Label { Text = this.LoginScreensText("LoginScreensAccount", "Account"), Location = new Point(12, 58), AutoSize = true };
-				Label goesAsHeader = new Label { Text = this.LoginScreensText("LoginScreensGoesAs", "Login screen goes as"), Location = new Point(270, 58), AutoSize = true };
-				Panel list = new Panel { Location = new Point(12, 78), Size = new Size(536, 262), AutoScroll = true, BorderStyle = BorderStyle.FixedSingle };
+				Label accountHeader = new Label { Text = this.LoginScreensText("LoginScreensAccount", "Account"), Location = new Point(12, 70), AutoSize = true };
+				Label goesAsHeader = new Label { Text = this.LoginScreensText("LoginScreensGoesAs", "Login screen goes as"), Location = new Point(270, 70), AutoSize = true };
+				Panel list = new Panel { Location = new Point(12, 90), Size = new Size(536, 250), AutoScroll = true, BorderStyle = BorderStyle.FixedSingle };
 
 				const int rowHeight = 32;
 				for (int index = 0; index < accounts.Count; index++)
