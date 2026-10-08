@@ -20,6 +20,8 @@
     "MainForm.ContentTabControl.GeneralTabPage.LoginScreensNotSet": "(not set)",
     "MainForm.ContentTabControl.GeneralTabPage.LoginScreensForget": "Forget",
     "MainForm.ContentTabControl.GeneralTabPage.LoginScreensUndo": "Undo",
+    "MainForm.ContentTabControl.GeneralTabPage.LoginScreensNotSeen": " + {0} not seen yet",
+    "MainForm.ContentTabControl.GeneralTabPage.LoginScreensNoneNamed": "Account ({0} characters, none named yet)",
     "MainForm.ContentTabControl.GeneralTabPage.LoginScreensNoCharacters": "(no characters known)",
     "MainForm.ContentTabControl.GeneralTabPage.LoginScreensNone": "No accounts known yet. EVE-O learns an account when a character logs in on a client the EVE launcher started.",
     "MainForm.ContentTabControl.GeneralTabPage.UnminimizeNextInCycleCheckBox.ToolTip": "With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. As many clients as set under Clients to prepare ahead (1 by default); each is minimized again when the prediction moves on",

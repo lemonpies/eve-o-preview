@@ -44,7 +44,7 @@ namespace EveOPreview.Presenters
 			LauncherIdentityStore store = this._configurationStorage.AppSettings.LauncherIdentity;
 			List<string> preset = (this._configuration.LoginScreenCharacters ?? new List<string>()).ToList();
 			List<LoginScreenAccount> accounts = store.Accounts()
-				.Select(account => new LoginScreenAccount(account.Tenant, account.UserId, account.AccountName, account.Characters, MainFormPresenter.ListedFor(preset, account.Characters)))
+				.Select(account => new LoginScreenAccount(account.Tenant, account.UserId, account.AccountName, account.Characters, MainFormPresenter.ListedFor(preset, account.Characters), account.UnnamedCharacters))
 				.ToList();
 
 			IReadOnlyList<LoginScreenChoice> choices = this.View.PromptLoginScreens(this._configurationStorage.ActiveProfileName, accounts);

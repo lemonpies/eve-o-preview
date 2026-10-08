@@ -21,6 +21,7 @@ namespace EveOPreview.Configuration
 		private sealed class FileData
 		{
 			public bool TellLoginScreensApart { get; set; }
+			public bool LauncherBackfillDone { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
 		}
 
@@ -38,6 +39,10 @@ namespace EveOPreview.Configuration
 				this._checkboxSet = true;
 			}
 		}
+
+		// The launcher's older log files were read once for what they teach (accounts' characters, ids, names; see
+		// LauncherBackfillRunner), the first time the route was on. Never read again after that
+		public bool LauncherBackfillDone { get; set; }
 
 		// A save failed: it is to be tried again (until one succeeds), whether or not the route is on
 		public bool SavePending { get; set; }
@@ -59,7 +64,7 @@ namespace EveOPreview.Configuration
 
 		public string ToJson()
 		{
-			return JsonConvert.SerializeObject(new FileData { TellLoginScreensApart = this.TellLoginScreensApart, LauncherIdentity = this.LauncherIdentity.ToData() }, Formatting.Indented);
+			return JsonConvert.SerializeObject(new FileData { TellLoginScreensApart = this.TellLoginScreensApart, LauncherBackfillDone = this.LauncherBackfillDone, LauncherIdentity = this.LauncherIdentity.ToData() }, Formatting.Indented);
 		}
 
 		// Text that doesn't read gives the defaults (setting off, nothing learned); unreadable says so
@@ -81,6 +86,7 @@ namespace EveOPreview.Configuration
 				}
 
 				settings._tellLoginScreensApart = data.TellLoginScreensApart;
+				settings.LauncherBackfillDone = data.LauncherBackfillDone;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 			}
 			catch (JsonException)
@@ -141,6 +147,7 @@ namespace EveOPreview.Configuration
 				this._tellLoginScreensApart = older._tellLoginScreensApart;
 			}
 
+			this.LauncherBackfillDone |= older.LauncherBackfillDone;
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());
 			return true;
 		}

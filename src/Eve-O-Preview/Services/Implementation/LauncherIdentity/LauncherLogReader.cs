@@ -16,6 +16,26 @@ namespace EveOPreview.Services.Implementation
 		void Reset();
 	}
 
+	// What the one-time backfill read: one result for each file that was read, oldest file first
+	public sealed class LauncherBackfill
+	{
+		public List<LauncherLogResult> Files { get; } = new List<LauncherLogResult>();
+		// Launcher log files in the folder
+		public int FilesFound { get; set; }
+		public int FilesTooBig { get; set; }
+		public int FilesUnreadable { get; set; }
+		// The time limit was reached: the files after the last one read were not
+		public bool StoppedEarly { get; set; }
+	}
+
+	// Where the one-time backfill's text comes from: the reader below, or a fake in tests
+	public interface ILauncherBackfillSource
+	{
+		// Reads every launcher log file once, oldest first, read only; files over maxFileBytes are skipped, and it stops after
+		// timeLimit (measured with utcNow). Meant for a background thread: it touches nothing the live reads use
+		LauncherBackfill ReadAll(long maxFileBytes, TimeSpan timeLimit, Func<DateTime> utcNow);
+	}
+
 	// Reads the EVE launcher's log files (client-identity design 2.5), read only, and gives the new text to one
 	// LauncherLogParser per file.
 	//
@@ -30,7 +50,7 @@ namespace EveOPreview.Services.Implementation
 	// the end of one read is finished at the next (the parser keeps it). The folder is a parameter, so tests use a folder of
 	// their own. The caller decides when to read (design 2.5: at the start, when a window appears and while one waits for
 	// its line) and on which thread: this class is not thread-safe and does one read per call.
-	public sealed class LauncherLogReader : ILauncherLogSource
+	public sealed class LauncherLogReader : ILauncherLogSource, ILauncherBackfillSource
 	{
 		public const string FilePrefix = "eve-online-launcher-";
 		public const string FileSuffix = ".log";
@@ -131,6 +151,88 @@ namespace EveOPreview.Services.Implementation
 			{
 				return this.ReadFiles(oldestStart);
 			}
+		}
+
+		// The one-time backfill: every launcher log file in the folder, oldest name first, each read from its start with a parser of
+		// its own (so the live reads' offsets are not touched), opened for reading only and shared with the launcher's writing,
+		// rotating and deleting. Nothing is written, moved or deleted.
+		public LauncherBackfill ReadAll(long maxFileBytes, TimeSpan timeLimit, Func<DateTime> utcNow)
+		{
+			LauncherBackfill backfill = new LauncherBackfill();
+			DateTime deadline = utcNow() + timeLimit;
+			List<string> names = new List<string>();
+			try
+			{
+				if (Directory.Exists(this._folder))
+				{
+					names.AddRange(Directory.EnumerateFiles(this._folder, LauncherLogReader.FilePrefix + "*" + LauncherLogReader.FileSuffix).Select(Path.GetFileName));
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				backfill.FilesUnreadable++;
+				return backfill;
+			}
+
+			var files = names
+				.Select(name => new { Name = name, Valid = LauncherLogReader.TryParseFileName(name, out DateTime time), Time = time })
+				.Where(file => file.Valid)
+				.OrderBy(file => file.Time)
+				.ThenBy(file => file.Name, StringComparer.OrdinalIgnoreCase)
+				.ToList();
+			backfill.FilesFound = files.Count;
+			foreach (var file in files)
+			{
+				if (utcNow() >= deadline)
+				{
+					backfill.StoppedEarly = true;
+					break;
+				}
+
+				try
+				{
+					using (FileStream stream = new FileStream(Path.Combine(this._folder, file.Name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+					{
+						if (stream.Length > maxFileBytes)
+						{
+							backfill.FilesTooBig++;
+							continue;
+						}
+
+						LauncherLogParser parser = new LauncherLogParser();
+						Decoder decoder = new UTF8Encoding(false, false).GetDecoder();
+						LauncherLogResult result = new LauncherLogResult();
+						byte[] bytes = new byte[LauncherLogReader.ReadSize];
+						char[] chars = new char[Encoding.UTF8.GetMaxCharCount(LauncherLogReader.ReadSize)];
+						int read;
+						bool timedOut = false;
+						while ((read = stream.Read(bytes, 0, bytes.Length)) > 0)
+						{
+							int count = decoder.GetChars(bytes, 0, read, chars, 0);
+							result.Add(parser.Feed(new string(chars, 0, count)));
+							if (utcNow() >= deadline)
+							{
+								timedOut = true;
+								break;
+							}
+						}
+
+						// What was read of a file the limit cut short is kept: the lines before the cut are whole
+						backfill.Files.Add(result);
+						if (timedOut)
+						{
+							backfill.StoppedEarly = true;
+							break;
+						}
+					}
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					backfill.FilesUnreadable++;
+				}
+			}
+
+			return backfill;
 		}
 
 		public void Reset()

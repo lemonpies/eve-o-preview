@@ -71,6 +71,30 @@ namespace EveOPreview.Services.Implementation
 		}
 	}
 
+	// One pair of the launcher's [esi] events (ASSUMED layout, see LauncherLogLayout): "Fetching details for <n> character(s)
+	// { characterIds: [ ... ] }" and the "Fetched <n> character details { userId: ... }" that follows it. The account has these
+	// characters (a full list, sorted by id). The event has no tenant and no names. Only the account and the ids are taken
+	public sealed class LauncherAccountCharacters
+	{
+		public LauncherAccountCharacters(DateTime utcTime, long userId, IReadOnlyList<long> characterIds)
+		{
+			this.UtcTime = utcTime;
+			this.UserId = userId;
+			this.CharacterIds = characterIds;
+		}
+
+		// The time of the "Fetched" line
+		public DateTime UtcTime { get; }
+		public long UserId { get; }
+		public IReadOnlyList<long> CharacterIds { get; }
+
+		// Never prints an id
+		public override string ToString()
+		{
+			return "account with " + this.CharacterIds.Count + " characters";
+		}
+	}
+
 	// Why the parser skipped something (counted, never logged with any of the line; design 2.6)
 	public enum LauncherLogSkip
 	{
@@ -99,7 +123,13 @@ namespace EveOPreview.Services.Implementation
 		// An entry with no tenant (it can't be filed under one)
 		GoneEntryNoTenant,
 		// A line longer than what is read in one piece
-		LineTooLong
+		LineTooLong,
+		// An [esi] "Fetching details" event without a list, whose list wasn't closed when the next event began, or that grew too long
+		EsiNotClosed,
+		// ... whose list is not ids, or has not the number of ids its message says; or a "Fetched" event without a user id
+		EsiUnreadable,
+		// A "Fetched <n> character details" with no "Fetching details for <n>" before it within 10 s
+		EsiUnpaired
 	}
 
 	// What reading some launcher log text found: the launches and the "gone" entries, in file order, and what was skipped.
@@ -109,6 +139,8 @@ namespace EveOPreview.Services.Implementation
 
 		public List<LauncherLaunch> Launches { get; } = new List<LauncherLaunch>();
 		public List<LauncherGoneClient> Gone { get; } = new List<LauncherGoneClient>();
+		// The [esi] pairs: which character ids an account has
+		public List<LauncherAccountCharacters> Accounts { get; } = new List<LauncherAccountCharacters>();
 
 		// Events seen (lines that start with a time), of any kind. A file with many events and none recognised says the
 		// layout isn't the one assumed (LauncherLogLayout)
@@ -142,12 +174,13 @@ namespace EveOPreview.Services.Implementation
 			this._skipped[(int)reason]++;
 		}
 
-		public bool IsEmpty => (this.Launches.Count == 0) && (this.Gone.Count == 0) && (this.Skipped == 0) && (this.FilesUnreadable == 0);
+		public bool IsEmpty => (this.Launches.Count == 0) && (this.Gone.Count == 0) && (this.Accounts.Count == 0) && (this.Skipped == 0) && (this.FilesUnreadable == 0);
 
 		public void Add(LauncherLogResult other)
 		{
 			this.Launches.AddRange(other.Launches);
 			this.Gone.AddRange(other.Gone);
+			this.Accounts.AddRange(other.Accounts);
 			this.Events += other.Events;
 			this.Recognised += other.Recognised;
 			this.FilesUnreadable += other.FilesUnreadable;
@@ -200,6 +233,9 @@ namespace EveOPreview.Services.Implementation
 				case LauncherLogSkip.GoneEntryNoCharacter: return "gone entry without character";
 				case LauncherLogSkip.GoneEntryNoTenant: return "gone entry without tenant";
 				case LauncherLogSkip.LineTooLong: return "line too long";
+				case LauncherLogSkip.EsiNotClosed: return "esi event not closed";
+				case LauncherLogSkip.EsiUnreadable: return "esi event unreadable";
+				case LauncherLogSkip.EsiUnpaired: return "esi fetched without fetching";
 				default: return reason.ToString();
 			}
 		}

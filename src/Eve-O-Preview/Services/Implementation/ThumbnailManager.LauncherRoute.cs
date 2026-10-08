@@ -26,6 +26,8 @@ namespace EveOPreview.Services
 		// Windows whose launch names a character that another window let go of (it closed): named again at the next
 		// TickLaunchRoute, which has the lists of added and removed previews
 		private readonly HashSet<long> _launchRenamePending = new HashSet<long>();
+		// The one-time read of the launcher's older log files; null when it is done, or while the route is off
+		private LauncherBackfillRunner _backfill;
 		// The profile's login-screen preset as of the last look (see ReapplyLoginPreset)
 		private string _loginPresetSeen = "";
 		// A save of the identity store that failed is tried again after this time (UTC)
@@ -85,12 +87,39 @@ namespace EveOPreview.Services
 			this._loginPresetSeen = this.LoginPresetKey();
 
 			this.WriteIdentityLog("route", "on");
+			this.StartBackfillIfDue(store);
+		}
+
+		// The first time the route is on, the launcher's older log files are read once, off the UI thread (LauncherBackfillRunner)
+		private void StartBackfillIfDue(LauncherIdentityStore store)
+		{
+			if (this._configurationStorage.AppSettings.LauncherBackfillDone || !(this._platform.LauncherLog is ILauncherBackfillSource source))
+			{
+				return;
+			}
+
+			this._backfill = new LauncherBackfillRunner(source, store, work => this._platform.Run(work), action => this._platform.Post(action),
+				() => this._clock.UtcNow, this.WriteIdentityLog, this.OnBackfillDone);
+			this._backfill.Start();
+		}
+
+		private void OnBackfillDone()
+		{
+			this._backfill = null;
+			this._configurationStorage.AppSettings.LauncherBackfillDone = true;
+			this._configurationStorage.AppSettings.LauncherIdentity.TakeChanged();
+			if (!this._configurationStorage.SaveAppSettings())
+			{
+				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
+			}
 		}
 
 		// The route went off: the launches name no window any more, and the windows are named again without them
 		private void StopLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			this.WriteIdentityLog("route", "off");
+			this._backfill?.Stop();
+			this._backfill = null;
 			this._launchRoute.Store.Log = null;
 			this._launchRoute.Stop();
 			this._launchRoute = null;
@@ -116,6 +145,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			this._backfill?.Stop();
 			this._launchRoute.Stop();
 			this._identitySaveRetryAt = DateTime.MinValue;
 			this.SaveIdentityStore(this._launchRoute.Store);

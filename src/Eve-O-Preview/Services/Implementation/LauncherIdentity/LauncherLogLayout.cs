@@ -35,6 +35,16 @@ namespace EveOPreview.Services.Implementation
 	//   A6. That list is in JavaScript object notation (keys with or without quotes, strings in either quote style), and each
 	//       entry has characterId, name and tenantOrBranchId. This is the only way a character id is mapped to a name from the
 	//       launcher; with 1.17.1 the names come from window titles alone.
+	//   A7. The two [esi] events (ASSUMED: the lab's r079 saw them on launcher 1.17.1 and gave their shapes; the real sample above has
+	//       none, so the parser's reading of them is checked against made-up lines in the r079 shape, LogSamples.cs):
+	//         "<date> <time>    app     info:    [esi] Fetching details for <n> character(s)    { characterIds: [ <id>, <id> ] }"
+	//         "<date> <time>    app     info:    [esi] Fetched <n> character details    { userId: <account id> }"
+	//       The ids are digits (10 for a character, 8 for an account), the list is sorted by id, the object may run over several lines
+	//       as other events do, and a "[virtual-goods] Fetched ... status { userId ... }" line can sit between the two (it has another
+	//       tag and is skipped). A "Fetched" pairs with the latest unpaired "Fetching" before it of the same count, within 10 s: the
+	//       pair is the account's full list of character ids. Neither line has a name or a tenant: names come from elsewhere
+	//       (titles, the "no longer running" lists, the ESI lookup if the player turned it on); the tenant is the one the account
+	//       is already known under, else tranquility.
 	// No WinForms and no Windows, so unit tests can cover it.
 	public static class LauncherLogLayout
 	{
@@ -54,6 +64,16 @@ namespace EveOPreview.Services.Implementation
 		// ... and the client-gone message 1.17.1 writes instead of the "no longer running" one (skipped, see EventKind.Exit)
 		private const string ExitMessage = "Client exited";
 
+		// ASSUMED (A7): the [esi] events' tag and messages
+		private const string EsiTag = "[esi]";
+		private const string FetchingMessage = "Fetching details for";
+		public const string CharacterIdsKey = "characterIds";
+		public static readonly TimeSpan EsiPairWindow = TimeSpan.FromSeconds(10);
+
+		private static readonly Regex FetchingCount = new Regex(@"Fetching\s+details\s+for\s+(?<n>\d{1,6})\s+character", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(250));
+		private static readonly Regex FetchedCount = new Regex(@"Fetched\s+(?<n>\d{1,6})\s+character\s+details", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(250));
+		private static readonly Regex UserIdValue = new Regex(@"\buserId['""]?\s*:\s*['""]?(?<id>\d{1,18})", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(250));
+
 		// ... and of the "no longer running" event of older launchers: "2 client(s) are no longer running", "1 client is no longer running"
 		private static readonly Regex GoneMessage = new Regex(
 			@"\bclient(?:\(s\)|s)?\s+(?:are|is)\s+no\s+longer\s+running",
@@ -72,7 +92,11 @@ namespace EveOPreview.Services.Implementation
 			Gone,
 			// "Client exited with no errors { ... }" (launcher 1.17.1's client-gone event: no character, no name). A known event
 			// with nothing to take from it: recognised, so a log with only such events is not taken for a changed layout
-			Exit
+			Exit,
+			// ASSUMED (A7): "[esi] Fetching details for <n> character(s) { characterIds: [ ... ] }"
+			EsiFetching,
+			// ASSUMED (A7): "[esi] Fetched <n> character details { userId: ... }"
+			EsiFetched
 		}
 
 		// Reads the time at the start of a line. false: the line doesn't start an event (it continues the one before)
@@ -151,6 +175,16 @@ namespace EveOPreview.Services.Implementation
 		// Which of the two events a first line (the text after the time) starts
 		public static EventKind KindOf(string rest)
 		{
+			if (!string.IsNullOrEmpty(rest) && (rest.IndexOf(LauncherLogLayout.EsiTag, StringComparison.OrdinalIgnoreCase) >= 0))
+			{
+				if (rest.IndexOf(LauncherLogLayout.FetchingMessage, StringComparison.Ordinal) >= 0)
+				{
+					return EventKind.EsiFetching;
+				}
+
+				return LauncherLogLayout.TryReadCount(LauncherLogLayout.FetchedCount, rest, out _) ? EventKind.EsiFetched : EventKind.Other;
+			}
+
 			if (string.IsNullOrEmpty(rest) || (rest.IndexOf(LauncherLogLayout.ClientManagerTag, StringComparison.OrdinalIgnoreCase) < 0))
 			{
 				return EventKind.Other;
@@ -167,6 +201,54 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			return LauncherLogLayout.TryFindGoneMessage(rest, out _) ? EventKind.Gone : EventKind.Other;
+		}
+
+		// ASSUMED (A7): the <n> of "Fetching details for <n> character(s)" in the event's text
+		public static bool TryReadFetchingCount(string eventText, out int count)
+		{
+			return LauncherLogLayout.TryReadCount(LauncherLogLayout.FetchingCount, eventText, out count);
+		}
+
+		// ASSUMED (A7): the <n> of "Fetched <n> character details"
+		public static bool TryReadFetchedCount(string eventText, out int count)
+		{
+			return LauncherLogLayout.TryReadCount(LauncherLogLayout.FetchedCount, eventText, out count);
+		}
+
+		private static bool TryReadCount(Regex pattern, string text, out int count)
+		{
+			count = 0;
+			try
+			{
+				Match match = pattern.Match(text ?? "");
+				return match.Success && int.TryParse(match.Groups["n"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out count);
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				return false;
+			}
+		}
+
+		// ASSUMED (A7): the account id after "userId:" in the event's text (the object may be on later lines)
+		public static bool TryReadUserId(string eventText, out long userId)
+		{
+			userId = 0;
+			try
+			{
+				Match match = LauncherLogLayout.UserIdValue.Match(eventText ?? "");
+				return match.Success && long.TryParse(match.Groups["id"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out userId);
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				return false;
+			}
+		}
+
+		// ASSUMED (A7): the "[" of the list after "characterIds:" in the event's text. -1: not (yet) in the text
+		public static int FindCharacterIdsListStart(string eventText)
+		{
+			int key = string.IsNullOrEmpty(eventText) ? -1 : eventText.IndexOf(LauncherLogLayout.CharacterIdsKey, StringComparison.Ordinal);
+			return (key < 0) ? -1 : eventText.IndexOf('[', key + LauncherLogLayout.CharacterIdsKey.Length);
 		}
 
 		// Where the message of a "no longer running" event ends in the event's text (the first line's text, and the lines after

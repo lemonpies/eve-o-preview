@@ -81,8 +81,9 @@ namespace EveOPreview.Services.Implementation
 	// One known account as the settings window's Login screens dialog shows it
 	public sealed class LauncherAccountInfo
 	{
-		public LauncherAccountInfo(string tenant, long userId, string accountName, IReadOnlyList<string> characters)
+		public LauncherAccountInfo(string tenant, long userId, string accountName, IReadOnlyList<string> characters, int unnamedCharacters = 0)
 		{
+			this.UnnamedCharacters = unnamedCharacters;
 			this.Tenant = tenant;
 			this.UserId = userId;
 			this.AccountName = accountName;
@@ -93,8 +94,11 @@ namespace EveOPreview.Services.Implementation
 		public long UserId { get; }
 		// The name the player gave the account, if any
 		public string AccountName { get; }
-		// The names of its known characters
+		// The names of its characters whose names are known
 		public IReadOnlyList<string> Characters { get; }
+		// How many more characters the account has whose names are not known yet (their ids were learned from the launcher's log;
+		// the ids are not shown)
+		public int UnnamedCharacters { get; }
 	}
 
 	// What the launch-line route knows and keeps (client-identity design 2.8): which character ids are which names, and which
@@ -127,6 +131,7 @@ namespace EveOPreview.Services.Implementation
 
 		private sealed class AccountCharacter
 		{
+			// null: the character's id is known (it is on the account) and its name is not yet
 			public string Name;
 			public long Id;
 		}
@@ -223,7 +228,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account))
 			{
-				return account.Characters.Select(character => character.Name).ToList();
+				return account.Characters.Where(character => character.Name != null).Select(character => character.Name).ToList();
 			}
 
 			return new List<string>();
@@ -237,7 +242,8 @@ namespace EveOPreview.Services.Implementation
 			{
 				foreach (KeyValuePair<long, AccountRecord> account in tenant.Value.Accounts.OrderBy(pair => pair.Key))
 				{
-					accounts.Add(new LauncherAccountInfo(tenant.Key, account.Key, account.Value.AccountName, account.Value.Characters.Select(character => character.Name).ToList()));
+					accounts.Add(new LauncherAccountInfo(tenant.Key, account.Key, account.Value.AccountName, account.Value.Characters.Where(character => character.Name != null).Select(character => character.Name).ToList(),
+						account.Value.Characters.Count(character => character.Name == null)));
 				}
 			}
 
@@ -272,7 +278,8 @@ namespace EveOPreview.Services.Implementation
 					}
 				}
 
-				if (account.Characters.Count == 1)
+				// The only character the account has, when its name is known (one with unnamed siblings is not the only one)
+				if ((account.Characters.Count == 1) && (account.Characters[0].Name != null))
 				{
 					return new LaunchIdentity(LaunchIdentityKind.Account, account.Characters[0].Name);
 				}
@@ -373,6 +380,144 @@ namespace EveOPreview.Services.Implementation
 			this._changed |= changed;
 		}
 
+		// Everything a read of the launcher's log taught (live or the one-time backfill), in the order of the file: the character
+		// launches (that id is on that account), the "no longer running" entries (id -> name), and the account -> character ids pairs
+		// of the [esi] events. today: the day to record where the entry has no time of its own
+		public void LearnFromLog(LauncherLogResult result, DateTime today)
+		{
+			foreach (LauncherLaunch launch in result.Launches)
+			{
+				if (launch.HasCharacter)
+				{
+					this.LearnAccountCharacterIds(launch.Tenant, launch.UserId, new[] { launch.CharacterId }, launch.UtcTime);
+				}
+			}
+
+			foreach (LauncherGoneClient gone in result.Gone)
+			{
+				this.LearnGoneClient(gone, today);
+			}
+
+			foreach (LauncherAccountCharacters pair in result.Accounts)
+			{
+				this.LearnEsiAccount(pair.UserId, pair.CharacterIds, pair.UtcTime);
+			}
+		}
+
+		// The [esi] event has no tenant: its account is the one the store knows under exactly one tenant, else tranquility
+		// (ASSUMED; see LauncherLogLayout)
+		public const string DefaultTenant = "tranquility";
+
+		public void LearnEsiAccount(long userId, IReadOnlyList<long> characterIds, DateTime day)
+		{
+			List<string> known = this._tenants.Where(pair => pair.Value.Accounts.ContainsKey(userId)).Select(pair => pair.Key).ToList();
+			this.LearnAccountCharacterIds((known.Count == 1) ? known[0] : LauncherIdentityStore.DefaultTenant, userId, characterIds, day);
+		}
+
+		// These character ids are on the account: ids it did not list are added (with the name where the id's name is known, else
+		// with none), none is removed. A character id is on one account at a time: one listed under another account moves here
+		public void LearnAccountCharacterIds(string tenantName, long userId, IEnumerable<long> characterIds, DateTime day)
+		{
+			if (!LauncherIdentityStore.IsUsableTenant(tenantName) || (userId <= 0))
+			{
+				return;
+			}
+
+			List<long> ids = (characterIds ?? Enumerable.Empty<long>()).Where(id => id > 1).Distinct().ToList();
+			if (ids.Count == 0)
+			{
+				return;
+			}
+
+			Tenant tenant = this.GetTenant(tenantName);
+			if (!tenant.Accounts.TryGetValue(userId, out AccountRecord account))
+			{
+				account = new AccountRecord { LastSeen = day.Date };
+				tenant.Accounts[userId] = account;
+				this._changed = true;
+			}
+
+			foreach (long id in ids)
+			{
+				if (account.Characters.Any(known => known.Id == id))
+				{
+					continue;
+				}
+
+				tenant.Characters.TryGetValue(id, out CharacterRecord named);
+				// A name-only entry of the account for this id's name gets the id
+				AccountCharacter entry = (named == null) ? null : account.Characters.FirstOrDefault(known => LauncherIdentityStore.SameName(known.Name, named.Name));
+				this.TakeCharacterFromOtherAccounts(tenant, userId, id, named?.Name);
+				if (entry != null)
+				{
+					entry.Id = id;
+				}
+				else
+				{
+					account.Characters.Add(new AccountCharacter { Name = named?.Name, Id = id });
+				}
+
+				this._changed = true;
+			}
+		}
+
+		// The character (by id, or by name where it has one) leaves the other accounts of the tenant: it is on one account only
+		private void TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
+		{
+			foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Key != userId).ToList())
+			{
+				int removed = other.Value.Characters.RemoveAll(character => (character.Id == id) || ((name != null) && LauncherIdentityStore.SameName(character.Name, name)));
+				if (removed == 0)
+				{
+					continue;
+				}
+
+				if ((name != null) && LauncherIdentityStore.SameName(other.Value.LastPlayed, name))
+				{
+					other.Value.LastPlayed = null;
+				}
+
+				if ((other.Value.Characters.Count == 0) && string.IsNullOrEmpty(other.Value.AccountName))
+				{
+					tenant.Accounts.Remove(other.Key);
+				}
+			}
+		}
+
+		// The ids of the tenant's characters on its accounts whose names are not known (not in the id -> name list, and the entry has
+		// none), sorted. What the ESI lookup asks for
+		public IReadOnlyList<long> UnnamedCharacterIds(string tenantName)
+		{
+			if (!this._tenants.TryGetValue(tenantName ?? "", out Tenant tenant))
+			{
+				return new List<long>();
+			}
+
+			return tenant.Accounts.Values.SelectMany(account => account.Characters)
+				.Where(character => (character.Id > 1) && (character.Name == null) && !tenant.Characters.ContainsKey(character.Id))
+				.Select(character => character.Id).Distinct().OrderBy(id => id).ToList();
+		}
+
+		// A name the ESI lookup returned for an id: taken only where the id has no name yet, and the name is no other id's (a title
+		// or a "no longer running" entry that came first stays, as titles are authoritative). true: taken
+		public bool LearnLookedUpName(string tenantName, long characterId, string name, DateTime today)
+		{
+			if ((characterId <= 1) || !LauncherIdentityStore.IsUsableName(name) || !LauncherIdentityStore.IsUsableTenant(tenantName))
+			{
+				return false;
+			}
+
+			Tenant tenant = this.GetTenant(tenantName);
+			name = name.Trim();
+			if (tenant.Characters.ContainsKey(characterId) || tenant.Characters.Values.Any(character => LauncherIdentityStore.SameName(character.Name, name)))
+			{
+				return false;
+			}
+
+			this.SetCharacterName(tenant, characterId, name, today);
+			return true;
+		}
+
 		// An entry of the launcher's "no longer running" list (design 2.8): teaches the id -> name where the id is not known
 		// yet. A name the id already has stays (the title wins), and so does a name another id has.
 		public void LearnGoneClient(LauncherGoneClient gone, DateTime today)
@@ -418,6 +563,47 @@ namespace EveOPreview.Services.Implementation
 
 			tenant.Characters[characterId] = new CharacterRecord { Name = name, LastSeen = today.Date };
 			this._changed = true;
+			this.JoinName(tenant, characterId, name);
+		}
+
+		// The name joins the character id on its account: an entry that had the id and no name gets the name; where the account has an
+		// entry for that name already (no id), the unnamed one is dropped and that one gets the id
+		private void JoinName(Tenant tenant, long characterId, string name)
+		{
+			foreach (AccountRecord account in tenant.Accounts.Values)
+			{
+				AccountCharacter byId = account.Characters.FirstOrDefault(character => (character.Id == characterId) && (character.Name == null));
+				if (byId == null)
+				{
+					continue;
+				}
+
+				AccountCharacter byName = account.Characters.FirstOrDefault(character => LauncherIdentityStore.SameName(character.Name, name));
+				if (byName != null)
+				{
+					byName.Id = characterId;
+					account.Characters.Remove(byId);
+				}
+				else
+				{
+					byId.Name = name;
+				}
+
+				// The name is one character's: a name-only entry of another account is a guess the id's account overrules
+				foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Value != account).ToList())
+				{
+					other.Value.Characters.RemoveAll(character => (character.Id != characterId) && LauncherIdentityStore.SameName(character.Name, name));
+					if (SameName(other.Value.LastPlayed, name))
+					{
+						other.Value.LastPlayed = null;
+					}
+				}
+			}
+
+			foreach (KeyValuePair<long, AccountRecord> empty in tenant.Accounts.Where(pair => (pair.Value.Characters.Count == 0) && string.IsNullOrEmpty(pair.Value.AccountName)).ToList())
+			{
+				tenant.Accounts.Remove(empty.Key);
+			}
 		}
 
 		// What an older copy of the file holds goes under what this store knows (the file could not be read when EVE-O started and
@@ -447,6 +633,18 @@ namespace EveOPreview.Services.Implementation
 
 					foreach (AccountCharacter character in pair.Value.Characters)
 					{
+						if (character.Name == null)
+						{
+							// An id with no name yet: taken where no account of this store has the id
+							if (!tenant.Accounts.Any(held => held.Value.Characters.Any(known => known.Id == character.Id)) && !account.Characters.Any(known => known.Id == character.Id))
+							{
+								account.Characters.Add(new AccountCharacter { Name = null, Id = character.Id });
+								this._changed = true;
+							}
+
+							continue;
+						}
+
 						bool heldElsewhere = tenant.Accounts.Any(held => (held.Key != pair.Key) && held.Value.Characters.Any(known => LauncherIdentityStore.SameName(known.Name, character.Name)));
 						if (!heldElsewhere && !account.Characters.Any(known => LauncherIdentityStore.SameName(known.Name, character.Name)))
 						{
@@ -591,6 +789,12 @@ namespace EveOPreview.Services.Implementation
 							&& !account.Characters.Any(known => LauncherIdentityStore.SameName(known.Name, character.Name)))
 						{
 							account.Characters.Add(new AccountCharacter { Name = character.Name.Trim(), Id = character.Id > 1 ? character.Id : 0 });
+						}
+						else if ((character != null) && string.IsNullOrWhiteSpace(character.Name) && (character.Id > 1)
+							&& !account.Characters.Any(known => known.Id == character.Id))
+						{
+							// An id learned from the launcher's log whose name is not known yet
+							account.Characters.Add(new AccountCharacter { Name = null, Id = character.Id });
 						}
 					}
 

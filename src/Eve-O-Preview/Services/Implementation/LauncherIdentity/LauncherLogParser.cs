@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -16,6 +17,9 @@ namespace EveOPreview.Services.Implementation
 	// 2. "client(s) are no longer running [ ... ]" (older launchers; 1.17.1 doesn't write it): per entry of the list only
 	//    characterId, name and tenantOrBranchId.
 	// 3. "Client exited with no errors { ... }" (what 1.17.1 writes instead): known, nothing is taken from it.
+	// 4. The two [esi] events (ASSUMED layout, LauncherLogLayout A7): "Fetching details for <n> character(s) { characterIds: [...] }"
+	//    and the "Fetched <n> character details { userId }" after it. They pair (same count, within 10 s) into an account's list of
+	//    character ids; only the account and the ids are taken, no name (there is none).
 	//
 	// What doesn't fit is skipped and counted (LauncherLogResult), so a launcher update that changes the format fails safe.
 	//
@@ -42,6 +46,11 @@ namespace EveOPreview.Services.Implementation
 		private bool _done = true;
 		// The text of a "no longer running" event (the first line's text after the time, then the other lines)
 		private readonly StringBuilder _goneText = new StringBuilder();
+		// The text of an [esi] event, the same way
+		private readonly StringBuilder _esiText = new StringBuilder();
+		// "Fetching details" events read and not paired yet (this file only), oldest first
+		private readonly List<(DateTime Time, int Count, List<long> Ids)> _fetching = new List<(DateTime, int, List<long>)>();
+		private const int MaxPendingFetching = 16;
 
 		// Reads the next piece of the file's text. Returns what it found in the lines that are whole now
 		public LauncherLogResult Feed(string text)
@@ -116,6 +125,10 @@ namespace EveOPreview.Services.Implementation
 				{
 					result.Skip(LauncherLogSkip.NoLauncherData);
 				}
+				else if ((this._kind == LauncherLogLayout.EventKind.EsiFetching) || (this._kind == LauncherLogLayout.EventKind.EsiFetched))
+				{
+					result.Skip((this._kind == LauncherLogLayout.EventKind.EsiFetching) ? LauncherLogSkip.EsiNotClosed : LauncherLogSkip.EsiUnreadable);
+				}
 				else if (this._kind == LauncherLogLayout.EventKind.Gone)
 				{
 					string text = this._goneText.ToString();
@@ -127,6 +140,7 @@ namespace EveOPreview.Services.Implementation
 			this._kind = LauncherLogLayout.EventKind.Other;
 			this._done = true;
 			this._goneText.Clear();
+			this._esiText.Clear();
 		}
 
 		private void BeginEvent(DateTime time, string rest, LauncherLogResult result)
@@ -150,6 +164,11 @@ namespace EveOPreview.Services.Implementation
 			{
 				this.ScanLaunchLine(rest, result);
 			}
+			else if ((this._kind == LauncherLogLayout.EventKind.EsiFetching) || (this._kind == LauncherLogLayout.EventKind.EsiFetched))
+			{
+				this._esiText.Append(rest);
+				this.TryFinishEsi(result);
+			}
 			else
 			{
 				this._goneText.Append(rest);
@@ -167,6 +186,21 @@ namespace EveOPreview.Services.Implementation
 			if (this._kind == LauncherLogLayout.EventKind.Launch)
 			{
 				this.ScanLaunchLine(line, result);
+				return;
+			}
+
+			if ((this._kind == LauncherLogLayout.EventKind.EsiFetching) || (this._kind == LauncherLogLayout.EventKind.EsiFetched))
+			{
+				if (this._esiText.Length + line.Length + 1 > LauncherLogParser.MaxGoneEventLength)
+				{
+					result.Skip((this._kind == LauncherLogLayout.EventKind.EsiFetching) ? LauncherLogSkip.EsiNotClosed : LauncherLogSkip.EsiUnreadable);
+					this._done = true;
+					this._esiText.Clear();
+					return;
+				}
+
+				this._esiText.Append('\n').Append(line);
+				this.TryFinishEsi(result);
 				return;
 			}
 
@@ -301,6 +335,99 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			return long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id);
+		}
+
+		// ---- the [esi] pair (ASSUMED layout, LauncherLogLayout A7) ----
+
+		// A "Fetching details" event is read once its list is closed; a "Fetched" one once its user id is read. A pair is out when
+		// the second is read: the "Fetched <n>" takes the latest unpaired "Fetching" of the same count before it, within 10 s
+		private void TryFinishEsi(LauncherLogResult result)
+		{
+			string text = this._esiText.ToString();
+			if (this._kind == LauncherLogLayout.EventKind.EsiFetching)
+			{
+				int open = LauncherLogLayout.FindCharacterIdsListStart(text);
+				if (open < 0)
+				{
+					return;
+				}
+
+				int close = LauncherLogParser.FindListEnd(text, open);
+				if (close < 0)
+				{
+					return;
+				}
+
+				this._done = true;
+				this._esiText.Clear();
+				if (!LauncherLogLayout.TryReadFetchingCount(text, out int count) || !LauncherLogParser.ReadIdList(text, open, close, out List<long> ids) || (ids.Count != count))
+				{
+					result.Skip(LauncherLogSkip.EsiUnreadable);
+					return;
+				}
+
+				this._fetching.RemoveAll(pending => this._time - pending.Time > LauncherLogLayout.EsiPairWindow);
+				this._fetching.Add((this._time, count, ids));
+				if (this._fetching.Count > LauncherLogParser.MaxPendingFetching)
+				{
+					this._fetching.RemoveAt(0);
+				}
+
+				return;
+			}
+
+			if (!LauncherLogLayout.TryReadUserId(text, out long userId))
+			{
+				return;
+			}
+
+			this._done = true;
+			this._esiText.Clear();
+			if (!LauncherLogLayout.TryReadFetchedCount(text, out int fetched))
+			{
+				result.Skip(LauncherLogSkip.EsiUnreadable);
+				return;
+			}
+
+			int at = this._fetching.FindLastIndex(pending => (pending.Count == fetched) && (pending.Time <= this._time) && (this._time - pending.Time <= LauncherLogLayout.EsiPairWindow));
+			if (at < 0)
+			{
+				result.Skip(LauncherLogSkip.EsiUnpaired);
+				return;
+			}
+
+			result.Accounts.Add(new LauncherAccountCharacters(this._time, userId, this._fetching[at].Ids));
+			this._fetching.RemoveAt(at);
+		}
+
+		// The ids in the list from open to close ("[ 2100000001, 2100000002 ]"): digits, as numbers or in quotes. false: anything else
+		private static bool ReadIdList(string text, int open, int close, out List<long> ids)
+		{
+			ids = new List<long>();
+			int index = open + 1;
+			while (true)
+			{
+				index = LauncherLogParser.SkipWhitespace(text, index, close);
+				if (index >= close)
+				{
+					return true;
+				}
+
+				if (text[index] == ',')
+				{
+					index++;
+					continue;
+				}
+
+				int end = LauncherLogParser.FindValueEnd(text, index, close);
+				if ((end <= index) || !LauncherLogParser.ReadIdValue(text, index, end, out long id) || (id <= 1))
+				{
+					return false;
+				}
+
+				ids.Add(id);
+				index = end;
+			}
 		}
 
 		// ---- the "no longer running" list ----

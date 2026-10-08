@@ -53,8 +53,12 @@ namespace EveOPreview.View
 				{
 					LoginScreenAccount account = accounts[index];
 					int top = index * rowHeight + 2;
+					// The account by its name if the player gave one, else by its named characters (and how many were not seen yet),
+					// else by how many characters it has; never by an id
+					string notSeen = (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNotSeen", " + {0} not seen yet"), account.UnnamedCharacters) : "";
 					string shown = !string.IsNullOrWhiteSpace(account.AccountName) ? account.AccountName
-						: (account.Characters.Count > 0) ? string.Join(", ", account.Characters)
+						: (account.Characters.Count > 0) ? string.Join(", ", account.Characters) + notSeen
+						: (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNoneNamed", "Account ({0} characters, none named yet)"), account.UnnamedCharacters)
 						: this.LoginScreensText("LoginScreensNoCharacters", "(no characters known)");
 
 					LoginScreenRow row = new LoginScreenRow { Account = account };

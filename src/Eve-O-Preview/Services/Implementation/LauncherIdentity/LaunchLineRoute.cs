@@ -320,14 +320,12 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this._matcher.AddLaunches(result.Launches);
-			foreach (LauncherGoneClient gone in result.Gone)
-			{
-				this._store.LearnGoneClient(gone, this._now);
-			}
+			// The "no longer running" entries, the characters of the launches and the accounts' character lists (the [esi] pairs)
+			this._store.LearnFromLog(result, this._now);
 
 			if (!result.IsEmpty)
 			{
-				this._log("read", result.Launches.Count + " launches, " + result.Gone.Count + " gone clients; " + result.DescribeSkipped()
+				this._log("read", result.Launches.Count + " launches, " + result.Gone.Count + " gone clients, " + result.Accounts.Count + " account lists; " + result.DescribeSkipped()
 					+ (result.FilesUnreadable > 0 ? "; " + result.FilesUnreadable + " files unreadable" : ""));
 			}
 
