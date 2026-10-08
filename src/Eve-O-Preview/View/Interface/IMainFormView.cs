@@ -42,6 +42,10 @@ namespace EveOPreview.View
         bool KeepCharacterAfterLogOff { get; set; }
         // App-wide (the app settings file, not the profile); needs KeepCharacterAfterLogOff
         bool TellLoginScreensApart { get; set; }
+        // The "Login screens…" button under it (enabled while TellLoginScreensApart is on)
+        Action LoginScreensRequested { get; set; }
+        // The Login screens dialog: one answer for each account listed, or null if cancelled
+        IReadOnlyList<LoginScreenChoice> PromptLoginScreens(IReadOnlyList<LoginScreenAccount> accounts);
 
         bool ShowThumbnailOverlays { get; set; }
         bool ShowThumbnailFrames { get; set; }

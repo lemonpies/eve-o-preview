@@ -72,6 +72,7 @@ namespace EveOPreview.View
 			KeepCharacterAfterLogOffCheckBox = new CheckBox();
 			TellLoginScreensApartCheckBox = new CheckBox();
 			TellLoginScreensApartHintLabel = new Label();
+			LoginScreensButton = new Button();
 			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
 			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
@@ -282,6 +283,7 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
 			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartCheckBox);
 			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartHintLabel);
+			GeneralSettingsPanel.Controls.Add(LoginScreensButton);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
@@ -406,6 +408,7 @@ namespace EveOPreview.View
 			TellLoginScreensApartCheckBox.Text = "Tell login screens apart by the EVE launcher's log";
 			TellLoginScreensApartCheckBox.UseVisualStyleBackColor = true;
 			TellLoginScreensApartCheckBox.CheckedChanged += OptionChanged_Handler;
+			TellLoginScreensApartCheckBox.CheckedChanged += TellLoginScreensApartCheckBox_CheckedChanged;
 			// 
 			// TellLoginScreensApartHintLabel (shown while the checkbox is greyed out: a disabled control shows no tooltip)
 			// 
@@ -418,6 +421,18 @@ namespace EveOPreview.View
 			TellLoginScreensApartHintLabel.TabIndex = 35;
 			TellLoginScreensApartHintLabel.Text = "Needs: Clients keep their character after logging off";
 			TellLoginScreensApartHintLabel.Visible = false;
+			// 
+			// LoginScreensButton (the Login screens dialog; enabled while the checkbox above is on)
+			// 
+			LoginScreensButton.Enabled = false;
+			LoginScreensButton.Location = new Point(300, 154);
+			LoginScreensButton.Margin = new Padding(4);
+			LoginScreensButton.Name = "LoginScreensButton";
+			LoginScreensButton.Size = new Size(195, 26);
+			LoginScreensButton.TabIndex = 36;
+			LoginScreensButton.Text = "Login screens\u2026";
+			LoginScreensButton.UseVisualStyleBackColor = true;
+			LoginScreensButton.Click += LoginScreensButton_Click;
 			// 
 			// UnminimizeNextInCycleCheckBox
 			// 
@@ -1744,6 +1759,7 @@ namespace EveOPreview.View
 		private CheckBox KeepCharacterAfterLogOffCheckBox;
 		private CheckBox TellLoginScreensApartCheckBox;
 		private Label TellLoginScreensApartHintLabel;
+		private Button LoginScreensButton;
 		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
 		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;

@@ -402,12 +402,31 @@ namespace EveOPreview.View
             set => this.TellLoginScreensApartCheckBox.Checked = value;
         }
 
+        public Action LoginScreensRequested { get; set; }
+
         // The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off, and a
         // small hint says why (a disabled control shows no tooltip)
         private void KeepCharacterAfterLogOffCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             this.TellLoginScreensApartCheckBox.Enabled = this.KeepCharacterAfterLogOffCheckBox.Checked;
             this.TellLoginScreensApartHintLabel.Visible = !this.KeepCharacterAfterLogOffCheckBox.Checked;
+            this.UpdateLoginScreensButton();
+        }
+
+        private void TellLoginScreensApartCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            this.UpdateLoginScreensButton();
+        }
+
+        // The Login screens button works while the launcher-log setting is on (and so usable)
+        private void UpdateLoginScreensButton()
+        {
+            this.LoginScreensButton.Enabled = this.TellLoginScreensApartCheckBox.Enabled && this.TellLoginScreensApartCheckBox.Checked;
+        }
+
+        private void LoginScreensButton_Click(object sender, EventArgs e)
+        {
+            this.LoginScreensRequested?.Invoke();
         }
 
         public bool ShowThumbnailOverlays
@@ -2020,6 +2039,9 @@ namespace EveOPreview.View
 			this._keepCharacterToolTip.SetToolTip(this.TellLoginScreensApartCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.TellLoginScreensApartCheckBox.Name}.ToolTip",
 				"For clients started by the EVE launcher. EVE-O reads the launcher's log (read only) and each client's start time, to see which account, and which character, a client was started for. It learns which characters belong to which account as you log in, and keeps that on this PC. Start accounts one by one, or with at least 1 second between clients in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. Needs the setting above (clients keep their character) to be on"));
+			this._keepCharacterToolTip.SetToolTip(this.LoginScreensButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.LoginScreensButton.Name}.ToolTip",
+				"Pick the character a login screen goes as for each account EVE-O knows, or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE"));
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
 			if (this._cycleKeepPlaceCheckBox != null)

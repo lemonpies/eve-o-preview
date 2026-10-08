@@ -10,8 +10,9 @@ namespace EveOPreview.Services.Implementation
 {
 	// What the launch-line route learned (client-identity design 2.8), as it is saved. This is the section that goes in the
 	// app-wide settings file (part 2 decides where that file is); LauncherIdentityStore.Load/Save can also keep it in a file of
-	// its own. Per tenant: character id -> name, and account (user id) -> its characters, its last-played character, the date
-	// last seen, and a name the player gave it. Nothing else is saved: no times of a launch, no process ids, no line text and
+	// its own. Per tenant: character id -> name, and account (user id) -> its characters, its last-played character, the
+	// character a login screen of the account goes as (the player's pin), the date last seen, and a name the player gave it.
+	// Nothing else is saved: no times of a launch, no process ids, no line text and
 	// no token.
 	public sealed class LauncherIdentityData
 	{
@@ -37,8 +38,12 @@ namespace EveOPreview.Services.Implementation
 	{
 		// The name the player gave the account, if any
 		public string AccountName { get; set; }
-		// The name of the character that logged in on it last
+		// The name of the character that logged in on it last (learned; it does not name a login screen, see
+		// LauncherIdentityStore.Lookup)
 		public string LastPlayed { get; set; }
+		// The character a login screen started for this account goes as, which the player picked (one of its characters);
+		// null: not pinned. Files from before this was added have none
+		public string LoginScreenAs { get; set; }
 		// yyyy-MM-dd
 		public string LastSeen { get; set; }
 		public List<LauncherIdentityAccountCharacterData> Characters { get; set; } = new List<LauncherIdentityAccountCharacterData>();
@@ -58,7 +63,8 @@ namespace EveOPreview.Services.Implementation
 		Unknown,
 		// A character launch of a character seen before: that character
 		Character,
-		// A launch to the login screen of an account with a last-played character: that character's place, as "<name>'s account"
+		// A launch to the login screen of an account whose character is known (the one the player pinned, or the only one the
+		// account has): that character's place, as "<name>'s account"
 		Account
 	}
 
@@ -71,8 +77,30 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		public LaunchIdentityKind Kind { get; }
-		// The character's name (Character), or the account's last-played character's (Account); null for Unknown
+		// The character's name (Character), or the account's pinned or only character's (Account); null for Unknown
 		public string CharacterName { get; }
+	}
+
+	// One known account as the settings window's Login screens dialog shows it
+	public sealed class LauncherAccountInfo
+	{
+		public LauncherAccountInfo(string tenant, long userId, string accountName, IReadOnlyList<string> characters, string loginScreenAs)
+		{
+			this.Tenant = tenant;
+			this.UserId = userId;
+			this.AccountName = accountName;
+			this.Characters = characters;
+			this.LoginScreenAs = loginScreenAs;
+		}
+
+		public string Tenant { get; }
+		public long UserId { get; }
+		// The name the player gave the account, if any
+		public string AccountName { get; }
+		// The names of its known characters
+		public IReadOnlyList<string> Characters { get; }
+		// The pinned character, or null
+		public string LoginScreenAs { get; }
 	}
 
 	// What the launch-line route knows and keeps (client-identity design 2.8): which character ids are which names, and which
@@ -86,7 +114,9 @@ namespace EveOPreview.Services.Implementation
 	//   character doesn't teach a wrong name (LearnLaunchTitle). A later launch of C whose first title is another name
 	//   replaces the entry (a renamed character, or an entry that was wrong) and logs it.
 	// - Every character title on a window with a matched account U teaches U -> name and makes the name U's last-played
-	//   character (LearnTitle). A character is on one account at a time: if it was listed under another, it moves.
+	//   character (LearnTitle). A character is on one account at a time: if it was listed under another, it moves (and
+	//   stops being that account's pin). The last-played character is kept but names nothing: a login screen goes by the
+	//   character the player pinned for its account, else by the account's only known character (Lookup).
 	// - A "no longer running" entry teaches C -> name where C is not known yet. The title wins where they differ: an entry
 	//   never replaces a name.
 	//
@@ -110,6 +140,8 @@ namespace EveOPreview.Services.Implementation
 		{
 			public string AccountName;
 			public string LastPlayed;
+			// One of Characters, or null
+			public string LoginScreenAs;
 			public DateTime LastSeen;
 			public List<AccountCharacter> Characters = new List<AccountCharacter>();
 		}
@@ -203,10 +235,25 @@ namespace EveOPreview.Services.Implementation
 			return new List<string>();
 		}
 
+		// The known accounts of every tenant, for the settings window's Login screens dialog (see LauncherAccountInfo)
+		public IReadOnlyList<LauncherAccountInfo> Accounts()
+		{
+			List<LauncherAccountInfo> accounts = new List<LauncherAccountInfo>();
+			foreach (KeyValuePair<string, Tenant> tenant in this._tenants.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase))
+			{
+				foreach (KeyValuePair<long, AccountRecord> account in tenant.Value.Accounts.OrderBy(pair => pair.Key))
+				{
+					accounts.Add(new LauncherAccountInfo(tenant.Key, account.Key, account.Value.AccountName, account.Value.Characters.Select(character => character.Name).ToList(), account.Value.LoginScreenAs));
+				}
+			}
+
+			return accounts;
+		}
+
 		// What a matched launch stands for (design 2.4, 2.9): a character launch of a character seen before is that
-		// character; a launch to the login screen is its account's last-played character, if there is one; else unknown. A
-		// character launch of a character not seen before is unknown too: the account's last-played character would be a
-		// guess.
+		// character; a launch to the login screen is the character the player pinned for its account, else the account's only
+		// known character, else unknown. The last-played character does not pick: an account with several characters would
+		// get a guess. A character launch of a character not seen before is unknown too.
 		public LaunchIdentity Lookup(LauncherLaunch launch)
 		{
 			if (launch.HasCharacter)
@@ -216,9 +263,20 @@ namespace EveOPreview.Services.Implementation
 					: new LaunchIdentity(LaunchIdentityKind.Unknown, null);
 			}
 
-			return this.TryGetLastPlayed(launch.Tenant, launch.UserId, out string lastPlayed)
-				? new LaunchIdentity(LaunchIdentityKind.Account, lastPlayed)
-				: new LaunchIdentity(LaunchIdentityKind.Unknown, null);
+			if (this._tenants.TryGetValue(launch.Tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(launch.UserId, out AccountRecord account))
+			{
+				if (!string.IsNullOrEmpty(account.LoginScreenAs))
+				{
+					return new LaunchIdentity(LaunchIdentityKind.Account, account.LoginScreenAs);
+				}
+
+				if (account.Characters.Count == 1)
+				{
+					return new LaunchIdentity(LaunchIdentityKind.Account, account.Characters[0].Name);
+				}
+			}
+
+			return new LaunchIdentity(LaunchIdentityKind.Unknown, null);
 		}
 
 		// ---- learning ----
@@ -269,6 +327,12 @@ namespace EveOPreview.Services.Implementation
 				if (LauncherIdentityStore.SameName(other.Value.LastPlayed, name))
 				{
 					other.Value.LastPlayed = null;
+				}
+
+				// A pin names one of the account's own characters
+				if (LauncherIdentityStore.SameName(other.Value.LoginScreenAs, name))
+				{
+					other.Value.LoginScreenAs = null;
 				}
 
 				if ((other.Value.Characters.Count == 0) && string.IsNullOrEmpty(other.Value.AccountName))
@@ -414,6 +478,17 @@ namespace EveOPreview.Services.Implementation
 						account.LastPlayed = account.Characters.FirstOrDefault(known => LauncherIdentityStore.SameName(known.Name, pair.Value.LastPlayed))?.Name;
 					}
 
+					// A pin set since is kept; the older copy's holds where there is none and its character is still the account's
+					if (string.IsNullOrEmpty(account.LoginScreenAs))
+					{
+						string pinned = account.Characters.FirstOrDefault(known => LauncherIdentityStore.SameName(known.Name, pair.Value.LoginScreenAs))?.Name;
+						if (pinned != null)
+						{
+							account.LoginScreenAs = pinned;
+							this._changed = true;
+						}
+					}
+
 					if (!had && ((account.Characters.Count > 0) || !string.IsNullOrEmpty(account.AccountName)))
 					{
 						tenant.Accounts[pair.Key] = account;
@@ -443,7 +518,37 @@ namespace EveOPreview.Services.Implementation
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account) ? account.AccountName : null;
 		}
 
-		// Forgets one account: its characters, its last-played character and its name. The character ids -> names stay.
+		// The character a login screen started for the account goes as; null or empty clears the pin. false: the account isn't
+		// known, or the name isn't one of its characters (a pin names one of them)
+		public bool SetLoginScreenAs(string tenant, long userId, string name)
+		{
+			if (!this._tenants.TryGetValue(tenant ?? "", out Tenant data) || !data.Accounts.TryGetValue(userId, out AccountRecord account))
+			{
+				return false;
+			}
+
+			string pinned = null;
+			if (!string.IsNullOrWhiteSpace(name))
+			{
+				pinned = account.Characters.FirstOrDefault(character => LauncherIdentityStore.SameName(character.Name, name.Trim()))?.Name;
+				if (pinned == null)
+				{
+					return false;
+				}
+			}
+
+			this._changed |= !string.Equals(account.LoginScreenAs, pinned, StringComparison.Ordinal);
+			account.LoginScreenAs = pinned;
+			return true;
+		}
+
+		// The pinned character of the account; null: not pinned, or the account isn't known
+		public string GetLoginScreenAs(string tenant, long userId)
+		{
+			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account) ? account.LoginScreenAs : null;
+		}
+
+		// Forgets one account: its characters, its last-played character, its pin and its name. The character ids -> names stay.
 		public bool ForgetAccount(string tenant, long userId)
 		{
 			bool removed = this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.Remove(userId);
@@ -481,6 +586,7 @@ namespace EveOPreview.Services.Implementation
 					{
 						AccountName = account.Value.AccountName,
 						LastPlayed = account.Value.LastPlayed,
+						LoginScreenAs = account.Value.LoginScreenAs,
 						LastSeen = LauncherIdentityStore.FormatDate(account.Value.LastSeen),
 						Characters = account.Value.Characters.Select(character => new LauncherIdentityAccountCharacterData { Name = character.Name, Id = character.Id }).ToList()
 					};
@@ -537,6 +643,8 @@ namespace EveOPreview.Services.Implementation
 					// The last-played character is one of the account's
 					AccountCharacter lastPlayed = account.Characters.FirstOrDefault(character => LauncherIdentityStore.SameName(character.Name, pair.Value.LastPlayed));
 					account.LastPlayed = lastPlayed?.Name;
+					// The pin too is one of the account's characters; one that is not is dropped
+					account.LoginScreenAs = account.Characters.FirstOrDefault(character => LauncherIdentityStore.SameName(character.Name, pair.Value.LoginScreenAs))?.Name;
 					tenant.Accounts[id] = account;
 				}
 			}

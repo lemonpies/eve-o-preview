@@ -93,6 +93,7 @@ namespace EveOPreview.Presenters
             this.View.ProfileSelected = this.SelectProfile;
             this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
             this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
+            this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
             this.WireOtherProgramsTab();
 
             using (this.PushingToView())
@@ -392,12 +393,7 @@ namespace EveOPreview.Presenters
             if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
             {
                 this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
-                if (!this._configurationStorage.SaveAppSettings())
-                {
-                    // Not written (a locked or read-only folder, or a file that can't be read): the setting holds for this session,
-                    // and the thumbnail manager tries to write it again at its refresh (AppSettingsSavePending)
-                    this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("AppSettingsNotSaved", "The setting could not be saved (the file EVE-O-Preview.app-settings in the Profiles folder is locked or can't be written). It applies until EVE-O closes."));
-                }
+                this.SaveAppSettingsOrWarn();
             }
 
             this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;

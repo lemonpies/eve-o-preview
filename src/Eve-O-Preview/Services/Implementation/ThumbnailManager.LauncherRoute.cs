@@ -11,7 +11,7 @@ namespace EveOPreview.Services
 	// The launch-line route in the thumbnail manager (client-identity design 2.5 to 2.9, 3.10): while "Tell login screens apart
 	// by the EVE launcher's log" is on (and "Clients keep their character after logging off" is, too), every refresh hands the
 	// EVE client processes to a LaunchLineRoute, which matches each to the launcher's launch line for it. A window whose launch
-	// is found goes by the character the line names, or by its account's last-played character, until its title names it (see
+	// is found goes by the character the line names, or by its account's pinned or only character, until its title names it (see
 	// WindowIdentity.SetLaunch); a character title on a window with a launch teaches the identity store (see OnEveTitle).
 	//
 	// With the setting off none of this runs: no route exists, no launcher file is opened, no start time is asked for, no
@@ -180,7 +180,7 @@ namespace EveOPreview.Services
 			this.SaveIdentityStore(route.Store);
 		}
 
-		// A window's launch line was found: it goes by the character the line names (or its account's last-played one), unless its
+		// A window's launch line was found: it goes by the character the line names (or its account's pinned or only one), unless its
 		// title or its history names one. A character title it shows already teaches its account
 		private void ApplyLaunchMatch(LaunchLineRoute route, RouteMatch match, List<string> viewsAdded, List<string> viewsRemoved)
 		{

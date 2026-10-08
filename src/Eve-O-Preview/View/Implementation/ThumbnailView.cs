@@ -168,7 +168,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The key stands for the account's last-played character: "EVE (Name's account)"
+		// The key stands for the account's pinned or only character: "EVE (Name's account)"
 		public bool IsAccountStandIn
 		{
 			get => this._isAccountStandIn;
