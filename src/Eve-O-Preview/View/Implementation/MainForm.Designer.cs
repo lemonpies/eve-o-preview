@@ -73,6 +73,8 @@ namespace EveOPreview.View
 			TellLoginScreensApartCheckBox = new CheckBox();
 			TellLoginScreensApartHintLabel = new Label();
 			LoginScreensButton = new Button();
+			LookUpCharacterNamesCheckBox = new CheckBox();
+			LookUpCharacterNamesHintLabel = new Label();
 			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
 			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
@@ -284,6 +286,8 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartCheckBox);
 			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartHintLabel);
 			GeneralSettingsPanel.Controls.Add(LoginScreensButton);
+			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesCheckBox);
+			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesHintLabel);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
@@ -433,6 +437,30 @@ namespace EveOPreview.View
 			LoginScreensButton.Text = "Login screens\u2026";
 			LoginScreensButton.UseVisualStyleBackColor = true;
 			LoginScreensButton.Click += LoginScreensButton_Click;
+			// 
+			// LookUpCharacterNamesCheckBox (off by default; greyed out while the launcher-log checkbox is off)
+			// 
+			LookUpCharacterNamesCheckBox.AutoSize = false;
+			LookUpCharacterNamesCheckBox.Enabled = false;
+			LookUpCharacterNamesCheckBox.Location = new Point(300, 186);
+			LookUpCharacterNamesCheckBox.Margin = new Padding(4);
+			LookUpCharacterNamesCheckBox.Name = "LookUpCharacterNamesCheckBox";
+			LookUpCharacterNamesCheckBox.Size = new Size(195, 56);
+			LookUpCharacterNamesCheckBox.TabIndex = 37;
+			LookUpCharacterNamesCheckBox.Text = "Look up character names from CCP's public API";
+			LookUpCharacterNamesCheckBox.UseVisualStyleBackColor = true;
+			LookUpCharacterNamesCheckBox.CheckedChanged += OptionChanged_Handler;
+			// 
+			// LookUpCharacterNamesHintLabel (always shown: a disabled control shows no tooltip)
+			// 
+			LookUpCharacterNamesHintLabel.AutoSize = false;
+			LookUpCharacterNamesHintLabel.ForeColor = SystemColors.GrayText;
+			LookUpCharacterNamesHintLabel.Location = new Point(318, 242);
+			LookUpCharacterNamesHintLabel.Margin = new Padding(4, 0, 4, 0);
+			LookUpCharacterNamesHintLabel.Name = "LookUpCharacterNamesHintLabel";
+			LookUpCharacterNamesHintLabel.Size = new Size(177, 48);
+			LookUpCharacterNamesHintLabel.TabIndex = 38;
+			LookUpCharacterNamesHintLabel.Text = "Sends only character ids to esi.evetech.net";
 			// 
 			// UnminimizeNextInCycleCheckBox
 			// 
@@ -1760,6 +1788,8 @@ namespace EveOPreview.View
 		private CheckBox TellLoginScreensApartCheckBox;
 		private Label TellLoginScreensApartHintLabel;
 		private Button LoginScreensButton;
+		private CheckBox LookUpCharacterNamesCheckBox;
+		private Label LookUpCharacterNamesHintLabel;
 		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
 		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;

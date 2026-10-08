@@ -404,6 +404,12 @@ namespace EveOPreview.View
 
         public Action LoginScreensRequested { get; set; }
 
+        public bool LookUpCharacterNames
+        {
+            get => this.LookUpCharacterNamesCheckBox.Checked;
+            set => this.LookUpCharacterNamesCheckBox.Checked = value;
+        }
+
         // The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off, and a
         // small hint says why (a disabled control shows no tooltip)
         private void KeepCharacterAfterLogOffCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -422,6 +428,8 @@ namespace EveOPreview.View
         private void UpdateLoginScreensButton()
         {
             this.LoginScreensButton.Enabled = this.TellLoginScreensApartCheckBox.Enabled && this.TellLoginScreensApartCheckBox.Checked;
+            // The name lookup works on what the launcher-log setting learns: greyed out (and keeps its value) while that is off
+            this.LookUpCharacterNamesCheckBox.Enabled = this.LoginScreensButton.Enabled;
         }
 
         private void LoginScreensButton_Click(object sender, EventArgs e)
@@ -2042,6 +2050,9 @@ namespace EveOPreview.View
 			this._keepCharacterToolTip.SetToolTip(this.LoginScreensButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.LoginScreensButton.Name}.ToolTip",
 				"Pick the character a login screen goes as for each account EVE-O knows, or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE"));
+			this._keepCharacterToolTip.SetToolTip(this.LookUpCharacterNamesCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.LookUpCharacterNamesCheckBox.Name}.ToolTip",
+				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. Off by default"));
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
 			if (this._cycleKeepPlaceCheckBox != null)

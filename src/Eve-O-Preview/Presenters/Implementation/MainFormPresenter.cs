@@ -274,6 +274,7 @@ namespace EveOPreview.Presenters
             this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
             this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
             this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
+            this.View.LookUpCharacterNames = this._configurationStorage.AppSettings.LookUpCharacterNames;
 
             this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
             this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
@@ -393,6 +394,13 @@ namespace EveOPreview.Presenters
             if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
             {
                 this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
+                this.SaveAppSettingsOrWarn();
+            }
+
+            // Likewise app-wide (the thumbnail manager takes it up at its next refresh, see CharacterNameLookupScheduler)
+            if (this._configurationStorage.AppSettings.LookUpCharacterNames != this.View.LookUpCharacterNames)
+            {
+                this._configurationStorage.AppSettings.LookUpCharacterNames = this.View.LookUpCharacterNames;
                 this.SaveAppSettingsOrWarn();
             }
 

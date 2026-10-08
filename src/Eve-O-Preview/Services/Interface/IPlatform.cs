@@ -43,6 +43,9 @@ namespace EveOPreview.Services
 		// start time. Nothing is opened or asked until the route is on
 		ILauncherLogSource LauncherLog { get; }
 		IProcessStartTimeSource ProcessStartTimes { get; }
+		// The ESI name lookup (stage B, off by default): the only thing that goes over the internet, character ids only. Nothing is
+		// sent until the player turns the lookup on
+		ICharacterNameLookup CharacterNameLookup { get; }
 		void StartPipe(EventHandler<PipeEnvelope> received);
 	}
 }

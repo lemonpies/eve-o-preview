@@ -69,6 +69,8 @@ namespace EveOPreview.Services.Implementation
 
 		public IProcessStartTimeSource ProcessStartTimes { get; } = new ProcessStartTimeSource();
 
+		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
+
 		public void SetProcessAffinity(int processId, IntPtr affinity)
 		{
 			using (var process = Process.GetProcessById(processId))

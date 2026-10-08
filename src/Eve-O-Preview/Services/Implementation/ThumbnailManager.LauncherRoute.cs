@@ -26,6 +26,9 @@ namespace EveOPreview.Services
 		// Windows whose launch names a character that another window let go of (it closed): named again at the next
 		// TickLaunchRoute, which has the lists of added and removed previews
 		private readonly HashSet<long> _launchRenamePending = new HashSet<long>();
+		// The ESI lookup of the names of characters known by id only (the player's own setting, off by default); null while the route is off
+		private CharacterNameLookupScheduler _nameLookup;
+		private int _nameLookupRevision;
 		// The one-time read of the launcher's older log files; null when it is done, or while the route is off
 		private LauncherBackfillRunner _backfill;
 		// The profile's login-screen preset as of the last look (see ReapplyLoginPreset)
@@ -87,6 +90,9 @@ namespace EveOPreview.Services
 			this._loginPresetSeen = this.LoginPresetKey();
 
 			this.WriteIdentityLog("route", "on");
+			this._nameLookup = new CharacterNameLookupScheduler(store, this._platform.CharacterNameLookup, () => this._clock.UtcNow, action => this._platform.Post(action),
+				this.WriteIdentityLog, () => this._configurationStorage.AppSettings.LookUpCharacterNames);
+			this._nameLookupRevision = 0;
 			this.StartBackfillIfDue(store);
 		}
 
@@ -107,6 +113,8 @@ namespace EveOPreview.Services
 		{
 			this._backfill = null;
 			this._configurationStorage.AppSettings.LauncherBackfillDone = true;
+			// The accounts' characters are better known now: the login screens are looked at again
+			this._loginPresetSeen = null;
 			this._configurationStorage.AppSettings.LauncherIdentity.TakeChanged();
 			if (!this._configurationStorage.SaveAppSettings())
 			{
@@ -120,6 +128,8 @@ namespace EveOPreview.Services
 			this.WriteIdentityLog("route", "off");
 			this._backfill?.Stop();
 			this._backfill = null;
+			this._nameLookup?.Stop();
+			this._nameLookup = null;
 			this._launchRoute.Store.Log = null;
 			this._launchRoute.Stop();
 			this._launchRoute = null;
@@ -146,6 +156,7 @@ namespace EveOPreview.Services
 			}
 
 			this._backfill?.Stop();
+			this._nameLookup?.Stop();
 			this._launchRoute.Stop();
 			this._identitySaveRetryAt = DateTime.MinValue;
 			this.SaveIdentityStore(this._launchRoute.Store);
@@ -181,6 +192,7 @@ namespace EveOPreview.Services
 			}
 
 			this.ReapplyLoginPreset(route, viewsAdded, viewsRemoved);
+			this.TickNameLookup();
 			foreach (long handle in this._launchRenamePending.ToList())
 			{
 				this.NameEveWindowAgain(new IntPtr(handle), viewsAdded, viewsRemoved);
@@ -215,6 +227,24 @@ namespace EveOPreview.Services
 			this.SaveIdentityStore(route.Store);
 		}
 
+		// Each refresh: the ESI lookup asks if it is on and due (CharacterNameLookupScheduler); names it took make the login screens
+		// look at their account's characters again
+		private void TickNameLookup()
+		{
+			CharacterNameLookupScheduler lookup = this._nameLookup;
+			if (lookup == null)
+			{
+				return;
+			}
+
+			lookup.Tick();
+			if (lookup.Revision != this._nameLookupRevision)
+			{
+				this._nameLookupRevision = lookup.Revision;
+				this._loginPresetSeen = null;
+			}
+		}
+
 		// The active profile's list of login-screen characters, as one text to tell a change by
 		private string LoginPresetKey()
 		{
@@ -228,7 +258,7 @@ namespace EveOPreview.Services
 		private void ReapplyLoginPreset(LaunchLineRoute route, List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			string key = this.LoginPresetKey();
-			if (key == this._loginPresetSeen)
+			if (string.Equals(key, this._loginPresetSeen, StringComparison.Ordinal))
 			{
 				return;
 			}
@@ -255,7 +285,7 @@ namespace EveOPreview.Services
 				any = true;
 			}
 
-			this.WriteIdentityLog("preset", "the profile's login-screen characters changed" + (any ? "; login screens named again" : ""));
+			this.WriteIdentityLog("preset", "the profile's list or the known characters changed" + (any ? "; login screens named again" : ""));
 			if (any)
 			{
 				this.InvalidatePredictionsCache();

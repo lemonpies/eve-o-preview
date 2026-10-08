@@ -22,6 +22,7 @@ namespace EveOPreview.Configuration
 		{
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
+			public bool LookUpCharacterNames { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
 		}
 
@@ -44,6 +45,21 @@ namespace EveOPreview.Configuration
 		// LauncherBackfillRunner), the first time the route was on. Never read again after that
 		public bool LauncherBackfillDone { get; set; }
 
+		private bool _lookUpCharacterNames;
+		private bool _lookUpSet;
+
+		// Look up the names of character ids learned from the launcher's log at CCP's public ESI (only the ids are sent, see
+		// CharacterNameLookup). Needs the launcher-log setting. Off by default
+		public bool LookUpCharacterNames
+		{
+			get => this._lookUpCharacterNames;
+			set
+			{
+				this._lookUpCharacterNames = value;
+				this._lookUpSet = true;
+			}
+		}
+
 		// A save failed: it is to be tried again (until one succeeds), whether or not the route is on
 		public bool SavePending { get; set; }
 
@@ -64,7 +80,7 @@ namespace EveOPreview.Configuration
 
 		public string ToJson()
 		{
-			return JsonConvert.SerializeObject(new FileData { TellLoginScreensApart = this.TellLoginScreensApart, LauncherBackfillDone = this.LauncherBackfillDone, LauncherIdentity = this.LauncherIdentity.ToData() }, Formatting.Indented);
+			return JsonConvert.SerializeObject(new FileData { TellLoginScreensApart = this.TellLoginScreensApart, LauncherBackfillDone = this.LauncherBackfillDone, LookUpCharacterNames = this.LookUpCharacterNames, LauncherIdentity = this.LauncherIdentity.ToData() }, Formatting.Indented);
 		}
 
 		// Text that doesn't read gives the defaults (setting off, nothing learned); unreadable says so
@@ -87,6 +103,7 @@ namespace EveOPreview.Configuration
 
 				settings._tellLoginScreensApart = data.TellLoginScreensApart;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
+				settings._lookUpCharacterNames = data.LookUpCharacterNames;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 			}
 			catch (JsonException)
@@ -148,6 +165,11 @@ namespace EveOPreview.Configuration
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;
+			if (!this._lookUpSet)
+			{
+				this._lookUpCharacterNames = older._lookUpCharacterNames;
+			}
+
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());
 			return true;
 		}
