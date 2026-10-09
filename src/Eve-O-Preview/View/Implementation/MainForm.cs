@@ -2044,7 +2044,7 @@ namespace EveOPreview.View
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. One client at a time; it is minimized again when the prediction moves on"));
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.PriorityBoostFrontGpuCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.PriorityBoostFrontGpuCheckBox.Name}.ToolTip",
-				"Also raises the GPU scheduling priority of the client in front to Above Normal (its CPU priority is raised either way). Only for a client on the primary monitor: on a PC with 14 clients, raising the one client on a second monitor froze that client for up to 5 seconds. Off by default"));
+				"Also raises the GPU scheduling priority of the client in front to Above Normal (its CPU priority is raised either way). Only for a client on the primary monitor: on a PC with 14 clients, raising the one client on a second monitor froze that client for up to 5 seconds. Experimental and off by default: whether it helps depends on the setup"));
 			string depthToolTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleDepthLabel.Name}.ToolTip",
 				"How many clients along the cycle are restored ahead: 1 is the next one only; 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU");
