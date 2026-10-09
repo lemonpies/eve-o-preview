@@ -653,6 +653,10 @@ namespace EveOPreview.Services
 			{
 				this.WriteNoCycleTargetNote(cycleOrder, isForwards);
 			}
+			else
+			{
+				this._cycleExclusionNotice.Evaluate(this.GroupNameOf(cycleOrder), true, null);
+			}
 
 			if (next == null)
 			{
@@ -675,11 +679,18 @@ namespace EveOPreview.Services
         // stack move: nothing sets it apart from a key that did not work. This note goes before that row (time,note,text: a row of the
         // kind the log has for errors, so the readers of the columns skip it) and counts the clients the key had to choose
         // from, with those left out of the cycle (Shift+click, kept in the profile) and those logged off apart
+        private string GroupNameOf(Dictionary<string, int> cycleOrder)
+        {
+            return (cycleOrder != null) && this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration configured) ? configured.Name : "";
+        }
+
+        private readonly CycleExclusionNotice _cycleExclusionNotice = new CycleExclusionNotice();
+
         private void WriteNoCycleTargetNote(Dictionary<string, int> cycleOrder, bool isForwards)
         {
             try
             {
-                string group = (cycleOrder != null) && this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration configured) ? configured.Name : "";
+                string group = this.GroupNameOf(cycleOrder);
                 IntPtr front = this._activeClient.Handle;
                 List<IThumbnailView> members = (cycleOrder == null) ? new List<IThumbnailView>()
                     : this._thumbnailViews.Values.Where(view => this.CycleKeyContains(cycleOrder, (view.Id, view.Title))).ToList();
@@ -692,6 +703,12 @@ namespace EveOPreview.Services
                     + $" clients {this._thumbnailViews.Count}, other members {others}, of them left out {othersLeftOut}, logged off {othersLoggedOff},"
                     + $" vanished {this._vanishedViews.Count}, keep place {(this._cycleGroupsByOrder.TryGetValue(cycleOrder ?? new Dictionary<string, int>(), out CycleGroupConfiguration keep) && keep.KeepPlace ? "on" : "off")}";
                 CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote(text));
+
+                // Open members left out of the cycle and nothing else to go to: the user is told once (see CycleExclusionNotice)
+                if (this._cycleExclusionNotice.Evaluate(group, false, members.Where(view => view.IsExcludedFromCycleGroup).Select(view => view.Title)))
+                {
+                    _ = this._mediator.Publish(new CycleGroupAllExcluded(group));
+                }
             }
             catch (Exception ex)
             {
