@@ -22,6 +22,8 @@ namespace EveOPreview.Services.Implementation
 		private readonly IDictionary<IntPtr, string> _processCache;
 		// The process each cached window belonged to when it was last reported
 		private readonly IDictionary<IntPtr, int> _processIds = new Dictionary<IntPtr, int>(512);
+		// The cached windows that are EVE clients' (a removed one is told so, for the vanish grace)
+		private readonly HashSet<IntPtr> _eveWindows = new HashSet<IntPtr>();
 		private IProcessInfo _currentProcessInfo;
 		private readonly IThumbnailConfiguration _configuration;
 		// The running processes of a program, by process name (the system's own lookup, except in a test)
@@ -199,13 +201,25 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this.EveProcessesWithoutWindow = withoutWindow;
+			this.CollectRemoved(knownProcesses, new HashSet<int>(withoutWindow), removedProcesses);
+		}
 
+		// The cached windows that were not found this round are closed. An EVE client window whose process is still running
+		// but had no main window at this scan (withoutWindow) is told so (MainWindowLost): the consumer gives it a moment to
+		// come back (see VanishGrace). Another program's window, and an EVE window whose process is gone or has another main
+		// window, are closed
+		internal void CollectRemoved(IList<IntPtr> knownProcesses, ISet<int> withoutWindow, ICollection<IProcessInfo> removedProcesses)
+		{
 			foreach (IntPtr index in knownProcesses)
 			{
 				string title = this._processCache[index];
-				removedProcesses.Add(new ProcessInfo(index, title, 0));
+				this._processIds.TryGetValue(index, out int processId);
+				bool isEve = this._eveWindows.Contains(index);
+				bool lost = isEve && (processId != 0) && withoutWindow.Contains(processId);
+				removedProcesses.Add(new ProcessInfo(index, title, processId, isEve, null, lost));
 				this._processCache.Remove(index);
 				this._processIds.Remove(index);
+				this._eveWindows.Remove(index);
 			}
 		}
 
@@ -213,10 +227,11 @@ namespace EveOPreview.Services.Implementation
 		{
 			this._processCache.Remove(handle);
 			this._processIds.Remove(handle);
+			this._eveWindows.Remove(handle);
 		}
 
 		// A window seen this round: new, retitled, or known as it was
-		private void Report(IntPtr handle, string title, int processId, bool isEve, string processName,
+		internal void Report(IntPtr handle, string title, int processId, bool isEve, string processName,
 			ICollection<IProcessInfo> addedProcesses, ICollection<IProcessInfo> updatedProcesses, IList<IntPtr> knownProcesses)
 		{
 			this._processCache.TryGetValue(handle, out string cachedTitle);
@@ -226,6 +241,7 @@ namespace EveOPreview.Services.Implementation
 				// This is a new process in the list
 				this._processCache.Add(handle, title);
 				this._processIds[handle] = processId;
+				this.NoteKind(handle, isEve);
 				addedProcesses.Add(new ProcessInfo(handle, title, processId, isEve, processName));
 			}
 			else
@@ -246,7 +262,20 @@ namespace EveOPreview.Services.Implementation
 					this._processIds[handle] = processId;
 				}
 
+				this.NoteKind(handle, isEve);
 				knownProcesses.Remove(handle);
+			}
+		}
+
+		private void NoteKind(IntPtr handle, bool isEve)
+		{
+			if (isEve)
+			{
+				this._eveWindows.Add(handle);
+			}
+			else
+			{
+				this._eveWindows.Remove(handle);
 			}
 		}
 

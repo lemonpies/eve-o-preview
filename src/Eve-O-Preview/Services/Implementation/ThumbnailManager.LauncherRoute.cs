@@ -199,7 +199,8 @@ namespace EveOPreview.Services
 			}
 
 			this._launchRenamePending.Clear();
-			List<RouteWindow> windows = this._thumbnailViews.Values
+			// A vanished window (see VanishGrace) is a window of the route still: its launch match is kept for its grace
+			List<RouteWindow> windows = this._thumbnailViews.Values.Concat(this._vanishedViews.Values)
 				.Where(view => !this.IsOtherProgramWindow(view) && (view.ProcessId != 0))
 				.Select(view => new RouteWindow(view.Id.ToInt64(), view.ProcessId))
 				.ToList();
@@ -267,7 +268,7 @@ namespace EveOPreview.Services
 			bool any = false;
 			foreach (KeyValuePair<long, LauncherLaunch> pair in route.LoginLaunches())
 			{
-				if (!this._thumbnailViews.TryGetValue(new IntPtr(pair.Key), out IThumbnailView view) || this.IsOtherProgramWindow(view)
+				if (!this.TryGetClientView(new IntPtr(pair.Key), out IThumbnailView view) || this.IsOtherProgramWindow(view)
 					|| (ThumbnailManager.CharacterOfTitle(view.WindowTitle) != null))
 				{
 					continue;
@@ -297,7 +298,8 @@ namespace EveOPreview.Services
 		private void ApplyLaunchMatch(LaunchLineRoute route, RouteMatch match, List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			IntPtr handle = new IntPtr(match.Handle);
-			if (!this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
+			// A vanished window (see VanishGrace) takes the match too; it is named by it when it returns
+			if (!this.TryGetClientView(handle, out IThumbnailView view))
 			{
 				return;
 			}
