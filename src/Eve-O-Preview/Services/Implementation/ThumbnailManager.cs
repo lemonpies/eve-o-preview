@@ -1666,6 +1666,9 @@ private async void UpdateThumbnailsList()
                 IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, this._configuration.ThumbnailSize, process.Id);
                 view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
                 this.ApplyExclusion(view, key, "from the profile", opened: true);
+                // The factory set the title, which draws the marker, before the exclusion was known: draw it now (a preview
+                // left out by the profile showed no marker after a restart of EVE-O; 8.0.2.68)
+                view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
                 view.SetFrames(this._configuration.ShowThumbnailFrames);
                 // Max/Min size limitations should be set AFTER the frames are disabled
                 // Otherwise thumbnail window will be unnecessary resized
