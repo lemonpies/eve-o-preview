@@ -64,6 +64,7 @@ namespace EveOPreview.View
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
 			Label NameLabel;
 			UseLazyMinimizeCheckBox = new CheckBox();
+			PriorityBoostFrontGpuCheckBox = new CheckBox();
 			CoreAffinityCheckBox = new CheckBox();
 			CaptionOnClientsStyleCombo = new ComboBox();
 			AnimationStyleCombo = new ComboBox();
@@ -254,7 +255,7 @@ namespace EveOPreview.View
 			ContentTabControl.Multiline = true;
 			ContentTabControl.Name = "ContentTabControl";
 			ContentTabControl.SelectedIndex = 0;
-			ContentTabControl.Size = new Size(639, 317);
+			ContentTabControl.Size = new Size(639, 339);
 			ContentTabControl.SizeMode = TabSizeMode.Fixed;
 			ContentTabControl.TabIndex = 6;
 			ContentTabControl.DrawItem += ContentTabControl_DrawItem;
@@ -267,7 +268,7 @@ namespace EveOPreview.View
 			GeneralTabPage.Margin = new Padding(4);
 			GeneralTabPage.Name = "GeneralTabPage";
 			GeneralTabPage.Padding = new Padding(4);
-			GeneralTabPage.Size = new Size(511, 309);
+			GeneralTabPage.Size = new Size(511, 331);
 			GeneralTabPage.TabIndex = 0;
 			GeneralTabPage.Text = "General";
 			// 
@@ -275,6 +276,7 @@ namespace EveOPreview.View
 			// 
 			GeneralSettingsPanel.BorderStyle = BorderStyle.FixedSingle;
 			GeneralSettingsPanel.Controls.Add(UseLazyMinimizeCheckBox);
+			GeneralSettingsPanel.Controls.Add(PriorityBoostFrontGpuCheckBox);
 			GeneralSettingsPanel.Controls.Add(CoreAffinityCheckBox);
 			GeneralSettingsPanel.Controls.Add(captionBarStyleLabel);
 			GeneralSettingsPanel.Controls.Add(CaptionOnClientsStyleCombo);
@@ -300,9 +302,21 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Location = new Point(4, 4);
 			GeneralSettingsPanel.Margin = new Padding(4);
 			GeneralSettingsPanel.Name = "GeneralSettingsPanel";
-			GeneralSettingsPanel.Size = new Size(503, 301);
+			GeneralSettingsPanel.Size = new Size(503, 323);
 			GeneralSettingsPanel.TabIndex = 18;
 			GeneralSettingsPanel.Paint += GeneralSettingsPanel_Paint;
+			// 
+			// PriorityBoostFrontGpuCheckBox
+			// 
+			PriorityBoostFrontGpuCheckBox.AutoSize = true;
+			PriorityBoostFrontGpuCheckBox.Location = new Point(9, 295);
+			PriorityBoostFrontGpuCheckBox.Margin = new Padding(6, 7, 6, 7);
+			PriorityBoostFrontGpuCheckBox.Name = "PriorityBoostFrontGpuCheckBox";
+			PriorityBoostFrontGpuCheckBox.Size = new Size(221, 19);
+			PriorityBoostFrontGpuCheckBox.TabIndex = 54;
+			PriorityBoostFrontGpuCheckBox.Text = "GPU priority boost for the client in front";
+			PriorityBoostFrontGpuCheckBox.UseVisualStyleBackColor = true;
+			PriorityBoostFrontGpuCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// UseLazyMinimizeCheckBox
 			// 
@@ -590,7 +604,7 @@ namespace EveOPreview.View
 			ThumbnailTabPage.Margin = new Padding(4);
 			ThumbnailTabPage.Name = "ThumbnailTabPage";
 			ThumbnailTabPage.Padding = new Padding(4);
-			ThumbnailTabPage.Size = new Size(511, 309);
+			ThumbnailTabPage.Size = new Size(511, 331);
 			ThumbnailTabPage.TabIndex = 1;
 			ThumbnailTabPage.Text = "Thumbnail";
 			// 
@@ -616,7 +630,7 @@ namespace EveOPreview.View
 			ThumbnailSettingsPanel.Location = new Point(4, 4);
 			ThumbnailSettingsPanel.Margin = new Padding(4);
 			ThumbnailSettingsPanel.Name = "ThumbnailSettingsPanel";
-			ThumbnailSettingsPanel.Size = new Size(503, 301);
+			ThumbnailSettingsPanel.Size = new Size(503, 323);
 			ThumbnailSettingsPanel.TabIndex = 19;
 			// 
 			// DoNotDisplayPreviewColour
@@ -809,7 +823,7 @@ namespace EveOPreview.View
 			ZoomTabPage.Location = new Point(124, 4);
 			ZoomTabPage.Margin = new Padding(4);
 			ZoomTabPage.Name = "ZoomTabPage";
-			ZoomTabPage.Size = new Size(511, 309);
+			ZoomTabPage.Size = new Size(511, 331);
 			ZoomTabPage.TabIndex = 2;
 			ZoomTabPage.Text = "Zoom";
 			// 
@@ -825,7 +839,7 @@ namespace EveOPreview.View
 			ZoomSettingsPanel.Location = new Point(0, 0);
 			ZoomSettingsPanel.Margin = new Padding(4);
 			ZoomSettingsPanel.Name = "ZoomSettingsPanel";
-			ZoomSettingsPanel.Size = new Size(511, 309);
+			ZoomSettingsPanel.Size = new Size(511, 331);
 			ZoomSettingsPanel.TabIndex = 36;
 			// 
 			// ZoomFactorLabel
@@ -1010,7 +1024,7 @@ namespace EveOPreview.View
 			OverlayTabPage.Location = new Point(124, 4);
 			OverlayTabPage.Margin = new Padding(4);
 			OverlayTabPage.Name = "OverlayTabPage";
-			OverlayTabPage.Size = new Size(511, 309);
+			OverlayTabPage.Size = new Size(511, 331);
 			OverlayTabPage.TabIndex = 3;
 			OverlayTabPage.Text = "Overlay";
 			// 
@@ -1041,7 +1055,7 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.Location = new Point(0, 0);
 			OverlaySettingsPanel.Margin = new Padding(4);
 			OverlaySettingsPanel.Name = "OverlaySettingsPanel";
-			OverlaySettingsPanel.Size = new Size(511, 309);
+			OverlaySettingsPanel.Size = new Size(511, 331);
 			OverlaySettingsPanel.TabIndex = 25;
 			// 
 			// label2
@@ -1507,7 +1521,7 @@ namespace EveOPreview.View
 			ClientsTabPage.Location = new Point(124, 4);
 			ClientsTabPage.Margin = new Padding(4);
 			ClientsTabPage.Name = "ClientsTabPage";
-			ClientsTabPage.Size = new Size(511, 309);
+			ClientsTabPage.Size = new Size(511, 331);
 			ClientsTabPage.TabIndex = 4;
 			ClientsTabPage.Text = "Active Clients";
 			// 
@@ -1520,7 +1534,7 @@ namespace EveOPreview.View
 			ClientsPanel.Location = new Point(0, 0);
 			ClientsPanel.Margin = new Padding(4);
 			ClientsPanel.Name = "ClientsPanel";
-			ClientsPanel.Size = new Size(511, 309);
+			ClientsPanel.Size = new Size(511, 331);
 			ClientsPanel.TabIndex = 32;
 			// 
 			// ThumbnailsList
@@ -1555,7 +1569,7 @@ namespace EveOPreview.View
 			LanguageTabPage.Location = new Point(124, 4);
 			LanguageTabPage.Name = "LanguageTabPage";
 			LanguageTabPage.Padding = new Padding(3);
-			LanguageTabPage.Size = new Size(511, 309);
+			LanguageTabPage.Size = new Size(511, 331);
 			LanguageTabPage.TabIndex = 6;
 			LanguageTabPage.Text = "Language";
 			LanguageTabPage.UseVisualStyleBackColor = true;
@@ -1589,7 +1603,7 @@ namespace EveOPreview.View
 			AboutTabPage.Location = new Point(124, 4);
 			AboutTabPage.Margin = new Padding(4);
 			AboutTabPage.Name = "AboutTabPage";
-			AboutTabPage.Size = new Size(511, 309);
+			AboutTabPage.Size = new Size(511, 331);
 			AboutTabPage.TabIndex = 5;
 			AboutTabPage.Text = "About";
 			// 
@@ -1607,7 +1621,7 @@ namespace EveOPreview.View
 			AboutPanel.Location = new Point(0, 0);
 			AboutPanel.Margin = new Padding(4);
 			AboutPanel.Name = "AboutPanel";
-			AboutPanel.Size = new Size(511, 309);
+			AboutPanel.Size = new Size(511, 331);
 			AboutPanel.TabIndex = 2;
 			// 
 			// CreditMaintLabel
@@ -1697,7 +1711,7 @@ namespace EveOPreview.View
 			AutoScaleDimensions = new SizeF(7F, 15F);
 			AutoScaleMode = AutoScaleMode.Font;
 			BackColor = SystemColors.Control;
-			ClientSize = new Size(639, 317);
+			ClientSize = new Size(639, 339);
 			Controls.Add(ContentTabControl);
 			FormBorderStyle = FormBorderStyle.FixedSingle;
 			Icon = (Icon)resources.GetObject("$this.Icon");
@@ -1784,6 +1798,7 @@ namespace EveOPreview.View
 		private Label VersionLabel;
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
+		private CheckBox PriorityBoostFrontGpuCheckBox;
 		private CheckBox KeepCharacterAfterLogOffCheckBox;
 		private CheckBox TellLoginScreensApartCheckBox;
 		private Label TellLoginScreensApartHintLabel;
