@@ -986,6 +986,13 @@ namespace EveOPreview.Presenters
         }
 
         // The profile hotkeys' texts, in the window's language when EVE-O-Preview.locale has them
+        // A cycle key had nowhere to go because the open clients of the group are left out of the cycle (see CycleExclusionNotice)
+        public void ShowCycleGroupAllExcludedNotice(string group)
+        {
+            const string english = "Every open client of cycle group {0} is excluded from cycling (Shift+click on its preview). Shift+click a preview again to include it.";
+            this.View.ShowNotice(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.CycleGroupAllExcluded", english), english, group));
+        }
+
         private static string ProfileHotkeyText(string name, string english, params object[] args)
         {
             return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ProfileHotkey." + name, english), english, args);

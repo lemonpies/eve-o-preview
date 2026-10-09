@@ -13,5 +13,8 @@ namespace EveOPreview.Presenters
 
 		// The animation style in effect changed by itself; may be called on any thread
 		void UpdateWindowsAnimationStyle();
+
+		// A cycle key had nowhere to go because the open clients of the group are left out of the cycle: a tray notice
+		void ShowCycleGroupAllExcludedNotice(string group);
 	}
 }
