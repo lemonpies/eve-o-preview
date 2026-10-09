@@ -649,6 +649,11 @@ namespace EveOPreview.Services
 			string from = this._activeClient.Title;
 
 			var next = this.FindNextClient(cycleOrder, isForwards, this._activeClient);
+			if ((next == null) || (next.Value.Client.Key == this._activeClient.Handle))
+			{
+				this.WriteNoCycleTargetNote(cycleOrder, isForwards);
+			}
+
 			if (next == null)
 			{
 				// unable to select anything !
@@ -664,6 +669,35 @@ namespace EveOPreview.Services
 			}
 			return from;
 		}
+
+        // A cycle key with nowhere to go (no client of its group is there but the one in front, or none at all) stays on
+        // the client in front, which the cycle log's row shows as a "switched" with the same client as from and to and no
+        // stack move: nothing sets it apart from a key that did not work. This note goes before that row (time,note,text: a row of the
+        // kind the log has for errors, so the readers of the columns skip it) and counts the clients the key had to choose
+        // from, with those left out of the cycle (Shift+click, kept in the profile) and those logged off apart
+        private void WriteNoCycleTargetNote(Dictionary<string, int> cycleOrder, bool isForwards)
+        {
+            try
+            {
+                string group = (cycleOrder != null) && this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration configured) ? configured.Name : "";
+                IntPtr front = this._activeClient.Handle;
+                List<IThumbnailView> members = (cycleOrder == null) ? new List<IThumbnailView>()
+                    : this._thumbnailViews.Values.Where(view => this.CycleKeyContains(cycleOrder, (view.Id, view.Title))).ToList();
+                int others = members.Count(view => view.Id != front);
+                int othersLeftOut = members.Count(view => (view.Id != front) && view.IsExcludedFromCycleGroup);
+                int othersLoggedOff = members.Count(view => (view.Id != front) && !view.IsExcludedFromCycleGroup && view.IsLoggedOff);
+                IThumbnailView frontView = this.GetActiveClient();
+                string text = $"no other client to go to: group {group} {(isForwards ? "forward" : "backward")}, in front {this._activeClient.Title}"
+                    + $" (member {(members.Any(view => view.Id == front) ? "yes" : "no")}, left out {((frontView?.IsExcludedFromCycleGroup ?? false) ? "yes" : "no")}),"
+                    + $" clients {this._thumbnailViews.Count}, other members {others}, of them left out {othersLeftOut}, logged off {othersLoggedOff},"
+                    + $" vanished {this._vanishedViews.Count}, keep place {(this._cycleGroupsByOrder.TryGetValue(cycleOrder ?? new Dictionary<string, int>(), out CycleGroupConfiguration keep) && keep.KeepPlace ? "on" : "off")}";
+                CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote(text));
+            }
+            catch (Exception ex)
+            {
+                CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+            }
+        }
 
         // KeepPlace: each group with it on remembers this client when it is one of its members; groups with it off
         // remember nothing (see FindNextClient). Called whenever the client in front changes: for the client left (so a
