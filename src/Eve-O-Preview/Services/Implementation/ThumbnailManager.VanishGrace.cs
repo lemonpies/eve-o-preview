@@ -146,7 +146,7 @@ namespace EveOPreview.Services
 		// preview that was out of the list missed
 		private void ReapplyViewSettings(IThumbnailView view)
 		{
-			view.IsExcludedFromCycleGroup = this.IsTitleExcluded(view.Title);
+			this.ApplyExclusion(view, view.Title, "settings changed while it was out of the list");
 			view.SetFrames(this._configuration.ShowThumbnailFrames);
 			view.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);

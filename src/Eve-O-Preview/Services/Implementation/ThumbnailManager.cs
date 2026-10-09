@@ -1094,6 +1094,7 @@ namespace EveOPreview.Services
             this._thumbnailUpdateTimer.Start();
             this._stackTimer.Start();
             this._hotkeyHold.Start();
+            this.WriteExclusionStart();
 
             this.RefreshThumbnails();
         }
@@ -1664,7 +1665,7 @@ private async void UpdateThumbnailsList()
 
                 IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, this._configuration.ThumbnailSize, process.Id);
                 view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
-                view.IsExcludedFromCycleGroup = this.IsTitleExcluded(key);
+                this.ApplyExclusion(view, key, "from the profile", opened: true);
                 view.SetFrames(this._configuration.ShowThumbnailFrames);
                 // Max/Min size limitations should be set AFTER the frames are disabled
                 // Otherwise thumbnail window will be unnecessary resized
@@ -1747,7 +1748,7 @@ private async void UpdateThumbnailsList()
                     }
 
                     this.RegisterClientHotkey(view, oldKey);
-                    view.IsExcludedFromCycleGroup = this.IsTitleExcluded(view.Title);
+                    this.ApplyExclusion(view, view.Title, "title change");
                     view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
 
                     // A client that just logged in goes from the login spot to its own place now, not only on the next
@@ -2285,7 +2286,7 @@ private async void UpdateThumbnailsList()
 
             foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
             {
-                entry.Value.IsExcludedFromCycleGroup = this.IsTitleExcluded(entry.Value.Title);
+                this.ApplyExclusion(entry.Value, entry.Value.Title, "settings changed");
                 entry.Value.SetCycleGroupIndicator(entry.Value.IsExcludedFromCycleGroup, anchor);
                 entry.Value.Refresh(false);
             }
@@ -4687,7 +4688,12 @@ private async void UpdateThumbnailsList()
                             }
                         }
 
+                        this.WriteExclusionToggled(view, "every login screen, kept in the profile");
                         await this._mediator.Send(new SaveConfiguration());
+                    }
+                    else
+                    {
+                        this.WriteExclusionToggled(view, "this login screen only, not kept (Exclude login screens together is off)");
                     }
                 }
                 else if (!this.IsSharedView(view))
@@ -4697,7 +4703,12 @@ private async void UpdateThumbnailsList()
                         this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
                     }
                     this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
+                    this.WriteExclusionToggled(view, "kept in the profile");
                     await this._mediator.Send(new SaveConfiguration());
+                }
+                else
+                {
+                    this.WriteExclusionToggled(view, "a shared name, not kept");
                 }
             }
 			this._forcedRefresh.Request();
