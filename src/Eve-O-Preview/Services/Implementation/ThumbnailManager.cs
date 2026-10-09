@@ -1268,6 +1268,8 @@ private async void UpdateThumbnailsList()
             this.SyncLaunchRoute(viewsAdded, viewsRemoved);
             bool firstPass = !this._recordHandled;
             this.HandleRestartRecord();
+            // Vanished windows whose grace is over count as closed, before a window with the same handle is looked at
+            this.ExpireVanished(viewsRemoved);
 
             // The windows that closed in this pass: a new window of the same process replaces one (see AddEveClient)
             HashSet<IntPtr> closedHandles = new HashSet<IntPtr>(removedProcesses.Select(closed => closed.Handle));
@@ -1280,9 +1282,18 @@ private async void UpdateThumbnailsList()
                     continue;
                 }
 
+                // A window that vanished a moment ago (see VanishGrace) and is back goes on as it was
+                if (this.TryResumeVanished(process, viewsAdded, viewsRemoved))
+                {
+                    continue;
+                }
+
                 // An EVE client goes by its title, or by its last character after a log-off (see WindowIdentity.ResolveEve)
                 this.AddEveClient(process, closedHandles, viewsAdded, viewsRemoved);
             }
+
+            // A vanished window whose process exited is closed now, not after its grace
+            this.FreeVanishedWithoutProcess(viewsRemoved);
 
             if (firstPass)
             {
@@ -1370,6 +1381,12 @@ private async void UpdateThumbnailsList()
 
             foreach (IProcessInfo process in removedProcesses)
             {
+                // An EVE client window whose process still runs waits for a moment instead (see VanishGrace)
+                if (this.TryEnterVanishGrace(process))
+                {
+                    continue;
+                }
+
                 if (this._otherWindows.Remove(process.Handle))
                 {
                     string freed = this._identity.Forget(process.Handle.ToInt64());
@@ -1433,6 +1450,8 @@ private async void UpdateThumbnailsList()
 
             this._keepCharacters = keep;
             this.InvalidatePredictionsCache();
+            // The vanished windows were kept as the setting had them
+            this.FreeAllVanished("a setting changed", viewsRemoved);
             if (!keep)
             {
                 this._identity.ForgetAllEve();
@@ -1484,6 +1503,13 @@ private async void UpdateThumbnailsList()
                 foreach (IThumbnailView view in replaced)
                 {
                     this.RemoveClientView(view, viewsRemoved);
+                }
+
+                // A vanished window of this process (see VanishGrace) is replaced the same way, though it did not close in
+                // this pass
+                foreach (VanishedWindow gone in this._vanishGrace.TakeOfProcess(process.Id, process.Handle.ToInt64()))
+                {
+                    this.FreeVanished(gone, "the process has a new main window", viewsRemoved);
                 }
             }
 
@@ -1558,7 +1584,8 @@ private async void UpdateThumbnailsList()
         // title's, which keeps its own handling (see ClientRowChanges)
         private HashSet<string> ListedNames()
         {
-            return new HashSet<string>(this._thumbnailViews.Values.Select(view => view.Title).Where(title => title != ThumbnailManager.DEFAULT_CLIENT_TITLE), StringComparer.Ordinal);
+            // A vanished window keeps its row for its grace (see VanishGrace)
+            return new HashSet<string>(this._thumbnailViews.Values.Concat(this._vanishedViews.Values).Select(view => view.Title).Where(title => title != ThumbnailManager.DEFAULT_CLIENT_TITLE), StringComparer.Ordinal);
         }
 
         // The settings window's rows change by the net change of the listed names: a name held before and after keeps its
@@ -1624,15 +1651,7 @@ private async void UpdateThumbnailsList()
                     view.IsAccountStandIn = (eveName?.Kind == WindowNameKind.Launched) && eveName.Value.ByAccount;
                 }
 
-                view.ThumbnailResized = this.ThumbnailViewResized;
-                view.ThumbnailResizeEnded = this.ThumbnailViewResizeEnded;
-                view.ThumbnailMoved = this.ThumbnailViewMoved;
-                view.ThumbnailFocused = this.ThumbnailViewFocused;
-                view.ThumbnailLostFocus = this.ThumbnailViewLostFocus;
-                view.ThumbnailActivated = this.ThumbnailActivated;
-                view.ThumbnailDeactivated = this.ThumbnailDeactivated;
-
-                view.ThumbnailToggleCycleGroup = this.ThumbnailToggleCycleGroup;
+                this.AttachViewEvents(view);
 
                 this.RegisterClientHotkey(view);
 
@@ -1727,14 +1746,7 @@ private async void UpdateThumbnailsList()
                 view.UnregisterHotkey();
                 this.HandOnSharedHotkey(view);
 
-                view.ThumbnailResized = null;
-                view.ThumbnailResizeEnded = null;
-                view.ThumbnailMoved = null;
-                view.ThumbnailFocused = null;
-                view.ThumbnailLostFocus = null;
-                view.ThumbnailActivated = null;
-                view.ThumbnailDeactivated = null;
-                view.ThumbnailToggleCycleGroup = null;
+                this.DetachViewEvents(view);
 
                 view.Close();
         }
