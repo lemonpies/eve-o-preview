@@ -1,6 +1,8 @@
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -12,7 +14,10 @@ using EveOPreview.Services.Implementation;
 namespace EveOPreview.Services
 {
 	// Raises the scheduling priority of chosen EVE clients the way Process Lasso's foreground boost does:
-	// Windows CPU priority class Above Normal and, for the client in front, GPU scheduling priority class Above Normal.
+	// Windows CPU priority class Above Normal and, for the client in front when asked (ThumbnailManager asks only for a client
+	// on the primary monitor, see UpdatePriorityBoost), GPU scheduling priority class Above Normal.
+	// Each row of the priority log carries the time the change began and how long the CPU and GPU calls took ("cpu 0.1 ms;
+	// gpu 0.2 ms" in the note), so a slow or blocking call shows in the log.
 	// OS scheduling only: each client is opened with PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION
 	// (the rights EVE-O already uses for core affinity). Nothing inside any client is read or written, and no input is sent.
 	// A persistent ledger (EVE-O-Preview-priority.ledger) records the pid and process creation time (via GetProcessTimes)
@@ -286,6 +291,8 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// The row's time: when the change began, not when the row is written (the ledger file is saved in between)
+			string time = Now();
 			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 			if (handle == IntPtr.Zero)
 			{
@@ -294,7 +301,7 @@ namespace EveOPreview.Services
 				client.Cpu = client.Gpu = false;
 				this._ledger.Remove(pid);
 				this._ledger.Save();
-				Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, role, "", "", "open failed " + error));
+				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "", "open failed " + error));
 				return;
 			}
 
@@ -303,7 +310,7 @@ namespace EveOPreview.Services
 				client.StartTime = creation;
 			}
 
-			string cpu = "", gpu = "", note = "";
+			string cpu = "", gpu = "", note = "", timing = "";
 			bool prevCpu = client.Cpu;
 			bool prevGpu = client.Gpu;
 
@@ -313,6 +320,7 @@ namespace EveOPreview.Services
 				{
 					uint from = wantCpu ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS;
 					uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
+					var watch = Stopwatch.StartNew();
 					uint current = Kernel32NativeMethods.GetPriorityClass(handle);
 					if (current != from)
 					{
@@ -332,12 +340,14 @@ namespace EveOPreview.Services
 					{
 						note += "cpu set failed " + Marshal.GetLastWin32Error() + "; ";
 					}
+					timing += "cpu " + Elapsed(watch) + "; ";
 				}
 
 				if (client.Gpu != wantGpu)
 				{
 					int from = wantGpu ? GPU_NORMAL : GPU_ABOVE_NORMAL;
 					int to = wantGpu ? GPU_ABOVE_NORMAL : GPU_NORMAL;
+					var watch = Stopwatch.StartNew();
 					int status = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int current);
 					if (status != 0)
 					{
@@ -362,6 +372,7 @@ namespace EveOPreview.Services
 					{
 						note += "gpu set failed 0x" + status.ToString("X") + "; ";
 					}
+					timing += "gpu " + Elapsed(watch) + "; ";
 				}
 			}
 			finally
@@ -388,8 +399,14 @@ namespace EveOPreview.Services
 
 			if (cpu != "" || gpu != "" || note != "")
 			{
-				Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, role, cpu, gpu, CsvLog.Quote(note.TrimEnd(' ', ';'))));
+				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, cpu, gpu, CsvLog.Quote((note + timing).TrimEnd(' ', ';'))));
 			}
+		}
+
+		// How long the calls of one class change took, for the log: "0.3 ms"
+		private static string Elapsed(Stopwatch watch)
+		{
+			return (watch.ElapsedTicks * 1000.0 / Stopwatch.Frequency).ToString("0.0", CultureInfo.InvariantCulture) + " ms";
 		}
 
 		private void RestoreAll()

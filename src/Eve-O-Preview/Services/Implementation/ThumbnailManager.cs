@@ -2325,6 +2325,9 @@ private async void UpdateThumbnailsList()
 
             this.GetActiveClient()?.SetHighlight(true);
 
+            // The GPU boost setting may have changed: the client in front gets, or loses, its GPU class at once
+            this.UpdatePriorityBoost();
+
             this.EnableViewEvents();
         }
 
@@ -4203,7 +4206,37 @@ private async void UpdateThumbnailsList()
                 wanted.Add((view.ProcessId, view.Title, role));
             }
 
-            this._priorityBooster.Update(wanted, enabled && this._configuration.PriorityBoostFrontGpu);
+            // The GPU class is raised only for a client on the primary monitor: on the test PC the raise froze a client
+            // alone on a second monitor for up to 5 s (9 of 9 such freezes), and no raise on the main monitor ever did
+            // (8.0.2.75). The CPU boost is unaffected
+            bool frontGpu = enabled && this._configuration.PriorityBoostFrontGpu && this.IsOnPrimaryMonitor(this._activeClient.Handle);
+            this._priorityBooster.Update(wanted, frontGpu);
+        }
+
+        // The window's monitor is the primary one (the one at the desktop origin): the window's rectangle, or where it
+        // restores to while it is minimized (GetWindowPlacement). None of these calls waits for the client's thread
+        private bool IsOnPrimaryMonitor(IntPtr handle)
+        {
+            if (handle == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            (int Left, int Top, int Right, int Bottom) position;
+            if (this._windowManager.IsWindowMinimized(handle))
+            {
+                if (!this._windowManager.GetWindowPlacement(handle, out position, out _))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                position = this._windowManager.GetWindowPosition(handle);
+            }
+
+            var (bounds, _) = this._windowManager.GetNearestMonitor(System.Drawing.Rectangle.FromLTRB(position.Left, position.Top, position.Right, position.Bottom));
+            return !bounds.IsEmpty && bounds.Contains(System.Drawing.Point.Empty);
         }
 
         // The client each key would switch to from the active client, the most likely key first:

@@ -22,6 +22,7 @@ namespace EveOPreview.View
 		bool MinimizeInactiveClients { get; set; }
 		bool UnminimizeNextInCycle { get; set; }
 		int UnminimizeNextInCycleDepth { get; set; }
+		bool PriorityBoostFrontGpu { get; set; }
 		ViewCaptionBarStyle CaptionOnClientsStyle { get; set; }
 		ViewAnimationStyle WindowsAnimationStyle { get; set; }
 		ViewOutlineStyle ActiveClientOutlineStyle { get; set; }
