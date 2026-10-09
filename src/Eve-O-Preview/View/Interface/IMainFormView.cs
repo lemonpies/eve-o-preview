@@ -40,6 +40,14 @@ namespace EveOPreview.View
         ViewZoomAnchor CycleGroupIndicatorAnchor { get; set; }
         bool ExcludeLoginScreensTogether { get; set; }
         bool KeepCharacterAfterLogOff { get; set; }
+        // App-wide (the app settings file, not the profile); needs KeepCharacterAfterLogOff
+        bool TellLoginScreensApart { get; set; }
+        // The "Login screens…" button under it (enabled while TellLoginScreensApart is on)
+        Action LoginScreensRequested { get; set; }
+        // App-wide, off by default; needs TellLoginScreensApart: look up the names of character ids at CCP's public ESI (ids only)
+        bool LookUpCharacterNames { get; set; }
+        // The Login screens dialog: one answer for each account listed, or null if cancelled
+        IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts);
 
         bool ShowThumbnailOverlays { get; set; }
         bool ShowThumbnailFrames { get; set; }

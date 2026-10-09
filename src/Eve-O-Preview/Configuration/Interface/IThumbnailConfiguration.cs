@@ -24,6 +24,8 @@ namespace EveOPreview.Configuration
 		bool ExcludeLoginScreensTogether { get; set; }
 		// A client that logs off to character selection keeps its character until it closes (see WindowIdentity.ResolveEve)
 		bool KeepCharacterAfterLogOff { get; set; }
+		// The profile's login-screen preset: names of characters; a login screen goes by the first one that is its account's (never null)
+		List<string> LoginScreenCharacters { get; set; }
 
         bool MinimizeToTray { get; set; }
         bool DarkMode { get; set; }

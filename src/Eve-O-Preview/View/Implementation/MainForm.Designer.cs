@@ -70,6 +70,11 @@ namespace EveOPreview.View
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
 			KeepCharacterAfterLogOffCheckBox = new CheckBox();
+			TellLoginScreensApartCheckBox = new CheckBox();
+			TellLoginScreensApartHintLabel = new Label();
+			LoginScreensButton = new Button();
+			LookUpCharacterNamesCheckBox = new CheckBox();
+			LookUpCharacterNamesHintLabel = new Label();
 			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
 			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
@@ -278,6 +283,11 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
 			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
+			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartCheckBox);
+			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartHintLabel);
+			GeneralSettingsPanel.Controls.Add(LoginScreensButton);
+			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesCheckBox);
+			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesHintLabel);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
@@ -389,6 +399,68 @@ namespace EveOPreview.View
 			KeepCharacterAfterLogOffCheckBox.Text = "Clients keep their character after logging off (until the client closes)";
 			KeepCharacterAfterLogOffCheckBox.UseVisualStyleBackColor = true;
 			KeepCharacterAfterLogOffCheckBox.CheckedChanged += OptionChanged_Handler;
+			KeepCharacterAfterLogOffCheckBox.CheckedChanged += KeepCharacterAfterLogOffCheckBox_CheckedChanged;
+			// 
+			// TellLoginScreensApartCheckBox
+			// 
+			TellLoginScreensApartCheckBox.AutoSize = false;
+			TellLoginScreensApartCheckBox.Location = new Point(300, 66);
+			TellLoginScreensApartCheckBox.Margin = new Padding(4);
+			TellLoginScreensApartCheckBox.Name = "TellLoginScreensApartCheckBox";
+			TellLoginScreensApartCheckBox.Size = new Size(195, 56);
+			TellLoginScreensApartCheckBox.TabIndex = 34;
+			TellLoginScreensApartCheckBox.Text = "Tell login screens apart by the EVE launcher's log";
+			TellLoginScreensApartCheckBox.UseVisualStyleBackColor = true;
+			TellLoginScreensApartCheckBox.CheckedChanged += OptionChanged_Handler;
+			TellLoginScreensApartCheckBox.CheckedChanged += TellLoginScreensApartCheckBox_CheckedChanged;
+			// 
+			// TellLoginScreensApartHintLabel (shown while the checkbox is greyed out: a disabled control shows no tooltip)
+			// 
+			TellLoginScreensApartHintLabel.AutoSize = false;
+			TellLoginScreensApartHintLabel.ForeColor = SystemColors.GrayText;
+			TellLoginScreensApartHintLabel.Location = new Point(318, 122);
+			TellLoginScreensApartHintLabel.Margin = new Padding(4, 0, 4, 0);
+			TellLoginScreensApartHintLabel.Name = "TellLoginScreensApartHintLabel";
+			TellLoginScreensApartHintLabel.Size = new Size(177, 30);
+			TellLoginScreensApartHintLabel.TabIndex = 35;
+			TellLoginScreensApartHintLabel.Text = "Needs: Clients keep their character after logging off";
+			TellLoginScreensApartHintLabel.Visible = false;
+			// 
+			// LoginScreensButton (the Login screens dialog; enabled while the checkbox above is on)
+			// 
+			LoginScreensButton.Enabled = false;
+			LoginScreensButton.Location = new Point(300, 154);
+			LoginScreensButton.Margin = new Padding(4);
+			LoginScreensButton.Name = "LoginScreensButton";
+			LoginScreensButton.Size = new Size(195, 26);
+			LoginScreensButton.TabIndex = 36;
+			LoginScreensButton.Text = "Login screens\u2026";
+			LoginScreensButton.UseVisualStyleBackColor = true;
+			LoginScreensButton.Click += LoginScreensButton_Click;
+			// 
+			// LookUpCharacterNamesCheckBox (off by default; greyed out while the launcher-log checkbox is off)
+			// 
+			LookUpCharacterNamesCheckBox.AutoSize = false;
+			LookUpCharacterNamesCheckBox.Enabled = false;
+			LookUpCharacterNamesCheckBox.Location = new Point(300, 186);
+			LookUpCharacterNamesCheckBox.Margin = new Padding(4);
+			LookUpCharacterNamesCheckBox.Name = "LookUpCharacterNamesCheckBox";
+			LookUpCharacterNamesCheckBox.Size = new Size(195, 56);
+			LookUpCharacterNamesCheckBox.TabIndex = 37;
+			LookUpCharacterNamesCheckBox.Text = "Look up character names from CCP's public API";
+			LookUpCharacterNamesCheckBox.UseVisualStyleBackColor = true;
+			LookUpCharacterNamesCheckBox.CheckedChanged += OptionChanged_Handler;
+			// 
+			// LookUpCharacterNamesHintLabel (always shown: a disabled control shows no tooltip)
+			// 
+			LookUpCharacterNamesHintLabel.AutoSize = false;
+			LookUpCharacterNamesHintLabel.ForeColor = SystemColors.GrayText;
+			LookUpCharacterNamesHintLabel.Location = new Point(318, 242);
+			LookUpCharacterNamesHintLabel.Margin = new Padding(4, 0, 4, 0);
+			LookUpCharacterNamesHintLabel.Name = "LookUpCharacterNamesHintLabel";
+			LookUpCharacterNamesHintLabel.Size = new Size(177, 48);
+			LookUpCharacterNamesHintLabel.TabIndex = 38;
+			LookUpCharacterNamesHintLabel.Text = "Sends only character ids to esi.evetech.net";
 			// 
 			// UnminimizeNextInCycleCheckBox
 			// 
@@ -1713,6 +1785,11 @@ namespace EveOPreview.View
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
 		private CheckBox KeepCharacterAfterLogOffCheckBox;
+		private CheckBox TellLoginScreensApartCheckBox;
+		private Label TellLoginScreensApartHintLabel;
+		private Button LoginScreensButton;
+		private CheckBox LookUpCharacterNamesCheckBox;
+		private Label LookUpCharacterNamesHintLabel;
 		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
 		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;

@@ -79,6 +79,7 @@ namespace EveOPreview.View
 		private string _windowTitle;
 		private bool _labelsWindowTitle;
 		private bool _isLoggedOff;
+		private bool _isAccountStandIn;
 		private bool _placeholder;
 		#endregion
 
@@ -167,6 +168,25 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The key stands for the account's preset or only character: "EVE (Name's account)"
+		public bool IsAccountStandIn
+		{
+			get => this._isAccountStandIn;
+			set
+			{
+				if (this._isAccountStandIn == value)
+				{
+					return;
+				}
+
+				this._isAccountStandIn = value;
+				if (this._isLoggedOff)
+				{
+					this.SetLabel();
+				}
+			}
+		}
+
 		// The window shows the login screen but goes by its last character (a log-off): "EVE (Name)"
 		public bool IsLoggedOff
 		{
@@ -206,7 +226,9 @@ namespace EveOPreview.View
 			if (this._isLoggedOff)
 			{
 				this._config.PerClientAliases.TryGetValue(this.Title ?? "", out string loggedOffAlias);
-				this._overlay.SetOverlayLabel(WindowIdentity.LoggedOffLabel(this.Title, loggedOffAlias));
+				this._overlay.SetOverlayLabel(this._isAccountStandIn
+					? WindowIdentity.AccountLabel(this.Title, loggedOffAlias)
+					: WindowIdentity.LoggedOffLabel(this.Title, loggedOffAlias));
 				return;
 			}
 

@@ -9,16 +9,19 @@ namespace EveOPreview.Configuration
 	// (the key it goes by, "EVE - Pilot"). See ClientRecord.
 	public readonly struct ClientRecordEntry
 	{
-		public ClientRecordEntry(long handle, int processId, string character)
+		public ClientRecordEntry(long handle, int processId, string character, long startTicks = 0)
 		{
 			this.Handle = handle;
 			this.ProcessId = processId;
 			this.Character = character;
+			this.StartTicks = startTicks;
 		}
 
 		public long Handle { get; }
 		public int ProcessId { get; }
 		public string Character { get; }
+		// The process's start time (UTC ticks) when the launch-line route had it, else 0
+		public long StartTicks { get; }
 	}
 
 	// The restart record (client-identity design 3.10, rule R8): the character each EVE client window had, so that after an
@@ -27,7 +30,9 @@ namespace EveOPreview.Configuration
 	// ConfigurationStorage). It stays on the PC and is about windows, not settings: nothing of it is in a profile.
 	//
 	// The first line is the format ("eveo-client-record 1"); then one line per client window that has a character, its
-	// fields separated by tabs: window handle, process id, the character's title. A file in another format, or a line that
+	// fields separated by tabs: window handle, process id, the character's title, and the process's start time (UTC ticks)
+	// when it is known (the launch-line route on; with the route off the field is left out, so the file is as it was without
+	// it, and a line without it reads as an unknown start time). A file in another format, or a line that
 	// doesn't read, gives nothing (the windows then stay plain "EVE" until their next login, as without a record). No
 	// WinForms, so unit tests can cover it (tests/unit/WindowIdentity.Tests).
 	public static class ClientRecord
@@ -45,7 +50,13 @@ namespace EveOPreview.Configuration
 					continue;
 				}
 
-				text.Append(entry.Handle).Append('\t').Append(entry.ProcessId).Append('\t').Append(entry.Character).Append('\n');
+				text.Append(entry.Handle).Append('\t').Append(entry.ProcessId).Append('\t').Append(entry.Character);
+				if (entry.StartTicks > 0)
+				{
+					text.Append('\t').Append(entry.StartTicks);
+				}
+
+				text.Append('\n');
 			}
 
 			return text.ToString();
@@ -71,7 +82,8 @@ namespace EveOPreview.Configuration
 				if ((fields.Length >= 3) && long.TryParse(fields[0], out long handle) && int.TryParse(fields[1], out int processId)
 					&& ClientRecord.IsCharacterTitle(fields[2]))
 				{
-					entries.Add(new ClientRecordEntry(handle, processId, fields[2]));
+					long startTicks = ((fields.Length >= 4) && long.TryParse(fields[3], out long ticks) && (ticks > 0)) ? ticks : 0;
+					entries.Add(new ClientRecordEntry(handle, processId, fields[2], startTicks));
 				}
 			}
 

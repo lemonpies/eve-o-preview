@@ -93,6 +93,7 @@ namespace EveOPreview.Presenters
             this.View.ProfileSelected = this.SelectProfile;
             this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
             this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
+            this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
             this.WireOtherProgramsTab();
 
             using (this.PushingToView())
@@ -272,6 +273,8 @@ namespace EveOPreview.Presenters
             this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
             this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
             this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+            this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
+            this.View.LookUpCharacterNames = this._configurationStorage.AppSettings.LookUpCharacterNames;
 
             this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
             this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
@@ -385,6 +388,21 @@ namespace EveOPreview.Presenters
 
             // The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
             this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+
+            // App-wide, so not in the profile but in the app settings file; written only when the player changed it
+            // (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)
+            if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
+            {
+                this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
+                this.SaveAppSettingsOrWarn();
+            }
+
+            // Likewise app-wide (the thumbnail manager takes it up at its next refresh, see CharacterNameLookupScheduler)
+            if (this._configurationStorage.AppSettings.LookUpCharacterNames != this.View.LookUpCharacterNames)
+            {
+                this._configurationStorage.AppSettings.LookUpCharacterNames = this.View.LookUpCharacterNames;
+                this.SaveAppSettingsOrWarn();
+            }
 
             this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
             if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)

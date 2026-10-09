@@ -758,6 +758,7 @@ namespace EveOPreview.Configuration.Implementation
         {
             this.MigrateCycleGroupsIfNeeded();
             this.ReplaceNullCollections();
+            this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
 #if LINUX
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 10, 1000);
 #else

@@ -1,0 +1,339 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.Services.Implementation
+{
+	// An EVE client window as the route sees it (see LaunchLineRoute.Tick): its window handle (0: a process that has no window
+	// yet) and its process
+	public readonly struct RouteWindow
+	{
+		public RouteWindow(long handle, int processId)
+		{
+			this.Handle = handle;
+			this.ProcessId = processId;
+		}
+
+		public long Handle { get; }
+		public int ProcessId { get; }
+	}
+
+	// A window whose launch line was found just now
+	public readonly struct RouteMatch
+	{
+		public RouteMatch(long handle, int processId, long startTicks, LauncherLaunch launch)
+		{
+			this.Handle = handle;
+			this.ProcessId = processId;
+			this.StartTicks = startTicks;
+			this.Launch = launch;
+		}
+
+		public long Handle { get; }
+		public int ProcessId { get; }
+		// The process's start time (UTC ticks)
+		public long StartTicks { get; }
+		public LauncherLaunch Launch { get; }
+	}
+
+	// The launch-line route (client-identity design 2.5 to 2.8), the parts of it that are neither pure logic nor Windows: it
+	// holds the matcher and the start-time cache, asks for the launcher's log to be read when a client waits for its line, and
+	// hands what was read to the matcher and to the identity store. ThumbnailManager creates one only while the route is on
+	// ("Tell login screens apart by the EVE launcher's log"), so with the setting off no launcher file is opened and no start
+	// time is asked for.
+	//
+	// - Tick (the UI thread, at each refresh while the route is on): the start time of each EVE client process, once per
+	//   process (ProcessStartTimes); the matcher decides what it can; the new matches are returned. While some client waits for
+	//   its line (and for 30 s after its window appeared) the launcher's files are read again, on a background thread
+	//   (runInBackground), one read at a time; what a read found goes back to the UI thread (postToUi) and is used at the
+	//   next Tick. No polling while no client waits.
+	// - The route logs (log: event, detail) what it does, with names only: never a user id or a character id.
+	// No WinForms and no Windows: the log source and the start-time source are interfaces.
+	public sealed class LaunchLineRoute
+	{
+		private readonly ILauncherLogSource _logs;
+		private readonly ProcessStartTimes _times;
+		private readonly LauncherIdentityStore _store;
+		private readonly Action<Action> _runInBackground;
+		private readonly Action<Action> _postToUi;
+		private readonly Action<string, string> _log;
+		private readonly Func<IReadOnlyList<string>> _loginScreenCharacters;
+		private readonly LaunchMatcher _matcher = new LaunchMatcher();
+
+		// When each window was first seen by the route (the 30 s wait runs from here)
+		private readonly Dictionary<long, DateTime> _appeared = new Dictionary<long, DateTime>();
+		// The launch of each matched window
+		private readonly Dictionary<long, LauncherLaunch> _launchOf = new Dictionary<long, LauncherLaunch>();
+		private readonly Dictionary<int, long> _startOf = new Dictionary<int, long>();
+		private readonly HashSet<(ProcessKey Key, long Handle)> _reported = new HashSet<(ProcessKey Key, long Handle)>();
+		private readonly HashSet<ProcessKey> _seen = new HashSet<ProcessKey>();
+		private readonly HashSet<ProcessKey> _gaveUp = new HashSet<ProcessKey>();
+		private int _loggedFallbacks;
+		private bool _layoutLogged;
+		private DateTime _now;
+		private bool _reading;
+		private int _generation;
+		private bool _stopped;
+
+		// How many reads were started (for tests and the log)
+		public int ReadsStarted { get; private set; }
+
+		public LaunchLineRoute(ILauncherLogSource logs, IProcessStartTimeSource startTimes, LauncherIdentityStore store,
+			Action<Action> runInBackground, Action<Action> postToUi, Action<string, string> log,
+			Func<IReadOnlyList<string>> loginScreenCharacters = null)
+		{
+			this._loginScreenCharacters = loginScreenCharacters;
+			this._logs = logs;
+			this._times = new ProcessStartTimes(startTimes);
+			this._store = store;
+			this._runInBackground = runInBackground;
+			this._postToUi = postToUi;
+			this._log = log ?? ((eventName, detail) => { });
+			// The lines read by an earlier route went to its matcher, which is gone: this one reads them again
+			this._logs.Reset();
+		}
+
+		public LauncherIdentityStore Store => this._store;
+
+		// What a launch stands for now: a login launch goes by the active profile's list of characters (asked at each call, so
+		// a profile switch is seen), see LauncherIdentityStore.Lookup
+		public LaunchIdentity Lookup(LauncherLaunch launch)
+		{
+			return this._store.Lookup(launch, this._loginScreenCharacters?.Invoke());
+		}
+
+		// The matched windows whose launch was to a login screen (no character named), with that launch
+		public IReadOnlyList<KeyValuePair<long, LauncherLaunch>> LoginLaunches()
+		{
+			return this._launchOf.Where(pair => !pair.Value.HasCharacter).ToList();
+		}
+
+		// The launch a window was matched to, if it was
+		public bool TryGetLaunch(long handle, out LauncherLaunch launch)
+		{
+			return this._launchOf.TryGetValue(handle, out launch);
+		}
+
+		// The start time of a process (UTC ticks); asked for (once per process) when the route has not got it yet, so a window
+		// found for the first time is known with its start time. 0: it can't be told
+		public long StartTicksOf(int processId)
+		{
+			if (this._stopped || (processId <= 0))
+			{
+				return 0;
+			}
+
+			if (this._startOf.TryGetValue(processId, out long ticks))
+			{
+				return ticks;
+			}
+
+			if (this._times.TryGet(processId, out DateTime start))
+			{
+				this._startOf[processId] = start.Ticks;
+				return start.Ticks;
+			}
+
+			return 0;
+		}
+
+		// The route is switched off: a read still on its way is dropped when it comes back
+		public void Stop()
+		{
+			this._stopped = true;
+			this._generation++;
+			this._reading = false;
+		}
+
+		// windows: every EVE client process EVE-O knows, with its window handle, or 0 for one that has no window yet (design
+		// 2.7: so all processes of a burst are known). Returns the windows whose launch line was found by this call.
+		public IReadOnlyList<RouteMatch> Tick(DateTime nowUtc, IReadOnlyList<RouteWindow> windows)
+		{
+			List<RouteMatch> found = new List<RouteMatch>();
+			if (this._stopped)
+			{
+				return found;
+			}
+
+			this._now = nowUtc.ToUniversalTime();
+			List<RouteWindow> list = (windows ?? new List<RouteWindow>()).Where(window => window.ProcessId > 0).ToList();
+			HashSet<int> pids = new HashSet<int>(list.Select(window => window.ProcessId));
+			this._times.Retain(pids);
+			foreach (int gone in this._startOf.Keys.Where(pid => !pids.Contains(pid)).ToList())
+			{
+				this._startOf.Remove(gone);
+			}
+
+			HashSet<long> handles = new HashSet<long>(list.Where(window => window.Handle != 0).Select(window => window.Handle));
+			foreach (long gone in this._appeared.Keys.Where(handle => !handles.Contains(handle)).ToList())
+			{
+				this._appeared.Remove(gone);
+			}
+
+			foreach (long gone in this._launchOf.Keys.Where(handle => !handles.Contains(handle)).ToList())
+			{
+				this._launchOf.Remove(gone);
+			}
+
+			this._reported.RemoveWhere(pair => !handles.Contains(pair.Handle));
+
+			// The processes to match: one per process id, its window's appearance (the earliest) as the start of the wait
+			Dictionary<int, MatchProcess> processes = new Dictionary<int, MatchProcess>();
+			foreach (RouteWindow window in list)
+			{
+				if (!this._times.TryGet(window.ProcessId, out DateTime start))
+				{
+					continue;
+				}
+
+				this._startOf[window.ProcessId] = start.Ticks;
+				DateTime? appeared = null;
+				if (window.Handle != 0)
+				{
+					if (!this._appeared.TryGetValue(window.Handle, out DateTime first))
+					{
+						first = this._now;
+						this._appeared[window.Handle] = first;
+					}
+
+					appeared = first;
+				}
+
+				if (!processes.TryGetValue(window.ProcessId, out MatchProcess known) || (appeared.HasValue && (!known.WindowAppearedUtc.HasValue || (appeared.Value < known.WindowAppearedUtc.Value))))
+				{
+					processes[window.ProcessId] = new MatchProcess(window.ProcessId, start, appeared);
+				}
+			}
+
+			Dictionary<ProcessKey, MatchResult> results = this._matcher.Resolve(this._now, processes.Values.ToList());
+			foreach (KeyValuePair<int, MatchProcess> process in processes)
+			{
+				ProcessKey key = process.Value.Key;
+				if (this._seen.Add(key))
+				{
+					this._log("seen", "new EVE client process; looking for its launch line");
+				}
+
+				MatchResult result = results[key];
+				if (result.State == MatchState.GaveUp)
+				{
+					if (this._gaveUp.Add(key))
+					{
+						this._log("gave up", process.Value.WindowAppearedUtc.HasValue
+							? "no launch line for a client within 30 s of its window"
+							: "no launch line for a client process that still has no window, 30 s after it was first seen");
+					}
+
+					continue;
+				}
+
+				if (result.State != MatchState.Matched)
+				{
+					continue;
+				}
+
+				foreach (RouteWindow window in list.Where(window => (window.ProcessId == process.Key) && (window.Handle != 0)))
+				{
+					if (!this._reported.Add((key, window.Handle)))
+					{
+						continue;
+					}
+
+					this._launchOf[window.Handle] = result.Launch;
+					found.Add(new RouteMatch(window.Handle, window.ProcessId, key.StartTicks, result.Launch));
+					this._log("match", this.Describe(result.Launch));
+				}
+			}
+
+			if (this._matcher.BurstFallbacks > this._loggedFallbacks)
+			{
+				this._loggedFallbacks = this._matcher.BurstFallbacks;
+				this._log("burst fallback", "launches close together did not add up; those clients wait for their titles (" + this._loggedFallbacks + " so far)");
+			}
+
+			this.StartReadIfWaiting();
+			return found;
+		}
+
+		// What the match says, with names only
+		private string Describe(LauncherLaunch launch)
+		{
+			LaunchIdentity identity = this.Lookup(launch);
+			switch (identity.Kind)
+			{
+				case LaunchIdentityKind.Character:
+					return "character launch of " + identity.CharacterName;
+				case LaunchIdentityKind.Account:
+					return "login launch of the account of " + identity.CharacterName;
+				default:
+					return launch.HasCharacter ? "character launch of a character not seen before" : "login launch of an account not seen before";
+			}
+		}
+
+		private void StartReadIfWaiting()
+		{
+			if (this._reading || !this._matcher.NeedsLines)
+			{
+				return;
+			}
+
+			this._reading = true;
+			this.ReadsStarted++;
+			int generation = this._generation;
+			DateTime oldest = this._matcher.OldestWaitingStart ?? this._now;
+			this._runInBackground(() =>
+			{
+				LauncherLogResult result = null;
+				string error = null;
+				try
+				{
+					result = this._logs.Read(oldest);
+				}
+				catch (Exception ex)
+				{
+					// Only the kind of exception: its text may carry a path with the user's name
+					error = ex.GetType().Name;
+				}
+
+				this._postToUi(() => this.Deliver(generation, result, error));
+			});
+		}
+
+		// A read came back (on the UI thread): its launches go to the matcher, its "gone" entries to the store
+		private void Deliver(int generation, LauncherLogResult result, string error)
+		{
+			if (this._stopped || (generation != this._generation))
+			{
+				return;
+			}
+
+			this._reading = false;
+			if (error != null)
+			{
+				this._log("error", "reading the launcher's log failed: " + error);
+				return;
+			}
+
+			if (result == null)
+			{
+				return;
+			}
+
+			this._matcher.AddLaunches(result.Launches);
+			// The "no longer running" entries, the characters of the launches and the accounts' character lists (the [esi] pairs)
+			this._store.LearnFromLog(result, this._now);
+
+			if (!result.IsEmpty)
+			{
+				this._log("read", result.Launches.Count + " launches, " + result.Gone.Count + " gone clients, " + result.Accounts.Count + " account lists; " + result.DescribeSkipped()
+					+ (result.FilesUnreadable > 0 ? "; " + result.FilesUnreadable + " files unreadable" : ""));
+			}
+
+			if ((result.Events > 0) && (result.Recognised == 0) && !this._layoutLogged)
+			{
+				this._layoutLogged = true;
+				this._log("layout", result.Events + " events in the launcher's log and none recognised: its layout may have changed");
+			}
+		}
+	}
+}

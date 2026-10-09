@@ -40,5 +40,14 @@ namespace EveOPreview.Configuration
         IReadOnlyList<ClientRecordEntry> LoadClientRecord();
         // false: not written (the caller tries again later)
         bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record);
+
+        // --- The settings for the whole of EVE-O, not a profile: the launch-line route's checkbox and what it learned (see AppSettings) ---
+        // Read from its file at the first ask (a missing file gives the defaults; reading creates nothing)
+        AppSettings AppSettings { get; }
+        // false: not written (a locked or read-only folder); the caller tries again later
+        bool SaveAppSettings();
+        // A save failed and is to be tried again (the thumbnail manager does, at its refresh, until one succeeds). Asking does not
+        // read the file
+        bool AppSettingsSavePending { get; }
     }
 }

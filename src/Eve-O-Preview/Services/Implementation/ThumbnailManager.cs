@@ -29,7 +29,7 @@ using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.Services
 {
-	sealed class ThumbnailManager : IThumbnailManager
+	sealed partial class ThumbnailManager : IThumbnailManager
 	{
 		#region Private constants
 		private const int WINDOW_POSITION_THRESHOLD_LOW = -10_000;
@@ -1056,6 +1056,7 @@ namespace EveOPreview.Services
             this._prewarmRestoreTimer.Stop();
             this._prewarmFrontHandover.Clear();
             this._hotkeyHold.Stop();
+            this.EndLaunchRoute();
 
             try
             {
@@ -1264,6 +1265,7 @@ private async void UpdateThumbnailsList()
             HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             this.SyncKeepCharacters(viewsAdded, viewsRemoved);
+            this.SyncLaunchRoute(viewsAdded, viewsRemoved);
             bool firstPass = !this._recordHandled;
             this.HandleRestartRecord();
 
@@ -1352,12 +1354,14 @@ private async void UpdateThumbnailsList()
                 if (process.Title != view.WindowTitle) // update thumbnail title
                 {
                     // A log-in or a rename is a new name for the window; a log-off keeps its character's (WindowIdentity.ResolveEve)
-                    WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released);
+                    WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
                     if (process.Id != 0)
                     {
                         // The registry knows this process now (it takes a window of another process as a new one)
                         view.ProcessId = process.Id;
                     }
+
+                    this.OnEveTitle(process.Handle, process.Title);
 
                     this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
                     this.ApplyEveName(view, name, process.Title, viewsAdded, viewsRemoved);
@@ -1402,6 +1406,10 @@ private async void UpdateThumbnailsList()
                 this.UpdatePriorityBoost();
             }
 
+            // The launch lines of the clients that wait for theirs are looked for (the setting "Tell login screens apart by the
+            // EVE launcher's log"; nothing happens with it off)
+            this.TickLaunchRoute(viewsAdded, viewsRemoved);
+
             // A window's character changed, or a window that had one closed: the restart record is written (not for a log-off)
             if (this._identity.TakeRecordChanged() && !this._configurationStorage.SaveClientRecord(this._identity.Record()))
             {
@@ -1432,7 +1440,7 @@ private async void UpdateThumbnailsList()
 
             foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)).ToList())
             {
-                WindowName name = this._identity.ResolveEve(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, keep, out IReadOnlyList<long> released);
+                WindowName name = this._identity.ResolveEve(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, keep, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
                 this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
                 this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
             }
@@ -1465,7 +1473,8 @@ private async void UpdateThumbnailsList()
         // hotkey is held by one preview at a time, and the old holder would refuse it to the new one
         private void AddEveClient(IProcessInfo process, ICollection<IntPtr> closedHandles, List<string> viewsAdded, List<string> viewsRemoved)
         {
-            WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released);
+            WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
+            this.OnEveTitle(process.Handle, process.Title);
             this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
             if (process.Id != 0)
             {
@@ -1488,13 +1497,15 @@ private async void UpdateThumbnailsList()
         {
             // A log-off changes which windows the "EVE" entry stands for (a window shows the login screen now), though the key
             // stays: the cycle predictions are worked out again
-            bool loggedOff = (name.Kind == WindowNameKind.Remembered);
-            if ((view.WindowTitle != liveTitle) || (view.IsLoggedOff != loggedOff))
+            bool loggedOff = (name.Kind == WindowNameKind.Remembered) || (name.Kind == WindowNameKind.Launched);
+            bool standIn = (name.Kind == WindowNameKind.Launched) && name.ByAccount;
+            if ((view.WindowTitle != liveTitle) || (view.IsLoggedOff != loggedOff) || (view.IsAccountStandIn != standIn))
             {
                 this.InvalidatePredictionsCache();
             }
 
             view.WindowTitle = liveTitle;
+            view.IsAccountStandIn = standIn;
             view.IsLoggedOff = loggedOff;
             if (name.Key == view.Title)
             {
@@ -1526,7 +1537,7 @@ private async void UpdateThumbnailsList()
                 }
 
                 string oldKey = view.Title;
-                WindowName name = this._identity.ResolveEve(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out IReadOnlyList<long> none);
+                WindowName name = this._identity.ResolveEve(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out IReadOnlyList<long> none, this.StartTicksFor(view.ProcessId));
                 this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
                 if ((view.Title != oldKey) && (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Id != this._hoveredThumbnail))
                 {
@@ -1609,7 +1620,8 @@ private async void UpdateThumbnailsList()
                 {
                     // The title the window shows; the key is its character's while the window is logged off
                     view.WindowTitle = process.Title ?? key;
-                    view.IsLoggedOff = (eveName?.Kind == WindowNameKind.Remembered);
+                    view.IsLoggedOff = (eveName?.Kind == WindowNameKind.Remembered) || (eveName?.Kind == WindowNameKind.Launched);
+                    view.IsAccountStandIn = (eveName?.Kind == WindowNameKind.Launched) && eveName.Value.ByAccount;
                 }
 
                 view.ThumbnailResized = this.ThumbnailViewResized;
@@ -1702,7 +1714,11 @@ private async void UpdateThumbnailsList()
                     this._layoutMoveFrom.Remove(view.Title);
                 }
                 // The window's binding goes with it: its character is free (rule R6)
-                this._identity.ForgetEve(view.Id.ToInt64());
+                foreach (long affected in this._identity.ForgetEve(view.Id.ToInt64()))
+                {
+                    // A window whose launch names the character this one held: named again at the end of the refresh
+                    this._launchRenamePending.Add(affected);
+                }
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     viewsRemoved.Add(view.Title);

@@ -64,6 +64,13 @@ namespace EveOPreview.Services.Implementation
 
 		public IProcessControl ProcessControl => this;
 
+		// Neither touches a file or a process until the launch-line route uses it
+		public ILauncherLogSource LauncherLog { get; } = new LauncherLogReader(LauncherLogReader.DefaultFolder());
+
+		public IProcessStartTimeSource ProcessStartTimes { get; } = new ProcessStartTimeSource();
+
+		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
+
 		public void SetProcessAffinity(int processId, IntPtr affinity)
 		{
 			using (var process = Process.GetProcessById(processId))
