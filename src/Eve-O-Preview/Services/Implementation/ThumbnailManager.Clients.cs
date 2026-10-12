@@ -709,11 +709,16 @@ private async void UpdateThumbnailsList()
             return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared;
         }
 
+        // Windows places minimized windows at (-32000, -32000). A multi-monitor desktop with three 3440 px
+        // monitors left of the primary reaches x = -10,320, which the old -10,000 threshold rejected as
+        // "minimized". -30,000 accommodates multi-monitor setups while still filtering minimized windows.
+        private const int WINDOW_POSITION_THRESHOLD_MINIMIZED = -30_000;
+
         // Quick sanity check that the window is not minimized
         private bool IsValidWindowPosition(int left, int top, int width, int height)
         {
-            return (left > ThumbnailManager.WINDOW_POSITION_THRESHOLD_LOW) && (left < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
-                    && (top > ThumbnailManager.WINDOW_POSITION_THRESHOLD_LOW) && (top < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
+            return (left > WINDOW_POSITION_THRESHOLD_MINIMIZED) && (left < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
+                    && (top > WINDOW_POSITION_THRESHOLD_MINIMIZED) && (top < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
                     && (width > ThumbnailManager.WINDOW_SIZE_THRESHOLD) && (height > ThumbnailManager.WINDOW_SIZE_THRESHOLD);
         }
 
