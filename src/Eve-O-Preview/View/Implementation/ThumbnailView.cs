@@ -561,7 +561,14 @@ namespace EveOPreview.View
 
 			this._hotkeyHandler = new HotkeyHandler(this.Handle, hotkey) { Name = "client " + this.Title };
 			this._hotkeyHandler.Pressed += HotkeyPressed_Handler;
-			this._hotkeyHandler.Register();
+			if (!this._hotkeyHandler.Register())
+			{
+				string keyName = new KeysConverter().ConvertToInvariantString(hotkey);
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for {this._hotkeyHandler.Name}"));
+				this._hotkeyHandler.Pressed -= HotkeyPressed_Handler;
+				this._hotkeyHandler.Dispose();
+				this._hotkeyHandler = null;
+			}
 		}
 
 		public void UnregisterHotkey()
