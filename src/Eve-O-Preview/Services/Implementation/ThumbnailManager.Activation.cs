@@ -360,7 +360,7 @@ namespace EveOPreview.Services
             bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
 #if !LINUX
             // Before the pending minimize below is dealt with: a client that didn't carry out a minimize lately is hung or busy
-            bool seenHung = this._mouseSwitch && this.SeenHungRecently(foregroundClientHandle);
+            bool seenHung = this.SeenHungRecently(foregroundClientHandle);
 #endif
             // A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
             this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
@@ -378,6 +378,12 @@ namespace EveOPreview.Services
             if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch))
 #endif
             {
+#if !LINUX
+                if (this._activeClient.Handle != IntPtr.Zero && this._activeClient.Handle != foregroundClientHandle)
+                {
+                    this._windowManager.RaiseNoActivate(this._activeClient.Handle);
+                }
+#endif
                 this.InvalidatePredictionsCache();
                 return;
             }
@@ -449,11 +455,8 @@ namespace EveOPreview.Services
 
 #if !LINUX
         // Windows refused the SetForegroundWindow of a switch (the foreground lock): true if the switch goes on all the same.
-        // Windows gives the foreground to the process that got the last input, and a button the mouse hook swallowed isn't input
-        // that EVE-O got: a mouse hotkey's press after the user's own input to a client (a click, a modifier key) is refused,
-        // where a key registered with RegisterHotKey is not. A refusal leaves the client only active in its own thread, and a
-        // window that is minimized is restored by the restore ActivateWindow posts, which brings it to the front (the lab,
-        // r068: mouse-release-wait). So for a mouse hotkey's switch:
+        // A refusal leaves the client only active in its own thread, and a window that is minimized is restored by the restore
+        // ActivateWindow posts, which brings it to the front (the lab, r068: mouse-release-wait). For any switch (mouse or key):
         // - a client that was minimized is restored already: the switch goes on as one that restored it
         // - a client that is up, shown and not cloaked is minimized by the minimize message EVE-O sends for its other minimizes,
         //   and then restored through ActivateWindow, as above; the client comes back with a new first frame (it is flagged so,
@@ -463,15 +466,11 @@ namespace EveOPreview.Services
         //   once it reads its queue: a restore is posted behind it and the switch goes on, so the client ends restored
         // The client left keeps the foreground until the restore is carried out: that is noted (_refusedFront), so the follow of
         // the foreground doesn't take it for the user's switch back, and the steal guard looks after the restore as for any
-        // switch's. A key's press is as before: dropped, logged (foreground_refused 1). The outcome is in _foregroundRefusal
-        // for the cycle log and, for a mouse hotkey, in the mouse hotkey log
+        // switch's. If the refusal cannot go on or is refused too, the switch is dropped and the client left is raised again.
+        // The outcome is in _foregroundRefusal for the cycle log and, for a mouse hotkey, in the mouse hotkey log
         private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch)
         {
             this._foregroundRefusal = ThumbnailManager.REFUSED;
-            if (!this._mouseSwitch)
-            {
-                return false;
-            }
 
             DateTime now = this._clock.UtcNow;
             IntPtr front = this._windowManager.GetForegroundWindowHandle();
@@ -534,7 +533,7 @@ namespace EveOPreview.Services
                 // Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
                 // followed back to until it has been
                 this._prewarmSteal.RestorePosted(handle, now);
-                if ((front != IntPtr.Zero) && (front != handle))
+                if (this._mouseSwitch && (front != IntPtr.Zero) && (front != handle))
                 {
                     this._refusedFront = front;
                     this._refusedTarget = handle;
@@ -542,7 +541,10 @@ namespace EveOPreview.Services
                 }
             }
 
-            MouseHotkeyHook.Note("foreground refused", title + ": " + how);
+            if (this._mouseSwitch)
+            {
+                MouseHotkeyHook.Note("foreground refused", title + ": " + how);
+            }
             return goOn;
         }
 
