@@ -412,19 +412,25 @@ namespace EveOPreview.Services
                     // PrewarmStealGuard)
                     this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
                 }
-                else if (_configuration.UseLazyMinimize)
+                else
                 {
-                    view?.SetToMinimize(true);
                     if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
                         && this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
                     {
                         this._windowManager.PlaceBelowNoActivate(this._activeClient.Handle, foregroundClientHandle);
                     }
-                } else
-                {
-					this._clock.Sleep(20);
-					this.MinimizeWaiting(this._activeClient.Handle, false, "switch");
-				}
+
+                    if (_configuration.UseLazyMinimize)
+                    {
+                        view?.SetToMinimize(true);
+                    }
+                    else
+                    {
+                        bool wasMinimized = this._windowManager.IsWindowMinimized(this._activeClient.Handle);
+                        this._windowManager.MinimizeWindowNoActivate(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle);
+                        this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized);
+                    }
+                }
 			}
 			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
 			if (this._activeClient.Handle != foregroundClientHandle)
