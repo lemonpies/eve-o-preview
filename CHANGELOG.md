@@ -13,13 +13,16 @@ dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --se
 
 ---
 
-## How 8.0.2.68 is tested
+## How 8.0.2.75 is tested
 
 Testing for `heavy` has three layers:
 
-* **Unit tests (`tests/unit`):** pure rules of EVE-O's code (cycle order, prewarm state, profile hotkeys, window identity, configuration storage, mouse-hotkey matching, the pipe), tested in isolation without Win32 calls.
+* **Unit tests (`tests/unit`):** pure rules of EVE-O's code (cycle order, prewarm state, profile hotkeys, window identity, configuration storage, mouse-hotkey matching, the pipe, vanish grace, launcher identity), tested in isolation without Win32 calls.
 * **L1 desktop simulation (`tests/unit/L1`):** runs EVE-O's real application code against a simulated Windows desktop, with no real window, hotkey, input or process access. Every change to `heavy` must pass the L1 gate in CircleCI: seeds 1 to 1,000 of randomized play plus the regression repros, checked against invariants such as "the key lands on the client it names" and "no bounce". A nightly or on-demand CircleCI run plays more seeds (2,400 by default).
 * **The lab suite (`tests/suite`):** runs multi-client scenarios on the test PC, with test clients (`test clients`) in place of EVE clients and EVE-O suite builds that look for them. Scenario families cover cycle keys and the client stack, prewarm, priority, mouse-release wait, profiles, login screens, keeping a character after a log-off, mouse-button hotkeys, hitching clients (stalls), other programs' windows, previews, the pipe (alerts), EVE-O's own CPU time and a long soak. Every run counts where each click and key landed (on target, bounce, third window, wrong client) and compares the outcome with a recorded baseline of an earlier version.
+* **8.0.2.75 results (lab runs r088 and r090):**
+  - **r088:** confirmed that the GPU priority boost raises only clients on the primary monitor (#422).
+  - **r090 (first lab run on the new Windows 11 PC):** 24 and 32 clients cycled with every client reached, and previews follow a monitor that is removed and comes back.
 * **8.0.2.68 results (lab runs r068 to r072, 2026-10-06 and 2026-10-07):**
   - **Every existing family against the 8.0.2.66-pre baselines:** r068 ran the release candidate (the source of commit `e622bfa2f`): 114 of 119 sessions pass; the others are the deliberate opacity change (below), two scenarios that have no baseline yet, one scenario whose definition changed since the baseline (the pipe), and priority-contention-eveonormal, whose EVE-O test copy didn't close within 5 s under that scenario's heavy load (a known flake of that scenario, seen in earlier versions too). r070 ran every family again on a build that has everything in 8.0.2.68 except #379 (about 20 lines): 113 of 119 pass, 1 improved (prewarm-pace-on), and 2 differ from the baseline: preview-opacity-topmost (the deliberate #375 change: it expected 95% opacity to show as 100%) and prewarm-fast (one more client up for about 100 ms at times, which the next build fixed, below). The priority family passed 12 of 12 there.
   - **New families:** login-keep 6 of 6 scenarios, every press on target and every check ok (r068 to r070). Mouse-hotkeys: on the release candidate 2 of 4 scenarios matched, as every Ctrl+mouse-button hotkey was refused by Windows after a click in a client and the target never came to the front; with the refusal fallback (#380) all 4 of 4 match (r069 and r070): each refused switch minimizes and restores the target and it comes to the front (about 30 ms after the press in two of the three Ctrl cases), a refused switch to a minimized target restores it, and no fallback failed. Stalls (clients that hitch): every case on target with the same timing on 8.0.2.67 and the candidate, and, after #381, stall-placement's check that a profile stays as it was passes (it failed on every build before). Perf (14 clients stacked, one session per build): EVE-O used about 0.8% of one core idle and 2.8% while cycling every 0.7 s on the build with #378 (r069), against 0.9% and 2.7% on the release candidate and 0.8% and 2.4% on 8.0.2.67, so the process total barely moves at this scale.
@@ -29,14 +32,12 @@ Testing for `heavy` has three layers:
   - **Soak on the final build (r073):** about an hour of dense cycling with 14 clients: 1000 presses on target, no bounce, third window or wrong client, 960 of 960 clicks landed, and EVE-O's handles, GDI and USER objects flat (484 to 481, 103 to 103, 134 to 133).
 
 ### Testing gaps and known open findings
-* **No preconfigured display emulator plugs:** the lab tests only the test PC's monitor layout. Other resolutions, scalings and monitor arrangements, and monitors plugged or unplugged mid-session, are covered only by the L1 simulation, not on real displays (Blueprint decision D22, section 5.6).
+* **No preconfigured display emulator plugs:** the lab tests the monitor layouts the test PCs have. Other resolutions, scalings and monitor arrangements, and headless display emulator plugs, are covered only by the L1 simulation (Blueprint decision D22, section 5.6), though r090 confirmed on real displays that previews follow a monitor that is removed and comes back.
 * **Never against real EVE clients:** under EVE's EULA nothing automated runs against EVE. The test clients reproduce EVE's window behaviour, and EVE's stalls (such as the first frame after a restore) are simulated with scripted delays. A mouse-hotkey switch that Windows refuses is tested with test clients, which are refused the same way after a click; whether EVE's own windows come to the front after the minimize and restore the same way isn't tested.
-* **One machine:** timings are measured on one PC (Ryzen 9 9900X, RX 6700 XT, Windows 10 22H2).
-* **Known open findings on 8.0.2.68:**
-  - prewarm-pace can read 5 clients up at once at the peak where the baseline reads 4, depending on a timing phase (see above).
-  - One prewarm-watch session in r071 drew 4 frames 0.6 to 2.3 s late; it didn't come back in 6 sessions of r072 and has no known cause.
-  - The perf scenario hasn't run on the final build (r069's build has #378 but not #379), and it can't split EVE-O's CPU by thread: the suite's observer picks the wrong window's thread. The process totals are right.
-  - In one Ctrl+click run on 8.0.2.67 under heavy client load, EVE-O's main window was in front for about 1 second before the handover completed (outcome still correct).
+* **Known findings on 8.0.2.75:**
+  - r088 showed the GPU boost raises only clients on the primary monitor, resolving the second-monitor client freeze (#422).
+  - r090 showed 24 and 32 clients cycled with every client reached on Windows 11, and previews follow a monitor that is removed and comes back.
+
 
 ---
 
@@ -48,7 +49,7 @@ A **bounce** is a click or key meant for the client just switched to that lands 
 |---|---|---|---|---|
 | **Cycle key waits for the mouse release** | A cycle key pressed while the left or right mouse button is down, or just released, waits for the release plus a short settle before switching, so EVE gets the click first | `CycleWaitForMouseRelease` (default on) | 8.0.2.37-pre | The wait's poll looks every 4 ms instead of 1 ms (8.0.2.68, #378) |
 | **Client stack kept in cycle order** | The clients a key will switch to next are kept directly behind the client in front, so a switch uncovers the right window | `CycleKeepStackOrder` (default on) | 8.0.2.37-pre | Every cycle group's key and the clients' own hotkeys, each monitor's stack on its own (8.0.2.41); a client's own hotkey prepared only once used (8.0.2.42); stack timer churn (8.0.2.62, #191); one z-order look per tick (8.0.2.68, #378) |
-| **A later key wins** | A late restore or late activation of the client a previous key switched to can't override a later key | Automatic | 8.0.2.48-pre (#40, late restore) | Late activation of a client that was already up (8.0.2.52, #62) |
+| **A later key wins** | A late restore or late activation of the client a previous key switched to can't override a later key | Automatic | 8.0.2.48-pre (#40, late restore) | Late activation of a client that was already up (8.0.2.52, #62); switch to a hung client held across Windows handing the foreground on (8.0.2.69, #390) |
 | **Previews never take the foreground** | A new preview or its overlay no longer takes the foreground when it appears; a Shift+click on a preview no longer takes it from the client in front | Automatic | 8.0.2.50-pre (#53) | Previews start topmost only with "always on top" on (8.0.2.64, #207); Shift+click (8.0.2.66, #320) |
 | **Client left goes under the new client at once** | With 8.0.2.36's *Use Lazy Minimize* on, the client a switch leaves is placed under the new client immediately instead of waiting up to 500 ms for its minimize, and a minimize that has to wait retries every 50 ms | `UseLazyMinimize` (exists in 8.0.2.36) | 8.0.2.63-pre (#249, #183) | A key back to a client whose lazy minimize is still waiting restores it (8.0.2.68, #369, #349) |
 | **Ctrl+click handover** | A Ctrl+click on the front client's preview minimizes it, and EVE-O follows the foreground to the priority client behind it at once | Ctrl+click on a preview | 8.0.2.48-pre (#38, with the prewarm) | Handover fix (8.0.2.49, #41); handover restored after 8.0.2.66 broke it (8.0.2.67, #345) |
@@ -61,7 +62,7 @@ These mechanisms shorten the time until the client switched to is in front and d
 
 | Mechanism | Description | Setting / details | Arrived | Later fixes |
 |---|---|---|---|---|
-| **Priority boost** | Raises the CPU priority of the client in front and of the likely next client, and the GPU priority of the client in front | `PriorityBoostEnabled`, `PriorityBoostFrontGpu`, `PriorityBoostNextInCycle` (default on) | 8.0.2.37-pre | Resets only clients EVE-O raised itself, through a ledger of process ID and start time (8.0.2.56, #132) |
+| **Priority boost** | Raises the CPU priority of the client in front and of the likely next client; GPU priority for the client in front is off by default and applies only to a client on the primary monitor | `PriorityBoostEnabled`, `PriorityBoostFrontGpu` (default off), `PriorityBoostNextInCycle` | 8.0.2.37-pre | Resets only clients EVE-O raised itself, through a ledger of process ID and start time (8.0.2.56, #132); GPU boost off by default and primary monitor only (8.0.2.75, #422) |
 | **No minimize/restore animation per EVE client** | Turns the window animation off for EVE client windows only, instead of 8.0.2.36's system-wide switch around each minimize and restore | `WindowsAnimationStyle` NoAnimationEve; used automatically while no style was picked and a background minimize feature is on | 8.0.2.38-pre | Three styles to choose from: OriginalAnimation, NoAnimationGlobal (8.0.2.36's NoAnimation), NoAnimationEve (8.0.2.39); other programs' windows keep their animation (8.0.2.65, #303) |
 | **Unminimize the next client in the cycle (prewarm)** | With *Minimize inactive EVE clients* on, restores the client the key will most likely switch to next ahead of time, without activating it, so the switch doesn't wait about 500 ms for EVE's first frame | `UnminimizeNextInCycle` (default off), `UnminimizeNextInCycleDepth` 1 to 3 (*Clients to prepare ahead*) | 8.0.2.48-pre (#38) | No 900 ms wait after a switch back from another program (8.0.2.62, #256) |
 
@@ -80,6 +81,9 @@ New ways to control many clients.
 | **Mouse buttons as hotkeys** | Any hotkey can be the middle button, a side button (X1, X2) or the wheel (tilt, up, down), alone or with Ctrl, Shift and Alt, through one low-level mouse hook in EVE-O's own process, installed only while a mouse button is a hotkey. When Windows refuses the switch (the last input went to a client), EVE-O minimizes and restores the target so it comes to the front | Any hotkey box, e.g. `"XButton1"`, `"Ctrl+WheelUp"` | 8.0.2.68-pre (#360) | Refused switch comes back by minimize and restore (8.0.2.68, #380) |
 | **Keep character after log-off** | A client window that logs off keeps its character's cycle place, own hotkey, priority, affinity, preview place, colours and alias until it closes; its preview reads `EVE (Pilot)` | `KeepCharacterAfterLogOff` (default on), General tab | 8.0.2.68-pre (#361) | — |
 | **Login screen exclusions** | One Shift+click on a login screen can exclude every login screen and keep it across restarts; with the setting off, a Shift+click excludes only that login screen, for the session | `ExcludeLoginScreensTogether` (default off), Overlay tab | 8.0.2.64-pre (#207) | — |
+| **Tell login screens apart by launcher log** | Matches login screens to accounts and characters before login using launcher log start lines and process start times; per-profile character presets; optional ESI name lookup | `TellLoginScreensApartByLauncherLog` (default off), General tab | 8.0.2.70-pre (#393) | — |
+| **Notice when all group members excluded** | When a cycle key finds every open client of its group excluded via Shift+click, a tray notice alerts the player; note written to cycle log | Automatic | 8.0.2.72-pre (#400) | — |
+| **Exclusion marker from start** | Previews excluded by the profile show their cycle group indicator immediately on startup | Automatic | 8.0.2.74-pre (#418) | — |
 
 ---
 
@@ -99,6 +103,31 @@ Fixes to behaviour that EVE-O 8.0.2.36 already had (base commit `0c523daaa`).
 | **Settings window changes apply at once** | A new highlight colour reaches the open previews, *Do not display previews* drops the live thumbnail, and a caption bar change redraws the frame | Open previews kept the old highlight colour, a prevented preview's live thumbnail stayed registered underneath, and a caption bar change showed only once the window moved | 8.0.2.60-pre (#154) | The opacity set is the opacity shown, 90% to 99% no longer 100%; aliases show after a profile switch; overlay marks follow a resized preview (8.0.2.68, #375, #367) |
 | **The alert pipe keeps working** | A bad or empty line is answered or skipped, alerts are handled on the UI thread so a race with a preview being added or removed doesn't lose them, the listener goes on after an error, a line over 1 MiB ends only its connection | A malformed line dropped the connection, an alert could be lost to a race, and the listener stopped for the session after an error | 8.0.2.68-pre (#371, #363, #350) | — |
 | **Fewer full passes on timers** | New DWM thumbnails and overlay repaints forced every 10 s (and on resume, display, DWM composition and session events) instead of every 1.5 s, a client coming up forces only its own preview, and EVE-O looks for the processes by name | Every third refresh (1.5 s) took a new DWM thumbnail for every preview and painted every overlay again, and every refresh listed all processes of the PC | 8.0.2.68-pre (#378, #379, #368) | — |
+| **Vanish grace for brief window loss** | An EVE window dropping out of a process scan while its process runs keeps character, place, hotkeys and groups for 3 s; preview hides until it returns | The window was removed immediately, losing its kept character and layout | 8.0.2.71-pre (#395, #396) | — |
+| **Exclusions log** | Shift+click exclusion toggles, start exclusions, and opened previews left out are recorded in `EVE-O-Preview-exclusions.csv` | No log of exclusions | 8.0.2.73-pre (#416) | — |
+| **Refresh-minimized foreground guard** | The refresh-minimized hotkey skips clients that are active in their thread with prewarm off | Clients active in their thread could steal foreground when restored | 8.0.2.69-pre (#391) | — |
+
+---
+
+## 8.0.2.75-pre
+*2026-10-10* | Commit: [`ec967dcf6`](https://github.com/lemonpies/eve-o-preview/commit/ec967dcf6)
+
+Build 8.0.2.75 covers every change on `develop` from 8.0.2.69 through 8.0.2.75 (PRs #390, #391, #393, #395, #396, #400, #416, #418 and #422).
+
+### Changed
+- **Latency:** **GPU priority boost off by default and primary monitor only** (`PriorityBoostFrontGpu`, General tab): on setups with multiple monitors, raising the GPU scheduling priority of a client on a second monitor caused it to freeze for 1 to 5 seconds. The GPU boost is now off by default with a checkbox on the General tab (*GPU priority boost for the client in front*), and when enabled applies only to clients on the primary monitor. CPU priority boosting (front and next client) is unchanged (#422).
+- Internal: Split `ThumbnailManager.cs` into 10 partial-class files by subsystem; no behaviour changed.
+
+### Added
+- **Control:** **Tell login screens apart by the EVE launcher's log** (`TellLoginScreensApartByLauncherLog`, General tab, off by default, app-wide): EVE-O reads the EVE launcher's log files (read only) and process start times to identify which account, and which character, a client was started for before login. A login screen started for a character is labelled **EVE (Name)**; one started for an account goes by that account's character preset in the active profile (*Login screens…* dialog), or **EVE (Name's account)**. Each profile acts as a preset that switches with profile hotkeys. Includes a one-time backfill of past launcher logs and an optional public ESI character name lookup (*Look up character names from CCP's public API*, off by default, sends only character IDs to ESI) (#393).
+- **Control:** **Tray notice when all cycle group members are excluded**: when a cycle key finds no client to switch to because every open member of the group was left out via Shift+click, a tray balloon notice warns the player, and a note row is written to `EVE-O-Preview-cycle.csv` (#400).
+- **Diagnostics:** **Exclusions log** (`EVE-O-Preview-exclusions.csv`): records every Shift+click exclusion toggle, initial exclusions from the profile at startup, and previews opened in an excluded state (#416).
+
+### Fixed
+- **Control:** Previews excluded from cycling by the profile show their cycle group indicator mark from startup, not only after an in-session Shift+click (#418).
+- **Reliability:** **Vanish grace**: an EVE window that drops out of a process scan while its process is still running (such as during a display mode or resolution change) keeps its character, cycle place, hotkey, and group assignments for 3 seconds while its preview is hidden, restoring them without layout reset when the window reappears (`EVE-O-Preview-windows.csv`) (#395, #396).
+- **Bounce:** When switching to a client that hitches during activation, Windows may hand foreground focus to the next window down; EVE-O now holds the pending activation for up to 3 seconds (or until user input) rather than following the transient window and minimizing the target client (#390).
+- **Reliability:** The refresh-minimized hotkey skips clients that are active in their thread even with *Unminimize next in cycle* disabled, preventing background clients from taking foreground focus unexpectedly (#391).
 
 ---
 
