@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -63,12 +63,14 @@ namespace EveOPreview
 
 		public void Register<TService>(Expression<Func<TService>> factory)
 		{
-			this._container.Register(f => factory);
+			Func<TService> compiled = factory.Compile();
+			this._container.Register<TService>(f => compiled());
 		}
 
 		public void Register<TService, TArgument>(Expression<Func<TArgument, TService>> factory)
 		{
-			this._container.Register(f => factory);
+			Func<TArgument, TService> compiled = factory.Compile();
+			this._container.Register<TArgument, TService>((f, a) => compiled(a));
 		}
 
 		public void RegisterInstance<TService>(TService instance)
