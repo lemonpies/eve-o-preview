@@ -63,14 +63,21 @@ namespace EveOPreview.Services
 				return true;
 			}
 
-			this.DeclinePrewarm(stolen);
-			bool minimized = this.MinimizeWaiting(stolen, false, "refused");
-			PrewarmEpisode episode = this._prewarm.Find(stolen);
-			if (episode != null)
+			if (judgement.Kind == PrewarmStealGuard.Kind.Restore)
 			{
-				this._prewarm.End(episode, false, "refused steal", ThumbnailManager.ReminimizeDetail(minimized, false), now);
+				this.DeclinePrewarm(stolen);
+				bool minimized = this.MinimizeWaiting(stolen, false, "refused");
+				PrewarmEpisode episode = this._prewarm.Find(stolen);
+				if (episode != null)
+				{
+					this._prewarm.End(episode, false, "refused steal", ThumbnailManager.ReminimizeDetail(minimized, false), now);
+				}
+				this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 reminimized=" + (minimized ? "1" : "0") + " front=" + frontView.Title);
+				return true;
 			}
-			this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 reminimized=" + (minimized ? "1" : "0") + " front=" + frontView.Title);
+
+			this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
+			this.AcceptPrewarmSteal(stolen, view.Title);
 			return true;
 		}
 
