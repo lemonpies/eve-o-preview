@@ -37,10 +37,13 @@ namespace EveOPreview.Services.Implementation
 		private readonly string _path;
 		private readonly Dictionary<int, PriorityLedgerEntry> _entries = new Dictionary<int, PriorityLedgerEntry>();
 		private readonly object _sync = new object();
+		private readonly object _writeSync = new object();
 		private Timer _debounceTimer;
 		private int _saveCount;
 		private int _dirtyVersion;
-		private int _lastSavedVersion;
+		private int _writtenVersion;
+
+		internal Action BeforeWriteHook { get; set; }
 
 		public PriorityLedger(string path = null)
 		{
@@ -183,7 +186,7 @@ namespace EveOPreview.Services.Implementation
 						this._entries[kvp.Key] = kvp.Value;
 					}
 					this._dirtyVersion++;
-					this._lastSavedVersion = this._dirtyVersion;
+					this._writtenVersion = this._dirtyVersion;
 				}
 				catch (Exception)
 				{
@@ -215,7 +218,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				this._debounceTimer?.Dispose();
 				this._debounceTimer = null;
-				if (this._lastSavedVersion == this._dirtyVersion)
+				if (this._dirtyVersion <= this._writtenVersion)
 				{
 					return;
 				}
@@ -226,12 +229,21 @@ namespace EveOPreview.Services.Implementation
 
 		public void Save()
 		{
+			Timer timer;
 			lock (this._sync)
 			{
-				if (this._debounceTimer != null)
+				timer = this._debounceTimer;
+				this._debounceTimer = null;
+			}
+
+			if (timer != null)
+			{
+				using (var waitHandle = new ManualResetEvent(false))
 				{
-					this._debounceTimer.Dispose();
-					this._debounceTimer = null;
+					if (timer.Dispose(waitHandle))
+					{
+						waitHandle.WaitOne();
+					}
 				}
 			}
 
@@ -240,73 +252,116 @@ namespace EveOPreview.Services.Implementation
 
 		private void SaveInternal()
 		{
-			string content;
-			bool isEmpty;
-
-			lock (this._sync)
+			lock (this._writeSync)
 			{
-				this._saveCount++;
-				this._lastSavedVersion = this._dirtyVersion;
-				isEmpty = this._entries.Count == 0;
-				content = isEmpty ? null : Format(this._entries.Values);
-			}
+				string content;
+				bool isEmpty;
+				int version;
 
-			try
-			{
-				if (isEmpty)
+				lock (this._sync)
 				{
+					if (this._dirtyVersion <= this._writtenVersion)
+					{
+						return;
+					}
+
+					version = this._dirtyVersion;
+					isEmpty = this._entries.Count == 0;
+					content = isEmpty ? null : Format(this._entries.Values);
+					this._saveCount++;
+				}
+
+				this.BeforeWriteHook?.Invoke();
+
+				lock (this._sync)
+				{
+					if (version < this._writtenVersion)
+					{
+						return;
+					}
+				}
+
+				try
+				{
+					if (isEmpty)
+					{
+						if (File.Exists(this._path))
+						{
+							File.Delete(this._path);
+						}
+						string tmp = this._path + ".tmp";
+						if (File.Exists(tmp))
+						{
+							File.Delete(tmp);
+						}
+						lock (this._sync)
+						{
+							if (version > this._writtenVersion)
+							{
+								this._writtenVersion = version;
+							}
+						}
+						return;
+					}
+
+					string dir = Path.GetDirectoryName(this._path);
+					if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+					{
+						Directory.CreateDirectory(dir);
+					}
+
+					string tempPath = this._path + ".tmp";
+					File.WriteAllText(tempPath, content, Encoding.UTF8);
+
 					if (File.Exists(this._path))
 					{
-						File.Delete(this._path);
+						try
+						{
+							File.Replace(tempPath, this._path, null);
+						}
+						catch (PlatformNotSupportedException)
+						{
+							File.Delete(this._path);
+							File.Move(tempPath, this._path);
+						}
 					}
-					string tmp = this._path + ".tmp";
-					if (File.Exists(tmp))
+					else
 					{
-						File.Delete(tmp);
-					}
-					return;
-				}
-
-				string dir = Path.GetDirectoryName(this._path);
-				if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-				{
-					Directory.CreateDirectory(dir);
-				}
-
-				string tempPath = this._path + ".tmp";
-				File.WriteAllText(tempPath, content, Encoding.UTF8);
-
-				if (File.Exists(this._path))
-				{
-					try
-					{
-						File.Replace(tempPath, this._path, null);
-					}
-					catch (PlatformNotSupportedException)
-					{
-						File.Delete(this._path);
 						File.Move(tempPath, this._path);
 					}
 				}
-				else
+				catch (Exception)
 				{
-					File.Move(tempPath, this._path);
+					// Logging/ledger disk failures are non-fatal
 				}
-			}
-			catch (Exception)
-			{
-				// Logging/ledger disk failures are non-fatal
+
+				lock (this._sync)
+				{
+					if (version > this._writtenVersion)
+					{
+						this._writtenVersion = version;
+					}
+				}
 			}
 		}
 
 		public void Dispose()
 		{
+			Timer timer;
 			lock (this._sync)
 			{
-				if (this._debounceTimer != null)
+				timer = this._debounceTimer;
+				this._debounceTimer = null;
+			}
+
+			if (timer != null)
+			{
+				using (var waitHandle = new ManualResetEvent(false))
 				{
-					this._debounceTimer.Dispose();
-					this._debounceTimer = null;
+					if (timer.Dispose(waitHandle))
+					{
+						waitHandle.WaitOne();
+					}
 				}
 			}
 		}
