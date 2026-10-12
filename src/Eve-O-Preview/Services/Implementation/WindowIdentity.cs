@@ -38,7 +38,7 @@ namespace EveOPreview.Services
 	// view's Title), and how it came about
 	public readonly struct WindowName
 	{
-		private WindowName(string key, WindowNameKind kind, string program, OtherProgramEntry entry, bool otherTabInFront, bool byAccount = false)
+		private WindowName(string key, WindowNameKind kind, string program, OtherProgramEntry entry, bool otherTabInFront, bool byAccount = false, bool titleHadCharacter = false)
 		{
 			this.ByAccount = byAccount;
 			this.Key = key;
@@ -48,6 +48,7 @@ namespace EveOPreview.Services
 			this.OtherTabInFront = otherTabInFront;
 			this.Background = entry?.Background ?? EntryBackground.Placeholder;
 			this.RestorePosition = entry?.RestorePosition ?? false;
+			this.TitleHadCharacter = titleHadCharacter;
 		}
 
 		// null for WindowNameKind.None
@@ -65,13 +66,15 @@ namespace EveOPreview.Services
 		// The entry's "while another tab is in front" and "restore this window's position"
 		public EntryBackground Background { get; }
 		public bool RestorePosition { get; }
+		// The window had a character before its current title (set by ResolveEve)
+		public bool TitleHadCharacter { get; }
 
 		// No preview for this window
 		public bool IsNone => this.Kind == WindowNameKind.None;
 		// The name stands for several windows at once (the program's name), by window handle, as "EVE" does for login screens
 		public bool IsShared => this.Kind == WindowNameKind.Program;
 
-		public static WindowName OfTitle(string title, string program) => new WindowName(title ?? "", WindowNameKind.Title, program, null, false);
+		public static WindowName OfTitle(string title, string program, bool titleHadCharacter = false) => new WindowName(title ?? "", WindowNameKind.Title, program, null, false, false, titleHadCharacter);
 		public static WindowName OfEntry(OtherProgramEntry entry, string program, bool otherTabInFront) => new WindowName(entry.Name, WindowNameKind.Entry, program, entry, otherTabInFront);
 		public static WindowName OfProgram(string program) => new WindowName(WindowIdentity.ProgramKey(program), WindowNameKind.Program, program, null, false);
 		public static WindowName NoPreview(string program) => new WindowName(null, WindowNameKind.None, program, null, false);
@@ -144,6 +147,8 @@ namespace EveOPreview.Services
 			// names the account (its preset or only character) rather than the character
 			public string LaunchKey;
 			public bool LaunchByAccount;
+			// The window had a character before its current title
+			public bool TitleHadCharacter;
 		}
 
 		private readonly Dictionary<long, EveWindow> _eve = new Dictionary<long, EveWindow>();
@@ -318,7 +323,8 @@ namespace EveOPreview.Services
 
 				// Did the window have a character before this title (a live one, a remembered one, the restart record's, or the
 				// window it replaced)? The launch-line route learns an id from a window's first character title only
-				this.TitleHadCharacter = window.Character != null;
+				bool titleHadCharacter = window.Character != null;
+				window.TitleHadCharacter = titleHadCharacter;
 				window.Live = true;
 				if (window.Character != title)
 				{
@@ -339,7 +345,7 @@ namespace EveOPreview.Services
 					this._recordChanged = true;
 				}
 
-				return WindowName.OfTitle(title, null);
+				return WindowName.OfTitle(title, null, titleHadCharacter);
 			}
 
 			window.Live = false;
@@ -358,8 +364,11 @@ namespace EveOPreview.Services
 			return this.IsLaunchUsable(handle, window) ? WindowName.OfLaunched(window.LaunchKey, window.LaunchByAccount) : WindowName.OfTitle(WindowIdentity.LoginTitle, null);
 		}
 
-		// Set by the last ResolveEve that was given a character title: the window had a character before it
-		public bool TitleHadCharacter { get; private set; }
+		// The window had a character before its current title (set by ResolveEve)
+		public bool TitleHadCharacter(long handle)
+		{
+			return this._eve.TryGetValue(handle, out EveWindow window) && window.TitleHadCharacter;
+		}
 
 		// The window's process start time became known (the launch-line route asked for it after the window was found). A
 		// window that has a character is written to the restart record again, now with the start time
