@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -29,12 +30,17 @@ namespace EveOPreview.Services.Implementation
 	/// Pure class maintaining a persistent ledger of processes and priorities raised by EVE-O Preview.
 	/// Contains no Win32 calls.
 	/// </summary>
-	public sealed class PriorityLedger
+	public sealed class PriorityLedger : IDisposable
 	{
 		public const string DefaultFileName = "EVE-O-Preview-priority.ledger";
 
 		private readonly string _path;
 		private readonly Dictionary<int, PriorityLedgerEntry> _entries = new Dictionary<int, PriorityLedgerEntry>();
+		private readonly object _sync = new object();
+		private Timer _debounceTimer;
+		private int _saveCount;
+		private int _dirtyVersion;
+		private int _lastSavedVersion;
 
 		public PriorityLedger(string path = null)
 		{
@@ -45,41 +51,85 @@ namespace EveOPreview.Services.Implementation
 
 		public string PathName => this._path;
 
-		public int Count => this._entries.Count;
+		public int Count
+		{
+			get
+			{
+				lock (this._sync)
+				{
+					return this._entries.Count;
+				}
+			}
+		}
 
-		public IReadOnlyCollection<PriorityLedgerEntry> Entries => this._entries.Values;
+		public int SaveCount
+		{
+			get
+			{
+				lock (this._sync)
+				{
+					return this._saveCount;
+				}
+			}
+		}
+
+		public IReadOnlyCollection<PriorityLedgerEntry> Entries
+		{
+			get
+			{
+				lock (this._sync)
+				{
+					return new List<PriorityLedgerEntry>(this._entries.Values);
+				}
+			}
+		}
 
 		public bool TryGet(int pid, long startTime, out bool cpu, out bool gpu)
 		{
-			if (this._entries.TryGetValue(pid, out var entry) && entry.StartTime == startTime)
+			lock (this._sync)
 			{
-				cpu = entry.Cpu;
-				gpu = entry.Gpu;
-				return true;
+				if (this._entries.TryGetValue(pid, out var entry) && entry.StartTime == startTime)
+				{
+					cpu = entry.Cpu;
+					gpu = entry.Gpu;
+					return true;
+				}
+				cpu = false;
+				gpu = false;
+				return false;
 			}
-			cpu = false;
-			gpu = false;
-			return false;
 		}
 
 		public void Record(int pid, long startTime, bool cpu, bool gpu)
 		{
-			if (!cpu && !gpu)
+			lock (this._sync)
 			{
-				this._entries.Remove(pid);
-				return;
+				this._dirtyVersion++;
+				if (!cpu && !gpu)
+				{
+					this._entries.Remove(pid);
+					return;
+				}
+				this._entries[pid] = new PriorityLedgerEntry(pid, startTime, cpu, gpu);
 			}
-			this._entries[pid] = new PriorityLedgerEntry(pid, startTime, cpu, gpu);
 		}
 
 		public bool Remove(int pid)
 		{
-			return this._entries.Remove(pid);
+			lock (this._sync)
+			{
+				this._dirtyVersion++;
+				return this._entries.Remove(pid);
+			}
 		}
 
 		public void Clear()
 		{
-			this._entries.Clear();
+			lock (this._sync)
+			{
+				this._dirtyVersion++;
+				this._entries.Clear();
+			}
 		}
 
 		public bool Prune(Func<int, long, bool> isAliveAndMatches)
@@ -89,51 +139,121 @@ namespace EveOPreview.Services.Implementation
 				return false;
 			}
 
-			var toRemove = new List<int>();
-			foreach (var entry in this._entries.Values)
+			lock (this._sync)
 			{
-				if (!isAliveAndMatches(entry.Pid, entry.StartTime))
+				var toRemove = new List<int>();
+				foreach (var entry in this._entries.Values)
 				{
-					toRemove.Add(entry.Pid);
+					if (!isAliveAndMatches(entry.Pid, entry.StartTime))
+					{
+						toRemove.Add(entry.Pid);
+					}
 				}
-			}
 
-			foreach (var pid in toRemove)
-			{
-				this._entries.Remove(pid);
-			}
+				foreach (var pid in toRemove)
+				{
+					this._entries.Remove(pid);
+				}
 
-			return toRemove.Count > 0;
+				if (toRemove.Count > 0)
+				{
+					this._dirtyVersion++;
+					return true;
+				}
+
+				return false;
+			}
 		}
 
 		public void Load()
 		{
-			this._entries.Clear();
-			try
+			lock (this._sync)
 			{
-				if (!File.Exists(this._path))
+				this._entries.Clear();
+				try
+				{
+					if (!File.Exists(this._path))
+					{
+						return;
+					}
+					string text = File.ReadAllText(this._path, Encoding.UTF8);
+					var loaded = Parse(text);
+					foreach (var kvp in loaded)
+					{
+						this._entries[kvp.Key] = kvp.Value;
+					}
+					this._dirtyVersion++;
+					this._lastSavedVersion = this._dirtyVersion;
+				}
+				catch (Exception)
+				{
+					// Corrupt or inaccessible file: start clean, do not throw
+					this._entries.Clear();
+				}
+			}
+		}
+
+		public void SaveDebounced(int delayMs = 100)
+		{
+			lock (this._sync)
+			{
+				this._dirtyVersion++;
+				if (this._debounceTimer == null)
+				{
+					this._debounceTimer = new Timer(this.OnDebounceTimer, null, delayMs, Timeout.Infinite);
+				}
+				else
+				{
+					this._debounceTimer.Change(delayMs, Timeout.Infinite);
+				}
+			}
+		}
+
+		private void OnDebounceTimer(object state)
+		{
+			lock (this._sync)
+			{
+				this._debounceTimer?.Dispose();
+				this._debounceTimer = null;
+				if (this._lastSavedVersion == this._dirtyVersion)
 				{
 					return;
 				}
-				string text = File.ReadAllText(this._path, Encoding.UTF8);
-				var loaded = Parse(text);
-				foreach (var kvp in loaded)
-				{
-					this._entries[kvp.Key] = kvp.Value;
-				}
 			}
-			catch (Exception)
-			{
-				// Corrupt or inaccessible file: start clean, do not throw
-				this._entries.Clear();
-			}
+
+			this.SaveInternal();
 		}
 
 		public void Save()
 		{
+			lock (this._sync)
+			{
+				if (this._debounceTimer != null)
+				{
+					this._debounceTimer.Dispose();
+					this._debounceTimer = null;
+				}
+			}
+
+			this.SaveInternal();
+		}
+
+		private void SaveInternal()
+		{
+			string content;
+			bool isEmpty;
+
+			lock (this._sync)
+			{
+				this._saveCount++;
+				this._lastSavedVersion = this._dirtyVersion;
+				isEmpty = this._entries.Count == 0;
+				content = isEmpty ? null : Format(this._entries.Values);
+			}
+
 			try
 			{
-				if (this._entries.Count == 0)
+				if (isEmpty)
 				{
 					if (File.Exists(this._path))
 					{
@@ -153,7 +273,6 @@ namespace EveOPreview.Services.Implementation
 					Directory.CreateDirectory(dir);
 				}
 
-				string content = Format(this._entries.Values);
 				string tempPath = this._path + ".tmp";
 				File.WriteAllText(tempPath, content, Encoding.UTF8);
 
@@ -177,6 +296,18 @@ namespace EveOPreview.Services.Implementation
 			catch (Exception)
 			{
 				// Logging/ledger disk failures are non-fatal
+			}
+		}
+
+		public void Dispose()
+		{
+			lock (this._sync)
+			{
+				if (this._debounceTimer != null)
+				{
+					this._debounceTimer.Dispose();
+					this._debounceTimer = null;
+				}
 			}
 		}
 

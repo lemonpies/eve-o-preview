@@ -154,18 +154,45 @@ namespace EveOPreview.Services
                 return;
             }
 
-			if (clientLayout.IsMaximized)
-			{
-				this._windowManager.MoveWindow(clientHandle, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
-				this._windowManager.MaximizeWindow(clientHandle);
-			}
-			else
-			{
-				this._windowManager.MoveWindow(clientHandle, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
-			}
-
 			view.Title = clientTitle;
 			view.SetHighlight(true); // force set of colour
+
+			// A client the prewarm restored ahead (or keeps in its grace period) may be busy with its first frame, or have
+			// its restore still in flight: pending, like the client in front below
+			if (this.IsKeptByPrewarm(clientHandle))
+			{
+				this._layoutsPending.Add(clientTitle);
+				return;
+			}
+
+			if (this._windowManager.IsWindowMinimized(clientHandle))
+			{
+				if (clientHandle == this._activeClient.Handle)
+				{
+					this._layoutsPending.Add(clientTitle);
+					return;
+				}
+				this._windowManager.SetRestoredPlacement(clientHandle, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height, clientLayout.IsMaximized);
+				return;
+			}
+
+			if (clientLayout.IsMaximized || this._windowManager.IsWindowMaximized(clientHandle))
+			{
+				if (!this.MatchesLayout(clientHandle, clientLayout))
+				{
+					this._layoutsPending.Add(clientTitle);
+				}
+				return;
+			}
+
+			var position = this._windowManager.GetWindowPosition(clientHandle);
+			if ((position.Left != clientLayout.X) || (position.Top != clientLayout.Y)
+				|| (position.Right - position.Left != clientLayout.Width) || (position.Bottom - position.Top != clientLayout.Height))
+			{
+				this._windowManager.MoveWindowNoActivateAsync(clientHandle, clientLayout.X, clientLayout.Y, clientLayout.Width, clientLayout.Height);
+				this._layoutsPending.Add(clientTitle);
+				this._layoutMoveFrom[clientTitle] = position;
+			}
 		}
 		public void ApplyAllCoreAffinities()
 		{

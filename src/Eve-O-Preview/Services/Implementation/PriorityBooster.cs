@@ -258,7 +258,7 @@ namespace EveOPreview.Services
 						else
 						{
 							this._ledger.Remove(pid);
-							this._ledger.Save();
+							this._ledger.SaveDebounced();
 						}
 					}
 					else
@@ -300,7 +300,7 @@ namespace EveOPreview.Services
 				client.OpenDenied = (error == ERROR_ACCESS_DENIED);
 				client.Cpu = client.Gpu = false;
 				this._ledger.Remove(pid);
-				this._ledger.Save();
+				this._ledger.SaveDebounced();
 				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "", "open failed " + error));
 				return;
 			}
@@ -387,13 +387,13 @@ namespace EveOPreview.Services
 					if (client.StartTime != 0)
 					{
 						this._ledger.Record(pid, client.StartTime, client.Cpu, client.Gpu);
-						this._ledger.Save();
+						this._ledger.SaveDebounced();
 					}
 				}
 				else
 				{
 					this._ledger.Remove(pid);
-					this._ledger.Save();
+					this._ledger.SaveDebounced();
 				}
 			}
 
