@@ -1,0 +1,224 @@
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Mediator.Messages;
+using EveOPreview.NamedPipe;
+using EveOPreview.NamedPipe.Messages;
+using EveOPreview.Services.Interop;
+using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
+using MediatR;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
+using System.IO.Pipes;
+using System.Linq;
+using System.Net;
+using System.Reflection.Metadata;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Controls;
+using System.Windows.Forms;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Rectangle = System.Drawing.Rectangle;
+
+namespace EveOPreview.Services
+{
+	// Client minimizing, lazy minimize retry, minimize waiting, restore behind pending minimize and transitions flag
+	sealed partial class ThumbnailManager
+	{
+        // retry: the round the lazy minimize's retry runs (see LazyMinimizeRetry), not a thumbnail refresh's
+        private void MinimizeRequiredClients(bool retry = false)
+        {
+			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
+			// Unminimize next in cycle: not while the last switch's foreground handover is going on (see PrewarmHandover).
+			// Nor while no window is in front: the last switch's foreground is still on its way (a busy client takes its
+			// activation late), and a client minimized now can be activated by Windows for a moment as it goes (r028: the
+			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round:
+			// with Use Lazy Minimize on, a retry shortly after (see LazyMinimizeRetry), else the next refresh
+			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow))
+				|| (foregroundWindowHandle == IntPtr.Zero);
+			if (this._prewarmLazyMinimizeDeferred)
+			{
+				this.RetryLazyMinimize(retry);
+				return;
+			}
+			this.CancelLazyMinimizeRetry();
+			var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key));
+			foreach (var entry in views)
+			{
+				IThumbnailView view = entry.Value;
+                if (view == null) continue;
+                if (!view.IsMinimizeIfRequired()) continue;
+                if (this.IsKeptByPrewarm(view.Id))
+                {
+                    // Prewarmed, or in its grace period: minimized again by the prewarm itself, if at all
+                    view.SetToMinimize(false);
+                    continue;
+                }
+				bool wasMinimized = this._windowManager.IsWindowMinimized(view.Id);
+				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
+                this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized);
+                view.SetToMinimize(false);
+                if (retry)
+                {
+                    DateTime now = this._clock.UtcNow;
+                    this.WritePrewarmLog(view.Title, "minimize", "lazy retry",
+                        "since_wait_ms=" + this._lazyMinimizeRetry.SinceFirstWaitMs(now) + " tries=" + this._lazyMinimizeRetry.Tries);
+                }
+			}
+		}
+
+        // A lazy minimize round waited (retry: the retry's own round): run again RETRY_MS later while a client is marked,
+        // with Use Lazy Minimize on (see LazyMinimizeRetry). With it off, the next refresh as before
+        private void RetryLazyMinimize(bool retry)
+        {
+            if (!this._configuration.UseLazyMinimize || !this._thumbnailViews.Values.Any(view => (view != null) && view.IsMinimizeIfRequired()))
+            {
+                this.CancelLazyMinimizeRetry();
+                return;
+            }
+
+            if (this._lazyMinimizeRetry.Waited(this._clock.UtcNow, retry).HasValue)
+            {
+                this.StartLazyMinimizeRetryTimer();
+            }
+        }
+
+        private void StartLazyMinimizeRetryTimer()
+        {
+            this._lazyMinimizeRetryTimer.Stop();
+            int waitMs = this._lazyMinimizeRetry.WaitMs(this._clock.UtcNow);
+            if (waitMs > 0)
+            {
+                this._lazyMinimizeRetryTimer.Interval = TimeSpan.FromMilliseconds(waitMs);
+                this._lazyMinimizeRetryTimer.Start();
+            }
+        }
+
+        // No retry: a round ran, a profile switch, EVE-O stopping
+        private void CancelLazyMinimizeRetry()
+        {
+            if (this._lazyMinimizeRetry.Armed || this._lazyMinimizeRetryTimer.IsEnabled)
+            {
+                this._lazyMinimizeRetry.Cancel();
+                this._lazyMinimizeRetryTimer.Stop();
+            }
+        }
+
+        // The retry's one-shot timer: the lazy minimize's round, run now (on the UI thread, as the refresh's), and the end
+        // of a refresh-minimized round once its clients are minimized again (see EndPrewarmRefresh)
+        private void LazyMinimizeRetryTick()
+        {
+            this._lazyMinimizeRetryTimer.Stop();
+            switch (this._lazyMinimizeRetry.Fire(this._clock.UtcNow))
+            {
+                case LazyMinimizeRetry.Tick.Early:
+                    // The system timer fired before the due time: never earlier than that
+                    this.StartLazyMinimizeRetryTimer();
+                    break;
+                case LazyMinimizeRetry.Tick.Due:
+                    this.MinimizeRequiredClients(true);
+                    this.EndPrewarmRefresh();
+                    break;
+            }
+        }
+
+        // The minimize EVE-O waits for (Ctrl+click, Minimize all, the switch's with lazy minimize off): the minimize message,
+        // waited for WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
+        // NoAnimationGlobal, Windows' animation setting) for as long as it doesn't respond. false: not carried out by then;
+        // the client may carry it out once it reads its queue: logged (via: ctrl_click, switch, minimize_all), and a switch
+        // back to it queues a restore behind it (see LateMinimizes). The clients of one Minimize all share a budget
+        // (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the posted minimize
+        // (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients hold EVE-O up for
+        // about 1 s, not 4
+        // ownBound: the client in front of a Minimize all, always sent the message with the normal bound
+        // (MINIMIZE_TIMEOUT_MS) and never posted instead: its wait still counts against the budget, so the rest of the
+        // clients are posted sooner after it
+        private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false)
+        {
+            DateTime start = this._clock.UtcNow;
+            bool posted = (budget != null) && !ownBound && budget.IsSpent;
+            if (posted)
+            {
+                this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
+            }
+            else
+            {
+                bool carriedOut = ((budget == null) || ownBound)
+                    ? this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation)
+                    : this._windowManager.MinimizeWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, enableAnimation, (uint)budget.RemainingMs);
+                if (budget != null)
+                {
+                    budget.Spend((int)(this._clock.UtcNow - start).TotalMilliseconds);
+                }
+                if (carriedOut)
+                {
+                    return true;
+                }
+            }
+
+            DateTime now = this._clock.UtcNow;
+            this._lateMinimizes.Sent(handle, now);
+            this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
+                "via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (posted ? " budget=1" : ""));
+            return false;
+        }
+
+        // Before EVE-O activates a client (or follows a switch to it): a minimize of it EVE-O stopped waiting for (see
+        // LateMinimizes), or posted without waiting (the lazy minimize's, see _postedMinimizes), may still be queued: a busy
+        // client carries it out when it next reads its queue. While the client is up, the activation would post no restore,
+        // and that minimize, carried out later, would leave it minimized in front: a restore is queued behind it (the one a
+        // switch posts, as for a minimize of the prewarm not seen carried out). Minimized already, the activation's own
+        // restore covers it
+        private void RestoreBehindPendingMinimize(IntPtr handle, string via)
+        {
+            DateTime now = this._clock.UtcNow;
+            bool late = (this._lateMinimizes.Count > 0) && this._lateMinimizes.TakePending(handle, now);
+            if (late)
+            {
+                // A client that doesn't read its queue: a refused mouse hotkey's switch doesn't wait on a minimize for it
+                if (this._seenHung.Count > 64)
+                {
+                    this._seenHung.Clear();
+                }
+                this._seenHung[handle] = now;
+            }
+            bool posted = (this._postedMinimizes.Count > 0) && this._postedMinimizes.TakePending(handle, now);
+            if (!(late || posted) || this._windowManager.IsWindowMinimized(handle))
+            {
+                return;
+            }
+
+            this._windowManager.RestoreWindowAsync(handle);
+            this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "restore", late ? "minimize late" : "minimize pending", "via=" + via);
+        }
+
+        // NoAnimationEve switches the minimize / restore animation off on every client window itself; the other styles
+        // leave the windows alone (NoAnimationGlobal only uses the system-wide switch, like upstream)
+        private void UpdateClientTransitions()
+        {
+            bool disable = this._configuration.EffectiveWindowsAnimationStyle == AnimationStyle.NoAnimationEve;
+            this._clientTransitions.Update(this._thumbnailViews.Values.Where(v => !this.IsOtherProgramWindow(v)).Select(v => (v.Id, v.Title)), disable);
+        }
+
+        // The refresh-minimized / minimize-all hotkeys minimize and restore clients in the background too; the first use
+        // may switch the default style to NoAnimationEve (see EffectiveWindowsAnimationStyle), before any window moves
+        private void MarkBackgroundMinimizeUsed()
+        {
+            if (!this._configuration.BackgroundMinimizeUsed)
+            {
+                this._configuration.BackgroundMinimizeUsed = true;
+                this.UpdateClientTransitions();
+                // The main window shows the style in effect
+                this._mediator.Publish(new WindowsAnimationStyleUpdated());
+            }
+        }
+
+	}
+}
