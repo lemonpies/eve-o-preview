@@ -21,6 +21,7 @@ namespace EveOPreview.UI.Hotkeys
 	sealed class HotkeyHold
 	{
 		private const int CHECK_MS = 25;
+		private const int CLASH_RETRY_TICKS = 2000 / HotkeyHold.CHECK_MS;
 		private const uint GUI_CARETBLINKING = 0x1;
 		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
 
@@ -40,6 +41,7 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly Func<int, string> _clientTitle;
 		private readonly int _processId = Environment.ProcessId;
 		private readonly IUiTimer _timer;
+		private int _clashRetryTicks;
 
 		// GlobalDisable, and the checks that are on: the modes that may be in force
 		private HotkeyDisableMode _on;
@@ -53,10 +55,21 @@ namespace EveOPreview.UI.Hotkeys
 			_clock = platform.Clock;
 
 			this._timer = platform.CreateTimer();
-			this._timer.Tick += (sender, e) => this.Update();
+			this._timer.Tick += (sender, e) => this.OnTimerTick();
 			this._timer.Interval = TimeSpan.FromMilliseconds(HotkeyHold.CHECK_MS);
 
 			HotkeyHandler.BeforePressed = this.Update;
+		}
+
+		private void OnTimerTick()
+		{
+			if (++this._clashRetryTicks >= HotkeyHold.CLASH_RETRY_TICKS)
+			{
+				this._clashRetryTicks = 0;
+				HotkeyHandler.RetryClashed();
+			}
+
+			this.Update();
 		}
 
 		// The settings: CaretDisable and ContextualDisable on or off. Without a toggle-hotkeys hotkey nothing could turn the
