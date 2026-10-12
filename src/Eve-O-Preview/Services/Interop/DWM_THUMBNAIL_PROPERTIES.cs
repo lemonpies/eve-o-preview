@@ -7,7 +7,8 @@ namespace EveOPreview.Services.Interop
 	{
 		public uint dwFlags;
 		public RECT rcDestination;
-		public RECT rcSource;
+		// Reserved field to preserve the DWM struct layout; never set (previews show whole clients only)
+		public RECT rcReserved;
 		public byte opacity;
 		[MarshalAs(UnmanagedType.Bool)]
 		public bool fVisible;

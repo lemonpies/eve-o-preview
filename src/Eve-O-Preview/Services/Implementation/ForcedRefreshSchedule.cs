@@ -11,7 +11,7 @@ namespace EveOPreview.Services
 	// No Windows calls, so the bookkeeping can be checked on its own. Times are in milliseconds on the manager's clock
 	sealed class ForcedRefreshSchedule
 	{
-		public const long FALLBACK_MS = 10_000;
+		public const long FALLBACK_MS = 60_000;
 		public const long RECOVERY_FOLLOW_UP_MS = 2_000;
 
 		private long _fallbackDueMs;
