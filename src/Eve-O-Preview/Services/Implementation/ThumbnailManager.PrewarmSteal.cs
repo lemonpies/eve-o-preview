@@ -1,0 +1,123 @@
+using System;
+using EveOPreview.Configuration;
+using EveOPreview.View;
+
+namespace EveOPreview.Services
+{
+	// Prewarm foreground steal detection and hand-back handling
+	sealed partial class ThumbnailManager
+	{
+#if !LINUX
+		// A steal, just seen:
+		// - after Minimize all (until the next switch): not a switch, so the client is neither restored nor kept up; its
+		//   minimize from the prewarm is queued already, or one is posted now
+		// - otherwise, from the client in front while it is up (the foreground was on it, or on none, before): the
+		//   foreground goes back to it through the switch's own activation (ActivateWindow), and the stolen client back
+		//   under it, still restored ahead. Windows may refuse that (foreground lock, LastForegroundRefused): then EVE-O
+		//   minimizes the stolen client with the bounded minimize message and marks the prewarm declined, so Windows
+		//   activates the next window down (the client in front) and the user's client stays active
+		// - the same with an activation EVE-O started for another client (judgement.ActivatedFor: another group's key, a
+		//   thumbnail, a client's own hotkey; while that client is still in front or being switched to): back to that
+		//   client while it is up, whichever client had the foreground before
+		// - a switch's restore superseded by a later switch (Kind.Superseded, the prewarm on or off): as the two above, the
+		//   later switch's client being the one EVE-O activated; the stolen client is minimized once up, with Minimize
+		//   inactive clients (MinimizeSupersededUp)
+		// - anything else (the client in front minimized, or the foreground on another application before; see
+		//   PrewarmStealGuard.HandBackTo): not handled here; as a switch EVE-O didn't start, as before
+		// After a hand-back the stolen client goes back under the window on top of its own stack (see PlaceStolenBack)
+		private bool HandlePrewarmSteal(IntPtr stolen, PrewarmStealGuard.Judgement judgement, DateTime now)
+		{
+			if (!this._thumbnailViews.TryGetValue(stolen, out IThumbnailView view))
+			{
+				this._prewarmSteal.Disarm(stolen);
+				return false;
+			}
+
+			if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || ((judgement.Kind == PrewarmStealGuard.Kind.Restore) && this._prewarmAfterMinimizeAll))
+			{
+				bool posted = false;
+				if (!this._windowManager.IsWindowMinimized(stolen) && !this._prewarmReminimizes.IsPending(stolen, now))
+				{
+					posted = this.PostPrewarmMinimize(view, false, now, out bool _, true);
+				}
+				this.WritePrewarmLog(view.Title, "stolen", "minimize all", ThumbnailManager.StolenDetail(judgement, now) + " reminimized=" + (posted ? "1" : "0"));
+				return true;
+			}
+
+			IntPtr front = PrewarmStealGuard.HandBackTo(judgement, stolen, this._activeClient.Handle, h => this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h));
+			if ((front == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
+			{
+				this._prewarmSteal.Disarm(stolen);
+				return false;
+			}
+
+			this._windowManager.LastForegroundRefused = false;
+			this._windowManager.ActivateWindow(front, this._configuration.EffectiveWindowsAnimationStyle, true);
+			bool refused = this._windowManager.LastForegroundRefused;
+			this._prewarmSteal.HandedBack(stolen, !refused);
+			if (!refused)
+			{
+				string placed = this.PlaceStolenBack(stolen, front);
+				this.WritePrewarmLog(view.Title, "stolen", (judgement.Kind != PrewarmStealGuard.Kind.Superseded) ? "handed back" : judgement.WasUp ? "superseded activation" : "superseded restore",
+					ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=0 placed=" + placed + " front=" + frontView.Title);
+				return true;
+			}
+
+			this.DeclinePrewarm(stolen);
+			bool minimized = this.MinimizeWaiting(stolen, false, "refused");
+			PrewarmEpisode episode = this._prewarm.Find(stolen);
+			if (episode != null)
+			{
+				this._prewarm.End(episode, false, "refused steal", ThumbnailManager.ReminimizeDetail(minimized, false), now);
+			}
+			this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 reminimized=" + (minimized ? "1" : "0") + " front=" + frontView.Title);
+			return true;
+		}
+
+		// After a hand-back: the stolen client back under the window on top of its own stack, as KeepStackOrder anchors.
+		// Returned for the log:
+		// - front: the window handed back to is on its stack (the client in front, as before): under that window
+		// - stack: that window is on another stack (another group's client on another monitor), and the stolen client is
+		//   on top of its own: under the client window next down under it, the one it covers since the steal (placed
+		//   under the window handed back to, it would stay above every window of its own monitor)
+		// - none: left where it is (under a window already; or the window next down under it is another application's, or
+		//   one of the prewarm's clients, which would then be on top instead)
+		private string PlaceStolenBack(IntPtr stolen, IntPtr front)
+		{
+			if (this._windowManager.Overlaps(stolen, front))
+			{
+				this._windowManager.PlaceBelowNoActivate(stolen, front);
+				return "front";
+			}
+
+			if (this._windowManager.GetWindowsAbove(stolen).Length > 0)
+			{
+				return "none";
+			}
+			IntPtr top = this._windowManager.GetFirstVisibleWindowBelow(stolen);
+			if ((top == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(top) || this.IsKeptByPrewarm(top) || this._prewarmReminimizes.IsPending(top, this._clock.UtcNow))
+			{
+				return "none";
+			}
+			this._windowManager.PlaceBelowNoActivate(stolen, top);
+			return "stack";
+		}
+
+		// Windows keeps the foreground on the stolen client: a switch to it (kept, via=stolen), with the client that was in
+		// front left up (not minimized)
+		private void AcceptPrewarmSteal(IntPtr stolen, string title)
+		{
+			this._prewarmSwitchStart = (stolen, true, "stolen", this._clock.UtcNow);
+			this.SwitchActiveClient(stolen, title, false, true);
+		}
+
+		private static string StolenDetail(PrewarmStealGuard.Judgement judgement, DateTime now)
+		{
+			return "armed=" + ((judgement.Kind == PrewarmStealGuard.Kind.Restore) ? "restore" : (judgement.Kind == PrewarmStealGuard.Kind.Superseded) ? "superseded" : "minimize_all")
+				+ " since_armed_ms=" + (int)(now - judgement.ArmedAt).TotalMilliseconds
+				+ " since_restored_ms=" + (judgement.RestoredSeenAt.HasValue ? ((int)(now - judgement.RestoredSeenAt.Value).TotalMilliseconds).ToString() : "-1")
+				+ " before=" + ((judgement.Before == IntPtr.Zero) ? "none" : "0x" + judgement.Before.ToString("X"));
+		}
+#endif
+	}
+}
