@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
 using System.Collections.Generic;
@@ -483,21 +483,10 @@ namespace EveOPreview.Services.Implementation
 			if ((style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE)
 			{
 				int restore = WindowManager.RestoreCommand(handle);
-				switch (animation)
-				{
-					case AnimationStyle.OriginalAnimation:
-						User32NativeMethods.ShowWindowAsync(handle, restore);
-						break;
-					case AnimationStyle.NoAnimationGlobal:
-						TurnOffAnimation();
-						User32NativeMethods.ShowWindowAsync(handle, restore);
-						RestoreAnimation();
-						break;
-					case AnimationStyle.NoAnimationEve:
-						// The client window's own no-transitions flag covers it (see ClientTransitions)
-						User32NativeMethods.ShowWindowAsync(handle, restore);
-						break;
-				}
+				// The restore is posted (ShowWindowAsync), carried out later by the client's thread. A system-wide
+				// animation toggle here would restore before the client acts on it (review P2-08); the client window's
+				// own no-transitions flag covers it when set (NoAnimationEve / ClientTransitions)
+				User32NativeMethods.ShowWindowAsync(handle, restore);
 			}
 		}
 
@@ -567,19 +556,10 @@ namespace EveOPreview.Services.Implementation
 
 		public void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation)
 		{
-#if WINDOWS
-			if (animation == AnimationStyle.NoAnimationEve)
-			{
-				// The client window's own no-transitions flag covers it; the system-wide setting stays untouched
-				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
-				return;
-			}
-			TurnOffAnimation();
+			// Posted (ShowWindowAsync), carried out later by the client's thread. A system-wide animation
+			// toggle here would restore before the client acts on it (review P2-08); the client window's
+			// own no-transitions flag covers it when set (NoAnimationEve / ClientTransitions)
 			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
-			RestoreAnimation();
-#else
-			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
-#endif
 		}
 
 		private const int WPF_ASYNCWINDOWPLACEMENT = 0x0004;
