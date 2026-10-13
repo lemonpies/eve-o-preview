@@ -466,16 +466,23 @@ namespace EveOPreview.View
 			// Not through Form.TopMost: its setter moves the window without SWP_NOACTIVATE (and again when the handle is
 			// created), and Show() focuses a TopMost form whatever ShowWithoutActivation says, so each took the foreground
 			// from the client in front (the suite's login-storm, r036: every preview and overlay took it twice at EVE-O's
-			// start, and the last one kept it until the first hotkey)
-			this._overlay.IsTopMost = enableTopmost;
-			ThumbnailView.SetTopMostWithoutActivation(this._overlay, enableTopmost);
+			// start, and the last one kept it until the first hotkey).
+			// The preview window must be set topmost before its owned overlay window; setting the owned overlay first
+			// causes Windows 11 to suppress WS_EX_TOPMOST on the preview when switching the setting back on.
 			this._windowTopMost = enableTopmost;
-			ThumbnailView.SetTopMostWithoutActivation(this, enableTopmost);
+			ThumbnailView.SetTopMostAction(this, enableTopmost);
+			this._overlay.IsTopMost = enableTopmost;
+			ThumbnailView.SetTopMostAction(this._overlay, enableTopmost);
 
 			this._isTopMost = enableTopmost;
 		}
 
-		private static void SetTopMostWithoutActivation(Form form, bool topMost)
+		internal bool WindowTopMost => this._windowTopMost;
+		internal bool IsTopMostView => this._isTopMost;
+
+		internal static Action<Form, bool> SetTopMostAction = ThumbnailView.SetTopMostWithoutActivation;
+
+		internal static void SetTopMostWithoutActivation(Form form, bool topMost)
 		{
 			if (form.IsHandleCreated)
 			{
