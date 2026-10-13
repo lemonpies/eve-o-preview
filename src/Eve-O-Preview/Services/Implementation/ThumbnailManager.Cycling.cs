@@ -657,6 +657,7 @@ namespace EveOPreview.Services
             // login screen now (see CycleIdentity); off, they go by title as before
             bool byIdentity = this._keepCharacters;
             List<CycleClient<KeyValuePair<IntPtr, IThumbnailView>>> clients = this._thumbnailViews
+                .Where(x => this._windowManager.GetWindowPlacement(x.Key, out _, out _))
                 .Select(x => new CycleClient<KeyValuePair<IntPtr, IThumbnailView>>(x.Key, x.Value.Title, x.Value.IsExcludedFromCycleGroup, x,
                     byIdentity && this.IsNamelessClient(x.Value), byIdentity ? this._identity.SeenOf(x.Key.ToInt64()) : 0))
                 .ToList();
