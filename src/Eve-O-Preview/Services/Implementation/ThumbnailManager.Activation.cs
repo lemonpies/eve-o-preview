@@ -270,7 +270,7 @@ namespace EveOPreview.Services
         // need to minimize EVE clients when switching out to a non-EVE window (like a thumbnail). A client the prewarm
         // restored that took the foreground without a switch, or a switch's late restore, is not one either (see
         // PrewarmForegroundStolen, which also judges the client in front)
-        private void FollowForeground(IntPtr foreground, string via = "refresh")
+        private void FollowForeground(IntPtr foreground)
         {
 #if !LINUX
             if (this.RefusedSwitchInFlight(foreground))
@@ -283,7 +283,7 @@ namespace EveOPreview.Services
                 return;
             }
 
-            if (this.ActivationHoldsForeground(foreground, via))
+            if (this.ActivationHoldsForeground(foreground, "refresh"))
             {
                 return;
             }
