@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
-using System.Windows.Forms;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	class HotkeyHandler : IMessageFilter, IDisposable
+	class HotkeyHandler : IDisposable
 	{
 		private static int _currentId;
 		private const int MAX_ID = 0xBFFF;
@@ -14,25 +16,34 @@ namespace EveOPreview.UI.Hotkeys
 		private static readonly List<HotkeyHandler> _registered = new List<HotkeyHandler>();
 		private static HotkeyDisableMode _held;
 
+		private static readonly HotkeyMessageWindow _messageWindow = new HotkeyMessageWindow();
+
 		#region Private fields
 		private readonly int _hotkeyId;
-		private readonly IntPtr _hotkeyTarget;
 		private bool _isHeld; // registered, but not with Windows (see Hold)
 		private bool _clashLogged; // its key was found taken by another application while it is held back; logged once
 		#endregion
 
-		public HotkeyHandler(IntPtr target, Keys hotkey)
+		public HotkeyHandler(Keys hotkey)
 		{
 			this._hotkeyId = HotkeyHandler._currentId;
 			HotkeyHandler._currentId = (HotkeyHandler._currentId + 1) & HotkeyHandler.MAX_ID;
-
-			this._hotkeyTarget = target;
 
 			// Assign properties
 			this.IsRegistered = false;
 
 			this.KeyCode = hotkey;
 		}
+
+		public static void EnsureMessageWindow()
+		{
+			Debug.Assert(Thread.CurrentThread.GetApartmentState() == ApartmentState.STA || SynchronizationContext.Current != null, "Hotkey message window must be created on the UI thread.");
+			HotkeyHandler._messageWindow.EnsureHandle();
+		}
+
+		public static IntPtr MessageWindowHandle => HotkeyHandler._messageWindow.EnsureHandle();
+
+		internal int Id => this._hotkeyId;
 
 		public void Dispose()
 		{
@@ -116,7 +127,7 @@ namespace EveOPreview.UI.Hotkeys
 			}
 			else
 			{
-				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
+				HotkeyHandlerNativeMethods.UnregisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId);
 				this._isHeld = true;
 			}
 		}
@@ -217,10 +228,9 @@ namespace EveOPreview.UI.Hotkeys
 			}
 			else if (this._isHeld)
 			{
-				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
+				HotkeyHandlerNativeMethods.UnregisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId);
 			}
 
-			Application.AddMessageFilter(this);
 			HotkeyHandler._registered.Add(this);
 
 			this.IsRegistered = true;
@@ -234,7 +244,7 @@ namespace EveOPreview.UI.Hotkeys
 			(uint key, uint modifiers) = this.NativeKey();
 
 			// Register the hotkey
-			return HotkeyHandlerNativeMethods.RegisterHotKey(this._hotkeyTarget, this._hotkeyId, modifiers, key);
+			return HotkeyHandlerNativeMethods.RegisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId, modifiers, key);
 		}
 
 		// The key and its modifiers as RegisterHotKey takes them, and WM_HOTKEY gives them back
@@ -269,22 +279,61 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
-			Application.RemoveMessageFilter(this);
-
 			// Clean up after ourselves
 			if (!this._isHeld)
 			{
-				HotkeyHandlerNativeMethods.UnregisterHotKey(this._hotkeyTarget, this._hotkeyId);
+				HotkeyHandlerNativeMethods.UnregisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId);
 			}
 		}
 
-		#region IMessageFilter
-		public bool PreFilterMessage(ref Message message)
+		internal static bool DispatchMessage(ref Message message)
 		{
-			return this.IsRegistered
-					&& (message.Msg == HotkeyHandlerNativeMethods.WM_HOTKEY)
-					&& ((message.WParam.ToInt32() == this._hotkeyId) || this.HasKeyOfRetiredHotkey(message))
-					&& this.OnPressed();
+			return HotkeyHandler.ProcessHotkey(ref message);
+		}
+
+		internal static void DeliverToWindow(ref Message message)
+		{
+			HotkeyHandler._messageWindow.ProcessMessage(ref message);
+		}
+
+		internal static bool ProcessHotkey(ref Message message)
+		{
+			if (message.Msg != (int)HotkeyHandlerNativeMethods.WM_HOTKEY)
+			{
+				return false;
+			}
+
+			int id = message.WParam.ToInt32();
+			HotkeyHandler target = null;
+			foreach (var handler in HotkeyHandler._registered)
+			{
+				if (handler.IsRegistered && handler._hotkeyId == id)
+				{
+					target = handler;
+					break;
+				}
+			}
+
+			// If not found, check if it's a retired hotkey whose press Windows had already queued
+			if (target == null && id >= 0)
+			{
+				foreach (var handler in HotkeyHandler._registered)
+				{
+					if (handler.IsRegistered && handler.HasKeyOfRetiredHotkey(message))
+					{
+						target = handler;
+						break;
+					}
+				}
+			}
+
+			if (target != null)
+			{
+				target.OnPressed();
+				return true;
+			}
+
+			return false;
 		}
 
 		// A press Windows queued for a hotkey that has been let go since: a profile switch, a reload or an edit in the
@@ -304,7 +353,6 @@ namespace EveOPreview.UI.Hotkeys
 			(uint key, uint modifiers) = this.NativeKey();
 			return ((uint)((lParam >> 16) & 0xFFFF) == key) && ((uint)(lParam & 0xFFFF) == modifiers);
 		}
-		#endregion
 
 		// MouseHotkeyHook swallowed this handler's button; posted to the UI thread. The hook decided with the handlers as they
 		// were, and the press waits for the UI thread meanwhile: a profile switch, a reload or an edit in the Hotkeys tab
