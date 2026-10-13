@@ -74,10 +74,8 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (!this._configurationStorage.SaveAppSettings())
-			{
-				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
-			}
+			this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
+			this._configurationStorage.AppSettings.Save(synchronous: false);
 		}
 
 		private void StartLaunchRoute()
@@ -117,7 +115,7 @@ namespace EveOPreview.Services
 			// The accounts' characters are better known now: the login screens are looked at again
 			this._loginPresetSeen = null;
 			this._configurationStorage.AppSettings.LauncherIdentity.TakeChanged();
-			if (!this._configurationStorage.SaveAppSettings())
+			if (!this._configurationStorage.AppSettings.Save(synchronous: false))
 			{
 				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
 			}
@@ -388,7 +386,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (store.TakeChanged() && !this._configurationStorage.SaveAppSettings())
+			if (store.TakeChanged() && !this._configurationStorage.AppSettings.Save(synchronous: false))
 			{
 				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
 			}

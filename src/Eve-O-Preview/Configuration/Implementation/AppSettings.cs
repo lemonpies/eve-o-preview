@@ -65,6 +65,9 @@ namespace EveOPreview.Configuration
 		// A save failed: it is to be tried again (until one succeeds), whether or not the route is on
 		public bool SavePending { get; set; }
 
+		// The path to the settings file on disk
+		public string Path { get; set; }
+
 		// What the route learned. Never null
 		public LauncherIdentityStore LauncherIdentity { get; private set; }
 
@@ -87,6 +90,9 @@ namespace EveOPreview.Configuration
 
 		// An alternative runner for the worker write (null: Task.Run); for tests
 		public Action<Action> RunOnWorker { get; set; }
+
+		// An alternative save implementation (null: writes to disk); for tests
+		public Func<string, bool, bool> SaveAction { get; set; }
 
 		// A callback that receives error messages when a write fails
 		public Action<string> Log { get; set; }
@@ -138,13 +144,15 @@ namespace EveOPreview.Configuration
 		{
 			try
 			{
-				return File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
+				AppSettings settings = File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
+				settings.Path = path;
+				return settings;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				// The file is there but could not be read just now (locked by another program, no access): these are defaults,
 				// not what the file says. Save keeps what the file holds and does not write over it blind.
-				return new AppSettings(log) { _lockedAtLoad = true };
+				return new AppSettings(log) { _lockedAtLoad = true, Path = path };
 			}
 		}
 
@@ -195,11 +203,31 @@ namespace EveOPreview.Configuration
 
 		// Writes the file through a temporary one first, flushed to disk, then moved over the target, so a write cut short (a full
 		// disk, EVE-O ending, a crash) leaves the old file whole (as ConfigurationStorage writes a profile). false: not written
-		// (the caller tries again later). By default serializes on the caller's thread and writes on a worker; synchronous writes immediately
-		public bool Save(string path, bool synchronous = false)
+		// (the caller tries again later). Synchronous writes immediately (default); false serializes on the caller's thread and writes on a worker
+		public bool Save(string path, bool synchronous = true)
 		{
 			try
 			{
+				if (string.IsNullOrEmpty(path))
+				{
+					path = this.Path;
+				}
+				else
+				{
+					this.Path = path;
+				}
+
+				if (string.IsNullOrEmpty(path))
+				{
+					this.SavePending = true;
+					return false;
+				}
+
+				if (this.SaveAction != null)
+				{
+					return this.SaveAction(path, synchronous);
+				}
+
 				if (this._lockedAtLoad && !this.TakeInTheFile(path))
 				{
 					// Still locked: nothing is written over what the file holds; tried again later
@@ -252,6 +280,8 @@ namespace EveOPreview.Configuration
 				return false;
 			}
 		}
+
+		public bool Save(bool synchronous = true) => this.Save(this.Path, synchronous);
 
 		private void WorkerLoop()
 		{
