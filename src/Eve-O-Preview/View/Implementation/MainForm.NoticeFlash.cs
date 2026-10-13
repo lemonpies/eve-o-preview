@@ -10,8 +10,6 @@ namespace EveOPreview.View
 			{
 				this.NotifyIcon.ShowBalloonTip(4000, "EVE-O Preview", message, ToolTipIcon.Info);
 			}
-
-			ThumbnailView.FlashActive();
 		}
 	}
 }
