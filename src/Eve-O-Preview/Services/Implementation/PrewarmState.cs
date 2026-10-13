@@ -447,11 +447,6 @@ namespace EveOPreview.Services
 		}
 	}
 
-	// The minimizes EVE-O sent and stopped waiting for (WindowManager.MinimizeWindow's timeout: the client busy or hung past
-	// it). The message stays queued, and the client carries it out when it next reads its queue: a switch back to it before
-	// then would find it up, post no restore, and have it minimized while in front. So a switch to a client with one of
-	// these still pending queues a restore behind it, as for a minimize of the prewarm (see
-	// ThumbnailManager.SwitchActiveClient). Forgotten once the client is seen minimized, is gone, or after PENDING_MS.
 	// How long one Minimize all waits for clients to carry out the minimize message, in all (each wait is bounded by
 	// WindowManager.MINIMIZE_TIMEOUT_MS on its own, so four hung clients held EVE-O up for 4 s). What is left of it is each
 	// next wait's bound; once it is spent, the remaining clients get a posted minimize (ShowWindowAsync) that doesn't wait,

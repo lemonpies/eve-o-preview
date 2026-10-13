@@ -300,11 +300,6 @@ namespace EveOPreview.Services
                 return;
             }
 
-            if (this.MinimizePendingFor(foreground))
-            {
-                return;
-            }
-
             string title = null;
             if (foreground == this._activeClient.Handle)
             {
