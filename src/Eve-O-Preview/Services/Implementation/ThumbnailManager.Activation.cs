@@ -353,7 +353,7 @@ namespace EveOPreview.Services
             this.WritePrewarmLog(view.Title, "followed", "at key", "via=" + via + " from=" + from);
         }
 
-		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path) posted a restore already.
+		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path, LINUX path only now) posted a restore already.
 		// keepLeftUp: the client being left is not minimized (a steal EVE-O follows, see AcceptPrewarmSteal)
 		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted = false, bool keepLeftUp = false)
 		{
