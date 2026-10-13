@@ -271,6 +271,11 @@ namespace EveOPreview.Services
                 return;
             }
 #endif
+            if (this._windowManager.IsWindowMinimized(foreground))
+            {
+                return;
+            }
+
             if (this.ActivationHoldsForeground(foreground, "refresh"))
             {
                 return;
@@ -386,6 +391,7 @@ namespace EveOPreview.Services
                 {
                     this._windowManager.RaiseNoActivate(this._activeClient.Handle);
                 }
+                this._refusedTarget = this._refusedFront = IntPtr.Zero;
 #endif
                 this._uncoveredMoved = false;
                 this.InvalidatePredictionsCache();
@@ -416,11 +422,11 @@ namespace EveOPreview.Services
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
-                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle))
+                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero))
                 {
                     // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
-                    // since), and this switch supersedes it: minimized once seen up and not in the foreground (see
-                    // PrewarmStealGuard)
+                    // since), or a refused switch's restore is still in flight (the client left keeps foreground until
+                    // target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
                     this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
                 }
                 else
