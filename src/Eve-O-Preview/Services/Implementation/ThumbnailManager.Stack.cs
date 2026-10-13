@@ -48,6 +48,12 @@ namespace EveOPreview.Services
         private void KeepStackOrder()
         {
 #if !LINUX
+            IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
+            if ((foreground != IntPtr.Zero) && (foreground != this._activeClient.Handle) && this._thumbnailViews.ContainsKey(foreground))
+            {
+                this.FollowForeground(foreground, "tick");
+            }
+
             if (!this._configuration.CycleKeepStackOrder)
             {
                 this._stackSettled = null;
@@ -55,7 +61,7 @@ namespace EveOPreview.Services
             }
 
             IntPtr active = this._activeClient.Handle;
-            if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || (this._windowManager.GetForegroundWindowHandle() != active))
+            if ((active == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(active) || (foreground != active))
             {
                 this._stackSettled = null;
                 return;
