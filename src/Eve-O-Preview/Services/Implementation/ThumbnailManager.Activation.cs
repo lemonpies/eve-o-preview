@@ -265,6 +265,18 @@ namespace EveOPreview.Services
 			}
 		}
 
+        private bool MinimizePendingFor(IntPtr handle)
+        {
+            if (handle == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            DateTime now = this._clock.UtcNow;
+            return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now))
+                || ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now));
+        }
+
         // The thumbnail refresh's look at the foreground (not NULL): a client in front that EVE-O doesn't have in front, a
         // switch EVE-O didn't start (a click into it, Alt+Tab, Windows handing the focus on), is followed as a switch. No
         // need to minimize EVE clients when switching out to a non-EVE window (like a thumbnail). A client the prewarm
@@ -284,6 +296,11 @@ namespace EveOPreview.Services
             }
 
             if (this.ActivationHoldsForeground(foreground, "refresh"))
+            {
+                return;
+            }
+
+            if (this.MinimizePendingFor(foreground))
             {
                 return;
             }

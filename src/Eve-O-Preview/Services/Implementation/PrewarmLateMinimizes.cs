@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.Services
+{
+	// The same record serves the minimizes EVE-O posted without waiting (the lazy minimize's): a busy client carries one out
+	// late as well (ThumbnailManager._postedMinimizes)
+	sealed class LateMinimizes
+	{
+		public const int PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
+		// For the minimizes EVE-O posted without waiting: a client can be busy for long, and a note left on a client that is up
+		// does no harm (the restore a switch then queues changes nothing for it)
+		public const int POSTED_PENDING_MS = 60_000;
+
+		private struct Entry
+		{
+			public DateTime At;
+			// The window was minimized when the minimize was posted: a restore may be queued ahead of it (the refresh-minimized
+			// hotkey's, to a busy client), so the window being minimized at a look doesn't show it carried out. It does once
+			// the window has been seen up and then minimized again
+			public bool NeedsUp;
+			public bool SeenUp;
+		}
+
+		private readonly Dictionary<IntPtr, Entry> _sent = new Dictionary<IntPtr, Entry>();
+		private readonly int _pendingMs;
+
+		public LateMinimizes(int pendingMs = LateMinimizes.PENDING_MS)
+		{
+			this._pendingMs = pendingMs;
+		}
+
+		public int Count => this._sent.Count;
+
+		// wasMinimized: the window was minimized when the minimize was posted
+		public void Sent(IntPtr handle, DateTime now, bool wasMinimized = false)
+		{
+			this._sent[handle] = new Entry { At = now, NeedsUp = wasMinimized, SeenUp = false };
+		}
+
+		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
+		{
+			foreach (var entry in this._sent.ToList())
+			{
+				if (((now - entry.Value.At).TotalMilliseconds >= this._pendingMs) || isGone(entry.Key))
+				{
+					this._sent.Remove(entry.Key);
+				}
+				else if (!isMinimized(entry.Key))
+				{
+					Entry seen = entry.Value;
+					seen.SeenUp = true;
+					this._sent[entry.Key] = seen;
+				}
+				else if (!entry.Value.NeedsUp || entry.Value.SeenUp)
+				{
+					this._sent.Remove(entry.Key);
+				}
+			}
+		}
+
+		// A switch to this client: true if a minimize of it may still be to come; forgotten either way (the restore the switch
+		// queues behind it covers it)
+		public bool TakePending(IntPtr handle, DateTime now)
+		{
+			if (!this._sent.TryGetValue(handle, out Entry entry))
+			{
+				return false;
+			}
+			this._sent.Remove(handle);
+			return (now - entry.At).TotalMilliseconds < this._pendingMs;
+		}
+
+		// Whether a minimize of this client is still on its way, without taking or removing it
+		public bool IsPending(IntPtr handle, DateTime now)
+		{
+			return (handle != IntPtr.Zero) && this._sent.TryGetValue(handle, out Entry entry) && ((now - entry.At).TotalMilliseconds < this._pendingMs);
+		}
+	}
+}

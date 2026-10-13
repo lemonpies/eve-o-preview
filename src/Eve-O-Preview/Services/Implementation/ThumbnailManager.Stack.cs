@@ -51,7 +51,10 @@ namespace EveOPreview.Services
             IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
             if ((foreground != IntPtr.Zero) && (foreground != this._activeClient.Handle) && this._thumbnailViews.ContainsKey(foreground))
             {
-                this.FollowForeground(foreground);
+                if (!this._prewarmFrontHandover.Pending && !this._prewarmSteal.IsArmedFor(foreground))
+                {
+                    this.FollowForeground(foreground);
+                }
             }
 
             if (!this._configuration.CycleKeepStackOrder)
