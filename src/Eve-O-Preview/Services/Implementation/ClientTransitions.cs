@@ -163,6 +163,10 @@ namespace EveOPreview.Services
 
 		private static bool Set(IntPtr handle, string title, bool disabled)
 		{
+			if (!disabled && User32NativeMethods.GetWindowThreadProcessId(handle, out _) == 0)
+			{
+				return false;
+			}
 			int value = disabled ? 1 : 0;
 			int result = DwmNativeMethods.DwmSetWindowAttribute(handle, DWMWA_TRANSITIONS_FORCEDISABLED, ref value, sizeof(int));
 			Log.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), CsvLog.Quote(title), "0x" + handle.ToString("X"),
