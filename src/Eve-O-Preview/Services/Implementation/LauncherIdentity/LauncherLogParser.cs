@@ -46,6 +46,20 @@ namespace EveOPreview.Services.Implementation
 		private bool _done = true;
 		// The text of a "no longer running" event (the first line's text after the time, then the other lines)
 		private readonly StringBuilder _goneText = new StringBuilder();
+		// Filtering commandLine out of "no longer running" events so login tokens are never kept
+		private bool _goneInQuote;
+		private char _goneQuoteChar;
+		private bool _goneEscaped;
+		private bool _goneWaitingForColon;
+		private bool _goneSkippingValue;
+		private bool _goneValueStarted;
+		private bool _goneValueIsString;
+		private char _goneValueQuoteChar;
+		private bool _goneValueEscaped;
+		private int _goneValueDepth;
+
+		// Test hook: called with the collected text of a "no longer running" event just before it is parsed
+		internal Action<string> CollectedGoneTextHook { get; set; }
 		// The text of an [esi] event, the same way
 		private readonly StringBuilder _esiText = new StringBuilder();
 		// "Fetching details" events read and not paired yet (this file only), oldest first
@@ -141,6 +155,7 @@ namespace EveOPreview.Services.Implementation
 			this._done = true;
 			this._goneText.Clear();
 			this._esiText.Clear();
+			this.ResetGoneFilter();
 		}
 
 		private void BeginEvent(DateTime time, string rest, LauncherLogResult result)
@@ -171,7 +186,8 @@ namespace EveOPreview.Services.Implementation
 			}
 			else
 			{
-				this._goneText.Append(rest);
+				this.ResetGoneFilter();
+				this.AppendGoneLine(rest, result);
 				this.TryFinishGone(result);
 			}
 		}
@@ -204,15 +220,12 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-			if (this._goneText.Length + line.Length + 1 > LauncherLogParser.MaxGoneEventLength)
+			if (!this._goneSkippingValue)
 			{
-				result.Skip(LauncherLogSkip.GoneTooLong);
-				this._done = true;
-				this._goneText.Clear();
-				return;
+				this.AppendToGone(result, '\n');
 			}
 
-			this._goneText.Append('\n').Append(line);
+			this.AppendGoneLine(line, result);
 			this.TryFinishGone(result);
 		}
 
@@ -432,6 +445,122 @@ namespace EveOPreview.Services.Implementation
 
 		// ---- the "no longer running" list ----
 
+		private void ResetGoneFilter()
+		{
+			this._goneInQuote = this._goneEscaped = this._goneWaitingForColon = this._goneSkippingValue = this._goneValueStarted = this._goneValueIsString = this._goneValueEscaped = false;
+			this._goneQuoteChar = this._goneValueQuoteChar = '\0';
+			this._goneValueDepth = 0;
+		}
+
+		private void AppendToGone(LauncherLogResult result, char ch)
+		{
+			if (this._done) return;
+			if (this._goneText.Length + 1 > LauncherLogParser.MaxGoneEventLength) { result.Skip(LauncherLogSkip.GoneTooLong); this._done = true; this._goneText.Clear(); this.ResetGoneFilter(); return; }
+			this._goneText.Append(ch);
+		}
+
+		private void AppendToGone(LauncherLogResult result, string text)
+		{
+			if (this._done || string.IsNullOrEmpty(text)) return;
+			if (this._goneText.Length + text.Length > LauncherLogParser.MaxGoneEventLength) { result.Skip(LauncherLogSkip.GoneTooLong); this._done = true; this._goneText.Clear(); this.ResetGoneFilter(); return; }
+			this._goneText.Append(text);
+		}
+
+		private static bool IsKey(string line, int i, string key, out int colon)
+		{
+			colon = -1;
+			int len = key.Length;
+			if ((i + len > line.Length) || (string.CompareOrdinal(line, i, key, 0, len) != 0)) return false;
+			if ((i + len < line.Length) && (char.IsLetterOrDigit(line[i + len]) || (line[i + len] == '_') || (line[i + len] == '$'))) return false;
+			int k = i + len;
+			while ((k < line.Length) && char.IsWhiteSpace(line[k])) k++;
+			if (k < line.Length) { if (line[k] == ':') colon = k; return line[k] == ':'; }
+			colon = line.Length;
+			return true;
+		}
+
+		private void SkipGoneValue(char ch, LauncherLogResult result)
+		{
+			if (!this._goneValueStarted)
+			{
+				if (char.IsWhiteSpace(ch)) return;
+				this._goneValueStarted = true;
+				if (LauncherLogParser.IsQuote(ch)) { this._goneValueIsString = true; this._goneValueQuoteChar = ch; this._goneValueEscaped = false; }
+				else if ((ch == '[') || (ch == '{')) { this._goneValueIsString = false; this._goneValueQuoteChar = '\0'; this._goneValueDepth = 1; this._goneValueEscaped = false; }
+				else { this._goneValueIsString = false; this._goneValueDepth = 0; if ((ch == ',') || (ch == '}')) { this._goneSkippingValue = false; this.AppendToGone(result, ch); } }
+				return;
+			}
+			if (this._goneValueIsString)
+			{
+				if (this._goneValueEscaped) this._goneValueEscaped = false;
+				else if (ch == '\\') this._goneValueEscaped = true;
+				else if (ch == this._goneValueQuoteChar) this._goneSkippingValue = false;
+				return;
+			}
+			if (this._goneValueDepth > 0)
+			{
+				if (this._goneValueQuoteChar != '\0')
+				{
+					if (this._goneValueEscaped) this._goneValueEscaped = false;
+					else if (ch == '\\') this._goneValueEscaped = true;
+					else if (ch == this._goneValueQuoteChar) this._goneValueQuoteChar = '\0';
+					return;
+				}
+				if (LauncherLogParser.IsQuote(ch)) { this._goneValueQuoteChar = ch; this._goneValueEscaped = false; }
+				else if ((ch == '[') || (ch == '{')) this._goneValueDepth++;
+				else if (((ch == ']') || (ch == '}')) && (--this._goneValueDepth == 0)) this._goneSkippingValue = false;
+				return;
+			}
+			if ((ch == ',') || (ch == '}')) { this._goneSkippingValue = false; this.AppendToGone(result, ch); }
+		}
+
+		private void AppendGoneLine(string line, LauncherLogResult result)
+		{
+			if (this._done || (line == null)) return;
+			for (int i = 0; i < line.Length; i++)
+			{
+				if (this._done) return;
+				char ch = line[i];
+				if (this._goneSkippingValue) { this.SkipGoneValue(ch, result); continue; }
+				if (this._goneWaitingForColon)
+				{
+					if (char.IsWhiteSpace(ch)) { this.AppendToGone(result, ch); continue; }
+					if (ch == ':') { this.AppendToGone(result, ": []"); this._goneWaitingForColon = false; this._goneSkippingValue = true; this._goneValueStarted = false; continue; }
+					this._goneWaitingForColon = false;
+					this.AppendToGone(result, ch);
+					continue;
+				}
+				if (this._goneInQuote)
+				{
+					if (this._goneEscaped) this._goneEscaped = false;
+					else if (ch == '\\') this._goneEscaped = true;
+					else if (ch == this._goneQuoteChar) { this._goneInQuote = false; this._goneQuoteChar = '\0'; }
+					this.AppendToGone(result, ch);
+					continue;
+				}
+				if (LauncherLogParser.IsQuote(ch))
+				{
+					if (LauncherLogParser.IsKey(line, i + 1, "commandLine" + ch, out int colon))
+					{
+						if (colon < line.Length) { this.AppendToGone(result, line.Substring(i, colon - i + 1) + " []"); this._goneSkippingValue = true; this._goneValueStarted = false; i = colon; continue; }
+						this.AppendToGone(result, line.Substring(i)); this._goneWaitingForColon = true; break;
+					}
+					this._goneInQuote = true; this._goneQuoteChar = ch; this._goneEscaped = false;
+					this.AppendToGone(result, ch);
+					continue;
+				}
+				if ((ch == 'c') && ((i == 0) || (!char.IsLetterOrDigit(line[i - 1]) && (line[i - 1] != '_') && (line[i - 1] != '$'))))
+				{
+					if (LauncherLogParser.IsKey(line, i, "commandLine", out int colon))
+					{
+						if (colon < line.Length) { this.AppendToGone(result, line.Substring(i, colon - i + 1) + " []"); this._goneSkippingValue = true; this._goneValueStarted = false; i = colon; continue; }
+						this.AppendToGone(result, line.Substring(i)); this._goneWaitingForColon = true; break;
+					}
+				}
+				this.AppendToGone(result, ch);
+			}
+		}
+
 		private void TryFinishGone(LauncherLogResult result)
 		{
 			string text = this._goneText.ToString();
@@ -452,8 +581,11 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			this.CollectedGoneTextHook?.Invoke(text);
+
 			this._done = true;
 			this._goneText.Clear();
+			this.ResetGoneFilter();
 			LauncherLogParser.ReadGoneList(text, open, close, result);
 		}
 

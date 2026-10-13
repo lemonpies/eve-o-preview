@@ -23,18 +23,19 @@ namespace EveOPreview.Services.Implementation
 	//     piece of the file may end between the CR and the LF).
 	//   - The same event has /autoSelectCharacter:<character id>, which is not read (the LauncherData has the character).
 	//   - Account ids are 8 digits and character ids 10 in the original, made-up values are 8 and 8: both are read as digits.
-	//   - Launcher 1.17.1 writes NO "client(s) are no longer running" event. The client-gone event it writes is
-	//     "[client-manager] Client exited with no errors { product: 'eve-online', tenant: 'tranquility', userId: 12345678 }",
-	//     with no character and no name: stage B doesn't need it, so it is recognised (EventKind.Exit) and skipped without
-	//     counting as a layout problem.
+	//   - Launcher 1.17.1 writes both "[client-manager] Client exited with no errors { product: 'eve-online', tenant: 'tranquility', userId: 12345678 }"
+	//     (with no character and no name: stage B doesn't need it, so it is recognised as EventKind.Exit and skipped without counting as a layout problem)
+	//     and "[client-manager] <n> client(s) are no longer running [" (CONFIRMED in 1.17.1, A5/A6). The "no longer running" event carries characterId,
+	//     name and tenantOrBranchId, and also a commandLine list containing client launch arguments and login tokens. The parser reads characterId,
+	//     name and tenantOrBranchId while streaming past the commandLine list without collecting or keeping the tokens in memory.
 	//
 	// Still ASSUMED (not in the 1.17.1 sample), kept because they cost nothing:
 	//   A1'. Other date forms (a "T", brackets, a zone, a comma before the fraction) are accepted too, see EventStart.
-	//   A5. The "no longer running" event of an older launcher, which the design's lab (r029) saw: its list is the first "[" after
-	//       the message, ends at its matching "]" and may run over any number of lines (see FindListStart).
+	//   A5. The "no longer running" event (CONFIRMED on 1.17.1): its list is the first "[" after the message, ends at its matching "]"
+	//       and may run over any number of lines (see FindListStart).
 	//   A6. That list is in JavaScript object notation (keys with or without quotes, strings in either quote style), and each
-	//       entry has characterId, name and tenantOrBranchId. This is the only way a character id is mapped to a name from the
-	//       launcher; with 1.17.1 the names come from window titles alone.
+	//       entry has characterId, name, tenantOrBranchId, and a commandLine list. EVE-O learns characterId -> name mappings from
+	//       this event and window titles, while streaming past commandLine so login tokens are never kept.
 	//   A7. The two [esi] events (ASSUMED: the lab's r079 saw them on launcher 1.17.1 and gave their shapes; the real sample above has
 	//       none, so the parser's reading of them is checked against made-up lines in the r079 shape, LogSamples.cs):
 	//         "<date> <time>    app     info:    [esi] Fetching details for <n> character(s)    { characterIds: [ <id>, <id> ] }"
