@@ -19,25 +19,30 @@ namespace EveOPreview.Services
 		{
 			var predictions = this.PredictNextClients(front);
 			var cycleKey = predictions.FirstOrDefault(p => p.Order != null);
+			this._thumbnailViews.TryGetValue(front.Handle, out IThumbnailView frontView);
+
+			IThumbnailView hotkeyTarget = (count >= 2)
+				? predictions
+					.Where(p => p.Order == null)
+					.Select(p => p.View)
+					.FirstOrDefault()
+				: null;
+
 			if (cycleKey.View == null)
 			{
+				if ((hotkeyTarget != null) && (hotkeyTarget != frontView))
+				{
+					return new List<IThumbnailView> { hotkeyTarget };
+				}
+
 				return new List<IThumbnailView>();
 			}
-
-			this._thumbnailViews.TryGetValue(front.Handle, out IThumbnailView frontView);
 
 			// With depth 1: cycle key's likely next client only (nothing changes)
 			if (count <= 1)
 			{
 				return PrewarmChain.Build(cycleKey.View, view => this.FindNextClient(cycleKey.Order, cycleKey.IsForwards, (view.Id, view.Title))?.Client.Value, frontView, count);
 			}
-
-			// With depth 2 or more: add the most recently used client hotkey's target to the chain,
-			// after the cycle keys' likely next client (not before it).
-			IThumbnailView hotkeyTarget = predictions
-				.Where(p => p.Order == null)
-				.Select(p => p.View)
-				.FirstOrDefault();
 
 			return this.BuildPrewarmChain(cycleKey, hotkeyTarget, frontView, count);
 		}

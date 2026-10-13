@@ -834,7 +834,7 @@ namespace EveOPreview.Services
             // A cycle key or client hotkey that landed on a client the prewarm had up: the next prewarm on the one-shot
             // timer, right at the earliest prewarm, since a regular check may have run meanwhile and put the next one up to
             // PREWARM_CHECK_MS later (see PrewarmAfterHit). Any other switch cancels it
-            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || (sw.Via == "hotkey")) && !sw.WasMinimized && !sw.LeftMinimized && (landed != null);
+            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && (landed != null);
             if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue)
             {
                 this.StartPrewarmAfterHitTimer();

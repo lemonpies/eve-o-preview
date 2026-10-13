@@ -54,7 +54,7 @@ namespace EveOPreview.Services
 	// next regular check, up to PREWARM_CHECK_MS later: a busy client takes its activation only when it next reads its
 	// queue. Then the timer runs the check again every RETRY_MS, until RETRY_FOR_MS after the first due time; after
 	// that the regular checks alone, as before.
-	// Armed at such a switch; cancelled at any other switch (a miss, a thumbnail, a client's own hotkey, Alt+Tab), at a
+	// Armed at such a switch (or with depth >= 2, a client hotkey hit); cancelled at any other switch (a miss, a thumbnail, a client hotkey at depth 1, Alt+Tab), at a
 	// new cycle key, and when the prewarm stops (the setting off, a profile switch, the client in front closed, EVE-O
 	// closing). A timer that fires early (the system timer's granularity) is waited out again: never before the due time.
 	sealed class PrewarmAfterHit
@@ -77,7 +77,7 @@ namespace EveOPreview.Services
 		// The checks this timer has run since the hit (for the log: 1 is the first, at the earliest prewarm)
 		public int Tries => this._tries;
 
-		// A switch at switchAt; hit: a cycle key landed on a client the prewarm had up (see above); earliest: the earliest
+		// A switch at switchAt; hit: a cycle key (or with depth >= 2, a client hotkey) landed on a client the prewarm had up (see above); earliest: the earliest
 		// prewarm after it. The due time if armed, null if not
 		public DateTime? Switched(bool hit, DateTime switchAt, DateTime earliest)
 		{

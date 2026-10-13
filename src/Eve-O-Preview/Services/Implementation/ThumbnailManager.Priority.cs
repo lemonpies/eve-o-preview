@@ -59,7 +59,7 @@ namespace EveOPreview.Services
                 }
 
                 // With depth 2 or more: the most recently used client hotkey's target gets the CPU boost too
-                if (this.PrewarmDepth >= 2)
+                if (this.PrewarmEnabled && (this.PrewarmDepth >= 2))
                 {
                     IThumbnailView hotkeyTarget = predictions
                         .Where(p => p.Order == null)
