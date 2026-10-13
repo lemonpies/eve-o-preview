@@ -16,8 +16,6 @@ namespace EveOPreview.View
 {
 	public abstract partial class ThumbnailView : Form, IThumbnailView
 	{
-		#region Private constants
-		#endregion
 
 		#region Private fields
 		private readonly ThumbnailOverlay _overlay;
@@ -57,19 +55,8 @@ namespace EveOPreview.View
 		private Color _highlightColor;
 		private OutlineStyle _highlightDashStyle;
 
-		private Color BorderColor
-		{
-			get
-			{
-				if (this._config.PerClientActiveClientHighlightColor != null &&
-				    this._config.PerClientActiveClientHighlightColor.TryGetValue(this.Title, out Color color))
-				{
-					return color;
-				}
-
-				return this._config.ActiveClientHighlightColor;
-			}
-		}
+		private Color BorderColor => (this._config.PerClientActiveClientHighlightColor != null && this._config.PerClientActiveClientHighlightColor.TryGetValue(this.Title, out Color color))
+			? color : this._config.ActiveClientHighlightColor;
 
 		private Lazy<Color> _preventPreviewColor;
 		private Lazy<bool> _preventPreviews;
@@ -282,15 +269,10 @@ namespace EveOPreview.View
 
 		private bool WindowMoved = false;
 
-		public void SetDefaultBorderColor()
-		{
-		}
+		public void SetDefaultBorderColor() { }
 
 		// The fake preview: the client's (or the global) "do not display previews", or an entry's placeholder
-		public bool IsPreventPreviews()
-		{
-			return this._preventPreviews.Value || this._placeholder;
-		}
+		public bool IsPreventPreviews() => this._preventPreviews.Value || this._placeholder;
 
 		public void SetPlaceholder(bool placeholder)
 		{
@@ -374,6 +356,7 @@ namespace EveOPreview.View
 			this.SuppressResizeEvent();
 
 			this.IsActive = false;
+			this.StopFlash();
 
 			this._isOverlayVisible = false;
 			this._overlay.Hide();
@@ -385,6 +368,11 @@ namespace EveOPreview.View
 			this.SuppressResizeEvent();
 
 			this.IsActive = false;
+			this.StopFlash();
+			if (ThumbnailView.ActiveView == this)
+			{
+				ThumbnailView.ActiveView = null;
+			}
 			this._overlay.Close();
 			base.Close();
 		}
@@ -512,10 +500,16 @@ namespace EveOPreview.View
 
 			if (enabled)
 			{
+				ThumbnailView.ActiveView = this;
 				this._overlay.SetBorder(true, color, width, ds);
 			}
 			else
 			{
+				this.StopFlash();
+				if (ThumbnailView.ActiveView == this)
+				{
+					ThumbnailView.ActiveView = null;
+				}
 				this._overlay.SetBorder(false, color, width, ds);
 			}
 
@@ -525,8 +519,66 @@ namespace EveOPreview.View
 
 		public void ClearBorder()
 		{
+			this.StopFlash();
+			if (ThumbnailView.ActiveView == this)
+			{
+				ThumbnailView.ActiveView = null;
+			}
 			this.SetHighlight(false, 0, OutlineStyle.Solid);
 			this.Refresh(false);
+		}
+
+		private sealed class UiTimer : IUiTimer
+		{
+			private readonly Timer _t = new Timer();
+			public TimeSpan Interval { get => TimeSpan.FromMilliseconds(this._t.Interval); set => this._t.Interval = (int)Math.Max(1, value.TotalMilliseconds); }
+			public bool IsEnabled { get => this._t.Enabled; set => this._t.Enabled = value; }
+			public void Start() => this._t.Start();
+			public void Stop() => this._t.Stop();
+			public event EventHandler Tick { add => this._t.Tick += value; remove => this._t.Tick -= value; }
+		}
+
+		private IUiTimer _flashTimer;
+		private int _flashPhase;
+		public bool IsFlashing => this._flashTimer != null && this._flashTimer.IsEnabled;
+		public static Func<IUiTimer> TimerFactory { get; set; }
+		public static IThumbnailView ActiveView { get; set; }
+		public static void FlashActive() => ActiveView?.FlashBorder();
+
+		public void FlashBorder()
+		{
+			// No flash when previews are hidden or the setting that shows the frame is off
+			if (!this.Visible || !this._config.EnableActiveClientHighlight || !this._isHighlightEnabled) { return; }
+			this.StopFlash();
+			this._flashPhase = 0;
+			this._overlay.SetBorder(false, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
+			this._overlay.Invalidate();
+			this._flashTimer = ThumbnailView.TimerFactory?.Invoke() ?? new UiTimer();
+			this._flashTimer.Interval = TimeSpan.FromMilliseconds(150);
+			this._flashTimer.Tick += this.FlashTimer_Tick;
+			this._flashTimer.Start();
+		}
+
+		private void FlashTimer_Tick(object sender, EventArgs e)
+		{
+			if (++this._flashPhase >= 5)
+			{
+				this.StopFlash();
+				this._overlay.SetBorder(true, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
+			}
+			else
+			{
+				this._overlay.SetBorder((this._flashPhase % 2) != 0, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
+			}
+			this._overlay.Invalidate();
+		}
+
+		private void StopFlash()
+		{
+			if (this._flashTimer == null) { return; }
+			this._flashTimer.Stop();
+			this._flashTimer.Tick -= this.FlashTimer_Tick;
+			this._flashTimer = null;
 		}
 
 		public void ZoomIn(ViewZoomAnchor anchor, int zoomFactor)
@@ -550,10 +602,7 @@ namespace EveOPreview.View
 			this.Location = newLocation;
 		}
 
-		public void ZoomOut()
-		{
-			this.RestoreWindowSizeAndLocation();
-		}
+		public void ZoomOut() => this.RestoreWindowSizeAndLocation();
 
 		public void RegisterHotkey(Keys hotkey)
 		{
@@ -705,10 +754,8 @@ namespace EveOPreview.View
 			this._suppressResizeEventsTimestamp = DateTime.UtcNow.AddMilliseconds(_config.ThumbnailResizeTimeoutPeriod);
 		}
 
-		public void PipeAgression(bool agressionIndicator)
-		{
+		public void PipeAgression(bool agressionIndicator) =>
 			this._overlay.SetAggression(agressionIndicator, _config.AgressionColor, _config.AgressionSeconds, _config.AgressionSize, _config.AgressionAnchor);
-		}
 
 		public void PipeSystemUpdate(string systemName)
 		{
@@ -727,16 +774,9 @@ namespace EveOPreview.View
 			this._isLocationChanged = true;
 		}
 
-		public void SetToMinimize(bool value = false)
-		{
-			this._minimizeView = value;
-		}
+		public void SetToMinimize(bool value = false) => this._minimizeView = value;
 
-		public bool IsMinimizeIfRequired()
-		{
-			return this._minimizeView;
-		}
-
+		public bool IsMinimizeIfRequired() => this._minimizeView;
 
 		#region GUI events
 		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a

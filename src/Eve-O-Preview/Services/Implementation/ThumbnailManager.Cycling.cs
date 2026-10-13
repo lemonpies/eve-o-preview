@@ -104,6 +104,8 @@ namespace EveOPreview.Services
                     + $" vanished {this._vanishedViews.Count}, keep place {(this._cycleGroupsByOrder.TryGetValue(cycleOrder ?? new Dictionary<string, int>(), out CycleGroupConfiguration keep) && keep.KeepPlace ? "on" : "off")}";
                 CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote(text));
 
+                frontView?.FlashBorder();
+
                 // Open members left out of the cycle and nothing else to go to: the user is told once (see CycleExclusionNotice)
                 if (this._cycleExclusionNotice.Evaluate(group, false, members.Where(view => view.IsExcludedFromCycleGroup).Select(view => view.Title)))
                 {
