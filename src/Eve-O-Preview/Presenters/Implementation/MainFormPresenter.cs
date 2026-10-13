@@ -29,6 +29,7 @@ namespace EveOPreview.Presenters
         private readonly IConfigurationStorage _configurationStorage;
         // The Other programs tab's lists of running programs and a program's windows
         private readonly Services.IProcessMonitor _processMonitor;
+        private readonly Services.IThumbnailManager _thumbnailManager;
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
         // The profile hotkeys registered, by profile (see SyncProfileHotkeys)
         private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
@@ -43,13 +44,14 @@ namespace EveOPreview.Presenters
         #endregion
 
         public MainFormPresenter(IApplicationController controller, IMainFormView view, IMediator mediator, IThumbnailConfiguration configuration, IConfigurationStorage configurationStorage,
-            Services.IProcessMonitor processMonitor)
+            Services.IProcessMonitor processMonitor, Services.IThumbnailManager thumbnailManager = null)
             : base(controller, view)
         {
             this._mediator = mediator;
             this._configuration = configuration;
             this._configurationStorage = configurationStorage;
             this._processMonitor = processMonitor;
+            this._thumbnailManager = thumbnailManager;
 
             this._descriptionsCache = new Dictionary<string, IThumbnailDescription>();
 
@@ -1073,28 +1075,6 @@ namespace EveOPreview.Presenters
             }
 
             this._profileHotkeyHandlers.Clear();
-        }
-
-        // A profile hotkey: switches like Activate. A failure is told by a notice from the tray icon, never a dialog, since
-        // the player is in EVE. After the hotkey's message has been handled: the switch registers the profile hotkeys anew.
-        private void OnProfileHotkeyPressed(string profileName)
-        {
-            this._dispatcher.BeginInvoke(new Action(async () =>
-            {
-                if (string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                if (!this.SaveAndSwitchProfile(profileName))
-                {
-                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", profileName));
-                    return;
-                }
-
-                await this.ApplyConfigurationToUi();
-                this.RefreshProfilesView();
-            }));
         }
 
         private async void ActivateProfile(string name)

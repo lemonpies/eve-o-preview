@@ -74,5 +74,7 @@ namespace EveOPreview.View
 		void ClearBorder();
 		void SetToMinimize(bool value=false);
 		bool IsMinimizeIfRequired();
+		void FlashBorder();
+		bool IsFlashing { get; }
 	}
 }
