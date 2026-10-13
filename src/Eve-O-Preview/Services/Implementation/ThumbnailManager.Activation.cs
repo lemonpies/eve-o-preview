@@ -383,10 +383,8 @@ namespace EveOPreview.Services
 #endif
             {
 #if !LINUX
-                if (this._uncoveredMoved && this._activeClient.Handle != IntPtr.Zero && this._activeClient.Handle != foregroundClientHandle)
-                {
+                if (this._uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
                     this._windowManager.RaiseNoActivate(this._activeClient.Handle);
-                }
 #endif
                 this._uncoveredMoved = false;
                 this.InvalidatePredictionsCache();
@@ -541,9 +539,7 @@ namespace EveOPreview.Services
                 this._prewarmSteal.RestorePosted(handle, now);
                 if ((front != IntPtr.Zero) && (front != handle))
                 {
-                    this._refusedFront = front;
-                    this._refusedTarget = handle;
-                    this._refusedAt = now;
+                    this._refusedFront = front; this._refusedTarget = handle; this._refusedAt = now;
                 }
             }
 
@@ -575,15 +571,10 @@ namespace EveOPreview.Services
         private void ObserveActivationPending()
         {
 #if !LINUX
-            if (this._refusedTarget != IntPtr.Zero)
+            if ((this._refusedTarget != IntPtr.Zero) && ((this._windowManager.GetForegroundWindowHandle() == this._refusedTarget)
+                || !this._thumbnailViews.ContainsKey(this._refusedTarget) || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS)))
             {
-                IntPtr fg = this._windowManager.GetForegroundWindowHandle();
-                if ((fg == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget)
-                    || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS))
-                {
-                    this._refusedTarget = IntPtr.Zero;
-                    this._refusedFront = IntPtr.Zero;
-                }
+                this._refusedTarget = this._refusedFront = IntPtr.Zero;
             }
 #endif
             if (this._activationPending.IsPending)
@@ -632,16 +623,12 @@ namespace EveOPreview.Services
         // carried out (see GoOnAfterRefusal): not a switch back to it
         private bool RefusedSwitchInFlight(IntPtr foreground)
         {
-            if (this._refusedTarget == IntPtr.Zero)
-            {
-                return false;
-            }
+            if (this._refusedTarget == IntPtr.Zero) return false;
 
             if ((foreground == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget)
                 || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS))
             {
-                this._refusedTarget = IntPtr.Zero;
-                this._refusedFront = IntPtr.Zero;
+                this._refusedTarget = this._refusedFront = IntPtr.Zero;
                 return false;
             }
 
