@@ -662,8 +662,26 @@ namespace EveOPreview.Services
                 .ToList();
             bool keepPlace = this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration group) && group.KeepPlace;
             (IntPtr Handle, string Title)? remembered = this._cycleGroupPlaces.TryGetValue(cycleOrder, out var place) ? place : ((IntPtr Handle, string Title)?)null;
-            return CycleKeyTarget.Find(cycleOrder, isForwards, active, clients, this.IsSharedEntry, keepPlace, remembered,
-                byIdentity ? new CycleIdentity(this.ReferenceOrders()) : null);
+            CycleIdentity identity = byIdentity ? new CycleIdentity(this.ReferenceOrders()) : null;
+
+            while (true)
+            {
+                var target = CycleKeyTarget.Find(cycleOrder, isForwards, active, clients, this.IsSharedEntry, keepPlace, remembered, identity);
+                if (target == null)
+                {
+                    return null;
+                }
+
+                if (this._windowManager.GetWindowPlacement(target.Value.Client.Key, out _, out _))
+                {
+                    return target;
+                }
+
+                if (clients.RemoveAll(c => c.Handle == target.Value.Client.Key) == 0)
+                {
+                    return null;
+                }
+            }
         }
 
         // The cycle groups' client orders for the login order: the group whose keys were used last first, then the groups
