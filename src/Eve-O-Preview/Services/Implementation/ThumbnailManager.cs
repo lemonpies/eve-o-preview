@@ -340,8 +340,8 @@ namespace EveOPreview.Services
             this._stackTimer.Tick += (sender, e) =>
             {
                 this.ObserveActivationPending();
-                this.KeepStackOrder();
                 this.UpdatePrewarm();
+                this.KeepStackOrder();
             };
             this._stackTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.STACK_TIMER_MS);
 
