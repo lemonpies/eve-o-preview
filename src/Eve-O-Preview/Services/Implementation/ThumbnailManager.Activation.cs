@@ -53,7 +53,6 @@ namespace EveOPreview.Services
 			this._windowManager.ActivateWindow(newClient.Key, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
 */
-			// Only this switch is the mouse hotkey's, not the follow of the client in front before it (see CycleNextClient)
 			this._mouseSwitch = this._mousePress;
 			try
 			{
@@ -91,17 +90,21 @@ namespace EveOPreview.Services
 		// the same way, however deep it lies. A window of another application over it: nothing extra is moved and the
 		// switch works as before. The new window is another program's (previewed, not an EVE client): it is raised, and
 		// nothing over it sinks, now or once the switch has completed (see KeepStackOrder).
+		private bool _uncoveredMoved;
+
 		// Sunk: nothing left over the new window to sink once the switch has completed
 		private (IntPtr[] Above, bool Sunk) UncoverAtKey(IntPtr target)
 		{
 			IntPtr leaving = this._activeClient.Handle;
 			if (!this._configuration.CycleKeepStackOrder || (target == leaving))
 			{
+				this._uncoveredMoved = false;
 				return (new IntPtr[0], false);
 			}
 
 			IntPtr[] above = this._windowManager.GetWindowsAbove(target);
 			this._windowManager.RaiseNoActivate(target);
+			this._uncoveredMoved = above.Length > 0;
 			if ((above.Length > 0) && this._otherProgramWindows.Contains(target) && above.All(w => this._thumbnailViews.ContainsKey(w)))
 			{
 				this._lastStackMove = "other";
@@ -348,6 +351,7 @@ namespace EveOPreview.Services
 			if ((this._activeClient.Handle == foregroundClientHandle)
 				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
+				this._uncoveredMoved = false;
 				return;
 			}
 			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
@@ -379,14 +383,16 @@ namespace EveOPreview.Services
 #endif
             {
 #if !LINUX
-                if (this._activeClient.Handle != IntPtr.Zero && this._activeClient.Handle != foregroundClientHandle)
+                if (this._uncoveredMoved && this._activeClient.Handle != IntPtr.Zero && this._activeClient.Handle != foregroundClientHandle)
                 {
                     this._windowManager.RaiseNoActivate(this._activeClient.Handle);
                 }
 #endif
+                this._uncoveredMoved = false;
                 this.InvalidatePredictionsCache();
                 return;
             }
+            this._uncoveredMoved = false;
 
             this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
@@ -533,7 +539,7 @@ namespace EveOPreview.Services
                 // Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
                 // followed back to until it has been
                 this._prewarmSteal.RestorePosted(handle, now);
-                if (this._mouseSwitch && (front != IntPtr.Zero) && (front != handle))
+                if ((front != IntPtr.Zero) && (front != handle))
                 {
                     this._refusedFront = front;
                     this._refusedTarget = handle;
@@ -568,6 +574,18 @@ namespace EveOPreview.Services
         // Every stack timer tick: the client of a pending activation has the foreground, or is gone, or too long has passed
         private void ObserveActivationPending()
         {
+#if !LINUX
+            if (this._refusedTarget != IntPtr.Zero)
+            {
+                IntPtr fg = this._windowManager.GetForegroundWindowHandle();
+                if ((fg == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget)
+                    || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS))
+                {
+                    this._refusedTarget = IntPtr.Zero;
+                    this._refusedFront = IntPtr.Zero;
+                }
+            }
+#endif
             if (this._activationPending.IsPending)
             {
                 IntPtr handle = this._activationPending.Handle;
