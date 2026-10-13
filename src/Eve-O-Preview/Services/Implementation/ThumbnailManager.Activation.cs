@@ -603,7 +603,9 @@ namespace EveOPreview.Services
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
 			this.NotePrewarmActivation(view.Id, this._clock.UtcNow);
+#if LINUX
 			int activation = this._prewarmSteal.Activations;
+#endif
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
 			// client of a cycle key (see UncoverAtKey)
@@ -630,16 +632,13 @@ namespace EveOPreview.Services
 #endif
 			}
 
+			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
+#if LINUX
 			// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
 			bool restorePosted = false;
-			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
 			this._platform.Run(() =>
 				{
-#if LINUX
 					this._windowManager.ActivateWindow(view.Id, view.WindowTitle, true);
-#else
-					this._windowManager.ActivateWindow(view.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
-#endif
 					restorePosted = this._windowManager.LastActivateRestored;
             })
                 .ContinueWith((task) =>
@@ -663,18 +662,6 @@ namespace EveOPreview.Services
                         this._mouseSwitch = false;
                     }
                     this.UpdateHighlightAfterSwitch(left, view);
-#if !LINUX
-                    // The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
-                    if ((picked != null) && (this._foregroundRefusal.Length > 0))
-                    {
-                        DateTime now = this._clock.Now;
-                        ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked");
-                    }
-                    if (!this._windowManager.LastForegroundRefused)
-                    {
-                        this.QueueSinksAfterSwitch(uncovered);
-                    }
-#endif
                     if (!this._windowManager.LastForegroundRefused)
                     {
                         this._layoutShowTarget = upAtPick;
@@ -688,8 +675,45 @@ namespace EveOPreview.Services
                         }
                     }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
+#else
+			IThumbnailView left = this.GetActiveClient();
+			this._mouseSwitch = byMouse;
+			try
+			{
+				this.SwitchActiveClient(view.Id, view.Title);
+			}
+			finally
+			{
+				this._mouseSwitch = false;
+			}
+			this.UpdateHighlightAfterSwitch(left, view);
+
+			// The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
+			if ((picked != null) && (this._foregroundRefusal.Length > 0))
+			{
+				DateTime now = this._clock.Now;
+				ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked");
+			}
+			if (!this._windowManager.LastForegroundRefused)
+			{
+				this.QueueSinksAfterSwitch(uncovered);
+			}
+			if (!this._windowManager.LastForegroundRefused)
+			{
+				this._layoutShowTarget = upAtPick;
+				try
+				{
+					this.UpdateClientLayouts();
+				}
+				finally
+				{
+					this._layoutShowTarget = IntPtr.Zero;
+				}
+			}
+#endif
         }
 
+#if LINUX
         // A client picked by its thumbnail or own hotkey whose switch an activation EVE-O started for another client (a key
         // right after it) superseded: that key's switch ran first, while this one waited for the activation on the pool
         // thread. Seen on the lab PC (r029): run then, this switch activated the client a second time, and it took the
@@ -723,6 +747,7 @@ namespace EveOPreview.Services
             this.WritePrewarmLog(view.Title, "skip", "superseded switch", "restore_posted=" + (restorePosted ? "1" : "0") + " minimize=" + (minimize ? "1" : "0") + " front=" + this._activeClient.Title);
             this.RefreshThumbnails();
         }
+#endif
 
 		private async void ThumbnailDeactivated(IntPtr id, bool switchOut)
 		{
