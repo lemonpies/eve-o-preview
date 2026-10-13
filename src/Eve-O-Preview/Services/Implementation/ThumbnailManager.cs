@@ -354,6 +354,8 @@ namespace EveOPreview.Services
 
             this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 
+			HotkeyHandler.EnsureMessageWindow();
+
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
 			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
 			this.ConfigureHotkeyHold();

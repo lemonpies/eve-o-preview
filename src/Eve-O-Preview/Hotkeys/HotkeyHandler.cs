@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Windows.Forms;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace EveOPreview.UI.Hotkeys
 {
@@ -33,9 +35,10 @@ namespace EveOPreview.UI.Hotkeys
 			this.KeyCode = hotkey;
 		}
 
-		public HotkeyHandler(IntPtr target, Keys hotkey)
-			: this(hotkey)
+		public static void EnsureMessageWindow()
 		{
+			Debug.Assert(Thread.CurrentThread.GetApartmentState() == ApartmentState.STA || SynchronizationContext.Current != null, "Hotkey message window must be created on the UI thread.");
+			HotkeyHandler._messageWindow.EnsureHandle();
 		}
 
 		public static IntPtr MessageWindowHandle => HotkeyHandler._messageWindow.EnsureHandle();
@@ -286,6 +289,11 @@ namespace EveOPreview.UI.Hotkeys
 		internal static bool DispatchMessage(ref Message message)
 		{
 			return HotkeyHandler.ProcessHotkey(ref message);
+		}
+
+		internal static void DeliverToWindow(ref Message message)
+		{
+			HotkeyHandler._messageWindow.ProcessMessage(ref message);
 		}
 
 		internal static bool ProcessHotkey(ref Message message)
