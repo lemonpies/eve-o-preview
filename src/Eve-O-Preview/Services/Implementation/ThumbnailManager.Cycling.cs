@@ -232,7 +232,13 @@ namespace EveOPreview.Services
 
             if (!this._configuration.CycleWaitForMouseRelease)
             {
-                this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
+                var pressNoWait = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
+                this._windowManager.LastForegroundRefused = false;
+                this._lastStackMove = "";
+                string fromNoWait = this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
+                bool refusedNoWait = this._windowManager.LastForegroundRefused;
+                string foregroundNoWait = (this._foregroundRefusal.Length > 0) ? this._foregroundRefusal : (refusedNoWait ? ThumbnailManager.REFUSED : "0");
+                ThumbnailManager.WriteCycleLog(pressNoWait, pressNoWait.KeyTime, "", 1, fromNoWait, this._activeClient.Title, foregroundNoWait, this._lastStackMove, "switched");
                 return;
             }
 
