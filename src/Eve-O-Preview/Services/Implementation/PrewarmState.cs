@@ -6,43 +6,6 @@ namespace EveOPreview.Services
 {
 	// The bookkeeping of Unminimize next in cycle (see ThumbnailManager.UpdatePrewarm), apart from any window call
 
-	// When the next prewarm may start after a switch. A switch that had to restore the new client (it was minimized when
-	// the switch began: every miss) is followed by EVE's first frame after the restore, about 486 ms with the client's
-	// message queue blocked. EVE-O can't see that frame, so a fixed allowance is waited out before the settle time; a
-	// restore of the next client meanwhile would compete with it.
-	// A switch that landed on a client already up and past its first frame (a hit) has nothing to compete with: the new
-	// client was drawing already. The next prewarm starts AFTER_HIT_MS after it. A client restored ahead whose restore was
-	// seen carried out less than FIRST_FRAME_MS before is still in its first frame: then not before that allowance is over.
-	static class PrewarmTiming
-	{
-		public const int SETTLE_MS = 400;
-		public const int FIRST_FRAME_MS = 500;
-		public const int AFTER_HIT_MS = 50;
-
-		public static int FirstFrameAllowanceMs(bool frontWasMinimized)
-		{
-			return frontWasMinimized ? PrewarmTiming.FIRST_FRAME_MS : 0;
-		}
-
-		// The wait after the first-frame allowance (a miss) or after the switch (a hit)
-		public static int SettleMs(bool frontWasMinimized)
-		{
-			return frontWasMinimized ? PrewarmTiming.SETTLE_MS : PrewarmTiming.AFTER_HIT_MS;
-		}
-
-		// frontFirstFrameDue (a hit only): when the new client's own first frame after the prewarm's restore is over, if that
-		// restore was seen carried out; null if not restored by the prewarm
-		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized, DateTime? frontFirstFrameDue = null)
-		{
-			DateTime earliest = switchAt.AddMilliseconds(PrewarmTiming.FirstFrameAllowanceMs(frontWasMinimized) + PrewarmTiming.SettleMs(frontWasMinimized));
-			if (!frontWasMinimized && frontFirstFrameDue.HasValue && (frontFirstFrameDue.Value > earliest))
-			{
-				earliest = frontFirstFrameDue.Value;
-			}
-			return earliest;
-		}
-	}
-
 	// After a hit (a cycle-key switch that landed on a client the prewarm had up), the next prewarm comes on a one-shot
 	// timer of its own at the earliest prewarm (PrewarmTiming.EarliestPrewarm: AFTER_HIT_MS after the switch, later only
 	// if the client switched to is still in its first frame), rather than at the next regular check. Those come every

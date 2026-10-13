@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -148,6 +148,7 @@ namespace EveOPreview.Configuration.Implementation
             this.UseLazyMinimize = true;
             this.UnminimizeNextInCycle = false;
             this.UnminimizeNextInCycleDepth = 1;
+            this.UnminimizeNextInCycleSettleMs = 100;
 
             this.CycleWaitForMouseRelease = true;
             this.CycleMouseReleaseSettleMs = 20;
@@ -399,6 +400,24 @@ namespace EveOPreview.Configuration.Implementation
 		// profile still has it, is ignored when loaded (no member of that name: Json.NET skips it) and dropped at the next save
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(1)]
 		public int UnminimizeNextInCycleDepth { get; set; }
+		// Settle time after a switch that had to restore the new client (a miss), in milliseconds (default 100 ms).
+		// Total wait before the next prewarm restore is FIRST_FRAME_MS (500 ms) + UnminimizeNextInCycleSettleMs.
+		// Only written to the config file when changed from default. PrewarmSettleMs is accepted as an alias when reading.
+		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(100)]
+		public int UnminimizeNextInCycleSettleMs { get; set; }
+		[JsonProperty("PrewarmSettleMs", DefaultValueHandling = DefaultValueHandling.Ignore)]
+		private int? PrewarmSettleMsAlias
+		{
+			get => null;
+			set
+			{
+				if (value.HasValue)
+				{
+					this.UnminimizeNextInCycleSettleMs = value.Value;
+				}
+			}
+		}
+		public bool ShouldSerializePrewarmSettleMsAlias() => false;
 
 		// Only written to the config file when changed from the default, so existing profiles stay untouched
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
@@ -770,6 +789,7 @@ namespace EveOPreview.Configuration.Implementation
             this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
             this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
             this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
+            this.UnminimizeNextInCycleSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleSettleMs, 0, 2000);
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
             this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
