@@ -82,8 +82,6 @@ namespace EveOPreview.Services
         }
 
 #if !LINUX
-		private bool _uncoveredMoved;
-
 		// At the key (a cycle key, a client's own hotkey or its thumbnail): the new client comes up without activation and
 		// every client window over it sinks away right now, each moved by its own thread, so a click just after the key
 		// lands on the new client even while that client is still busy. Usually KeepStackOrder has put it directly under
