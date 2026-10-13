@@ -35,6 +35,7 @@ namespace EveOPreview.UI.Hotkeys
 		private const int XBUTTON1 = 1;
 		private const int XBUTTON2 = 2;
 		private const int MSLLHOOKSTRUCT_MOUSEDATA = 8; // after POINT pt
+		private const int MSLLHOOKSTRUCT_TIME = 16;
 		private const int VK_SHIFT = 0x10;
 		private const int VK_CONTROL = 0x11;
 		private const int VK_MENU = 0x12;
@@ -327,7 +328,8 @@ namespace EveOPreview.UI.Hotkeys
 							: ((delta > 0) ? HotkeyText.WheelRight : HotkeyText.WheelLeft);
 						object target = MouseHotkeyHook._gate.Wheel(wheel, Math.Abs(delta), MouseHotkeyHook.Modifiers(), MouseHotkeyHook.IsWinDown(),
 							MouseHotkeyHook._bindings, Volatile.Read(ref MouseHotkeyHook._capturing) > 0, Environment.TickCount64, out bool swallow);
-						MouseHotkeyHook.Post(target as HotkeyHandler);
+						int time = Marshal.ReadInt32(lParam, MouseHotkeyHook.MSLLHOOKSTRUCT_TIME);
+						MouseHotkeyHook.Post(target as HotkeyHandler, time);
 
 						if (swallow)
 						{
@@ -356,7 +358,8 @@ namespace EveOPreview.UI.Hotkeys
 							{
 								// The gate has recorded the down as swallowed, so it is, whatever the dispatch does: if it
 								// failed, the down would go through and its up be swallowed
-								MouseHotkeyHook.Post(target as HotkeyHandler);
+								int time = Marshal.ReadInt32(lParam, MouseHotkeyHook.MSLLHOOKSTRUCT_TIME);
+								MouseHotkeyHook.Post(target as HotkeyHandler, time);
 								return (IntPtr)1;
 							}
 						}
@@ -376,17 +379,16 @@ namespace EveOPreview.UI.Hotkeys
 		}
 
 		// Posts the press to the UI thread; a failure to (the dispatcher shut down) loses that press and nothing more
-		private static void Post(HotkeyHandler handler)
+		private static void Post(HotkeyHandler handler, int time = 0)
 		{
 			if (handler == null)
 			{
 				return;
 			}
 
-			long postedAt = Environment.TickCount64;
 			try
 			{
-				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(() => handler.OnMouseButtonPressed(postedAt)));
+				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(() => handler.OnMouseButtonPressed(time)));
 			}
 			catch (Exception)
 			{

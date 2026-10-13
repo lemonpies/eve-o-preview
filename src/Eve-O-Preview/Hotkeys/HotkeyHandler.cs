@@ -19,49 +19,6 @@ namespace EveOPreview.UI.Hotkeys
 
 		private static readonly HotkeyMessageWindow _messageWindow = new HotkeyMessageWindow();
 
-		private delegate int GetMessageTimeFn();
-		private static readonly GetMessageTimeFn _getMessageTimeNative;
-
-		static HotkeyHandler()
-		{
-			try
-			{
-				if (NativeLibrary.TryLoad("user32.dll", out IntPtr user32))
-				{
-					if (NativeLibrary.TryGetExport(user32, "GetMessageTime", out IntPtr proc))
-					{
-						_getMessageTimeNative = Marshal.GetDelegateForFunctionPointer<GetMessageTimeFn>(proc);
-					}
-				}
-			}
-			catch
-			{
-			}
-		}
-
-		private static int SafeGetMessageTime()
-		{
-			try
-			{
-				if (HotkeyHandler.MessageTimeProvider != null)
-				{
-					return HotkeyHandler.MessageTimeProvider();
-				}
-
-				if (_getMessageTimeNative != null)
-				{
-					return _getMessageTimeNative();
-				}
-			}
-			catch
-			{
-			}
-
-			return Environment.TickCount;
-		}
-
-		internal static Func<int> MessageTimeProvider { get; set; }
-
 		public static long LastQueuedMs { get; internal set; }
 
 		#region Private fields
@@ -375,7 +332,7 @@ namespace EveOPreview.UI.Hotkeys
 
 			if (target != null)
 			{
-				int msgTime = (HotkeyHandler.MessageTimeProvider ?? HotkeyHandler.SafeGetMessageTime)();
+				int msgTime = HotkeyHandlerNativeMethods.GetMessageTime();
 				HotkeyHandler.LastQueuedMs = Math.Max(0, unchecked(Environment.TickCount - msgTime));
 				try
 				{
@@ -420,7 +377,7 @@ namespace EveOPreview.UI.Hotkeys
 				? this
 				: HotkeyHandler._registered.Find(handler => handler.IsRegistered && (handler.KeyCode == this.KeyCode));
 			HotkeyHandler.PressedByMouse = true;
-			HotkeyHandler.LastQueuedMs = postedAt > 0 ? Math.Max(0, Environment.TickCount64 - postedAt) : 0;
+			HotkeyHandler.LastQueuedMs = postedAt != 0 ? Math.Max(0, unchecked(Environment.TickCount - (int)postedAt)) : 0;
 			try
 			{
 				target?.OnPressed();
