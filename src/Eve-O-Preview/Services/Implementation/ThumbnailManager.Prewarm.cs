@@ -277,6 +277,7 @@ namespace EveOPreview.Services
 
         // Clients kept ahead at most (UnminimizeNextInCycleDepth, 1-3)
         private int PrewarmDepth => PrewarmPace.ClampDepth(this._configuration.UnminimizeNextInCycleDepth);
+        private int PrewarmSettleMs => this._configuration?.UnminimizeNextInCycleSettleMs ?? PrewarmTiming.SETTLE_MS;
 
         // The clients to keep ahead of the given client, count at most: the one the cycle key will most likely switch to
         // next (the priority boost's "next"), then where that same key goes from there, and so on (see PrewarmChain)
@@ -810,13 +811,13 @@ namespace EveOPreview.Services
                 return;
             }
 
-            DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true);
+            DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true, null, this.PrewarmSettleMs);
             if (notBefore > this._prewarmNotBefore)
             {
                 this._prewarmNotBefore = notBefore;
                 this._prewarmFrontWasMinimized = true;
                 this._prewarmFrontStallMs = 0;
-                this._prewarmSettleMs = PrewarmTiming.SettleMs(true);
+                this._prewarmSettleMs = PrewarmTiming.SettleMs(true, this.PrewarmSettleMs);
             }
         }
 
@@ -839,10 +840,9 @@ namespace EveOPreview.Services
             DateTime? frontFirstFrameDue = sw.WasMinimized ? null : landed?.FirstFrameDue;
             this._prewarmSwitchAt = now;
             this._prewarmFrontWasMinimized = sw.WasMinimized;
-            this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized, frontFirstFrameDue);
-            this._prewarmSettleMs = PrewarmTiming.SettleMs(sw.WasMinimized);
-            this._prewarmFrontStallMs = sw.WasMinimized ? 0
-                : Math.Max(0, (int)(this._prewarmNotBefore - now).TotalMilliseconds - ThumbnailManager.PREWARM_AFTER_HIT_MS);
+            this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized, frontFirstFrameDue, this.PrewarmSettleMs);
+            this._prewarmSettleMs = PrewarmTiming.SettleMs(sw.WasMinimized, this.PrewarmSettleMs);
+            this._prewarmFrontStallMs = sw.WasMinimized ? 0 : Math.Max(0, (int)(this._prewarmNotBefore - now).TotalMilliseconds - ThumbnailManager.PREWARM_AFTER_HIT_MS);
             // After a hit the prewarm may start sooner than the next regular check
             if (this._prewarmNotBefore < this._prewarmNextCheck)
             {
@@ -1237,11 +1237,11 @@ namespace EveOPreview.Services
             }
 
             this._prewarmRefreshRunning = false;
-            DateTime notBefore = this._clock.UtcNow.AddMilliseconds(ThumbnailManager.PREWARM_SETTLE_MS);
+            DateTime notBefore = this._clock.UtcNow.AddMilliseconds(this.PrewarmSettleMs);
             if (notBefore > this._prewarmNotBefore)
             {
                 this._prewarmNotBefore = notBefore;
-                this._prewarmSettleMs = ThumbnailManager.PREWARM_SETTLE_MS;
+                this._prewarmSettleMs = this.PrewarmSettleMs;
             }
         }
 
