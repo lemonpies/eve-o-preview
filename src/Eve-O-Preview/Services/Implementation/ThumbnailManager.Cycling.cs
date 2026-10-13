@@ -59,6 +59,11 @@ namespace EveOPreview.Services
 				return from;
 			}
 
+			if ((next.Value.Client.Key == this._activeClient.Handle) && (this._windowManager.GetForegroundWindowHandle() == this._activeClient.Handle))
+			{
+				return from;
+			}
+
 			this.SetActive(next.Value.Client);
 			if (next.Value.FromStart && !this._windowManager.LastForegroundRefused)
 			{
