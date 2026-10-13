@@ -271,8 +271,6 @@ namespace EveOPreview.Services.Implementation
 					this._saveCount++;
 				}
 
-				this.BeforeWriteHook?.Invoke();
-
 				lock (this._sync)
 				{
 					if (version < this._writtenVersion)
@@ -283,6 +281,8 @@ namespace EveOPreview.Services.Implementation
 
 				try
 				{
+					this.BeforeWriteHook?.Invoke();
+
 					if (isEmpty)
 					{
 						if (File.Exists(this._path))
@@ -329,19 +329,20 @@ namespace EveOPreview.Services.Implementation
 					{
 						File.Move(tempPath, this._path);
 					}
+
+					lock (this._sync)
+					{
+						if (version > this._writtenVersion)
+						{
+							this._writtenVersion = version;
+						}
+					}
 				}
 				catch (Exception)
 				{
 					// Logging/ledger disk failures are non-fatal
 				}
 
-				lock (this._sync)
-				{
-					if (version > this._writtenVersion)
-					{
-						this._writtenVersion = version;
-					}
-				}
 			}
 		}
 
