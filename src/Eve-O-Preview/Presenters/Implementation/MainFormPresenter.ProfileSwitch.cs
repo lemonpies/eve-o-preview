@@ -11,9 +11,11 @@ namespace EveOPreview.Presenters
 		private bool? _lastLoadedDarkMode;
 		private Size _lastConfiguredThumbnailSize;
 
+		private bool IsSettingsWindowShowing => this.View.Visible && !this.View.IsCurrentlyMinimized;
+
 		private void OnViewShown()
 		{
-			if (!this._uiSettingsStale)
+			if (!this._uiSettingsStale || !this.IsSettingsWindowShowing)
 			{
 				return;
 			}
@@ -47,7 +49,7 @@ namespace EveOPreview.Presenters
 				}
 
 				await this.ApplyConfigurationToUi();
-				if (this.View.Visible)
+				if (this.IsSettingsWindowShowing)
 				{
 					this.RefreshProfilesView();
 				}
@@ -89,7 +91,14 @@ namespace EveOPreview.Presenters
 				this._configurationStorage.Save();
 			}
 
-			return this._configurationStorage.SwitchProfile(name);
+			Size beforeSize = this._configuration.ThumbnailSize;
+			bool switched = this._configurationStorage.SwitchProfile(name);
+			if (switched && (beforeSize != this._configuration.ThumbnailSize))
+			{
+				this._lastConfiguredThumbnailSize = beforeSize;
+			}
+
+			return switched;
 		}
 
 		// Like ApplyConfigurationToUi, without loading the file again (the storage has applied it) and without moving,
@@ -98,7 +107,7 @@ namespace EveOPreview.Presenters
 		// the size in the window. The priority boost is refreshed by ThumbnailManager's own reaction.
 		private async void ApplyReloadedConfigurationToUi()
 		{
-			if (this.View.Visible)
+			if (this.IsSettingsWindowShowing)
 			{
 				this._uiSettingsStale = false;
 				this.LoadApplicationSettings(loadFile: false);
@@ -121,7 +130,7 @@ namespace EveOPreview.Presenters
 		// again, and one that couldn't be written would undo the switch without a word
 		private async Task ApplyConfigurationToUi()
 		{
-			if (this.View.Visible)
+			if (this.IsSettingsWindowShowing)
 			{
 				this._uiSettingsStale = false;
 				this.LoadApplicationSettings(loadFile: false);

@@ -212,6 +212,7 @@ namespace EveOPreview.Presenters
         {
             if (!this._suppressSizeNotifications)
             {
+                this._lastConfiguredThumbnailSize = this.View.ThumbnailSize;
                 this.SaveApplicationSettings();
                 await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
             }
@@ -327,6 +328,11 @@ namespace EveOPreview.Presenters
 
         private async void SaveApplicationSettings()
         {
+            if (this._uiSettingsStale)
+            {
+                this.PushDeferredConfigurationToUi();
+            }
+
             // The list shows the style in effect; one the user picks there is kept as their choice from then on. Compared
             // with the style the list was set to, not the one in effect now: that one can change by itself (the
             // refresh-minimized or minimize-all hotkey), and the list showing the old one isn't a pick.
@@ -1209,6 +1215,7 @@ namespace EveOPreview.Presenters
             this.View.ThumbnailSize = size;
             this._suppressSizeNotifications = false;
             this._configuration.ThumbnailSize = size;
+            this._lastConfiguredThumbnailSize = size;
 
             this._sizeSaveCts?.Cancel();
             this._sizeSaveCts = new CancellationTokenSource();
@@ -1226,7 +1233,11 @@ namespace EveOPreview.Presenters
         {
             this._sizeSaveCts?.Cancel();
             this._sizeSaveCts = null;
+            this._suppressSizeNotifications = true;
+            this.View.ThumbnailSize = size;
+            this._suppressSizeNotifications = false;
             this._configuration.ThumbnailSize = size;
+            this._lastConfiguredThumbnailSize = size;
             this.SaveApplicationSettings();
         }
 
