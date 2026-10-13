@@ -117,6 +117,7 @@ namespace EveOPreview.Services
         private IntPtr _refusedFront;
         private IntPtr _refusedTarget;
         private DateTime _refusedAt;
+        private bool _uncoveredMoved;
         private const int REFUSED_FOLLOW_MS = 500;
         // The clients that didn't carry out a minimize EVE-O waited for (in a refused mouse hotkey's switch, or one noted as a
         // late minimize that a switch has found), and when: a refused mouse hotkey's switch doesn't try a minimize on them for

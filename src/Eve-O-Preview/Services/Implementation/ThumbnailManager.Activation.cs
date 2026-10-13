@@ -97,17 +97,20 @@ namespace EveOPreview.Services
 		// the same way, however deep it lies. A window of another application over it: nothing extra is moved and the
 		// switch works as before. The new window is another program's (previewed, not an EVE client): it is raised, and
 		// nothing over it sinks, now or once the switch has completed (see KeepStackOrder).
+
 		// Sunk: nothing left over the new window to sink once the switch has completed
 		private (IntPtr[] Above, bool Sunk) UncoverAtKey(IntPtr target)
 		{
 			IntPtr leaving = this._activeClient.Handle;
 			if (!this._configuration.CycleKeepStackOrder || (target == leaving))
 			{
+				this._uncoveredMoved = false;
 				return (new IntPtr[0], false);
 			}
 
 			IntPtr[] above = this._windowManager.GetWindowsAbove(target);
 			this._windowManager.RaiseNoActivate(target);
+			this._uncoveredMoved = above.Length > 0;
 			if ((above.Length > 0) && this._otherProgramWindows.Contains(target) && above.All(w => this._thumbnailViews.ContainsKey(w)))
 			{
 				this._lastStackMove = "other";
@@ -275,6 +278,11 @@ namespace EveOPreview.Services
                 return;
             }
 #endif
+            if (this._windowManager.IsWindowMinimized(foreground))
+            {
+                return;
+            }
+
             if (this.ActivationHoldsForeground(foreground, "refresh"))
             {
                 return;
@@ -354,6 +362,7 @@ namespace EveOPreview.Services
 			if ((this._activeClient.Handle == foregroundClientHandle)
 				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
+				this._uncoveredMoved = false;
 				return;
 			}
 			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
@@ -366,7 +375,7 @@ namespace EveOPreview.Services
             bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
 #if !LINUX
             // Before the pending minimize below is dealt with: a client that didn't carry out a minimize lately is hung or busy
-            bool seenHung = this._mouseSwitch && this.SeenHungRecently(foregroundClientHandle);
+            bool seenHung = this.SeenHungRecently(foregroundClientHandle);
 #endif
             // A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
             this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
@@ -384,9 +393,17 @@ namespace EveOPreview.Services
             if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch))
 #endif
             {
+#if !LINUX
+                if (this._uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
+                {
+                    this._windowManager.RaiseNoActivate(this._activeClient.Handle);
+                }
+#endif
+                this._uncoveredMoved = false;
                 this.InvalidatePredictionsCache();
                 return;
             }
+            this._uncoveredMoved = false;
 
             this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
@@ -411,11 +428,11 @@ namespace EveOPreview.Services
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
-                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle))
+                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero))
                 {
                     // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
-                    // since), and this switch supersedes it: minimized once seen up and not in the foreground (see
-                    // PrewarmStealGuard)
+                    // since), or a refused switch's restore is still in flight (the client left keeps foreground until
+                    // target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
                     this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
                 }
                 else
@@ -459,104 +476,7 @@ namespace EveOPreview.Services
 			this.SaveForegroundClientLayout(foregroundClientHandle, foregroundClientTitle);
         }
 
-#if !LINUX
-        // Windows refused the SetForegroundWindow of a switch (the foreground lock): true if the switch goes on all the same.
-        // Windows gives the foreground to the process that got the last input, and a button the mouse hook swallowed isn't input
-        // that EVE-O got: a mouse hotkey's press after the user's own input to a client (a click, a modifier key) is refused,
-        // where a key registered with RegisterHotKey is not. A refusal leaves the client only active in its own thread, and a
-        // window that is minimized is restored by the restore ActivateWindow posts, which brings it to the front (the lab,
-        // r068: mouse-release-wait). So for a mouse hotkey's switch:
-        // - a client that was minimized is restored already: the switch goes on as one that restored it
-        // - a client that is up, shown and not cloaked is minimized by the minimize message EVE-O sends for its other minimizes,
-        //   and then restored through ActivateWindow, as above; the client comes back with a new first frame (it is flagged so,
-        //   see PrewarmAfterSwitch). Not a priority client, never minimized by EVE-O, nor another program's window, nor one
-        //   that didn't carry out a minimize lately (the wait for the message holds the UI thread up)
-        // - a client that doesn't carry out the minimize message in time keeps it queued, and would be left minimized by it
-        //   once it reads its queue: a restore is posted behind it and the switch goes on, so the client ends restored
-        // The client left keeps the foreground until the restore is carried out: that is noted (_refusedFront), so the follow of
-        // the foreground doesn't take it for the user's switch back, and the steal guard looks after the restore as for any
-        // switch's. A key's press is as before: dropped, logged (foreground_refused 1). The outcome is in _foregroundRefusal
-        // for the cycle log and, for a mouse hotkey, in the mouse hotkey log
-        private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch)
-        {
-            this._foregroundRefusal = ThumbnailManager.REFUSED;
-            if (!this._mouseSwitch)
-            {
-                return false;
-            }
 
-            DateTime now = this._clock.UtcNow;
-            IntPtr front = this._windowManager.GetForegroundWindowHandle();
-            string how;
-            bool goOn = false;
-            IThumbnailView view = this.GetClientByPointer(handle);
-            if (restorePosted || this._windowManager.LastActivateRestored)
-            {
-                this._foregroundRefusal = ThumbnailManager.REFUSED_RESTORE;
-                how = "it was minimized, restored";
-                goOn = true;
-            }
-            else if ((view == null) || this.IsOtherProgramWindow(view) || this._configuration.IsPriorityClient(title))
-            {
-                how = "dropped (a priority client or another program's window isn't minimized to come back)";
-            }
-            else if (!this._windowManager.IsShownAndNotCloaked(handle))
-            {
-                how = "dropped (the window is hidden or cloaked)";
-            }
-            else if (seenHung)
-            {
-                how = "dropped (the client didn't carry out a minimize lately)";
-            }
-            else if (!this.MinimizeWaiting(handle, false, "refused"))
-            {
-                // Its minimize stays queued and would be carried out later, with the switch dropped: a restore behind it, so the
-                // client ends restored, the switch going on (the restore, carried out then, brings it to the front). The note of
-                // the late minimize is forgotten: the restore covers it
-                DateTime late = this._clock.UtcNow;
-                this._seenHung[handle] = late;
-                this._windowManager.RestoreWindowAsync(handle);
-                this._lateMinimizes.TakePending(handle, late);
-                restorePosted = true;
-                this._foregroundRefusal = ThumbnailManager.REFUSED_FALLBACK_LATE;
-                how = "minimize not carried out in time, restore queued behind it";
-                prewarmSwitch.WasMinimized = true;
-                goOn = true;
-            }
-            else
-            {
-                // Minimized now: this activation posts the restore (the foreground it asks for is refused again, as before)
-                this._windowManager.LastForegroundRefused = false;
-                this._windowManager.ActivateWindow(handle, this._configuration.EffectiveWindowsAnimationStyle, true);
-                goOn = this._windowManager.LastActivateRestored || !this._windowManager.LastForegroundRefused;
-                this._foregroundRefusal = goOn ? ThumbnailManager.REFUSED_FALLBACK : ThumbnailManager.REFUSED_FALLBACK_FAILED;
-                how = goOn ? "minimized and restored" : "dropped (not restored after the minimize)";
-                if (goOn)
-                {
-                    // It goes through a minimize and a restore: a new first frame
-                    prewarmSwitch.WasMinimized = true;
-                }
-            }
-
-            if (goOn)
-            {
-                // From now: the waits above (the minimize message) are over
-                now = this._clock.UtcNow;
-                this._windowManager.LastForegroundRefused = false;
-                // Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
-                // followed back to until it has been
-                this._prewarmSteal.RestorePosted(handle, now);
-                if ((front != IntPtr.Zero) && (front != handle))
-                {
-                    this._refusedFront = front;
-                    this._refusedTarget = handle;
-                    this._refusedAt = now;
-                }
-            }
-
-            MouseHotkeyHook.Note("foreground refused", title + ": " + how);
-            return goOn;
-        }
 
         // After a switch's activation (SwitchActiveClient): the client has not taken the foreground yet (it is busy or hung, so
         // the foreground is none or another window until it reads its queue): noted, so the foreground that Windows hands to
@@ -578,6 +498,9 @@ namespace EveOPreview.Services
         // Every stack timer tick: the client of a pending activation has the foreground, or is gone, or too long has passed
         private void ObserveActivationPending()
         {
+#if !LINUX
+            this.ObserveRefusedTarget();
+#endif
             if (this._activationPending.IsPending)
             {
                 IntPtr handle = this._activationPending.Handle;
@@ -614,32 +537,7 @@ namespace EveOPreview.Services
             return true;
         }
 
-        // A client that didn't carry out a minimize EVE-O waited for lately (_seenHung)
-        private bool SeenHungRecently(IntPtr handle)
-        {
-            return this._seenHung.TryGetValue(handle, out DateTime at) && ((this._clock.UtcNow - at).TotalMilliseconds < ThumbnailManager.HUNG_MS);
-        }
 
-        // The foreground is on the client a refused switch left, before the restore posted for the client switched to has been
-        // carried out (see GoOnAfterRefusal): not a switch back to it
-        private bool RefusedSwitchInFlight(IntPtr foreground)
-        {
-            if (this._refusedTarget == IntPtr.Zero)
-            {
-                return false;
-            }
-
-            if ((foreground == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget)
-                || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS))
-            {
-                this._refusedTarget = IntPtr.Zero;
-                this._refusedFront = IntPtr.Zero;
-                return false;
-            }
-
-            return foreground == this._refusedFront;
-        }
-#endif
 
         private void ThumbnailViewFocused(IntPtr id)
         {
