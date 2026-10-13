@@ -624,7 +624,7 @@ namespace EveOPreview.Services
 #if !LINUX
 			(IntPtr[] Above, bool Sunk) uncovered = (new IntPtr[0], false);
 			// The row written for this pick, for the line that follows it when Windows refuses the switch
-			((DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) Press, string From, string Stack)? picked = null;
+			((DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) Press, string From, string Stack, long? QueuedMs)? picked = null;
 #endif
 			if (view.Id != this._activeClient.Handle)
 			{
@@ -639,8 +639,9 @@ namespace EveOPreview.Services
 				string from = this._activeClient.Title;
 				this._lastStackMove = "";
 				uncovered = this.UncoverAtKey(view.Id);
-				ThumbnailManager.WriteCycleLog(press, press.KeyTime, "", 1, from, view.Title, "", this._lastStackMove, "picked");
-				picked = (press, from, this._lastStackMove);
+				long? queuedMs = (via == "hotkey") ? (long?)HotkeyHandler.LastQueuedMs : null;
+				ThumbnailManager.WriteCycleLog(press, press.KeyTime, "", 1, from, view.Title, "", this._lastStackMove, "picked", queuedMs: queuedMs);
+				picked = (press, from, this._lastStackMove, queuedMs);
 #endif
 			}
 
@@ -704,7 +705,7 @@ namespace EveOPreview.Services
 			if ((picked != null) && (this._foregroundRefusal.Length > 0))
 			{
 				DateTime now = this._clock.Now;
-				ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked");
+				ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked", queuedMs: picked.Value.QueuedMs);
 			}
 			if (!this._windowManager.LastForegroundRefused)
 			{
