@@ -15,7 +15,7 @@ namespace EveOPreview.Services.Implementation
 			private readonly DispatcherTimer _timer;
 			private readonly DispatcherPriority _priority;
 
-			public WindowsUiTimer() : this(DispatcherPriority.Send, Dispatcher.CurrentDispatcher)
+			public WindowsUiTimer() : this(DispatcherPriority.Normal, Dispatcher.CurrentDispatcher)
 			{
 			}
 
@@ -60,20 +60,16 @@ namespace EveOPreview.Services.Implementation
 		private readonly PriorityBooster _priorityBooster;
 		private PipeServer _pipeServer;
 
-		public WindowsPlatform() : this(pollThread: true)
-		{
-		}
-
-		internal WindowsPlatform(bool pollThread)
+		public WindowsPlatform()
 		{
 			this._dispatcher = Dispatcher.CurrentDispatcher;
-			this._mouseReleaseGate = new MouseReleaseGate(this, pollThread: pollThread);
+			this._mouseReleaseGate = new MouseReleaseGate(this, pollThread: true);
 			this._priorityBooster = new PriorityBooster();
 		}
 
 		public IClock Clock => this;
 
-		public IUiTimer CreateTimer() => new WindowsUiTimer(DispatcherPriority.Send, this._dispatcher);
+		public IUiTimer CreateTimer() => new WindowsUiTimer(DispatcherPriority.Normal, this._dispatcher);
 
 		public Task Run(Action work) => Task.Run(work);
 
