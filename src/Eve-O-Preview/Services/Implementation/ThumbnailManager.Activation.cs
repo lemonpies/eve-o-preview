@@ -46,13 +46,6 @@ namespace EveOPreview.Services
 			var uncovered = this.UncoverAtKey(newClient.Key);
 #endif
 
-/*
-#if LINUX
-			this._windowManager.ActivateWindow(newClient.Key, newClient.Value.Title, true);
-#else
-			this._windowManager.ActivateWindow(newClient.Key, this._configuration.EffectiveWindowsAnimationStyle, true);
-#endif
-*/
 			// Only this switch is the mouse hotkey's, not the follow of the client in front before it (see CycleNextClient)
 			this._mouseSwitch = this._mousePress;
 			try
@@ -70,19 +63,28 @@ namespace EveOPreview.Services
 			}
 #endif
 
+            this.UpdateHighlightAfterSwitch(oldClient, newClient.Value);
+        }
+
+        private void UpdateHighlightAfterSwitch(IThumbnailView oldClient, IThumbnailView newClient)
+        {
             if (!this._windowManager.LastForegroundRefused)
             {
-                if ((oldClient != null) && (oldClient.Id != newClient.Key))
+                if ((oldClient != null) && (oldClient.Id != newClient.Id))
                 {
                     oldClient.ClearBorder();
                 }
-                newClient.Value.SetHighlight();
-                newClient.Value.Refresh(false);
+                newClient.SetHighlight();
+                newClient.Refresh(false);
             }
             else
             {
-                this.GetActiveClient()?.SetHighlight();
-                this.GetActiveClient()?.Refresh(false);
+                oldClient?.SetHighlight();
+                oldClient?.Refresh(false);
+                if (newClient != oldClient)
+                {
+                    newClient.ClearBorder();
+                }
             }
         }
 
@@ -752,6 +754,7 @@ namespace EveOPreview.Services
                         this.PickSuperseded(view, restorePosted);
                         return;
                     }
+                    IThumbnailView left = this.GetActiveClient();
                     this._mouseSwitch = byMouse;
                     try
                     {
@@ -761,6 +764,7 @@ namespace EveOPreview.Services
                     {
                         this._mouseSwitch = false;
                     }
+                    this.UpdateHighlightAfterSwitch(left, view);
 #if !LINUX
                     // The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
                     if ((picked != null) && (this._foregroundRefusal.Length > 0))
