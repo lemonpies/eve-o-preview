@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using EveOPreview.Services.Implementation;
 using Newtonsoft.Json;
 
@@ -63,6 +65,9 @@ namespace EveOPreview.Configuration
 		// A save failed: it is to be tried again (until one succeeds), whether or not the route is on
 		public bool SavePending { get; set; }
 
+		// The path to the settings file on disk
+		public string Path { get; set; }
+
 		// What the route learned. Never null
 		public LauncherIdentityStore LauncherIdentity { get; private set; }
 
@@ -73,8 +78,28 @@ namespace EveOPreview.Configuration
 		// save reads it once more and takes it in (see Save)
 		private bool _lockedAtLoad;
 
+		private readonly object _saveLock = new object();
+		private readonly ManualResetEventSlim _idleEvent = new ManualResetEventSlim(true);
+		private byte[] _pendingBytes;
+		private string _pendingPath;
+		private bool _workerRunning;
+		private int _writeCount;
+
+		// How many times a serialized state was written to disk
+		public int WriteCount => this._writeCount;
+
+		// An alternative runner for the worker write (null: Task.Run); for tests
+		public Action<Action> RunOnWorker { get; set; }
+
+		// An alternative save implementation (null: writes to disk); for tests
+		public Func<string, bool, bool> SaveAction { get; set; }
+
+		// A callback that receives error messages when a write fails
+		public Action<string> Log { get; set; }
+
 		public AppSettings(Action<string> log = null)
 		{
+			this.Log = log;
 			this.LauncherIdentity = new LauncherIdentityStore(log);
 		}
 
@@ -119,13 +144,15 @@ namespace EveOPreview.Configuration
 		{
 			try
 			{
-				return File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
+				AppSettings settings = File.Exists(path) ? AppSettings.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new AppSettings(log);
+				settings.Path = path;
+				return settings;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				// The file is there but could not be read just now (locked by another program, no access): these are defaults,
 				// not what the file says. Save keeps what the file holds and does not write over it blind.
-				return new AppSettings(log) { _lockedAtLoad = true };
+				return new AppSettings(log) { _lockedAtLoad = true, Path = path };
 			}
 		}
 
@@ -176,12 +203,31 @@ namespace EveOPreview.Configuration
 
 		// Writes the file through a temporary one first, flushed to disk, then moved over the target, so a write cut short (a full
 		// disk, EVE-O ending, a crash) leaves the old file whole (as ConfigurationStorage writes a profile). false: not written
-		// (the caller tries again later)
-		public bool Save(string path)
+		// (the caller tries again later). Synchronous writes immediately (default); false serializes on the caller's thread and writes on a worker
+		public bool Save(string path, bool synchronous = true)
 		{
-			string temporary = path + ".tmp";
 			try
 			{
+				if (string.IsNullOrEmpty(path))
+				{
+					path = this.Path;
+				}
+				else
+				{
+					this.Path = path;
+				}
+
+				if (string.IsNullOrEmpty(path))
+				{
+					this.SavePending = true;
+					return false;
+				}
+
+				if (this.SaveAction != null)
+				{
+					return this.SaveAction(path, synchronous);
+				}
+
 				if (this._lockedAtLoad && !this.TakeInTheFile(path))
 				{
 					// Still locked: nothing is written over what the file holds; tried again later
@@ -197,20 +243,91 @@ namespace EveOPreview.Configuration
 				}
 
 				this._unreadable = false;
+				byte[] bytes = new UTF8Encoding(false).GetBytes(this.ToJson());
+
+				if (synchronous)
+				{
+					this.Flush();
+					return this.WriteBytesToFile(path, bytes);
+				}
+
+				lock (this._saveLock)
+				{
+					this._pendingBytes = bytes;
+					this._pendingPath = path;
+					if (!this._workerRunning)
+					{
+						this._workerRunning = true;
+						this._idleEvent.Reset();
+						Action work = this.WorkerLoop;
+						if (this.RunOnWorker != null)
+						{
+							this.RunOnWorker(work);
+						}
+						else
+						{
+							Task.Run(work);
+						}
+					}
+				}
+
+				return true;
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				this.SavePending = true;
+				this.Log?.Invoke("failed: " + ex.GetType().Name);
+				return false;
+			}
+		}
+
+		public bool Save(bool synchronous = true) => this.Save(this.Path, synchronous);
+
+		private void WorkerLoop()
+		{
+			while (true)
+			{
+				byte[] bytes;
+				string path;
+				lock (this._saveLock)
+				{
+					if (this._pendingBytes == null)
+					{
+						this._workerRunning = false;
+						this._idleEvent.Set();
+						return;
+					}
+
+					bytes = this._pendingBytes;
+					path = this._pendingPath;
+					this._pendingBytes = null;
+					this._pendingPath = null;
+				}
+
+				this.WriteBytesToFile(path, bytes);
+			}
+		}
+
+		private bool WriteBytesToFile(string path, byte[] bytes)
+		{
+			string temporary = path + ".tmp";
+			try
+			{
 				using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
 				{
-					byte[] bytes = new UTF8Encoding(false).GetBytes(this.ToJson());
 					stream.Write(bytes, 0, bytes.Length);
 					stream.Flush(true);
 				}
 
 				File.Move(temporary, path, true);
 				this.SavePending = false;
+				Interlocked.Increment(ref this._writeCount);
 				return true;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.SavePending = true;
+				this.Log?.Invoke("failed: " + ex.GetType().Name);
 				try
 				{
 					File.Delete(temporary);
@@ -221,6 +338,13 @@ namespace EveOPreview.Configuration
 
 				return false;
 			}
+		}
+
+		// Waits for any queued worker writes to complete and flush to disk
+		public bool Flush()
+		{
+			this._idleEvent.Wait();
+			return !this.SavePending;
 		}
 	}
 }
