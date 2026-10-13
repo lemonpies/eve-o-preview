@@ -59,6 +59,11 @@ namespace EveOPreview.Services
 				return from;
 			}
 
+			if ((next.Value.Client.Key == this._activeClient.Handle) && (this._windowManager.GetForegroundWindowHandle() == this._activeClient.Handle))
+			{
+				return from;
+			}
+
 			this.SetActive(next.Value.Client);
 			if (next.Value.FromStart && !this._windowManager.LastForegroundRefused)
 			{
@@ -163,8 +168,6 @@ namespace EveOPreview.Services
                     this._cycleGroupPlaces.Remove(order);
                 }
             }
-
-            RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
         }
 
         public void RegisterCycleClientHotkey(IEnumerable<Keys> keys, bool isForwards, Dictionary<string, int> cycleOrder, string groupName = null)
@@ -188,24 +191,29 @@ namespace EveOPreview.Services
                     e.Handled = true;
                 };
 
-                bool registered = newHandler.Register();
-                if (registered)
+                if (this.RegisterApplicationHotkey(newHandler))
                 {
-                    this._cycleClientHotkeyHandlers.Add(newHandler);
-
                     // A key in use: the client it would switch to is prepared too (see PredictNextClients)
                     if ((cycleOrder != null) && !this._cycleKeys.Contains((cycleOrder, isForwards)))
                     {
                         this._cycleKeys.Add((cycleOrder, isForwards));
                     }
                 }
-                else
-                {
-                    string keyName = this._configuration?.KeyToString(hotkey) ?? hotkey.ToString();
-                    CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register cycle hotkey {keyName} for group {groupName}"));
-                    newHandler.Dispose();
-                }
             }
+        }
+
+        private bool RegisterApplicationHotkey(HotkeyHandler handler)
+        {
+            if (handler.Register())
+            {
+                this._cycleClientHotkeyHandlers.Add(handler);
+                return true;
+            }
+
+            string keyName = this._configuration?.KeyToString(handler.KeyCode) ?? handler.KeyCode.ToString();
+            CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for {handler.Name}"));
+            handler.Dispose();
+            return false;
         }
 
         // Cycle key: switch right away, unless a mouse click on the current client is still in progress
@@ -333,8 +341,7 @@ namespace EveOPreview.Services
                     e.Handled = true;
                 };
 
-                newHandler.Register();
-                this._cycleClientHotkeyHandlers.Add(newHandler);
+                this.RegisterApplicationHotkey(newHandler);
             }
         }
 
@@ -359,8 +366,7 @@ namespace EveOPreview.Services
 					e.Handled = true;
 				};
 
-				newHandler.Register();
-				this._cycleClientHotkeyHandlers.Add(newHandler);
+				this.RegisterApplicationHotkey(newHandler);
 			}
 		}
 		public void RegisterToggleHideAllPreviewsHotkey(IEnumerable<Keys> keys)
@@ -384,8 +390,7 @@ namespace EveOPreview.Services
 					e.Handled = true;
 				};
 
-				newHandler.Register();
-				this._cycleClientHotkeyHandlers.Add(newHandler);
+				this.RegisterApplicationHotkey(newHandler);
 			}
 		}
 
@@ -414,8 +419,7 @@ namespace EveOPreview.Services
 					e.Handled = true;
 				};
 
-				newHandler.Register();
-				this._cycleClientHotkeyHandlers.Add(newHandler);
+				this.RegisterApplicationHotkey(newHandler);
 			}
 		}
 

@@ -119,7 +119,6 @@ namespace EveOPreview.Services.Implementation
 		{
 		    if ( focus) {
 				User32NativeMethods.SetForegroundWindow(handle);
-				User32NativeMethods.SetFocus(handle);
             }
 			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
 
@@ -476,7 +475,6 @@ namespace EveOPreview.Services.Implementation
 			if (focus)
 			{
 				this.LastForegroundRefused = !User32NativeMethods.SetForegroundWindow(handle);
-				User32NativeMethods.SetFocus(handle);
 			}
 
 			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);

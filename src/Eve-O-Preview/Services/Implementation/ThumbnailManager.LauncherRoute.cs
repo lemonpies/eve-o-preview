@@ -74,16 +74,15 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (!this._configurationStorage.SaveAppSettings())
-			{
-				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
-			}
+			this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
+			this._configurationStorage.AppSettings.Save(synchronous: false);
 		}
 
 		private void StartLaunchRoute()
 		{
 			LauncherIdentityStore store = this._configurationStorage.AppSettings.LauncherIdentity;
 			store.Log = text => this.WriteIdentityLog("learn", text);
+			this._configurationStorage.AppSettings.Log = text => this.WriteIdentityLog("save", text);
 			this._launchRoute = new LaunchLineRoute(this._platform.LauncherLog, this._platform.ProcessStartTimes, store,
 				work => this._platform.Run(work), action => this._platform.Post(action), this.WriteIdentityLog,
 				() => this._configuration.LoginScreenCharacters);
@@ -116,7 +115,7 @@ namespace EveOPreview.Services
 			// The accounts' characters are better known now: the login screens are looked at again
 			this._loginPresetSeen = null;
 			this._configurationStorage.AppSettings.LauncherIdentity.TakeChanged();
-			if (!this._configurationStorage.SaveAppSettings())
+			if (!this._configurationStorage.AppSettings.Save(synchronous: false))
 			{
 				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
 			}
@@ -131,6 +130,7 @@ namespace EveOPreview.Services
 			this._nameLookup?.Stop();
 			this._nameLookup = null;
 			this._launchRoute.Store.Log = null;
+			this._configurationStorage.AppSettings.Log = null;
 			this._launchRoute.Stop();
 			this._launchRoute = null;
 			this.SaveIdentityStore(this._configurationStorage.AppSettings.LauncherIdentity);
@@ -152,6 +152,7 @@ namespace EveOPreview.Services
 
 			if (this._launchRoute == null)
 			{
+				this._configurationStorage.AppSettings.Flush();
 				return;
 			}
 
@@ -160,6 +161,7 @@ namespace EveOPreview.Services
 			this._launchRoute.Stop();
 			this._identitySaveRetryAt = DateTime.MinValue;
 			this.SaveIdentityStore(this._launchRoute.Store);
+			this._configurationStorage.AppSettings.Flush();
 		}
 
 		// A window's name worked out again from what the resolver has now (a launch set or cleared)
@@ -346,7 +348,7 @@ namespace EveOPreview.Services
 			// The first character title of a window is the first it has had: no character before it (the resolver knows: a live
 			// title, a remembered character, the restart record's or a replaced window's all count). A window that had one, and
 			// is logged in as another now, teaches the account only: the launcher's character is not this one
-			bool first = !this._identity.TitleHadCharacter;
+			bool first = !this._identity.TitleHadCharacter(handle.ToInt64());
 			if (!route.TryGetLaunch(handle.ToInt64(), out LauncherLaunch launch))
 			{
 				return;
@@ -384,7 +386,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (store.TakeChanged() && !this._configurationStorage.SaveAppSettings())
+			if (store.TakeChanged() && !this._configurationStorage.AppSettings.Save(synchronous: false))
 			{
 				this._identitySaveRetryAt = this._clock.UtcNow + ThumbnailManager.IDENTITY_SAVE_RETRY;
 			}

@@ -2,6 +2,7 @@
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview
 {
@@ -12,8 +13,7 @@ namespace EveOPreview
 	// So this dumb and non elegant approach is used
 	sealed class ExceptionHandler
 	{
-		private const string EXCEPTION_DUMP_FILE_NAME = "EVE-O-Preview.log";
-		private const string EXCEPTION_MESSAGE = "EVE-O-Preview has encountered a problem and needs to close. Additional information has been saved in the crash log file.";
+		internal const string EXCEPTION_DUMP_FILE_NAME = "EVE-O-Preview.log";
 
 		public void SetupExceptionHandlers()
 		{
@@ -25,23 +25,25 @@ namespace EveOPreview
 			Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 			Application.ThreadException += delegate (Object sender, ThreadExceptionEventArgs e)
 			{
-				this.ExceptionEventHandler(e.Exception);
+				this.HandleException(e.Exception);
 			};
 
 			AppDomain.CurrentDomain.UnhandledException += delegate (Object sender, UnhandledExceptionEventArgs e)
 			{
-				this.ExceptionEventHandler(e.ExceptionObject as Exception);
+				this.HandleException(e.ExceptionObject as Exception);
 			};
 		}
 
-		private void ExceptionEventHandler(Exception exception)
+		internal void HandleException(Exception exception, Action<int> exitAction = null)
 		{
+			string dumpPath = Path.Combine(AppContext.BaseDirectory, ExceptionHandler.EXCEPTION_DUMP_FILE_NAME);
 			try
 			{
-				String exceptionMessage = exception.ToString();
-				File.WriteAllText(ExceptionHandler.EXCEPTION_DUMP_FILE_NAME, exceptionMessage);
+				String exceptionMessage = exception != null ? exception.ToString() : "Unknown exception";
+				File.WriteAllText(dumpPath, exceptionMessage);
 
-				MessageBox.Show(ExceptionHandler.EXCEPTION_MESSAGE, @"EVE-O-Preview", MessageBoxButtons.OK, MessageBoxIcon.Error);
+				string crashDetail = $"crash: {exception?.GetType().Name ?? "Exception"}: {exception?.Message ?? "unknown"}, log: {ExceptionHandler.EXCEPTION_DUMP_FILE_NAME}";
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",crash," + CycleLog.Quote(crashDetail));
 			}
 			catch
 			{
@@ -49,7 +51,15 @@ namespace EveOPreview
 				// Still we actually don't care anymore - anyway the application has been cashed
 			}
 
-			System.Environment.Exit(1);
+			if (exitAction != null)
+			{
+				exitAction(1);
+			}
+			else
+			{
+				Thread.Sleep(50);
+				System.Environment.Exit(1);
+			}
 		}
 	}
-}
+}

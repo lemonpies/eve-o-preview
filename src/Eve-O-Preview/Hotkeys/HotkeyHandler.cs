@@ -40,12 +40,6 @@ namespace EveOPreview.UI.Hotkeys
 			GC.SuppressFinalize(this);
 		}
 
-		~HotkeyHandler()
-		{
-			// Unregister the hotkey if necessary
-			this.Unregister();
-		}
-
 		public bool IsRegistered { get; private set; }
 
 		public Keys KeyCode { get; private set; }
@@ -142,12 +136,29 @@ namespace EveOPreview.UI.Hotkeys
 			// Attempt to register
 			if (this.Register())
 			{
+				bool can = !this._isHeld;
 				// Unregister and say we managed it
 				this.Unregister();
-				return true;
+				return can;
 			}
 
 			return false;
+		}
+
+		// Retries hotkeys that failed Windows registration due to a clash with another application
+		public static void RetryClashed()
+		{
+			foreach (HotkeyHandler handler in HotkeyHandler._registered.ToArray())
+			{
+				if (!handler.IsMouse && handler._isHeld && !handler.IsHeldBack())
+				{
+					if (handler.RegisterWithWindows())
+					{
+						handler._isHeld = false;
+						handler._clashLogged = false;
+					}
+				}
+			}
 		}
 
 		public bool Register()
@@ -195,17 +206,13 @@ namespace EveOPreview.UI.Hotkeys
 			}
 
 			// While hotkeys are held back, it's registered with Windows once they are let go. Its key is tried now: one that
-			// another application holds fails here as it does when nothing is held back. While held back it is logged and
-			// stays registered, held, because the other application may let go before the hotkeys come on (ApplyHold
-			// tries again at every change); callers that don't check the result need nothing more
+			// another application holds fails here as it does when nothing is held back. It is logged and stays registered,
+			// held, because the other application may let go (ApplyHold tries again at every hold change, and a slow timer
+			// retries it); callers that don't check the result need nothing more
 			this._isHeld = this.IsHeldBack();
 			if (!this.RegisterWithWindows())
 			{
-				if (!this._isHeld)
-				{
-					return false;
-				}
-
+				this._isHeld = true;
 				this.LogClash();
 			}
 			else if (this._isHeld)
