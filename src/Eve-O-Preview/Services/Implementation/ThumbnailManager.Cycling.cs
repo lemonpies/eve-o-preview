@@ -32,6 +32,10 @@ namespace EveOPreview.Services
 	// The cycle keys, mouse-release wait, hotkey registrations and cycling predictions
 	sealed partial class ThumbnailManager
 	{
+		private long _waitQueuedMs;
+		private string _waitTarget = "";
+		private string _lastCycleTarget = "";
+
 		// The title of the client the key went on from (after FollowForegroundAtKey)
 		public string CycleNextClient(bool isForwards, Dictionary<string, int> cycleOrder)
 		{
@@ -44,6 +48,7 @@ namespace EveOPreview.Services
 			string from = this._activeClient.Title;
 
 			var next = this.FindNextClient(cycleOrder, isForwards, this._activeClient);
+			this._lastCycleTarget = next?.Client.Value.Title ?? "";
 			if ((next == null) || (next.Value.Client.Key == this._activeClient.Handle))
 			{
 				this.WriteNoCycleTargetNote(cycleOrder, isForwards);
@@ -226,6 +231,7 @@ namespace EveOPreview.Services
         {
             // Read before the first await: a mouse hotkey's press is acted on in this call, and the switch comes later
             bool byMouse = HotkeyHandler.PressedByMouse;
+            long queuedMs = HotkeyHandler.LastQueuedMs;
 
             // A new key: the prewarm after the last hit waits for this key's switch, which arms it again if it is a hit
             this.CancelPrewarmAfterHit();
@@ -235,10 +241,12 @@ namespace EveOPreview.Services
                 var pressNoWait = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
                 this._windowManager.LastForegroundRefused = false;
                 this._lastStackMove = "";
+                long switchStart = this._clock.Milliseconds;
                 string fromNoWait = this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
+                long switchMs = Math.Max(0, this._clock.Milliseconds - switchStart);
                 bool refusedNoWait = this._windowManager.LastForegroundRefused;
                 string foregroundNoWait = (this._foregroundRefusal.Length > 0) ? this._foregroundRefusal : (refusedNoWait ? ThumbnailManager.REFUSED : "0");
-                ThumbnailManager.WriteCycleLog(pressNoWait, pressNoWait.KeyTime, "", 1, fromNoWait, this._activeClient.Title, foregroundNoWait, this._lastStackMove, "switched");
+                ThumbnailManager.WriteCycleLog(pressNoWait, pressNoWait.KeyTime, "", 1, fromNoWait, this._activeClient.Title, foregroundNoWait, this._lastStackMove, "switched", queuedMs, switchMs, this._lastCycleTarget);
                 return;
             }
 
@@ -246,7 +254,8 @@ namespace EveOPreview.Services
             if (this._isWaitingForMouseRelease)
             {
                 this._waitPresses++;
-                ThumbnailManager.WriteCycleLog(press, null, "", this._waitPresses, this._activeClient.Title, "", "", "", "dropped");
+                string droppedTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
+                ThumbnailManager.WriteCycleLog(press, null, "", this._waitPresses, this._activeClient.Title, "", "", "", "dropped", queuedMs, null, droppedTarget);
                 return;
             }
 
@@ -254,6 +263,8 @@ namespace EveOPreview.Services
             this._waitPress = press;
             this._waitPresses = 1;
             this._waitCancelled = false;
+            this._waitQueuedMs = queuedMs;
+            this._waitTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
             try
             {
                 bool timedOut = await this._mouseReleaseGate.WaitUntilSafeAsync(this._configuration.CycleMouseReleaseSettleMs, this._configuration.CycleMouseReleaseMaxWaitMs);
@@ -266,7 +277,9 @@ namespace EveOPreview.Services
 
                 this._windowManager.LastForegroundRefused = false;
                 this._lastStackMove = "";
+                long switchStart = this._clock.Milliseconds;
                 string from = this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
+                long switchMs = Math.Max(0, this._clock.Milliseconds - switchStart);
 
                 // Logged only: Windows could refuse a late SetForegroundWindow (foreground lock); not seen in 2,779 switches
                 // with keys, and a mouse hotkey's press gets no foreground right (see SwitchActiveClient)
@@ -274,7 +287,7 @@ namespace EveOPreview.Services
                 string foreground = (this._foregroundRefusal.Length > 0) ? this._foregroundRefusal : (refused ? ThumbnailManager.REFUSED : "0");
 
                 ThumbnailManager.WriteCycleLog(press, switchTime, timedOut ? "1" : "0", this._waitPresses,
-                    from, this._activeClient.Title, foreground, this._lastStackMove, "switched");
+                    from, this._activeClient.Title, foreground, this._lastStackMove, "switched", this._waitQueuedMs, switchMs, this._lastCycleTarget);
             }
             catch (Exception ex)
             {
@@ -310,20 +323,24 @@ namespace EveOPreview.Services
             }
 
             this._waitCancelled = true;
-            ThumbnailManager.WriteCycleLog(this._waitPress, this._clock.Now, "", this._waitPresses, this._activeClient.Title, pickedClient, "", "", "cancelled");
+            ThumbnailManager.WriteCycleLog(this._waitPress, this._clock.Now, "", this._waitPresses, this._activeClient.Title, pickedClient, "", "", "cancelled", this._waitQueuedMs, null, this._waitTarget);
         }
 
         // One line per cycle press. outcome: switched; dropped (a press was already waiting); cancelled (switch_time is
         // when a client was picked by hotkey or thumbnail, to is that client). Also one line per client picked by its own
         // hotkey or thumbnail: outcome picked (see ThumbnailActivated)
         private static void WriteCycleLog((DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) press, DateTime? switchTime, string timedOut,
-            int presses, string from, string to, string refused, string stack, string outcome)
+            int presses, string from, string to, string refused, string stack, string outcome,
+            long? queuedMs = null, long? switchMs = null, string target = null)
         {
             CycleLog.Write(string.Join(",",
                 press.KeyTime.ToString("HH:mm:ss.fff"), switchTime?.ToString("HH:mm:ss.fff") ?? "",
                 press.DownAtKey ? "1" : "0", Math.Min(press.SinceReleaseAtKey, 99_999).ToString(),
                 switchTime.HasValue ? ((int)(switchTime.Value - press.KeyTime).TotalMilliseconds).ToString() : "", timedOut, presses.ToString(),
-                CycleLog.Quote(from), CycleLog.Quote(to), refused, stack, outcome));
+                CycleLog.Quote(from), CycleLog.Quote(to), refused, stack, outcome,
+                queuedMs.HasValue ? queuedMs.Value.ToString() : "",
+                switchMs.HasValue ? switchMs.Value.ToString() : "",
+                CycleLog.Quote(target ?? (outcome == "picked" ? to : ""))));
         }
 
         public void RegisterMinimizeAllClientsHotkey(IEnumerable<Keys> keys)

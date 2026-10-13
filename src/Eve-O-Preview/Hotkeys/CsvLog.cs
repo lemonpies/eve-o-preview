@@ -166,8 +166,9 @@ namespace EveOPreview.UI.Hotkeys
 	// One CSV line per cycle-key press.
 	static class CycleLog
 	{
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-cycle.csv",
-			"key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,presses,from,to,foreground_refused,stack,outcome", "CycleLog");
+		public const string Header = "key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,presses,from,to,foreground_refused,stack,outcome,queued_ms,switch_ms,target";
+
+		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-cycle.csv", Header, "CycleLog");
 
 		public static void Write(string line)
 		{

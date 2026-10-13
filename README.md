@@ -540,7 +540,7 @@ Release builds are published from git tags (such as `8.0.2.77-heavy`) using `dot
 
 EVE-O Preview writes six CSV diagnostic logs in its folder (next to the executable):
 
-* **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated when **CycleWaitForMouseRelease** is enabled), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys.
+* **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated when **CycleWaitForMouseRelease** is enabled), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys. Rows record key and switch timestamps, mouse-release wait times, from/to client titles, foreground refusal status, stack movement, switch outcome, and columns at the end for `queued_ms` (press queuing delay before EVE-O handling), `switch_ms` (switch execution duration), and `target` (the intended target client, also when refused or dropped).
 * **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
 * **EVE-O-Preview-priority.csv**: Records process CPU and GPU priority boosts and resets (**PriorityBoostEnabled**).
 * **EVE-O-Preview-animation.csv**: Records per-window DWM animation disables and restores (**WindowsAnimationStyle**).

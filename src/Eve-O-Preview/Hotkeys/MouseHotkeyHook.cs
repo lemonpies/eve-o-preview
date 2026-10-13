@@ -383,9 +383,10 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
+			long postedAt = Environment.TickCount64;
 			try
 			{
-				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(handler.OnMouseButtonPressed));
+				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(() => handler.OnMouseButtonPressed(postedAt)));
 			}
 			catch (Exception)
 			{
