@@ -677,7 +677,10 @@ namespace EveOPreview.Services
                     return target;
                 }
 
-                clients.RemoveAll(c => c.Handle == target.Value.Client.Key);
+                if (clients.RemoveAll(c => c.Handle == target.Value.Client.Key) == 0)
+                {
+                    return null;
+                }
             }
         }
 
