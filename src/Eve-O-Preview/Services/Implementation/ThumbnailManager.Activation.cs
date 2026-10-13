@@ -391,7 +391,6 @@ namespace EveOPreview.Services
                 {
                     this._windowManager.RaiseNoActivate(this._activeClient.Handle);
                 }
-                this._refusedTarget = this._refusedFront = IntPtr.Zero;
 #endif
                 this._uncoveredMoved = false;
                 this.InvalidatePredictionsCache();
