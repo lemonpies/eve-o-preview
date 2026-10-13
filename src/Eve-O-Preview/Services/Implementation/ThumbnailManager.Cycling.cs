@@ -657,14 +657,28 @@ namespace EveOPreview.Services
             // login screen now (see CycleIdentity); off, they go by title as before
             bool byIdentity = this._keepCharacters;
             List<CycleClient<KeyValuePair<IntPtr, IThumbnailView>>> clients = this._thumbnailViews
-                .Where(x => this._windowManager.GetWindowPlacement(x.Key, out _, out _))
                 .Select(x => new CycleClient<KeyValuePair<IntPtr, IThumbnailView>>(x.Key, x.Value.Title, x.Value.IsExcludedFromCycleGroup, x,
                     byIdentity && this.IsNamelessClient(x.Value), byIdentity ? this._identity.SeenOf(x.Key.ToInt64()) : 0))
                 .ToList();
             bool keepPlace = this._cycleGroupsByOrder.TryGetValue(cycleOrder, out CycleGroupConfiguration group) && group.KeepPlace;
             (IntPtr Handle, string Title)? remembered = this._cycleGroupPlaces.TryGetValue(cycleOrder, out var place) ? place : ((IntPtr Handle, string Title)?)null;
-            return CycleKeyTarget.Find(cycleOrder, isForwards, active, clients, this.IsSharedEntry, keepPlace, remembered,
-                byIdentity ? new CycleIdentity(this.ReferenceOrders()) : null);
+            CycleIdentity identity = byIdentity ? new CycleIdentity(this.ReferenceOrders()) : null;
+
+            while (true)
+            {
+                var target = CycleKeyTarget.Find(cycleOrder, isForwards, active, clients, this.IsSharedEntry, keepPlace, remembered, identity);
+                if (target == null)
+                {
+                    return null;
+                }
+
+                if (this._windowManager.GetWindowPlacement(target.Value.Client.Key, out _, out _))
+                {
+                    return target;
+                }
+
+                clients.RemoveAll(c => c.Handle == target.Value.Client.Key);
+            }
         }
 
         // The cycle groups' client orders for the login order: the group whose keys were used last first, then the groups
