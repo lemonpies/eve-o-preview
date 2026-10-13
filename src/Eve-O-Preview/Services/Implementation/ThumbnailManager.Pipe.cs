@@ -67,42 +67,62 @@ namespace EveOPreview.Services
 				: (view.WindowTitle ?? "").Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}
 
+		private readonly HashSet<string> _unknownPipeClients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
 		public void ProcessPipeMessage(string type, JsonElement payload)
-        {
-            IThumbnailView view;
+		{
+			string clientName = null;
 			switch (type)
-				{
+			{
 				case PipeAlertClient.MessageType:
 					PipeAlertClient payloadAlertClient = JsonSerializer.Deserialize<PipeAlertClient>(payload);
-                    view = GetClientByClientName(payloadAlertClient.Client);
-					if (view is System.Windows.Forms.Control controlAlert)
+					clientName = payloadAlertClient?.Client;
+					if (string.IsNullOrEmpty(clientName))
 					{
-						controlAlert.BeginInvoke(() =>
-						{
-							view?.PipeAlertClient(payloadAlertClient);
-						});
+						return;
+					}
+					IThumbnailView viewAlert = this.GetClientByClientName(clientName);
+					if (viewAlert != null)
+					{
+						viewAlert.PipeAlertClient(payloadAlertClient);
+					}
+					else if (this._unknownPipeClients.Add(clientName))
+					{
+						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
 					}
 					break;
 				case PipeSystemUpdate.MessageType:
 					PipeSystemUpdate payloadSystemUpdate = JsonSerializer.Deserialize<PipeSystemUpdate>(payload);
-					view = GetClientByClientName(payloadSystemUpdate.Client);
-					if (view is System.Windows.Forms.Control controlSystemUpdate)
+					clientName = payloadSystemUpdate?.Client;
+					if (string.IsNullOrEmpty(clientName))
 					{
-						controlSystemUpdate.BeginInvoke(() =>
-						{
-							view?.PipeSystemUpdate(payloadSystemUpdate.SystemName);
-						});
+						return;
+					}
+					IThumbnailView viewSystem = this.GetClientByClientName(clientName);
+					if (viewSystem != null)
+					{
+						viewSystem.PipeSystemUpdate(payloadSystemUpdate.SystemName);
+					}
+					else if (this._unknownPipeClients.Add(clientName))
+					{
+						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
 					}
 					break;
 				case PipeAgression.MessageType:
 					PipeAgression payloadAgression = JsonSerializer.Deserialize<PipeAgression>(payload);
-					view = GetClientByClientName(payloadAgression.Client);
-					if (view is System.Windows.Forms.Control controlAgression)
+					clientName = payloadAgression?.Client;
+					if (string.IsNullOrEmpty(clientName))
 					{
-						controlAgression.BeginInvoke(() =>
-						{
-							view?.PipeAgression(payloadAgression.Agression);
-						});
+						return;
+					}
+					IThumbnailView viewAgression = this.GetClientByClientName(clientName);
+					if (viewAgression != null)
+					{
+						viewAgression.PipeAgression(payloadAgression.Agression);
+					}
+					else if (this._unknownPipeClients.Add(clientName))
+					{
+						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
 					}
 					break;
 			}
