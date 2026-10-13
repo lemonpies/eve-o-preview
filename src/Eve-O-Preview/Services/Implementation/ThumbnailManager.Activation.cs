@@ -36,7 +36,7 @@ namespace EveOPreview.Services
 		{
 			System.Diagnostics.Debug.WriteLine($"SetActive {newClient.Value.Title}");
 
-			this.GetActiveClient()?.ClearBorder();
+			IThumbnailView oldClient = this.GetActiveClient();
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
 			this.NotePrewarmActivation(newClient.Key, this._clock.UtcNow);
@@ -72,13 +72,17 @@ namespace EveOPreview.Services
 
             if (!this._windowManager.LastForegroundRefused)
             {
+                if ((oldClient != null) && (oldClient.Id != newClient.Key))
+                {
+                    oldClient.ClearBorder();
+                }
                 newClient.Value.SetHighlight();
-                newClient.Value.Refresh(true);
+                newClient.Value.Refresh(false);
             }
             else
             {
                 this.GetActiveClient()?.SetHighlight();
-                this.GetActiveClient()?.Refresh(true);
+                this.GetActiveClient()?.Refresh(false);
             }
         }
 
@@ -781,7 +785,6 @@ namespace EveOPreview.Services
                             this._layoutShowTarget = IntPtr.Zero;
                         }
                     }
-                    this.RefreshThumbnails();
                 }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 

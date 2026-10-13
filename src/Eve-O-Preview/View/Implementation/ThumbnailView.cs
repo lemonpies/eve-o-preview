@@ -512,13 +512,14 @@ namespace EveOPreview.View
 				this._overlay.SetBorder(false, color, width, ds);
 			}
 
+			this._overlay.Invalidate();
 			this._isSizeChanged = true;
 		}
 
 		public void ClearBorder()
 		{
 			this.SetHighlight(false, 0, OutlineStyle.Solid);
-			this.Refresh(true);
+			this.Refresh(false);
 		}
 
 		public void ZoomIn(ViewZoomAnchor anchor, int zoomFactor)
@@ -687,7 +688,7 @@ namespace EveOPreview.View
 			this._overlay.Location = overlayLocation;
 			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh
 			this._overlayPaintedVersion = this._overlay.PaintVersion;
-			this._overlay.Refresh();
+			this._overlay.Invalidate();
 		}
 
 		private void SuppressResizeEvent()
@@ -931,7 +932,7 @@ namespace EveOPreview.View
 					var oldWindow = this._thumbnailManager.GetActiveClient();
 					this.ThumbnailActivated?.Invoke(this.Id, "thumbnail");
 					this.SetHighlight();
-					this.Refresh(true);
+					this.Refresh(false);
 
 					// Not the preview that was clicked: it is the client in front already, and its highlight stays
 					if ((oldWindow != null) && (oldWindow.Id != this.Id))
