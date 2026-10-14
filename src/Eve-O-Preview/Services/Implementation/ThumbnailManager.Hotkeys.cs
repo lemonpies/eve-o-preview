@@ -159,6 +159,8 @@ namespace EveOPreview.Services
 		// Re-applies all hotkeys from the current (possibly reloaded) configuration.
 		public void RefreshHotkeys()
 		{
+			this.ConfigureHotkeyHold();
+
 			// Collect wanted application hotkeys (first occurrence of each key wins)
 			Dictionary<Keys, ApplicationHotkeySpec> wantedApp = new Dictionary<Keys, ApplicationHotkeySpec>();
 			foreach (ApplicationHotkeySpec spec in this.GetConfiguredApplicationHotkeys())
@@ -356,7 +358,6 @@ namespace EveOPreview.Services
 				}
 			}
 
-			this.ConfigureHotkeyHold();
 			this._configuredHotkeysRegistered = true;
 			this.InvalidatePredictionsCache();
 		}

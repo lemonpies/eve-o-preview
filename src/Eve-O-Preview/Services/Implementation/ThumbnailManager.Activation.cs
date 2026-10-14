@@ -440,7 +440,8 @@ namespace EveOPreview.Services
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
-                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero))
+                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero)
+                    || (this._prewarmSteal.AwaitsOwnRestore(this._activeClient.Handle) && this._windowManager.IsWindowMinimized(this._activeClient.Handle)))
                 {
                     // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
                     // since), or a refused switch's restore is still in flight (the client left keeps foreground until

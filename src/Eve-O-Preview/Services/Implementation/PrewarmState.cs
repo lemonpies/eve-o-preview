@@ -592,7 +592,7 @@ namespace EveOPreview.Services
 	// An up client shows no restore to wait for, so it is armed only while its activation is younger than
 	// LATE_ACTIVATION_MS, still up and not the foreground (that activation not carried out yet) at the next activation
 	// EVE-O starts; then as above.
-	sealed class PrewarmStealGuard
+	sealed partial class PrewarmStealGuard
 	{
 		public const int WINDOW_MS = 1000;
 		public const int TIMEOUT_MS = PrewarmTransitionHold.TIMEOUT_MS;
