@@ -35,6 +35,7 @@ namespace EveOPreview.Services
 		private long _waitQueuedMs;
 		private string _waitTarget = "";
 		private string _lastCycleTarget = "";
+		private bool _configuredHotkeysRegistered;
 
 		// The title of the client the key went on from (after FollowForegroundAtKey)
 		public string CycleNextClient(bool isForwards, Dictionary<string, int> cycleOrder)
@@ -503,6 +504,7 @@ namespace EveOPreview.Services
 			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
 			RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+			this._configuredHotkeysRegistered = true;
 
 			// Re-apply per-client hotkeys to existing thumbnails (all let go above); a name several windows share on one of
 			// them (see RegisterClientHotkey)
@@ -519,6 +521,19 @@ namespace EveOPreview.Services
             this._stackTimer.Start();
             this._hotkeyHold.Start();
             this.WriteExclusionStart();
+
+            if (!this._configuredHotkeysRegistered)
+            {
+                this.ConfigureHotkeyHold();
+
+                RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+                RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+                RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
+                this.RegisterToggleHotkeysHotkey();
+
+                this.RegisterConfiguredCycleHotkeys();
+                this._configuredHotkeysRegistered = true;
+            }
 
             this.RefreshThumbnails();
         }

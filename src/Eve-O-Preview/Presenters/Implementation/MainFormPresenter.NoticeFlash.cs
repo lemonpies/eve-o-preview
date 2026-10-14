@@ -1,4 +1,5 @@
 using System;
+using EveOPreview.Mediator.Messages;
 
 namespace EveOPreview.Presenters
 {
@@ -32,8 +33,7 @@ namespace EveOPreview.Presenters
 		{
 			try
 			{
-				Services.IThumbnailManager manager = this._thumbnailManager ?? this.Controller?.Create<Services.IThumbnailManager>();
-				manager?.GetActiveClient()?.FlashBorder();
+				_ = this._mediator.Send(new FlashActiveClient());
 			}
 			catch
 			{
