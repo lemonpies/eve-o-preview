@@ -54,7 +54,7 @@ namespace EveOPreview.View
 		void PipeSystemUpdate(string systemName);
 		void PipeAlertClient(PipeAlertClient alertClient);
 
-		void RegisterHotkey(Keys hotkey);
+		bool RegisterHotkey(Keys hotkey);
 		void UnregisterHotkey();
 
 		void Refresh(bool forceRefresh);

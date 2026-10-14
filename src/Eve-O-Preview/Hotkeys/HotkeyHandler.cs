@@ -79,6 +79,12 @@ namespace EveOPreview.UI.Hotkeys
 
 		public event HandledEventHandler Pressed;
 
+		// Replaces every subscriber; only for handlers with one owner
+		public void Rebind(HandledEventHandler handler)
+		{
+			this.Pressed = handler;
+		}
+
 		// Called when a hotkey is pressed, before its action: brings the hold up to date (see HotkeyHold)
 		public static Action BeforePressed { get; set; }
 
