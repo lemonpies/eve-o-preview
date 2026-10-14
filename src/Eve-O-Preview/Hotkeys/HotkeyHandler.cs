@@ -79,6 +79,11 @@ namespace EveOPreview.UI.Hotkeys
 
 		public event HandledEventHandler Pressed;
 
+		public void Rebind(HandledEventHandler handler)
+		{
+			this.Pressed = handler;
+		}
+
 		// Called when a hotkey is pressed, before its action: brings the hold up to date (see HotkeyHold)
 		public static Action BeforePressed { get; set; }
 
