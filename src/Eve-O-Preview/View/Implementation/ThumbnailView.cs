@@ -73,7 +73,6 @@ namespace EveOPreview.View
 
 		private Lazy<Color> _preventPreviewColor;
 		private Lazy<bool> _preventPreviews;
-		private Lazy<string> _coreAffinity;
 		private IThumbnailManager _thumbnailManager;
 
 		private string _windowTitle;

@@ -114,10 +114,12 @@ namespace EveOPreview.Services
         // A switch that went on after a refusal (GoOnAfterRefusal): the client in front then (it keeps the foreground until the
         // restore posted for the client switched to is carried out), the client switched to, and when. Until that client is seen
         // in front, or REFUSED_FOLLOW_MS pass, the foreground on the client left isn't a switch the user made
+#if !LINUX
         private IntPtr _refusedFront;
         private IntPtr _refusedTarget;
         private DateTime _refusedAt;
         private bool _uncoveredMoved;
+#endif
         private const int REFUSED_FOLLOW_MS = 500;
         // The clients that didn't carry out a minimize EVE-O waited for (in a refused mouse hotkey's switch, or one noted as a
         // late minimize that a switch has found), and when: a refused mouse hotkey's switch doesn't try a minimize on them for
@@ -146,7 +148,9 @@ namespace EveOPreview.Services
         internal void InvalidatePredictionsCache()
         {
             this._predictionsCache.Clear();
+#if !LINUX
             this._stackSettled = null;
+#endif
         }
         // Each cycle group by its client order, which is how its keys know it; and for the groups with KeepPlace on, the
         // member that was last in front of each (runtime only, see FindNextClient and NoteCycleGroupPlaces)
@@ -163,8 +167,10 @@ namespace EveOPreview.Services
         private readonly List<IntPtr> _stackPendingSinks = new List<IntPtr>();
         private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
         private string _lastStackMove = "";
+#if !LINUX
         // The predictions and the z-order look of the last KeepStackOrder tick that had nothing to move (see there)
         private (object Predictions, StackSnapshot Snapshot)? _stackSettled;
+#endif
         // The previewed windows that are not EVE clients (another program's window in ExecutablesToPreview, such as a
         // browser), by their process name when found. The stack order moves nothing around them (see KeepStackOrder), and
         // EVE-O leaves the windows themselves as they are: no caption bar style, core affinity or window position (see
