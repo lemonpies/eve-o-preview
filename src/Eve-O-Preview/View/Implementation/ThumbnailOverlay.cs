@@ -279,17 +279,6 @@ namespace EveOPreview.View
 		}
 		public void EnableFakePreview(bool enable, bool resizeForHighlight, int highlightSize, Color bgColor)
 		{
-			bool IsLocationUpdateRequired(System.Drawing.Point currentLocation, int left, int top)
-			{
-				return (currentLocation.X != left) || (currentLocation.Y != top);
-			}
-
-			bool IsSizeUpdateRequired(System.Drawing.Size currentSize, int width, int height)
-			{
-				return (currentSize.Width != width) || (currentSize.Height != height);
-			}
-
-
 			if (!enable)
 			{
 				if (_showFakeBackground)

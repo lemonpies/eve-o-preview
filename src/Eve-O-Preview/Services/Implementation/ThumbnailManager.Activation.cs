@@ -286,7 +286,9 @@ namespace EveOPreview.Services
 			if ((this._activeClient.Handle == foregroundClientHandle)
 				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
+#if !LINUX
 				this._uncoveredMoved = false;
+#endif
 				return;
 			}
 			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
@@ -323,11 +325,15 @@ namespace EveOPreview.Services
                     this._windowManager.RaiseNoActivate(this._activeClient.Handle);
                 }
 #endif
+#if !LINUX
                 this._uncoveredMoved = false;
+#endif
                 this.InvalidatePredictionsCache();
                 return;
             }
+#if !LINUX
             this._uncoveredMoved = false;
+#endif
 
             this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
@@ -352,8 +358,13 @@ namespace EveOPreview.Services
                 // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
                 //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
+#if !LINUX
                 if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero)
                     || (this._prewarmSteal.AwaitsOwnRestore(this._activeClient.Handle) && this._windowManager.IsWindowMinimized(this._activeClient.Handle)))
+#else
+                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle)
+                    || (this._prewarmSteal.AwaitsOwnRestore(this._activeClient.Handle) && this._windowManager.IsWindowMinimized(this._activeClient.Handle)))
+#endif
                 {
                     // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
                     // since), or a refused switch's restore is still in flight (the client left keeps foreground until

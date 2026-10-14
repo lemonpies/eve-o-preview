@@ -19,7 +19,7 @@ public sealed class PipeServer : IDisposable
 	private const int RetryDelayMs = 1000;
 
 	private readonly CancellationTokenSource _cts = new();
-	private Task? _serverTask;
+	private Task _serverTask;
 
 	public PipeServer() : this(DefaultPipeName)
 	{
@@ -38,7 +38,7 @@ public sealed class PipeServer : IDisposable
 	// Creates the next listening pipe instance; the tests replace it to make one fail
 	internal Func<NamedPipeServerStream> CreatePipe { get; set; }
 
-	public event EventHandler<PipeEnvelope>? MessageReceived;
+	public event EventHandler<PipeEnvelope> MessageReceived;
 
 	public void Start()
 	{
