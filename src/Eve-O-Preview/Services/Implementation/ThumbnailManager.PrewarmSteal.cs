@@ -63,7 +63,13 @@ namespace EveOPreview.Services
 				return true;
 			}
 
-			if (judgement.Kind == PrewarmStealGuard.Kind.Restore)
+			bool canReminimizeStolen = !this._configuration.IsPriorityClient(view.Title) && !this.IsOtherProgramWindow(view);
+			bool shouldReminimizeStolen = canReminimizeStolen
+				&& ((judgement.Kind == PrewarmStealGuard.Kind.Restore)
+					|| ((judgement.Kind == PrewarmStealGuard.Kind.Superseded) && !judgement.WasUp)
+					|| this._configuration.MinimizeInactiveClients);
+
+			if (shouldReminimizeStolen)
 			{
 				this.DeclinePrewarm(stolen);
 				bool minimized = this.MinimizeWaiting(stolen, false, "refused");
@@ -76,7 +82,13 @@ namespace EveOPreview.Services
 				return true;
 			}
 
-			this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
+			if (this.FallbackRefusedFront(front, frontView.Title))
+			{
+				this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 fallback=1 front=" + frontView.Title);
+				return true;
+			}
+
+			this.WritePrewarmLog(view.Title, "stolen", "not handed back, fallback failed", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
 			this.AcceptPrewarmSteal(stolen, view.Title);
 			return true;
 		}
