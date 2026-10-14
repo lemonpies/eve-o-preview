@@ -26,7 +26,7 @@ namespace EveOPreview.Configuration.Implementation
 		// Sets the profile's key, or clears it (null or blank). True when the mapping changed
 		public bool Set(string profileName, string hotkey)
 		{
-			if (string.IsNullOrWhiteSpace(profileName))
+			if (string.IsNullOrWhiteSpace(profileName) || !ProfileNames.IsValid(profileName))
 			{
 				return false;
 			}
@@ -89,7 +89,10 @@ namespace EveOPreview.Configuration.Implementation
 				Dictionary<string, string> read = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
 				foreach (KeyValuePair<string, string> entry in read ?? new Dictionary<string, string>())
 				{
-					this.Set(entry.Key, entry.Value);
+					if (ProfileNames.IsValid(entry.Key))
+					{
+						this.Set(entry.Key, entry.Value);
+					}
 				}
 
 				return true;

@@ -85,7 +85,7 @@ namespace EveOPreview.Configuration.Implementation
             this.MigrateToProfiles(profilesDir);
 
             string active = this.ReadActiveProfilePointer();
-            if (string.IsNullOrEmpty(active) || !File.Exists(this.GetProfilePath(active)))
+            if (string.IsNullOrEmpty(active) || !IsValidProfileName(active) || !File.Exists(this.GetProfilePath(active)))
             {
                 active = this.GetProfileNames().FirstOrDefault() ?? DEFAULT_PROFILE_NAME;
             }
@@ -460,7 +460,24 @@ namespace EveOPreview.Configuration.Implementation
 
         private string GetProfilePath(string name)
         {
-            return Path.Combine(this.GetProfilesDirectory(), name + PROFILE_FILE_EXTENSION);
+            if (!IsValidProfileName(name))
+            {
+                throw new ArgumentException("Invalid profile name", nameof(name));
+            }
+
+            string profilesDir = Path.GetFullPath(this.GetProfilesDirectory());
+            string combined = Path.GetFullPath(Path.Combine(profilesDir, name + PROFILE_FILE_EXTENSION));
+
+            string prefix = profilesDir.EndsWith(Path.DirectorySeparatorChar.ToString())
+                ? profilesDir
+                : profilesDir + Path.DirectorySeparatorChar;
+
+            if (!combined.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("Profile path escapes profiles directory", nameof(name));
+            }
+
+            return combined;
         }
 
         private string GetProfileHotkeysPath()
@@ -488,9 +505,15 @@ namespace EveOPreview.Configuration.Implementation
             string path = this.GetActiveProfilePointerPath();
             try
             {
-                return File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                string name = File.ReadAllText(path).Trim();
+                return IsValidProfileName(name) ? name : null;
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 return null;
             }
@@ -541,11 +564,7 @@ namespace EveOPreview.Configuration.Implementation
         }
         #endregion
 
-        private static bool IsValidProfileName(string name)
-        {
-            return !string.IsNullOrWhiteSpace(name)
-                && (name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0);
-        }
+        internal static bool IsValidProfileName(string name) => ProfileNames.IsValid(name);
 
         private static string ComputeHash(string text)
         {

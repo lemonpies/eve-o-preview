@@ -18,6 +18,61 @@ namespace EveOPreview.Configuration.Implementation
             this.MigrateCycleGroupsIfNeeded();
             this.ReplaceNullCollections();
             this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
+
+            this.CycleGroups?.RemoveAll(g => g == null);
+            if (this.CycleGroups != null)
+            {
+                foreach (CycleGroupConfiguration group in this.CycleGroups)
+                {
+                    group.ForwardHotkeys?.RemoveAll(h => h == null);
+                    group.BackwardHotkeys?.RemoveAll(h => h == null);
+                }
+            }
+
+            PropertyInfo otherProgramsProp = typeof(ThumbnailConfiguration).GetProperty("OtherPrograms");
+            if (otherProgramsProp != null && otherProgramsProp.GetValue(this) is System.Collections.IList otherProgramsList)
+            {
+                for (int i = otherProgramsList.Count - 1; i >= 0; i--)
+                {
+                    if (otherProgramsList[i] == null)
+                    {
+                        otherProgramsList.RemoveAt(i);
+                    }
+                    else
+                    {
+                        PropertyInfo entriesProp = otherProgramsList[i].GetType().GetProperty("Entries");
+                        if (entriesProp?.GetValue(otherProgramsList[i]) is System.Collections.IList entries)
+                        {
+                            for (int j = entries.Count - 1; j >= 0; j--)
+                            {
+                                if (entries[j] == null)
+                                {
+                                    entries.RemoveAt(j);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach (PropertyInfo property in typeof(ThumbnailConfiguration).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            {
+                if (property.PropertyType == typeof(List<string>))
+                {
+                    var list = (List<string>)property.GetValue(this);
+                    list?.RemoveAll(item => item == null);
+                }
+            }
+
+            if (this.OverlayLabelFont == null)
+            {
+                this.OverlayLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+            }
+            if (this.SystemNameLabelFont == null)
+            {
+                this.SystemNameLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+            }
+
 #if LINUX
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 10, 1000);
 #else
@@ -28,8 +83,40 @@ namespace EveOPreview.Configuration.Implementation
             this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
             this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
             this.UnminimizeNextInCycleSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleSettleMs, 0, 2000);
+
+            const int MinThumbnailDimension = 1;
+            const int MaxThumbnailDimension = 999999;
+
+            int minWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
+            int minHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
+            int maxWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
+            int maxHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
+
+            if (minWidth > maxWidth)
+            {
+                maxWidth = minWidth;
+            }
+            if (minHeight > maxHeight)
+            {
+                maxHeight = minHeight;
+            }
+
+            this.ThumbnailMinimumSize = new Size(minWidth, minHeight);
+            this.ThumbnailMaximumSize = new Size(maxWidth, maxHeight);
+
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
+
+            if (this.PerClientThumbnailSize != null)
+            {
+                foreach (string key in this.PerClientThumbnailSize.Keys.ToList())
+                {
+                    Size size = this.PerClientThumbnailSize[key];
+                    this.PerClientThumbnailSize[key] = new Size(
+                        ThumbnailConfiguration.ApplyRestrictions(size.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
+                        ThumbnailConfiguration.ApplyRestrictions(size.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
+                }
+            }
             this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
             this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, 2, 10);
 			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, 0, 10);
