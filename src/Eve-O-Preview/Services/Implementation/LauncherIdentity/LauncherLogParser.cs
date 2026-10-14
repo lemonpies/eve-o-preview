@@ -181,6 +181,14 @@ namespace EveOPreview.Services.Implementation
 			}
 			else if ((this._kind == LauncherLogLayout.EventKind.EsiFetching) || (this._kind == LauncherLogLayout.EventKind.EsiFetched))
 			{
+				if (rest.Length > LauncherLogParser.MaxGoneEventLength)
+				{
+					result.Skip((this._kind == LauncherLogLayout.EventKind.EsiFetching) ? LauncherLogSkip.EsiNotClosed : LauncherLogSkip.EsiUnreadable);
+					this._done = true;
+					this._esiText.Clear();
+					return;
+				}
+
 				this._esiText.Append(rest);
 				this.TryFinishEsi(result);
 			}

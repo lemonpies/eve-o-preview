@@ -12,14 +12,23 @@ namespace EveOPreview.Services.Implementation
 	// Content-Type application/json, a User-Agent that names EVE-O Preview heavy and its version, a 10 s timeout. It sends
 	// nothing else: no account id, no token, no name, no log text, no cookie. Async on the thread pool (HttpClient), the answer
 	// handed to the caller's callback; every failure ends in a result with Status 0 and the kind of exception, never the text.
-	// Not linked into the unit tests (they use a fake and never the network).
+	// Linked into LauncherIdentity.Tests for handler and buffer cap verification (tests never use the network).
 	public sealed class EsiCharacterNameLookup : ICharacterNameLookup
 	{
 		private static readonly HttpClient Client = EsiCharacterNameLookup.CreateClient();
 
-		private static HttpClient CreateClient()
+		internal static HttpClientHandler CreateHandler()
 		{
-			HttpClient client = new HttpClient(new HttpClientHandler { UseCookies = false }) { Timeout = EsiNames.Timeout };
+			return new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false };
+		}
+
+		internal static HttpClient CreateClient()
+		{
+			HttpClient client = new HttpClient(EsiCharacterNameLookup.CreateHandler())
+			{
+				Timeout = EsiNames.Timeout,
+				MaxResponseContentBufferSize = 1024 * 1024
+			};
 			client.DefaultRequestHeaders.UserAgent.ParseAdd(EsiCharacterNameLookup.UserAgent());
 			client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 			return client;
