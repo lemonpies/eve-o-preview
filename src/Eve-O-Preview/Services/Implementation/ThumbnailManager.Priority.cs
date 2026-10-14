@@ -59,7 +59,7 @@ namespace EveOPreview.Services
                 }
 
                 // With depth 2 or more: the most recently used client hotkey's target gets the CPU boost too, unless
-                // prewarm would not prepare it (a priority client has its own boost, or other block reason)
+                // prewarm would not prepare it (a priority client has its own boost only when in PriorityBoostAlwaysCpu, or other block reason)
                 if (this.PrewarmEnabled && (this.PrewarmDepth >= 2))
                 {
                     IThumbnailView hotkeyTarget = predictions

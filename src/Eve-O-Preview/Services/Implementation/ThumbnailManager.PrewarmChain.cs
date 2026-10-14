@@ -52,8 +52,8 @@ namespace EveOPreview.Services
 			return this.BuildPrewarmChain(cycleKey, hotkeyTarget, frontView, count);
 		}
 
-		// A client the prewarm would not prepare (priority client, other program window, or any PrewarmBlockReason)
-		// is excluded from prewarm chain prediction and extra CPU boost
+		// A client hotkey's target is excluded from the prewarm chain if it is a priority client (it is up anyway,
+		// so it needs no slot; lab r108), an other program window, or blocked by PrewarmBlockReason
 		private bool CanPrewarmHotkeyTarget(IThumbnailView view, IntPtr front)
 		{
 			if ((view == null) || this.IsOtherProgramWindow(view))

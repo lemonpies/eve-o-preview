@@ -91,9 +91,20 @@ namespace EveOPreview.Services
 
             var predictions = this.PredictNextClients();
             var targets = new List<IThumbnailView>();
-            foreach (IThumbnailView next in predictions.Select(p => p.View).Distinct())
+            var seen = new HashSet<IntPtr>();
+            if (this.PrewarmEnabled)
             {
-                if ((next.Id != active) && !this._windowManager.IsWindowMinimized(next.Id))
+                foreach (IThumbnailView chainView in this.PredictPrewarmChain(this._activeClient, this.PrewarmDepth))
+                {
+                    if ((chainView.Id != active) && !this._windowManager.IsWindowMinimized(chainView.Id) && seen.Add(chainView.Id))
+                    {
+                        targets.Add(chainView);
+                    }
+                }
+            }
+            foreach (IThumbnailView next in predictions.Select(p => p.View))
+            {
+                if ((next.Id != active) && !this._windowManager.IsWindowMinimized(next.Id) && seen.Add(next.Id))
                 {
                     targets.Add(next);
                 }
