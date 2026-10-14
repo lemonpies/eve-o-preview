@@ -269,6 +269,11 @@ namespace EveOPreview.Services
         {
             this.DisableViewEvents();
 
+            if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
+            {
+                this.RestoreAllCaptionBars();
+            }
+
             foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
             {
                 entry.Value.SetFrames(this._configuration.ShowThumbnailFrames);
@@ -502,29 +507,7 @@ namespace EveOPreview.Services
 
             return (0, 0);
         }
-        private bool SetWindowStyle(IThumbnailView view, UInt32 styleToChange, bool remove)
-        {
-            IntPtr handle = view.Id;
-            uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
-            if (style == 0)
-            {
-                return false;
-            }
 
-            if (((style & styleToChange) == styleToChange) && remove == true)
-            {
-                style = style & ~styleToChange;
-                User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, style);
-                return true;
-            }
-            if (((style & styleToChange) != styleToChange) && remove == false)
-            {
-                style = style | styleToChange;
-                User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, style);
-                return true;
-            }
-            return false;
-        }
         // Another program's window previewed through ExecutablesToPreview (such as a browser), not an EVE client. The
         // client settings that change a window or its process (caption bar style, core affinity, window position) are for
         // EVE clients only: for a browser the affinity would pin the whole browser to EVE's cores
@@ -547,34 +530,107 @@ namespace EveOPreview.Services
             return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.WindowTitle : fallback;
         }
 
+        private const uint CaptionMask = InteropConstants.WS_CAPTION | InteropConstants.WS_THICKFRAME;
+        private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
+
+        private void RestoreCaptionBar(IntPtr handle)
+        {
+            if (!this._captionStylesChanged.TryGetValue(handle, out var recorded))
+            {
+                return;
+            }
+
+            this._captionStylesChanged.Remove(handle);
+
+            uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
+            if (style == 0)
+            {
+                return;
+            }
+
+            uint currentBits = style & CaptionMask;
+            if (currentBits == recorded.SetBits)
+            {
+                if (currentBits != recorded.OriginalBits)
+                {
+                    uint newStyle = (style & ~CaptionMask) | recorded.OriginalBits;
+                    User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
+                    User32NativeMethods.SetWindowPos(
+                        handle,
+                        IntPtr.Zero,
+                        0,
+                        0,
+                        0,
+                        0,
+                        User32NativeMethods.SWP_FRAMECHANGED |
+                        User32NativeMethods.SWP_NOMOVE |
+                        User32NativeMethods.SWP_NOSIZE |
+                        User32NativeMethods.SWP_NOZORDER |
+                        User32NativeMethods.SWP_NOACTIVATE);
+                }
+            }
+        }
+
+        private void RestoreAllCaptionBars()
+        {
+            if (this._captionStylesChanged.Count == 0)
+            {
+                return;
+            }
+
+            var handles = this._captionStylesChanged.Keys.ToList();
+            foreach (IntPtr handle in handles)
+            {
+                this.RestoreCaptionBar(handle);
+            }
+        }
+
         private void ApplyCaptionBar(IThumbnailView view)
+        {
+            if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) return;
+            if (this.IsOtherProgramWindow(view)) return;
+            if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
+            {
+                this.RestoreCaptionBar(view.Id);
+                return;
+            }
 
-		{
-			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) return;
-			if (this.IsOtherProgramWindow(view)) return;
-			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing) return;
+            IntPtr handle = view.Id;
+            uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
+            if (style == 0)
+            {
+                return;
+            }
 
-			bool enable = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar ? true : false) ;
-			bool changed = false;
-			changed = changed | SetWindowStyle(view, InteropConstants.WS_CAPTION, enable);
-			changed = changed | SetWindowStyle(view, InteropConstants.WS_THICKFRAME, enable);
+            uint currentBits = style & CaptionMask;
+            uint targetBits = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar) ? 0 : CaptionMask;
 
-			if (changed)
-			{
-				User32NativeMethods.SetWindowPos(
-					view.Id,
-					IntPtr.Zero,
-					0,
-					0,
-					0,
-					0,
-					User32NativeMethods.SWP_FRAMECHANGED |
-					User32NativeMethods.SWP_NOMOVE |
-					User32NativeMethods.SWP_NOSIZE |
-					User32NativeMethods.SWP_NOZORDER |
-					User32NativeMethods.SWP_NOACTIVATE);
-			}
-		}
+            if (currentBits != targetBits)
+            {
+                uint originalBits = currentBits;
+                if (this._captionStylesChanged.TryGetValue(handle, out var recorded))
+                {
+                    originalBits = recorded.OriginalBits;
+                }
+
+                uint newStyle = (style & ~CaptionMask) | targetBits;
+                User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
+                User32NativeMethods.SetWindowPos(
+                    handle,
+                    IntPtr.Zero,
+                    0,
+                    0,
+                    0,
+                    0,
+                    User32NativeMethods.SWP_FRAMECHANGED |
+                    User32NativeMethods.SWP_NOMOVE |
+                    User32NativeMethods.SWP_NOSIZE |
+                    User32NativeMethods.SWP_NOZORDER |
+                    User32NativeMethods.SWP_NOACTIVATE);
+
+                this._captionStylesChanged[handle] = (originalBits, targetBits);
+            }
+        }
         // A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
         // always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
         // in front) was written with the next save of anything and never read
