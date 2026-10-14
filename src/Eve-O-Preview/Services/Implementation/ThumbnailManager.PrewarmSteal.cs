@@ -82,7 +82,7 @@ namespace EveOPreview.Services
 				return true;
 			}
 
-			if (this.FallbackRefusedFront(front, frontView.Title))
+			if (this.FallbackRefusedFront(front, frontView.Title, stolen))
 			{
 				this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 fallback=1 front=" + frontView.Title);
 				return true;
