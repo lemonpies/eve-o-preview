@@ -10,9 +10,26 @@ namespace EveOPreview.Services.Implementation
 {
 	sealed class WindowsPlatform : IPlatform, IClock, IProcessControl
 	{
-		private sealed class WindowsUiTimer : IUiTimer
+		internal sealed class WindowsUiTimer : IUiTimer
 		{
-			private readonly DispatcherTimer _timer = new DispatcherTimer();
+			private readonly DispatcherTimer _timer;
+			private readonly DispatcherPriority _priority;
+
+			public WindowsUiTimer() : this(DispatcherPriority.Normal, Dispatcher.CurrentDispatcher)
+			{
+			}
+
+			public WindowsUiTimer(DispatcherPriority priority) : this(priority, Dispatcher.CurrentDispatcher)
+			{
+			}
+
+			public WindowsUiTimer(DispatcherPriority priority, Dispatcher dispatcher)
+			{
+				this._priority = priority;
+				this._timer = new DispatcherTimer(priority, dispatcher);
+			}
+
+			public DispatcherPriority Priority => this._priority;
 
 			public TimeSpan Interval
 			{
@@ -52,7 +69,7 @@ namespace EveOPreview.Services.Implementation
 
 		public IClock Clock => this;
 
-		public IUiTimer CreateTimer() => new WindowsUiTimer();
+		public IUiTimer CreateTimer() => new WindowsUiTimer(DispatcherPriority.Normal, this._dispatcher);
 
 		public Task Run(Action work) => Task.Run(work);
 

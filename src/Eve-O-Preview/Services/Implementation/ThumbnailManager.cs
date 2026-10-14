@@ -340,8 +340,8 @@ namespace EveOPreview.Services
             this._stackTimer.Tick += (sender, e) =>
             {
                 this.ObserveActivationPending();
-                this.KeepStackOrder();
                 this.UpdatePrewarm();
+                this.KeepStackOrder();
             };
             this._stackTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.STACK_TIMER_MS);
 
@@ -358,17 +358,10 @@ namespace EveOPreview.Services
 
 			// Set up before the hotkeys are registered, so they are held back from the start if they are off
 			this._hotkeyHold = new HotkeyHold(processId => this._thumbnailViews.Values.FirstOrDefault(view => view.ProcessId == processId)?.Title, this._platform);
-			this.ConfigureHotkeyHold();
 
 			this._lazyMinimizeRetryTimer = this._platform.CreateTimer();
 			this._lazyMinimizeRetryTimer.Tick += (sender, e) => this.LazyMinimizeRetryTick();
 
-			RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-			RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-			RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-			this.RegisterToggleHotkeysHotkey();
-
-			this.RegisterConfiguredCycleHotkeys();
 			this._platform.StartPipe(this.PipeMessageReceived);
 		}
 

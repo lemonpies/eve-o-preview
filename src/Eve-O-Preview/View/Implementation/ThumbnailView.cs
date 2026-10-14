@@ -374,6 +374,7 @@ namespace EveOPreview.View
 			this.SuppressResizeEvent();
 
 			this.IsActive = false;
+			this.StopFlash();
 
 			this._isOverlayVisible = false;
 			this._overlay.Hide();
@@ -385,6 +386,7 @@ namespace EveOPreview.View
 			this.SuppressResizeEvent();
 
 			this.IsActive = false;
+			this.StopFlash();
 			this._overlay.Close();
 			base.Close();
 		}
@@ -516,6 +518,7 @@ namespace EveOPreview.View
 			}
 			else
 			{
+				this.StopFlash();
 				this._overlay.SetBorder(false, color, width, ds);
 			}
 
@@ -525,6 +528,7 @@ namespace EveOPreview.View
 
 		public void ClearBorder()
 		{
+			this.StopFlash();
 			this.SetHighlight(false, 0, OutlineStyle.Solid);
 			this.Refresh(false);
 		}

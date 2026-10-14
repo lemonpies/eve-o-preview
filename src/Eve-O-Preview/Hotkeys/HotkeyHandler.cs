@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -17,6 +18,8 @@ namespace EveOPreview.UI.Hotkeys
 		private static HotkeyDisableMode _held;
 
 		private static readonly HotkeyMessageWindow _messageWindow = new HotkeyMessageWindow();
+
+		public static long LastQueuedMs { get; internal set; }
 
 		#region Private fields
 		private readonly int _hotkeyId;
@@ -329,8 +332,17 @@ namespace EveOPreview.UI.Hotkeys
 
 			if (target != null)
 			{
-				target.OnPressed();
-				return true;
+				int msgTime = HotkeyHandlerNativeMethods.GetMessageTime();
+				HotkeyHandler.LastQueuedMs = Math.Max(0, unchecked(Environment.TickCount - msgTime));
+				try
+				{
+					target.OnPressed();
+					return true;
+				}
+				finally
+				{
+					HotkeyHandler.LastQueuedMs = 0;
+				}
 			}
 
 			return false;
@@ -359,12 +371,13 @@ namespace EveOPreview.UI.Hotkeys
 		// may have registered every hotkey anew since, so this handler is let go. As for a key (see HasKeyOfRetiredHotkey),
 		// the press goes to the hotkey that has the button and modifiers now, as if pressed after the change, and to none
 		// if there is none
-		public void OnMouseButtonPressed()
+		public void OnMouseButtonPressed(long postedAt = 0)
 		{
 			HotkeyHandler target = this.IsRegistered
 				? this
 				: HotkeyHandler._registered.Find(handler => handler.IsRegistered && (handler.KeyCode == this.KeyCode));
 			HotkeyHandler.PressedByMouse = true;
+			HotkeyHandler.LastQueuedMs = postedAt != 0 ? Math.Max(0, unchecked(Environment.TickCount - (int)postedAt)) : 0;
 			try
 			{
 				target?.OnPressed();
@@ -372,6 +385,7 @@ namespace EveOPreview.UI.Hotkeys
 			finally
 			{
 				HotkeyHandler.PressedByMouse = false;
+				HotkeyHandler.LastQueuedMs = 0;
 			}
 		}
 

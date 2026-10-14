@@ -137,6 +137,8 @@ namespace EveOPreview.View
         // Window placement persistence (remember position/minimized across restarts).
         Point CurrentWindowLocation { get; }
         bool IsCurrentlyMinimized { get; }
+        bool Visible { get; }
+        Action ViewShown { get; set; }
         void RestoreWindowPlacement(Point location, bool minimized);
         void SetProfiles(IReadOnlyList<string> names, string activeName);
         void SetProfileHotkey(string profileName, Keys hotkey);

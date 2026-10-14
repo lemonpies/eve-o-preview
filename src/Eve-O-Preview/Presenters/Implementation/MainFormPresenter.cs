@@ -64,6 +64,7 @@ namespace EveOPreview.Presenters
             this.View.FormActivated = this.Activate;
             this.View.FormMinimized = this.Minimize;
             this.View.FormCloseRequested = this.Close;
+            this.View.ViewShown = this.OnViewShown;
             this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
             this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
             this.View.ThumbnailStateChanged = this.UserEdit<string>(this.UpdateThumbnailState);
@@ -164,6 +165,7 @@ namespace EveOPreview.Presenters
             }
 
             this._mediator.Send(new StartService());
+            this._lastConfiguredThumbnailSize = this._configuration.ThumbnailSize;
             this._suppressSizeNotifications = false;
         }
 
@@ -210,6 +212,7 @@ namespace EveOPreview.Presenters
         {
             if (!this._suppressSizeNotifications)
             {
+                this._lastConfiguredThumbnailSize = this.View.ThumbnailSize;
                 this.SaveApplicationSettings();
                 await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
             }
@@ -235,15 +238,23 @@ namespace EveOPreview.Presenters
 
 
 			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
-			LocalizationExtensions.SetLanguage(language);
-			this.View.InitializeLanguageControls();
+			if (!string.Equals(language, this._lastLoadedLanguage, StringComparison.OrdinalIgnoreCase))
+			{
+				LocalizationExtensions.SetLanguage(language);
+				this.View.InitializeLanguageControls();
+				this._lastLoadedLanguage = language;
+			}
 
 			this.View.Language = this._configuration.Language;	
             // Before the rows: they show another program's entry by its label
             this.PushOtherProgramsToView();
             // Before the theme, so the rows it rebuilds get the theme too
             this.RefreshThumbnailDescriptions();
-            this.View.ApplyTheme(this._configuration.DarkMode);
+			if (!this._lastLoadedDarkMode.HasValue || this._lastLoadedDarkMode.Value != this._configuration.DarkMode)
+			{
+				this.View.ApplyTheme(this._configuration.DarkMode);
+				this._lastLoadedDarkMode = this._configuration.DarkMode;
+			}
             this.View.MinimizeToTray = this._configuration.MinimizeToTray;
 
 			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;
@@ -317,6 +328,11 @@ namespace EveOPreview.Presenters
 
         private async void SaveApplicationSettings()
         {
+            if (this._uiSettingsStale)
+            {
+                this.PushDeferredConfigurationToUi();
+            }
+
             // The list shows the style in effect; one the user picks there is kept as their choice from then on. Compared
             // with the style the list was set to, not the one in effect now: that one can change by itself (the
             // refresh-minimized or minimize-all hotkey), and the list showing the old one isn't a pick.
@@ -334,6 +350,7 @@ namespace EveOPreview.Presenters
 			// Nothing is selected when the locale file has no such language (it is missing or can't be read): the saved language stays
 			if (!string.IsNullOrEmpty(this.View.Language) && this._configuration.Language != this.View.Language) {
 				this._configuration.Language = this.View.Language;
+				this._lastLoadedLanguage = this.View.Language;
 			}
 
 			this._configuration.EnableClientLayoutTracking = this.View.EnableClientLayoutTracking;
@@ -1075,62 +1092,6 @@ namespace EveOPreview.Presenters
             this._profileHotkeyHandlers.Clear();
         }
 
-        // A profile hotkey: switches like Activate. A failure is told by a notice from the tray icon, never a dialog, since
-        // the player is in EVE. After the hotkey's message has been handled: the switch registers the profile hotkeys anew.
-        private void OnProfileHotkeyPressed(string profileName)
-        {
-            this._dispatcher.BeginInvoke(new Action(async () =>
-            {
-                if (string.Equals(profileName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                if (!this.SaveAndSwitchProfile(profileName))
-                {
-                    this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", profileName));
-                    return;
-                }
-
-                await this.ApplyConfigurationToUi();
-                this.RefreshProfilesView();
-            }));
-        }
-
-        private async void ActivateProfile(string name)
-        {
-            if (string.IsNullOrEmpty(name)
-                || string.Equals(name, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            if (!this.SaveAndSwitchProfile(name))
-            {
-                this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
-                this.RefreshProfilesView();
-                return;
-            }
-
-            await this.ApplyConfigurationToUi();
-            this.RefreshProfilesView();
-        }
-
-        // Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved
-        // at once, so what's left is what EVE-O tracks by itself (the clients' window positions with layout tracking on, a
-        // thumbnail just dragged), which it would save at its next save or at exit anyway. Discarding it would lose it,
-        // and a question about it would ask about something the player didn't edit. Nothing is written when nothing changed,
-        // or over an edit of the file that isn't applied (still waiting for quiet, or unreadable): the edit wins
-        private bool SaveAndSwitchProfile(string name)
-        {
-            if (this._configurationStorage.IsDirty() && !this._configurationStorage.HasUnappliedEdit())
-            {
-                this._configurationStorage.Save();
-            }
-
-            return this._configurationStorage.SwitchProfile(name);
-        }
-
         private void CreateProfile()
         {
             string name = this.View.PromptForProfileName();
@@ -1184,6 +1145,7 @@ namespace EveOPreview.Presenters
             this._configuration.DarkMode = dark;
             this._configurationStorage.Save();
             this.View.ApplyTheme(dark);
+            this._lastLoadedDarkMode = dark;
         }
 
         private void ExportConfiguration()
@@ -1237,41 +1199,6 @@ namespace EveOPreview.Presenters
             this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));
         }
 
-        // Like ApplyConfigurationToUi, without loading the file again (the storage has applied it) and without moving,
-        // restoring or activating the clients (ThumbnailApplyAllClientsLayouts): the user is editing a file, not
-        // switching profiles. The thumbnails get the configured size only when the edit changed it, as after an edit of
-        // the size in the window. The priority boost is refreshed by ThumbnailManager's own reaction.
-        private async void ApplyReloadedConfigurationToUi()
-        {
-            bool sizeChanged = this.View.ThumbnailSize != this._configuration.ThumbnailSize;
-            this.LoadApplicationSettings(loadFile: false);
-            this.View.RefreshZoomSettings();
-            if (sizeChanged)
-            {
-                await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
-            }
-            await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-            await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
-
-            // The edit may have given the active profile a profile hotkey's key, or freed one. ThumbnailManager registers
-            // the profile's own hotkeys on the reload too, after this (it subscribed later), which changes nothing then
-            await this.RefreshAllHotkeys();
-        }
-
-        // Re-applies the whole live configuration to the UI after a profile switch or a reset. The storage has applied the
-        // profile already (SwitchProfile, ResetActiveProfileToDefaults): loading the files again would read the pointer
-        // again, and one that couldn't be written would undo the switch without a word
-        private async System.Threading.Tasks.Task ApplyConfigurationToUi()
-        {
-            this.LoadApplicationSettings(loadFile: false);
-            this.View.RefreshZoomSettings();
-			await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
-			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-            await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
-			await this._mediator.Publish(new ThumbnailApplyAllClientsLayouts());
-			await this.RefreshAllHotkeys();
-		}
-
 		private async void UpdateThumbnailState(String title)
         {
             if (this._descriptionsCache.TryGetValue(title, out IThumbnailDescription description))
@@ -1288,6 +1215,7 @@ namespace EveOPreview.Presenters
             this.View.ThumbnailSize = size;
             this._suppressSizeNotifications = false;
             this._configuration.ThumbnailSize = size;
+            this._lastConfiguredThumbnailSize = size;
 
             this._sizeSaveCts?.Cancel();
             this._sizeSaveCts = new CancellationTokenSource();
@@ -1305,7 +1233,11 @@ namespace EveOPreview.Presenters
         {
             this._sizeSaveCts?.Cancel();
             this._sizeSaveCts = null;
+            this._suppressSizeNotifications = true;
+            this.View.ThumbnailSize = size;
+            this._suppressSizeNotifications = false;
             this._configuration.ThumbnailSize = size;
+            this._lastConfiguredThumbnailSize = size;
             this.SaveApplicationSettings();
         }
 
