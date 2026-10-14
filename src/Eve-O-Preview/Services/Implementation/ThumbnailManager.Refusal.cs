@@ -1,5 +1,6 @@
 #if !LINUX
 using System;
+using System.Collections.Generic;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 
@@ -135,6 +136,19 @@ namespace EveOPreview.Services
 			}
 
 			return foreground == this._refusedFront;
+		}
+
+		// Fallback for a refused hand-back of a prewarm steal: minimize and restore the client that was in front
+		private bool FallbackRefusedFront(IntPtr front, string title)
+		{
+			if ((this._refusedTarget == front) || this._prewarmSteal.AwaitsRestore(front))
+			{
+				return true;
+			}
+
+			bool restorePosted = this._windowManager.IsWindowMinimized(front);
+			(bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch = default;
+			return this.GoOnAfterRefusal(front, title, this.SeenHungRecently(front), ref restorePosted, ref prewarmSwitch);
 		}
 	}
 }
