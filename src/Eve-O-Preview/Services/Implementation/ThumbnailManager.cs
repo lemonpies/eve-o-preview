@@ -279,6 +279,9 @@ namespace EveOPreview.Services
         private readonly HashSet<string> _invalidAffinityLogged = new HashSet<string>();
 		#endregion
 
+		// Made once, by StartStopServiceHandler after the profile is loaded: it reads settings here (the priority boost, the
+		// refresh period). The hotkeys are registered in Start, not here, so being made early can't lose them, but nothing
+		// built before the load (a presenter's constructor, as did) may take it as a dependency
 		public ThumbnailManager(IMediator mediator, IThumbnailConfiguration configuration, IProcessMonitor processMonitor, IWindowManager windowManager, IThumbnailViewFactory factory, IConfigurationStorage configurationStorage, IPlatform platform)
         {
             this._mediator = mediator;
