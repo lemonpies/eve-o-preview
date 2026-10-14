@@ -14,7 +14,7 @@ namespace EveOPreview.Services
 		// The clients to keep ahead of the given client, count at most: the one the cycle key will most likely switch to
 		// next (the priority boost's "next"), then where that same key goes from there, and so on (see PrewarmChain).
 		// With depth 2 or more: includes the most recently used client hotkey's target (after the cycle keys' likely next
-		// client, not before it).
+		// client, not before it), unless prewarm would not prepare it (priority client, excluded, or other block reason).
 		internal List<IThumbnailView> PredictPrewarmChain((IntPtr Handle, string Title) front, int count)
 		{
 			var predictions = this.PredictNextClients(front);
@@ -27,6 +27,11 @@ namespace EveOPreview.Services
 					.Select(p => p.View)
 					.FirstOrDefault()
 				: null;
+
+			if ((hotkeyTarget != null) && !this.CanPrewarmHotkeyTarget(hotkeyTarget, front.Handle))
+			{
+				hotkeyTarget = null;
+			}
 
 			if (cycleKey.View == null)
 			{
@@ -45,6 +50,18 @@ namespace EveOPreview.Services
 			}
 
 			return this.BuildPrewarmChain(cycleKey, hotkeyTarget, frontView, count);
+		}
+
+		// A client the prewarm would not prepare (priority client, other program window, or any PrewarmBlockReason)
+		// is excluded from prewarm chain prediction and extra CPU boost
+		private bool CanPrewarmHotkeyTarget(IThumbnailView view, IntPtr front)
+		{
+			if ((view == null) || this.IsOtherProgramWindow(view))
+			{
+				return false;
+			}
+
+			return this.PrewarmBlockReason(view, front) == null;
 		}
 
 		private List<IThumbnailView> BuildPrewarmChain(
