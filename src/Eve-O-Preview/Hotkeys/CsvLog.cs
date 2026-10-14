@@ -159,7 +159,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		public static string Quote(string s)
 		{
-			return "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+			return "\"" + (s ?? "").Replace("\r", " ").Replace("\n", " ").Replace("\"", "\"\"") + "\"";
 		}
 	}
 

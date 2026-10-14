@@ -67,7 +67,30 @@ namespace EveOPreview.Services
 				: (view.WindowTitle ?? "").Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}
 
+		private const int MaxUnknownPipeClients = 256;
 		private readonly HashSet<string> _unknownPipeClients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		private bool _unknownPipeClientsCappedLogged;
+
+		private void LogUnknownPipeClient(string type, string clientName)
+		{
+			if (this._unknownPipeClients.Contains(clientName))
+			{
+				return;
+			}
+
+			if (this._unknownPipeClients.Count >= ThumbnailManager.MaxUnknownPipeClients)
+			{
+				if (!this._unknownPipeClientsCappedLogged)
+				{
+					this._unknownPipeClientsCappedLogged = true;
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote("pipe messages: unknown client cap (256) reached; further unknown client names will not be logged"));
+				}
+				return;
+			}
+
+			this._unknownPipeClients.Add(clientName);
+			CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
+		}
 
 		public void ProcessPipeMessage(string type, JsonElement payload)
 		{
@@ -86,9 +109,9 @@ namespace EveOPreview.Services
 					{
 						viewAlert.PipeAlertClient(payloadAlertClient);
 					}
-					else if (this._unknownPipeClients.Add(clientName))
+					else
 					{
-						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
+						this.LogUnknownPipeClient(type, clientName);
 					}
 					break;
 				case PipeSystemUpdate.MessageType:
@@ -103,9 +126,9 @@ namespace EveOPreview.Services
 					{
 						viewSystem.PipeSystemUpdate(payloadSystemUpdate.SystemName);
 					}
-					else if (this._unknownPipeClients.Add(clientName))
+					else
 					{
-						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
+						this.LogUnknownPipeClient(type, clientName);
 					}
 					break;
 				case PipeAgression.MessageType:
@@ -120,9 +143,9 @@ namespace EveOPreview.Services
 					{
 						viewAgression.PipeAgression(payloadAgression.Agression);
 					}
-					else if (this._unknownPipeClients.Add(clientName))
+					else
 					{
-						CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
+						this.LogUnknownPipeClient(type, clientName);
 					}
 					break;
 			}
