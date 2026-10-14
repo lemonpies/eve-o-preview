@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -54,7 +54,7 @@ namespace EveOPreview.View
 		void PipeSystemUpdate(string systemName);
 		void PipeAlertClient(PipeAlertClient alertClient);
 
-		void RegisterHotkey(Keys hotkey);
+		bool RegisterHotkey(Keys hotkey);
 		void UnregisterHotkey();
 
 		void Refresh(bool forceRefresh);

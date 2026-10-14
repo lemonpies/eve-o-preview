@@ -559,7 +559,7 @@ namespace EveOPreview.View
 			this.RestoreWindowSizeAndLocation();
 		}
 
-		public void RegisterHotkey(Keys hotkey)
+		public bool RegisterHotkey(Keys hotkey)
 		{
 			if (this._hotkeyHandler != null)
 			{
@@ -568,7 +568,7 @@ namespace EveOPreview.View
 
 			if (hotkey == Keys.None)
 			{
-				return;
+				return false;
 			}
 
 			this._hotkeyHandler = new HotkeyHandler(hotkey) { Name = "client " + this.Title };
@@ -581,6 +581,8 @@ namespace EveOPreview.View
 				this._hotkeyHandler.Dispose();
 				this._hotkeyHandler = null;
 			}
+
+			return this._hotkeyHandler != null;
 		}
 
 		public void UnregisterHotkey()

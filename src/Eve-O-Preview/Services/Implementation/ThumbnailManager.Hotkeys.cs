@@ -163,9 +163,14 @@ namespace EveOPreview.Services
 			Dictionary<Keys, ApplicationHotkeySpec> wantedApp = new Dictionary<Keys, ApplicationHotkeySpec>();
 			foreach (ApplicationHotkeySpec spec in this.GetConfiguredApplicationHotkeys())
 			{
-				if (!wantedApp.ContainsKey(spec.Key))
+				if (!wantedApp.TryGetValue(spec.Key, out ApplicationHotkeySpec existing))
 				{
 					wantedApp[spec.Key] = spec;
+				}
+				else
+				{
+					string keyName = this._configuration?.KeyToString(spec.Key) ?? spec.Key.ToString();
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for {spec.Name}: {existing.Name} holds it"));
 				}
 			}
 
@@ -196,15 +201,13 @@ namespace EveOPreview.Services
 				wantedClientHotkeys[view.Id] = this._configuration.GetClientHotkey(view.Title);
 			}
 
-			HashSet<Keys> wantedClientKeys = new HashSet<Keys>(wantedClientHotkeys.Values.Where(k => k != Keys.None));
-
 			// Rule: a key that moves between owners is released before its new owner takes it.
 			// 1. Release application hotkeys that are no longer wanted as application hotkeys,
-			//    or whose key is now wanted by a client.
+			//    or whose Toggles mode changed (hold state must be re-applied).
 			List<HotkeyHandler> keptAppHandlers = new List<HotkeyHandler>();
 			foreach (HotkeyHandler handler in this._cycleClientHotkeyHandlers)
 			{
-				if (wantedApp.ContainsKey(handler.KeyCode) && !wantedClientKeys.Contains(handler.KeyCode))
+				if (wantedApp.TryGetValue(handler.KeyCode, out ApplicationHotkeySpec spec) && (handler.Toggles == spec.Toggles))
 				{
 					keptAppHandlers.Add(handler);
 				}
@@ -263,7 +266,7 @@ namespace EveOPreview.Services
 				handler.Toggles = spec.Toggles;
 
 				this._cycleClientHotkeyHandlers.Add(handler);
-				if (spec.CycleInfo != null)
+				if (spec.CycleInfo != null && !this._cycleKeys.Contains(spec.CycleInfo.Value))
 				{
 					this._cycleKeys.Add(spec.CycleInfo.Value);
 				}
@@ -284,7 +287,7 @@ namespace EveOPreview.Services
 
 				if (this.RegisterApplicationHotkey(newHandler))
 				{
-					if (spec.CycleInfo != null)
+					if (spec.CycleInfo != null && !this._cycleKeys.Contains(spec.CycleInfo.Value))
 					{
 						this._cycleKeys.Add(spec.CycleInfo.Value);
 					}
@@ -307,13 +310,29 @@ namespace EveOPreview.Services
 				}
 
 				// Check if another client or app took it
-				if (wantedApp.ContainsKey(wantedKey) || (clientKeyFirstOwner.TryGetValue(wantedKey, out IntPtr owner) && owner != view.Id))
+				if (wantedApp.TryGetValue(wantedKey, out ApplicationHotkeySpec appOwner))
 				{
+					string keyName = this._configuration?.KeyToString(wantedKey) ?? wantedKey.ToString();
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for client {view.Title}: {appOwner.Name} holds it"));
 					continue;
 				}
 
-				view.RegisterHotkey(wantedKey);
-				this._registeredClientHotkeys[view.Id] = wantedKey;
+				if (clientKeyFirstOwner.TryGetValue(wantedKey, out IntPtr owner) && owner != view.Id)
+				{
+					string keyName = this._configuration?.KeyToString(wantedKey) ?? wantedKey.ToString();
+					string ownerTitle = this._thumbnailViews.TryGetValue(owner, out IThumbnailView ov) ? ov.Title : owner.ToString();
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for client {view.Title}: client {ownerTitle} holds it"));
+					continue;
+				}
+
+				if (view.RegisterHotkey(wantedKey))
+				{
+					this._registeredClientHotkeys[view.Id] = wantedKey;
+				}
+				else
+				{
+					this._registeredClientHotkeys.Remove(view.Id);
+				}
 			}
 
 			// Update cycle groups and places
@@ -340,35 +359,6 @@ namespace EveOPreview.Services
 			this.ConfigureHotkeyHold();
 			this._configuredHotkeysRegistered = true;
 			this.InvalidatePredictionsCache();
-		}
-
-		// Registers forward/back hotkeys for every configured cycle group, plus minimize-all.
-		private void RegisterConfiguredCycleHotkeys()
-		{
-			this._cycleGroupsByOrder.Clear();
-			this.InvalidatePredictionsCache();
-			if (this._configuration.CycleGroups != null)
-			{
-				foreach (CycleGroupConfiguration group in this._configuration.CycleGroups)
-				{
-					if ((group.ClientsOrder != null) && !this._cycleGroupsByOrder.ContainsKey(group.ClientsOrder))
-					{
-						this._cycleGroupsByOrder.Add(group.ClientsOrder, group);
-					}
-
-					this.RegisterCycleClientHotkey(group.ForwardHotkeys?.Select(x => this._configuration.StringToKey(x)), true, group.ClientsOrder, group.Name);
-					this.RegisterCycleClientHotkey(group.BackwardHotkeys?.Select(x => this._configuration.StringToKey(x)), false, group.ClientsOrder, group.Name);
-				}
-			}
-
-			// Places of groups that are gone (a profile switch, a removed group) or have KeepPlace off are forgotten
-			foreach (Dictionary<string, int> order in this._cycleGroupPlaces.Keys.ToList())
-			{
-				if (!this._cycleGroupsByOrder.TryGetValue(order, out CycleGroupConfiguration group) || !group.KeepPlace)
-				{
-					this._cycleGroupPlaces.Remove(order);
-				}
-			}
 		}
 
 		public void RegisterCycleClientHotkey(IEnumerable<Keys> keys, bool isForwards, Dictionary<string, int> cycleOrder, string groupName = null)
@@ -500,27 +490,6 @@ namespace EveOPreview.Services
 			this._hotkeyHold.Configure(this._configuration.CaretDisable, this._configuration.ContextualDisable, hasGlobalToggle);
 		}
 
-		// The toggle-hotkeys hotkey: turns GlobalDisable on and off (see HotkeyHold)
-		private void RegisterToggleHotkeysHotkey()
-		{
-			foreach (Keys hotkey in (this._configuration.ToggleHotkeysHotkeys ?? new List<string>()).Select(x => this._configuration.StringToKey(x)))
-			{
-				if (hotkey == Keys.None)
-				{
-					continue;
-				}
-
-				var newHandler = new HotkeyHandler(hotkey) { Toggles = HotkeyDisableMode.GlobalDisable, Name = "toggle hotkeys" };
-				newHandler.Pressed += (object s, HandledEventArgs e) =>
-				{
-					this._hotkeyHold.ToggleGlobal();
-					e.Handled = true;
-				};
-
-				this.RegisterApplicationHotkey(newHandler);
-			}
-		}
-
 		// A client's own hotkey, by its name. A name several windows share has it on one of them only: the first to come,
 		// then the next when that one goes or changes its name (previousKey: the name it had, when it changes)
 		private void RegisterClientHotkey(IThumbnailView view, string previousKey = null)
@@ -547,8 +516,7 @@ namespace EveOPreview.Services
 			}
 
 			Keys hotkey = this._configuration.GetClientHotkey(view.Title);
-			view.RegisterHotkey(hotkey);
-			if (hotkey != Keys.None)
+			if (view.RegisterHotkey(hotkey))
 			{
 				this._registeredClientHotkeys[view.Id] = hotkey;
 			}
@@ -576,8 +544,7 @@ namespace EveOPreview.Services
 			{
 				this._sharedHotkeyHolders[key] = next.Id;
 				Keys hotkey = this._configuration.GetClientHotkey(key);
-				next.RegisterHotkey(hotkey);
-				if (hotkey != Keys.None)
+				if (next.RegisterHotkey(hotkey))
 				{
 					this._registeredClientHotkeys[next.Id] = hotkey;
 				}

@@ -79,6 +79,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		public event HandledEventHandler Pressed;
 
+		// Replaces every subscriber; only for handlers with one owner
 		public void Rebind(HandledEventHandler handler)
 		{
 			this.Pressed = handler;

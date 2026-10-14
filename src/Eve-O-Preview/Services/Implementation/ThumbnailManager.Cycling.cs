@@ -293,15 +293,7 @@ namespace EveOPreview.Services
 
             if (!this._configuredHotkeysRegistered)
             {
-                this.ConfigureHotkeyHold();
-
-                RegisterMinimizeAllClientsHotkey(this._configuration.MinimizeAllClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-                RegisterRefreshMinimizedClientsHotkey(this._configuration.RefreshMinimizedClientsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-                RegisterToggleHideAllPreviewsHotkey(this._configuration.ToggleHideAllPreviewsHotkeys?.Select(x => this._configuration.StringToKey(x)));
-                this.RegisterToggleHotkeysHotkey();
-
-                this.RegisterConfiguredCycleHotkeys();
-                this._configuredHotkeysRegistered = true;
+                this.RefreshHotkeys();
             }
 
             this.RefreshThumbnails();
