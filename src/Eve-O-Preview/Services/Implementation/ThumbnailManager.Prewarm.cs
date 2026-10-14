@@ -188,6 +188,16 @@ namespace EveOPreview.Services
                     continue;
                 }
 
+                bool? priorityResult = this.NotePrewarmPriorityPrepared(view, active, blocked, now);
+                if (priorityResult.HasValue)
+                {
+                    if (!priorityResult.Value)
+                    {
+                        return false;
+                    }
+                    continue;
+                }
+
                 // A minimize the prewarm posted to it and not seen carried out yet counts as minimized: it is restored once
                 // that minimize is done, not kept restored now and then minimized under the prewarm. A minimized client
                 // that is still its thread's active window would take the foreground when restored (see
@@ -293,53 +303,10 @@ namespace EveOPreview.Services
                 : "";
         }
 
-        // After a hit: the one-shot timer set for the earliest prewarm (see PrewarmAfterHit)
-        private void StartPrewarmAfterHitTimer()
-        {
-            this._prewarmAfterHitTimer.Stop();
-            int waitMs = this._prewarmAfterHit.WaitMs(this._clock.UtcNow);
-            if (waitMs > 0)
-            {
-                this._prewarmAfterHitTimer.Interval = TimeSpan.FromMilliseconds(waitMs);
-                this._prewarmAfterHitTimer.Start();
-            }
-        }
-
-        // No prewarm on the one-shot timer: a new key, the setting off, a profile switch, the client in front closed,
-        // EVE-O closing. The regular checks go on
-        private void CancelPrewarmAfterHit()
-        {
-            if (this._prewarmAfterHit.Armed || this._prewarmAfterHitTimer.IsEnabled)
-            {
-                this._prewarmAfterHit.Cancel();
-                this._prewarmAfterHitTimer.Stop();
-            }
-        }
-
-        // The one-shot timer after a hit: the regular check, run now (on the UI thread, as the stack timer's). Stopped at
-        // the gates of a switch not settled yet: run again shortly (see PrewarmAfterHit)
-        private void PrewarmAfterHitTick()
-        {
-            this._prewarmAfterHitTimer.Stop();
-            switch (this._prewarmAfterHit.Fire(this._clock.UtcNow))
-            {
-                case PrewarmAfterHit.Tick.Early:
-                    // The system timer fired before the due time: never earlier than that
-                    this.StartPrewarmAfterHitTimer();
-                    break;
-                case PrewarmAfterHit.Tick.Due:
-                    if (this.UpdatePrewarm(true) && this._prewarmAfterHit.NotSettled(this._clock.UtcNow).HasValue)
-                    {
-                        this.StartPrewarmAfterHitTimer();
-                    }
-                    break;
-            }
-        }
-
         // Why this client may not be prewarmed under the client in front; null if it may
-        private string PrewarmBlockReason(IThumbnailView view, IntPtr front)
+        private string PrewarmBlockReason(IThumbnailView view, IntPtr front, bool allowPriority = false)
         {
-            if (this._configuration.IsPriorityClient(view.Title))
+            if (!allowPriority && this._configuration.IsPriorityClient(view.Title))
             {
                 return "priority";
             }
@@ -620,6 +587,7 @@ namespace EveOPreview.Services
         // forgotten, when minimize inactive clients went off)
         private void DropPrewarm(string reason, bool reminimize)
         {
+            this.ClearPrewarmPriorityPrepared();
             DateTime now = this._clock.UtcNow;
             foreach (PrewarmEpisode episode in this._prewarm.All)
             {
@@ -834,7 +802,7 @@ namespace EveOPreview.Services
             // A cycle key or client hotkey that landed on a client the prewarm had up: the next prewarm on the one-shot
             // timer, right at the earliest prewarm, since a regular check may have run meanwhile and put the next one up to
             // PREWARM_CHECK_MS later (see PrewarmAfterHit). Any other switch cancels it
-            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && (landed != null);
+            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && ((landed != null) || this.IsPrewarmPriorityHit(left));
             if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue)
             {
                 this.StartPrewarmAfterHitTimer();
@@ -847,6 +815,7 @@ namespace EveOPreview.Services
             this._prewarmAfterFrontMinimize = false;
             this._prewarmDeclined.Clear();
             this._prewarmSkipsLogged.Clear();
+            this.ClearPrewarmPriorityPrepared();
 
             if (landed != null)
             {
