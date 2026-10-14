@@ -41,7 +41,6 @@ namespace EveOPreview.Services
 
         // The prewarm is on, or still has something to finish (a client up because of it, a minimize it posted)
         private bool PrewarmActive => this.PrewarmEnabled || !this._prewarm.IsEmpty || (this._prewarmReminimizes.Count > 0);
-        private readonly HashSet<IntPtr> _prewarmPriorityPrepared = new HashSet<IntPtr>();
 
         // Unminimize next in cycle (UnminimizeNextInCycle, with MinimizeInactiveClients), on the stack timer. A switch to a
         // minimized client pays EVE's first frame after the restore (about half a second, with the client's message queue
@@ -65,9 +64,14 @@ namespace EveOPreview.Services
             this.UpdatePrewarmTransitionHolds();
             this.ObservePrewarmReminimizes();
             if (this._lateMinimizes.Count > 0)
+            {
                 this._lateMinimizes.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), this._clock.UtcNow);
+            }
+
             if (this._postedMinimizes.Count > 0)
+            {
                 this._postedMinimizes.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), this._clock.UtcNow);
+            }
 
             if (!this.PrewarmEnabled)
             {
@@ -101,7 +105,9 @@ namespace EveOPreview.Services
             this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
             this.MinimizeSupersededUp(foreground, now);
             if (this._prewarmStagger.InFlight)
+            {
                 this._prewarmStagger.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), now);
+            }
             if (this.PrewarmForegroundStolen(foreground) || this.PrewarmFrontHandoverLook(foreground))
             {
                 return false;
@@ -182,18 +188,21 @@ namespace EveOPreview.Services
                     continue;
                 }
 
+                bool? priorityResult = this.NotePrewarmPriorityPrepared(view, active, blocked, now);
+                if (priorityResult.HasValue)
+                {
+                    if (!priorityResult.Value)
+                    {
+                        return false;
+                    }
+                    continue;
+                }
+
                 // A minimize the prewarm posted to it and not seen carried out yet counts as minimized: it is restored once
                 // that minimize is done, not kept restored now and then minimized under the prewarm. A minimized client
                 // that is still its thread's active window would take the foreground when restored (see
                 // PrewarmStealGuard): not restored ahead until a switch to it has cleared that
-                bool isPriority = this._configuration.IsPriorityClient(view.Title);
-                string blockReason = isPriority
-                    ? (view.IsExcludedFromCycleGroup ? "excluded"
-                        : (view.IsPreventPreviews() || this._configuration.IsThumbnailDisabled(view.Title)) ? "not previewed"
-                        : (!this._windowManager.IsShownAndNotCloaked(view.Id)) ? "hidden"
-                        : (!this._windowManager.OverlapsWhenRestored(view.Id, active)) ? "other stack" : null)
-                    : this.PrewarmBlockReason(view, active);
-                string skip = blocked ?? blockReason
+                string skip = blocked ?? this.PrewarmBlockReason(view, active)
                     ?? (this._prewarmReminimizes.IsPending(view.Id, now) ? "reminimize pending" : null)
                     ?? ((this._windowManager.IsWindowMinimized(view.Id) && this._windowManager.IsActiveInOwnThread(view.Id)) ? "active in its thread" : null);
                 if (skip != null)
@@ -207,16 +216,6 @@ namespace EveOPreview.Services
                         // Nothing is prewarmed now: logged for the nearest client only
                         return false;
                     }
-                    continue;
-                }
-
-                if (isPriority)
-                {
-                    if (this._prewarmSkipsLogged.Add(view.Id.ToString("X") + "|prepared"))
-                    {
-                        this.WritePrewarmLog(view.Title, "kept", "priority", "front=" + this._activeClient.Title);
-                    }
-                    this._prewarmPriorityPrepared.Add(view.Id);
                     continue;
                 }
 
@@ -348,9 +347,9 @@ namespace EveOPreview.Services
         }
 
         // Why this client may not be prewarmed under the client in front; null if it may
-        private string PrewarmBlockReason(IThumbnailView view, IntPtr front)
+        private string PrewarmBlockReason(IThumbnailView view, IntPtr front, bool allowPriority = false)
         {
-            if (this._configuration.IsPriorityClient(view.Title))
+            if (!allowPriority && this._configuration.IsPriorityClient(view.Title))
             {
                 return "priority";
             }
@@ -499,7 +498,10 @@ namespace EveOPreview.Services
         // Not prewarmed again until the next switch. With depth 1 only the last such client, as before the depth existed
         private void DeclinePrewarm(IntPtr handle)
         {
-            if (this.PrewarmDepth <= 1) this._prewarmDeclined.Clear();
+            if (this.PrewarmDepth <= 1)
+            {
+                this._prewarmDeclined.Clear();
+            }
             this._prewarmDeclined.Add(handle);
         }
 
@@ -628,12 +630,18 @@ namespace EveOPreview.Services
         // forgotten, when minimize inactive clients went off)
         private void DropPrewarm(string reason, bool reminimize)
         {
-            this._prewarmPriorityPrepared.Clear();
+            this.ClearPrewarmPriorityPrepared();
             DateTime now = this._clock.UtcNow;
             foreach (PrewarmEpisode episode in this._prewarm.All)
             {
-                if (reminimize) this.ReminimizePrewarm(episode, reason, now);
-                else this._prewarm.End(episode, false, reason, "reminimized=0", now);
+                if (reminimize)
+                {
+                    this.ReminimizePrewarm(episode, reason, now);
+                }
+                else
+                {
+                    this._prewarm.End(episode, false, reason, "reminimized=0", now);
+                }
             }
         }
 
@@ -837,17 +845,20 @@ namespace EveOPreview.Services
             // A cycle key or client hotkey that landed on a client the prewarm had up: the next prewarm on the one-shot
             // timer, right at the earliest prewarm, since a regular check may have run meanwhile and put the next one up to
             // PREWARM_CHECK_MS later (see PrewarmAfterHit). Any other switch cancels it
-            bool priorityHit = this._configuration.IsPriorityClient(this._activeClient.Title)
-                && (this._prewarmPriorityPrepared.Contains(this._activeClient.Handle)
-                    || this.PredictPrewarmChain(left, this.PrewarmDepth).Any(v => v.Id == this._activeClient.Handle));
-            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && ((landed != null) || priorityHit);
-            if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue) this.StartPrewarmAfterHitTimer();
-            else this._prewarmAfterHitTimer.Stop();
+            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && ((landed != null) || this.IsPrewarmPriorityHit(left));
+            if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue)
+            {
+                this.StartPrewarmAfterHitTimer();
+            }
+            else
+            {
+                this._prewarmAfterHitTimer.Stop();
+            }
             this._prewarmAfterMinimizeAll = false;
             this._prewarmAfterFrontMinimize = false;
             this._prewarmDeclined.Clear();
             this._prewarmSkipsLogged.Clear();
-            this._prewarmPriorityPrepared.Clear();
+            this.ClearPrewarmPriorityPrepared();
 
             if (landed != null)
             {
@@ -1139,7 +1150,10 @@ namespace EveOPreview.Services
 #if LINUX
             return false;
 #else
-            if (!this._prewarmSteal.IsArmed) return false;
+            if (!this._prewarmSteal.IsArmed)
+            {
+                return false;
+            }
 
             DateTime now = this._clock.UtcNow;
             var input = this._mouseReleaseGate.ActivationInput;
