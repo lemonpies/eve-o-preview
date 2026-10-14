@@ -533,6 +533,13 @@ namespace EveOPreview.Services
         private const uint CaptionMask = InteropConstants.WS_CAPTION | InteropConstants.WS_THICKFRAME;
         private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
 
+        private bool IsLiveEveClientView(IntPtr handle)
+        {
+            return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
+                && (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
+                && !this.IsOtherProgramWindow(view);
+        }
+
         private void RestoreCaptionBar(IntPtr handle)
         {
             if (!this._captionStylesChanged.TryGetValue(handle, out var recorded))
@@ -541,6 +548,11 @@ namespace EveOPreview.Services
             }
 
             this._captionStylesChanged.Remove(handle);
+
+            if (!this.IsLiveEveClientView(handle))
+            {
+                return;
+            }
 
             uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
             if (style == 0)
