@@ -530,10 +530,10 @@ This setting (**WineCompatibilityMode** in the configuration file) allows to ena
 
 ### Release build
 
-Release builds are published from git tags (such as `8.0.2.77-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
+Release builds are published from git tags (such as `8.0.2.78-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
 
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.77 -p:FileVersion=8.0.2.77`
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.77 -p:FileVersion=8.0.2.77`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.78 -p:FileVersion=8.0.2.78`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.78 -p:FileVersion=8.0.2.78`
 
 ## Diagnostic logs
 
