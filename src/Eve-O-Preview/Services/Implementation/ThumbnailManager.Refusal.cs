@@ -139,10 +139,14 @@ namespace EveOPreview.Services
 		}
 
 		// Fallback for a refused hand-back of a prewarm steal: minimize and restore the client that was in front
-		private bool FallbackRefusedFront(IntPtr front, string title)
+		private bool FallbackRefusedFront(IntPtr front, string title, IntPtr stolen)
 		{
 			if ((this._refusedTarget == front) || this._prewarmSteal.AwaitsRestore(front))
 			{
+				DateTime now = this._clock.UtcNow;
+				this._refusedFront = stolen;
+				this._refusedTarget = front;
+				this._refusedAt = now;
 				return true;
 			}
 
