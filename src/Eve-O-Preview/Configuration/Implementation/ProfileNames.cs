@@ -1,0 +1,55 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace EveOPreview.Configuration.Implementation
+{
+	internal static class ProfileNames
+	{
+		private static readonly HashSet<string> ReservedDeviceNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			"CON", "PRN", "AUX", "NUL",
+			"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+			"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+		};
+
+		public static bool IsValid(string name)
+		{
+			if (string.IsNullOrWhiteSpace(name))
+			{
+				return false;
+			}
+
+			// Reject invalid file-name characters, directory separators, colons, or rooted paths
+			if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+				|| name.Contains('/') || name.Contains('\\') || name.Contains(':')
+				|| Path.IsPathRooted(name)
+				|| name.StartsWith("/") || name.StartsWith("\\"))
+			{
+				return false;
+			}
+
+			// Reject '.' and '..'
+			if (name == "." || name == "..")
+			{
+				return false;
+			}
+
+			// Reject trailing dot or space (Win32 filename truncation rules)
+			if (name.EndsWith(".") || name.EndsWith(" "))
+			{
+				return false;
+			}
+
+			// Reject reserved DOS device names, with or without an extension
+			int dotIndex = name.IndexOf('.');
+			string stem = (dotIndex >= 0) ? name.Substring(0, dotIndex) : name;
+			if (ReservedDeviceNames.Contains(stem))
+			{
+				return false;
+			}
+
+			return true;
+		}
+	}
+}

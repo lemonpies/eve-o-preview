@@ -17,6 +17,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 return Directory.GetFiles(dir, "*" + PROFILE_FILE_EXTENSION)
                     .Select(Path.GetFileNameWithoutExtension)
+                    .Where(IsValidProfileName)
                     .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
                     .ToList();
             }
@@ -55,6 +56,11 @@ namespace EveOPreview.Configuration.Implementation
 
         public bool DeleteProfile(string name)
         {
+            if (!IsValidProfileName(name))
+            {
+                return false;
+            }
+
             // Never delete the active profile or the last remaining one.
             if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
             {
@@ -82,6 +88,11 @@ namespace EveOPreview.Configuration.Implementation
         // Loads another profile into the live configuration and re-points the watcher.
         public bool SwitchProfile(string name)
         {
+            if (!IsValidProfileName(name))
+            {
+                return false;
+            }
+
             string path = this.GetProfilePath(name);
             if (!File.Exists(path))
             {
@@ -251,7 +262,7 @@ namespace EveOPreview.Configuration.Implementation
         // no profile hotkey never get one
         public bool SetProfileHotkey(string profileName, string hotkey)
         {
-            if (!File.Exists(this.GetProfilePath(profileName)) || !this._profileHotkeys.Set(profileName, hotkey))
+            if (!IsValidProfileName(profileName) || !File.Exists(this.GetProfilePath(profileName)) || !this._profileHotkeys.Set(profileName, hotkey))
             {
                 return false;
             }
