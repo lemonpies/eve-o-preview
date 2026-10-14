@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -310,25 +311,7 @@ namespace EveOPreview.Services.Implementation
 						Directory.CreateDirectory(dir);
 					}
 
-					string tempPath = this._path + ".tmp";
-					File.WriteAllText(tempPath, content, Encoding.UTF8);
-
-					if (File.Exists(this._path))
-					{
-						try
-						{
-							File.Replace(tempPath, this._path, null);
-						}
-						catch (PlatformNotSupportedException)
-						{
-							File.Delete(this._path);
-							File.Move(tempPath, this._path);
-						}
-					}
-					else
-					{
-						File.Move(tempPath, this._path);
-					}
+					AtomicFile.WriteAllText(this._path, content, Encoding.UTF8);
 
 					lock (this._sync)
 					{

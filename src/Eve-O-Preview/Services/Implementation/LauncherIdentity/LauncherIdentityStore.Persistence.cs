@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -184,9 +185,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			try
 			{
-				string temporary = path + ".tmp";
-				File.WriteAllText(temporary, this.ToJson(), new UTF8Encoding(false));
-				File.Move(temporary, path, true);
+				AtomicFile.WriteAllText(path, this.ToJson(), new UTF8Encoding(false));
 				return true;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)

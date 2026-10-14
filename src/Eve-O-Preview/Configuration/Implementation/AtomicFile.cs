@@ -1,0 +1,46 @@
+﻿using System;
+using System.IO;
+using System.Text;
+
+namespace EveOPreview.Configuration.Implementation
+{
+	internal static class AtomicFile
+	{
+		// Writes content to a temporary file (.tmp) first, flushes it to disk, and moves it over path with overwrite,
+		// so a write cut short (full disk, crash, power cut) leaves the existing file whole instead of partial or empty.
+		public static void WriteAllText(string path, string text, Encoding encoding = null)
+		{
+			if (path == null)
+			{
+				throw new ArgumentNullException(nameof(path));
+			}
+
+			Encoding enc = encoding ?? new UTF8Encoding(false);
+			string temporary = path + ".tmp";
+
+			try
+			{
+				using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+				{
+					byte[] bytes = enc.GetBytes(text ?? string.Empty);
+					stream.Write(bytes, 0, bytes.Length);
+					stream.Flush(true);
+				}
+
+				File.Move(temporary, path, true);
+			}
+			catch
+			{
+				try
+				{
+					File.Delete(temporary);
+				}
+				catch (Exception)
+				{
+				}
+
+				throw;
+			}
+		}
+	}
+}

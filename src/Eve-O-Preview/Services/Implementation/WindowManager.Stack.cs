@@ -108,7 +108,7 @@ namespace EveOPreview.Services.Implementation
 		// The first window below handle that a click would land on if handle moved out of the way
 		public IntPtr GetFirstVisibleWindowBelow(IntPtr handle)
 		{
-			for (IntPtr w = User32NativeMethods.GetWindow(handle, User32NativeMethods.GW_HWNDNEXT); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+			foreach (IntPtr w in WindowManager.WalkZOrder(handle, User32NativeMethods.GW_HWNDNEXT))
 			{
 				if (this.IsInStackBelow(w, handle))
 				{
@@ -125,7 +125,7 @@ namespace EveOPreview.Services.Implementation
 		public IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient)
 		{
 			IntPtr lowest = IntPtr.Zero;
-			for (IntPtr w = User32NativeMethods.GetWindow(handle, User32NativeMethods.GW_HWNDNEXT); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+			foreach (IntPtr w in WindowManager.WalkZOrder(handle, User32NativeMethods.GW_HWNDNEXT))
 			{
 				if (!this.IsInStackBelow(w, handle))
 				{
@@ -177,7 +177,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				// Up from the first client to the top, then down from it to the lowest client. A client met on the way up
 				// is found already
-				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDPREV); w != IntPtr.Zero; w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDPREV))
+				foreach (IntPtr w in WindowManager.WalkZOrder(first, User32NativeMethods.GW_HWNDPREV))
 				{
 					zOrder.Add(WindowManager.ReadStackWindow(w));
 					pending.Remove(w);
@@ -187,8 +187,13 @@ namespace EveOPreview.Services.Implementation
 				zOrder.Add(WindowManager.ReadStackWindow(first));
 				pending.Remove(first);
 
-				for (IntPtr w = User32NativeMethods.GetWindow(first, User32NativeMethods.GW_HWNDNEXT); (w != IntPtr.Zero) && (pending.Count > 0); w = User32NativeMethods.GetWindow(w, User32NativeMethods.GW_HWNDNEXT))
+				foreach (IntPtr w in WindowManager.WalkZOrder(first, User32NativeMethods.GW_HWNDNEXT))
 				{
+					if (pending.Count == 0)
+					{
+						break;
+					}
+
 					zOrder.Add(WindowManager.ReadStackWindow(w));
 					pending.Remove(w);
 				}
@@ -196,6 +201,33 @@ namespace EveOPreview.Services.Implementation
 
 			return new StackSnapshot(clients, zOrder, WindowManager.VisibleBounds);
 		}
+
+		internal static IEnumerable<IntPtr> WalkZOrder(IntPtr start, uint direction, int maxSteps = 20000)
+		{
+			return WindowManager.WalkZOrder(start, w => User32NativeMethods.GetWindow(w, direction), maxSteps);
+		}
+
+		// Walks the z-order from start using nextWindow until the end of the chain, a cycle (HashSet), or maxSteps (MSDN
+		// GetWindow loop hazard). Stops before returning an already-seen window.
+		internal static IEnumerable<IntPtr> WalkZOrder(IntPtr start, Func<IntPtr, IntPtr> nextWindow, int maxSteps = 20000)
+		{
+			if ((start == IntPtr.Zero) || (nextWindow == null))
+			{
+				yield break;
+			}
+
+			var seen = new HashSet<IntPtr> { start };
+			IntPtr current = nextWindow(start);
+			int steps = 0;
+
+			while ((current != IntPtr.Zero) && (steps < maxSteps) && seen.Add(current))
+			{
+				yield return current;
+				steps++;
+				current = nextWindow(current);
+			}
+		}
+
 
 		private static StackSnapshot.Window ReadStackWindow(IntPtr w)
 		{
