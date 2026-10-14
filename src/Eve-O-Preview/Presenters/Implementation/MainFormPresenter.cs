@@ -29,7 +29,6 @@ namespace EveOPreview.Presenters
         private readonly IConfigurationStorage _configurationStorage;
         // The Other programs tab's lists of running programs and a program's windows
         private readonly Services.IProcessMonitor _processMonitor;
-        private readonly Services.IThumbnailManager _thumbnailManager;
         private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
         // The profile hotkeys registered, by profile (see SyncProfileHotkeys)
         private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
@@ -44,14 +43,13 @@ namespace EveOPreview.Presenters
         #endregion
 
         public MainFormPresenter(IApplicationController controller, IMainFormView view, IMediator mediator, IThumbnailConfiguration configuration, IConfigurationStorage configurationStorage,
-            Services.IProcessMonitor processMonitor, Services.IThumbnailManager thumbnailManager = null)
+            Services.IProcessMonitor processMonitor)
             : base(controller, view)
         {
             this._mediator = mediator;
             this._configuration = configuration;
             this._configurationStorage = configurationStorage;
             this._processMonitor = processMonitor;
-            this._thumbnailManager = thumbnailManager;
 
             this._descriptionsCache = new Dictionary<string, IThumbnailDescription>();
 
