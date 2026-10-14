@@ -188,7 +188,7 @@ namespace EveOPreview.Services
 			Dictionary<IntPtr, Keys> wantedClientHotkeys = new Dictionary<IntPtr, Keys>();
 			foreach (IThumbnailView view in this._thumbnailViews.Values)
 			{
-				if (this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared)
+				if (this.IsSharedHotkeyView(view))
 				{
 					if (this._sharedHotkeyHolders.TryGetValue(view.Title, out IntPtr holder) && (holder != view.Id)
 						&& this._thumbnailViews.TryGetValue(holder, out IThumbnailView holderView) && (holderView.Title == view.Title))
@@ -503,7 +503,7 @@ namespace EveOPreview.Services
 				this.HandOnSharedHotkey(previousKey);
 			}
 
-			if (this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared)
+			if (this.IsSharedHotkeyView(view))
 			{
 				if (this._sharedHotkeyHolders.TryGetValue(view.Title, out IntPtr holder) && (holder != view.Id)
 					&& this._thumbnailViews.TryGetValue(holder, out IThumbnailView holderView) && (holderView.Title == view.Title))
@@ -540,7 +540,7 @@ namespace EveOPreview.Services
 		private void HandOnSharedHotkey(string key)
 		{
 			IThumbnailView next = this._thumbnailViews.Values.FirstOrDefault(view => (view.Title == key)
-				&& this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && other.Name.IsShared);
+				&& this.IsSharedHotkeyView(view));
 			if (next != null)
 			{
 				this._sharedHotkeyHolders[key] = next.Id;
@@ -554,6 +554,12 @@ namespace EveOPreview.Services
 					this._registeredClientHotkeys.Remove(next.Id);
 				}
 			}
+		}
+
+		// A preview whose hotkey is shared between windows: the login title "EVE", or a shared other-program window
+		private bool IsSharedHotkeyView(IThumbnailView view)
+		{
+			return (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view);
 		}
 	}
 }

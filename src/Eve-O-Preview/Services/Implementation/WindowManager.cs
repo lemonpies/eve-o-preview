@@ -89,30 +89,38 @@ namespace EveOPreview.Services.Implementation
 
 		public void TurnOffAnimation()
 		{
-			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (System.Int32)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
-			if (_currentAnimationSetting == null)
+			_currentAnimationSetting = null;
+			_animationParam.cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO));
+			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+			if (currentAnimationSetup == 0 || _animationParam.iMinAnimate == NO_ANIMATION)
 			{
-				// Store the current Animation Setting
-				_currentAnimationSetting = _animationParam.iMinAnimate;
+				return;
 			}
 
-			if (currentAnimationSetup != NO_ANIMATION)
-			{
-				// Turn off Animation
-				_animationParam.iMinAnimate = NO_ANIMATION;
-				var animationOffReturn = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (System.Int32)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
-			}
+			_currentAnimationSetting = _animationParam.iMinAnimate;
+			_animationParam.iMinAnimate = NO_ANIMATION;
+			User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
 		}
 
 		public void RestoreAnimation()
 		{
-			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (System.Int32)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
-			// Restore current Animation Settings
-			if (_animationParam.iMinAnimate != (int)_currentAnimationSetting)
+			if (!_currentAnimationSetting.HasValue)
 			{
-				_animationParam.iMinAnimate = (int)_currentAnimationSetting;
-				var animationResetReturn = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (System.Int32)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+				return;
 			}
+
+			int settingToRestore = _currentAnimationSetting.Value;
+			_currentAnimationSetting = null;
+
+			_animationParam.cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO));
+			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+			if (currentAnimationSetup != 0 && _animationParam.iMinAnimate == settingToRestore)
+			{
+				return;
+			}
+
+			_animationParam.iMinAnimate = settingToRestore;
+			User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
 		}
 
 		// if building for LINUX the window handling is slightly different

@@ -139,6 +139,10 @@ namespace EveOPreview.Services.Implementation
 		public Image GetStaticThumbnail(IntPtr source)
 		{
 			var sourceContext = User32NativeMethods.GetDC(source);
+			if (sourceContext == IntPtr.Zero)
+			{
+				return null;
+			}
 
 			User32NativeMethods.GetClientRect(source, out RECT windowRect);
 
@@ -148,13 +152,27 @@ namespace EveOPreview.Services.Implementation
 			// Check if there is anything to make thumbnail of
 			if ((width < WINDOW_SIZE_THRESHOLD) || (height < WINDOW_SIZE_THRESHOLD))
 			{
-                User32NativeMethods.ReleaseDC(source, sourceContext);
+				User32NativeMethods.ReleaseDC(source, sourceContext);
 
-                return null;
+				return null;
 			}
 
 			var destContext = Gdi32NativeMethods.CreateCompatibleDC(sourceContext);
+			if (destContext == IntPtr.Zero)
+			{
+				User32NativeMethods.ReleaseDC(source, sourceContext);
+
+				return null;
+			}
+
 			var bitmap = Gdi32NativeMethods.CreateCompatibleBitmap(sourceContext, width, height);
+			if (bitmap == IntPtr.Zero)
+			{
+				Gdi32NativeMethods.DeleteDC(destContext);
+				User32NativeMethods.ReleaseDC(source, sourceContext);
+
+				return null;
+			}
 
 			var oldBitmap = Gdi32NativeMethods.SelectObject(destContext, bitmap);
 			Gdi32NativeMethods.BitBlt(destContext, 0, 0, width, height, sourceContext, 0, 0, Gdi32NativeMethods.SRCCOPY);
