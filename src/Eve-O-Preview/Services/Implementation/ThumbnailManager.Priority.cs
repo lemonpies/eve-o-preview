@@ -34,19 +34,20 @@ namespace EveOPreview.Services
 	{
         // Posts the wanted priority of every shown client: the active client gets the front boost; the clients the most
         // likely cycle key and the last-used cycle key would switch to get the CPU boost (two different clients after a
-        // jump to a client of another group), and so do clients in PriorityBoostAlwaysCpu.
+        // jump to a client of another group), and so do clients in PriorityBoostAlwaysCpu. With depth 2 or more, the most
+        // recently used client hotkey's target is boosted too (review P3-03), unless prewarm would not prepare it.
         private void UpdatePriorityBoost()
         {
             bool enabled = this._configuration.PriorityBoostEnabled;
-            var next = new List<IThumbnailView>(2);
+            var next = new List<IThumbnailView>(3);
             if (enabled && this._configuration.PriorityBoostNextInCycle)
             {
-                // Cycle keys only; a client's own hotkey is prepared in the stack but not boosted
-                var predictions = this.PredictNextClients().Where(p => p.Order != null).ToList();
-                if (predictions.Count > 0)
+                var predictions = this.PredictNextClients();
+                var cyclePredictions = predictions.Where(p => p.Order != null).ToList();
+                if (cyclePredictions.Count > 0)
                 {
-                    next.Add(predictions[0].View);
-                    IThumbnailView lastUsed = predictions
+                    next.Add(cyclePredictions[0].View);
+                    IThumbnailView lastUsed = cyclePredictions
                         .Where(p => this._cycleKeyLastUse.ContainsKey((p.Order, p.IsForwards)))
                         .OrderByDescending(p => this._cycleKeyLastUse[(p.Order, p.IsForwards)])
                         .Select(p => p.View)
@@ -54,6 +55,20 @@ namespace EveOPreview.Services
                     if ((lastUsed != null) && !next.Contains(lastUsed))
                     {
                         next.Add(lastUsed);
+                    }
+                }
+
+                // With depth 2 or more: the most recently used client hotkey's target gets the CPU boost too, unless
+                // prewarm would not prepare it (a priority client has its own boost, or other block reason)
+                if (this.PrewarmEnabled && (this.PrewarmDepth >= 2))
+                {
+                    IThumbnailView hotkeyTarget = predictions
+                        .Where(p => p.Order == null)
+                        .Select(p => p.View)
+                        .FirstOrDefault();
+                    if ((hotkeyTarget != null) && this.CanPrewarmHotkeyTarget(hotkeyTarget, this._activeClient.Handle) && !next.Contains(hotkeyTarget))
+                    {
+                        next.Add(hotkeyTarget);
                     }
                 }
             }

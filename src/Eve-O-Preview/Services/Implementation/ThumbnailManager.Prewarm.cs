@@ -275,24 +275,7 @@ namespace EveOPreview.Services
             return false;
         }
 
-        // Clients kept ahead at most (UnminimizeNextInCycleDepth, 1-3)
-        private int PrewarmDepth => PrewarmPace.ClampDepth(this._configuration.UnminimizeNextInCycleDepth);
         private int PrewarmSettleMs => this._configuration?.UnminimizeNextInCycleSettleMs ?? PrewarmTiming.SETTLE_MS;
-
-        // The clients to keep ahead of the given client, count at most: the one the cycle key will most likely switch to
-        // next (the priority boost's "next"), then where that same key goes from there, and so on (see PrewarmChain)
-        private List<IThumbnailView> PredictPrewarmChain((IntPtr Handle, string Title) front, int count)
-        {
-            var key = this.PredictNextClients(front).FirstOrDefault(p => p.Order != null);
-            if (key.View == null)
-            {
-                return new List<IThumbnailView>();
-            }
-
-            this._thumbnailViews.TryGetValue(front.Handle, out IThumbnailView frontView);
-            return PrewarmChain.Build(key.View, view => this.FindNextClient(key.Order, key.IsForwards, (view.Id, view.Title))?.Client.Value, frontView, count);
-        }
-
         // For the prewarm lines: which client ahead this is (1: the next one), and the depth
         private string PrewarmAheadDetail(int ahead, int depth)
         {
@@ -848,10 +831,10 @@ namespace EveOPreview.Services
             {
                 this._prewarmNextCheck = this._prewarmNotBefore;
             }
-            // A cycle key that landed on a client the prewarm had up: the next prewarm on the one-shot timer, right at the
-            // earliest prewarm, since a regular check may have run meanwhile and put the next one up to PREWARM_CHECK_MS
-            // later (see PrewarmAfterHit). Any other switch cancels it
-            bool hit = this.PrewarmEnabled && (sw.Via == "key") && !sw.WasMinimized && !sw.LeftMinimized && (landed != null);
+            // A cycle key or client hotkey that landed on a client the prewarm had up: the next prewarm on the one-shot
+            // timer, right at the earliest prewarm, since a regular check may have run meanwhile and put the next one up to
+            // PREWARM_CHECK_MS later (see PrewarmAfterHit). Any other switch cancels it
+            bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && (landed != null);
             if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue)
             {
                 this.StartPrewarmAfterHitTimer();
