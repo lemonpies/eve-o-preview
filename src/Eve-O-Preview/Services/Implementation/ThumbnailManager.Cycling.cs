@@ -324,6 +324,8 @@ namespace EveOPreview.Services
             {
                 this.DropPrewarm("stopped", this._configuration.MinimizeInactiveClients);
             }
+
+            this.RestoreAllCaptionBars();
         }
         // The client each key would switch to from the active client, the most likely key first:
         // 1. the cycle keys of the groups the active client is in: the most recently used first, then forward before
