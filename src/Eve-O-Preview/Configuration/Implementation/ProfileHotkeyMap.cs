@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
@@ -105,9 +106,7 @@ namespace EveOPreview.Configuration.Implementation
 		public void Save(string path)
 		{
 			SortedDictionary<string, string> sorted = new SortedDictionary<string, string>(this._hotkeys, StringComparer.OrdinalIgnoreCase);
-			string temporary = path + ".tmp";
-			File.WriteAllText(temporary, JsonConvert.SerializeObject(sorted, Formatting.Indented));
-			File.Move(temporary, path, true);
+			AtomicFile.WriteAllText(path, JsonConvert.SerializeObject(sorted, Formatting.Indented), new UTF8Encoding(false));
 		}
 	}
 }

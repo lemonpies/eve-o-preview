@@ -506,6 +506,11 @@ namespace EveOPreview.Services
         {
             IntPtr handle = view.Id;
             uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
+            if (style == 0)
+            {
+                return false;
+            }
+
             if (((style & styleToChange) == styleToChange) && remove == true)
             {
                 style = style & ~styleToChange;

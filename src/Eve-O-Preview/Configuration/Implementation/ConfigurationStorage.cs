@@ -328,31 +328,7 @@ namespace EveOPreview.Configuration.Implementation
         // crash) leaves the old file whole instead of an empty or partial one. Throws as File.WriteAllText and File.Move do
         private static void WriteFileAtomic(string path, string content)
         {
-            string temporary = path + ".tmp";
-            try
-            {
-                // Flushed to disk before the move: a power cut after the move must not leave an empty file in the profile's place
-                using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    byte[] bytes = new UTF8Encoding(false).GetBytes(content);
-                    stream.Write(bytes, 0, bytes.Length);
-                    stream.Flush(true);
-                }
-
-                File.Move(temporary, path, true);
-            }
-            catch
-            {
-                try
-                {
-                    File.Delete(temporary);
-                }
-                catch (Exception)
-                {
-                }
-
-                throw;
-            }
+            AtomicFile.WriteAllText(path, content, new UTF8Encoding(false));
         }
 
         // A profile's JSON as a configuration of its own, validated
@@ -1004,7 +980,7 @@ namespace EveOPreview.Configuration.Implementation
         {
             try
             {
-                File.WriteAllText(this.GetActiveProfilePointerPath(), name);
+                AtomicFile.WriteAllText(this.GetActiveProfilePointerPath(), name);
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {

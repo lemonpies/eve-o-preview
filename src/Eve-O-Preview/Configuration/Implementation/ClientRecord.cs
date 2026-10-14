@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Configuration
 {
@@ -115,9 +116,7 @@ namespace EveOPreview.Configuration
 		{
 			try
 			{
-				string temporary = path + ".tmp";
-				File.WriteAllText(temporary, ClientRecord.Format(entries), new UTF8Encoding(false));
-				File.Move(temporary, path, true);
+				AtomicFile.WriteAllText(path, ClientRecord.Format(entries), new UTF8Encoding(false));
 				return true;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
