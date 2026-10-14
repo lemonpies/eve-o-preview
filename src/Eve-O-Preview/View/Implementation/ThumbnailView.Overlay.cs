@@ -1,0 +1,182 @@
+using EveOPreview.Configuration;
+using EveOPreview.NamedPipe.Messages;
+using EveOPreview.Services;
+using EveOPreview.UI.Hotkeys;
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View
+{
+	public abstract partial class ThumbnailView
+	{
+		public void SetHighlight(bool forceSet=false)
+		{
+			SetHighlight(_config.EnableActiveClientHighlight, _config.ActiveClientHighlightThickness, _config.ActiveClientHighlightDashStyle, forceSet);
+			Invalidate();
+		}
+
+		public void SetHighlight(bool enabled, int width, OutlineStyle ds, bool forceSet = false)
+		{
+			Color color = this.BorderColor;
+			if (this._isHighlightRequested == enabled && this._highlightWidth == width && this._highlightColor == color && this._highlightDashStyle == ds && !forceSet)
+			{
+				return;
+			}
+
+			this._isHighlightRequested = enabled;
+			this._highlightWidth = width;
+			this._highlightColor = color;
+			this._highlightDashStyle = ds;
+
+			if (enabled)
+			{
+				this._overlay.SetBorder(true, color, width, ds);
+			}
+			else
+			{
+				this.StopFlash();
+				this._overlay.SetBorder(false, color, width, ds);
+			}
+
+			this._overlay.Invalidate();
+			this._isSizeChanged = true;
+		}
+
+		public void ClearBorder()
+		{
+			this.StopFlash();
+			this.SetHighlight(false, 0, OutlineStyle.Solid);
+			this.Refresh(false);
+		}
+
+		public void Refresh(bool forceRefresh)
+		{
+			this.RefreshThumbnail(forceRefresh);
+			//this.HighlightThumbnail(forceRefresh || this._isSizeChanged);
+			this.HighlightThumbnail(this._isSizeChanged);
+			// IsOverlayStale first: it also brings the overlay's settings up to date, forced or not
+			bool overlayStale = this.IsOverlayStale();
+			this.RefreshOverlay(forceRefresh || this._isSizeChanged || this._isLocationChanged || overlayStale);
+
+			this._isSizeChanged = false;
+		}
+
+		// Besides every forced refresh (now one in 10 s or after an announced event, see ForcedRefreshSchedule), the overlay
+		// is painted again when something it paints changed (its texts, marks and settings, see ThumbnailOverlay.PaintVersion),
+		// and while a mark fades with time, every few refreshes as before. Not on every refresh: the outline alone is
+		// (2N+1)^2 text passes
+		private bool IsOverlayStale()
+		{
+			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
+			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+
+			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
+			{
+				return true;
+			}
+
+			return this._overlay.IsAnimated && ((++this._overlayAnimationRefreshes % ThumbnailView.OVERLAY_ANIMATION_REFRESHES) == 0);
+		}
+
+		protected abstract void RefreshThumbnail(bool forceRefresh);
+
+		protected abstract void ResizeThumbnail(int baseWidth, int baseHeight, int highlightWidthTop, int highlightWidthRight, int highlightWidthBottom, int highlightWidthLeft);
+
+		private void HighlightThumbnail(bool forceRefresh)
+		{
+			if (!forceRefresh && (this._isHighlightRequested == this._isHighlightEnabled))
+			{
+				// Nothing to do here
+				return;
+			}
+
+			this._isHighlightEnabled = this._isHighlightRequested;
+
+			int baseWidth = this.ClientSize.Width;
+			int baseHeight = this.ClientSize.Height;
+
+			if (!this._isHighlightRequested)
+			{
+				//No highlighting enabled, so no math required
+				this.ResizeThumbnail(baseWidth, baseHeight, 0, 0, 0, 0);
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(),false, 0, this._preventPreviewColor.Value);
+				return;
+			}
+
+			double baseAspectRatio = ((double)baseWidth) / baseHeight;
+
+			int actualHeight = baseHeight - 2 * this._highlightWidth;
+			double desiredWidth = actualHeight * baseAspectRatio;
+			int actualWidth = (int)Math.Round(desiredWidth, MidpointRounding.AwayFromZero);
+			int highlightWidthLeft = (baseWidth - actualWidth) / 2;
+			int highlightWidthRight = baseWidth - actualWidth - highlightWidthLeft;
+
+			this._overlay.EnableFakePreview(this.IsPreventPreviews(), true, this._highlightWidth, this._preventPreviewColor.Value);
+			this.ResizeThumbnail(this.ClientSize.Width, this.ClientSize.Height, this._highlightWidth, highlightWidthRight, this._highlightWidth, highlightWidthLeft);
+		}
+
+		private void RefreshOverlay(bool repaint)
+		{
+			if (this._isOverlayVisible && !repaint)
+			{
+				// No need to update anything. Everything is already set up
+				return;
+			}
+
+			// Only show overlay if enabled AND thumbnail is active/visible. A placeholder always has its label: it is the
+			// only way to tell which entry it stands for
+			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+
+			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title) )
+			{
+				// One-time action to show the Overlay before it is set up
+				// Otherwise its position won't be set
+				this._overlay.Show();
+				this._isOverlayVisible = true;
+			}
+
+			Size overlaySize = this.ClientSize;
+			Point overlayLocation = this.Location;
+
+			int borderWidth = (this.Size.Width - this.ClientSize.Width) / 2;
+			overlayLocation.X += borderWidth;
+			overlayLocation.Y += (this.Size.Height - this.ClientSize.Height) - borderWidth;
+
+			this._isLocationChanged = false;
+			this._overlay.Size = overlaySize;
+
+			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
+			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+
+			this._overlay.Location = overlayLocation;
+			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh
+			this._overlayPaintedVersion = this._overlay.PaintVersion;
+			this._overlay.Invalidate();
+		}
+
+		public void PipeAgression(bool agressionIndicator)
+		{
+			this._overlay.SetAggression(agressionIndicator, _config.AgressionColor, _config.AgressionSeconds, _config.AgressionSize, _config.AgressionAnchor);
+		}
+
+		public void PipeSystemUpdate(string systemName)
+		{
+			this._overlay.SetSystemNameLabel(systemName);
+			this._isLocationChanged = true;
+		}
+		public void PipeAlertClient(PipeAlertClient alertClient)
+		{
+			if (alertClient == null || this._config?.AlertColors == null || alertClient.AlertType < 0 || alertClient.AlertType >= this._config.AlertColors.Length)
+			{
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"PipeAlertClient: invalid alert type {alertClient?.AlertType}"));
+				return;
+			}
+
+			this._overlay.SetAlertClient(alertClient.AlertJumps, alertClient.AlertType, _config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds);
+			this._isLocationChanged = true;
+		}
+
+	}
+}
