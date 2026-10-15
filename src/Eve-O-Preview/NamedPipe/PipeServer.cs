@@ -67,6 +67,7 @@ public sealed class PipeServer : IDisposable
 					() => HandleClientAsync(connected, token),
 					token);
 			}
+			// Server shutdown or cancellation requested while waiting for client connection
 			catch (OperationCanceledException)
 			{
 				pipe?.Dispose();
@@ -91,6 +92,7 @@ public sealed class PipeServer : IDisposable
 				{
 					await Task.Delay(RetryDelayMs, token);
 				}
+				// Server shutdown or cancellation requested during listener retry delay
 				catch (OperationCanceledException)
 				{
 					break;
@@ -138,6 +140,7 @@ public sealed class PipeServer : IDisposable
 			{
 				line = await ReadLineAsync(reader, token);
 			}
+			// Line exceeded maximum allowed size (DoS protection): close client connection
 			catch (InvalidDataException)
 			{
 				LogError($"line longer than {MaxLineLength} characters, connection closed");
@@ -154,6 +157,7 @@ public sealed class PipeServer : IDisposable
 				if (!string.IsNullOrWhiteSpace(line))
 					message = JsonSerializer.Deserialize<PipeEnvelope>(line);
 			}
+			// Malformed JSON message: log and attempt to reply with an error envelope
 			catch (JsonException)
 			{
 				LogError("a line that is not a message");
@@ -193,6 +197,7 @@ public sealed class PipeServer : IDisposable
 				!id.TryGetGuid(out requestId))
 				return;
 		}
+		// Malformed JSON when extracting RequestId: skip reply
 		catch (JsonException)
 		{
 			return;
@@ -246,6 +251,7 @@ public sealed class PipeServer : IDisposable
 		{
 			_serverTask?.Wait(TimeSpan.FromSeconds(2));
 		}
+		// Task cancellation or timeout during shutdown wait: best-effort disposal
 		catch
 		{
 		}

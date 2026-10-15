@@ -128,6 +128,7 @@ namespace EveOPreview.Services
 						}
 					}
 				}
+				// Process exited or access denied during priority/affinity application: log and continue
 				catch (Exception ex)
 				{
 					Log.Write(Now() + ",,,,,," + CsvLog.Quote("error: " + ex.Message));
@@ -171,6 +172,7 @@ namespace EveOPreview.Services
 					this._ledger.Save();
 				}
 			}
+			// Corrupt ledger or file I/O failure during startup prune: log and continue
 			catch (Exception ex)
 			{
 				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger prune error: " + ex.Message));
@@ -455,6 +457,7 @@ namespace EveOPreview.Services
 					return Implementation.ProcessMonitor.IsEveProcessName(process.ProcessName);
 				}
 			}
+			// Process exited or PID no longer valid: treat as non-EVE client
 			catch
 			{
 				return false;

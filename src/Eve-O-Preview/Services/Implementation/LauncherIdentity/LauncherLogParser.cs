@@ -277,6 +277,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				decoded = new UTF8Encoding(false, true).GetString(Convert.FromBase64String(normalized));
 			}
+			// Invalid base64 sequence: skip token
 			catch (FormatException)
 			{
 				return LauncherLogSkip.BadBase64;

@@ -115,6 +115,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				match = LauncherLogLayout.EventStart.Match(line);
 			}
+			// Regex match timeout (ReDoS protection): abort line parse and return false
 			catch (RegexMatchTimeoutException)
 			{
 				return false;
@@ -163,10 +164,12 @@ namespace EveOPreview.Services.Implementation
 				// A date or time that doesn't exist (month 13): not a time, so not an event start
 				return false;
 			}
+			// Malformed date/time digits: not an event start line
 			catch (FormatException)
 			{
 				return false;
 			}
+			// Numeric overflow in date/time or offset fields: not an event start line
 			catch (OverflowException)
 			{
 				return false;
@@ -224,6 +227,7 @@ namespace EveOPreview.Services.Implementation
 				Match match = pattern.Match(text ?? "");
 				return match.Success && int.TryParse(match.Groups["n"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out count);
 			}
+			// Regex match timeout: abort pattern match and return false
 			catch (RegexMatchTimeoutException)
 			{
 				return false;
@@ -239,6 +243,7 @@ namespace EveOPreview.Services.Implementation
 				Match match = LauncherLogLayout.UserIdValue.Match(eventText ?? "");
 				return match.Success && long.TryParse(match.Groups["id"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out userId);
 			}
+			// Regex match timeout: abort user ID match and return false
 			catch (RegexMatchTimeoutException)
 			{
 				return false;
@@ -271,6 +276,7 @@ namespace EveOPreview.Services.Implementation
 					return true;
 				}
 			}
+			// Regex match timeout: abort message match and return false
 			catch (RegexMatchTimeoutException)
 			{
 			}

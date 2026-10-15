@@ -188,6 +188,7 @@ namespace EveOPreview.Services.Implementation
 				AtomicFile.WriteAllText(path, this.ToJson(), new UTF8Encoding(false));
 				return true;
 			}
+			// Disk write failure or access denied: return false to signal failed save
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return false;

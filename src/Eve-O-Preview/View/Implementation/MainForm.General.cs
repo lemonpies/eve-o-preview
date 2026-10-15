@@ -52,9 +52,9 @@ namespace EveOPreview.View
 						this._appIcon.Applied();
 					}
 				}
+				// Missing or invalid icon resource: fall back to default icon
 				catch (Exception)
                 {
-                    // Log ?
                 }
             }
         }

@@ -27,6 +27,7 @@ namespace EveOPreview.Mediator.Handlers.Thumbnails
 			{
 				_manager.ProcessPipeMessage(message.Type, message.Payload);
 			}
+			// Isolate pipe message processing failures so mediator dispatch does not fault
 			catch (Exception ex)
 			{
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {message.Type}: {ex.Message}"));

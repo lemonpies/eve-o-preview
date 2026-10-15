@@ -56,6 +56,7 @@ namespace EveOPreview.Services.Implementation
 				{
 					backfill = this._source.ReadAll(LauncherBackfillRunner.MaxFileBytes, LauncherBackfillRunner.TimeLimit, this._utcNow);
 				}
+				// File access, parse or timeout failure during backfill read: capture error name for UI delivery
 				catch (Exception ex)
 				{
 					error = ex.GetType().Name;

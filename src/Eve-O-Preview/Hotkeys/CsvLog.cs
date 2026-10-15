@@ -136,6 +136,7 @@ namespace EveOPreview.UI.Hotkeys
 				}
 				return true;
 			}
+			// Read-only directory or file access denial (Controlled Folder Access, Program Files): return false and fall back to stopped
 			catch (Exception)
 			{
 				return false;

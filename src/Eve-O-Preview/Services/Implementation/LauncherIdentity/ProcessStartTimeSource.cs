@@ -36,6 +36,7 @@ namespace EveOPreview.Services.Implementation
 				startTimeUtc = DateTime.FromFileTimeUtc(creationTime);
 				return true;
 			}
+			// FileTime before DateTime.MinValue (1601-01-01 UTC) or invalid timestamp: return false
 			catch (ArgumentOutOfRangeException)
 			{
 				return false;

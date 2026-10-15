@@ -168,6 +168,7 @@ namespace EveOPreview.Services.Implementation
 					names.AddRange(Directory.EnumerateFiles(this._folder, LauncherLogReader.FilePrefix + "*" + LauncherLogReader.FileSuffix).Select(Path.GetFileName));
 				}
 			}
+			// Folder locked or access denied while enumerating backfill files
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				backfill.FilesUnreadable++;
@@ -226,6 +227,7 @@ namespace EveOPreview.Services.Implementation
 						}
 					}
 				}
+				// File locked by launcher or access denied during backfill read
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					backfill.FilesUnreadable++;
@@ -257,6 +259,7 @@ namespace EveOPreview.Services.Implementation
 					}
 				}
 			}
+			// Folder locked or access denied while enumerating logs during poll
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				result.FilesUnreadable++;
