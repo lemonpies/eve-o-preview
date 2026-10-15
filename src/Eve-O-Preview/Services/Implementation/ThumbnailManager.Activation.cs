@@ -189,7 +189,8 @@ namespace EveOPreview.Services
 		{
 			_hideAllPreviews = !_hideAllPreviews;
 			this._forcedRefresh.Request();
-			RefreshThumbnails();
+			// Counts as one tick of the hide delay, as it always has (see RefreshThumbnails)
+			RefreshThumbnails(timerTick: true);
 		}
 		public void RefreshMinimizedClients()
 		{
