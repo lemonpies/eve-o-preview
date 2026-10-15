@@ -23,8 +23,10 @@ namespace EveOPreview.UI.Hotkeys
 
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
-		// How often the poller looks at the buttons. A click lasts tens of ms and the settle time is 20 ms, so 4 ms is fine
-		private const int POLL_MS = 4;
+		// How often the poller looks at the buttons. At 16 ms, idle wakeups drop from ~250/s to ~62/s.
+		// A release is noticed up to 16 ms late (the switch waits a little longer, never shorter),
+		// and a whole click shorter than 16 ms can fall between two polls.
+		private const int POLL_MS = 16;
 		// How often a wait for the release looks again
 		private const int WAIT_POLL_MS = 1;
 
