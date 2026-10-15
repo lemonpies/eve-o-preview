@@ -14,9 +14,9 @@ namespace EveOPreview.Services.Implementation
 	//    event is kept beyond the parse. The line does pass through memory: the part of it cut at the end of a piece is held
 	//    until the rest comes, and each line is a transient string while it is searched. Those strings are not stored, logged
 	//    or passed on; only the time, the tenant and the two ids leave the parser.
-	// 2. "client(s) are no longer running [ ... ]" (older launchers; 1.17.1 doesn't write it): per entry of the list only
+	// 2. "client(s) are no longer running [ ... ]" (CONFIRMED in 1.17.1): per entry of the list only
 	//    characterId, name and tenantOrBranchId.
-	// 3. "Client exited with no errors { ... }" (what 1.17.1 writes instead): known, nothing is taken from it.
+	// 3. "Client exited with no errors { ... }" (also written by 1.17.1, with no character or name): known, nothing is taken from it.
 	// 4. The two [esi] events (ASSUMED layout, LauncherLogLayout A7): "Fetching details for <n> character(s) { characterIds: [...] }"
 	//    and the "Fetched <n> character details { userId }" after it. They pair (same count, within 10 s) into an account's list of
 	//    character ids; only the account and the ids are taken, no name (there is none).
