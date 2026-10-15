@@ -15,7 +15,7 @@ namespace EveOPreview
 {
 	static class Program
 	{
-		private static string MUTEX_NAME = "EVE-O-Preview Single Instance Mutex";
+		private const string MUTEX_NAME = "EVE-O-Preview Single Instance Mutex";
 
 		// Name of the Windows message used to ask an already running instance
 		// to restore its main window from the tray
@@ -57,8 +57,6 @@ namespace EveOPreview
 			IApplicationController controller = Program.InitializeApplicationController();
 
 			Program.InitializeWinForms();
-
-			Application.SetCompatibleTextRenderingDefault(false);
 
 			controller.Run<MainFormPresenter>();
 		}
@@ -118,10 +116,12 @@ namespace EveOPreview
 			}
 			catch (UnauthorizedAccessException)
 			{
+				// Mutex exists but was created by another user session or elevated process; treat as running.
 				return null;
 			}
 			catch (Exception)
 			{
+				// No other instance is running (WaitHandleCannotBeOpenedException): create and acquire the mutex.
 				Mutex token = new Mutex(true, Program.MUTEX_NAME, out var result);
 				return result ? token : null;
 			}
