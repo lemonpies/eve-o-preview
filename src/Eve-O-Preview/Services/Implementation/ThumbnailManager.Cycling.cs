@@ -118,6 +118,7 @@ namespace EveOPreview.Services
                     _ = this._mediator.Publish(new CycleGroupAllExcluded(group));
                 }
             }
+            // Cycle note formatting or exclusion evaluation failure: log to cycle log and continue
             catch (Exception ex)
             {
                 CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
@@ -216,6 +217,7 @@ namespace EveOPreview.Services
                 ThumbnailManager.WriteCycleLog(press, switchTime, timedOut ? "1" : "0", this._waitPresses,
                     from, this._activeClient.Title, foreground, this._lastStackMove, "switched", this._waitQueuedMs, switchMs, this._lastCycleTarget);
             }
+            // Cycle logging or post-switch accounting failure: log to cycle log and ensure waiting state cleared
             catch (Exception ex)
             {
                 CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
@@ -316,6 +318,7 @@ namespace EveOPreview.Services
                 Microsoft.Win32.SystemEvents.PowerModeChanged -= this.OnPowerModeChanged;
                 Microsoft.Win32.SystemEvents.SessionSwitch -= this.OnSessionSwitch;
             }
+            // SystemEvents may fail to unsubscribe if event source is missing or uninitialized
             catch (Exception)
             {
             }

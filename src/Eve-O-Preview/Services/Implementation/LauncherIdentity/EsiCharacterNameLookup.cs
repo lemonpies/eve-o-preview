@@ -78,6 +78,7 @@ namespace EveOPreview.Services.Implementation
 				{
 					done(result);
 				}
+				// Isolate callback failures: a throwing completion handler must not crash the async worker
 				catch (Exception)
 				{
 				}

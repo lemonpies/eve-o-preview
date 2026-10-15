@@ -73,6 +73,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				array = JArray.Parse(body ?? "");
 			}
+			// Malformed JSON payload from ESI: cannot parse character names
 			catch (Exception ex) when (ex is Newtonsoft.Json.JsonException)
 			{
 				return false;

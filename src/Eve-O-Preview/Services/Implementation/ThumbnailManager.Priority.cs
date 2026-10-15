@@ -164,6 +164,7 @@ namespace EveOPreview.Services
 				IntPtr affinity = new IntPtr(CoreAffinityMask.Build(coreAffinity, ProcessorCount));
 				this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, affinity);
 			}
+			// Invalid mask or process access denied during affinity application: log once and continue
 			catch (Exception ex)
 			{
 				if (this._invalidAffinityLogged.Add(view.Title))

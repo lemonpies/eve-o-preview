@@ -220,6 +220,7 @@ namespace EveOPreview.Services
 						handler.Unregister();
 						handler.Dispose();
 					}
+					// Best-effort unregister: window handle may already be destroyed
 					catch { }
 				}
 			}
@@ -250,6 +251,7 @@ namespace EveOPreview.Services
 					{
 						view.UnregisterHotkey();
 					}
+					// Best-effort unregister: window handle may already be destroyed
 					catch { }
 					this._registeredClientHotkeys.Remove(view.Id);
 				}

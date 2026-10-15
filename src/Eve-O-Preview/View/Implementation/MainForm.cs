@@ -456,6 +456,7 @@ namespace EveOPreview.View
 					ToolStripMenuItem f = (ToolStripMenuItem)v;
 					f.Text = LocalizationExtensions.GetString($"{this.Name}.{f.Name}", f.Text);
 				}
+				// Skip non-ToolStripMenuItem tray entries such as ToolStripSeparator
 				catch
 				{
 				}

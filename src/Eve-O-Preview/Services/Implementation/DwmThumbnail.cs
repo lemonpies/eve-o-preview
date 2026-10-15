@@ -67,6 +67,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				DwmNativeMethods.DwmUnregisterThumbnail(this._handle);
 			}
+			// Handle is stale or invalid (E_INVALIDARG): nothing to unregister
 			catch (ArgumentException)
 			{
 			}
