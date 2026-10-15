@@ -376,12 +376,22 @@ namespace EveOPreview.View
 
 		public new virtual void Close()
 		{
+			this.DropThumbnail();
 			this.SuppressResizeEvent();
 
 			this.IsActive = false;
 			this.StopFlash();
 			this._overlay.Close();
 			base.Close();
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				this.DropThumbnail();
+			}
+			base.Dispose(disposing);
 		}
 
 		// This method is used to determine if the provided Handle is related to client or its thumbnail

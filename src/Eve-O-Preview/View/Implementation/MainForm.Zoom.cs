@@ -32,32 +32,8 @@ namespace EveOPreview.View
 
         public ViewZoomAnchor ThumbnailZoomAnchor
         {
-            get
-            {
-                if (this._zoomAnchorMap[this._cachedThumbnailZoomAnchor].Checked)
-                {
-                    return this._cachedThumbnailZoomAnchor;
-                }
-
-                foreach (KeyValuePair<ViewZoomAnchor, RadioButton> valuePair in this._zoomAnchorMap)
-                {
-                    if (!valuePair.Value.Checked)
-                    {
-                        continue;
-                    }
-
-                    this._cachedThumbnailZoomAnchor = valuePair.Key;
-                    return this._cachedThumbnailZoomAnchor;
-                }
-
-                // Default value
-                return ViewZoomAnchor.NW;
-            }
-            set
-            {
-                this._cachedThumbnailZoomAnchor = value;
-                this._zoomAnchorMap[this._cachedThumbnailZoomAnchor].Checked = true;
-            }
+            get => GetAnchor(this._zoomAnchorMap, ref this._cachedThumbnailZoomAnchor);
+            set => SetAnchor(this._zoomAnchorMap, ref this._cachedThumbnailZoomAnchor, value);
         }
 
         public void RefreshZoomSettings()
@@ -69,15 +45,10 @@ namespace EveOPreview.View
 
         private void InitZoomAnchorMap()
         {
-            this._zoomAnchorMap[ViewZoomAnchor.NW] = this.ZoomAanchorNWRadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.N] = this.ZoomAanchorNRadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.NE] = this.ZoomAanchorNERadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.W] = this.ZoomAanchorWRadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.C] = this.ZoomAanchorCRadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.E] = this.ZoomAanchorERadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.SW] = this.ZoomAanchorSWRadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.S] = this.ZoomAanchorSRadioButton;
-            this._zoomAnchorMap[ViewZoomAnchor.SE] = this.ZoomAanchorSERadioButton;
+            InitAnchorMap(this._zoomAnchorMap,
+                this.ZoomAanchorNWRadioButton, this.ZoomAanchorNRadioButton, this.ZoomAanchorNERadioButton,
+                this.ZoomAanchorWRadioButton, this.ZoomAanchorCRadioButton, this.ZoomAanchorERadioButton,
+                this.ZoomAanchorSWRadioButton, this.ZoomAanchorSRadioButton, this.ZoomAanchorSERadioButton);
         }
 	}
 }
