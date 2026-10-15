@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -15,9 +16,9 @@ namespace EveOPreview.Configuration.Implementation
     // NOTE: implements IDisposable so LightInject disposes the watcher with the singleton.
     sealed partial class ConfigurationStorage : IConfigurationStorage, IDisposable
     {
-        private const string CONFIG_FOLDER_NAME = "EVE-O Preview";
-        private const string PROFILES_FOLDER_NAME = "Profiles";
-        private const string PROFILE_FILE_EXTENSION = ".json";
+        internal const string CONFIG_FOLDER_NAME = "EVE-O Preview";
+        internal const string PROFILES_FOLDER_NAME = "Profiles";
+        internal const string PROFILE_FILE_EXTENSION = ".json";
         private const string DEFAULT_PROFILE_NAME = "Default";
         private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
         // The profile hotkeys (ProfileHotkeyMap), next to the pointer. Not a .json name: that would list it as a profile
@@ -446,6 +447,87 @@ namespace EveOPreview.Configuration.Implementation
         #endregion
 
         #region Paths & migration (issues #94 / #128 / profiles)
+        /// <summary>
+        /// Decides at start-up where configuration lives. If --userappdata was passed, or if the
+        /// Profiles folder next to the exe cannot be created or written to, AppData is used.
+        /// When falling back to AppData and the AppData Profiles folder does not exist yet,
+        /// any existing *.json profiles next to the exe are copied to AppData once without
+        /// moving or deleting anything in the exe folder.
+        /// </summary>
+        public static bool DecideUseAppdata(bool userAppdataRequested, string exeDirectory = null, string appDataProfilesDirectory = null)
+        {
+            if (userAppdataRequested)
+            {
+                return true;
+            }
+
+            string baseDir = exeDirectory ?? AppContext.BaseDirectory;
+            string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
+
+            bool isWritable = false;
+            try
+            {
+                // A file named Profiles where the directory should be cannot be used as a folder
+                if (!File.Exists(exeProfilesDir))
+                {
+                    if (!Directory.Exists(exeProfilesDir))
+                    {
+                        Directory.CreateDirectory(exeProfilesDir);
+                    }
+
+                    if (Directory.Exists(exeProfilesDir))
+                    {
+                        string testFile = Path.Combine(exeProfilesDir, ".eveo-write-test." + Guid.NewGuid().ToString("N"));
+                        File.WriteAllText(testFile, "test");
+                        File.Delete(testFile);
+                        isWritable = true;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+            {
+                isWritable = false;
+            }
+
+            if (isWritable)
+            {
+                return false;
+            }
+
+            // Fallback to AppData: copy existing profiles if folder exists and AppData Profiles does not exist yet
+            try
+            {
+                if (Directory.Exists(exeProfilesDir))
+                {
+                    string targetDir = appDataProfilesDirectory ?? Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                        CONFIG_FOLDER_NAME,
+                        PROFILES_FOLDER_NAME);
+
+                    if (!Directory.Exists(targetDir))
+                    {
+                        Directory.CreateDirectory(targetDir);
+
+                        foreach (string sourceFile in Directory.GetFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION))
+                        {
+                            string fileName = Path.GetFileName(sourceFile);
+                            string destFile = Path.Combine(targetDir, fileName);
+                            if (!File.Exists(destFile))
+                            {
+                                File.Copy(sourceFile, destFile, false);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+            {
+                // Non-fatal: if copying fails, still proceed with AppData
+            }
+
+            return true;
+        }
+
         private string GetConfigDirectory()
         {
             // SpecialFolder.ApplicationData is cross-platform under .NET 8:
@@ -457,7 +539,7 @@ namespace EveOPreview.Configuration.Implementation
                 Directory.CreateDirectory(baseDir);
             }
             // Directory creation failure: use base path as-is
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             { 
             }
 			return baseDir;
@@ -466,7 +548,13 @@ namespace EveOPreview.Configuration.Implementation
         private string GetProfilesDirectory()
         {
             string dir = Path.Combine(this.GetConfigDirectory(), PROFILES_FOLDER_NAME);
-            Directory.CreateDirectory(dir);
+            try
+            {
+                Directory.CreateDirectory(dir);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+            }
             return dir;
         }
 

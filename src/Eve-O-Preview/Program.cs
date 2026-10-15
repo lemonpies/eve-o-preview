@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Presenters;
 using EveOPreview.Services;
 using EveOPreview.View;
@@ -47,8 +48,9 @@ namespace EveOPreview
 				return;
 			}
 
-			UseAppdata = args.Any(a =>
-			string.Equals(a, "--userappdata", StringComparison.OrdinalIgnoreCase));
+			bool userAppdataRequested = args.Any(a =>
+				string.Equals(a, "--userappdata", StringComparison.OrdinalIgnoreCase));
+			UseAppdata = ConfigurationStorage.DecideUseAppdata(userAppdataRequested);
 
 
 			ExceptionHandler handler = new ExceptionHandler();
