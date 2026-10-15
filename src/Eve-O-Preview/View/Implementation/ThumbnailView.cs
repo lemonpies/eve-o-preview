@@ -118,7 +118,6 @@ namespace EveOPreview.View
 			// Created in the same band as its preview, so it's above it until SetTopMost moves both
 			this._overlay.IsTopMost = this._windowTopMost;
 
-			SetDefaultBorderColor();
 			SetPreventPreviews();
 			this._overlay.EnableFakePreview(this._preventPreviews.Value, SystemColors.Control);
 			this._thumbnailManager = thumbnailManager;
@@ -140,7 +139,6 @@ namespace EveOPreview.View
 
 				this.SetLabel();
 				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
-				SetDefaultBorderColor();
 				SetPreventPreviews();
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup , _config.CycleGroupIndicatorAnchor);
@@ -280,10 +278,6 @@ namespace EveOPreview.View
 		public Action<IntPtr> ThumbnailToggleCycleGroup { get; set; }
 
 		private bool WindowMoved = false;
-
-		public void SetDefaultBorderColor()
-		{
-		}
 
 		// The fake preview: the client's (or the global) "do not display previews", or an entry's placeholder
 		public bool IsPreventPreviews()

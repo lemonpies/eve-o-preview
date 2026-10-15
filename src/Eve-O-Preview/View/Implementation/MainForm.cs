@@ -490,10 +490,5 @@ namespace EveOPreview.View
 			LocalizationExtensions.SetLanguage(Language);
 			InitializeLanguageControls();
 		}
-
-		private void LanguageTabPage_Click(object sender, EventArgs e)
-		{
-
-		}
 	}
 }
