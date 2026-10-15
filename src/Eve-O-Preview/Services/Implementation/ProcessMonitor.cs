@@ -94,6 +94,7 @@ namespace EveOPreview.Services.Implementation
 			return matches;
 		}
 
+		// Test seam: used by ProcessMonitorLookupTests to override EVE process name matching
 		internal static Func<string, bool> IsEveProcessNameOverride { get; set; }
 
 		// An EVE client, not another program's window previewed through ExecutablesToPreview (such as a browser)
@@ -160,7 +161,6 @@ namespace EveOPreview.Services.Implementation
 		{
 			ICollection<ProcessInfo> result = new List<ProcessInfo>(this._processCache.Count);
 
-			// TODO Lock list here just in case
 			foreach (KeyValuePair<IntPtr, string> entry in this._processCache)
 			{
 				result.Add(new ProcessInfo(entry.Key, entry.Value, 0));

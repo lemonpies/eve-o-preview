@@ -58,7 +58,7 @@ namespace EveOPreview.Services.Implementation
 		private bool _goneValueEscaped;
 		private int _goneValueDepth;
 
-		// Test hook: called with the collected text of a "no longer running" event just before it is parsed
+		// Test seam: used by ParserTests and RealLayoutTests to inspect collected "no longer running" text before parsing
 		internal Action<string> CollectedGoneTextHook { get; set; }
 		// The text of an [esi] event, the same way
 		private readonly StringBuilder _esiText = new StringBuilder();

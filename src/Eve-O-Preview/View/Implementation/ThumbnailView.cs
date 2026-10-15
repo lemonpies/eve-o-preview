@@ -484,6 +484,7 @@ namespace EveOPreview.View
 		internal bool WindowTopMost => this._windowTopMost;
 		internal bool IsTopMostView => this._isTopMost;
 
+		// Test seam: used by ThumbnailViewTopMostTests to observe topmost window state changes
 		internal static Action<Form, bool> SetTopMostAction = ThumbnailView.SetTopMostWithoutActivation;
 
 		internal static void SetTopMostWithoutActivation(Form form, bool topMost)

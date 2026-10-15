@@ -44,6 +44,7 @@ namespace EveOPreview.Services.Implementation
 		private int _dirtyVersion;
 		private int _writtenVersion;
 
+		// Test seam: used by PriorityLedgerTests to synchronize with asynchronous writes
 		internal Action BeforeWriteHook { get; set; }
 
 		public PriorityLedger(string path = null)

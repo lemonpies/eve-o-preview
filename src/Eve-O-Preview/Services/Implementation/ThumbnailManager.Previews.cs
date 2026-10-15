@@ -44,7 +44,6 @@ namespace EveOPreview.Services
                 this.EndHoverEffect();
             }
 
-            // TODO Split this method
             IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
             // The foreground window can be NULL in certain circumstances, such as when a window is losing activation.
@@ -449,13 +448,11 @@ namespace EveOPreview.Services
             int width = view.ThumbnailSize.Width;
             int height = view.ThumbnailSize.Height;
 
-            // TODO Extract method
             int baseX = view.ThumbnailLocation.X;
             int baseY = view.ThumbnailLocation.Y;
 
             Point[] viewPoints = { new Point(baseX, baseY), new Point(baseX + width, baseY), new Point(baseX, baseY + height), new Point(baseX + width, baseY + height) };
 
-            // TODO Extract constants
             int thresholdX = Math.Max(20, width / 10);
             int thresholdY = Math.Max(20, height / 10);
 

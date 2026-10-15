@@ -9,6 +9,7 @@ namespace EveOPreview.UI.Hotkeys
 	// A CSV file next to the exe, written on a background thread so a slow disk never delays the caller.
 	sealed class CsvLog
 	{
+		// Test seam: used by CsvLogTests, PipeServerTests, and L1 tests to redirect log lines to memory
 		internal static Action<string, string> Sink { get; set; }
 
 		internal const long DefaultMaxLogBytes = 10 * 1024 * 1024; // 10 MB

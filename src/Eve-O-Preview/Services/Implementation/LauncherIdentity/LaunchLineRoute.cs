@@ -291,6 +291,7 @@ namespace EveOPreview.Services.Implementation
 				}
 				catch (Exception ex)
 				{
+					// Any failure reading the launcher logs ends that read as an error delivered to the UI, instead of escaping the background run
 					// Only the kind of exception: its text may carry a path with the user's name
 					error = ex.GetType().Name;
 				}

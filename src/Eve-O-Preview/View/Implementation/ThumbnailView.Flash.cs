@@ -21,6 +21,7 @@ namespace EveOPreview.View
 		private int _flashPhase;
 
 		public bool IsFlashing => this._flashTimer != null && this._flashTimer.IsEnabled;
+		// Test seam: allows tests to inject an IUiTimer to verify border flash timing
 		public static Func<IUiTimer> TimerFactory { get; set; }
 
 		public void FlashBorder()
