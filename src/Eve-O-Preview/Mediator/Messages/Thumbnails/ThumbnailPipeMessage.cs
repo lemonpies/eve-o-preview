@@ -1,6 +1,4 @@
-﻿using EveOPreview.NamedPipe.Messages;
-using MediatR;
-using System.Collections.Generic;
+﻿using MediatR;
 using System.Text.Json;
 
 namespace EveOPreview.Mediator.Messages
