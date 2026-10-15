@@ -46,7 +46,6 @@ namespace EveOPreview.Services
 		void SetRestoredPlacement(IntPtr handle, int left, int top, int width, int height, bool maximized);
 		// A window that is up, shown at a place, maximized or normal (activates it: only for the client in front)
 		void ShowPlaced(IntPtr handle, int left, int top, int width, int height, bool maximized);
-		void MaximizeWindow(IntPtr handle);
 		(int Left, int Top, int Right, int Bottom) GetWindowPosition(IntPtr handle);
 		bool GetWindowPlacement(IntPtr handle, out (int Left, int Top, int Right, int Bottom) position, out bool isMaximized);
 		bool IsWindowMaximized(IntPtr handle);
