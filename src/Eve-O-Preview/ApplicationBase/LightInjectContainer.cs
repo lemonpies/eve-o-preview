@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 using LightInject;
@@ -9,6 +8,7 @@ namespace EveOPreview
 	// Adapts LighInject to the generic IoC interface
 	sealed class LightInjectContainer : IIocContainer
 	{
+		// Lives for the process, never disposed
 		private readonly ServiceContainer _container;
 
 		public LightInjectContainer()
