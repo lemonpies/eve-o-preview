@@ -140,7 +140,7 @@ namespace EveOPreview.Services
                     if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
                     {
                         this.DisableViewEvents();
-                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
                         Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
                         Point clamped = this.GetClampedThumbnailLocation(savedLocation, size);
                         this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
