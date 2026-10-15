@@ -128,6 +128,35 @@ Fixes to behaviour that EVE-O 8.0.2.36 already had (base commit `0c523daaa`).
 
 ---
 
+## 8.0.2.80-pre
+*2026-10-15* | Commit: [`e6d5678a1`](https://github.com/lemonpies/eve-o-preview/commit/e6d5678a1)
+
+Build 8.0.2.80 covers every change on `develop` since 8.0.2.79: the fixes from the broad review and the security review. The source files split into smaller ones along the way changed no behaviour. 8.0.2.79 was not released separately: this release also brings its changes (below). Checked on the test PC with test clients (no EVE): the lab release check r117 (18 families) and r118.
+
+> **Linux users, please check:** this build starts the window switch on Linux in a new way (see *Changed*). Please confirm that EVE-O starts, shows previews, and brings a client to the front when you click its preview, both in a plain install and in the Flatpak. The test lab can't run Wine, so this hasn't been tried on Linux yet.
+
+### Fixed
+- **Display:** **Caption bar *Do Nothing* puts the frames back**: after *Force show caption bar* or *Force no caption bar*, choosing *Do Nothing* again, switching to a profile set to *Do Nothing*, or quitting EVE-O puts back the title bar and resize border that EVE-O removed or added. Before, the clients kept EVE-O's frame until each one was restarted. Only EVE clients that are still open and still as EVE-O left them are changed: a client whose window mode you changed in game meanwhile is left alone. EVE-O also leaves a client's frame alone when Windows can't read its window style.
+- **Control:** **A hotkey on the login title "EVE" works with several login screens open**: a client hotkey set for "EVE" is shared between the open login screens. One of them holds it, and when that one logs in or closes, the next login screen takes it over. Before, the second login screen couldn't get the key (an error in the log) and the key wasn't handed on until the next reload.
+- **Reliability:** **A mistyped or hand-edited profile no longer crashes EVE-O**: preview minimum and maximum sizes out of range (negative, say) are brought into range, with the minimum no larger than the maximum; an empty label font falls back to the default; empty entries in the cycle groups, the other programs and the other lists are dropped. Before, such a profile could crash EVE-O at start or when the profile file was reloaded.
+- **Reliability:** **Saves can't be cut in half**: every file EVE-O saves (profiles, the active profile choice, profile hotkeys, the restart record, the characters learned from the launcher log, the priority boost ledger) is written to a temporary file and flushed to disk before it replaces the old file, so a crash, a full disk or a power cut leaves the old file whole.
+- **Reliability:** **No hang while windows change order**: EVE-O's walks down the window stack always end, also when windows change order at that moment.
+- **Control:** **Keep place takes effect at once**: ticking or clearing a cycle group's *Keep place* now also updates what EVE-O prepares for the next key press (the client prepared ahead, the window stack). Before, the next press could find the wrong client prepared.
+- **Display:** **Hide delay no longer cut short**: with *Hide previews when EVE client is not active*, the delay (**HideThumbnailsDelay**, in preview refresh periods) counts only the regular preview refresh, not the extra refreshes (after a switch, a pick or a hover, and on the 25 ms stack timer), so the previews wait the full delay. The hide-all hotkey keeps its timing, and a negative delay in a hand-edited profile counts as 0.
+- **Display:** **Dark mode everywhere**: hotkey rows of clients found after start, or made again by a switch between two Dark mode profiles, and the text dialogs (a new or renamed profile or cycle group) now come up dark in Dark mode.
+- **Display:** **Windows' animation setting kept**: with *No animation (global)*, EVE-O reads the Windows animation setting each time it turns it off around a minimize, so a change you make in Windows while EVE-O runs is kept instead of undone at the next minimize.
+- **Linux:** **Compatibility mode previews keep going**: when Windows (Wine) can't hand out a drawing handle, the screenshot-based preview keeps its last picture for that refresh instead of failing.
+
+### Changed
+- **Security:** **Linux: switching without a shell**: on Linux, EVE-O now starts `wmctrl` (in the Flatpak `flatpak-spawn --host wmctrl`) directly, with the window title as one plain argument, instead of through a shell, and notes a failed switch in `EVE-O-Preview.log` next to the executable. A window title holding shell characters (from a browser page or a chat channel, say) can no longer run commands on your PC. Please check it as asked above.
+- **Security:** **System DLLs from System32 only**: EVE-O loads the Windows DLLs it uses from the system folder (System32) only, never from its own folder.
+- **Security:** **Alert pipe for your own programs only**: only programs running under your own Windows account can connect to EVE-O's alert pipe. A program that drops the connection mid-message ends only that connection, and EVE-O keeps listening. A flood of alerts for unknown client names no longer grows EVE-O's memory or its log: it notes at most 256 such names.
+- **Security:** **Character name lookup tightened**: *Look up character names from CCP's public API* follows no redirects and reads at most 1 MB of answer.
+- **Security:** **Profile names stay inside the Profiles folder**: a profile name that is a full or network path, holds `..` or a folder separator, ends in a dot or a space, or is a name Windows reserves (`CON`, `NUL`, `COM1` and the like) is refused for a new profile, a switch, a delete or a profile hotkey. Such a profile file isn't listed, and an imported file with such a name comes in as *Imported*. If the remembered active profile has such a name, EVE-O starts with the default profile and doesn't touch the file it named.
+- **Diagnostics:** **Logs keep one row per line**: a window title with a line break no longer splits a row of the CSV logs, and an ESI entry in the EVE launcher's log longer than 256 KB is skipped from its first line on.
+
+---
+
 ## 8.0.2.79-pre
 *2026-10-14* | Commit: [`ffd73f653`](https://github.com/lemonpies/eve-o-preview/commit/ffd73f653)
 
