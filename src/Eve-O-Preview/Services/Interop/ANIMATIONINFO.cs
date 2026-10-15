@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace EveOPreview.Services.Interop
 {
-    // Definition for Window Placement Structure
+    // Definition for Window Animation Structure
     [StructLayout(LayoutKind.Sequential)]
     struct ANIMATIONINFO
     {
