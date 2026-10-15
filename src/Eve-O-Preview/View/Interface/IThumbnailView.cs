@@ -70,7 +70,6 @@ namespace EveOPreview.View
 		Action<IntPtr> ThumbnailToggleCycleGroup { get; set; }
 
 		IWindowManager WindowManager { get; }
-		void SetDefaultBorderColor();
 		void ClearBorder();
 		void SetToMinimize(bool value=false);
 		bool IsMinimizeIfRequired();

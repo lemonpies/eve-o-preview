@@ -153,41 +153,9 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				label.Text = GetString($"{path}.{label.Name}", label.Text);
 			}
-			else if (control is ComboBox)
-			{
-			}
 			else if (control is Button button)
 			{
 				button.Text = GetString($"{path}.{button.Name}", button.Text);
-			}
-			else if (control is NumericUpDown)
-			{
-				// No specific localization needed for NumericUpDown controls
-			}
-			else if (control is TrackBar)
-			{
-				// No specific localization needed for TrackBar controls
-			}
-			else if (control is RadioButton)
-			{
-				// No specific localization needed for RadioButton controls in this application
-			}
-			else if (control is ListBox listBox)
-			{
-				// Special handling for thumbnails list
-				if (listBox.Name == "ThumbnailsList")
-				{
-					// The list items are ThumbnailDescription objects, their text will be updated when the objects are refreshed
-				}
-			}
-			else if (control is LinkLabel linkLabel)
-			{
-				switch (linkLabel.Name)
-				{
-					case "DocumentationLink":
-						// The text is set from configuration, not localization
-						break;
-				}
 			}
 		}
 
@@ -221,9 +189,6 @@ namespace EveOPreview.Configuration.Implementation
 
 		public static string GetString(string key, string current)
 		{
-
-			System.Diagnostics.Debug.WriteLine($"\"{key}\": \"{current}\"");
-
 			// The current language, then English, then the text the code has
 			return Lookup(_localizations, _currentLanguage, key) ?? Lookup(_localizations, "en-US", key) ?? current;
 		}

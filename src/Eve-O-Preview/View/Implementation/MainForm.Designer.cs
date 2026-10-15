@@ -304,7 +304,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Name = "GeneralSettingsPanel";
 			GeneralSettingsPanel.Size = new Size(503, 323);
 			GeneralSettingsPanel.TabIndex = 18;
-			GeneralSettingsPanel.Paint += GeneralSettingsPanel_Paint;
 			// 
 			// PriorityBoostFrontGpuCheckBox
 			// 
@@ -1573,7 +1572,6 @@ namespace EveOPreview.View
 			LanguageTabPage.TabIndex = 6;
 			LanguageTabPage.Text = "Language";
 			LanguageTabPage.UseVisualStyleBackColor = true;
-			LanguageTabPage.Click += LanguageTabPage_Click;
 			// 
 			// LanguageLabel
 			// 

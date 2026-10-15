@@ -219,10 +219,5 @@ namespace EveOPreview.View
 			get => this.CoreAffinityCheckBox.Checked;
 			set => this.CoreAffinityCheckBox.Checked = value;
 		}
-		private void GeneralSettingsPanel_Paint(object sender, PaintEventArgs e)
-		{
-
-		}
-
 	}
 }
