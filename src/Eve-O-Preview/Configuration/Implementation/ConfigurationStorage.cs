@@ -105,6 +105,7 @@ namespace EveOPreview.Configuration.Implementation
                         readSucceeded = true;
                         break;
                     }
+                    // File locked by external editor or backup tool: retry up to 5 times
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                     {
                         if (attempt < 4)
@@ -112,6 +113,7 @@ namespace EveOPreview.Configuration.Implementation
                             Thread.Sleep(200);
                         }
                     }
+                    // Non-IO or unexpected failure reading profile JSON: treat as unreadable
                     catch (Exception)
                     {
                         break;
@@ -135,6 +137,7 @@ namespace EveOPreview.Configuration.Implementation
                             ApplyRawData(rawData);
                             _lastWrittenHash = ComputeHash(rawData);
                         }
+                        // Malformed JSON or invalid profile structure: proceed to retry or quarantine
                         catch (Exception)
                         {
                             valid = false;
@@ -155,6 +158,7 @@ namespace EveOPreview.Configuration.Implementation
                                 valid = true;
                             }
                         }
+                        // Second read attempt failed while waiting for mid-write to finish
                         catch (Exception)
                         {
                         }
@@ -175,6 +179,7 @@ namespace EveOPreview.Configuration.Implementation
                             File.Move(activePath, badPath, true);
                             moveSucceeded = true;
                         }
+                        // Quarantine move failed: startup must continue with defaults regardless
                         catch (Exception)
                         {
                         }
@@ -300,6 +305,7 @@ namespace EveOPreview.Configuration.Implementation
                 {
                     return true; // still being written
                 }
+                // File locked or inaccessible during change check: treat as changed to recheck next cycle
                 catch (UnauthorizedAccessException)
                 {
                     return true;
@@ -371,6 +377,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 return ClientRecord.Load(this.GetClientRecordPath());
             }
+            // Client record missing, locked, or unreadable: fallback to empty list
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 return new List<ClientRecordEntry>();
@@ -407,6 +414,7 @@ namespace EveOPreview.Configuration.Implementation
                     {
                         this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
                     }
+                    // Unreadable or locked settings file: fallback to default settings
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                     {
                         this._appSettings = new AppSettings();
@@ -423,6 +431,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 return this.AppSettings.Save(this.GetAppSettingsPath());
             }
+            // AppSettings save failed due to file lock or access denial: retry at next save
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 this.AppSettings.SavePending = true;
@@ -445,6 +454,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 Directory.CreateDirectory(baseDir);
             }
+            // Directory creation failure: use base path as-is
             catch (IOException)
             { 
             }
@@ -513,6 +523,7 @@ namespace EveOPreview.Configuration.Implementation
                 string name = File.ReadAllText(path).Trim();
                 return IsValidProfileName(name) ? name : null;
             }
+            // Active profile pointer locked or unreadable: fallback to null (default profile)
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 return null;
@@ -558,6 +569,7 @@ namespace EveOPreview.Configuration.Implementation
                 }
                 // else: no legacy file — Load() will create the default profile from defaults.
             }
+            // Legacy config copy failure: Load() will create default profile from defaults
             catch (IOException)
             {
             }

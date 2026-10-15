@@ -38,6 +38,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				mask = Convert.ToInt64(affinityBits, 2);
 			}
+			// Malformed binary affinity string or overflow: fallback to all cores
 			catch (FormatException)
 			{
 				return AllCores(processorCount);

@@ -169,6 +169,7 @@ namespace EveOPreview.Configuration
 				object value = base.ReadJson(reader, objectType, existingValue, serializer);
 				return ((value == null) || Enum.IsDefined(type, value)) ? value : Activator.CreateInstance(type);
 			}
+			// Unrecognized enum value name or malformed literal: fallback to enum default instance
 			catch (JsonSerializationException)
 			{
 				return Activator.CreateInstance(type);

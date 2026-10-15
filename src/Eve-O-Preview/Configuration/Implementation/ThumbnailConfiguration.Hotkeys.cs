@@ -115,6 +115,7 @@ namespace EveOPreview.Configuration.Implementation
                 keys = raw != null ? (Keys)raw : Keys.None;
                 return raw != null;
             }
+            // Invalid, unparseable, or unrecognized hotkey string
             catch (Exception)
             {
                 keys = Keys.None;

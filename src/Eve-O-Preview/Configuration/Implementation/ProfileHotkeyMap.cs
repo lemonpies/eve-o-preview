@@ -78,6 +78,7 @@ namespace EveOPreview.Configuration.Implementation
 
 				json = File.ReadAllText(path);
 			}
+			// ProfileHotkeys.json locked, permission denied, or inaccessible during load
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
 				return false;
@@ -97,6 +98,7 @@ namespace EveOPreview.Configuration.Implementation
 
 				return true;
 			}
+			// Corrupted or malformed JSON in ProfileHotkeys.json: clear map and report failure
 			catch (Exception)
 			{
 				this._hotkeys.Clear();
