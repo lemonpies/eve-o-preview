@@ -107,16 +107,8 @@ namespace EveOPreview.Configuration.Implementation
             this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
                 ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
 
-            if (this.PerClientThumbnailSize != null)
-            {
-                foreach (string key in this.PerClientThumbnailSize.Keys.ToList())
-                {
-                    Size size = this.PerClientThumbnailSize[key];
-                    this.PerClientThumbnailSize[key] = new Size(
-                        ThumbnailConfiguration.ApplyRestrictions(size.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
-                        ThumbnailConfiguration.ApplyRestrictions(size.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
-                }
-            }
+            // Per-client sizes (PerClientThumbnailSize) load as written, outside the minimum and maximum too: clamping them here
+            // would rewrite a player's hand-edited sizes on the next save, and write the profile when nothing asked for it
             this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
             this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, 2, 10);
 			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, 0, 10);
