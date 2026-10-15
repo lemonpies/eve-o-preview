@@ -122,26 +122,7 @@ namespace EveOPreview.Services.Implementation
 			long characterId = tenant.Characters.Where(pair => LauncherIdentityStore.SameName(pair.Value.Name, name)).Select(pair => pair.Key).FirstOrDefault();
 
 			// Names are unique: the character is on this account only
-			bool moved = false;
-			foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Key != userId).ToList())
-			{
-				int removed = other.Value.Characters.RemoveAll(character => LauncherIdentityStore.SameName(character.Name, name));
-				if (removed == 0)
-				{
-					continue;
-				}
-
-				moved = true;
-				if (LauncherIdentityStore.SameName(other.Value.LastPlayed, name))
-				{
-					other.Value.LastPlayed = null;
-				}
-
-				if ((other.Value.Characters.Count == 0) && string.IsNullOrEmpty(other.Value.AccountName))
-				{
-					tenant.Accounts.Remove(other.Key);
-				}
-			}
+			bool moved = this.TakeCharacterFromOtherAccounts(tenant, userId, 0, name);
 
 			bool changed = moved;
 			if (moved)
@@ -261,16 +242,18 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The character (by id, or by name where it has one) leaves the other accounts of the tenant: it is on one account only
-		private void TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
+		private bool TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
 		{
+			bool moved = false;
 			foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Key != userId).ToList())
 			{
-				int removed = other.Value.Characters.RemoveAll(character => (character.Id == id) || ((name != null) && LauncherIdentityStore.SameName(character.Name, name)));
+				int removed = other.Value.Characters.RemoveAll(character => ((id > 0) && (character.Id == id)) || ((name != null) && LauncherIdentityStore.SameName(character.Name, name)));
 				if (removed == 0)
 				{
 					continue;
 				}
 
+				moved = true;
 				if ((name != null) && LauncherIdentityStore.SameName(other.Value.LastPlayed, name))
 				{
 					other.Value.LastPlayed = null;
@@ -281,6 +264,8 @@ namespace EveOPreview.Services.Implementation
 					tenant.Accounts.Remove(other.Key);
 				}
 			}
+
+			return moved;
 		}
 
 		// The ids of the tenant's characters on its accounts whose names are not known (not in the id -> name list, and the entry has

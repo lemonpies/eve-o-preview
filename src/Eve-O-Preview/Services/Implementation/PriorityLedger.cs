@@ -226,7 +226,7 @@ namespace EveOPreview.Services.Implementation
 			this.SaveInternal();
 		}
 
-		public void Save()
+		private void CancelDebounce()
 		{
 			Timer timer;
 			lock (this._sync)
@@ -245,7 +245,11 @@ namespace EveOPreview.Services.Implementation
 					}
 				}
 			}
+		}
 
+		public void Save()
+		{
+			this.CancelDebounce();
 			this.SaveInternal();
 		}
 
@@ -329,23 +333,7 @@ namespace EveOPreview.Services.Implementation
 
 		public void Dispose()
 		{
-			Timer timer;
-			lock (this._sync)
-			{
-				timer = this._debounceTimer;
-				this._debounceTimer = null;
-			}
-
-			if (timer != null)
-			{
-				using (var waitHandle = new ManualResetEvent(false))
-				{
-					if (timer.Dispose(waitHandle))
-					{
-						waitHandle.WaitOne();
-					}
-				}
-			}
+			this.CancelDebounce();
 		}
 
 		public static Dictionary<int, PriorityLedgerEntry> Parse(string text)

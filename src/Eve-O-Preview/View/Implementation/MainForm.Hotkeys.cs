@@ -223,52 +223,10 @@ namespace EveOPreview.View
 
 
 			Button upButton = new Button { Text = "↑", Location = new Point(this._cycleMembersList.Right + 6, this._cycleMembersList.Top), Size = new Size(32, 32) };
-			upButton.Click += (sender, e) =>
-			{
-				int index = this._cycleMembersList.SelectedIndex;
-
-				if (index > 0)
-				{
-					object item = this._cycleMembersList.Items[index];
-					var itemChecked = this._cycleMembersList.GetItemChecked(index);
-					this._cycleMembersList.Items.RemoveAt(index);
-					this._cycleMembersList.Items.Insert(index - 1, item);
-					this._cycleMembersList.SelectedIndex = index - 1;
-					_allowCycleMemberListCheckToggle = true;
-					this._cycleMembersList.SetItemChecked(index - 1, itemChecked);
-					_allowCycleMemberListCheckToggle = false;
-					List<string> _clientMembers = Enumerable.Range(0, this._cycleMembersList.Items.Count)
-						.Where(i => this._cycleMembersList.GetItemChecked(i))
-						.Select(i => MainForm.ClientKeyOf(this._cycleMembersList.Items[i]))
-						.ToList(); 
-                    this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, _clientMembers);
-				}
-			};
+			upButton.Click += (sender, e) => this.MoveSelectedCycleMember(-1);
 
 			Button downButton = new Button { Text = "↓", Location = new Point(this._cycleMembersList.Right + 6, this._cycleMembersList.Bottom - 32), Size = new Size(32, 32) };
-			downButton.Click += (sender, e) =>
-			{
-				int index = this._cycleMembersList.SelectedIndex;
-
-				if ((index >= 0) &&
-					(index < (this._cycleMembersList.Items.Count - 1)))
-				{
-					object item = this._cycleMembersList.Items[index];
-					var itemChecked = this._cycleMembersList.GetItemChecked(index);
-					this._cycleMembersList.Items.RemoveAt(index);
-					this._cycleMembersList.Items.Insert(index + 1, item);
-					this._cycleMembersList.SelectedIndex = index + 1;
-					_allowCycleMemberListCheckToggle = true;
-					this._cycleMembersList.SetItemChecked(index + 1, itemChecked);
-					_allowCycleMemberListCheckToggle = false;
-
-					List<string> _clientMembers = Enumerable.Range(0, this._cycleMembersList.Items.Count)
-						.Where(i => this._cycleMembersList.GetItemChecked(i))
-						.Select(i => MainForm.ClientKeyOf(this._cycleMembersList.Items[i]))
-						.ToList();
-					this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, _clientMembers);
-				}
-			};
+			downButton.Click += (sender, e) => this.MoveSelectedCycleMember(1);
 
 			// KeepPlace: from another group, the group's key continues after its member last in front (see CycleGroupResume)
 			this._cycleKeepPlaceCheckBox = new CheckBox
@@ -304,6 +262,32 @@ namespace EveOPreview.View
 			panel.Controls.Add(this._cycleKeepPlaceCheckBox);
 			return panel;
         }
+
+		private void MoveSelectedCycleMember(int offset)
+		{
+			int index = this._cycleMembersList.SelectedIndex;
+			int targetIndex = index + offset;
+
+			if ((index < 0) || (targetIndex < 0) || (targetIndex >= this._cycleMembersList.Items.Count))
+			{
+				return;
+			}
+
+			object item = this._cycleMembersList.Items[index];
+			var itemChecked = this._cycleMembersList.GetItemChecked(index);
+			this._cycleMembersList.Items.RemoveAt(index);
+			this._cycleMembersList.Items.Insert(targetIndex, item);
+			this._cycleMembersList.SelectedIndex = targetIndex;
+			this._allowCycleMemberListCheckToggle = true;
+			this._cycleMembersList.SetItemChecked(targetIndex, itemChecked);
+			this._allowCycleMemberListCheckToggle = false;
+
+			List<string> clientMembers = Enumerable.Range(0, this._cycleMembersList.Items.Count)
+				.Where(i => this._cycleMembersList.GetItemChecked(i))
+				.Select(i => MainForm.ClientKeyOf(this._cycleMembersList.Items[i]))
+				.ToList();
+			this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, clientMembers);
+		}
 
         private Panel BuildMinimizeAllRow()
         {
