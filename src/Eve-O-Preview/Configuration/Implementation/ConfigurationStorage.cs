@@ -372,7 +372,15 @@ namespace EveOPreview.Configuration.Implementation
         #region Restart record
         public IReadOnlyList<ClientRecordEntry> LoadClientRecord()
         {
-            return ClientRecord.Load(this.GetClientRecordPath());
+            try
+            {
+                return ClientRecord.Load(this.GetClientRecordPath());
+            }
+            // The path helper creates the Profiles folder and can throw; unreadable or missing file returns empty list
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return new List<ClientRecordEntry>();
+            }
         }
 
         // Written when a window's character changes or a window with one closes (never for a log-off), and not at all while
@@ -380,7 +388,15 @@ namespace EveOPreview.Configuration.Implementation
         // caller tries again at a later refresh
         public bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record)
         {
-            return ClientRecord.Save(this.GetClientRecordPath(), record);
+            try
+            {
+                return ClientRecord.Save(this.GetClientRecordPath(), record);
+            }
+            // The path helper creates the Profiles folder and can throw; save failure returns false so caller retries
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return false;
+            }
         }
         #endregion
 
@@ -393,7 +409,15 @@ namespace EveOPreview.Configuration.Implementation
             {
                 if (this._appSettings == null)
                 {
-                    this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
+                    try
+                    {
+                        this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
+                    }
+                    // The path helper creates the Profiles folder and can throw; unreadable or locked file falls back to default settings
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        this._appSettings = new AppSettings();
+                    }
                 }
 
                 return this._appSettings;
@@ -402,7 +426,16 @@ namespace EveOPreview.Configuration.Implementation
 
         public bool SaveAppSettings()
         {
-            return this.AppSettings.Save(this.GetAppSettingsPath());
+            try
+            {
+                return this.AppSettings.Save(this.GetAppSettingsPath());
+            }
+            // The path helper creates the Profiles folder and can throw; failed save sets SavePending and returns false
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                this.AppSettings.SavePending = true;
+                return false;
+            }
         }
 
         // Not loaded yet means nothing was saved or failed: asking does not load the file
