@@ -372,15 +372,7 @@ namespace EveOPreview.Configuration.Implementation
         #region Restart record
         public IReadOnlyList<ClientRecordEntry> LoadClientRecord()
         {
-            try
-            {
-                return ClientRecord.Load(this.GetClientRecordPath());
-            }
-            // Client record missing, locked, or unreadable: fallback to empty list
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                return new List<ClientRecordEntry>();
-            }
+            return ClientRecord.Load(this.GetClientRecordPath());
         }
 
         // Written when a window's character changes or a window with one closes (never for a log-off), and not at all while
@@ -388,15 +380,7 @@ namespace EveOPreview.Configuration.Implementation
         // caller tries again at a later refresh
         public bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record)
         {
-            try
-            {
-                ClientRecord.Save(this.GetClientRecordPath(), record);
-                return true;
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                return false;
-            }
+            return ClientRecord.Save(this.GetClientRecordPath(), record);
         }
         #endregion
 
@@ -409,15 +393,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 if (this._appSettings == null)
                 {
-                    try
-                    {
-                        this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
-                    }
-                    // Unreadable or locked settings file: fallback to default settings
-                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                    {
-                        this._appSettings = new AppSettings();
-                    }
+                    this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
                 }
 
                 return this._appSettings;
@@ -426,16 +402,7 @@ namespace EveOPreview.Configuration.Implementation
 
         public bool SaveAppSettings()
         {
-            try
-            {
-                return this.AppSettings.Save(this.GetAppSettingsPath());
-            }
-            // AppSettings save failed due to file lock or access denial: retry at next save
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                this.AppSettings.SavePending = true;
-                return false;
-            }
+            return this.AppSettings.Save(this.GetAppSettingsPath());
         }
 
         // Not loaded yet means nothing was saved or failed: asking does not load the file
