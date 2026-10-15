@@ -144,7 +144,7 @@ namespace EveOPreview.Services.Implementation
 
 			if ((style & InteropConstants.WS_MINIMIZE) == InteropConstants.WS_MINIMIZE)
 			{
-				User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_RESTORE);
+				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_RESTORE);
 			}
 		}
 
@@ -199,7 +199,7 @@ namespace EveOPreview.Services.Implementation
 				WINDOWPLACEMENT param = new WINDOWPLACEMENT();
 				param.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
 				User32NativeMethods.GetWindowPlacement(handle, ref param);
-				param.showCmd = WINDOWPLACEMENT.SW_MINIMIZE;
+				param.showCmd = User32NativeMethods.SW_MINIMIZE;
 				User32NativeMethods.SetWindowPlacement(handle, ref param);
 			}
 		}
@@ -213,7 +213,6 @@ namespace EveOPreview.Services.Implementation
 		private static bool _lastActivateRestored;
 		public bool LastActivateRestored => WindowManager._lastActivateRestored;
 
-#if WINDOWS
 		public void ActivateWindow(IntPtr handle, AnimationStyle animation, bool focus)
 		{
 			if (focus)
@@ -296,7 +295,6 @@ namespace EveOPreview.Services.Implementation
 			return User32NativeMethods.SendMessageTimeout(handle, (uint)InteropConstants.WM_SYSCOMMAND, new IntPtr(InteropConstants.SC_MINIMIZE), IntPtr.Zero,
 				User32NativeMethods.SMTO_NORMAL, timeoutMs, out IntPtr _) != IntPtr.Zero;
 		}
-#endif
 
 	}
 }
