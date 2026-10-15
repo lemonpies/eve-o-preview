@@ -356,13 +356,13 @@ namespace EveOPreview.View
 			{
 				using (Pen glowPen = new Pen(Color.FromArgb(15 / i, _showBorderColour), _showBorderWidth + (i * 2)))
 					e.Graphics.DrawRectangle(glowPen, halfSize, halfSize, ClientSize.Width - _showBorderWidth, ClientSize.Height - _showBorderWidth);
+			}
 
-				// main border
-				using (Pen pp = new Pen(_showBorderColour, _showBorderWidth))
-				{
-					pp.DashStyle = _showBorderDashStyle;
-					e.Graphics.DrawRectangle(pp, halfSize, halfSize, ClientSize.Width - _showBorderWidth, ClientSize.Height - _showBorderWidth);
-				}
+			// main border
+			using (Pen pp = new Pen(_showBorderColour, _showBorderWidth))
+			{
+				pp.DashStyle = _showBorderDashStyle;
+				e.Graphics.DrawRectangle(pp, halfSize, halfSize, ClientSize.Width - _showBorderWidth, ClientSize.Height - _showBorderWidth);
 			}
 		}
 
