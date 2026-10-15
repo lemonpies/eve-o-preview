@@ -28,7 +28,7 @@ namespace EveOPreview.Services.Implementation
 				return false;
 			}
 
-			isMaximized = (placement.showCmd == WINDOWPLACEMENT.SW_SHOWMAXIMIZED)
+			isMaximized = (placement.showCmd == User32NativeMethods.SW_SHOWMAXIMIZED)
 				|| ((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0);
 
 			RECT frame = placement.rcNormalPosition;

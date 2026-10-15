@@ -33,12 +33,12 @@ namespace EveOPreview.Services.Implementation
 			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
 			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
 			if (User32NativeMethods.GetWindowPlacement(handle, ref placement)
-				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == WINDOWPLACEMENT.SW_SHOWMAXIMIZED)))
+				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == User32NativeMethods.SW_SHOWMAXIMIZED)))
 			{
-				return InteropConstants.SW_SHOWMAXIMIZED;
+				return User32NativeMethods.SW_SHOWMAXIMIZED;
 			}
 
-			return InteropConstants.SW_RESTORE;
+			return User32NativeMethods.SW_RESTORE;
 		}
 
 		public void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation)
@@ -65,7 +65,7 @@ namespace EveOPreview.Services.Implementation
 
 			placement.rcNormalPosition = WindowManager.WorkspaceRect(handle, left, top, width, height);
 			placement.flags = maximized ? (placement.flags | User32NativeMethods.WPF_RESTORETOMAXIMIZED) : (placement.flags & ~User32NativeMethods.WPF_RESTORETOMAXIMIZED);
-			placement.showCmd = WINDOWPLACEMENT.SW_SHOWMINNOACTIVE;
+			placement.showCmd = User32NativeMethods.SW_SHOWMINNOACTIVE;
 			User32NativeMethods.SetWindowPlacement(handle, ref placement);
 		}
 
@@ -86,11 +86,11 @@ namespace EveOPreview.Services.Implementation
 			placement.flags = (placement.flags & ~User32NativeMethods.WPF_RESTORETOMAXIMIZED) | WPF_ASYNCWINDOWPLACEMENT;
 			// The maximized position computed for the place's monitor, not the one the window was maximized on before
 			placement.ptMaxPosition = new Point(-1, -1);
-			placement.showCmd = WINDOWPLACEMENT.SW_SHOWNORMAL;
+			placement.showCmd = User32NativeMethods.SW_SHOWNORMAL;
 			User32NativeMethods.SetWindowPlacement(handle, ref placement);
 			if (maximized)
 			{
-				placement.showCmd = WINDOWPLACEMENT.SW_SHOWMAXIMIZED;
+				placement.showCmd = User32NativeMethods.SW_SHOWMAXIMIZED;
 				User32NativeMethods.SetWindowPlacement(handle, ref placement);
 			}
 		}
@@ -130,7 +130,7 @@ namespace EveOPreview.Services.Implementation
 
 		public void MaximizeWindow(IntPtr handle)
 		{
-			User32NativeMethods.ShowWindowAsync(handle, InteropConstants.SW_SHOWMAXIMIZED);
+			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMAXIMIZED);
         }
 
 	}
