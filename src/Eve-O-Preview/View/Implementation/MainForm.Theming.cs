@@ -73,10 +73,7 @@ namespace EveOPreview.View
         {
             this._suppressThemeEvents = true;
 
-            Color back = dark ? Color.FromArgb(37, 37, 38) : SystemColors.Control;
-            Color fore = dark ? Color.Gainsboro : SystemColors.ControlText;
-            Color inputBack = dark ? Color.FromArgb(51, 51, 55) : SystemColors.Window;
-            Color inputFore = dark ? Color.Gainsboro : SystemColors.WindowText;
+            var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
 
             this.SuspendLayout();
             this.BackColor = back;
@@ -108,15 +105,21 @@ namespace EveOPreview.View
             this._suppressThemeEvents = false;
         }
 
+        private static (Color Back, Color Fore, Color InputBack, Color InputFore) GetThemePalette(bool dark)
+        {
+            Color back = dark ? Color.FromArgb(37, 37, 38) : SystemColors.Control;
+            Color fore = dark ? Color.Gainsboro : SystemColors.ControlText;
+            Color inputBack = dark ? Color.FromArgb(51, 51, 55) : SystemColors.Window;
+            Color inputFore = dark ? Color.Gainsboro : SystemColors.WindowText;
+            return (back, fore, inputBack, inputFore);
+        }
+
         // A control made after ApplyTheme (a hotkey row for a client found later, or rows made again by a profile switch
         // that kept the theme, which doesn't run ApplyTheme) gets the window's current theme, as ApplyTheme would give it
         private void ApplyCurrentThemeToControl(Control control)
         {
             bool dark = this._darkModeCheckBox?.Checked ?? false;
-            Color back = dark ? Color.FromArgb(37, 37, 38) : SystemColors.Control;
-            Color fore = dark ? Color.Gainsboro : SystemColors.ControlText;
-            Color inputBack = dark ? Color.FromArgb(51, 51, 55) : SystemColors.Window;
-            Color inputFore = dark ? Color.Gainsboro : SystemColors.WindowText;
+            var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
 
             this.ApplyThemeToControl(control, back, fore, inputBack, inputFore, dark);
         }

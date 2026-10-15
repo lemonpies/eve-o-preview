@@ -573,19 +573,7 @@ namespace EveOPreview.Services
                 if (currentBits != recorded.OriginalBits)
                 {
                     uint newStyle = (style & ~CaptionMask) | recorded.OriginalBits;
-                    User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
-                    User32NativeMethods.SetWindowPos(
-                        handle,
-                        IntPtr.Zero,
-                        0,
-                        0,
-                        0,
-                        0,
-                        User32NativeMethods.SWP_FRAMECHANGED |
-                        User32NativeMethods.SWP_NOMOVE |
-                        User32NativeMethods.SWP_NOSIZE |
-                        User32NativeMethods.SWP_NOZORDER |
-                        User32NativeMethods.SWP_NOACTIVATE);
+                    SetWindowStyleAndRefreshFrame(handle, newStyle);
                 }
             }
         }
@@ -633,22 +621,27 @@ namespace EveOPreview.Services
                 }
 
                 uint newStyle = (style & ~CaptionMask) | targetBits;
-                User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
-                User32NativeMethods.SetWindowPos(
-                    handle,
-                    IntPtr.Zero,
-                    0,
-                    0,
-                    0,
-                    0,
-                    User32NativeMethods.SWP_FRAMECHANGED |
-                    User32NativeMethods.SWP_NOMOVE |
-                    User32NativeMethods.SWP_NOSIZE |
-                    User32NativeMethods.SWP_NOZORDER |
-                    User32NativeMethods.SWP_NOACTIVATE);
+                SetWindowStyleAndRefreshFrame(handle, newStyle);
 
                 this._captionStylesChanged[handle] = (originalBits, targetBits);
             }
+        }
+
+        private static void SetWindowStyleAndRefreshFrame(IntPtr handle, uint newStyle)
+        {
+            User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
+            User32NativeMethods.SetWindowPos(
+                handle,
+                IntPtr.Zero,
+                0,
+                0,
+                0,
+                0,
+                User32NativeMethods.SWP_FRAMECHANGED |
+                User32NativeMethods.SWP_NOMOVE |
+                User32NativeMethods.SWP_NOSIZE |
+                User32NativeMethods.SWP_NOZORDER |
+                User32NativeMethods.SWP_NOACTIVATE);
         }
         // A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
         // always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
