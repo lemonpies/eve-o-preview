@@ -30,8 +30,6 @@ namespace EveOPreview.UI.Hotkeys
 		// How often a wait for the release looks again
 		private const int WAIT_POLL_MS = 1;
 
-		internal static IClock Clock;
-
 		private readonly IClock _clock;
 		private volatile bool _disposed;
 		private int _periodBegun;
@@ -45,6 +43,7 @@ namespace EveOPreview.UI.Hotkeys
 		// before (a cycle key's modifier). Only the key state is read, as for the button above, and only while
 		// WatchActivationInput is on (the setting is on, or the guard has a switch's superseded restore armed)
 		private static readonly int[] ActivationInputKeys = { 0x01, 0x02, 0x04, 0x05, 0x06, 0x12, 0x5B, 0x5C };
+		// Written by the UI thread (ThumbnailManager) and read by the background poller thread; volatile requires a field (CA1051)
 		public volatile bool WatchActivationInput;
 		private long _lastActivationInputTicks;
 		private long _lastActivationPressTicks;
@@ -54,7 +53,6 @@ namespace EveOPreview.UI.Hotkeys
 		public MouseReleaseGate(IClock clock, bool pollThread)
 		{
 			this._clock = clock;
-			Clock = clock;
 
 			if (pollThread)
 			{
