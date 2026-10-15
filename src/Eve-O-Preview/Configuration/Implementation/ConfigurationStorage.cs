@@ -376,7 +376,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 return ClientRecord.Load(this.GetClientRecordPath());
             }
-            // Client record missing, locked, or unreadable: fallback to empty list
+            // The path helper creates the Profiles folder and can throw; unreadable or missing file returns empty list
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 return new List<ClientRecordEntry>();
@@ -390,9 +390,9 @@ namespace EveOPreview.Configuration.Implementation
         {
             try
             {
-                ClientRecord.Save(this.GetClientRecordPath(), record);
-                return true;
+                return ClientRecord.Save(this.GetClientRecordPath(), record);
             }
+            // The path helper creates the Profiles folder and can throw; save failure returns false so caller retries
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 return false;
@@ -413,7 +413,7 @@ namespace EveOPreview.Configuration.Implementation
                     {
                         this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
                     }
-                    // Unreadable or locked settings file: fallback to default settings
+                    // The path helper creates the Profiles folder and can throw; unreadable or locked file falls back to default settings
                     catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                     {
                         this._appSettings = new AppSettings();
@@ -430,7 +430,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 return this.AppSettings.Save(this.GetAppSettingsPath());
             }
-            // AppSettings save failed due to file lock or access denial: retry at next save
+            // The path helper creates the Profiles folder and can throw; failed save sets SavePending and returns false
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 this.AppSettings.SavePending = true;
