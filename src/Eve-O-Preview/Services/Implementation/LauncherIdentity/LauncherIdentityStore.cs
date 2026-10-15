@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Newtonsoft.Json;
 
 namespace EveOPreview.Services.Implementation
@@ -122,7 +120,7 @@ namespace EveOPreview.Services.Implementation
 			long characterId = tenant.Characters.Where(pair => LauncherIdentityStore.SameName(pair.Value.Name, name)).Select(pair => pair.Key).FirstOrDefault();
 
 			// Names are unique: the character is on this account only
-			bool moved = this.TakeCharacterFromOtherAccounts(tenant, userId, 0, name);
+			bool moved = LauncherIdentityStore.TakeCharacterFromOtherAccounts(tenant, userId, 0, name);
 
 			bool changed = moved;
 			if (moved)
@@ -227,7 +225,7 @@ namespace EveOPreview.Services.Implementation
 				tenant.Characters.TryGetValue(id, out CharacterRecord named);
 				// A name-only entry of the account for this id's name gets the id
 				AccountCharacter entry = (named == null) ? null : account.Characters.FirstOrDefault(known => LauncherIdentityStore.SameName(known.Name, named.Name));
-				this.TakeCharacterFromOtherAccounts(tenant, userId, id, named?.Name);
+				LauncherIdentityStore.TakeCharacterFromOtherAccounts(tenant, userId, id, named?.Name);
 				if (entry != null)
 				{
 					entry.Id = id;
@@ -242,7 +240,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The character (by id, or by name where it has one) leaves the other accounts of the tenant: it is on one account only
-		private bool TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
+		private static bool TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
 		{
 			bool moved = false;
 			foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Key != userId).ToList())
@@ -347,12 +345,12 @@ namespace EveOPreview.Services.Implementation
 
 			tenant.Characters[characterId] = new CharacterRecord { Name = name, LastSeen = today.Date };
 			this._changed = true;
-			this.JoinName(tenant, characterId, name);
+			LauncherIdentityStore.JoinName(tenant, characterId, name);
 		}
 
 		// The name joins the character id on its account: an entry that had the id and no name gets the name; where the account has an
 		// entry for that name already (no id), the unnamed one is dropped and that one gets the id
-		private void JoinName(Tenant tenant, long characterId, string name)
+		private static void JoinName(Tenant tenant, long characterId, string name)
 		{
 			foreach (AccountRecord account in tenant.Accounts.Values)
 			{

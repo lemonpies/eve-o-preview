@@ -1,31 +1,20 @@
 using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
-using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
-using MediatR;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
 using System.IO.Pipes;
 using System.Linq;
-using System.Net;
-using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 using System.Windows.Forms;
-using System.Windows.Media.Animation;
-using System.Windows.Shapes;
-using System.Windows.Threading;
-using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.Services
 {
@@ -405,7 +394,7 @@ private async void UpdateThumbnailsList()
         private const int WINDOW_POSITION_THRESHOLD_MINIMIZED = -30_000;
 
         // Quick sanity check that the window is not minimized
-        private bool IsValidWindowPosition(int left, int top, int width, int height)
+        private static bool IsValidWindowPosition(int left, int top, int width, int height)
         {
             return (left > WINDOW_POSITION_THRESHOLD_MINIMIZED) && (left < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
                     && (top > WINDOW_POSITION_THRESHOLD_MINIMIZED) && (top < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)

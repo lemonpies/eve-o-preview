@@ -1,31 +1,21 @@
 using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
-using MediatR;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
-using System.IO.Pipes;
 using System.Linq;
 using System.Net;
-using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 using System.Windows.Forms;
-using System.Windows.Media.Animation;
-using System.Windows.Shapes;
-using System.Windows.Threading;
-using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.Services
 {
@@ -363,7 +353,7 @@ namespace EveOPreview.Services
 
                 var isMaximized = this._windowManager.IsWindowMaximized(view.Id);
 
-                if (!(isMaximized || this.IsValidWindowPosition(position.Left, position.Top, width, height)))
+                if (!(isMaximized || ThumbnailManager.IsValidWindowPosition(position.Left, position.Top, width, height)))
                 {
                     continue;
                 }
@@ -412,7 +402,7 @@ namespace EveOPreview.Services
                 int width = Math.Abs(position.Right - position.Left);
                 int height = Math.Abs(position.Bottom - position.Top);
 
-                if (isMaximized || this.IsValidWindowPosition(position.Left, position.Top, width, height))
+                if (isMaximized || ThumbnailManager.IsValidWindowPosition(position.Left, position.Top, width, height))
                 {
                     this._configuration.SetClientLayout(title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
                 }

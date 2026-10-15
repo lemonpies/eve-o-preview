@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using EveOPreview.Configuration;
-using EveOPreview.Services.Interop;
 using EveOPreview.View;
 
 namespace EveOPreview.Services

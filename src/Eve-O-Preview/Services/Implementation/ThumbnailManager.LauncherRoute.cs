@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EveOPreview.Configuration;
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;

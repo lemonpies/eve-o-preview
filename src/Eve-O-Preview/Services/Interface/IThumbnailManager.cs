@@ -1,5 +1,4 @@
-﻿using EveOPreview.Mediator.Messages;
-using EveOPreview.View;
+﻿using EveOPreview.View;
 using System.Text.Json;
 
 namespace EveOPreview.Services

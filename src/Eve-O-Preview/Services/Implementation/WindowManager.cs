@@ -1,14 +1,8 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
-using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
-using System.Reflection.Metadata;
 using System.Runtime.InteropServices;
-using System.Threading;
-using System.Windows.Input;
-using System.Windows.Media.Media3D;
 
 namespace EveOPreview.Services.Implementation
 {
