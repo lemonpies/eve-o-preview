@@ -373,7 +373,7 @@ namespace EveOPreview.Configuration.Implementation
             return this.FlatLayout.TryGetValue(currentClient, out location) ? location : defaultLocation;
         }
 
-        public Size GetThumbnailSize(string currentClient, string activeClient, Size defaultSize)
+        public Size GetThumbnailSize(string currentClient, Size defaultSize)
         {
             Size sizeOfThumbnail;
             return this.PerClientThumbnailSize.TryGetValue(currentClient, out sizeOfThumbnail) ? sizeOfThumbnail : defaultSize;

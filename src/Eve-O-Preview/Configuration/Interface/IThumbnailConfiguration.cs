@@ -120,7 +120,7 @@ namespace EveOPreview.Configuration
 		Point LoginThumbnailLocation { get; set; }
 
         Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation);
-        Size GetThumbnailSize(string currentClient, string activeClient, Size defaultSize);
+        Size GetThumbnailSize(string currentClient, Size defaultSize);
         ZoomAnchor GetZoomAnchor(string currentClient, ZoomAnchor defaultZoomAnchor);
         void SetThumbnailLocation(string currentClient, string activeClient, Point location);
 

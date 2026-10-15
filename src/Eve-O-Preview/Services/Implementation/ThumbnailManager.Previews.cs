@@ -165,7 +165,7 @@ namespace EveOPreview.Services
                     // Do not even move thumbnails with default caption
                     if (this.IsManageableThumbnail(view))
                     {
-                        Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
+                        Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
                         string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
                         if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
                         {
