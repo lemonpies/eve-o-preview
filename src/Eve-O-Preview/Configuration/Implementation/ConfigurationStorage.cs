@@ -9,7 +9,6 @@ using System.Threading;
 using System.Windows.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -86,7 +85,8 @@ namespace EveOPreview.Configuration.Implementation
             string active = this.ReadActiveProfilePointer();
             if (string.IsNullOrEmpty(active) || !IsValidProfileName(active) || !File.Exists(this.GetProfilePath(active)))
             {
-                active = this.GetProfileNames().FirstOrDefault() ?? DEFAULT_PROFILE_NAME;
+                IReadOnlyList<string> profileNames = this.GetProfileNames();
+                active = profileNames.Count > 0 ? profileNames[0] : DEFAULT_PROFILE_NAME;
             }
             this._activeProfileName = active;
 
@@ -553,7 +553,7 @@ namespace EveOPreview.Configuration.Implementation
             }
         }
 
-        private string GetConfigDirectory()
+        private static string GetConfigDirectory()
         {
             // SpecialFolder.ApplicationData is cross-platform under .NET 8:
             //   Windows -> %APPDATA%, Linux -> ~/.config, Windows-on-Wine -> prefix AppData.
@@ -572,7 +572,7 @@ namespace EveOPreview.Configuration.Implementation
 
         private string GetProfilesDirectory()
         {
-            string dir = Path.Combine(this.GetConfigDirectory(), PROFILES_FOLDER_NAME);
+            string dir = Path.Combine(ConfigurationStorage.GetConfigDirectory(), PROFILES_FOLDER_NAME);
             try
             {
                 Directory.CreateDirectory(dir);
@@ -661,13 +661,13 @@ namespace EveOPreview.Configuration.Implementation
         // One-time lift of a single legacy config into Profiles\Default.json.
         private void MigrateToProfiles(string profilesDir)
         {
-            if (Directory.GetFiles(profilesDir, "*" + PROFILE_FILE_EXTENSION).Any())
+            if (Directory.GetFiles(profilesDir, "*" + PROFILE_FILE_EXTENSION).Length > 0)
             {
                 return;
             }
 
             string legacyName = LEGACY_CONFIG_FILE_NAME;
-            string legacyAppData = Path.Combine(this.GetConfigDirectory(), legacyName);
+            string legacyAppData = Path.Combine(ConfigurationStorage.GetConfigDirectory(), legacyName);
             string legacyExe = Path.Combine(AppContext.BaseDirectory, legacyName);
             string defaultPath = this.GetProfilePath(DEFAULT_PROFILE_NAME);
 
@@ -694,8 +694,7 @@ namespace EveOPreview.Configuration.Implementation
 
         private static string ComputeHash(string text)
         {
-            using SHA256 sha = SHA256.Create();
-            return Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(text)));
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
         }
 
         public void Dispose()
