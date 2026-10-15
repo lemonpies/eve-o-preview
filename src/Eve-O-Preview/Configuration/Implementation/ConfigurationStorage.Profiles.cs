@@ -21,6 +21,7 @@ namespace EveOPreview.Configuration.Implementation
                     .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
                     .ToList();
             }
+            // Profile directory unreadable or access denied: return empty list
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return new List<string>();
@@ -48,6 +49,7 @@ namespace EveOPreview.Configuration.Implementation
                 this.ForgetProfileHotkey(name);
                 return true;
             }
+            // Disk full or profile directory inaccessible: creation fails
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
@@ -79,6 +81,7 @@ namespace EveOPreview.Configuration.Implementation
                 this.ForgetProfileHotkey(name);
                 return true;
             }
+            // Profile file locked or read-only during deletion: delete fails
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
@@ -164,6 +167,7 @@ namespace EveOPreview.Configuration.Implementation
                 ConfigurationStorage.WriteFileAtomic(destinationPath, rawData);
                 return true;
             }
+            // Profile export write failure or permission denied
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return false;
@@ -180,6 +184,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 rawData = File.ReadAllText(sourcePath);
             }
+            // Imported profile source file locked, missing, or unreadable
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return null;
@@ -210,6 +215,7 @@ namespace EveOPreview.Configuration.Implementation
                 this.ForgetProfileHotkey(name);
                 return name;
             }
+            // Imported profile destination write error or permission denied
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 return null;
@@ -239,6 +245,7 @@ namespace EveOPreview.Configuration.Implementation
 
                     configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, ParseProfile(rawData)));
                 }
+                // Corrupted or unreadable profile file is omitted from the configurations list
                 catch (Exception)
                 {
                 }
@@ -294,9 +301,11 @@ namespace EveOPreview.Configuration.Implementation
 
                 this._profileHotkeys.Save(path);
             }
+            // Profile hotkeys backup copy or save failed due to file lock or I/O error
             catch (IOException)
             {
             }
+            // Permission denied writing profile hotkeys backup or file
             catch (UnauthorizedAccessException)
             {
             }

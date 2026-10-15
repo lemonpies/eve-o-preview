@@ -131,6 +131,7 @@ namespace EveOPreview.Configuration
 				settings._lookUpCharacterNames = data.LookUpCharacterNames;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 			}
+			// Malformed or partially written JSON: keep unreadable flag so defaults are not saved over it
 			catch (JsonException)
 			{
 				settings._unreadable = true;
@@ -173,6 +174,7 @@ namespace EveOPreview.Configuration
 
 				text = File.ReadAllText(path, Encoding.UTF8);
 			}
+			// Locked file or permission conflict while reading: reload fails and existing settings stay
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return false;
@@ -273,6 +275,7 @@ namespace EveOPreview.Configuration
 
 				return true;
 			}
+			// Locked or read-only settings file: flag save as pending to retry later
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.SavePending = true;
@@ -324,6 +327,7 @@ namespace EveOPreview.Configuration
 				Interlocked.Increment(ref this._writeCount);
 				return true;
 			}
+			// Locked or read-only settings file: flag save as pending to retry later
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.SavePending = true;
@@ -332,6 +336,7 @@ namespace EveOPreview.Configuration
 				{
 					File.Delete(temporary);
 				}
+				// Best-effort cleanup of temporary file after write failure
 				catch (Exception)
 				{
 				}

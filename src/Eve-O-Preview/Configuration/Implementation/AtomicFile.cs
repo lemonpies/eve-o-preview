@@ -29,12 +29,14 @@ namespace EveOPreview.Configuration.Implementation
 
 				File.Move(temporary, path, true);
 			}
+			// Clean up temporary file before re-throwing write or rename failure
 			catch
 			{
 				try
 				{
 					File.Delete(temporary);
 				}
+				// Best-effort cleanup of temporary file after failed atomic write
 				catch (Exception)
 				{
 				}

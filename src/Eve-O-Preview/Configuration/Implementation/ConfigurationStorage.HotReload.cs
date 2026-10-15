@@ -119,6 +119,7 @@ namespace EveOPreview.Configuration.Implementation
                             return;
                         }
                     }
+                    // File locked or shared access denied while checking debounce edit: ignore this tick
                     catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
                     {
                         return;
@@ -197,6 +198,7 @@ namespace EveOPreview.Configuration.Implementation
                 error = null;
                 return true;
             }
+            // Profile validation failed: capture error message and report invalid
             catch (Exception ex)
             {
                 error = ex.Message;
