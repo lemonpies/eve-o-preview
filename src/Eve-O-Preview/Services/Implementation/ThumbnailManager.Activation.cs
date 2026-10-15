@@ -241,7 +241,6 @@ namespace EveOPreview.Services
 						this._windowManager.ShowWindowNoActivate(view.Id);
 					}
 				}
-				//this._clock.Sleep(35);
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
@@ -356,8 +355,6 @@ namespace EveOPreview.Services
                 && !this._otherProgramWindows.Contains(this._activeClient.Handle)
                 && (this._activeClient.Handle != foregroundClientHandle))
             {
-                // System.Diagnostics.Debug.WriteLine($"Calling MinimizeWindow {this._activeClient.Title}");
-                //					this._windowManager.MinimizeWindow(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle, false);
                 var view = GetClientByPointer(this._activeClient.Handle);
 #if !LINUX
                 if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero)

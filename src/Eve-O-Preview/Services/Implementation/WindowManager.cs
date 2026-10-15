@@ -80,6 +80,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				System.IO.File.AppendAllText(Path.Combine(AppContext.BaseDirectory, EXCEPTION_DUMP_FILE_NAME), message + Environment.NewLine);
 			}
+			// Diagnostic logging fallback: don't crash if the log directory is read-only or inaccessible
 			catch (Exception ex)
 			{
 				Console.WriteLine($"Failed to write to log file: {ex.Message}");
@@ -168,6 +169,7 @@ namespace EveOPreview.Services.Implementation
 					process.WaitForExit();
 				}
 			}
+			// Wine/Flatpak environment: don't crash if wmctrl or flatpak-spawn is missing or cannot be started
 			catch (Exception ex)
 			{
 				WriteToLog($"[{DateTime.Now}] executing wmctrl - Exception: {ex.Message}");

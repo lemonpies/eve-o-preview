@@ -121,7 +121,7 @@ namespace EveOPreview.Services
         // period; the client left is kept restored if PrewarmKeepsLeftClient said so. The next prewarm waits for the switch
         // to settle: after a hit PREWARM_AFTER_HIT_MS (and the rest of the new client's first frame, if the prewarm's
         // restore of it was seen carried out less than that ago), after a switch that had to restore the new client its
-        // first frame and PREWARM_SETTLE_MS
+        // first frame and PrewarmTiming.SETTLE_MS
         private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
         {
             DateTime now = this._clock.UtcNow;
