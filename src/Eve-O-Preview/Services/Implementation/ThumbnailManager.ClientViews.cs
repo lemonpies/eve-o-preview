@@ -36,7 +36,7 @@ namespace EveOPreview.Services
         // (other: that window, see AddOtherProgramWindow). firstFound: the window was just found, which is when a window
         // layout is applied (an EVE client's, or an entry's "Restore this window's position"); never when a window gets a
         // preview at a title change or a settings change
-        private IThumbnailView AddClientView(IProcessInfo process, string key, OtherWindow other, List<string> viewsAdded, bool firstFound, WindowName? eveName = null)
+        private IThumbnailView AddClientView(ProcessInfo process, string key, OtherWindow other, List<string> viewsAdded, bool firstFound, WindowName? eveName = null)
         {
                 Size initialSize = this._configuration.ThumbnailSize;
                 if (this._configuration.PerClientThumbnailSize.Any(x => x.Key == key))

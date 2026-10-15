@@ -34,7 +34,7 @@ namespace EveOPreview.Services
 	{
 private async void UpdateThumbnailsList()
         {
-            this._processMonitor.GetUpdatedProcesses(out ICollection<IProcessInfo> addedProcesses, out ICollection<IProcessInfo> updatedProcesses, out ICollection<IProcessInfo> removedProcesses);
+            this._processMonitor.GetUpdatedProcesses(out ICollection<ProcessInfo> addedProcesses, out ICollection<ProcessInfo> updatedProcesses, out ICollection<ProcessInfo> removedProcesses);
 
             List<string> viewsAdded = new List<string>();
             List<string> viewsRemoved = new List<string>();
@@ -54,7 +54,7 @@ private async void UpdateThumbnailsList()
             // The windows that closed in this pass: a new window of the same process replaces one (see AddEveClient)
             HashSet<IntPtr> closedHandles = new HashSet<IntPtr>(removedProcesses.Select(closed => closed.Handle));
 
-            foreach (IProcessInfo process in addedProcesses)
+            foreach (ProcessInfo process in addedProcesses)
             {
                 if (!process.IsEveClient)
                 {
@@ -81,7 +81,7 @@ private async void UpdateThumbnailsList()
                 this._identity.EndRecordOffer();
             }
 
-            foreach (IProcessInfo process in updatedProcesses)
+            foreach (ProcessInfo process in updatedProcesses)
             {
                 bool knownAsOther = this._otherWindows.TryGetValue(process.Handle, out OtherWindow other);
                 // The same window: known as an EVE client and still one, or known as another program's window of this very
@@ -159,7 +159,7 @@ private async void UpdateThumbnailsList()
                 }
 			}
 
-            foreach (IProcessInfo process in removedProcesses)
+            foreach (ProcessInfo process in removedProcesses)
             {
                 // An EVE client window whose process still runs waits for a moment instead (see VanishGrace)
                 if (this.TryEnterVanishGrace(process))
@@ -270,7 +270,7 @@ private async void UpdateThumbnailsList()
         // The windows that gave the character up (rule R4) go by "EVE" again, and a window of the same process that closed in
         // this very pass (EVE replaced its main window, rule R6) loses its preview, before the new window takes its name: a
         // hotkey is held by one preview at a time, and the old holder would refuse it to the new one
-        private void AddEveClient(IProcessInfo process, ICollection<IntPtr> closedHandles, List<string> viewsAdded, List<string> viewsRemoved)
+        private void AddEveClient(ProcessInfo process, ICollection<IntPtr> closedHandles, List<string> viewsAdded, List<string> viewsRemoved)
         {
             WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
             this.OnEveTitle(process.Handle, process.Title);

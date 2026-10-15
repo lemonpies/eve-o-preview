@@ -8,7 +8,7 @@ namespace EveOPreview.Mediator.Handlers.Configuration
 {
 	sealed class WindowsAnimationStyleUpdatedHandler : INotificationHandler<WindowsAnimationStyleUpdated>
 	{
-		private readonly IMainFormPresenter _presenter;
+		private readonly MainFormPresenter _presenter;
 
 		public WindowsAnimationStyleUpdatedHandler(MainFormPresenter presenter)
 		{

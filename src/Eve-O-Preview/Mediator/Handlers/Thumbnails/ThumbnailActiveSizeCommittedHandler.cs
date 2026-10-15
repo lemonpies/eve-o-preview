@@ -8,7 +8,7 @@ namespace EveOPreview.Mediator.Handlers.Thumbnails
 {
 	sealed class ThumbnailActiveSizeCommittedHandler : INotificationHandler<ThumbnailActiveSizeCommitted>
 	{
-		private readonly IMainFormPresenter _presenter;
+		private readonly MainFormPresenter _presenter;
 
 		public ThumbnailActiveSizeCommittedHandler(MainFormPresenter presenter)
 		{

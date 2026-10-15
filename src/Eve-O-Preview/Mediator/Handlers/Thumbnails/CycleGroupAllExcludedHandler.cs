@@ -8,7 +8,7 @@ namespace EveOPreview.Mediator.Handlers.Thumbnails
 {
 	sealed class CycleGroupAllExcludedHandler : INotificationHandler<CycleGroupAllExcluded>
 	{
-		private readonly IMainFormPresenter _presenter;
+		private readonly MainFormPresenter _presenter;
 
 		public CycleGroupAllExcludedHandler(MainFormPresenter presenter)
 		{

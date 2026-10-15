@@ -17,7 +17,7 @@ using System.Windows.Threading;
 
 namespace EveOPreview.Presenters
 {
-    public partial class MainFormPresenter : Presenter<IMainFormView>, IMainFormPresenter
+    public partial class MainFormPresenter : Presenter<IMainFormView>
     {
         #region Private constants
         private const string FORUM_URL = @"https://forums.eveonline.com/t/eve-o-preview-v8-0-2-0";
