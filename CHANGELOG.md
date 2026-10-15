@@ -129,9 +129,9 @@ Fixes to behaviour that EVE-O 8.0.2.36 already had (base commit `0c523daaa`).
 ---
 
 ## 8.0.2.80-pre
-*2026-10-15* | Commit: [`81ed068c3`](https://github.com/lemonpies/eve-o-preview/commit/81ed068c3)
+*2026-10-15* | Commit: [`e6d5678a1`](https://github.com/lemonpies/eve-o-preview/commit/e6d5678a1)
 
-Build 8.0.2.80 covers every change on `develop` since 8.0.2.79: the fixes from the broad review and the security review. The source files split into smaller ones along the way changed no behaviour.
+Build 8.0.2.80 covers every change on `develop` since 8.0.2.79: the fixes from the broad review and the security review. The source files split into smaller ones along the way changed no behaviour. 8.0.2.79 was not released separately: this release also brings its changes (below). Checked on the test PC with test clients (no EVE): the lab release check r117 (18 families) and r118.
 
 > **Linux users, please check:** this build starts the window switch on Linux in a new way (see *Changed*). Please confirm that EVE-O starts, shows previews, and brings a client to the front when you click its preview, both in a plain install and in the Flatpak. The test lab can't run Wine, so this hasn't been tried on Linux yet.
 
