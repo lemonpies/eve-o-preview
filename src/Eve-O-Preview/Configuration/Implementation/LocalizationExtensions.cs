@@ -68,7 +68,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			// Apply localization to the main form itself
 			SetFormLocalization(form);
-			foreach(Control v in form.Controls)
+			foreach (Control v in form.Controls)
 			{
 				ApplyLocalization(v, $"{form.Name}");
 			}
@@ -225,8 +225,8 @@ namespace EveOPreview.Configuration.Implementation
 
 		public static List<string> GetLanguages()
 		{
-			 List<string> configuredLanguages = new List<string>();
-			foreach(var l in _localizations )
+			List<string> configuredLanguages = new List<string>();
+			foreach (var l in _localizations)
 			{
 				configuredLanguages.Add(l.Key);
 			}

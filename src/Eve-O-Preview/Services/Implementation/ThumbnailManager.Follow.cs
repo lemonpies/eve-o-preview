@@ -22,93 +22,93 @@ namespace EveOPreview.Services
 {
 	sealed partial class ThumbnailManager
 	{
-        // The thumbnail refresh's look at the foreground (not NULL): a client in front that EVE-O doesn't have in front, a
-        // switch EVE-O didn't start (a click into it, Alt+Tab, Windows handing the focus on), is followed as a switch. No
-        // need to minimize EVE clients when switching out to a non-EVE window (like a thumbnail). A client the prewarm
-        // restored that took the foreground without a switch, or a switch's late restore, is not one either (see
-        // PrewarmForegroundStolen, which also judges the client in front)
-        private void FollowForeground(IntPtr foreground)
-        {
+		// The thumbnail refresh's look at the foreground (not NULL): a client in front that EVE-O doesn't have in front, a
+		// switch EVE-O didn't start (a click into it, Alt+Tab, Windows handing the focus on), is followed as a switch. No
+		// need to minimize EVE clients when switching out to a non-EVE window (like a thumbnail). A client the prewarm
+		// restored that took the foreground without a switch, or a switch's late restore, is not one either (see
+		// PrewarmForegroundStolen, which also judges the client in front)
+		private void FollowForeground(IntPtr foreground)
+		{
 #if !LINUX
-            if (this.RefusedSwitchInFlight(foreground))
-            {
-                return;
-            }
+			if (this.RefusedSwitchInFlight(foreground))
+			{
+				return;
+			}
 #endif
-            if (this._windowManager.IsWindowMinimized(foreground))
-            {
-                return;
-            }
+			if (this._windowManager.IsWindowMinimized(foreground))
+			{
+				return;
+			}
 
-            if (this.ActivationHoldsForeground(foreground, "refresh"))
-            {
-                return;
-            }
+			if (this.ActivationHoldsForeground(foreground, "refresh"))
+			{
+				return;
+			}
 
-            string title = null;
-            if (foreground == this._activeClient.Handle)
-            {
-                title = this._activeClient.Title;
-            }
-            else if (this._thumbnailViews.TryGetValue(foreground, out IThumbnailView foregroundView))
-            {
-                // This code will work only on Alt+Tab switch between clients
-                title = foregroundView.Title;
-            }
+			string title = null;
+			if (foreground == this._activeClient.Handle)
+			{
+				title = this._activeClient.Title;
+			}
+			else if (this._thumbnailViews.TryGetValue(foreground, out IThumbnailView foregroundView))
+			{
+				// This code will work only on Alt+Tab switch between clients
+				title = foregroundView.Title;
+			}
 
-            if (!string.IsNullOrEmpty(title) && !this.PrewarmForegroundStolen(foreground))
-            {
-                this.SwitchActiveClient(foreground, title);
-            }
-        }
+			if (!string.IsNullOrEmpty(title) && !this.PrewarmForegroundStolen(foreground))
+			{
+				this.SwitchActiveClient(foreground, title);
+			}
+		}
 
-        // A key (a cycle key, or a client's own hotkey or thumbnail: via), before EVE-O works out where it goes: the
-        // foreground on another client than the one EVE-O has in front, from a switch EVE-O didn't start, is followed
-        // first, as the thumbnail refresh would at its next round (ThumbnailRefreshPeriod, 500 ms by default). Before, a
-        // key within that time went on from the client EVE-O had in front before (SW-08: 5 to 6, Alt+Tab to 5, the key went
-        // to 7), and with Minimize inactive EVE clients the client the user had brought to the front stayed up behind the
-        // new one. Not followed (see ForegroundFollow.AtKeyRejected): no foreground window (a switch's activation on its
-        // way: fast keys chain as before), a minimized client, the client of a pick EVE-O activated and hasn't switched to
-        // yet (this key supersedes it, see PickSuperseded), a client the steal guard has armed (a late activation or
-        // restore of an earlier switch's client, a client restored ahead: left to the guard's next look). A Ctrl+click
-        // handover waiting for its look takes its own follow step. The same window calls as the refresh's follow
-        // (SwitchActiveClient)
-        private void FollowForegroundAtKey(string via)
-        {
-            IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
+		// A key (a cycle key, or a client's own hotkey or thumbnail: via), before EVE-O works out where it goes: the
+		// foreground on another client than the one EVE-O has in front, from a switch EVE-O didn't start, is followed
+		// first, as the thumbnail refresh would at its next round (ThumbnailRefreshPeriod, 500 ms by default). Before, a
+		// key within that time went on from the client EVE-O had in front before (SW-08: 5 to 6, Alt+Tab to 5, the key went
+		// to 7), and with Minimize inactive EVE clients the client the user had brought to the front stayed up behind the
+		// new one. Not followed (see ForegroundFollow.AtKeyRejected): no foreground window (a switch's activation on its
+		// way: fast keys chain as before), a minimized client, the client of a pick EVE-O activated and hasn't switched to
+		// yet (this key supersedes it, see PickSuperseded), a client the steal guard has armed (a late activation or
+		// restore of an earlier switch's client, a client restored ahead: left to the guard's next look). A Ctrl+click
+		// handover waiting for its look takes its own follow step. The same window calls as the refresh's follow
+		// (SwitchActiveClient)
+		private void FollowForegroundAtKey(string via)
+		{
+			IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
 #if !LINUX
-            // The client a refused mouse hotkey's switch left, still in front until the restore of the client switched to is
-            // carried out: the key goes on from that client
-            if (this.RefusedSwitchInFlight(foreground))
-            {
-                return;
-            }
+			// The client a refused mouse hotkey's switch left, still in front until the restore of the client switched to is
+			// carried out: the key goes on from that client
+			if (this.RefusedSwitchInFlight(foreground))
+			{
+				return;
+			}
 #endif
-            // The same for the client of a switch whose activation is still on its way: the key goes on from that client
-            if (this.ActivationHoldsForeground(foreground, via))
-            {
-                return;
-            }
+			// The same for the client of a switch whose activation is still on its way: the key goes on from that client
+			if (this.ActivationHoldsForeground(foreground, via))
+			{
+				return;
+			}
 
-            bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
-            string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
-                this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
-            if (rejected != null)
-            {
-                return;
-            }
+			bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
+			string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
+				this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
+			if (rejected != null)
+			{
+				return;
+			}
 
-            string from = this._activeClient.Title;
-            if (this._prewarmFrontHandover.Pending && this.PrewarmFrontHandoverLook(foreground))
-            {
-                return;
-            }
-            // Its highlight goes now, not at the next refresh (the key's own switch clears the followed client's)
-            IThumbnailView left = this.GetActiveClient();
-            this.SwitchActiveClient(foreground, view.Title);
-            left?.ClearBorder();
-            this.WritePrewarmLog(view.Title, "followed", "at key", "via=" + via + " from=" + from);
-        }
+			string from = this._activeClient.Title;
+			if (this._prewarmFrontHandover.Pending && this.PrewarmFrontHandoverLook(foreground))
+			{
+				return;
+			}
+			// Its highlight goes now, not at the next refresh (the key's own switch clears the followed client's)
+			IThumbnailView left = this.GetActiveClient();
+			this.SwitchActiveClient(foreground, view.Title);
+			left?.ClearBorder();
+			this.WritePrewarmLog(view.Title, "followed", "at key", "via=" + via + " from=" + from);
+		}
 
 	}
 }

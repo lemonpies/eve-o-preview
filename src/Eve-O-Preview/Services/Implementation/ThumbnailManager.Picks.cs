@@ -22,58 +22,58 @@ namespace EveOPreview.Services
 {
 	sealed partial class ThumbnailManager
 	{
-        private void ThumbnailViewFocused(IntPtr id)
-        {
-            if ((id == this._hoveredThumbnail) || !this._thumbnailViews.TryGetValue(id, out IThumbnailView view) || !view.IsActive)
-            {
-                return;
-            }
+		private void ThumbnailViewFocused(IntPtr id)
+		{
+			if ((id == this._hoveredThumbnail) || !this._thumbnailViews.TryGetValue(id, out IThumbnailView view) || !view.IsActive)
+			{
+				return;
+			}
 
-            // The pointer is over this thumbnail now, even if another one still has the hover effect: e.g. this one was
-            // shown on top of it under a resting pointer, and the other one's mouse-leave comes later or never
-            this.EndHoverEffect();
+			// The pointer is over this thumbnail now, even if another one still has the hover effect: e.g. this one was
+			// shown on top of it under a resting pointer, and the other one's mouse-leave comes later or never
+			this.EndHoverEffect();
 
-            this._hoveredThumbnail = id;
+			this._hoveredThumbnail = id;
 
-            view.SetTopMost(true);
-            view.SetOpacity(1.0);
+			view.SetTopMost(true);
+			view.SetOpacity(1.0);
 
-            if (this._configuration.ThumbnailZoomEnabled && !view.IsPreventPreviews())
-            {
-                this.ThumbnailZoomIn(view);
-            }
-        }
+			if (this._configuration.ThumbnailZoomEnabled && !view.IsPreventPreviews())
+			{
+				this.ThumbnailZoomIn(view);
+			}
+		}
 
-        private void ThumbnailViewLostFocus(IntPtr id)
-        {
-            // A late mouse-leave from a thumbnail the hover effect has already moved away from is ignored
-            if (id != this._hoveredThumbnail)
-            {
-                return;
-            }
+		private void ThumbnailViewLostFocus(IntPtr id)
+		{
+			// A late mouse-leave from a thumbnail the hover effect has already moved away from is ignored
+			if (id != this._hoveredThumbnail)
+			{
+				return;
+			}
 
-            this.EndHoverEffect();
-        }
+			this.EndHoverEffect();
+		}
 
-        // Ends the hover effect, if a thumbnail has it
-        private void EndHoverEffect()
-        {
-            if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView view))
-            {
-                if (this._configuration.ThumbnailZoomEnabled)
-                {
-                    this.ThumbnailZoomOut(view);
-                }
+		// Ends the hover effect, if a thumbnail has it
+		private void EndHoverEffect()
+		{
+			if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView view))
+			{
+				if (this._configuration.ThumbnailZoomEnabled)
+				{
+					this.ThumbnailZoomOut(view);
+				}
 
-                view.SetOpacity(this._configuration.ThumbnailOpacity);
-            }
+				view.SetOpacity(this._configuration.ThumbnailOpacity);
+			}
 
-            this._hoveredThumbnail = IntPtr.Zero;
-        }
+			this._hoveredThumbnail = IntPtr.Zero;
+		}
 
-        private void ThumbnailActivated(IntPtr id, string via = "thumbnail")
-        {
-            IThumbnailView view = this._thumbnailViews[id];
+		private void ThumbnailActivated(IntPtr id, string via = "thumbnail")
+		{
+			IThumbnailView view = this._thumbnailViews[id];
 
 			// A client's own hotkey on a mouse button (the switch comes later, see GoOnAfterRefusal)
 			bool byMouse = (via == "hotkey") && HotkeyHandler.PressedByMouse;
@@ -193,7 +193,7 @@ namespace EveOPreview.Services
 				}
 			}
 #endif
-        }
+		}
 
 #if LINUX
         // A client picked by its thumbnail or own hotkey whose switch an activation EVE-O started for another client (a key
@@ -240,137 +240,137 @@ namespace EveOPreview.Services
 #else
 				this._windowManager.ActivateWindow(this._externalApplication, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
-            }
-            else
-            {
-                if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
-                {
-                    return;
-                }
+			}
+			else
+			{
+				if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
+				{
+					return;
+				}
 
-                // The client in front had the foreground until this click, which gave it to the thumbnail (see
-                // PrewarmFrontHandover; a look during the click's own change of the foreground doesn't count, see Seen)
-                var atClick = this._prewarmFrontHandover.AtClick(view.Id, this._windowManager.GetForegroundWindowHandle());
-                bool frontHadForeground = this.PrewarmEnabled && (view.Id == this._activeClient.Handle) && atClick.Had;
+				// The client in front had the foreground until this click, which gave it to the thumbnail (see
+				// PrewarmFrontHandover; a look during the click's own change of the foreground doesn't count, see Seen)
+				var atClick = this._prewarmFrontHandover.AtClick(view.Id, this._windowManager.GetForegroundWindowHandle());
+				bool frontHadForeground = this.PrewarmEnabled && (view.Id == this._activeClient.Handle) && atClick.Had;
 
-                // The client in front: Windows would activate the next window down once it is minimized, which is the
-                // prewarmed client. The prewarm's clients are minimized first (see PrewarmBeforeFrontMinimize)
-                List<IntPtr> reminimized = this.PrewarmBeforeFrontMinimize(view.Id);
-                if (reminimized.Count > 0)
-                {
-                    // Undone meanwhile (a switch, or an activation such as a plain click on the same thumbnail): not
-                    // minimized, as the later action would have won when the minimize came at the click
-                    var click = this._prewarmFrontMinimize.Note(this._windowManager.GetForegroundWindowHandle() == view.Id);
-                    DateTime clickAt = this._clock.UtcNow;
-                    await this.WaitUntilMinimized(reminimized);
-                    if (!this._thumbnailViews.ContainsKey(view.Id))
-                    {
-                        return;
-                    }
+				// The client in front: Windows would activate the next window down once it is minimized, which is the
+				// prewarmed client. The prewarm's clients are minimized first (see PrewarmBeforeFrontMinimize)
+				List<IntPtr> reminimized = this.PrewarmBeforeFrontMinimize(view.Id);
+				if (reminimized.Count > 0)
+				{
+					// Undone meanwhile (a switch, or an activation such as a plain click on the same thumbnail): not
+					// minimized, as the later action would have won when the minimize came at the click
+					var click = this._prewarmFrontMinimize.Note(this._windowManager.GetForegroundWindowHandle() == view.Id);
+					DateTime clickAt = this._clock.UtcNow;
+					await this.WaitUntilMinimized(reminimized);
+					if (!this._thumbnailViews.ContainsKey(view.Id))
+					{
+						return;
+					}
 
-                    string undone = this._prewarmFrontMinimize.Undone(click, this._windowManager.GetForegroundWindowHandle() == view.Id);
-                    if (undone != null)
-                    {
-                        this.WritePrewarmLog(view.Title, "skip", "front minimize undone", "by=" + undone + " waited_ms=" + (int)(this._clock.UtcNow - clickAt).TotalMilliseconds);
-                        return;
-                    }
-                }
+					string undone = this._prewarmFrontMinimize.Undone(click, this._windowManager.GetForegroundWindowHandle() == view.Id);
+					if (undone != null)
+					{
+						this.WritePrewarmLog(view.Title, "skip", "front minimize undone", "by=" + undone + " waited_ms=" + (int)(this._clock.UtcNow - clickAt).TotalMilliseconds);
+						return;
+					}
+				}
 
-                var next = (frontHadForeground && !this._windowManager.IsWindowMinimized(view.Id)) ? this.PrewarmHandoverTarget(view.Id) : (IntPtr.Zero, null);
-                bool minimized = this.MinimizeWaiting(view.Id, true, "ctrl_click");
-                if (this.PrewarmEnabled && (view.Id == this._activeClient.Handle))
-                {
-                    // A restore of it without a switch is followed by its first frame (see ObservePrewarmFrontRestore)
-                    if (minimized)
-                    {
-                        this._prewarmFrontRestore.Minimized();
-                    }
-                    if (!minimized)
-                    {
-                        // Not carried out within the timeout (the client busy or hung): the handover assumes the client
-                        // minimized when the call returns, so none is armed; the client may still minimize later
-                        this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=minimize_late front=" + view.Title);
-                    }
-                    else if (frontHadForeground)
-                    {
-                        this._prewarmFrontHandover.Minimized(view.Id, next.Target, this._clock.UtcNow, next.Rejected, atClick.SawNone);
-                    }
-                    else
-                    {
-                        // Another window had the foreground before the click: nothing to follow or hand over (logged, so every
-                        // Ctrl+click on the client in front has its handover line)
-                        this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=not_foreground front=" + view.Title);
-                    }
-                }
-                if (!this.PrewarmFrontHandoverLook(this._windowManager.GetForegroundWindowHandle()))
-                {
-                    this.RefreshThumbnails();
-                }
-            }
-        }
+				var next = (frontHadForeground && !this._windowManager.IsWindowMinimized(view.Id)) ? this.PrewarmHandoverTarget(view.Id) : (IntPtr.Zero, null);
+				bool minimized = this.MinimizeWaiting(view.Id, true, "ctrl_click");
+				if (this.PrewarmEnabled && (view.Id == this._activeClient.Handle))
+				{
+					// A restore of it without a switch is followed by its first frame (see ObservePrewarmFrontRestore)
+					if (minimized)
+					{
+						this._prewarmFrontRestore.Minimized();
+					}
+					if (!minimized)
+					{
+						// Not carried out within the timeout (the client busy or hung): the handover assumes the client
+						// minimized when the call returns, so none is armed; the client may still minimize later
+						this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=minimize_late front=" + view.Title);
+					}
+					else if (frontHadForeground)
+					{
+						this._prewarmFrontHandover.Minimized(view.Id, next.Target, this._clock.UtcNow, next.Rejected, atClick.SawNone);
+					}
+					else
+					{
+						// Another window had the foreground before the click: nothing to follow or hand over (logged, so every
+						// Ctrl+click on the client in front has its handover line)
+						this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=not_foreground front=" + view.Title);
+					}
+				}
+				if (!this.PrewarmFrontHandoverLook(this._windowManager.GetForegroundWindowHandle()))
+				{
+					this.RefreshThumbnails();
+				}
+			}
+		}
 
-        // The client next down under the client in front (the window Windows activates when the client in front is
-        // minimized while it has the foreground), if it is one EVE-O keeps up (PrewarmFrontHandover.TargetRejected: with
-        // Minimize inactive clients on, a priority client); IntPtr.Zero otherwise, with why (null: no client next down)
-        private (IntPtr Target, string Rejected) PrewarmHandoverTarget(IntPtr front)
-        {
-            IntPtr below = this._windowManager.GetFirstVisibleWindowBelow(front);
-            if ((below == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(below, out IThumbnailView view))
-            {
-                return (IntPtr.Zero, null);
-            }
+		// The client next down under the client in front (the window Windows activates when the client in front is
+		// minimized while it has the foreground), if it is one EVE-O keeps up (PrewarmFrontHandover.TargetRejected: with
+		// Minimize inactive clients on, a priority client); IntPtr.Zero otherwise, with why (null: no client next down)
+		private (IntPtr Target, string Rejected) PrewarmHandoverTarget(IntPtr front)
+		{
+			IntPtr below = this._windowManager.GetFirstVisibleWindowBelow(front);
+			if ((below == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(below, out IThumbnailView view))
+			{
+				return (IntPtr.Zero, null);
+			}
 
-            string rejected = PrewarmFrontHandover.TargetRejected(this._configuration.MinimizeInactiveClients, this._configuration.IsPriorityClient(view.Title),
-                this.IsKeptByPrewarm(below), this._prewarmReminimizes.IsPending(below, this._clock.UtcNow), view.IsMinimizeIfRequired());
-            return (rejected == null) ? (below, null) : (IntPtr.Zero, rejected);
-        }
+			string rejected = PrewarmFrontHandover.TargetRejected(this._configuration.MinimizeInactiveClients, this._configuration.IsPriorityClient(view.Title),
+				this.IsKeptByPrewarm(below), this._prewarmReminimizes.IsPending(below, this._clock.UtcNow), view.IsMinimizeIfRequired());
+			return (rejected == null) ? (below, null) : (IntPtr.Zero, rejected);
+		}
 
-        // After a Ctrl+click minimized the client in front, one look at the foreground (see PrewarmFrontHandover): a client
-        // Windows handed it to is followed at once; with EVE-O's own window still in front, the client next down gets
-        // it. true if EVE-O switched
-        private bool PrewarmFrontHandoverLook(IntPtr foreground)
-        {
-            if (!this._prewarmFrontHandover.Pending)
-            {
-                return false;
-            }
+		// After a Ctrl+click minimized the client in front, one look at the foreground (see PrewarmFrontHandover): a client
+		// Windows handed it to is followed at once; with EVE-O's own window still in front, the client next down gets
+		// it. true if EVE-O switched
+		private bool PrewarmFrontHandoverLook(IntPtr foreground)
+		{
+			if (!this._prewarmFrontHandover.Pending)
+			{
+				return false;
+			}
 
-            PrewarmFrontHandover.Foreground kind = (foreground == IntPtr.Zero) ? PrewarmFrontHandover.Foreground.None
-                : this._thumbnailViews.ContainsKey(foreground) ? PrewarmFrontHandover.Foreground.Client
-                : (this.IsClientWindowActive(foreground) || this.IsMainWindowActive(foreground)) ? PrewarmFrontHandover.Foreground.Own
-                : PrewarmFrontHandover.Foreground.Other;
-            DateTime now = this._clock.UtcNow;
-            // look_saw_none: the last look before the click saw no foreground window (see PrewarmFrontHandover.Seen)
-            string since = "since_minimize_ms=" + this._prewarmFrontHandover.SinceMs(now) + (this._prewarmFrontHandover.LookSawNone ? " look_saw_none=1" : "");
-            string front = " front=" + this._activeClient.Title;
-            IntPtr target = this._prewarmFrontHandover.Target;
-            switch (this._prewarmFrontHandover.Look(kind, foreground, now))
-            {
-                case PrewarmFrontHandover.Step.Follow:
-                    this.WritePrewarmLog(this._thumbnailViews[foreground].Title, "handover", "followed", since + front);
-                    this.RefreshThumbnails();
-                    return this._activeClient.Handle == foreground;
-                case PrewarmFrontHandover.Step.HandOver:
-                    if (!this._thumbnailViews.TryGetValue(target, out IThumbnailView view) || this._windowManager.IsWindowMinimized(target))
-                    {
-                        this.WritePrewarmLog(this._activeClient.Title, "handover", "none", since + " why=next_gone" + front);
-                        return false;
-                    }
-                    this.NotePrewarmActivation(target, now);
-                    this.NotePrewarmSwitchStart(target, "handover");
-                    this._windowManager.LastForegroundRefused = false;
-                    this.SwitchActiveClient(target, view.Title);
-                    bool refused = this._windowManager.LastForegroundRefused;
-                    this.WritePrewarmLog(view.Title, "handover", "handed over", since + " foreground_refused=" + (refused ? "1" : "0") + front);
-                    this.RefreshThumbnails();
-                    return true;
-                case PrewarmFrontHandover.Step.Done:
-                    this.WritePrewarmLog(this._activeClient.Title, "handover", "none", since + " why=" + this._prewarmFrontHandover.Why + front);
-                    return false;
-                default:
-                    return false;
-            }
-        }
+			PrewarmFrontHandover.Foreground kind = (foreground == IntPtr.Zero) ? PrewarmFrontHandover.Foreground.None
+				: this._thumbnailViews.ContainsKey(foreground) ? PrewarmFrontHandover.Foreground.Client
+				: (this.IsClientWindowActive(foreground) || this.IsMainWindowActive(foreground)) ? PrewarmFrontHandover.Foreground.Own
+				: PrewarmFrontHandover.Foreground.Other;
+			DateTime now = this._clock.UtcNow;
+			// look_saw_none: the last look before the click saw no foreground window (see PrewarmFrontHandover.Seen)
+			string since = "since_minimize_ms=" + this._prewarmFrontHandover.SinceMs(now) + (this._prewarmFrontHandover.LookSawNone ? " look_saw_none=1" : "");
+			string front = " front=" + this._activeClient.Title;
+			IntPtr target = this._prewarmFrontHandover.Target;
+			switch (this._prewarmFrontHandover.Look(kind, foreground, now))
+			{
+				case PrewarmFrontHandover.Step.Follow:
+					this.WritePrewarmLog(this._thumbnailViews[foreground].Title, "handover", "followed", since + front);
+					this.RefreshThumbnails();
+					return this._activeClient.Handle == foreground;
+				case PrewarmFrontHandover.Step.HandOver:
+					if (!this._thumbnailViews.TryGetValue(target, out IThumbnailView view) || this._windowManager.IsWindowMinimized(target))
+					{
+						this.WritePrewarmLog(this._activeClient.Title, "handover", "none", since + " why=next_gone" + front);
+						return false;
+					}
+					this.NotePrewarmActivation(target, now);
+					this.NotePrewarmSwitchStart(target, "handover");
+					this._windowManager.LastForegroundRefused = false;
+					this.SwitchActiveClient(target, view.Title);
+					bool refused = this._windowManager.LastForegroundRefused;
+					this.WritePrewarmLog(view.Title, "handover", "handed over", since + " foreground_refused=" + (refused ? "1" : "0") + front);
+					this.RefreshThumbnails();
+					return true;
+				case PrewarmFrontHandover.Step.Done:
+					this.WritePrewarmLog(this._activeClient.Title, "handover", "none", since + " why=" + this._prewarmFrontHandover.Why + front);
+					return false;
+				default:
+					return false;
+			}
+		}
 
 	}
 }

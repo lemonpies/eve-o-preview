@@ -20,21 +20,21 @@ namespace EveOPreview.Services
 	// Named pipe messages and client lookups
 	sealed partial class ThumbnailManager
 	{
-        // Raised on a pool thread by the pipe server. The handling looks up views, which the UI thread adds and removes, so it is posted there
-        private void PipeMessageReceived(object sender, PipeEnvelope e)
+		// Raised on a pool thread by the pipe server. The handling looks up views, which the UI thread adds and removes, so it is posted there
+		private void PipeMessageReceived(object sender, PipeEnvelope e)
 		{
-            this._platform.Post(() =>
-            {
-                try
-                {
-                    this._mediator.Publish(new ThumbnailPipeMessage(e.Type, e.Payload));
-                }
-                catch (Exception ex)
-                {
-                    // Isolates pipe message dispatch so a handler failure or malformed payload does not crash the UI loop
-                    CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {e.Type}: {ex.Message}"));
-                }
-            });
+			this._platform.Post(() =>
+			{
+				try
+				{
+					this._mediator.Publish(new ThumbnailPipeMessage(e.Type, e.Payload));
+				}
+				catch (Exception ex)
+				{
+					// Isolates pipe message dispatch so a handler failure or malformed payload does not crash the UI loop
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {e.Type}: {ex.Message}"));
+				}
+			});
 		}
 
 		public IThumbnailView GetClientByTitle(string title)

@@ -10,17 +10,17 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-        // Hotkeys tab (issue #13): live per-client hotkey rows, keyed by client title.
-        private FlowLayoutPanel _hotkeyRowsPanel;
-        private readonly Dictionary<string, Panel> _clientHotkeyRows = new Dictionary<string, Panel>();
-        // Cycle-group master/detail controls (issue: unlimited named cycle groups).
-        private ListBox _cycleGroupsList;
-        private HotkeyInputControl _cycleForwardControl;
-        private HotkeyInputControl _cycleBackwardControl;
-        private CheckedListBox _cycleMembersList;
-        private CheckBox _cycleKeepPlaceCheckBox;
-        private ToolTip _cycleKeepPlaceToolTip;
-        private ToolTip _hotkeysOffToolTip;
+		// Hotkeys tab (issue #13): live per-client hotkey rows, keyed by client title.
+		private FlowLayoutPanel _hotkeyRowsPanel;
+		private readonly Dictionary<string, Panel> _clientHotkeyRows = new Dictionary<string, Panel>();
+		// Cycle-group master/detail controls (issue: unlimited named cycle groups).
+		private ListBox _cycleGroupsList;
+		private HotkeyInputControl _cycleForwardControl;
+		private HotkeyInputControl _cycleBackwardControl;
+		private CheckedListBox _cycleMembersList;
+		private CheckBox _cycleKeepPlaceCheckBox;
+		private ToolTip _cycleKeepPlaceToolTip;
+		private ToolTip _hotkeysOffToolTip;
 		private bool _allowCycleMemberListCheckToggle;
 		private HotkeyInputControl _minimizeAllControl;
 		private HotkeyInputControl _refreshAllControl;
@@ -29,47 +29,47 @@ namespace EveOPreview.View
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
 		private bool _suppressCycleEvents;
-        private int _hotkeyTopOffset;
-        // Builds the "Hotkeys" tab in code so the large generated designer file is left untouched.
-        // The tab control is located by its Name because the designer declares it as a local.
-        private void InitHotkeysTab()
-        {
-            TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-            if (tabControl == null)
-            {
-                return;
-            }
+		private int _hotkeyTopOffset;
+		// Builds the "Hotkeys" tab in code so the large generated designer file is left untouched.
+		// The tab control is located by its Name because the designer declares it as a local.
+		private void InitHotkeysTab()
+		{
+			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
+			if (tabControl == null)
+			{
+				return;
+			}
 
-            TabPage hotkeysTab = new TabPage
-            {
-                Name = "HotkeysTabPage",
-                Text = "Hotkeys",
-                UseVisualStyleBackColor = true,
-                Padding = new Padding(6)
-            };
+			TabPage hotkeysTab = new TabPage
+			{
+				Name = "HotkeysTabPage",
+				Text = "Hotkeys",
+				UseVisualStyleBackColor = true,
+				Padding = new Padding(6)
+			};
 
-            // Per-client switch hotkeys: scrollable area that fills the space below the cycle UI.
-            // Rows are appended/removed by AddThumbnails / RemoveThumbnails.
-            this._hotkeyRowsPanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                AutoScroll = true
-            };
-            this._hotkeyRowsPanel.Controls.Add(this.CreateSectionLabel("PerClientHotkeysLabel", "Per-Client Switch Hotkeys"));
+			// Per-client switch hotkeys: scrollable area that fills the space below the cycle UI.
+			// Rows are appended/removed by AddThumbnails / RemoveThumbnails.
+			this._hotkeyRowsPanel = new FlowLayoutPanel
+			{
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoScroll = true
+			};
+			this._hotkeyRowsPanel.Controls.Add(this.CreateSectionLabel("PerClientHotkeysLabel", "Per-Client Switch Hotkeys"));
 
-            Panel minimizePanel = this.BuildMinimizeAllRow();
-            Panel cyclePanel = this.BuildCycleGroupsPanel();
+			Panel minimizePanel = this.BuildMinimizeAllRow();
+			Panel cyclePanel = this.BuildCycleGroupsPanel();
 
-            // Add Fill first, then the docked-Top panels (last added sits on top).
-            hotkeysTab.Controls.Add(this._hotkeyRowsPanel);
-            hotkeysTab.Controls.Add(minimizePanel);
-            hotkeysTab.Controls.Add(cyclePanel);
+			// Add Fill first, then the docked-Top panels (last added sits on top).
+			hotkeysTab.Controls.Add(this._hotkeyRowsPanel);
+			hotkeysTab.Controls.Add(minimizePanel);
+			hotkeysTab.Controls.Add(cyclePanel);
 
-            tabControl.TabPages.Add(hotkeysTab);
+			tabControl.TabPages.Add(hotkeysTab);
 
-            this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
+			this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
 		}
 
 		private const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one";
@@ -78,109 +78,109 @@ namespace EveOPreview.View
 		private const string CaretDisableToolTipText = "While a text box with a blinking cursor has the focus in another application or in these settings, its keys are typed. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected";
 
 		private Label CreateSectionLabel(string name, string text)
-        {
-            return new Label
-            {
-                Name = name,
-                Text = text,
-                AutoSize = false,
-                Width = 360,
-                Height = 22,
-                Padding = new Padding(3, 4, 3, 0),
-                Font = new Font(this.Font, FontStyle.Bold)
-            };
-        }
+		{
+			return new Label
+			{
+				Name = name,
+				Text = text,
+				AutoSize = false,
+				Width = 360,
+				Height = 22,
+				Padding = new Padding(3, 4, 3, 0),
+				Font = new Font(this.Font, FontStyle.Bold)
+			};
+		}
 
-        // Master/detail editor for unlimited named cycle groups.
-        private Panel BuildCycleGroupsPanel()
-        {
-            Panel panel = new Panel { Dock = DockStyle.Top, Height = 234 };
+		// Master/detail editor for unlimited named cycle groups.
+		private Panel BuildCycleGroupsPanel()
+		{
+			Panel panel = new Panel { Dock = DockStyle.Top, Height = 234 };
 
-            Label header = new Label
-            {
-                Name = "CycleGroupsLabel",
-                Text = "Cycle Groups",
-                Font = new Font(this.Font, FontStyle.Bold),
-                Location = new Point(3, 3),
-                AutoSize = true
-            };
+			Label header = new Label
+			{
+				Name = "CycleGroupsLabel",
+				Text = "Cycle Groups",
+				Font = new Font(this.Font, FontStyle.Bold),
+				Location = new Point(3, 3),
+				AutoSize = true
+			};
 
-            this._cycleGroupsList = new ListBox
-            {
-                Location = new Point(6, 26),
-                Size = new Size(150, 118),
-                IntegralHeight = false
-            };
-            this._cycleGroupsList.SelectedIndexChanged += (sender, e) =>
-            {
-                if (!this._suppressCycleEvents)
-                {
-                    this.CycleGroupSelected?.Invoke(this._cycleGroupsList.SelectedIndex);
-                }
-            };
+			this._cycleGroupsList = new ListBox
+			{
+				Location = new Point(6, 26),
+				Size = new Size(150, 118),
+				IntegralHeight = false
+			};
+			this._cycleGroupsList.SelectedIndexChanged += (sender, e) =>
+			{
+				if (!this._suppressCycleEvents)
+				{
+					this.CycleGroupSelected?.Invoke(this._cycleGroupsList.SelectedIndex);
+				}
+			};
 
-            Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Location = new Point(6, 148), Size = new Size(55, 32) };
-            addButton.Click += (sender, e) =>
-            {
-                string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-                    this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"), "");
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    this.CycleGroupAddRequested?.Invoke(name);
-                }
-            };
+			Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Location = new Point(6, 148), Size = new Size(55, 32) };
+			addButton.Click += (sender, e) =>
+			{
+				string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+					this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"), "");
+				if (!string.IsNullOrWhiteSpace(name))
+				{
+					this.CycleGroupAddRequested?.Invoke(name);
+				}
+			};
 
-            Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Location = new Point(addButton.Right + 3, 148), Size = new Size(90, 32) };
-            removeButton.Click += (sender, e) =>
-            {
-                if (this._cycleGroupsList.SelectedIndex >= 0)
-                {
-                    this.CycleGroupRemoveRequested?.Invoke(this._cycleGroupsList.SelectedIndex);
-                }
-            };
+			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Location = new Point(addButton.Right + 3, 148), Size = new Size(90, 32) };
+			removeButton.Click += (sender, e) =>
+			{
+				if (this._cycleGroupsList.SelectedIndex >= 0)
+				{
+					this.CycleGroupRemoveRequested?.Invoke(this._cycleGroupsList.SelectedIndex);
+				}
+			};
 
-            Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Location = new Point(addButton.Left, addButton.Bottom+3), Size = new Size(148, 32) };
-            renameButton.Click += (sender, e) =>
-            {
-                if (this._cycleGroupsList.SelectedIndex >= 0)
-                {
-                    string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
-                        this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"), this._cycleGroupsList.Items[this._cycleGroupsList.SelectedIndex].ToString());
-                    if (!string.IsNullOrWhiteSpace(name))
-                    {
-                        this.CycleGroupRenameRequested?.Invoke(this._cycleGroupsList.SelectedIndex, name);
-                    }
-                }
-            };
+			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Location = new Point(addButton.Left, addButton.Bottom + 3), Size = new Size(148, 32) };
+			renameButton.Click += (sender, e) =>
+			{
+				if (this._cycleGroupsList.SelectedIndex >= 0)
+				{
+					string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
+						this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"), this._cycleGroupsList.Items[this._cycleGroupsList.SelectedIndex].ToString());
+					if (!string.IsNullOrWhiteSpace(name))
+					{
+						this.CycleGroupRenameRequested?.Invoke(this._cycleGroupsList.SelectedIndex, name);
+					}
+				}
+			};
 
-            Label forwardLabel = new Label { Name = "CycleGroupForwardLabel", Text = "Forward:", Location = new Point(176, 28), AutoSize = true };
-            this._cycleForwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 25), Size = new Size(200, 23) };
-            this._cycleForwardControl.HotkeyChanged += (sender, e) =>
-            {
-                if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
-                {
-                    this.CycleGroupHotkeyChanged?.Invoke(this._cycleGroupsList.SelectedIndex, true, this._cycleForwardControl.Hotkey);
-                }
-            };
+			Label forwardLabel = new Label { Name = "CycleGroupForwardLabel", Text = "Forward:", Location = new Point(176, 28), AutoSize = true };
+			this._cycleForwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 25), Size = new Size(200, 23) };
+			this._cycleForwardControl.HotkeyChanged += (sender, e) =>
+			{
+				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
+				{
+					this.CycleGroupHotkeyChanged?.Invoke(this._cycleGroupsList.SelectedIndex, true, this._cycleForwardControl.Hotkey);
+				}
+			};
 
-            Label backLabel = new Label { Name = "CycleGroupBackLabel", Text = "Back:", Location = new Point(176, 56), AutoSize = true };
-            this._cycleBackwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right+3, 53), Size = new Size(200, 23) };
-            this._cycleBackwardControl.HotkeyChanged += (sender, e) =>
-            {
-                if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
-                {
-                    this.CycleGroupHotkeyChanged?.Invoke(this._cycleGroupsList.SelectedIndex, false, this._cycleBackwardControl.Hotkey);
-                }
-            };
+			Label backLabel = new Label { Name = "CycleGroupBackLabel", Text = "Back:", Location = new Point(176, 56), AutoSize = true };
+			this._cycleBackwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 53), Size = new Size(200, 23) };
+			this._cycleBackwardControl.HotkeyChanged += (sender, e) =>
+			{
+				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
+				{
+					this.CycleGroupHotkeyChanged?.Invoke(this._cycleGroupsList.SelectedIndex, false, this._cycleBackwardControl.Hotkey);
+				}
+			};
 
-            Label membersLabel = new Label { Name = "CycleGroupMembersLabel", Text = "Members:", Location = new Point(176, 84), AutoSize = true };
-            this._cycleMembersList = new CheckedListBox
-            {
-                Location = new Point(176, 102),
-                Size = new Size(262, 100),
-                CheckOnClick = true,
-                IntegralHeight = false
-            };
+			Label membersLabel = new Label { Name = "CycleGroupMembersLabel", Text = "Members:", Location = new Point(176, 84), AutoSize = true };
+			this._cycleMembersList = new CheckedListBox
+			{
+				Location = new Point(176, 102),
+				Size = new Size(262, 100),
+				CheckOnClick = true,
+				IntegralHeight = false
+			};
 			this._cycleMembersList.ItemCheck += (sender, e) =>
 			{
 				if (!this._allowCycleMemberListCheckToggle)
@@ -245,21 +245,21 @@ namespace EveOPreview.View
 			this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
 
 			panel.Controls.Add(header);
-            panel.Controls.Add(this._cycleGroupsList);
-            panel.Controls.Add(addButton);
-            panel.Controls.Add(removeButton);
-            panel.Controls.Add(renameButton);
-            panel.Controls.Add(forwardLabel);
-            panel.Controls.Add(this._cycleForwardControl);
-            panel.Controls.Add(backLabel);
-            panel.Controls.Add(this._cycleBackwardControl);
-            panel.Controls.Add(membersLabel);
-            panel.Controls.Add(this._cycleMembersList);
+			panel.Controls.Add(this._cycleGroupsList);
+			panel.Controls.Add(addButton);
+			panel.Controls.Add(removeButton);
+			panel.Controls.Add(renameButton);
+			panel.Controls.Add(forwardLabel);
+			panel.Controls.Add(this._cycleForwardControl);
+			panel.Controls.Add(backLabel);
+			panel.Controls.Add(this._cycleBackwardControl);
+			panel.Controls.Add(membersLabel);
+			panel.Controls.Add(this._cycleMembersList);
 			panel.Controls.Add(upButton);
 			panel.Controls.Add(downButton);
 			panel.Controls.Add(this._cycleKeepPlaceCheckBox);
 			return panel;
-        }
+		}
 
 		private void MoveSelectedCycleMember(int offset)
 		{
@@ -287,22 +287,22 @@ namespace EveOPreview.View
 			this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, clientMembers);
 		}
 
-        private Panel BuildMinimizeAllRow()
-        {
-            Panel panel = new Panel { Dock = DockStyle.Top, Height = 172 };
+		private Panel BuildMinimizeAllRow()
+		{
+			Panel panel = new Panel { Dock = DockStyle.Top, Height = 172 };
 
-            Label minimizeAllLabel = new Label { Name = "MinimizeAllLabel", Text = "Minimize all clients:", Location = new Point(6, 9), AutoSize = true };
-            this._minimizeAllControl = new HotkeyInputControl { Location = new Point(176, 6), Size = new Size(262, 23) };
-            this._minimizeAllControl.HotkeyChanged += (sender, e) =>
-            {
-                if (!this._suppressCycleEvents)
-                {
-                    this.MinimizeAllHotkeyChanged?.Invoke(this._minimizeAllControl.Hotkey);
-                }
-            };
+			Label minimizeAllLabel = new Label { Name = "MinimizeAllLabel", Text = "Minimize all clients:", Location = new Point(6, 9), AutoSize = true };
+			this._minimizeAllControl = new HotkeyInputControl { Location = new Point(176, 6), Size = new Size(262, 23) };
+			this._minimizeAllControl.HotkeyChanged += (sender, e) =>
+			{
+				if (!this._suppressCycleEvents)
+				{
+					this.MinimizeAllHotkeyChanged?.Invoke(this._minimizeAllControl.Hotkey);
+				}
+			};
 
-			Label refreshAllLabel = new Label { Name = "RefreshAllLabel", Text = "Refresh all clients:", Location = new Point(6, minimizeAllLabel.Bottom+3), AutoSize = true };
-			this._refreshAllControl = new HotkeyInputControl { Location = new Point(176, minimizeAllLabel.Bottom+6), Size = new Size(262, 23) };
+			Label refreshAllLabel = new Label { Name = "RefreshAllLabel", Text = "Refresh all clients:", Location = new Point(6, minimizeAllLabel.Bottom + 3), AutoSize = true };
+			this._refreshAllControl = new HotkeyInputControl { Location = new Point(176, minimizeAllLabel.Bottom + 6), Size = new Size(262, 23) };
 			this._refreshAllControl.HotkeyChanged += (sender, e) =>
 			{
 				if (!this._suppressCycleEvents)
@@ -366,69 +366,69 @@ namespace EveOPreview.View
 			panel.Controls.Add(this._contextualDisableCheckBox);
 			panel.Controls.Add(this._caretDisableCheckBox);
 			return panel;
-        }
+		}
 
-        public void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex)
-        {
-            if (this._cycleGroupsList == null)
-            {
-                return;
-            }
+		public void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex)
+		{
+			if (this._cycleGroupsList == null)
+			{
+				return;
+			}
 
-            this._suppressCycleEvents = true;
-            this._cycleGroupsList.BeginUpdate();
-            this._cycleGroupsList.Items.Clear();
-            foreach (string name in groupNames)
-            {
-                this._cycleGroupsList.Items.Add(name);
-            }
-            if ((selectedIndex >= 0) && (selectedIndex < this._cycleGroupsList.Items.Count))
-            {
-                this._cycleGroupsList.SelectedIndex = selectedIndex;
-            }
-            this._cycleGroupsList.EndUpdate();
-            this._suppressCycleEvents = false;
-        }
+			this._suppressCycleEvents = true;
+			this._cycleGroupsList.BeginUpdate();
+			this._cycleGroupsList.Items.Clear();
+			foreach (string name in groupNames)
+			{
+				this._cycleGroupsList.Items.Add(name);
+			}
+			if ((selectedIndex >= 0) && (selectedIndex < this._cycleGroupsList.Items.Count))
+			{
+				this._cycleGroupsList.SelectedIndex = selectedIndex;
+			}
+			this._cycleGroupsList.EndUpdate();
+			this._suppressCycleEvents = false;
+		}
 
-        public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
-        {
-            if (this._cycleForwardControl == null)
-            {
-                return;
-            }
+		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
+		{
+			if (this._cycleForwardControl == null)
+			{
+				return;
+			}
 
-            this._suppressCycleEvents = true;
+			this._suppressCycleEvents = true;
 
-            this._cycleForwardControl.SetHotkeySilently(forward);
-            this._cycleBackwardControl.SetHotkeySilently(backward);
-            this._cycleKeepPlaceCheckBox.Checked = keepPlace;
-            this._cycleKeepPlaceCheckBox.Enabled = this._cycleGroupsList.SelectedIndex >= 0;
+			this._cycleForwardControl.SetHotkeySilently(forward);
+			this._cycleBackwardControl.SetHotkeySilently(backward);
+			this._cycleKeepPlaceCheckBox.Checked = keepPlace;
+			this._cycleKeepPlaceCheckBox.Enabled = this._cycleGroupsList.SelectedIndex >= 0;
 
-            // Show every known client title (live rows + any members not currently running) and
-            // tick the ones that belong to the selected group.
-            HashSet<string> members = new HashSet<string>(memberClients ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
-            List<string> titles = new List<string>();
-            titles.AddRange(memberClients);
-			HashSet<string> existingTitles = new HashSet<string>(titles,StringComparer.OrdinalIgnoreCase);
-            foreach (string member in this._clientHotkeyRows.Keys)
-            {
-                if (existingTitles.Add(member))
-                {
-                    titles.Add(member);
-                }
-            }
-            this._cycleMembersList.BeginUpdate();
-            this._cycleMembersList.Items.Clear();
-            _allowCycleMemberListCheckToggle = true;
-            foreach (string title in titles)
-            {
-                this._cycleMembersList.Items.Add(new ClientListItem(title, this.LabelOf(title)), members.Contains(title));
-            }
+			// Show every known client title (live rows + any members not currently running) and
+			// tick the ones that belong to the selected group.
+			HashSet<string> members = new HashSet<string>(memberClients ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+			List<string> titles = new List<string>();
+			titles.AddRange(memberClients);
+			HashSet<string> existingTitles = new HashSet<string>(titles, StringComparer.OrdinalIgnoreCase);
+			foreach (string member in this._clientHotkeyRows.Keys)
+			{
+				if (existingTitles.Add(member))
+				{
+					titles.Add(member);
+				}
+			}
+			this._cycleMembersList.BeginUpdate();
+			this._cycleMembersList.Items.Clear();
+			_allowCycleMemberListCheckToggle = true;
+			foreach (string title in titles)
+			{
+				this._cycleMembersList.Items.Add(new ClientListItem(title, this.LabelOf(title)), members.Contains(title));
+			}
 			_allowCycleMemberListCheckToggle = false;
 			this._cycleMembersList.EndUpdate();
 
-            this._suppressCycleEvents = false;
-        }
+			this._suppressCycleEvents = false;
+		}
 
 		public void SetMinimizeAllHotkey(Keys hotkey)
 		{
@@ -459,59 +459,59 @@ namespace EveOPreview.View
 			this._suppressCycleEvents = false;
 		}
 
-        // Shows a client's hotkey in its row without reporting it back (a key the presenter refused)
-        public void SetClientHotkey(string title, Keys hotkey)
-        {
-            if (this._clientHotkeyRows.TryGetValue(title, out Panel row))
-            {
-                row.Controls.OfType<HotkeyInputControl>().FirstOrDefault()?.SetHotkeySilently(hotkey);
-            }
-        }
+		// Shows a client's hotkey in its row without reporting it back (a key the presenter refused)
+		public void SetClientHotkey(string title, Keys hotkey)
+		{
+			if (this._clientHotkeyRows.TryGetValue(title, out Panel row))
+			{
+				row.Controls.OfType<HotkeyInputControl>().FirstOrDefault()?.SetHotkeySilently(hotkey);
+			}
+		}
 
-        // One row = client title (its label: another program's entry with the program in brackets) + a HotkeyInputControl
-        // that reports changes back to the presenter.
-        private Panel CreateHotkeyRow(string title, Keys hotkey, string label = null)
-        {
-            Panel row = new Panel
-            {
-                Width = 360,
-                Height = 28,
-                Margin = new Padding(2)
-            };
+		// One row = client title (its label: another program's entry with the program in brackets) + a HotkeyInputControl
+		// that reports changes back to the presenter.
+		private Panel CreateHotkeyRow(string title, Keys hotkey, string label = null)
+		{
+			Panel row = new Panel
+			{
+				Width = 360,
+				Height = 28,
+				Margin = new Padding(2)
+			};
 
-            Label titleLabel = new Label
-            {
-                Text = label ?? this.LabelOf(title),
-                AutoEllipsis = true,
-                UseMnemonic = false,
-                Location = new Point(3, 6),
-                Size = new Size(170, 20)
-            };
+			Label titleLabel = new Label
+			{
+				Text = label ?? this.LabelOf(title),
+				AutoEllipsis = true,
+				UseMnemonic = false,
+				Location = new Point(3, 6),
+				Size = new Size(170, 20)
+			};
 
-            HotkeyInputControl hotkeyControl = new HotkeyInputControl
-            {
-                Location = new Point(178, 3),
-                Size = new Size(178, 23)
-            };
-            hotkeyControl.SetHotkeySilently(hotkey);
-            hotkeyControl.HotkeyChanged += (sender, e) =>
-                this.ClientHotkeyChanged?.Invoke(title, hotkeyControl.Hotkey);
+			HotkeyInputControl hotkeyControl = new HotkeyInputControl
+			{
+				Location = new Point(178, 3),
+				Size = new Size(178, 23)
+			};
+			hotkeyControl.SetHotkeySilently(hotkey);
+			hotkeyControl.HotkeyChanged += (sender, e) =>
+				this.ClientHotkeyChanged?.Invoke(title, hotkeyControl.Hotkey);
 
-            row.Controls.Add(titleLabel);
-            row.Controls.Add(hotkeyControl);
+			row.Controls.Add(titleLabel);
+			row.Controls.Add(hotkeyControl);
 
-            return row;
-        }
+			return row;
+		}
 
-        public Action<string, Keys> ClientHotkeyChanged { get; set; }
+		public Action<string, Keys> ClientHotkeyChanged { get; set; }
 
-        public Action<int> CycleGroupSelected { get; set; }
-        public Action<string> CycleGroupAddRequested { get; set; }
-        public Action<int> CycleGroupRemoveRequested { get; set; }
-        public Action<int, string> CycleGroupRenameRequested { get; set; }
-        public Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }
-        public Action<int, string, bool> CycleGroupMembershipChanged { get; set; }
-		public Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; } 
+		public Action<int> CycleGroupSelected { get; set; }
+		public Action<string> CycleGroupAddRequested { get; set; }
+		public Action<int> CycleGroupRemoveRequested { get; set; }
+		public Action<int, string> CycleGroupRenameRequested { get; set; }
+		public Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }
+		public Action<int, string, bool> CycleGroupMembershipChanged { get; set; }
+		public Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; }
 		public Action<int, bool> CycleGroupKeepPlaceChanged { get; set; }
 		public Action<Keys> MinimizeAllHotkeyChanged { get; set; }
 		public Action<Keys> RefreshAllHotkeyChanged { get; set; }

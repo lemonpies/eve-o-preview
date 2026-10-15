@@ -28,7 +28,7 @@ namespace EveOPreview.Mediator.Handlers.Thumbnails
 			{
 				this._presenter.RemoveThumbnails(notification.Removed);
 			}
-			
+
 			return Task.CompletedTask;
 		}
 	}

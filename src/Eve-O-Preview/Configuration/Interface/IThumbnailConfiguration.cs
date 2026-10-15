@@ -4,8 +4,8 @@ using System.Windows.Forms;
 
 namespace EveOPreview.Configuration
 {
-    public partial interface IThumbnailConfiguration
-    {
+	public partial interface IThumbnailConfiguration
+	{
 
 		string Language { get; set; }
 
@@ -25,13 +25,13 @@ namespace EveOPreview.Configuration
 		// The profile's login-screen preset: names of characters; a login screen goes by the first one that is its account's (never null)
 		List<string> LoginScreenCharacters { get; set; }
 
-        bool MinimizeToTray { get; set; }
-        bool DarkMode { get; set; }
-        Point MainWindowLocation { get; set; }
-        bool MainWindowMinimized { get; set; }
-        int ThumbnailRefreshPeriod { get; set; }
-        int ThumbnailResizeTimeoutPeriod { get; set; }
-        bool EnableWineCompatibilityMode { get; set; }
+		bool MinimizeToTray { get; set; }
+		bool DarkMode { get; set; }
+		Point MainWindowLocation { get; set; }
+		bool MainWindowMinimized { get; set; }
+		int ThumbnailRefreshPeriod { get; set; }
+		int ThumbnailResizeTimeoutPeriod { get; set; }
+		bool EnableWineCompatibilityMode { get; set; }
 		bool UseLazyMinimize { get; set; }
 		bool UnminimizeNextInCycle { get; set; }
 		int UnminimizeNextInCycleDepth { get; set; }
@@ -45,7 +45,7 @@ namespace EveOPreview.Configuration
 		bool PriorityBoostNextInCycle { get; set; }
 		List<string> PriorityBoostAlwaysCpu { get; set; }
 		bool EveOPriorityHigh { get; set; }
-        double ThumbnailOpacity { get; set; }
+		double ThumbnailOpacity { get; set; }
 
 		bool EnableClientLayoutTracking { get; set; }
 		bool HideActiveClientThumbnail { get; set; }
@@ -64,15 +64,15 @@ namespace EveOPreview.Configuration
 		bool HideThumbnailsOnLostFocus { get; set; }
 		int HideThumbnailsDelay { get; set; }
 
-        Size ThumbnailSize { get; set; }
-        Size ThumbnailMinimumSize { get; set; }
-        Size ThumbnailMaximumSize { get; set; }
+		Size ThumbnailSize { get; set; }
+		Size ThumbnailMinimumSize { get; set; }
+		Size ThumbnailMaximumSize { get; set; }
 
-        bool EnableThumbnailSnap { get; set; }
+		bool EnableThumbnailSnap { get; set; }
 
-        bool ThumbnailZoomEnabled { get; set; }
-        int ThumbnailZoomFactor { get; set; }
-        ZoomAnchor ThumbnailZoomAnchor { get; set; }
+		bool ThumbnailZoomEnabled { get; set; }
+		int ThumbnailZoomFactor { get; set; }
+		ZoomAnchor ThumbnailZoomAnchor { get; set; }
 		ZoomAnchor OverlayLabelAnchor { get; set; }
 		ZoomAnchor SystemNameLabelAnchor { get; set; }
 		ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
@@ -117,25 +117,25 @@ namespace EveOPreview.Configuration
 
 		Point LoginThumbnailLocation { get; set; }
 
-        Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation);
-        Size GetThumbnailSize(string currentClient, Size defaultSize);
-        ZoomAnchor GetZoomAnchor(string currentClient, ZoomAnchor defaultZoomAnchor);
-        void SetThumbnailLocation(string currentClient, string activeClient, Point location);
+		Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation);
+		Size GetThumbnailSize(string currentClient, Size defaultSize);
+		ZoomAnchor GetZoomAnchor(string currentClient, ZoomAnchor defaultZoomAnchor);
+		void SetThumbnailLocation(string currentClient, string activeClient, Point location);
 
-        ClientLayout GetClientLayout(string currentClient);
-        void SetClientLayout(string currentClient, ClientLayout layout);
+		ClientLayout GetClientLayout(string currentClient);
+		void SetClientLayout(string currentClient, ClientLayout layout);
 
-        Keys GetClientHotkey(string currentClient);
-        void SetClientHotkey(string currentClient, Keys hotkey);
-        IReadOnlyList<KeyValuePair<string, Keys>> GetClientHotkeys();
-        Keys StringToKey(string hotkey);
-        string KeyToString(Keys hotkey);
-        bool IsPriorityClient(string currentClient);
-        bool IsExecutableToPreview(string processName);
+		Keys GetClientHotkey(string currentClient);
+		void SetClientHotkey(string currentClient, Keys hotkey);
+		IReadOnlyList<KeyValuePair<string, Keys>> GetClientHotkeys();
+		Keys StringToKey(string hotkey);
+		string KeyToString(Keys hotkey);
+		bool IsPriorityClient(string currentClient);
+		bool IsExecutableToPreview(string processName);
 
-        bool IsThumbnailDisabled(string currentClient);
-        void ToggleThumbnail(string currentClient, bool isDisabled);
+		bool IsThumbnailDisabled(string currentClient);
+		void ToggleThumbnail(string currentClient, bool isDisabled);
 
-        void ApplyRestrictions();
-    }
+		void ApplyRestrictions();
+	}
 }

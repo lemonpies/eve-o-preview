@@ -19,694 +19,694 @@ namespace EveOPreview.Services
 	// Thumbnail preview refresh, sizes, frames, cycle-group toggle, resize, move, zoom, snap and positions
 	sealed partial class ThumbnailManager
 	{
-        // timerTick: a refresh that counts as one tick of the hide-previews delay: the refresh timer's own, and the hide-all
-        // hotkey's (it counted one before, and keeps its timing). The incidental refreshes in between (a prewarm handover
-        // or steal, a hover ending, a pick, the cycle group toggle, ...) leave the count as it is.
-        private void RefreshThumbnails(bool timerTick = false)
-        {
-            // The hovered thumbnail was hidden or closed: its mouse-leave may never arrive, and until the hover effect
-            // ends no thumbnail is moved or resized
-            if ((this._hoveredThumbnail != IntPtr.Zero) && !(this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView hoveredView) && hoveredView.IsActive))
-            {
-                this.EndHoverEffect();
-            }
+		// timerTick: a refresh that counts as one tick of the hide-previews delay: the refresh timer's own, and the hide-all
+		// hotkey's (it counted one before, and keeps its timing). The incidental refreshes in between (a prewarm handover
+		// or steal, a hover ending, a pick, the cycle group toggle, ...) leave the count as it is.
+		private void RefreshThumbnails(bool timerTick = false)
+		{
+			// The hovered thumbnail was hidden or closed: its mouse-leave may never arrive, and until the hover effect
+			// ends no thumbnail is moved or resized
+			if ((this._hoveredThumbnail != IntPtr.Zero) && !(this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView hoveredView) && hoveredView.IsActive))
+			{
+				this.EndHoverEffect();
+			}
 
-            IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
+			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
-            // The foreground window can be NULL in certain circumstances, such as when a window is losing activation.
-            // It is safer to just skip this refresh round than to do something while the system state is undefined
-            if (foregroundWindowHandle == IntPtr.Zero)
-            {
-                return;
-            }
+			// The foreground window can be NULL in certain circumstances, such as when a window is losing activation.
+			// It is safer to just skip this refresh round than to do something while the system state is undefined
+			if (foregroundWindowHandle == IntPtr.Zero)
+			{
+				return;
+			}
 
-            // Check if the foreground window handle is one of the known handles for client windows or their thumbnails
-            bool isClientWindow = this.IsClientWindowActive(foregroundWindowHandle);
-            bool isMainWindowActive = this.IsMainWindowActive(foregroundWindowHandle);
+			// Check if the foreground window handle is one of the known handles for client windows or their thumbnails
+			bool isClientWindow = this.IsClientWindowActive(foregroundWindowHandle);
+			bool isMainWindowActive = this.IsMainWindowActive(foregroundWindowHandle);
 
-            if ((foregroundWindowHandle != this._activeClient.Handle) && !this._thumbnailViews.ContainsKey(foregroundWindowHandle) && !isClientWindow)
-            {
-                this._externalApplication = foregroundWindowHandle;
-            }
+			if ((foregroundWindowHandle != this._activeClient.Handle) && !this._thumbnailViews.ContainsKey(foregroundWindowHandle) && !isClientWindow)
+			{
+				this._externalApplication = foregroundWindowHandle;
+			}
 
-            this.FollowForeground(foregroundWindowHandle);
+			this.FollowForeground(foregroundWindowHandle);
 
-            bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isMainWindowActive)) || _hideAllPreviews;
+			bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isMainWindowActive)) || _hideAllPreviews;
 
-            // Wait for some time before hiding all previews: HideThumbnailsDelay refresh timer ticks
-            if (hideAllThumbnails)
-            {
-                if (timerTick)
-                {
-                    this._hideThumbnailsDelay--;
-                }
+			// Wait for some time before hiding all previews: HideThumbnailsDelay refresh timer ticks
+			if (hideAllThumbnails)
+			{
+				if (timerTick)
+				{
+					this._hideThumbnailsDelay--;
+				}
 
-                if (this._hideThumbnailsDelay > 0)
-                {
-                    hideAllThumbnails = false; // Postpone the 'hide all' operation
-                }
-                else
-                {
-                    this._hideThumbnailsDelay = 0; // Stop the counter
-                }
-            }
-            else
-            {
-                this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks(); // Reset the counter
-            }
+				if (this._hideThumbnailsDelay > 0)
+				{
+					hideAllThumbnails = false; // Postpone the 'hide all' operation
+				}
+				else
+				{
+					this._hideThumbnailsDelay = 0; // Stop the counter
+				}
+			}
+			else
+			{
+				this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks(); // Reset the counter
+			}
 
-            this.RequestRefreshForChangedClients();
-            bool forceRefresh = this._forcedRefresh.IsDue(this._clock.Milliseconds);
+			this.RequestRefreshForChangedClients();
+			bool forceRefresh = this._forcedRefresh.IsDue(this._clock.Milliseconds);
 
 
 			this.DisableViewEvents();
 
-            // Snap thumbnail
-            // No need to update Thumbnails while one of them is highlighted
-            if ((this._hoveredThumbnail == IntPtr.Zero) && this.TryDequeueLocationChange(out var locationChange))
-            {
-                if ((locationChange.ActiveClient == this._activeClient.Title) && this._thumbnailViews.TryGetValue(locationChange.Handle, out var view))
-                {
-                    this.SnapThumbnailView(view);
+			// Snap thumbnail
+			// No need to update Thumbnails while one of them is highlighted
+			if ((this._hoveredThumbnail == IntPtr.Zero) && this.TryDequeueLocationChange(out var locationChange))
+			{
+				if ((locationChange.ActiveClient == this._activeClient.Title) && this._thumbnailViews.TryGetValue(locationChange.Handle, out var view))
+				{
+					this.SnapThumbnailView(view);
 
-                    this.RaiseThumbnailLocationUpdatedNotification(view.Title);
-                }
-                else
-                {
-                    this.RaiseThumbnailLocationUpdatedNotification(locationChange.Title);
-                }
-            }
+					this.RaiseThumbnailLocationUpdatedNotification(view.Title);
+				}
+				else
+				{
+					this.RaiseThumbnailLocationUpdatedNotification(locationChange.Title);
+				}
+			}
 
-            // Hide, show, resize and move - update ZoomAnchor setting
-            foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
-            {
-                IThumbnailView view = entry.Value;
-                // update ZoomAnchor regardless
-                view.ClientZoomAnchor = this._configuration.GetZoomAnchor(view.Title, this._configuration.ThumbnailZoomAnchor);
+			// Hide, show, resize and move - update ZoomAnchor setting
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				IThumbnailView view = entry.Value;
+				// update ZoomAnchor regardless
+				view.ClientZoomAnchor = this._configuration.GetZoomAnchor(view.Title, this._configuration.ThumbnailZoomAnchor);
 
-                bool isDisabled = this._configuration.IsThumbnailDisabled(view.Title);
+				bool isDisabled = this._configuration.IsThumbnailDisabled(view.Title);
 
-                // Another program's window bound to an entry while another tab is in front: the entry's choice (a
-                // placeholder by default, the window, or no preview). An entry whose preview is hidden stays hidden,
-                // never a placeholder (see WindowIdentity.PreviewOf)
-                EntryPreview entryPreview = EntryPreview.Live;
-                if (this._otherWindows.TryGetValue(view.Id, out OtherWindow other))
-                {
-                    entryPreview = WindowIdentity.PreviewOf(isDisabled, other.Name.OtherTabInFront, other.Name.Background);
-                    view.SetPlaceholder(entryPreview == EntryPreview.Placeholder);
-                }
+				// Another program's window bound to an entry while another tab is in front: the entry's choice (a
+				// placeholder by default, the window, or no preview). An entry whose preview is hidden stays hidden,
+				// never a placeholder (see WindowIdentity.PreviewOf)
+				EntryPreview entryPreview = EntryPreview.Live;
+				if (this._otherWindows.TryGetValue(view.Id, out OtherWindow other))
+				{
+					entryPreview = WindowIdentity.PreviewOf(isDisabled, other.Name.OtherTabInFront, other.Name.Background);
+					view.SetPlaceholder(entryPreview == EntryPreview.Placeholder);
+				}
 
-                if (hideAllThumbnails || isDisabled || (entryPreview == EntryPreview.Hidden))
-                {
-                    if (view.IsActive)
-                    {
-                        view.Hide();
-                    }
-                    continue;
-                }
+				if (hideAllThumbnails || isDisabled || (entryPreview == EntryPreview.Hidden))
+				{
+					if (view.IsActive)
+					{
+						view.Hide();
+					}
+					continue;
+				}
 
-                if (this._configuration.HideActiveClientThumbnail && (view.Id == this._activeClient.Handle))
-                {
-                    if (view.IsActive)
-                    {
-                        view.Hide();
-                    }
-                    continue;
-                }
+				if (this._configuration.HideActiveClientThumbnail && (view.Id == this._activeClient.Handle))
+				{
+					if (view.IsActive)
+					{
+						view.Hide();
+					}
+					continue;
+				}
 
-                // By the window's own title, so a logged-off window that goes by its character is hidden too, and its place in
-                // the cycle stays
-                if (this._configuration.HideLoginClientThumbnail && this.ShowsLoginTitle(view))
-                {
-                    if (view.IsActive)
-                    {
-                        view.Hide();
-                    }
-                    continue;
-                }
+				// By the window's own title, so a logged-off window that goes by its character is hidden too, and its place in
+				// the cycle stays
+				if (this._configuration.HideLoginClientThumbnail && this.ShowsLoginTitle(view))
+				{
+					if (view.IsActive)
+					{
+						view.Hide();
+					}
+					continue;
+				}
 
-                // No need to update Thumbnails while one of them is highlighted
-                if (this._hoveredThumbnail == IntPtr.Zero)
-                {
-                    // Do not even move thumbnails with default caption
-                    if (this.IsManageableThumbnail(view))
-                    {
-                        Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
-                        string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
-                        if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
-                        {
-                            Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                            clamped = this.GetClampedThumbnailLocation(savedLocation, size);
-                            this._clampedThumbnailLocations[locationKey] = clamped;
-                        }
-                        view.ThumbnailLocation = clamped;
-                        view.ThumbnailSize = size;
-                    }
+				// No need to update Thumbnails while one of them is highlighted
+				if (this._hoveredThumbnail == IntPtr.Zero)
+				{
+					// Do not even move thumbnails with default caption
+					if (this.IsManageableThumbnail(view))
+					{
+						Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
+						string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
+						if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
+						{
+							Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+							clamped = this.GetClampedThumbnailLocation(savedLocation, size);
+							this._clampedThumbnailLocations[locationKey] = clamped;
+						}
+						view.ThumbnailLocation = clamped;
+						view.ThumbnailSize = size;
+					}
 
-                    view.SetOpacity(this._configuration.ThumbnailOpacity);
-                    view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
-                }
+					view.SetOpacity(this._configuration.ThumbnailOpacity);
+					view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
+				}
 
-                view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
+				view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
 
-                view.SetHighlight(
-                    this._configuration.EnableActiveClientHighlight && (view.Id == this._activeClient.Handle),
-                    this._configuration.ActiveClientHighlightThickness,
-                    this._configuration.ActiveClientHighlightDashStyle);
+				view.SetHighlight(
+					this._configuration.EnableActiveClientHighlight && (view.Id == this._activeClient.Handle),
+					this._configuration.ActiveClientHighlightThickness,
+					this._configuration.ActiveClientHighlightDashStyle);
 
-                if (!view.IsActive)
-                {
-                    view.Show();
-                }
-                else
-                {
+				if (!view.IsActive)
+				{
+					view.Show();
+				}
+				else
+				{
 					view.Refresh(forceRefresh || this._refreshForcedFor.Contains(entry.Key));
 				}
 
 			}
 
-            this._refreshForcedFor.Clear();
-            this.EnableViewEvents();
-        }
+			this._refreshForcedFor.Clear();
+			this.EnableViewEvents();
+		}
 
-        // A window that came up from minimized, or whose size changed, may show a new picture the preview's DWM thumbnail
-        // doesn't follow: its own preview is refreshed by force at this refresh, not left to the regular forced one (see
-        // ClientLook). Only its own: the other previews' thumbnails are of other windows, and a forced refresh of all of them
-        // holds the UI thread for tens of ms, on most refreshes while clients are cycled through minimized, which also pushed
-        // the lazy minimize's round (the refresh timer's, after the refresh) later. Reads each window's state and rect, as the
-        // rest of EVE-O does
-        private void RequestRefreshForChangedClients()
-        {
-            if (this._clientLooks.Count > this._thumbnailViews.Count)
-            {
-                foreach (IntPtr gone in this._clientLooks.Keys.Where(h => !this._thumbnailViews.ContainsKey(h)).ToList())
-                {
-                    this._clientLooks.Remove(gone);
-                }
-            }
+		// A window that came up from minimized, or whose size changed, may show a new picture the preview's DWM thumbnail
+		// doesn't follow: its own preview is refreshed by force at this refresh, not left to the regular forced one (see
+		// ClientLook). Only its own: the other previews' thumbnails are of other windows, and a forced refresh of all of them
+		// holds the UI thread for tens of ms, on most refreshes while clients are cycled through minimized, which also pushed
+		// the lazy minimize's round (the refresh timer's, after the refresh) later. Reads each window's state and rect, as the
+		// rest of EVE-O does
+		private void RequestRefreshForChangedClients()
+		{
+			if (this._clientLooks.Count > this._thumbnailViews.Count)
+			{
+				foreach (IntPtr gone in this._clientLooks.Keys.Where(h => !this._thumbnailViews.ContainsKey(h)).ToList())
+				{
+					this._clientLooks.Remove(gone);
+				}
+			}
 
-            foreach (IntPtr handle in this._thumbnailViews.Keys)
-            {
-                bool minimized = this._windowManager.IsWindowMinimized(handle);
-                var position = this._windowManager.GetWindowPosition(handle);
-                var look = new ClientLook(minimized, position.Right - position.Left, position.Bottom - position.Top);
+			foreach (IntPtr handle in this._thumbnailViews.Keys)
+			{
+				bool minimized = this._windowManager.IsWindowMinimized(handle);
+				var position = this._windowManager.GetWindowPosition(handle);
+				var look = new ClientLook(minimized, position.Right - position.Left, position.Bottom - position.Top);
 
-                ClientLook? previous = this._clientLooks.TryGetValue(handle, out ClientLook known) ? known : (ClientLook?)null;
-                if (look.ChangedSince(previous))
-                {
-                    this._refreshForcedFor.Add(handle);
-                }
+				ClientLook? previous = this._clientLooks.TryGetValue(handle, out ClientLook known) ? known : (ClientLook?)null;
+				if (look.ChangedSince(previous))
+				{
+					this._refreshForcedFor.Add(handle);
+				}
 
-                this._clientLooks[handle] = look;
-            }
-        }
+				this._clientLooks[handle] = look;
+			}
+		}
 
-        public void UpdateThumbnailsSize()
-        {
-            this.SetThumbnailsSize(this._configuration.ThumbnailSize);
-        }
-        public void UpdateCycleGroupIndicator()
-        {
-            this.SetCycleGroupIndicator(this._configuration.CycleGroupIndicatorAnchor);
-        }
+		public void UpdateThumbnailsSize()
+		{
+			this.SetThumbnailsSize(this._configuration.ThumbnailSize);
+		}
+		public void UpdateCycleGroupIndicator()
+		{
+			this.SetCycleGroupIndicator(this._configuration.CycleGroupIndicatorAnchor);
+		}
 
-        private void SetCycleGroupIndicator(ZoomAnchor anchor)
-        {
-            this.DisableViewEvents();
-            this.InvalidatePredictionsCache();
+		private void SetCycleGroupIndicator(ZoomAnchor anchor)
+		{
+			this.DisableViewEvents();
+			this.InvalidatePredictionsCache();
 
-            foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
-            {
-                this.ApplyExclusion(entry.Value, entry.Value.Title, "settings changed");
-                entry.Value.SetCycleGroupIndicator(entry.Value.IsExcludedFromCycleGroup, anchor);
-                entry.Value.Refresh(false);
-            }
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				this.ApplyExclusion(entry.Value, entry.Value.Title, "settings changed");
+				entry.Value.SetCycleGroupIndicator(entry.Value.IsExcludedFromCycleGroup, anchor);
+				entry.Value.Refresh(false);
+			}
 
-            this.EnableViewEvents();
-        }
+			this.EnableViewEvents();
+		}
 
-        private void SetThumbnailsSize(Size size)
-        {
-            this.DisableViewEvents();
+		private void SetThumbnailsSize(Size size)
+		{
+			this.DisableViewEvents();
 
-            foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
-            {
-                entry.Value.ThumbnailSize = size;
-                entry.Value.Refresh(false);
-            }
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				entry.Value.ThumbnailSize = size;
+				entry.Value.Refresh(false);
+			}
 
-            this.EnableViewEvents();
-        }
+			this.EnableViewEvents();
+		}
 
-        public void UpdateThumbnailFrames()
-        {
-            this.DisableViewEvents();
+		public void UpdateThumbnailFrames()
+		{
+			this.DisableViewEvents();
 
-            if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
-            {
-                this.RestoreAllCaptionBars();
-            }
+			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
+			{
+				this.RestoreAllCaptionBars();
+			}
 
-            foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
-            {
-                entry.Value.SetFrames(this._configuration.ShowThumbnailFrames);
-                ApplyCaptionBar(entry.Value);
-                entry.Value.SetPreventPreviews();
-                // The aliases may have changed too (a profile switch, a reload of the profile file)
-                entry.Value.SetOverlayLabel();
-            }
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				entry.Value.SetFrames(this._configuration.ShowThumbnailFrames);
+				ApplyCaptionBar(entry.Value);
+				entry.Value.SetPreventPreviews();
+				// The aliases may have changed too (a profile switch, a reload of the profile file)
+				entry.Value.SetOverlayLabel();
+			}
 
-            this.GetActiveClient()?.SetHighlight(true);
+			this.GetActiveClient()?.SetHighlight(true);
 
-            // The GPU boost setting may have changed: the client in front gets, or loses, its GPU class at once
-            this.UpdatePriorityBoost();
+			// The GPU boost setting may have changed: the client in front gets, or loses, its GPU class at once
+			this.UpdatePriorityBoost();
 
-            this.EnableViewEvents();
-        }
+			this.EnableViewEvents();
+		}
 
-        private void EnableViewEvents()
-        {
-            this._ignoreViewEvents = false;
-        }
+		private void EnableViewEvents()
+		{
+			this._ignoreViewEvents = false;
+		}
 
-        private void DisableViewEvents()
-        {
-            this._ignoreViewEvents = true;
-        }
+		private void DisableViewEvents()
+		{
+			this._ignoreViewEvents = true;
+		}
 
-        private async void ThumbnailToggleCycleGroup(IntPtr id)
-        {
-            var view = GetClientByPointer(id);
-            if (view != null)
-            {
-                view.IsExcludedFromCycleGroup = !view.IsExcludedFromCycleGroup;
-                this.InvalidatePredictionsCache();
-                view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
+		private async void ThumbnailToggleCycleGroup(IntPtr id)
+		{
+			var view = GetClientByPointer(id);
+			if (view != null)
+			{
+				view.IsExcludedFromCycleGroup = !view.IsExcludedFromCycleGroup;
+				this.InvalidatePredictionsCache();
+				view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, _configuration.CycleGroupIndicatorAnchor);
 
-                bool isLoginScreen = (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE);
-                if (isLoginScreen)
-                {
-                    if (this._configuration.ExcludeLoginScreensTogether)
-                    {
-                        if (this._configuration.CycleGroupExclusions == null)
-                        {
-                            this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
-                        }
-                        this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
+				bool isLoginScreen = (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE);
+				if (isLoginScreen)
+				{
+					if (this._configuration.ExcludeLoginScreensTogether)
+					{
+						if (this._configuration.CycleGroupExclusions == null)
+						{
+							this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
+						}
+						this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
 
-                        foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
-                        {
-                            if (entry.Value.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
-                            {
-                                entry.Value.IsExcludedFromCycleGroup = view.IsExcludedFromCycleGroup;
-                                entry.Value.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
-                            }
-                        }
+						foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+						{
+							if (entry.Value.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+							{
+								entry.Value.IsExcludedFromCycleGroup = view.IsExcludedFromCycleGroup;
+								entry.Value.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
+							}
+						}
 
-                        this.WriteExclusionToggled(view, "every login screen, kept in the profile");
-                        await this._mediator.Send(new SaveConfiguration());
-                    }
-                    else
-                    {
-                        this.WriteExclusionToggled(view, "this login screen only, not kept (Exclude login screens together is off)");
-                    }
-                }
-                else if (!this.IsSharedView(view))
-                {
-                    if (this._configuration.CycleGroupExclusions == null)
-                    {
-                        this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
-                    }
-                    this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
-                    this.WriteExclusionToggled(view, "kept in the profile");
-                    await this._mediator.Send(new SaveConfiguration());
-                }
-                else
-                {
-                    this.WriteExclusionToggled(view, "a shared name, not kept");
-                }
-            }
+						this.WriteExclusionToggled(view, "every login screen, kept in the profile");
+						await this._mediator.Send(new SaveConfiguration());
+					}
+					else
+					{
+						this.WriteExclusionToggled(view, "this login screen only, not kept (Exclude login screens together is off)");
+					}
+				}
+				else if (!this.IsSharedView(view))
+				{
+					if (this._configuration.CycleGroupExclusions == null)
+					{
+						this._configuration.CycleGroupExclusions = new Dictionary<string, bool>();
+					}
+					this._configuration.CycleGroupExclusions[view.Title] = view.IsExcludedFromCycleGroup;
+					this.WriteExclusionToggled(view, "kept in the profile");
+					await this._mediator.Send(new SaveConfiguration());
+				}
+				else
+				{
+					this.WriteExclusionToggled(view, "a shared name, not kept");
+				}
+			}
 			this._forcedRefresh.Request();
 			RefreshThumbnails();
-        }
-
-
-        private async void ThumbnailViewResized(IntPtr id)
-        {
-            if (this._ignoreViewEvents)
-            {
-                return;
-            }
-
-            IThumbnailView view = this._thumbnailViews[id];
-
-            this.SetThumbnailsSize(view.ThumbnailSize);
-
-            view.Refresh(false);
-
-            await this._mediator.Publish(new ThumbnailActiveSizeUpdated(view.ThumbnailSize));
-        }
-
-        private async void ThumbnailViewResizeEnded(IntPtr id)
-        {
-            if (this._ignoreViewEvents)
-            {
-                return;
-            }
-
-            if (this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
-            {
-                await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
-            }
-        }
-
-        private void ThumbnailViewMoved(IntPtr id)
-        {
-            if (this._ignoreViewEvents)
-            {
-                return;
-            }
-
-            IThumbnailView view = this._thumbnailViews[id];
-            view.Refresh(false);
-            this.EnqueueLocationChange(view);
-        }
-
-        private void ThumbnailZoomIn(IThumbnailView view)
-        {
-            this.DisableViewEvents();
-
-            view.ZoomIn(ViewZoomAnchorConverter.Convert(view.ClientZoomAnchor), this._configuration.ThumbnailZoomFactor);
-            view.Refresh(false);
-
-            this.EnableViewEvents();
-        }
-
-        private void ThumbnailZoomOut(IThumbnailView view)
-        {
-            this.DisableViewEvents();
-
-            view.ZoomOut();
-            // A hidden thumbnail is refreshed when it is shown again (a refresh now shows the overlay of a hidden
-            // prevent-previews thumbnail)
-            if (view.IsActive)
-            {
-                view.Refresh(false);
-            }
-
-            this.EnableViewEvents();
-        }
-
-        private void SnapThumbnailView(IThumbnailView view)
-        {
-            // Check if this feature is enabled
-            if (!this._configuration.EnableThumbnailSnap)
-            {
-                return;
-            }
-
-            // Only borderless thumbnails can be docked
-            if (this._configuration.ShowThumbnailFrames)
-            {
-                return;
-            }
-
-            // Each preview's own size (a client may have its own)
-            int width = view.ThumbnailSize.Width;
-            int height = view.ThumbnailSize.Height;
-
-            int baseX = view.ThumbnailLocation.X;
-            int baseY = view.ThumbnailLocation.Y;
-
-            Point[] viewPoints = { new Point(baseX, baseY), new Point(baseX + width, baseY), new Point(baseX, baseY + height), new Point(baseX + width, baseY + height) };
-
-            int thresholdX = Math.Max(20, width / 10);
-            int thresholdY = Math.Max(20, height / 10);
-
-            foreach (var entry in this._thumbnailViews)
-            {
-                IThumbnailView testView = entry.Value;
-
-                // A hidden preview is not on the screen to dock to
-                if ((view.Id == testView.Id) || !testView.IsActive)
-                {
-                    continue;
-                }
-
-                int testX = testView.ThumbnailLocation.X;
-                int testY = testView.ThumbnailLocation.Y;
-                int testWidth = testView.ThumbnailSize.Width;
-                int testHeight = testView.ThumbnailSize.Height;
-
-                Point[] testPoints = { new Point(testX, testY), new Point(testX + testWidth, testY), new Point(testX, testY + testHeight), new Point(testX + testWidth, testY + testHeight) };
-
-                var delta = ThumbnailManager.TestViewPoints(viewPoints, testPoints, thresholdX, thresholdY);
-
-                if ((delta.X == 0) && (delta.Y == 0))
-                {
-                    continue;
-                }
-
-                view.ThumbnailLocation = new Point(view.ThumbnailLocation.X + delta.X, view.ThumbnailLocation.Y + delta.Y);
-                this.SaveThumbnailLocation(view, this._activeClient.Title);
-                break;
-            }
-        }
-
-        private static (int X, int Y) TestViewPoints(Point[] viewPoints, Point[] testPoints, int thresholdX, int thresholdY)
-        {
-            // Point combinations that we need to check
-            // No need to check all 4x4 combinations
-            (int ViewOffset, int TestOffset)[] testOffsets =
-                                {   ( 0, 3 ), ( 0, 2 ), ( 1, 2 ),
-                                    ( 0, 1 ), ( 0, 0 ), ( 1, 0 ),
-                                    ( 2, 1 ), ( 2, 0 ), ( 3, 0 )};
-
-            foreach (var testOffset in testOffsets)
-            {
-                Point viewPoint = viewPoints[testOffset.ViewOffset];
-                Point testPoint = testPoints[testOffset.TestOffset];
-
-                int deltaX = testPoint.X - viewPoint.X;
-                int deltaY = testPoint.Y - viewPoint.Y;
-
-                if ((Math.Abs(deltaX) <= thresholdX) && (Math.Abs(deltaY) <= thresholdY))
-                {
-                    return (deltaX, deltaY);
-                }
-            }
-
-            return (0, 0);
-        }
-
-        // Another program's window previewed through ExecutablesToPreview (such as a browser), not an EVE client. The
-        // client settings that change a window or its process (caption bar style, core affinity, window position) are for
-        // EVE clients only: for a browser the affinity would pin the whole browser to EVE's cores
-        private bool IsOtherProgramWindow(IThumbnailView view)
-        {
-            return this._otherProgramWindows.Contains(view.Id);
-        }
-
-        // Another program's window bound to an entry with "Restore this window's position" on (off by default): its
-        // position is recorded under the entry's name, and applied when the window appears, never at a title change
-        private bool RestoresPosition(IThumbnailView view)
-        {
-            return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (other.Name.Kind == WindowNameKind.Entry) && other.Name.RestorePosition;
-        }
-
-        // The window's own title, for the Linux/Wine activation, which finds a window by its title (wmctrl -a): another
-        // program's window goes by a name that isn't its title
-        private string WindowTitleOf(IntPtr handle, string fallback)
-        {
-            return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.WindowTitle : fallback;
-        }
-
-        private const uint CaptionMask = InteropConstants.WS_CAPTION | InteropConstants.WS_THICKFRAME;
-        private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
-
-        private bool IsLiveEveClientView(IntPtr handle)
-        {
-            return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
-                && (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
-                && !this.IsOtherProgramWindow(view);
-        }
-
-        private void RestoreCaptionBar(IntPtr handle)
-        {
-            if (!this._captionStylesChanged.TryGetValue(handle, out var recorded))
-            {
-                return;
-            }
-
-            this._captionStylesChanged.Remove(handle);
-
-            if (!this.IsLiveEveClientView(handle))
-            {
-                return;
-            }
-
-            uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
-            if (style == 0)
-            {
-                return;
-            }
-
-            uint currentBits = style & CaptionMask;
-            if (currentBits == recorded.SetBits)
-            {
-                if (currentBits != recorded.OriginalBits)
-                {
-                    uint newStyle = (style & ~CaptionMask) | recorded.OriginalBits;
-                    SetWindowStyleAndRefreshFrame(handle, newStyle);
-                }
-            }
-        }
-
-        private void RestoreAllCaptionBars()
-        {
-            if (this._captionStylesChanged.Count == 0)
-            {
-                return;
-            }
-
-            var handles = this._captionStylesChanged.Keys.ToList();
-            foreach (IntPtr handle in handles)
-            {
-                this.RestoreCaptionBar(handle);
-            }
-        }
-
-        private void ApplyCaptionBar(IThumbnailView view)
-        {
-            if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) return;
-            if (this.IsOtherProgramWindow(view)) return;
-            if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
-            {
-                this.RestoreCaptionBar(view.Id);
-                return;
-            }
-
-            IntPtr handle = view.Id;
-            uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
-            if (style == 0)
-            {
-                return;
-            }
-
-            uint currentBits = style & CaptionMask;
-            uint targetBits = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar) ? 0 : CaptionMask;
-
-            if (currentBits != targetBits)
-            {
-                uint originalBits = currentBits;
-                if (this._captionStylesChanged.TryGetValue(handle, out var recorded))
-                {
-                    originalBits = recorded.OriginalBits;
-                }
-
-                uint newStyle = (style & ~CaptionMask) | targetBits;
-                SetWindowStyleAndRefreshFrame(handle, newStyle);
-
-                this._captionStylesChanged[handle] = (originalBits, targetBits);
-            }
-        }
-
-        private static void SetWindowStyleAndRefreshFrame(IntPtr handle, uint newStyle)
-        {
-            User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
-            User32NativeMethods.SetWindowPos(
-                handle,
-                IntPtr.Zero,
-                0,
-                0,
-                0,
-                0,
-                User32NativeMethods.SWP_FRAMECHANGED |
-                User32NativeMethods.SWP_NOMOVE |
-                User32NativeMethods.SWP_NOSIZE |
-                User32NativeMethods.SWP_NOZORDER |
-                User32NativeMethods.SWP_NOACTIVATE);
-        }
-        // A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
-        // always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
-        // in front) was written with the next save of anything and never read
-        private void SaveThumbnailLocation(IThumbnailView view, string activeClientTitle)
-        {
-            // Nor for a preview under a program's shared name: it stays where it is dragged, unsaved, like a login screen's
-            if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
-            {
-                return;
-            }
-
-            this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
-            this._clampedThumbnailLocations[this.GetLocationKey(view.Title, activeClientTitle)] = view.ThumbnailLocation;
-        }
-
-        private void EnqueueLocationChange(IThumbnailView view)
-        {
-            if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
-            {
-                return;
-            }
-
-            string activeClientTitle = this._activeClient.Title;
-            this.SaveThumbnailLocation(view, activeClientTitle);
-
-            lock (this._locationChangeNotificationSyncRoot)
-            {
-                if (this._enqueuedLocationChangeNotification.Handle == IntPtr.Zero)
-                {
-                    this._enqueuedLocationChangeNotification = (view.Id, view.Title, activeClientTitle, view.ThumbnailLocation, ThumbnailManager.DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY);
-                    return;
-                }
-
-                // Reset the delay and exit
-                if ((this._enqueuedLocationChangeNotification.Handle == view.Id) &&
-                    (this._enqueuedLocationChangeNotification.ActiveClient == activeClientTitle))
-                {
-                    this._enqueuedLocationChangeNotification.Delay = ThumbnailManager.DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY;
-                    return;
-                }
-
-                this.RaiseThumbnailLocationUpdatedNotification(this._enqueuedLocationChangeNotification.Title);
-                this._enqueuedLocationChangeNotification = (view.Id, view.Title, activeClientTitle, view.ThumbnailLocation, ThumbnailManager.DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY);
-            }
-        }
-
-        private bool TryDequeueLocationChange(out (IntPtr Handle, string Title, string ActiveClient, Point Location) change)
-        {
-            lock (this._locationChangeNotificationSyncRoot)
-            {
-                change = (IntPtr.Zero, null, null, Point.Empty);
-
-                if (this._enqueuedLocationChangeNotification.Handle == IntPtr.Zero)
-                {
-                    return false;
-                }
-
-                this._enqueuedLocationChangeNotification.Delay--;
-
-                if (this._enqueuedLocationChangeNotification.Delay > 0)
-                {
-                    return false;
-                }
-
-                change = (this._enqueuedLocationChangeNotification.Handle, this._enqueuedLocationChangeNotification.Title, this._enqueuedLocationChangeNotification.ActiveClient, this._enqueuedLocationChangeNotification.Location);
-                this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
-
-                return true;
-            }
-        }
-
-        private async void RaiseThumbnailLocationUpdatedNotification(string title)
-        {
-            if (string.IsNullOrEmpty(title) || (title == ThumbnailManager.DEFAULT_CLIENT_TITLE))
-            {
-                return;
-            }
-
-            await this._mediator.Send(new SaveConfiguration());
-        }
+		}
+
+
+		private async void ThumbnailViewResized(IntPtr id)
+		{
+			if (this._ignoreViewEvents)
+			{
+				return;
+			}
+
+			IThumbnailView view = this._thumbnailViews[id];
+
+			this.SetThumbnailsSize(view.ThumbnailSize);
+
+			view.Refresh(false);
+
+			await this._mediator.Publish(new ThumbnailActiveSizeUpdated(view.ThumbnailSize));
+		}
+
+		private async void ThumbnailViewResizeEnded(IntPtr id)
+		{
+			if (this._ignoreViewEvents)
+			{
+				return;
+			}
+
+			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
+			{
+				await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
+			}
+		}
+
+		private void ThumbnailViewMoved(IntPtr id)
+		{
+			if (this._ignoreViewEvents)
+			{
+				return;
+			}
+
+			IThumbnailView view = this._thumbnailViews[id];
+			view.Refresh(false);
+			this.EnqueueLocationChange(view);
+		}
+
+		private void ThumbnailZoomIn(IThumbnailView view)
+		{
+			this.DisableViewEvents();
+
+			view.ZoomIn(ViewZoomAnchorConverter.Convert(view.ClientZoomAnchor), this._configuration.ThumbnailZoomFactor);
+			view.Refresh(false);
+
+			this.EnableViewEvents();
+		}
+
+		private void ThumbnailZoomOut(IThumbnailView view)
+		{
+			this.DisableViewEvents();
+
+			view.ZoomOut();
+			// A hidden thumbnail is refreshed when it is shown again (a refresh now shows the overlay of a hidden
+			// prevent-previews thumbnail)
+			if (view.IsActive)
+			{
+				view.Refresh(false);
+			}
+
+			this.EnableViewEvents();
+		}
+
+		private void SnapThumbnailView(IThumbnailView view)
+		{
+			// Check if this feature is enabled
+			if (!this._configuration.EnableThumbnailSnap)
+			{
+				return;
+			}
+
+			// Only borderless thumbnails can be docked
+			if (this._configuration.ShowThumbnailFrames)
+			{
+				return;
+			}
+
+			// Each preview's own size (a client may have its own)
+			int width = view.ThumbnailSize.Width;
+			int height = view.ThumbnailSize.Height;
+
+			int baseX = view.ThumbnailLocation.X;
+			int baseY = view.ThumbnailLocation.Y;
+
+			Point[] viewPoints = { new Point(baseX, baseY), new Point(baseX + width, baseY), new Point(baseX, baseY + height), new Point(baseX + width, baseY + height) };
+
+			int thresholdX = Math.Max(20, width / 10);
+			int thresholdY = Math.Max(20, height / 10);
+
+			foreach (var entry in this._thumbnailViews)
+			{
+				IThumbnailView testView = entry.Value;
+
+				// A hidden preview is not on the screen to dock to
+				if ((view.Id == testView.Id) || !testView.IsActive)
+				{
+					continue;
+				}
+
+				int testX = testView.ThumbnailLocation.X;
+				int testY = testView.ThumbnailLocation.Y;
+				int testWidth = testView.ThumbnailSize.Width;
+				int testHeight = testView.ThumbnailSize.Height;
+
+				Point[] testPoints = { new Point(testX, testY), new Point(testX + testWidth, testY), new Point(testX, testY + testHeight), new Point(testX + testWidth, testY + testHeight) };
+
+				var delta = ThumbnailManager.TestViewPoints(viewPoints, testPoints, thresholdX, thresholdY);
+
+				if ((delta.X == 0) && (delta.Y == 0))
+				{
+					continue;
+				}
+
+				view.ThumbnailLocation = new Point(view.ThumbnailLocation.X + delta.X, view.ThumbnailLocation.Y + delta.Y);
+				this.SaveThumbnailLocation(view, this._activeClient.Title);
+				break;
+			}
+		}
+
+		private static (int X, int Y) TestViewPoints(Point[] viewPoints, Point[] testPoints, int thresholdX, int thresholdY)
+		{
+			// Point combinations that we need to check
+			// No need to check all 4x4 combinations
+			(int ViewOffset, int TestOffset)[] testOffsets =
+								{   ( 0, 3 ), ( 0, 2 ), ( 1, 2 ),
+									( 0, 1 ), ( 0, 0 ), ( 1, 0 ),
+									( 2, 1 ), ( 2, 0 ), ( 3, 0 )};
+
+			foreach (var testOffset in testOffsets)
+			{
+				Point viewPoint = viewPoints[testOffset.ViewOffset];
+				Point testPoint = testPoints[testOffset.TestOffset];
+
+				int deltaX = testPoint.X - viewPoint.X;
+				int deltaY = testPoint.Y - viewPoint.Y;
+
+				if ((Math.Abs(deltaX) <= thresholdX) && (Math.Abs(deltaY) <= thresholdY))
+				{
+					return (deltaX, deltaY);
+				}
+			}
+
+			return (0, 0);
+		}
+
+		// Another program's window previewed through ExecutablesToPreview (such as a browser), not an EVE client. The
+		// client settings that change a window or its process (caption bar style, core affinity, window position) are for
+		// EVE clients only: for a browser the affinity would pin the whole browser to EVE's cores
+		private bool IsOtherProgramWindow(IThumbnailView view)
+		{
+			return this._otherProgramWindows.Contains(view.Id);
+		}
+
+		// Another program's window bound to an entry with "Restore this window's position" on (off by default): its
+		// position is recorded under the entry's name, and applied when the window appears, never at a title change
+		private bool RestoresPosition(IThumbnailView view)
+		{
+			return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (other.Name.Kind == WindowNameKind.Entry) && other.Name.RestorePosition;
+		}
+
+		// The window's own title, for the Linux/Wine activation, which finds a window by its title (wmctrl -a): another
+		// program's window goes by a name that isn't its title
+		private string WindowTitleOf(IntPtr handle, string fallback)
+		{
+			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.WindowTitle : fallback;
+		}
+
+		private const uint CaptionMask = InteropConstants.WS_CAPTION | InteropConstants.WS_THICKFRAME;
+		private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
+
+		private bool IsLiveEveClientView(IntPtr handle)
+		{
+			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
+				&& (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
+				&& !this.IsOtherProgramWindow(view);
+		}
+
+		private void RestoreCaptionBar(IntPtr handle)
+		{
+			if (!this._captionStylesChanged.TryGetValue(handle, out var recorded))
+			{
+				return;
+			}
+
+			this._captionStylesChanged.Remove(handle);
+
+			if (!this.IsLiveEveClientView(handle))
+			{
+				return;
+			}
+
+			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
+			if (style == 0)
+			{
+				return;
+			}
+
+			uint currentBits = style & CaptionMask;
+			if (currentBits == recorded.SetBits)
+			{
+				if (currentBits != recorded.OriginalBits)
+				{
+					uint newStyle = (style & ~CaptionMask) | recorded.OriginalBits;
+					SetWindowStyleAndRefreshFrame(handle, newStyle);
+				}
+			}
+		}
+
+		private void RestoreAllCaptionBars()
+		{
+			if (this._captionStylesChanged.Count == 0)
+			{
+				return;
+			}
+
+			var handles = this._captionStylesChanged.Keys.ToList();
+			foreach (IntPtr handle in handles)
+			{
+				this.RestoreCaptionBar(handle);
+			}
+		}
+
+		private void ApplyCaptionBar(IThumbnailView view)
+		{
+			if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) return;
+			if (this.IsOtherProgramWindow(view)) return;
+			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
+			{
+				this.RestoreCaptionBar(view.Id);
+				return;
+			}
+
+			IntPtr handle = view.Id;
+			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
+			if (style == 0)
+			{
+				return;
+			}
+
+			uint currentBits = style & CaptionMask;
+			uint targetBits = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar) ? 0 : CaptionMask;
+
+			if (currentBits != targetBits)
+			{
+				uint originalBits = currentBits;
+				if (this._captionStylesChanged.TryGetValue(handle, out var recorded))
+				{
+					originalBits = recorded.OriginalBits;
+				}
+
+				uint newStyle = (style & ~CaptionMask) | targetBits;
+				SetWindowStyleAndRefreshFrame(handle, newStyle);
+
+				this._captionStylesChanged[handle] = (originalBits, targetBits);
+			}
+		}
+
+		private static void SetWindowStyleAndRefreshFrame(IntPtr handle, uint newStyle)
+		{
+			User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
+			User32NativeMethods.SetWindowPos(
+				handle,
+				IntPtr.Zero,
+				0,
+				0,
+				0,
+				0,
+				User32NativeMethods.SWP_FRAMECHANGED |
+				User32NativeMethods.SWP_NOMOVE |
+				User32NativeMethods.SWP_NOSIZE |
+				User32NativeMethods.SWP_NOZORDER |
+				User32NativeMethods.SWP_NOACTIVATE);
+		}
+		// A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
+		// always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
+		// in front) was written with the next save of anything and never read
+		private void SaveThumbnailLocation(IThumbnailView view, string activeClientTitle)
+		{
+			// Nor for a preview under a program's shared name: it stays where it is dragged, unsaved, like a login screen's
+			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
+			{
+				return;
+			}
+
+			this._configuration.SetThumbnailLocation(view.Title, activeClientTitle, view.ThumbnailLocation);
+			this._clampedThumbnailLocations[this.GetLocationKey(view.Title, activeClientTitle)] = view.ThumbnailLocation;
+		}
+
+		private void EnqueueLocationChange(IThumbnailView view)
+		{
+			if ((view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) || this.IsSharedView(view))
+			{
+				return;
+			}
+
+			string activeClientTitle = this._activeClient.Title;
+			this.SaveThumbnailLocation(view, activeClientTitle);
+
+			lock (this._locationChangeNotificationSyncRoot)
+			{
+				if (this._enqueuedLocationChangeNotification.Handle == IntPtr.Zero)
+				{
+					this._enqueuedLocationChangeNotification = (view.Id, view.Title, activeClientTitle, view.ThumbnailLocation, ThumbnailManager.DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY);
+					return;
+				}
+
+				// Reset the delay and exit
+				if ((this._enqueuedLocationChangeNotification.Handle == view.Id) &&
+					(this._enqueuedLocationChangeNotification.ActiveClient == activeClientTitle))
+				{
+					this._enqueuedLocationChangeNotification.Delay = ThumbnailManager.DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY;
+					return;
+				}
+
+				this.RaiseThumbnailLocationUpdatedNotification(this._enqueuedLocationChangeNotification.Title);
+				this._enqueuedLocationChangeNotification = (view.Id, view.Title, activeClientTitle, view.ThumbnailLocation, ThumbnailManager.DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY);
+			}
+		}
+
+		private bool TryDequeueLocationChange(out (IntPtr Handle, string Title, string ActiveClient, Point Location) change)
+		{
+			lock (this._locationChangeNotificationSyncRoot)
+			{
+				change = (IntPtr.Zero, null, null, Point.Empty);
+
+				if (this._enqueuedLocationChangeNotification.Handle == IntPtr.Zero)
+				{
+					return false;
+				}
+
+				this._enqueuedLocationChangeNotification.Delay--;
+
+				if (this._enqueuedLocationChangeNotification.Delay > 0)
+				{
+					return false;
+				}
+
+				change = (this._enqueuedLocationChangeNotification.Handle, this._enqueuedLocationChangeNotification.Title, this._enqueuedLocationChangeNotification.ActiveClient, this._enqueuedLocationChangeNotification.Location);
+				this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
+
+				return true;
+			}
+		}
+
+		private async void RaiseThumbnailLocationUpdatedNotification(string title)
+		{
+			if (string.IsNullOrEmpty(title) || (title == ThumbnailManager.DEFAULT_CLIENT_TITLE))
+			{
+				return;
+			}
+
+			await this._mediator.Send(new SaveConfiguration());
+		}
 
 	}
 }

@@ -3,51 +3,51 @@ using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
 {
-    public interface IConfigurationStorage
-    {
-        void Load();
-        void Save();
-        void Save(bool force);
+	public interface IConfigurationStorage
+	{
+		void Load();
+		void Save();
+		void Save(bool force);
 
-        // Raised after an external edit to the active profile file is reloaded into the live
-        // config. Fires on the UI thread, where the reload is applied (issue #94).
-        event Action ConfigurationReloaded;
+		// Raised after an external edit to the active profile file is reloaded into the live
+		// config. Fires on the UI thread, where the reload is applied (issue #94).
+		event Action ConfigurationReloaded;
 
-        // Raised, on the same thread, when the edited file can't be read as a profile: the edit isn't applied and nothing is
-        // saved until it is fixed. The text says what is wrong and where.
-        event Action<string> ConfigurationReloadRejected;
+		// Raised, on the same thread, when the edited file can't be read as a profile: the edit isn't applied and nothing is
+		// saved until it is fixed. The text says what is wrong and where.
+		event Action<string> ConfigurationReloadRejected;
 
-        // --- Profiles ---
-        string ActiveProfileName { get; }
-        bool ActiveProfileCorruptedAtStart { get; }
-        bool ActiveProfileUnreadableAtStart { get; }
-        IReadOnlyList<string> GetProfileNames();
-        bool CreateProfile(string name);
-        bool DeleteProfile(string name);
-        bool SwitchProfile(string name);
-        void ResetActiveProfileToDefaults();
-        bool ExportProfile(string destinationPath);
-        string ImportProfile(string sourcePath);
-        bool IsDirty();
-        bool HasUnappliedEdit();
-        IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations();
+		// --- Profiles ---
+		string ActiveProfileName { get; }
+		bool ActiveProfileCorruptedAtStart { get; }
+		bool ActiveProfileUnreadableAtStart { get; }
+		IReadOnlyList<string> GetProfileNames();
+		bool CreateProfile(string name);
+		bool DeleteProfile(string name);
+		bool SwitchProfile(string name);
+		void ResetActiveProfileToDefaults();
+		bool ExportProfile(string destinationPath);
+		string ImportProfile(string sourcePath);
+		bool IsDirty();
+		bool HasUnappliedEdit();
+		IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations();
 
-        // --- Profile hotkeys: one mapping for all profiles, profile name -> key text ---
-        IReadOnlyDictionary<string, string> GetProfileHotkeys();
-        bool SetProfileHotkey(string profileName, string hotkey);
+		// --- Profile hotkeys: one mapping for all profiles, profile name -> key text ---
+		IReadOnlyDictionary<string, string> GetProfileHotkeys();
+		bool SetProfileHotkey(string profileName, string hotkey);
 
-        // --- The restart record: the character each EVE client window had, for the next start of EVE-O (see ClientRecord) ---
-        IReadOnlyList<ClientRecordEntry> LoadClientRecord();
-        // false: not written (the caller tries again later)
-        bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record);
+		// --- The restart record: the character each EVE client window had, for the next start of EVE-O (see ClientRecord) ---
+		IReadOnlyList<ClientRecordEntry> LoadClientRecord();
+		// false: not written (the caller tries again later)
+		bool SaveClientRecord(IReadOnlyList<ClientRecordEntry> record);
 
-        // --- The settings for the whole of EVE-O, not a profile: the launch-line route's checkbox and what it learned (see AppSettings) ---
-        // Read from its file at the first ask (a missing file gives the defaults; reading creates nothing)
-        AppSettings AppSettings { get; }
-        // false: not written (a locked or read-only folder); the caller tries again later
-        bool SaveAppSettings();
-        // A save failed and is to be tried again (the thumbnail manager does, at its refresh, until one succeeds). Asking does not
-        // read the file
-        bool AppSettingsSavePending { get; }
-    }
+		// --- The settings for the whole of EVE-O, not a profile: the launch-line route's checkbox and what it learned (see AppSettings) ---
+		// Read from its file at the first ask (a missing file gives the defaults; reading creates nothing)
+		AppSettings AppSettings { get; }
+		// false: not written (a locked or read-only folder); the caller tries again later
+		bool SaveAppSettings();
+		// A save failed and is to be tried again (the thumbnail manager does, at its refresh, until one succeeds). Asking does not
+		// read the file
+		bool AppSettingsSavePending { get; }
+	}
 }

@@ -9,40 +9,40 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-    public partial class MainForm : Form, IMainFormView
-    {
-        #region Private fields
-        private readonly ApplicationContext _context;
-        private bool _suppressEvents;
-        private Size _minimumSize;
-        private Size _maximumSize;
-        // Base (smallest) client size that fits the standard tabs; the window auto-grows from here.
-        private Size _baseClientSize;
-        // Upper bound on auto-grow so a large client list can't push the window off-screen.
-        private const int MAX_AUTO_GROW_WIDTH = 700;
-        private const int MAX_AUTO_GROW_HEIGHT = 750;
-        #endregion
+	public partial class MainForm : Form, IMainFormView
+	{
+		#region Private fields
+		private readonly ApplicationContext _context;
+		private bool _suppressEvents;
+		private Size _minimumSize;
+		private Size _maximumSize;
+		// Base (smallest) client size that fits the standard tabs; the window auto-grows from here.
+		private Size _baseClientSize;
+		// Upper bound on auto-grow so a large client list can't push the window off-screen.
+		private const int MAX_AUTO_GROW_WIDTH = 700;
+		private const int MAX_AUTO_GROW_HEIGHT = 750;
+		#endregion
 
-        public MainForm(ApplicationContext context)
-        {
-            this._context = context;
-            this._zoomAnchorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
-            this._overlayLabelMap = new Dictionary<ViewZoomAnchor, RadioButton>();
-            this._cycleGroupIndicatorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
-            this._cachedThumbnailZoomAnchor = ViewZoomAnchor.NW;
-            this._suppressEvents = false;
-            this._minimumSize = new Size(20, 20);
-            this._maximumSize = new Size(20, 20);
+		public MainForm(ApplicationContext context)
+		{
+			this._context = context;
+			this._zoomAnchorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
+			this._overlayLabelMap = new Dictionary<ViewZoomAnchor, RadioButton>();
+			this._cycleGroupIndicatorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
+			this._cachedThumbnailZoomAnchor = ViewZoomAnchor.NW;
+			this._suppressEvents = false;
+			this._minimumSize = new Size(20, 20);
+			this._maximumSize = new Size(20, 20);
 
-            InitializeComponent();
+			InitializeComponent();
 
-            // The row's text: the client's title, or "Wanderer (chrome)" for another program's entry
-            this.ThumbnailsList.DisplayMember = "Label";
+			// The row's text: the client's title, or "Wanderer (chrome)" for another program's entry
+			this.ThumbnailsList.DisplayMember = "Label";
 
-            this.InitZoomAnchorMap();
-            this.InitOverlayLabelMap();
-            this.InitCycleGroupIndicatorMap();
-            this.InitFormSize();
+			this.InitZoomAnchorMap();
+			this.InitOverlayLabelMap();
+			this.InitCycleGroupIndicatorMap();
+			this.InitFormSize();
 
 			this.AnimationStyleCombo.DataSource = Enum.GetValues(typeof(AnimationStyle));
 			this.CaptionOnClientsStyleCombo.DataSource = Enum.GetValues(typeof(CaptionBarStyle));
@@ -50,11 +50,11 @@ namespace EveOPreview.View
 			this.InitHotkeysTab();
 			this.InitOtherProgramsTab();
 			this.InitUnminimizeNextInCycle();
-            this.InitProfilesTab();
-            this.InitThemeControls();
+			this.InitProfilesTab();
+			this.InitThemeControls();
 			this.InitTabSeparator();
 			this.InitTabAutoSizing();
-        }
+		}
 
 		public string Language
 		{
@@ -65,79 +65,79 @@ namespace EveOPreview.View
 			}
 		}
 
-        public new void Show()
-        {
-            // Registers the current instance as the application's Main Form
-            this._context.MainForm = this;
+		public new void Show()
+		{
+			// Registers the current instance as the application's Main Form
+			this._context.MainForm = this;
 
-            this._suppressEvents = true;
-            this.FormActivated?.Invoke();
-            this._suppressEvents = false;
+			this._suppressEvents = true;
+			this.FormActivated?.Invoke();
+			this._suppressEvents = false;
 
-            Application.Run(this._context);
-        }
+			Application.Run(this._context);
+		}
 
-        public void Minimize()
-        {
-            this.WindowState = FormWindowState.Minimized;
-        }
+		public void Minimize()
+		{
+			this.WindowState = FormWindowState.Minimized;
+		}
 
-        public void SetVersionInfo(string version)
-        {
-            this.VersionLabel.Text = version;
-        }
+		public void SetVersionInfo(string version)
+		{
+			this.VersionLabel.Text = version;
+		}
 
-        public void SetDocumentationUrl(string url)
-        {
-            this.DocumentationLink.Text = url;
-        }
+		public void SetDocumentationUrl(string url)
+		{
+			this.DocumentationLink.Text = url;
+		}
 
-        public void AddThumbnails(IList<ThumbnailDescription> thumbnails)
-        {
-            this.ThumbnailsList.BeginUpdate();
+		public void AddThumbnails(IList<ThumbnailDescription> thumbnails)
+		{
+			this.ThumbnailsList.BeginUpdate();
 
-            foreach (ThumbnailDescription view in thumbnails)
-            {
-                this.ThumbnailsList.SetItemChecked(this.ThumbnailsList.Items.Add(view), view.IsDisabled);
-            }
+			foreach (ThumbnailDescription view in thumbnails)
+			{
+				this.ThumbnailsList.SetItemChecked(this.ThumbnailsList.Items.Add(view), view.IsDisabled);
+			}
 
-            this.ThumbnailsList.EndUpdate();
+			this.ThumbnailsList.EndUpdate();
 
-            // Keep the Hotkeys tab (issue #13) in sync with the live client list.
-            foreach (ThumbnailDescription view in thumbnails)
-            {
-                if (!this._clientHotkeyRows.ContainsKey(view.Title))
-                {
-                    Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey, view.Label);
-                    this.ApplyCurrentThemeToControl(row);
-                    this._clientHotkeyRows[view.Title] = row;
-                    this._hotkeyRowsPanel?.Controls.Add(row);
-                }
-            }
-        }
+			// Keep the Hotkeys tab (issue #13) in sync with the live client list.
+			foreach (ThumbnailDescription view in thumbnails)
+			{
+				if (!this._clientHotkeyRows.ContainsKey(view.Title))
+				{
+					Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey, view.Label);
+					this.ApplyCurrentThemeToControl(row);
+					this._clientHotkeyRows[view.Title] = row;
+					this._hotkeyRowsPanel?.Controls.Add(row);
+				}
+			}
+		}
 
-        public void RemoveThumbnails(IList<ThumbnailDescription> thumbnails)
-        {
-            this.ThumbnailsList.BeginUpdate();
+		public void RemoveThumbnails(IList<ThumbnailDescription> thumbnails)
+		{
+			this.ThumbnailsList.BeginUpdate();
 
-            foreach (ThumbnailDescription view in thumbnails)
-            {
-                this.ThumbnailsList.Items.Remove(view);
-            }
+			foreach (ThumbnailDescription view in thumbnails)
+			{
+				this.ThumbnailsList.Items.Remove(view);
+			}
 
-            this.ThumbnailsList.EndUpdate();
+			this.ThumbnailsList.EndUpdate();
 
-            // Remove the matching Hotkeys-tab rows (issue #13).
-            foreach (ThumbnailDescription view in thumbnails)
-            {
-                if (this._clientHotkeyRows.TryGetValue(view.Title, out Panel row))
-                {
-                    this._hotkeyRowsPanel?.Controls.Remove(row);
-                    row.Dispose();
-                    this._clientHotkeyRows.Remove(view.Title);
-                }
-            }
-        }
+			// Remove the matching Hotkeys-tab rows (issue #13).
+			foreach (ThumbnailDescription view in thumbnails)
+			{
+				if (this._clientHotkeyRows.TryGetValue(view.Title, out Panel row))
+				{
+					this._hotkeyRowsPanel?.Controls.Remove(row);
+					row.Dispose();
+					this._clientHotkeyRows.Remove(view.Title);
+				}
+			}
+		}
 
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
 		// control of that name on that tab page (<form>.ContentTabControl.<tab page>.<name>), so a text with no control of
@@ -147,98 +147,98 @@ namespace EveOPreview.View
 			return LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.{tabPageName}.{name}", english);
 		}
 
-        // --- Window placement persistence ---
-        // When minimized/maximized, Location is the minimized position, so use RestoreBounds.
-        public Point CurrentWindowLocation =>
-            (this.WindowState == FormWindowState.Normal) ? this.Location : this.RestoreBounds.Location;
+		// --- Window placement persistence ---
+		// When minimized/maximized, Location is the minimized position, so use RestoreBounds.
+		public Point CurrentWindowLocation =>
+			(this.WindowState == FormWindowState.Normal) ? this.Location : this.RestoreBounds.Location;
 
-        public bool IsCurrentlyMinimized => this.WindowState == FormWindowState.Minimized;
+		public bool IsCurrentlyMinimized => this.WindowState == FormWindowState.Minimized;
 
-        public void RestoreWindowPlacement(Point location, bool minimized)
-        {
-            if (IsLocationVisible(location))
-            {
-                this.StartPosition = FormStartPosition.Manual;
-                this.Location = location;
-            }
+		public void RestoreWindowPlacement(Point location, bool minimized)
+		{
+			if (IsLocationVisible(location))
+			{
+				this.StartPosition = FormStartPosition.Manual;
+				this.Location = location;
+			}
 
-            if (minimized)
-            {
-                this.WindowState = FormWindowState.Minimized;
-            }
-        }
+			if (minimized)
+			{
+				this.WindowState = FormWindowState.Minimized;
+			}
+		}
 
-        // True if a sliver of the title bar at this location lands on some monitor's work area.
-        private static bool IsLocationVisible(Point location)
-        {
-            Rectangle titleBarSliver = new Rectangle(location, new Size(80, 30));
-            foreach (Screen screen in Screen.AllScreens)
-            {
-                if (screen.WorkingArea.IntersectsWith(titleBarSliver))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
+		// True if a sliver of the title bar at this location lands on some monitor's work area.
+		private static bool IsLocationVisible(Point location)
+		{
+			Rectangle titleBarSliver = new Rectangle(location, new Size(80, 30));
+			foreach (Screen screen in Screen.AllScreens)
+			{
+				if (screen.WorkingArea.IntersectsWith(titleBarSliver))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
 
-        // Re-runs the form sizing now that the Hotkeys/Profiles tabs exist, then makes the window
-        // auto-grow to fit each tab's content as the user switches tabs.
-        private void InitTabAutoSizing()
-        {
-            // InitFormSize ran in the constructor before the extra tabs were added, so the left
-            // tab strip was sized for fewer tabs. Re-run it now that all tabs are present.
-            this.InitFormSize();
-            this._baseClientSize = this.ClientSize;
+		// Re-runs the form sizing now that the Hotkeys/Profiles tabs exist, then makes the window
+		// auto-grow to fit each tab's content as the user switches tabs.
+		private void InitTabAutoSizing()
+		{
+			// InitFormSize ran in the constructor before the extra tabs were added, so the left
+			// tab strip was sized for fewer tabs. Re-run it now that all tabs are present.
+			this.InitFormSize();
+			this._baseClientSize = this.ClientSize;
 
-            TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-            if (tabControl != null)
-            {
-                tabControl.SelectedIndexChanged += (sender, e) =>
-                {
-                    this.ResizeToActiveTab();
-                    if ((tabControl.SelectedTab.Name == "HotkeysTabPage") && (this._hotkeyRowsPanel != null))
-                    {
-                        this.PushSelectedCycleGroupDetailRequested?.Invoke();
-                    }
-                };
+			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
+			if (tabControl != null)
+			{
+				tabControl.SelectedIndexChanged += (sender, e) =>
+				{
+					this.ResizeToActiveTab();
+					if ((tabControl.SelectedTab.Name == "HotkeysTabPage") && (this._hotkeyRowsPanel != null))
+					{
+						this.PushSelectedCycleGroupDetailRequested?.Invoke();
+					}
+				};
 			}
 
 			this.ResizeToActiveTab();
-        }
+		}
 
-        // Grows the window to fit the active tab's content (the scrollable Hotkeys tab can exceed
-        // the base size) and shrinks back to the base size for tabs that fit. Never smaller than
-        // the base size, never larger than the screen's working area.
-        private void ResizeToActiveTab()
-        {
-            if (this._baseClientSize.IsEmpty)
-            {
-                return;
-            }
+		// Grows the window to fit the active tab's content (the scrollable Hotkeys tab can exceed
+		// the base size) and shrinks back to the base size for tabs that fit. Never smaller than
+		// the base size, never larger than the screen's working area.
+		private void ResizeToActiveTab()
+		{
+			if (this._baseClientSize.IsEmpty)
+			{
+				return;
+			}
 
-            TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-            if ((tabControl == null) || (tabControl.SelectedTab == null))
-            {
-                return;
-            }
+			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
+			if ((tabControl == null) || (tabControl.SelectedTab == null))
+			{
+				return;
+			}
 
-            Size target = this._baseClientSize;
+			Size target = this._baseClientSize;
 
-            // The Hotkeys tab is the one whose content can grow beyond the base size.
-            if ((tabControl.SelectedTab.Name == "HotkeysTabPage") && (this._hotkeyRowsPanel != null))
-            {
-                Size content = this._hotkeyRowsPanel.PreferredSize;
-                // The per-client list scrolls below the fixed cycle-group + minimize-all panels,
-                // so reserve their height and ensure the width fits the cycle detail (~366px).
-                int neededWidth = Math.Max(content.Width, 460);
-                int neededHeight = content.Height + this._hotkeyTopOffset;
-                int extraWidth = this.ClientSize.Width - tabControl.DisplayRectangle.Width + 20;
-                int extraHeight = this.ClientSize.Height - tabControl.DisplayRectangle.Height + 20;
+			// The Hotkeys tab is the one whose content can grow beyond the base size.
+			if ((tabControl.SelectedTab.Name == "HotkeysTabPage") && (this._hotkeyRowsPanel != null))
+			{
+				Size content = this._hotkeyRowsPanel.PreferredSize;
+				// The per-client list scrolls below the fixed cycle-group + minimize-all panels,
+				// so reserve their height and ensure the width fits the cycle detail (~366px).
+				int neededWidth = Math.Max(content.Width, 460);
+				int neededHeight = content.Height + this._hotkeyTopOffset;
+				int extraWidth = this.ClientSize.Width - tabControl.DisplayRectangle.Width + 20;
+				int extraHeight = this.ClientSize.Height - tabControl.DisplayRectangle.Height + 20;
 
-                target = new Size(
-                    Math.Max(this._baseClientSize.Width, neededWidth + extraWidth),
-                    Math.Max(this._baseClientSize.Height, neededHeight + extraHeight));
+				target = new Size(
+					Math.Max(this._baseClientSize.Width, neededWidth + extraWidth),
+					Math.Max(this._baseClientSize.Height, neededHeight + extraHeight));
 			}
 
 			// The Other programs tab's entries grid wants room for its columns and a few rows
@@ -253,112 +253,112 @@ namespace EveOPreview.View
 			// Cap growth so a large number of clients can't push the window off-screen.
 			// Beyond this the Hotkeys panel scrolls (it is AutoScroll).
 			Rectangle workingArea = Screen.FromControl(this).WorkingArea;
-            int maxWidth = Math.Min(MAX_AUTO_GROW_WIDTH, workingArea.Width - 40);
-            int maxHeight = Math.Min(MAX_AUTO_GROW_HEIGHT, workingArea.Height - 60);
-            target.Width = Math.Min(target.Width, maxWidth);
-            target.Height = Math.Min(target.Height, maxHeight);
+			int maxWidth = Math.Min(MAX_AUTO_GROW_WIDTH, workingArea.Width - 40);
+			int maxHeight = Math.Min(MAX_AUTO_GROW_HEIGHT, workingArea.Height - 60);
+			target.Width = Math.Min(target.Width, maxWidth);
+			target.Height = Math.Min(target.Height, maxHeight);
 
-            if (this.ClientSize != target)
-            {
-                this.ClientSize = target;
-            }
-        }
+			if (this.ClientSize != target)
+			{
+				this.ClientSize = target;
+			}
+		}
 
-        public void ShowMessage(string message)
-        {
-            MessageBox.Show(this, message, "EVE-O Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
+		public void ShowMessage(string message)
+		{
+			MessageBox.Show(this, message, "EVE-O Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
 
-        // Minimal modal text-input dialog (WinForms has no built-in InputBox).
-        // In the window's theme, as every dialog CreateDialog makes
-        private string ShowTextInputDialog(string prompt, string title, string currentValue)
-        {
-            using (Form dialog = this.CreateDialog(title, new Size(320, 110)))
-            {
-                Label label = new Label { Text = prompt, AutoSize = true };
-                label.SetBounds(9, 14, 300, 16);
+		// Minimal modal text-input dialog (WinForms has no built-in InputBox).
+		// In the window's theme, as every dialog CreateDialog makes
+		private string ShowTextInputDialog(string prompt, string title, string currentValue)
+		{
+			using (Form dialog = this.CreateDialog(title, new Size(320, 110)))
+			{
+				Label label = new Label { Text = prompt, AutoSize = true };
+				label.SetBounds(9, 14, 300, 16);
 
-                TextBox textBox = new TextBox();
-                textBox.SetBounds(12, 34, 296, 23);
-                textBox.Text = currentValue;
+				TextBox textBox = new TextBox();
+				textBox.SetBounds(12, 34, 296, 23);
+				textBox.Text = currentValue;
 
-                Button okButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"), DialogResult = DialogResult.OK };
-                okButton.SetBounds(150, 70, 75, 26);
+				Button okButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"), DialogResult = DialogResult.OK };
+				okButton.SetBounds(150, 70, 75, 26);
 
-                Button cancelButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"), DialogResult = DialogResult.Cancel };
-                cancelButton.SetBounds(233, 70, 75, 26);
+				Button cancelButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"), DialogResult = DialogResult.Cancel };
+				cancelButton.SetBounds(233, 70, 75, 26);
 
-                dialog.Controls.Add(label);
-                dialog.Controls.Add(textBox);
-                dialog.Controls.Add(okButton);
-                dialog.Controls.Add(cancelButton);
-                dialog.AcceptButton = okButton;
-                dialog.CancelButton = cancelButton;
+				dialog.Controls.Add(label);
+				dialog.Controls.Add(textBox);
+				dialog.Controls.Add(okButton);
+				dialog.Controls.Add(cancelButton);
+				dialog.AcceptButton = okButton;
+				dialog.CancelButton = cancelButton;
 
 				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
 				dialog.Shown += (s, e) => textBox.Focus();
 
 				return dialog.ShowDialog(this) == DialogResult.OK ? textBox.Text.Trim() : null;
-            }
-        }
+			}
+		}
 
-        public Action ApplicationExitRequested { get; set; }
+		public Action ApplicationExitRequested { get; set; }
 
-        public Action FormActivated { get; set; }
+		public Action FormActivated { get; set; }
 
-        public Action FormMinimized { get; set; }
+		public Action FormMinimized { get; set; }
 
-        public Action<ViewCloseRequest> FormCloseRequested { get; set; }
+		public Action<ViewCloseRequest> FormCloseRequested { get; set; }
 
-        public Action ApplicationSettingsChanged { get; set; }
+		public Action ApplicationSettingsChanged { get; set; }
 
-        public Action DocumentationLinkActivated { get; set; }
+		public Action DocumentationLinkActivated { get; set; }
 
-        #region UI events
+		#region UI events
 
 		private void OptionChanged_Handler(object sender, EventArgs e)
-        {
-            if (this._suppressEvents)
-            {
-                return;
-            }
+		{
+			if (this._suppressEvents)
+			{
+				return;
+			}
 
-            this.ApplicationSettingsChanged?.Invoke();
-        }
+			this.ApplicationSettingsChanged?.Invoke();
+		}
 
-        private void DocumentationLinkClicked_Handler(object sender, LinkLabelLinkClickedEventArgs e)
-        {
-            this.DocumentationLinkActivated?.Invoke();
-        }
+		private void DocumentationLinkClicked_Handler(object sender, LinkLabelLinkClickedEventArgs e)
+		{
+			this.DocumentationLinkActivated?.Invoke();
+		}
 
-        private void MainFormResize_Handler(object sender, EventArgs e)
-        {
-            if (this.WindowState != FormWindowState.Minimized)
-            {
-                return;
-            }
+		private void MainFormResize_Handler(object sender, EventArgs e)
+		{
+			if (this.WindowState != FormWindowState.Minimized)
+			{
+				return;
+			}
 
-            this.FormMinimized?.Invoke();
-        }
+			this.FormMinimized?.Invoke();
+		}
 
-        private void MainFormClosing_Handler(object sender, FormClosingEventArgs e)
-        {
-            ViewCloseRequest request = new ViewCloseRequest(e.CloseReason);
+		private void MainFormClosing_Handler(object sender, FormClosingEventArgs e)
+		{
+			ViewCloseRequest request = new ViewCloseRequest(e.CloseReason);
 
-            this.FormCloseRequested?.Invoke(request);
+			this.FormCloseRequested?.Invoke(request);
 
-            e.Cancel = !request.Allow;
-        }
+			e.Cancel = !request.Allow;
+		}
 
-        private void RestoreMainForm_Handler(object sender, EventArgs e)
-        {
-            // This is form's GUI lifecycle event that is invariant to the Form data
-            base.Show();
-            this.WindowState = FormWindowState.Normal;
-            this.BringToFront();
-            this.Activate();
-            User32NativeMethods.SetForegroundWindow(this.Handle);
-        }
+		private void RestoreMainForm_Handler(object sender, EventArgs e)
+		{
+			// This is form's GUI lifecycle event that is invariant to the Form data
+			base.Show();
+			this.WindowState = FormWindowState.Normal;
+			this.BringToFront();
+			this.Activate();
+			User32NativeMethods.SetForegroundWindow(this.Handle);
+		}
 
 		private static readonly uint RESTORE_INSTANCE_MESSAGE =
 			User32NativeMethods.RegisterWindowMessage(Program.RESTORE_INSTANCE_MESSAGE_NAME);
@@ -374,26 +374,26 @@ namespace EveOPreview.View
 		}
 
 		private void ExitMenuItemClick_Handler(object sender, EventArgs e)
-        {
-            this.ApplicationExitRequested?.Invoke();
-        }
-        #endregion
+		{
+			this.ApplicationExitRequested?.Invoke();
+		}
+		#endregion
 
 		private void InitFormSize()
-        {
-            const int BUFFER_PIXEL_AMOUNT = 8;
-            // resize form height based on tabbed control item height
-            var tabControl = (System.Windows.Forms.TabControl)this.Controls.Find("ContentTabControl", false).First();
-            if (tabControl != null)
-            {
-                var furnitureSize = this.Height - tabControl.Height;
-                var calculatedHeight = (tabControl.ItemSize.Width * tabControl.Controls.Count) + furnitureSize + BUFFER_PIXEL_AMOUNT;
-                if (this.Height < calculatedHeight)
-                {
-                    this.Height = calculatedHeight;
-                }
-            }
-        }
+		{
+			const int BUFFER_PIXEL_AMOUNT = 8;
+			// resize form height based on tabbed control item height
+			var tabControl = (System.Windows.Forms.TabControl)this.Controls.Find("ContentTabControl", false).First();
+			if (tabControl != null)
+			{
+				var furnitureSize = this.Height - tabControl.Height;
+				var calculatedHeight = (tabControl.ItemSize.Width * tabControl.Controls.Count) + furnitureSize + BUFFER_PIXEL_AMOUNT;
+				if (this.Height < calculatedHeight)
+				{
+					this.Height = calculatedHeight;
+				}
+			}
+		}
 
 		public void InitializeLanguageControls()
 		{

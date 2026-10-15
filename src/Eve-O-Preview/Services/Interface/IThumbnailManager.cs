@@ -3,14 +3,14 @@ using System.Text.Json;
 
 namespace EveOPreview.Services
 {
-    public interface IThumbnailManager
-    {
-        void Start();
-        void Stop();
+	public interface IThumbnailManager
+	{
+		void Start();
+		void Stop();
 
-        void UpdateCycleGroupIndicator();
-        void UpdateThumbnailsSize();
-        void UpdateThumbnailFrames();
+		void UpdateCycleGroupIndicator();
+		void UpdateThumbnailsSize();
+		void UpdateThumbnailFrames();
 		void ApplyAllClientLayouts();
 		void ApplyAllCoreAffinities();
 		void UpdateClientLayouts();
@@ -25,10 +25,10 @@ namespace EveOPreview.Services
 		// The other programs' settings changed: their windows are named again (see WindowIdentity)
 		void RefreshOtherPrograms();
 
-        void ProcessPipeMessage(string type, JsonElement payload);
+		void ProcessPipeMessage(string type, JsonElement payload);
 
 		IThumbnailView GetClientByTitle(string title);
-        IThumbnailView GetClientByPointer(System.IntPtr ptr);
-        IThumbnailView GetActiveClient();
-    }
+		IThumbnailView GetClientByPointer(System.IntPtr ptr);
+		IThumbnailView GetActiveClient();
+	}
 }

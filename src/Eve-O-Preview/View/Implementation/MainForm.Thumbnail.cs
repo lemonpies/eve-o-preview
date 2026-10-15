@@ -24,25 +24,25 @@ namespace EveOPreview.View
 					barValue = 10;
 				}
 
-                this.ThumbnailOpacityTrackBar.Value = barValue;
-            }
-        }
+				this.ThumbnailOpacityTrackBar.Value = barValue;
+			}
+		}
 
-        public Size ThumbnailSize
-        {
-            get => new Size((int)this.ThumbnailsWidthNumericEdit.Value, (int)this.ThumbnailsHeightNumericEdit.Value);
-            set
-            {
-                this.ThumbnailsWidthNumericEdit.Value = value.Width;
-                this.ThumbnailsHeightNumericEdit.Value = value.Height;
-            }
-        }
+		public Size ThumbnailSize
+		{
+			get => new Size((int)this.ThumbnailsWidthNumericEdit.Value, (int)this.ThumbnailsHeightNumericEdit.Value);
+			set
+			{
+				this.ThumbnailsWidthNumericEdit.Value = value.Width;
+				this.ThumbnailsHeightNumericEdit.Value = value.Height;
+			}
+		}
 
-        public bool ShowThumbnailOverlays
-        {
-            get => this.ShowThumbnailOverlaysCheckBox.Checked;
-            set => this.ShowThumbnailOverlaysCheckBox.Checked = value;
-        }
+		public bool ShowThumbnailOverlays
+		{
+			get => this.ShowThumbnailOverlaysCheckBox.Checked;
+			set => this.ShowThumbnailOverlaysCheckBox.Checked = value;
+		}
 
 		public bool ShowThumbnailFrames
 		{
@@ -70,31 +70,31 @@ namespace EveOPreview.View
 			set => ThumbnailSnapToGridSizeYNumericEdit.Value = value;
 		}
 
-        public void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize)
-        {
-            this._minimumSize = minimumSize;
-            this._maximumSize = maximumSize;
-        }
+		public void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize)
+		{
+			this._minimumSize = minimumSize;
+			this._maximumSize = maximumSize;
+		}
 
-        public Action ThumbnailsSizeChanged { get; set; }
+		public Action ThumbnailsSizeChanged { get; set; }
 
-        private void ThumbnailSizeChanged_Handler(object sender, EventArgs e)
-        {
-            if (this._suppressEvents)
-            {
-                return;
-            }
+		private void ThumbnailSizeChanged_Handler(object sender, EventArgs e)
+		{
+			if (this._suppressEvents)
+			{
+				return;
+			}
 
-            // Perform some View work that is not properly done in the Control
-            this._suppressEvents = true;
-            Size thumbnailSize = this.ThumbnailSize;
-            thumbnailSize.Width = Math.Min(Math.Max(thumbnailSize.Width, this._minimumSize.Width), this._maximumSize.Width);
-            thumbnailSize.Height = Math.Min(Math.Max(thumbnailSize.Height, this._minimumSize.Height), this._maximumSize.Height);
-            this.ThumbnailSize = thumbnailSize;
-            this._suppressEvents = false;
+			// Perform some View work that is not properly done in the Control
+			this._suppressEvents = true;
+			Size thumbnailSize = this.ThumbnailSize;
+			thumbnailSize.Width = Math.Min(Math.Max(thumbnailSize.Width, this._minimumSize.Width), this._maximumSize.Width);
+			thumbnailSize.Height = Math.Min(Math.Max(thumbnailSize.Height, this._minimumSize.Height), this._maximumSize.Height);
+			this.ThumbnailSize = thumbnailSize;
+			this._suppressEvents = false;
 
-            this.ThumbnailsSizeChanged?.Invoke();
-        }
+			this.ThumbnailsSizeChanged?.Invoke();
+		}
 
 	}
 }

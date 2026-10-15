@@ -15,7 +15,7 @@ namespace EveOPreview.View
 		string Language { get; set; }
 		bool MinimizeToTray { get; set; }
 
-        double ThumbnailOpacity { get; set; }
+		double ThumbnailOpacity { get; set; }
 
 		bool EnableClientLayoutTracking { get; set; }
 		bool HideActiveClientThumbnail { get; set; }
@@ -29,29 +29,29 @@ namespace EveOPreview.View
 		bool ShowThumbnailsAlwaysOnTop { get; set; }
 		bool UseLazyMinimize { get; set; }
 		bool PreventPreviews { get; set; }
-        bool HideThumbnailsOnLostFocus { get; set; }
-        bool EnablePerClientThumbnailLayouts { get; set; }
+		bool HideThumbnailsOnLostFocus { get; set; }
+		bool EnablePerClientThumbnailLayouts { get; set; }
 
-        Size ThumbnailSize { get; set; }
+		Size ThumbnailSize { get; set; }
 
-        bool EnableThumbnailZoom { get; set; }
-        int ThumbnailZoomFactor { get; set; }
-        ViewZoomAnchor ThumbnailZoomAnchor { get; set; }
-        ViewZoomAnchor OverlayLabelAnchor { get; set; }
-        ViewZoomAnchor CycleGroupIndicatorAnchor { get; set; }
-        bool ExcludeLoginScreensTogether { get; set; }
-        bool KeepCharacterAfterLogOff { get; set; }
-        // App-wide (the app settings file, not the profile); needs KeepCharacterAfterLogOff
-        bool TellLoginScreensApart { get; set; }
-        // The "Login screens…" button under it (enabled while TellLoginScreensApart is on)
-        Action LoginScreensRequested { get; set; }
-        // App-wide, off by default; needs TellLoginScreensApart: look up the names of character ids at CCP's public ESI (ids only)
-        bool LookUpCharacterNames { get; set; }
-        // The Login screens dialog: one answer for each account listed, or null if cancelled
-        IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts);
+		bool EnableThumbnailZoom { get; set; }
+		int ThumbnailZoomFactor { get; set; }
+		ViewZoomAnchor ThumbnailZoomAnchor { get; set; }
+		ViewZoomAnchor OverlayLabelAnchor { get; set; }
+		ViewZoomAnchor CycleGroupIndicatorAnchor { get; set; }
+		bool ExcludeLoginScreensTogether { get; set; }
+		bool KeepCharacterAfterLogOff { get; set; }
+		// App-wide (the app settings file, not the profile); needs KeepCharacterAfterLogOff
+		bool TellLoginScreensApart { get; set; }
+		// The "Login screens…" button under it (enabled while TellLoginScreensApart is on)
+		Action LoginScreensRequested { get; set; }
+		// App-wide, off by default; needs TellLoginScreensApart: look up the names of character ids at CCP's public ESI (ids only)
+		bool LookUpCharacterNames { get; set; }
+		// The Login screens dialog: one answer for each account listed, or null if cancelled
+		IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts);
 
-        bool ShowThumbnailOverlays { get; set; }
-        bool ShowThumbnailFrames { get; set; }
+		bool ShowThumbnailOverlays { get; set; }
+		bool ShowThumbnailFrames { get; set; }
 
 		bool LockThumbnailLocation { get; set; }
 		bool ThumbnailSnapToGrid { get; set; }
@@ -67,38 +67,38 @@ namespace EveOPreview.View
 		Color OverlayLabelOutlineColor { get; set; }
 		int OverlayLabelOutlineSize { get; set; }
 
-        string IconName { get; set; }
+		string IconName { get; set; }
 
-        void SetDocumentationUrl(string url);
-        void SetVersionInfo(string version);
-        void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize);
+		void SetDocumentationUrl(string url);
+		void SetVersionInfo(string version);
+		void SetThumbnailSizeLimitations(Size minimumSize, Size maximumSize);
 
-        void Minimize();
+		void Minimize();
 
-        void AddThumbnails(IList<ThumbnailDescription> thumbnails);
-        void RemoveThumbnails(IList<ThumbnailDescription> thumbnails);
-        void RefreshZoomSettings();
+		void AddThumbnails(IList<ThumbnailDescription> thumbnails);
+		void RemoveThumbnails(IList<ThumbnailDescription> thumbnails);
+		void RefreshZoomSettings();
 
 		void InitializeLanguageControls();
 
 		Action ApplicationExitRequested { get; set; }
-        Action FormActivated { get; set; }
-        Action FormMinimized { get; set; }
-        Action<ViewCloseRequest> FormCloseRequested { get; set; }
-        Action ApplicationSettingsChanged { get; set; }
-        Action ThumbnailsSizeChanged { get; set; }
-        Action<string> ThumbnailStateChanged { get; set; }
-        Action DocumentationLinkActivated { get; set; }
+		Action FormActivated { get; set; }
+		Action FormMinimized { get; set; }
+		Action<ViewCloseRequest> FormCloseRequested { get; set; }
+		Action ApplicationSettingsChanged { get; set; }
+		Action ThumbnailsSizeChanged { get; set; }
+		Action<string> ThumbnailStateChanged { get; set; }
+		Action DocumentationLinkActivated { get; set; }
 
-        // Raised when the user assigns/clears a per-client hotkey on the Hotkeys tab (issue #13).
-        Action<string, Keys> ClientHotkeyChanged { get; set; }
-        void SetClientHotkey(string title, Keys hotkey);
+		// Raised when the user assigns/clears a per-client hotkey on the Hotkeys tab (issue #13).
+		Action<string, Keys> ClientHotkeyChanged { get; set; }
+		void SetClientHotkey(string title, Keys hotkey);
 
-        // Cycle-group master/detail (issue: unlimited named cycle groups).
-        // Master list:
-        void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex);
-        // Detail for the selected group: its forward/back hotkeys, the titles of its member clients and its KeepPlace.
-        void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace);
+		// Cycle-group master/detail (issue: unlimited named cycle groups).
+		// Master list:
+		void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex);
+		// Detail for the selected group: its forward/back hotkeys, the titles of its member clients and its KeepPlace.
+		void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace);
 		void SetMinimizeAllHotkey(Keys hotkey);
 		void SetRefreshAllHotkey(Keys hotkey);
 		void SetToggleHideAllPreviewsHotkey(Keys hotkey);
@@ -106,10 +106,10 @@ namespace EveOPreview.View
 		void SetHotkeysOffSettings(bool caretDisable, bool contextualDisable);
 
 		Action<int> CycleGroupSelected { get; set; }
-        Action<string> CycleGroupAddRequested { get; set; }
-        Action<int> CycleGroupRemoveRequested { get; set; }
-        Action<int, string> CycleGroupRenameRequested { get; set; }
-        Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }      // (groupIndex, isForward, hotkey)
+		Action<string> CycleGroupAddRequested { get; set; }
+		Action<int> CycleGroupRemoveRequested { get; set; }
+		Action<int, string> CycleGroupRenameRequested { get; set; }
+		Action<int, bool, Keys> CycleGroupHotkeyChanged { get; set; }      // (groupIndex, isForward, hotkey)
 		Action<int, string, bool> CycleGroupMembershipChanged { get; set; } // (groupIndex, clientTitle, isMember)
 		Action<int, List<string>> CycleGroupMembershipRenumberRequested { get; set; } // (groupIndex)
 		Action<int, bool> CycleGroupKeepPlaceChanged { get; set; } // (groupIndex, keepPlace)
@@ -122,55 +122,55 @@ namespace EveOPreview.View
 
 		// --- Profiles ---
 		Action<string> ProfileActivateRequested { get; set; }
-        Action ProfileNewRequested { get; set; }
-        Action<string> ProfileDeleteRequested { get; set; }
-        Action ProfileResetRequested { get; set; }
-        Action ProfileExportRequested { get; set; }
-        Action ProfileImportRequested { get; set; }
-        Action<string> ProfileSelected { get; set; }
-        Action<string, Keys> ProfileHotkeyChanged { get; set; }
-        string PromptExportPath();
-        string PromptImportPath();
-        Action<bool> ThemeChanged { get; set; }
-        void ApplyTheme(bool dark);
+		Action ProfileNewRequested { get; set; }
+		Action<string> ProfileDeleteRequested { get; set; }
+		Action ProfileResetRequested { get; set; }
+		Action ProfileExportRequested { get; set; }
+		Action ProfileImportRequested { get; set; }
+		Action<string> ProfileSelected { get; set; }
+		Action<string, Keys> ProfileHotkeyChanged { get; set; }
+		string PromptExportPath();
+		string PromptImportPath();
+		Action<bool> ThemeChanged { get; set; }
+		void ApplyTheme(bool dark);
 
-        // Window placement persistence (remember position/minimized across restarts).
-        Point CurrentWindowLocation { get; }
-        bool IsCurrentlyMinimized { get; }
-        bool Visible { get; }
-        Action ViewShown { get; set; }
-        void RestoreWindowPlacement(Point location, bool minimized);
-        void SetProfiles(IReadOnlyList<string> names, string activeName);
-        void SetProfileHotkey(string profileName, Keys hotkey);
-        string PromptForProfileName();
-        bool PromptResetToDefaults();
-        void ShowMessage(string message);
-        void ShowNotice(string message);
+		// Window placement persistence (remember position/minimized across restarts).
+		Point CurrentWindowLocation { get; }
+		bool IsCurrentlyMinimized { get; }
+		bool Visible { get; }
+		Action ViewShown { get; set; }
+		void RestoreWindowPlacement(Point location, bool minimized);
+		void SetProfiles(IReadOnlyList<string> names, string activeName);
+		void SetProfileHotkey(string profileName, Keys hotkey);
+		string PromptForProfileName();
+		bool PromptResetToDefaults();
+		void ShowMessage(string message);
+		void ShowNotice(string message);
 
-        // --- Other programs tab ---
-        // The programs of ExecutablesToPreview; eveProgram (EVE's) is listed but can't be removed
-        void SetOtherPrograms(IReadOnlyList<string> programs, string eveProgram, string selected);
-        // The selected program's Preview setting and entries (copies: the view edits them and hands them back)
-        void SetOtherProgramDetail(string program, bool isEve, OtherProgramPreview preview, IReadOnlyList<OtherProgramEntry> entries);
-        // How the settings window shows a client's name: "Wanderer (chrome)" for an entry, "chrome (other windows)"; names
-        // not in it show as they are
-        void SetClientLabels(IReadOnlyDictionary<string, string> labels);
-        // A program to add: one of these running programs, or a name typed in; null if cancelled
-        string PromptAddProgram(IReadOnlyList<string> runningPrograms);
-        // A program's first entry: show only its windows that have an entry? (Yes/No)
-        bool PromptOnlyWindowsWithEntry(string program);
-        // Remove a program and all its entries? (Yes/No)
-        bool PromptRemoveOtherProgram(string program, int entryCount);
-        // "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
-        // suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
-        NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
-        Action<string> OtherProgramSelected { get; set; }
-        Action OtherProgramAddRequested { get; set; }
-        Action<string> OtherProgramRemoveRequested { get; set; }
-        Action<string, OtherProgramPreview> OtherProgramPreviewChanged { get; set; }
-        Action<string> OtherProgramEntryAddRequested { get; set; }
-        Action<string, int> OtherProgramEntryRemoveRequested { get; set; }
-        Action<string, int, OtherProgramEntry> OtherProgramEntryChanged { get; set; }
-        Action<string> OtherProgramNewEntryFromWindowRequested { get; set; }
-    }
+		// --- Other programs tab ---
+		// The programs of ExecutablesToPreview; eveProgram (EVE's) is listed but can't be removed
+		void SetOtherPrograms(IReadOnlyList<string> programs, string eveProgram, string selected);
+		// The selected program's Preview setting and entries (copies: the view edits them and hands them back)
+		void SetOtherProgramDetail(string program, bool isEve, OtherProgramPreview preview, IReadOnlyList<OtherProgramEntry> entries);
+		// How the settings window shows a client's name: "Wanderer (chrome)" for an entry, "chrome (other windows)"; names
+		// not in it show as they are
+		void SetClientLabels(IReadOnlyDictionary<string, string> labels);
+		// A program to add: one of these running programs, or a name typed in; null if cancelled
+		string PromptAddProgram(IReadOnlyList<string> runningPrograms);
+		// A program's first entry: show only its windows that have an entry? (Yes/No)
+		bool PromptOnlyWindowsWithEntry(string program);
+		// Remove a program and all its entries? (Yes/No)
+		bool PromptRemoveOtherProgram(string program, int entryCount);
+		// "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
+		// suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
+		NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);
+		Action<string> OtherProgramSelected { get; set; }
+		Action OtherProgramAddRequested { get; set; }
+		Action<string> OtherProgramRemoveRequested { get; set; }
+		Action<string, OtherProgramPreview> OtherProgramPreviewChanged { get; set; }
+		Action<string> OtherProgramEntryAddRequested { get; set; }
+		Action<string, int> OtherProgramEntryRemoveRequested { get; set; }
+		Action<string, int, OtherProgramEntry> OtherProgramEntryChanged { get; set; }
+		Action<string> OtherProgramNewEntryFromWindowRequested { get; set; }
+	}
 }

@@ -8,7 +8,7 @@ namespace EveOPreview.View
 {
 	public abstract partial class ThumbnailView
 	{
-		public void SetHighlight(bool forceSet=false)
+		public void SetHighlight(bool forceSet = false)
 		{
 			SetHighlight(_config.EnableActiveClientHighlight, _config.ActiveClientHighlightThickness, _config.ActiveClientHighlightDashStyle, forceSet);
 			Invalidate();
@@ -126,7 +126,7 @@ namespace EveOPreview.View
 			// only way to tell which entry it stands for
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 
-			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title) )
+			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title))
 			{
 				// One-time action to show the Overlay before it is set up
 				// Otherwise its position won't be set

@@ -201,7 +201,7 @@ namespace EveOPreview.View
 				label.Font = font;
 			}
 			label.ForeColor = foregroundColour;
-			
+
 			label.BorderColor = outlineColour;
 			label.BorderSize = outlineSize;
 
@@ -335,11 +335,11 @@ namespace EveOPreview.View
 			Color top = ControlPaint.Light(_fakeBackground, 0.2f);
 			Color bottom = ControlPaint.Dark(_fakeBackground, 0.2f);
 
-			using (var brush = new LinearGradientBrush(rect,top,bottom,LinearGradientMode.Vertical))
+			using (var brush = new LinearGradientBrush(rect, top, bottom, LinearGradientMode.Vertical))
 				e.Graphics.FillRectangle(brush, rect);
 
 			using (Pen p = new Pen(Color.FromArgb(40, Color.White)))
-				e.Graphics.DrawRectangle(p,0,0,ClientSize.Width - 1,ClientSize.Height - 1);
+				e.Graphics.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
 		}
 
 		private void ShowBorder(PaintEventArgs e)
@@ -365,7 +365,7 @@ namespace EveOPreview.View
 		{
 			double elapsed = (DateTime.Now - _alertTime).TotalSeconds;
 			double t = Math.Min(elapsed / _showAlertSeconds, 1.0);
-			int insetMore = _showBorderWidth+1;
+			int insetMore = _showBorderWidth + 1;
 
 			// Fade 50% -> 10%
 			int alertAlpha = (int)(255 * (0.5 - (0.4 * t)));
@@ -543,7 +543,7 @@ namespace EveOPreview.View
 			// X glow
 			for (int i = 3; i >= 1; i--)
 			{
-				using (var glowPen = new Pen(Color.FromArgb(i * 15, Color.Red),3 + i))
+				using (var glowPen = new Pen(Color.FromArgb(i * 15, Color.Red), 3 + i))
 				{
 					g.DrawLine(glowPen, p1, p2);
 					g.DrawLine(glowPen, p3, p4);

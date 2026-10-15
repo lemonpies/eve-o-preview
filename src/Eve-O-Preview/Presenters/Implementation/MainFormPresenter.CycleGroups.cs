@@ -7,32 +7,32 @@ using System.Windows.Forms;
 
 namespace EveOPreview.Presenters
 {
-    public partial class MainFormPresenter
-    {
-        // Ids of the cycle-group / minimize-all hotkey boxes on the Hotkeys tab.
-        private int _selectedCycleGroupIndex = 0;
+	public partial class MainFormPresenter
+	{
+		// Ids of the cycle-group / minimize-all hotkey boxes on the Hotkeys tab.
+		private int _selectedCycleGroupIndex = 0;
 
-        private List<CycleGroupConfiguration> CycleGroups =>
-            this._configuration.CycleGroups ?? (this._configuration.CycleGroups = new List<CycleGroupConfiguration>());
+		private List<CycleGroupConfiguration> CycleGroups =>
+			this._configuration.CycleGroups ?? (this._configuration.CycleGroups = new List<CycleGroupConfiguration>());
 
-        // Push the group list + the selected group's detail (hotkeys + membership) into the view.
-        private void PushCycleGroupsToView()
-        {
-            using IDisposable push = this.PushingToView();
+		// Push the group list + the selected group's detail (hotkeys + membership) into the view.
+		private void PushCycleGroupsToView()
+		{
+			using IDisposable push = this.PushingToView();
 
-            List<CycleGroupConfiguration> groups = this.CycleGroups;
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
 
-            if (this._selectedCycleGroupIndex >= groups.Count)
-            {
-                this._selectedCycleGroupIndex = groups.Count - 1;
-            }
-            if ((this._selectedCycleGroupIndex < 0) && (groups.Count > 0))
-            {
-                this._selectedCycleGroupIndex = 0;
-            }
+			if (this._selectedCycleGroupIndex >= groups.Count)
+			{
+				this._selectedCycleGroupIndex = groups.Count - 1;
+			}
+			if ((this._selectedCycleGroupIndex < 0) && (groups.Count > 0))
+			{
+				this._selectedCycleGroupIndex = 0;
+			}
 
-            this.View.SetCycleGroups(groups.Select(group => group.Name).ToList(), this._selectedCycleGroupIndex);
-            this.PushSelectedCycleGroupDetail();
+			this.View.SetCycleGroups(groups.Select(group => group.Name).ToList(), this._selectedCycleGroupIndex);
+			this.PushSelectedCycleGroupDetail();
 			this.View.SetMinimizeAllHotkey(this.FirstHotkey(this._configuration.MinimizeAllClientsHotkeys));
 			this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
 			this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
@@ -41,123 +41,123 @@ namespace EveOPreview.Presenters
 		}
 
 		private void PushSelectedCycleGroupDetail()
-        {
-            using IDisposable push = this.PushingToView();
+		{
+			using IDisposable push = this.PushingToView();
 
-            List<CycleGroupConfiguration> groups = this.CycleGroups;
-
-            if ((this._selectedCycleGroupIndex < 0) || (this._selectedCycleGroupIndex >= groups.Count))
-            {
-                this.View.SetCycleGroupDetail(Keys.None, Keys.None, new List<string>(), false);
-                return;
-            }
-
-            CycleGroupConfiguration group = groups[this._selectedCycleGroupIndex];
-            List<string> members = (group.ClientsOrder ?? new Dictionary<string, int>())
-                .OrderBy(pair => pair.Value)
-                .Select(pair => pair.Key)
-                .ToList();
-
-            this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members, group.KeepPlace);
-        }
-
-        private Keys FirstHotkey(List<string> list)
-        {
-            return ((list != null) && (list.Count > 0))
-                ? this._configuration.StringToKey(list[0])
-                : Keys.None;
-        }
-
-        // What saving a hotkey box does to its list: the box shows the first key (FirstHotkey), so it replaces the first
-        // entry (Keys.None removes it) and keeps the rest, which the window doesn't show.
-        private List<string> WithFirstHotkey(List<string> list, Keys hotkey)
-        {
-            return HotkeyListEdit.ReplaceFirst(
-                list,
-                (hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey),
-                other => this._configuration.StringToKey(other) == hotkey);
-        }
-
-        private void SelectCycleGroup(int index)
-        {
-            this._selectedCycleGroupIndex = index;
-            this.PushSelectedCycleGroupDetail();
-        }
-
-        private async void AddCycleGroup(string name)
-        {
-            string groupName = string.IsNullOrWhiteSpace(name) ? "New Group" : name.Trim();
-            this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
-            this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
-            this._configurationStorage.Save();
-            await this.RefreshAllHotkeys();
-            this.PushCycleGroupsToView();
-        }
-
-        private async void RemoveCycleGroup(int index)
-        {
-            List<CycleGroupConfiguration> groups = this.CycleGroups;
-            if ((index < 0) || (index >= groups.Count))
-            {
-                return;
-            }
-
-            groups.RemoveAt(index);
-            if (this._selectedCycleGroupIndex >= groups.Count)
-            {
-                this._selectedCycleGroupIndex = groups.Count - 1;
-            }
-
-            this._configurationStorage.Save();
-            await this.RefreshAllHotkeys();
-            this.PushCycleGroupsToView();
-        }
-
-        private void RenameCycleGroup(int index, string name)
-        {
-            List<CycleGroupConfiguration> groups = this.CycleGroups;
-            if ((index < 0) || (index >= groups.Count) || string.IsNullOrWhiteSpace(name))
-            {
-                return;
-            }
-
-            groups[index].Name = name.Trim();
-            this._configurationStorage.Save();
-            this.PushCycleGroupsToView();
-        }
-
-        private async void SaveCycleGroupHotkey(int index, bool isForward, Keys hotkey)
-        {
-            List<CycleGroupConfiguration> groups = this.CycleGroups;
-            if ((index < 0) || (index >= groups.Count))
-            {
-                return;
-            }
-
-            if (this.RefuseProfileHotkey(hotkey))
-            {
-                this.PushSelectedCycleGroupDetail();
-                return;
-            }
-
-            // The box shows the first key: it sets or clears that one and keeps the group's other keys
-            if (isForward)
-            {
-                groups[index].ForwardHotkeys = this.WithFirstHotkey(groups[index].ForwardHotkeys, hotkey);
-            }
-            else
-            {
-                groups[index].BackwardHotkeys = this.WithFirstHotkey(groups[index].BackwardHotkeys, hotkey);
-            }
-
-            this._configurationStorage.Save();
-            await this.RefreshAllHotkeys();
-        }
-
-        private async void RenumberCycleGroupMembership(int index, List<string> members)
-        {
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			if ((index < 0) || (index >= groups.Count) )
+
+			if ((this._selectedCycleGroupIndex < 0) || (this._selectedCycleGroupIndex >= groups.Count))
+			{
+				this.View.SetCycleGroupDetail(Keys.None, Keys.None, new List<string>(), false);
+				return;
+			}
+
+			CycleGroupConfiguration group = groups[this._selectedCycleGroupIndex];
+			List<string> members = (group.ClientsOrder ?? new Dictionary<string, int>())
+				.OrderBy(pair => pair.Value)
+				.Select(pair => pair.Key)
+				.ToList();
+
+			this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members, group.KeepPlace);
+		}
+
+		private Keys FirstHotkey(List<string> list)
+		{
+			return ((list != null) && (list.Count > 0))
+				? this._configuration.StringToKey(list[0])
+				: Keys.None;
+		}
+
+		// What saving a hotkey box does to its list: the box shows the first key (FirstHotkey), so it replaces the first
+		// entry (Keys.None removes it) and keeps the rest, which the window doesn't show.
+		private List<string> WithFirstHotkey(List<string> list, Keys hotkey)
+		{
+			return HotkeyListEdit.ReplaceFirst(
+				list,
+				(hotkey == Keys.None) ? null : this._configuration.KeyToString(hotkey),
+				other => this._configuration.StringToKey(other) == hotkey);
+		}
+
+		private void SelectCycleGroup(int index)
+		{
+			this._selectedCycleGroupIndex = index;
+			this.PushSelectedCycleGroupDetail();
+		}
+
+		private async void AddCycleGroup(string name)
+		{
+			string groupName = string.IsNullOrWhiteSpace(name) ? "New Group" : name.Trim();
+			this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
+			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupsToView();
+		}
+
+		private async void RemoveCycleGroup(int index)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count))
+			{
+				return;
+			}
+
+			groups.RemoveAt(index);
+			if (this._selectedCycleGroupIndex >= groups.Count)
+			{
+				this._selectedCycleGroupIndex = groups.Count - 1;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupsToView();
+		}
+
+		private void RenameCycleGroup(int index, string name)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count) || string.IsNullOrWhiteSpace(name))
+			{
+				return;
+			}
+
+			groups[index].Name = name.Trim();
+			this._configurationStorage.Save();
+			this.PushCycleGroupsToView();
+		}
+
+		private async void SaveCycleGroupHotkey(int index, bool isForward, Keys hotkey)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count))
+			{
+				return;
+			}
+
+			if (this.RefuseProfileHotkey(hotkey))
+			{
+				this.PushSelectedCycleGroupDetail();
+				return;
+			}
+
+			// The box shows the first key: it sets or clears that one and keeps the group's other keys
+			if (isForward)
+			{
+				groups[index].ForwardHotkeys = this.WithFirstHotkey(groups[index].ForwardHotkeys, hotkey);
+			}
+			else
+			{
+				groups[index].BackwardHotkeys = this.WithFirstHotkey(groups[index].BackwardHotkeys, hotkey);
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+		}
+
+		private async void RenumberCycleGroupMembership(int index, List<string> members)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count))
 			{
 				return;
 			}
@@ -200,35 +200,35 @@ namespace EveOPreview.Presenters
 		}
 
 		private async void SaveCycleGroupMembership(int index, string clientTitle, bool isMember)
-        {
-            List<CycleGroupConfiguration> groups = this.CycleGroups;
-            if ((index < 0) || (index >= groups.Count) || string.IsNullOrEmpty(clientTitle))
-            {
-                return;
-            }
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count) || string.IsNullOrEmpty(clientTitle))
+			{
+				return;
+			}
 
-            CycleGroupConfiguration group = groups[index];
-            if (group.ClientsOrder == null)
-            {
-                group.ClientsOrder = new Dictionary<string, int>();
-            }
+			CycleGroupConfiguration group = groups[index];
+			if (group.ClientsOrder == null)
+			{
+				group.ClientsOrder = new Dictionary<string, int>();
+			}
 
-            if (isMember)
-            {
-                if (!group.ClientsOrder.ContainsKey(clientTitle))
-                {
-                    int nextOrder = (group.ClientsOrder.Count > 0) ? group.ClientsOrder.Values.Max() + 1 : 1;
-                    group.ClientsOrder[clientTitle] = nextOrder;
-                }
-            }
-            else
-            {
-                group.ClientsOrder.Remove(clientTitle);
-            }
+			if (isMember)
+			{
+				if (!group.ClientsOrder.ContainsKey(clientTitle))
+				{
+					int nextOrder = (group.ClientsOrder.Count > 0) ? group.ClientsOrder.Values.Max() + 1 : 1;
+					group.ClientsOrder[clientTitle] = nextOrder;
+				}
+			}
+			else
+			{
+				group.ClientsOrder.Remove(clientTitle);
+			}
 
-            this._configurationStorage.Save();
-            await this.RefreshAllHotkeys();
-        }
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+		}
 
 		private async void SaveMinimizeAllHotkey(Keys hotkey)
 		{
@@ -286,11 +286,11 @@ namespace EveOPreview.Presenters
 			await this.RefreshAllHotkeys();
 		}
 
-        // A cycle key had nowhere to go because the open clients of the group are left out of the cycle (see CycleExclusionNotice)
-        public void ShowCycleGroupAllExcludedNotice(string group)
-        {
-            const string english = "Every open client of cycle group {0} is excluded from cycling (Shift+click on its preview). Shift+click a preview again to include it.";
-            this.View.ShowNotice(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.CycleGroupAllExcluded", english), english, group));
-        }
-    }
+		// A cycle key had nowhere to go because the open clients of the group are left out of the cycle (see CycleExclusionNotice)
+		public void ShowCycleGroupAllExcludedNotice(string group)
+		{
+			const string english = "Every open client of cycle group {0} is excluded from cycling (Shift+click on its preview). Shift+click a preview again to include it.";
+			this.View.ShowNotice(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.CycleGroupAllExcluded", english), english, group));
+		}
+	}
 }

@@ -40,7 +40,7 @@ namespace EveOPreview.View
 		private bool _isCustomMouseModeActive;
 
 		private double _opacity;
-		 
+
 		private DateTime _suppressResizeEventsTimestamp;
 		private Size _baseZoomSize;
 		private Point _baseZoomLocation;
@@ -58,7 +58,7 @@ namespace EveOPreview.View
 			get
 			{
 				if (this._config.PerClientActiveClientHighlightColor != null &&
-				    this._config.PerClientActiveClientHighlightColor.TryGetValue(this.Title, out Color color))
+					this._config.PerClientActiveClientHighlightColor.TryGetValue(this.Title, out Color color))
 				{
 					return color;
 				}
@@ -137,7 +137,7 @@ namespace EveOPreview.View
 				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 				SetPreventPreviews();
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
-				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup , _config.CycleGroupIndicatorAnchor);
+				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup, _config.CycleGroupIndicatorAnchor);
 			}
 		}
 

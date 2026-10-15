@@ -51,30 +51,30 @@ namespace EveOPreview.Services
 			}
 #endif
 
-            this.UpdateHighlightAfterSwitch(oldClient, newClient.Value);
-        }
+			this.UpdateHighlightAfterSwitch(oldClient, newClient.Value);
+		}
 
-        private void UpdateHighlightAfterSwitch(IThumbnailView oldClient, IThumbnailView newClient)
-        {
-            if (!this._windowManager.LastForegroundRefused)
-            {
-                if ((oldClient != null) && (oldClient.Id != newClient.Id))
-                {
-                    oldClient.ClearBorder();
-                }
-                newClient.SetHighlight();
-                newClient.Refresh(false);
-            }
-            else
-            {
-                oldClient?.SetHighlight();
-                oldClient?.Refresh(false);
-                if (newClient != oldClient)
-                {
-                    newClient.ClearBorder();
-                }
-            }
-        }
+		private void UpdateHighlightAfterSwitch(IThumbnailView oldClient, IThumbnailView newClient)
+		{
+			if (!this._windowManager.LastForegroundRefused)
+			{
+				if ((oldClient != null) && (oldClient.Id != newClient.Id))
+				{
+					oldClient.ClearBorder();
+				}
+				newClient.SetHighlight();
+				newClient.Refresh(false);
+			}
+			else
+			{
+				oldClient?.SetHighlight();
+				oldClient?.Refresh(false);
+				if (newClient != oldClient)
+				{
+					newClient.ClearBorder();
+				}
+			}
+		}
 
 #if !LINUX
 		// At the key (a cycle key, a client's own hotkey or its thumbnail): the new client comes up without activation and
@@ -203,16 +203,16 @@ namespace EveOPreview.Services
 				bool isClientWindow = this.IsClientWindowActive(foregroundWindowHandle);
 				bool isMainWindowActive = this.IsMainWindowActive(foregroundWindowHandle);
 
-                // Not another program's window (a browser): left as it is
-                var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
-                    && _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
+				// Not another program's window (a browser): left as it is
+				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
+					&& _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
 				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
 				// minimized, with the prewarm off too
 				views = views.Where(entry => !this.PrewarmRefreshSkips(entry.Value)).ToList();
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
-					if (view.Id != foregroundWindowHandle && !view.IsPreventPreviews() )
+					if (view.Id != foregroundWindowHandle && !view.IsPreventPreviews())
 					{
 						this._windowManager.ShowWindowNoActivate(view.Id);
 					}
@@ -222,24 +222,24 @@ namespace EveOPreview.Services
 					IThumbnailView view = entry.Value;
 					if (view.Id != foregroundWindowHandle && !view.IsPreventPreviews())
 					{
-                        view.SetToMinimize(true);
+						view.SetToMinimize(true);
 					}
 				}
 			}
 
 		}
 
-        private bool MinimizePendingFor(IntPtr handle)
-        {
-            if (handle == IntPtr.Zero)
-            {
-                return false;
-            }
+		private bool MinimizePendingFor(IntPtr handle)
+		{
+			if (handle == IntPtr.Zero)
+			{
+				return false;
+			}
 
-            DateTime now = this._clock.UtcNow;
-            return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now))
-                || ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now));
-        }
+			DateTime now = this._clock.UtcNow;
+			return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now))
+				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now));
+		}
 
 		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path, LINUX path only now) posted a restore already.
 		// keepLeftUp: the client being left is not minimized (a steal EVE-O follows, see AcceptPrewarmSteal)
@@ -259,17 +259,17 @@ namespace EveOPreview.Services
 			// The cycle groups' places first (KeepPlace): the prewarm's decisions below (PrewarmKeepsLeftClient) follow them
 			this.NoteCycleGroupPlaces(this._activeClient);
 
-            // Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
-            var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
-            bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
+			// Before the new client is restored: was it minimized, and did EVE-O start this switch (see PrewarmAfterSwitch)
+			var prewarmSwitch = this.TakePrewarmSwitchStart(foregroundClientHandle, foregroundClientTitle);
+			bool reminimizePending = this.IsPrewarmReminimizePending(foregroundClientHandle);
 #if !LINUX
-            // Before the pending minimize below is dealt with: a client that didn't carry out a minimize lately is hung or busy
-            bool seenHung = this.SeenHungRecently(foregroundClientHandle);
+			// Before the pending minimize below is dealt with: a client that didn't carry out a minimize lately is hung or busy
+			bool seenHung = this.SeenHungRecently(foregroundClientHandle);
 #endif
-            // A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
-            this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
+			// A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
+			this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
 
-            this._windowManager.LastForegroundRefused = false;
+			this._windowManager.LastForegroundRefused = false;
 #if LINUX
    			    this._windowManager.ActivateWindow(foregroundClientHandle, this.WindowTitleOf(foregroundClientHandle, foregroundClientTitle), true);
 #else
@@ -279,78 +279,78 @@ namespace EveOPreview.Services
 #if LINUX
             if (this._windowManager.LastForegroundRefused)
 #else
-            if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch))
+			if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch))
 #endif
-            {
+			{
 #if !LINUX
-                if (this._uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
-                {
-                    this._windowManager.RaiseNoActivate(this._activeClient.Handle);
-                }
+				if (this._uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
+				{
+					this._windowManager.RaiseNoActivate(this._activeClient.Handle);
+				}
 #endif
 #if !LINUX
-                this._uncoveredMoved = false;
+				this._uncoveredMoved = false;
 #endif
-                this.InvalidatePredictionsCache();
-                return;
-            }
+				this.InvalidatePredictionsCache();
+				return;
+			}
 #if !LINUX
-            this._uncoveredMoved = false;
-#endif
-
-            this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
-
-#if !LINUX
-            if (reminimizePending)
-            {
-                this.ResolvePendingReminimize(foregroundClientHandle, foregroundClientTitle, restorePosted || this._windowManager.LastActivateRestored, prewarmSwitch.Via);
-                // Either way the client goes through that minimize and a restore: a new first frame
-                prewarmSwitch.WasMinimized = true;
-            }
+			this._uncoveredMoved = false;
 #endif
 
-            // The client being left is the next one in the cycle from the new client: kept restored (see UpdatePrewarm)
-            (IntPtr Handle, string Title) left = this._activeClient;
-            bool keepLeft = this.PrewarmKeepsLeftClient((foregroundClientHandle, foregroundClientTitle));
+			this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
-            // Minimize the currently active client if needed; not another program's window (a browser), which is left as it is
-            if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp
-                && !this._otherProgramWindows.Contains(this._activeClient.Handle)
-                && (this._activeClient.Handle != foregroundClientHandle))
-            {
-                var view = GetClientByPointer(this._activeClient.Handle);
 #if !LINUX
-                if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero)
-                    || (this._prewarmSteal.AwaitsOwnRestore(this._activeClient.Handle) && this._windowManager.IsWindowMinimized(this._activeClient.Handle)))
+			if (reminimizePending)
+			{
+				this.ResolvePendingReminimize(foregroundClientHandle, foregroundClientTitle, restorePosted || this._windowManager.LastActivateRestored, prewarmSwitch.Via);
+				// Either way the client goes through that minimize and a restore: a new first frame
+				prewarmSwitch.WasMinimized = true;
+			}
+#endif
+
+			// The client being left is the next one in the cycle from the new client: kept restored (see UpdatePrewarm)
+			(IntPtr Handle, string Title) left = this._activeClient;
+			bool keepLeft = this.PrewarmKeepsLeftClient((foregroundClientHandle, foregroundClientTitle));
+
+			// Minimize the currently active client if needed; not another program's window (a browser), which is left as it is
+			if (this._configuration.MinimizeInactiveClients && !this._configuration.IsPriorityClient(this._activeClient.Title) && !keepLeft && !keepLeftUp
+				&& !this._otherProgramWindows.Contains(this._activeClient.Handle)
+				&& (this._activeClient.Handle != foregroundClientHandle))
+			{
+				var view = GetClientByPointer(this._activeClient.Handle);
+#if !LINUX
+				if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle) || (this._refusedTarget != IntPtr.Zero)
+					|| (this._prewarmSteal.AwaitsOwnRestore(this._activeClient.Handle) && this._windowManager.IsWindowMinimized(this._activeClient.Handle)))
 #else
                 if (this._prewarmSteal.AwaitsRestore(this._activeClient.Handle)
                     || (this._prewarmSteal.AwaitsOwnRestore(this._activeClient.Handle) && this._windowManager.IsWindowMinimized(this._activeClient.Handle)))
 #endif
-                {
-                    // Its restore from its own switch is still to come (or its activation, up at its switch, and no look
-                    // since), or a refused switch's restore is still in flight (the client left keeps foreground until
-                    // target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
-                    this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
-                }
-                else
-                {
-                    if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
-                        && this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
-                    {
-                        this._windowManager.PlaceBelowNoActivate(this._activeClient.Handle, foregroundClientHandle);
-                    }
+				{
+					// Its restore from its own switch is still to come (or its activation, up at its switch, and no look
+					// since), or a refused switch's restore is still in flight (the client left keeps foreground until
+					// target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
+					this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
+				}
+				else
+				{
+					if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
+						&& this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
+					{
+						this._windowManager.PlaceBelowNoActivate(this._activeClient.Handle, foregroundClientHandle);
+					}
 
-                    if (_configuration.UseLazyMinimize)
-                    {
-                        view?.SetToMinimize(true);
-                    }
-                    else
-                    {
-                        bool wasMinimized = this._windowManager.IsWindowMinimized(this._activeClient.Handle);
-                        this._windowManager.MinimizeWindowNoActivate(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle);
-                        this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized);
-                    }
-                }
+					if (_configuration.UseLazyMinimize)
+					{
+						view?.SetToMinimize(true);
+					}
+					else
+					{
+						bool wasMinimized = this._windowManager.IsWindowMinimized(this._activeClient.Handle);
+						this._windowManager.MinimizeWindowNoActivate(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle);
+						this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized);
+					}
+				}
 			}
 			// The client just left sinks to the bottom of the client stack once the switch has completed (KeepStackOrder)
 			if (this._activeClient.Handle != foregroundClientHandle)
@@ -371,36 +371,36 @@ namespace EveOPreview.Services
 			this.UpdatePriorityBoost();
 
 			this.SaveForegroundClientLayout(foregroundClientHandle, foregroundClientTitle);
-        }
+		}
 
 
 
-        // Checks whether currently active window belongs to an EVE client or its thumbnail
-        private bool IsClientWindowActive(IntPtr windowHandle)
-        {
-            if (windowHandle == IntPtr.Zero)
-            {
-                return false;
-            }
+		// Checks whether currently active window belongs to an EVE client or its thumbnail
+		private bool IsClientWindowActive(IntPtr windowHandle)
+		{
+			if (windowHandle == IntPtr.Zero)
+			{
+				return false;
+			}
 
-            foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
-            {
-                IThumbnailView view = entry.Value;
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				IThumbnailView view = entry.Value;
 
-                if (view.IsKnownHandle(windowHandle))
-                {
-                    return true;
-                }
-            }
+				if (view.IsKnownHandle(windowHandle))
+				{
+					return true;
+				}
+			}
 
-            return false;
-        }
+			return false;
+		}
 
-        // Check whether the currently active window belongs to EVE-O-Preview itself
-        private bool IsMainWindowActive(IntPtr windowHandle)
-        {
-            return (this._processMonitor.GetMainProcess().Handle == windowHandle);
-        }
+		// Check whether the currently active window belongs to EVE-O-Preview itself
+		private bool IsMainWindowActive(IntPtr windowHandle)
+		{
+			return (this._processMonitor.GetMainProcess().Handle == windowHandle);
+		}
 
 	}
 }

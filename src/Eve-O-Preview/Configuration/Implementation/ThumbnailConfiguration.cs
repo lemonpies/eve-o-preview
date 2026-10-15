@@ -9,23 +9,23 @@ using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
 {
-    sealed partial class ThumbnailConfiguration : IThumbnailConfiguration
-    {
-        #region Private fields
-        private bool _enablePerClientThumbnailLayouts;
-        private bool _enableClientLayoutTracking;
+	sealed partial class ThumbnailConfiguration : IThumbnailConfiguration
+	{
+		#region Private fields
+		private bool _enablePerClientThumbnailLayouts;
+		private bool _enableClientLayoutTracking;
 
-        // The snap grid's cell, in pixels: the default, and what a value below 1 read from a file becomes
-        private const int DefaultSnapToGridSizeX = 100;
-        private const int DefaultSnapToGridSizeY = 50;
-        // What the settings window's cell boxes take at most: a larger value read from a file would make the window throw
-        private const int MaximumSnapToGridSize = 999999;
-        #endregion
+		// The snap grid's cell, in pixels: the default, and what a value below 1 read from a file becomes
+		private const int DefaultSnapToGridSizeX = 100;
+		private const int DefaultSnapToGridSizeY = 50;
+		// What the settings window's cell boxes take at most: a larger value read from a file would make the window throw
+		private const int MaximumSnapToGridSize = 999999;
+		#endregion
 
 
 
-        [JsonProperty("ConfigVersion")]
-        public int ConfigVersion { get; set; }
+		[JsonProperty("ConfigVersion")]
+		public int ConfigVersion { get; set; }
 
 		[JsonProperty("Language")]
 		public string Language { get; set; }
@@ -53,77 +53,77 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool KeepCharacterAfterLogOff { get; set; }
 
-        [JsonProperty("CycleGroup1ForwardHotkeys")]
-        public List<string> CycleGroup1ForwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup1ForwardHotkeys")]
+		public List<string> CycleGroup1ForwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup1BackwardHotkeys")]
-        public List<string> CycleGroup1BackwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup1BackwardHotkeys")]
+		public List<string> CycleGroup1BackwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup1ClientsOrder")]
-        public Dictionary<string, int> CycleGroup1ClientsOrder { get; set; }
+		[JsonProperty("CycleGroup1ClientsOrder")]
+		public Dictionary<string, int> CycleGroup1ClientsOrder { get; set; }
 
-        [JsonProperty("CycleGroup2ForwardHotkeys")]
-        public List<string> CycleGroup2ForwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup2ForwardHotkeys")]
+		public List<string> CycleGroup2ForwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup2BackwardHotkeys")]
-        public List<string> CycleGroup2BackwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup2BackwardHotkeys")]
+		public List<string> CycleGroup2BackwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup2ClientsOrder")]
-        public Dictionary<string, int> CycleGroup2ClientsOrder { get; set; }
+		[JsonProperty("CycleGroup2ClientsOrder")]
+		public Dictionary<string, int> CycleGroup2ClientsOrder { get; set; }
 
-        [JsonProperty("CycleGroup3ForwardHotkeys")]
-        public List<string> CycleGroup3ForwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup3ForwardHotkeys")]
+		public List<string> CycleGroup3ForwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup3BackwardHotkeys")]
-        public List<string> CycleGroup3BackwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup3BackwardHotkeys")]
+		public List<string> CycleGroup3BackwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup3ClientsOrder")]
-        public Dictionary<string, int> CycleGroup3ClientsOrder { get; set; }
+		[JsonProperty("CycleGroup3ClientsOrder")]
+		public Dictionary<string, int> CycleGroup3ClientsOrder { get; set; }
 
-        [JsonProperty("CycleGroup4ForwardHotkeys")]
-        public List<string> CycleGroup4ForwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup4ForwardHotkeys")]
+		public List<string> CycleGroup4ForwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup4BackwardHotkeys")]
-        public List<string> CycleGroup4BackwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup4BackwardHotkeys")]
+		public List<string> CycleGroup4BackwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup4ClientsOrder")]
-        public Dictionary<string, int> CycleGroup4ClientsOrder { get; set; }
+		[JsonProperty("CycleGroup4ClientsOrder")]
+		public Dictionary<string, int> CycleGroup4ClientsOrder { get; set; }
 
-        [JsonProperty("CycleGroup5ForwardHotkeys")]
-        public List<string> CycleGroup5ForwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup5ForwardHotkeys")]
+		public List<string> CycleGroup5ForwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup5BackwardHotkeys")]
-        public List<string> CycleGroup5BackwardHotkeys { get; set; }
+		[JsonProperty("CycleGroup5BackwardHotkeys")]
+		public List<string> CycleGroup5BackwardHotkeys { get; set; }
 
-        [JsonProperty("CycleGroup5ClientsOrder")]
-        public Dictionary<string, int> CycleGroup5ClientsOrder { get; set; }
+		[JsonProperty("CycleGroup5ClientsOrder")]
+		public Dictionary<string, int> CycleGroup5ClientsOrder { get; set; }
 
-        // New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
-        // for one-time migration of old configs only and are no longer serialized.
-        [JsonProperty("CycleGroups")]
-        public List<CycleGroupConfiguration> CycleGroups { get; set; }
+		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
+		// for one-time migration of old configs only and are no longer serialized.
+		[JsonProperty("CycleGroups")]
+		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
-        public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup1BackwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup1ClientsOrder() => false;
-        public bool ShouldSerializeCycleGroup2ForwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup2BackwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup2ClientsOrder() => false;
-        public bool ShouldSerializeCycleGroup3ForwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup3BackwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup3ClientsOrder() => false;
-        public bool ShouldSerializeCycleGroup4ForwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup4BackwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup4ClientsOrder() => false;
-        public bool ShouldSerializeCycleGroup5ForwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup5BackwardHotkeys() => false;
-        public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
+		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup1BackwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup1ClientsOrder() => false;
+		public bool ShouldSerializeCycleGroup2ForwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup2BackwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup2ClientsOrder() => false;
+		public bool ShouldSerializeCycleGroup3ForwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup3BackwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup3ClientsOrder() => false;
+		public bool ShouldSerializeCycleGroup4ForwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup4BackwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup4ClientsOrder() => false;
+		public bool ShouldSerializeCycleGroup5ForwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup5BackwardHotkeys() => false;
+		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
-        [JsonProperty("PerClientPreventPreviewColor")]
-        public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
+		[JsonProperty("PerClientPreventPreviewColor")]
+		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
 
-        [JsonProperty("PerClientActiveClientHighlightColor")]
-        public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
+		[JsonProperty("PerClientActiveClientHighlightColor")]
+		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
 		[JsonProperty("PerClientPreventPreviews")]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
 		[JsonProperty("PerClientCoreAffinity")]
@@ -135,37 +135,37 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty("PerClientThumbnailSize")]
 		public Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 
-        [JsonProperty("PerClientZoomAnchor")]
-        public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
-        public bool MinimizeToTray { get; set; }
-        [JsonProperty("DarkMode")]
-        public bool DarkMode { get; set; }
-        [JsonProperty("MainWindowLocation")]
-        public Point MainWindowLocation { get; set; }
-        [JsonProperty("MainWindowMinimized")]
-        public bool MainWindowMinimized { get; set; }
-        public int ThumbnailRefreshPeriod { get; set; }
-        public int ThumbnailResizeTimeoutPeriod { get; set; }
+		[JsonProperty("PerClientZoomAnchor")]
+		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
+		public bool MinimizeToTray { get; set; }
+		[JsonProperty("DarkMode")]
+		public bool DarkMode { get; set; }
+		[JsonProperty("MainWindowLocation")]
+		public Point MainWindowLocation { get; set; }
+		[JsonProperty("MainWindowMinimized")]
+		public bool MainWindowMinimized { get; set; }
+		public int ThumbnailRefreshPeriod { get; set; }
+		public int ThumbnailResizeTimeoutPeriod { get; set; }
 
-        [JsonProperty("WineCompatibilityMode")]
-        public bool EnableWineCompatibilityMode { get; set; }
+		[JsonProperty("WineCompatibilityMode")]
+		public bool EnableWineCompatibilityMode { get; set; }
 
-        [JsonProperty("ThumbnailsOpacity")]
-        public double ThumbnailOpacity { get; set; }
+		[JsonProperty("ThumbnailsOpacity")]
+		public double ThumbnailOpacity { get; set; }
 
-        public bool EnableClientLayoutTracking
-        {
-            get => this._enableClientLayoutTracking;
-            set
-            {
-                if (!value)
-                {
-                    this.ClientLayout.Clear();
-                }
+		public bool EnableClientLayoutTracking
+		{
+			get => this._enableClientLayoutTracking;
+			set
+			{
+				if (!value)
+				{
+					this.ClientLayout.Clear();
+				}
 
-                this._enableClientLayoutTracking = value;
-            }
-        }
+				this._enableClientLayoutTracking = value;
+			}
+		}
 
 		public bool HideActiveClientThumbnail { get; set; }
 		public bool HideLoginClientThumbnail { get; set; }
@@ -251,51 +251,51 @@ namespace EveOPreview.Configuration.Implementation
 		public bool EveOPriorityHigh { get; set; }
 
 		public bool EnablePerClientThumbnailLayouts
-        {
-            get => this._enablePerClientThumbnailLayouts;
-            set
-            {
-                if (!value)
-                {
-                    this.PerClientLayout.Clear();
-                }
+		{
+			get => this._enablePerClientThumbnailLayouts;
+			set
+			{
+				if (!value)
+				{
+					this.PerClientLayout.Clear();
+				}
 
-                this._enablePerClientThumbnailLayouts = value;
-            }
-        }
+				this._enablePerClientThumbnailLayouts = value;
+			}
+		}
 
 		public bool PreventPreviews { get; set; }
 		public string DefaultCoreAffinity { get; set; }
 		public bool HideThumbnailsOnLostFocus { get; set; }
 		public int HideThumbnailsDelay { get; set; }
 
-        public Size ThumbnailSize { get; set; }
-        public Size ThumbnailMaximumSize { get; set; }
-        public Size ThumbnailMinimumSize { get; set; }
+		public Size ThumbnailSize { get; set; }
+		public Size ThumbnailMaximumSize { get; set; }
+		public Size ThumbnailMinimumSize { get; set; }
 
-        public bool EnableThumbnailSnap { get; set; }
+		public bool EnableThumbnailSnap { get; set; }
 
-        [JsonProperty("EnableThumbnailZoom")]
-        public bool ThumbnailZoomEnabled { get; set; }
-        public int ThumbnailZoomFactor { get; set; }
-        public ZoomAnchor ThumbnailZoomAnchor { get; set; }
+		[JsonProperty("EnableThumbnailZoom")]
+		public bool ThumbnailZoomEnabled { get; set; }
+		public int ThumbnailZoomFactor { get; set; }
+		public ZoomAnchor ThumbnailZoomAnchor { get; set; }
 		public ZoomAnchor OverlayLabelAnchor { get; set; }
 		public ZoomAnchor SystemNameLabelAnchor { get; set; }
 		public ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
 		public ZoomAnchor AgressionAnchor { get; set; }
-        public int AgressionSize { get; set; }
+		public int AgressionSize { get; set; }
 		public bool ShowThumbnailOverlays { get; set; }
-        public bool ShowThumbnailFrames { get; set; }
-        public bool LockThumbnailLocation { get; set; }
-        public bool ThumbnailSnapToGrid { get; set; }
-        public int ThumbnailSnapToGridSizeX { get; set; }
-        public int ThumbnailSnapToGridSizeY { get; set; }
+		public bool ShowThumbnailFrames { get; set; }
+		public bool LockThumbnailLocation { get; set; }
+		public bool ThumbnailSnapToGrid { get; set; }
+		public int ThumbnailSnapToGridSizeX { get; set; }
+		public int ThumbnailSnapToGridSizeY { get; set; }
 
-        public bool EnableActiveClientHighlight { get; set; }
+		public bool EnableActiveClientHighlight { get; set; }
 		public OutlineStyle ActiveClientHighlightDashStyle { get; set; }
 		public Color ActiveClientHighlightColor { get; set; }
-		public Color[] AlertColors { get; set; } 
-        public int AlertSeconds { get; set; }
+		public Color[] AlertColors { get; set; }
+		public int AlertSeconds { get; set; }
 		public Color AgressionColor { get; set; }
 		public int AgressionSeconds { get; set; }
 		public Color PreventPreviewColor { get; set; }
@@ -317,7 +317,7 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty("LoginThumbnailLocation")]
 		public Point LoginThumbnailLocation { get; set; }
 		[JsonProperty("CoreAfffinity")]
-		public bool CoreAffinity  { get; set; }
+		public bool CoreAffinity { get; set; }
 		[JsonProperty]
 		private Dictionary<string, Dictionary<string, Point>> PerClientLayout { get; set; }
 		[JsonProperty]
@@ -347,98 +347,98 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty]
 		private List<string> ExecutablesToPreview { get; set; }
 
-        public Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation)
-        {
-            Point location;
+		public Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation)
+		{
+			Point location;
 
-            // What this code does:
-            // If Per-Client layouts are enabled
-            //    and client name is known
-            //    and there is a separate thumbnails layout for this client
-            //    and this layout contains an entry for the current client
-            // then return that entry
-            // otherwise try to get client layout from the flat all-clients layout
-            // If there is no layout too then use the default one
-            if (this.EnablePerClientThumbnailLayouts && !string.IsNullOrEmpty(activeClient))
-            {
-                Dictionary<string, Point> layoutSource;
-                if (this.PerClientLayout.TryGetValue(activeClient, out layoutSource) && layoutSource.TryGetValue(currentClient, out location))
-                {
-                    return location;
-                }
-            }
+			// What this code does:
+			// If Per-Client layouts are enabled
+			//    and client name is known
+			//    and there is a separate thumbnails layout for this client
+			//    and this layout contains an entry for the current client
+			// then return that entry
+			// otherwise try to get client layout from the flat all-clients layout
+			// If there is no layout too then use the default one
+			if (this.EnablePerClientThumbnailLayouts && !string.IsNullOrEmpty(activeClient))
+			{
+				Dictionary<string, Point> layoutSource;
+				if (this.PerClientLayout.TryGetValue(activeClient, out layoutSource) && layoutSource.TryGetValue(currentClient, out location))
+				{
+					return location;
+				}
+			}
 
-            return this.FlatLayout.TryGetValue(currentClient, out location) ? location : defaultLocation;
-        }
+			return this.FlatLayout.TryGetValue(currentClient, out location) ? location : defaultLocation;
+		}
 
-        public Size GetThumbnailSize(string currentClient, Size defaultSize)
-        {
-            Size sizeOfThumbnail;
-            return this.PerClientThumbnailSize.TryGetValue(currentClient, out sizeOfThumbnail) ? sizeOfThumbnail : defaultSize;
-        }
-        public ZoomAnchor GetZoomAnchor(string currentClient, ZoomAnchor defaultZoomAnchor)
-        {
-            ZoomAnchor zoomAnchor;
-            return this.PerClientZoomAnchor.TryGetValue(currentClient, out zoomAnchor) ? zoomAnchor : defaultZoomAnchor;
-        }
+		public Size GetThumbnailSize(string currentClient, Size defaultSize)
+		{
+			Size sizeOfThumbnail;
+			return this.PerClientThumbnailSize.TryGetValue(currentClient, out sizeOfThumbnail) ? sizeOfThumbnail : defaultSize;
+		}
+		public ZoomAnchor GetZoomAnchor(string currentClient, ZoomAnchor defaultZoomAnchor)
+		{
+			ZoomAnchor zoomAnchor;
+			return this.PerClientZoomAnchor.TryGetValue(currentClient, out zoomAnchor) ? zoomAnchor : defaultZoomAnchor;
+		}
 
-        public void SetThumbnailLocation(string currentClient, string activeClient, Point location)
-        {
-            Dictionary<string, Point> layoutSource;
+		public void SetThumbnailLocation(string currentClient, string activeClient, Point location)
+		{
+			Dictionary<string, Point> layoutSource;
 
-            if (this.EnablePerClientThumbnailLayouts)
-            {
-                if (string.IsNullOrEmpty(activeClient))
-                {
-                    return;
-                }
+			if (this.EnablePerClientThumbnailLayouts)
+			{
+				if (string.IsNullOrEmpty(activeClient))
+				{
+					return;
+				}
 
-                if (!this.PerClientLayout.TryGetValue(activeClient, out layoutSource))
-                {
-                    layoutSource = new Dictionary<string, Point>();
-                    this.PerClientLayout[activeClient] = layoutSource;
-                }
-            }
-            else
-            {
-                layoutSource = this.FlatLayout;
-            }
+				if (!this.PerClientLayout.TryGetValue(activeClient, out layoutSource))
+				{
+					layoutSource = new Dictionary<string, Point>();
+					this.PerClientLayout[activeClient] = layoutSource;
+				}
+			}
+			else
+			{
+				layoutSource = this.FlatLayout;
+			}
 
-            layoutSource[currentClient] = location;
-        }
+			layoutSource[currentClient] = location;
+		}
 
-        public ClientLayout GetClientLayout(string currentClient)
-        {
-            ClientLayout layout;
-            this.ClientLayout.TryGetValue(currentClient, out layout);
+		public ClientLayout GetClientLayout(string currentClient)
+		{
+			ClientLayout layout;
+			this.ClientLayout.TryGetValue(currentClient, out layout);
 
-            return layout;
-        }
+			return layout;
+		}
 
-        public void SetClientLayout(string currentClient, ClientLayout layout)
-        {
-            this.ClientLayout[currentClient] = layout;
-        }
+		public void SetClientLayout(string currentClient, ClientLayout layout)
+		{
+			this.ClientLayout[currentClient] = layout;
+		}
 
 
-        public bool IsPriorityClient(string currentClient)
-        {
-            return this.PriorityClients.Contains(currentClient);
-        }
-        public bool IsExecutableToPreview(string processName)
-        {
-            return this.ExecutablesToPreview.Any(s => s.Equals(processName, StringComparison.OrdinalIgnoreCase));
-        }
+		public bool IsPriorityClient(string currentClient)
+		{
+			return this.PriorityClients.Contains(currentClient);
+		}
+		public bool IsExecutableToPreview(string processName)
+		{
+			return this.ExecutablesToPreview.Any(s => s.Equals(processName, StringComparison.OrdinalIgnoreCase));
+		}
 
-        public bool IsThumbnailDisabled(string currentClient)
-        {
-            return this.DisableThumbnail.TryGetValue(currentClient, out bool isDisabled) && isDisabled;
-        }
+		public bool IsThumbnailDisabled(string currentClient)
+		{
+			return this.DisableThumbnail.TryGetValue(currentClient, out bool isDisabled) && isDisabled;
+		}
 
-        public void ToggleThumbnail(string currentClient, bool isDisabled)
-        {
-            this.DisableThumbnail[currentClient] = isDisabled;
-        }
+		public void ToggleThumbnail(string currentClient, bool isDisabled)
+		{
+			this.DisableThumbnail[currentClient] = isDisabled;
+		}
 
-    }
+	}
 }

@@ -7,9 +7,9 @@ namespace EveOPreview.Configuration.Implementation
 {
 	sealed partial class ThumbnailConfiguration
 	{
-        public ThumbnailConfiguration()
-        {
-            this.ConfigVersion = 1;
+		public ThumbnailConfiguration()
+		{
+			this.ConfigVersion = 1;
 
 			this.Language = "en-US";
 
@@ -22,33 +22,33 @@ namespace EveOPreview.Configuration.Implementation
 				{ "EVE - Example DPS Toon 3", 3 }
 			};
 
-            this.CycleGroup2ForwardHotkeys = new List<string> { "F16", "Control+F16" };
-            this.CycleGroup2BackwardHotkeys = new List<string> { "F15", "Control+F15" };
-            this.CycleGroup2ClientsOrder = new Dictionary<string, int>
-            {
-                { "EVE - Example Logi Toon 1", 1 },
-                { "EVE - Example Scout Toon 2", 2 },
-                { "EVE - Example Tackle Toon 3", 3 }
-            };
+			this.CycleGroup2ForwardHotkeys = new List<string> { "F16", "Control+F16" };
+			this.CycleGroup2BackwardHotkeys = new List<string> { "F15", "Control+F15" };
+			this.CycleGroup2ClientsOrder = new Dictionary<string, int>
+			{
+				{ "EVE - Example Logi Toon 1", 1 },
+				{ "EVE - Example Scout Toon 2", 2 },
+				{ "EVE - Example Tackle Toon 3", 3 }
+			};
 
-            this.CycleGroup3ForwardHotkeys = new List<string> { "" };
-            this.CycleGroup3BackwardHotkeys = new List<string> { "" };
-            this.CycleGroup3ClientsOrder = new Dictionary<string, int>
-            {
-                { "EVE - cycle group 3", 1 },
-            };
-            this.CycleGroup4ForwardHotkeys = new List<string> { "" };
-            this.CycleGroup4BackwardHotkeys = new List<string> { "" };
-            this.CycleGroup4ClientsOrder = new Dictionary<string, int>
-            {
-                { "EVE - cycle group 4", 1 },
-            };
-            this.CycleGroup5ForwardHotkeys = new List<string> { "" };
-            this.CycleGroup5BackwardHotkeys = new List<string> { "" };
-            this.CycleGroup5ClientsOrder = new Dictionary<string, int>
-            {
-                { "EVE - cycle group 5", 1 },
-            };
+			this.CycleGroup3ForwardHotkeys = new List<string> { "" };
+			this.CycleGroup3BackwardHotkeys = new List<string> { "" };
+			this.CycleGroup3ClientsOrder = new Dictionary<string, int>
+			{
+				{ "EVE - cycle group 3", 1 },
+			};
+			this.CycleGroup4ForwardHotkeys = new List<string> { "" };
+			this.CycleGroup4BackwardHotkeys = new List<string> { "" };
+			this.CycleGroup4ClientsOrder = new Dictionary<string, int>
+			{
+				{ "EVE - cycle group 4", 1 },
+			};
+			this.CycleGroup5ForwardHotkeys = new List<string> { "" };
+			this.CycleGroup5BackwardHotkeys = new List<string> { "" };
+			this.CycleGroup5ClientsOrder = new Dictionary<string, int>
+			{
+				{ "EVE - cycle group 5", 1 },
+			};
 
 			this.PerClientActiveClientHighlightColor = new Dictionary<string, Color>
 			{
@@ -83,11 +83,11 @@ namespace EveOPreview.Configuration.Implementation
 				{"EVE - Example Toon 2", new Size(200, 200)}
 			};
 
-            this.PerClientZoomAnchor = new Dictionary<string, ZoomAnchor>
-            {
-                {"EVE - Example Toon 1", ZoomAnchor.N },
-                {"EVE - Example Toon 2", ZoomAnchor.S}
-            };
+			this.PerClientZoomAnchor = new Dictionary<string, ZoomAnchor>
+			{
+				{"EVE - Example Toon 1", ZoomAnchor.N },
+				{"EVE - Example Toon 2", ZoomAnchor.S}
+			};
 
 			this.PerClientLayout = new Dictionary<string, Dictionary<string, Point>>();
 			this.FlatLayout = new Dictionary<string, Point>();
@@ -105,19 +105,19 @@ namespace EveOPreview.Configuration.Implementation
 			this.KeepCharacterAfterLogOff = true;
 			this.PriorityClients = new List<string>();
 
-            this.ExecutablesToPreview = new List<string> { "exefile" };
+			this.ExecutablesToPreview = new List<string> { "exefile" };
 
-            this.MinimizeToTray = false;
-            this.ThumbnailRefreshPeriod = 500;
-            this.ThumbnailResizeTimeoutPeriod = 500;
+			this.MinimizeToTray = false;
+			this.ThumbnailRefreshPeriod = 500;
+			this.ThumbnailResizeTimeoutPeriod = 500;
 
 #if LINUX
 			this.EnableWineCompatibilityMode = true;
 #else
-            this.EnableWineCompatibilityMode = false;
+			this.EnableWineCompatibilityMode = false;
 #endif
 
-            this.ThumbnailOpacity = 0.5;
+			this.ThumbnailOpacity = 0.5;
 
 			this.EnableClientLayoutTracking = false;
 			this.HideActiveClientThumbnail = false;
@@ -128,54 +128,54 @@ namespace EveOPreview.Configuration.Implementation
 			this.ShowThumbnailsAlwaysOnTop = true;
 			this.EnablePerClientThumbnailLayouts = false;
 
-            this.UseLazyMinimize = true;
-            this.UnminimizeNextInCycle = false;
-            this.UnminimizeNextInCycleDepth = 1;
-            this.UnminimizeNextInCycleSettleMs = 100;
+			this.UseLazyMinimize = true;
+			this.UnminimizeNextInCycle = false;
+			this.UnminimizeNextInCycleDepth = 1;
+			this.UnminimizeNextInCycleSettleMs = 100;
 
-            this.CycleWaitForMouseRelease = true;
-            this.CycleMouseReleaseSettleMs = 20;
-            this.CycleMouseReleaseMaxWaitMs = 60;
-            this.CycleKeepStackOrder = true;
+			this.CycleWaitForMouseRelease = true;
+			this.CycleMouseReleaseSettleMs = 20;
+			this.CycleMouseReleaseMaxWaitMs = 60;
+			this.CycleKeepStackOrder = true;
 
-            this.PriorityBoostEnabled = true;
-            this.PriorityBoostFrontGpu = false;
-            this.PriorityBoostNextInCycle = true;
-            this.PriorityBoostAlwaysCpu = new List<string>();
-            this.EveOPriorityHigh = true;
+			this.PriorityBoostEnabled = true;
+			this.PriorityBoostFrontGpu = false;
+			this.PriorityBoostNextInCycle = true;
+			this.PriorityBoostAlwaysCpu = new List<string>();
+			this.EveOPriorityHigh = true;
 
 			this.HideThumbnailsOnLostFocus = false;
 			this.PreventPreviews = false;
 			this.DefaultCoreAffinity = ""; // empty = every logical core (it used to be "11001100": cores 0, 1, 4 and 5 only)
 			this.HideThumbnailsDelay = 2; // 2 thumbnails refresh cycles (1.0 sec)
 
-            this.ThumbnailSize = new Size(384, 216);
-            this.ThumbnailMinimumSize = new Size(192, 108);
-            this.ThumbnailMaximumSize = new Size(960, 540);
+			this.ThumbnailSize = new Size(384, 216);
+			this.ThumbnailMinimumSize = new Size(192, 108);
+			this.ThumbnailMaximumSize = new Size(960, 540);
 
-            this.EnableThumbnailSnap = true;
+			this.EnableThumbnailSnap = true;
 
-            this.ThumbnailZoomEnabled = false;
-            this.ThumbnailZoomFactor = 2;
-            this.ThumbnailZoomAnchor = ZoomAnchor.NW;
+			this.ThumbnailZoomEnabled = false;
+			this.ThumbnailZoomFactor = 2;
+			this.ThumbnailZoomAnchor = ZoomAnchor.NW;
 			this.OverlayLabelAnchor = ZoomAnchor.NW;
 			this.SystemNameLabelAnchor = ZoomAnchor.NE;
 			this.CycleGroupIndicatorAnchor = ZoomAnchor.NW;
 
-            this.ShowThumbnailOverlays = true;
-            this.ShowThumbnailFrames = false;
-            this.LockThumbnailLocation = false;
+			this.ShowThumbnailOverlays = true;
+			this.ShowThumbnailFrames = false;
+			this.LockThumbnailLocation = false;
 
-            this.ThumbnailSnapToGrid = true;
-            this.ThumbnailSnapToGridSizeX = ThumbnailConfiguration.DefaultSnapToGridSizeX;
-            this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
+			this.ThumbnailSnapToGrid = true;
+			this.ThumbnailSnapToGridSizeX = ThumbnailConfiguration.DefaultSnapToGridSizeX;
+			this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
 
-            this.EnableActiveClientHighlight = false;
-            this.ActiveClientHighlightColor = Color.GreenYellow;
-            this.ActiveClientHighlightDashStyle = OutlineStyle.DashDotDot;
+			this.EnableActiveClientHighlight = false;
+			this.ActiveClientHighlightColor = Color.GreenYellow;
+			this.ActiveClientHighlightDashStyle = OutlineStyle.DashDotDot;
 
 			this.PreventPreviewColor = Color.Purple;
-            this.ActiveClientHighlightThickness = 4;
+			this.ActiveClientHighlightThickness = 4;
 
 			this.AlertThickness = 2;
 
@@ -183,8 +183,8 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.AgressionColor = Color.Red;
 			this.AgressionSeconds = 60;
-            this.AgressionAnchor = ZoomAnchor.E;
-            this.AgressionSize = 20;
+			this.AgressionAnchor = ZoomAnchor.E;
+			this.AgressionSize = 20;
 
 			this.OverlayLabelColor = Color.Orange;
 			this.OverlayLabelOutlineColor = Color.Black;
@@ -200,8 +200,8 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.CoreAffinity = false;
 			this.LoginThumbnailLocation = new Point(5, 5);
-            // Sentinel = "no saved location yet" (off all screens); restored only once set on close.
-            this.MainWindowLocation = new Point(-32000, -32000);
+			// Sentinel = "no saved location yet" (off all screens); restored only once set on close.
+			this.MainWindowLocation = new Point(-32000, -32000);
 		}
 	}
 }

@@ -12,7 +12,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (User32NativeMethods.IsIconic(handle))
 			{
-				User32NativeMethods.ShowWindowAsync(handle,User32NativeMethods.SW_SHOWNOACTIVATE);
+				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWNOACTIVATE);
 			}
 		}
 

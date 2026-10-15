@@ -70,7 +70,7 @@ namespace EveOPreview.View
 
 		IWindowManager WindowManager { get; }
 		void ClearBorder();
-		void SetToMinimize(bool value=false);
+		void SetToMinimize(bool value = false);
 		bool IsMinimizeIfRequired();
 		void FlashBorder();
 		bool IsFlashing { get; }

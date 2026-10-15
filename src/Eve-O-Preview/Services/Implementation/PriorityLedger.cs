@@ -404,7 +404,7 @@ namespace EveOPreview.Services.Implementation
 				return i != 0;
 			}
 			return string.Equals(val, "cpu", StringComparison.OrdinalIgnoreCase) ||
-			       string.Equals(val, "gpu", StringComparison.OrdinalIgnoreCase);
+				   string.Equals(val, "gpu", StringComparison.OrdinalIgnoreCase);
 		}
 	}
 }

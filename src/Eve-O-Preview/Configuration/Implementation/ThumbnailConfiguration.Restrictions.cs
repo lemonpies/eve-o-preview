@@ -10,83 +10,83 @@ namespace EveOPreview.Configuration.Implementation
 {
 	sealed partial class ThumbnailConfiguration
 	{
-        /// <summary>
-        /// Applies restrictions to different parameters of the config
-        /// </summary>
-        public void ApplyRestrictions()
-        {
-            this.MigrateCycleGroupsIfNeeded();
-            this.ReplaceNullCollections();
-            this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
+		/// <summary>
+		/// Applies restrictions to different parameters of the config
+		/// </summary>
+		public void ApplyRestrictions()
+		{
+			this.MigrateCycleGroupsIfNeeded();
+			this.ReplaceNullCollections();
+			this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
 
-            this.CycleGroups?.RemoveAll(g => g == null);
-            if (this.CycleGroups != null)
-            {
-                foreach (CycleGroupConfiguration group in this.CycleGroups)
-                {
-                    group.ForwardHotkeys?.RemoveAll(h => h == null);
-                    group.BackwardHotkeys?.RemoveAll(h => h == null);
-                }
-            }
+			this.CycleGroups?.RemoveAll(g => g == null);
+			if (this.CycleGroups != null)
+			{
+				foreach (CycleGroupConfiguration group in this.CycleGroups)
+				{
+					group.ForwardHotkeys?.RemoveAll(h => h == null);
+					group.BackwardHotkeys?.RemoveAll(h => h == null);
+				}
+			}
 
-            this.CleanOtherProgramsRestrictions();
+			this.CleanOtherProgramsRestrictions();
 
-            foreach (PropertyInfo property in typeof(ThumbnailConfiguration).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-            {
-                if (property.PropertyType == typeof(List<string>))
-                {
-                    var list = (List<string>)property.GetValue(this);
-                    list?.RemoveAll(item => item == null);
-                }
-            }
+			foreach (PropertyInfo property in typeof(ThumbnailConfiguration).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+			{
+				if (property.PropertyType == typeof(List<string>))
+				{
+					var list = (List<string>)property.GetValue(this);
+					list?.RemoveAll(item => item == null);
+				}
+			}
 
-            if (this.OverlayLabelFont == null)
-            {
-                this.OverlayLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
-            }
-            if (this.SystemNameLabelFont == null)
-            {
-                this.SystemNameLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
-            }
+			if (this.OverlayLabelFont == null)
+			{
+				this.OverlayLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+			}
+			if (this.SystemNameLabelFont == null)
+			{
+				this.SystemNameLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+			}
 
 #if LINUX
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 10, 1000);
 #else
 			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 100, 2000);
 #endif
-            this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
-            this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
-            this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
-            this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
-            this.UnminimizeNextInCycleSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleSettleMs, 0, 2000);
+			this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
+			this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
+			this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
+			this.UnminimizeNextInCycleDepth = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleDepth, 1, 3);
+			this.UnminimizeNextInCycleSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.UnminimizeNextInCycleSettleMs, 0, 2000);
 
-            const int MinThumbnailDimension = 1;
-            const int MaxThumbnailDimension = 999999;
+			const int MinThumbnailDimension = 1;
+			const int MaxThumbnailDimension = 999999;
 
-            int minWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
-            int minHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
-            int maxWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
-            int maxHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
+			int minWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
+			int minHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
+			int maxWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
+			int maxHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
 
-            if (minWidth > maxWidth)
-            {
-                maxWidth = minWidth;
-            }
-            if (minHeight > maxHeight)
-            {
-                maxHeight = minHeight;
-            }
+			if (minWidth > maxWidth)
+			{
+				maxWidth = minWidth;
+			}
+			if (minHeight > maxHeight)
+			{
+				maxHeight = minHeight;
+			}
 
-            this.ThumbnailMinimumSize = new Size(minWidth, minHeight);
-            this.ThumbnailMaximumSize = new Size(maxWidth, maxHeight);
+			this.ThumbnailMinimumSize = new Size(minWidth, minHeight);
+			this.ThumbnailMaximumSize = new Size(maxWidth, maxHeight);
 
-            this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
-                ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
+			this.ThumbnailSize = new Size(ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Width, this.ThumbnailMinimumSize.Width, this.ThumbnailMaximumSize.Width),
+				ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailSize.Height, this.ThumbnailMinimumSize.Height, this.ThumbnailMaximumSize.Height));
 
-            // Per-client sizes (PerClientThumbnailSize) load as written, outside the minimum and maximum too: clamping them here
-            // would rewrite a player's hand-edited sizes on the next save, and write the profile when nothing asked for it
-            this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
-            this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, 2, 10);
+			// Per-client sizes (PerClientThumbnailSize) load as written, outside the minimum and maximum too: clamping them here
+			// would rewrite a player's hand-edited sizes on the next save, and write the profile when nothing asked for it
+			this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
+			this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, 2, 10);
 			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, 0, 10);
 			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, 0, 10);
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, 1, 6);
@@ -133,45 +133,45 @@ namespace EveOPreview.Configuration.Implementation
 		// Converts the legacy fixed CycleGroup1..5 properties into the dynamic CycleGroups list
 		// the first time an old config (ConfigVersion < 2) is loaded.
 		private void MigrateCycleGroupsIfNeeded()
-        {
-            if (this.CycleGroups == null)
-            {
-                this.CycleGroups = new List<CycleGroupConfiguration>();
-            }
+		{
+			if (this.CycleGroups == null)
+			{
+				this.CycleGroups = new List<CycleGroupConfiguration>();
+			}
 
-            if (this.ConfigVersion >= 2)
-            {
-                return;
-            }
+			if (this.ConfigVersion >= 2)
+			{
+				return;
+			}
 
-            this.CycleGroups = new List<CycleGroupConfiguration>();
-            this.AddLegacyCycleGroup("Group 1", this.CycleGroup1ForwardHotkeys, this.CycleGroup1BackwardHotkeys, this.CycleGroup1ClientsOrder);
-            this.AddLegacyCycleGroup("Group 2", this.CycleGroup2ForwardHotkeys, this.CycleGroup2BackwardHotkeys, this.CycleGroup2ClientsOrder);
-            this.AddLegacyCycleGroup("Group 3", this.CycleGroup3ForwardHotkeys, this.CycleGroup3BackwardHotkeys, this.CycleGroup3ClientsOrder);
-            this.AddLegacyCycleGroup("Group 4", this.CycleGroup4ForwardHotkeys, this.CycleGroup4BackwardHotkeys, this.CycleGroup4ClientsOrder);
-            this.AddLegacyCycleGroup("Group 5", this.CycleGroup5ForwardHotkeys, this.CycleGroup5BackwardHotkeys, this.CycleGroup5ClientsOrder);
+			this.CycleGroups = new List<CycleGroupConfiguration>();
+			this.AddLegacyCycleGroup("Group 1", this.CycleGroup1ForwardHotkeys, this.CycleGroup1BackwardHotkeys, this.CycleGroup1ClientsOrder);
+			this.AddLegacyCycleGroup("Group 2", this.CycleGroup2ForwardHotkeys, this.CycleGroup2BackwardHotkeys, this.CycleGroup2ClientsOrder);
+			this.AddLegacyCycleGroup("Group 3", this.CycleGroup3ForwardHotkeys, this.CycleGroup3BackwardHotkeys, this.CycleGroup3ClientsOrder);
+			this.AddLegacyCycleGroup("Group 4", this.CycleGroup4ForwardHotkeys, this.CycleGroup4BackwardHotkeys, this.CycleGroup4ClientsOrder);
+			this.AddLegacyCycleGroup("Group 5", this.CycleGroup5ForwardHotkeys, this.CycleGroup5BackwardHotkeys, this.CycleGroup5ClientsOrder);
 
-            this.ConfigVersion = 2;
-        }
+			this.ConfigVersion = 2;
+		}
 
-        private void AddLegacyCycleGroup(string name, List<string> forward, List<string> backward, Dictionary<string, int> order)
-        {
-            this.CycleGroups.Add(new CycleGroupConfiguration
-            {
-                Name = name,
-                ForwardHotkeys = CleanHotkeyList(forward),
-                BackwardHotkeys = CleanHotkeyList(backward),
-                ClientsOrder = (order != null) ? new Dictionary<string, int>(order) : new Dictionary<string, int>()
-            });
-        }
+		private void AddLegacyCycleGroup(string name, List<string> forward, List<string> backward, Dictionary<string, int> order)
+		{
+			this.CycleGroups.Add(new CycleGroupConfiguration
+			{
+				Name = name,
+				ForwardHotkeys = CleanHotkeyList(forward),
+				BackwardHotkeys = CleanHotkeyList(backward),
+				ClientsOrder = (order != null) ? new Dictionary<string, int>(order) : new Dictionary<string, int>()
+			});
+		}
 
-        private static List<string> CleanHotkeyList(List<string> source)
-        {
-            // Drop the empty placeholder entries the legacy defaults used.
-            return (source == null)
-                ? new List<string>()
-                : source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
-        }
+		private static List<string> CleanHotkeyList(List<string> source)
+		{
+			// Drop the empty placeholder entries the legacy defaults used.
+			return (source == null)
+				? new List<string>()
+				: source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
+		}
 
 		public IList<string> GetAllKnownClients()
 		{
@@ -207,20 +207,20 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		private static int ApplyRestrictions(int value, int minimum, int maximum)
-        {
-            if (value <= minimum)
-            {
-                return minimum;
-            }
+		{
+			if (value <= minimum)
+			{
+				return minimum;
+			}
 
-            if (value >= maximum)
-            {
-                return maximum;
-            }
+			if (value >= maximum)
+			{
+				return maximum;
+			}
 
-            return value;
-        }
+			return value;
+		}
 
-        partial void CleanOtherProgramsRestrictions();
+		partial void CleanOtherProgramsRestrictions();
 	}
 }

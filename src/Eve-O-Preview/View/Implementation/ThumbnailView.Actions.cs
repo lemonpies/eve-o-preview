@@ -170,13 +170,13 @@ namespace EveOPreview.View
 				if (_config.ThumbnailSnapToGrid && this.WindowMoved)
 				{
 					var x = (int)Math.Round((double)this.Location.X / (double)_config.ThumbnailSnapToGridSizeX) * _config.ThumbnailSnapToGridSizeX;
-                    var y = (int)Math.Round((double)this.Location.Y / (double)_config.ThumbnailSnapToGridSizeY) * _config.ThumbnailSnapToGridSizeY;
+					var y = (int)Math.Round((double)this.Location.Y / (double)_config.ThumbnailSnapToGridSizeY) * _config.ThumbnailSnapToGridSizeY;
 					this.Location = new Point(x, y);
 					this._baseZoomLocation = this.Location;
 
 					this.WindowMoved = false;
 
-                }
+				}
 			}
 		}
 
@@ -227,20 +227,20 @@ namespace EveOPreview.View
 
 			if (!_config.LockThumbnailLocation)
 			{
-                // Left + Right buttons trigger thumbnail resize
-                // Right button only trigger thumbnail movement
-                if (leftButton && rightButton)
-                {
-                    this.Size = new Size(this.Size.Width + offsetX, this.Size.Height + offsetY);
-                    this._baseZoomSize = this.Size;
-                }
-                else
-                {
-                    this.Location = new Point(this.Location.X + offsetX, this.Location.Y + offsetY);
-                    this._baseZoomLocation = this.Location;
+				// Left + Right buttons trigger thumbnail resize
+				// Right button only trigger thumbnail movement
+				if (leftButton && rightButton)
+				{
+					this.Size = new Size(this.Size.Width + offsetX, this.Size.Height + offsetY);
+					this._baseZoomSize = this.Size;
+				}
+				else
+				{
+					this.Location = new Point(this.Location.X + offsetX, this.Location.Y + offsetY);
+					this._baseZoomLocation = this.Location;
 					this.WindowMoved = true;
-                }
-            }
+				}
+			}
 		}
 
 		private void ExitCustomMouseMode()
