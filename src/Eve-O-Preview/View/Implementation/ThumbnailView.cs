@@ -1,15 +1,11 @@
 using EveOPreview.Configuration;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
-using EveOPreview.Services.Implementation;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
-using System.Net;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -389,6 +385,7 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
+				this.StopFlash();
 				this.DropThumbnail();
 			}
 			base.Dispose(disposing);

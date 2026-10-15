@@ -1,4 +1,3 @@
-using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
@@ -165,7 +164,7 @@ namespace EveOPreview.View
 				dialog.ForeColor = fore;
 				foreach (Control child in dialog.Controls)
 				{
-					this.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
+					MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
 				}
 			};
 			return dialog;

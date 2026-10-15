@@ -1,5 +1,4 @@
-﻿using System;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Services;
@@ -64,25 +63,25 @@ namespace EveOPreview.View
 		{
 			var left = 0 + highlightWidthLeft;
 			var top = 0 + highlightWidthTop;
-			if (this.IsLocationUpdateRequired(this._thumbnail.Location, left, top))
+			if (StaticThumbnailView.IsLocationUpdateRequired(this._thumbnail.Location, left, top))
 			{
 				this._thumbnail.Location = new Point(left, top);
 			}
 
 			var width = baseWidth - highlightWidthLeft - highlightWidthRight;
 			var height = baseHeight - highlightWidthTop - highlightWidthBottom;
-			if (this.IsSizeUpdateRequired(this._thumbnail.Size, width, height))
+			if (StaticThumbnailView.IsSizeUpdateRequired(this._thumbnail.Size, width, height))
 			{
 				this._thumbnail.Size = new Size(width, height);
 			}
 		}
 
-		private bool IsLocationUpdateRequired(Point currentLocation, int left, int top)
+		private static bool IsLocationUpdateRequired(Point currentLocation, int left, int top)
 		{
 			return (currentLocation.X != left) || (currentLocation.Y != top);
 		}
 
-		private bool IsSizeUpdateRequired(Size currentSize, int width, int height)
+		private static bool IsSizeUpdateRequired(Size currentSize, int width, int height)
 		{
 			return (currentSize.Width != width) || (currentSize.Height != height);
 		}

@@ -1,6 +1,4 @@
-using EveOPreview.Configuration;
 using EveOPreview.Services;
-using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.ComponentModel;

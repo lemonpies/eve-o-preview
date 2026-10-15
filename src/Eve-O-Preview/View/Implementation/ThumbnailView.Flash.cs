@@ -1,13 +1,12 @@
 using System;
 using System.Windows.Forms;
-using EveOPreview.Configuration;
 using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
 	public abstract partial class ThumbnailView
 	{
-		private sealed class UiTimer : IUiTimer
+		private sealed class UiTimer : IUiTimer, IDisposable
 		{
 			private readonly Timer _t = new Timer();
 			public TimeSpan Interval { get => TimeSpan.FromMilliseconds(this._t.Interval); set => this._t.Interval = (int)Math.Max(1, value.TotalMilliseconds); }
@@ -15,6 +14,7 @@ namespace EveOPreview.View
 			public void Start() => this._t.Start();
 			public void Stop() => this._t.Stop();
 			public event EventHandler Tick { add => this._t.Tick += value; remove => this._t.Tick -= value; }
+			public void Dispose() => this._t.Dispose();
 		}
 
 		private IUiTimer _flashTimer;
@@ -67,6 +67,7 @@ namespace EveOPreview.View
 
 			this._flashTimer.Stop();
 			this._flashTimer.Tick -= this.FlashTimer_Tick;
+			(this._flashTimer as IDisposable)?.Dispose();
 			this._flashTimer = null;
 		}
 	}

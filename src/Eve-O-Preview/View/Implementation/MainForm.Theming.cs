@@ -1,10 +1,7 @@
-using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -80,7 +77,7 @@ namespace EveOPreview.View
             this.ForeColor = fore;
             foreach (Control child in this.Controls)
             {
-                this.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
+                MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
             }
             this.ResumeLayout();
 
@@ -121,10 +118,10 @@ namespace EveOPreview.View
             bool dark = this._darkModeCheckBox?.Checked ?? false;
             var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
 
-            this.ApplyThemeToControl(control, back, fore, inputBack, inputFore, dark);
+            MainForm.ApplyThemeToControl(control, back, fore, inputBack, inputFore, dark);
         }
 
-        private void ApplyThemeToControl(Control control, Color back, Color fore, Color inputBack, Color inputFore, bool dark)
+        private static void ApplyThemeToControl(Control control, Color back, Color fore, Color inputBack, Color inputFore, bool dark)
         {
             switch (control)
             {
@@ -165,7 +162,7 @@ namespace EveOPreview.View
 
             foreach (Control child in control.Controls)
             {
-                this.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
+                MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
             }
         }
 
