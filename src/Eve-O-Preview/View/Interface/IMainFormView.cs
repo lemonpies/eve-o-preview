@@ -75,8 +75,8 @@ namespace EveOPreview.View
 
         void Minimize();
 
-        void AddThumbnails(IList<IThumbnailDescription> thumbnails);
-        void RemoveThumbnails(IList<IThumbnailDescription> thumbnails);
+        void AddThumbnails(IList<ThumbnailDescription> thumbnails);
+        void RemoveThumbnails(IList<ThumbnailDescription> thumbnails);
         void RefreshZoomSettings();
 
 		void InitializeLanguageControls();

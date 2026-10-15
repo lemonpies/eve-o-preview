@@ -177,7 +177,7 @@ namespace EveOPreview.Configuration.Implementation
 				// Special handling for thumbnails list
 				if (listBox.Name == "ThumbnailsList")
 				{
-					// The list items are IThumbnailDescription objects, their text will be updated when the objects are refreshed
+					// The list items are ThumbnailDescription objects, their text will be updated when the objects are refreshed
 				}
 			}
 			else if (control is LinkLabel linkLabel)

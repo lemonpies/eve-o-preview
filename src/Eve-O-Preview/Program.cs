@@ -155,13 +155,11 @@ namespace EveOPreview
 
 			// Configuration services
 			container.Register<IConfigurationStorage>();
-			container.Register<IAppConfig>();
 			container.Register<IThumbnailConfiguration>();
 
 			// Application services
 			container.Register<IThumbnailManager>();
 			container.Register<IThumbnailViewFactory>();
-			container.Register<IThumbnailDescription>();
 
 			IApplicationController controller = new ApplicationController(container);
 

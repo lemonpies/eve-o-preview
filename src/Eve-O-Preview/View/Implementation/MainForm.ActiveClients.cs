@@ -61,7 +61,7 @@ namespace EveOPreview.View
 
         private void ThumbnailsList_ItemCheck_Handler(object sender, ItemCheckEventArgs e)
         {
-            if (!(this.ThumbnailsList.Items[e.Index] is IThumbnailDescription selectedItem))
+            if (!(this.ThumbnailsList.Items[e.Index] is ThumbnailDescription selectedItem))
             {
                 return;
             }
