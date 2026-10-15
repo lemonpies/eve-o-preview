@@ -364,38 +364,6 @@ namespace EveOPreview.Services
 			this.InvalidatePredictionsCache();
 		}
 
-		public void RegisterCycleClientHotkey(IEnumerable<Keys> keys, bool isForwards, Dictionary<string, int> cycleOrder, string groupName = null)
-		{
-			if (keys == null)
-			{
-				return;
-			}
-
-			foreach (var hotkey in keys)
-			{
-				if (hotkey == Keys.None)
-				{
-					continue;
-				}
-
-				var newHandler = new HotkeyHandler(hotkey) { Name = $"cycle group {groupName ?? "default"} {(isForwards ? "forward" : "backward")}" };
-				newHandler.Pressed += (object s, HandledEventArgs e) =>
-				{
-					this.CycleAfterMouseRelease(isForwards, cycleOrder);
-					e.Handled = true;
-				};
-
-				if (this.RegisterApplicationHotkey(newHandler))
-				{
-					// A key in use: the client it would switch to is prepared too (see PredictNextClients)
-					if ((cycleOrder != null) && !this._cycleKeys.Contains((cycleOrder, isForwards)))
-					{
-						this._cycleKeys.Add((cycleOrder, isForwards));
-					}
-				}
-			}
-		}
-
 		private bool RegisterApplicationHotkey(HotkeyHandler handler)
 		{
 			if (handler.Register())
