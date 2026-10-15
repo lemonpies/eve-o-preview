@@ -100,7 +100,6 @@ namespace EveOPreview.Services
 				this.ApplyCaptionBar(view);
 				this.ApplyCoreAffinity(view);
 
-                // TODO Add extension filter here later
                 if (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE)
                 {
                     viewsAdded.Add(view.Title);
@@ -189,7 +188,6 @@ namespace EveOPreview.Services
 
         // We shouldn't manage some thumbnails (like thumbnail of the EVE client sitting on the login screen), nor the ones of a
         // program's windows without an entry, which share its name: one saved place would pile them all on one spot
-        // TODO Move to a service (?)
         private bool IsManageableThumbnail(IThumbnailView view)
         {
             return (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE) && !this.IsSharedView(view);

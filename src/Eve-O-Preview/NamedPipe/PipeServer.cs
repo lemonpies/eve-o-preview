@@ -36,7 +36,7 @@ namespace EveOPreview.NamedPipe
 				PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 		}
 
-		// Creates the next listening pipe instance; the tests replace it to make one fail
+		// Test seam: used by PipeServerTests to simulate creation or connection failures
 		internal Func<NamedPipeServerStream> CreatePipe { get; set; }
 
 		public event EventHandler<PipeEnvelope> MessageReceived;
