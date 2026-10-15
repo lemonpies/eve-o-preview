@@ -108,6 +108,19 @@ namespace EveOPreview.View
             this._suppressThemeEvents = false;
         }
 
+        // A control made after ApplyTheme (a hotkey row for a client found later, or rows made again by a profile switch
+        // that kept the theme, which doesn't run ApplyTheme) gets the window's current theme, as ApplyTheme would give it
+        private void ApplyCurrentThemeToControl(Control control)
+        {
+            bool dark = this._darkModeCheckBox?.Checked ?? false;
+            Color back = dark ? Color.FromArgb(37, 37, 38) : SystemColors.Control;
+            Color fore = dark ? Color.Gainsboro : SystemColors.ControlText;
+            Color inputBack = dark ? Color.FromArgb(51, 51, 55) : SystemColors.Window;
+            Color inputFore = dark ? Color.Gainsboro : SystemColors.WindowText;
+
+            this.ApplyThemeToControl(control, back, fore, inputBack, inputFore, dark);
+        }
+
         private void ApplyThemeToControl(Control control, Color back, Color fore, Color inputBack, Color inputFore, bool dark)
         {
             switch (control)

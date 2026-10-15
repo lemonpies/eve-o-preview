@@ -32,7 +32,9 @@ namespace EveOPreview.Services
 	// Thumbnail preview refresh, sizes, frames, cycle-group toggle, resize, move, zoom, snap and positions
 	sealed partial class ThumbnailManager
 	{
-        private void RefreshThumbnails()
+        // timerTick: called by the refresh timer, whose ticks the hide-previews delay counts. The other callers (a
+        // prewarm handover, a hover ending, the hide-all hotkey, ...) refresh in between and leave the count as it is.
+        private void RefreshThumbnails(bool timerTick = false)
         {
             // The hovered thumbnail was hidden or closed: its mouse-leave may never arrive, and until the hover effect
             // ends no thumbnail is moved or resized
@@ -64,10 +66,14 @@ namespace EveOPreview.Services
 
             bool hideAllThumbnails = (this._configuration.HideThumbnailsOnLostFocus && !(isClientWindow || isMainWindowActive)) || _hideAllPreviews;
 
-            // Wait for some time before hiding all previews
+            // Wait for some time before hiding all previews: HideThumbnailsDelay refresh timer ticks
             if (hideAllThumbnails)
             {
-                this._hideThumbnailsDelay--;
+                if (timerTick)
+                {
+                    this._hideThumbnailsDelay--;
+                }
+
                 if (this._hideThumbnailsDelay > 0)
                 {
                     hideAllThumbnails = false; // Postpone the 'hide all' operation
@@ -79,7 +85,7 @@ namespace EveOPreview.Services
             }
             else
             {
-                this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay; // Reset the counter
+                this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks(); // Reset the counter
             }
 
             this.RequestRefreshForChangedClients();

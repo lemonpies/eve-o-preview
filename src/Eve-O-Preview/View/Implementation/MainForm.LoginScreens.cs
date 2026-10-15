@@ -38,6 +38,10 @@ namespace EveOPreview.View
 			using (toolTip)
 			using (Form dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392)))
 			{
+				// One struck-out font for every forgotten row, freed once the dialog and its labels are
+				Font strikeoutFont = new Font(dialog.Font, FontStyle.Strikeout);
+				dialog.Disposed += (sender, e) => strikeoutFont.Dispose();
+
 				Label note = new Label
 				{
 					Text = this.LoginScreensText("LoginScreensNote", "A login screen started by the EVE launcher goes as the character picked here for its account, in this profile. Each profile is a preset: switch profiles to switch presets. Without a pick it goes by the account's only known character, and stays plain EVE when the account has several."),
@@ -79,7 +83,14 @@ namespace EveOPreview.View
 						row.Forget = !row.Forget;
 						row.ForgetButton.Text = row.Forget ? undoText : forgetText;
 						row.GoesAs.Enabled = !row.Forget;
-						row.NameLabel.Font = new Font(row.NameLabel.Font, row.Forget ? FontStyle.Strikeout : FontStyle.Regular);
+						if (row.Forget)
+						{
+							row.NameLabel.Font = strikeoutFont;
+						}
+						else
+						{
+							row.NameLabel.ResetFont();
+						}
 					};
 
 					list.Controls.Add(row.NameLabel);

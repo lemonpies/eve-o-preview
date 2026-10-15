@@ -183,9 +183,11 @@ namespace EveOPreview.Presenters
 			await this.RefreshAllHotkeys();
 		}
 
-		// KeepPlace on or off for a group, saved at once. The cycle keys read it from the group when pressed, so the hotkeys
-		// don't need registering again.
-		private void SaveCycleGroupKeepPlace(int index, bool keepPlace)
+		// KeepPlace on or off for a group, saved at once. The cycle keys read it from the group when pressed, but the
+		// preparation before the next press works from predictions made with the old KeepPlace: the hotkey refresh, as after
+		// every other cycle group edit, drops them (and a place kept for a group with KeepPlace now off), so they are made
+		// again with the new one. Unchanged keys stay registered.
+		private async void SaveCycleGroupKeepPlace(int index, bool keepPlace)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
 			if ((index < 0) || (index >= groups.Count))
@@ -195,6 +197,7 @@ namespace EveOPreview.Presenters
 
 			groups[index].KeepPlace = keepPlace;
 			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
 		}
 
 		private async void SaveCycleGroupMembership(int index, string clientTitle, bool isMember)

@@ -110,6 +110,7 @@ namespace EveOPreview.View
                 if (!this._clientHotkeyRows.ContainsKey(view.Title))
                 {
                     Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey, view.Label);
+                    this.ApplyCurrentThemeToControl(row);
                     this._clientHotkeyRows[view.Title] = row;
                     this._hotkeyRowsPanel?.Controls.Add(row);
                 }
@@ -270,18 +271,11 @@ namespace EveOPreview.View
         }
 
         // Minimal modal text-input dialog (WinForms has no built-in InputBox).
+        // In the window's theme, as every dialog CreateDialog makes
         private string ShowTextInputDialog(string prompt, string title, string currentValue)
         {
-            using (Form dialog = new Form())
+            using (Form dialog = this.CreateDialog(title, new Size(320, 110)))
             {
-                dialog.Text = title;
-                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
-                dialog.StartPosition = FormStartPosition.CenterParent;
-                dialog.ClientSize = new Size(320, 110);
-                dialog.MinimizeBox = false;
-                dialog.MaximizeBox = false;
-                dialog.ShowInTaskbar = false;
-
                 Label label = new Label { Text = prompt, AutoSize = true };
                 label.SetBounds(9, 14, 300, 16);
 
@@ -302,14 +296,8 @@ namespace EveOPreview.View
                 dialog.AcceptButton = okButton;
                 dialog.CancelButton = cancelButton;
 
-				// Force the dialog to the front and give it real focus once shown
-				dialog.Shown += (s, e) =>
-				{
-					dialog.TopMost = true;
-					dialog.TopMost = false;
-					dialog.Activate();
-					textBox.Focus();
-				};
+				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
+				dialog.Shown += (s, e) => textBox.Focus();
 
 				return dialog.ShowDialog(this) == DialogResult.OK ? textBox.Text.Trim() : null;
             }
