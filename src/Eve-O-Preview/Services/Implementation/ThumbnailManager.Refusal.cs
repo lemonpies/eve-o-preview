@@ -27,7 +27,6 @@ namespace EveOPreview.Services
 		{
 			this._foregroundRefusal = ThumbnailManager.REFUSED;
 
-			DateTime now = this._clock.UtcNow;
 			IntPtr front = this._windowManager.GetForegroundWindowHandle();
 			string how;
 			bool goOn = false;
@@ -83,7 +82,7 @@ namespace EveOPreview.Services
 			if (goOn)
 			{
 				// From now: the waits above (the minimize message) are over
-				now = this._clock.UtcNow;
+				DateTime now = this._clock.UtcNow;
 				this._windowManager.LastForegroundRefused = false;
 				// Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
 				// followed back to until it has been

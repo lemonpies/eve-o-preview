@@ -29,7 +29,6 @@ namespace EveOPreview.UI.Hotkeys
 		private const int WM_XBUTTONUP = 0x020C;
 		private const int WM_MOUSEWHEEL = 0x020A;
 		private const int WM_MOUSEHWHEEL = 0x020E;
-		private const uint WM_TIMER = 0x0113;
 		private const uint WM_CHECK_STOP = 0x8000 + 1; // WM_APP + 1
 		private const uint PM_NOREMOVE = 0;
 		private const int XBUTTON1 = 1;
@@ -390,6 +389,7 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				MouseHotkeyHook._dispatcher.BeginInvoke(new Action(() => handler.OnMouseButtonPressed(time)));
 			}
+			// Dispatcher shutting down or unavailable: drop the press rather than crashing the hook
 			catch (Exception)
 			{
 			}

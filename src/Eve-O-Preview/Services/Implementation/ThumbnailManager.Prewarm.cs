@@ -47,7 +47,7 @@ namespace EveOPreview.Services
         // blocked), and the stack order (KeepStackOrder, UncoverAtKey) can't help a minimized client. So once a switch has
         // settled with the new client in front (PREWARM_AFTER_HIT_MS after a switch that landed on a client up and past its
         // first frame; after a switch that had to restore the new client, PrewarmTiming.FIRST_FRAME_MS for that client's
-        // own first frame, then PREWARM_SETTLE_MS), the client the cycle key will most likely switch to next (the first
+        // own first frame, then PrewarmTiming.SETTLE_MS), the client the cycle key will most likely switch to next (the first
         // cycle-key prediction of PredictNextClients) is restored without activation, directly under the client in front,
         // if it lands on that client's stack. With UnminimizeNextInCycleDepth above 1 the clients that key reaches after 2
         // and 3 presses too (PrewarmChain), one restore at a time (PrewarmStagger). They take the stall in the background;
