@@ -151,20 +151,6 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
-		public bool CanRegister()
-		{
-			// Attempt to register
-			if (this.Register())
-			{
-				bool can = !this._isHeld;
-				// Unregister and say we managed it
-				this.Unregister();
-				return can;
-			}
-
-			return false;
-		}
-
 		// Retries hotkeys that failed Windows registration due to a clash with another application
 		public static void RetryClashed()
 		{
