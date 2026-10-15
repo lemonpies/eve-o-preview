@@ -10,7 +10,6 @@ namespace EveOPreview.View
 	{
 		#region Private fields
 		private readonly PictureBox _thumbnail;
-		private IThumbnailConfiguration _config;
 		private int _refreshesSincePicture;
 		private const int PICTURE_REFRESHES = 3;
 		#endregion
@@ -26,7 +25,6 @@ namespace EveOPreview.View
 				Size = new Size(this.ClientSize.Width, this.ClientSize.Height)
 			};
 			this.Controls.Add(this._thumbnail);
-			this._config = config;
 		}
 
 		protected override void RefreshThumbnail(bool forceRefresh)

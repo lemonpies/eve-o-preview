@@ -43,8 +43,6 @@ namespace EveOPreview.View
 		private bool _showFakeBackground = false;
 		private DateTime _alertTime;
 		private DateTime _aggressionTime;
-		private int _alertType;
-		private int _alertJumps=0;
 		private DashStyle _showBorderDashStyle = DashStyle.Solid;
 		#endregion
 
@@ -141,11 +139,9 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
-		public void SetAlertClient(int jumps, int type, Color alertColor, int alertBorderWidth, int alertSeconds)
+		public void SetAlertClient(Color alertColor, int alertBorderWidth, int alertSeconds)
 		{
 			this._alertTime = DateTime.Now;
-			this._alertJumps = jumps;
-			this._alertType = type;
 			this._showAlert = true;
 
 			this._showAlertColour = alertColor;
@@ -270,14 +266,13 @@ namespace EveOPreview.View
 
 		public void EnableOverlayLabel(bool enable)
 		{
-			//this.OverlayLabel.Visible = enable;
 			if (this._showOverlayText != enable)
 			{
 				this._showOverlayText = enable;
 				this.PaintVersion++;
 			}
 		}
-		public void EnableFakePreview(bool enable, bool resizeForHighlight, int highlightSize, Color bgColor)
+		public void EnableFakePreview(bool enable, Color bgColor)
 		{
 			if (!enable)
 			{
@@ -338,14 +333,6 @@ namespace EveOPreview.View
 
 		}
 
-		private void ShowFakeBackgroundBoring(PaintEventArgs e)
-		{
-			using (Brush bb = new SolidBrush(_fakeBackground))
-			{
-				e.Graphics.FillRectangle(bb, 0, 0, this.ClientSize.Width, this.ClientSize.Height);
-			}
-		}
-
 		private void ShowFakeBackground(PaintEventArgs e)
 		{
 			Rectangle rect = ClientRectangle;
@@ -363,13 +350,6 @@ namespace EveOPreview.View
 		private void ShowBorder(PaintEventArgs e)
 		{
 			int halfSize = (int)Math.Round((double)(_showBorderWidth / 2), 0);
-			/*
-						using (Pen pp = new Pen(_showBorderColour, _showBorderWidth))
-						{
-							pp.DashStyle = _showBorderDashStyle;
-							e.Graphics.DrawRectangle(pp, halfSize, halfSize, this.ClientSize.Width - _showBorderWidth, this.ClientSize.Height - _showBorderWidth);
-						}
-			*/
 
 			// glow
 			for (int i = 4; i >= 1; i--)
@@ -496,7 +476,6 @@ namespace EveOPreview.View
 
 			double alphaPercent = 0.10 + (0.40 * Math.Pow(1.0 - t, 3));
 			int aggressionAlpha = (int)(255 * (alphaPercent));
-			int aggressionAlpha2 = (int)(255 * (alphaPercent)) + 20;
 
 			for (int i = 5; i >= 1; i--)
 			{
