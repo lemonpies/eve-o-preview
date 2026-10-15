@@ -167,7 +167,7 @@ namespace EveOPreview.Services
 		}
 		// After a profile switch or a reset (the only caller): the profile's client layouts, with "Track client locations"
 		// on. A switch can come from a profile hotkey mid-fight, so no client is restored, activated or minimized for it.
-		// This used to bring every client to the front in turn (ShowAllClients) and then activate the one in front again,
+		// This used to bring every client to the front in turn and then activate the one in front again,
 		// even with tracking off, when there is nothing to apply.
 		public void ApplyAllClientLayouts()
 		{

@@ -34,8 +34,6 @@ namespace EveOPreview.Services
 	{
 		public void SetActive(KeyValuePair<IntPtr, IThumbnailView> newClient)
 		{
-			System.Diagnostics.Debug.WriteLine($"SetActive {newClient.Value.Title}");
-
 			IThumbnailView oldClient = this.GetActiveClient();
 			this._prewarmFrontMinimize.Activated();
 			this._prewarmFrontHandover.Activated();
@@ -211,21 +209,9 @@ namespace EveOPreview.Services
 				// prewarmed already is not minimized, so the refresh leaves it alone
 				this._prewarmRefreshRunning = true;
 
-				string foregroundWindowTitle = null;
-
 				// Check if the foreground window handle is one of the known handles for client windows or their thumbnails
 				bool isClientWindow = this.IsClientWindowActive(foregroundWindowHandle);
 				bool isMainWindowActive = this.IsMainWindowActive(foregroundWindowHandle);
-
-				if (foregroundWindowHandle == this._activeClient.Handle)
-				{
-					foregroundWindowTitle = this._activeClient.Title;
-				}
-				else if (this._thumbnailViews.TryGetValue(foregroundWindowHandle, out IThumbnailView foregroundView))
-				{
-					// This code will work only on Alt+Tab switch between clients
-					foregroundWindowTitle = foregroundView.Title;
-				}
 
                 // Not another program's window (a browser): left as it is
                 var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
@@ -251,18 +237,6 @@ namespace EveOPreview.Services
 				}
 			}
 
-		}
-		public void ShowAllClients()
-		{
-			this._prewarmSteal.Activated();
-			foreach (var x in _thumbnailViews.Reverse())
-			{
-#if LINUX
-			this._windowManager.ActivateWindow(x.Value.Id, x.Value.WindowTitle, true);
-#else
-				this._windowManager.ActivateWindow(x.Value.Id, this._configuration.EffectiveWindowsAnimationStyle, true);
-#endif
-			}
 		}
 
         private bool MinimizePendingFor(IntPtr handle)
@@ -291,7 +265,6 @@ namespace EveOPreview.Services
 #endif
 				return;
 			}
-			System.Diagnostics.Debug.WriteLine($"SwitchActiveClient {foregroundClientTitle}");
 
 			// The cycle groups' places first (KeepPlace): the prewarm's decisions below (PrewarmKeepsLeftClient) follow them
 			this.NoteCycleGroupPlaces(this._activeClient);
