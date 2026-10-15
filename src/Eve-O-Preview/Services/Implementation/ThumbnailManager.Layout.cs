@@ -353,7 +353,7 @@ namespace EveOPreview.Services
 
                 var isMaximized = this._windowManager.IsWindowMaximized(view.Id);
 
-                if (!(isMaximized || ThumbnailManager.IsValidWindowPosition(position.Left, position.Top, width, height)))
+                if (!(isMaximized || this.IsValidWindowPosition(position.Left, position.Top, width, height)))
                 {
                     continue;
                 }
@@ -402,7 +402,7 @@ namespace EveOPreview.Services
                 int width = Math.Abs(position.Right - position.Left);
                 int height = Math.Abs(position.Bottom - position.Top);
 
-                if (isMaximized || ThumbnailManager.IsValidWindowPosition(position.Left, position.Top, width, height))
+                if (isMaximized || this.IsValidWindowPosition(position.Left, position.Top, width, height))
                 {
                     this._configuration.SetClientLayout(title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
                 }

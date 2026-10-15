@@ -394,7 +394,7 @@ private async void UpdateThumbnailsList()
         private const int WINDOW_POSITION_THRESHOLD_MINIMIZED = -30_000;
 
         // Quick sanity check that the window is not minimized
-        private static bool IsValidWindowPosition(int left, int top, int width, int height)
+        private bool IsValidWindowPosition(int left, int top, int width, int height)
         {
             return (left > WINDOW_POSITION_THRESHOLD_MINIMIZED) && (left < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
                     && (top > WINDOW_POSITION_THRESHOLD_MINIMIZED) && (top < ThumbnailManager.WINDOW_POSITION_THRESHOLD_HIGH)
