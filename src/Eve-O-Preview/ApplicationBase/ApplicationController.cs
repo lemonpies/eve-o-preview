@@ -24,12 +24,6 @@
 			return this;
 		}
 
-		public IApplicationController RegisterService<TService, TImplementation>()
-			where TImplementation : class, TService
-		{
-			this._container.Register<TService, TImplementation>();
-			return this;
-		}
 
 		public void Run<TPresenter>()
 			where TPresenter : class, IPresenter
@@ -43,17 +37,6 @@
 			presenter.Run();
 		}
 
-		public void Run<TPresenter, TParameter>(TParameter args)
-			where TPresenter : class, IPresenter<TParameter>
-		{
-			if (!this._container.IsRegistered<TPresenter>())
-			{
-				this._container.Register<TPresenter>();
-			}
-
-			TPresenter presenter = this._container.Resolve<TPresenter>();
-			presenter.Run(args);
-		}
 
 		public TService Create<TService>()
 			where TService : class

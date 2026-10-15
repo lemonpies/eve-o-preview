@@ -11,14 +11,8 @@
 
 		IApplicationController RegisterInstance<T>(T instance);
 
-		IApplicationController RegisterService<TService, TImplementation>()
-					where TImplementation : class, TService;
-
 		void Run<TPresenter>()
 					where TPresenter : class, IPresenter;
-
-		void Run<TPresenter, TArgument>(TArgument args)
-					where TPresenter : class, IPresenter<TArgument>;
 
 		TService Create<TService>()
 					where TService : class;
