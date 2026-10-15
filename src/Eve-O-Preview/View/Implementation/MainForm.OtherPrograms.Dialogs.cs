@@ -160,13 +160,12 @@ namespace EveOPreview.View
 			dialog.Load += (sender, e) =>
 			{
 				bool dark = this._darkModeCheckBox?.Checked ?? false;
-				Color back = this.BackColor;
-				Color fore = this.ForeColor;
+				var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
 				dialog.BackColor = back;
 				dialog.ForeColor = fore;
 				foreach (Control child in dialog.Controls)
 				{
-					this.ApplyThemeToControl(child, back, fore, dark ? Color.FromArgb(51, 51, 55) : SystemColors.Window, dark ? Color.Gainsboro : SystemColors.WindowText, dark);
+					this.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
 				}
 			};
 			return dialog;

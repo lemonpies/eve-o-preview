@@ -42,21 +42,26 @@ namespace EveOPreview.View
 
         public Action<string> ThumbnailStateChanged { get; set; }
 
-        private void ActiveClientHighlightColorButton_Click(object sender, EventArgs e)
+        private void EditColorOption(Color current, Action<Color> setter, object sender, EventArgs e)
         {
             using (ColorDialog dialog = new ColorDialog())
             {
-                dialog.Color = this.ActiveClientHighlightColor;
+                dialog.Color = current;
 
                 if (dialog.ShowDialog() != DialogResult.OK)
                 {
                     return;
                 }
 
-                this.ActiveClientHighlightColor = dialog.Color;
+                setter(dialog.Color);
             }
 
             this.OptionChanged_Handler(sender, e);
+        }
+
+        private void ActiveClientHighlightColorButton_Click(object sender, EventArgs e)
+        {
+            this.EditColorOption(this.ActiveClientHighlightColor, color => this.ActiveClientHighlightColor = color, sender, e);
         }
 
         private void ThumbnailsList_ItemCheck_Handler(object sender, ItemCheckEventArgs e)
@@ -73,21 +78,8 @@ namespace EveOPreview.View
 
         private void PreventPreviewColorButton_Click(object sender, EventArgs e)
         {
-            using (ColorDialog dialog = new ColorDialog())
-            {
-                dialog.Color = this.PreventPreviewColor;
-
-                if (dialog.ShowDialog() != DialogResult.OK)
-                {
-                    return;
-                }
-
-                this.PreventPreviewColor = dialog.Color;
-            }
-
-            this.OptionChanged_Handler(sender, e);
-
-		}
+            this.EditColorOption(this.PreventPreviewColor, color => this.PreventPreviewColor = color, sender, e);
+        }
 
 	}
 }

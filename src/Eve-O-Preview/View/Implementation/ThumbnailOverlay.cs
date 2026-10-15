@@ -413,21 +413,7 @@ namespace EveOPreview.View
 					Color.FromArgb(alertAlpha / (i * 3), _showAlertColour),
 					_showAlertWidth + (i * 2)))
 				{
-					// TOP
-					e.Graphics.DrawLine(glowPen, left, top, left + (hLen / 2), top);
-					e.Graphics.DrawLine(glowPen, right - (hLen / 2), top, right, top);
-
-					// BOTTOM
-					e.Graphics.DrawLine(glowPen, left, bottom, left + (hLen / 2), bottom);
-					e.Graphics.DrawLine(glowPen, right - (hLen / 2), bottom, right, bottom);
-
-					// LEFT
-					e.Graphics.DrawLine(glowPen, left, top, left, top + (vLen / 2));
-					e.Graphics.DrawLine(glowPen, left, bottom - (vLen / 2), left, bottom);
-
-					// RIGHT
-					e.Graphics.DrawLine(glowPen, right, top, right, top + (vLen / 2));
-					e.Graphics.DrawLine(glowPen, right, bottom - (vLen / 2), right, bottom);
+					DrawCornerLines(e.Graphics, glowPen, left, top, right, bottom, hLen, vLen);
 				}
 			}
 
@@ -435,21 +421,7 @@ namespace EveOPreview.View
 			using (Pen pp = new Pen(
 				Color.FromArgb(alertAlpha, _showAlertColour), _showAlertWidth))
 			{
-				// TOP
-				e.Graphics.DrawLine(pp, left, top, left + (hLen / 2), top);
-				e.Graphics.DrawLine(pp, right - (hLen / 2), top, right, top);
-
-				// BOTTOM
-				e.Graphics.DrawLine(pp, left, bottom, left + (hLen / 2), bottom);
-				e.Graphics.DrawLine(pp, right - (hLen / 2), bottom, right, bottom);
-
-				// LEFT
-				e.Graphics.DrawLine(pp, left, top, left, top + (vLen / 2));
-				e.Graphics.DrawLine(pp, left, bottom - (vLen / 2), left, bottom);
-
-				// RIGHT
-				e.Graphics.DrawLine(pp, right, top, right, top + (vLen / 2));
-				e.Graphics.DrawLine(pp, right, bottom - (vLen / 2), right, bottom);
+				DrawCornerLines(e.Graphics, pp, left, top, right, bottom, hLen, vLen);
 			}
 
 			if ((DateTime.Now - _alertTime).TotalSeconds > _showAlertSeconds)
@@ -458,6 +430,25 @@ namespace EveOPreview.View
 				// The view paints once more without it
 				this.PaintVersion++;
 			}
+		}
+
+		private static void DrawCornerLines(Graphics g, Pen pen, int left, int top, int right, int bottom, int hLen, int vLen)
+		{
+			// TOP
+			g.DrawLine(pen, left, top, left + (hLen / 2), top);
+			g.DrawLine(pen, right - (hLen / 2), top, right, top);
+
+			// BOTTOM
+			g.DrawLine(pen, left, bottom, left + (hLen / 2), bottom);
+			g.DrawLine(pen, right - (hLen / 2), bottom, right, bottom);
+
+			// LEFT
+			g.DrawLine(pen, left, top, left, top + (vLen / 2));
+			g.DrawLine(pen, left, bottom - (vLen / 2), left, bottom);
+
+			// RIGHT
+			g.DrawLine(pen, right, top, right, top + (vLen / 2));
+			g.DrawLine(pen, right, bottom - (vLen / 2), right, bottom);
 		}
 
 		private void ShowAggression(PaintEventArgs e)
