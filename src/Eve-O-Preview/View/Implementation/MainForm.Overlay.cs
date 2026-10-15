@@ -157,16 +157,18 @@ namespace EveOPreview.View
 
         private void btnLabelFont_Click(object sender, EventArgs e)
         {
-            FontDialog fontSelector = new FontDialog();
-            fontSelector.Font = OverlayLabelFont;
-            fontSelector.ShowColor = false;
-            fontSelector.ShowApply = false;
-            fontSelector.ShowHelp = false;
-            if (fontSelector.ShowDialog() != DialogResult.Cancel)
+            using (FontDialog fontSelector = new FontDialog())
             {
-                OverlayLabelFont = fontSelector.Font;
-                LabelOverlayLabelFont.Font = fontSelector.Font;
-                this.OptionChanged_Handler(sender, e);
+                fontSelector.Font = OverlayLabelFont;
+                fontSelector.ShowColor = false;
+                fontSelector.ShowApply = false;
+                fontSelector.ShowHelp = false;
+                if (fontSelector.ShowDialog() != DialogResult.Cancel)
+                {
+                    OverlayLabelFont = fontSelector.Font;
+                    LabelOverlayLabelFont.Font = fontSelector.Font;
+                    this.OptionChanged_Handler(sender, e);
+                }
             }
         }
 

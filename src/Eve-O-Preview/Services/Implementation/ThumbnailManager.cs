@@ -361,7 +361,7 @@ namespace EveOPreview.Services
             this._prewarmRestoreTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.PREWARM_RESTORE_POLL_MS);
             this._prewarmRestoreTimer.Tick += (sender, e) => this.PrewarmRestoreTimerTick();
 
-            this._hideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
+            this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks();
 
 			HotkeyHandler.EnsureMessageWindow();
 
@@ -384,11 +384,17 @@ namespace EveOPreview.Services
 			return GetClientByPointer(this._activeClient.Handle);
 		}
 
+        // The hide-previews delay in refresh timer ticks, as loaded; a negative one (a hand-edited profile) counts as none
+        private int HideThumbnailsDelayTicks()
+        {
+            return Math.Max(0, this._configuration.HideThumbnailsDelay);
+        }
+
         private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
         {
             this.UpdateThumbnailsList();
             this.UpdateClientTransitions();
-            this.RefreshThumbnails();
+            this.RefreshThumbnails(timerTick: true);
             // The marked clients, whatever UseLazyMinimize says: with it off only the refresh-minimized hotkey marks clients
             // (a switch minimizes the client it leaves at once), and they are minimized again here as with it on
             this.MinimizeRequiredClients();

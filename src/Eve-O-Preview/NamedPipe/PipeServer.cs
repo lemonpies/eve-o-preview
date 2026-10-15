@@ -32,7 +32,7 @@ public sealed class PipeServer : IDisposable
 			PipeDirection.InOut,
 			NamedPipeServerStream.MaxAllowedServerInstances,
 			PipeTransmissionMode.Byte,
-			PipeOptions.Asynchronous);
+			PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 	}
 
 	// Creates the next listening pipe instance; the tests replace it to make one fail
@@ -105,60 +105,77 @@ public sealed class PipeServer : IDisposable
 	{
 		await using (pipe)
 		{
-			using var reader = new StreamReader(pipe);
-			using var writer = new StreamWriter(pipe)
+			try
 			{
-				AutoFlush = true
-			};
-
-			while (!token.IsCancellationRequested &&
-				   pipe.IsConnected)
-			{
-				string line;
-
-				try
-				{
-					line = await ReadLineAsync(reader, token);
-				}
-				catch (InvalidDataException)
-				{
-					LogError($"line longer than {MaxLineLength} characters, connection closed");
-					break;
-				}
-
-				if (line == null)
-					break;
-
-				PipeEnvelope message = null;
-
-				try
-				{
-					if (!string.IsNullOrWhiteSpace(line))
-						message = JsonSerializer.Deserialize<PipeEnvelope>(line);
-				}
-				catch (JsonException)
-				{
-					LogError("a line that is not a message");
-					await TryAnswerBadLineAsync(writer, line);
-					continue;
-				}
-
-				if (message == null)
-				{
-					LogError("an empty line or no message");
-					continue;
-				}
-
-				MessageReceived?.Invoke(this, message);
-
-				var response = new PipeResponseEnvelope(
-					message.RequestId,
-					true,
-					"OK");
-
-				await writer.WriteLineAsync(
-					JsonSerializer.Serialize(response));
+				await ServeClientAsync(pipe, token);
 			}
+			catch (IOException ex)
+			{
+				// The client went away mid-line or before its answer was written (a broken pipe): this connection ends, the
+				// listener goes on
+				LogError($"connection error, connection closed: {ex.Message}");
+			}
+		}
+	}
+
+	// Reads one request line after another and answers each, until the client hangs up or a line is too long
+	private async Task ServeClientAsync(
+		NamedPipeServerStream pipe,
+		CancellationToken token)
+	{
+		using var reader = new StreamReader(pipe);
+		using var writer = new StreamWriter(pipe)
+		{
+			AutoFlush = true
+		};
+
+		while (!token.IsCancellationRequested &&
+			   pipe.IsConnected)
+		{
+			string line;
+
+			try
+			{
+				line = await ReadLineAsync(reader, token);
+			}
+			catch (InvalidDataException)
+			{
+				LogError($"line longer than {MaxLineLength} characters, connection closed");
+				break;
+			}
+
+			if (line == null)
+				break;
+
+			PipeEnvelope message = null;
+
+			try
+			{
+				if (!string.IsNullOrWhiteSpace(line))
+					message = JsonSerializer.Deserialize<PipeEnvelope>(line);
+			}
+			catch (JsonException)
+			{
+				LogError("a line that is not a message");
+				await TryAnswerBadLineAsync(writer, line);
+				continue;
+			}
+
+			if (message == null)
+			{
+				LogError("an empty line or no message");
+				continue;
+			}
+
+			MessageReceived?.Invoke(this, message);
+
+			var response = new PipeResponseEnvelope(
+				message.RequestId,
+				true,
+				"OK");
+
+			await writer.WriteLineAsync(
+				JsonSerializer.Serialize(response));
 		}
 	}
 
