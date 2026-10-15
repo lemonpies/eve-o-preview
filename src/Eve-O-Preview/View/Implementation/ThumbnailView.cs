@@ -120,7 +120,7 @@ namespace EveOPreview.View
 
 			SetDefaultBorderColor();
 			SetPreventPreviews();
-			this._overlay.EnableFakePreview(this._preventPreviews.Value, false, 0, SystemColors.Control);
+			this._overlay.EnableFakePreview(this._preventPreviews.Value, SystemColors.Control);
 			this._thumbnailManager = thumbnailManager;
 		}
 
@@ -142,7 +142,7 @@ namespace EveOPreview.View
 				this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 				SetDefaultBorderColor();
 				SetPreventPreviews();
-				this._overlay.EnableFakePreview(this.IsPreventPreviews(), false, 0, this._preventPreviewColor.Value);
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				this._overlay.SetCycleGroupIndicator(this.IsExcludedFromCycleGroup , _config.CycleGroupIndicatorAnchor);
 			}
 		}
@@ -305,7 +305,7 @@ namespace EveOPreview.View
 				this.DropThumbnail();
 			}
 
-			this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._isHighlightEnabled, this._highlightWidth, this._preventPreviewColor.Value);
+			this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 			// The next refresh shows the overlay (the fill and its label) if needed
 			this._isSizeChanged = true;
 		}
@@ -345,7 +345,7 @@ namespace EveOPreview.View
 
 			if (this._overlay != null)
 			{
-				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._isHighlightEnabled, this._highlightWidth, this._preventPreviewColor.Value);
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				this._isSizeChanged = true;
 			}
 		}
@@ -426,8 +426,7 @@ namespace EveOPreview.View
 			}
 			catch (Win32Exception)
 			{
-				// Something went wrong in WinForms internals
-				// Opacity will be updated in the next cycle
+				// WinForms Form.Opacity calls SetLayeredWindowAttributes which can fail if the handle is invalid or during desktop transition; retried next cycle
 			}
 		}
 

@@ -54,6 +54,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 			catch (Exception ex)
 			{
+				// Custom locale file is unreadable, locked, or malformed JSON; fall back to built-in English
 				localizations.Clear();
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale file not read, English is used: {ex.Message}"));
 			}
@@ -68,9 +69,6 @@ namespace EveOPreview.Configuration.Implementation
 
 		public static void ApplyLocalization(this Form form)
 		{
-			// Reset NotifyIcon text as ApplyLocalization does not handle it
-			//this.NotifyIcon.Text = LocalizationManager.GetString("ApplicationTitleText");
-
 			// Apply localization to the main form itself
 			SetFormLocalization(form);
 			foreach(Control v in form.Controls)
@@ -155,50 +153,22 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				label.Text = GetString($"{path}.{label.Name}", label.Text);
 			}
-			else if (control is ComboBox comboBox)
+			else if (control is ComboBox)
 			{
-				/*
-
-				// Special handling for language combo box
-				if (comboBox.Name == "LanguageCombo")
-				{
-					int selectedIndex = comboBox.SelectedIndex;
-					comboBox.Items.Clear();
-					//comboBox.Items.Add(LocalizationManager.GetString("English (en-US)"));
-					//comboBox.Items.Add(LocalizationManager.GetString("中文 (zh-CN)"));
-					if (selectedIndex >= 0 && selectedIndex < comboBox.Items.Count)
-					{
-						comboBox.SelectedIndex = selectedIndex;
-					}
-				}
-				else
-				{
-					// Handle other combo boxes if needed
-					switch (comboBox.Name)
-					{
-						case "AnimationStyleCombo":
-							// For combo boxes with DataSource, we need to handle localization differently
-							// The items are bound to an enum, so we don't need to modify the items directly
-							// The text will be displayed using the enum's ToString() method
-							// We can customize the display text by handling the Format event if needed
-							break;
-					}
-				}
-			    */
 			}
 			else if (control is Button button)
 			{
 				button.Text = GetString($"{path}.{button.Name}", button.Text);
 			}
-			else if (control is NumericUpDown numericUpDown)
+			else if (control is NumericUpDown)
 			{
 				// No specific localization needed for NumericUpDown controls
 			}
-			else if (control is TrackBar trackBar)
+			else if (control is TrackBar)
 			{
 				// No specific localization needed for TrackBar controls
 			}
-			else if (control is RadioButton radioButton)
+			else if (control is RadioButton)
 			{
 				// No specific localization needed for RadioButton controls in this application
 			}
@@ -229,7 +199,7 @@ namespace EveOPreview.Configuration.Implementation
 		// Separate method to handle ToolStripMenuItems
 		public static void ApplyLocalization(this ToolStripItem item, string path)
 		{
-			if (item is ToolStripMenuItem menuItem)
+			if (item is ToolStripMenuItem)
 			{
 				item.Text = GetString($"{path}.{item.Name}", item.Text);
 			}
@@ -247,7 +217,6 @@ namespace EveOPreview.Configuration.Implementation
 
 			// A code the file has no language for is English, not the language that was set before
 			_currentLanguage = (_localizations != null && _localizations.ContainsKey(languageCode)) ? languageCode : "en-US";
-			//Thread.CurrentThread.CurrentUICulture = new CultureInfo(languageCode);
 		}
 
 		public static string GetString(string key, string current)

@@ -53,7 +53,6 @@ namespace EveOPreview.View
 		public void Refresh(bool forceRefresh)
 		{
 			this.RefreshThumbnail(forceRefresh);
-			//this.HighlightThumbnail(forceRefresh || this._isSizeChanged);
 			this.HighlightThumbnail(this._isSizeChanged);
 			// IsOverlayStale first: it also brings the overlay's settings up to date, forced or not
 			bool overlayStale = this.IsOverlayStale();
@@ -101,7 +100,7 @@ namespace EveOPreview.View
 			{
 				//No highlighting enabled, so no math required
 				this.ResizeThumbnail(baseWidth, baseHeight, 0, 0, 0, 0);
-				this._overlay.EnableFakePreview(this.IsPreventPreviews(),false, 0, this._preventPreviewColor.Value);
+				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				return;
 			}
 
@@ -113,7 +112,7 @@ namespace EveOPreview.View
 			int highlightWidthLeft = (baseWidth - actualWidth) / 2;
 			int highlightWidthRight = baseWidth - actualWidth - highlightWidthLeft;
 
-			this._overlay.EnableFakePreview(this.IsPreventPreviews(), true, this._highlightWidth, this._preventPreviewColor.Value);
+			this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 			this.ResizeThumbnail(this.ClientSize.Width, this.ClientSize.Height, this._highlightWidth, highlightWidthRight, this._highlightWidth, highlightWidthLeft);
 		}
 
@@ -174,7 +173,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._overlay.SetAlertClient(alertClient.AlertJumps, alertClient.AlertType, _config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds);
+			this._overlay.SetAlertClient(_config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds);
 			this._isLocationChanged = true;
 		}
 

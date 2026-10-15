@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View.Implementation
 {
-	public partial class BorderLabel : Label
+	public class BorderLabel : Label
 	{
 		// from https://www.codeproject.com/articles/A-Simple-Label-Control-with-Border-Effect
 		private int borderSize;
