@@ -274,14 +274,6 @@ namespace EveOPreview.Services.Implementation
 					this._saveCount++;
 				}
 
-				lock (this._sync)
-				{
-					if (version < this._writtenVersion)
-					{
-						return;
-					}
-				}
-
 				try
 				{
 					this.BeforeWriteHook?.Invoke();
