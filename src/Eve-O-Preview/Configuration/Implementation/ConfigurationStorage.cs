@@ -31,7 +31,6 @@ namespace EveOPreview.Configuration.Implementation
 
         private static readonly DefaultContractResolver ProfileContractResolver = new DefaultContractResolver();
 
-        private readonly IAppConfig _appConfig;
         private readonly IThumbnailConfiguration _thumbnailConfiguration;
         private readonly ProfileHotkeyMap _profileHotkeys = new ProfileHotkeyMap();
         // The mapping's file couldn't be read: a copy is kept before it's written over
@@ -47,9 +46,8 @@ namespace EveOPreview.Configuration.Implementation
         // The window thread, where a reload is checked and applied (see ApplyReload)
         private readonly Dispatcher _dispatcher;
 
-        public ConfigurationStorage(IAppConfig appConfig, IThumbnailConfiguration thumbnailConfiguration)
+        public ConfigurationStorage(IThumbnailConfiguration thumbnailConfiguration)
         {
-            this._appConfig = appConfig;
             this._thumbnailConfiguration = thumbnailConfiguration;
             this._activeProfileName = DEFAULT_PROFILE_NAME;
 
@@ -539,9 +537,7 @@ namespace EveOPreview.Configuration.Implementation
                 return;
             }
 
-            string legacyName = string.IsNullOrEmpty(this._appConfig.ConfigFileName)
-                ? LEGACY_CONFIG_FILE_NAME
-                : this._appConfig.ConfigFileName;
+            string legacyName = LEGACY_CONFIG_FILE_NAME;
             string legacyAppData = Path.Combine(this.GetConfigDirectory(), legacyName);
             string legacyExe = Path.Combine(AppContext.BaseDirectory, legacyName);
             string defaultPath = this.GetProfilePath(DEFAULT_PROFILE_NAME);

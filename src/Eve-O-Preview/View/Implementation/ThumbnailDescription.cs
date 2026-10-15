@@ -2,7 +2,7 @@
 
 namespace EveOPreview.View
 {
-    sealed class ThumbnailDescription : IThumbnailDescription
+    public sealed class ThumbnailDescription
     {
         public ThumbnailDescription(string title, bool isDisabled, Keys clientHotkey, string label = null)
         {
@@ -13,8 +13,11 @@ namespace EveOPreview.View
         }
 
         public string Title { get; set; }
+        // How the settings window shows it: the title, or "Wanderer (chrome)" for another program's entry
         public string Label { get; }
         public bool IsDisabled { get; set; }
+
+        // Current per-client switch hotkey, surfaced so the Hotkeys tab can show it (issue #13).
         public Keys ClientHotkey { get; set; }
     }
 }

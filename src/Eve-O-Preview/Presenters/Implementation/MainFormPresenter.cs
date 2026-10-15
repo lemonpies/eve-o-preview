@@ -29,7 +29,7 @@ namespace EveOPreview.Presenters
         private readonly IConfigurationStorage _configurationStorage;
         // The Other programs tab's lists of running programs and a program's windows
         private readonly Services.IProcessMonitor _processMonitor;
-        private readonly IDictionary<string, IThumbnailDescription> _descriptionsCache;
+        private readonly IDictionary<string, ThumbnailDescription> _descriptionsCache;
         // The profile hotkeys registered, by profile (see SyncProfileHotkeys)
         private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
         private bool _suppressSizeNotifications;
@@ -51,7 +51,7 @@ namespace EveOPreview.Presenters
             this._configurationStorage = configurationStorage;
             this._processMonitor = processMonitor;
 
-            this._descriptionsCache = new Dictionary<string, IThumbnailDescription>();
+            this._descriptionsCache = new Dictionary<string, ThumbnailDescription>();
 
             this._suppressSizeNotifications = false;
             this._exitApplication = false;
@@ -221,13 +221,13 @@ namespace EveOPreview.Presenters
 
         public void AddThumbnails(IList<string> thumbnailTitles)
         {
-            IList<IThumbnailDescription> descriptions = new List<IThumbnailDescription>(thumbnailTitles.Count);
+            IList<ThumbnailDescription> descriptions = new List<ThumbnailDescription>(thumbnailTitles.Count);
 
             lock (this._descriptionsCache)
             {
                 foreach (string title in thumbnailTitles)
                 {
-                    IThumbnailDescription description = this.CreateThumbnailDescription(title);
+                    ThumbnailDescription description = this.CreateThumbnailDescription(title);
                     this._descriptionsCache[title] = description;
 
                     descriptions.Add(description);
@@ -244,13 +244,13 @@ namespace EveOPreview.Presenters
 
         public void RemoveThumbnails(IList<string> thumbnailTitles)
         {
-            IList<IThumbnailDescription> descriptions = new List<IThumbnailDescription>(thumbnailTitles.Count);
+            IList<ThumbnailDescription> descriptions = new List<ThumbnailDescription>(thumbnailTitles.Count);
 
             lock (this._descriptionsCache)
             {
                 foreach (string title in thumbnailTitles)
                 {
-                    if (!this._descriptionsCache.TryGetValue(title, out IThumbnailDescription description))
+                    if (!this._descriptionsCache.TryGetValue(title, out ThumbnailDescription description))
                     {
                         continue;
                     }
@@ -269,8 +269,8 @@ namespace EveOPreview.Presenters
         // description it shows, saves nothing then.
         private void RefreshThumbnailDescriptions()
         {
-            IList<IThumbnailDescription> shown;
-            IList<IThumbnailDescription> loaded;
+            IList<ThumbnailDescription> shown;
+            IList<ThumbnailDescription> loaded;
 
             lock (this._descriptionsCache)
             {
@@ -283,10 +283,10 @@ namespace EveOPreview.Presenters
                 }
 
                 // All of them, so the list keeps its order
-                loaded = new List<IThumbnailDescription>(shown.Count);
-                foreach (IThumbnailDescription description in shown)
+                loaded = new List<ThumbnailDescription>(shown.Count);
+                foreach (ThumbnailDescription description in shown)
                 {
-                    IThumbnailDescription reloaded = this.CreateThumbnailDescription(description.Title);
+                    ThumbnailDescription reloaded = this.CreateThumbnailDescription(description.Title);
                     this._descriptionsCache[description.Title] = reloaded;
                     loaded.Add(reloaded);
                 }
@@ -296,7 +296,7 @@ namespace EveOPreview.Presenters
             this.View.AddThumbnails(loaded);
         }
 
-        private IThumbnailDescription CreateThumbnailDescription(string title)
+        private ThumbnailDescription CreateThumbnailDescription(string title)
         {
             bool isDisabled = this._configuration.IsThumbnailDisabled(title);
             Keys hotkey = this._configuration.GetClientHotkey(title);
@@ -320,7 +320,7 @@ namespace EveOPreview.Presenters
 
 		private async void UpdateThumbnailState(String title)
         {
-            if (this._descriptionsCache.TryGetValue(title, out IThumbnailDescription description))
+            if (this._descriptionsCache.TryGetValue(title, out ThumbnailDescription description))
             {
                 this._configuration.ToggleThumbnail(title, description.IsDisabled);
             }

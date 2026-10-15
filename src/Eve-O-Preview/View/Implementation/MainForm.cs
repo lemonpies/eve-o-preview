@@ -93,11 +93,11 @@ namespace EveOPreview.View
             this.DocumentationLink.Text = url;
         }
 
-        public void AddThumbnails(IList<IThumbnailDescription> thumbnails)
+        public void AddThumbnails(IList<ThumbnailDescription> thumbnails)
         {
             this.ThumbnailsList.BeginUpdate();
 
-            foreach (IThumbnailDescription view in thumbnails)
+            foreach (ThumbnailDescription view in thumbnails)
             {
                 this.ThumbnailsList.SetItemChecked(this.ThumbnailsList.Items.Add(view), view.IsDisabled);
             }
@@ -105,7 +105,7 @@ namespace EveOPreview.View
             this.ThumbnailsList.EndUpdate();
 
             // Keep the Hotkeys tab (issue #13) in sync with the live client list.
-            foreach (IThumbnailDescription view in thumbnails)
+            foreach (ThumbnailDescription view in thumbnails)
             {
                 if (!this._clientHotkeyRows.ContainsKey(view.Title))
                 {
@@ -117,11 +117,11 @@ namespace EveOPreview.View
             }
         }
 
-        public void RemoveThumbnails(IList<IThumbnailDescription> thumbnails)
+        public void RemoveThumbnails(IList<ThumbnailDescription> thumbnails)
         {
             this.ThumbnailsList.BeginUpdate();
 
-            foreach (IThumbnailDescription view in thumbnails)
+            foreach (ThumbnailDescription view in thumbnails)
             {
                 this.ThumbnailsList.Items.Remove(view);
             }
@@ -129,7 +129,7 @@ namespace EveOPreview.View
             this.ThumbnailsList.EndUpdate();
 
             // Remove the matching Hotkeys-tab rows (issue #13).
-            foreach (IThumbnailDescription view in thumbnails)
+            foreach (ThumbnailDescription view in thumbnails)
             {
                 if (this._clientHotkeyRows.TryGetValue(view.Title, out Panel row))
                 {
