@@ -170,7 +170,7 @@ namespace EveOPreview.Services
                         if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
                         {
                             Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                            clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                            clamped = this.GetClampedThumbnailLocation(savedLocation, size);
                             this._clampedThumbnailLocations[locationKey] = clamped;
                         }
                         view.ThumbnailLocation = clamped;

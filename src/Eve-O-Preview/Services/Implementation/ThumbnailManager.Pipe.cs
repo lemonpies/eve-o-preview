@@ -43,6 +43,7 @@ namespace EveOPreview.Services
                 }
                 catch (Exception ex)
                 {
+                    // Isolates pipe message dispatch so a handler failure or malformed payload does not crash the UI loop
                     CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {e.Type}: {ex.Message}"));
                 }
             });
@@ -94,7 +95,7 @@ namespace EveOPreview.Services
 
 		public void ProcessPipeMessage(string type, JsonElement payload)
 		{
-			string clientName = null;
+			string clientName;
 			switch (type)
 			{
 				case PipeAlertClient.MessageType:

@@ -48,7 +48,7 @@ namespace EveOPreview.Services
 				{
 					Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
 					Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-					Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+					Point clamped = this.GetClampedThumbnailLocation(savedLocation, size);
 					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
 					view.ThumbnailLocation = clamped;
 					view.ThumbnailSize = size;
@@ -94,7 +94,7 @@ namespace EveOPreview.Services
 			this._forcedRefresh.RequestRecovery();
 		}
 
-		private Point GetClampedThumbnailLocation(IThumbnailView view, Point savedLocation, Size size)
+		private Point GetClampedThumbnailLocation(Point savedLocation, Size size)
 		{
 			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(savedLocation, size));
 			return MonitorClamping.ClampPreview(new Rectangle(savedLocation, size), workArea);
@@ -196,8 +196,6 @@ namespace EveOPreview.Services
 		}
 		public void ApplyAllCoreAffinities()
 		{
-			var activeClient = this.GetActiveClient();
-
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
 				this.ApplyCoreAffinity(entry.Value);

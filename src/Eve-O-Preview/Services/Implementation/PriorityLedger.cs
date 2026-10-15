@@ -53,8 +53,6 @@ namespace EveOPreview.Services.Implementation
 				: Path.Combine(AppContext.BaseDirectory, DefaultFileName);
 		}
 
-		public string PathName => this._path;
-
 		public int Count
 		{
 			get

@@ -343,14 +343,14 @@ private async void UpdateThumbnailsList()
                 }
 
                 string oldKey = view.Title;
-                WindowName name = this._identity.ResolveEve(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out IReadOnlyList<long> none, this.StartTicksFor(view.ProcessId));
+                WindowName name = this._identity.ResolveEve(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out _, this.StartTicksFor(view.ProcessId));
                 this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
                 if ((view.Title != oldKey) && (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Id != this._hoveredThumbnail))
                 {
                     // The character's preview is now the other window's, at the character's place: this one goes to the
                     // login screens' place, as any window at the login screen starts
                     this.DisableViewEvents();
-                    view.ThumbnailLocation = this.GetClampedThumbnailLocation(view, this._configuration.LoginThumbnailLocation, view.ThumbnailSize);
+                    view.ThumbnailLocation = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, view.ThumbnailSize);
                     this.EnableViewEvents();
                 }
                 if (view.Id == this._activeClient.Handle)
