@@ -35,16 +35,7 @@ namespace EveOPreview.Services.Interop
 		public static extern bool SetForegroundWindow(IntPtr window);
 
 		[DllImport("user32.dll")]
-		public static extern void SetFocus(IntPtr window);
-
-		[DllImport("user32.dll")]
-		public static extern void EnableWindow(IntPtr window, bool isEnabled);
-
-		[DllImport("user32.dll")]
 		public static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
-
-		[DllImport("User32.dll")]
-		public static extern bool ReleaseCapture();
 
 		[DllImport("User32.dll")]
 		public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
@@ -86,9 +77,6 @@ namespace EveOPreview.Services.Interop
 
 		[DllImport("user32.dll")]
 		public static extern bool IsZoomed(IntPtr hWnd);
-
-		[DllImport("user32.dll")]
-		public static extern IntPtr GetWindowDC(IntPtr hWnd);
 
 		[DllImport("user32.dll")]
 		public static extern IntPtr GetDC(IntPtr hWnd);
