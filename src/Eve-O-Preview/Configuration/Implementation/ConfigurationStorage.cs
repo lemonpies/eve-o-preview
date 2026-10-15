@@ -20,9 +20,9 @@ namespace EveOPreview.Configuration.Implementation
         internal const string PROFILES_FOLDER_NAME = "Profiles";
         internal const string PROFILE_FILE_EXTENSION = ".json";
         private const string DEFAULT_PROFILE_NAME = "Default";
-        private const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
+        internal const string ACTIVE_PROFILE_POINTER_NAME = "EVE-O-Preview.active-profile";
         // The profile hotkeys (ProfileHotkeyMap), next to the pointer. Not a .json name: that would list it as a profile
-        private const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
+        internal const string PROFILE_HOTKEYS_NAME = "EVE-O-Preview.profile-hotkeys";
         // The restart record (ClientRecord), next to it, by the same rule: not a .json name
         private const string CLIENT_RECORD_NAME = "EVE-O-Preview.client-record";
         // The settings for the whole of EVE-O (AppSettings), next to it, by the same rule: not a .json name
@@ -477,10 +477,8 @@ namespace EveOPreview.Configuration.Implementation
 
                     if (Directory.Exists(exeProfilesDir))
                     {
-                        string testFile = Path.Combine(exeProfilesDir, ".eveo-write-test." + Guid.NewGuid().ToString("N"));
-                        File.WriteAllText(testFile, "test");
-                        File.Delete(testFile);
-                        isWritable = true;
+                        // Probe write/delete twice with fresh names before concluding unwritable (cheap, no sleep)
+                        isWritable = TryProbeFolderWritable(exeProfilesDir) || TryProbeFolderWritable(exeProfilesDir);
                     }
                 }
             }
@@ -517,6 +515,18 @@ namespace EveOPreview.Configuration.Implementation
                                 File.Copy(sourceFile, destFile, false);
                             }
                         }
+
+                        // Also copy the active-profile pointer and the profile-hotkeys file if present, never overwriting
+                        string[] companionFiles = { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME };
+                        foreach (string companion in companionFiles)
+                        {
+                            string sourceFile = Path.Combine(exeProfilesDir, companion);
+                            string destFile = Path.Combine(targetDir, companion);
+                            if (File.Exists(sourceFile) && !File.Exists(destFile))
+                            {
+                                File.Copy(sourceFile, destFile, false);
+                            }
+                        }
                     }
                 }
             }
@@ -526,6 +536,21 @@ namespace EveOPreview.Configuration.Implementation
             }
 
             return true;
+        }
+
+        private static bool TryProbeFolderWritable(string folder)
+        {
+            try
+            {
+                string testFile = Path.Combine(folder, ".eveo-write-test." + Guid.NewGuid().ToString("N"));
+                File.WriteAllText(testFile, "test");
+                File.Delete(testFile);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+            {
+                return false;
+            }
         }
 
         private string GetConfigDirectory()
@@ -538,7 +563,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 Directory.CreateDirectory(baseDir);
             }
-            // Directory creation failure: use base path as-is
+            // The start-up decision (DecideUseAppdata) normally avoids this; the catch keeps a folder that can't be created from crashing a load or save, whose callees then fall back or report false
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             { 
             }
@@ -552,6 +577,7 @@ namespace EveOPreview.Configuration.Implementation
             {
                 Directory.CreateDirectory(dir);
             }
+            // The start-up decision (DecideUseAppdata) normally avoids this; the catch keeps a folder that can't be created from crashing a load or save, whose callees then fall back or report false
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
             }
