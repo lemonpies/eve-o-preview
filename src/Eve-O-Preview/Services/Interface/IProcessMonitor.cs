@@ -4,11 +4,11 @@ namespace EveOPreview.Services
 {
 	public interface IProcessMonitor
 	{
-		IProcessInfo GetMainProcess();
-		ICollection<IProcessInfo> GetAllProcesses();
+		ProcessInfo GetMainProcess();
+		ICollection<ProcessInfo> GetAllProcesses();
 		// A removed EVE client window whose process still runs, with no main window at this scan, comes with MainWindowLost
 		// set, and its process id (see VanishGrace); every other removed window is closed
-		void GetUpdatedProcesses(out ICollection<IProcessInfo> addedProcesses, out ICollection<IProcessInfo> updatedProcesses, out ICollection<IProcessInfo> removedProcesses);
+		void GetUpdatedProcesses(out ICollection<ProcessInfo> addedProcesses, out ICollection<ProcessInfo> updatedProcesses, out ICollection<ProcessInfo> removedProcesses);
 
 		// For the Other programs tab: a program's windows (never EVE's), and the running programs that have windows
 		IReadOnlyList<(System.IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName);

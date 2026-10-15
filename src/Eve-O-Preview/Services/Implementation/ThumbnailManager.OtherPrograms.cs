@@ -34,7 +34,7 @@ namespace EveOPreview.Services
 
         // Another program's window, just found: its name, and a preview unless it gets none (only windows with an entry,
         // none matched). Kept either way, so a later title can bind it
-        private void AddOtherProgramWindow(IProcessInfo process, List<string> viewsAdded, List<string> viewsRemoved)
+        private void AddOtherProgramWindow(ProcessInfo process, List<string> viewsAdded, List<string> viewsRemoved)
         {
             if (this._otherWindows.TryGetValue(process.Handle, out OtherWindow known) && this._thumbnailViews.ContainsKey(process.Handle))
             {
@@ -91,7 +91,7 @@ namespace EveOPreview.Services
                 }
 
                 // A preview at a title or settings change: no window layout (see AddClientView)
-                this.AddClientView(new Implementation.ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), other.Name.Key, other, viewsAdded, false);
+                this.AddClientView(new ProcessInfo(handle, other.Title, other.ProcessId, false, other.Program), other.Name.Key, other, viewsAdded, false);
                 return;
             }
 

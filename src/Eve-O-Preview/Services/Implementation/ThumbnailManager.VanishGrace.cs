@@ -7,7 +7,7 @@ using EveOPreview.View;
 namespace EveOPreview.Services
 {
 	// The vanish grace in the thumbnail manager (see VanishGrace). An EVE client window that drops out of a process scan
-	// while its process still runs (ProcessMonitor: the main window read 0, IProcessInfo.MainWindowLost) is not closed at
+	// while its process still runs (ProcessMonitor: the main window read 0, ProcessInfo.MainWindowLost) is not closed at
 	// once. For VanishGrace.GRACE_SECONDS it is "vanished":
 	// - its preview is hidden and taken out of the list of previews (_vanishedViews instead of _thumbnailViews), so every
 	//   part of EVE-O that works on the previews (the cycle keys and their predictions, minimize all, the refresh of minimized
@@ -52,7 +52,7 @@ namespace EveOPreview.Services
 
 		// A removed window: an EVE client whose process still runs with no main window starts its grace (true). Its preview
 		// is hidden and leaves the live previews, its window's hotkey is let go; nothing of its identity is touched
-		private bool TryEnterVanishGrace(IProcessInfo process)
+		private bool TryEnterVanishGrace(ProcessInfo process)
 		{
 			if (!process.IsEveClient || !process.MainWindowLost || (process.Id == 0) || this._otherWindows.ContainsKey(process.Handle)
 				|| !this._thumbnailViews.TryGetValue(process.Handle, out IThumbnailView view) || this.IsOtherProgramWindow(view))
@@ -93,7 +93,7 @@ namespace EveOPreview.Services
 		// An EVE client window was found, and it vanished a moment ago: true when it is the same window and takes its preview
 		// back. false: not a vanished window, or one that is closed now (the grace is over, or the handle belongs to another
 		// process now): the window is a new one, for the caller to add
-		private bool TryResumeVanished(IProcessInfo process, List<string> viewsAdded, List<string> viewsRemoved)
+		private bool TryResumeVanished(ProcessInfo process, List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			long handle = process.Handle.ToInt64();
 			if (!this._vanishGrace.Contains(handle))
@@ -115,7 +115,7 @@ namespace EveOPreview.Services
 		// The window is back: the same handle from the same process, within its grace. The preview returns to the live ones,
 		// its hotkey is registered again, the title is taken as at a title change. The next refresh shows the preview. Its
 		// window layout is not applied again (it is not a window found for the first time)
-		private void ResumeVanished(IProcessInfo process, VanishedWindow window, List<string> viewsAdded, List<string> viewsRemoved)
+		private void ResumeVanished(ProcessInfo process, VanishedWindow window, List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			if (!this._vanishedViews.TryGetValue(process.Handle, out IThumbnailView view))
 			{

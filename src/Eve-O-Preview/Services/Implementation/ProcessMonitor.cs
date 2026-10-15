@@ -24,7 +24,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly IDictionary<IntPtr, int> _processIds = new Dictionary<IntPtr, int>(512);
 		// The cached windows that are EVE clients' (a removed one is told so, for the vanish grace)
 		private readonly HashSet<IntPtr> _eveWindows = new HashSet<IntPtr>();
-		private IProcessInfo _currentProcessInfo;
+		private ProcessInfo _currentProcessInfo;
 		private readonly IThumbnailConfiguration _configuration;
 		private readonly Func<IReadOnlyList<string>, IEnumerable<Process>> _processesByNames;
 		#endregion
@@ -129,7 +129,7 @@ namespace EveOPreview.Services.Implementation
 			return names;
 		}
 
-		private IProcessInfo GetCurrentProcessInfo()
+		private ProcessInfo GetCurrentProcessInfo()
 		{
 			using (var currentProcess = Process.GetCurrentProcess())
 			{
@@ -140,7 +140,7 @@ namespace EveOPreview.Services.Implementation
 		// The EVE client processes that had no main window at the last GetUpdatedProcesses (they are still starting)
 		public IReadOnlyCollection<int> EveProcessesWithoutWindow { get; private set; } = new List<int>();
 
-		public IProcessInfo GetMainProcess()
+		public ProcessInfo GetMainProcess()
 		{
 			if (this._currentProcessInfo.Handle == IntPtr.Zero)
 			{
@@ -156,9 +156,9 @@ namespace EveOPreview.Services.Implementation
 			return this._currentProcessInfo;
 		}
 
-		public ICollection<IProcessInfo> GetAllProcesses()
+		public ICollection<ProcessInfo> GetAllProcesses()
 		{
-			ICollection<IProcessInfo> result = new List<IProcessInfo>(this._processCache.Count);
+			ICollection<ProcessInfo> result = new List<ProcessInfo>(this._processCache.Count);
 
 			// TODO Lock list here just in case
 			foreach (KeyValuePair<IntPtr, string> entry in this._processCache)
@@ -169,11 +169,11 @@ namespace EveOPreview.Services.Implementation
 			return result;
 		}
 
-		public void GetUpdatedProcesses(out ICollection<IProcessInfo> addedProcesses, out ICollection<IProcessInfo> updatedProcesses, out ICollection<IProcessInfo> removedProcesses)
+		public void GetUpdatedProcesses(out ICollection<ProcessInfo> addedProcesses, out ICollection<ProcessInfo> updatedProcesses, out ICollection<ProcessInfo> removedProcesses)
 		{
-			addedProcesses = new List<IProcessInfo>(16);
-			updatedProcesses = new List<IProcessInfo>(16);
-			removedProcesses = new List<IProcessInfo>(16);
+			addedProcesses = new List<ProcessInfo>(16);
+			updatedProcesses = new List<ProcessInfo>(16);
+			removedProcesses = new List<ProcessInfo>(16);
 
 			IList<IntPtr> knownProcesses = new List<IntPtr>(this._processCache.Keys);
 			List<int> withoutWindow = new List<int>();
@@ -268,7 +268,7 @@ namespace EveOPreview.Services.Implementation
 		// but had no main window at this scan (withoutWindow) is told so (MainWindowLost): the consumer gives it a moment to
 		// come back (see VanishGrace). Another program's window, and an EVE window whose process is gone or has another main
 		// window, are closed
-		internal void CollectRemoved(IList<IntPtr> knownProcesses, ISet<int> withoutWindow, ICollection<IProcessInfo> removedProcesses)
+		internal void CollectRemoved(IList<IntPtr> knownProcesses, ISet<int> withoutWindow, ICollection<ProcessInfo> removedProcesses)
 		{
 			foreach (IntPtr index in knownProcesses)
 			{
@@ -292,7 +292,7 @@ namespace EveOPreview.Services.Implementation
 
 		// A window seen this round: new, retitled, or known as it was
 		internal void Report(IntPtr handle, string title, int processId, bool isEve, string processName,
-			ICollection<IProcessInfo> addedProcesses, ICollection<IProcessInfo> updatedProcesses, IList<IntPtr> knownProcesses)
+			ICollection<ProcessInfo> addedProcesses, ICollection<ProcessInfo> updatedProcesses, IList<IntPtr> knownProcesses)
 		{
 			this._processCache.TryGetValue(handle, out string cachedTitle);
 

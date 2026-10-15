@@ -9,7 +9,7 @@ namespace EveOPreview.Mediator.Handlers.Thumbnails
 	sealed class ThumbnailListUpdatedHandler : INotificationHandler<ThumbnailListUpdated>
 	{
 		#region Private fields
-		private readonly IMainFormPresenter _presenter;
+		private readonly MainFormPresenter _presenter;
 		#endregion
 
 		public ThumbnailListUpdatedHandler(MainFormPresenter presenter)
