@@ -1,6 +1,5 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
-using EveOPreview.Mediator.Messages;
 using System;
 using System.Collections.Generic;
 using System.Linq;

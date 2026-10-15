@@ -4,7 +4,6 @@ using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
 using EveOPreview.View;
 using System;
-using System.Drawing;
 
 namespace EveOPreview.Presenters
 {

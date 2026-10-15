@@ -59,7 +59,7 @@ namespace EveOPreview.Presenters
 			if ((this._selectedOtherProgram == null) || !programs.Any(program => string.Equals(program, this._selectedOtherProgram, StringComparison.OrdinalIgnoreCase)))
 			{
 				// The first program that isn't EVE's, if any
-				this._selectedOtherProgram = programs.FirstOrDefault(program => !MainFormPresenter.IsEveProgram(program)) ?? programs.FirstOrDefault();
+				this._selectedOtherProgram = programs.FirstOrDefault(program => !MainFormPresenter.IsEveProgram(program)) ?? (programs.Count > 0 ? programs[0] : null);
 			}
 
 			this.View.SetClientLabels(this.ClientLabels());
