@@ -32,7 +32,6 @@ namespace EveOPreview.Services
 	sealed partial class ThumbnailManager : IThumbnailManager
 	{
 		#region Private constants
-		private const int WINDOW_POSITION_THRESHOLD_LOW = -10_000;
 		private const int WINDOW_POSITION_THRESHOLD_HIGH = 31_000;
 		private const int WINDOW_SIZE_THRESHOLD = 10;
 		private const int DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY = 2;
@@ -206,11 +205,10 @@ namespace EveOPreview.Services
 
         // Unminimize next in cycle (see UpdatePrewarm): with MinimizeInactiveClients, the client the cycle key will most
         // likely switch to next is restored without activation under the client in front, PREWARM_AFTER_HIT_MS after a
-        // switch that landed on a client up and past its first frame, or PrewarmTiming.FIRST_FRAME_MS + PREWARM_SETTLE_MS
+        // switch that landed on a client up and past its first frame, or PrewarmTiming.FIRST_FRAME_MS + PrewarmTiming.SETTLE_MS
         // after a switch that had to restore the new client, so it takes EVE's first-frame-after-restore stall in the
         // background. One client ahead, or up to UnminimizeNextInCycleDepth along the cycle key's chain, one restore at a
         // time; one that stops being wanted ahead is minimized again after PREWARM_GRACE_MS
-        private const int PREWARM_SETTLE_MS = PrewarmTiming.SETTLE_MS;
         private const int PREWARM_AFTER_HIT_MS = PrewarmTiming.AFTER_HIT_MS;
         private const int PREWARM_GRACE_MS = 1500;
         private const int PREWARM_CHECK_MS = 100;
@@ -314,6 +312,7 @@ namespace EveOPreview.Services
             }
             catch (Exception)
             {
+                // SystemEvents may throw in non-interactive sessions or when the desktop message window cannot be created
             }
 
             this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
@@ -327,7 +326,7 @@ namespace EveOPreview.Services
                 }
                 catch (Exception)
                 {
-                    // Not critical
+                    // Windows security policy or user permissions can deny process priority elevation
                 }
             }
 

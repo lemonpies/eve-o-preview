@@ -63,7 +63,7 @@ namespace EveOPreview.Services
                     Point savedLocation = this.IsManageableThumbnail(view)
                                                 ? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
                                                 : this._configuration.LoginThumbnailLocation;
-                    Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, initialSize);
+                    Point clamped = this.GetClampedThumbnailLocation(savedLocation, initialSize);
                     this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
                     view.ThumbnailLocation = clamped;
                 }
@@ -142,7 +142,7 @@ namespace EveOPreview.Services
                         this.DisableViewEvents();
                         Size size = this._configuration.GetThumbnailSize(view.Title, this._activeClient.Title, view.ThumbnailSize);
                         Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-                        Point clamped = this.GetClampedThumbnailLocation(view, savedLocation, size);
+                        Point clamped = this.GetClampedThumbnailLocation(savedLocation, size);
                         this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
                         view.ThumbnailLocation = clamped;
                         view.ThumbnailSize = size;

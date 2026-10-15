@@ -220,19 +220,6 @@ namespace EveOPreview.Services
 			return this._eve.Where(pair => (pair.Value.LaunchKey == key) && (pair.Value.Character == null)).Select(pair => pair.Key).ToList();
 		}
 
-		// The route is off, or the window is gone from it: the launch no longer names the window. Returns whether it did
-		public bool ClearLaunch(long handle)
-		{
-			if (this._eve.TryGetValue(handle, out EveWindow window) && (window.LaunchKey != null))
-			{
-				window.LaunchKey = null;
-				window.LaunchByAccount = false;
-				return true;
-			}
-
-			return false;
-		}
-
 		// The route went off: every launch goes. Returns the windows that had one
 		public IReadOnlyList<long> ClearAllLaunches()
 		{
