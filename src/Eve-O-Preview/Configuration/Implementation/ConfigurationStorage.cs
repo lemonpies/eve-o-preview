@@ -121,9 +121,7 @@ namespace EveOPreview.Configuration.Implementation
                 if (!readSucceeded)
                 {
                     this._activeProfileUnreadableAtStart = true;
-                    string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
-                    ApplyRawData(defaults);
-                    this._thumbnailConfiguration.ApplyRestrictions();
+                    this.ApplyDefaults();
                 }
                 else
                 {
@@ -195,9 +193,7 @@ namespace EveOPreview.Configuration.Implementation
                         {
                             // If move to .bad fails, do not overwrite original file: treat like unreadable at start
                             this._activeProfileUnreadableAtStart = true;
-                            string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
-                            ApplyRawData(defaults);
-                            this._thumbnailConfiguration.ApplyRestrictions();
+                            this.ApplyDefaults();
                         }
                     }
                 }
@@ -327,6 +323,13 @@ namespace EveOPreview.Configuration.Implementation
             // Store current configuration for dirty processing: EVE-O's own serialization of what was loaded rather than
             // the file text, so "dirty" means "changed since loaded" also for a file not written by EVE-O itself.
             _currentConfiguration = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+        }
+
+        private void ApplyDefaults()
+        {
+            string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+            ApplyRawData(defaults);
+            this._thumbnailConfiguration.ApplyRestrictions();
         }
 
         // Writes to a temporary file first, then moves it over the target, so a write cut short (a full disk, EVE-O ending, a

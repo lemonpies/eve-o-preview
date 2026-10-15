@@ -16,13 +16,28 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			Encoding enc = encoding ?? new UTF8Encoding(false);
+			byte[] bytes = enc.GetBytes(text ?? string.Empty);
+			WriteAllBytes(path, bytes);
+		}
+
+		public static void WriteAllBytes(string path, byte[] bytes)
+		{
+			if (path == null)
+			{
+				throw new ArgumentNullException(nameof(path));
+			}
+
+			if (bytes == null)
+			{
+				throw new ArgumentNullException(nameof(bytes));
+			}
+
 			string temporary = path + ".tmp";
 
 			try
 			{
 				using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
 				{
-					byte[] bytes = enc.GetBytes(text ?? string.Empty);
 					stream.Write(bytes, 0, bytes.Length);
 					stream.Flush(true);
 				}

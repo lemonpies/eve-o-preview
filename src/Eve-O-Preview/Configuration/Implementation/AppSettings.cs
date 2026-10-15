@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Implementation;
 using Newtonsoft.Json;
 
@@ -313,16 +314,9 @@ namespace EveOPreview.Configuration
 
 		private bool WriteBytesToFile(string path, byte[] bytes)
 		{
-			string temporary = path + ".tmp";
 			try
 			{
-				using (FileStream stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-				{
-					stream.Write(bytes, 0, bytes.Length);
-					stream.Flush(true);
-				}
-
-				File.Move(temporary, path, true);
+				AtomicFile.WriteAllBytes(path, bytes);
 				this.SavePending = false;
 				Interlocked.Increment(ref this._writeCount);
 				return true;
@@ -332,15 +326,6 @@ namespace EveOPreview.Configuration
 			{
 				this.SavePending = true;
 				this.Log?.Invoke("failed: " + ex.GetType().Name);
-				try
-				{
-					File.Delete(temporary);
-				}
-				// Best-effort cleanup of temporary file after write failure
-				catch (Exception)
-				{
-				}
-
 				return false;
 			}
 		}
