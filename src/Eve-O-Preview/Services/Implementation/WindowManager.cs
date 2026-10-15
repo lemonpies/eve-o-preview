@@ -26,7 +26,6 @@ namespace EveOPreview.Services.Implementation
 		private string _wmctrlLocation;
 		private string _flatpakSpawnLocation;
 #endif
-		private const string EXCEPTION_DUMP_FILE_NAME = "EVE-O-Preview.log";
 		#endregion
 
 
@@ -49,7 +48,7 @@ namespace EveOPreview.Services.Implementation
 			this.IsCompositionEnabled = 
 				((Environment.OSVersion.Version.Major == 6) && (Environment.OSVersion.Version.Minor >= 2)) // Win 8 and Win 8.1
 				|| (Environment.OSVersion.Version.Major >= 10) // Win 10
-				|| DwmNativeMethods.DwmIsCompositionEnabled(); // In case of Win 7 an API call is requiredWin 7
+				|| DwmNativeMethods.DwmIsCompositionEnabled(); // In case of Win 7 an API call is required
 			_animationParam.cbSize = (System.UInt32)Marshal.SizeOf(typeof(ANIMATIONINFO));
 		}
 #if LINUX
@@ -78,7 +77,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			try
 			{
-				System.IO.File.AppendAllText(Path.Combine(AppContext.BaseDirectory, EXCEPTION_DUMP_FILE_NAME), message + Environment.NewLine);
+				System.IO.File.AppendAllText(Path.Combine(AppContext.BaseDirectory, ExceptionHandler.EXCEPTION_DUMP_FILE_NAME), message + Environment.NewLine);
 			}
 			// Diagnostic logging fallback: don't crash if the log directory is read-only or inaccessible
 			catch (Exception ex)
@@ -236,7 +235,6 @@ namespace EveOPreview.Services.Implementation
 		// false: the minimize message wasn't carried out within MINIMIZE_TIMEOUT_MS (see SendMinimize)
 		public bool MinimizeWindow(IntPtr handle, AnimationStyle animation, bool enableAnimation, uint timeoutMs = WindowManager.MINIMIZE_TIMEOUT_MS)
 		{
-			System.Diagnostics.Debug.WriteLine($"MinimizeWindow");
 			if (enableAnimation)
 			{
 				switch (animation)

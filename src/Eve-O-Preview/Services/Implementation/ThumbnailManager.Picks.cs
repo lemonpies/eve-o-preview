@@ -84,8 +84,6 @@ namespace EveOPreview.Services
         {
             IThumbnailView view = this._thumbnailViews[id];
 
-			System.Diagnostics.Debug.WriteLine($"ThumbnailActivated {view.Title}");
-
 			// A client's own hotkey on a mouse button (the switch comes later, see GoOnAfterRefusal)
 			bool byMouse = (via == "hotkey") && HotkeyHandler.PressedByMouse;
 			this.CancelWaitingCycle(view.Title);
@@ -244,8 +242,6 @@ namespace EveOPreview.Services
 
 		private async void ThumbnailDeactivated(IntPtr id, bool switchOut)
 		{
-			System.Diagnostics.Debug.WriteLine($"ThumbnailDeactivated");
-
 			if (switchOut)
 			{
 #if LINUX
