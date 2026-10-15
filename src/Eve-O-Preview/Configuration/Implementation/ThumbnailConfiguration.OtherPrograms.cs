@@ -7,8 +7,7 @@ namespace EveOPreview.Configuration.Implementation
 {
 	// The other programs' settings: how the windows of the programs in ExecutablesToPreview other than EVE's are found and
 	// named (entries, the Preview setting), and moving settings from a window title to an entry's name. A part of its own,
-	// with the types it uses (OtherProgramConfiguration, ClientKeyMove) in files of their own, so the rest of the settings
-	// type builds without them.
+	// with the types it uses (OtherProgramConfiguration, ClientKeyMove) in files of their own.
 	sealed partial class ThumbnailConfiguration
 	{
 		// Written only when a program has been set up in the Other programs tab. A profile without it: every listed program
@@ -124,6 +123,11 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return moved;
+		}
+
+		partial void CleanOtherProgramsRestrictions()
+		{
+			this.OtherPrograms?.RemoveAll(r => r == null);
 		}
 	}
 }

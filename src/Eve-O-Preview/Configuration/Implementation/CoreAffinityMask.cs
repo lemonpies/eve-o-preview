@@ -25,13 +25,7 @@ namespace EveOPreview.Configuration.Implementation
 				}
 			}
 
-			// Core 0 is the lowest bit, so the bits are written last core first
-			string affinityBits = "";
-			for (int i = 0; i < processorCount; i++)
-			{
-				char bit = (i > coreAffinity.Length - 1) ? '0' : coreAffinity[i];
-				affinityBits = bit + affinityBits;
-			}
+			string affinityBits = BuildAffinityBits(coreAffinity, processorCount);
 
 			long mask;
 			try
@@ -82,14 +76,22 @@ namespace EveOPreview.Configuration.Implementation
 		private static long AllCores(int processorCount)
 		{
 			string allOnes = new string('1', processorCount);
+			string affinityBits = BuildAffinityBits(allOnes, processorCount);
+
+			return Convert.ToInt64(affinityBits, 2);
+		}
+
+		private static string BuildAffinityBits(string coreAffinity, int processorCount)
+		{
+			// Core 0 is the lowest bit, so the bits are written last core first
 			string affinityBits = "";
 			for (int i = 0; i < processorCount; i++)
 			{
-				char bit = (i > allOnes.Length - 1) ? '0' : allOnes[i];
+				char bit = (i > coreAffinity.Length - 1) ? '0' : coreAffinity[i];
 				affinityBits = bit + affinityBits;
 			}
 
-			return Convert.ToInt64(affinityBits, 2);
+			return affinityBits;
 		}
 	}
 }

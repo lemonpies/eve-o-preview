@@ -29,31 +29,7 @@ namespace EveOPreview.Configuration.Implementation
                 }
             }
 
-            PropertyInfo otherProgramsProp = typeof(ThumbnailConfiguration).GetProperty("OtherPrograms");
-            if (otherProgramsProp != null && otherProgramsProp.GetValue(this) is System.Collections.IList otherProgramsList)
-            {
-                for (int i = otherProgramsList.Count - 1; i >= 0; i--)
-                {
-                    if (otherProgramsList[i] == null)
-                    {
-                        otherProgramsList.RemoveAt(i);
-                    }
-                    else
-                    {
-                        PropertyInfo entriesProp = otherProgramsList[i].GetType().GetProperty("Entries");
-                        if (entriesProp?.GetValue(otherProgramsList[i]) is System.Collections.IList entries)
-                        {
-                            for (int j = entries.Count - 1; j >= 0; j--)
-                            {
-                                if (entries[j] == null)
-                                {
-                                    entries.RemoveAt(j);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            this.CleanOtherProgramsRestrictions();
 
             foreach (PropertyInfo property in typeof(ThumbnailConfiguration).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
             {
@@ -244,5 +220,7 @@ namespace EveOPreview.Configuration.Implementation
 
             return value;
         }
+
+        partial void CleanOtherProgramsRestrictions();
 	}
 }
