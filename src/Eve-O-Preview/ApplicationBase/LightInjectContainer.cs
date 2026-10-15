@@ -67,11 +67,6 @@ namespace EveOPreview
 			this._container.Register<TService>(f => compiled());
 		}
 
-		public void Register<TService, TArgument>(Expression<Func<TArgument, TService>> factory)
-		{
-			Func<TArgument, TService> compiled = factory.Compile();
-			this._container.Register<TArgument, TService>((f, a) => compiled(a));
-		}
 
 		public void RegisterInstance<TService>(TService instance)
 		{
@@ -83,19 +78,9 @@ namespace EveOPreview
 			return this._container.GetInstance<TService>();
 		}
 
-		public IEnumerable<TService> ResolveAll<TService>()
-		{
-			return this._container.GetAllInstances<TService>();
-		}
-
 		public object Resolve(Type serviceType)
 		{
 			return this._container.GetInstance(serviceType);
-		}
-
-		public IEnumerable<object> ResolveAll(Type serviceType)
-		{
-			return this._container.GetAllInstances(serviceType);
 		}
 	}
 }
