@@ -80,6 +80,7 @@ namespace EveOPreview.Configuration
 		private bool _lockedAtLoad;
 
 		private readonly object _saveLock = new object();
+		// Lives for the process, never disposed
 		private readonly ManualResetEventSlim _idleEvent = new ManualResetEventSlim(true);
 		private byte[] _pendingBytes;
 		private string _pendingPath;

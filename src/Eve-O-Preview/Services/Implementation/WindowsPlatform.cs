@@ -56,8 +56,10 @@ namespace EveOPreview.Services.Implementation
 
 		private static readonly Stopwatch _stopwatch = Stopwatch.StartNew();
 		private readonly Dispatcher _dispatcher;
+		// Lives for the process, never disposed
 		private readonly MouseReleaseGate _mouseReleaseGate;
 		private readonly PriorityBooster _priorityBooster;
+		// Lives for the process, never disposed
 		private PipeServer _pipeServer;
 
 		public WindowsPlatform()

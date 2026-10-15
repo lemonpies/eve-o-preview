@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 
@@ -80,7 +79,7 @@ namespace EveOPreview.Services
 			this._thumbnailViews.Remove(view.Id);
 			this._vanishedViews[view.Id] = view;
 			this.InvalidatePredictionsCache();
-			this.DetachViewEvents(view);
+			ThumbnailManager.DetachViewEvents(view);
 			view.UnregisterHotkey();
 			this.DisableViewEvents();
 			view.Hide();
@@ -219,7 +218,7 @@ namespace EveOPreview.Services
 			view.ThumbnailToggleCycleGroup = this.ThumbnailToggleCycleGroup;
 		}
 
-		private void DetachViewEvents(IThumbnailView view)
+		private static void DetachViewEvents(IThumbnailView view)
 		{
 			view.ThumbnailResized = null;
 			view.ThumbnailResizeEnded = null;

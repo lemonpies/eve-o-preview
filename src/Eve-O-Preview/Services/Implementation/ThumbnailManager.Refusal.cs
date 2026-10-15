@@ -1,6 +1,5 @@
 #if !LINUX
 using System;
-using System.Collections.Generic;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 

@@ -16,6 +16,7 @@ namespace EveOPreview.UI.Hotkeys
 
 		private readonly string _fileName;
 		private readonly string _path;
+		// Lives for the process, never disposed
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
 		private readonly Func<DateTime> _utcNow;
 		private readonly Action<int> _sleep;

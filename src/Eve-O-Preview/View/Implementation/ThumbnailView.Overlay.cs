@@ -1,10 +1,8 @@
 using EveOPreview.Configuration;
 using EveOPreview.NamedPipe.Messages;
-using EveOPreview.Services;
 using EveOPreview.UI.Hotkeys;
 using System;
 using System.Drawing;
-using System.Windows.Forms;
 
 namespace EveOPreview.View
 {

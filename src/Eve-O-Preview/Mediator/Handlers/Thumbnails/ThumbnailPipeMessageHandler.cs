@@ -1,11 +1,8 @@
 ﻿using EveOPreview.Mediator.Messages;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
 using EveOPreview.UI.Hotkeys;
 using MediatR;
 using System;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 

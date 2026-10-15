@@ -2,7 +2,6 @@ using EveOPreview.UI.Hotkeys;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using EveOPreview.Services.Interop;
 

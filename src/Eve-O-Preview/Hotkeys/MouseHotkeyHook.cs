@@ -59,7 +59,7 @@ namespace EveOPreview.UI.Hotkeys
 		private static bool _offUiThreadNoted;
 
 		// Read by the hook thread
-		private static volatile MouseBinding[] _bindings = new MouseBinding[0];
+		private static volatile MouseBinding[] _bindings = Array.Empty<MouseBinding>();
 		private static int _capturing;
 		private static MouseButtonGate _gate;
 		private static IntPtr _hook;

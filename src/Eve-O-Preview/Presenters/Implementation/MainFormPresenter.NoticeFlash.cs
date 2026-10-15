@@ -1,4 +1,3 @@
-using System;
 using EveOPreview.Mediator.Messages;
 
 namespace EveOPreview.Presenters

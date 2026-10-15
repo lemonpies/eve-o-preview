@@ -1,7 +1,4 @@
-﻿using System;
-using System.Runtime.InteropServices;
-
-namespace EveOPreview.UI.Hotkeys
+﻿namespace EveOPreview.UI.Hotkeys
 {
 	static partial class HotkeyHandlerNativeMethods
 	{

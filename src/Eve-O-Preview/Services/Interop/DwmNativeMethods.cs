@@ -1,7 +1,3 @@
-using System;
-using System.Runtime.InteropServices;
-using System.Drawing;
-
 namespace EveOPreview.Services.Interop
 {
 	static partial class DwmNativeMethods

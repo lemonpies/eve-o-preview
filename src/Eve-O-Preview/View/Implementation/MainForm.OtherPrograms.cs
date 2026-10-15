@@ -1,5 +1,4 @@
 using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -265,7 +264,7 @@ namespace EveOPreview.View
 				{
 					if (string.Equals(program, this._otherProgramShown, StringComparison.OrdinalIgnoreCase) && (index < this._entriesGrid.Rows.Count))
 					{
-						this.OtherProgramEntryChanged?.Invoke(program, index, this.EntryFromRow(this._entriesGrid.Rows[index]));
+						this.OtherProgramEntryChanged?.Invoke(program, index, MainForm.EntryFromRow(this._entriesGrid.Rows[index]));
 					}
 				});
 			};
@@ -480,7 +479,7 @@ namespace EveOPreview.View
 				// The grid shows these entries already (the presenter took the edit as it was): only the rows' entries are
 				// taken, so a cell being edited isn't disturbed
 				if (sameProgram && (this._entriesGrid.Rows.Count == entries.Count)
-					&& Enumerable.Range(0, entries.Count).All(i => MainForm.SameEntry(this.EntryFromRow(this._entriesGrid.Rows[i]), entries[i])))
+					&& Enumerable.Range(0, entries.Count).All(i => MainForm.SameEntry(MainForm.EntryFromRow(this._entriesGrid.Rows[i]), entries[i])))
 				{
 					for (int i = 0; i < entries.Count; i++)
 					{
@@ -514,7 +513,7 @@ namespace EveOPreview.View
 		}
 
 		// A row as an entry: its own entry (the presenter's copy) with the cells' values
-		private OtherProgramEntry EntryFromRow(DataGridViewRow row)
+		private static OtherProgramEntry EntryFromRow(DataGridViewRow row)
 		{
 			OtherProgramEntry entry = ((row.Tag as OtherProgramEntry) ?? new OtherProgramEntry()).Clone();
 			entry.Name = (row.Cells["EntryNameColumn"].Value as string ?? "").Trim();

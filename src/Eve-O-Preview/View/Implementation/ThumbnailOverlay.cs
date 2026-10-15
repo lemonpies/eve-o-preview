@@ -5,12 +5,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
-using System.Security.Policy;
-using System.Windows;
 using System.Windows.Forms;
-using System.Windows.Media.Media3D;
-using System.Windows.Shapes;
-using Rectangle = System.Drawing.Rectangle;
 
 namespace EveOPreview.View
 {
@@ -295,7 +290,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void PaintDrawText(PaintEventArgs e, BorderLabel l)
+		private static void PaintDrawText(PaintEventArgs e, BorderLabel l)
 		{
 			var flags = TextFormatFlags.Right;
 			if (l.TextAlign == ContentAlignment.TopLeft || l.TextAlign == ContentAlignment.BottomLeft || l.TextAlign == ContentAlignment.MiddleLeft) flags = TextFormatFlags.Left;
@@ -569,12 +564,12 @@ namespace EveOPreview.View
 			e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
 			if (this._showFakeBackground) ShowFakeBackground(e);
-			if (SystemNameLabel.Text != string.Empty) PaintDrawText(e, SystemNameLabel);
+			if (SystemNameLabel.Text != string.Empty) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel);
 			if (this._showBorder) ShowBorder(e);
 			if (this._showAlert) ShowAlert(e);
 			if (this._showCycleGroupIndicator) ShowCycleGroupIndicator(e);
 			if (this._showAggression) ShowAggression(e);
-			if (this._showOverlayText) PaintDrawText(e, OverlayLabel);
+			if (this._showOverlayText) ThumbnailOverlay.PaintDrawText(e, OverlayLabel);
 		}
 
 		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a

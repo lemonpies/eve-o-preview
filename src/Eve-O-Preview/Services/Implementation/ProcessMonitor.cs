@@ -130,7 +130,7 @@ namespace EveOPreview.Services.Implementation
 			return names;
 		}
 
-		private ProcessInfo GetCurrentProcessInfo()
+		private static ProcessInfo GetCurrentProcessInfo()
 		{
 			using (var currentProcess = Process.GetCurrentProcess())
 			{
@@ -145,7 +145,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (this._currentProcessInfo.Handle == IntPtr.Zero)
 			{
-				var processInfo = this.GetCurrentProcessInfo();
+				var processInfo = ProcessMonitor.GetCurrentProcessInfo();
 
 				// Are we initialized yet?
 				if (processInfo.Title != "")

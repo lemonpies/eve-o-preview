@@ -59,6 +59,7 @@ namespace EveOPreview.Services
 
 		private readonly PriorityLedger _ledger;
 		private readonly object _wantedSync = new object();
+		// Lives for the process, never disposed
 		private readonly AutoResetEvent _signal = new AutoResetEvent(false);
 		private List<(int Pid, string Title, Role Role)> _wanted;
 		private bool _wantedFrontGpu;

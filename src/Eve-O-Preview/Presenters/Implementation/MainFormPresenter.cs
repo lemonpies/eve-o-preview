@@ -1,7 +1,5 @@
 ﻿using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
-using EveOPreview.Presenters.Implementation;
 using EveOPreview.Properties;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -158,7 +156,7 @@ namespace EveOPreview.Presenters
             this.View.RestoreWindowPlacement(this._configuration.MainWindowLocation, this._configuration.MainWindowMinimized);
 
             this.View.SetDocumentationUrl(MainFormPresenter.FORUM_URL);
-            this.View.SetVersionInfo(this.GetApplicationVersion());
+            this.View.SetVersionInfo(MainFormPresenter.GetApplicationVersion());
             if (this._configuration.MinimizeToTray)
             {
                 this.View.Minimize();
@@ -337,6 +335,7 @@ namespace EveOPreview.Presenters
             this._lastConfiguredThumbnailSize = size;
 
             this._sizeSaveCts?.Cancel();
+            this._sizeSaveCts?.Dispose();
             this._sizeSaveCts = new CancellationTokenSource();
             CancellationToken token = this._sizeSaveCts.Token;
             _ = System.Threading.Tasks.Task.Delay(500, token).ContinueWith(t =>
@@ -351,6 +350,7 @@ namespace EveOPreview.Presenters
         public void CommitThumbnailSize(Size size)
         {
             this._sizeSaveCts?.Cancel();
+            this._sizeSaveCts?.Dispose();
             this._sizeSaveCts = null;
             this._suppressSizeNotifications = true;
             this.View.ThumbnailSize = size;
@@ -373,7 +373,7 @@ namespace EveOPreview.Presenters
 #endif
         }
 
-        private string GetApplicationVersion()
+        private static string GetApplicationVersion()
         {
             Version version = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
             string target = "Windows";

@@ -1,5 +1,4 @@
 using System;
-using EveOPreview.Configuration;
 using EveOPreview.View;
 
 namespace EveOPreview.Services

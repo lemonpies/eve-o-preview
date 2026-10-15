@@ -1,6 +1,4 @@
-﻿using EveOPreview.Configuration;
-using EveOPreview.Configuration.Implementation;
-using EveOPreview.View;
+﻿using EveOPreview.Configuration.Implementation;
 using System;
 using System.Linq;
 using System.Windows.Forms;

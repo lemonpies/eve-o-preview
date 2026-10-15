@@ -1,7 +1,6 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
