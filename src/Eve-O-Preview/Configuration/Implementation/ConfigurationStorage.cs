@@ -280,6 +280,7 @@ namespace EveOPreview.Configuration.Implementation
 					}
 					catch
 					{
+						// File I/O or access error while inspecting the disk file after a failed write.
 						_lastWrittenHash = previousHash;
 					}
 

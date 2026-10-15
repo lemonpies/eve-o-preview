@@ -164,6 +164,7 @@ namespace EveOPreview.Configuration.Implementation
             }
             catch (Exception)
             {
+                // Protects against JsonException or mapping errors during ApplyRawData.
                 return; // keep the previous good config
             }
 
