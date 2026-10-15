@@ -1,0 +1,21 @@
+root = true
+
+[src/Eve-O-Preview/**.cs]
+# Analyzer diagnostics set to suggestion severity so they report in analysis without breaking zero-warning builds
+dotnet_diagnostic.IDE0051.severity = suggestion
+dotnet_diagnostic.IDE0052.severity = suggestion
+dotnet_diagnostic.IDE0059.severity = suggestion
+dotnet_diagnostic.IDE0060.severity = suggestion
+dotnet_diagnostic.IDE0005.severity = suggestion
+dotnet_diagnostic.CA1822.severity = suggestion
+
+# Maintainability and complexity code metrics
+dotnet_diagnostic.CA1502.severity = suggestion
+dotnet_diagnostic.CA1505.severity = suggestion
+
+# Threshold for CA1502 cyclomatic complexity: reports methods exceeding complexity 25
+dotnet_code_quality.CA1502.cyclomatic_complexity_threshold = 25
+
+# MediatR message and notification handlers are instantiated dynamically via MediatR assembly scanning
+[src/Eve-O-Preview/Mediator/Handlers/**.cs]
+dotnet_diagnostic.CA1812.severity = none
