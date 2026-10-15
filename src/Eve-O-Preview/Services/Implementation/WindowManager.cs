@@ -22,8 +22,9 @@ namespace EveOPreview.Services.Implementation
 		#region Private fields
 #if LINUX
 		private readonly bool _enableWineCompatabilityMode;
-		private string _bashLocation;
+		private readonly bool _inFlatpak;
 		private string _wmctrlLocation;
+		private string _flatpakSpawnLocation;
 #endif
 		private const string EXCEPTION_DUMP_FILE_NAME = "EVE-O-Preview.log";
 		#endregion
@@ -33,8 +34,16 @@ namespace EveOPreview.Services.Implementation
 		{
 #if LINUX
 			this._enableWineCompatabilityMode = configuration.EnableWineCompatibilityMode;
-			this._bashLocation = FindLinuxBinLocation("bash");
-			this._wmctrlLocation = FindLinuxBinLocation("wmctrl");
+			this._inFlatpak = WmctrlCommand.IsFlatpak(Environment.GetEnvironmentVariable("container"));
+			if (this._inFlatpak)
+			{
+				// In the Flatpak, flatpak-spawn runs wmctrl on the host, found there by its PATH
+				this._flatpakSpawnLocation = FindLinuxBinLocation(WmctrlCommand.FLATPAK_SPAWN, WmctrlCommand.FlatpakSpawnPaths);
+			}
+			else
+			{
+				this._wmctrlLocation = FindLinuxBinLocation(WmctrlCommand.WMCTRL);
+			}
 #endif
 			// Composition is always enabled for Windows 8+
 			this.IsCompositionEnabled = 
@@ -44,10 +53,10 @@ namespace EveOPreview.Services.Implementation
 			_animationParam.cbSize = (System.UInt32)Marshal.SizeOf(typeof(ANIMATIONINFO));
 		}
 #if LINUX
-		private string FindLinuxBinLocation(string command)
+		private string FindLinuxBinLocation(string command, string[] paths = null)
 		{
 			// Check common paths for command
-			string[] paths = { "/run/host/usr/bin", "/bin", "/usr/bin" };
+			paths ??= new[] { "/run/host/usr/bin", "/bin", "/usr/bin" };
 			foreach (var path in paths)
 			{
 			    string locationToCheck = $"{path}/{command}";
@@ -69,7 +78,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			try
 			{
-				System.IO.File.AppendAllText(EXCEPTION_DUMP_FILE_NAME, message + Environment.NewLine);
+				System.IO.File.AppendAllText(Path.Combine(AppContext.BaseDirectory, EXCEPTION_DUMP_FILE_NAME), message + Environment.NewLine);
 			}
 			catch (Exception ex)
 			{
@@ -148,27 +157,11 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-            string cmd = "";
 			try
 			{
-                // If we are in a flatpak, then use flatpak-spawn to run wmctrl outside the sandbox
-                if (Environment.GetEnvironmentVariable("container") == "flatpak")
-                {
-                    cmd = $"-c \"flatpak-spawn --host wmctrl -a \"\"" + windowName + "\"\"\"";
-                } 
-                else 
-                {
-                    cmd = $"-c \"{this._wmctrlLocation}/wmctrl -a \"\"" + windowName + "\"\"\"";
-                }
-
-				// Configure and start the process
-				var processStartInfo = new System.Diagnostics.ProcessStartInfo
-				{
-					FileName = $"{this._bashLocation}/bash",
-					Arguments = cmd,
-					UseShellExecute = false,
-					CreateNoWindow = false
-				};
+				// wmctrl -a <title>, or in a flatpak flatpak-spawn --host wmctrl -a <title> to run wmctrl outside the sandbox.
+				// Started directly, without a shell: the title is one argument and is never run as a command.
+				var processStartInfo = WmctrlCommand.CreateStartInfo(this._inFlatpak, this._wmctrlLocation, this._flatpakSpawnLocation, windowName);
 
 				using (var process = System.Diagnostics.Process.Start(processStartInfo))
 				{
