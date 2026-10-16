@@ -4,7 +4,7 @@ using System.Diagnostics;
 namespace EveOPreview.Services
 {
 	// The command that brings a window to the front under Wine (WindowManager.WineActivateWindow, the Linux build only):
-	// wmctrl -a <title>, and in the Flatpak flatpak-spawn --host wmctrl -a <title>, so that wmctrl runs outside the sandbox.
+	// wmctrl -F -a <title>, and in the Flatpak flatpak-spawn --host wmctrl -F -a <title>, so that wmctrl runs outside the sandbox.
 	// No shell: the program is started directly and the window title is one argument of its own, so $(...), backticks,
 	// quotes or backslashes in a title are never run. .NET builds the Windows command line from ArgumentList, and Wine
 	// turns it back into the Linux process's argv. Pure: no process is started here.
@@ -32,8 +32,8 @@ namespace EveOPreview.Services
 		public static IReadOnlyList<string> Arguments(bool inFlatpak, string windowName)
 		{
 			return inFlatpak
-				? new[] { "--host", WMCTRL, "-a", windowName }
-				: new[] { "-a", windowName };
+				? new[] { "--host", WMCTRL, "-F", "-a", windowName }
+				: new[] { "-F", "-a", windowName };
 		}
 
 		public static ProcessStartInfo CreateStartInfo(bool inFlatpak, string wmctrlLocation, string flatpakSpawnLocation, string windowName)

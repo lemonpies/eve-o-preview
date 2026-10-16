@@ -365,13 +365,36 @@ namespace EveOPreview.Presenters
 			// https://brockallen.com/2016/09/24/process-start-for-urls-on-net-core/
 			// https://github.com/dotnet/runtime/issues/17938
 #if LINUX
-			Process.Start("xdg-open", new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
+			string location = FindLinuxBinLocation("xdg-open");
+			string xdgOpen = location != null ? $"{location}/xdg-open" : "/usr/bin/xdg-open";
+			Process.Start(xdgOpen, new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
 #else
 			ProcessStartInfo processStartInfo = new ProcessStartInfo(new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
 			processStartInfo.UseShellExecute = true;
 			Process.Start(processStartInfo);
 #endif
 		}
+
+#if LINUX
+		private static string FindLinuxBinLocation(string command, string[] paths = null)
+		{
+			// Check common paths for command
+			paths ??= new[] { "/run/host/usr/bin", "/bin", "/usr/bin" };
+			foreach (var path in paths)
+			{
+				string locationToCheck = $"{path}/{command}";
+				if (System.IO.File.Exists(locationToCheck))
+				{
+					string binLocation = System.IO.Path.GetDirectoryName(locationToCheck);
+					string binLocationUnixStyle = binLocation.Replace("\\", "/");
+
+					return binLocationUnixStyle;
+				}
+			}
+
+			return null;
+		}
+#endif
 
 		private static string GetApplicationVersion()
 		{

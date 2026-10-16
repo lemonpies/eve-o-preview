@@ -153,13 +153,16 @@ namespace EveOPreview.Services.Implementation
 
 			try
 			{
-				// wmctrl -a <title>, or in a flatpak flatpak-spawn --host wmctrl -a <title> to run wmctrl outside the sandbox.
+				// wmctrl -F -a <title>, or in a flatpak flatpak-spawn --host wmctrl -F -a <title> to run wmctrl outside the sandbox.
 				// Started directly, without a shell: the title is one argument and is never run as a command.
 				var processStartInfo = WmctrlCommand.CreateStartInfo(this._inFlatpak, this._wmctrlLocation, this._flatpakSpawnLocation, windowName);
 
 				using (var process = System.Diagnostics.Process.Start(processStartInfo))
 				{
-					process.WaitForExit();
+					if (process != null && !process.WaitForExit(1000))
+					{
+						WriteToLog($"[{DateTime.Now}] executing wmctrl - timed out after 1000 ms");
+					}
 				}
 			}
 			// Wine/Flatpak environment: don't crash if wmctrl or flatpak-spawn is missing or cannot be started
