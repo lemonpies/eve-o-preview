@@ -274,7 +274,9 @@ namespace EveOPreview.Services
 				&& (position.Right - position.Left == clientLayout.Width) && (position.Bottom - position.Top == clientLayout.Height);
 		}
 
-		public void UpdateClientLayouts()
+		public void UpdateClientLayouts() => this.UpdateClientLayouts(IntPtr.Zero);
+
+		private void UpdateClientLayouts(IntPtr showTarget)
 		{
 			if (!this._configuration.EnableClientLayoutTracking)
 			{
@@ -305,7 +307,7 @@ namespace EveOPreview.Services
 				// - minimized and not in front: its place for the next restore is set (SetRestoredPlacement), with no
 				//   activation, and it is dropped
 				// - minimized and in front: its restore may still be in flight; it waits
-				// - up, and just picked while up (_layoutShowTarget): the layout is shown on it (ShowPlaced; activating it
+				// - up, and just picked while up (showTarget): the layout is shown on it (ShowPlaced; activating it
 				//   again changes nothing then), at most LAYOUT_SHOW_TRIES times, then given up
 				// - up otherwise: it waits (a client picked while minimized may be busy with its first frame, and a
 				//   placement posted to it could be carried out after the player has moved on)
@@ -314,7 +316,7 @@ namespace EveOPreview.Services
 					ClientLayout pending = this.GetEffectiveClientLayout(view.Title);
 					bool minimized = this._windowManager.IsWindowMinimized(view.Id);
 					bool inFront = view.Id == this._activeClient.Handle;
-					bool showHere = inFront && (view.Id == this._layoutShowTarget);
+					bool showHere = inFront && (view.Id == showTarget);
 					if ((pending != null) && minimized && !inFront && !this.IsKeptByPrewarm(view.Id))
 					{
 						this._windowManager.SetRestoredPlacement(view.Id, pending.X, pending.Y, pending.Width, pending.Height, pending.IsMaximized);

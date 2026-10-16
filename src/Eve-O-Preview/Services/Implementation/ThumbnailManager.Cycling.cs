@@ -27,7 +27,7 @@ namespace EveOPreview.Services
 		private bool _configuredHotkeysRegistered;
 
 		// The title of the client the key went on from (after FollowForegroundAtKey)
-		public string CycleNextClient(bool isForwards, Dictionary<string, int> cycleOrder)
+		public string CycleNextClient(bool isForwards, Dictionary<string, int> cycleOrder, bool byMouse = false)
 		{
 			// Remembered so the clients the cycle keys would switch to next can be prepared (see PredictNextClients)
 			this._cycleKeyLastUse[(cycleOrder, isForwards)] = ++this._keyUses;
@@ -59,7 +59,7 @@ namespace EveOPreview.Services
 				return from;
 			}
 
-			this.SetActive(next.Value.Client);
+			this.SetActive(next.Value.Client, byMouse: byMouse);
 			if (next.Value.FromStart && !this._windowManager.LastForegroundRefused)
 			{
 				this._activeClient = (next.Value.Client.Key, next.Value.Client.Value.Title);
@@ -221,15 +221,7 @@ namespace EveOPreview.Services
 		private string CycleNextClientFor(bool byMouse, bool isForwards, Dictionary<string, int> cycleOrder)
 		{
 			this._foregroundRefusal = "";
-			this._mousePress = byMouse;
-			try
-			{
-				return this.CycleNextClient(isForwards, cycleOrder);
-			}
-			finally
-			{
-				this._mousePress = false;
-			}
+			return this.CycleNextClient(isForwards, cycleOrder, byMouse);
 		}
 
 		// A client picked by its own hotkey or thumbnail wins over a cycle press still waiting for the mouse release

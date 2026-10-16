@@ -22,7 +22,7 @@ namespace EveOPreview.Services
 		// the foreground doesn't take it for the user's switch back, and the steal guard looks after the restore as for any
 		// switch's. If the refusal cannot go on or is refused too, the switch is dropped and the client left is raised again.
 		// The outcome is in _foregroundRefusal for the cycle log and, for a mouse hotkey, in the mouse hotkey log
-		private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch)
+		private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch, bool byMouse = false)
 		{
 			this._foregroundRefusal = ThumbnailManager.REFUSED;
 
@@ -94,7 +94,7 @@ namespace EveOPreview.Services
 				}
 			}
 
-			if (this._mouseSwitch)
+			if (byMouse)
 			{
 				MouseHotkeyHook.Note("foreground refused", title + ": " + how);
 			}

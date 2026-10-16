@@ -53,10 +53,6 @@ namespace EveOPreview.Services
 		// recorded as usual; a window that never leaves it is not recorded, which keeps the layout as it is
 		private readonly Dictionary<string, (int Left, int Top, int Right, int Bottom)> _layoutMoveFrom
 			= new Dictionary<string, (int Left, int Top, int Right, int Bottom)>(StringComparer.Ordinal);
-		// The client a pending layout may be shown on in this UpdateClientLayouts: the one just picked, and only when it
-		// was up at the pick (no restore of it queued, so its thread carries the placement out within a frame, while it is
-		// surely still in front)
-		private IntPtr _layoutShowTarget = IntPtr.Zero;
 		private IntPtr _externalApplication;
 
 		private readonly object _locationChangeNotificationSyncRoot;
@@ -88,18 +84,14 @@ namespace EveOPreview.Services
 		private int _waitPresses;
 		private bool _waitCancelled;
 
-		// The switch being made is for a mouse hotkey's press (HotkeyHandler.PressedByMouse when it began), and how Windows took
-		// its SetForegroundWindow, as the cycle log's foreground_refused column writes it (see SwitchActiveClient): empty when
-		// not refused, REFUSED_* otherwise
-		private bool _mouseSwitch;
+		// How Windows took its SetForegroundWindow, as the cycle log's foreground_refused column writes it (see SwitchActiveClient):
+		// empty when not refused, REFUSED_* otherwise
 		private string _foregroundRefusal = "";
 		private const string REFUSED = "1";
 		private const string REFUSED_RESTORE = "refused_restore";
 		private const string REFUSED_FALLBACK = "refused_fallback";
 		private const string REFUSED_FALLBACK_FAILED = "refused_fallback_failed";
 		private const string REFUSED_FALLBACK_LATE = "refused_fallback_late";
-		// A mouse hotkey's cycle key is being acted on (CycleNextClientFor): SetActive's switch is its switch
-		private bool _mousePress;
 		// A switch that went on after a refusal (GoOnAfterRefusal): the client in front then (it keeps the foreground until the
 		// restore posted for the client switched to is carried out), the client switched to, and when. Until that client is seen
 		// in front, or REFUSED_FOLLOW_MS pass, the foreground on the client left isn't a switch the user made
@@ -107,7 +99,6 @@ namespace EveOPreview.Services
 		private IntPtr _refusedFront;
 		private IntPtr _refusedTarget;
 		private DateTime _refusedAt;
-		private bool _uncoveredMoved;
 #endif
 		private const int REFUSED_FOLLOW_MS = 500;
 		// The clients that didn't carry out a minimize EVE-O waited for (in a refused mouse hotkey's switch, or one noted as a

@@ -134,40 +134,16 @@ namespace EveOPreview.Services
                         return;
                     }
                     IThumbnailView left = this.GetActiveClient();
-                    this._mouseSwitch = byMouse;
-                    try
-                    {
-                        this.SwitchActiveClient(view.Id, view.Title, restorePosted);
-                    }
-                    finally
-                    {
-                        this._mouseSwitch = false;
-                    }
+                    this.SwitchActiveClient(view.Id, view.Title, restorePosted, false, false, byMouse);
                     this.UpdateHighlightAfterSwitch(left, view);
                     if (!this._windowManager.LastForegroundRefused)
                     {
-                        this._layoutShowTarget = upAtPick;
-                        try
-                        {
-                            this.UpdateClientLayouts();
-                        }
-                        finally
-                        {
-                            this._layoutShowTarget = IntPtr.Zero;
-                        }
+                        this.UpdateClientLayouts(upAtPick);
                     }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
 #else
 			IThumbnailView left = this.GetActiveClient();
-			this._mouseSwitch = byMouse;
-			try
-			{
-				this.SwitchActiveClient(view.Id, view.Title);
-			}
-			finally
-			{
-				this._mouseSwitch = false;
-			}
+			this.SwitchActiveClient(view.Id, view.Title, false, false, uncovered.Above.Length > 0, byMouse);
 			this.UpdateHighlightAfterSwitch(left, view);
 
 			// The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
@@ -179,15 +155,7 @@ namespace EveOPreview.Services
 			if (!this._windowManager.LastForegroundRefused)
 			{
 				this.QueueSinksAfterSwitch(uncovered);
-				this._layoutShowTarget = upAtPick;
-				try
-				{
-					this.UpdateClientLayouts();
-				}
-				finally
-				{
-					this._layoutShowTarget = IntPtr.Zero;
-				}
+				this.UpdateClientLayouts(upAtPick);
 			}
 #endif
 		}

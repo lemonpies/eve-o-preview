@@ -22,7 +22,7 @@ namespace EveOPreview.Services
 	// Client activation, minimize/show all, following foreground, client switching and click activations
 	sealed partial class ThumbnailManager
 	{
-		public void SetActive(KeyValuePair<IntPtr, IThumbnailView> newClient)
+		public void SetActive(KeyValuePair<IntPtr, IThumbnailView> newClient, bool byMouse = false)
 		{
 			IThumbnailView oldClient = this.GetActiveClient();
 			this._prewarmFrontMinimize.Activated();
@@ -32,18 +32,13 @@ namespace EveOPreview.Services
 
 #if !LINUX
 			var uncovered = this.UncoverAtKey(newClient.Key);
+			bool uncoveredMoved = uncovered.Above.Length > 0;
+#else
+			bool uncoveredMoved = false;
 #endif
 
 			// Only this switch is the mouse hotkey's, not the follow of the client in front before it (see CycleNextClient)
-			this._mouseSwitch = this._mousePress;
-			try
-			{
-				this.SwitchActiveClient(newClient.Key, newClient.Value.Title);
-			}
-			finally
-			{
-				this._mouseSwitch = false;
-			}
+			this.SwitchActiveClient(newClient.Key, newClient.Value.Title, false, false, uncoveredMoved, byMouse);
 #if !LINUX
 			if (!this._windowManager.LastForegroundRefused)
 			{
@@ -92,13 +87,11 @@ namespace EveOPreview.Services
 			IntPtr leaving = this._activeClient.Handle;
 			if (!this._configuration.CycleKeepStackOrder || (target == leaving))
 			{
-				this._uncoveredMoved = false;
 				return (new IntPtr[0], false);
 			}
 
 			IntPtr[] above = this._windowManager.GetWindowsAbove(target);
 			this._windowManager.RaiseNoActivate(target);
-			this._uncoveredMoved = above.Length > 0;
 			if ((above.Length > 0) && this._otherProgramWindows.Contains(target) && above.All(w => this._thumbnailViews.ContainsKey(w)))
 			{
 				this._lastStackMove = "other";
@@ -235,14 +228,16 @@ namespace EveOPreview.Services
 		// keepLeftUp: the client being left is not minimized (a steal EVE-O follows, see AcceptPrewarmSteal)
 		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted = false, bool keepLeftUp = false)
 		{
+			this.SwitchActiveClient(foregroundClientHandle, foregroundClientTitle, restorePosted, keepLeftUp, false, false);
+		}
+
+		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted, bool keepLeftUp, bool uncoveredMoved, bool byMouse)
+		{
 			// Check if any actions are needed
 			this._foregroundRefusal = "";
 			if ((this._activeClient.Handle == foregroundClientHandle)
 				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
-#if !LINUX
-				this._uncoveredMoved = false;
-#endif
 				return;
 			}
 
@@ -269,24 +264,18 @@ namespace EveOPreview.Services
 #if LINUX
             if (this._windowManager.LastForegroundRefused)
 #else
-			if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch))
+			if (this._windowManager.LastForegroundRefused && !this.GoOnAfterRefusal(foregroundClientHandle, foregroundClientTitle, seenHung, ref restorePosted, ref prewarmSwitch, byMouse))
 #endif
 			{
 #if !LINUX
-				if (this._uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
+				if (uncoveredMoved && (this._activeClient.Handle != IntPtr.Zero) && (this._activeClient.Handle != foregroundClientHandle))
 				{
 					this._windowManager.RaiseNoActivate(this._activeClient.Handle);
 				}
 #endif
-#if !LINUX
-				this._uncoveredMoved = false;
-#endif
 				this.InvalidatePredictionsCache();
 				return;
 			}
-#if !LINUX
-			this._uncoveredMoved = false;
-#endif
 
 			this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
