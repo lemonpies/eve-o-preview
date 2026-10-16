@@ -50,6 +50,8 @@ namespace EveOPreview.View
 		private HotkeyHandler _hotkeyHandler;
 
 		private IThumbnailConfiguration _config;
+		private Size _minimumSize;
+		private Size _maximumSize;
 		private Color _highlightColor;
 		private OutlineStyle _highlightDashStyle;
 
@@ -399,8 +401,37 @@ namespace EveOPreview.View
 
 		public void SetSizeLimitations(Size minimumSize, Size maximumSize)
 		{
-			this.MinimumSize = minimumSize;
-			this.MaximumSize = maximumSize;
+			this._minimumSize = minimumSize;
+			this._maximumSize = maximumSize;
+			this.ApplySizeLimitations();
+		}
+
+		private void ApplySizeLimitations()
+		{
+			int extraWidth = 0;
+			int extraHeight = 0;
+
+			if (this.FormBorderStyle != FormBorderStyle.None)
+			{
+				extraWidth = Math.Max(0, this.Size.Width - this.ClientSize.Width);
+				extraHeight = Math.Max(0, this.Size.Height - this.ClientSize.Height);
+			}
+
+			this.MaximumSize = Size.Empty;
+
+			if (this._minimumSize.Width > 0 && this._minimumSize.Height > 0)
+			{
+				this.MinimumSize = new Size(this._minimumSize.Width + extraWidth, this._minimumSize.Height + extraHeight);
+			}
+			else
+			{
+				this.MinimumSize = Size.Empty;
+			}
+
+			if (this._maximumSize.Width > 0 && this._maximumSize.Height > 0)
+			{
+				this.MaximumSize = new Size(this._maximumSize.Width + extraWidth, this._maximumSize.Height + extraHeight);
+			}
 		}
 
 		public void SetOpacity(double opacity)
@@ -444,6 +475,7 @@ namespace EveOPreview.View
 			this.SuppressResizeEvent();
 
 			this.FormBorderStyle = style;
+			this.ApplySizeLimitations();
 		}
 		// The label again, after the aliases changed (a profile switch, a reload of the profile file)
 		public void SetOverlayLabel()
