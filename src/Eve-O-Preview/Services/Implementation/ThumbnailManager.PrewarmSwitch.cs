@@ -7,10 +7,9 @@ namespace EveOPreview.Services
 {
 	sealed partial class ThumbnailManager
 	{
-		// At a switch, before the client being left is minimized: is it one of the clients wanted ahead of the new one (with
-		// depth 1: the client the cycle key will most likely switch to from the new one), and may it be prewarmed? Then it
-		// is kept restored instead of being minimized and restored again (a group of two clients, or back and forth; with a
-		// larger depth, a group no larger than the depth + 1)
+		// At a switch, before the client being left is minimized: is it the client wanted ahead of the new one (the client
+		// the cycle key will most likely switch to from the new one), and may it be prewarmed? Then it is kept restored
+		// instead of being minimized and restored again (a group of two clients, or back and forth)
 		private bool PrewarmKeepsLeftClient((IntPtr Handle, string Title) newClient)
 		{
 			if (!this.PrewarmEnabled)
@@ -179,12 +178,11 @@ namespace EveOPreview.Services
 
 			if (keepLeft && this._thumbnailViews.TryGetValue(left.Handle, out IThumbnailView view))
 			{
-				// The prewarmed clients no longer wanted ahead go into their grace period now (with depth 1: the one
-				// prewarmed, which the client left replaces)
+				// The prewarmed client no longer wanted ahead goes into its grace period now (which the client left replaces)
 				List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient);
 				this.ReleaseUnwantedPrewarm(wanted, IntPtr.Zero, now);
 				int ahead = wanted.FindIndex(v => v.Id == left.Handle) + 1;
-				this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead, 1) + " front=" + this._activeClient.Title, now);
+				this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead) + " front=" + this._activeClient.Title, now);
 			}
 		}
 	}

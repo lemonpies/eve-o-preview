@@ -5,7 +5,7 @@ using EveOPreview.View;
 
 namespace EveOPreview.Services
 {
-	// Prewarm chain prediction (depth 1: the client the cycle key will most likely switch to next)
+	// Prewarm client prediction: the single client the cycle key will most likely switch to next
 	sealed partial class ThumbnailManager
 	{
 		// The client to keep ahead of the given client: the one the cycle key will most likely switch to next (the priority

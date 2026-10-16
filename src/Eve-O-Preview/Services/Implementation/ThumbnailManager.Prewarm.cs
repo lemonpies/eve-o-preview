@@ -142,8 +142,8 @@ namespace EveOPreview.Services
 					this.ReminimizePrewarm(grace, "grace over", now);
 				}
 			}
-			// More clients up than allowed (a client kept up at a switch, or clients released during a handover):
-			// the oldest in their grace period minimized again now, not during a handover. Never with depth 1
+			// More clients up than allowed (PrewarmCaps): the oldest in their grace period minimized again now, not
+			// during a handover
 			if (!handover)
 			{
 				this.EnforcePrewarmCaps(now);
@@ -225,7 +225,7 @@ namespace EveOPreview.Services
 					+ " first_frame_ms=" + PrewarmTiming.FirstFrameAllowanceMs(this._prewarmFrontWasMinimized)
 					+ " front_stall_ms=" + this._prewarmFrontStallMs
 					+ this.PrewarmAfterHitDetail(now, afterHit)
-					+ this.PrewarmAheadDetail(1, 1)
+					+ this.PrewarmAheadDetail(1)
 					+ " front=" + this._activeClient.Title;
 				if (minimized)
 				{
@@ -246,10 +246,10 @@ namespace EveOPreview.Services
 			}
 			return false;
 		}
-		// For the prewarm lines: which client ahead this is (1: the next one), and the depth
-		private string PrewarmAheadDetail(int ahead, int depth)
+		// For the prewarm lines: which client ahead this is (1: the next one, depth is 1)
+		private string PrewarmAheadDetail(int ahead)
 		{
-			return " ahead=" + ahead + " depth=" + depth;
+			return " ahead=" + ahead + " depth=1";
 		}
 
 		// For the prewarm lines after a hit: the time from the hit's switch to this prewarm, whether the one-shot timer ran
@@ -407,7 +407,7 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Not prewarmed again until the next switch. With depth 1 only the last such client, as before the depth existed
+		// Not prewarmed again until the next switch: only the last such client
 		private void DeclinePrewarm(IntPtr handle)
 		{
 			this._prewarmDeclined.Clear();

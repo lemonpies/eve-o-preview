@@ -9,7 +9,7 @@ namespace EveOPreview.Services
 {
 	sealed partial class ThumbnailManager
 	{
-		// The prewarmed clients not in wanted (the clients wanted ahead now: the chain up to the depth), or that may no
+		// The prewarmed clients not in wanted (the single client wanted ahead now), or that may no
 		// longer be prewarmed, go into their grace period. Not the one that has the foreground (skipForeground;
 		// IntPtr.Zero: none skipped)
 		private void ReleaseUnwantedPrewarm(List<IThumbnailView> wanted, IntPtr skipForeground, DateTime now)
@@ -34,8 +34,8 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// A prewarmed client is not needed any more: minimized again once its grace period is over. With depth 1 only one
-		// client is in its grace period at a time: one there already is minimized now
+		// A prewarmed client is not needed any more: minimized again once its grace period is over. Only one client
+		// is in its grace period at a time: one there already is minimized now
 		private void ReleasePrewarm(PrewarmEpisode episode, string reason, string nextTitle, DateTime now)
 		{
 			const int graceCap = PrewarmCaps.GRACE;
