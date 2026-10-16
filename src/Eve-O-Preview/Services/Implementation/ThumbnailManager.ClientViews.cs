@@ -1,4 +1,4 @@
-using EveOPreview.Configuration.Implementation;
+﻿using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.NamedPipe;
 using EveOPreview.NamedPipe.Messages;
