@@ -13,7 +13,7 @@ using MediatR;
 
 namespace EveOPreview
 {
-	static class Program
+	static partial class Program
 	{
 		private const string MUTEX_NAME = "EVE-O-Preview Single Instance Mutex";
 
@@ -60,46 +60,6 @@ namespace EveOPreview
 			Program.InitializeWinForms();
 
 			controller.Run<MainFormPresenter>();
-		}
-
-		// Posts the message to the top-level windows of the other EVE-O process(es), and to no other program's windows. The
-		// running instance's main window is hidden when minimized to tray, so the windows are listed, not taken from
-		// Process.MainWindowHandle
-		private static void NotifyRunningInstance(uint message)
-		{
-			HashSet<uint> processIds = new HashSet<uint>();
-			using (Process current = Process.GetCurrentProcess())
-			{
-				foreach (Process other in Process.GetProcessesByName(current.ProcessName))
-				{
-					using (other)
-					{
-						if (other.Id != current.Id)
-						{
-							processIds.Add((uint)other.Id);
-						}
-					}
-				}
-			}
-
-			if (processIds.Count == 0)
-			{
-				// No other process of this name: the running instance is a copy with another exe name (the mutex is shared). Only
-				// then the message goes to all windows, as it used to
-				Services.Interop.User32NativeMethods.PostMessage(Services.Interop.User32NativeMethods.HWND_BROADCAST, message, IntPtr.Zero, IntPtr.Zero);
-				return;
-			}
-
-			Services.Interop.User32NativeMethods.EnumWindows((window, parameter) =>
-			{
-				Services.Interop.User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
-				if (processIds.Contains(processId))
-				{
-					Services.Interop.User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
-				}
-
-				return true;
-			}, IntPtr.Zero);
 		}
 
 		private static Mutex GetInstanceToken()
