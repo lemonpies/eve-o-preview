@@ -28,8 +28,8 @@ namespace EveOPreview.Configuration
 		void ResetActiveProfileToDefaults();
 		bool ExportProfile(string destinationPath);
 		string ImportProfile(string sourcePath);
-		string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName);
-		IReadOnlyList<Import.DiscoveredConfigFile> DiscoverImportableFiles();
+		string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName) => null;
+		IReadOnlyList<Import.DiscoveredConfigFile> DiscoverImportableFiles() => Array.Empty<Import.DiscoveredConfigFile>();
 		bool IsDirty();
 		bool HasUnappliedEdit();
 		IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations();
