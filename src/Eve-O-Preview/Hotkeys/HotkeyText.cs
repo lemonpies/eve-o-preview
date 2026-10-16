@@ -7,7 +7,7 @@ namespace EveOPreview.UI.Hotkeys
 	// KeysConverter writes them ("F13", "Ctrl+XButton2"). The wheel has no Keys value, so it gets four virtual-key codes
 	// Windows leaves unassigned (0x3A-0x3D, which RegisterHotKey never sees: see MouseHotkeyHook) and the names
 	// "WheelUp", "WheelDown", "WheelLeft" (tilt left), "WheelRight" (tilt right) after the modifiers: "Ctrl+WheelUp"
-	static class HotkeyText
+	public static class HotkeyText
 	{
 		public const Keys WheelUp = (Keys)0x3A;
 		public const Keys WheelDown = (Keys)0x3B;
@@ -15,6 +15,85 @@ namespace EveOPreview.UI.Hotkeys
 		public const Keys WheelRight = (Keys)0x3D;
 
 		private static readonly KeysConverter Converter = new KeysConverter();
+
+		// Exception-safe + case-tolerant hotkey parsing (issue #15).
+		// Parses exact string first, then tries wheel hotkey ("Ctrl+WheelUp"), then recovers bad casing ("f1" -> "F1").
+		// Never throws, returns Keys.None if unparseable. Does not check RefusalReason.
+		public static Keys Parse(string hotkey)
+		{
+			if (string.IsNullOrWhiteSpace(hotkey))
+			{
+				return Keys.None;
+			}
+
+			if (HotkeyText.TryParseWheel(hotkey, ParseKeysText, out Keys wheelKeys))
+			{
+				return wheelKeys;
+			}
+
+			return ParseKeysText(hotkey);
+		}
+
+		public static Keys ParseKeysText(string hotkey)
+		{
+			if (string.IsNullOrWhiteSpace(hotkey))
+			{
+				return Keys.None;
+			}
+
+			// 1) Honor the exact string first (preserves every existing valid config verbatim).
+			if (TryConvert(hotkey, out Keys keys))
+			{
+				return keys;
+			}
+
+			// 2) Recover bad casing by canonicalizing each token against the Keys enum ("f1" -> "F1").
+			string normalized = NormalizeHotkey(hotkey);
+			if ((normalized != null) && TryConvert(normalized, out keys))
+			{
+				return keys;
+			}
+
+			// 3) Give up gracefully instead of throwing.
+			return Keys.None;
+		}
+
+		private static bool TryConvert(string hotkey, out Keys keys)
+		{
+			try
+			{
+				object raw = Converter.ConvertFromInvariantString(hotkey);
+				keys = raw != null ? (Keys)raw : Keys.None;
+				return raw != null;
+			}
+			// Catch protects against invalid, unparseable, or unrecognized key strings that KeysConverter throws on
+			catch (Exception)
+			{
+				keys = Keys.None;
+				return false;
+			}
+		}
+
+		private static string NormalizeHotkey(string hotkey)
+		{
+			string[] parts = hotkey.Split('+');
+			for (int i = 0; i < parts.Length; i++)
+			{
+				string token = parts[i].Trim();
+				if (token.Length == 0)
+				{
+					return null;
+				}
+
+				// Canonicalize via the enum where possible; leave modifier words (Ctrl/Alt/Shift)
+				// untouched for KeysConverter to interpret.
+				parts[i] = Enum.TryParse(token, ignoreCase: true, out Keys k) && Enum.IsDefined(typeof(Keys), k)
+					? k.ToString()
+					: token;
+			}
+
+			return string.Join("+", parts);
+		}
 
 		// A mouse hotkey (see MouseHotkeyHook): the middle or a side button, or the wheel
 		public static bool IsMouseHotkey(Keys keyCode)

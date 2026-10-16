@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
@@ -16,13 +15,13 @@ namespace EveOPreview.Configuration.Import
 {
 	public static class ProfileImportReader
 	{
-		private static readonly KeysConverter HotkeyConverter = new KeysConverter();
-		private static readonly SizeConverter SizeConv = new SizeConverter();
 		private static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
 		{
-			ObjectCreationHandling = ObjectCreationHandling.Replace,
-			ContractResolver = ImportContractResolver.Instance
+			ObjectCreationHandling = ObjectCreationHandling.Replace
 		};
+
+		private static readonly JsonObjectContract Contract =
+			(JsonObjectContract)new DefaultContractResolver().ResolveContract(typeof(ThumbnailConfiguration));
 
 		public static ProfileImportReport Read(string sourcePath)
 		{
@@ -97,7 +96,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
 
-			// Step 1: Pre-process root for retired/unknown keys, renames, placeholders, and hotkeys
+			// Step 1: Pre-process root for retired/unknown keys, legacy renames, placeholders, and hotkeys
 			PreProcessRoot(root, kept, changed, dropped);
 
 			// Step 2: Per-key scratch populate to drop unparseable values
@@ -109,6 +108,7 @@ namespace EveOPreview.Configuration.Import
 				{
 					JsonConvert.PopulateObject(singleProp.ToString(Formatting.None), scratch, SerializerSettings);
 				}
+				// Serializer or TypeConverter failure (e.g. invalid color string, malformed enum or number) drops key as unparseable
 				catch (Exception ex) when (ex is JsonException || ex is NotSupportedException || ex is ArgumentException)
 				{
 					ProfileImportSections.TryGetSection(prop.Name, out ProfileImportSection sec);
@@ -188,8 +188,8 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
-			// 2. Renames / Legacy conversions
-			// CompatibilityMode
+			// 2. Published EVE-O legacy aliases / renames (section 3 & 4.1): CompatibilityMode (Phrynohyas 5.0.0, Proopai 6.0.1.3-8.0.1.x, EveOPlus):
+			// renamed to WineCompatibilityMode on Wine/Linux, ignored on Windows
 			if (root.Property("CompatibilityMode") != null)
 			{
 				JToken compatTok = root["CompatibilityMode"];
@@ -205,7 +205,7 @@ namespace EveOPreview.Configuration.Import
 #endif
 			}
 
-			// PerClientThumbnailSizes -> PerClientThumbnailSize
+			// PerClientThumbnailSizes (EveOPlus 6.1-10.x, plural): renamed to PerClientThumbnailSize
 			if (root.Property("PerClientThumbnailSizes") != null)
 			{
 				JToken sizesTok = root["PerClientThumbnailSizes"];
@@ -217,7 +217,7 @@ namespace EveOPreview.Configuration.Import
 				changed.Add(new ProfileImportEntry(ProfileImportSection.PerClient, "PerClientThumbnailSizes", ImportEntryKind.Changed, "PerClientThumbnailSizes", "PerClientThumbnailSize", "renamed", "renamed to PerClientThumbnailSize"));
 			}
 
-			// OverlayLabelSize -> OverlayLabelFont size
+			// OverlayLabelSize (Proopai 8.0.2.0-8.0.2.28, integer font size): converted to OverlayLabelFont
 			if (root.Property("OverlayLabelSize") != null)
 			{
 				JToken sizeTok = root["OverlayLabelSize"];
@@ -374,14 +374,7 @@ namespace EveOPreview.Configuration.Import
 		private static bool ValidateHotkey(string raw, out string refusal, out Keys parsedKeys)
 		{
 			refusal = null;
-			parsedKeys = Keys.None;
-
-			if (string.IsNullOrWhiteSpace(raw)) return false;
-
-			if (!HotkeyText.TryParseWheel(raw, ParseHotkeyKeys, out parsedKeys))
-			{
-				parsedKeys = ParseHotkeyKeys(raw);
-			}
+			parsedKeys = HotkeyText.Parse(raw);
 
 			if (parsedKeys == Keys.None)
 			{
@@ -392,82 +385,22 @@ namespace EveOPreview.Configuration.Import
 			return refusal == null;
 		}
 
-		private static Keys ParseHotkeyKeys(string hotkey)
-		{
-			if (string.IsNullOrWhiteSpace(hotkey)) return Keys.None;
-
-			try
-			{
-				object val = HotkeyConverter.ConvertFromInvariantString(hotkey);
-				if (val is Keys k) return k;
-			}
-			catch (Exception)
-			{
-			}
-
-			string normalized = NormalizeHotkey(hotkey);
-			if (normalized != null && !string.Equals(normalized, hotkey, StringComparison.Ordinal))
-			{
-				try
-				{
-					object val = HotkeyConverter.ConvertFromInvariantString(normalized);
-					if (val is Keys k) return k;
-				}
-				catch (Exception)
-				{
-				}
-			}
-
-			return Keys.None;
-		}
-
-		private static string NormalizeHotkey(string hotkey)
-		{
-			string[] parts = hotkey.Split('+');
-			for (int i = 0; i < parts.Length; i++)
-			{
-				string token = parts[i].Trim();
-				if (token.Length == 0)
-				{
-					return null;
-				}
-
-				parts[i] = Enum.TryParse(token, ignoreCase: true, out Keys k) && Enum.IsDefined(typeof(Keys), k)
-					? k.ToString()
-					: token;
-			}
-
-			return string.Join("+", parts);
-		}
-
 		private static bool TryParseSize(JToken token, out Size size)
 		{
 			size = Size.Empty;
 			if (token == null) return false;
 
-			if (token is JObject obj)
-			{
-				int w = obj["Width"]?.Value<int>() ?? 0;
-				int h = obj["Height"]?.Value<int>() ?? 0;
-				size = new Size(w, h);
-				return true;
-			}
-
-			string s = token.ToString();
 			try
 			{
-				object converted = SizeConv.ConvertFromInvariantString(s);
-				if (converted is Size sz)
-				{
-					size = sz;
-					return true;
-				}
+				size = token.ToObject<Size>();
+				return true;
 			}
-			catch (Exception)
+			// SizeConverter or JSON deserialization failure on invalid size format (e.g. non-numeric dimensions)
+			catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is NotSupportedException)
 			{
+				size = Size.Empty;
+				return false;
 			}
-
-			return false;
 		}
 
 		internal static void ClampPerClientSizes(
@@ -552,15 +485,15 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				PropertyInfo pi = GetThumbnailProperty(key);
-				if (pi == null)
+				JsonProperty jsonProp = Contract.Properties.GetClosestMatchProperty(key);
+				if (jsonProp == null || jsonProp.ValueProvider == null)
 				{
 					kept.Add(new ProfileImportEntry(section, key, ImportEntryKind.Kept, null, prop.Value.ToString(Formatting.None), null, null));
 					continue;
 				}
 
-				object rawVal = pi.GetValue(rawConfig);
-				object restrictedVal = pi.GetValue(restrictedConfig);
+				object rawVal = jsonProp.ValueProvider.GetValue(rawConfig);
+				object restrictedVal = jsonProp.ValueProvider.GetValue(restrictedConfig);
 
 				if (key == "ConfigVersion")
 				{
@@ -605,31 +538,6 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
-		private static PropertyInfo GetThumbnailProperty(string key)
-		{
-			PropertyInfo pi = typeof(ThumbnailConfiguration).GetProperty(key, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-			if (pi != null) return pi;
-
-			switch (key)
-			{
-				case "ThumbnailOpacity":
-				case "ThumbnailsOpacity":
-					return typeof(ThumbnailConfiguration).GetProperty("ThumbnailOpacity");
-				case "ThumbnailZoomEnabled":
-				case "EnableThumbnailZoom":
-					return typeof(ThumbnailConfiguration).GetProperty("ThumbnailZoomEnabled");
-				case "CoreAffinity":
-				case "CoreAfffinity":
-					return typeof(ThumbnailConfiguration).GetProperty("CoreAffinity");
-				case "WineCompatibilityMode":
-				case "EnableWineCompatibilityMode":
-				case "CompatibilityMode":
-					return typeof(ThumbnailConfiguration).GetProperty("EnableWineCompatibilityMode");
-				default:
-					return null;
-			}
-		}
-
 		private static bool IsHotkeyListKey(string key)
 		{
 			return key.EndsWith("Hotkeys", StringComparison.OrdinalIgnoreCase);
@@ -647,61 +555,6 @@ namespace EveOPreview.Configuration.Import
 			if (val is IEnumerable<string> list && !(val is string)) return string.Join(", ", list);
 			if (val is IFormattable formattable) return formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture);
 			return val.ToString();
-		}
-
-		private sealed class ImportContractResolver : DefaultContractResolver
-		{
-			public static readonly ImportContractResolver Instance = new ImportContractResolver();
-
-			protected override IList<JsonProperty> CreateProperties(Type type, MemberSerialization memberSerialization)
-			{
-				IList<JsonProperty> properties = base.CreateProperties(type, memberSerialization);
-				if (type == typeof(ThumbnailConfiguration))
-				{
-					List<JsonProperty> extra = new List<JsonProperty>();
-					foreach (JsonProperty prop in properties)
-					{
-						if (string.Equals(prop.PropertyName, "ThumbnailsOpacity", StringComparison.OrdinalIgnoreCase))
-						{
-							extra.Add(CreateAlias(prop, "ThumbnailOpacity"));
-						}
-						else if (string.Equals(prop.PropertyName, "EnableThumbnailZoom", StringComparison.OrdinalIgnoreCase))
-						{
-							extra.Add(CreateAlias(prop, "ThumbnailZoomEnabled"));
-						}
-						else if (string.Equals(prop.PropertyName, "CoreAfffinity", StringComparison.OrdinalIgnoreCase))
-						{
-							extra.Add(CreateAlias(prop, "CoreAffinity"));
-						}
-						else if (string.Equals(prop.PropertyName, "WineCompatibilityMode", StringComparison.OrdinalIgnoreCase))
-						{
-							extra.Add(CreateAlias(prop, "EnableWineCompatibilityMode"));
-						}
-					}
-
-					foreach (JsonProperty alias in extra)
-					{
-						properties.Add(alias);
-					}
-				}
-
-				return properties;
-			}
-
-			private static JsonProperty CreateAlias(JsonProperty original, string aliasName)
-			{
-				return new JsonProperty
-				{
-					PropertyName = aliasName,
-					PropertyType = original.PropertyType,
-					ValueProvider = original.ValueProvider,
-					Readable = original.Readable,
-					Writable = original.Writable,
-					Converter = original.Converter,
-					NullValueHandling = original.NullValueHandling,
-					DefaultValueHandling = original.DefaultValueHandling
-				};
-			}
 		}
 	}
 }
