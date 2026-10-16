@@ -198,7 +198,7 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 
 Some of the application options are not exposed in the GUI. They can be adjusted directly in the configuration file.
 
-**Note on editing configuration files:** Profiles can be edited directly while EVE-O Preview is running. EVE-O automatically watches profile files and hot-reloads valid changes (unless an edit is currently open in a settings GUI field, which defers reload until finished). If an invalid edit is saved (such as malformed JSON syntax or an unreadable file), the edit is rejected: EVE-O keeps the previous valid configuration active, displays a notice explaining that the profile could not be read, logs the error to `EVE-O-Preview-cycle.csv`, and suspends saving so the file is not overwritten until the syntax is corrected.
+**Note on editing configuration files:** Profiles can be edited directly while EVE-O Preview is running. EVE-O automatically watches profile files and hot-reloads valid changes (updating controls is deferred while the settings window is hidden until it is shown again). If an invalid edit is saved (such as malformed JSON syntax or an unreadable file), the edit is rejected: EVE-O keeps the previous valid configuration active, displays a notice explaining that the profile could not be read, logs the error to `EVE-O-Preview-cycle.csv`, and suspends saving so the file is not overwritten until the syntax is corrected.
 
 | Option | Description |
 | --- | --- |

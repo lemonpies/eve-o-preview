@@ -366,8 +366,7 @@ namespace EveOPreview.Configuration.Implementation
 				.Where(property => !property.Ignored && property.Readable && property.Writable)
 				.ToList();
 
-			// Plain values first, then collections and other objects: the setters of EnableClientLayoutTracking and
-			// EnablePerClientThumbnailLayouts clear the current layouts, which must be the old ones, not the new ones.
+			// Plain values first, then collections and other objects.
 			foreach (JsonProperty property in members.OrderBy(property => property.PropertyType.IsValueType ? 0 : 1))
 			{
 				property.ValueProvider.SetValue(target, property.ValueProvider.GetValue(source));

@@ -752,7 +752,7 @@ namespace EveOPreview.View
 			ThumbnailsHeightNumericEdit.Increment = new decimal(new int[] { 10, 0, 0, 0 });
 			ThumbnailsHeightNumericEdit.Location = new Point(138, 64);
 			ThumbnailsHeightNumericEdit.Margin = new Padding(4);
-			ThumbnailsHeightNumericEdit.Maximum = new decimal(new int[] { 99999999, 0, 0, 0 });
+			ThumbnailsHeightNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
 			ThumbnailsHeightNumericEdit.Name = "ThumbnailsHeightNumericEdit";
 			ThumbnailsHeightNumericEdit.Size = new Size(56, 23);
 			ThumbnailsHeightNumericEdit.TabIndex = 22;
