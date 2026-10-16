@@ -295,7 +295,7 @@ A cycle group is a set of clients that one pair of keys cycles through: the forw
 * **Add**, **Remove** and **Rename** manage the list of groups. Select a group to edit it.
 * **Forward** and **Back**: click the box and press the keys, for example **F14**. Backspace or Delete clears it.
 * **Members**: the clients the group cycles through, in order. Double-click a client to tick or untick it (a member that isn't running is listed too), and use the ↑ and ↓ buttons to move the selected client in the order.
-* **Keep place: resume after this group's last client**: see _Keep place_ below.
+* **Keep place: resume after the group's client last in front**: see _Keep place_ below.
 
 A new profile has the sample groups **Group 1** to **Group 5**. **Group 1** cycles with **F14** (forward) and **F13** (back), **Group 2** with **F16** and **F15**, and each of these keys also with Control held (**Control+F14**, ...). The other groups have no keys. The members are sample names ("EVE - Example DPS Toon 1", ...): tick your own characters and untick the samples, or remove the groups you don't need.
 
@@ -339,7 +339,7 @@ A profile made before the named groups has the entries **CycleGroup1ForwardHotke
 
 #### Keep place (per cycle group)
 
-Normally a cycle group's key goes to the member after the client in front, and when the client in front is not one of the group's members (you were playing with another group) it starts again at the group's first member. With **Keep place: resume after this group's last client** ticked for a group (Hotkeys tab, under the group's member list; off by default), the group remembers which of its members was last in front, however it got there (its cycle key, the client's own hotkey, a thumbnail click, Alt+Tab), and coming back from another group its forward key goes on to the member after that one, its backward key to the member before it, skipping members that aren't running. If that client has gone (closed, logged off, renamed), it starts at the first member as before. While a member is in front nothing changes. The place is kept only while EVE-O runs; the setting is saved per group in the profile (`"KeepPlace": true` in the group's entry under `CycleGroups`).
+Normally a cycle group's key goes to the member after the client in front, and when the client in front is not one of the group's members (you were playing with another group) it starts again at the group's first member. With **Keep place: resume after the group's client last in front** ticked for a group (Hotkeys tab, under the group's member list; off by default), the group remembers which of its members was last in front, however it got there (its cycle key, the client's own hotkey, a thumbnail click, Alt+Tab), and coming back from another group its forward key goes on to the member after that one, its backward key to the member before it, skipping members that aren't running. If that client has gone (closed, logged off, renamed), it starts at the first member as before. While a member is in front nothing changes. The place is kept only while EVE-O runs; the setting is saved per group in the profile (`"KeepPlace": true` in the group's entry under `CycleGroups`).
 
 ### Minimize All Clients with Hotkey Setup
 
