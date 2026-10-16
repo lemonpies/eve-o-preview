@@ -76,8 +76,6 @@ namespace EveOPreview.View
 			LoginScreensButton = new Button();
 			LookUpCharacterNamesCheckBox = new CheckBox();
 			LookUpCharacterNamesHintLabel = new Label();
-			UnminimizeNextInCycleDepthNumericEdit = new NumericUpDown();
-			UnminimizeNextInCycleDepthLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
 			HideActiveClientThumbnailCheckBox = new CheckBox();
 			ShowThumbnailsAlwaysOnTopCheckBox = new CheckBox();
@@ -197,7 +195,6 @@ namespace EveOPreview.View
 			ZoomSettingsPanel.SuspendLayout();
 			ZoomAnchorPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).BeginInit();
-			((System.ComponentModel.ISupportInitialize)UnminimizeNextInCycleDepthNumericEdit).BeginInit();
 			OverlayTabPage.SuspendLayout();
 			OverlaySettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).BeginInit();
@@ -290,8 +287,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(LoginScreensButton);
 			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesCheckBox);
 			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesHintLabel);
-			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthNumericEdit);
-			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleDepthLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
 			GeneralSettingsPanel.Controls.Add(HideActiveClientThumbnailCheckBox);
 			GeneralSettingsPanel.Controls.Add(ShowThumbnailsAlwaysOnTopCheckBox);
@@ -487,32 +482,6 @@ namespace EveOPreview.View
 			UnminimizeNextInCycleCheckBox.Text = "Unminimize the next client in the cycle";
 			UnminimizeNextInCycleCheckBox.UseVisualStyleBackColor = true;
 			UnminimizeNextInCycleCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// UnminimizeNextInCycleDepthNumericEdit
-			// 
-			UnminimizeNextInCycleDepthNumericEdit.BackColor = SystemColors.Window;
-			UnminimizeNextInCycleDepthNumericEdit.BorderStyle = BorderStyle.FixedSingle;
-			UnminimizeNextInCycleDepthNumericEdit.Enabled = false;
-			UnminimizeNextInCycleDepthNumericEdit.Location = new Point(45, 115);
-			UnminimizeNextInCycleDepthNumericEdit.Margin = new Padding(4);
-			UnminimizeNextInCycleDepthNumericEdit.Maximum = new decimal(new int[] { 3, 0, 0, 0 });
-			UnminimizeNextInCycleDepthNumericEdit.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
-			UnminimizeNextInCycleDepthNumericEdit.Name = "UnminimizeNextInCycleDepthNumericEdit";
-			UnminimizeNextInCycleDepthNumericEdit.Size = new Size(40, 23);
-			UnminimizeNextInCycleDepthNumericEdit.TabIndex = 26;
-			UnminimizeNextInCycleDepthNumericEdit.Value = new decimal(new int[] { 1, 0, 0, 0 });
-			UnminimizeNextInCycleDepthNumericEdit.ValueChanged += OptionChanged_Handler;
-			// 
-			// UnminimizeNextInCycleDepthLabel
-			// 
-			UnminimizeNextInCycleDepthLabel.AutoSize = true;
-			UnminimizeNextInCycleDepthLabel.Enabled = false;
-			UnminimizeNextInCycleDepthLabel.Location = new Point(89, 118);
-			UnminimizeNextInCycleDepthLabel.Margin = new Padding(4, 0, 4, 0);
-			UnminimizeNextInCycleDepthLabel.Name = "UnminimizeNextInCycleDepthLabel";
-			UnminimizeNextInCycleDepthLabel.Size = new Size(141, 15);
-			UnminimizeNextInCycleDepthLabel.TabIndex = 27;
-			UnminimizeNextInCycleDepthLabel.Text = "Clients to prepare ahead";
 			// 
 			// EnableClientLayoutTrackingCheckBox
 			// 
@@ -1739,7 +1708,6 @@ namespace EveOPreview.View
 			ZoomAnchorPanel.ResumeLayout(false);
 			ZoomAnchorPanel.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).EndInit();
-			((System.ComponentModel.ISupportInitialize)UnminimizeNextInCycleDepthNumericEdit).EndInit();
 			OverlayTabPage.ResumeLayout(false);
 			OverlaySettingsPanel.ResumeLayout(false);
 			OverlaySettingsPanel.PerformLayout();
@@ -1803,8 +1771,6 @@ namespace EveOPreview.View
 		private Button LoginScreensButton;
 		private CheckBox LookUpCharacterNamesCheckBox;
 		private Label LookUpCharacterNamesHintLabel;
-		private NumericUpDown UnminimizeNextInCycleDepthNumericEdit;
-		private Label UnminimizeNextInCycleDepthLabel;
         private CheckBox LockThumbnailLocationCheckbox;
         private NumericUpDown ThumbnailSnapToGridSizeYNumericEdit;
         private Label SnapYLabel;
