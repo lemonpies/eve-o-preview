@@ -173,12 +173,6 @@ namespace EveOPreview.Configuration.Implementation
 				: source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
 		}
 
-		public IList<string> GetAllKnownClients()
-		{
-			// Prefer FlatLayout keys as the source of known clients
-			return this.FlatLayout?.Keys?.ToList() ?? new List<string>();
-		}
-
 		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:
 		// null loads without an error, then fails at every use. Properties that are null by default (AlertColors, which
 		// ApplyRestrictions builds) stay null here
