@@ -62,6 +62,7 @@ namespace EveOPreview.Services
 
 		private void LogUnknownPipeClient(string type, string clientName)
 		{
+			clientName = CsvLog.Cut(clientName);
 			if (this._unknownPipeClients.Contains(clientName))
 			{
 				return;
@@ -81,12 +82,29 @@ namespace EveOPreview.Services
 			CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: unknown client '{clientName}'"));
 		}
 
+		private bool _overlongPipeFieldLogged;
+
+		private void CheckOverlongField(string type, string fieldName, JsonElement payload)
+		{
+			if (!this._overlongPipeFieldLogged &&
+				payload.TryGetProperty(fieldName, out var property) &&
+				property.ValueKind == JsonValueKind.String &&
+				(property.GetString()?.Length ?? 0) > CsvLog.MaxNameLength)
+			{
+				this._overlongPipeFieldLogged = true;
+				CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"pipe message {type}: field '{fieldName}' exceeds length cap ({CsvLog.MaxNameLength})"));
+			}
+		}
+
 		public void ProcessPipeMessage(string type, JsonElement payload)
 		{
 			string clientName;
 			switch (type)
 			{
 				case PipeAlertClient.MessageType:
+					this.CheckOverlongField(type, "Client", payload);
+					this.CheckOverlongField(type, "SystemName", payload);
+					this.CheckOverlongField(type, "AlertText", payload);
 					PipeAlertClient payloadAlertClient = JsonSerializer.Deserialize<PipeAlertClient>(payload);
 					clientName = payloadAlertClient?.Client;
 					if (string.IsNullOrEmpty(clientName))
@@ -104,6 +122,8 @@ namespace EveOPreview.Services
 					}
 					break;
 				case PipeSystemUpdate.MessageType:
+					this.CheckOverlongField(type, "Client", payload);
+					this.CheckOverlongField(type, "SystemName", payload);
 					PipeSystemUpdate payloadSystemUpdate = JsonSerializer.Deserialize<PipeSystemUpdate>(payload);
 					clientName = payloadSystemUpdate?.Client;
 					if (string.IsNullOrEmpty(clientName))
@@ -121,6 +141,7 @@ namespace EveOPreview.Services
 					}
 					break;
 				case PipeAgression.MessageType:
+					this.CheckOverlongField(type, "Client", payload);
 					PipeAgression payloadAgression = JsonSerializer.Deserialize<PipeAgression>(payload);
 					clientName = payloadAgression?.Client;
 					if (string.IsNullOrEmpty(clientName))
