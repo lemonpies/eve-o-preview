@@ -8,9 +8,6 @@ namespace EveOPreview.Configuration.Implementation
 {
 	sealed partial class ThumbnailConfiguration
 	{
-		// Single shared converter used by all hotkey (de)serialization below.
-		private static readonly KeysConverter _hotkeyConverter = new KeysConverter();
-
 		public Keys GetClientHotkey(string currentClient)
 		{
 			return this.ClientHotkey.TryGetValue(currentClient, out string hotkey)
@@ -52,10 +49,7 @@ namespace EveOPreview.Configuration.Implementation
 		// ("LButton", "RButton") is refused and logged.
 		private static Keys ParseHotkey(string hotkey)
 		{
-			if (!HotkeyText.TryParseWheel(hotkey, ParseHotkeyText, out Keys keys))
-			{
-				keys = ParseHotkeyText(hotkey);
-			}
+			Keys keys = HotkeyText.Parse(hotkey);
 
 			string refusal = HotkeyText.RefusalReason(keys);
 			if (refusal != null)
@@ -65,30 +59,6 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return keys;
-		}
-
-		private static Keys ParseHotkeyText(string hotkey)
-		{
-			if (string.IsNullOrWhiteSpace(hotkey))
-			{
-				return Keys.None;
-			}
-
-			// 1) Honor the exact string first (preserves every existing valid config verbatim).
-			if (TryConvert(hotkey, out Keys keys))
-			{
-				return keys;
-			}
-
-			// 2) Recover bad casing by canonicalizing each token against the Keys enum ("f1" -> "F1").
-			string normalized = NormalizeHotkey(hotkey);
-			if ((normalized != null) && TryConvert(normalized, out keys))
-			{
-				return keys;
-			}
-
-			// 3) Give up gracefully instead of throwing.
-			return Keys.None;
 		}
 
 		// The same entry is parsed again at every hotkey refresh; it is logged once.
@@ -105,43 +75,6 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			MouseHotkeyHook.Note("refused", "profile hotkey '" + hotkey + "' ignored: " + reason);
-		}
-
-		private static bool TryConvert(string hotkey, out Keys keys)
-		{
-			try
-			{
-				object raw = _hotkeyConverter.ConvertFromInvariantString(hotkey);
-				keys = raw != null ? (Keys)raw : Keys.None;
-				return raw != null;
-			}
-			// Invalid, unparseable, or unrecognized hotkey string
-			catch (Exception)
-			{
-				keys = Keys.None;
-				return false;
-			}
-		}
-
-		private static string NormalizeHotkey(string hotkey)
-		{
-			string[] parts = hotkey.Split('+');
-			for (int i = 0; i < parts.Length; i++)
-			{
-				string token = parts[i].Trim();
-				if (token.Length == 0)
-				{
-					return null;
-				}
-
-				// Canonicalize via the enum where possible; leave modifier words (Ctrl/Alt/Shift)
-				// untouched for KeysConverter to interpret.
-				parts[i] = Enum.TryParse(token, ignoreCase: true, out Keys k) && Enum.IsDefined(typeof(Keys), k)
-					? k.ToString()
-					: token;
-			}
-
-			return string.Join("+", parts);
 		}
 	}
 }

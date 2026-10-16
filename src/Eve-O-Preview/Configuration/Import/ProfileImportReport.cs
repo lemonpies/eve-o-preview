@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.Configuration.Import
+{
+	public sealed class ProfileImportReport
+	{
+		private readonly Func<ISet<ProfileImportSection>, ThumbnailConfiguration> _configFactory;
+
+		internal ProfileImportReport(
+			string sourcePath,
+			bool isValidProfile,
+			string refusalReason,
+			IReadOnlyList<ProfileImportEntry> kept,
+			IReadOnlyList<ProfileImportEntry> changed,
+			IReadOnlyList<ProfileImportEntry> dropped,
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> configFactory)
+		{
+			this.SourcePath = sourcePath ?? "";
+			this.IsValidProfile = isValidProfile;
+			this.RefusalReason = refusalReason ?? "";
+			this.Kept = kept ?? new List<ProfileImportEntry>();
+			this.Changed = changed ?? new List<ProfileImportEntry>();
+			this.Dropped = dropped ?? new List<ProfileImportEntry>();
+			this._configFactory = configFactory;
+		}
+
+		public string SourcePath { get; }
+		public bool IsValidProfile { get; }
+		public string RefusalReason { get; }
+		public IReadOnlyList<ProfileImportEntry> Kept { get; }
+		public IReadOnlyList<ProfileImportEntry> Changed { get; }
+		public IReadOnlyList<ProfileImportEntry> Dropped { get; }
+
+		public int KeptCount => this.Kept.Count;
+		public int ChangedCount => this.Changed.Count;
+		public int DroppedCount => this.Dropped.Count;
+
+		internal ThumbnailConfiguration CreateConfiguration(ISet<ProfileImportSection> enabledSections)
+		{
+			return this._configFactory != null ? this._configFactory(enabledSections) : new ThumbnailConfiguration();
+		}
+
+		public IThumbnailConfiguration CreateProfileConfiguration(ISet<ProfileImportSection> enabledSections)
+		{
+			return this.CreateConfiguration(enabledSections);
+		}
+
+		public string FormatAsText(string targetProfileName, ISet<ProfileImportSection> enabledSections)
+		{
+			StringBuilder sb = new StringBuilder();
+			sb.AppendLine("EVE-O Preview Profile Import Report");
+			sb.AppendLine("===================================");
+			sb.AppendLine($"Source file: {this.SourcePath}");
+			sb.AppendLine($"Target profile: {targetProfileName ?? ""}");
+			sb.AppendLine($"Date: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+			sb.AppendLine();
+
+			if (!this.IsValidProfile)
+			{
+				sb.AppendLine($"STATUS: REFUSED ({this.RefusalReason})");
+				return sb.ToString();
+			}
+
+			sb.AppendLine("Sections enabled:");
+			foreach (ProfileImportSection section in Enum.GetValues(typeof(ProfileImportSection)))
+			{
+				bool enabled = enabledSections == null || enabledSections.Contains(section);
+				sb.AppendLine($"  - {section}: {(enabled ? "Enabled" : "Disabled (defaults kept)")}");
+			}
+			sb.AppendLine();
+
+			sb.AppendLine($"Summary: {this.KeptCount} Kept, {this.ChangedCount} Changed, {this.DroppedCount} Dropped");
+			sb.AppendLine();
+
+			sb.AppendLine($"--- Kept ({this.KeptCount}) ---");
+			foreach (ProfileImportEntry entry in this.Kept)
+			{
+				sb.AppendLine($"  [{entry.Section}] {entry.Key} = {entry.NewValue}");
+			}
+			sb.AppendLine();
+
+			sb.AppendLine($"--- Changed ({this.ChangedCount}) ---");
+			foreach (ProfileImportEntry entry in this.Changed)
+			{
+				sb.AppendLine($"  [{entry.Section}] {entry.Key}: {entry.OldValue} -> {entry.NewValue} ({entry.Reason}: {entry.Detail})");
+			}
+			sb.AppendLine();
+
+			sb.AppendLine($"--- Dropped ({this.DroppedCount}) ---");
+			foreach (ProfileImportEntry entry in this.Dropped)
+			{
+				sb.AppendLine($"  [{entry.Section}] {entry.Key} ({entry.Reason}: {entry.Detail})");
+			}
+
+			return sb.ToString();
+		}
+	}
+}

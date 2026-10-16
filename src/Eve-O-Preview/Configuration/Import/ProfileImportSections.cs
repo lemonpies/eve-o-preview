@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+
+namespace EveOPreview.Configuration.Import
+{
+	public static class ProfileImportSections
+	{
+		private static readonly Dictionary<string, ProfileImportSection> KeyToSectionMap =
+			new Dictionary<string, ProfileImportSection>(StringComparer.OrdinalIgnoreCase)
+			{
+				// Previews
+				{ "ThumbnailSize", ProfileImportSection.Previews },
+				{ "ThumbnailMinimumSize", ProfileImportSection.Previews },
+				{ "ThumbnailMaximumSize", ProfileImportSection.Previews },
+				{ "ThumbnailsOpacity", ProfileImportSection.Previews },
+				{ "ThumbnailRefreshPeriod", ProfileImportSection.Previews },
+				{ "ThumbnailResizeTimeoutPeriod", ProfileImportSection.Previews },
+				{ "EnableThumbnailZoom", ProfileImportSection.Previews },
+				{ "ThumbnailZoomFactor", ProfileImportSection.Previews },
+				{ "ThumbnailZoomAnchor", ProfileImportSection.Previews },
+				{ "EnablePerClientThumbnailLayouts", ProfileImportSection.Previews },
+				{ "LockThumbnailLocation", ProfileImportSection.Previews },
+				{ "EnableThumbnailSnap", ProfileImportSection.Previews },
+				{ "ThumbnailSnapToGrid", ProfileImportSection.Previews },
+				{ "ThumbnailSnapToGridSizeX", ProfileImportSection.Previews },
+				{ "ThumbnailSnapToGridSizeY", ProfileImportSection.Previews },
+				{ "ShowThumbnailFrames", ProfileImportSection.Previews },
+				{ "ShowThumbnailsAlwaysOnTop", ProfileImportSection.Previews },
+				{ "HideThumbnailsOnLostFocus", ProfileImportSection.Previews },
+				{ "HideThumbnailsDelay", ProfileImportSection.Previews },
+				{ "HideActiveClientThumbnail", ProfileImportSection.Previews },
+				{ "HideLoginClientThumbnail", ProfileImportSection.Previews },
+				{ "PreventPreviews", ProfileImportSection.Previews },
+				{ "PreventPreviewColor", ProfileImportSection.Previews },
+				{ "LoginThumbnailLocation", ProfileImportSection.Previews },
+				{ "FlatLayout", ProfileImportSection.Previews },
+				{ "PerClientLayout", ProfileImportSection.Previews },
+				{ "ClientLayout", ProfileImportSection.Previews },
+				{ "EnableClientLayoutTracking", ProfileImportSection.Previews },
+
+				// Per-client settings
+				{ "PerClientThumbnailSize", ProfileImportSection.PerClient },
+				{ "PerClientThumbnailSizes", ProfileImportSection.PerClient },
+				{ "PerClientZoomAnchor", ProfileImportSection.PerClient },
+				{ "PerClientActiveClientHighlightColor", ProfileImportSection.PerClient },
+				{ "PerClientPreventPreviewColor", ProfileImportSection.PerClient },
+				{ "PerClientPreventPreviews", ProfileImportSection.PerClient },
+				{ "PerClientCoreAffinity", ProfileImportSection.PerClient },
+				{ "PerClientAliases", ProfileImportSection.PerClient },
+				{ "DisableThumbnail", ProfileImportSection.PerClient },
+				{ "PriorityClients", ProfileImportSection.PerClient },
+				{ "PriorityBoostAlwaysCpu", ProfileImportSection.PerClient },
+				{ "LoginScreenCharacters", ProfileImportSection.PerClient },
+
+				// Cycle groups and hotkeys
+				{ "CycleGroups", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup1ForwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup1BackwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup1ClientsOrder", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup2ForwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup2BackwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup2ClientsOrder", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup3ForwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup3BackwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup3ClientsOrder", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup4ForwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup4BackwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup4ClientsOrder", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup5ForwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup5BackwardHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroup5ClientsOrder", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroupExclusions", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleKeepStackOrder", ProfileImportSection.CycleAndHotkeys },
+				{ "ClientHotkey", ProfileImportSection.CycleAndHotkeys },
+				{ "MinimizeAllClientsHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "RefreshMinimizedClientsHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "ToggleHideAllPreviewsHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "ToggleHotkeysHotkeys", ProfileImportSection.CycleAndHotkeys },
+				{ "CaretDisable", ProfileImportSection.CycleAndHotkeys },
+				{ "ContextualDisable", ProfileImportSection.CycleAndHotkeys },
+
+				// Colours and overlay
+				{ "ShowThumbnailOverlays", ProfileImportSection.ColorsAndOverlay },
+				{ "OverlayLabelColor", ProfileImportSection.ColorsAndOverlay },
+				{ "OverlayLabelFont", ProfileImportSection.ColorsAndOverlay },
+				{ "OverlayLabelAnchor", ProfileImportSection.ColorsAndOverlay },
+				{ "OverlayLabelOutlineColor", ProfileImportSection.ColorsAndOverlay },
+				{ "OverlayLabelOutlineSize", ProfileImportSection.ColorsAndOverlay },
+				{ "OverlayLabelSize", ProfileImportSection.ColorsAndOverlay },
+				{ "SystemNameLabelColor", ProfileImportSection.ColorsAndOverlay },
+				{ "SystemNameLabelFont", ProfileImportSection.ColorsAndOverlay },
+				{ "SystemNameLabelAnchor", ProfileImportSection.ColorsAndOverlay },
+				{ "SystemNameLabelOutlineColor", ProfileImportSection.ColorsAndOverlay },
+				{ "SystemNameLabelOutlineSize", ProfileImportSection.ColorsAndOverlay },
+				{ "EnableActiveClientHighlight", ProfileImportSection.ColorsAndOverlay },
+				{ "ActiveClientHighlightColor", ProfileImportSection.ColorsAndOverlay },
+				{ "ActiveClientHighlightThickness", ProfileImportSection.ColorsAndOverlay },
+				{ "ActiveClientHighlightDashStyle", ProfileImportSection.ColorsAndOverlay },
+				{ "AlertColors", ProfileImportSection.ColorsAndOverlay },
+				{ "AlertSeconds", ProfileImportSection.ColorsAndOverlay },
+				{ "AlertThickness", ProfileImportSection.ColorsAndOverlay },
+				{ "AgressionColor", ProfileImportSection.ColorsAndOverlay },
+				{ "AgressionSeconds", ProfileImportSection.ColorsAndOverlay },
+				{ "AgressionAnchor", ProfileImportSection.ColorsAndOverlay },
+				{ "AgressionSize", ProfileImportSection.ColorsAndOverlay },
+				{ "CycleGroupIndicatorAnchor", ProfileImportSection.ColorsAndOverlay },
+
+				// Behaviour
+				{ "ConfigVersion", ProfileImportSection.Behaviour },
+				{ "Language", ProfileImportSection.Behaviour },
+				{ "DarkMode", ProfileImportSection.Behaviour },
+				{ "MinimizeToTray", ProfileImportSection.Behaviour },
+				{ "MainWindowLocation", ProfileImportSection.Behaviour },
+				{ "MainWindowMinimized", ProfileImportSection.Behaviour },
+				{ "MinimizeInactiveClients", ProfileImportSection.Behaviour },
+				{ "UseLazyMinimize", ProfileImportSection.Behaviour },
+				{ "UnminimizeNextInCycle", ProfileImportSection.Behaviour },
+				{ "CaptionOnClientsStyle", ProfileImportSection.Behaviour },
+				{ "WindowsAnimationStyle", ProfileImportSection.Behaviour },
+				{ "WindowsAnimationStyleChosen", ProfileImportSection.Behaviour },
+				{ "PriorityBoostEnabled", ProfileImportSection.Behaviour },
+				{ "PriorityBoostFrontGpu", ProfileImportSection.Behaviour },
+				{ "PriorityBoostNextInCycle", ProfileImportSection.Behaviour },
+				{ "EveOPriorityHigh", ProfileImportSection.Behaviour },
+				{ "DefaultCoreAffinity", ProfileImportSection.Behaviour },
+				{ "CoreAfffinity", ProfileImportSection.Behaviour },
+				{ "WineCompatibilityMode", ProfileImportSection.Behaviour },
+				{ "CompatibilityMode", ProfileImportSection.Behaviour },
+				{ "ExcludeLoginScreensTogether", ProfileImportSection.Behaviour },
+				{ "KeepCharacterAfterLogOff", ProfileImportSection.Behaviour },
+				{ "IconName", ProfileImportSection.Behaviour },
+				{ "ExecutablesToPreview", ProfileImportSection.Behaviour },
+				{ "OtherPrograms", ProfileImportSection.Behaviour }
+			};
+
+		public static readonly HashSet<string> RetiredKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			"UnminimizeNextInCycleDepth",
+			"UnminimizeNextInCycleSettleMs",
+			"PrewarmSettleMs",
+			"UnminimizeNextInCycleAdaptive",
+			"CycleWaitForMouseRelease",
+			"CycleMouseReleaseSettleMs",
+			"CycleMouseReleaseMaxWaitMs"
+		};
+
+		public static readonly HashSet<string> SamplePlaceholders = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"EVE - Example DPS Toon 1",
+			"EVE - Example DPS Toon 2",
+			"EVE - Example DPS Toon 3",
+			"EVE - Example Logi Toon 1",
+			"EVE - Example Scout Toon 2",
+			"EVE - Example Tackle Toon 3",
+			"EVE - cycle group 3",
+			"EVE - cycle group 4",
+			"EVE - cycle group 5",
+			"EVE - Example Toon 1",
+			"EVE - Example Toon 2"
+		};
+
+		public static IReadOnlyDictionary<string, ProfileImportSection> KeyMap => KeyToSectionMap;
+
+		public static bool TryGetSection(string key, out ProfileImportSection section)
+		{
+			return KeyToSectionMap.TryGetValue(key, out section);
+		}
+
+		public static bool IsRetiredKey(string key)
+		{
+			return RetiredKeys.Contains(key);
+		}
+
+		public static bool IsSamplePlaceholder(string name)
+		{
+			return (name != null) && SamplePlaceholders.Contains(name);
+		}
+	}
+}
