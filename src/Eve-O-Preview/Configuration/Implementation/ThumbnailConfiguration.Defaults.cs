@@ -131,9 +131,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.UseLazyMinimize = true;
 			this.UnminimizeNextInCycle = false;
 
-			this.CycleWaitForMouseRelease = true;
-			this.CycleMouseReleaseSettleMs = 20;
-			this.CycleMouseReleaseMaxWaitMs = 60;
 			this.CycleKeepStackOrder = true;
 
 			this.PriorityBoostEnabled = true;

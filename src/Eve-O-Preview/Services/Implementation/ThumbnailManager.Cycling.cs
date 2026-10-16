@@ -138,6 +138,11 @@ namespace EveOPreview.Services
 				}
 			}
 		}
+		// Settle time and maximum wait for mouse release before cycle switching (section 1: 20 ms settle
+		// gave 0 lost clicks in 53; 60 ms cap was reached 6 times in 11,500 keys on 2026-09-28)
+		internal const int CYCLE_MOUSE_RELEASE_SETTLE_MS = 20;
+		internal const int CYCLE_MOUSE_RELEASE_MAX_WAIT_MS = 60;
+
 		// Cycle key: switch right away, unless a mouse click on the current client is still in progress
 		// (button down, or released less than the settle time ago). Then the switch waits for the user's
 		// own release, so the click lands before the client loses focus. One switch per wait: further cycle
@@ -152,20 +157,6 @@ namespace EveOPreview.Services
 
 			// A new key: the prewarm after the last hit waits for this key's switch, which arms it again if it is a hit
 			this.CancelPrewarmAfterHit();
-
-			if (!this._configuration.CycleWaitForMouseRelease)
-			{
-				var pressNoWait = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
-				this._windowManager.LastForegroundRefused = false;
-				this._lastStackMove = "";
-				long switchStart = this._clock.Milliseconds;
-				string fromNoWait = this.CycleNextClientFor(byMouse, isForwards, cycleOrder);
-				long switchMs = Math.Max(0, this._clock.Milliseconds - switchStart);
-				bool refusedNoWait = this._windowManager.LastForegroundRefused;
-				string foregroundNoWait = (this._foregroundRefusal.Length > 0) ? this._foregroundRefusal : (refusedNoWait ? ThumbnailManager.REFUSED : "0");
-				ThumbnailManager.WriteCycleLog(pressNoWait, pressNoWait.KeyTime, "", 1, fromNoWait, this._activeClient.Title, foregroundNoWait, this._lastStackMove, "switched", queuedMs, switchMs, this._lastCycleTarget);
-				return;
-			}
 
 			var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
 			if (this._isWaitingForMouseRelease)
@@ -184,7 +175,7 @@ namespace EveOPreview.Services
 			this._waitTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
 			try
 			{
-				bool timedOut = await this._mouseReleaseGate.WaitUntilSafeAsync(this._configuration.CycleMouseReleaseSettleMs, this._configuration.CycleMouseReleaseMaxWaitMs);
+				bool timedOut = await this._mouseReleaseGate.WaitUntilSafeAsync(CYCLE_MOUSE_RELEASE_SETTLE_MS, CYCLE_MOUSE_RELEASE_MAX_WAIT_MS);
 				if (this._waitCancelled)
 				{
 					return;

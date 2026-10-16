@@ -190,13 +190,6 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool UnminimizeNextInCycle { get; set; }
 
-		// Only written to the config file when changed from the default, so existing profiles stay untouched
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool CycleWaitForMouseRelease { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(20)]
-		public int CycleMouseReleaseSettleMs { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(60)]
-		public int CycleMouseReleaseMaxWaitMs { get; set; }
 		// Keep the stacked clients in cycle order (window z-order only, see ThumbnailManager.KeepStackOrder), so a click
 		// right after the cycle key lands on the next client even while that client is still busy
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
