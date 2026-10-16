@@ -58,9 +58,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
 			this.CycleMouseReleaseSettleMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseSettleMs, 0, 250);
 			this.CycleMouseReleaseMaxWaitMs = ThumbnailConfiguration.ApplyRestrictions(this.CycleMouseReleaseMaxWaitMs, 0, 3000);
-			// Prewarm is on or off only: depth is hard-capped to 1, and settle time is fixed to PrewarmTiming.SETTLE_MS
-			this.UnminimizeNextInCycleDepth = 1;
-			this.UnminimizeNextInCycleSettleMs = PrewarmTiming.SETTLE_MS;
 
 			const int MinThumbnailDimension = 1;
 			const int MaxThumbnailDimension = 999999;

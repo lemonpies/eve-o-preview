@@ -49,7 +49,7 @@ namespace EveOPreview.Services
 		{
 			return this._configuration.IsPriorityClient(this._activeClient.Title)
 				&& (this._prewarmPriorityPrepared.Contains(this._activeClient.Handle)
-					|| this.PredictPrewarmChain(left, this.PrewarmDepth).Any(v => v.Id == this._activeClient.Handle));
+					|| this.PredictPrewarmChain(left).Any(v => v.Id == this._activeClient.Handle));
 		}
 	}
 }

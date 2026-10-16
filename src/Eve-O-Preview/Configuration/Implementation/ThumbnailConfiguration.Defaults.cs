@@ -130,8 +130,6 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.UseLazyMinimize = true;
 			this.UnminimizeNextInCycle = false;
-			this.UnminimizeNextInCycleDepth = 1;
-			this.UnminimizeNextInCycleSettleMs = 100;
 
 			this.CycleWaitForMouseRelease = true;
 			this.CycleMouseReleaseSettleMs = 20;

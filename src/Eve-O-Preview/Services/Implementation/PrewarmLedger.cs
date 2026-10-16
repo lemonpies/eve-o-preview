@@ -43,7 +43,7 @@ namespace EveOPreview.Services
 	// period (oldest first). They change only through Begin, Release, Resume and End, each writing one log line, so every
 	// prewarm line is followed, for that client, by exactly one kept or wasted line:
 	//   prewarm (Begin) [released (Release) [resumed (Resume)]...] then kept or wasted (End)
-	// With one client ahead (UnminimizeNextInCycleDepth 1) there is at most one of each.
+	// With one client ahead there is at most one of each.
 	sealed class PrewarmLedger
 	{
 		// client, action, reason, detail (key=value pairs; a title, if any, last)

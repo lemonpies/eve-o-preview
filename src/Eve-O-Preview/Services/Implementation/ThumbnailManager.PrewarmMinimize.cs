@@ -9,7 +9,7 @@ namespace EveOPreview.Services
 {
 	sealed partial class ThumbnailManager
 	{
-		// The prewarmed clients not in wanted (the clients wanted ahead now: the chain up to the depth), or that may no
+		// The prewarmed clients not in wanted (the single client wanted ahead now), or that may no
 		// longer be prewarmed, go into their grace period. Not the one that has the foreground (skipForeground;
 		// IntPtr.Zero: none skipped)
 		private void ReleaseUnwantedPrewarm(List<IThumbnailView> wanted, IntPtr skipForeground, DateTime now)
@@ -34,32 +34,26 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// A prewarmed client is not needed any more: minimized again once its grace period is over. With depth 1 only one
-		// client is in its grace period at a time: one there already is minimized now. With more, at most depth of them:
-		// the oldest over that is minimized now, or once a switch's foreground handover is over (EnforcePrewarmCaps)
+		// A prewarmed client is not needed any more: minimized again once its grace period is over. Only one client
+		// is in its grace period at a time: one there already is minimized now
 		private void ReleasePrewarm(PrewarmEpisode episode, string reason, string nextTitle, DateTime now)
 		{
-			int depth = this.PrewarmDepth;
-			int graceCap = PrewarmCaps.Grace(depth);
+			const int graceCap = PrewarmCaps.GRACE;
 			while (this._prewarm.GraceCount >= graceCap)
 			{
-				if ((depth > 1) && this.PrewarmHandoverInProgress(now))
-				{
-					break;
-				}
 				this.ReminimizePrewarm(this._prewarm.Grace[0], "replaced", now);
 			}
 
 			this._prewarm.Release(episode, reason, "grace_ms=" + ThumbnailManager.PREWARM_GRACE_MS + " next=" + (nextTitle ?? ""),
-				now.AddMilliseconds(ThumbnailManager.PREWARM_GRACE_MS), now, (depth > 1) ? int.MaxValue : graceCap);
+				now.AddMilliseconds(ThumbnailManager.PREWARM_GRACE_MS), now, graceCap);
 		}
 
-		// Clients up because of the prewarm over what the depth allows (PrewarmCaps): the oldest in their grace period are
+		// Clients up because of the prewarm over what is allowed (PrewarmCaps): the oldest in their grace period are
 		// minimized again (replaced). Not called during a switch's foreground handover
-		private void EnforcePrewarmCaps(int depth, DateTime now)
+		private void EnforcePrewarmCaps(DateTime now)
 		{
 			while ((this._prewarm.GraceCount > 0)
-				&& ((this._prewarm.GraceCount > PrewarmCaps.Grace(depth)) || (this._prewarm.Restored > PrewarmCaps.Total(depth))))
+				&& ((this._prewarm.GraceCount > PrewarmCaps.GRACE) || (this._prewarm.Restored > PrewarmCaps.TOTAL)))
 			{
 				this.ReminimizePrewarm(this._prewarm.Grace[0], "replaced", now);
 			}
@@ -67,9 +61,9 @@ namespace EveOPreview.Services
 
 		// Room for one more client up because of the prewarm (PrewarmCaps): the oldest in their grace period are minimized
 		// again to make it, but not during a switch's foreground handover. false: no room now
-		private bool MakeRoomForPrewarm(int depth, bool handover, DateTime now)
+		private bool MakeRoomForPrewarm(bool handover, DateTime now)
 		{
-			while (this._prewarm.Restored + 1 > PrewarmCaps.Total(depth))
+			while (this._prewarm.Restored + 1 > PrewarmCaps.TOTAL)
 			{
 				if ((this._prewarm.GraceCount == 0) || handover)
 				{
@@ -78,11 +72,6 @@ namespace EveOPreview.Services
 				this.ReminimizePrewarm(this._prewarm.Grace[0], "replaced", now);
 			}
 			return true;
-		}
-
-		private bool PrewarmHandoverInProgress(DateTime now)
-		{
-			return this._prewarmHandover.InProgress(this._windowManager.GetForegroundWindowHandle(), this._activeClient.Handle, now);
 		}
 
 		// Minimizes a client the prewarm restored or kept restored, and ends its episode (wasted, for this reason). true

@@ -189,29 +189,6 @@ namespace EveOPreview.Configuration.Implementation
 		// written to the config file when on
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool UnminimizeNextInCycle { get; set; }
-		// How many clients ahead along the most likely cycle key's chain are kept restored (1-3; 1: only the next one; "Clients
-		// to prepare ahead" in the main window). Only written when changed. The former UnminimizeNextInCycleAdaptive key, if a
-		// profile still has it, is ignored when loaded (no member of that name: Json.NET skips it) and dropped at the next save
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(1)]
-		public int UnminimizeNextInCycleDepth { get; set; }
-		// Settle time after a switch that had to restore the new client (a miss), in milliseconds (default 100 ms).
-		// Total wait before the next prewarm restore is FIRST_FRAME_MS (500 ms) + UnminimizeNextInCycleSettleMs.
-		// Only written to the config file when changed from default. PrewarmSettleMs is accepted as an alias when reading.
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(100)]
-		public int UnminimizeNextInCycleSettleMs { get; set; }
-		[JsonProperty("PrewarmSettleMs", DefaultValueHandling = DefaultValueHandling.Ignore)]
-		private int? PrewarmSettleMsAlias
-		{
-			get => null;
-			set
-			{
-				if (value.HasValue)
-				{
-					this.UnminimizeNextInCycleSettleMs = value.Value;
-				}
-			}
-		}
-		public bool ShouldSerializePrewarmSettleMsAlias() => false;
 
 		// Only written to the config file when changed from the default, so existing profiles stay untouched
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]

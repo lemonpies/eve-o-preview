@@ -16,13 +16,13 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true, null, this.PrewarmSettleMs);
+			DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true, null);
 			if (notBefore > this._prewarmNotBefore)
 			{
 				this._prewarmNotBefore = notBefore;
 				this._prewarmFrontWasMinimized = true;
 				this._prewarmFrontStallMs = 0;
-				this._prewarmSettleMs = PrewarmTiming.SettleMs(true, this.PrewarmSettleMs);
+				this._prewarmSettleMs = PrewarmTiming.SettleMs(true);
 			}
 		}
 
