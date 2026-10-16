@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -34,8 +34,6 @@ namespace EveOPreview.Configuration
 		bool EnableWineCompatibilityMode { get; set; }
 		bool UseLazyMinimize { get; set; }
 		bool UnminimizeNextInCycle { get; set; }
-		int UnminimizeNextInCycleDepth { get; set; }
-		int UnminimizeNextInCycleSettleMs { get; set; }
 		bool CycleWaitForMouseRelease { get; set; }
 		int CycleMouseReleaseSettleMs { get; set; }
 		int CycleMouseReleaseMaxWaitMs { get; set; }

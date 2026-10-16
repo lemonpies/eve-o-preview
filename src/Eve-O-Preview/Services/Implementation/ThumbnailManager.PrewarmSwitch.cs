@@ -28,7 +28,7 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			return this.PredictPrewarmChain(newClient, this.PrewarmDepth).Any(v => v.Id == left) && (this.PrewarmBlockReason(view, newClient.Handle) == null);
+			return this.PredictPrewarmChain(newClient).Any(v => v.Id == left) && (this.PrewarmBlockReason(view, newClient.Handle) == null);
 		}
 
 		// EVE-O starts an activation of this client (a cycle key, its thumbnail or own hotkey, a handover), before anything
@@ -130,14 +130,13 @@ namespace EveOPreview.Services
 			this._prewarmFrontHandover.Switched();
 			this._prewarmHandover.Switched(now);
 			this._prewarmSteal.Switched();
-			this._prewarmStagger.Switched();
 
 			PrewarmEpisode landed = this._prewarm.Find(this._activeClient.Handle);
 			DateTime? frontFirstFrameDue = sw.WasMinimized ? null : landed?.FirstFrameDue;
 			this._prewarmSwitchAt = now;
 			this._prewarmFrontWasMinimized = sw.WasMinimized;
-			this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized, frontFirstFrameDue, this.PrewarmSettleMs);
-			this._prewarmSettleMs = PrewarmTiming.SettleMs(sw.WasMinimized, this.PrewarmSettleMs);
+			this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized, frontFirstFrameDue);
+			this._prewarmSettleMs = PrewarmTiming.SettleMs(sw.WasMinimized);
 			this._prewarmFrontStallMs = sw.WasMinimized ? 0 : Math.Max(0, (int)(this._prewarmNotBefore - now).TotalMilliseconds - ThumbnailManager.PREWARM_AFTER_HIT_MS);
 			// After a hit the prewarm may start sooner than the next regular check
 			if (this._prewarmNotBefore < this._prewarmNextCheck)
@@ -147,7 +146,7 @@ namespace EveOPreview.Services
 			// A cycle key or client hotkey that landed on a client the prewarm had up: the next prewarm on the one-shot
 			// timer, right at the earliest prewarm, since a regular check may have run meanwhile and put the next one up to
 			// PREWARM_CHECK_MS later (see PrewarmAfterHit). Any other switch cancels it
-			bool hit = this.PrewarmEnabled && ((sw.Via == "key") || ((sw.Via == "hotkey") && (this.PrewarmDepth >= 2))) && !sw.WasMinimized && !sw.LeftMinimized && ((landed != null) || this.IsPrewarmPriorityHit(left));
+			bool hit = this.PrewarmEnabled && (sw.Via == "key") && !sw.WasMinimized && !sw.LeftMinimized && ((landed != null) || this.IsPrewarmPriorityHit(left));
 			if (this._prewarmAfterHit.Switched(hit, now, this._prewarmNotBefore).HasValue)
 			{
 				this.StartPrewarmAfterHitTimer();
@@ -182,11 +181,10 @@ namespace EveOPreview.Services
 			{
 				// The prewarmed clients no longer wanted ahead go into their grace period now (with depth 1: the one
 				// prewarmed, which the client left replaces)
-				int depth = this.PrewarmDepth;
-				List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient, depth);
+				List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient);
 				this.ReleaseUnwantedPrewarm(wanted, IntPtr.Zero, now);
 				int ahead = wanted.FindIndex(v => v.Id == left.Handle) + 1;
-				this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead, depth) + " front=" + this._activeClient.Title, now);
+				this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead, 1) + " front=" + this._activeClient.Title, now);
 			}
 		}
 	}

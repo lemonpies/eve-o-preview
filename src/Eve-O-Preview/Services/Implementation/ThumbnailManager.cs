@@ -188,8 +188,7 @@ namespace EveOPreview.Services
 		// likely switch to next is restored without activation under the client in front, PREWARM_AFTER_HIT_MS after a
 		// switch that landed on a client up and past its first frame, or PrewarmTiming.FIRST_FRAME_MS + PrewarmTiming.SETTLE_MS
 		// after a switch that had to restore the new client, so it takes EVE's first-frame-after-restore stall in the
-		// background. One client ahead, or up to UnminimizeNextInCycleDepth along the cycle key's chain, one restore at a
-		// time; one that stops being wanted ahead is minimized again after PREWARM_GRACE_MS
+		// background. One client ahead; one that stops being wanted ahead is minimized again after PREWARM_GRACE_MS
 		private const int PREWARM_AFTER_HIT_MS = PrewarmTiming.AFTER_HIT_MS;
 		private const int PREWARM_GRACE_MS = 1500;
 		private const int PREWARM_CHECK_MS = 100;
@@ -253,8 +252,6 @@ namespace EveOPreview.Services
 		// Bounded 25 ms re-check of prewarm restores in flight (see PrewarmRestoreTimerTick)
 		private const int PREWARM_RESTORE_POLL_MS = 25;
 		private readonly IUiTimer _prewarmRestoreTimer;
-		// With more than one client ahead: one restore of the prewarm in flight at a time (see PrewarmStagger)
-		private readonly PrewarmStagger _prewarmStagger = new PrewarmStagger();
 		private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
 
 		// Hot-reload support (issue #94)

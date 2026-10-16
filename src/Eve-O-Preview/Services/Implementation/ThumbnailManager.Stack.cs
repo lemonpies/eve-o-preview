@@ -84,7 +84,7 @@ namespace EveOPreview.Services
 			var seen = new HashSet<IntPtr>();
 			if (this.PrewarmEnabled)
 			{
-				foreach (IThumbnailView chainView in this.PredictPrewarmChain(this._activeClient, this.PrewarmDepth))
+				foreach (IThumbnailView chainView in this.PredictPrewarmChain(this._activeClient))
 				{
 					if ((chainView.Id != active) && !this._windowManager.IsWindowMinimized(chainView.Id) && seen.Add(chainView.Id))
 					{

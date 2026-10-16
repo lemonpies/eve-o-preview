@@ -39,8 +39,7 @@ namespace EveOPreview.Services
 		// first frame; after a switch that had to restore the new client, PrewarmTiming.FIRST_FRAME_MS for that client's
 		// own first frame, then PrewarmTiming.SETTLE_MS), the client the cycle key will most likely switch to next (the first
 		// cycle-key prediction of PredictNextClients) is restored without activation, directly under the client in front,
-		// if it lands on that client's stack. With UnminimizeNextInCycleDepth above 1 the clients that key reaches after 2
-		// and 3 presses too (PrewarmChain), one restore at a time (PrewarmStagger). They take the stall in the background;
+		// if it lands on that client's stack. It takes the stall in the background;
 		// at the key the client is only raised, as without minimizing. Minimize inactive clients and lazy minimize leave
 		// them alone. A client no longer wanted ahead is minimized again after PREWARM_GRACE_MS, unless it is in front or wanted
 		// again by then. Nothing while the hotkeys are toggled off, after Minimize all or a Ctrl+click on the client in
@@ -70,7 +69,6 @@ namespace EveOPreview.Services
 					this.DropPrewarm("setting off", this._configuration.MinimizeInactiveClients);
 				}
 				this._prewarmSteal.ClearPrewarm();
-				this._prewarmStagger.Clear();
 				this._prewarmFrontHandover.Clear();
 				this.CancelPrewarmAfterHit();
 				this._prewarmRestoreTimer.Stop();
@@ -83,9 +81,8 @@ namespace EveOPreview.Services
 
 			this.ObservePrewarmFrontRestore();
 
-			// Every tick: the foreground handover of the last switch, the restore in flight (more than one client ahead
-			// only), and a client restored ahead that took the foreground without a switch (handled here, then nothing
-			// else this tick)
+			// Every tick: the foreground handover of the last switch, and a client restored ahead that took the foreground
+			// without a switch (handled here, then nothing else this tick)
 			DateTime now = this._clock.UtcNow;
 			IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
 			IntPtr active = this._activeClient.Handle;
@@ -94,10 +91,6 @@ namespace EveOPreview.Services
 			this._mouseReleaseGate.WatchActivationInput = true;
 			this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
 			this.MinimizeSupersededUp(foreground, now);
-			if (this._prewarmStagger.InFlight)
-			{
-				this._prewarmStagger.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), now);
-			}
 			if (this.PrewarmForegroundStolen(foreground) || this.PrewarmFrontHandoverLook(foreground))
 			{
 				return false;
@@ -111,10 +104,8 @@ namespace EveOPreview.Services
 
 			this.CheckPrewarmedWindows(now);
 
-			// The clients wanted ahead: the most likely cycle key's chain, up to the depth (with depth 1: the one client the
-			// cycle key will most likely switch to next)
-			int depth = this.PrewarmDepth;
-			List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient, depth);
+			// The client wanted ahead: the one client the cycle key will most likely switch to next
+			List<IThumbnailView> wanted = this.PredictPrewarmChain(this._activeClient);
 			IThumbnailView next = wanted.FirstOrDefault();
 			string blocked = this._hotkeyHold.IsToggledOff ? "hotkeys off"
 				: this._prewarmAfterMinimizeAll ? "minimize all"
@@ -151,11 +142,11 @@ namespace EveOPreview.Services
 					this.ReminimizePrewarm(grace, "grace over", now);
 				}
 			}
-			// More clients up than the depth allows (a client kept up at a switch, or clients released during a handover):
+			// More clients up than allowed (a client kept up at a switch, or clients released during a handover):
 			// the oldest in their grace period minimized again now, not during a handover. Never with depth 1
 			if (!handover)
 			{
-				this.EnforcePrewarmCaps(depth, now);
+				this.EnforcePrewarmCaps(now);
 			}
 
 			// Prewarm, once the switch has settled with the new client in front (true: not settled yet, see PrewarmAfterHit)
@@ -223,13 +214,7 @@ namespace EveOPreview.Services
 					// so there is nothing to keep it from, and it isn't minimized again later as a client kept up is
 					continue;
 				}
-				if (minimized && (depth > 1) && this._prewarmStagger.Blocks)
-				{
-					// One restore in flight at a time, the nearer clients first: nothing further this check
-					this._prewarmStagger.Held(view.Id, now);
-					return false;
-				}
-				if (!this.MakeRoomForPrewarm(depth, handover, now))
+				if (!this.MakeRoomForPrewarm(handover, now))
 				{
 					return false;
 				}
@@ -240,30 +225,17 @@ namespace EveOPreview.Services
 					+ " first_frame_ms=" + PrewarmTiming.FirstFrameAllowanceMs(this._prewarmFrontWasMinimized)
 					+ " front_stall_ms=" + this._prewarmFrontStallMs
 					+ this.PrewarmAfterHitDetail(now, afterHit)
-					+ this.PrewarmAheadDetail(i + 1, depth)
-					+ ((minimized && (depth > 1)) ? " stagger_ms=" + this._prewarmStagger.TakeHeldMs(view.Id, now) : "")
+					+ this.PrewarmAheadDetail(1, 1)
 					+ " front=" + this._activeClient.Title;
 				if (minimized)
 				{
-					// Lands directly under the nearest client ahead of it that is up, or under the client in front;
-					// KeepStackOrder keeps the most likely next client directly under the client in front
+					// Lands directly under the client in front; KeepStackOrder keeps the most likely next client directly
+					// under the client in front
 					IntPtr under = active;
-					for (int j = i - 1; j >= 0; j--)
-					{
-						if (this._prewarm.IsPrewarmed(wanted[j].Id) && !this._windowManager.IsWindowMinimized(wanted[j].Id))
-						{
-							under = wanted[j].Id;
-							break;
-						}
-					}
 					this.HoldPrewarmTransitions(view.Id, view.Title, false, now);
 					this._windowManager.ShowWindowNoActivate(view.Id);
 					this._windowManager.PlaceBelowNoActivate(view.Id, under);
 					this._prewarmSteal.ArmRestore(view.Id, now);
-					if (depth > 1)
-					{
-						this._prewarmStagger.Posted(view.Id, now);
-					}
 					this.SetPrewarmed(view, true, detail, now);
 				}
 				else
@@ -274,8 +246,6 @@ namespace EveOPreview.Services
 			}
 			return false;
 		}
-
-		private int PrewarmSettleMs => this._configuration?.UnminimizeNextInCycleSettleMs ?? PrewarmTiming.SETTLE_MS;
 		// For the prewarm lines: which client ahead this is (1: the next one), and the depth
 		private string PrewarmAheadDetail(int ahead, int depth)
 		{
@@ -380,11 +350,6 @@ namespace EveOPreview.Services
 				}
 			}
 
-			if (this._prewarmStagger.InFlight)
-			{
-				this._prewarmStagger.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), now);
-			}
-
 			if (!pending)
 			{
 				this._prewarmRestoreTimer.Stop();
@@ -445,10 +410,7 @@ namespace EveOPreview.Services
 		// Not prewarmed again until the next switch. With depth 1 only the last such client, as before the depth existed
 		private void DeclinePrewarm(IntPtr handle)
 		{
-			if (this.PrewarmDepth <= 1)
-			{
-				this._prewarmDeclined.Clear();
-			}
+			this._prewarmDeclined.Clear();
 			this._prewarmDeclined.Add(handle);
 		}
 
@@ -476,11 +438,11 @@ namespace EveOPreview.Services
 			}
 
 			this._prewarmRefreshRunning = false;
-			DateTime notBefore = this._clock.UtcNow.AddMilliseconds(this.PrewarmSettleMs);
+			DateTime notBefore = this._clock.UtcNow.AddMilliseconds(PrewarmTiming.SETTLE_MS);
 			if (notBefore > this._prewarmNotBefore)
 			{
 				this._prewarmNotBefore = notBefore;
-				this._prewarmSettleMs = this.PrewarmSettleMs;
+				this._prewarmSettleMs = PrewarmTiming.SETTLE_MS;
 			}
 		}
 
