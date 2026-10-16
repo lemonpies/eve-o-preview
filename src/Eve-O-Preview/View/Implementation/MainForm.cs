@@ -412,9 +412,6 @@ namespace EveOPreview.View
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.PriorityBoostFrontGpuCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.PriorityBoostFrontGpuCheckBox.Name}.ToolTip",
 				"Also raises the GPU scheduling priority of the client in front to Above Normal (its CPU priority is raised either way). Only for a client on the primary monitor: on a PC with 14 clients, raising the one client on a second monitor froze that client for up to 5 seconds. Experimental and off by default: whether it helps depends on the setup"));
-			string depthToolTip = LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleDepthLabel.Name}.ToolTip",
-				"How many clients along the cycle are restored ahead: 1 is the next one only; 2 and 3 also the ones after it, for fast cycling. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU");
 			this._keepCharacterToolTip = this._keepCharacterToolTip ?? new ToolTip();
 			this._keepCharacterToolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.KeepCharacterAfterLogOffCheckBox.Name}.ToolTip",
@@ -428,8 +425,6 @@ namespace EveOPreview.View
 			this._keepCharacterToolTip.SetToolTip(this.LookUpCharacterNamesCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.LookUpCharacterNamesCheckBox.Name}.ToolTip",
 				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. Off by default"));
-			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthLabel, depthToolTip);
-			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleDepthNumericEdit, depthToolTip);
 			if (this._cycleKeepPlaceCheckBox != null)
 			{
 				this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, LocalizationExtensions.GetString(

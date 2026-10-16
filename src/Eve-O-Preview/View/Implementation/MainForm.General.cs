@@ -78,34 +78,23 @@ namespace EveOPreview.View
 			get => this.UnminimizeNextInCycleCheckBox.Checked;
 			set => this.UnminimizeNextInCycleCheckBox.Checked = value;
 		}
-		public int UnminimizeNextInCycleDepth
-		{
-			get => (int)this.UnminimizeNextInCycleDepthNumericEdit.Value;
-			set => this.UnminimizeNextInCycleDepthNumericEdit.Value = Math.Max(this.UnminimizeNextInCycleDepthNumericEdit.Minimum,
-				Math.Min(this.UnminimizeNextInCycleDepthNumericEdit.Maximum, value));
-		}
 		public bool PriorityBoostFrontGpu
 		{
 			get => this.PriorityBoostFrontGpuCheckBox.Checked;
 			set => this.PriorityBoostFrontGpuCheckBox.Checked = value;
 		}
 
-		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on. The clients
-		// to prepare ahead are part of it in turn: only while it is on (and can be changed)
+		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on
 		private void InitUnminimizeNextInCycle()
 		{
 			this._unminimizeNextInCycleToolTip = new ToolTip();
 			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
-			this.UnminimizeNextInCycleCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
 			this.UpdateUnminimizeNextInCycleEnabled();
 		}
 
 		private void UpdateUnminimizeNextInCycleEnabled()
 		{
 			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
-			bool depthEnabled = this.UnminimizeNextInCycleCheckBox.Enabled && this.UnminimizeNextInCycleCheckBox.Checked;
-			this.UnminimizeNextInCycleDepthNumericEdit.Enabled = depthEnabled;
-			this.UnminimizeNextInCycleDepthLabel.Enabled = depthEnabled;
 		}
 		public ViewCaptionBarStyle CaptionOnClientsStyle
 		{

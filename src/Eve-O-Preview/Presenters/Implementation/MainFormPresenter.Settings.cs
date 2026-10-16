@@ -54,7 +54,6 @@ namespace EveOPreview.Presenters
 			this.View.HideActiveClientThumbnail = this._configuration.HideActiveClientThumbnail;
 			this.View.MinimizeInactiveClients = this._configuration.MinimizeInactiveClients;
 			this.View.UnminimizeNextInCycle = this._configuration.UnminimizeNextInCycle;
-			this.View.UnminimizeNextInCycleDepth = this._configuration.UnminimizeNextInCycleDepth;
 			this.View.PriorityBoostFrontGpu = this._configuration.PriorityBoostFrontGpu;
 			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
@@ -148,7 +147,6 @@ namespace EveOPreview.Presenters
 			this._configuration.HideActiveClientThumbnail = this.View.HideActiveClientThumbnail;
 			this._configuration.MinimizeInactiveClients = this.View.MinimizeInactiveClients;
 			this._configuration.UnminimizeNextInCycle = this.View.UnminimizeNextInCycle;
-			this._configuration.UnminimizeNextInCycleDepth = this.View.UnminimizeNextInCycleDepth;
 			this._configuration.PriorityBoostFrontGpu = this.View.PriorityBoostFrontGpu;
 			this._configuration.CoreAffinity = this.View.CoreAffinity;
 
