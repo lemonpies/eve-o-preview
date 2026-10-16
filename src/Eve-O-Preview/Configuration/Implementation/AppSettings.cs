@@ -11,10 +11,9 @@ namespace EveOPreview.Configuration
 {
 	// The settings that are for the whole of EVE-O, not for a profile (client-identity design 2.8, 3.9, 3.10): whether to tell
 	// login screens apart by the EVE launcher's log (off by default), and what that route learned (LauncherIdentityStore: which
-	// character ids are which names, which characters belong to which account). One small JSON file in EVE-O's settings folder
-	// next to the restart record, with a name that doesn't end in .json (so it isn't listed as a profile; see
-	// ConfigurationStorage). It is not part of a profile because accounts don't change with the profile and a profile is
-	// exported and handed around. It stays on the PC.
+	// character ids are which names, which characters belong to which account). One small JSON file in %APPDATA%\EVE-O Preview,
+	// with a name that doesn't end in .json (so it isn't listed as a profile; see ConfigurationStorage). It is not part of a profile
+	// because accounts don't change with the profile and a profile is exported and handed around. It stays on the PC.
 	//
 	// Nothing is written until the player turns the route on (or off again) or the route learns something: a PC that never
 	// uses the route has no such file. No WinForms, so unit tests can cover it (tests/unit/LauncherIdentity.Tests).
