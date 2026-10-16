@@ -147,21 +147,34 @@ namespace EveOPreview.Services.Implementation
 		// More launch lines. A line already known (the same launch read again) is ignored
 		public void AddLaunches(IEnumerable<LauncherLaunch> launches)
 		{
-			bool added = false;
 			foreach (LauncherLaunch launch in launches ?? Enumerable.Empty<LauncherLaunch>())
 			{
 				if (this._known.Add(launch))
 				{
-					this._lines.Add(launch);
-					added = true;
+					this.InsertInOrder(launch);
+				}
+			}
+		}
+
+		private void InsertInOrder(LauncherLaunch launch)
+		{
+			// Binary search: lines with the same time stay in the order they were read
+			int low = 0;
+			int high = this._lines.Count;
+			while (low < high)
+			{
+				int middle = low + ((high - low) / 2);
+				if (this._lines[middle].UtcTime <= launch.UtcTime)
+				{
+					low = middle + 1;
+				}
+				else
+				{
+					high = middle;
 				}
 			}
 
-			if (added)
-			{
-				// OrderBy is stable: lines with the same time stay in the order they were read
-				this._lines = this._lines.OrderBy(line => line.UtcTime).ToList();
-			}
+			this._lines.Insert(low, launch);
 		}
 
 		// true while some process is Waiting: the launcher's files should be read again at the next tick

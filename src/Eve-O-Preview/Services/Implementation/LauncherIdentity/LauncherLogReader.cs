@@ -55,6 +55,7 @@ namespace EveOPreview.Services.Implementation
 		public const string FilePrefix = "eve-online-launcher-";
 		public const string FileSuffix = ".log";
 		private const string NameFormat = "yyyy.MM.dd-HH.mm.ss";
+		public const long MaxFileBytes = LauncherBackfillRunner.MaxFileBytes;
 
 		// The margin of the name rule: the name's time zone is unknown (the lines are UTC, the name may be local), and no
 		// zone is a day off
@@ -73,11 +74,18 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		private readonly string _folder;
+		private readonly long _maxFileBytes;
 		private readonly Dictionary<string, FileState> _files = new Dictionary<string, FileState>(StringComparer.OrdinalIgnoreCase);
 
 		public LauncherLogReader(string folder)
+			: this(folder, LauncherLogReader.MaxFileBytes)
+		{
+		}
+
+		public LauncherLogReader(string folder, long maxFileBytes)
 		{
 			this._folder = folder;
+			this._maxFileBytes = maxFileBytes;
 		}
 
 		public string Folder => this._folder;
@@ -307,6 +315,11 @@ namespace EveOPreview.Services.Implementation
 			{
 				using (FileStream stream = new FileStream(Path.Combine(this._folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
 				{
+					if (stream.Length > this._maxFileBytes)
+					{
+						return;
+					}
+
 					if (stream.Length < state.Offset)
 					{
 						// The file got shorter: it is another file with the same name. Read it from the start

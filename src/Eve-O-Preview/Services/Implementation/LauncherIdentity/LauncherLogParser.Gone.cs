@@ -11,6 +11,9 @@ namespace EveOPreview.Services.Implementation
 			this._goneInQuote = this._goneEscaped = this._goneWaitingForColon = this._goneSkippingValue = this._goneValueStarted = this._goneValueIsString = this._goneValueEscaped = false;
 			this._goneQuoteChar = this._goneValueQuoteChar = '\0';
 			this._goneValueDepth = 0;
+			this._goneAfterMessage = -1;
+			this._goneListOpen = -1;
+			this._goneListScanner.Reset();
 		}
 
 		private void AppendToGone(LauncherLogResult result, char ch)
@@ -124,30 +127,47 @@ namespace EveOPreview.Services.Implementation
 
 		private void TryFinishGone(LauncherLogResult result)
 		{
-			string text = this._goneText.ToString();
-			if (!LauncherLogLayout.TryFindGoneMessage(text, out int afterMessage))
+			if (this._done)
 			{
 				return;
 			}
 
-			int open = LauncherLogLayout.FindListStart(text, afterMessage);
-			if (open < 0)
+			if (this._goneListOpen < 0)
 			{
-				return;
+				string textSoFar = this._goneText.ToString();
+				if (this._goneAfterMessage < 0)
+				{
+					if (!LauncherLogLayout.TryFindGoneMessage(textSoFar, out this._goneAfterMessage))
+					{
+						return;
+					}
+				}
+
+				int open = LauncherLogLayout.FindListStart(textSoFar, this._goneAfterMessage);
+				if (open < 0)
+				{
+					return;
+				}
+
+				this._goneListOpen = open;
+				this._goneListScanner.Open = open;
+				this._goneListScanner.ScanIndex = open;
 			}
 
-			int close = LauncherLogParser.FindListEnd(text, open);
+			int close = this._goneListScanner.Scan(this._goneText);
 			if (close < 0)
 			{
 				return;
 			}
 
+			string text = this._goneText.ToString();
 			this.CollectedGoneTextHook?.Invoke(text);
 
+			int openIndex = this._goneListOpen;
 			this._done = true;
 			this._goneText.Clear();
 			this.ResetGoneFilter();
-			LauncherLogParser.ReadGoneList(text, open, close, result);
+			LauncherLogParser.ReadGoneList(text, openIndex, close, result);
 		}
 	}
 }
