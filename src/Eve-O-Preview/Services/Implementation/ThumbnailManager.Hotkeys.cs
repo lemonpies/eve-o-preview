@@ -161,7 +161,21 @@ namespace EveOPreview.Services
 		{
 			this.ConfigureHotkeyHold();
 
-			// Collect wanted application hotkeys (first occurrence of each key wins)
+			Dictionary<Keys, ApplicationHotkeySpec> wantedApp = this.CollectWantedApplicationHotkeys();
+			Dictionary<IntPtr, Keys> wantedClientHotkeys = this.WorkOutWantedClientHotkeys();
+			List<HotkeyHandler> keptAppHandlers = this.ReleaseApplicationHotkeys(wantedApp);
+			Dictionary<Keys, IntPtr> clientKeyFirstOwner = this.ReleaseClientHotkeys(wantedApp, wantedClientHotkeys);
+			this.RegisterApplicationHotkeys(wantedApp, keptAppHandlers);
+			this.RegisterClientHotkeys(wantedApp, wantedClientHotkeys, clientKeyFirstOwner);
+			this.UpdateCycleGroupsAndPlaces();
+
+			this._configuredHotkeysRegistered = true;
+			this.InvalidatePredictionsCache();
+		}
+
+		// Collect wanted application hotkeys (first occurrence of each key wins)
+		private Dictionary<Keys, ApplicationHotkeySpec> CollectWantedApplicationHotkeys()
+		{
 			Dictionary<Keys, ApplicationHotkeySpec> wantedApp = new Dictionary<Keys, ApplicationHotkeySpec>();
 			foreach (ApplicationHotkeySpec spec in this.GetConfiguredApplicationHotkeys())
 			{
@@ -171,11 +185,17 @@ namespace EveOPreview.Services
 				}
 				else
 				{
-					string keyName = this._configuration?.KeyToString(spec.Key) ?? spec.Key.ToString();
+					string keyName = this._configuration.KeyToString(spec.Key) ?? spec.Key.ToString();
 					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for {spec.Name}: {existing.Name} holds it"));
 				}
 			}
 
+			return wantedApp;
+		}
+
+		// Clean up stale client registrations and work out wanted client hotkeys
+		private Dictionary<IntPtr, Keys> WorkOutWantedClientHotkeys()
+		{
 			// Clean up stale client registrations
 			HashSet<IntPtr> currentViewIds = new HashSet<IntPtr>(this._thumbnailViews.Keys);
 			List<IntPtr> staleIds = this._registeredClientHotkeys.Keys.Where(id => !currentViewIds.Contains(id)).ToList();
@@ -203,9 +223,14 @@ namespace EveOPreview.Services
 				wantedClientHotkeys[view.Id] = this._configuration.GetClientHotkey(view.Title);
 			}
 
-			// Rule: a key that moves between owners is released before its new owner takes it.
-			// 1. Release application hotkeys that are no longer wanted as application hotkeys,
-			//    or whose Toggles mode changed (hold state must be re-applied).
+			return wantedClientHotkeys;
+		}
+
+		// Rule: a key that moves between owners is released before its new owner takes it.
+		// 1. Release application hotkeys that are no longer wanted as application hotkeys,
+		//    or whose Toggles mode changed (hold state must be re-applied).
+		private List<HotkeyHandler> ReleaseApplicationHotkeys(Dictionary<Keys, ApplicationHotkeySpec> wantedApp)
+		{
 			List<HotkeyHandler> keptAppHandlers = new List<HotkeyHandler>();
 			foreach (HotkeyHandler handler in this._cycleClientHotkeyHandlers)
 			{
@@ -225,8 +250,15 @@ namespace EveOPreview.Services
 				}
 			}
 
-			// 2. Release client hotkeys whose key changed, is no longer wanted,
-			//    is wanted by an application hotkey, or is wanted by another client.
+			return keptAppHandlers;
+		}
+
+		// 2. Release client hotkeys whose key changed, is no longer wanted,
+		//    is wanted by an application hotkey, or is wanted by another client.
+		private Dictionary<Keys, IntPtr> ReleaseClientHotkeys(
+			Dictionary<Keys, ApplicationHotkeySpec> wantedApp,
+			Dictionary<IntPtr, Keys> wantedClientHotkeys)
+		{
 			Dictionary<Keys, IntPtr> clientKeyFirstOwner = new Dictionary<Keys, IntPtr>();
 			foreach (var kvp in wantedClientHotkeys)
 			{
@@ -257,6 +289,14 @@ namespace EveOPreview.Services
 				}
 			}
 
+			return clientKeyFirstOwner;
+		}
+
+		// Re-bind kept application hotkeys and register new application hotkeys
+		private void RegisterApplicationHotkeys(
+			Dictionary<Keys, ApplicationHotkeySpec> wantedApp,
+			List<HotkeyHandler> keptAppHandlers)
+		{
 			// Re-bind kept application hotkeys
 			this._cycleClientHotkeyHandlers.Clear();
 			this._cycleKeys.Clear();
@@ -297,8 +337,14 @@ namespace EveOPreview.Services
 					}
 				}
 			}
+		}
 
-			// Register client hotkeys that are not yet registered
+		// Register client hotkeys that are not yet registered
+		private void RegisterClientHotkeys(
+			Dictionary<Keys, ApplicationHotkeySpec> wantedApp,
+			Dictionary<IntPtr, Keys> wantedClientHotkeys,
+			Dictionary<Keys, IntPtr> clientKeyFirstOwner)
+		{
 			foreach (IThumbnailView view in this._thumbnailViews.Values)
 			{
 				Keys wantedKey = wantedClientHotkeys.TryGetValue(view.Id, out Keys wk) ? wk : Keys.None;
@@ -316,14 +362,14 @@ namespace EveOPreview.Services
 				// Check if another client or app took it
 				if (wantedApp.TryGetValue(wantedKey, out ApplicationHotkeySpec appOwner))
 				{
-					string keyName = this._configuration?.KeyToString(wantedKey) ?? wantedKey.ToString();
+					string keyName = this._configuration.KeyToString(wantedKey) ?? wantedKey.ToString();
 					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for client {view.Title}: {appOwner.Name} holds it"));
 					continue;
 				}
 
 				if (clientKeyFirstOwner.TryGetValue(wantedKey, out IntPtr owner) && owner != view.Id)
 				{
-					string keyName = this._configuration?.KeyToString(wantedKey) ?? wantedKey.ToString();
+					string keyName = this._configuration.KeyToString(wantedKey) ?? wantedKey.ToString();
 					string ownerTitle = this._thumbnailViews.TryGetValue(owner, out IThumbnailView ov) ? ov.Title : owner.ToString();
 					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for client {view.Title}: client {ownerTitle} holds it"));
 					continue;
@@ -338,8 +384,11 @@ namespace EveOPreview.Services
 					this._registeredClientHotkeys.Remove(view.Id);
 				}
 			}
+		}
 
-			// Update cycle groups and places
+		// Update cycle groups and places
+		private void UpdateCycleGroupsAndPlaces()
+		{
 			this._cycleGroupsByOrder.Clear();
 			if (this._configuration.CycleGroups != null)
 			{
@@ -359,9 +408,6 @@ namespace EveOPreview.Services
 					this._cycleGroupPlaces.Remove(order);
 				}
 			}
-
-			this._configuredHotkeysRegistered = true;
-			this.InvalidatePredictionsCache();
 		}
 
 		private bool RegisterApplicationHotkey(HotkeyHandler handler)

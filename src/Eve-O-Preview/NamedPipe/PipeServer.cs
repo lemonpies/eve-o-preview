@@ -28,12 +28,26 @@ namespace EveOPreview.NamedPipe
 
 		internal PipeServer(string pipeName)
 		{
-			CreatePipe = () => new NamedPipeServerStream(
-				pipeName,
-				PipeDirection.InOut,
-				NamedPipeServerStream.MaxAllowedServerInstances,
-				PipeTransmissionMode.Byte,
-				PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+			bool isFirst = true;
+			CreatePipe = () =>
+			{
+				var options = PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly;
+				if (isFirst)
+				{
+					// Claims the pipe name with FirstPipeInstance so another local account cannot squat it (security pass 2 #8)
+					options |= PipeOptions.FirstPipeInstance;
+				}
+
+				var stream = new NamedPipeServerStream(
+					pipeName,
+					PipeDirection.InOut,
+					NamedPipeServerStream.MaxAllowedServerInstances,
+					PipeTransmissionMode.Byte,
+					options);
+
+				isFirst = false;
+				return stream;
+			};
 		}
 
 		// Test seam: used by PipeServerTests to simulate creation or connection failures

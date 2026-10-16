@@ -142,6 +142,11 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			// Handle specific control types that are not in containers
+			if (string.IsNullOrEmpty(control.Name))
+			{
+				return;
+			}
+
 			if (control is CheckBox checkBox)
 			{
 				checkBox.Text = GetString($"{path}.{checkBox.Name}", checkBox.Text);

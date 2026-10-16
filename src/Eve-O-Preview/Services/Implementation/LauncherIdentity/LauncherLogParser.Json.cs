@@ -6,37 +6,80 @@ namespace EveOPreview.Services.Implementation
 {
 	public sealed partial class LauncherLogParser
 	{
-		// The "]" that closes the "[" at open, or -1 when the text ends first (the list isn't all on disk yet). Strings, in
+		// Scans for the "]" that closes the "[" at Open, looking only at the text added since the last check. Strings, in
 		// any of the three quote styles, hide the brackets they hold.
-		private static int FindListEnd(string text, int open)
+		private sealed class ListEndScanner
 		{
-			int depth = 0;
-			for (int index = open; index < text.Length; index++)
+			public int Open { get; set; } = -1;
+			public int ScanIndex { get; set; }
+			public int Depth { get; set; }
+			public bool InQuote { get; set; }
+			public char QuoteChar { get; set; }
+			public bool QuoteEscaped { get; set; }
+
+			public void Reset()
 			{
-				char character = text[index];
-				if (LauncherLogParser.IsQuote(character))
-				{
-					index = LauncherLogParser.FindStringEnd(text, index);
-					if (index < 0)
-					{
-						return -1;
-					}
-				}
-				else if ((character == '[') || (character == '{'))
-				{
-					depth++;
-				}
-				else if ((character == ']') || (character == '}'))
-				{
-					depth--;
-					if (depth == 0)
-					{
-						return index;
-					}
-				}
+				this.Open = -1;
+				this.ScanIndex = 0;
+				this.Depth = 0;
+				this.InQuote = false;
+				this.QuoteChar = '\0';
+				this.QuoteEscaped = false;
 			}
 
-			return -1;
+			public int Scan(StringBuilder text)
+			{
+				if ((this.Open < 0) || (text == null) || (this.ScanIndex > text.Length))
+				{
+					return -1;
+				}
+
+				while (this.ScanIndex < text.Length)
+				{
+					char ch = text[this.ScanIndex];
+					int currentIndex = this.ScanIndex;
+					this.ScanIndex++;
+
+					if (this.InQuote)
+					{
+						if (this.QuoteEscaped)
+						{
+							this.QuoteEscaped = false;
+						}
+						else if (ch == '\\')
+						{
+							this.QuoteEscaped = true;
+						}
+						else if (ch == this.QuoteChar)
+						{
+							this.InQuote = false;
+						}
+
+						continue;
+					}
+
+					if (LauncherLogParser.IsQuote(ch))
+					{
+						this.InQuote = true;
+						this.QuoteChar = ch;
+						this.QuoteEscaped = false;
+					}
+					else if ((ch == '[') || (ch == '{'))
+					{
+						this.Depth++;
+					}
+					else if ((ch == ']') || (ch == '}'))
+					{
+						this.Depth--;
+						if (this.Depth == 0)
+						{
+							return currentIndex;
+						}
+					}
+				}
+
+				return -1;
+			}
 		}
 
 		private static void ReadGoneList(string text, int open, int close, LauncherLogResult result)
