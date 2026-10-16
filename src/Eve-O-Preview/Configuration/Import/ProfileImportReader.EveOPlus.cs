@@ -15,7 +15,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> changed,
 			List<ProfileImportEntry> dropped)
 		{
-			// 1. Dropped as forbidden, never read further (whole clients only)
+			// 1. Dropped as forbidden, never read further
 			if (root.Property("ThumbnailRegions") != null)
 			{
 				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailRegions", ImportEntryKind.Dropped, null, null, "forbidden", "not supported: a preview always shows the whole client"));
