@@ -64,8 +64,6 @@ namespace EveOPreview.Services.Implementation
 		private readonly PriorityBooster _priorityBooster;
 		// Lives for the process, never disposed
 		private PipeServer _pipeServer;
-		private readonly Dictionary<int, long> _affinityStartTimes = new Dictionary<int, long>();
-		private readonly object _affinityLock = new object();
 
 		public WindowsPlatform() : this(pollThread: true)
 		{
@@ -99,7 +97,7 @@ namespace EveOPreview.Services.Implementation
 
 		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
 
-		public void SetProcessAffinity(int processId, IntPtr affinity)
+		public void SetProcessAffinity(int processId, IntPtr affinity, long expectedStartTime = 0)
 		{
 			IntPtr handle = Kernel32NativeMethods.OpenProcess(
 				Kernel32NativeMethods.PROCESS_SET_INFORMATION | Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION,
@@ -117,19 +115,9 @@ namespace EveOPreview.Services.Implementation
 					return;
 				}
 
-				lock (this._affinityLock)
+				if ((expectedStartTime != 0) && (startTime != expectedStartTime))
 				{
-					if (this._affinityStartTimes.TryGetValue(processId, out long knownStartTime))
-					{
-						if (startTime != knownStartTime)
-						{
-							return;
-						}
-					}
-					else
-					{
-						this._affinityStartTimes[processId] = startTime;
-					}
+					return;
 				}
 
 				if (!Kernel32NativeMethods.GetProcessAffinityMask(handle, out IntPtr processAffinity, out _))

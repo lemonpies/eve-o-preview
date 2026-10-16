@@ -151,7 +151,12 @@ namespace EveOPreview.Services
 			{
 				// An empty mask (the default of a new profile) allows every logical core
 				IntPtr affinity = new IntPtr(CoreAffinityMask.Build(coreAffinity, ProcessorCount));
-				this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, affinity);
+				long expectedStartTime = 0;
+				if (this._platform.ProcessStartTimes.TryGetStartTimeUtc(view.ProcessId, out DateTime startTimeUtc))
+				{
+					expectedStartTime = startTimeUtc.ToFileTimeUtc();
+				}
+				this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, affinity, expectedStartTime);
 			}
 			// Invalid mask or process access denied during affinity application: log once and continue
 			catch (Exception ex)
