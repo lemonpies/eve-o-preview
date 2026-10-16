@@ -57,11 +57,16 @@ namespace EveOPreview.Services.Implementation
 		private char _goneValueQuoteChar;
 		private bool _goneValueEscaped;
 		private int _goneValueDepth;
+		private int _goneAfterMessage = -1;
+		private int _goneListOpen = -1;
+		private readonly ListEndScanner _goneListScanner = new ListEndScanner();
 
 		// Test seam: used by ParserTests and RealLayoutTests to inspect collected "no longer running" text before parsing
 		internal Action<string> CollectedGoneTextHook { get; set; }
 		// The text of an [esi] event, the same way
 		private readonly StringBuilder _esiText = new StringBuilder();
+		private int _esiListOpen = -1;
+		private readonly ListEndScanner _esiListScanner = new ListEndScanner();
 		// "Fetching details" events read and not paired yet (this file only), oldest first
 		private readonly List<(DateTime Time, int Count, List<long> Ids)> _fetching = new List<(DateTime, int, List<long>)>();
 		private const int MaxPendingFetching = 16;
@@ -145,8 +150,7 @@ namespace EveOPreview.Services.Implementation
 				}
 				else if (this._kind == LauncherLogLayout.EventKind.Gone)
 				{
-					string text = this._goneText.ToString();
-					bool listOpened = LauncherLogLayout.TryFindGoneMessage(text, out int afterMessage) && (LauncherLogLayout.FindListStart(text, afterMessage) >= 0);
+					bool listOpened = this._goneListOpen >= 0;
 					result.Skip(listOpened ? LauncherLogSkip.GoneNotClosed : LauncherLogSkip.GoneNoList);
 				}
 			}
@@ -155,6 +159,8 @@ namespace EveOPreview.Services.Implementation
 			this._done = true;
 			this._goneText.Clear();
 			this._esiText.Clear();
+			this._esiListOpen = -1;
+			this._esiListScanner.Reset();
 			this.ResetGoneFilter();
 		}
 
@@ -181,6 +187,8 @@ namespace EveOPreview.Services.Implementation
 			}
 			else if ((this._kind == LauncherLogLayout.EventKind.EsiFetching) || (this._kind == LauncherLogLayout.EventKind.EsiFetched))
 			{
+				this._esiListOpen = -1;
+				this._esiListScanner.Reset();
 				if (rest.Length > LauncherLogParser.MaxGoneEventLength)
 				{
 					result.Skip((this._kind == LauncherLogLayout.EventKind.EsiFetching) ? LauncherLogSkip.EsiNotClosed : LauncherLogSkip.EsiUnreadable);
@@ -220,6 +228,8 @@ namespace EveOPreview.Services.Implementation
 					result.Skip((this._kind == LauncherLogLayout.EventKind.EsiFetching) ? LauncherLogSkip.EsiNotClosed : LauncherLogSkip.EsiUnreadable);
 					this._done = true;
 					this._esiText.Clear();
+					this._esiListOpen = -1;
+					this._esiListScanner.Reset();
 					return;
 				}
 
@@ -365,24 +375,41 @@ namespace EveOPreview.Services.Implementation
 		// the second is read: the "Fetched <n>" takes the latest unpaired "Fetching" of the same count before it, within 10 s
 		private void TryFinishEsi(LauncherLogResult result)
 		{
-			string text = this._esiText.ToString();
+			if (this._done)
+			{
+				return;
+			}
+
 			if (this._kind == LauncherLogLayout.EventKind.EsiFetching)
 			{
-				int open = LauncherLogLayout.FindCharacterIdsListStart(text);
-				if (open < 0)
+				if (this._esiListOpen < 0)
 				{
-					return;
+					string textSoFar = this._esiText.ToString();
+					int open = LauncherLogLayout.FindCharacterIdsListStart(textSoFar);
+					if (open < 0)
+					{
+						return;
+					}
+
+					this._esiListOpen = open;
+					this._esiListScanner.Open = open;
+					this._esiListScanner.ScanIndex = open;
 				}
 
-				int close = LauncherLogParser.FindListEnd(text, open);
+				int close = this._esiListScanner.Scan(this._esiText);
 				if (close < 0)
 				{
 					return;
 				}
 
+				string text = this._esiText.ToString();
+				int openIndex = this._esiListOpen;
 				this._done = true;
 				this._esiText.Clear();
-				if (!LauncherLogLayout.TryReadFetchingCount(text, out int count) || !LauncherLogParser.ReadIdList(text, open, close, out List<long> ids) || (ids.Count != count))
+				this._esiListOpen = -1;
+				this._esiListScanner.Reset();
+
+				if (!LauncherLogLayout.TryReadFetchingCount(text, out int count) || !LauncherLogParser.ReadIdList(text, openIndex, close, out List<long> ids) || (ids.Count != count))
 				{
 					result.Skip(LauncherLogSkip.EsiUnreadable);
 					return;
@@ -398,14 +425,18 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-			if (!LauncherLogLayout.TryReadUserId(text, out long userId))
+			string fetchedText = this._esiText.ToString();
+			if (!LauncherLogLayout.TryReadUserId(fetchedText, out long userId))
 			{
 				return;
 			}
 
 			this._done = true;
 			this._esiText.Clear();
-			if (!LauncherLogLayout.TryReadFetchedCount(text, out int fetched))
+			this._esiListOpen = -1;
+			this._esiListScanner.Reset();
+
+			if (!LauncherLogLayout.TryReadFetchedCount(fetchedText, out int fetched))
 			{
 				result.Skip(LauncherLogSkip.EsiUnreadable);
 				return;
