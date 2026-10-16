@@ -52,8 +52,15 @@ namespace EveOPreview.Configuration.Import
 			// Previews
 			ParsePreviewsSection(root, defaults, parsed.Previews, kept, changed, dropped);
 
+			Size minSize = parsed.Previews.TryGetValue("ThumbnailMinimumSize", out object minObj) && minObj is Size minS
+				? minS
+				: defaults.ThumbnailMinimumSize;
+			Size maxSize = parsed.Previews.TryGetValue("ThumbnailMaximumSize", out object maxObj) && maxObj is Size maxS
+				? maxS
+				: defaults.ThumbnailMaximumSize;
+
 			// Per-client
-			ParsePerClientSection(root, defaults, parsed.PerClient, kept, changed, dropped);
+			ParsePerClientSection(root, defaults, minSize, maxSize, parsed.PerClient, kept, changed, dropped);
 
 			// Cycle and hotkeys
 			ParseCycleAndHotkeysSection(root, defaults, parsed.CycleAndHotkeys, kept, changed, dropped);
@@ -148,7 +155,11 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
+#if LINUX
+			ParseIntProperty(root, "ThumbnailRefreshPeriod", defaults.ThumbnailRefreshPeriod, 10, 1000, sec, target, kept, changed, dropped);
+#else
 			ParseIntProperty(root, "ThumbnailRefreshPeriod", defaults.ThumbnailRefreshPeriod, 100, 2000, sec, target, kept, changed, dropped);
+#endif
 			ParseIntProperty(root, "ThumbnailResizeTimeoutPeriod", defaults.ThumbnailResizeTimeoutPeriod, 200, 5000, sec, target, kept, changed, dropped);
 
 			// EnableThumbnailZoom / ThumbnailZoomEnabled
@@ -183,6 +194,8 @@ namespace EveOPreview.Configuration.Import
 		private static void ParsePerClientSection(
 			JObject root,
 			ThumbnailConfiguration defaults,
+			Size minSize,
+			Size maxSize,
 			Dictionary<string, object> target,
 			List<ProfileImportEntry> kept,
 			List<ProfileImportEntry> changed,
@@ -212,8 +225,33 @@ namespace EveOPreview.Configuration.Import
 
 					if (TryParseSize(prop.Value, out Size parsedSize))
 					{
-						sizes[client] = parsedSize;
-						kept.Add(new ProfileImportEntry(sec, $"PerClientThumbnailSize[{client}]", ImportEntryKind.Kept, null, $"{parsedSize.Width}, {parsedSize.Height}", null, null));
+						int clampedW = Clamp(parsedSize.Width, minSize.Width, maxSize.Width);
+						int clampedH = Clamp(parsedSize.Height, minSize.Height, maxSize.Height);
+						Size clampedSize = new Size(clampedW, clampedH);
+						sizes[client] = clampedSize;
+
+						if (clampedSize != parsedSize)
+						{
+							changed.Add(new ProfileImportEntry(
+								sec,
+								$"PerClientThumbnailSize[{client}]",
+								ImportEntryKind.Changed,
+								$"{parsedSize.Width}, {parsedSize.Height}",
+								$"{clampedSize.Width}, {clampedSize.Height}",
+								"clamped",
+								$"clamped from {parsedSize.Width}x{parsedSize.Height} to {clampedSize.Width}x{clampedSize.Height}"));
+						}
+						else
+						{
+							kept.Add(new ProfileImportEntry(
+								sec,
+								$"PerClientThumbnailSize[{client}]",
+								ImportEntryKind.Kept,
+								null,
+								$"{parsedSize.Width}, {parsedSize.Height}",
+								null,
+								null));
+						}
 					}
 					else
 					{
