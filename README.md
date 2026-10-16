@@ -173,7 +173,7 @@ Profiles store separate configuration sets in the `Profiles\` folder. Switching 
 | New | Prompts for a profile name and creates a new profile as a copy of the currently active profile's settings |
 | Delete | Deletes the selected profile (cannot delete the active profile) |
 | Export | Exports the selected profile to a JSON file |
-| Import | Imports a profile JSON file into your profiles list |
+| Import | Discovers and imports older EVE-O and EveOPlus profiles, showing a preview report of kept, changed and dropped settings before saving |
 | Reset to Defaults | Resets the active profile back to default settings |
 
 <div style="page-break-after: always;"></div>

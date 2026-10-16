@@ -13,7 +13,7 @@ using Newtonsoft.Json.Serialization;
 
 namespace EveOPreview.Configuration.Import
 {
-	public static class ProfileImportReader
+	public static partial class ProfileImportReader
 	{
 		private static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
 		{
@@ -76,25 +76,20 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportReport(sourcePath, false, "Not an EVE-O profile (no configuration data found).", null, null, null, null);
 			}
 
-			// Validate presence of at least one known or retired key
-			bool hasKnownKey = false;
-			foreach (JProperty property in root.Properties())
+			if (!ProfileImportDialect.Detect(root, sourcePath, out string dialect, out string refusalReason))
 			{
-				if (ProfileImportSections.TryGetSection(property.Name, out _) || ProfileImportSections.IsRetiredKey(property.Name))
-				{
-					hasKnownKey = true;
-					break;
-				}
-			}
-
-			if (!hasKnownKey)
-			{
-				return new ProfileImportReport(sourcePath, false, "Not an EVE-O profile (no known configuration keys found).", null, null, null, null);
+				return new ProfileImportReport(sourcePath, false, refusalReason, null, null, null, null, null);
 			}
 
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
+
+			// Step 0: Convert dialect-specific shapes (e.g. EveOPlus) to heavy's shape
+			if (dialect == ProfileImportDialect.EveOPlus)
+			{
+				ConvertEveOPlus(root, kept, changed, dropped);
+			}
 
 			// Step 1: Pre-process root for retired/unknown keys, legacy renames, placeholders, and hotkeys
 			PreProcessRoot(root, kept, changed, dropped);
@@ -162,7 +157,7 @@ namespace EveOPreview.Configuration.Import
 				return config;
 			};
 
-			return new ProfileImportReport(sourcePath, true, null, kept, changed, dropped, factory);
+			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory);
 		}
 
 		private static void PreProcessRoot(
