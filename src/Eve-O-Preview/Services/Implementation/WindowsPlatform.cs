@@ -66,7 +66,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			this._dispatcher = Dispatcher.CurrentDispatcher;
 			this._mouseReleaseGate = new MouseReleaseGate(this, pollThread: true);
-			this._priorityBooster = new PriorityBooster();
+			this._priorityBooster = new PriorityBooster(this);
 		}
 
 		public IClock Clock => this;
@@ -106,6 +106,14 @@ namespace EveOPreview.Services.Implementation
 			using (var currentProcess = Process.GetCurrentProcess())
 			{
 				currentProcess.PriorityClass = ProcessPriorityClass.High;
+			}
+		}
+
+		public string GetProcessName(int processId)
+		{
+			using (var process = Process.GetProcessById(processId))
+			{
+				return process.ProcessName;
 			}
 		}
 

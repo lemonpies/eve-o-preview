@@ -58,6 +58,8 @@ namespace EveOPreview.Services
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,gpu,note", "PriorityLog");
 
 		private readonly PriorityLedger _ledger;
+		private readonly IProcessControl _processControl;
+		private readonly bool _startThread;
 		private readonly object _wantedSync = new object();
 		// Lives for the process, never disposed
 		private readonly AutoResetEvent _signal = new AutoResetEvent(false);
@@ -69,24 +71,47 @@ namespace EveOPreview.Services
 		private bool _stopped;
 
 		public PriorityBooster()
-			: this(new PriorityLedger())
+			: this(new PriorityLedger(), null, true)
 		{
 		}
 
-		internal PriorityBooster(PriorityLedger ledger)
+		public PriorityBooster(IProcessControl processControl)
+			: this(new PriorityLedger(), processControl, true)
+		{
+		}
+
+		internal PriorityBooster(PriorityLedger ledger, IProcessControl processControl = null, bool startThread = true)
 		{
 			this._ledger = ledger ?? new PriorityLedger();
-			new Thread(this.Run) { IsBackground = true, Name = "PriorityBooster" }.Start();
+			this._processControl = processControl;
+			this._startThread = startThread;
 
-			// Never leave a client raised after EVE-O has gone
-			Application.ApplicationExit += (s, e) => this.RestoreAll();
-			AppDomain.CurrentDomain.ProcessExit += (s, e) => this.RestoreAll();
-			AppDomain.CurrentDomain.UnhandledException += (s, e) => this.RestoreAll();
+			if (startThread)
+			{
+				new Thread(this.Run) { IsBackground = true, Name = "PriorityBooster" }.Start();
+
+				// Never leave a client raised after EVE-O has gone
+				Application.ApplicationExit += (s, e) => this.RestoreAll();
+				AppDomain.CurrentDomain.ProcessExit += (s, e) => this.RestoreAll();
+				AppDomain.CurrentDomain.UnhandledException += (s, e) => this.RestoreAll();
+			}
 		}
 
 		// Every client EVE-O shows (EVE or not) with its wanted role; clients missing from the list are put back.
 		public void Update(List<(int Pid, string Title, Role Role)> clients, bool frontGpu)
 		{
+			if (!this._startThread)
+			{
+				lock (this._clients)
+				{
+					if (!this._stopped)
+					{
+						this.Apply(clients ?? new List<(int Pid, string Title, Role Role)>(), frontGpu);
+					}
+				}
+				return;
+			}
+
 			lock (this._wantedSync)
 			{
 				this._wanted = clients;
@@ -137,7 +162,7 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private void PruneLedgerAtStart()
+		internal void PruneLedgerAtStart()
 		{
 			try
 			{
@@ -180,7 +205,7 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private void Apply(List<(int Pid, string Title, Role Role)> wanted, bool frontGpu)
+		internal void Apply(List<(int Pid, string Title, Role Role)> wanted, bool frontGpu)
 		{
 			// One entry per process, strongest role wins
 			var byPid = new Dictionary<int, (string Title, Role Role)>();
@@ -412,7 +437,7 @@ namespace EveOPreview.Services
 			return (watch.ElapsedTicks * 1000.0 / Stopwatch.Frequency).ToString("0.0", CultureInfo.InvariantCulture) + " ms";
 		}
 
-		private void RestoreAll()
+		internal void RestoreAll()
 		{
 			lock (this._clients)
 			{
@@ -448,20 +473,29 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private static bool IsEveClient(int pid)
+		private bool IsEveClient(int pid)
 		{
 			// Process name from the system process list, the same way EVE-O's process monitor finds clients
 			try
 			{
-				using (var process = System.Diagnostics.Process.GetProcessById(pid))
-				{
-					return Implementation.ProcessMonitor.IsEveProcessName(process.ProcessName);
-				}
+				string processName = this._processControl != null
+					? this._processControl.GetProcessName(pid)
+					: GetProcessNameDirect(pid);
+
+				return !string.IsNullOrEmpty(processName) && Implementation.ProcessMonitor.IsEveProcessName(processName);
 			}
 			// Process exited or PID no longer valid: treat as non-EVE client
 			catch
 			{
 				return false;
+			}
+		}
+
+		private static string GetProcessNameDirect(int pid)
+		{
+			using (var process = System.Diagnostics.Process.GetProcessById(pid))
+			{
+				return process.ProcessName;
 			}
 		}
 
