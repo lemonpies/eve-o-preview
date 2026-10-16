@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services;
+
+namespace EveOPreview.Configuration
+{
+	// What a title is, from the title alone (settings GUI plan 4.1, the Kind column)
+	public enum KnownCharacterKind
+	{
+		// "EVE - Name"
+		Character,
+		// "EVE Frontier - Name"
+		FrontierCharacter,
+		// "EVE", the name every login screen shares
+		LoginScreens,
+		// Anything else: an entry's name, a window title or a program key of another program
+		OtherProgram
+	}
+
+	// One row of the Characters page: a title EVE-O knows, and what is known about it
+	public sealed class KnownCharacter
+	{
+		public KnownCharacter(string title, bool isOpen, bool hasSettings)
+		{
+			this.Title = title;
+			this.Kind = KnownCharacters.KindOf(title);
+			this.IsOpen = isOpen;
+			this.HasSettings = hasSettings;
+			this.IsExample = KnownCharacters.IsExample(title);
+		}
+
+		public string Title { get; }
+		public KnownCharacterKind Kind { get; }
+		// A client with this title is open now
+		public bool IsOpen { get; }
+		// One of the 17 per-client settings of the profile holds the title (ThumbnailConfiguration.HasAnyClientSetting)
+		public bool HasSettings { get; }
+		// One of the titles a new profile is seeded with (ThumbnailConfiguration.Defaults)
+		public bool IsExample { get; }
+	}
+
+	// Who is known (settings GUI plan 4.1): the union of the open clients, every title a per-client setting holds, and the
+	// characters the launcher identity store has named while the launcher-log route is on. No list of its own is kept: it is
+	// built when asked. Forget is ThumbnailConfiguration.ForgetClient.
+	public static class KnownCharacters
+	{
+		private const string CharacterTitlePrefix = "EVE - ";
+		private const string FrontierTitlePrefix = "EVE Frontier - ";
+		private const string ExampleTitlePrefix = "EVE - Example ";
+		// The legacy groups 3 to 5 of a new profile hold these as their only member
+		private static readonly string[] ExampleGroupTitles = { "EVE - cycle group 3", "EVE - cycle group 4", "EVE - cycle group 5" };
+
+		// The kind of a title, by the test WindowIdentity.LooksLikeEve uses (trimmed, any case)
+		public static KnownCharacterKind KindOf(string title)
+		{
+			string trimmed = (title ?? "").Trim();
+			if (string.Equals(trimmed, WindowIdentity.LoginTitle, StringComparison.OrdinalIgnoreCase))
+			{
+				return KnownCharacterKind.LoginScreens;
+			}
+
+			if (trimmed.StartsWith(KnownCharacters.FrontierTitlePrefix, StringComparison.OrdinalIgnoreCase))
+			{
+				return KnownCharacterKind.FrontierCharacter;
+			}
+
+			return trimmed.StartsWith(KnownCharacters.CharacterTitlePrefix, StringComparison.OrdinalIgnoreCase) ? KnownCharacterKind.Character : KnownCharacterKind.OtherProgram;
+		}
+
+		// A title a new profile is seeded with: "EVE - Example ...", or the only member of a legacy group 3 to 5
+		public static bool IsExample(string title)
+		{
+			return (title != null)
+				&& (title.StartsWith(KnownCharacters.ExampleTitlePrefix, StringComparison.Ordinal) || KnownCharacters.ExampleGroupTitles.Contains(title, StringComparer.Ordinal));
+		}
+
+		// The character name of a title "EVE - Name", or null for the login screen's title and any other. As the launcher route
+		// reads a title (ThumbnailManager.CharacterOfTitle): the prefix exactly, the name trimmed
+		public static string NameOfTitle(string title)
+		{
+			if (string.IsNullOrEmpty(title) || !title.StartsWith(KnownCharacters.CharacterTitlePrefix, StringComparison.Ordinal))
+			{
+				return null;
+			}
+
+			string name = title.Substring(KnownCharacters.CharacterTitlePrefix.Length).Trim();
+			return (name.Length > 0) ? name : null;
+		}
+
+		// The title of a character name, as the launcher route names a login screen's window: "EVE - Name"
+		public static string TitleOfName(string name)
+		{
+			return KnownCharacters.CharacterTitlePrefix + name;
+		}
+
+		// The launcher identity store's names are asked for only while the launcher-log route runs, which is while both settings
+		// are on (ThumbnailManager.SyncLaunchRoute: the profile's KeepCharacterAfterLogOff and the app-wide TellLoginScreensApart)
+		public static bool LauncherNamesWanted(bool keepCharacterAfterLogOff, bool tellLoginScreensApart)
+		{
+			return keepCharacterAfterLogOff && tellLoginScreensApart;
+		}
+
+		// The rows of the active profile: openTitles are the titles of the clients open now (other programs' windows included)
+		internal static IReadOnlyList<KnownCharacter> List(ThumbnailConfiguration profile, AppSettings appSettings, IEnumerable<string> openTitles)
+		{
+			bool wanted = (appSettings != null) && KnownCharacters.LauncherNamesWanted(profile.KeepCharacterAfterLogOff, appSettings.TellLoginScreensApart);
+			IEnumerable<string> launcherNames = wanted
+				? appSettings.LauncherIdentity.Accounts().SelectMany(account => account.Characters)
+				: Enumerable.Empty<string>();
+			return KnownCharacters.List(openTitles, profile.GetClientSettingTitles(), launcherNames, profile.HasAnyClientSetting);
+		}
+
+		// The union, in the order found: (a) the open titles, (b) the titles the settings hold, (c) the character names as
+		// "EVE - Name". An EVE title is one row in any case, the first spelling found (an open client's) kept: a character name
+		// is unique in any case, and the login-screen preset and the launcher route compare names so. Other titles are rows as
+		// spelled, as the profile's dictionaries key them
+		public static IReadOnlyList<KnownCharacter> List(IEnumerable<string> openTitles, IEnumerable<string> settingTitles, IEnumerable<string> characterNames, Func<string, bool> hasSettings)
+		{
+			List<string> titles = new List<string>();
+			HashSet<string> open = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> exact = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> eveAnyCase = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+			void Add(string title)
+			{
+				if (string.IsNullOrEmpty(title) || exact.Contains(title))
+				{
+					return;
+				}
+
+				bool eve = WindowIdentity.LooksLikeEve(title);
+				if (eve && eveAnyCase.Contains(title))
+				{
+					return;
+				}
+
+				titles.Add(title);
+				exact.Add(title);
+				if (eve)
+				{
+					eveAnyCase.Add(title);
+				}
+			}
+
+			// (a)
+			foreach (string title in openTitles ?? Enumerable.Empty<string>())
+			{
+				if (!string.IsNullOrEmpty(title))
+				{
+					open.Add(title);
+					Add(title);
+				}
+			}
+
+			// (b)
+			foreach (string title in settingTitles ?? Enumerable.Empty<string>())
+			{
+				Add(title);
+			}
+
+			// (c)
+			foreach (string name in characterNames ?? Enumerable.Empty<string>())
+			{
+				if (!string.IsNullOrWhiteSpace(name))
+				{
+					Add(KnownCharacters.TitleOfName(name.Trim()));
+				}
+			}
+
+			// (d) The characters the user imported (the app-wide ImportedCharacters of the character import, plan step 12) join
+			// here, as names like (c)
+
+			return titles.Select(title => new KnownCharacter(title, open.Contains(title), (hasSettings != null) && hasSettings(title))).ToList();
+		}
+	}
+}

@@ -6,8 +6,10 @@ using Newtonsoft.Json;
 namespace EveOPreview.Configuration.Implementation
 {
 	// The other programs' settings: how the windows of the programs in ExecutablesToPreview other than EVE's are found and
-	// named (entries, the Preview setting), and moving settings from a window title to an entry's name. A part of its own,
-	// with the types it uses (OtherProgramConfiguration, ClientKeyMove) in files of their own.
+	// named (entries, the Preview setting), and moving settings from a window title to an entry's name; the table of
+	// per-client settings it moves also answers the Characters page (who is known, who has settings, Forget). A part of its
+	// own, with the types it uses (OtherProgramConfiguration, ClientKeyMove, ClientKeyRemove, KnownCharacters) in files of
+	// their own.
 	sealed partial class ThumbnailConfiguration
 	{
 		// Written only when a program has been set up in the Other programs tab. A profile without it: every listed program
@@ -71,111 +73,151 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			public readonly string Name;
 			public readonly Func<string, bool> Has;
+			// null for the two settings a move doesn't take along (see GetAllClientSettings)
 			public readonly Func<string, string, bool> Move;
+			// The titles the setting holds, each once (a copy: the setting may be changed while it is read)
+			public readonly Func<IReadOnlyList<string>> Keys;
+			// (title, apply): how many places of the setting hold the title (see ClientRemoval.Removed), taken out with apply
+			public readonly Func<string, bool, int> Remove;
 
-			public ClientSettingEntry(string name, Func<string, bool> has, Func<string, string, bool> move)
+			public ClientSettingEntry(string name, Func<string, bool> has, Func<string, string, bool> move, Func<IReadOnlyList<string>> keys, Func<string, bool, int> remove)
 			{
 				this.Name = name;
 				this.Has = has;
 				this.Move = move;
+				this.Keys = keys;
+				this.Remove = remove;
 			}
 		}
 
 		// The 15 per-client settings in the exact move order. Both HasClientSettings and MoveClientSettings
 		// iterate this table so a setting added here cannot be present in one and missed in the other.
+		// Keys and Remove serve the Characters page (GetAllClientSettings).
 		internal IEnumerable<ClientSettingEntry> GetClientSettings()
 		{
 			// 1. ClientHotkey: dictionary mapping client to hotkey string.
 			yield return new ClientSettingEntry(
 				nameof(this.ClientHotkey),
 				client => this.ClientHotkey?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.ClientHotkey, from, to));
+				(from, to) => ClientKeyMove.Move(this.ClientHotkey, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.ClientHotkey),
+				(client, apply) => ClientKeyRemove.Remove(this.ClientHotkey, client, apply));
 
 			// 2. DisableThumbnail: dictionary mapping client to hidden flag.
 			// Difference: Move uses MoveHidden so a hidden preview (true) wins over leftover not hidden (false).
 			yield return new ClientSettingEntry(
 				nameof(this.DisableThumbnail),
 				client => this.DisableThumbnail?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.MoveHidden(this.DisableThumbnail, from, to));
+				(from, to) => ClientKeyMove.MoveHidden(this.DisableThumbnail, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.DisableThumbnail),
+				(client, apply) => ClientKeyRemove.Remove(this.DisableThumbnail, client, apply));
 
 			// 3. FlatLayout: dictionary mapping client to Point.
 			yield return new ClientSettingEntry(
 				nameof(this.FlatLayout),
 				client => this.FlatLayout?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.FlatLayout, from, to));
+				(from, to) => ClientKeyMove.Move(this.FlatLayout, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.FlatLayout),
+				(client, apply) => ClientKeyRemove.Remove(this.FlatLayout, client, apply));
 
 			// 4. PerClientLayout: nested dictionary mapping active client to layout per preview client.
-			// Difference: Has checks both outer key and inner dictionary keys; MoveNested moves both.
+			// Difference: Has checks both outer key and inner dictionary keys; MoveNested moves both, and so do Keys and
+			// RemoveNested.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientLayout),
 				client => this.PerClientLayout?.Any(layout => (layout.Key == client) || (layout.Value?.ContainsKey(client) ?? false)) ?? false,
-				(from, to) => ClientKeyMove.MoveNested(this.PerClientLayout, from, to));
+				(from, to) => ClientKeyMove.MoveNested(this.PerClientLayout, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientLayout)
+					.Concat(this.PerClientLayout?.Values.SelectMany(layout => ThumbnailConfiguration.KeysOf(layout)) ?? Enumerable.Empty<string>())
+					.Distinct(StringComparer.Ordinal).ToList(),
+				(client, apply) => ClientKeyRemove.RemoveNested(this.PerClientLayout, client, apply));
 
 			// 5. ClientLayout: dictionary mapping client to ClientLayout (Point).
 			yield return new ClientSettingEntry(
 				nameof(this.ClientLayout),
 				client => this.ClientLayout?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.ClientLayout, from, to));
+				(from, to) => ClientKeyMove.Move(this.ClientLayout, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.ClientLayout),
+				(client, apply) => ClientKeyRemove.Remove(this.ClientLayout, client, apply));
 
 			// 6. PerClientActiveClientHighlightColor: dictionary mapping client to ARGB int.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientActiveClientHighlightColor),
 				client => this.PerClientActiveClientHighlightColor?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientActiveClientHighlightColor, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientActiveClientHighlightColor, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientActiveClientHighlightColor),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientActiveClientHighlightColor, client, apply));
 
 			// 7. PerClientPreventPreviewColor: dictionary mapping client to ARGB int.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientPreventPreviewColor),
 				client => this.PerClientPreventPreviewColor?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewColor, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewColor, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientPreventPreviewColor),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientPreventPreviewColor, client, apply));
 
 			// 8. PerClientCoreAffinity: dictionary mapping client to affinity mask int.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientCoreAffinity),
 				client => this.PerClientCoreAffinity?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientCoreAffinity, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientCoreAffinity, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientCoreAffinity),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientCoreAffinity, client, apply));
 
 			// 9. PerClientAliases: dictionary mapping client to alias string.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientAliases),
 				client => this.PerClientAliases?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientAliases, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientAliases, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientAliases),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientAliases, client, apply));
 
 			// 10. PerClientPreventPreviews: dictionary mapping client to bool.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientPreventPreviews),
 				client => this.PerClientPreventPreviews?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviews, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviews, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientPreventPreviews),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientPreventPreviews, client, apply));
 
 			// 11. PerClientThumbnailSize: dictionary mapping client to Size.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientThumbnailSize),
 				client => this.PerClientThumbnailSize?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientThumbnailSize, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientThumbnailSize, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientThumbnailSize),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientThumbnailSize, client, apply));
 
 			// 12. PerClientZoomAnchor: dictionary mapping client to ZoomAnchor enum.
 			yield return new ClientSettingEntry(
 				nameof(this.PerClientZoomAnchor),
 				client => this.PerClientZoomAnchor?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientZoomAnchor, from, to));
+				(from, to) => ClientKeyMove.Move(this.PerClientZoomAnchor, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientZoomAnchor),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientZoomAnchor, client, apply));
 
 			// 13. PriorityClients: list of clients with priority.
 			// Difference: Has checks list membership via Contains; Move uses MoveListItem.
 			yield return new ClientSettingEntry(
 				nameof(this.PriorityClients),
 				client => this.PriorityClients?.Contains(client) ?? false,
-				(from, to) => ClientKeyMove.MoveListItem(this.PriorityClients, from, to));
+				(from, to) => ClientKeyMove.MoveListItem(this.PriorityClients, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PriorityClients),
+				(client, apply) => ClientKeyRemove.RemoveListItem(this.PriorityClients, client, apply));
 
 			// 14. PriorityBoostAlwaysCpu: list of clients with CPU boost always enabled.
 			// Difference: Has checks list membership via Contains; Move uses MoveListItem.
 			yield return new ClientSettingEntry(
 				nameof(this.PriorityBoostAlwaysCpu),
 				client => this.PriorityBoostAlwaysCpu?.Contains(client) ?? false,
-				(from, to) => ClientKeyMove.MoveListItem(this.PriorityBoostAlwaysCpu, from, to));
+				(from, to) => ClientKeyMove.MoveListItem(this.PriorityBoostAlwaysCpu, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PriorityBoostAlwaysCpu),
+				(client, apply) => ClientKeyRemove.RemoveListItem(this.PriorityBoostAlwaysCpu, client, apply));
 
 			// 15. CycleGroups: list of cycle groups, each with a ClientsOrder dictionary.
 			// Difference: Has checks whether any group contains the client in ClientsOrder;
 			// Move iterates all groups and moves the member in each group's ClientsOrder.
+			// Remove takes the member out of every group and numbers each group's other members again (RemoveMember).
 			yield return new ClientSettingEntry(
 				nameof(this.CycleGroups),
 				client => this.CycleGroups?.Any(group => group?.ClientsOrder?.ContainsKey(client) ?? false) ?? false,
@@ -187,7 +229,54 @@ namespace EveOPreview.Configuration.Implementation
 						groupMoved |= ClientKeyMove.MoveMember(group?.ClientsOrder, from, to);
 					}
 					return groupMoved;
-				});
+				},
+				() => (this.CycleGroups ?? new List<CycleGroupConfiguration>())
+					.SelectMany(group => ThumbnailConfiguration.KeysOf(group?.ClientsOrder))
+					.Distinct(StringComparer.Ordinal).ToList(),
+				(client, apply) => (this.CycleGroups ?? new List<CycleGroupConfiguration>()).Sum(group => ClientKeyRemove.RemoveMember(group?.ClientsOrder, client, apply)));
+		}
+
+		// Every per-client setting (17): the 15 above, then the two a move doesn't take along (no Move), since a move of them
+		// would change what "New entry from window..." does: the cycle exclusions, and the login-screen preset, whose entries are
+		// character names without "EVE - " (Keys gives their titles; Has and Remove take a title and compare its name in any
+		// case, as MainFormPresenter.ListedFor does). The Characters page's one table (settings GUI plan 4.1): who is known,
+		// who has settings, and Forget
+		internal IEnumerable<ClientSettingEntry> GetAllClientSettings()
+		{
+			foreach (ClientSettingEntry setting in this.GetClientSettings())
+			{
+				yield return setting;
+			}
+
+			// 16. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys". Read through the field: the
+			// property makes an empty dictionary when there is none.
+			yield return new ClientSettingEntry(
+				nameof(this.CycleGroupExclusions),
+				client => this._cycleGroupExclusions?.ContainsKey(client) ?? false,
+				null,
+				() => ThumbnailConfiguration.KeysOf(this._cycleGroupExclusions),
+				(client, apply) => ClientKeyRemove.Remove(this._cycleGroupExclusions, client, apply));
+
+			// 17. LoginScreenCharacters: list of character names.
+			yield return new ClientSettingEntry(
+				nameof(this.LoginScreenCharacters),
+				client => ClientKeyRemove.RemoveName(this.LoginScreenCharacters, KnownCharacters.NameOfTitle(client), false) > 0,
+				null,
+				() => (this.LoginScreenCharacters ?? new List<string>()).Where(name => !string.IsNullOrWhiteSpace(name))
+					.Select(KnownCharacters.TitleOfName).Distinct(StringComparer.Ordinal).ToList(),
+				(client, apply) => ClientKeyRemove.RemoveName(this.LoginScreenCharacters, KnownCharacters.NameOfTitle(client), apply));
+		}
+
+		// The keys of a dictionary of clients, as a copy
+		private static IReadOnlyList<string> KeysOf<T>(IDictionary<string, T> map)
+		{
+			return (map == null) ? new List<string>() : map.Keys.ToList();
+		}
+
+		// The members of a list of clients, each once, as a copy
+		private static IReadOnlyList<string> KeysOf(IList<string> list)
+		{
+			return (list ?? new List<string>()).Distinct(StringComparer.Ordinal).ToList();
 		}
 
 		public bool HasClientSettings(string client)
@@ -198,6 +287,68 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return this.GetClientSettings().Any(setting => setting.Has(client));
+		}
+
+		// Anything saved under this title in any of the 17 per-client settings (the Characters page's "has settings").
+		// HasClientSettings asks the 15 a move takes along, for "New entry from window..."
+		public bool HasAnyClientSetting(string client)
+		{
+			if (string.IsNullOrEmpty(client))
+			{
+				return false;
+			}
+
+			return this.GetAllClientSettings().Any(setting => setting.Has(client));
+		}
+
+		// Every title the 17 per-client settings hold, each once, in the table's order (KnownCharacters adds the open clients
+		// and the launcher's names)
+		public IReadOnlyList<string> GetClientSettingTitles()
+		{
+			return this.GetAllClientSettings().SelectMany(setting => setting.Keys()).Distinct(StringComparer.Ordinal).ToList();
+		}
+
+		// Forget (settings GUI plan 4.1): the title leaves all 17 per-client settings of this profile. Refused for an open
+		// client (isOpen, the caller's), whose settings would be written again as it is used. The launcher identity store is
+		// not touched: a name it knows comes back as a row without settings while the launcher-log route is on. The caller
+		// saves the profile and refreshes the hotkeys, as after any cycle group edit
+		public ClientRemoval ForgetClient(string client, bool isOpen)
+		{
+			return isOpen ? new ClientRemoval(client, true, null) : this.RemoveClient(client, true);
+		}
+
+		// What ForgetClient would take out, for its confirmation; changes nothing
+		public ClientRemoval CountClientSettings(string client)
+		{
+			return this.RemoveClient(client, false);
+		}
+
+		// "Forget the examples": ForgetClient for every example title the settings hold (KnownCharacters.IsExample), open ones
+		// refused, in the table's order
+		public IReadOnlyList<ClientRemoval> ForgetExamples(IEnumerable<string> openTitles)
+		{
+			HashSet<string> open = new HashSet<string>(openTitles ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
+			return this.GetClientSettingTitles().Where(KnownCharacters.IsExample)
+				.Select(title => this.ForgetClient(title, open.Contains(title)))
+				.ToList();
+		}
+
+		private ClientRemoval RemoveClient(string client, bool apply)
+		{
+			List<KeyValuePair<string, int>> removed = new List<KeyValuePair<string, int>>();
+			if (!string.IsNullOrEmpty(client))
+			{
+				foreach (ClientSettingEntry setting in this.GetAllClientSettings())
+				{
+					int count = setting.Remove(client, apply);
+					if (count > 0)
+					{
+						removed.Add(new KeyValuePair<string, int>(setting.Name, count));
+					}
+				}
+			}
+
+			return new ClientRemoval(client, false, removed);
 		}
 
 		// Every per-client setting: cycle membership (same place in each group), own hotkey, hidden preview, preview places,

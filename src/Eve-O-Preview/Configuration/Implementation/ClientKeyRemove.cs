@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.Configuration
+{
+	// Takes one client name out of what a profile keeps per client: Forget on the Characters page (settings GUI plan 4.1).
+	// Each helper says how many places of its setting hold the name and, with apply, takes it out; without apply it only
+	// counts, for the confirmation that says what goes. Names are compared exactly, as the profile's dictionaries compare
+	// them, except a login-screen name (RemoveName). No WinForms, so unit tests can cover it (tests/unit/WindowIdentity.Tests);
+	// the profile's own dictionaries and lists are handed in by ThumbnailConfiguration.GetAllClientSettings.
+	public static class ClientKeyRemove
+	{
+		// One setting per client (hotkey, hidden preview, preview place, colours, alias, cycle exclusion, ...): 1 if it has one
+		public static int Remove<T>(IDictionary<string, T> map, string client, bool apply)
+		{
+			if ((map == null) || string.IsNullOrEmpty(client) || !map.ContainsKey(client))
+			{
+				return 0;
+			}
+
+			if (apply)
+			{
+				map.Remove(client);
+			}
+
+			return 1;
+		}
+
+		// The preview places per client in front (PerClientLayout): the layout saved while the client was in front (the outer
+		// key, 1), and its place in every other client's layout (the inner keys, 1 each). Another client's layout stays, also
+		// when it is left empty: its key is that client's
+		public static int RemoveNested<T>(IDictionary<string, Dictionary<string, T>> map, string client, bool apply)
+		{
+			if ((map == null) || string.IsNullOrEmpty(client))
+			{
+				return 0;
+			}
+
+			int count = 0;
+			foreach (KeyValuePair<string, Dictionary<string, T>> layout in map)
+			{
+				if (!string.Equals(layout.Key, client, StringComparison.Ordinal))
+				{
+					count += ClientKeyRemove.Remove(layout.Value, client, apply);
+				}
+			}
+
+			return count + ClientKeyRemove.Remove(map, client, apply);
+		}
+
+		// A list of clients (PriorityClients, PriorityBoostAlwaysCpu): every time it is listed
+		public static int RemoveListItem(IList<string> list, string client, bool apply)
+		{
+			if ((list == null) || string.IsNullOrEmpty(client))
+			{
+				return 0;
+			}
+
+			int count = 0;
+			for (int i = list.Count - 1; i >= 0; i--)
+			{
+				if (string.Equals(list[i], client, StringComparison.Ordinal))
+				{
+					count++;
+					if (apply)
+					{
+						list.RemoveAt(i);
+					}
+				}
+			}
+
+			return count;
+		}
+
+		// A cycle group's member: the other members are numbered 1 to n again in their order, as the group editor numbers them
+		// (its list is the members by number, MainFormPresenter.PushSelectedCycleGroupDetail, and its up and down buttons
+		// number that list 1 to n, RenumberCycleGroupMembership). The dictionary is changed in place: the cycle keys hold it
+		public static int RemoveMember(IDictionary<string, int> clientsOrder, string client, bool apply)
+		{
+			if (ClientKeyRemove.Remove(clientsOrder, client, false) == 0)
+			{
+				return 0;
+			}
+
+			if (apply)
+			{
+				clientsOrder.Remove(client);
+				List<string> members = clientsOrder.OrderBy(pair => pair.Value).Select(pair => pair.Key).ToList();
+				for (int i = 0; i < members.Count; i++)
+				{
+					clientsOrder[members[i]] = i + 1;
+				}
+			}
+
+			return 1;
+		}
+
+		// The login-screen preset (LoginScreenCharacters): character names, compared in any case as
+		// MainFormPresenter.ListedFor compares them. Every listed spelling of the name
+		public static int RemoveName(IList<string> names, string name, bool apply)
+		{
+			if ((names == null) || string.IsNullOrEmpty(name))
+			{
+				return 0;
+			}
+
+			int count = 0;
+			for (int i = names.Count - 1; i >= 0; i--)
+			{
+				if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase))
+				{
+					count++;
+					if (apply)
+					{
+						names.RemoveAt(i);
+					}
+				}
+			}
+
+			return count;
+		}
+	}
+
+	// What Forget took out of a profile, or would take (ThumbnailConfiguration.CountClientSettings): per setting, how many
+	// places held the client. The confirmation's counts ("Hotkey, alias, 2 cycle groups, a saved preview place")
+	public sealed class ClientRemoval
+	{
+		public ClientRemoval(string client, bool refused, IReadOnlyList<KeyValuePair<string, int>> removed)
+		{
+			this.Client = client;
+			this.Refused = refused;
+			this.Removed = removed ?? new List<KeyValuePair<string, int>>();
+		}
+
+		public string Client { get; }
+
+		// Nothing was taken out: the client is open, and its settings would be written again as it is used (a dragged preview
+		// saves its place, a layout-tracking client its window place)
+		public bool Refused { get; }
+
+		// The settings that held the client, by the table's name and in its order, with the number of places: 1 for a value of
+		// its own or a listing, the groups for CycleGroups, the layout and the places for PerClientLayout, the listed
+		// spellings for LoginScreenCharacters
+		public IReadOnlyList<KeyValuePair<string, int>> Removed { get; }
+
+		public bool Any => this.Removed.Count > 0;
+	}
+}
