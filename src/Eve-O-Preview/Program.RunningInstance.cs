@@ -39,48 +39,101 @@ namespace EveOPreview
 			}
 
 			uint currentProcessId = 0;
+			string currentProcessName = "";
 			try
 			{
 				using (Process current = Process.GetCurrentProcess())
 				{
 					currentProcessId = (uint)current.Id;
+					currentProcessName = current.ProcessName;
 				}
 			}
 			catch (Exception)
 			{
-				// Process query failure: treat as 0
+				// Process query failure
 			}
 
-			List<WindowInfo> windows = new List<WindowInfo>();
-			User32NativeMethods.EnumWindows((window, parameter) =>
+			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
+			HashSet<uint> sameExeProcessIds = new HashSet<uint>();
+			if (!string.IsNullOrEmpty(currentProcessName) && !ProcessMonitor.IsEveProcessName(currentProcessName))
 			{
-				string title = Program.GetWindowTitle(window);
-				if (string.Equals(title, Program.MAIN_WINDOW_TITLE, StringComparison.Ordinal))
+				try
 				{
-					User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
-					string processName = "";
-					try
+					foreach (Process other in Process.GetProcessesByName(currentProcessName))
 					{
-						using (Process process = Process.GetProcessById((int)processId))
+						using (other)
 						{
-							processName = process.ProcessName;
+							if (other.Id != currentProcessId)
+							{
+								sameExeProcessIds.Add((uint)other.Id);
+							}
 						}
 					}
-					catch (Exception)
+				}
+				catch (Exception)
+				{
+				}
+			}
+
+			if (sameExeProcessIds.Count > 0)
+			{
+				User32NativeMethods.EnumWindows((window, parameter) =>
+				{
+					User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
+					if (sameExeProcessIds.Contains(processId))
 					{
-						// Process exited between enumeration and lookup
+						User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
 					}
 
-					windows.Add(new WindowInfo(window, title, processName, processId));
+					return true;
+				}, IntPtr.Zero);
+				return;
+			}
+
+			// 2. Only when there is none (a copy under another exe name), look for EVE-O's main window
+			User32NativeMethods.EnumWindows((window, parameter) =>
+			{
+				// 3. Skip windows of an exefile process before any call on them (check the process id first)
+				User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
+				if (processId == 0 || processId == currentProcessId)
+				{
+					return true;
+				}
+
+				string processName = "";
+				try
+				{
+					using (Process process = Process.GetProcessById((int)processId))
+					{
+						processName = process.ProcessName;
+					}
+				}
+				catch (Exception)
+				{
+					return true;
+				}
+
+				if (ProcessMonitor.IsEveProcessName(processName))
+				{
+					return true;
+				}
+
+				string title = Program.GetWindowTitle(window);
+				if (Program.IsEveOMainWindowTitle(title))
+				{
+					User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
 				}
 
 				return true;
 			}, IntPtr.Zero);
-
-			Program.NotifyRunningInstance(message, windows, currentProcessId);
 		}
 
-		internal static int NotifyRunningInstance(uint message, IEnumerable<WindowInfo> windows, uint currentProcessId = 0, Action<IntPtr, uint> postMessage = null)
+		internal static int NotifyRunningInstance(
+			uint message,
+			IEnumerable<WindowInfo> windows,
+			uint currentProcessId = 0,
+			string currentProcessName = "",
+			Action<IntPtr, uint> postMessage = null)
 		{
 			if (windows == null || message == 0)
 			{
@@ -90,9 +143,51 @@ namespace EveOPreview
 			Action<IntPtr, uint> post = postMessage ?? ((hWnd, msg) => User32NativeMethods.PostMessage(hWnd, msg, IntPtr.Zero, IntPtr.Zero));
 			int postedCount = 0;
 
+			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
+			bool hasSameExe = false;
+			if (!string.IsNullOrEmpty(currentProcessName) && !ProcessMonitor.IsEveProcessName(currentProcessName))
+			{
+				foreach (WindowInfo window in windows)
+				{
+					if (window.Handle == IntPtr.Zero || window.Handle == User32NativeMethods.HWND_BROADCAST)
+					{
+						continue;
+					}
+
+					if (currentProcessId != 0 && window.ProcessId == currentProcessId)
+					{
+						continue;
+					}
+
+					if (string.Equals(window.ProcessName, currentProcessName, StringComparison.OrdinalIgnoreCase))
+					{
+						hasSameExe = true;
+						post(window.Handle, message);
+						postedCount++;
+					}
+				}
+			}
+
+			if (hasSameExe)
+			{
+				return postedCount;
+			}
+
+			// 2. Only when there is none (a copy under another exe name), look for EVE-O's main window
 			foreach (WindowInfo window in windows)
 			{
+				if (window.Handle == IntPtr.Zero || window.Handle == User32NativeMethods.HWND_BROADCAST)
+				{
+					continue;
+				}
+
 				if (currentProcessId != 0 && window.ProcessId == currentProcessId)
+				{
+					continue;
+				}
+
+				// 3. Skip windows of an exefile process before any call on them (check the process id first)
+				if (ProcessMonitor.IsEveProcessName(window.ProcessName))
 				{
 					continue;
 				}
@@ -116,39 +211,63 @@ namespace EveOPreview
 				return false;
 			}
 
-			if (!string.Equals(window.Title, Program.MAIN_WINDOW_TITLE, StringComparison.Ordinal))
-			{
-				return false;
-			}
-
 			if (ProcessMonitor.IsEveProcessName(window.ProcessName))
 			{
 				return false;
 			}
 
-			if (!string.IsNullOrEmpty(window.ClassName))
+			if (!Program.IsEveOMainWindowTitle(window.Title))
 			{
-				if (!window.ClassName.StartsWith("WindowsForms10.Window.", StringComparison.Ordinal)
-					&& !string.Equals(window.ClassName, "MainForm", StringComparison.Ordinal))
-				{
-					return false;
-				}
+				return false;
+			}
+
+			if (!Program.IsEveOClassName(window.ClassName))
+			{
+				return false;
 			}
 
 			return true;
 		}
 
+		internal static bool IsEveOMainWindowTitle(string title)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return false;
+			}
+
+			return title.StartsWith(Program.MAIN_WINDOW_TITLE, StringComparison.Ordinal);
+		}
+
+		internal static bool IsEveOClassName(string className)
+		{
+			if (string.IsNullOrEmpty(className))
+			{
+				return true;
+			}
+
+			return className.StartsWith("WindowsForms10.Window.", StringComparison.Ordinal)
+				|| string.Equals(className, "MainForm", StringComparison.Ordinal);
+		}
+
 		private static string GetWindowTitle(IntPtr window)
 		{
-			int length = User32NativeMethods.GetWindowTextLength(window);
-			if (length <= 0)
+			try
+			{
+				int length = User32NativeMethods.GetWindowTextLength(window);
+				if (length <= 0)
+				{
+					return "";
+				}
+
+				StringBuilder text = new StringBuilder(length + 1);
+				User32NativeMethods.GetWindowText(window, text, text.Capacity);
+				return text.ToString();
+			}
+			catch (Exception)
 			{
 				return "";
 			}
-
-			StringBuilder text = new StringBuilder(length + 1);
-			User32NativeMethods.GetWindowText(window, text, text.Capacity);
-			return text.ToString();
 		}
 	}
 }
