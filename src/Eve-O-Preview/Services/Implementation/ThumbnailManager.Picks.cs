@@ -179,9 +179,6 @@ namespace EveOPreview.Services
 			if (!this._windowManager.LastForegroundRefused)
 			{
 				this.QueueSinksAfterSwitch(uncovered);
-			}
-			if (!this._windowManager.LastForegroundRefused)
-			{
 				this._layoutShowTarget = upAtPick;
 				try
 				{
@@ -280,26 +277,26 @@ namespace EveOPreview.Services
 				bool minimized = this.MinimizeWaiting(view.Id, true, "ctrl_click");
 				if (this.PrewarmEnabled && (view.Id == this._activeClient.Handle))
 				{
-					// A restore of it without a switch is followed by its first frame (see ObservePrewarmFrontRestore)
-					if (minimized)
-					{
-						this._prewarmFrontRestore.Minimized();
-					}
 					if (!minimized)
 					{
 						// Not carried out within the timeout (the client busy or hung): the handover assumes the client
 						// minimized when the call returns, so none is armed; the client may still minimize later
 						this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=minimize_late front=" + view.Title);
 					}
-					else if (frontHadForeground)
-					{
-						this._prewarmFrontHandover.Minimized(view.Id, next.Target, this._clock.UtcNow, next.Rejected, atClick.SawNone);
-					}
 					else
 					{
-						// Another window had the foreground before the click: nothing to follow or hand over (logged, so every
-						// Ctrl+click on the client in front has its handover line)
-						this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=not_foreground front=" + view.Title);
+						// A restore of it without a switch is followed by its first frame (see ObservePrewarmFrontRestore)
+						this._prewarmFrontRestore.Minimized();
+						if (frontHadForeground)
+						{
+							this._prewarmFrontHandover.Minimized(view.Id, next.Target, this._clock.UtcNow, next.Rejected, atClick.SawNone);
+						}
+						else
+						{
+							// Another window had the foreground before the click: nothing to follow or hand over (logged, so every
+							// Ctrl+click on the client in front has its handover line)
+							this.WritePrewarmLog(view.Title, "handover", "none", "since_minimize_ms=0 why=not_foreground front=" + view.Title);
+						}
 					}
 				}
 				if (!this.PrewarmFrontHandoverLook(this._windowManager.GetForegroundWindowHandle()))
