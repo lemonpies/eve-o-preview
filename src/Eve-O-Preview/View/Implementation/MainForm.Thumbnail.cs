@@ -19,9 +19,9 @@ namespace EveOPreview.View
 				{
 					barValue = 100;
 				}
-				else if (barValue < 10)
+				else if (barValue < 20)
 				{
-					barValue = 10;
+					barValue = 20;
 				}
 
 				this.ThumbnailOpacityTrackBar.Value = barValue;
