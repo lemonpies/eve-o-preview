@@ -1,9 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using EveOPreview.NamedPipe;
+using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Services.Implementation
@@ -61,11 +64,17 @@ namespace EveOPreview.Services.Implementation
 		private readonly PriorityBooster _priorityBooster;
 		// Lives for the process, never disposed
 		private PipeServer _pipeServer;
+		private readonly Dictionary<int, long> _affinityStartTimes = new Dictionary<int, long>();
+		private readonly object _affinityLock = new object();
 
-		public WindowsPlatform()
+		public WindowsPlatform() : this(pollThread: true)
+		{
+		}
+
+		internal WindowsPlatform(bool pollThread)
 		{
 			this._dispatcher = Dispatcher.CurrentDispatcher;
-			this._mouseReleaseGate = new MouseReleaseGate(this, pollThread: true);
+			this._mouseReleaseGate = new MouseReleaseGate(this, pollThread: pollThread);
 			this._priorityBooster = new PriorityBooster();
 		}
 
@@ -92,12 +101,53 @@ namespace EveOPreview.Services.Implementation
 
 		public void SetProcessAffinity(int processId, IntPtr affinity)
 		{
-			using (var process = Process.GetProcessById(processId))
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(
+				Kernel32NativeMethods.PROCESS_SET_INFORMATION | Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION,
+				false,
+				(uint)processId);
+			if (handle == IntPtr.Zero)
 			{
-				if (process.ProcessorAffinity != affinity)
+				throw new Win32Exception();
+			}
+
+			try
+			{
+				if (!Kernel32NativeMethods.GetProcessTimes(handle, out long startTime, out _, out _, out _))
 				{
-					process.ProcessorAffinity = affinity;
+					return;
 				}
+
+				lock (this._affinityLock)
+				{
+					if (this._affinityStartTimes.TryGetValue(processId, out long knownStartTime))
+					{
+						if (startTime != knownStartTime)
+						{
+							return;
+						}
+					}
+					else
+					{
+						this._affinityStartTimes[processId] = startTime;
+					}
+				}
+
+				if (!Kernel32NativeMethods.GetProcessAffinityMask(handle, out IntPtr processAffinity, out _))
+				{
+					throw new Win32Exception();
+				}
+
+				if (processAffinity != affinity)
+				{
+					if (!Kernel32NativeMethods.SetProcessAffinityMask(handle, affinity))
+					{
+						throw new Win32Exception();
+					}
+				}
+			}
+			finally
+			{
+				Kernel32NativeMethods.CloseHandle(handle);
 			}
 		}
 

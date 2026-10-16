@@ -24,5 +24,16 @@ namespace EveOPreview.Services.Interop
 			out long lpExitTime,
 			out long lpKernelTime,
 			out long lpUserTime);
+
+		[DllImport("kernel32.dll", SetLastError = true)]
+		public static extern bool GetProcessAffinityMask(
+			IntPtr hProcess,
+			out IntPtr lpProcessAffinityMask,
+			out IntPtr lpSystemAffinityMask);
+
+		[DllImport("kernel32.dll", SetLastError = true)]
+		public static extern bool SetProcessAffinityMask(
+			IntPtr hProcess,
+			IntPtr dwProcessAffinityMask);
 	}
 }
