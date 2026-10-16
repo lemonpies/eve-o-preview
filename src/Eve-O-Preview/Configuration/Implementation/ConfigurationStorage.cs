@@ -81,6 +81,7 @@ namespace EveOPreview.Configuration.Implementation
 			string profilesDir = this.GetProfilesDirectory();
 
 			this.MigrateToProfiles(profilesDir);
+			this.MigrateAppSettings();
 
 			string active = this.ReadActiveProfilePointer();
 			if (string.IsNullOrEmpty(active) || !IsValidProfileName(active) || !File.Exists(this.GetProfilePath(active)))
@@ -415,9 +416,10 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					try
 					{
-						this._appSettings = AppSettings.Load(this.GetAppSettingsPath());
+						this.MigrateAppSettings();
+						this._appSettings = AppSettings.Load(GetAppSettingsPath());
 					}
-					// The path helper creates the Profiles folder and can throw; unreadable or locked file falls back to default settings
+					// The path helper creates the AppData folder and can throw; unreadable or locked file falls back to default settings
 					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 					{
 						this._appSettings = new AppSettings();
@@ -432,9 +434,9 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			try
 			{
-				return this.AppSettings.Save(this.GetAppSettingsPath());
+				return this.AppSettings.Save(GetAppSettingsPath());
 			}
-			// The path helper creates the Profiles folder and can throw; failed save sets SavePending and returns false
+			// The path helper creates the AppData folder and can throw; failed save sets SavePending and returns false
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.AppSettings.SavePending = true;
@@ -461,7 +463,7 @@ namespace EveOPreview.Configuration.Implementation
 				return true;
 			}
 
-			string baseDir = exeDirectory ?? AppContext.BaseDirectory;
+			string baseDir = exeDirectory ?? GetExeDirectory();
 			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
 
 			bool isWritable = false;
@@ -498,7 +500,7 @@ namespace EveOPreview.Configuration.Implementation
 				if (Directory.Exists(exeProfilesDir))
 				{
 					string targetDir = appDataProfilesDirectory ?? Path.Combine(
-						Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+						GetAppDataDirectory(),
 						CONFIG_FOLDER_NAME,
 						PROFILES_FOLDER_NAME);
 
@@ -516,8 +518,8 @@ namespace EveOPreview.Configuration.Implementation
 							}
 						}
 
-						// Also copy the active-profile pointer and the profile-hotkeys file if present, never overwriting
-						string[] companionFiles = { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME };
+						// Also copy the active-profile pointer, the profile-hotkeys file, and the client record if present, never overwriting
+						string[] companionFiles = { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME };
 						foreach (string companion in companionFiles)
 						{
 							string sourceFile = Path.Combine(exeProfilesDir, companion);
@@ -536,6 +538,19 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return true;
+		}
+
+		internal static string AppDataDirectoryOverride { get; set; }
+		internal static string ExeDirectoryOverride { get; set; }
+
+		private static string GetAppDataDirectory()
+		{
+			return AppDataDirectoryOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+		}
+
+		private static string GetExeDirectory()
+		{
+			return ExeDirectoryOverride ?? AppContext.BaseDirectory;
 		}
 
 		private static bool TryProbeFolderWritable(string folder)
@@ -558,7 +573,7 @@ namespace EveOPreview.Configuration.Implementation
 			// SpecialFolder.ApplicationData is cross-platform under .NET 8:
 			//   Windows -> %APPDATA%, Linux -> ~/.config, Windows-on-Wine -> prefix AppData.
 			string baseDir = Program.UseAppdata ?
-				Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), CONFIG_FOLDER_NAME) : AppContext.BaseDirectory;
+				Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME) : GetExeDirectory();
 			try
 			{
 				Directory.CreateDirectory(baseDir);
@@ -616,9 +631,23 @@ namespace EveOPreview.Configuration.Implementation
 			return Path.Combine(this.GetProfilesDirectory(), CLIENT_RECORD_NAME);
 		}
 
-		private string GetAppSettingsPath()
+		internal static string GetAppSettingsDirectory()
 		{
-			return Path.Combine(this.GetProfilesDirectory(), APP_SETTINGS_NAME);
+			string dir = Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME);
+			try
+			{
+				Directory.CreateDirectory(dir);
+			}
+			// Directory creation failure (e.g. read-only AppData or access denied) is caught; callees fall back or report false
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+			}
+			return dir;
+		}
+
+		internal static string GetAppSettingsPath()
+		{
+			return Path.Combine(GetAppSettingsDirectory(), APP_SETTINGS_NAME);
 		}
 
 		private string GetActiveProfilePointerPath()
@@ -668,7 +697,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			string legacyName = LEGACY_CONFIG_FILE_NAME;
 			string legacyAppData = Path.Combine(ConfigurationStorage.GetConfigDirectory(), legacyName);
-			string legacyExe = Path.Combine(AppContext.BaseDirectory, legacyName);
+			string legacyExe = Path.Combine(GetExeDirectory(), legacyName);
 			string defaultPath = this.GetProfilePath(DEFAULT_PROFILE_NAME);
 
 			try
@@ -685,6 +714,98 @@ namespace EveOPreview.Configuration.Implementation
 			}
 			// Legacy config copy failure: Load() will create default profile from defaults
 			catch (IOException)
+			{
+			}
+		}
+
+		// One-time migration of existing app-settings into %APPDATA%\EVE-O Preview.
+		// Never overwrites an existing file in AppData.
+		internal void MigrateAppSettings()
+		{
+			string targetPath = GetAppSettingsPath();
+			try
+			{
+				if (File.Exists(targetPath))
+				{
+					return;
+				}
+
+				// Look first in the active profiles folder (e.g. Profiles\EVE-O-Preview.app-settings)
+				string activeProfilesDir = this.GetProfilesDirectory();
+				string activeCandidate = Path.Combine(activeProfilesDir, APP_SETTINGS_NAME);
+
+				if (File.Exists(activeCandidate))
+				{
+					try
+					{
+						File.Move(activeCandidate, targetPath);
+						return;
+					}
+					// If moving fails (e.g. read-only folder or permission conflict), copy instead
+					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+					{
+						if (!File.Exists(targetPath))
+						{
+							try
+							{
+								File.Copy(activeCandidate, targetPath, false);
+							}
+							// Copy failure: non-fatal, start-up proceeds with defaults
+							catch (Exception copyEx) when (copyEx is IOException || copyEx is UnauthorizedAccessException)
+							{
+							}
+						}
+						return;
+					}
+				}
+
+				// If not in active profiles folder and AppData profiles is in use (e.g. AppData fallback),
+				// check the exe folder's Profiles. That folder isn't writable then, so copy instead of moving.
+				string exeProfilesDir = Path.Combine(GetExeDirectory(), PROFILES_FOLDER_NAME);
+				string exeCandidate = Path.Combine(exeProfilesDir, APP_SETTINGS_NAME);
+
+				if (!string.Equals(Path.GetFullPath(activeProfilesDir), Path.GetFullPath(exeProfilesDir), StringComparison.OrdinalIgnoreCase)
+					&& File.Exists(exeCandidate))
+				{
+					// In AppData fallback (unwritable exe folder), copy without deleting source.
+					// If writable (e.g. voluntary --userappdata), try moving first.
+					if (!TryProbeFolderWritable(exeProfilesDir))
+					{
+						try
+						{
+							File.Copy(exeCandidate, targetPath, false);
+						}
+						// Fallback copy failure: non-fatal, start-up proceeds with defaults
+						catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+						{
+						}
+					}
+					else
+					{
+						try
+						{
+							File.Move(exeCandidate, targetPath);
+						}
+						// If move fails unexpectedly, fall back to copy
+						catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+						{
+							if (!File.Exists(targetPath))
+							{
+								try
+								{
+									File.Copy(exeCandidate, targetPath, false);
+								}
+								// Fallback copy failure: non-fatal, start-up proceeds with defaults
+								catch (Exception copyEx) when (copyEx is IOException || copyEx is UnauthorizedAccessException)
+								{
+								}
+							}
+						}
+					}
+				}
+			}
+			// Catch protects against I/O or permission errors during path resolution or folder inspection
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 			}
 		}
