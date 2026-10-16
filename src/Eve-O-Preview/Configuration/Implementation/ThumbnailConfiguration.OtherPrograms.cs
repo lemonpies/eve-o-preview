@@ -67,6 +67,129 @@ namespace EveOPreview.Configuration.Implementation
 			return OtherProgramPreviews.Effective(this.GetOtherProgram(processName)?.Preview ?? OtherProgramPreview.MainWindowOnly);
 		}
 
+		internal readonly struct ClientSettingEntry
+		{
+			public readonly string Name;
+			public readonly Func<string, bool> Has;
+			public readonly Func<string, string, bool> Move;
+
+			public ClientSettingEntry(string name, Func<string, bool> has, Func<string, string, bool> move)
+			{
+				this.Name = name;
+				this.Has = has;
+				this.Move = move;
+			}
+		}
+
+		// The 15 per-client settings in the exact move order. Both HasClientSettings and MoveClientSettings
+		// iterate this table so a setting added here cannot be present in one and missed in the other.
+		internal IEnumerable<ClientSettingEntry> GetClientSettings()
+		{
+			// 1. ClientHotkey: dictionary mapping client to hotkey string.
+			yield return new ClientSettingEntry(
+				nameof(this.ClientHotkey),
+				client => this.ClientHotkey?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.ClientHotkey, from, to));
+
+			// 2. DisableThumbnail: dictionary mapping client to hidden flag.
+			// Difference: Move uses MoveHidden so a hidden preview (true) wins over leftover not hidden (false).
+			yield return new ClientSettingEntry(
+				nameof(this.DisableThumbnail),
+				client => this.DisableThumbnail?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.MoveHidden(this.DisableThumbnail, from, to));
+
+			// 3. FlatLayout: dictionary mapping client to Point.
+			yield return new ClientSettingEntry(
+				nameof(this.FlatLayout),
+				client => this.FlatLayout?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.FlatLayout, from, to));
+
+			// 4. PerClientLayout: nested dictionary mapping active client to layout per preview client.
+			// Difference: Has checks both outer key and inner dictionary keys; MoveNested moves both.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientLayout),
+				client => this.PerClientLayout?.Any(layout => (layout.Key == client) || (layout.Value?.ContainsKey(client) ?? false)) ?? false,
+				(from, to) => ClientKeyMove.MoveNested(this.PerClientLayout, from, to));
+
+			// 5. ClientLayout: dictionary mapping client to ClientLayout (Point).
+			yield return new ClientSettingEntry(
+				nameof(this.ClientLayout),
+				client => this.ClientLayout?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.ClientLayout, from, to));
+
+			// 6. PerClientActiveClientHighlightColor: dictionary mapping client to ARGB int.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientActiveClientHighlightColor),
+				client => this.PerClientActiveClientHighlightColor?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientActiveClientHighlightColor, from, to));
+
+			// 7. PerClientPreventPreviewColor: dictionary mapping client to ARGB int.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientPreventPreviewColor),
+				client => this.PerClientPreventPreviewColor?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewColor, from, to));
+
+			// 8. PerClientCoreAffinity: dictionary mapping client to affinity mask int.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientCoreAffinity),
+				client => this.PerClientCoreAffinity?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientCoreAffinity, from, to));
+
+			// 9. PerClientAliases: dictionary mapping client to alias string.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientAliases),
+				client => this.PerClientAliases?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientAliases, from, to));
+
+			// 10. PerClientPreventPreviews: dictionary mapping client to bool.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientPreventPreviews),
+				client => this.PerClientPreventPreviews?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviews, from, to));
+
+			// 11. PerClientThumbnailSize: dictionary mapping client to Size.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientThumbnailSize),
+				client => this.PerClientThumbnailSize?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientThumbnailSize, from, to));
+
+			// 12. PerClientZoomAnchor: dictionary mapping client to ZoomAnchor enum.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientZoomAnchor),
+				client => this.PerClientZoomAnchor?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientZoomAnchor, from, to));
+
+			// 13. PriorityClients: list of clients with priority.
+			// Difference: Has checks list membership via Contains; Move uses MoveListItem.
+			yield return new ClientSettingEntry(
+				nameof(this.PriorityClients),
+				client => this.PriorityClients?.Contains(client) ?? false,
+				(from, to) => ClientKeyMove.MoveListItem(this.PriorityClients, from, to));
+
+			// 14. PriorityBoostAlwaysCpu: list of clients with CPU boost always enabled.
+			// Difference: Has checks list membership via Contains; Move uses MoveListItem.
+			yield return new ClientSettingEntry(
+				nameof(this.PriorityBoostAlwaysCpu),
+				client => this.PriorityBoostAlwaysCpu?.Contains(client) ?? false,
+				(from, to) => ClientKeyMove.MoveListItem(this.PriorityBoostAlwaysCpu, from, to));
+
+			// 15. CycleGroups: list of cycle groups, each with a ClientsOrder dictionary.
+			// Difference: Has checks whether any group contains the client in ClientsOrder;
+			// Move iterates all groups and moves the member in each group's ClientsOrder.
+			yield return new ClientSettingEntry(
+				nameof(this.CycleGroups),
+				client => this.CycleGroups?.Any(group => group?.ClientsOrder?.ContainsKey(client) ?? false) ?? false,
+				(from, to) =>
+				{
+					bool groupMoved = false;
+					foreach (CycleGroupConfiguration group in this.CycleGroups ?? new List<CycleGroupConfiguration>())
+					{
+						groupMoved |= ClientKeyMove.MoveMember(group?.ClientsOrder, from, to);
+					}
+					return groupMoved;
+				});
+		}
+
 		public bool HasClientSettings(string client)
 		{
 			if (string.IsNullOrEmpty(client))
@@ -74,21 +197,7 @@ namespace EveOPreview.Configuration.Implementation
 				return false;
 			}
 
-			return (this.ClientHotkey?.ContainsKey(client) ?? false)
-				|| (this.DisableThumbnail?.ContainsKey(client) ?? false)
-				|| (this.FlatLayout?.ContainsKey(client) ?? false)
-				|| (this.PerClientLayout?.Any(layout => (layout.Key == client) || (layout.Value?.ContainsKey(client) ?? false)) ?? false)
-				|| (this.ClientLayout?.ContainsKey(client) ?? false)
-				|| (this.PerClientActiveClientHighlightColor?.ContainsKey(client) ?? false)
-				|| (this.PerClientPreventPreviewColor?.ContainsKey(client) ?? false)
-				|| (this.PerClientCoreAffinity?.ContainsKey(client) ?? false)
-				|| (this.PerClientAliases?.ContainsKey(client) ?? false)
-				|| (this.PerClientPreventPreviews?.ContainsKey(client) ?? false)
-				|| (this.PerClientThumbnailSize?.ContainsKey(client) ?? false)
-				|| (this.PerClientZoomAnchor?.ContainsKey(client) ?? false)
-				|| (this.PriorityClients?.Contains(client) ?? false)
-				|| (this.PriorityBoostAlwaysCpu?.Contains(client) ?? false)
-				|| (this.CycleGroups?.Any(group => group?.ClientsOrder?.ContainsKey(client) ?? false) ?? false);
+			return this.GetClientSettings().Any(setting => setting.Has(client));
 		}
 
 		// Every per-client setting: cycle membership (same place in each group), own hotkey, hidden preview, preview places,
@@ -103,23 +212,9 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			bool moved = false;
-			moved |= ClientKeyMove.Move(this.ClientHotkey, from, to);
-			moved |= ClientKeyMove.MoveHidden(this.DisableThumbnail, from, to);
-			moved |= ClientKeyMove.Move(this.FlatLayout, from, to);
-			moved |= ClientKeyMove.MoveNested(this.PerClientLayout, from, to);
-			moved |= ClientKeyMove.Move(this.ClientLayout, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientActiveClientHighlightColor, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientPreventPreviewColor, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientCoreAffinity, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientAliases, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientPreventPreviews, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientThumbnailSize, from, to);
-			moved |= ClientKeyMove.Move(this.PerClientZoomAnchor, from, to);
-			moved |= ClientKeyMove.MoveListItem(this.PriorityClients, from, to);
-			moved |= ClientKeyMove.MoveListItem(this.PriorityBoostAlwaysCpu, from, to);
-			foreach (CycleGroupConfiguration group in this.CycleGroups ?? new List<CycleGroupConfiguration>())
+			foreach (ClientSettingEntry setting in this.GetClientSettings())
 			{
-				moved |= ClientKeyMove.MoveMember(group?.ClientsOrder, from, to);
+				moved |= setting.Move(from, to);
 			}
 
 			return moved;

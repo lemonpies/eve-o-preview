@@ -365,7 +365,7 @@ namespace EveOPreview.Services
 
 		public IThumbnailView GetClientByPointer(IntPtr ptr)
 		{
-			return _thumbnailViews.FirstOrDefault(x => x.Key == ptr).Value;
+			return this._thumbnailViews.TryGetValue(ptr, out IThumbnailView view) ? view : null;
 		}
 
 		public IThumbnailView GetActiveClient()

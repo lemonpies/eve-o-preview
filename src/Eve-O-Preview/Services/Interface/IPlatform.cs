@@ -26,7 +26,7 @@ namespace EveOPreview.Services
 
 	public interface IProcessControl
 	{
-		void SetProcessAffinity(int processId, IntPtr affinity);
+		void SetProcessAffinity(int processId, IntPtr affinity, long expectedStartTime = 0);
 		void SetCurrentProcessHighPriority();
 		string GetProcessName(int processId);
 	}

@@ -148,10 +148,10 @@ namespace EveOPreview.Services
 				// No need to update Thumbnails while one of them is highlighted
 				if (this._hoveredThumbnail == IntPtr.Zero)
 				{
+					Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
 					// Do not even move thumbnails with default caption
 					if (this.IsManageableThumbnail(view))
 					{
-						Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
 						string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
 						if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
 						{
@@ -160,8 +160,8 @@ namespace EveOPreview.Services
 							this._clampedThumbnailLocations[locationKey] = clamped;
 						}
 						view.ThumbnailLocation = clamped;
-						view.ThumbnailSize = size;
 					}
+					view.ThumbnailSize = size;
 
 					view.SetOpacity(this._configuration.ThumbnailOpacity);
 					view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
@@ -251,8 +251,11 @@ namespace EveOPreview.Services
 
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
-				entry.Value.ThumbnailSize = size;
-				entry.Value.Refresh(false);
+				if (!this._configuration.PerClientThumbnailSize.ContainsKey(entry.Value.Title))
+				{
+					entry.Value.ThumbnailSize = size;
+					entry.Value.Refresh(false);
+				}
 			}
 
 			this.EnableViewEvents();
@@ -360,6 +363,12 @@ namespace EveOPreview.Services
 
 			IThumbnailView view = this._thumbnailViews[id];
 
+			if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
+			{
+				view.Refresh(false);
+				return;
+			}
+
 			this.SetThumbnailsSize(view.ThumbnailSize);
 
 			view.Refresh(false);
@@ -376,6 +385,13 @@ namespace EveOPreview.Services
 
 			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
 			{
+				if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
+				{
+					this._configuration.PerClientThumbnailSize[view.Title] = view.ThumbnailSize;
+					await this._mediator.Send(new SaveConfiguration());
+					return;
+				}
+
 				await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
 			}
 		}

@@ -160,9 +160,27 @@ namespace EveOPreview.UI.Hotkeys
 			this._lines.Add(line);
 		}
 
+		public const int MaxNameLength = 100;
+
+		// Cuts an incoming field or client name to MaxNameLength to bound log sizes (security pass 2 #4)
+		public static string Cut(string s, int maxLength = MaxNameLength)
+		{
+			if (s == null || s.Length <= maxLength)
+			{
+				return s;
+			}
+
+			return s.Substring(0, maxLength);
+		}
+
 		public static string Quote(string s)
 		{
 			return "\"" + (s ?? "").Replace("\r", " ").Replace("\n", " ").Replace("\"", "\"\"") + "\"";
+		}
+
+		public static string Quote(string s, int maxLength)
+		{
+			return Quote(Cut(s, maxLength));
 		}
 	}
 
@@ -178,9 +196,19 @@ namespace EveOPreview.UI.Hotkeys
 			Log.Write(line);
 		}
 
+		public static string Cut(string s, int maxLength = CsvLog.MaxNameLength)
+		{
+			return CsvLog.Cut(s, maxLength);
+		}
+
 		public static string Quote(string s)
 		{
 			return CsvLog.Quote(s);
+		}
+
+		public static string Quote(string s, int maxLength)
+		{
+			return CsvLog.Quote(s, maxLength);
 		}
 	}
 }
