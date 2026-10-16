@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Properties;
 using EveOPreview.UI.Hotkeys;
@@ -89,6 +89,7 @@ namespace EveOPreview.Presenters
 			this.View.ProfileResetRequested = this.ResetProfileToDefaults;
 			this.View.ProfileExportRequested = this.ExportConfiguration;
 			this.View.ProfileImportRequested = this.ImportConfiguration;
+			this.View.DiscoveredImportFilesRequested = () => this._configurationStorage.DiscoverImportableFiles();
 			this.View.ProfileSelected = this.SelectProfile;
 			this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
 			this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);

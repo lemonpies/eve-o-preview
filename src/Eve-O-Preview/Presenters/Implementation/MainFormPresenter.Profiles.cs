@@ -1,5 +1,8 @@
-﻿using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Import;
+using EveOPreview.View;
 using System;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -141,15 +144,48 @@ namespace EveOPreview.Presenters
 				: MainFormPresenter.ProfilesTabText("ExportFailed", "Could not export the configuration."));
 		}
 
-		private void ImportConfiguration()
+		private void ImportConfiguration(string path)
 		{
-			string path = this.View.PromptImportPath();
 			if (string.IsNullOrEmpty(path))
 			{
+				path = this.View.PromptImportPath();
+				if (string.IsNullOrEmpty(path))
+				{
+					return;
+				}
+			}
+
+			ProfileImportReport report = ProfileImportReader.Read(path);
+			if (!report.IsValidProfile)
+			{
+				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
 				return;
 			}
 
-			string name = this._configurationStorage.ImportProfile(path);
+			string baseName = Path.GetFileNameWithoutExtension(path);
+			if (!ConfigurationStorage.IsValidProfileName(baseName))
+			{
+				baseName = "Imported";
+			}
+
+			string candidateName = baseName;
+			int suffix = 2;
+			while (this._configurationStorage.GetProfileNames().Contains(candidateName, StringComparer.OrdinalIgnoreCase))
+			{
+				candidateName = baseName + " (" + suffix + ")";
+				suffix++;
+			}
+
+			ProfileImportChoice choice = this.View.PromptProfileImportPreview(report, candidateName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));
+			if (choice == null)
+			{
+				// User cancelled: changes nothing
+				return;
+			}
+
+			ThumbnailConfiguration importedConfig = report.CreateConfiguration(choice.EnabledSections);
+			string name = this._configurationStorage.ImportProfile(path, importedConfig, choice.TargetProfileName);
 			if (name != null)
 			{
 				this.SyncProfileHotkeys();
@@ -157,6 +193,7 @@ namespace EveOPreview.Presenters
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
 				this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
 					.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
+				ProfileImportLog.Write(path, name, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
 			}
 			else
 			{

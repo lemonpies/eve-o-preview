@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -686,36 +686,6 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// One-time lift of a single legacy config into Profiles\Default.json.
-		private void MigrateToProfiles(string profilesDir)
-		{
-			if (Directory.GetFiles(profilesDir, "*" + PROFILE_FILE_EXTENSION).Length > 0)
-			{
-				return;
-			}
-
-			string legacyName = LEGACY_CONFIG_FILE_NAME;
-			string legacyAppData = Path.Combine(ConfigurationStorage.GetConfigDirectory(), legacyName);
-			string legacyExe = Path.Combine(GetExeDirectory(), legacyName);
-			string defaultPath = this.GetProfilePath(DEFAULT_PROFILE_NAME);
-
-			try
-			{
-				if (File.Exists(legacyAppData))
-				{
-					File.Copy(legacyAppData, defaultPath);
-				}
-				else if (File.Exists(legacyExe))
-				{
-					File.Copy(legacyExe, defaultPath);
-				}
-				// else: no legacy file — Load() will create the default profile from defaults.
-			}
-			// Legacy config copy failure: Load() will create default profile from defaults
-			catch (IOException)
-			{
-			}
-		}
 
 		// One-time migration of existing app-settings into %APPDATA%\EVE-O Preview.
 		// Never overwrites an existing file in AppData.

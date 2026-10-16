@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EveOPreview.Configuration.Import;
 using Newtonsoft.Json;
 
 namespace EveOPreview.Configuration.Implementation
@@ -174,23 +175,13 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// Imports an external config file as a NEW profile (named from the file, de-duplicated).
-		// Returns the new profile name, or null on failure. Old-format files are accepted and
-		// migrate to the new schema when the profile is activated.
+		// Uses tolerant reader so only heavy's own keys are saved; source file is never modified.
 		public string ImportProfile(string sourcePath)
 		{
-			string rawData;
-			try
+			ProfileImportReport report = ProfileImportReader.Read(sourcePath);
+			if (!report.IsValidProfile)
 			{
-				rawData = File.ReadAllText(sourcePath);
-			}
-			// Imported profile source file locked, missing, or unreadable
-			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-			{
-				return null;
-			}
-
-			if (!IsValidConfig(rawData))
-			{
+				ProfileImportLog.WriteRefusal(sourcePath, report.RefusalReason);
 				return null;
 			}
 
@@ -208,11 +199,35 @@ namespace EveOPreview.Configuration.Implementation
 				suffix++;
 			}
 
+			ThumbnailConfiguration config = report.CreateConfiguration(null);
+			string result = this.ImportProfile(sourcePath, config, name);
+			if (result != null)
+			{
+				ProfileImportLog.Write(sourcePath, result, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
+			}
+
+			return result;
+		}
+
+		public string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName)
+		{
+			if (configuration == null || !IsValidProfileName(targetProfileName))
+			{
+				return null;
+			}
+
+			string path = this.GetProfilePath(targetProfileName);
+			if (File.Exists(path))
+			{
+				return null;
+			}
+
+			string rawData = JsonConvert.SerializeObject(configuration, Formatting.Indented);
 			try
 			{
-				ConfigurationStorage.WriteFileAtomic(this.GetProfilePath(name), rawData);
-				this.ForgetProfileHotkey(name);
-				return name;
+				ConfigurationStorage.WriteFileAtomic(path, rawData);
+				this.ForgetProfileHotkey(targetProfileName);
+				return targetProfileName;
 			}
 			// Imported profile destination write error or permission denied
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
@@ -28,6 +28,8 @@ namespace EveOPreview.Configuration
 		void ResetActiveProfileToDefaults();
 		bool ExportProfile(string destinationPath);
 		string ImportProfile(string sourcePath);
+		string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName);
+		IReadOnlyList<Import.DiscoveredConfigFile> DiscoverImportableFiles();
 		bool IsDirty();
 		bool HasUnappliedEdit();
 		IReadOnlyList<KeyValuePair<string, IThumbnailConfiguration>> GetProfileConfigurations();

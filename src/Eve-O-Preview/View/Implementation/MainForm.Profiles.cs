@@ -116,7 +116,7 @@ namespace EveOPreview.View
 			exportButton.Click += (sender, e) => this.ProfileExportRequested?.Invoke();
 
 			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Width = 80, Height = 32, Margin = new Padding(3) };
-			importButton.Click += (sender, e) => this.ProfileImportRequested?.Invoke();
+			importButton.Click += (sender, e) => this.HandleImportButtonClick(importButton);
 
 			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset to Defaults", Width = 180, Height = 32, Margin = new Padding(3) };
 			resetButton.Click += (sender, e) => this.ProfileResetRequested?.Invoke();
@@ -252,12 +252,57 @@ namespace EveOPreview.View
 			}
 		}
 
+		private void HandleImportButtonClick(Button importButton)
+		{
+			IReadOnlyList<Configuration.Import.DiscoveredConfigFile> files = this.DiscoveredImportFilesRequested?.Invoke();
+			if (files != null && files.Count > 0)
+			{
+				ContextMenuStrip menu = new ContextMenuStrip();
+				foreach (Configuration.Import.DiscoveredConfigFile file in files)
+				{
+					string capturedPath = file.Path;
+					ToolStripMenuItem item = new ToolStripMenuItem($"{file.Path} ({file.LastModified:yyyy-MM-dd HH:mm})");
+					item.Click += (s, e) => this.ProfileImportRequested?.Invoke(capturedPath);
+					menu.Items.Add(item);
+				}
+				menu.Items.Add(new ToolStripSeparator());
+				ToolStripMenuItem otherItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFile", "Other file..."));
+				otherItem.Click += (s, e) =>
+				{
+					string path = this.PromptImportPath();
+					if (!string.IsNullOrEmpty(path))
+					{
+						this.ProfileImportRequested?.Invoke(path);
+					}
+				};
+				menu.Items.Add(otherItem);
+				menu.Show(importButton, new Point(0, importButton.Height));
+			}
+			else
+			{
+				string path = this.PromptImportPath();
+				if (!string.IsNullOrEmpty(path))
+				{
+					this.ProfileImportRequested?.Invoke(path);
+				}
+			}
+		}
+
+		public ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken)
+		{
+			using (ProfileImportDialog dialog = new ProfileImportDialog(report, defaultName, isNameTaken))
+			{
+				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.Choice : null;
+			}
+		}
+
 		public Action<string> ProfileActivateRequested { get; set; }
 		public Action ProfileNewRequested { get; set; }
 		public Action<string> ProfileDeleteRequested { get; set; }
 		public Action ProfileResetRequested { get; set; }
 		public Action ProfileExportRequested { get; set; }
-		public Action ProfileImportRequested { get; set; }
+		public Action<string> ProfileImportRequested { get; set; }
+		public Func<IReadOnlyList<Configuration.Import.DiscoveredConfigFile>> DiscoveredImportFilesRequested { get; set; }
 		public Action<string> ProfileSelected { get; set; }
 		public Action<string, Keys> ProfileHotkeyChanged { get; set; }
 

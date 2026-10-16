@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -125,11 +125,13 @@ namespace EveOPreview.View
 		Action<string> ProfileDeleteRequested { get; set; }
 		Action ProfileResetRequested { get; set; }
 		Action ProfileExportRequested { get; set; }
-		Action ProfileImportRequested { get; set; }
+		Action<string> ProfileImportRequested { get; set; }
+		Func<IReadOnlyList<Configuration.Import.DiscoveredConfigFile>> DiscoveredImportFilesRequested { get; set; }
 		Action<string> ProfileSelected { get; set; }
 		Action<string, Keys> ProfileHotkeyChanged { get; set; }
 		string PromptExportPath();
 		string PromptImportPath();
+		ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken);
 		Action<bool> ThemeChanged { get; set; }
 		void ApplyTheme(bool dark);
 
