@@ -28,6 +28,7 @@ namespace EveOPreview.Services
 	{
 		void SetProcessAffinity(int processId, IntPtr affinity, long expectedStartTime = 0);
 		void SetCurrentProcessHighPriority();
+		string GetProcessName(int processId);
 	}
 
 	public interface IPlatform
