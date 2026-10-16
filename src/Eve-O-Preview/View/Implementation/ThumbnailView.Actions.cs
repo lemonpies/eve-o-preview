@@ -107,6 +107,27 @@ namespace EveOPreview.View
 				// of the previews are new ones next refresh (a call from each window is the same as one)
 				this._thumbnailManager?.RequestFullRefresh();
 			}
+			if (this._config?.LockThumbnailLocation == true)
+			{
+				if (m.Msg == InteropConstants.WM_SYSCOMMAND)
+				{
+					int command = (int)(m.WParam.ToInt64() & 0xFFF0);
+					if (command == 0xF000) // SC_SIZE
+					{
+						return;
+					}
+				}
+				else if (m.Msg == 0x0084) // WM_NCHITTEST
+				{
+					base.WndProc(ref m);
+					int hit = m.Result.ToInt32();
+					if ((hit >= 10) && (hit <= 17)) // HTLEFT..HTBOTTOMRIGHT
+					{
+						m.Result = (IntPtr)18; // HTBORDER
+					}
+					return;
+				}
+			}
 			base.WndProc(ref m);
 		}
 
@@ -124,6 +145,11 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (this._config?.LockThumbnailLocation == true)
+			{
+				return;
+			}
+
 			this._isSizeChanged = true;
 
 			this.ThumbnailResized?.Invoke(this.Id);
@@ -131,6 +157,11 @@ namespace EveOPreview.View
 
 		private void ResizeEnd_Handler(object sender, EventArgs e)
 		{
+			if (this._config?.LockThumbnailLocation == true)
+			{
+				return;
+			}
+
 			this.ThumbnailResizeEnded?.Invoke(this.Id);
 		}
 

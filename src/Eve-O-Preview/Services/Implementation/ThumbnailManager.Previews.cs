@@ -273,6 +273,7 @@ namespace EveOPreview.Services
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
 				entry.Value.SetFrames(this._configuration.ShowThumbnailFrames);
+				entry.Value.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 				ApplyCaptionBar(entry.Value);
 				entry.Value.SetPreventPreviews();
 				// The aliases may have changed too (a profile switch, a reload of the profile file)
@@ -363,6 +364,16 @@ namespace EveOPreview.Services
 
 			IThumbnailView view = this._thumbnailViews[id];
 
+			if (this._configuration.LockThumbnailLocation)
+			{
+				Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+				this.DisableViewEvents();
+				view.ThumbnailSize = originalSize;
+				this.EnableViewEvents();
+				view.Refresh(false);
+				return;
+			}
+
 			if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
 			{
 				view.Refresh(false);
@@ -383,17 +394,29 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
+			if (!this._thumbnailViews.TryGetValue(id, out IThumbnailView view))
 			{
-				if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
-				{
-					this._configuration.PerClientThumbnailSize[view.Title] = view.ThumbnailSize;
-					await this._mediator.Send(new SaveConfiguration());
-					return;
-				}
-
-				await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
+				return;
 			}
+
+			if (this._configuration.LockThumbnailLocation)
+			{
+				Size originalSize = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+				this.DisableViewEvents();
+				view.ThumbnailSize = originalSize;
+				this.EnableViewEvents();
+				view.Refresh(false);
+				return;
+			}
+
+			if (this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
+			{
+				this._configuration.PerClientThumbnailSize[view.Title] = view.ThumbnailSize;
+				await this._mediator.Send(new SaveConfiguration());
+				return;
+			}
+
+			await this._mediator.Publish(new ThumbnailActiveSizeCommitted(view.ThumbnailSize));
 		}
 
 		private void ThumbnailViewMoved(IntPtr id)
@@ -404,6 +427,26 @@ namespace EveOPreview.Services
 			}
 
 			IThumbnailView view = this._thumbnailViews[id];
+
+			if (this._configuration.LockThumbnailLocation)
+			{
+				string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
+				if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
+				{
+					Point savedLocation = this.IsManageableThumbnail(view)
+						? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
+						: this._configuration.LoginThumbnailLocation;
+					clamped = this.GetClampedThumbnailLocation(savedLocation, view.ThumbnailSize);
+					this._clampedThumbnailLocations[locationKey] = clamped;
+				}
+
+				this.DisableViewEvents();
+				view.ThumbnailLocation = clamped;
+				this.EnableViewEvents();
+				view.Refresh(false);
+				return;
+			}
+
 			view.Refresh(false);
 			this.EnqueueLocationChange(view);
 		}
