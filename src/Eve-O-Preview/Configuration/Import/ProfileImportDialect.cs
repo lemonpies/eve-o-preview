@@ -1,0 +1,133 @@
+using System;
+using System.IO;
+using Newtonsoft.Json.Linq;
+
+namespace EveOPreview.Configuration.Import
+{
+	public static class ProfileImportDialect
+	{
+		public const string Heavy = "EVE-O / Heavy";
+		public const string OlderEveO = "Older EVE-O";
+		public const string EveOPlus = "EveOPlus";
+
+		private static readonly string[] EveOPlusSignatures = new[]
+		{
+			"TitleFontSettings",
+			"PreviewApplications",
+			"FpsLimiterSettings",
+			"AudioMuteSettings",
+			"ThumbnailRegions",
+			"ClientRegionAssignments",
+			"IncludeLoginClients",
+			"CycleLoginClientsHotkey",
+			"UiAccentColor",
+			"EnableAutomaticCpuAffinity",
+			"MinimizeAllClientsHotkey",
+			"ToggleHideActiveClientsHotkey"
+		};
+
+		public static bool Detect(JObject root, string sourcePath, out string dialect, out string refusalReason)
+		{
+			dialect = null;
+			refusalReason = null;
+
+			if (root == null || !root.HasValues)
+			{
+				refusalReason = "Not an EVE-O profile (no configuration data found).";
+				return false;
+			}
+
+			// 1. Refuse EveOPlus global app settings files
+			string fileName = !string.IsNullOrEmpty(sourcePath) ? Path.GetFileName(sourcePath) : "";
+			if (fileName.Equals("EVE-O Preview.settings.json", StringComparison.OrdinalIgnoreCase) ||
+				fileName.EndsWith(".settings.json", StringComparison.OrdinalIgnoreCase))
+			{
+				refusalReason = "EveOPlus app settings, not a profile";
+				return false;
+			}
+
+			if ((root["ProfilesDirectory"] != null || root["GeneralSettings"] != null) &&
+				root["ThumbnailSize"] == null && root["ThumbnailsOpacity"] == null && root["CycleGroups"] == null)
+			{
+				refusalReason = "EveOPlus app settings, not a profile";
+				return false;
+			}
+
+			// 2. Detect EveOPlus dialect by shape
+			if (root["CycleGroups"] is JArray groupsArr)
+			{
+				foreach (JToken item in groupsArr)
+				{
+					if (item is JObject gObj)
+					{
+						if (gObj["Description"] != null)
+						{
+							dialect = EveOPlus;
+							return true;
+						}
+
+						if (gObj["ClientsOrder"] is JObject orderObj)
+						{
+							foreach (JProperty p in orderObj.Properties())
+							{
+								if (int.TryParse(p.Name, out _))
+								{
+									dialect = EveOPlus;
+									return true;
+								}
+							}
+						}
+					}
+				}
+			}
+
+			foreach (string sig in EveOPlusSignatures)
+			{
+				if (root[sig] != null)
+				{
+					dialect = EveOPlus;
+					return true;
+				}
+			}
+
+			// 3. Detect Older EVE-O single file dialect
+			bool hasLegacyCycleGroup = false;
+			for (int i = 1; i <= 5; i++)
+			{
+				if (root[$"CycleGroup{i}ForwardHotkeys"] != null ||
+					root[$"CycleGroup{i}BackwardHotkeys"] != null ||
+					root[$"CycleGroup{i}ClientsOrder"] != null)
+				{
+					hasLegacyCycleGroup = true;
+					break;
+				}
+			}
+
+			if (hasLegacyCycleGroup && root["CycleGroups"] == null)
+			{
+				dialect = OlderEveO;
+				return true;
+			}
+
+			// 4. Detect Heavy / Proopai 8.0.2.29+ dialect
+			bool hasKnownKey = false;
+			foreach (JProperty property in root.Properties())
+			{
+				if (ProfileImportSections.TryGetSection(property.Name, out _) || ProfileImportSections.IsRetiredKey(property.Name))
+				{
+					hasKnownKey = true;
+					break;
+				}
+			}
+
+			if (hasKnownKey)
+			{
+				dialect = Heavy;
+				return true;
+			}
+
+			refusalReason = "Not an EVE-O profile (no known configuration keys found).";
+			return false;
+		}
+	}
+}

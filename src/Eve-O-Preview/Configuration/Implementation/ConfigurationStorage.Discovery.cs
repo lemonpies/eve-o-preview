@@ -132,7 +132,46 @@ namespace EveOPreview.Configuration.Implementation
 				// Other profiles directory unreadable
 			}
 
+			// 4. EveOPlus profiles: %LOCALAPPDATA%\Eve-O Preview\Profiles\*\EVE-O Preview.json
+			string localAppData = GetLocalAppDataDirectory();
+			string[] candidateRoots = new[]
+			{
+				Path.Combine(localAppData, "Eve-O Preview", PROFILES_FOLDER_NAME),
+				Path.Combine(localAppData, CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME)
+			};
+
+			foreach (string eveOPlusProfiles in candidateRoots)
+			{
+				try
+				{
+					if (Directory.Exists(eveOPlusProfiles))
+					{
+						string[] subDirs = Directory.GetDirectories(eveOPlusProfiles);
+						foreach (string subDir in subDirs)
+						{
+							string candidate = Path.Combine(subDir, LEGACY_SPACE_CONFIG_FILE_NAME);
+							if (File.Exists(candidate))
+							{
+								string profileName = Path.GetFileName(subDir);
+								AddCandidate(candidate, $"EveOPlus: {profileName}");
+							}
+						}
+					}
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+					// EveOPlus profiles directory unreadable
+				}
+			}
+
 			return result;
+		}
+
+		internal static string LocalAppDataDirectoryOverride { get; set; }
+
+		private static string GetLocalAppDataDirectory()
+		{
+			return LocalAppDataDirectoryOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 		}
 	}
 }

@@ -18,10 +18,24 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyList<ProfileImportEntry> changed,
 			IReadOnlyList<ProfileImportEntry> dropped,
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> configFactory)
+			: this(sourcePath, isValidProfile, refusalReason, null, kept, changed, dropped, configFactory)
+		{
+		}
+
+		internal ProfileImportReport(
+			string sourcePath,
+			bool isValidProfile,
+			string refusalReason,
+			string dialect,
+			IReadOnlyList<ProfileImportEntry> kept,
+			IReadOnlyList<ProfileImportEntry> changed,
+			IReadOnlyList<ProfileImportEntry> dropped,
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> configFactory)
 		{
 			this.SourcePath = sourcePath ?? "";
 			this.IsValidProfile = isValidProfile;
 			this.RefusalReason = refusalReason ?? "";
+			this.Dialect = dialect ?? "";
 			this.Kept = kept ?? new List<ProfileImportEntry>();
 			this.Changed = changed ?? new List<ProfileImportEntry>();
 			this.Dropped = dropped ?? new List<ProfileImportEntry>();
@@ -31,6 +45,7 @@ namespace EveOPreview.Configuration.Import
 		public string SourcePath { get; }
 		public bool IsValidProfile { get; }
 		public string RefusalReason { get; }
+		public string Dialect { get; }
 		public IReadOnlyList<ProfileImportEntry> Kept { get; }
 		public IReadOnlyList<ProfileImportEntry> Changed { get; }
 		public IReadOnlyList<ProfileImportEntry> Dropped { get; }
@@ -57,6 +72,10 @@ namespace EveOPreview.Configuration.Import
 			sb.AppendLine($"Source file: {this.SourcePath}");
 			sb.AppendLine($"Target profile: {targetProfileName ?? ""}");
 			sb.AppendLine($"Date: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+			if (!string.IsNullOrEmpty(this.Dialect))
+			{
+				sb.AppendLine($"Dialect: {this.Dialect}");
+			}
 			sb.AppendLine();
 
 			if (!this.IsValidProfile)
