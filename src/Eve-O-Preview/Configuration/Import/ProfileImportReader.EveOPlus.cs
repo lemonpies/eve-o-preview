@@ -15,20 +15,10 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> changed,
 			List<ProfileImportEntry> dropped)
 		{
-			// 1. Dropped as forbidden, never read further
-			if (root.Property("ThumbnailRegions") != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailRegions", ImportEntryKind.Dropped, null, null, "forbidden", "not supported: a preview always shows the whole client"));
-				root.Remove("ThumbnailRegions");
-			}
-
-			if (root.Property("ClientRegionAssignments") != null)
-			{
-				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ClientRegionAssignments", ImportEntryKind.Dropped, null, null, "forbidden", "not supported: a preview always shows the whole client"));
-				root.Remove("ClientRegionAssignments");
-			}
-
-			// 2. Dropped, no equivalent in heavy
+			// 1. Dropped, no equivalent in heavy
+			const string regionDetail = "screen regions that previews dock into: no equivalent in heavy";
+			DropEveOPlusNoEquivalent(root, "ThumbnailRegions", ProfileImportSection.Previews, dropped, regionDetail);
+			DropEveOPlusNoEquivalent(root, "ClientRegionAssignments", ProfileImportSection.Previews, dropped, regionDetail);
 			DropEveOPlusNoEquivalent(root, "FpsLimiterSettings", ProfileImportSection.Behaviour, dropped);
 			DropEveOPlusNoEquivalent(root, "AudioMuteSettings", ProfileImportSection.Behaviour, dropped);
 			DropEveOPlusNoEquivalent(root, "UiAccentColor", ProfileImportSection.ColorsAndOverlay, dropped);
@@ -228,11 +218,11 @@ namespace EveOPreview.Configuration.Import
 			root["ConfigVersion"] = 2;
 		}
 
-		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped)
+		private static void DropEveOPlusNoEquivalent(JObject root, string key, ProfileImportSection section, List<ProfileImportEntry> dropped, string detail = "feature not supported in EVE-O Preview heavy")
 		{
 			if (root.Property(key) != null)
 			{
-				dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, root[key]?.ToString(Formatting.None), null, "no equivalent", "feature not supported in EVE-O Preview heavy"));
+				dropped.Add(new ProfileImportEntry(section, key, ImportEntryKind.Dropped, root[key]?.ToString(Formatting.None), null, "no equivalent", detail));
 				root.Remove(key);
 			}
 		}
