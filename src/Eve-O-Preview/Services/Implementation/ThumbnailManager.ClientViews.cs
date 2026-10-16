@@ -27,13 +27,9 @@ namespace EveOPreview.Services
 		// preview at a title change or a settings change
 		private IThumbnailView AddClientView(ProcessInfo process, string key, OtherWindow other, List<string> viewsAdded, bool firstFound, WindowName? eveName = null)
 		{
-			Size initialSize = this._configuration.ThumbnailSize;
-			if (this._configuration.PerClientThumbnailSize.Any(x => x.Key == key))
-			{
-				initialSize = this._configuration.PerClientThumbnailSize[key];
-			}
+			Size initialSize = this._configuration.GetThumbnailSize(key, this._configuration.ThumbnailSize);
 
-			IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, this._configuration.ThumbnailSize, process.Id);
+			IThumbnailView view = this._thumbnailViewFactory.Create(process.Handle, key, initialSize, process.Id);
 			view.IsOverlayEnabled = this._configuration.ShowThumbnailOverlays;
 			this.ApplyExclusion(view, key, "from the profile", opened: true);
 			// The factory set the title, which draws the marker, before the exclusion was known: draw it now (a preview
@@ -125,14 +121,17 @@ namespace EveOPreview.Services
 
 			// A client that just logged in goes from the login spot to its own place now, not only on the next
 			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves)
-			if (this.IsManageableThumbnail(view) && (view.Id != this._hoveredThumbnail))
+			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
 				Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
-				Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-				Point clamped = this.GetClampedThumbnailLocation(savedLocation, size);
-				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
-				view.ThumbnailLocation = clamped;
+				if (this.IsManageableThumbnail(view))
+				{
+					Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+					Point clamped = this.GetClampedThumbnailLocation(savedLocation, size);
+					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+					view.ThumbnailLocation = clamped;
+				}
 				view.ThumbnailSize = size;
 				this.EnableViewEvents();
 			}
