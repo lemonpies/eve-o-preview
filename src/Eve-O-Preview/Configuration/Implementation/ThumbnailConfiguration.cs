@@ -156,15 +156,7 @@ namespace EveOPreview.Configuration.Implementation
 		public bool EnableClientLayoutTracking
 		{
 			get => this._enableClientLayoutTracking;
-			set
-			{
-				if (!value)
-				{
-					this.ClientLayout.Clear();
-				}
-
-				this._enableClientLayoutTracking = value;
-			}
+			set => this._enableClientLayoutTracking = value;
 		}
 
 		public bool HideActiveClientThumbnail { get; set; }
@@ -253,15 +245,7 @@ namespace EveOPreview.Configuration.Implementation
 		public bool EnablePerClientThumbnailLayouts
 		{
 			get => this._enablePerClientThumbnailLayouts;
-			set
-			{
-				if (!value)
-				{
-					this.PerClientLayout.Clear();
-				}
-
-				this._enablePerClientThumbnailLayouts = value;
-			}
+			set => this._enablePerClientThumbnailLayouts = value;
 		}
 
 		public bool PreventPreviews { get; set; }
