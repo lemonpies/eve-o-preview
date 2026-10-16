@@ -29,7 +29,7 @@ If you have find out that some of the features or their combination of EVE-O Pre
 ## How To Install & Use
 
 1. Download the latest `.zip` release archive for your operating system from the repository's GitHub Releases page (`8.0.2.67-heavy` onwards, available as a Windows `.zip` or a Linux Wine/Lutris `.zip`), and extract its contents to a location of your choice (ie: Desktop, CCP folder, etc).
-..* **Note**: Please do not install the application into the *Program Files* or *Program files (x86)* folders. These folders in general do not allow applications to write anything there while EVE-O Preview now stores its configuration file next to its executable, thus requiring the write access to the folder it is installed into.
+..* **Note**: By default, EVE-O Preview stores its configuration and profiles in a `Profiles\` folder next to the executable. If placed in a write-protected folder (such as *Program Files* or *Program Files (x86)*) or launched with `--userappdata`, it automatically falls back to `%APPDATA%\EVE-O Preview\Profiles`, copying any existing profiles over. Write access to the program folder is no longer required, though extracting to a user folder remains convenient.
 2. Start up both EVE-O Preview and your EVE Clients (the order does not matter)
 3. Adjust settings as you see fit. Program options are described below
 
@@ -82,25 +82,27 @@ CCP Grimmi wrote:
 | Track client locations | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
 | Hide preview of active EVE client | Determines whether the thumbnail corresponding to the active EVE client is not displayed |
 | Unminimize the next client in the cycle | Only with **Minimize inactive EVE clients** (**UnminimizeNextInCycle**, default off). Shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, without activation, under the client in front (same stack only), so the switch to it doesn't wait for EVE's first frame after a restore. **Clients to prepare ahead** (**UnminimizeNextInCycleDepth**, 1-3, default 1; only while the option is on) sets how many clients along the cycle are kept restored: 1 is the next one only, 2 and 3 also the ones after it, for fast cycling. With depth 2 or 3, the most recently picked client that has a hotkey, by its hotkey or its preview, is also prepared ahead (after the cycle keys' likely next client, displacing the cycle's second step at depth 2) and CPU-boosted as Next. Each step keeps one more EVE client restored and drawing behind the one in front, which uses more GPU and CPU. A priority client that is part of the cycle counts toward the prewarm depth as prepared (it is kept visible anyway, with neither restore nor minimize issued), is placed in cycle order in the stack, and switches to it count as prewarm hits. A client no longer wanted ahead is minimized again 1.5 s after the prediction moves on. After a switch that had to restore the new client (a miss), the next restore waits out the 500 ms first-frame allowance plus **UnminimizeNextInCycleSettleMs** (profile file only, default 100 ms; alias **PrewarmSettleMs**); after a hit it starts 50 ms after the switch. |
-| Animation Style | **Original animation (0)**, **No animation (global) (1)**, or **No animation (EVE clients only) (2)** (**WindowsAnimationStyle**, default 1). Original is cleaner with fixed window mode. For windowed mode or when minimizing inactive clients, **No animation (EVE clients only)** disables minimize/restore animations per window without altering system-wide Windows settings. While unchosen, using minimize inactive clients or the minimize/refresh hotkeys automatically switches to **No animation (EVE clients only)**. |
+| Animation Style | **Original animation (0)**, **No animation (global) (1)**, or **No animation (EVE clients only) (2)** (**WindowsAnimationStyle**, default 1). Original is cleaner with fixed window mode. For windowed mode or when minimizing inactive clients, **No animation (EVE clients only)** disables minimize/restore animations per window without altering system-wide Windows settings. While unchosen (the profile key **WindowsAnimationStyleChosen** is false), using minimize inactive clients or the minimize/refresh hotkeys automatically switches to **No animation (EVE clients only)**; choosing an animation style in the GUI sets **WindowsAnimationStyleChosen** to true and preserves your selection. |
 | CaptionBar Style | Force show caption bar, force No caption bar or do Nothing on all eve clients (**CaptionOnClientsStyle**, default **Do Nothing**). Switching back to **Do Nothing**, switching to a profile set to **Do Nothing**, or quitting EVE-O puts back the title bar and resize border that EVE-O removed or added, on EVE clients that are still open and still as EVE-O left them (a client whose window mode was changed in game meanwhile is left alone). Windows of other programs in **ExecutablesToPreview** are left as they are. |
 | Previews always on top | Determines whether EVE client thumbnails should stay on top of all other windows |
 | Hide previews when EVE client is not active | Determines whether all thumbnails should be visible only when an EVE client is active |
 | Clients keep their character after logging off | When ticked (**KeepCharacterAfterLogOff**, default on), a client window keeps the last character it showed until the window closes, also after it logs off to the login screen: the preview is labelled **EVE (Pilot)** (the character's alias in place of the name, when one is set), and everything set for that character keeps applying: its place in a cycle group (and **Keep place**), own hotkey, priority client, core affinity, preview place and size, colours, alias. A Shift+click exclusion stands, and **Hide preview of login clients** hides the logged-off preview but not its place in the cycle. A different character logging in on that window takes it over, and the character is free for another window. A window EVE-O never saw with a character stays plain **EVE**. After EVE-O restarts, a window still logged off gets its character back from `Profiles\EVE-O-Preview.client-record`, which EVE-O writes when a window's character changes or a window with one closes (never for a log-off). Unticked: a logged-off window is **EVE** until it logs in, as before |
-| Tell login screens apart by the EVE launcher's log | When ticked (General tab, under *Clients keep their character after logging off*, which it needs; off by default; app-wide, saved in `Profiles\EVE-O-Preview.app-settings`), EVE-O reads the EVE launcher's log files (read only) and each client's start time, to see which account, and which character, a client was started for. A login screen started for a character goes by that character (**EVE (Name)**); one started for an account whose last-played character EVE-O has seen goes by that character, labelled **EVE (Name's account)**; a window's own title wins as soon as it names a character. EVE-O learns which characters belong to which account as you log in and keeps that on this PC; nothing is sent anywhere. Login tokens and command-line arguments written by the launcher are never kept, stored, or logged. Start accounts one by one, or at least 1 second apart in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. What it did is in `EVE-O-Preview-identity.csv` next to the exe (names only). Unticked: nothing is read, asked or written, as before |
+| Tell login screens apart by the EVE launcher's log | When ticked (General tab, under *Clients keep their character after logging off*, which it needs; off by default; app-wide, saved in `Profiles\EVE-O-Preview.app-settings`), EVE-O reads the EVE launcher's log files (read only) and each client's start time, to see which account, and which character, a client was started for. A login screen started for a character goes by that character (**EVE (Name)**); one started for an account goes by the character chosen for it under **Login screens…** (**LoginScreenCharacters** in the active profile), or by the account's only known character, labelled **EVE (Name's account)**. If an account has several known characters and no preset pick, it stays plain **EVE** until a character is chosen. (The launcher's last-played character is not used, avoiding guesses across multi-character accounts.) A window's own title wins as soon as it names a character. EVE-O learns which characters belong to which account as you log in and keeps that on this PC; nothing is sent anywhere unless **Look up character names from CCP's public API** is turned on (which queries character IDs only). Login tokens and command-line arguments written by the launcher are never kept, stored, or logged. Start accounts one by one, or at least 1 second apart in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. What it did is in `EVE-O-Preview-identity.csv` next to the exe (names only). Unticked: nothing is read, asked or written, as before |
+| Login screens… | Opens a dialog to pick which character a login screen goes as for each account EVE-O knows (**LoginScreenCharacters**, saved per profile in the profile JSON; button enabled only when **Tell login screens apart by the EVE launcher's log** is on). Each profile is a separate preset: switch profiles to switch presets. Without a pick, an account with one known character goes by that character, and one with several stays plain **EVE**. A **Forget** button allows removing an account from the launcher identity store |
+| Look up character names from CCP's public API | When ticked (**LookUpCharacterNames**, off by default; app-wide, saved in `Profiles\EVE-O-Preview.app-settings`; enabled only when **Tell login screens apart by the EVE launcher's log** is on), EVE-O queries CCP's public ESI (`POST https://esi.evetech.net/latest/universe/names/?datasource=tranquility`) for character names matching IDs found in the launcher log, displaying names without waiting for them to log in. Only character IDs are sent: no account IDs, tokens, names, or log text are sent. Off by default |
 | GPU priority boost for the client in front | Raises the GPU scheduling priority of the client in front to Above Normal (**PriorityBoostFrontGpu**, default off; General tab). Its CPU priority is raised either way. When on, only a client on the primary monitor gets the GPU boost: on a PC with 14 clients, raising a client on a second monitor froze that client for up to 5 seconds. Experimental: whether it helps depends on the setup. Saving settings applies a change immediately |
 | Unique layout for each EVE client | Determines whether thumbnails positions are different depending on the EVE client being active |
-| Enforce Core Affinity | Request EVEOnline clients to have CPU core affinity as per configuration. Configuration exists for per client affinity and a default value. EVE clients only: other programs in **ExecutablesToPreview** (a browser, for example) keep their own affinity.
+| Enforce Core Affinity | Request EVEOnline clients to have CPU core affinity as per configuration (stored in profile JSON under **CoreAfffinity**, spelled with three *f*s for backward compatibility). Configuration exists for per client affinity and a default value. EVE clients only: other programs in **ExecutablesToPreview** (a browser, for example) keep their own affinity |
 | Use Lazy Minimize | Delays some minimize operations to reduce client focus issues during rapid window switching (**UseLazyMinimize**, default on). Windows of other programs in **ExecutablesToPreview** are left as they are: background minimize operations never minimize them |
 | Dark mode | Dark colors for the settings window (**DarkMode**, default off). The tray icon's menu has the same switch (**Dark Mode**) |
 #### **Thumbnail** Tab
 | Option | Description |
 | --- | --- |
-| Opacity | Determines the inactive EVE thumbnails opacity (from almost invisible 20% to 100% solid), in steps of 1%. A preview shows the opacity as set: 90% to 99% no longer show as 100% (before 8.0.2.68 everything from 90% was shown solid) |
+| Opacity | Determines the inactive EVE thumbnails opacity (from almost invisible 20% to 100% solid), in steps of 1% (stored in profile JSON under **ThumbnailsOpacity**, default 0.5). A preview shows the opacity as set: 90% to 99% no longer show as 100% (before 8.0.2.68 everything from 90% was shown solid) |
 | Thumbnail Width | Thumbnails width. Can be set to any value from **192** to **960** points |
 | Thumbnail Height | Thumbnails Height. Can be set to any value from **108** to **540** points |
 | Lock Thumbnail Location | Lock position of thumbnails, preventing misclicks moving your thumbnails |
-| Thumbnail Snap to Grid | Force Thumbnails to snap to defined grid when moved |
+| Thumbnail Snap to Grid | Force Thumbnails to snap to defined grid when moved. Works on borderless previews only (dragging a preview by its window frame when **Show frames** is enabled does not snap to grid) |
 | Snap X / Snap Y | X/Y grid Pixels |
 | Do not display previews | Prevent previews to show of clients - unless overridden by PerClient settings |
 | Do not display previews background color | Background colour to use for preview windows if not showing preview (and not overridden by PerClient settings). Do NOT select #000001 else you will be clashing with Transparency settings. |
@@ -152,10 +154,10 @@ The programs whose windows get a preview (**ExecutablesToPreview**), and, for ea
 | Option | Description |
 | --- | --- |
 | Cycle Groups | Named groups of clients that one pair of keys cycles through: **Add**, **Remove** and **Rename** the groups, and set each group's **Forward** and **Back** keys, its **Members** and **Keep place**. See _Cycle Clients with Hotkey Setup_ |
-| Minimize all clients | The key that minimizes all clients (**MinimizeAllClientsHotkeys**, default Control+F22). See _Minimize All Clients with Hotkey Setup_ |
-| Refresh all clients | The key that refreshes all minimized clients (**RefreshMinimizedClientsHotkeys**, default Control+F21). See _Refresh all minimized clients with Hotkey Setup_ |
-| Hide all clients toggle | The key that hides and shows all thumbnails (**ToggleHideAllPreviewsHotkeys**, default Control+F20). The clients themselves stay as they are |
-| toggle hotkeys, Hotkeys off unless an EVE client or EVE-O Preview is in front, Hotkeys off while typing in a text box outside EVE | See _Turning hotkeys off_ |
+| Minimize all clients | The key that minimizes all clients (**MinimizeAllClientsHotkeys**, default Control+F22; extra keys can be added in the profile file). See _Minimize All Clients with Hotkey Setup_ |
+| Refresh all clients | The key that refreshes all minimized clients (**RefreshMinimizedClientsHotkeys**, default Control+F21; extra keys can be added in the profile file). See _Refresh all minimized clients with Hotkey Setup_ |
+| Hide all clients toggle | The key that hides and shows all thumbnails (**ToggleHideAllPreviewsHotkeys**, default Control+F20; extra keys can be added in the profile file). The clients themselves stay as they are |
+| toggle hotkeys, Hotkeys off unless an EVE client or EVE-O Preview is in front, Hotkeys off while typing in a text box outside EVE | See _Turning hotkeys off_ (**ToggleHotkeysHotkeys** takes extra keys in the profile file) |
 | Per-Client Switch Hotkeys | The key that jumps straight to a client (**ClientHotkey**), a row for each client that is running. Another program's window bound to an entry (**Other programs** tab) has its row, and its key, under the entry's name, e.g. **Wanderer (chrome)**: the key stays registered whatever page the window shows. See _Hotkey Setup_ |
 
 Each of the keys is written as `modifier+key`, and every change on the tab is saved at once.
@@ -168,7 +170,7 @@ Profiles store separate configuration sets in the `Profiles\` folder. Switching 
 | Profiles list | Lists all available profiles. Selecting a profile displays its name and lets you assign a profile hotkey or perform profile actions |
 | Profile hotkey | The hotkey that switches directly to the selected profile while playing, without opening the EVE-O Preview window. Saved in `Profiles\EVE-O-Preview.profile-hotkeys`. See _Switching profiles with hotkeys_ |
 | Activate | Switches to the selected profile immediately |
-| New | Prompts for a profile name and creates a new profile based on current default settings |
+| New | Prompts for a profile name and creates a new profile as a copy of the currently active profile's settings |
 | Delete | Deletes the selected profile (cannot delete the active profile) |
 | Export | Exports the selected profile to a JSON file |
 | Import | Imports a profile JSON file into your profiles list |
@@ -196,7 +198,7 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 
 Some of the application options are not exposed in the GUI. They can be adjusted directly in the configuration file.
 
-**Note:** Do any changes to the configuration file only while the EVE-O Preview itself is closed. Otherwise the changes you made might be lost.
+**Note on editing configuration files:** Profiles can be edited directly while EVE-O Preview is running. EVE-O automatically watches profile files and hot-reloads valid changes (unless an edit is currently open in a settings GUI field, which defers reload until finished). If an invalid edit is saved (such as malformed JSON syntax or an unreadable file), the edit is rejected: EVE-O keeps the previous valid configuration active, displays a notice explaining that the profile could not be read, logs the error to `EVE-O-Preview-cycle.csv`, and suspends saving so the file is not overwritten until the syntax is corrected.
 
 | Option | Description |
 | --- | --- |
@@ -205,6 +207,7 @@ Some of the application options are not exposed in the GUI. They can be adjusted
 | **EnableThumbnailSnap** | <div style="font-size: small">Allows to disable thumbnails snap feature by setting its value to **false**<br />The default value is **true**<br />For example: **"EnableThumbnailSnap": true**</div> |
 | **HideThumbnailsDelay** | <div style="font-size: small">Delay before thumbnails are hidden if the **General** -> **Hide previews when EVE client is not active** option is enabled<br />The delay is measured in thumbnail refresh periods<br />The default value is **2** (corresponds to 1 second delay)<br />For example: **"HideThumbnailsDelay": 2**</div> |
 | **HideLoginClientThumbnail** | <div style="font-size: small">Hide EVE login window clients. If an Eve online client is sat at character selection screen - hide the preview window for this client<br />The default value is **false**<br />For example: **"HideLoginClientThumbnail": false**</div> |
+| **LoginThumbnailLocation** | <div style="font-size: small">Initial screen coordinates where login screen preview windows start. Value is written in the form "x, y". Moving a login screen preview does not save its position.<br />The default value is **"5, 5"**.<br />For example: **"LoginThumbnailLocation": "5, 5"**</div> |
 | **PriorityClients** | <div style="font-size: small">Allows to set a list of clients that are not auto-minimized on inactivity even if the **Minimize inactive EVE clients** option is enabled. Listed clients still can be minimized using Windows hotkeys, via _Ctrl+Click_ on the corresponding thumbnail and by _Minimize all clients_. When **Unminimize the next client in the cycle** is enabled, prepared clients along the cycle are stacked directly beneath the front window in chain order, and a priority client in the prewarm chain counts toward depth as prepared (neither restored nor minimized) and registers prewarm hits; priority clients not in the chain go beneath the prepared clients.<br />The default value is empty list **[]**<br />For example: **"PriorityClients": [ "EVE - Phrynohyas Tig-Rah", "EVE - Ondatra Patrouette" ]**</div> |
 | **ThumbnailMinimumSize** | <div style="font-size: small">Minimum thumbnail size that can be set either via GUI or by resizing a thumbnail window. Value is written in the form "width, height"<br />The default value is **"192, 108"**.<br />For example: **"ThumbnailMinimumSize": "192, 108"**</div> |
 | **ThumbnailMaximumSize** | <div style="font-size: small">Maximum thumbnail size that can be set either via GUI or by resizing a thumbnail window. Value is written in the form "width, height"<br />The default value is **"960, 540"**.<br />For example: **"ThumbnailMaximumSize": "960, 540"**</div> |
@@ -216,12 +219,12 @@ Some of the application options are not exposed in the GUI. They can be adjusted
 | **CycleMouseReleaseMaxWaitMs** | <div style="font-size: small">Maximum milliseconds a cycle switch will wait for mouse release before proceeding anyway.<br />The default value is **60**.<br />For example: **"CycleMouseReleaseMaxWaitMs": 60**</div> |
 | **CycleKeepStackOrder** | <div style="font-size: small">Keeps stacked client windows in cycle z-order behind the front client so fast clicks after switching land on the intended client even if the target is busy.<br />The default value is **true**.<br />For example: **"CycleKeepStackOrder": true**</div> |
 | **PriorityBoostEnabled** | <div style="font-size: small">Enables process priority boosting (foreground client gets CPU Above Normal, and GPU Above Normal when **PriorityBoostFrontGpu** is enabled and the client is on the primary monitor; next cycle client gets CPU Above Normal).<br />The default value is **true**.<br />For example: **"PriorityBoostEnabled": true**</div> |
-| **PriorityBoostFrontGpu** | <div style="font-size: small">Boosts GPU scheduling priority of the client in front to Above Normal (only for a client on the primary monitor).<br />The default value is **false**.<br />For example: **"PriorityBoostFrontGpu": false**</div> |
 | **PriorityBoostNextInCycle** | <div style="font-size: small">Boosts CPU priority of the predicted next client in the cycle to Above Normal.<br />The default value is **true**.<br />For example: **"PriorityBoostNextInCycle": true**</div> |
 | **PriorityBoostAlwaysCpu** | <div style="font-size: small">List of client window titles that are always given CPU Above Normal priority.<br />The default value is empty list **[]**.<br />For example: **"PriorityBoostAlwaysCpu": [ "EVE - Fleet Commander" ]**</div> |
 | **EveOPriorityHigh** | <div style="font-size: small">Runs EVE-O Preview at High process priority so hotkey switching is not delayed by CPU load.<br />The default value is **true**.<br />For example: **"EveOPriorityHigh": true**</div> |
 | **IconName** | <div style="font-size: small">The icon you wish to use for Eve-O-Preview.<br />The default value is **""** which would equate to **IconDefault**.<br />If an invalid or empty value is used, **IconDefault** will be used.<br />Valid values are : **IconDefault**, **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** and **IconUrns**</div> |
 | **SystemNameLabelAnchor** | Position of the system-name overlay label. Valid values are **0-8**: 0-NW, 1-North, 2-NE, 3-West, 4-Center, 5-East, 6-SW, 7-South, 8-SE. The default value is **2** (NE). For example: **"SystemNameLabelAnchor": 2**|
+| **SystemNameLabelFont** | Font used for the system-name overlay label. The default value is **GenericSansSerif, 10pt, style=Bold**. For example: **"SystemNameLabelFont": "Segoe UI, 10pt, style=Bold"** |
 | **SystemNameLabelColor** |Font colour of the system-name overlay label.The default value is **Orange**.For example: **"SystemNameLabelColor": "Orange"**|
 | **SystemNameLabelOutlineColor** |Outline colour of the system-name overlay label. The default value is **Black**. For example: **"SystemNameLabelOutlineColor": "Black"** |
 | **SystemNameLabelOutlineSize** |Outline size of the system-name overlay label. Valid values are **0-10**. The default value is **1**. For example: **"SystemNameLabelOutlineSize": 1**|
@@ -340,25 +343,39 @@ Normally a cycle group's key goes to the member after the client in front, and w
 
 ### Minimize All Clients with Hotkey Setup
 
-It is possible to set a key combination to Minimize all the Eve Windows. Set it in the **Minimize all clients** box on the **Hotkeys** tab: click the box and press the keys, Backspace or Delete clears it. The default is **Control+F22**. Minimize all minimizes every EVE client EVE-O previews, including priority clients, login screens and clients with previews off; other programs' windows are left as they are. If an EVE client is frozen or hung, EVE-O Preview times out after 1 second so other windows and hotkeys remain responsive. In the configuration file (don't forget to make a backup copy of the file before editing it) it is
+It is possible to set a key combination to Minimize all the Eve Windows. Set it in the **Minimize all clients** box on the **Hotkeys** tab: click the box and press the keys, Backspace or Delete clears it. The default is **Control+F22**. Minimize all minimizes every EVE client EVE-O previews, including priority clients, login screens and clients with previews off; other programs' windows are left as they are. If an EVE client is frozen or hung, EVE-O Preview times out after 1 second so other windows and hotkeys remain responsive. In the configuration file (don't forget to make a backup copy of the file before editing it) it is stored as a list:
 
     "MinimizeAllClientsHotkeys": [
       "Control+F22"
     ],
 
+The GUI box displays and edits the first key in the list. Additional hotkeys can be added directly to the list in the configuration file (for example, `[ "Control+F22", "Shift+F22" ]`), and editing the key in the GUI replaces only the first entry while preserving the extra keys.
+
 ### Refresh all minimized clients with Hotkey Setup
 
-It is possible to set a key combination to refresh all the minimized Eve Windows. It only works with **Minimize inactive EVE clients** on. Other programs' windows previewed under **ExecutablesToPreview** are left as they are: they are neither minimized nor restored by this hotkey. Set it in the **Refresh all clients** box on the **Hotkeys** tab; the default is **Control+F21**. In the configuration file (don't forget to make a backup copy of the file before editing it) it is
+It is possible to set a key combination to refresh all the minimized Eve Windows. It only works with **Minimize inactive EVE clients** on. Other programs' windows previewed under **ExecutablesToPreview** are left as they are: they are neither minimized nor restored by this hotkey. Set it in the **Refresh all clients** box on the **Hotkeys** tab; the default is **Control+F21**. In the configuration file (don't forget to make a backup copy of the file before editing it) it is stored as a list:
 
     "RefreshMinimizedClientsHotkeys": [
       "Control+F21"
     ],
 
+As with minimize all, the GUI box shows and edits the first key, while extra keys can be added to the list in the configuration file.
+
+### Hide all thumbnails toggle with Hotkey Setup
+
+It is possible to set a key combination to toggle showing or hiding all client thumbnails without affecting the clients themselves. Set it in the **Hide all clients toggle** box on the **Hotkeys** tab (default **Control+F20**). In the configuration file it is stored as a list:
+
+    "ToggleHideAllPreviewsHotkeys": [
+      "Control+F20"
+    ],
+
+The GUI displays and edits the first key, while extra keys can be added to the list in the configuration file.
+
 ### Turning hotkeys off
 
 EVE-O Preview takes the keys of its hotkeys away from every other window. These settings on the Hotkeys tab turn its hotkeys off, so their keys reach the window in front untouched:
 
-* **Toggle hotkeys** (**ToggleHotkeysHotkeys**, default Control+F19): this hotkey turns all other hotkeys off, and on again. They are on at launch.
+* **Toggle hotkeys** (**ToggleHotkeysHotkeys**, default Control+F19): this hotkey turns all other hotkeys off, and on again. They are on at launch. Like the other global hotkeys, this is stored as a list in the configuration file (`"ToggleHotkeysHotkeys": [ "Control+F19" ]`); the GUI displays and edits the first key, while extra keys can be added in the file.
 * _Hotkeys off unless an EVE client or EVE-O Preview is in front_ (**ContextualDisable**, default on): in any other application (any application EVE-O Preview doesn't preview) all hotkeys are off. After _Minimize all clients_ they stay off until a client or preview is clicked.
 * _Hotkeys off while typing in a text box outside EVE_ (**CaretDisable**, default on): all hotkeys are off while a text box with a blinking cursor (the Windows caret) has the focus, in another application or in EVE-O Preview's settings. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected: for those, use the toggle hotkey, or hotkeys on keys you don't type.
 
@@ -518,7 +535,19 @@ If a client does not appear in this list, then it will use the global Core Affin
 
 A profile that already has a mask keeps it, for example `"11001100"` allows cores 0, 1, 4 and 5 only (a core beyond the end of the string is off).
 
+**Note:** In the profile JSON file, the master toggle that enables core affinity is named **"CoreAfffinity"** (spelled with three *f*s, a legacy typo preserved for backward compatibility), for example: `"CoreAfffinity": true`.
 
+### Automatic Profile Keys
+
+EVE-O Preview automatically manages and updates several properties in the profile JSON:
+
+* **MainWindowLocation** (`"x, y"`): Screen coordinates where EVE-O Preview's settings window was last placed, saved when closed or minimized.
+* **MainWindowMinimized** (`true`/`false`): Saved when **Minimize to System Tray** is enabled and the settings window is minimized.
+* **WindowsAnimationStyleChosen** (`true`/`false`): Tracks whether the animation style was explicitly chosen by the user in the GUI. When `false` (the default) and **WindowsAnimationStyle** is `NoAnimationGlobal` (1), EVE-O automatically switches to `NoAnimationEve` (2) as soon as inactive clients are minimized or a background-minimize hotkey is pressed. Setting or choosing an animation style in the GUI sets this to `true`, locking the style against automatic switching. If you hand-edit `"WindowsAnimationStyle": 1` in the profile JSON, set `"WindowsAnimationStyleChosen": true` to prevent the automatic switch to style 2.
+* **FlatLayout**: Dictionary mapping client titles to preview coordinates (`{"EVE - Character": "x, y"}`) used when **Unique layout for each EVE client** is off.
+* **PerClientLayout**: Dictionary mapping active client titles to coordinates for each preview (`{"Active Character": {"Other Character": "x, y"}}`) used when **Unique layout for each EVE client** is on.
+* **ClientLayout**: Dictionary of client window coordinates and placements saved when **Track client locations** is on.
+* **CycleGroupExclusions**: Dictionary of client windows excluded from cycle groups via Shift+click on previews.
 
 ### Compatibility Mode
 
@@ -537,7 +566,7 @@ Release builds are published from git tags (such as `8.0.2.80-heavy`) using `dot
 
 ## Diagnostic logs
 
-EVE-O Preview writes six CSV diagnostic logs in its folder (next to the executable):
+EVE-O Preview writes seven CSV diagnostic logs in its folder (next to the executable):
 
 * **EVE-O-Preview-cycle.csv**: Records cycle-key presses and switches (gated when **CycleWaitForMouseRelease** is enabled), as well as direct client switches triggered by thumbnail clicks or per-client hotkeys. Rows record key and switch timestamps, mouse-release wait times, from/to client titles, foreground refusal status, stack movement, switch outcome, and columns at the end for `queued_ms` (press queuing delay before EVE-O handling), `switch_ms` (switch execution duration), and `target` (the intended target client, also when refused or dropped).
 * **EVE-O-Preview-hotkeys.csv**: Records hotkey state changes (**CaretDisable**, **ContextualDisable**, or manual toggles) and hotkeys left unregistered.
@@ -545,6 +574,7 @@ EVE-O Preview writes six CSV diagnostic logs in its folder (next to the executab
 * **EVE-O-Preview-animation.csv**: Records per-window DWM animation disables and restores (**WindowsAnimationStyle**).
 * **EVE-O-Preview-prewarm.csv**: Records background client unminimizes, pre-stacking steps, and predictions (**UnminimizeNextInCycle**). Created on its first write.
 * **EVE-O-Preview-mouse-hotkeys.csv**: Records the mouse hook going on and off, mouse hotkeys refused in a profile (`LButton`, `RButton`), and each switch Windows refused for a mouse hotkey with what EVE-O did about it (see _Mouse buttons as hotkeys_).
+* **EVE-O-Preview-identity.csv**: Records launcher log route events when **Tell login screens apart by the EVE launcher's log** is enabled (character launches, account assignments, and name resolutions; created on first write; records timestamps, events, and character names only, never IDs or tokens).
 * **EVE-O-Preview.log**: Records unhandled exceptions and crash stack traces next to the executable (written only if the application crashes).
 
 At log initialization (or on its first write for prewarm), any log file exceeding 10 MB is moved aside to `<name>.old.csv` first. If the file is within 10 MB but has different header columns (e.g. from an older version), it is moved aside as `<name>.before-<timestamp>.csv`.
