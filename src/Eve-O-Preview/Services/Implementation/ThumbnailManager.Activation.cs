@@ -199,12 +199,8 @@ namespace EveOPreview.Services
 				// prewarmed already is not minimized, so the refresh leaves it alone
 				this._prewarmRefreshRunning = true;
 
-				// Check if the foreground window handle is one of the known handles for client windows or their thumbnails
-				bool isClientWindow = this.IsClientWindowActive(foregroundWindowHandle);
-				bool isMainWindowActive = this.IsMainWindowActive(foregroundWindowHandle);
-
 				// Not another program's window (a browser): left as it is
-				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
+				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !o.Value.IsPreventPreviews() && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
 					&& _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
 				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
 				// minimized, with the prewarm off too
@@ -212,18 +208,12 @@ namespace EveOPreview.Services
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
-					if (view.Id != foregroundWindowHandle && !view.IsPreventPreviews())
-					{
-						this._windowManager.ShowWindowNoActivate(view.Id);
-					}
+					this._windowManager.ShowWindowNoActivate(view.Id);
 				}
 				foreach (var entry in views)
 				{
 					IThumbnailView view = entry.Value;
-					if (view.Id != foregroundWindowHandle && !view.IsPreventPreviews())
-					{
-						view.SetToMinimize(true);
-					}
+					view.SetToMinimize(true);
 				}
 			}
 
