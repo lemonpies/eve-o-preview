@@ -1,3 +1,4 @@
+﻿using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -93,7 +94,7 @@ namespace EveOPreview.Configuration.Import
 				// Protect against unavailable font family on host OS
 				catch (Exception)
 				{
-					font = new Font(FontFamily.GenericSansSerif, size, style);
+					font = new Font(ThumbnailLimits.DefaultFontFamily, size, style);
 				}
 
 				root["OverlayLabelFont"] = JToken.FromObject(font);
