@@ -1,0 +1,310 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using EveOPreview.Configuration;
+
+namespace EveOPreview.Services.Implementation.CharacterImport
+{
+	/// <summary>
+	/// Non-UI character import service (step 12b).
+	/// Coordinates character identity resolution and persistence between discovered rows,
+	/// the identity store, ESI name lookup, and app settings.
+	/// </summary>
+	public sealed class CharacterImportService
+	{
+		private readonly LauncherIdentityStore _store;
+		private readonly ICharacterNameLookup _lookup;
+		private readonly Func<DateTime> _utcNow;
+		private readonly Action<Action> _postToUi;
+		private readonly Action<string> _log;
+		private readonly List<ImportCharacterRow> _rows = new List<ImportCharacterRow>();
+		private readonly CharacterNameLookupScheduler _scheduler;
+		private readonly bool _ownsScheduler;
+		private readonly TimeSpan _previousInterval;
+		private bool _lookUpCharacterNames;
+		private bool _stopped;
+
+		public CharacterImportService(
+			LauncherIdentityStore store,
+			IEnumerable<DiscoveredCharacter> discoveredCharacters = null,
+			ICharacterNameLookup lookup = null,
+			Func<DateTime> utcNow = null,
+			Action<Action> postToUi = null,
+			Action<string> log = null,
+			bool lookUpCharacterNames = false,
+			CharacterNameLookupScheduler sharedScheduler = null)
+		{
+			this._store = store ?? throw new ArgumentNullException(nameof(store));
+			this._lookup = lookup ?? new EsiCharacterNameLookup();
+			this._utcNow = utcNow ?? (() => DateTime.UtcNow);
+			this._postToUi = postToUi ?? (action => action());
+			this._log = log;
+			this._lookUpCharacterNames = lookUpCharacterNames;
+
+			if (sharedScheduler != null)
+			{
+				this._scheduler = sharedScheduler;
+				this._ownsScheduler = false;
+				this._previousInterval = sharedScheduler.CurrentMinInterval;
+				sharedScheduler.SetMinInterval(TimeSpan.FromSeconds(2));
+			}
+			else
+			{
+				Action<Action> wrappedPostToUi = action =>
+				{
+					this._postToUi(() =>
+					{
+						action();
+						this.SyncNamesFromStore();
+					});
+				};
+
+				this._ownsScheduler = true;
+				this._previousInterval = CharacterNameLookupScheduler.MinInterval;
+				this._scheduler = new CharacterNameLookupScheduler(
+					this._store,
+					this._lookup,
+					this._utcNow,
+					wrappedPostToUi,
+					(eventName, detail) => this._log?.Invoke($"{eventName}: {detail}"),
+					() => this.LookUpCharacterNames,
+					TimeSpan.FromSeconds(2));
+			}
+
+			if (discoveredCharacters != null)
+			{
+				this.Load(discoveredCharacters);
+			}
+		}
+
+		public IReadOnlyList<ImportCharacterRow> Rows => this._rows;
+
+		public bool LookUpCharacterNames
+		{
+			get => this._lookUpCharacterNames;
+			set => this._lookUpCharacterNames = value;
+		}
+
+		public bool IsStopped => this._stopped;
+
+		public CharacterNameLookupScheduler Scheduler => this._scheduler;
+
+		public int NamedCount => this._rows.Count(r => r.HasName);
+
+		public int TotalCount => this._rows.Count;
+
+		public string ProgressText => $"{this.NamedCount} of {this.TotalCount} named";
+
+		public event Action<int, int> ProgressChanged;
+
+		public void Load(IEnumerable<DiscoveredCharacter> discoveredCharacters)
+		{
+			this._rows.Clear();
+			if (discoveredCharacters == null)
+			{
+				return;
+			}
+
+			var tranquilityIds = new List<long>();
+			var unknownTenantIds = new Dictionary<string, List<long>>(StringComparer.OrdinalIgnoreCase);
+
+			foreach (DiscoveredCharacter discovered in discoveredCharacters)
+			{
+				if ((discovered == null) || (discovered.CharacterId <= 1))
+				{
+					continue;
+				}
+
+				string effectiveTenant;
+				if (string.Equals(discovered.Tenant, DiscoveredCharacter.TenantTranquility, StringComparison.OrdinalIgnoreCase))
+				{
+					effectiveTenant = DiscoveredCharacter.TenantTranquility;
+					tranquilityIds.Add(discovered.CharacterId);
+				}
+				else
+				{
+					effectiveTenant = CharacterImportService.ExtractTenant(discovered.ServerFolder);
+					if (!string.IsNullOrWhiteSpace(effectiveTenant))
+					{
+						if (!unknownTenantIds.TryGetValue(effectiveTenant, out List<long> ids))
+						{
+							ids = new List<long>();
+							unknownTenantIds[effectiveTenant] = ids;
+						}
+
+						ids.Add(discovered.CharacterId);
+					}
+				}
+
+				string name = null;
+				if (!string.IsNullOrWhiteSpace(effectiveTenant) && this._store.TryGetCharacterName(effectiveTenant, discovered.CharacterId, out string existingName))
+				{
+					name = existingName;
+				}
+
+				var row = new ImportCharacterRow(discovered, effectiveTenant, name);
+				this._rows.Add(row);
+			}
+
+			if (tranquilityIds.Count > 0)
+			{
+				this._store.AddUnnamed(DiscoveredCharacter.TenantTranquility, tranquilityIds);
+			}
+
+			foreach (KeyValuePair<string, List<long>> pair in unknownTenantIds)
+			{
+				this._store.AddUnnamed(pair.Key, pair.Value);
+			}
+
+			this.SyncNamesFromStore();
+			this._log?.Invoke($"Import: loaded {this._rows.Count} characters ({this.NamedCount} named)");
+		}
+
+		public static string ExtractTenant(string serverFolder)
+		{
+			if (string.IsNullOrWhiteSpace(serverFolder))
+			{
+				return null;
+			}
+
+			string trimmed = serverFolder.Trim();
+			int lastUnderscore = trimmed.LastIndexOf('_');
+			if ((lastUnderscore >= 0) && (lastUnderscore < trimmed.Length - 1))
+			{
+				return trimmed.Substring(lastUnderscore + 1);
+			}
+
+			return trimmed;
+		}
+
+		public void Tick()
+		{
+			if (this._stopped)
+			{
+				return;
+			}
+
+			if (this.LookUpCharacterNames)
+			{
+				this._scheduler.Tick();
+			}
+
+			this.SyncNamesFromStore();
+		}
+
+		public void Stop()
+		{
+			this._stopped = true;
+			if (this._ownsScheduler)
+			{
+				this._scheduler.Stop();
+			}
+			else
+			{
+				this._scheduler.SetMinInterval(this._previousInterval);
+			}
+
+			this._log?.Invoke("Import: name lookup stopped");
+		}
+
+		public bool SetName(ImportCharacterRow row, string name)
+		{
+			if ((row == null) || string.IsNullOrWhiteSpace(row.Tenant))
+			{
+				return false;
+			}
+
+			if (!LauncherIdentityStore.IsUsableName(name))
+			{
+				return false;
+			}
+
+			string trimmedName = name.Trim();
+			if (!this._store.LearnLookedUpName(row.Tenant, row.CharacterId, trimmedName, this._utcNow().Date))
+			{
+				return false;
+			}
+
+			row.Name = trimmedName;
+			this.OnProgressChanged();
+			return true;
+		}
+
+		public void SyncNamesFromStore()
+		{
+			bool changed = false;
+			foreach (ImportCharacterRow row in this._rows)
+			{
+				if (!row.HasName && !string.IsNullOrWhiteSpace(row.Tenant))
+				{
+					if (this._store.TryGetCharacterName(row.Tenant, row.CharacterId, out string name) && !string.IsNullOrWhiteSpace(name))
+					{
+						row.Name = name;
+						changed = true;
+					}
+				}
+			}
+
+			if (changed)
+			{
+				this.OnProgressChanged();
+			}
+		}
+
+		public void TickAllNamed()
+		{
+			foreach (ImportCharacterRow row in this._rows)
+			{
+				if (row.HasName)
+				{
+					row.IsTicked = true;
+				}
+			}
+		}
+
+		public void UntickAll()
+		{
+			foreach (ImportCharacterRow row in this._rows)
+			{
+				row.IsTicked = false;
+			}
+		}
+
+		public bool CanBringIn => !this._rows.Any(row => row.IsTicked && !row.HasName);
+
+		public bool BringIn(AppSettings settings)
+		{
+			if (settings == null)
+			{
+				throw new ArgumentNullException(nameof(settings));
+			}
+
+			if (!this.CanBringIn)
+			{
+				return false;
+			}
+
+			int count = 0;
+			foreach (ImportCharacterRow row in this._rows.Where(r => r.IsTicked && r.HasName))
+			{
+				if (settings.AddImportedCharacter(row.CharacterId, row.Tenant))
+				{
+					count++;
+				}
+			}
+
+			if (!this._ownsScheduler)
+			{
+				this._scheduler.SetMinInterval(this._previousInterval);
+			}
+
+			this._log?.Invoke($"Import: brought in {count} characters");
+			return true;
+		}
+
+		private void OnProgressChanged()
+		{
+			this.ProgressChanged?.Invoke(this.NamedCount, this.TotalCount);
+		}
+	}
+}

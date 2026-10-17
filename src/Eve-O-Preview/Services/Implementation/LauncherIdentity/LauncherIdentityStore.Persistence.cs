@@ -64,7 +64,7 @@ namespace EveOPreview.Services.Implementation
 			foreach (KeyValuePair<string, Tenant> tenant in this._tenants.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase))
 			{
 				LauncherIdentityTenantData tenantData = new LauncherIdentityTenantData();
-				foreach (KeyValuePair<long, CharacterRecord> character in tenant.Value.Characters.OrderBy(pair => pair.Key))
+				foreach (KeyValuePair<long, CharacterRecord> character in tenant.Value.Characters.Where(pair => LauncherIdentityStore.IsUsableName(pair.Value.Name)).OrderBy(pair => pair.Key))
 				{
 					tenantData.Characters[character.Key.ToString(CultureInfo.InvariantCulture)] = new LauncherIdentityCharacterData
 					{

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,6 +28,7 @@ namespace EveOPreview.Configuration
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
+			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 		}
 
 		private bool _tellLoginScreensApart;
@@ -71,6 +74,58 @@ namespace EveOPreview.Configuration
 		// What the route learned. Never null
 		public LauncherIdentityStore LauncherIdentity { get; private set; }
 
+		private readonly List<ImportedCharacterEntry> _importedCharacters = new List<ImportedCharacterEntry>();
+
+		// Characters brought in by character import (plan 4.7): (id, tenant) pairs. Names live in LauncherIdentity.
+		// Never null.
+		public IReadOnlyList<ImportedCharacterEntry> ImportedCharacters => this._importedCharacters;
+
+		public bool AddImportedCharacter(long id, string tenant)
+		{
+			if ((id <= 1) || string.IsNullOrWhiteSpace(tenant))
+			{
+				return false;
+			}
+
+			string normalizedTenant = tenant.Trim();
+			if (this._importedCharacters.Any(entry => (entry.Id == id) && string.Equals(entry.Tenant, normalizedTenant, StringComparison.OrdinalIgnoreCase)))
+			{
+				return false;
+			}
+
+			this._importedCharacters.Add(new ImportedCharacterEntry(id, normalizedTenant));
+			return true;
+		}
+
+		public void SetImportedCharacters(IEnumerable<ImportedCharacterEntry> entries)
+		{
+			this._importedCharacters.Clear();
+			if (entries == null)
+			{
+				return;
+			}
+
+			foreach (ImportedCharacterEntry entry in entries)
+			{
+				if (entry != null)
+				{
+					this.AddImportedCharacter(entry.Id, entry.Tenant);
+				}
+			}
+		}
+
+		public bool RemoveImportedCharacter(long id, string tenant)
+		{
+			if (string.IsNullOrWhiteSpace(tenant))
+			{
+				return false;
+			}
+
+			string normalizedTenant = tenant.Trim();
+			int removed = this._importedCharacters.RemoveAll(entry => (entry.Id == id) && string.Equals(entry.Tenant, normalizedTenant, StringComparison.OrdinalIgnoreCase));
+			return removed > 0;
+		}
+
 		// The file could not be read as settings, or was not read at all (locked, no access): a copy of it is kept before it is
 		// written over, and nothing is written when the copy can't be made (see Save)
 		private bool _unreadable;
@@ -106,7 +161,14 @@ namespace EveOPreview.Configuration
 
 		public string ToJson()
 		{
-			return JsonConvert.SerializeObject(new FileData { TellLoginScreensApart = this.TellLoginScreensApart, LauncherBackfillDone = this.LauncherBackfillDone, LookUpCharacterNames = this.LookUpCharacterNames, LauncherIdentity = this.LauncherIdentity.ToData() }, Formatting.Indented);
+			return JsonConvert.SerializeObject(new FileData
+			{
+				TellLoginScreensApart = this.TellLoginScreensApart,
+				LauncherBackfillDone = this.LauncherBackfillDone,
+				LookUpCharacterNames = this.LookUpCharacterNames,
+				LauncherIdentity = this.LauncherIdentity.ToData(),
+				ImportedCharacters = this._importedCharacters
+			}, Formatting.Indented);
 		}
 
 		// Text that doesn't read gives the defaults (setting off, nothing learned); unreadable says so
@@ -131,6 +193,10 @@ namespace EveOPreview.Configuration
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
 				settings._lookUpCharacterNames = data.LookUpCharacterNames;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
+				if (data.ImportedCharacters != null)
+				{
+					settings.SetImportedCharacters(data.ImportedCharacters);
+				}
 			}
 			// Malformed or partially written JSON: keep unreadable flag so defaults are not saved over it
 			catch (JsonException)
@@ -201,6 +267,10 @@ namespace EveOPreview.Configuration
 			}
 
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());
+			foreach (ImportedCharacterEntry entry in older.ImportedCharacters)
+			{
+				this.AddImportedCharacter(entry.Id, entry.Tenant);
+			}
 			return true;
 		}
 
@@ -335,6 +405,42 @@ namespace EveOPreview.Configuration
 		{
 			this._idleEvent.Wait();
 			return !this.SavePending;
+		}
+	}
+
+	public sealed class ImportedCharacterEntry : IEquatable<ImportedCharacterEntry>
+	{
+		public long Id { get; set; }
+		public string Tenant { get; set; }
+
+		public ImportedCharacterEntry()
+		{
+		}
+
+		public ImportedCharacterEntry(long id, string tenant)
+		{
+			this.Id = id;
+			this.Tenant = tenant;
+		}
+
+		public bool Equals(ImportedCharacterEntry other)
+		{
+			if (other is null)
+			{
+				return false;
+			}
+
+			return (this.Id == other.Id) && string.Equals(this.Tenant, other.Tenant, StringComparison.OrdinalIgnoreCase);
+		}
+
+		public override bool Equals(object obj) => this.Equals(obj as ImportedCharacterEntry);
+
+		public override int GetHashCode()
+		{
+			unchecked
+			{
+				return (this.Id.GetHashCode() * 397) ^ (this.Tenant != null ? StringComparer.OrdinalIgnoreCase.GetHashCode(this.Tenant) : 0);
+			}
 		}
 	}
 }

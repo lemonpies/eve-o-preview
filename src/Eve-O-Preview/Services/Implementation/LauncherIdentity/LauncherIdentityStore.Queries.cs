@@ -59,7 +59,7 @@ namespace EveOPreview.Services.Implementation
 		public bool TryGetCharacterName(string tenant, long characterId, out string name)
 		{
 			name = null;
-			if (this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Characters.TryGetValue(characterId, out CharacterRecord record))
+			if (this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Characters.TryGetValue(characterId, out CharacterRecord record) && (record.Name != null))
 			{
 				name = record.Name;
 				return true;
