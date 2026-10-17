@@ -192,6 +192,32 @@ namespace EveOPreview.Services.Implementation
 			this.LearnAccountCharacterIds((known.Count == 1) ? known[0] : LauncherIdentityStore.DefaultTenant, userId, characterIds, day);
 		}
 
+		// Adds each character id > 1 to the tenant's character table with no name. Keeps an entry that exists (its name stays),
+		// ignores an unusable tenant; saved as the store saves today
+		public void AddUnnamed(string tenantName, IEnumerable<long> characterIds)
+		{
+			if (!LauncherIdentityStore.IsUsableTenant(tenantName) || (characterIds == null))
+			{
+				return;
+			}
+
+			List<long> ids = characterIds.Where(id => id > 1).Distinct().ToList();
+			if (ids.Count == 0)
+			{
+				return;
+			}
+
+			Tenant tenant = this.GetTenant(tenantName);
+			foreach (long id in ids)
+			{
+				if (!tenant.Characters.ContainsKey(id))
+				{
+					tenant.Characters[id] = new CharacterRecord { Name = null };
+					this._changed = true;
+				}
+			}
+		}
+
 		// These character ids are on the account: ids it did not list are added (with the name where the id's name is known, else
 		// with none), none is removed. A character id is on one account at a time: one listed under another account moves here
 		public void LearnAccountCharacterIds(string tenantName, long userId, IEnumerable<long> characterIds, DateTime day)
@@ -275,9 +301,15 @@ namespace EveOPreview.Services.Implementation
 				return new List<long>();
 			}
 
-			return tenant.Accounts.Values.SelectMany(account => account.Characters)
-				.Where(character => (character.Id > 1) && (character.Name == null) && !tenant.Characters.ContainsKey(character.Id))
-				.Select(character => character.Id).Distinct().OrderBy(id => id).ToList();
+			IEnumerable<long> fromAccounts = tenant.Accounts.Values.SelectMany(account => account.Characters)
+				.Where(character => (character.Id > 1) && (character.Name == null) && (!tenant.Characters.TryGetValue(character.Id, out CharacterRecord record) || (record.Name == null)))
+				.Select(character => character.Id);
+
+			IEnumerable<long> fromCharacters = tenant.Characters
+				.Where(pair => (pair.Key > 1) && (pair.Value.Name == null))
+				.Select(pair => pair.Key);
+
+			return fromAccounts.Concat(fromCharacters).Distinct().OrderBy(id => id).ToList();
 		}
 
 		// A name the ESI lookup returned for an id: taken only where the id has no name yet, and the name is no other id's (a title
@@ -291,7 +323,7 @@ namespace EveOPreview.Services.Implementation
 
 			Tenant tenant = this.GetTenant(tenantName);
 			name = name.Trim();
-			if (tenant.Characters.ContainsKey(characterId) || tenant.Characters.Values.Any(character => LauncherIdentityStore.SameName(character.Name, name)))
+			if ((tenant.Characters.TryGetValue(characterId, out CharacterRecord existing) && (existing.Name != null)) || tenant.Characters.Values.Any(character => LauncherIdentityStore.SameName(character.Name, name)))
 			{
 				return false;
 			}
@@ -313,7 +345,7 @@ namespace EveOPreview.Services.Implementation
 			string name = gone.Name.Trim();
 			if (tenant.Characters.TryGetValue(gone.CharacterId, out CharacterRecord known))
 			{
-				if (LauncherIdentityStore.SameName(known.Name, name) && (known.LastSeen != today.Date))
+				if (known.Name != null && LauncherIdentityStore.SameName(known.Name, name) && (known.LastSeen != today.Date))
 				{
 					known.LastSeen = today.Date;
 					this._changed = true;
@@ -332,7 +364,7 @@ namespace EveOPreview.Services.Implementation
 
 		private void SetCharacterName(Tenant tenant, long characterId, string name, DateTime today)
 		{
-			if (tenant.Characters.TryGetValue(characterId, out CharacterRecord known) && !LauncherIdentityStore.SameName(known.Name, name))
+			if (tenant.Characters.TryGetValue(characterId, out CharacterRecord known) && (known.Name != null) && !LauncherIdentityStore.SameName(known.Name, name))
 			{
 				this.Write("Launcher identity: a character's name was replaced (was " + known.Name + ", now " + name + ")");
 			}
@@ -447,7 +479,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// A character name: not empty, one line, no control characters
-		private static bool IsUsableName(string name)
+		public static bool IsUsableName(string name)
 		{
 			if (string.IsNullOrWhiteSpace(name) || (name.Length > 100))
 			{

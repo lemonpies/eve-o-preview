@@ -144,6 +144,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly Func<bool> _enabled;
 		private readonly HashSet<long> _skipped = new HashSet<long>();
 		private readonly Queue<List<long>> _halves = new Queue<List<long>>();
+		private readonly TimeSpan _minInterval;
 		private bool _inFlight;
 		private bool _stopped;
 		private int _failures;
@@ -151,7 +152,7 @@ namespace EveOPreview.Services.Implementation
 		private DateTime _pausedUntil = DateTime.MinValue;
 
 		public CharacterNameLookupScheduler(LauncherIdentityStore store, ICharacterNameLookup lookup, Func<DateTime> utcNow,
-			Action<Action> postToUi, Action<string, string> log, Func<bool> enabled)
+			Action<Action> postToUi, Action<string, string> log, Func<bool> enabled, TimeSpan? minInterval = null)
 		{
 			this._store = store;
 			this._lookup = lookup;
@@ -159,6 +160,7 @@ namespace EveOPreview.Services.Implementation
 			this._postToUi = postToUi;
 			this._log = log ?? ((eventName, detail) => { });
 			this._enabled = enabled;
+			this._minInterval = minInterval ?? CharacterNameLookupScheduler.MinInterval;
 		}
 
 		// Requests made (for the tests and the log)
@@ -201,7 +203,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this._inFlight = true;
-			this._nextAt = now + CharacterNameLookupScheduler.MinInterval;
+			this._nextAt = now + this._minInterval;
 			this.RequestsMade++;
 			this._lookup.Request(batch, result => this._postToUi(() => this.Complete(batch, result)));
 		}
