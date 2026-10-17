@@ -24,6 +24,8 @@ namespace EveOPreview.View.Controls
 		private List<string> _hotkeys = new List<string>();
 		private Func<string, string> _refusalCallback;
 		private bool _suppressSelectionChange;
+		private string _emptyReason = "Hotkey cannot be empty.";
+		private string _duplicateReason = "This hotkey is already in the list.";
 
 		public event EventHandler HotkeysChanged;
 
@@ -177,6 +179,19 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		public string EmptyReason
+		{
+			get => this._emptyReason;
+			set => this._emptyReason = value ?? string.Empty;
+		}
+
+		public string DuplicateReason
+		{
+			get => this._duplicateReason;
+			set => this._duplicateReason = value ?? string.Empty;
+		}
+
+
 		public HotkeyInputControl InputControl => this._hotkeyInput;
 		public ListBox ListBox => this._listBox;
 		public Button AddButton => this._addButton;
@@ -275,7 +290,7 @@ namespace EveOPreview.View.Controls
 		{
 			if (this._hotkeyInput.Hotkey == Keys.None)
 			{
-				this.InlineError = "Hotkey cannot be empty.";
+				this.InlineError = this._emptyReason;
 				return;
 			}
 
@@ -292,11 +307,11 @@ namespace EveOPreview.View.Controls
 				keyText,
 				other => HotkeyText.Parse(other) == inputKey,
 				out List<string> updated,
-				out string reason);
+				out HotkeyListEditReason reason);
 
 			if (!added)
 			{
-				this.InlineError = reason;
+				this.InlineError = this.FormatReason(reason);
 				return;
 			}
 
@@ -318,7 +333,7 @@ namespace EveOPreview.View.Controls
 
 			if (this._hotkeyInput.Hotkey == Keys.None)
 			{
-				this.InlineError = "Hotkey cannot be empty.";
+				this.InlineError = this._emptyReason;
 				return;
 			}
 
@@ -336,11 +351,11 @@ namespace EveOPreview.View.Controls
 				keyText,
 				other => HotkeyText.Parse(other) == inputKey,
 				out List<string> updated,
-				out string reason);
+				out HotkeyListEditReason reason);
 
 			if (!replaced)
 			{
-				this.InlineError = reason;
+				this.InlineError = this.FormatReason(reason);
 				return;
 			}
 
@@ -350,6 +365,19 @@ namespace EveOPreview.View.Controls
 			this.InlineError = string.Empty;
 			this.UpdateButtonsState();
 			this.HotkeysChanged?.Invoke(this, EventArgs.Empty);
+		}
+
+		private string FormatReason(HotkeyListEditReason reason)
+		{
+			switch (reason)
+			{
+				case HotkeyListEditReason.Empty:
+					return this._emptyReason;
+				case HotkeyListEditReason.Duplicate:
+					return this._duplicateReason;
+				default:
+					return string.Empty;
+			}
 		}
 
 		private void OnRemoveButtonClicked(object sender, EventArgs e)
