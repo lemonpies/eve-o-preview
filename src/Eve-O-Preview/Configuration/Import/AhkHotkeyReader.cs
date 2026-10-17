@@ -119,18 +119,42 @@ namespace EveOPreview.Configuration.Import
 			formatted = null;
 			refusalReason = null;
 
-			string[] parts = input.Split('+');
-			List<string> normalizedTokens = new List<string>(parts.Length);
+			List<string> normalizedTokens = new List<string>();
 
-			for (int i = 0; i < parts.Length; i++)
+			if (input == "+")
 			{
-				string token = parts[i].Trim();
-				if (token.Length == 0)
+				normalizedTokens.Add(TranslateKeyAlias("+"));
+			}
+			else if (input.EndsWith("++"))
+			{
+				string prefix = input.Substring(0, input.Length - 2);
+				string[] parts = prefix.Split('+');
+				for (int i = 0; i < parts.Length; i++)
 				{
-					return false;
+					string token = parts[i].Trim();
+					if (token.Length == 0)
+					{
+						return false;
+					}
+
+					normalizedTokens.Add(TranslateKeyAlias(token));
 				}
 
-				normalizedTokens.Add(TranslateKeyAlias(token));
+				normalizedTokens.Add(TranslateKeyAlias("+"));
+			}
+			else
+			{
+				string[] parts = input.Split('+');
+				for (int i = 0; i < parts.Length; i++)
+				{
+					string token = parts[i].Trim();
+					if (token.Length == 0)
+					{
+						return false;
+					}
+
+					normalizedTokens.Add(TranslateKeyAlias(token));
+				}
 			}
 
 			string candidate = string.Join("+", normalizedTokens);
@@ -236,8 +260,12 @@ namespace EveOPreview.Configuration.Import
 				}
 				else if (c == '+')
 				{
-					// If '+' is at the start or immediately preceded by another symbol modifier,
-					// it represents the Shift modifier in AHK.
+					// If '+' is the last character, it represents the literal '+' key, not a Shift modifier.
+					if (i == input.Length - 1)
+					{
+						break;
+					}
+
 					hasShift = true;
 					foundSymbol = true;
 					i++;

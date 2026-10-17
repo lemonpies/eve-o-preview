@@ -19,11 +19,14 @@ namespace EveOPreview.Configuration.Import
 			JObject globalSettings = root["global_Settings"] as JObject ?? new JObject();
 
 			string lastUsedProfile = globalSettings["LastUsedProfile"]?.ToString() ?? "";
-			bool? snap = globalSettings["ThumbnailSnap"]?.ToObject<bool?>();
+			List<ProfileImportEntry> globalDropped = new List<ProfileImportEntry>();
+			bool? snap = null;
+			if (TryReadProperty(globalSettings, "ThumbnailSnap", ProfileImportSection.Previews, globalDropped, out bool snapVal))
+			{
+				snap = snapVal;
+			}
 			JToken minSizeTok = globalSettings["ThumbnailMinimumSize"];
 			string suspendHotkey = globalSettings["Suspend_Hotkeys_Hotkey"]?.ToString();
-
-			List<ProfileImportEntry> globalDropped = new List<ProfileImportEntry>();
 			if (globalSettings["Minimize_Delay"] != null)
 			{
 				globalDropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "Minimize_Delay", ImportEntryKind.Dropped, globalSettings["Minimize_Delay"]?.ToString(), null, "no equivalent", "minimize delay setting has no equivalent in heavy"));
@@ -81,11 +84,19 @@ namespace EveOPreview.Configuration.Import
 
 			// 1. Client Settings
 			JObject clientSettings = profObj["Client Settings"] as JObject ?? new JObject();
-			bool minimizeInactive = clientSettings["MinimizeInactiveClients"]?.ToObject<bool?>() ?? false;
-			kept.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "MinimizeInactiveClients", ImportEntryKind.Kept, null, minimizeInactive.ToString(), null, null));
+			bool minimizeInactive = false;
+			if (TryReadProperty(clientSettings, "MinimizeInactiveClients", ProfileImportSection.Behaviour, dropped, out bool minInactiveVal))
+			{
+				minimizeInactive = minInactiveVal;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "MinimizeInactiveClients", ImportEntryKind.Kept, null, minimizeInactive.ToString(), null, null));
+			}
 
-			bool trackPositions = clientSettings["TrackClientPossitions"]?.ToObject<bool?>() ?? false;
-			changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "TrackClientPossitions", ImportEntryKind.Changed, trackPositions.ToString(), trackPositions.ToString(), "renamed", "renamed to EnableClientLayoutTracking"));
+			bool trackPositions = false;
+			if (TryReadProperty(clientSettings, "TrackClientPossitions", ProfileImportSection.Previews, dropped, out bool trackPosVal))
+			{
+				trackPositions = trackPosVal;
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "TrackClientPossitions", ImportEntryKind.Changed, trackPositions.ToString(), trackPositions.ToString(), "renamed", "renamed to EnableClientLayoutTracking"));
+			}
 
 			List<string> priorityClients = new List<string>();
 			if (clientSettings["Dont_Minimize_Clients"] is JArray dontMin)
@@ -122,12 +133,21 @@ namespace EveOPreview.Configuration.Import
 			// 2. Thumbnail Settings
 			JObject thumbSettings = profObj["Thumbnail Settings"] as JObject ?? new JObject();
 
-			int rawOpacity = thumbSettings["ThumbnailOpacity"]?.ToObject<int?>() ?? 80;
-			double opacity = Math.Clamp(rawOpacity / 100.0, 0.2, 1.0);
-			changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, $"{rawOpacity}%", $"{opacity:0.##}", "converted", $"opacity converted from percentage and clamped to {opacity:0.##}"));
+			int rawOpacity = 80;
+			double opacity = 0.8;
+			if (TryReadProperty(thumbSettings, "ThumbnailOpacity", ProfileImportSection.Previews, dropped, out int opVal))
+			{
+				rawOpacity = opVal;
+				opacity = Math.Clamp(rawOpacity / 100.0, 0.2, 1.0);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, $"{rawOpacity}%", $"{opacity:0.##}", "converted", $"opacity converted from percentage and clamped to {opacity:0.##}"));
+			}
 
-			bool showHighlight = thumbSettings["ShowClientHighlightBorder"]?.ToObject<bool?>() ?? true;
-			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ShowClientHighlightBorder", ImportEntryKind.Changed, showHighlight.ToString(), showHighlight.ToString(), "renamed", "renamed to EnableActiveClientHighlight"));
+			bool showHighlight = true;
+			if (TryReadProperty(thumbSettings, "ShowClientHighlightBorder", ProfileImportSection.ColorsAndOverlay, dropped, out bool shVal))
+			{
+				showHighlight = shVal;
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ShowClientHighlightBorder", ImportEntryKind.Changed, showHighlight.ToString(), showHighlight.ToString(), "renamed", "renamed to EnableActiveClientHighlight"));
+			}
 
 			Color activeHighlightColor = Color.Blue;
 			string rawHighlightColor = thumbSettings["ClientHighligtColor"]?.ToString();
@@ -144,19 +164,28 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
-			int rawThickness = thumbSettings["ClientHighligtBorderthickness"]?.ToObject<int?>() ?? 3;
-			int highlightThickness = Math.Clamp(rawThickness, 1, 6);
-			if (highlightThickness != rawThickness)
+			int rawThickness = 3;
+			int highlightThickness = 3;
+			if (TryReadProperty(thumbSettings, "ClientHighligtBorderthickness", ProfileImportSection.ColorsAndOverlay, dropped, out int thVal))
 			{
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtBorderthickness", ImportEntryKind.Changed, rawThickness.ToString(), highlightThickness.ToString(), "clamped", $"clamped from {rawThickness} to {highlightThickness}"));
-			}
-			else
-			{
-				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtBorderthickness", ImportEntryKind.Changed, rawThickness.ToString(), highlightThickness.ToString(), "renamed", "renamed to ActiveClientHighlightThickness"));
+				rawThickness = thVal;
+				highlightThickness = Math.Clamp(rawThickness, 1, 6);
+				if (highlightThickness != rawThickness)
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtBorderthickness", ImportEntryKind.Changed, rawThickness.ToString(), highlightThickness.ToString(), "clamped", $"clamped from {rawThickness} to {highlightThickness}"));
+				}
+				else
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtBorderthickness", ImportEntryKind.Changed, rawThickness.ToString(), highlightThickness.ToString(), "renamed", "renamed to ActiveClientHighlightThickness"));
+				}
 			}
 
-			bool showOverlay = thumbSettings["ShowThumbnailTextOverlay"]?.ToObject<bool?>() ?? true;
-			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ShowThumbnailTextOverlay", ImportEntryKind.Changed, showOverlay.ToString(), showOverlay.ToString(), "renamed", "renamed to ShowThumbnailOverlays"));
+			bool showOverlay = true;
+			if (TryReadProperty(thumbSettings, "ShowThumbnailTextOverlay", ProfileImportSection.ColorsAndOverlay, dropped, out bool soVal))
+			{
+				showOverlay = soVal;
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ShowThumbnailTextOverlay", ImportEntryKind.Changed, showOverlay.ToString(), showOverlay.ToString(), "renamed", "renamed to ShowThumbnailOverlays"));
+			}
 
 			Color overlayColor = Color.White;
 			string rawTextColor = thumbSettings["ThumbnailTextColor"]?.ToString();
@@ -174,7 +203,11 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			string fontFam = thumbSettings["ThumbnailTextFont"]?.ToString();
-			float fontSize = thumbSettings["ThumbnailTextSize"]?.ToObject<float?>() ?? 12f;
+			float fontSize = 12f;
+			if (TryReadProperty(thumbSettings, "ThumbnailTextSize", ProfileImportSection.ColorsAndOverlay, dropped, out float fsVal))
+			{
+				fontSize = fsVal;
+			}
 			Font overlayFont;
 			try
 			{
@@ -188,11 +221,19 @@ namespace EveOPreview.Configuration.Import
 			}
 			changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextFont/Size", ImportEntryKind.Changed, $"{fontFam ?? "default"} {fontSize}pt", $"{overlayFont.FontFamily.Name} {overlayFont.Size}pt", "converted", "converted to OverlayLabelFont"));
 
-			bool hideOnLostFocus = thumbSettings["HideThumbnailsOnLostFocus"]?.ToObject<bool?>() ?? false;
-			kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideThumbnailsOnLostFocus", ImportEntryKind.Kept, null, hideOnLostFocus.ToString(), null, null));
+			bool hideOnLostFocus = false;
+			if (TryReadProperty(thumbSettings, "HideThumbnailsOnLostFocus", ProfileImportSection.Previews, dropped, out bool hlfVal))
+			{
+				hideOnLostFocus = hlfVal;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideThumbnailsOnLostFocus", ImportEntryKind.Kept, null, hideOnLostFocus.ToString(), null, null));
+			}
 
-			bool alwaysOnTop = thumbSettings["ShowThumbnailsAlwaysOnTop"]?.ToObject<bool?>() ?? true;
-			kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ShowThumbnailsAlwaysOnTop", ImportEntryKind.Kept, null, alwaysOnTop.ToString(), null, null));
+			bool alwaysOnTop = true;
+			if (TryReadProperty(thumbSettings, "ShowThumbnailsAlwaysOnTop", ProfileImportSection.Previews, dropped, out bool aotVal))
+			{
+				alwaysOnTop = aotVal;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ShowThumbnailsAlwaysOnTop", ImportEntryKind.Kept, null, alwaysOnTop.ToString(), null, null));
+			}
 
 			if (thumbSettings["ClientIABorderColor"] != null || thumbSettings["ClientIABorderthickness"] != null)
 			{
@@ -222,10 +263,29 @@ namespace EveOPreview.Configuration.Import
 			Size minSize = new Size(50, 50);
 			if (globalMinSizeTok is JObject minSizeObj)
 			{
-				int mw = minSizeObj["width"]?.ToObject<int?>() ?? minSizeObj["Width"]?.ToObject<int?>() ?? 50;
-				int mh = minSizeObj["height"]?.ToObject<int?>() ?? minSizeObj["Height"]?.ToObject<int?>() ?? 50;
-				minSize = new Size(mw, mh);
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Kept, null, $"{mw}, {mh}", null, null));
+				int mw = 50;
+				int mh = 50;
+				bool wOk = TryReadProperty(minSizeObj, "width", ProfileImportSection.Previews, null, out int w1)
+					|| TryReadProperty(minSizeObj, "Width", ProfileImportSection.Previews, null, out w1);
+				if (wOk) mw = w1;
+
+				bool hOk = TryReadProperty(minSizeObj, "height", ProfileImportSection.Previews, null, out int h1)
+					|| TryReadProperty(minSizeObj, "Height", ProfileImportSection.Previews, null, out h1);
+				if (hOk) mh = h1;
+
+				if (wOk || hOk)
+				{
+					minSize = new Size(mw, mh);
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Kept, null, $"{mw}, {mh}", null, null));
+				}
+				else
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalMinSizeTok.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "invalid minimum size dimensions"));
+				}
+			}
+			else if (globalMinSizeTok != null && globalMinSizeTok.Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailMinimumSize", ImportEntryKind.Dropped, globalMinSizeTok.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
 			List<string> toggleHotkeys = new List<string>();
@@ -267,8 +327,8 @@ namespace EveOPreview.Configuration.Import
 
 			// 5. Client Possitions (and misspelled Client Positions)
 			Dictionary<string, ClientLayout> clientLayouts = new Dictionary<string, ClientLayout>();
-			JObject possitionsObj = (profObj["Client Possitions"] as JObject) ?? (profObj["Client Positions"] as JObject);
-			if (possitionsObj != null)
+			JToken rawClientPositionsTok = profObj["Client Possitions"] ?? profObj["Client Positions"];
+			if (rawClientPositionsTok is JObject possitionsObj)
 			{
 				foreach (JProperty prop in possitionsObj.Properties())
 				{
@@ -286,16 +346,47 @@ namespace EveOPreview.Configuration.Import
 					string title = NormalizeClientTitle(rawName);
 					if (prop.Value is JObject locObj)
 					{
-						int lx = locObj["x"]?.ToObject<int?>() ?? locObj["X"]?.ToObject<int?>() ?? 0;
-						int ly = locObj["y"]?.ToObject<int?>() ?? locObj["Y"]?.ToObject<int?>() ?? 0;
-						int lw = locObj["width"]?.ToObject<int?>() ?? locObj["Width"]?.ToObject<int?>() ?? 1024;
-						int lh = locObj["height"]?.ToObject<int?>() ?? locObj["Height"]?.ToObject<int?>() ?? 768;
-						bool isMax = locObj["IsMaximized"]?.ToObject<bool?>() ?? locObj["isMaximized"]?.ToObject<bool?>() ?? false;
+						int lx = 0;
+						int ly = 0;
+						int lw = 1024;
+						int lh = 768;
+						bool isMax = false;
+						bool parseOk = true;
 
-						clientLayouts[title] = new ClientLayout(lx, ly, lw, lh, isMax);
-						kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{title}]", ImportEntryKind.Kept, null, $"{lx},{ly} {lw}x{lh}", null, null));
+						JToken xTok = locObj["x"] ?? locObj["X"];
+						if (xTok != null && !TryReadValue(xTok, out lx)) parseOk = false;
+
+						JToken yTok = locObj["y"] ?? locObj["Y"];
+						if (yTok != null && !TryReadValue(yTok, out ly)) parseOk = false;
+
+						JToken wTok = locObj["width"] ?? locObj["Width"];
+						if (wTok != null && !TryReadValue(wTok, out lw)) parseOk = false;
+
+						JToken hTok = locObj["height"] ?? locObj["Height"];
+						if (hTok != null && !TryReadValue(hTok, out lh)) parseOk = false;
+
+						JToken maxTok = locObj["IsMaximized"] ?? locObj["isMaximized"];
+						if (maxTok != null && !TryReadValue(maxTok, out isMax)) parseOk = false;
+
+						if (parseOk)
+						{
+							clientLayouts[title] = new ClientLayout(lx, ly, lw, lh, isMax);
+							kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{title}]", ImportEntryKind.Kept, null, $"{lx},{ly} {lw}x{lh}", null, null));
+						}
+						else
+						{
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{title}]", ImportEntryKind.Dropped, prop.Value?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
+						}
+					}
+					else
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{title}]", ImportEntryKind.Dropped, prop.Value?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 					}
 				}
+			}
+			else if (rawClientPositionsTok != null && rawClientPositionsTok.Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ClientLayout", ImportEntryKind.Dropped, rawClientPositionsTok.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
 			// 6. Thumbnail Positions -> FlatLayout + PerClientThumbnailSize (with layout note)
@@ -320,17 +411,40 @@ namespace EveOPreview.Configuration.Import
 					string title = NormalizeClientTitle(rawName);
 					if (prop.Value is JObject posObj)
 					{
-						int tx = posObj["x"]?.ToObject<int?>() ?? posObj["X"]?.ToObject<int?>() ?? 0;
-						int ty = posObj["y"]?.ToObject<int?>() ?? posObj["Y"]?.ToObject<int?>() ?? 0;
-						int tw = posObj["width"]?.ToObject<int?>() ?? posObj["Width"]?.ToObject<int?>() ?? 250;
-						int th = posObj["height"]?.ToObject<int?>() ?? posObj["Height"]?.ToObject<int?>() ?? 140;
+						int tx = 0;
+						int ty = 0;
+						int tw = 250;
+						int th = 140;
+						bool parseOk = true;
 
-						flatLayout[title] = new Point(tx, ty);
-						perClientSizes[title] = new Size(tw, th);
-						hasAnyPositions = true;
+						JToken xTok = posObj["x"] ?? posObj["X"];
+						if (xTok != null && !TryReadValue(xTok, out tx)) parseOk = false;
 
-						kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{title}]", ImportEntryKind.Kept, null, $"{tx}, {ty}", null, null));
-						kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientThumbnailSize[{title}]", ImportEntryKind.Kept, null, $"{tw}, {th}", null, null));
+						JToken yTok = posObj["y"] ?? posObj["Y"];
+						if (yTok != null && !TryReadValue(yTok, out ty)) parseOk = false;
+
+						JToken wTok = posObj["width"] ?? posObj["Width"];
+						if (wTok != null && !TryReadValue(wTok, out tw)) parseOk = false;
+
+						JToken hTok = posObj["height"] ?? posObj["Height"];
+						if (hTok != null && !TryReadValue(hTok, out th)) parseOk = false;
+
+						if (parseOk)
+						{
+							flatLayout[title] = new Point(tx, ty);
+							perClientSizes[title] = new Size(tw, th);
+							hasAnyPositions = true;
+
+							kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{title}]", ImportEntryKind.Kept, null, $"{tx}, {ty}", null, null));
+						}
+						else
+						{
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{title}]", ImportEntryKind.Dropped, prop.Value?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
+						}
+					}
+					else
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{title}]", ImportEntryKind.Dropped, prop.Value?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 					}
 				}
 
@@ -338,6 +452,19 @@ namespace EveOPreview.Configuration.Import
 				{
 					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "Thumbnail Positions", ImportEntryKind.Changed, "Thumbnail Positions", "FlatLayout", "dpi note", "positions saved by EVE-X may be off on a scaled display"));
 				}
+
+				if (perClientSizes.Count > 0)
+				{
+					ThumbnailConfiguration scratch = new ThumbnailConfiguration();
+					scratch.ThumbnailMinimumSize = minSize;
+					scratch.ApplyRestrictions();
+					scratch.PerClientThumbnailSize = perClientSizes;
+					ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
+				}
+			}
+			else if (profObj["Thumbnail Positions"] != null && profObj["Thumbnail Positions"].Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, "Thumbnail Positions", ImportEntryKind.Dropped, profObj["Thumbnail Positions"]?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
 			// 7. Hotkey Groups -> CycleGroups
@@ -415,7 +542,15 @@ namespace EveOPreview.Configuration.Import
 
 						kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Kept, null, $"{clientsOrder.Count} clients", null, null));
 					}
+					else
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, prop.Value?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
+					}
 				}
+			}
+			else if (profObj["Hotkey Groups"] != null && profObj["Hotkey Groups"].Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "Hotkey Groups", ImportEntryKind.Dropped, profObj["Hotkey Groups"]?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
 			// 8. Thumbnail Visibility -> DisableThumbnail
@@ -459,11 +594,15 @@ namespace EveOPreview.Configuration.Import
 						}
 
 						string colorHex = borderColors[i]?.ToString();
+						string title = NormalizeClientTitle(rawName);
 						if (TryParseColor(colorHex, out Color parsedC))
 						{
-							string title = NormalizeClientTitle(rawName);
 							perClientHighlight[title] = parsedC;
 							kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{title}]", ImportEntryKind.Kept, null, colorHex, null, null));
+						}
+						else
+						{
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{title}]", ImportEntryKind.Dropped, colorHex, null, "unparseable", "invalid color format"));
 						}
 					}
 				}
@@ -476,6 +615,10 @@ namespace EveOPreview.Configuration.Import
 				{
 					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "Custom Colors.TextColor", ImportEntryKind.Dropped, "TextColor", null, "no equivalent", "text color per character is not supported in EVE-O Preview heavy"));
 				}
+			}
+			else if (profObj["Custom Colors"] != null && profObj["Custom Colors"].Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, "Custom Colors", ImportEntryKind.Dropped, profObj["Custom Colors"]?.ToString(Newtonsoft.Json.Formatting.None), null, "unparseable", "property value could not be parsed"));
 			}
 
 			// 10. MultiPreview extras dropped unread (name keys only, never carry or read paths)

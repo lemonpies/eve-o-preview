@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -185,7 +185,9 @@ namespace EveOPreview.Configuration.Implementation
 				return null;
 			}
 
-			string baseName = Path.GetFileNameWithoutExtension(sourcePath);
+			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName)
+				? report.DefaultProfileName
+				: Path.GetFileNameWithoutExtension(sourcePath);
 			if (!IsValidProfileName(baseName))
 			{
 				baseName = "Imported";

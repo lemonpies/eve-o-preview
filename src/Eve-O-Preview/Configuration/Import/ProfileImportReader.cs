@@ -27,24 +27,54 @@ namespace EveOPreview.Configuration.Import
 		private static readonly JsonObjectContract Contract =
 			(JsonObjectContract)new DefaultContractResolver().ResolveContract(typeof(ThumbnailConfiguration));
 
+		private const long MaxFileSizeBytes = 16 * 1024 * 1024; // 16 MB limit (Finding 12)
+
 		public static ProfileImportReport Read(string sourcePath)
 		{
-			if (Directory.Exists(sourcePath))
+			if (string.IsNullOrWhiteSpace(sourcePath))
 			{
-				return ReadEveApmDirectory(sourcePath);
+				return new ProfileImportReport(sourcePath, false, "Could not read file: path cannot be empty.", null, null, null, null);
+			}
+
+			try
+			{
+				if (Directory.Exists(sourcePath))
+				{
+					return ReadEveApmDirectory(sourcePath);
+				}
+			}
+			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
 
 			string content;
 			try
 			{
+				FileInfo info = new FileInfo(sourcePath);
+				if (info.Length > MaxFileSizeBytes)
+				{
+					return new ProfileImportReport(sourcePath, false, $"File exceeds maximum allowed size ({MaxFileSizeBytes / (1024 * 1024)} MB).", null, null, null, null);
+				}
+
 				content = File.ReadAllText(sourcePath, Encoding.UTF8);
 			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Source file missing, locked or inaccessible
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException) // Source file missing, locked, invalid or inaccessible
 			{
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
 
-			if (Path.GetExtension(sourcePath).Equals(".ini", StringComparison.OrdinalIgnoreCase) || LooksLikeIni(content))
+			string ext = string.Empty;
+			try
+			{
+				ext = Path.GetExtension(sourcePath);
+			}
+			catch (Exception ex) when (ex is ArgumentException)
+			{
+				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
+			}
+
+			if (ext.Equals(".ini", StringComparison.OrdinalIgnoreCase) || LooksLikeIni(content))
 			{
 				return ReadEveApm(content, sourcePath);
 			}
@@ -93,7 +123,7 @@ namespace EveOPreview.Configuration.Import
 					});
 				}
 			}
-			catch (Exception ex) when (ex is JsonException || ex is IOException) // Malformed JSON syntax
+			catch (Exception ex) when (ex is JsonException || ex is IOException || ex is FormatException || ex is InvalidCastException) // Malformed JSON syntax
 			{
 				if (LooksLikeIni(json))
 				{
@@ -449,6 +479,47 @@ namespace EveOPreview.Configuration.Import
 
 			refusal = HotkeyText.RefusalReason(parsedKeys);
 			return refusal == null;
+		}
+
+		internal static bool TryReadValue<T>(JToken token, out T value)
+		{
+			value = default(T);
+			if (token == null || token.Type == JTokenType.Null)
+			{
+				return false;
+			}
+
+			try
+			{
+				value = token.ToObject<T>();
+				return true;
+			}
+			catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidCastException || ex is OverflowException || ex is ArgumentException)
+			{
+				value = default(T);
+				return false;
+			}
+		}
+
+		internal static bool TryReadProperty<T>(JObject parent, string propertyName, ProfileImportSection section, List<ProfileImportEntry> dropped, out T value)
+		{
+			value = default(T);
+			if (parent == null || !parent.TryGetValue(propertyName, out JToken token) || token == null || token.Type == JTokenType.Null)
+			{
+				return false;
+			}
+
+			if (TryReadValue(token, out value))
+			{
+				return true;
+			}
+
+			if (dropped != null)
+			{
+				dropped.Add(new ProfileImportEntry(section, propertyName, ImportEntryKind.Dropped, token.ToString(Formatting.None), null, "unparseable", "property value could not be parsed"));
+			}
+
+			return false;
 		}
 
 		private static bool TryParseSize(JToken token, out Size size)

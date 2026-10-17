@@ -138,8 +138,19 @@ namespace EveOPreview.Configuration.Import
 			int th = reader.TryGetInt("thumbnail", "height", out int h) ? h : 0;
 			if (tw > 0 && th > 0)
 			{
-				heavyRoot["ThumbnailSize"] = JToken.FromObject(new Size(tw, th));
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Kept, null, $"{tw}, {th}", null, null));
+				Size defaultMin = new Size(192, 108);
+				Size defaultMax = new Size(960, 540);
+				int cw = Math.Clamp(tw, defaultMin.Width, defaultMax.Width);
+				int ch = Math.Clamp(th, defaultMin.Height, defaultMax.Height);
+				heavyRoot["ThumbnailSize"] = JToken.FromObject(new Size(cw, ch));
+				if (cw != tw || ch != th)
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Changed, $"{tw}, {th}", $"{cw}, {ch}", "clamped", $"clamped from {tw}x{th} to {cw}x{ch}"));
+				}
+				else
+				{
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Kept, null, $"{tw}, {th}", null, null));
+				}
 			}
 
 			if (reader.TryGetDouble("thumbnail", "opacity", out double rawOp))
@@ -174,7 +185,13 @@ namespace EveOPreview.Configuration.Import
 				string[] names = hiddenChars.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
 				foreach (string rawName in names)
 				{
-					string client = NormalizeClientName(rawName);
+					string trimmed = rawName.Trim();
+					if (ProfileImportSections.IsSamplePlaceholder(trimmed))
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"DisableThumbnail[{trimmed}]", ImportEntryKind.Dropped, trimmed, null, "placeholder", "sample placeholder skipped"));
+						continue;
+					}
+					string client = NormalizeClientName(trimmed);
 					if (client != null)
 					{
 						disableThumbnail[client] = true;
@@ -191,13 +208,14 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetBool("ui", "highlightActiveWindow", out bool hl))
 			{
 				heavyRoot["EnableActiveClientHighlight"] = hl;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "EnableActiveClientHighlight", ImportEntryKind.Kept, null, hl.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/highlightActiveWindow", ImportEntryKind.Changed, hl.ToString(), hl.ToString(), "renamed", "renamed to EnableActiveClientHighlight"));
 			}
 
 			if (reader.TryGetColor("ui", "highlightColor", out Color hlColor))
 			{
 				heavyRoot["ActiveClientHighlightColor"] = JToken.FromObject(hlColor);
-				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightColor", ImportEntryKind.Kept, null, hlColor.IsNamedColor ? hlColor.Name : $"{hlColor.R},{hlColor.G},{hlColor.B}", null, null));
+				string hlStr = hlColor.IsNamedColor ? hlColor.Name : $"{hlColor.R},{hlColor.G},{hlColor.B}";
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/highlightColor", ImportEntryKind.Changed, hlStr, hlStr, "renamed", "renamed to ActiveClientHighlightColor"));
 			}
 
 			if (reader.TryGetInt("ui", "highlightBorderWidth", out int hlWidth))
@@ -210,7 +228,7 @@ namespace EveOPreview.Configuration.Import
 				}
 				else
 				{
-					kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightThickness", ImportEntryKind.Kept, null, clampedWidth.ToString(), null, null));
+					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/highlightBorderWidth", ImportEntryKind.Changed, hlWidth.ToString(), clampedWidth.ToString(), "renamed", "renamed to ActiveClientHighlightThickness"));
 				}
 			}
 
@@ -237,14 +255,14 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetBool("ui", "hideThumbnailsWhenEVENotFocused", out bool hideLostFocus))
 			{
 				heavyRoot["HideThumbnailsOnLostFocus"] = hideLostFocus;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideThumbnailsOnLostFocus", ImportEntryKind.Kept, null, hideLostFocus.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ui/hideThumbnailsWhenEVENotFocused", ImportEntryKind.Changed, hideLostFocus.ToString(), hideLostFocus.ToString(), "renamed", "renamed to HideThumbnailsOnLostFocus"));
 			}
 
 			// 4. Window Settings
 			if (reader.TryGetBool("window", "alwaysOnTop", out bool aot))
 			{
 				heavyRoot["ShowThumbnailsAlwaysOnTop"] = aot;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ShowThumbnailsAlwaysOnTop", ImportEntryKind.Kept, null, aot.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "window/alwaysOnTop", ImportEntryKind.Changed, aot.ToString(), aot.ToString(), "renamed", "renamed to ShowThumbnailsAlwaysOnTop"));
 			}
 
 			if (reader.TryGetBool("window", "minimizeInactiveClients", out bool minInactive))
@@ -259,7 +277,13 @@ namespace EveOPreview.Configuration.Import
 				string[] names = neverMin.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
 				foreach (string rawName in names)
 				{
-					string client = NormalizeClientName(rawName);
+					string trimmed = rawName.Trim();
+					if (ProfileImportSections.IsSamplePlaceholder(trimmed))
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PriorityClients[{trimmed}]", ImportEntryKind.Dropped, trimmed, null, "placeholder", "sample placeholder skipped"));
+						continue;
+					}
+					string client = NormalizeClientName(trimmed);
 					if (client != null && !priorityClients.Contains(client, StringComparer.OrdinalIgnoreCase))
 					{
 						priorityClients.Add(client);
@@ -275,33 +299,34 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetBool("window", "saveClientLocation", out bool saveLoc))
 			{
 				heavyRoot["EnableClientLayoutTracking"] = saveLoc;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "EnableClientLayoutTracking", ImportEntryKind.Kept, null, saveLoc.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "window/saveClientLocation", ImportEntryKind.Changed, saveLoc.ToString(), saveLoc.ToString(), "renamed", "renamed to EnableClientLayoutTracking"));
 			}
 
 			// 5. Position Settings
 			if (reader.TryGetBool("position", "lockPositions", out bool lockPos))
 			{
 				heavyRoot["LockThumbnailLocation"] = lockPos;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "LockThumbnailLocation", ImportEntryKind.Kept, null, lockPos.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "position/lockPositions", ImportEntryKind.Changed, lockPos.ToString(), lockPos.ToString(), "renamed", "renamed to LockThumbnailLocation"));
 			}
 
 			if (reader.TryGetBool("position", "enableSnapping", out bool snap))
 			{
 				heavyRoot["EnableThumbnailSnap"] = snap;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "EnableThumbnailSnap", ImportEntryKind.Kept, null, snap.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "position/enableSnapping", ImportEntryKind.Changed, snap.ToString(), snap.ToString(), "renamed", "renamed to EnableThumbnailSnap"));
 			}
 
 			// 6. Overlay Settings
 			if (reader.TryGetBool("overlay", "showCharacterName", out bool showName))
 			{
 				heavyRoot["ShowThumbnailOverlays"] = showName;
-				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ShowThumbnailOverlays", ImportEntryKind.Kept, null, showName.ToString(), null, null));
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/showCharacterName", ImportEntryKind.Changed, showName.ToString(), showName.ToString(), "renamed", "renamed to ShowThumbnailOverlays"));
 			}
 
 			if (reader.TryGetColor("overlay", "characterNameColor", out Color nameColor))
 			{
 				heavyRoot["OverlayLabelColor"] = JToken.FromObject(nameColor);
-				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelColor", ImportEntryKind.Kept, null, nameColor.IsNamedColor ? nameColor.Name : $"{nameColor.R},{nameColor.G},{nameColor.B}", null, null));
+				string cStr = nameColor.IsNamedColor ? nameColor.Name : $"{nameColor.R},{nameColor.G},{nameColor.B}";
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/characterNameColor", ImportEntryKind.Changed, cStr, cStr, "renamed", "renamed to OverlayLabelColor"));
 			}
 
 			if (reader.TryGetString("overlay", "characterNameFont", out string fontStr))
@@ -326,24 +351,51 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyDictionary<string, string> positions = reader.GetSection("thumbnailPositions");
 			foreach (var kvp in positions)
 			{
-				string client = NormalizeClientName(kvp.Key);
+				string rawName = kvp.Key;
+				if (ProfileImportSections.IsSamplePlaceholder(rawName))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					continue;
+				}
+				string client = NormalizeClientName(rawName);
 				if (client != null && QtIniReader.TryParsePoint(kvp.Value, out Point pt))
 				{
 					flatLayout[client] = pt;
 					hasLayoutPositions = true;
 					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{client}]", ImportEntryKind.Kept, null, $"{pt.X}, {pt.Y}", null, null));
 				}
+				else if (client != null)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{client}]", ImportEntryKind.Dropped, kvp.Value, null, "unparseable", "property value could not be parsed"));
+				}
 			}
 
 			IReadOnlyDictionary<string, string> sizes = reader.GetSection("thumbnailSizes");
 			foreach (var kvp in sizes)
 			{
-				string client = NormalizeClientName(kvp.Key);
+				string rawName = kvp.Key;
+				if (ProfileImportSections.IsSamplePlaceholder(rawName))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientThumbnailSize[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					continue;
+				}
+				string client = NormalizeClientName(rawName);
 				if (client != null && QtIniReader.TryParseSize(kvp.Value, out Size sz))
 				{
 					perClientSizes[client] = sz;
-					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientThumbnailSize[{client}]", ImportEntryKind.Kept, null, $"{sz.Width}, {sz.Height}", null, null));
 				}
+				else if (client != null)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientThumbnailSize[{client}]", ImportEntryKind.Dropped, kvp.Value, null, "unparseable", "property value could not be parsed"));
+				}
+			}
+
+			if (perClientSizes.Count > 0)
+			{
+				ThumbnailConfiguration scratch = new ThumbnailConfiguration();
+				scratch.ApplyRestrictions();
+				scratch.PerClientThumbnailSize = perClientSizes;
+				ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
 			}
 
 			if (hasLayoutPositions)
@@ -364,11 +416,21 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyDictionary<string, string> rects = reader.GetSection("clientWindowRects");
 			foreach (var kvp in rects)
 			{
-				string client = NormalizeClientName(kvp.Key);
+				string rawName = kvp.Key;
+				if (ProfileImportSections.IsSamplePlaceholder(rawName))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					continue;
+				}
+				string client = NormalizeClientName(rawName);
 				if (client != null && QtIniReader.TryParseRect(kvp.Value, out Rectangle r))
 				{
 					clientLayouts[client] = new ClientLayout(r.X, r.Y, r.Width, r.Height, false);
 					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{client}]", ImportEntryKind.Kept, null, $"{r.X}, {r.Y}, {r.Width}, {r.Height}", null, null));
+				}
+				else if (client != null)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{client}]", ImportEntryKind.Dropped, kvp.Value, null, "unparseable", "property value could not be parsed"));
 				}
 			}
 			if (clientLayouts.Count > 0)
@@ -380,11 +442,21 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyDictionary<string, string> borderColors = reader.GetSection("characterBorderColors");
 			foreach (var kvp in borderColors)
 			{
-				string client = NormalizeClientName(kvp.Key);
+				string rawName = kvp.Key;
+				if (ProfileImportSections.IsSamplePlaceholder(rawName))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					continue;
+				}
+				string client = NormalizeClientName(rawName);
 				if (client != null && QtIniReader.TryParseColor(kvp.Value, out Color c))
 				{
 					perClientHighlight[client] = c;
 					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{client}]", ImportEntryKind.Kept, null, c.IsNamedColor ? c.Name : $"{c.R},{c.G},{c.B}", null, null));
+				}
+				else if (client != null)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{client}]", ImportEntryKind.Dropped, kvp.Value, null, "unparseable", "property value could not be parsed"));
 				}
 			}
 			if (perClientHighlight.Count > 0)
@@ -396,7 +468,13 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyDictionary<string, string> aliasSection = reader.GetSection("thumbnailCustomNames");
 			foreach (var kvp in aliasSection)
 			{
-				string client = NormalizeClientName(kvp.Key);
+				string rawName = kvp.Key;
+				if (ProfileImportSections.IsSamplePlaceholder(rawName))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientAliases[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					continue;
+				}
+				string client = NormalizeClientName(rawName);
 				if (client != null && !string.IsNullOrWhiteSpace(kvp.Value))
 				{
 					aliases[client] = kvp.Value.Trim();
@@ -413,7 +491,13 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyDictionary<string, string> charHotkeys = reader.GetSection("characterHotkeys");
 			foreach (var kvp in charHotkeys)
 			{
-				string client = NormalizeClientName(kvp.Key);
+				string rawName = kvp.Key;
+				if (ProfileImportSections.IsSamplePlaceholder(rawName))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					continue;
+				}
+				string client = NormalizeClientName(rawName);
 				if (client == null)
 				{
 					continue;
@@ -468,7 +552,13 @@ namespace EveOPreview.Configuration.Import
 					int order = 1;
 					foreach (string cn in charNames)
 					{
-						string client = NormalizeClientName(cn);
+						string rawName = cn.Trim();
+						if (ProfileImportSections.IsSamplePlaceholder(rawName))
+						{
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ClientsOrder[{rawName}]", ImportEntryKind.Dropped, rawName, null, "placeholder", "sample placeholder skipped"));
+							continue;
+						}
+						string client = NormalizeClientName(rawName);
 						if (client != null && !group.ClientsOrder.ContainsKey(client))
 						{
 							group.ClientsOrder[client] = order;
@@ -483,9 +573,15 @@ namespace EveOPreview.Configuration.Import
 					string[] fwdKeys = parts[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 					foreach (string fk in fwdKeys)
 					{
-						if (TryConvertVkHotkey(fk.Trim(), out _, out string fmt, out _))
+						string rawFk = fk.Trim();
+						if (TryConvertVkHotkey(rawFk, out _, out string fmt, out string refusal))
 						{
 							group.ForwardHotkeys.Add(fmt);
+						}
+						else
+						{
+							string reason = refusal != null ? "refused" : "unparseable";
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFk, null, reason, refusal ?? "unparseable hotkey"));
 						}
 					}
 				}
@@ -496,9 +592,15 @@ namespace EveOPreview.Configuration.Import
 					string[] bwdKeys = parts[2].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
 					foreach (string bk in bwdKeys)
 					{
-						if (TryConvertVkHotkey(bk.Trim(), out _, out string fmt, out _))
+						string rawBk = bk.Trim();
+						if (TryConvertVkHotkey(rawBk, out _, out string fmt, out string refusal))
 						{
 							group.BackwardHotkeys.Add(fmt);
+						}
+						else
+						{
+							string reason = refusal != null ? "refused" : "unparseable";
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBk, null, reason, refusal ?? "unparseable hotkey"));
 						}
 					}
 				}
