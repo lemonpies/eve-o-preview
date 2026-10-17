@@ -1,0 +1,115 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Controls
+{
+	/// <summary>
+	/// Button displaying a font's family name and point size, opening a FontDialog when activated.
+	/// </summary>
+	public class FontButton : Button
+	{
+		private Font _value;
+
+		public FontButton()
+		{
+			this.Size = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
+			this.AccessibleRole = AccessibleRole.PushButton;
+			this.AccessibleName = "Font";
+			this.Value = new Font(FontFamily.GenericSansSerif, 10f, FontStyle.Bold);
+		}
+
+		public Func<Font, Font> FontDialogSeam { get; set; }
+
+		public event EventHandler ValueChanged;
+
+		public Font Value
+		{
+			get => this._value;
+			set
+			{
+				if (value == null)
+				{
+					return;
+				}
+
+				if (this._value != null &&
+					string.Equals(this._value.Name, value.Name, StringComparison.Ordinal) &&
+					Math.Abs(this._value.SizeInPoints - value.SizeInPoints) < 0.01f &&
+					this._value.Style == value.Style)
+				{
+					return;
+				}
+
+				this._value = value;
+				this.UpdateText();
+				this.OnFontChanged(EventArgs.Empty);
+				this.ValueChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+
+		public Font SelectedFont
+		{
+			get => this.Value;
+			set => this.Value = value;
+		}
+
+		protected override Size DefaultSize => new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
+
+		public void PromptFont()
+		{
+			Font selected;
+			if (this.FontDialogSeam != null)
+			{
+				selected = this.FontDialogSeam(this.Value);
+			}
+			else
+			{
+				using (FontDialog dialog = new FontDialog())
+				{
+					dialog.Font = this.Value ?? this.Font;
+					dialog.ShowColor = false;
+					dialog.ShowApply = false;
+					dialog.ShowHelp = false;
+					if (dialog.ShowDialog() != DialogResult.Cancel)
+					{
+						selected = dialog.Font;
+					}
+					else
+					{
+						selected = null;
+					}
+				}
+			}
+
+			if (selected != null)
+			{
+				this.Value = selected;
+			}
+		}
+
+		protected override void OnClick(EventArgs e)
+		{
+			base.OnClick(e);
+			this.PromptFont();
+		}
+
+		private void UpdateText()
+		{
+			if (this._value == null)
+			{
+				this.Text = "(No font)";
+				return;
+			}
+
+			string style = "";
+			if (this._value.Style != FontStyle.Regular)
+			{
+				style = $" {this._value.Style}";
+			}
+
+			this.Text = $"{this._value.Name}, {this._value.SizeInPoints:0.#} pt{style}";
+			this.AccessibleDescription = this.Text;
+		}
+	}
+}
