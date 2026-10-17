@@ -9,6 +9,7 @@ namespace EveOPreview.View
 	{
 		public DialogBase()
 		{
+			this.SuspendLayout();
 			this.FormBorderStyle = FormBorderStyle.FixedDialog;
 			this.StartPosition = FormStartPosition.CenterParent;
 			this.MinimizeBox = false;
@@ -20,6 +21,8 @@ namespace EveOPreview.View
 
 		protected override void OnShown(EventArgs e)
 		{
+			this.ResumeLayout(false);
+			this.PerformLayout();
 			base.OnShown(e);
 			this.TopMost = true;
 			this.TopMost = false;

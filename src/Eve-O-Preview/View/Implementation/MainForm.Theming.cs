@@ -108,26 +108,35 @@ namespace EveOPreview.View
 		public void RefreshThemeComboBoxItems()
 		{
 			if (this._themeComboBox == null) return;
-			int selected = this._themeComboBox.SelectedIndex;
-			this._themeComboBox.BeginUpdate();
-			this._themeComboBox.Items.Clear();
-			this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
-			this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
-			this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
-			if (selected >= 0 && selected < this._themeComboBox.Items.Count)
+			bool previousSuppress = this._suppressThemeEvents;
+			this._suppressThemeEvents = true;
+			try
 			{
-				this._themeComboBox.SelectedIndex = selected;
-			}
-			else
-			{
-				this._themeComboBox.SelectedIndex = (int)this._currentTheme;
-			}
-			this._themeComboBox.EndUpdate();
+				int selected = this._themeComboBox.SelectedIndex;
+				this._themeComboBox.BeginUpdate();
+				this._themeComboBox.Items.Clear();
+				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
+				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
+				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
+				if (selected >= 0 && selected < this._themeComboBox.Items.Count)
+				{
+					this._themeComboBox.SelectedIndex = selected;
+				}
+				else
+				{
+					this._themeComboBox.SelectedIndex = (int)this._currentTheme;
+				}
+				this._themeComboBox.EndUpdate();
 
-			Control themeLabel = this.Controls.Find("ThemeLabel", true).FirstOrDefault();
-			if (themeLabel != null)
+				Control themeLabel = this.Controls.Find("ThemeLabel", true).FirstOrDefault();
+				if (themeLabel != null)
+				{
+					themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
+				}
+			}
+			finally
 			{
-				themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
+				this._suppressThemeEvents = previousSuppress;
 			}
 		}
 
@@ -259,8 +268,8 @@ namespace EveOPreview.View
 						break;
 					case DataGridView grid:
 						grid.EnableHeadersVisualStyles = true;
-						grid.BackgroundColor = Color.Empty;
-						grid.GridColor = Color.Empty;
+						grid.BackgroundColor = SystemColors.AppWorkspace;
+						grid.GridColor = SystemColors.ControlDark;
 						grid.DefaultCellStyle.BackColor = Color.Empty;
 						grid.DefaultCellStyle.ForeColor = Color.Empty;
 						grid.DefaultCellStyle.SelectionBackColor = Color.Empty;

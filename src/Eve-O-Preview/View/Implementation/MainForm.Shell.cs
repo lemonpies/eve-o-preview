@@ -72,7 +72,7 @@ namespace EveOPreview.View
 		{
 			this.FormBorderStyle = FormBorderStyle.Sizable;
 			this.MaximizeBox = true;
-			this.MinimumSize = new Size(this.LogicalToDeviceUnits(Ui.MinimumWindowWidth), this.LogicalToDeviceUnits(Ui.MinimumWindowHeight));
+			this.MinimumSize = this.SizeFromClientSize(new Size(this.LogicalToDeviceUnits(Ui.MinimumWindowWidth), this.LogicalToDeviceUnits(Ui.MinimumWindowHeight)));
 			this.AutoScaleMode = AutoScaleMode.Dpi;
 			this.AutoScaleDimensions = new SizeF(96F, 96F);
 			this.ClientSize = new Size(this.LogicalToDeviceUnits(Ui.DefaultWindowWidth), this.LogicalToDeviceUnits(Ui.DefaultWindowHeight));
@@ -111,6 +111,7 @@ namespace EveOPreview.View
 			this._topBarPanel.Controls.Add(this._activeProfileTopLabel);
 			this._topBarPanel.Controls.Add(this._activeProfileComboBox);
 			this._topBarPanel.Resize += (s, e) => this.UpdateTopBarLayout();
+			this._topBarPanel.Layout += (s, e) => this.UpdateTopBarLayout();
 
 			// Footer: "Saved hh:mm:ss" / "Saving paused"
 			this._footerPanel = new Panel
@@ -162,23 +163,33 @@ namespace EveOPreview.View
 			this.UpdateTopBarLayout();
 		}
 
+		private bool _updatingTopBarLayout;
+
 		public void UpdateTopBarLayout()
 		{
-			if (this._activeProfileComboBox == null || this._activeProfileTopLabel == null || this._topBarPanel == null)
+			if (this._updatingTopBarLayout || this._activeProfileComboBox == null || this._activeProfileTopLabel == null || this._topBarPanel == null)
 			{
 				return;
 			}
 
-			int gap = this.LogicalToDeviceUnits(Ui.Gap);
-			int comboW = this._activeProfileComboBox.Width;
-			int comboX = this._topBarPanel.ClientSize.Width - gap - comboW;
-			int comboY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileComboBox.Height) / 2);
-			this._activeProfileComboBox.Location = new Point(Math.Max(0, comboX), comboY);
+			this._updatingTopBarLayout = true;
+			try
+			{
+				int gap = this.LogicalToDeviceUnits(Ui.Gap);
+				int comboW = this._activeProfileComboBox.Width;
+				int comboX = this._topBarPanel.ClientSize.Width - gap - comboW;
+				int comboY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileComboBox.Height) / 2);
+				this._activeProfileComboBox.Location = new Point(Math.Max(0, comboX), comboY);
 
-			int labelW = this._activeProfileTopLabel.PreferredWidth;
-			int labelX = comboX - this.LogicalToDeviceUnits(6) - labelW;
-			int labelY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileTopLabel.PreferredHeight) / 2);
-			this._activeProfileTopLabel.Location = new Point(Math.Max(0, labelX), labelY);
+				int labelW = this._activeProfileTopLabel.PreferredWidth;
+				int labelX = comboX - this.LogicalToDeviceUnits(6) - labelW;
+				int labelY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileTopLabel.PreferredHeight) / 2);
+				this._activeProfileTopLabel.Location = new Point(Math.Max(0, labelX), labelY);
+			}
+			finally
+			{
+				this._updatingTopBarLayout = false;
+			}
 		}
 
 		private void NavList_DrawItem(object sender, DrawItemEventArgs e)
@@ -269,8 +280,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int minW = this.LogicalToDeviceUnits(page.MinimumSize.Width > 0 ? page.MinimumSize.Width : 560);
-			int minH = this.LogicalToDeviceUnits(page.MinimumSize.Height > 0 ? page.MinimumSize.Height : 380);
+			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
+			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
 
 			int targetW = Math.Max(minW, this._pageHost.ClientSize.Width);
 			int targetH = Math.Max(minH, this._pageHost.ClientSize.Height);

@@ -174,7 +174,7 @@ namespace EveOPreview.Presenters
 				if (!this._configurationStorage.HasUnappliedEdit())
 				{
 					string timeStr = DateTime.Now.ToString("HH:mm:ss");
-					string text = string.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), timeStr);
+					string text = string.Format(LocalizationExtensions.GetString("MainForm.ReloadedAt", "Reloaded {0}"), timeStr);
 					this.View.SetSaveStatus(text);
 				}
 			};

@@ -193,20 +193,20 @@ namespace EveOPreview.View
 		// In the window's theme, as every dialog CreateDialog makes
 		private string ShowTextInputDialog(string prompt, string title, string currentValue)
 		{
-			using (Form dialog = this.CreateDialog(title, new Size(320, 110)))
+			using (DialogBase dialog = this.CreateDialog(title, new Size(320, 110)))
 			{
 				Label label = new Label { Text = prompt, AutoSize = true };
-				label.SetBounds(9, 14, 300, 16);
+				label.SetBounds(this.LogicalToDeviceUnits(9), this.LogicalToDeviceUnits(14), this.LogicalToDeviceUnits(300), this.LogicalToDeviceUnits(16));
 
 				TextBox textBox = new TextBox();
-				textBox.SetBounds(12, 34, 296, 23);
+				textBox.SetBounds(this.LogicalToDeviceUnits(12), this.LogicalToDeviceUnits(34), this.LogicalToDeviceUnits(296), this.LogicalToDeviceUnits(23));
 				textBox.Text = currentValue;
 
 				Button okButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"), DialogResult = DialogResult.OK };
-				okButton.SetBounds(150, 70, 75, 26);
+				okButton.SetBounds(this.LogicalToDeviceUnits(150), this.LogicalToDeviceUnits(70), this.LogicalToDeviceUnits(75), this.LogicalToDeviceUnits(26));
 
 				Button cancelButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"), DialogResult = DialogResult.Cancel };
-				cancelButton.SetBounds(233, 70, 75, 26);
+				cancelButton.SetBounds(this.LogicalToDeviceUnits(233), this.LogicalToDeviceUnits(70), this.LogicalToDeviceUnits(75), this.LogicalToDeviceUnits(26));
 
 				dialog.Controls.Add(label);
 				dialog.Controls.Add(textBox);
@@ -214,6 +214,9 @@ namespace EveOPreview.View
 				dialog.Controls.Add(cancelButton);
 				dialog.AcceptButton = okButton;
 				dialog.CancelButton = cancelButton;
+
+				dialog.ResumeLayout(false);
+				dialog.PerformLayout();
 
 				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
 				dialog.Shown += (s, e) => textBox.Focus();

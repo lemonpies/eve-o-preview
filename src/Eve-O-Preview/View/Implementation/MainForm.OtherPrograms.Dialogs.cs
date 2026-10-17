@@ -47,8 +47,9 @@ namespace EveOPreview.View
 
 				dialog.Controls.Add(prompt);
 				dialog.Controls.Add(list);
-				dialog.Controls.Add(name);
-				dialog.AddDialogButtons(290);
+				dialog.AddDialogButtons(this.LogicalToDeviceUnits(290));
+				dialog.ResumeLayout(false);
+				dialog.PerformLayout();
 				dialog.Shown += (sender, e) => name.Focus();
 
 				return (dialog.ShowDialog(this) == DialogResult.OK) ? name.Text.Trim() : null;
@@ -102,7 +103,9 @@ namespace EveOPreview.View
 				dialog.Controls.Add(match);
 				dialog.Controls.Add(appWindow);
 				dialog.Controls.Add(move);
-				Button ok = dialog.AddDialogButtons(400);
+				Button ok = dialog.AddDialogButtons(this.LogicalToDeviceUnits(400));
+				dialog.ResumeLayout(false);
+				dialog.PerformLayout();
 
 				// Refused while no window is picked or the name can't be used: the dialog stays open
 				ok.Click += (sender, e) =>
@@ -143,7 +146,7 @@ namespace EveOPreview.View
 			return new DialogBase
 			{
 				Text = title,
-				ClientSize = clientSize
+				ClientSize = new Size(this.LogicalToDeviceUnits(clientSize.Width), this.LogicalToDeviceUnits(clientSize.Height))
 			};
 		}
 	}

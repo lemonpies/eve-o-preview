@@ -313,12 +313,14 @@ namespace EveOPreview.View
 			UserControl tab = new UserControl
 			{
 				Name = MainForm.OtherProgramsTab,
-				AutoScaleMode = AutoScaleMode.Dpi,
-				AutoScaleDimensions = new SizeF(96F, 96F),
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
+				MinimumSize = new Size(400, 345),
 				Padding = new Padding(this.LogicalToDeviceUnits(6))
 			};
+			tab.SuspendLayout();
+			tab.AutoScaleMode = AutoScaleMode.Dpi;
+			tab.AutoScaleDimensions = new SizeF(96F, 96F);
 
 			// Fill first, then the docked edges (the last added docks outermost)
 			tab.Controls.Add(this._entriesGrid);
@@ -326,6 +328,9 @@ namespace EveOPreview.View
 			tab.Controls.Add(entriesLabel);
 			tab.Controls.Add(notePanel);
 			tab.Controls.Add(programsPanel);
+
+			tab.ResumeLayout(false);
+			tab.PerformLayout();
 
 			this._otherProgramsPage = tab;
 			this.RefreshOtherProgramsTexts();

@@ -112,8 +112,9 @@ namespace EveOPreview.View
 				dialog.Controls.Add(note);
 				dialog.Controls.Add(accountHeader);
 				dialog.Controls.Add(goesAsHeader);
-				dialog.Controls.Add(list);
-				dialog.AddDialogButtons(352);
+				dialog.AddDialogButtons(this.LogicalToDeviceUnits(352));
+				dialog.ResumeLayout(false);
+				dialog.PerformLayout();
 
 				if (dialog.ShowDialog(this) != DialogResult.OK)
 				{

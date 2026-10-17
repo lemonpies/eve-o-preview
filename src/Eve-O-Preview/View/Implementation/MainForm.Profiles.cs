@@ -126,18 +126,23 @@ namespace EveOPreview.View
 			UserControl profilesPage = new UserControl
 			{
 				Name = "ProfilesTabPage",
-				AutoScaleMode = AutoScaleMode.Dpi,
-				AutoScaleDimensions = new SizeF(96F, 96F),
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
+				MinimumSize = new Size(400, 345),
 				Padding = new Padding(this.LogicalToDeviceUnits(6))
 			};
+			profilesPage.SuspendLayout();
+			profilesPage.AutoScaleMode = AutoScaleMode.Dpi;
+			profilesPage.AutoScaleDimensions = new SizeF(96F, 96F);
 
 			// Add Fill first so it claims the remaining space after the docked edges.
 			profilesPage.Controls.Add(this._profilesList);
 			profilesPage.Controls.Add(buttons);
 			profilesPage.Controls.Add(hotkeyPanel);
 			profilesPage.Controls.Add(this._activeProfileLabel);
+
+			profilesPage.ResumeLayout(false);
+			profilesPage.PerformLayout();
 
 			this._profilesPage = profilesPage;
 		}
