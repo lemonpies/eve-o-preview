@@ -130,7 +130,7 @@ namespace EveOPreview.Services
 		{
 			this.MarkBackgroundMinimizeUsed();
 			// When a switch is pending to a minimized EVE client (not another program's window), post
-			// MinimizeWindowNoActivate (ShowWindowAsync SW_SHOWMINNOACTIVE) so it queues behind its own posted restore.
+			// MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore.
 			var pendingToMinimize = new List<IntPtr>();
 			if (this._activationPending.IsPending && !this._otherProgramWindows.Contains(this._activationPending.Handle)
 				&& this._windowManager.IsWindowMinimized(this._activationPending.Handle))
@@ -150,7 +150,7 @@ namespace EveOPreview.Services
 			DateTime now = this._clock.UtcNow;
 			foreach (IntPtr handle in pendingToMinimize)
 			{
-				this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
+				this._windowManager.MinimizeWindowAsync(handle);
 				this._postedMinimizes.Sent(handle, now, wasMinimized: true);
 			}
 

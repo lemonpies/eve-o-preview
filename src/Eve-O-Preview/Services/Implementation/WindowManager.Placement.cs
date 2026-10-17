@@ -48,6 +48,14 @@ namespace EveOPreview.Services.Implementation
 			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
 		}
 
+		public void MinimizeWindowAsync(IntPtr handle)
+		{
+			// Posted (ShowWindowAsync SW_MINIMIZE), carried out later by the client's thread.
+			// Minimizes the window and activates the next top-level window in Z-order,
+			// ensuring a client whose late restore lands after Minimize all does not keep the foreground.
+			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_MINIMIZE);
+		}
+
 		private const int WPF_ASYNCWINDOWPLACEMENT = 0x0004;
 
 		// Where a minimized window comes back when it's restored, without restoring or activating it: its placement's

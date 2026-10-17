@@ -32,6 +32,7 @@ namespace EveOPreview.Services
 		StackSnapshot CaptureStackSnapshot(IReadOnlyList<IntPtr> clients);
 		void ShowWindowNoActivate(IntPtr handle);
 		void MinimizeWindowNoActivate(IntPtr handle, AnimationStyle animation);
+		void MinimizeWindowAsync(IntPtr handle);
 		void RestoreWindowAsync(IntPtr handle);
 		// false: the minimize message wasn't carried out within its timeout (a busy or hung client); it may still be later
 		// timeoutMs: how long it waits at most (a Minimize all passes what is left of its budget, see MinimizeBudget)
