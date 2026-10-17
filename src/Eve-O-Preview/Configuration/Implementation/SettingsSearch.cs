@@ -77,7 +77,8 @@ namespace EveOPreview.Configuration.Implementation
 				return Array.Empty<SettingsSearchEntry>();
 			}
 
-			Span<Candidate> top = stackalloc Candidate[SettingsSearch.MaxResults];
+			Span<int> topIndices = stackalloc int[SettingsSearch.MaxResults];
+			Span<double> topScores = stackalloc double[SettingsSearch.MaxResults];
 			int topCount = 0;
 
 			int entryCount = entries.Count;
@@ -95,14 +96,13 @@ namespace EveOPreview.Configuration.Implementation
 					continue;
 				}
 
-				Candidate candidate = new Candidate(entry, score);
-				InsertCandidate(top, ref topCount, in candidate);
+				InsertCandidate(entries, topIndices, topScores, ref topCount, i, score);
 			}
 
 			List<SettingsSearchEntry> results = new List<SettingsSearchEntry>(topCount);
 			for (int i = 0; i < topCount; i++)
 			{
-				results.Add(top[i].Entry);
+				results.Add(entries[topIndices[i]]);
 			}
 
 			return results;
@@ -124,7 +124,8 @@ namespace EveOPreview.Configuration.Implementation
 				return Array.Empty<SettingsSearchResult>();
 			}
 
-			Span<Candidate> top = stackalloc Candidate[SettingsSearch.MaxResults];
+			Span<int> topIndices = stackalloc int[SettingsSearch.MaxResults];
+			Span<double> topScores = stackalloc double[SettingsSearch.MaxResults];
 			int topCount = 0;
 
 			int entryCount = entries.Count;
@@ -142,14 +143,13 @@ namespace EveOPreview.Configuration.Implementation
 					continue;
 				}
 
-				Candidate candidate = new Candidate(entry, score);
-				InsertCandidate(top, ref topCount, in candidate);
+				InsertCandidate(entries, topIndices, topScores, ref topCount, i, score);
 			}
 
 			List<SettingsSearchResult> results = new List<SettingsSearchResult>(topCount);
 			for (int i = 0; i < topCount; i++)
 			{
-				results.Add(new SettingsSearchResult(top[i].Entry, top[i].Score));
+				results.Add(new SettingsSearchResult(entries[topIndices[i]], topScores[i]));
 			}
 
 			return results;
@@ -240,7 +240,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		private static double ScoreLabelText(ReadOnlySpan<char> text, ReadOnlySpan<char> query)
 		{
-			if (text.Length == 0 || query.Length == 0)
+			if ((text.Length == 0) || (query.Length == 0))
 			{
 				return SettingsSearch.ScoreNone;
 			}
@@ -287,7 +287,6 @@ namespace EveOPreview.Configuration.Implementation
 
 		private static bool MatchesWordPrefix(ReadOnlySpan<char> text, ReadOnlySpan<char> query)
 		{
-			// Word prefix requires single-token or contiguous prefix matching a word start
 			int textLen = text.Length;
 			int queryLen = query.Length;
 
@@ -356,12 +355,10 @@ namespace EveOPreview.Configuration.Implementation
 
 		private static bool MatchesEveryQueryWordPrefix(ReadOnlySpan<char> text, ReadOnlySpan<char> query)
 		{
-			// Only applicable if query has multiple words
 			int queryLen = query.Length;
 			int qStart = -1;
 			int wordCount = 0;
 
-			// Check how many words query has
 			for (int i = 0; i < queryLen; i++)
 			{
 				if (!IsWordSeparator(query[i]))
@@ -383,7 +380,6 @@ namespace EveOPreview.Configuration.Implementation
 				return false;
 			}
 
-			// Each query word must match a prefix of a word in text
 			qStart = -1;
 			for (int i = 0; i <= queryLen; i++)
 			{
@@ -411,9 +407,6 @@ namespace EveOPreview.Configuration.Implementation
 
 		private static bool MatchesTypo(ReadOnlySpan<char> text, ReadOnlySpan<char> query)
 		{
-			// Query words / tokens checked against words in text
-			// Words of 5 letters or more: distance <= 1
-			// Words of 8 letters or more: distance <= 2
 			int textLen = text.Length;
 			int tStart = -1;
 
@@ -454,7 +447,7 @@ namespace EveOPreview.Configuration.Implementation
 			int textLen = text.Length;
 			int queryLen = query.Length;
 
-			if (queryLen == 0 || queryLen > textLen)
+			if ((queryLen == 0) || (queryLen > textLen))
 			{
 				return false;
 			}
@@ -493,7 +486,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		private static bool MatchesTooltip(ReadOnlySpan<char> tooltip, ReadOnlySpan<char> query)
 		{
-			if (tooltip.Length == 0 || query.Length == 0)
+			if ((tooltip.Length == 0) || (query.Length == 0))
 			{
 				return false;
 			}
@@ -503,7 +496,6 @@ namespace EveOPreview.Configuration.Implementation
 				return true;
 			}
 
-			// Also match if every query word appears in the tooltip
 			int queryLen = query.Length;
 			int qStart = -1;
 			int wordCount = 0;
@@ -603,72 +595,87 @@ namespace EveOPreview.Configuration.Implementation
 			return d[len1 * rowSize + len2];
 		}
 
-		private static void InsertCandidate(Span<Candidate> top, ref int topCount, in Candidate candidate)
+		private static void InsertCandidate(
+			IReadOnlyList<SettingsSearchEntry> entries,
+			Span<int> topIndices,
+			Span<double> topScores,
+			ref int topCount,
+			int newIndex,
+			double newScore)
 		{
+			SettingsSearchEntry newEntry = entries[newIndex];
 			if (topCount < SettingsSearch.MaxResults)
 			{
 				int pos = topCount;
-				while ((pos > 0) && (CompareCandidates(in candidate, in top[pos - 1]) < 0))
+				while ((pos > 0) && (CompareEntries(newEntry, newScore, entries[topIndices[pos - 1]], topScores[pos - 1]) < 0))
 				{
-					top[pos] = top[pos - 1];
+					topIndices[pos] = topIndices[pos - 1];
+					topScores[pos] = topScores[pos - 1];
 					pos--;
 				}
 
-				top[pos] = candidate;
+				topIndices[pos] = newIndex;
+				topScores[pos] = newScore;
 				topCount++;
 			}
 			else
 			{
-				if (CompareCandidates(in candidate, in top[SettingsSearch.MaxResults - 1]) >= 0)
+				if (CompareEntries(newEntry, newScore, entries[topIndices[SettingsSearch.MaxResults - 1]], topScores[SettingsSearch.MaxResults - 1]) >= 0)
 				{
 					return;
 				}
 
-				top[SettingsSearch.MaxResults - 1] = candidate;
+				topIndices[SettingsSearch.MaxResults - 1] = newIndex;
+				topScores[SettingsSearch.MaxResults - 1] = newScore;
 				int pos = SettingsSearch.MaxResults - 1;
-				while ((pos > 0) && (CompareCandidates(in top[pos], in top[pos - 1]) < 0))
+				while ((pos > 0) && (CompareEntries(entries[topIndices[pos]], topScores[pos], entries[topIndices[pos - 1]], topScores[pos - 1]) < 0))
 				{
-					Candidate temp = top[pos];
-					top[pos] = top[pos - 1];
-					top[pos - 1] = temp;
+					int tempIdx = topIndices[pos];
+					topIndices[pos] = topIndices[pos - 1];
+					topIndices[pos - 1] = tempIdx;
+
+					double tempScore = topScores[pos];
+					topScores[pos] = topScores[pos - 1];
+					topScores[pos - 1] = tempScore;
+
 					pos--;
 				}
 			}
 		}
 
-		private static int CompareCandidates(in Candidate a, in Candidate b)
+		private static int CompareEntries(SettingsSearchEntry aEntry, double aScore, SettingsSearchEntry bEntry, double bScore)
 		{
 			// 1. Higher score first
-			if (a.Score > b.Score)
+			if (aScore > bScore)
 			{
 				return -1;
 			}
-			if (a.Score < b.Score)
+			if (aScore < bScore)
 			{
 				return 1;
 			}
 
 			// 2. Normal before Advanced
-			if (a.Entry.IsAdvanced != b.Entry.IsAdvanced)
+			if (aEntry.IsAdvanced != bEntry.IsAdvanced)
 			{
-				return a.Entry.IsAdvanced ? 1 : -1;
+				return aEntry.IsAdvanced ? 1 : -1;
 			}
 
 			// 3. Page order (ascending)
-			if (a.Entry.PageOrder != b.Entry.PageOrder)
+			if (aEntry.PageOrder != bEntry.PageOrder)
 			{
-				return a.Entry.PageOrder.CompareTo(b.Entry.PageOrder);
+				return aEntry.PageOrder.CompareTo(bEntry.PageOrder);
 			}
 
 			// 4. Label (case-insensitive)
-			int cmp = string.Compare(a.Entry.Label, b.Entry.Label, StringComparison.OrdinalIgnoreCase);
+			int cmp = string.Compare(aEntry.Label, bEntry.Label, StringComparison.OrdinalIgnoreCase);
 			if (cmp != 0)
 			{
 				return cmp;
 			}
 
 			// 5. JSON key (case-insensitive)
-			return string.Compare(a.Entry.JsonKey, b.Entry.JsonKey, StringComparison.OrdinalIgnoreCase);
+			return string.Compare(aEntry.JsonKey, bEntry.JsonKey, StringComparison.OrdinalIgnoreCase);
 		}
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -678,7 +685,7 @@ namespace EveOPreview.Configuration.Implementation
 			for (int i = 0; i < len; i++)
 			{
 				char c = text[i];
-				if ((c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF))
+				if (((c >= 0x2E80) && (c <= 0x9FFF)) || ((c >= 0xF900) && (c <= 0xFAFF)))
 				{
 					return true;
 				}
@@ -705,18 +712,32 @@ namespace EveOPreview.Configuration.Implementation
 			for (int i = 0; i < 65536; i++)
 			{
 				char c = (char)i;
-				string s = c.ToString().Normalize(NormalizationForm.FormD);
-				char baseChar = c;
-				for (int j = 0; j < s.Length; j++)
+				if (char.IsSurrogate(c))
 				{
-					if (CharUnicodeInfo.GetUnicodeCategory(s[j]) != UnicodeCategory.NonSpacingMark)
-					{
-						baseChar = s[j];
-						break;
-					}
+					table[i] = c;
+					continue;
 				}
 
-				table[i] = char.ToLowerInvariant(baseChar);
+				try
+				{
+					string s = c.ToString().Normalize(NormalizationForm.FormD);
+					char baseChar = c;
+					for (int j = 0; j < s.Length; j++)
+					{
+						if (CharUnicodeInfo.GetUnicodeCategory(s[j]) != UnicodeCategory.NonSpacingMark)
+						{
+							baseChar = s[j];
+							break;
+						}
+					}
+
+					table[i] = char.ToLowerInvariant(baseChar);
+				}
+				catch (ArgumentException)
+				{
+					// Protects against ArgumentException from Unicode noncharacters (e.g. 0xFDD0..0xFDEF, 0xFFFE..0xFFFF) during static table initialization
+					table[i] = char.ToLowerInvariant(c);
+				}
 			}
 
 			table['ł'] = 'l';
@@ -730,18 +751,6 @@ namespace EveOPreview.Configuration.Implementation
 			table['Œ'] = 'o';
 
 			return table;
-		}
-
-		private readonly struct Candidate
-		{
-			public readonly SettingsSearchEntry Entry;
-			public readonly double Score;
-
-			public Candidate(SettingsSearchEntry entry, double score)
-			{
-				this.Entry = entry;
-				this.Score = score;
-			}
 		}
 	}
 }
