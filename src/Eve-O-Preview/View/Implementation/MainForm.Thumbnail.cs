@@ -11,17 +11,17 @@ namespace EveOPreview.View
 	{
 		public double ThumbnailOpacity
 		{
-			get => Math.Min(this.ThumbnailOpacityTrackBar.Value / 100.00, 1.00);
+			get => Math.Min(this.ThumbnailOpacityTrackBar.Value / (double)ThumbnailLimits.OpacityMax, 1.00);
 			set
 			{
-				int barValue = (int)(100.0 * value);
-				if (barValue > 100)
+				int barValue = (int)(ThumbnailLimits.OpacityMax * value);
+				if (barValue > ThumbnailLimits.OpacityMax)
 				{
-					barValue = 100;
+					barValue = ThumbnailLimits.OpacityMax;
 				}
-				else if (barValue < 20)
+				else if (barValue < ThumbnailLimits.OpacityMin)
 				{
-					barValue = 20;
+					barValue = ThumbnailLimits.OpacityMin;
 				}
 
 				this.ThumbnailOpacityTrackBar.Value = barValue;

@@ -43,27 +43,24 @@ namespace EveOPreview.Configuration.Implementation
 
 			if (this.OverlayLabelFont == null)
 			{
-				this.OverlayLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+				this.OverlayLabelFont = ThumbnailLimits.CreateDefaultFont();
 			}
 			if (this.SystemNameLabelFont == null)
 			{
-				this.SystemNameLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+				this.SystemNameLabelFont = ThumbnailLimits.CreateDefaultFont();
 			}
 
 #if LINUX
-			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 10, 1000);
+			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, ThumbnailLimits.RefreshPeriodMin, ThumbnailLimits.RefreshPeriodMax);
 #else
-			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, 100, 2000);
+			this.ThumbnailRefreshPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailRefreshPeriod, ThumbnailLimits.RefreshPeriodMin, ThumbnailLimits.RefreshPeriodMax);
 #endif
-			this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, 200, 5000);
+			this.ThumbnailResizeTimeoutPeriod = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailResizeTimeoutPeriod, ThumbnailLimits.ResizeTimeoutPeriodMin, ThumbnailLimits.ResizeTimeoutPeriodMax);
 
-			const int MinThumbnailDimension = 1;
-			const int MaxThumbnailDimension = 999999;
-
-			int minWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
-			int minHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
-			int maxWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Width, MinThumbnailDimension, MaxThumbnailDimension);
-			int maxHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Height, MinThumbnailDimension, MaxThumbnailDimension);
+			int minWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Width, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
+			int minHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMinimumSize.Height, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
+			int maxWidth = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Width, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
+			int maxHeight = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailMaximumSize.Height, ThumbnailLimits.MinThumbnailDimension, ThumbnailLimits.MaxThumbnailDimension);
 
 			if (minWidth > maxWidth)
 			{
@@ -82,48 +79,48 @@ namespace EveOPreview.Configuration.Implementation
 
 			// Per-client sizes (PerClientThumbnailSize) load as written, outside the minimum and maximum too: clamping them here
 			// would rewrite a player's hand-edited sizes on the next save, and write the profile when nothing asked for it
-			this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), 20, 100) / 100.00;
-			this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, 2, 10);
-			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, 0, 10);
-			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, 0, 10);
-			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, 1, 6);
+			this.ThumbnailOpacity = ThumbnailConfiguration.ApplyRestrictions((int)Math.Round(this.ThumbnailOpacity * 100.00), ThumbnailLimits.OpacityMin, ThumbnailLimits.OpacityMax) / 100.00;
+			this.ThumbnailZoomFactor = ThumbnailConfiguration.ApplyRestrictions(this.ThumbnailZoomFactor, ThumbnailLimits.ZoomFactorMin, ThumbnailLimits.ZoomFactorMax);
+			this.OverlayLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.OverlayLabelOutlineSize, ThumbnailLimits.OverlayLabelOutlineSizeMin, ThumbnailLimits.OverlayLabelOutlineSizeMax);
+			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, ThumbnailLimits.SystemNameLabelOutlineSizeMin, ThumbnailLimits.SystemNameLabelOutlineSizeMax);
+			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 
 			// A grid cell of 0 (or less) would snap a dropped thumbnail to x or y 0: it takes the default
-			if (this.ThumbnailSnapToGridSizeX < 1)
+			if (this.ThumbnailSnapToGridSizeX < ThumbnailLimits.SnapToGridSizeMin)
 			{
-				this.ThumbnailSnapToGridSizeX = ThumbnailConfiguration.DefaultSnapToGridSizeX;
+				this.ThumbnailSnapToGridSizeX = ThumbnailLimits.SnapToGridSizeXDefault;
 			}
-			if (this.ThumbnailSnapToGridSizeY < 1)
+			if (this.ThumbnailSnapToGridSizeY < ThumbnailLimits.SnapToGridSizeMin)
 			{
-				this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
+				this.ThumbnailSnapToGridSizeY = ThumbnailLimits.SnapToGridSizeYDefault;
 			}
-			this.ThumbnailSnapToGridSizeX = Math.Min(this.ThumbnailSnapToGridSizeX, ThumbnailConfiguration.MaximumSnapToGridSize);
-			this.ThumbnailSnapToGridSizeY = Math.Min(this.ThumbnailSnapToGridSizeY, ThumbnailConfiguration.MaximumSnapToGridSize);
+			this.ThumbnailSnapToGridSizeX = Math.Min(this.ThumbnailSnapToGridSizeX, ThumbnailLimits.SnapToGridSizeMax);
+			this.ThumbnailSnapToGridSizeY = Math.Min(this.ThumbnailSnapToGridSizeY, ThumbnailLimits.SnapToGridSizeMax);
 
 			// A number an enum doesn't define (a hand-edited profile) would make the settings window throw when it shows it
-			this.CaptionOnClientsStyle = ThumbnailConfiguration.DefinedOr(this.CaptionOnClientsStyle, CaptionBarStyle.DoNothing);
+			this.CaptionOnClientsStyle = ThumbnailConfiguration.DefinedOr(this.CaptionOnClientsStyle, ThumbnailLimits.CaptionOnClientsStyleDefault);
 			if (!Enum.IsDefined(typeof(AnimationStyle), this.WindowsAnimationStyle))
 			{
 				// Not a style the user picked: the profile behaves as an untouched one (the constructor's style, not chosen)
-				this.WindowsAnimationStyle = AnimationStyle.NoAnimationGlobal;
+				this.WindowsAnimationStyle = ThumbnailLimits.WindowsAnimationStyleDefault;
 				this.WindowsAnimationStyleChosen = false;
 			}
-			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.DefinedOr(this.ActiveClientHighlightDashStyle, OutlineStyle.DashDotDot);
-			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ZoomAnchor.NW);
-			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ZoomAnchor.NW);
-			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ZoomAnchor.NE);
-			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ZoomAnchor.NW);
-			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ZoomAnchor.E);
+			this.ActiveClientHighlightDashStyle = ThumbnailConfiguration.DefinedOr(this.ActiveClientHighlightDashStyle, ThumbnailLimits.ActiveClientHighlightDashStyleDefault);
+			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ThumbnailLimits.ThumbnailZoomAnchorDefault);
+			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ThumbnailLimits.OverlayLabelAnchorDefault);
+			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
+			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
+			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ThumbnailLimits.AgressionAnchorDefault);
 
-			if (this.AlertColors == null || this.AlertColors.Length != 10)
+			if (this.AlertColors == null || this.AlertColors.Length != ThumbnailLimits.AlertColorsCount)
 			{
-				this.AlertColors = new Color[10];
+				this.AlertColors = new Color[ThumbnailLimits.AlertColorsCount];
 
-				this.AlertColors[PipeAlertClient.AlertTypeIntel] = Color.Gold;
-				this.AlertColors[PipeAlertClient.AlertTypeKill] = Color.Red;
-				this.AlertColors[PipeAlertClient.AlertTypeDecloak] = Color.DeepSkyBlue;
-				this.AlertColors[PipeAlertClient.AlertTypeFaction] = Color.MediumOrchid;
-				this.AlertColors[PipeAlertClient.AlertTypeMiningOver] = Color.LimeGreen;
+				this.AlertColors[PipeAlertClient.AlertTypeIntel] = ThumbnailLimits.AlertColorIntelDefault;
+				this.AlertColors[PipeAlertClient.AlertTypeKill] = ThumbnailLimits.AlertColorKillDefault;
+				this.AlertColors[PipeAlertClient.AlertTypeDecloak] = ThumbnailLimits.AlertColorDecloakDefault;
+				this.AlertColors[PipeAlertClient.AlertTypeFaction] = ThumbnailLimits.AlertColorFactionDefault;
+				this.AlertColors[PipeAlertClient.AlertTypeMiningOver] = ThumbnailLimits.AlertColorMiningOverDefault;
 			}
 		}
 

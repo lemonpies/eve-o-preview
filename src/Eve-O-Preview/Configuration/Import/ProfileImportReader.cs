@@ -221,7 +221,7 @@ namespace EveOPreview.Configuration.Import
 				{
 					if (root.Property("OverlayLabelFont") == null)
 					{
-						Font font = new Font(FontFamily.GenericSansSerif, (float)fontSize, FontStyle.Bold);
+						Font font = new Font(ThumbnailLimits.DefaultFontFamily, (float)fontSize, ThumbnailLimits.DefaultFontStyle);
 						root["OverlayLabelFont"] = JToken.FromObject(font);
 					}
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelSize", ImportEntryKind.Changed, sizeTok?.ToString(), $"{fontSize}pt", "converted", "converted OverlayLabelSize into OverlayLabelFont size"));

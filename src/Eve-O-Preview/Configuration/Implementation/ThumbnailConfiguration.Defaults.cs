@@ -108,8 +108,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.ExecutablesToPreview = new List<string> { "exefile" };
 
 			this.MinimizeToTray = false;
-			this.ThumbnailRefreshPeriod = 500;
-			this.ThumbnailResizeTimeoutPeriod = 500;
+			this.ThumbnailRefreshPeriod = ThumbnailLimits.RefreshPeriodDefault;
+			this.ThumbnailResizeTimeoutPeriod = ThumbnailLimits.ResizeTimeoutPeriodDefault;
 
 #if LINUX
 			this.EnableWineCompatibilityMode = true;
@@ -151,23 +151,23 @@ namespace EveOPreview.Configuration.Implementation
 			this.EnableThumbnailSnap = true;
 
 			this.ThumbnailZoomEnabled = false;
-			this.ThumbnailZoomFactor = 2;
-			this.ThumbnailZoomAnchor = ZoomAnchor.NW;
-			this.OverlayLabelAnchor = ZoomAnchor.NW;
-			this.SystemNameLabelAnchor = ZoomAnchor.NE;
-			this.CycleGroupIndicatorAnchor = ZoomAnchor.NW;
+			this.ThumbnailZoomFactor = ThumbnailLimits.ZoomFactorDefault;
+			this.ThumbnailZoomAnchor = ThumbnailLimits.ThumbnailZoomAnchorDefault;
+			this.OverlayLabelAnchor = ThumbnailLimits.OverlayLabelAnchorDefault;
+			this.SystemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;
+			this.CycleGroupIndicatorAnchor = ThumbnailLimits.CycleGroupIndicatorAnchorDefault;
 
 			this.ShowThumbnailOverlays = true;
 			this.ShowThumbnailFrames = false;
 			this.LockThumbnailLocation = false;
 
 			this.ThumbnailSnapToGrid = true;
-			this.ThumbnailSnapToGridSizeX = ThumbnailConfiguration.DefaultSnapToGridSizeX;
-			this.ThumbnailSnapToGridSizeY = ThumbnailConfiguration.DefaultSnapToGridSizeY;
+			this.ThumbnailSnapToGridSizeX = ThumbnailLimits.SnapToGridSizeXDefault;
+			this.ThumbnailSnapToGridSizeY = ThumbnailLimits.SnapToGridSizeYDefault;
 
 			this.EnableActiveClientHighlight = false;
 			this.ActiveClientHighlightColor = Color.GreenYellow;
-			this.ActiveClientHighlightDashStyle = OutlineStyle.DashDotDot;
+			this.ActiveClientHighlightDashStyle = ThumbnailLimits.ActiveClientHighlightDashStyleDefault;
 
 			this.PreventPreviewColor = Color.Purple;
 			this.ActiveClientHighlightThickness = 4;
@@ -178,18 +178,18 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.AgressionColor = Color.Red;
 			this.AgressionSeconds = 60;
-			this.AgressionAnchor = ZoomAnchor.E;
+			this.AgressionAnchor = ThumbnailLimits.AgressionAnchorDefault;
 			this.AgressionSize = 20;
 
 			this.OverlayLabelColor = Color.Orange;
 			this.OverlayLabelOutlineColor = Color.Black;
 			this.OverlayLabelOutlineSize = 1;
-			this.OverlayLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+			this.OverlayLabelFont = ThumbnailLimits.CreateDefaultFont();
 
 			this.SystemNameLabelColor = Color.Orange;
 			this.SystemNameLabelOutlineColor = Color.Black;
 			this.SystemNameLabelOutlineSize = 1;
-			this.SystemNameLabelFont = new Font(FontFamily.GenericSansSerif, 10.0F, FontStyle.Bold);
+			this.SystemNameLabelFont = ThumbnailLimits.CreateDefaultFont();
 
 			this.IconName = "";
 

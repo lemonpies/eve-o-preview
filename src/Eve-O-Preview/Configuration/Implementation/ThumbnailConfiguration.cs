@@ -15,11 +15,6 @@ namespace EveOPreview.Configuration.Implementation
 		private bool _enablePerClientThumbnailLayouts;
 		private bool _enableClientLayoutTracking;
 
-		// The snap grid's cell, in pixels: the default, and what a value below 1 read from a file becomes
-		private const int DefaultSnapToGridSizeX = 100;
-		private const int DefaultSnapToGridSizeY = 50;
-		// What the settings window's cell boxes take at most: a larger value read from a file would make the window throw
-		private const int MaximumSnapToGridSize = 999999;
 		#endregion
 
 
