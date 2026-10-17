@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
+using System.Text;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
@@ -12,10 +14,18 @@ namespace EveOPreview.View
 	{
 		private readonly ProfileImportReport _report;
 		private readonly Func<string, bool> _isNameTaken;
+		private readonly bool _isMultiProfile;
 		private readonly TextBox _nameTextBox;
+		private readonly CheckedListBox _profilesCheckList;
 		private readonly Label _validationLabel;
 		private readonly Button _importButton;
 		private readonly Dictionary<ProfileImportSection, CheckBox> _sectionCheckBoxes;
+		private readonly TabPage _keptPage;
+		private readonly TabPage _changedPage;
+		private readonly TabPage _droppedPage;
+		private readonly ListView _keptView;
+		private readonly ListView _changedView;
+		private readonly ListView _droppedView;
 
 		public ProfileImportChoice Choice { get; private set; }
 
@@ -24,6 +34,7 @@ namespace EveOPreview.View
 			this._report = report;
 			this._isNameTaken = isNameTaken ?? (_ => false);
 			this._sectionCheckBoxes = new Dictionary<ProfileImportSection, CheckBox>();
+			this._isMultiProfile = report.AvailableProfiles != null && report.AvailableProfiles.Count > 1;
 
 			this.Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportPreviewTitle", "Import Profile Preview");
 			this.ClientSize = new Size(680, 560);
@@ -34,7 +45,13 @@ namespace EveOPreview.View
 			this.MinimizeBox = false;
 			this.ShowInTaskbar = false;
 
-			Panel topPanel = new Panel { Dock = DockStyle.Top, Height = 72, Padding = new Padding(8) };
+			Panel topPanel = new Panel
+			{
+				Dock = DockStyle.Top,
+				Height = this._isMultiProfile ? 115 : 72,
+				Padding = new Padding(8)
+			};
+
 			Label sourceLabel = new Label
 			{
 				Dock = DockStyle.Top,
@@ -43,37 +60,100 @@ namespace EveOPreview.View
 				AutoEllipsis = true
 			};
 
-			Panel nameRow = new Panel { Dock = DockStyle.Top, Height = 32 };
-			Label nameLabel = new Label
+			if (this._isMultiProfile)
 			{
-				Location = new Point(0, 5),
-				Size = new Size(90, 20),
-				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.NewProfilePrompt", "Profile name:"),
-				TextAlign = ContentAlignment.MiddleLeft
-			};
+				Panel profilesRow = new Panel { Dock = DockStyle.Fill };
+				Label profilesLabel = new Label
+				{
+					Location = new Point(0, 5),
+					Size = new Size(95, 20),
+					Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportProfilesPrompt", "Profiles:"),
+					TextAlign = ContentAlignment.MiddleLeft
+				};
 
-			this._nameTextBox = new TextBox
+				this._profilesCheckList = new CheckedListBox
+				{
+					Location = new Point(95, 5),
+					Size = new Size(240, 75),
+					CheckOnClick = true,
+					IntegralHeight = false
+				};
+
+				for (int i = 0; i < report.AvailableProfiles.Count; i++)
+				{
+					string p = report.AvailableProfiles[i];
+					int idx = this._profilesCheckList.Items.Add(p);
+					if (string.Equals(p, report.DefaultProfileName, StringComparison.OrdinalIgnoreCase))
+					{
+						this._profilesCheckList.SetItemChecked(idx, true);
+						this._profilesCheckList.SelectedIndex = idx;
+					}
+				}
+
+				this._profilesCheckList.SelectedIndexChanged += (s, e) =>
+				{
+					string selectedProf = this._profilesCheckList.SelectedItem?.ToString();
+					if (!string.IsNullOrEmpty(selectedProf))
+					{
+						ProfileImportReport sub = this._report.GetReportForProfile(selectedProf);
+						this.PopulateReportViews(sub);
+					}
+				};
+
+				this._profilesCheckList.ItemCheck += (s, e) =>
+				{
+					this.BeginInvoke(new Action(this.ValidateMultiProfiles));
+				};
+
+				this._validationLabel = new Label
+				{
+					Location = new Point(345, 5),
+					Size = new Size(320, 20),
+					TextAlign = ContentAlignment.MiddleLeft,
+					ForeColor = Color.Red
+				};
+
+				profilesRow.Controls.Add(profilesLabel);
+				profilesRow.Controls.Add(this._profilesCheckList);
+				profilesRow.Controls.Add(this._validationLabel);
+
+				topPanel.Controls.Add(profilesRow);
+				topPanel.Controls.Add(sourceLabel);
+			}
+			else
 			{
-				Location = new Point(95, 5),
-				Size = new Size(200, 23),
-				Text = defaultName ?? "Imported"
-			};
-			this._nameTextBox.TextChanged += (s, e) => this.ValidateProfileName();
+				Panel nameRow = new Panel { Dock = DockStyle.Top, Height = 32 };
+				Label nameLabel = new Label
+				{
+					Location = new Point(0, 5),
+					Size = new Size(90, 20),
+					Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.NewProfilePrompt", "Profile name:"),
+					TextAlign = ContentAlignment.MiddleLeft
+				};
 
-			this._validationLabel = new Label
-			{
-				Location = new Point(305, 5),
-				Size = new Size(360, 20),
-				TextAlign = ContentAlignment.MiddleLeft,
-				ForeColor = Color.Red
-			};
+				this._nameTextBox = new TextBox
+				{
+					Location = new Point(95, 5),
+					Size = new Size(200, 23),
+					Text = defaultName ?? "Imported"
+				};
+				this._nameTextBox.TextChanged += (s, e) => this.ValidateProfileName();
 
-			nameRow.Controls.Add(nameLabel);
-			nameRow.Controls.Add(this._nameTextBox);
-			nameRow.Controls.Add(this._validationLabel);
+				this._validationLabel = new Label
+				{
+					Location = new Point(305, 5),
+					Size = new Size(360, 20),
+					TextAlign = ContentAlignment.MiddleLeft,
+					ForeColor = Color.Red
+				};
 
-			topPanel.Controls.Add(nameRow);
-			topPanel.Controls.Add(sourceLabel);
+				nameRow.Controls.Add(nameLabel);
+				nameRow.Controls.Add(this._nameTextBox);
+				nameRow.Controls.Add(this._validationLabel);
+
+				topPanel.Controls.Add(nameRow);
+				topPanel.Controls.Add(sourceLabel);
+			}
 
 			// Section switches
 			GroupBox sectionsGroup = new GroupBox
@@ -102,24 +182,21 @@ namespace EveOPreview.View
 			// Lists TabControl
 			TabControl listsTabControl = new TabControl { Dock = DockStyle.Fill, Padding = new Point(6, 4) };
 
-			TabPage keptPage = new TabPage { Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportKeptTab", "Kept ({0})"), report.KeptCount) };
-			ListView keptView = CreateListView(new[] { "Section", "Key", "Value" }, new[] { 110, 200, 280 });
-			PopulateKeptView(keptView, report.Kept);
-			keptPage.Controls.Add(keptView);
+			this._keptPage = new TabPage();
+			this._keptView = CreateListView(new[] { "Section", "Key", "Value" }, new[] { 110, 200, 280 });
+			this._keptPage.Controls.Add(this._keptView);
 
-			TabPage changedPage = new TabPage { Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportChangedTab", "Changed ({0})"), report.ChangedCount) };
-			ListView changedView = CreateListView(new[] { "Section", "Key", "Old Value", "New Value", "Reason" }, new[] { 100, 160, 100, 100, 160 });
-			PopulateChangedView(changedView, report.Changed);
-			changedPage.Controls.Add(changedView);
+			this._changedPage = new TabPage();
+			this._changedView = CreateListView(new[] { "Section", "Key", "Old Value", "New Value", "Reason" }, new[] { 100, 160, 100, 100, 160 });
+			this._changedPage.Controls.Add(this._changedView);
 
-			TabPage droppedPage = new TabPage { Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportDroppedTab", "Dropped ({0})"), report.DroppedCount) };
-			ListView droppedView = CreateListView(new[] { "Section", "Key", "Reason", "Detail" }, new[] { 100, 180, 100, 240 });
-			PopulateDroppedView(droppedView, report.Dropped);
-			droppedPage.Controls.Add(droppedView);
+			this._droppedPage = new TabPage();
+			this._droppedView = CreateListView(new[] { "Section", "Key", "Reason", "Detail" }, new[] { 100, 180, 100, 240 });
+			this._droppedPage.Controls.Add(this._droppedView);
 
-			listsTabControl.TabPages.Add(keptPage);
-			listsTabControl.TabPages.Add(changedPage);
-			listsTabControl.TabPages.Add(droppedPage);
+			listsTabControl.TabPages.Add(this._keptPage);
+			listsTabControl.TabPages.Add(this._changedPage);
+			listsTabControl.TabPages.Add(this._droppedPage);
 
 			// Bottom button panel
 			Panel bottomPanel = new Panel { Dock = DockStyle.Bottom, Height = 45, Padding = new Padding(8) };
@@ -157,13 +234,32 @@ namespace EveOPreview.View
 			this.AcceptButton = this._importButton;
 			this.CancelButton = cancelButton;
 
-			// Add controls: Fill must be added after Docked Top/Bottom
 			this.Controls.Add(listsTabControl);
 			this.Controls.Add(sectionsGroup);
 			this.Controls.Add(topPanel);
 			this.Controls.Add(bottomPanel);
 
-			this.ValidateProfileName();
+			this.PopulateReportViews(report);
+
+			if (this._isMultiProfile)
+			{
+				this.ValidateMultiProfiles();
+			}
+			else
+			{
+				this.ValidateProfileName();
+			}
+		}
+
+		private void PopulateReportViews(ProfileImportReport rep)
+		{
+			this._keptPage.Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportKeptTab", "Kept ({0})"), rep.KeptCount);
+			this._changedPage.Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportChangedTab", "Changed ({0})"), rep.ChangedCount);
+			this._droppedPage.Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportDroppedTab", "Dropped ({0})"), rep.DroppedCount);
+
+			PopulateKeptView(this._keptView, rep.Kept);
+			PopulateChangedView(this._changedView, rep.Changed);
+			PopulateDroppedView(this._droppedView, rep.Dropped);
 		}
 
 		private void AddSectionSwitch(Control parent, ProfileImportSection section, string label)
@@ -200,6 +296,26 @@ namespace EveOPreview.View
 			this._importButton.Enabled = true;
 		}
 
+		private void ValidateMultiProfiles()
+		{
+			if (this._profilesCheckList == null)
+			{
+				return;
+			}
+
+			bool anyChecked = this._profilesCheckList.CheckedItems.Count > 0;
+			if (!anyChecked)
+			{
+				this._validationLabel.Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSelectProfilePrompt", "Select at least one profile to import.");
+				this._importButton.Enabled = false;
+			}
+			else
+			{
+				this._validationLabel.Text = "";
+				this._importButton.Enabled = true;
+			}
+		}
+
 		private HashSet<ProfileImportSection> GetEnabledSections()
 		{
 			HashSet<ProfileImportSection> set = new HashSet<ProfileImportSection>();
@@ -215,15 +331,30 @@ namespace EveOPreview.View
 
 		private void ImportClick(object sender, EventArgs e)
 		{
-			string name = this._nameTextBox.Text.Trim();
-			if (!ConfigurationStorage.IsValidProfileName(name) || this._isNameTaken(name))
+			if (this._isMultiProfile)
 			{
-				return;
-			}
+				List<string> selected = this._profilesCheckList.CheckedItems.Cast<string>().ToList();
+				if (selected.Count == 0)
+				{
+					return;
+				}
 
-			this.Choice = new ProfileImportChoice(name, this.GetEnabledSections());
-			this.DialogResult = DialogResult.OK;
-			this.Close();
+				this.Choice = new ProfileImportChoice(selected[0], this.GetEnabledSections(), selected);
+				this.DialogResult = DialogResult.OK;
+				this.Close();
+			}
+			else
+			{
+				string name = this._nameTextBox.Text.Trim();
+				if (!ConfigurationStorage.IsValidProfileName(name) || this._isNameTaken(name))
+				{
+					return;
+				}
+
+				this.Choice = new ProfileImportChoice(name, this.GetEnabledSections());
+				this.DialogResult = DialogResult.OK;
+				this.Close();
+			}
 		}
 
 		private void SaveReportClick(object sender, EventArgs e)
@@ -237,17 +368,40 @@ namespace EveOPreview.View
 				{
 					try
 					{
-						string text = this._report.FormatAsText(this._nameTextBox.Text.Trim(), this.GetEnabledSections());
-						File.WriteAllText(sfd.FileName, text);
+						StringBuilder sb = new StringBuilder();
+						if (this._isMultiProfile)
+						{
+							List<string> selected = this._profilesCheckList.CheckedItems.Cast<string>().ToList();
+							if (selected.Count == 0)
+							{
+								selected = this._report.AvailableProfiles.ToList();
+							}
+
+							for (int i = 0; i < selected.Count; i++)
+							{
+								string profName = selected[i];
+								ProfileImportReport sub = this._report.GetReportForProfile(profName);
+								sb.AppendLine(sub.FormatAsText(profName, this.GetEnabledSections()));
+								if (i < selected.Count - 1)
+								{
+									sb.AppendLine();
+								}
+							}
+						}
+						else
+						{
+							sb.Append(this._report.FormatAsText(this._nameTextBox.Text.Trim(), this.GetEnabledSections()));
+						}
+
+						File.WriteAllText(sfd.FileName, sb.ToString());
 						MessageBox.Show(this,
 							LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportReportSaved", "Report saved."),
 							this.Text,
 							MessageBoxButtons.OK,
 							MessageBoxIcon.Information);
 					}
-					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // File write failure or access denied
 					{
-						// File write failure or access denied
 						MessageBox.Show(this, ex.Message, this.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
 					}
 				}
@@ -275,6 +429,7 @@ namespace EveOPreview.View
 		private static void PopulateKeptView(ListView lv, IReadOnlyList<ProfileImportEntry> entries)
 		{
 			lv.BeginUpdate();
+			lv.Items.Clear();
 			foreach (ProfileImportEntry entry in entries)
 			{
 				ListViewItem item = new ListViewItem(entry.Section.ToString());
@@ -288,6 +443,7 @@ namespace EveOPreview.View
 		private static void PopulateChangedView(ListView lv, IReadOnlyList<ProfileImportEntry> entries)
 		{
 			lv.BeginUpdate();
+			lv.Items.Clear();
 			foreach (ProfileImportEntry entry in entries)
 			{
 				ListViewItem item = new ListViewItem(entry.Section.ToString());
@@ -303,6 +459,7 @@ namespace EveOPreview.View
 		private static void PopulateDroppedView(ListView lv, IReadOnlyList<ProfileImportEntry> entries)
 		{
 			lv.BeginUpdate();
+			lv.Items.Clear();
 			foreach (ProfileImportEntry entry in entries)
 			{
 				ListViewItem item = new ListViewItem(entry.Section.ToString());

@@ -81,6 +81,12 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportReport(sourcePath, false, refusalReason, null, null, null, null, null);
 			}
 
+			// EVE-X / MultiPreview has a dedicated multi-profile reader
+			if (dialect == ProfileImportDialect.EveX)
+			{
+				return ReadEveX(root, sourcePath);
+			}
+
 			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
 			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();

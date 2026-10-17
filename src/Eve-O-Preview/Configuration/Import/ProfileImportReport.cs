@@ -9,6 +9,7 @@ namespace EveOPreview.Configuration.Import
 	public sealed class ProfileImportReport
 	{
 		private readonly Func<ISet<ProfileImportSection>, ThumbnailConfiguration> _configFactory;
+		private readonly Dictionary<string, ProfileImportReport> _profileReports;
 
 		internal ProfileImportReport(
 			string sourcePath,
@@ -31,6 +32,22 @@ namespace EveOPreview.Configuration.Import
 			IReadOnlyList<ProfileImportEntry> changed,
 			IReadOnlyList<ProfileImportEntry> dropped,
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> configFactory)
+			: this(sourcePath, isValidProfile, refusalReason, dialect, kept, changed, dropped, configFactory, null, null, null)
+		{
+		}
+
+		internal ProfileImportReport(
+			string sourcePath,
+			bool isValidProfile,
+			string refusalReason,
+			string dialect,
+			IReadOnlyList<ProfileImportEntry> kept,
+			IReadOnlyList<ProfileImportEntry> changed,
+			IReadOnlyList<ProfileImportEntry> dropped,
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> configFactory,
+			IReadOnlyList<string> availableProfiles,
+			string defaultProfileName,
+			Dictionary<string, ProfileImportReport> profileReports)
 		{
 			this.SourcePath = sourcePath ?? "";
 			this.IsValidProfile = isValidProfile;
@@ -40,6 +57,9 @@ namespace EveOPreview.Configuration.Import
 			this.Changed = changed ?? new List<ProfileImportEntry>();
 			this.Dropped = dropped ?? new List<ProfileImportEntry>();
 			this._configFactory = configFactory;
+			this.AvailableProfiles = availableProfiles ?? (defaultProfileName != null ? new[] { defaultProfileName } : Array.Empty<string>());
+			this.DefaultProfileName = defaultProfileName ?? "";
+			this._profileReports = profileReports;
 		}
 
 		public string SourcePath { get; }
@@ -49,6 +69,19 @@ namespace EveOPreview.Configuration.Import
 		public IReadOnlyList<ProfileImportEntry> Kept { get; }
 		public IReadOnlyList<ProfileImportEntry> Changed { get; }
 		public IReadOnlyList<ProfileImportEntry> Dropped { get; }
+		public IReadOnlyList<string> AvailableProfiles { get; }
+		public string DefaultProfileName { get; }
+
+		public ProfileImportReport GetReportForProfile(string profileName)
+		{
+			if (this._profileReports != null && !string.IsNullOrEmpty(profileName) &&
+				this._profileReports.TryGetValue(profileName, out ProfileImportReport report))
+			{
+				return report;
+			}
+
+			return this;
+		}
 
 		public int KeptCount => this.Kept.Count;
 		public int ChangedCount => this.Changed.Count;
