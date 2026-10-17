@@ -274,10 +274,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 
 		public bool BringIn(AppSettings settings)
 		{
-			if (settings == null)
-			{
-				throw new ArgumentNullException(nameof(settings));
-			}
+			ArgumentNullException.ThrowIfNull(settings);
 
 			if (!this.CanBringIn)
 			{

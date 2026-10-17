@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -91,10 +92,12 @@ namespace EveOPreview.Configuration
 			return entries;
 		}
 
+		private static readonly SearchValues<char> InvalidTitleChars = SearchValues.Create(new[] { '\t', '\r', '\n' });
+
 		// A title a character can have: not the login screen's ("EVE"), not empty, one line
 		public static bool IsCharacterTitle(string title)
 		{
-			return !string.IsNullOrEmpty(title) && (title != "EVE") && (title.IndexOfAny(new[] { '\t', '\r', '\n' }) < 0);
+			return !string.IsNullOrEmpty(title) && (title != "EVE") && (title.AsSpan().IndexOfAny(InvalidTitleChars) < 0);
 		}
 
 		// Reads the record. A missing file, or one that can't be read, gives an empty one

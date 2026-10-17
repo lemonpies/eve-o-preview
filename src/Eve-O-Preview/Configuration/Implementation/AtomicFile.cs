@@ -10,10 +10,7 @@ namespace EveOPreview.Configuration.Implementation
 		// so a write cut short (full disk, crash, power cut) leaves the existing file whole instead of partial or empty.
 		public static void WriteAllText(string path, string text, Encoding encoding = null)
 		{
-			if (path == null)
-			{
-				throw new ArgumentNullException(nameof(path));
-			}
+			ArgumentNullException.ThrowIfNull(path);
 
 			Encoding enc = encoding ?? new UTF8Encoding(false);
 			byte[] bytes = enc.GetBytes(text ?? string.Empty);
@@ -22,15 +19,8 @@ namespace EveOPreview.Configuration.Implementation
 
 		public static void WriteAllBytes(string path, byte[] bytes)
 		{
-			if (path == null)
-			{
-				throw new ArgumentNullException(nameof(path));
-			}
-
-			if (bytes == null)
-			{
-				throw new ArgumentNullException(nameof(bytes));
-			}
+			ArgumentNullException.ThrowIfNull(path);
+			ArgumentNullException.ThrowIfNull(bytes);
 
 			string temporary = path + ".tmp";
 
