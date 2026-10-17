@@ -231,6 +231,7 @@ namespace EveOPreview.View
 			// GeneralTabPage
 			// 
 			GeneralTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			GeneralTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			GeneralTabPage.AutoScroll = true;
 			GeneralTabPage.BackColor = SystemColors.Control;
 			GeneralTabPage.Controls.Add(GeneralSettingsPanel);
@@ -541,6 +542,7 @@ namespace EveOPreview.View
 			// ThumbnailTabPage
 			// 
 			ThumbnailTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			ThumbnailTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			ThumbnailTabPage.AutoScroll = true;
 			ThumbnailTabPage.BackColor = SystemColors.Control;
 			ThumbnailTabPage.Controls.Add(ThumbnailSettingsPanel);
@@ -764,6 +766,7 @@ namespace EveOPreview.View
 			// ZoomTabPage
 			// 
 			ZoomTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			ZoomTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			ZoomTabPage.AutoScroll = true;
 			ZoomTabPage.BackColor = SystemColors.Control;
 			ZoomTabPage.Controls.Add(ZoomSettingsPanel);
@@ -969,6 +972,7 @@ namespace EveOPreview.View
 			// OverlayTabPage
 			// 
 			OverlayTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			OverlayTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			OverlayTabPage.AutoScroll = true;
 			OverlayTabPage.BackColor = SystemColors.Control;
 			OverlayTabPage.Controls.Add(OverlaySettingsPanel);
@@ -1470,6 +1474,7 @@ namespace EveOPreview.View
 			// ClientsTabPage
 			// 
 			ClientsTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			ClientsTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			ClientsTabPage.AutoScroll = true;
 			ClientsTabPage.BackColor = SystemColors.Control;
 			ClientsTabPage.Controls.Add(ClientsPanel);
@@ -1522,6 +1527,7 @@ namespace EveOPreview.View
 			// LanguageTabPage
 			// 
 			LanguageTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			LanguageTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			LanguageTabPage.AutoScroll = true;
 			LanguageTabPage.BackColor = SystemColors.Control;
 			LanguageTabPage.Controls.Add(LanguageLabel);
@@ -1559,6 +1565,7 @@ namespace EveOPreview.View
 			// AboutTabPage
 			// 
 			AboutTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			AboutTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			AboutTabPage.AutoScroll = true;
 			AboutTabPage.BackColor = SystemColors.Control;
 			AboutTabPage.Controls.Add(AboutPanel);
@@ -1683,8 +1690,8 @@ namespace EveOPreview.View
 			// 
 			// MainForm
 			// 
-			AutoScaleDimensions = new SizeF(7F, 15F);
 			AutoScaleMode = AutoScaleMode.Dpi;
+			AutoScaleDimensions = new SizeF(96F, 96F);
 			BackColor = SystemColors.Control;
 			ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
 			MinimumSize = new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight);

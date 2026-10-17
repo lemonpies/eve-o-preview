@@ -1,4 +1,4 @@
-using EveOPreview.Configuration;
+﻿using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;

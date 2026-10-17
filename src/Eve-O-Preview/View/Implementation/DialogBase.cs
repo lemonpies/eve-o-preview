@@ -15,6 +15,7 @@ namespace EveOPreview.View
 			this.MaximizeBox = false;
 			this.ShowInTaskbar = false;
 			this.AutoScaleMode = AutoScaleMode.Dpi;
+			this.AutoScaleDimensions = new SizeF(96F, 96F);
 		}
 
 		protected override void OnShown(EventArgs e)
@@ -28,19 +29,24 @@ namespace EveOPreview.View
 		// Standard OK and Cancel button row at the dialog's bottom right
 		public Button AddDialogButtons(int top)
 		{
+			int btnW = this.LogicalToDeviceUnits(75);
+			int btnH = this.LogicalToDeviceUnits(26);
+			int cancelX = this.ClientSize.Width - this.LogicalToDeviceUnits(87);
+			int okX = this.ClientSize.Width - this.LogicalToDeviceUnits(166);
+
 			Button okButton = new Button
 			{
-				Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"),
+				Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"),
 				DialogResult = DialogResult.OK
 			};
-			okButton.SetBounds(this.ClientSize.Width - 166, top, 75, 26);
+			okButton.SetBounds(okX, top, btnW, btnH);
 
 			Button cancelButton = new Button
 			{
-				Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"),
+				Text = LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel"),
 				DialogResult = DialogResult.Cancel
 			};
-			cancelButton.SetBounds(this.ClientSize.Width - 87, top, 75, 26);
+			cancelButton.SetBounds(cancelX, top, btnW, btnH);
 
 			this.Controls.Add(okButton);
 			this.Controls.Add(cancelButton);

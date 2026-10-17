@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Threading.Tasks;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Presenters
 {
@@ -120,6 +121,13 @@ namespace EveOPreview.Presenters
 			}
 
 			await this.UpdatePreviewSettings();
+
+			if (!this._configurationStorage.HasUnappliedEdit())
+			{
+				string timeStr = DateTime.Now.ToString("HH:mm:ss");
+				string text = string.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), timeStr);
+				this.View.SetSaveStatus(text);
+			}
 
 			// The edit may have given the active profile a profile hotkey's key, or freed one. ThumbnailManager registers
 			// the profile's own hotkeys on the reload too, after this (it subscribed later), which changes nothing then

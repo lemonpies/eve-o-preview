@@ -15,6 +15,8 @@ namespace EveOPreview.View
 		private AppTheme _currentTheme = AppTheme.Dark;
 
 		public Action<AppTheme> ThemeChanged { get; set; }
+		public ComboBox ThemeComboBox => this._themeComboBox;
+		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
 
 		public AppTheme Theme
 		{
@@ -41,40 +43,37 @@ namespace EveOPreview.View
 			Panel panel = this.Controls.Find("GeneralSettingsPanel", true).FirstOrDefault() as Panel;
 			if (panel != null)
 			{
-				int y = 8;
+				int y = this.LogicalToDeviceUnits(8);
 				foreach (Control existing in panel.Controls)
 				{
 					y = Math.Max(y, existing.Bottom);
 				}
-				y += 10;
+				y += this.LogicalToDeviceUnits(10);
 
 				Label themeLabel = new Label
 				{
 					Name = "ThemeLabel",
 					Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:"),
 					AutoSize = true,
-					Location = new Point(9, y + 3)
+					Location = new Point(this.LogicalToDeviceUnits(9), y + this.LogicalToDeviceUnits(3))
 				};
 
 				this._themeComboBox = new ComboBox
 				{
 					Name = "ThemeComboBox",
 					DropDownStyle = ComboBoxStyle.DropDownList,
-					Location = new Point(70, y),
-					Width = 140
+					Location = new Point(this.LogicalToDeviceUnits(70), y),
+					Width = this.LogicalToDeviceUnits(140)
 				};
 
-				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
-				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
-				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
-				this._themeComboBox.SelectedIndex = (int)this._currentTheme;
+				this.RefreshThemeComboBoxItems();
 
 				this._themeComboBox.SelectedIndexChanged += (sender, e) =>
 				{
 					if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
 					{
 						AppTheme selected = (AppTheme)this._themeComboBox.SelectedIndex;
-						this._currentTheme = selected;
+						this.Theme = selected;
 						this.ThemeChanged?.Invoke(selected);
 					}
 				};
@@ -103,6 +102,32 @@ namespace EveOPreview.View
 			if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
 			{
 				this.ApplyDarkFallbackTheme();
+			}
+		}
+
+		public void RefreshThemeComboBoxItems()
+		{
+			if (this._themeComboBox == null) return;
+			int selected = this._themeComboBox.SelectedIndex;
+			this._themeComboBox.BeginUpdate();
+			this._themeComboBox.Items.Clear();
+			this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
+			this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
+			this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
+			if (selected >= 0 && selected < this._themeComboBox.Items.Count)
+			{
+				this._themeComboBox.SelectedIndex = selected;
+			}
+			else
+			{
+				this._themeComboBox.SelectedIndex = (int)this._currentTheme;
+			}
+			this._themeComboBox.EndUpdate();
+
+			Control themeLabel = this.Controls.Find("ThemeLabel", true).FirstOrDefault();
+			if (themeLabel != null)
+			{
+				themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
 			}
 		}
 
@@ -186,6 +211,70 @@ namespace EveOPreview.View
 			root.BackColor = back;
 			root.ForeColor = fore;
 			ApplyControlDarkFallback(root, back, fore, inputBack, inputFore);
+
+			if (target == null && this._pages != null)
+			{
+				foreach (UserControl page in this._pages)
+				{
+					page.BackColor = back;
+					page.ForeColor = fore;
+					ApplyControlDarkFallback(page, back, fore, inputBack, inputFore);
+				}
+			}
+		}
+
+		// Light colour pass to reset fallback theme
+		public void ApplyLightFallbackTheme(Control target = null)
+		{
+			Control root = target ?? this;
+			root.BackColor = Color.Empty;
+			root.ForeColor = Color.Empty;
+			ResetControlFallbackTheme(root);
+
+			if (target == null && this._pages != null)
+			{
+				foreach (UserControl page in this._pages)
+				{
+					page.BackColor = Color.Empty;
+					page.ForeColor = Color.Empty;
+					ResetControlFallbackTheme(page);
+				}
+			}
+		}
+
+		private static void ResetControlFallbackTheme(Control parent)
+		{
+			foreach (Control control in parent.Controls)
+			{
+				control.BackColor = Color.Empty;
+				control.ForeColor = Color.Empty;
+
+				switch (control)
+				{
+					case Button button:
+						button.FlatStyle = FlatStyle.Standard;
+						break;
+					case LinkLabel link:
+						link.LinkColor = Color.Empty;
+						break;
+					case DataGridView grid:
+						grid.EnableHeadersVisualStyles = true;
+						grid.BackgroundColor = Color.Empty;
+						grid.GridColor = Color.Empty;
+						grid.DefaultCellStyle.BackColor = Color.Empty;
+						grid.DefaultCellStyle.ForeColor = Color.Empty;
+						grid.DefaultCellStyle.SelectionBackColor = Color.Empty;
+						grid.DefaultCellStyle.SelectionForeColor = Color.Empty;
+						grid.ColumnHeadersDefaultCellStyle.BackColor = Color.Empty;
+						grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.Empty;
+						break;
+				}
+
+				if (control.HasChildren)
+				{
+					ResetControlFallbackTheme(control);
+				}
+			}
 		}
 
 		private static void ApplyControlDarkFallback(Control parent, Color back, Color fore, Color inputBack, Color inputFore)

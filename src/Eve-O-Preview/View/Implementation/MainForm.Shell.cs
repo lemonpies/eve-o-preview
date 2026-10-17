@@ -18,6 +18,7 @@ namespace EveOPreview.View
 
 		private readonly List<UserControl> _pages = new List<UserControl>();
 		private readonly List<string> _pageLocaleKeys = new List<string>();
+		private readonly List<string> _pageDefaultTitles = new List<string>();
 		private bool _suppressNavEvents;
 		private bool _suppressProfileComboEvents;
 
@@ -47,10 +48,12 @@ namespace EveOPreview.View
 
 		public int PageCount => this._pages.Count;
 		public UserControl CurrentPage => (this.SelectedPageIndex >= 0 && this.SelectedPageIndex < this._pages.Count) ? this._pages[this.SelectedPageIndex] : null;
-		public UserControl GetPage(int index) => (index >= 0 && index < this._pages.Count) ? this._pages[index] : null;
 		public Panel PageHost => this._pageHost;
+		public Panel TopBarPanel => this._topBarPanel;
 		public ListBox NavList => this._navList;
 		public ComboBox ActiveProfileComboBox => this._activeProfileComboBox;
+		public IReadOnlyList<UserControl> Pages => this._pages;
+		public Label ActiveProfileTopLabel => this._activeProfileTopLabel;
 		public Label SaveStatusLabel => this._saveStatusLabel;
 		public void SendCtrlTab(bool forward) => this.SelectNextPage(forward);
 
@@ -69,9 +72,10 @@ namespace EveOPreview.View
 		{
 			this.FormBorderStyle = FormBorderStyle.Sizable;
 			this.MaximizeBox = true;
-			this.MinimumSize = new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight);
+			this.MinimumSize = new Size(this.LogicalToDeviceUnits(Ui.MinimumWindowWidth), this.LogicalToDeviceUnits(Ui.MinimumWindowHeight));
 			this.AutoScaleMode = AutoScaleMode.Dpi;
-			this.ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
+			this.AutoScaleDimensions = new SizeF(96F, 96F);
+			this.ClientSize = new Size(this.LogicalToDeviceUnits(Ui.DefaultWindowWidth), this.LogicalToDeviceUnits(Ui.DefaultWindowHeight));
 
 			// Top bar: Room for search box on left, Active profile on right
 			this._topBarPanel = new Panel
@@ -79,28 +83,22 @@ namespace EveOPreview.View
 				Name = "TopBarPanel",
 				Dock = DockStyle.Top,
 				Height = this.LogicalToDeviceUnits(Ui.TopBarHeight),
-				Padding = new Padding(Ui.Gap, 4, Ui.Gap, 4)
+				Padding = new Padding(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4))
 			};
 
 			this._activeProfileTopLabel = new Label
 			{
 				Name = "ActiveProfileTopLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ActiveProfileLabel", "Active profile:"),
-				AutoSize = true,
-				Anchor = AnchorStyles.Top | AnchorStyles.Right
+				Text = LocalizationExtensions.GetString("MainForm.ActiveProfileLabel", "Active profile:"),
+				AutoSize = true
 			};
 
 			this._activeProfileComboBox = new ComboBox
 			{
 				Name = "ActiveProfileComboBox",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(160),
-				Anchor = AnchorStyles.Top | AnchorStyles.Right
+				Width = this.LogicalToDeviceUnits(160)
 			};
-
-			int comboRight = this.ClientSize.Width - this.LogicalToDeviceUnits(Ui.Gap);
-			this._activeProfileComboBox.Location = new Point(comboRight - this._activeProfileComboBox.Width, this.LogicalToDeviceUnits(6));
-			this._activeProfileTopLabel.Location = new Point(this._activeProfileComboBox.Left - this._activeProfileTopLabel.PreferredWidth - this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(9));
 
 			this._activeProfileComboBox.SelectedIndexChanged += (s, e) =>
 			{
@@ -112,6 +110,7 @@ namespace EveOPreview.View
 
 			this._topBarPanel.Controls.Add(this._activeProfileTopLabel);
 			this._topBarPanel.Controls.Add(this._activeProfileComboBox);
+			this._topBarPanel.Resize += (s, e) => this.UpdateTopBarLayout();
 
 			// Footer: "Saved hh:mm:ss" / "Saving paused"
 			this._footerPanel = new Panel
@@ -119,13 +118,13 @@ namespace EveOPreview.View
 				Name = "FooterPanel",
 				Dock = DockStyle.Bottom,
 				Height = this.LogicalToDeviceUnits(Ui.FooterHeight),
-				Padding = new Padding(this.LogicalToDeviceUnits(Ui.Gap), 2, this.LogicalToDeviceUnits(Ui.Gap), 2)
+				Padding = new Padding(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(2), this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(2))
 			};
 
 			this._saveStatusLabel = new Label
 			{
 				Name = "SaveStatusLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.SavedAt", "Saved"),
+				Text = string.Empty,
 				AutoSize = true,
 				Location = new Point(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4))
 			};
@@ -152,12 +151,34 @@ namespace EveOPreview.View
 				Dock = DockStyle.Fill,
 				AutoScroll = true
 			};
+			this._pageHost.Resize += (s, e) => this.UpdatePageHostLayout();
 
 			// Add controls in reverse dock order so Fill claims remaining client area
 			this.Controls.Add(this._pageHost);
 			this.Controls.Add(this._navList);
 			this.Controls.Add(this._footerPanel);
 			this.Controls.Add(this._topBarPanel);
+
+			this.UpdateTopBarLayout();
+		}
+
+		public void UpdateTopBarLayout()
+		{
+			if (this._activeProfileComboBox == null || this._activeProfileTopLabel == null || this._topBarPanel == null)
+			{
+				return;
+			}
+
+			int gap = this.LogicalToDeviceUnits(Ui.Gap);
+			int comboW = this._activeProfileComboBox.Width;
+			int comboX = this._topBarPanel.ClientSize.Width - gap - comboW;
+			int comboY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileComboBox.Height) / 2);
+			this._activeProfileComboBox.Location = new Point(Math.Max(0, comboX), comboY);
+
+			int labelW = this._activeProfileTopLabel.PreferredWidth;
+			int labelX = comboX - this.LogicalToDeviceUnits(6) - labelW;
+			int labelY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileTopLabel.PreferredHeight) / 2);
+			this._activeProfileTopLabel.Location = new Point(Math.Max(0, labelX), labelY);
 		}
 
 		private void NavList_DrawItem(object sender, DrawItemEventArgs e)
@@ -212,9 +233,22 @@ namespace EveOPreview.View
 
 			this._pageHost.SuspendLayout();
 			this._pageHost.Controls.Clear();
-			page.Dock = DockStyle.Fill;
+			page.Dock = DockStyle.None;
 			this._pageHost.Controls.Add(page);
+			this.UpdatePageHostLayout();
 			this._pageHost.ResumeLayout(true);
+
+			if (MainForm.NeedsDarkThemeFallback())
+			{
+				if (this.IsEffectiveDarkTheme())
+				{
+					this.ApplyDarkFallbackTheme(page);
+				}
+				else
+				{
+					this.ApplyLightFallbackTheme(page);
+				}
+			}
 
 			if (page.Name == "HotkeysTabPage" && this._hotkeyRowsPanel != null)
 			{
@@ -222,10 +256,34 @@ namespace EveOPreview.View
 			}
 		}
 
+		public void UpdatePageHostLayout()
+		{
+			if (this._pageHost == null || this._pageHost.Controls.Count == 0)
+			{
+				return;
+			}
+
+			UserControl page = this._pageHost.Controls[0] as UserControl;
+			if (page == null)
+			{
+				return;
+			}
+
+			int minW = this.LogicalToDeviceUnits(page.MinimumSize.Width > 0 ? page.MinimumSize.Width : 560);
+			int minH = this.LogicalToDeviceUnits(page.MinimumSize.Height > 0 ? page.MinimumSize.Height : 380);
+
+			int targetW = Math.Max(minW, this._pageHost.ClientSize.Width);
+			int targetH = Math.Max(minH, this._pageHost.ClientSize.Height);
+
+			page.SetBounds(0, 0, targetW, targetH);
+			this._pageHost.AutoScrollMinSize = new Size(minW, minH);
+		}
+
 		private void RegisterAllPages()
 		{
 			this._pages.Clear();
 			this._pageLocaleKeys.Clear();
+			this._pageDefaultTitles.Clear();
 
 			// 10 pages in Step 1a
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "General");
@@ -267,9 +325,10 @@ namespace EveOPreview.View
 			}
 			this._pages.Add(page);
 			this._pageLocaleKeys.Add(keySuffix);
+			this._pageDefaultTitles.Add(defaultTitle ?? keySuffix);
 		}
 
-		private void RefreshNavListTitles()
+		public void RefreshNavListTitles()
 		{
 			this._suppressNavEvents = true;
 			int currentIndex = this._navList.SelectedIndex;
@@ -279,7 +338,8 @@ namespace EveOPreview.View
 			for (int i = 0; i < this._pages.Count; i++)
 			{
 				string key = $"MainForm.ContentTabControl.{this._pageLocaleKeys[i]}";
-				string title = LocalizationExtensions.GetString(key, this._pageLocaleKeys[i]);
+				string defaultTitle = (i < this._pageDefaultTitles.Count) ? this._pageDefaultTitles[i] : this._pageLocaleKeys[i];
+				string title = LocalizationExtensions.GetString(key, defaultTitle);
 				this._navList.Items.Add(title);
 			}
 
@@ -360,16 +420,43 @@ namespace EveOPreview.View
 			int page = this.SelectedPageIndex;
 			Point loc = this.CurrentWindowLocation;
 			Size sz = this.CurrentWindowSize;
+			bool minimized = this.IsCurrentlyMinimized;
 
 			this.SuspendLayout();
 			this.RecreateHandle();
-			this.RestoreWindowPlacement(loc, sz, false);
-			this.SelectedPageIndex = page;
-			if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
+			foreach (UserControl p in this._pages)
 			{
-				this.ApplyDarkFallbackTheme();
+				RecreateControlHandles(p);
+			}
+			this.RestoreWindowPlacement(loc, sz, minimized);
+			this.SelectedPageIndex = page;
+			if (MainForm.NeedsDarkThemeFallback())
+			{
+				if (this.IsEffectiveDarkTheme())
+				{
+					this.ApplyDarkFallbackTheme();
+				}
+				else
+				{
+					this.ApplyLightFallbackTheme();
+				}
 			}
 			this.ResumeLayout(true);
+		}
+
+		private static readonly System.Reflection.MethodInfo RecreateHandleMethod =
+			typeof(Control).GetMethod("RecreateHandle", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+		private static void RecreateControlHandles(Control control)
+		{
+			if (control.IsHandleCreated)
+			{
+				RecreateHandleMethod?.Invoke(control, null);
+			}
+			foreach (Control child in control.Controls)
+			{
+				RecreateControlHandles(child);
+			}
 		}
 	}
 }

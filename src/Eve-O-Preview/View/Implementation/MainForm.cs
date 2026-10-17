@@ -64,6 +64,13 @@ namespace EveOPreview.View
 			}
 		}
 
+		public void SetLanguage(string language)
+		{
+			this.Language = language;
+			LocalizationExtensions.SetLanguage(language);
+			this.InitializeLanguageControls();
+		}
+
 		public new void Show()
 		{
 			// Registers the current instance as the application's Main Form
@@ -160,20 +167,6 @@ namespace EveOPreview.View
 			(this.WindowState == FormWindowState.Normal) ? this.Location : this.RestoreBounds.Location;
 
 		public bool IsCurrentlyMinimized => this.WindowState == FormWindowState.Minimized;
-
-		public void RestoreWindowPlacement(Point location, bool minimized)
-		{
-			if (IsLocationVisible(location))
-			{
-				this.StartPosition = FormStartPosition.Manual;
-				this.Location = location;
-			}
-
-			if (minimized)
-			{
-				this.WindowState = FormWindowState.Minimized;
-			}
-		}
 
 		// True if a sliver of the title bar at this location lands on some monitor's work area.
 		private static bool IsLocationVisible(Point location)
@@ -317,6 +310,9 @@ namespace EveOPreview.View
 			}
 
 			LocalizationExtensions.ApplyLocalization(this);
+			this.LocalizePages();
+			this.RefreshNavListTitles();
+			this.RefreshThemeComboBoxItems();
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. As many clients as set under Clients to prepare ahead (1 by default); each is minimized again when the prediction moves on"));
@@ -349,7 +345,7 @@ namespace EveOPreview.View
 			}
 			this.RefreshActiveProfileLabel();
 			this.RefreshOtherProgramsTexts();
-			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))
+			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();
 			}
@@ -364,6 +360,34 @@ namespace EveOPreview.View
 				// Skip non-ToolStripMenuItem tray entries such as ToolStripSeparator
 				catch
 				{
+				}
+			}
+		}
+
+		private void LocalizePages()
+		{
+			for (int i = 0; i < this._pages.Count; i++)
+			{
+				string keySuffix = this._pageLocaleKeys[i];
+				UserControl page = this._pages[i];
+				LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{keySuffix}");
+			}
+		}
+
+		private IEnumerable<HotkeyInputControl> AllHotkeyBoxes()
+		{
+			foreach (HotkeyInputControl box in MainForm.HotkeyBoxes(this))
+			{
+				yield return box;
+			}
+			foreach (UserControl page in this._pages)
+			{
+				if (page.Parent != this._pageHost)
+				{
+					foreach (HotkeyInputControl box in MainForm.HotkeyBoxes(page))
+					{
+						yield return box;
+					}
 				}
 			}
 		}

@@ -13,9 +13,6 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private const string OtherProgramsTab = "OtherProgramsTabPage";
-		// The room the tab wants for its entries grid (the window grows to it on this tab, see ResizeToActiveTab)
-		private const int OTHER_PROGRAMS_TAB_WIDTH = 640;
-		private const int OTHER_PROGRAMS_TAB_HEIGHT = 470;
 
 		// The Preview choices, in the order the list shows them
 		private static readonly OtherProgramPreview[] PreviewChoices = { OtherProgramPreview.WithEntry, OtherProgramPreview.EveryWindow, OtherProgramPreview.MainWindowOnly };
@@ -317,9 +314,10 @@ namespace EveOPreview.View
 			{
 				Name = MainForm.OtherProgramsTab,
 				AutoScaleMode = AutoScaleMode.Dpi,
+				AutoScaleDimensions = new SizeF(96F, 96F),
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				Padding = new Padding(6)
+				Padding = new Padding(this.LogicalToDeviceUnits(6))
 			};
 
 			// Fill first, then the docked edges (the last added docks outermost)

@@ -36,7 +36,7 @@ namespace EveOPreview.View
 			ToolTip toolTip = new ToolTip();
 
 			using (toolTip)
-			using (Form dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392)))
+			using (DialogBase dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392)))
 			{
 				// One struck-out font for every forgotten row, freed once the dialog and its labels are
 				Font strikeoutFont = new Font(dialog.Font, FontStyle.Strikeout);
@@ -113,7 +113,7 @@ namespace EveOPreview.View
 				dialog.Controls.Add(accountHeader);
 				dialog.Controls.Add(goesAsHeader);
 				dialog.Controls.Add(list);
-				this.AddDialogButtons(dialog, 352);
+				dialog.AddDialogButtons(352);
 
 				if (dialog.ShowDialog(this) != DialogResult.OK)
 				{

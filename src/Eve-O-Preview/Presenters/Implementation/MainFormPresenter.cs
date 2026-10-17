@@ -1,4 +1,4 @@
-using EveOPreview.Configuration;
+﻿using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Properties;
@@ -169,10 +169,23 @@ namespace EveOPreview.Presenters
 			{
 				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
 			};
+			this._configurationStorage.ConfigurationReloaded += () =>
+			{
+				if (!this._configurationStorage.HasUnappliedEdit())
+				{
+					string timeStr = DateTime.Now.ToString("HH:mm:ss");
+					string text = string.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), timeStr);
+					this.View.SetSaveStatus(text);
+				}
+			};
 
 			if (this._configurationStorage.HasUnappliedEdit())
 			{
 				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
+			}
+			else
+			{
+				this.View.SetSaveStatus(string.Empty);
 			}
 
 			this.View.SetDocumentationUrl(MainFormPresenter.FORUM_URL);

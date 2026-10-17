@@ -127,9 +127,10 @@ namespace EveOPreview.View
 			{
 				Name = "ProfilesTabPage",
 				AutoScaleMode = AutoScaleMode.Dpi,
+				AutoScaleDimensions = new SizeF(96F, 96F),
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				Padding = new Padding(6)
+				Padding = new Padding(this.LogicalToDeviceUnits(6))
 			};
 
 			// Add Fill first so it claims the remaining space after the docked edges.
@@ -190,6 +191,12 @@ namespace EveOPreview.View
 			if (this._activeProfileLabel != null)
 			{
 				this._activeProfileLabel.Text = string.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), this._activeProfileName);
+			}
+
+			if (this._activeProfileTopLabel != null)
+			{
+				this._activeProfileTopLabel.Text = LocalizationExtensions.GetString("MainForm.ActiveProfileLabel", "Active profile:");
+				this.UpdateTopBarLayout();
 			}
 		}
 

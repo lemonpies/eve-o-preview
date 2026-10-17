@@ -29,7 +29,6 @@ namespace EveOPreview.View
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
 		private bool _suppressCycleEvents;
-		private int _hotkeyTopOffset;
 		// Builds the "Hotkeys" tab in code so the large generated designer file is left untouched.
 		// The tab control is located by its Name because the designer declares it as a local.
 		private void InitHotkeysTab()
@@ -38,9 +37,12 @@ namespace EveOPreview.View
 			{
 				Name = "HotkeysTabPage",
 				AutoScaleMode = AutoScaleMode.Dpi,
+				AutoScaleDimensions = new SizeF(96F, 96F),
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				Padding = new Padding(6)
+				AutoScrollMinSize = new Size(this.LogicalToDeviceUnits(400), this.LogicalToDeviceUnits(540)),
+				MinimumSize = new Size(400, 345),
+				Padding = new Padding(this.LogicalToDeviceUnits(6))
 			};
 
 			// Per-client switch hotkeys: scrollable area that fills the space below the cycle UI.
@@ -63,8 +65,6 @@ namespace EveOPreview.View
 			hotkeysPage.Controls.Add(cyclePanel);
 
 			this._hotkeysPage = hotkeysPage;
-
-			this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
 		}
 
 		private const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one";
