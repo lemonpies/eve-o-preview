@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace EveOPreview.Services.Implementation.CharacterImport
+{
+	/// <summary>
+	/// Public API for character import (used by steps 12b and 12c).
+	/// Discovers character IDs by walking EVE settings folders without reading file contents.
+	/// </summary>
+	public sealed class CharacterImporter
+	{
+		private readonly ICharacterImportDirectoryListing _listing;
+		private readonly string _rootOverride;
+
+		public CharacterImporter(ICharacterImportDirectoryListing listing = null, string rootOverride = null)
+		{
+			this._listing = listing ?? new CharacterImportDirectoryListing();
+			this._rootOverride = rootOverride;
+		}
+
+		public CharacterImportResult DiscoverCharacters()
+		{
+			string root = this._rootOverride ?? GetDefaultRootDirectory();
+
+			IEnumerable<ListedEntry> serverFolderEntries = this._listing.List(root);
+			if (serverFolderEntries == null)
+			{
+				return new CharacterImportResult(Array.Empty<DiscoveredCharacter>(), 0, 0);
+			}
+
+			var characterMap = new Dictionary<(string ServerFolder, long CharacterId), HashSet<string>>();
+			int totalMatchingFiles = 0;
+			var visitedSettingsFolders = new HashSet<string>(StringComparer.Ordinal);
+
+			foreach (ListedEntry serverEntry in serverFolderEntries)
+			{
+				if (!serverEntry.IsDirectory)
+				{
+					continue;
+				}
+
+				if ((serverEntry.Attributes & FileAttributes.ReparsePoint) != 0)
+				{
+					continue;
+				}
+
+				string serverFolder = serverEntry.Name;
+				string serverFolderPath = Path.Combine(root, serverFolder);
+
+				IEnumerable<ListedEntry> profileEntries = this._listing.List(serverFolderPath);
+				if (profileEntries == null)
+				{
+					continue;
+				}
+
+				foreach (ListedEntry profileEntry in profileEntries)
+				{
+					if (!profileEntry.IsDirectory)
+					{
+						continue;
+					}
+
+					if ((profileEntry.Attributes & FileAttributes.ReparsePoint) != 0)
+					{
+						continue;
+					}
+
+					if (!profileEntry.Name.StartsWith("settings_", StringComparison.Ordinal))
+					{
+						continue;
+					}
+
+					string settingsFolder = profileEntry.Name;
+					string profileName = settingsFolder.Substring("settings_".Length);
+					string settingsFolderPath = Path.Combine(serverFolderPath, settingsFolder);
+					visitedSettingsFolders.Add(settingsFolderPath);
+
+					IEnumerable<ListedEntry> entriesInFolder = this._listing.List(settingsFolderPath);
+					if (entriesInFolder == null)
+					{
+						continue;
+					}
+
+					foreach (ListedEntry entryItem in entriesInFolder)
+					{
+						if (entryItem.IsDirectory || (entryItem.Attributes & FileAttributes.ReparsePoint) != 0)
+						{
+							continue;
+						}
+
+						if (CharacterIdParser.TryParse(entryItem.Name, out long characterId))
+						{
+							totalMatchingFiles++;
+							var key = (serverFolder, characterId);
+							if (!characterMap.TryGetValue(key, out HashSet<string> profiles))
+							{
+								profiles = new HashSet<string>(StringComparer.Ordinal);
+								characterMap[key] = profiles;
+							}
+
+							if (!string.IsNullOrEmpty(profileName))
+							{
+								profiles.Add(profileName);
+							}
+							else
+							{
+								profiles.Add(settingsFolder);
+							}
+						}
+					}
+				}
+			}
+
+			var rows = new List<DiscoveredCharacter>(characterMap.Count);
+			foreach (var pair in characterMap)
+			{
+				string serverFolder = pair.Key.ServerFolder;
+				long characterId = pair.Key.CharacterId;
+				string tenant = DiscoveredCharacter.DetermineTenant(serverFolder);
+
+				List<string> sortedProfiles = pair.Value.OrderBy(p => p, StringComparer.Ordinal).ToList();
+				rows.Add(new DiscoveredCharacter(serverFolder, tenant, characterId, sortedProfiles));
+			}
+
+			rows.Sort((a, b) =>
+			{
+				int cmp = string.Compare(a.ServerFolder, b.ServerFolder, StringComparison.Ordinal);
+				if (cmp != 0)
+				{
+					return cmp;
+				}
+
+				return a.CharacterId.CompareTo(b.CharacterId);
+			});
+
+			return new CharacterImportResult(rows, totalMatchingFiles, visitedSettingsFolders.Count);
+		}
+
+		private static string GetDefaultRootDirectory()
+		{
+			return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CCP", "EVE");
+		}
+	}
+}
