@@ -47,7 +47,7 @@ For a full history of changes by version, see [CHANGELOG.md](CHANGELOG.md).
 
 ## System Requirements
 
-* Windows 7, Windows 8/8.1, Windows 10, Windows 11, Linux Wine / Lutris
+* Windows 10, Windows 11, Linux Wine / Lutris
 * Windows: the .NET 10 Desktop Runtime, x64 ([download link](https://dotnet.microsoft.com/download/dotnet/10.0), select the "Desktop Runtime" installer) or `winget install Microsoft.DotNet.DesktopRuntime.10`; the Linux (Wine / Lutris) build is self-contained
 * EVE clients Display Mode should be set to **Fixed Window** or **Window Mode**. **Fullscreen** mode is not supported.
 
