@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
 using System;
 using System.Drawing;

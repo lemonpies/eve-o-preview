@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
