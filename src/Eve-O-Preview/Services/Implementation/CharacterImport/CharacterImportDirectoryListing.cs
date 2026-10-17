@@ -7,25 +7,30 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 {
 	public sealed class CharacterImportDirectoryListing : ICharacterImportDirectoryListing
 	{
-		public static readonly EnumerationOptions DefaultOptions = new EnumerationOptions
-		{
-			RecurseSubdirectories = false,
-			IgnoreInaccessible = true,
-			AttributesToSkip = FileAttributes.ReparsePoint
-		};
-
 		public CharacterImportDirectoryListing()
-			: this(DefaultOptions)
 		{
-		}
-
-		public CharacterImportDirectoryListing(EnumerationOptions options)
-		{
-			this.Options = options ?? DefaultOptions;
+			this.Options = CharacterImportDirectoryListing.CreateEnumerationOptions();
 		}
 
 		public EnumerationOptions Options { get; }
 
+		private static EnumerationOptions CreateEnumerationOptions()
+		{
+			return new EnumerationOptions
+			{
+				RecurseSubdirectories = false,
+				IgnoreInaccessible = true,
+				AttributesToSkip = FileAttributes.ReparsePoint
+			};
+		}
+
+		/// <summary>
+		/// Enumerates a directory. By EVE directory layout, a settings profile directory
+		/// (leaf name starting with "settings_") is enumerated for matching core_char_*.dat files;
+		/// other directories (the root or server folders) are enumerated for immediate subdirectories.
+		/// Note: if a server folder was named starting with "settings_", it would be listed for files
+		/// instead of subdirectories, but server folders follow CCP naming (e.g. c_ccp_eve_tq_tranquility).
+		/// </summary>
 		public IEnumerable<ListedEntry> List(string directory)
 		{
 			if (string.IsNullOrEmpty(directory))
@@ -46,11 +51,6 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			catch (PathTooLongException)
 			{
 				// Protects against path length exceeding system limits
-				return Enumerable.Empty<ListedEntry>();
-			}
-
-			if (!dirInfo.Exists)
-			{
 				return Enumerable.Empty<ListedEntry>();
 			}
 
