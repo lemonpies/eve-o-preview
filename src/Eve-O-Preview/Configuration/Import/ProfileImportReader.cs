@@ -17,7 +17,7 @@ namespace EveOPreview.Configuration.Import
 	{
 		// EVE's process name, as the system process list gives it (the default ExecutablesToPreview names it too). A build
 		// for the test suite replaces both with the test client's, so it treats the test clients as EVE clients here too
-		internal const string EVE_PROCESS_NAME = "exefile";
+		internal const string EVE_PROCESS_NAME = Services.Implementation.EveProcess.Name;
 
 		private static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
 		{
@@ -43,7 +43,7 @@ namespace EveOPreview.Configuration.Import
 					return ReadEveApmDirectory(sourcePath);
 				}
 			}
-			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException)
+			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException) // Invalid path characters, unreadable directory or access denied
 			{
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
@@ -59,7 +59,7 @@ namespace EveOPreview.Configuration.Import
 
 				content = File.ReadAllText(sourcePath, Encoding.UTF8);
 			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException) // Source file missing, locked, invalid or inaccessible
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException) // Missing, locked, invalid or inaccessible source file during size check or read
 			{
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
@@ -69,7 +69,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				ext = Path.GetExtension(sourcePath);
 			}
-			catch (Exception ex) when (ex is ArgumentException)
+			catch (Exception ex) when (ex is ArgumentException) // Invalid characters in path string during extension check
 			{
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
@@ -494,7 +494,7 @@ namespace EveOPreview.Configuration.Import
 				value = token.ToObject<T>();
 				return true;
 			}
-			catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidCastException || ex is OverflowException || ex is ArgumentException)
+			catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidCastException || ex is OverflowException || ex is ArgumentException) // Protects against type conversion, format, overflow or deserialization errors on malformed property values
 			{
 				value = default(T);
 				return false;

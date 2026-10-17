@@ -16,7 +16,7 @@ namespace EveOPreview.Services.Implementation
 
 		// EVE's process name, as the system process list gives it (the default ExecutablesToPreview names it too). A build
 		// for the test suite replaces both with the test client's, so it treats the test clients as EVE clients here too
-		internal const string EVE_PROCESS_NAME = EveOPreview.Configuration.Import.ProfileImportReader.EVE_PROCESS_NAME;
+		internal const string EVE_PROCESS_NAME = EveProcess.Name;
 
 		#region Private fields
 		private readonly IDictionary<IntPtr, string> _processCache;
