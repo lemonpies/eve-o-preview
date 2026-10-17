@@ -108,8 +108,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.ExecutablesToPreview = new List<string> { "exefile" };
 
 			this.MinimizeToTray = false;
-			this.ThumbnailRefreshPeriod = 500;
-			this.ThumbnailResizeTimeoutPeriod = 500;
+			this.ThumbnailRefreshPeriod = ThumbnailLimits.RefreshPeriodDefault;
+			this.ThumbnailResizeTimeoutPeriod = ThumbnailLimits.ResizeTimeoutPeriodDefault;
 
 #if LINUX
 			this.EnableWineCompatibilityMode = true;
@@ -151,7 +151,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.EnableThumbnailSnap = true;
 
 			this.ThumbnailZoomEnabled = false;
-			this.ThumbnailZoomFactor = ThumbnailLimits.ZoomFactorMin;
+			this.ThumbnailZoomFactor = ThumbnailLimits.ZoomFactorDefault;
 			this.ThumbnailZoomAnchor = ThumbnailLimits.ThumbnailZoomAnchorDefault;
 			this.OverlayLabelAnchor = ThumbnailLimits.OverlayLabelAnchorDefault;
 			this.SystemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;

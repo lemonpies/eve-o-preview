@@ -19,46 +19,25 @@ namespace EveOPreview.Configuration.Implementation
 #endif
 		public const int RefreshPeriodDefault = 500;
 
-		public const int ThumbnailRefreshPeriodMin = RefreshPeriodMin;
-		public const int ThumbnailRefreshPeriodMax = RefreshPeriodMax;
-		public const int ThumbnailRefreshPeriodDefault = RefreshPeriodDefault;
-
 		public const int ResizeTimeoutPeriodMin = 200;
 		public const int ResizeTimeoutPeriodMax = 5000;
 		public const int ResizeTimeoutPeriodDefault = 500;
-
-		public const int ThumbnailResizeTimeoutPeriodMin = ResizeTimeoutPeriodMin;
-		public const int ThumbnailResizeTimeoutPeriodMax = ResizeTimeoutPeriodMax;
-		public const int ThumbnailResizeTimeoutPeriodDefault = ResizeTimeoutPeriodDefault;
 		#endregion
 
 		#region Size and Dimensions
 		public const int MinThumbnailDimension = 1;
 		public const int MaxThumbnailDimension = 999999;
-
-		public const int ThumbnailDimensionMin = MinThumbnailDimension;
-		public const int ThumbnailDimensionMax = MaxThumbnailDimension;
-
-		public const int ThumbnailMinimumSizeMin = MinThumbnailDimension;
-		public const int ThumbnailMinimumSizeMax = MaxThumbnailDimension;
-		public const int ThumbnailMaximumSizeMin = MinThumbnailDimension;
-		public const int ThumbnailMaximumSizeMax = MaxThumbnailDimension;
 		#endregion
 
 		#region Opacity
 		public const int OpacityMin = 20;
 		public const int OpacityMax = 100;
-
-		public const int ThumbnailOpacityMin = OpacityMin;
-		public const int ThumbnailOpacityMax = OpacityMax;
 		#endregion
 
 		#region Zoom
 		public const int ZoomFactorMin = 2;
 		public const int ZoomFactorMax = 10;
-
-		public const int ThumbnailZoomFactorMin = ZoomFactorMin;
-		public const int ThumbnailZoomFactorMax = ZoomFactorMax;
+		public const int ZoomFactorDefault = 2;
 		#endregion
 
 		#region Outlines and Highlights
@@ -76,20 +55,8 @@ namespace EveOPreview.Configuration.Implementation
 		public const int SnapToGridSizeMin = 1;
 		public const int SnapToGridSizeMax = 999999;
 
-		public const int SnapToGridSizeXMin = SnapToGridSizeMin;
-		public const int SnapToGridSizeXMax = SnapToGridSizeMax;
-		public const int SnapToGridSizeYMin = SnapToGridSizeMin;
-		public const int SnapToGridSizeYMax = SnapToGridSizeMax;
-
 		public const int SnapToGridSizeXDefault = 100;
 		public const int SnapToGridSizeYDefault = 50;
-
-		public const int DefaultSnapToGridSizeX = SnapToGridSizeXDefault;
-		public const int DefaultSnapToGridSizeY = SnapToGridSizeYDefault;
-		public const int MaximumSnapToGridSize = SnapToGridSizeMax;
-
-		public const int ThumbnailSnapToGridSizeXDefault = SnapToGridSizeXDefault;
-		public const int ThumbnailSnapToGridSizeYDefault = SnapToGridSizeYDefault;
 		#endregion
 
 		#region Enum Fallbacks
