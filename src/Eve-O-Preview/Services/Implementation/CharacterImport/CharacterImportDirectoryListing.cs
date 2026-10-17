@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace EveOPreview.Services.Implementation.CharacterImport
+{
+	public sealed class CharacterImportDirectoryListing : ICharacterImportDirectoryListing
+	{
+		public static readonly EnumerationOptions DefaultOptions = new EnumerationOptions
+		{
+			RecurseSubdirectories = false,
+			IgnoreInaccessible = true,
+			AttributesToSkip = FileAttributes.ReparsePoint
+		};
+
+		public CharacterImportDirectoryListing()
+			: this(DefaultOptions)
+		{
+		}
+
+		public CharacterImportDirectoryListing(EnumerationOptions options)
+		{
+			this.Options = options ?? DefaultOptions;
+		}
+
+		public EnumerationOptions Options { get; }
+
+		public IEnumerable<ListedEntry> List(string directory)
+		{
+			if (string.IsNullOrEmpty(directory))
+			{
+				return Enumerable.Empty<ListedEntry>();
+			}
+
+			DirectoryInfo dirInfo;
+			try
+			{
+				dirInfo = new DirectoryInfo(directory);
+			}
+			catch (ArgumentException)
+			{
+				// Protects against invalid path characters or malformed path arguments
+				return Enumerable.Empty<ListedEntry>();
+			}
+			catch (PathTooLongException)
+			{
+				// Protects against path length exceeding system limits
+				return Enumerable.Empty<ListedEntry>();
+			}
+
+			if (!dirInfo.Exists)
+			{
+				return Enumerable.Empty<ListedEntry>();
+			}
+
+			string folderName = dirInfo.Name;
+			if (folderName.StartsWith("settings_", StringComparison.Ordinal))
+			{
+				return this.ListSettingsFiles(dirInfo);
+			}
+
+			return this.ListSubdirectories(dirInfo);
+		}
+
+		private IEnumerable<ListedEntry> ListSubdirectories(DirectoryInfo dirInfo)
+		{
+			List<ListedEntry> results = new List<ListedEntry>();
+			try
+			{
+				foreach (DirectoryInfo subDir in dirInfo.EnumerateDirectories("*", this.Options))
+				{
+					if ((subDir.Attributes & FileAttributes.ReparsePoint) != 0)
+					{
+						continue;
+					}
+
+					results.Add(new ListedEntry(subDir.Name, true, subDir.Attributes));
+				}
+			}
+			catch (DirectoryNotFoundException)
+			{
+				// Protects against directory disappearing concurrently during enumeration
+				return Enumerable.Empty<ListedEntry>();
+			}
+			catch (UnauthorizedAccessException)
+			{
+				// Protects against permission errors on inaccessible folders
+				return Enumerable.Empty<ListedEntry>();
+			}
+			catch (IOException)
+			{
+				// Protects against I/O or device errors during enumeration
+				return Enumerable.Empty<ListedEntry>();
+			}
+
+			return results;
+		}
+
+		private IEnumerable<ListedEntry> ListSettingsFiles(DirectoryInfo dirInfo)
+		{
+			List<ListedEntry> results = new List<ListedEntry>();
+			try
+			{
+				foreach (FileInfo itemInfo in dirInfo.EnumerateFiles("core_char_*.dat", this.Options))
+				{
+					if ((itemInfo.Attributes & FileAttributes.ReparsePoint) != 0 ||
+						(itemInfo.Attributes & FileAttributes.Directory) != 0)
+					{
+						continue;
+					}
+
+					if (CharacterIdParser.IsValidFileName(itemInfo.Name))
+					{
+						results.Add(new ListedEntry(itemInfo.Name, false, itemInfo.Attributes));
+					}
+				}
+			}
+			catch (DirectoryNotFoundException)
+			{
+				// Protects against directory disappearing concurrently during enumeration
+				return Enumerable.Empty<ListedEntry>();
+			}
+			catch (UnauthorizedAccessException)
+			{
+				// Protects against permission errors on inaccessible folders
+				return Enumerable.Empty<ListedEntry>();
+			}
+			catch (IOException)
+			{
+				// Protects against I/O or device errors during enumeration
+				return Enumerable.Empty<ListedEntry>();
+			}
+
+			return results;
+		}
+	}
+}
