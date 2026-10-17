@@ -1,0 +1,210 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View.Controls
+{
+	/// <summary>
+	/// Displays a colour swatch, allowing the user to pick a colour via a dialog.
+	/// </summary>
+	public class ColorSwatch : Control
+	{
+		private const string DEFAULT_000001_WARNING = "Do not select #000001 else you will clash with transparency settings.";
+
+		private Color _value;
+		private ToolTip _toolTip;
+		private string _toolTipText;
+
+		public ColorSwatch()
+		{
+			this.SetStyle(
+				ControlStyles.Selectable |
+				ControlStyles.StandardClick |
+				ControlStyles.SupportsTransparentBackColor |
+				ControlStyles.UserPaint |
+				ControlStyles.AllPaintingInWmPaint |
+				ControlStyles.OptimizedDoubleBuffer,
+				true);
+
+			this.TabStop = true;
+			this.Size = new Size(this.LogicalToDeviceUnits(58), this.LogicalToDeviceUnits(20));
+			this.AccessibleRole = AccessibleRole.PushButton;
+			this.AccessibleName = "Color swatch";
+
+			this._value = Color.Black;
+			this.ToolTipText = DEFAULT_000001_WARNING;
+		}
+
+		public event EventHandler ColorChanged;
+
+		public Func<Color, Color?> ColorDialogSeam { get; set; }
+
+		public Color Value
+		{
+			get => this._value;
+			set
+			{
+				if (value.IsEmpty || value.A == 0)
+				{
+					return;
+				}
+
+				if (this._value == value)
+				{
+					return;
+				}
+
+				this._value = value;
+				this.Invalidate();
+				this.OnColorChanged(EventArgs.Empty);
+			}
+		}
+
+		public Color Color
+		{
+			get => this.Value;
+			set => this.Value = value;
+		}
+
+		public string ToolTipText
+		{
+			get => this._toolTipText;
+			set
+			{
+				this._toolTipText = value;
+				this.AccessibleDescription = value;
+				if (!string.IsNullOrEmpty(value))
+				{
+					if (this._toolTip == null)
+					{
+						this._toolTip = new ToolTip();
+					}
+
+					this._toolTip.SetToolTip(this, value);
+				}
+				else if (this._toolTip != null)
+				{
+					this._toolTip.SetToolTip(this, null);
+				}
+			}
+		}
+
+		protected override Size DefaultSize => new Size(this.LogicalToDeviceUnits(58), this.LogicalToDeviceUnits(20));
+
+		public void PromptColor()
+		{
+			Color? selected;
+			if (this.ColorDialogSeam != null)
+			{
+				selected = this.ColorDialogSeam(this.Value);
+			}
+			else
+			{
+				using (ColorDialog dialog = new ColorDialog())
+				{
+					dialog.Color = this.Value;
+					if (dialog.ShowDialog() == DialogResult.OK)
+					{
+						selected = dialog.Color;
+					}
+					else
+					{
+						selected = null;
+					}
+				}
+			}
+
+			if (selected.HasValue && !selected.Value.IsEmpty && selected.Value.A > 0)
+			{
+				this.Value = selected.Value;
+			}
+		}
+
+		public void HandleKey(Keys key)
+		{
+			this.OnKeyDown(new KeyEventArgs(key));
+		}
+
+		protected override void OnClick(EventArgs e)
+		{
+			base.OnClick(e);
+			this.PromptColor();
+		}
+
+		protected override void OnKeyDown(KeyEventArgs e)
+		{
+			base.OnKeyDown(e);
+			if (e.Handled)
+			{
+				return;
+			}
+
+			if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
+			{
+				this.PromptColor();
+				e.Handled = true;
+			}
+		}
+
+		protected override void OnGotFocus(EventArgs e)
+		{
+			base.OnGotFocus(e);
+			this.Invalidate();
+		}
+
+		protected override void OnLostFocus(EventArgs e)
+		{
+			base.OnLostFocus(e);
+			this.Invalidate();
+		}
+
+		protected override void OnPaint(PaintEventArgs e)
+		{
+			base.OnPaint(e);
+
+			Rectangle bounds = this.ClientRectangle;
+			if (bounds.Width <= 0 || bounds.Height <= 0)
+			{
+				return;
+			}
+
+			using (Brush fillBrush = new SolidBrush(this.Value))
+			{
+				e.Graphics.FillRectangle(fillBrush, bounds);
+			}
+
+			int borderWidth = this.LogicalToDeviceUnits(1);
+			using (Pen borderPen = new Pen(SystemColors.ControlDark, borderWidth))
+			{
+				e.Graphics.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - borderWidth, bounds.Height - borderWidth);
+			}
+
+			if (this.Focused)
+			{
+				int pad = this.LogicalToDeviceUnits(2);
+				Rectangle focusRect = new Rectangle(
+					bounds.X + pad,
+					bounds.Y + pad,
+					Math.Max(0, bounds.Width - (pad * 2)),
+					Math.Max(0, bounds.Height - (pad * 2)));
+				ControlPaint.DrawFocusRectangle(e.Graphics, focusRect);
+			}
+		}
+
+		protected virtual void OnColorChanged(EventArgs e)
+		{
+			this.ColorChanged?.Invoke(this, e);
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				this._toolTip?.Dispose();
+				this._toolTip = null;
+			}
+
+			base.Dispose(disposing);
+		}
+	}
+}
