@@ -47,8 +47,8 @@ For a full history of changes by version, see [CHANGELOG.md](CHANGELOG.md).
 
 ## System Requirements
 
-* Windows 7, Windows 8/8.1, Windows 10, Windows 11, Linux Wine / Lutris
-* Microsoft .NET 8 Desktop Runtime (Windows build); the Linux (Wine / Lutris) build is self-contained
+* Windows 10, Windows 11, Linux Wine / Lutris
+* Windows: the .NET 10 Desktop Runtime, x64 ([download link](https://dotnet.microsoft.com/download/dotnet/10.0), select the "Desktop Runtime" installer) or `winget install Microsoft.DotNet.DesktopRuntime.10`; the Linux (Wine / Lutris) build is self-contained
 * EVE clients Display Mode should be set to **Fixed Window** or **Window Mode**. **Fullscreen** mode is not supported.
 
 <div style="page-break-after: always;"></div>
@@ -556,10 +556,10 @@ This setting (**WineCompatibilityMode** in the configuration file) allows to ena
 
 ### Release build
 
-Release builds are published from git tags (such as `8.0.2.80-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
+Release builds are published from git tags (such as `8.0.2.83-heavy`) using `dotnet publish` with version flags. If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):
 
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.80 -p:FileVersion=8.0.2.80`
-* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.80 -p:FileVersion=8.0.2.80`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.83 -p:FileVersion=8.0.2.83`
+* `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.83 -p:FileVersion=8.0.2.83`
 
 ## Diagnostic logs
 
