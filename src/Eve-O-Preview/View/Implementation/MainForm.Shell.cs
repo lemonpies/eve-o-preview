@@ -70,12 +70,10 @@ namespace EveOPreview.View
 
 		public new Size SizeFromClientSize(Size clientSize) => base.SizeFromClientSize(clientSize);
 
-		private void InitShell()
+		internal void InitShell()
 		{
 			this.FormBorderStyle = FormBorderStyle.Sizable;
 			this.MaximizeBox = true;
-			this.MinimumSize = this.SizeFromClientSize(new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight));
-			this.ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
 
 			// Top bar: Room for search box on left, Active profile on right
 			this._topBarPanel = new Panel
