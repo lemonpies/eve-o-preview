@@ -268,12 +268,6 @@ namespace EveOPreview.Services
 			return this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded) && !arming.RestoredSeenAt.HasValue;
 		}
 
-		// The client of the last activation whose restore is still to come, or one armed as superseded whose restore is not seen carried out yet
-		public bool AwaitsOwnRestore(IntPtr handle)
-		{
-			return (handle != IntPtr.Zero) && ((this._restoring == handle) || this.AwaitsRestore(handle));
-		}
-
 		// This client is to be minimized (Minimize inactive clients) once it has been seen up, and not while it has the
 		// foreground (see TakeMinimizeDue)
 		public void MinimizeWhenUp(IntPtr handle, DateTime now)

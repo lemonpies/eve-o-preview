@@ -81,7 +81,6 @@ namespace EveOPreview.Services
 			return true;
 		}
 
-
-
+		internal ActivationPending ActivationPending => this._activationPending;
 	}
 }

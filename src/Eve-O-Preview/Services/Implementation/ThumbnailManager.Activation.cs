@@ -149,7 +149,7 @@ namespace EveOPreview.Services
 
 			foreach (IntPtr handle in pendingToMinimize)
 			{
-				this._windowManager.MinimizeWindowNoActivate(handle, AnimationStyle.NoAnimationEve);
+				this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
 			}
 
 			this._activationPending.Clear();
