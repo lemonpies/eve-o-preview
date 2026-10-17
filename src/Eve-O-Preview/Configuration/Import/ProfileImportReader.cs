@@ -15,6 +15,10 @@ namespace EveOPreview.Configuration.Import
 {
 	public static partial class ProfileImportReader
 	{
+		// EVE's process name, as the system process list gives it (the default ExecutablesToPreview names it too). A build
+		// for the test suite replaces both with the test client's, so it treats the test clients as EVE clients here too
+		internal const string EVE_PROCESS_NAME = "exefile";
+
 		private static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
 		{
 			ObjectCreationHandling = ObjectCreationHandling.Replace
@@ -265,6 +269,40 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
+			// ExecutablesToPreview: ensure EVE's process name is kept first, imported names stripped of .exe, unique
+			if (root.Property("ExecutablesToPreview") != null)
+			{
+				JToken execTok = root["ExecutablesToPreview"];
+				List<string> rawNames = new List<string>();
+				bool isArray = execTok is JArray;
+				if (isArray)
+				{
+					foreach (JToken item in (JArray)execTok)
+					{
+						rawNames.Add(item?.ToString() ?? "");
+					}
+				}
+				else if (execTok != null && execTok.Type != JTokenType.Null)
+				{
+					rawNames.Add(execTok.ToString());
+				}
+
+				List<string> normalized = NormalizeExecutablesToPreview(rawNames, out List<string> otherNames);
+				bool alreadyNormalized = isArray && rawNames.SequenceEqual(normalized, StringComparer.Ordinal);
+
+				if (!alreadyNormalized)
+				{
+					root["ExecutablesToPreview"] = JArray.FromObject(normalized);
+
+					if (!changed.Any(e => e.Key == "PreviewApplications" || e.Key == "ExecutablesToPreview"))
+					{
+						string detail = FormatExecutablesReportDetail(otherNames);
+						string oldVal = isArray ? string.Join(", ", rawNames) : (execTok?.ToString() ?? "null");
+						changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "ExecutablesToPreview", ImportEntryKind.Changed, oldVal, string.Join(", ", normalized), "converted", detail));
+					}
+				}
+			}
+
 			// 3. Dictionary collections: placeholders, hotkeys, sizes, and per-entry reporting
 			foreach (JProperty prop in root.Properties().ToList())
 			{
@@ -494,6 +532,11 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
+				if (key == "ExecutablesToPreview" && changed.Any(e => e.Key == "ExecutablesToPreview" || e.Key == "PreviewApplications"))
+				{
+					continue;
+				}
+
 				if (prop.Value == null || prop.Value.Type == JTokenType.Null)
 				{
 					continue;
@@ -564,6 +607,54 @@ namespace EveOPreview.Configuration.Import
 						null));
 				}
 			}
+		}
+
+		internal static List<string> NormalizeExecutablesToPreview(IEnumerable<string> rawNames, out List<string> otherNames)
+		{
+			List<string> normalized = new List<string> { EVE_PROCESS_NAME };
+			otherNames = new List<string>();
+
+			if (rawNames != null)
+			{
+				foreach (string raw in rawNames)
+				{
+					if (string.IsNullOrWhiteSpace(raw))
+					{
+						continue;
+					}
+
+					string name = raw.Trim();
+					if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+					{
+						name = name.Substring(0, name.Length - 4).Trim();
+					}
+
+					if (string.IsNullOrEmpty(name))
+					{
+						continue;
+					}
+
+					if (string.Equals(name, EVE_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
+					{
+						continue;
+					}
+
+					if (!otherNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+					{
+						otherNames.Add(name);
+						normalized.Add(name);
+					}
+				}
+			}
+
+			return normalized;
+		}
+
+		internal static string FormatExecutablesReportDetail(IReadOnlyList<string> otherNames)
+		{
+			return (otherNames != null && otherNames.Count > 0)
+				? $"ExecutablesToPreview: EVE's client kept, plus {string.Join(", ", otherNames)}"
+				: "ExecutablesToPreview: EVE's client kept";
 		}
 
 		private static bool IsHotkeyListKey(string key)

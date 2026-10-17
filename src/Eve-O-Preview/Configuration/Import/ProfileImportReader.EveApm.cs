@@ -158,27 +158,13 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			// Process names -> ExecutablesToPreview
-			List<string> executablesToPreview = new List<string>();
 			if (reader.TryGetString("thumbnail", "processNames", out string procNames))
 			{
 				string[] procs = procNames.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-				foreach (string p in procs)
-				{
-					string trimmed = p.Trim();
-					if (trimmed.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-					{
-						trimmed = trimmed.Substring(0, trimmed.Length - 4);
-					}
-					if (!string.IsNullOrEmpty(trimmed) && !executablesToPreview.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
-					{
-						executablesToPreview.Add(trimmed);
-					}
-				}
-				if (executablesToPreview.Count > 0)
-				{
-					heavyRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
-					changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Changed, procNames, string.Join(", ", executablesToPreview), "converted", "converted to ExecutablesToPreview (stripped .exe)"));
-				}
+				List<string> executablesToPreview = NormalizeExecutablesToPreview(procs, out List<string> otherNames);
+				heavyRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
+				string detail = FormatExecutablesReportDetail(otherNames);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Changed, procNames, string.Join(", ", executablesToPreview), "converted", detail));
 			}
 
 			// Hidden characters -> DisableThumbnail
