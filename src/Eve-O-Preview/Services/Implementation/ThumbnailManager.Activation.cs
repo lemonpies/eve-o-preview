@@ -152,6 +152,7 @@ namespace EveOPreview.Services
 			{
 				this._windowManager.MinimizeWindowAsync(handle);
 				this._postedMinimizes.Sent(handle, now, wasMinimized: true);
+				this._mouseReleaseGate.WatchActivationInput = true;
 			}
 
 			this._activationPending.Clear();
@@ -246,8 +247,9 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now))
-				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now));
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now, lastPress))
+				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now, lastPress));
 		}
 
 		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path, LINUX path only now) posted a restore already.
@@ -354,6 +356,7 @@ namespace EveOPreview.Services
 						bool wasMinimized = this._windowManager.IsWindowMinimized(this._activeClient.Handle);
 						this._windowManager.MinimizeWindowNoActivate(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle);
 						this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized);
+						this._mouseReleaseGate.WatchActivationInput = true;
 					}
 				}
 			}

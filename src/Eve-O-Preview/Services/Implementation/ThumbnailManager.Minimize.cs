@@ -53,6 +53,7 @@ namespace EveOPreview.Services
 				bool wasMinimized = this._windowManager.IsWindowMinimized(view.Id);
 				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
 				this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized);
+				this._mouseReleaseGate.WatchActivationInput = true;
 				view.SetToMinimize(false);
 				if (retry)
 				{
@@ -132,6 +133,7 @@ namespace EveOPreview.Services
 		private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false)
 		{
 			DateTime start = this._clock.UtcNow;
+			this._mouseReleaseGate.WatchActivationInput = true;
 			bool posted = (budget != null) && !ownBound && budget.IsSpent;
 			if (posted)
 			{
@@ -153,7 +155,7 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			this._lateMinimizes.Sent(handle, now);
+			this._lateMinimizes.Sent(handle, now, askedAt: start);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
 				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (posted ? " budget=1" : ""));
 			return false;
