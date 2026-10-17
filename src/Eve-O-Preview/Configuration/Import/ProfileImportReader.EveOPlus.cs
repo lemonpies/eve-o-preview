@@ -33,8 +33,32 @@ namespace EveOPreview.Configuration.Import
 			if (root.TryGetValue("PreviewApplications", out JToken previewApps))
 			{
 				root.Remove("PreviewApplications");
-				root["ExecutablesToPreview"] = previewApps;
-				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "PreviewApplications", ImportEntryKind.Changed, previewApps.ToString(Formatting.None), previewApps.ToString(Formatting.None), "converted", "PreviewApplications mapped to ExecutablesToPreview"));
+				List<string> rawNames = new List<string>();
+				if (previewApps is JArray arr)
+				{
+					foreach (JToken item in arr)
+					{
+						string s = item?.ToString();
+						if (!string.IsNullOrWhiteSpace(s))
+						{
+							rawNames.Add(s);
+						}
+					}
+				}
+				else if (previewApps != null && previewApps.Type != JTokenType.Null)
+				{
+					string s = previewApps.ToString();
+					if (!string.IsNullOrWhiteSpace(s))
+					{
+						rawNames.Add(s);
+					}
+				}
+
+				List<string> normalized = NormalizeExecutablesToPreview(rawNames, out List<string> otherNames);
+				root["ExecutablesToPreview"] = JArray.FromObject(normalized);
+
+				string detail = FormatExecutablesReportDetail(otherNames);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "PreviewApplications", ImportEntryKind.Changed, previewApps.ToString(Formatting.None), string.Join(", ", normalized), "converted", detail));
 			}
 
 			// 4. Single-string hotkeys to string lists
