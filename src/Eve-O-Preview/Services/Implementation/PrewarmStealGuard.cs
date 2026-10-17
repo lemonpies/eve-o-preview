@@ -268,6 +268,12 @@ namespace EveOPreview.Services
 			return this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded) && !arming.RestoredSeenAt.HasValue;
 		}
 
+		// The client of the last activation whose restore is still to come, or one armed as superseded whose restore is not seen carried out yet
+		public bool AwaitsOwnRestore(IntPtr handle)
+		{
+			return (handle != IntPtr.Zero) && ((this._restoring == handle) || this.AwaitsRestore(handle));
+		}
+
 		// This client is to be minimized (Minimize inactive clients) once it has been seen up, and not while it has the
 		// foreground (see TakeMinimizeDue)
 		public void MinimizeWhenUp(IntPtr handle, DateTime now)
@@ -296,25 +302,6 @@ namespace EveOPreview.Services
 					&& !(this._armed.TryGetValue(entry.Key, out Arming arming) && arming.StolenAt.HasValue))
 				{
 					this._minimizeWhenUp.Remove(entry.Key);
-					due.Add(entry.Key);
-				}
-			}
-			return due;
-		}
-
-		// Armed as MinimizeAll, up, and not in the foreground: must be re-minimized behind
-		public IReadOnlyList<IntPtr> TakeMinimizeAllBehindDue(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone)
-		{
-			if (this._armed.Count == 0)
-			{
-				return Array.Empty<IntPtr>();
-			}
-
-			var due = new List<IntPtr>();
-			foreach (var entry in this._armed)
-			{
-				if ((entry.Value.Kind == Kind.MinimizeAll) && !isGone(entry.Key) && (entry.Key != foreground) && !isMinimized(entry.Key))
-				{
 					due.Add(entry.Key);
 				}
 			}
@@ -350,7 +337,7 @@ namespace EveOPreview.Services
 			this._armed.Remove(handle);
 		}
 
-		// The prewarm off: its own armings go; a switch's restore superseded by a later switch, or a Minimize all arming, is still looked after
+		// The prewarm off: its own armings go; a switch's restore superseded by a later switch is still looked after
 		public void ClearPrewarm()
 		{
 			if (this._armed.Count == 0)
@@ -358,7 +345,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			foreach (var entry in this._armed.Where(e => (e.Value.Kind != Kind.Superseded) && (e.Value.Kind != Kind.MinimizeAll)).ToList())
+			foreach (var entry in this._armed.Where(e => e.Value.Kind != Kind.Superseded).ToList())
 			{
 				this._armed.Remove(entry.Key);
 			}
@@ -453,7 +440,7 @@ namespace EveOPreview.Services
 			judgement.ArmedAt = arming.ArmedAt;
 			judgement.RestoredSeenAt = arming.RestoredSeenAt;
 			judgement.WasUp = arming.WasUp;
-			if ((foreground == active) && (arming.Kind != Kind.MinimizeAll))
+			if (foreground == active)
 			{
 				// EVE-O has switched to it already
 				this._armed.Remove(foreground);

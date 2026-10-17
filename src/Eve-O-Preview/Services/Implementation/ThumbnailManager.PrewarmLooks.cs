@@ -76,21 +76,7 @@ namespace EveOPreview.Services
 			IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
 			this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
 			this.MinimizeSupersededUp(foreground, now);
-			this.MinimizeAllBehindUp(foreground, now);
 			this.PrewarmForegroundStolen(foreground);
-		}
-
-		// Armed as MinimizeAll, up, and not in the foreground: minimized as after Minimize all
-		private void MinimizeAllBehindUp(IntPtr foreground, DateTime now)
-		{
-			foreach (IntPtr handle in this._prewarmSteal.TakeMinimizeAllBehindDue(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h)))
-			{
-				if (!this._prewarmReminimizes.IsPending(handle, now) && this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
-				{
-					bool posted = this.PostPrewarmMinimize(view, false, now, out bool wasMinimized, true);
-					this.WritePrewarmLog(view.Title, "minimized", "minimize all behind", ThumbnailManager.ReminimizeDetail(posted, wasMinimized));
-				}
-			}
 		}
 
 		// The clients whose minimize waited for their superseded restore (PrewarmStealGuard.MinimizeWhenUp), up now and not

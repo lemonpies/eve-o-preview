@@ -91,7 +91,6 @@ namespace EveOPreview.Services
 			this._mouseReleaseGate.WatchActivationInput = true;
 			this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
 			this.MinimizeSupersededUp(foreground, now);
-			this.MinimizeAllBehindUp(foreground, now);
 			if (this.PrewarmForegroundStolen(foreground) || this.PrewarmFrontHandoverLook(foreground))
 			{
 				return false;

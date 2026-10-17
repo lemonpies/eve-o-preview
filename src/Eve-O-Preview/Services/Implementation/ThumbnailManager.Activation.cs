@@ -129,9 +129,29 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
-			IntPtr pendingSwitch = (this._activationPending.IsPending && this._windowManager.IsWindowMinimized(this._activationPending.Handle))
-				? this._activationPending.Handle
-				: IntPtr.Zero;
+			// When a switch is pending to a minimized EVE client (not another program's window), post
+			// MinimizeWindowNoActivate (ShowWindowAsync SW_SHOWMINNOACTIVE) so it queues behind its own posted restore.
+			var pendingToMinimize = new List<IntPtr>();
+			if (this._activationPending.IsPending && !this._otherProgramWindows.Contains(this._activationPending.Handle)
+				&& this._windowManager.IsWindowMinimized(this._activationPending.Handle))
+			{
+				pendingToMinimize.Add(this._activationPending.Handle);
+			}
+
+			foreach (IntPtr handle in this._thumbnailViews.Keys)
+			{
+				if (!this._otherProgramWindows.Contains(handle) && !pendingToMinimize.Contains(handle)
+					&& this._windowManager.IsWindowMinimized(handle) && this._prewarmSteal.AwaitsOwnRestore(handle))
+				{
+					pendingToMinimize.Add(handle);
+				}
+			}
+
+			foreach (IntPtr handle in pendingToMinimize)
+			{
+				this._windowManager.MinimizeWindowNoActivate(handle, AnimationStyle.NoAnimationEve);
+			}
+
 			this._activationPending.Clear();
 			// The prewarm's clients first, so the client in front, once minimized, doesn't hand focus to one of them
 			List<IntPtr> prewarmed = this.PrewarmBeforeMinimizeAll();
@@ -141,7 +161,7 @@ namespace EveOPreview.Services
 			List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome = this.PrewarmRestoresToCome();
 			if (restoresToCome.Count > 0)
 			{
-				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome, pendingSwitch);
+				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome);
 				return;
 			}
 #endif
@@ -168,7 +188,7 @@ namespace EveOPreview.Services
 				}
 				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
 			}
-			this.PrewarmAfterMinimizeAll(pendingSwitch);
+			this.PrewarmAfterMinimizeAll();
 		}
 		public void ToggleHideAllPreviews()
 		{
