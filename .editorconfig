@@ -15,6 +15,9 @@ dotnet_diagnostic.IDE2000.severity = suggestion
 dotnet_diagnostic.IDE2002.severity = suggestion
 dotnet_diagnostic.IDE2003.severity = suggestion
 
+# WFO1000: Control public properties are view contracts (IMainFormView, IThumbnailView), never serialized by the WinForms designer
+dotnet_diagnostic.WFO1000.severity = none
+
 [src/Eve-O-Preview/**.cs]
 # Analyzer diagnostics set to suggestion severity so they report in analysis without breaking zero-warning builds
 dotnet_diagnostic.IDE0051.severity = suggestion

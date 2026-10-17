@@ -61,6 +61,7 @@ namespace EveOPreview.View
 			Label CreditMaintLabel;
 			Label DocumentationLinkLabel;
 			Label DescriptionLabel;
+			Label RuntimeRequirementLabel;
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
 			Label NameLabel;
 			UseLazyMinimizeCheckBox = new CheckBox();
@@ -180,6 +181,7 @@ namespace EveOPreview.View
 			CreditMaintLabel = new Label();
 			DocumentationLinkLabel = new Label();
 			DescriptionLabel = new Label();
+			RuntimeRequirementLabel = new Label();
 			NameLabel = new Label();
 			ContentTabControl.SuspendLayout();
 			GeneralTabPage.SuspendLayout();
@@ -1578,6 +1580,7 @@ namespace EveOPreview.View
 			// 
 			AboutPanel.BackColor = Color.Transparent;
 			AboutPanel.BorderStyle = BorderStyle.FixedSingle;
+			AboutPanel.Controls.Add(RuntimeRequirementLabel);
 			AboutPanel.Controls.Add(CreditMaintLabel);
 			AboutPanel.Controls.Add(DocumentationLinkLabel);
 			AboutPanel.Controls.Add(DescriptionLabel);
@@ -1590,7 +1593,18 @@ namespace EveOPreview.View
 			AboutPanel.Name = "AboutPanel";
 			AboutPanel.Size = new Size(511, 331);
 			AboutPanel.TabIndex = 2;
-			// 
+			//
+			// RuntimeRequirementLabel
+			//
+			RuntimeRequirementLabel.AutoSize = true;
+			RuntimeRequirementLabel.Location = new Point(0, 246);
+			RuntimeRequirementLabel.Margin = new Padding(4, 0, 4, 0);
+			RuntimeRequirementLabel.Name = "RuntimeRequirementLabel";
+			RuntimeRequirementLabel.Padding = new Padding(9, 4, 9, 4);
+			RuntimeRequirementLabel.Size = new Size(292, 23);
+			RuntimeRequirementLabel.TabIndex = 8;
+			RuntimeRequirementLabel.Text = "Requires .NET 10 Desktop Runtime (x64)";
+			//
 			// CreditMaintLabel
 			// 
 			CreditMaintLabel.AutoSize = true;

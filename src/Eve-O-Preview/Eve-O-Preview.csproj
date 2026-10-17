@@ -1,7 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
 	  <DefineConstants Condition="'$(EVEOTarget)'=='Linux'">LINUX</DefineConstants>
-	  <TargetFramework>net8.0-windows8.0</TargetFramework>
+	  <UseNls Condition="'$(EVEOTarget)'=='Linux'">true</UseNls>
+	  <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
 	  <PublishSingleFile>true</PublishSingleFile>
 	  <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -11,6 +12,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Configurations>Debug;Release</Configurations>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- WFO1000: Control public properties are view contracts (IMainFormView, IThumbnailView), never serialized by the WinForms designer -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <AnalysisLevel>latest-none</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
