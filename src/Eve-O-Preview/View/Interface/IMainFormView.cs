@@ -131,6 +131,7 @@ namespace EveOPreview.View
 		Action<string, Keys> ProfileHotkeyChanged { get; set; }
 		string PromptExportPath();
 		string PromptImportPath();
+		string PromptImportFolder();
 		ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken);
 		Action<bool> ThemeChanged { get; set; }
 		void ApplyTheme(bool dark);

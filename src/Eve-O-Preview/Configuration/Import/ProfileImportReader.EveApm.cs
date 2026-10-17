@@ -1,0 +1,859 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.UI.Hotkeys;
+using Newtonsoft.Json.Linq;
+
+namespace EveOPreview.Configuration.Import
+{
+	public static partial class ProfileImportReader
+	{
+		public static ProfileImportReport ReadEveApm(string iniContent, string sourcePath = "")
+		{
+			QtIniReader reader = QtIniReader.Parse(iniContent);
+
+			if (!ProfileImportDialect.DetectEveApm(reader, sourcePath, out string dialect, out string refusalReason))
+			{
+				return new ProfileImportReport(sourcePath, false, refusalReason, null, null, null, null, null);
+			}
+
+			return ConvertEveApmProfile(reader, sourcePath, dialect);
+		}
+
+		public static ProfileImportReport ReadEveApmDirectory(string directoryPath)
+		{
+			if (!Directory.Exists(directoryPath))
+			{
+				return new ProfileImportReport(directoryPath, false, "Directory does not exist.", null, null, null, null);
+			}
+
+			string[] iniFiles;
+			try
+			{
+				iniFiles = Directory.GetFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly);
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Directory read or permission failure
+			{
+				return new ProfileImportReport(directoryPath, false, "Could not read directory: " + ex.Message, null, null, null, null);
+			}
+
+			string defaultProfile = null;
+			string globalIniPath = Path.Combine(directoryPath, "settings.global.ini");
+			if (File.Exists(globalIniPath))
+			{
+				try
+				{
+					string globalText = File.ReadAllText(globalIniPath);
+					QtIniReader globalReader = QtIniReader.Parse(globalText);
+					defaultProfile = globalReader.GetString("global", "lastUsedProfile", null);
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Access failure reading settings.global.ini
+				{
+					// Fall through, defaultProfile stays null
+				}
+			}
+
+			Dictionary<string, ProfileImportReport> profileReports = new Dictionary<string, ProfileImportReport>(StringComparer.OrdinalIgnoreCase);
+
+			foreach (string file in iniFiles)
+			{
+				string fileName = Path.GetFileName(file);
+				if (fileName.Equals("settings.global.ini", StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				try
+				{
+					string content = File.ReadAllText(file);
+					ProfileImportReport report = ReadEveApm(content, file);
+					if (report.IsValidProfile)
+					{
+						string profileName = Path.GetFileNameWithoutExtension(file);
+						profileReports[profileName] = report;
+					}
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory
+				{
+				}
+			}
+
+			if (profileReports.Count == 0)
+			{
+				return new ProfileImportReport(directoryPath, false, "No valid EVE-APM profile files found in folder.", null, null, null, null);
+			}
+
+			List<string> availableProfiles = profileReports.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+			if (string.IsNullOrEmpty(defaultProfile) || !profileReports.ContainsKey(defaultProfile))
+			{
+				defaultProfile = availableProfiles[0];
+			}
+
+			ProfileImportReport defaultReport = profileReports[defaultProfile];
+
+			return new ProfileImportReport(
+				directoryPath,
+				true,
+				null,
+				ProfileImportDialect.EveApm,
+				defaultReport.Kept,
+				defaultReport.Changed,
+				defaultReport.Dropped,
+				defaultReport.CreateConfiguration,
+				availableProfiles,
+				defaultProfile,
+				profileReports);
+		}
+
+		private static ProfileImportReport ConvertEveApmProfile(QtIniReader reader, string sourcePath, string dialect)
+		{
+			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
+			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
+			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
+
+			// Record unreadable lines dropped by QtIniReader
+			foreach (string badLine in reader.UnreadableLines)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "syntax", ImportEntryKind.Dropped, badLine, null, "syntax", "unreadable line dropped"));
+			}
+
+			JObject heavyRoot = new JObject
+			{
+				["ConfigVersion"] = 2
+			};
+
+			// 1. Config version
+			if (reader.TryGetString("config", "version", out string cfgVer) || reader.TryGetString("", "config/version", out cfgVer))
+			{
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "config/version", ImportEntryKind.Kept, null, cfgVer, null, null));
+			}
+
+			// 2. Thumbnail sizing and opacity
+			int tw = reader.TryGetInt("thumbnail", "width", out int w) ? w : 0;
+			int th = reader.TryGetInt("thumbnail", "height", out int h) ? h : 0;
+			if (tw > 0 && th > 0)
+			{
+				heavyRoot["ThumbnailSize"] = JToken.FromObject(new Size(tw, th));
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailSize", ImportEntryKind.Kept, null, $"{tw}, {th}", null, null));
+			}
+
+			if (reader.TryGetDouble("thumbnail", "opacity", out double rawOp))
+			{
+				double opVal = rawOp > 1.0 ? rawOp / 100.0 : rawOp;
+				double clamped = Math.Clamp(opVal, 0.2, 1.0);
+				heavyRoot["ThumbnailsOpacity"] = clamped;
+				if (Math.Abs(clamped - opVal) > 0.001)
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, $"{rawOp}", $"{clamped:0.##}", "clamped", $"clamped from {rawOp} to {clamped:0.##}"));
+				}
+				else
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailsOpacity", ImportEntryKind.Changed, $"{rawOp}", $"{clamped:0.##}", "converted", $"converted {rawOp} to {clamped:0.##}"));
+				}
+			}
+
+			// Process names -> ExecutablesToPreview
+			List<string> executablesToPreview = new List<string>();
+			if (reader.TryGetString("thumbnail", "processNames", out string procNames))
+			{
+				string[] procs = procNames.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+				foreach (string p in procs)
+				{
+					string trimmed = p.Trim();
+					if (trimmed.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+					{
+						trimmed = trimmed.Substring(0, trimmed.Length - 4);
+					}
+					if (!string.IsNullOrEmpty(trimmed) && !executablesToPreview.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
+					{
+						executablesToPreview.Add(trimmed);
+					}
+				}
+				if (executablesToPreview.Count > 0)
+				{
+					heavyRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Changed, procNames, string.Join(", ", executablesToPreview), "converted", "converted to ExecutablesToPreview (stripped .exe)"));
+				}
+			}
+
+			// Hidden characters -> DisableThumbnail
+			Dictionary<string, bool> disableThumbnail = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+			if (reader.TryGetString("thumbnail", "hiddenCharacters", out string hiddenChars))
+			{
+				string[] names = hiddenChars.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+				foreach (string rawName in names)
+				{
+					string client = NormalizeClientName(rawName);
+					if (client != null)
+					{
+						disableThumbnail[client] = true;
+						kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"DisableThumbnail[{client}]", ImportEntryKind.Kept, null, "true", null, null));
+					}
+				}
+				if (disableThumbnail.Count > 0)
+				{
+					heavyRoot["DisableThumbnail"] = JObject.FromObject(disableThumbnail);
+				}
+			}
+
+			// 3. UI Settings
+			if (reader.TryGetBool("ui", "highlightActiveWindow", out bool hl))
+			{
+				heavyRoot["EnableActiveClientHighlight"] = hl;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "EnableActiveClientHighlight", ImportEntryKind.Kept, null, hl.ToString(), null, null));
+			}
+
+			if (reader.TryGetColor("ui", "highlightColor", out Color hlColor))
+			{
+				heavyRoot["ActiveClientHighlightColor"] = JToken.FromObject(hlColor);
+				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightColor", ImportEntryKind.Kept, null, hlColor.IsNamedColor ? hlColor.Name : $"{hlColor.R},{hlColor.G},{hlColor.B}", null, null));
+			}
+
+			if (reader.TryGetInt("ui", "highlightBorderWidth", out int hlWidth))
+			{
+				int clampedWidth = Math.Clamp(hlWidth, 1, 6);
+				heavyRoot["ActiveClientHighlightThickness"] = clampedWidth;
+				if (clampedWidth != hlWidth)
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightThickness", ImportEntryKind.Changed, hlWidth.ToString(), clampedWidth.ToString(), "clamped", $"clamped from {hlWidth} to {clampedWidth}"));
+				}
+				else
+				{
+					kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightThickness", ImportEntryKind.Kept, null, clampedWidth.ToString(), null, null));
+				}
+			}
+
+			if (reader.TryGetString("ui", "activeBorderStyle", out string borderStyleStr))
+			{
+				if (int.TryParse(borderStyleStr, out int styleInt) && styleInt >= 0 && styleInt <= 3)
+				{
+					OutlineStyle ds = (OutlineStyle)styleInt;
+					heavyRoot["ActiveClientHighlightDashStyle"] = (int)ds;
+					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ActiveClientHighlightDashStyle", ImportEntryKind.Changed, borderStyleStr, ds.ToString(), "converted", "converted to ActiveClientHighlightDashStyle"));
+				}
+				else
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ui/activeBorderStyle", ImportEntryKind.Dropped, borderStyleStr, null, "no equivalent", "border style has no equivalent in EVE-O Preview"));
+				}
+			}
+
+			if (reader.TryGetBool("ui", "hideActiveClientThumbnail", out bool hideActive))
+			{
+				heavyRoot["HideActiveClientThumbnail"] = hideActive;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideActiveClientThumbnail", ImportEntryKind.Kept, null, hideActive.ToString(), null, null));
+			}
+
+			if (reader.TryGetBool("ui", "hideThumbnailsWhenEVENotFocused", out bool hideLostFocus))
+			{
+				heavyRoot["HideThumbnailsOnLostFocus"] = hideLostFocus;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "HideThumbnailsOnLostFocus", ImportEntryKind.Kept, null, hideLostFocus.ToString(), null, null));
+			}
+
+			// 4. Window Settings
+			if (reader.TryGetBool("window", "alwaysOnTop", out bool aot))
+			{
+				heavyRoot["ShowThumbnailsAlwaysOnTop"] = aot;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ShowThumbnailsAlwaysOnTop", ImportEntryKind.Kept, null, aot.ToString(), null, null));
+			}
+
+			if (reader.TryGetBool("window", "minimizeInactiveClients", out bool minInactive))
+			{
+				heavyRoot["MinimizeInactiveClients"] = minInactive;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "MinimizeInactiveClients", ImportEntryKind.Kept, null, minInactive.ToString(), null, null));
+			}
+
+			List<string> priorityClients = new List<string>();
+			if (reader.TryGetString("window", "neverMinimizeCharacters", out string neverMin))
+			{
+				string[] names = neverMin.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+				foreach (string rawName in names)
+				{
+					string client = NormalizeClientName(rawName);
+					if (client != null && !priorityClients.Contains(client, StringComparer.OrdinalIgnoreCase))
+					{
+						priorityClients.Add(client);
+						kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PriorityClients[{client}]", ImportEntryKind.Kept, null, client, null, null));
+					}
+				}
+				if (priorityClients.Count > 0)
+				{
+					heavyRoot["PriorityClients"] = JArray.FromObject(priorityClients);
+				}
+			}
+
+			if (reader.TryGetBool("window", "saveClientLocation", out bool saveLoc))
+			{
+				heavyRoot["EnableClientLayoutTracking"] = saveLoc;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "EnableClientLayoutTracking", ImportEntryKind.Kept, null, saveLoc.ToString(), null, null));
+			}
+
+			// 5. Position Settings
+			if (reader.TryGetBool("position", "lockPositions", out bool lockPos))
+			{
+				heavyRoot["LockThumbnailLocation"] = lockPos;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "LockThumbnailLocation", ImportEntryKind.Kept, null, lockPos.ToString(), null, null));
+			}
+
+			if (reader.TryGetBool("position", "enableSnapping", out bool snap))
+			{
+				heavyRoot["EnableThumbnailSnap"] = snap;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, "EnableThumbnailSnap", ImportEntryKind.Kept, null, snap.ToString(), null, null));
+			}
+
+			// 6. Overlay Settings
+			if (reader.TryGetBool("overlay", "showCharacterName", out bool showName))
+			{
+				heavyRoot["ShowThumbnailOverlays"] = showName;
+				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ShowThumbnailOverlays", ImportEntryKind.Kept, null, showName.ToString(), null, null));
+			}
+
+			if (reader.TryGetColor("overlay", "characterNameColor", out Color nameColor))
+			{
+				heavyRoot["OverlayLabelColor"] = JToken.FromObject(nameColor);
+				kept.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelColor", ImportEntryKind.Kept, null, nameColor.IsNamedColor ? nameColor.Name : $"{nameColor.R},{nameColor.G},{nameColor.B}", null, null));
+			}
+
+			if (reader.TryGetString("overlay", "characterNameFont", out string fontStr))
+			{
+				Font font = ParseApmFont(fontStr);
+				heavyRoot["OverlayLabelFont"] = JToken.FromObject(font);
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelFont", ImportEntryKind.Changed, fontStr, $"{font.FontFamily.Name} {font.Size}pt", "converted", "converted to OverlayLabelFont"));
+			}
+
+			if (reader.TryGetString("overlay", "characterNamePosition", out string posStr))
+			{
+				ZoomAnchor anchor = ParseApmAnchor(posStr);
+				heavyRoot["OverlayLabelAnchor"] = (int)anchor;
+				changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelAnchor", ImportEntryKind.Changed, posStr, anchor.ToString(), "converted", "converted to OverlayLabelAnchor"));
+			}
+
+			// 7. Per-client sections
+			Dictionary<string, Point> flatLayout = new Dictionary<string, Point>(StringComparer.OrdinalIgnoreCase);
+			Dictionary<string, Size> perClientSizes = new Dictionary<string, Size>(StringComparer.OrdinalIgnoreCase);
+			bool hasLayoutPositions = false;
+
+			IReadOnlyDictionary<string, string> positions = reader.GetSection("thumbnailPositions");
+			foreach (var kvp in positions)
+			{
+				string client = NormalizeClientName(kvp.Key);
+				if (client != null && QtIniReader.TryParsePoint(kvp.Value, out Point pt))
+				{
+					flatLayout[client] = pt;
+					hasLayoutPositions = true;
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"FlatLayout[{client}]", ImportEntryKind.Kept, null, $"{pt.X}, {pt.Y}", null, null));
+				}
+			}
+
+			IReadOnlyDictionary<string, string> sizes = reader.GetSection("thumbnailSizes");
+			foreach (var kvp in sizes)
+			{
+				string client = NormalizeClientName(kvp.Key);
+				if (client != null && QtIniReader.TryParseSize(kvp.Value, out Size sz))
+				{
+					perClientSizes[client] = sz;
+					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientThumbnailSize[{client}]", ImportEntryKind.Kept, null, $"{sz.Width}, {sz.Height}", null, null));
+				}
+			}
+
+			if (hasLayoutPositions)
+			{
+				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "FlatLayout", ImportEntryKind.Changed, "positions", "FlatLayout", "converted", "positions saved by EVE-APM may be off on a scaled display"));
+			}
+
+			if (flatLayout.Count > 0)
+			{
+				heavyRoot["FlatLayout"] = JObject.FromObject(flatLayout);
+			}
+			if (perClientSizes.Count > 0)
+			{
+				heavyRoot["PerClientThumbnailSize"] = JObject.FromObject(perClientSizes);
+			}
+
+			Dictionary<string, ClientLayout> clientLayouts = new Dictionary<string, ClientLayout>(StringComparer.OrdinalIgnoreCase);
+			IReadOnlyDictionary<string, string> rects = reader.GetSection("clientWindowRects");
+			foreach (var kvp in rects)
+			{
+				string client = NormalizeClientName(kvp.Key);
+				if (client != null && QtIniReader.TryParseRect(kvp.Value, out Rectangle r))
+				{
+					clientLayouts[client] = new ClientLayout(r.X, r.Y, r.Width, r.Height, false);
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Previews, $"ClientLayout[{client}]", ImportEntryKind.Kept, null, $"{r.X}, {r.Y}, {r.Width}, {r.Height}", null, null));
+				}
+			}
+			if (clientLayouts.Count > 0)
+			{
+				heavyRoot["ClientLayout"] = JObject.FromObject(clientLayouts);
+			}
+
+			Dictionary<string, Color> perClientHighlight = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase);
+			IReadOnlyDictionary<string, string> borderColors = reader.GetSection("characterBorderColors");
+			foreach (var kvp in borderColors)
+			{
+				string client = NormalizeClientName(kvp.Key);
+				if (client != null && QtIniReader.TryParseColor(kvp.Value, out Color c))
+				{
+					perClientHighlight[client] = c;
+					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{client}]", ImportEntryKind.Kept, null, c.IsNamedColor ? c.Name : $"{c.R},{c.G},{c.B}", null, null));
+				}
+			}
+			if (perClientHighlight.Count > 0)
+			{
+				heavyRoot["PerClientActiveClientHighlightColor"] = JObject.FromObject(perClientHighlight);
+			}
+
+			Dictionary<string, string> aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			IReadOnlyDictionary<string, string> aliasSection = reader.GetSection("thumbnailCustomNames");
+			foreach (var kvp in aliasSection)
+			{
+				string client = NormalizeClientName(kvp.Key);
+				if (client != null && !string.IsNullOrWhiteSpace(kvp.Value))
+				{
+					aliases[client] = kvp.Value.Trim();
+					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientAliases[{client}]", ImportEntryKind.Kept, null, kvp.Value.Trim(), null, null));
+				}
+			}
+			if (aliases.Count > 0)
+			{
+				heavyRoot["PerClientAliases"] = JObject.FromObject(aliases);
+			}
+
+			// 8. Hotkeys
+			Dictionary<string, string> clientHotkeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			IReadOnlyDictionary<string, string> charHotkeys = reader.GetSection("characterHotkeys");
+			foreach (var kvp in charHotkeys)
+			{
+				string client = NormalizeClientName(kvp.Key);
+				if (client == null)
+				{
+					continue;
+				}
+
+				string[] keysList = kvp.Value.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+				bool assigned = false;
+
+				for (int i = 0; i < keysList.Length; i++)
+				{
+					string hotkeyField = keysList[i].Trim();
+					if (TryConvertVkHotkey(hotkeyField, out _, out string formatted, out string refusal))
+					{
+						if (!assigned)
+						{
+							clientHotkeys[client] = formatted;
+							changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"ClientHotkey[{client}]", ImportEntryKind.Changed, hotkeyField, formatted, "converted", $"converted to {formatted}"));
+							assigned = true;
+						}
+						else
+						{
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{client}][{formatted}]", ImportEntryKind.Dropped, hotkeyField, null, "extra key", "extra key dropped: heavy supports one hotkey per client"));
+						}
+					}
+					else
+					{
+						string reason = refusal != null ? "refused" : "unparseable";
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"characterHotkeys[{client}][{hotkeyField}]", ImportEntryKind.Dropped, hotkeyField, null, reason, refusal ?? "unparseable hotkey"));
+					}
+				}
+			}
+			if (clientHotkeys.Count > 0)
+			{
+				heavyRoot["ClientHotkey"] = JObject.FromObject(clientHotkeys);
+			}
+
+			// Cycle groups
+			List<CycleGroupConfiguration> cycleGroups = new List<CycleGroupConfiguration>();
+			IReadOnlyDictionary<string, string> groupSection = reader.GetSection("cycleGroups");
+			foreach (var kvp in groupSection)
+			{
+				string groupName = kvp.Key;
+				string val = kvp.Value;
+				string[] parts = val.Split(new[] { '|' });
+
+				CycleGroupConfiguration group = new CycleGroupConfiguration { Name = groupName };
+
+				// Part 0: character list
+				if (parts.Length > 0)
+				{
+					string[] charNames = parts[0].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+					int order = 1;
+					foreach (string cn in charNames)
+					{
+						string client = NormalizeClientName(cn);
+						if (client != null && !group.ClientsOrder.ContainsKey(client))
+						{
+							group.ClientsOrder[client] = order;
+							order++;
+						}
+					}
+				}
+
+				// Part 1: forward hotkeys
+				if (parts.Length > 1)
+				{
+					string[] fwdKeys = parts[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+					foreach (string fk in fwdKeys)
+					{
+						if (TryConvertVkHotkey(fk.Trim(), out _, out string fmt, out _))
+						{
+							group.ForwardHotkeys.Add(fmt);
+						}
+					}
+				}
+
+				// Part 2: backward hotkeys
+				if (parts.Length > 2)
+				{
+					string[] bwdKeys = parts[2].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+					foreach (string bk in bwdKeys)
+					{
+						if (TryConvertVkHotkey(bk.Trim(), out _, out string fmt, out _))
+						{
+							group.BackwardHotkeys.Add(fmt);
+						}
+					}
+				}
+
+				// Part 3: includeNotLoggedIn -> dropped
+				if (parts.Length > 3 && !string.IsNullOrWhiteSpace(parts[3]))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.includeNotLoggedIn", ImportEntryKind.Dropped, parts[3].Trim(), null, "not supported", "includeNotLoggedIn has no equivalent"));
+				}
+
+				// Part 4: noLoop -> dropped
+				if (parts.Length > 4 && !string.IsNullOrWhiteSpace(parts[4]))
+				{
+					string nl = parts[4].Trim();
+					if (string.Equals(nl, "true", StringComparison.OrdinalIgnoreCase) || nl == "1")
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.noLoop", ImportEntryKind.Dropped, nl, null, "not supported", "non-looping cycle groups not supported"));
+					}
+				}
+
+				if (group.ClientsOrder.Count > 0)
+				{
+					cycleGroups.Add(group);
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Changed, val, $"{group.ClientsOrder.Count} clients", "converted", "converted to CycleGroup"));
+				}
+			}
+			if (cycleGroups.Count > 0)
+			{
+				heavyRoot["CycleGroups"] = JArray.FromObject(cycleGroups);
+			}
+
+			// Global hotkeys
+			List<string> minAllHotkeys = new List<string>();
+			List<string> toggleVisHotkeys = new List<string>();
+			List<string> suspendHotkeys = new List<string>();
+
+			if (reader.TryGetString("window", "minimizeAllHotkeys", out string minAll) ||
+				reader.TryGetString("hotkeys", "minimizeAllHotkeys", out minAll) ||
+				reader.TryGetString("", "minimizeAllHotkeys", out minAll))
+			{
+				ConvertHotkeyList(minAll, minAllHotkeys, "MinimizeAllClientsHotkeys", changed, dropped);
+			}
+
+			if (reader.TryGetString("thumbnail", "toggleThumbnailsVisibilityHotkeys", out string togVis) ||
+				reader.TryGetString("hotkeys", "toggleThumbnailsVisibilityHotkeys", out togVis) ||
+				reader.TryGetString("", "toggleThumbnailsVisibilityHotkeys", out togVis))
+			{
+				ConvertHotkeyList(togVis, toggleVisHotkeys, "ToggleHideAllPreviewsHotkeys", changed, dropped);
+			}
+
+			if (reader.TryGetString("hotkeys", "suspendHotkey", out string susp) ||
+				reader.TryGetString("", "hotkeys/suspendHotkey", out susp) ||
+				reader.TryGetString("", "suspendHotkey", out susp))
+			{
+				ConvertHotkeyList(susp, suspendHotkeys, "ToggleHotkeysHotkeys", changed, dropped);
+			}
+
+			if (minAllHotkeys.Count > 0)
+			{
+				heavyRoot["MinimizeAllClientsHotkeys"] = JArray.FromObject(minAllHotkeys);
+			}
+			if (toggleVisHotkeys.Count > 0)
+			{
+				heavyRoot["ToggleHideAllPreviewsHotkeys"] = JArray.FromObject(toggleVisHotkeys);
+			}
+			if (suspendHotkeys.Count > 0)
+			{
+				heavyRoot["ToggleHotkeysHotkeys"] = JArray.FromObject(suspendHotkeys);
+			}
+
+			// 9. Dropped unread / unsupported features per Research 4.4 and § 1 Chat / Game logs (paths
+			// never read)
+			if (reader.HasSection("gamelog") || reader.HasSection("chat") || reader.HasSection("log") ||
+				reader.GetSections().Any(s => s.IndexOf("log", StringComparison.OrdinalIgnoreCase) >= 0 || s.IndexOf("chat", StringComparison.OrdinalIgnoreCase) >= 0))
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "chat/gameLogs", ImportEntryKind.Dropped, "log monitoring", null, "not supported", "chat and game-log monitoring not supported (paths never read)"));
+			}
+
+			// Combat alerts & sounds
+			if (reader.HasSection("alerts") || reader.HasSection("combatAlerts") ||
+				reader.GetSections().Any(s => s.IndexOf("alert", StringComparison.OrdinalIgnoreCase) >= 0 || s.IndexOf("sound", StringComparison.OrdinalIgnoreCase) >= 0))
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "alerts/sounds", ImportEntryKind.Dropped, "alerts", null, "not supported", "combat alerts and sounds not supported"));
+			}
+
+			// System-name colours
+			if (reader.TryGetString("overlay", "systemNameColor", out string sysColor) ||
+				reader.TryGetString("", "systemNameColor", out sysColor))
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "systemNameColor", ImportEntryKind.Dropped, sysColor, null, "not supported", "system-name colours not supported"));
+			}
+
+			// Overlay offsets
+			bool hasOffX = reader.TryGetString("overlay", "offsetX", out string offX);
+			bool hasOffY = reader.TryGetString("overlay", "offsetY", out string offY);
+			if (hasOffX || hasOffY)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "overlay/offset", ImportEntryKind.Dropped, $"{offX},{offY}", null, "not supported", "overlay offsets not supported"));
+			}
+
+			// Close-all hotkeys
+			if (reader.TryGetString("hotkeys", "closeAllHotkeys", out string closeAll) ||
+				reader.TryGetString("window", "closeAllHotkeys", out closeAll) ||
+				reader.TryGetString("", "closeAllHotkeys", out closeAll))
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, "closeAllHotkeys", ImportEntryKind.Dropped, closeAll, null, "no equivalent", "close-all hotkeys not supported"));
+			}
+
+			// Factory lambda supporting enabledSections filtering
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = enabledSections =>
+			{
+				ThumbnailConfiguration config = new ThumbnailConfiguration();
+				JObject filtered = new JObject();
+				foreach (JProperty prop in heavyRoot.Properties())
+				{
+					ProfileImportSection sec = ProfileImportSection.Behaviour;
+					if (ProfileImportSections.TryGetSection(prop.Name, out ProfileImportSection s))
+					{
+						sec = s;
+					}
+					if (enabledSections == null || enabledSections.Contains(sec))
+					{
+						filtered.Add(prop.Name, prop.Value.DeepClone());
+					}
+				}
+
+				Newtonsoft.Json.JsonConvert.PopulateObject(filtered.ToString(Newtonsoft.Json.Formatting.None), config, SerializerSettings);
+				config.ConfigVersion = 2;
+				config.ApplyRestrictions();
+
+				if (enabledSections == null || enabledSections.Contains(ProfileImportSection.PerClient))
+				{
+					ClampPerClientSizes(config, config.ThumbnailMinimumSize, config.ThumbnailMaximumSize, null, null);
+				}
+
+				return config;
+			};
+
+			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory);
+		}
+
+		public static bool TryConvertVkHotkey(string field, out Keys keys, out string formatted, out string refusal)
+		{
+			keys = Keys.None;
+			formatted = null;
+			refusal = null;
+
+			if (string.IsNullOrWhiteSpace(field))
+			{
+				return false;
+			}
+
+			string[] parts = field.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+			if (parts.Length < 5)
+			{
+				return false;
+			}
+
+			string enabledStr = parts[0].Trim();
+			bool isEnabled = enabledStr == "1" || string.Equals(enabledStr, "true", StringComparison.OrdinalIgnoreCase);
+			if (!isEnabled)
+			{
+				refusal = "hotkey is disabled";
+				return false;
+			}
+
+			if (!int.TryParse(parts[1].Trim(), out int vk) || vk <= 0)
+			{
+				refusal = "invalid virtual-key code";
+				return false;
+			}
+
+			bool ctrl = parts[2].Trim() == "1" || string.Equals(parts[2].Trim(), "true", StringComparison.OrdinalIgnoreCase);
+			bool alt = parts[3].Trim() == "1" || string.Equals(parts[3].Trim(), "true", StringComparison.OrdinalIgnoreCase);
+			bool shift = parts[4].Trim() == "1" || string.Equals(parts[4].Trim(), "true", StringComparison.OrdinalIgnoreCase);
+
+			Keys baseKey = (Keys)vk;
+
+			// Check refusal for mouse buttons (e.g. LButton, RButton)
+			string keyRefusal = HotkeyText.RefusalReason(baseKey);
+			if (keyRefusal != null)
+			{
+				refusal = keyRefusal;
+				return false;
+			}
+
+			List<string> tokens = new List<string>(4);
+			if (ctrl) tokens.Add("Ctrl");
+			if (alt) tokens.Add("Alt");
+			if (shift) tokens.Add("Shift");
+
+			string baseKeyName = HotkeyText.Format(baseKey);
+			if (string.IsNullOrEmpty(baseKeyName))
+			{
+				refusal = $"unknown virtual-key code {vk}";
+				return false;
+			}
+			tokens.Add(baseKeyName);
+
+			string candidate = string.Join("+", tokens);
+			keys = HotkeyText.Parse(candidate);
+
+			if (keys == Keys.None)
+			{
+				refusal = $"unparseable hotkey candidate '{candidate}'";
+				return false;
+			}
+
+			string refusalReason = HotkeyText.RefusalReason(keys);
+			if (refusalReason != null)
+			{
+				keys = Keys.None;
+				refusal = refusalReason;
+				return false;
+			}
+
+			formatted = HotkeyText.Format(keys);
+			return true;
+		}
+
+		private static void ConvertHotkeyList(
+			string rawList,
+			List<string> targetList,
+			string targetName,
+			List<ProfileImportEntry> changed,
+			List<ProfileImportEntry> dropped)
+		{
+			if (string.IsNullOrWhiteSpace(rawList))
+			{
+				return;
+			}
+
+			string[] entries = rawList.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+			foreach (string e in entries)
+			{
+				if (TryConvertVkHotkey(e.Trim(), out _, out string formatted, out string refusal))
+				{
+					targetList.Add(formatted);
+					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, targetName, ImportEntryKind.Changed, e.Trim(), formatted, "converted", $"converted to {formatted}"));
+				}
+				else
+				{
+					string reason = refusal != null ? "refused" : "unparseable";
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, targetName, ImportEntryKind.Dropped, e.Trim(), null, reason, refusal ?? "unparseable hotkey"));
+				}
+			}
+		}
+
+		private static string NormalizeClientName(string raw)
+		{
+			if (string.IsNullOrWhiteSpace(raw))
+			{
+				return null;
+			}
+
+			string trimmed = raw.Trim();
+
+			if (ProfileImportSections.IsSamplePlaceholder(trimmed))
+			{
+				return null;
+			}
+
+			// Login screen "EVE" is not a character
+			if (string.Equals(trimmed, "EVE", StringComparison.OrdinalIgnoreCase))
+			{
+				return null;
+			}
+
+			if (trimmed.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase))
+			{
+				return trimmed;
+			}
+
+			return "EVE - " + trimmed;
+		}
+
+		private static Font ParseApmFont(string fontStr)
+		{
+			if (string.IsNullOrWhiteSpace(fontStr))
+			{
+				return new Font(ThumbnailLimits.DefaultFontFamily, 12f, FontStyle.Bold);
+			}
+
+			try
+			{
+				// Format might be "Arial, 12pt" or "Segoe UI,12,-1,5,50,0,0,0,0,0" (QFont serialization)
+				string[] parts = fontStr.Split(',');
+				string family = parts[0].Trim();
+				float size = 12f;
+				if (parts.Length > 1)
+				{
+					string s = parts[1].Trim().Replace("pt", "");
+					if (float.TryParse(s, out float parsed) && parsed > 0)
+					{
+						size = parsed;
+					}
+				}
+
+				return !string.IsNullOrWhiteSpace(family)
+					? new Font(family, size, FontStyle.Bold)
+					: new Font(ThumbnailLimits.DefaultFontFamily, size, FontStyle.Bold);
+			}
+			catch (Exception) // Protects against GDI+ ArgumentException when font family or size is invalid on this system
+			{
+				return new Font(ThumbnailLimits.DefaultFontFamily, 12f, FontStyle.Bold);
+			}
+		}
+
+		private static ZoomAnchor ParseApmAnchor(string posStr)
+		{
+			if (string.IsNullOrWhiteSpace(posStr))
+			{
+				return ZoomAnchor.NW;
+			}
+
+			string lower = posStr.Trim().ToLowerInvariant();
+			switch (lower)
+			{
+				case "topleft":
+				case "0":
+				case "nw":
+					return ZoomAnchor.NW;
+				case "topright":
+				case "1":
+				case "ne":
+					return ZoomAnchor.NE;
+				case "bottomleft":
+				case "2":
+				case "sw":
+					return ZoomAnchor.SW;
+				case "bottomright":
+				case "3":
+				case "se":
+					return ZoomAnchor.SE;
+				case "center":
+				case "4":
+				case "c":
+					return ZoomAnchor.C;
+				default:
+					return ZoomAnchor.NW;
+			}
+		}
+	}
+}

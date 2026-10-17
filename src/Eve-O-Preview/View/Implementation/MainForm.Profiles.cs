@@ -246,18 +246,27 @@ namespace EveOPreview.View
 			using (OpenFileDialog dialog = new OpenFileDialog())
 			{
 				dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
-				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|All files (*.*)|*.*";
+				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|EVE-APM Preview (*.ini)|*.ini|All files (*.*)|*.*";
 				dialog.CheckFileExists = true;
 				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.FileName : null;
+			}
+		}
+
+		public string PromptImportFolder()
+		{
+			using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+			{
+				dialog.Description = this.TabText("ProfilesTabPage", "ImportFolderTitle", "Select a folder containing profiles (such as an EVE-APM profiles folder)");
+				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.SelectedPath : null;
 			}
 		}
 
 		private void HandleImportButtonClick(Button importButton)
 		{
 			IReadOnlyList<Configuration.Import.DiscoveredConfigFile> files = this.DiscoveredImportFilesRequested?.Invoke();
+			ContextMenuStrip menu = new ContextMenuStrip();
 			if (files != null && files.Count > 0)
 			{
-				ContextMenuStrip menu = new ContextMenuStrip();
 				foreach (Configuration.Import.DiscoveredConfigFile file in files)
 				{
 					string capturedPath = file.Path;
@@ -266,26 +275,31 @@ namespace EveOPreview.View
 					menu.Items.Add(item);
 				}
 				menu.Items.Add(new ToolStripSeparator());
-				ToolStripMenuItem otherItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFile", "Other file..."));
-				otherItem.Click += (s, e) =>
-				{
-					string path = this.PromptImportPath();
-					if (!string.IsNullOrEmpty(path))
-					{
-						this.ProfileImportRequested?.Invoke(path);
-					}
-				};
-				menu.Items.Add(otherItem);
-				menu.Show(importButton, new Point(0, importButton.Height));
 			}
-			else
+
+			ToolStripMenuItem otherItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFile", "Other file..."));
+			otherItem.Click += (s, e) =>
 			{
 				string path = this.PromptImportPath();
 				if (!string.IsNullOrEmpty(path))
 				{
 					this.ProfileImportRequested?.Invoke(path);
 				}
-			}
+			};
+			menu.Items.Add(otherItem);
+
+			ToolStripMenuItem folderItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFolder", "Other folder..."));
+			folderItem.Click += (s, e) =>
+			{
+				string folder = this.PromptImportFolder();
+				if (!string.IsNullOrEmpty(folder))
+				{
+					this.ProfileImportRequested?.Invoke(folder);
+				}
+			};
+			menu.Items.Add(folderItem);
+
+			menu.Show(importButton, new Point(0, importButton.Height));
 		}
 
 		public ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken)
