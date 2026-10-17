@@ -12,3 +12,7 @@ build/Fody*
 
 __pycache__/
 *.pyc
+
+# Local worktrees and scratch files
+/worktrees/
+/scratch/
