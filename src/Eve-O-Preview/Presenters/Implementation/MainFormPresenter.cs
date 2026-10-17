@@ -1,4 +1,5 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Properties;
 using EveOPreview.UI.Hotkeys;
@@ -92,7 +93,7 @@ namespace EveOPreview.Presenters
 			this.View.DiscoveredImportFilesRequested = () => this._configurationStorage.DiscoverImportableFiles();
 			this.View.ProfileSelected = this.SelectProfile;
 			this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
-			this.View.ThemeChanged = this.UserEdit<bool>(this.ChangeTheme);
+			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
 			this.WireOtherProgramsTab();
 
@@ -153,8 +154,26 @@ namespace EveOPreview.Presenters
 
 			this.RefreshProfilesView();
 
-			// Restore the window position/state saved on last exit (startup only — not on profile switch).
-			this.View.RestoreWindowPlacement(this._configuration.MainWindowLocation, this._configuration.MainWindowMinimized);
+			this.View.Theme = this._configurationStorage.AppSettings.Theme;
+
+			// Restore the window position/size/state saved on last exit (startup only — not on profile switch).
+			this.View.RestoreWindowPlacement(this._configuration.MainWindowLocation, this._configuration.MainWindowSize, this._configuration.MainWindowMinimized);
+
+			this._configurationStorage.ConfigurationSaved += () =>
+			{
+				string timeStr = DateTime.Now.ToString("HH:mm:ss");
+				string text = string.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), timeStr);
+				this.View.SetSaveStatus(text);
+			};
+			this._configurationStorage.ConfigurationReloadRejected += (_) =>
+			{
+				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
+			};
+
+			if (this._configurationStorage.HasUnappliedEdit())
+			{
+				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
+			}
 
 			this.View.SetDocumentationUrl(MainFormPresenter.FORUM_URL);
 			this.View.SetVersionInfo(MainFormPresenter.GetApplicationVersion());
@@ -188,6 +207,7 @@ namespace EveOPreview.Presenters
 				// (The live config already reflects any external edits via hot-reload, so this
 				// targeted save does not clobber hand edits.)
 				this._configuration.MainWindowLocation = this.View.CurrentWindowLocation;
+				this._configuration.MainWindowSize = this.View.CurrentWindowSize;
 				this._configuration.MainWindowMinimized = this.View.IsCurrentlyMinimized;
 				this._configurationStorage.Save();
 

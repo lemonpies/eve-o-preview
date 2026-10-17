@@ -36,12 +36,9 @@ namespace EveOPreview.View
 			ToolStripMenuItem ExitMenuItem;
 			ToolStripMenuItem TitleMenuItem;
 			ToolStripSeparator SeparatorMenuItem;
-			TabControl ContentTabControl;
-			TabPage GeneralTabPage;
 			Panel GeneralSettingsPanel;
 			Label captionBarStyleLabel;
 			Label animationStyleLabel;
-			TabPage ThumbnailTabPage;
 			Panel ThumbnailSettingsPanel;
 			Label HeigthLabel;
 			Label WidthLabel;
@@ -49,14 +46,11 @@ namespace EveOPreview.View
 			Panel ZoomSettingsPanel;
 			Label ZoomFactorLabel;
 			Label ZoomAnchorLabel;
-			TabPage OverlayTabPage;
 			Panel OverlaySettingsPanel;
 			Label label2;
 			Label label1;
-			TabPage ClientsTabPage;
 			Panel ClientsPanel;
 			Label ThumbnailsListLabel;
-			TabPage AboutTabPage;
 			Panel AboutPanel;
 			Label CreditMaintLabel;
 			Label DocumentationLinkLabel;
@@ -95,7 +89,7 @@ namespace EveOPreview.View
 			ThumbnailsWidthNumericEdit = new NumericUpDown();
 			ThumbnailsHeightNumericEdit = new NumericUpDown();
 			ThumbnailOpacityTrackBar = new TrackBar();
-			ZoomTabPage = new TabPage();
+			ZoomTabPage = new UserControl();
 			ZoomAnchorPanel = new Panel();
 			ZoomAanchorNWRadioButton = new RadioButton();
 			ZoomAanchorNRadioButton = new RadioButton();
@@ -145,7 +139,7 @@ namespace EveOPreview.View
 			ShowThumbnailOverlaysCheckBox = new CheckBox();
 			ShowThumbnailFramesCheckBox = new CheckBox();
 			ThumbnailsList = new CheckedListBox();
-			LanguageTabPage = new TabPage();
+			LanguageTabPage = new UserControl();
 			LanguageLabel = new Label();
 			LanguageCombo = new ComboBox();
 			VersionLabel = new Label();
@@ -156,12 +150,11 @@ namespace EveOPreview.View
 			ExitMenuItem = new ToolStripMenuItem();
 			TitleMenuItem = new ToolStripMenuItem();
 			SeparatorMenuItem = new ToolStripSeparator();
-			ContentTabControl = new TabControl();
-			GeneralTabPage = new TabPage();
+			GeneralTabPage = new UserControl();
 			GeneralSettingsPanel = new Panel();
 			captionBarStyleLabel = new Label();
 			animationStyleLabel = new Label();
-			ThumbnailTabPage = new TabPage();
+			ThumbnailTabPage = new UserControl();
 			ThumbnailSettingsPanel = new Panel();
 			HeigthLabel = new Label();
 			WidthLabel = new Label();
@@ -169,21 +162,20 @@ namespace EveOPreview.View
 			ZoomSettingsPanel = new Panel();
 			ZoomFactorLabel = new Label();
 			ZoomAnchorLabel = new Label();
-			OverlayTabPage = new TabPage();
+			OverlayTabPage = new UserControl();
 			OverlaySettingsPanel = new Panel();
 			label2 = new Label();
 			label1 = new Label();
-			ClientsTabPage = new TabPage();
+			ClientsTabPage = new UserControl();
 			ClientsPanel = new Panel();
 			ThumbnailsListLabel = new Label();
-			AboutTabPage = new TabPage();
+			AboutTabPage = new UserControl();
 			AboutPanel = new Panel();
 			CreditMaintLabel = new Label();
 			DocumentationLinkLabel = new Label();
 			DescriptionLabel = new Label();
 			RuntimeRequirementLabel = new Label();
 			NameLabel = new Label();
-			ContentTabControl.SuspendLayout();
 			GeneralTabPage.SuspendLayout();
 			GeneralSettingsPanel.SuspendLayout();
 			ThumbnailTabPage.SuspendLayout();
@@ -236,38 +228,18 @@ namespace EveOPreview.View
 			SeparatorMenuItem.Name = "SeparatorMenuItem";
 			SeparatorMenuItem.Size = new Size(150, 6);
 			// 
-			// ContentTabControl
-			// 
-			ContentTabControl.Alignment = TabAlignment.Left;
-			ContentTabControl.Controls.Add(GeneralTabPage);
-			ContentTabControl.Controls.Add(ThumbnailTabPage);
-			ContentTabControl.Controls.Add(ZoomTabPage);
-			ContentTabControl.Controls.Add(OverlayTabPage);
-			ContentTabControl.Controls.Add(ClientsTabPage);
-			ContentTabControl.Controls.Add(LanguageTabPage);
-			ContentTabControl.Controls.Add(AboutTabPage);
-			ContentTabControl.Dock = DockStyle.Fill;
-			ContentTabControl.DrawMode = TabDrawMode.OwnerDrawFixed;
-			ContentTabControl.ItemSize = new Size(35, 120);
-			ContentTabControl.Location = new Point(0, 0);
-			ContentTabControl.Margin = new Padding(4);
-			ContentTabControl.Multiline = true;
-			ContentTabControl.Name = "ContentTabControl";
-			ContentTabControl.SelectedIndex = 0;
-			ContentTabControl.Size = new Size(639, 339);
-			ContentTabControl.SizeMode = TabSizeMode.Fixed;
-			ContentTabControl.TabIndex = 6;
-			ContentTabControl.DrawItem += ContentTabControl_DrawItem;
-			// 
 			// GeneralTabPage
 			// 
+			GeneralTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			GeneralTabPage.AutoScroll = true;
 			GeneralTabPage.BackColor = SystemColors.Control;
 			GeneralTabPage.Controls.Add(GeneralSettingsPanel);
-			GeneralTabPage.Location = new Point(124, 4);
-			GeneralTabPage.Margin = new Padding(4);
+			GeneralTabPage.Location = new Point(0, 0);
+			GeneralTabPage.Margin = new Padding(0);
+			GeneralTabPage.MinimumSize = new Size(515, 345);
 			GeneralTabPage.Name = "GeneralTabPage";
 			GeneralTabPage.Padding = new Padding(4);
-			GeneralTabPage.Size = new Size(511, 331);
+			GeneralTabPage.Size = new Size(515, 345);
 			GeneralTabPage.TabIndex = 0;
 			GeneralTabPage.Text = "General";
 			// 
@@ -568,13 +540,16 @@ namespace EveOPreview.View
 			// 
 			// ThumbnailTabPage
 			// 
+			ThumbnailTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			ThumbnailTabPage.AutoScroll = true;
 			ThumbnailTabPage.BackColor = SystemColors.Control;
 			ThumbnailTabPage.Controls.Add(ThumbnailSettingsPanel);
-			ThumbnailTabPage.Location = new Point(124, 4);
-			ThumbnailTabPage.Margin = new Padding(4);
+			ThumbnailTabPage.Location = new Point(0, 0);
+			ThumbnailTabPage.Margin = new Padding(0);
+			ThumbnailTabPage.MinimumSize = new Size(515, 345);
 			ThumbnailTabPage.Name = "ThumbnailTabPage";
 			ThumbnailTabPage.Padding = new Padding(4);
-			ThumbnailTabPage.Size = new Size(511, 331);
+			ThumbnailTabPage.Size = new Size(515, 345);
 			ThumbnailTabPage.TabIndex = 1;
 			ThumbnailTabPage.Text = "Thumbnail";
 			// 
@@ -788,12 +763,16 @@ namespace EveOPreview.View
 			// 
 			// ZoomTabPage
 			// 
+			ZoomTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			ZoomTabPage.AutoScroll = true;
 			ZoomTabPage.BackColor = SystemColors.Control;
 			ZoomTabPage.Controls.Add(ZoomSettingsPanel);
-			ZoomTabPage.Location = new Point(124, 4);
-			ZoomTabPage.Margin = new Padding(4);
+			ZoomTabPage.Location = new Point(0, 0);
+			ZoomTabPage.Margin = new Padding(0);
+			ZoomTabPage.MinimumSize = new Size(515, 345);
 			ZoomTabPage.Name = "ZoomTabPage";
-			ZoomTabPage.Size = new Size(511, 331);
+			ZoomTabPage.Padding = new Padding(4);
+			ZoomTabPage.Size = new Size(515, 345);
 			ZoomTabPage.TabIndex = 2;
 			ZoomTabPage.Text = "Zoom";
 			// 
@@ -989,12 +968,16 @@ namespace EveOPreview.View
 			// 
 			// OverlayTabPage
 			// 
+			OverlayTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			OverlayTabPage.AutoScroll = true;
 			OverlayTabPage.BackColor = SystemColors.Control;
 			OverlayTabPage.Controls.Add(OverlaySettingsPanel);
-			OverlayTabPage.Location = new Point(124, 4);
-			OverlayTabPage.Margin = new Padding(4);
+			OverlayTabPage.Location = new Point(0, 0);
+			OverlayTabPage.Margin = new Padding(0);
+			OverlayTabPage.MinimumSize = new Size(515, 345);
 			OverlayTabPage.Name = "OverlayTabPage";
-			OverlayTabPage.Size = new Size(511, 331);
+			OverlayTabPage.Padding = new Padding(4);
+			OverlayTabPage.Size = new Size(515, 345);
 			OverlayTabPage.TabIndex = 3;
 			OverlayTabPage.Text = "Overlay";
 			// 
@@ -1486,12 +1469,16 @@ namespace EveOPreview.View
 			// 
 			// ClientsTabPage
 			// 
+			ClientsTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			ClientsTabPage.AutoScroll = true;
 			ClientsTabPage.BackColor = SystemColors.Control;
 			ClientsTabPage.Controls.Add(ClientsPanel);
-			ClientsTabPage.Location = new Point(124, 4);
-			ClientsTabPage.Margin = new Padding(4);
+			ClientsTabPage.Location = new Point(0, 0);
+			ClientsTabPage.Margin = new Padding(0);
+			ClientsTabPage.MinimumSize = new Size(515, 345);
 			ClientsTabPage.Name = "ClientsTabPage";
-			ClientsTabPage.Size = new Size(511, 331);
+			ClientsTabPage.Padding = new Padding(4);
+			ClientsTabPage.Size = new Size(515, 345);
 			ClientsTabPage.TabIndex = 4;
 			ClientsTabPage.Text = "Active Clients";
 			// 
@@ -1534,15 +1521,19 @@ namespace EveOPreview.View
 			// 
 			// LanguageTabPage
 			// 
+			LanguageTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			LanguageTabPage.AutoScroll = true;
+			LanguageTabPage.BackColor = SystemColors.Control;
 			LanguageTabPage.Controls.Add(LanguageLabel);
 			LanguageTabPage.Controls.Add(LanguageCombo);
-			LanguageTabPage.Location = new Point(124, 4);
+			LanguageTabPage.Location = new Point(0, 0);
+			LanguageTabPage.Margin = new Padding(0);
+			LanguageTabPage.MinimumSize = new Size(515, 345);
 			LanguageTabPage.Name = "LanguageTabPage";
-			LanguageTabPage.Padding = new Padding(3);
-			LanguageTabPage.Size = new Size(511, 331);
+			LanguageTabPage.Padding = new Padding(4);
+			LanguageTabPage.Size = new Size(515, 345);
 			LanguageTabPage.TabIndex = 6;
 			LanguageTabPage.Text = "Language";
-			LanguageTabPage.UseVisualStyleBackColor = true;
 			// 
 			// LanguageLabel
 			// 
@@ -1567,12 +1558,16 @@ namespace EveOPreview.View
 			// 
 			// AboutTabPage
 			// 
+			AboutTabPage.AutoScaleMode = AutoScaleMode.Dpi;
+			AboutTabPage.AutoScroll = true;
 			AboutTabPage.BackColor = SystemColors.Control;
 			AboutTabPage.Controls.Add(AboutPanel);
-			AboutTabPage.Location = new Point(124, 4);
-			AboutTabPage.Margin = new Padding(4);
+			AboutTabPage.Location = new Point(0, 0);
+			AboutTabPage.Margin = new Padding(0);
+			AboutTabPage.MinimumSize = new Size(515, 345);
 			AboutTabPage.Name = "AboutTabPage";
-			AboutTabPage.Size = new Size(511, 331);
+			AboutTabPage.Padding = new Padding(4);
+			AboutTabPage.Size = new Size(515, 345);
 			AboutTabPage.TabIndex = 5;
 			AboutTabPage.Text = "About";
 			// 
@@ -1677,7 +1672,6 @@ namespace EveOPreview.View
 			NotifyIcon.ContextMenuStrip = TrayMenu;
 			NotifyIcon.Icon = (Icon)resources.GetObject("NotifyIcon.Icon");
 			NotifyIcon.Text = "EVE-O-Preview";
-			NotifyIcon.Visible = true;
 			NotifyIcon.MouseDoubleClick += RestoreMainForm_Handler;
 			// 
 			// TrayMenu
@@ -1690,21 +1684,20 @@ namespace EveOPreview.View
 			// MainForm
 			// 
 			AutoScaleDimensions = new SizeF(7F, 15F);
-			AutoScaleMode = AutoScaleMode.Font;
+			AutoScaleMode = AutoScaleMode.Dpi;
 			BackColor = SystemColors.Control;
-			ClientSize = new Size(639, 339);
-			Controls.Add(ContentTabControl);
-			FormBorderStyle = FormBorderStyle.FixedSingle;
+			ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
+			MinimumSize = new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight);
+			FormBorderStyle = FormBorderStyle.Sizable;
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Margin = new Padding(0);
-			MaximizeBox = false;
+			MaximizeBox = true;
 			Name = "MainForm";
 			Text = "EVE-O-Preview";
 			TopMost = true;
 			FormClosing += MainFormClosing_Handler;
 			Load += MainFormResize_Handler;
 			Resize += MainFormResize_Handler;
-			ContentTabControl.ResumeLayout(false);
 			GeneralTabPage.ResumeLayout(false);
 			GeneralSettingsPanel.ResumeLayout(false);
 			GeneralSettingsPanel.PerformLayout();
@@ -1746,7 +1739,13 @@ namespace EveOPreview.View
 		#endregion
 		private NotifyIcon NotifyIcon;
 		private ContextMenuStrip TrayMenu;
-		private TabPage ZoomTabPage;
+		private UserControl GeneralTabPage;
+		private UserControl ThumbnailTabPage;
+		private UserControl ZoomTabPage;
+		private UserControl OverlayTabPage;
+		private UserControl ClientsTabPage;
+		private UserControl LanguageTabPage;
+		private UserControl AboutTabPage;
 		private CheckBox EnableClientLayoutTrackingCheckBox;
 		private CheckBox HideActiveClientThumbnailCheckBox;
 		private CheckBox ShowThumbnailsAlwaysOnTopCheckBox;
@@ -1823,7 +1822,6 @@ namespace EveOPreview.View
 		private RadioButton CycleGroupIndicatorERadioButton;
 		private RadioButton CycleGroupIndicatorSWRadioButton;
 		private ComboBox CaptionOnClientsStyleCombo;
-		private TabPage LanguageTabPage;
 		private Label LanguageLabel;
 		private ComboBox LanguageCombo;
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;

@@ -10,7 +10,7 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	sealed class ProfileImportDialog : Form
+	sealed class ProfileImportDialog : DialogBase
 	{
 		private readonly ProfileImportReport _report;
 		private readonly Func<string, bool> _isNameTaken;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Threading.Tasks;
 
@@ -8,7 +8,6 @@ namespace EveOPreview.Presenters
 	{
 		private bool _uiSettingsStale;
 		private string _lastLoadedLanguage;
-		private bool? _lastLoadedDarkMode;
 		private Size _lastConfiguredThumbnailSize;
 
 		private bool IsSettingsWindowShowing => this.View.Visible && !this.View.IsCurrentlyMinimized;

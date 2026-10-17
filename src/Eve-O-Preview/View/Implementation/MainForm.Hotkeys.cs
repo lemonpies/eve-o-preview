@@ -34,17 +34,12 @@ namespace EveOPreview.View
 		// The tab control is located by its Name because the designer declares it as a local.
 		private void InitHotkeysTab()
 		{
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if (tabControl == null)
-			{
-				return;
-			}
-
-			TabPage hotkeysTab = new TabPage
+			UserControl hotkeysPage = new UserControl
 			{
 				Name = "HotkeysTabPage",
-				Text = "Hotkeys",
-				UseVisualStyleBackColor = true,
+				AutoScaleMode = AutoScaleMode.Dpi,
+				Dock = DockStyle.Fill,
+				AutoScroll = true,
 				Padding = new Padding(6)
 			};
 
@@ -63,11 +58,11 @@ namespace EveOPreview.View
 			Panel cyclePanel = this.BuildCycleGroupsPanel();
 
 			// Add Fill first, then the docked-Top panels (last added sits on top).
-			hotkeysTab.Controls.Add(this._hotkeyRowsPanel);
-			hotkeysTab.Controls.Add(minimizePanel);
-			hotkeysTab.Controls.Add(cyclePanel);
+			hotkeysPage.Controls.Add(this._hotkeyRowsPanel);
+			hotkeysPage.Controls.Add(minimizePanel);
+			hotkeysPage.Controls.Add(cyclePanel);
 
-			tabControl.TabPages.Add(hotkeysTab);
+			this._hotkeysPage = hotkeysPage;
 
 			this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
 		}

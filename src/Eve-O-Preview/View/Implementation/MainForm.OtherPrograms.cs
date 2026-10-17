@@ -155,12 +155,6 @@ namespace EveOPreview.View
 
 		private void InitOtherProgramsTab()
 		{
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if (tabControl == null)
-			{
-				return;
-			}
-
 			// Programs, their buttons and the Preview setting
 			Panel programsPanel = new Panel { Dock = DockStyle.Top, Height = 150 };
 			Label programsLabel = new Label { Name = "OtherProgramsLabel", Text = "Programs", Font = new Font(this.Font, FontStyle.Bold), Location = new Point(3, 3), AutoSize = true };
@@ -319,11 +313,12 @@ namespace EveOPreview.View
 			entryButtons.Controls.Add(this._entryRemoveButton);
 			entryButtons.Controls.Add(this._entryFromWindowButton);
 
-			TabPage tab = new TabPage
+			UserControl tab = new UserControl
 			{
 				Name = MainForm.OtherProgramsTab,
-				Text = "Other programs",
-				UseVisualStyleBackColor = true,
+				AutoScaleMode = AutoScaleMode.Dpi,
+				Dock = DockStyle.Fill,
+				AutoScroll = true,
 				Padding = new Padding(6)
 			};
 
@@ -334,7 +329,7 @@ namespace EveOPreview.View
 			tab.Controls.Add(notePanel);
 			tab.Controls.Add(programsPanel);
 
-			tabControl.TabPages.Add(tab);
+			this._otherProgramsPage = tab;
 			this.RefreshOtherProgramsTexts();
 			this.EnableOtherProgramDetail(false, false);
 		}

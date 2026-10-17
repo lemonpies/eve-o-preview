@@ -94,7 +94,7 @@ CCP Grimmi wrote:
 | Unique layout for each EVE client | Determines whether thumbnails positions are different depending on the EVE client being active |
 | Enforce Core Affinity | Request EVEOnline clients to have CPU core affinity as per configuration (stored in profile JSON under **CoreAfffinity**, spelled with three *f*s for backward compatibility). Configuration exists for per client affinity and a default value. EVE clients only: other programs in **ExecutablesToPreview** (a browser, for example) keep their own affinity |
 | Use Lazy Minimize | Delays some minimize operations to reduce client focus issues during rapid window switching (**UseLazyMinimize**, default on). Windows of other programs in **ExecutablesToPreview** are left as they are: background minimize operations never minimize them |
-| Dark mode | Dark colors for the settings window (**DarkMode**, default off). The tray icon's menu has the same switch (**Dark Mode**) |
+| Theme | Native color theme for the settings window (**Theme** in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`: **Dark** (default), **Light**, or **Follow Windows**; the profile key **DarkMode** is retired). The tray icon's menu toggles between Dark and Light mode |
 #### **Thumbnail** Tab
 | Option | Description |
 | --- | --- |
@@ -539,6 +539,7 @@ A profile that already has a mask keeps it, for example `"11001100"` allows core
 EVE-O Preview automatically manages and updates several properties in the profile JSON:
 
 * **MainWindowLocation** (`"x, y"`): Screen coordinates where EVE-O Preview's settings window was last placed, saved when closed or minimized.
+* **MainWindowSize** (`"w, h"`): Dimensions of EVE-O Preview's settings window, saved when closed or minimized (default 720 x 480, minimum 660 x 420).
 * **MainWindowMinimized** (`true`/`false`): Saved when **Minimize to System Tray** is enabled and the settings window is minimized.
 * **WindowsAnimationStyleChosen** (`true`/`false`): Tracks whether the animation style was explicitly chosen by the user in the GUI. When `false` (the default) and **WindowsAnimationStyle** is `NoAnimationGlobal` (1), EVE-O automatically switches to `NoAnimationEve` (2) as soon as inactive clients are minimized or a background-minimize hotkey is pressed. Setting or choosing an animation style in the GUI sets this to `true`, locking the style against automatic switching. If you hand-edit `"WindowsAnimationStyle": 1` in the profile JSON, set `"WindowsAnimationStyleChosen": true` to prevent the automatic switch to style 2.
 * **FlatLayout**: Dictionary mapping client titles to preview coordinates (`{"EVE - Character": "x, y"}`) used when **Unique layout for each EVE client** is off.

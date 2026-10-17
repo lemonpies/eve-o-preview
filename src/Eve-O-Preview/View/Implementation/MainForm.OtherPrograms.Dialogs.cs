@@ -137,37 +137,14 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A modal dialog in the window's theme
-		private Form CreateDialog(string title, Size clientSize)
+		// A modal dialog based on DialogBase
+		private DialogBase CreateDialog(string title, Size clientSize)
 		{
-			Form dialog = new Form
+			return new DialogBase
 			{
 				Text = title,
-				FormBorderStyle = FormBorderStyle.FixedDialog,
-				StartPosition = FormStartPosition.CenterParent,
-				ClientSize = clientSize,
-				MinimizeBox = false,
-				MaximizeBox = false,
-				ShowInTaskbar = false
+				ClientSize = clientSize
 			};
-			dialog.Shown += (sender, e) =>
-			{
-				dialog.TopMost = true;
-				dialog.TopMost = false;
-				dialog.Activate();
-			};
-			dialog.Load += (sender, e) =>
-			{
-				bool dark = this._darkModeCheckBox?.Checked ?? false;
-				var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
-				dialog.BackColor = back;
-				dialog.ForeColor = fore;
-				foreach (Control child in dialog.Controls)
-				{
-					MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
-				}
-			};
-			return dialog;
 		}
 
 		// OK and Cancel at the dialog's bottom right; returns OK

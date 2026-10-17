@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -60,6 +60,11 @@ namespace EveOPreview.Configuration.Implementation
 		/// successfully reloaded (issue #94).
 		/// </summary>
 		public event Action ConfigurationReloaded;
+
+		/// <summary>
+		/// Raised on the window thread after a configuration save succeeds.
+		/// </summary>
+		public event Action ConfigurationSaved;
 
 		/// <summary>
 		/// Raised on the window thread when the active profile file is edited externally but can't be read as a profile.
@@ -244,6 +249,7 @@ namespace EveOPreview.Configuration.Implementation
 					_lastWrittenHash = ComputeHash(rawData);
 					ConfigurationStorage.WriteFileAtomic(filename, rawData);
 					_currentConfiguration = rawData;
+					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaved?.Invoke()));
 				}
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{

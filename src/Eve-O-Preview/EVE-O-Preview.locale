@@ -13,7 +13,7 @@
     "MainForm.ContentTabControl.GeneralTabPage.TellLoginScreensApartCheckBox": "Tell login screens apart by the EVE launcher's log",
     "MainForm.ContentTabControl.GeneralTabPage.TellLoginScreensApartHintLabel": "Needs: Clients keep their character after logging off",
     "MainForm.ContentTabControl.GeneralTabPage.TellLoginScreensApartCheckBox.ToolTip": "For clients started by the EVE launcher. EVE-O reads the launcher's log (read only) and each client's start time, to see which account, and which character, a client was started for. It learns which characters belong to which account as you log in, and keeps that on this PC. Start accounts one by one, or with at least 1 second between clients in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. Needs the setting above (clients keep their character) to be on",
-    "MainForm.ContentTabControl.GeneralTabPage.LoginScreensButton": "Login screens\u2026",
+    "MainForm.ContentTabControl.GeneralTabPage.LoginScreensButton": "Login screens…",
     "MainForm.ContentTabControl.GeneralTabPage.LoginScreensButton.ToolTip": "Pick the character a login screen goes as for each account EVE-O knows, in the active profile (each profile is a preset), or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE",
     "MainForm.ContentTabControl.GeneralTabPage.LookUpCharacterNamesCheckBox": "Look up character names from CCP's public API",
     "MainForm.ContentTabControl.GeneralTabPage.LookUpCharacterNamesHintLabel": "Sends only character ids to esi.evetech.net",
@@ -225,8 +225,15 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Cancel",
     "MainForm.HotkeyInputControl.NoKey": "(click, then a key, mouse button or wheel — Backspace clears)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Left and right buttons can't be hotkeys"
-},
+    "MainForm.HotkeyInputControl.MouseRefused": "Left and right buttons can't be hotkeys",
+    "MainForm.ActiveProfileLabel": "Active profile:",
+    "MainForm.SavedAt": "Saved {0}",
+    "MainForm.SavingPaused": "Saving paused",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Theme:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Dark",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Light",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Follow Windows"
+  },
   "zh-CN": {
     "MainForm": "EVE-O-Preview zh-CN",
     "MainForm.ContentTabControl.GeneralTabPage": "通用",
@@ -453,9 +460,16 @@
     "MainForm.DialogOkButton": "确定",
     "MainForm.DialogCancelButton": "取消",
     "MainForm.HotkeyInputControl.NoKey": "（点击，然后按一个键、鼠标按键或滚轮 — Backspace 清除）",
-    "MainForm.HotkeyInputControl.MouseRefused": "左键和右键不能用作快捷键"
+    "MainForm.HotkeyInputControl.MouseRefused": "左键和右键不能用作快捷键",
+    "MainForm.ActiveProfileLabel": "当前配置文件：",
+    "MainForm.SavedAt": "已保存 {0}",
+    "MainForm.SavingPaused": "保存已暂停",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "主题：",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "深色",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "浅色",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "跟随 Windows"
   },
-"de-DE": {
+  "de-DE": {
     "MainForm": "EVE-O-Preview de-DE",
     "MainForm.ContentTabControl.GeneralTabPage": "Allgemein",
     "MainForm.ContentTabControl.GeneralTabPage.captionBarStyleLabel": "Überschriftstil",
@@ -534,7 +548,7 @@
     "MainForm.RestoreWindowMenuItem": "Wiederherstellen",
     "MainForm.ExitMenuItem": "Schließen",
     "MainForm.ProfilesTrayMenuItem": "Profile",
-    "MainForm.DarkModeTrayMenuItem": "Dunkler Modus",
+    "MainForm.DarkModeTrayMenuItem": "Dunkelmodus",
     "MainForm.NotifyIcon": "EVE-O-Preview",
     "MainForm.ContentTabControl.LanguageTabPage": "Sprache",
     "MainForm.ContentTabControl.LanguageTabPage.LanguageLabel": "Sprache",
@@ -681,7 +695,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Abbrechen",
     "MainForm.HotkeyInputControl.NoKey": "(klicken, dann eine Taste, Maustaste oder das Mausrad — Backspace löscht)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Linke und rechte Maustaste können keine Hotkeys sein"
+    "MainForm.HotkeyInputControl.MouseRefused": "Linke und rechte Maustaste können keine Hotkeys sein",
+    "MainForm.ActiveProfileLabel": "Aktives Profil:",
+    "MainForm.SavedAt": "Gespeichert {0}",
+    "MainForm.SavingPaused": "Speichern pausiert",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Design:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Dunkel",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Hell",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Windows-Design"
   },
   "es-ES": {
     "MainForm": "EVE-O-Preview es-ES",
@@ -909,7 +930,14 @@
     "MainForm.DialogOkButton": "Aceptar",
     "MainForm.DialogCancelButton": "Cancelar",
     "MainForm.HotkeyInputControl.NoKey": "(haz clic, luego pulsa una tecla, un botón del ratón o la rueda — Backspace borra)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Los botones izquierdo y derecho no pueden ser atajos de teclado"
+    "MainForm.HotkeyInputControl.MouseRefused": "Los botones izquierdo y derecho no pueden ser atajos de teclado",
+    "MainForm.ActiveProfileLabel": "Perfil activo:",
+    "MainForm.SavedAt": "Guardado {0}",
+    "MainForm.SavingPaused": "Guardado pausado",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Tema:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Oscuro",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Claro",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Seguir a Windows"
   },
   "fr-FR": {
     "MainForm": "EVE-O-Preview fr-FR",
@@ -1137,7 +1165,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Annuler",
     "MainForm.HotkeyInputControl.NoKey": "(cliquez, puis une touche, un bouton de souris ou la molette — Backspace efface)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Les boutons gauche et droit ne peuvent pas être des raccourcis"
+    "MainForm.HotkeyInputControl.MouseRefused": "Les boutons gauche et droit ne peuvent pas être des raccourcis",
+    "MainForm.ActiveProfileLabel": "Profil actif :",
+    "MainForm.SavedAt": "Enregistré {0}",
+    "MainForm.SavingPaused": "Enregistrement suspendu",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Thème :",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Sombre",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Clair",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Suivre Windows"
   },
   "ru-RU": {
     "MainForm": "EVE-O-Preview ru-RU",
@@ -1218,7 +1253,7 @@
     "MainForm.RestoreWindowMenuItem": "Восстановить",
     "MainForm.ExitMenuItem": "Выход",
     "MainForm.ProfilesTrayMenuItem": "Профили",
-    "MainForm.DarkModeTrayMenuItem": "Тёмная тема",
+    "MainForm.DarkModeTrayMenuItem": "Темная тема",
     "MainForm.NotifyIcon": "EVE-O-Preview",
     "MainForm.ContentTabControl.LanguageTabPage": "язык",
     "MainForm.ContentTabControl.LanguageTabPage.LanguageLabel": "язык",
@@ -1365,7 +1400,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Отмена",
     "MainForm.HotkeyInputControl.NoKey": "(щёлкните, затем нажмите клавишу, кнопку мыши или колёсико — Backspace очищает)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Левая и правая кнопки не могут быть горячими клавишами"
+    "MainForm.HotkeyInputControl.MouseRefused": "Левая и правая кнопки не могут быть горячими клавишами",
+    "MainForm.ActiveProfileLabel": "Активный профиль:",
+    "MainForm.SavedAt": "Сохранено {0}",
+    "MainForm.SavingPaused": "Сохранение приостановлено",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Тема:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Темная",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Светлая",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Как в Windows"
   },
   "pl-PL": {
     "MainForm": "EVE-O-Preview pl-PL",
@@ -1593,7 +1635,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Anuluj",
     "MainForm.HotkeyInputControl.NoKey": "(kliknij, potem klawisz, przycisk myszy lub kółko — Backspace czyści)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Lewy i prawy przycisk nie mogą być skrótami klawiszowymi"
+    "MainForm.HotkeyInputControl.MouseRefused": "Lewy i prawy przycisk nie mogą być skrótami klawiszowymi",
+    "MainForm.ActiveProfileLabel": "Aktywny profil:",
+    "MainForm.SavedAt": "Zapisano {0}",
+    "MainForm.SavingPaused": "Zapisywanie wstrzymane",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Motyw:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Ciemny",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Jasny",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Zgodnie z Windows"
   },
   "nl-NL": {
     "MainForm": "EVE-O-Preview nl-NL",
@@ -1821,7 +1870,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Annuleren",
     "MainForm.HotkeyInputControl.NoKey": "(klik, dan een toets, muisknop of wiel — Backspace wist)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Linker- en rechtermuisknop kunnen geen sneltoetsen zijn"
+    "MainForm.HotkeyInputControl.MouseRefused": "Linker- en rechtermuisknop kunnen geen sneltoetsen zijn",
+    "MainForm.ActiveProfileLabel": "Actief profiel:",
+    "MainForm.SavedAt": "Opgeslagen {0}",
+    "MainForm.SavingPaused": "Opslaan gepauzeerd",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Thema:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Donker",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Licht",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Windows volgen"
   },
   "sv-SE": {
     "MainForm": "EVE-O-Preview sv-SE",
@@ -2049,7 +2105,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Avbryt",
     "MainForm.HotkeyInputControl.NoKey": "(klicka, sedan en tangent, musknapp eller hjul — Backspace rensar)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Vänster och höger knapp kan inte vara snabbtangenter"
+    "MainForm.HotkeyInputControl.MouseRefused": "Vänster och höger knapp kan inte vara snabbtangenter",
+    "MainForm.ActiveProfileLabel": "Aktiv profil:",
+    "MainForm.SavedAt": "Sparad {0}",
+    "MainForm.SavingPaused": "Sparande pausat",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Tema:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Mörkt",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Ljust",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Följ Windows"
   },
   "da-DK": {
     "MainForm": "EVE-O-Preview da-DK",
@@ -2277,7 +2340,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Annuller",
     "MainForm.HotkeyInputControl.NoKey": "(klik, derefter en tast, museknap eller hjul — Backspace rydder)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Venstre og højre knap kan ikke være genvejstaster"
+    "MainForm.HotkeyInputControl.MouseRefused": "Venstre og højre knap kan ikke være genvejstaster",
+    "MainForm.ActiveProfileLabel": "Aktiv profil:",
+    "MainForm.SavedAt": "Gemt {0}",
+    "MainForm.SavingPaused": "Lagring sat på pause",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Tema:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Mørkt",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Lyst",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Følg Windows"
   },
   "fi-FI": {
     "MainForm": "EVE-O-Preview fi-FI",
@@ -2505,7 +2575,14 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Peruuta",
     "MainForm.HotkeyInputControl.NoKey": "(napsauta, sitten näppäin, hiiren painike tai rulla — Backspace tyhjentää)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Vasen ja oikea painike eivät voi olla pikanäppäimiä"
+    "MainForm.HotkeyInputControl.MouseRefused": "Vasen ja oikea painike eivät voi olla pikanäppäimiä",
+    "MainForm.ActiveProfileLabel": "Aktiivinen profiili:",
+    "MainForm.SavedAt": "Tallennettu {0}",
+    "MainForm.SavingPaused": "Tallennus keskeytetty",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Teema:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Tumma",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Vaalea",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Seuraa Windowsia"
   },
   "nb-NO": {
     "MainForm": "EVE-O-Preview nb-NO",
@@ -2733,6 +2810,13 @@
     "MainForm.DialogOkButton": "OK",
     "MainForm.DialogCancelButton": "Avbryt",
     "MainForm.HotkeyInputControl.NoKey": "(klikk, deretter en tast, museknapp eller hjul — Backspace tømmer)",
-    "MainForm.HotkeyInputControl.MouseRefused": "Venstre og høyre knapp kan ikke være hurtigtaster"
+    "MainForm.HotkeyInputControl.MouseRefused": "Venstre og høyre knapp kan ikke være hurtigtaster",
+    "MainForm.ActiveProfileLabel": "Aktiv profil:",
+    "MainForm.SavedAt": "Lagret {0}",
+    "MainForm.SavingPaused": "Lagring satt på pause",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeLabel": "Tema:",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark": "Mørk",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light": "Lys",
+    "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows": "Følg Windows"
   }
 }
