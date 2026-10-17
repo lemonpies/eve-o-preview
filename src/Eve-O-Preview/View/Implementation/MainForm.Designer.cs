@@ -232,7 +232,7 @@ namespace EveOPreview.View
 			// 
 			GeneralTabPage.AutoScaleMode = AutoScaleMode.Dpi;
 			GeneralTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			GeneralTabPage.AutoScroll = true;
+			GeneralTabPage.AutoScroll = false;
 			GeneralTabPage.BackColor = SystemColors.Control;
 			GeneralTabPage.Controls.Add(GeneralSettingsPanel);
 			GeneralTabPage.Location = new Point(0, 0);

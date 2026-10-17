@@ -243,6 +243,7 @@ namespace EveOPreview.View
 			this._pageHost.SuspendLayout();
 			this._pageHost.Controls.Clear();
 			page.Dock = DockStyle.None;
+			page.Location = Point.Empty;
 			this._pageHost.Controls.Add(page);
 			this.UpdatePageHostLayout();
 			this._pageHost.ResumeLayout(true);
@@ -282,18 +283,277 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (page == this.GeneralTabPage)
+			{
+				this.UpdateGeneralLayout();
+			}
+
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
 
-			int targetW = Math.Max(minW, this._pageHost.ClientSize.Width);
-			int targetH = Math.Max(minH, this._pageHost.ClientSize.Height);
+			bool fitsWithoutScroll = (minW <= this._pageHost.Width) && (minH <= this._pageHost.Height);
+			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
+			if (this._pageHost.AutoScrollMinSize != minScrollSize)
+			{
+				this._pageHost.AutoScrollMinSize = minScrollSize;
+			}
 
-			page.SetBounds(0, 0, targetW, targetH);
-			this._pageHost.AutoScrollMinSize = new Size(minW, minH);
+			int availW = fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width;
+			int availH = fitsWithoutScroll ? this._pageHost.Height : this._pageHost.ClientSize.Height;
+			int targetW = Math.Max(minW, availW);
+			int targetH = Math.Max(minH, availH);
+
+			Size targetSize = new Size(targetW, targetH);
+			if (page.Size != targetSize)
+			{
+				page.Size = targetSize;
+			}
+
+			if (fitsWithoutScroll && (this._pageHost.VerticalScroll.Visible || this._pageHost.HorizontalScroll.Visible))
+			{
+				this._pageHost.AutoScroll = false;
+				this._pageHost.AutoScroll = true;
+			}
 
 			if (page == this.AboutTabPage)
 			{
 				this.UpdateAboutLayout();
+			}
+		}
+
+		private bool _updatingGeneralLayout;
+
+		public void UpdateGeneralLayout()
+		{
+			if (this._updatingGeneralLayout || this.GeneralTabPage == null)
+			{
+				return;
+			}
+
+			Panel generalPanel = this.GeneralTabPage.Controls["GeneralSettingsPanel"] as Panel;
+			if (generalPanel == null)
+			{
+				return;
+			}
+
+			this._updatingGeneralLayout = true;
+			try
+			{
+				foreach (Control c in generalPanel.Controls)
+				{
+					if (c.AutoSize)
+					{
+						Size pref = c.PreferredSize;
+						if (c.Size != pref)
+						{
+							c.Size = pref;
+						}
+					}
+				}
+
+				int rowGap = this.LogicalToDeviceUnits(2);
+				int comboGap = this.LogicalToDeviceUnits(4);
+				int themeGap = this.LogicalToDeviceUnits(6);
+
+				CheckBox[] topCheckBoxes = new CheckBox[]
+				{
+					this.MinimizeToTrayCheckBox,
+					this.EnableClientLayoutTrackingCheckBox,
+					this.HideActiveClientThumbnailCheckBox,
+					this.MinimizeInactiveClientsCheckBox,
+					this.UnminimizeNextInCycleCheckBox
+				};
+
+				int prevBottom = 0;
+				for (int i = 0; i < topCheckBoxes.Length; i++)
+				{
+					CheckBox cb = topCheckBoxes[i];
+					if (cb == null) continue;
+					if (i > 0 && cb.Top < prevBottom + rowGap)
+					{
+						cb.Location = new Point(cb.Left, prevBottom + rowGap);
+					}
+					prevBottom = cb.Bottom;
+				}
+
+				Control animLabel = generalPanel.Controls["animationStyleLabel"];
+				Control capLabel = generalPanel.Controls["captionBarStyleLabel"];
+				Control themeLabel = generalPanel.Controls["ThemeLabel"];
+				int maxLabelRight = Math.Max(
+					animLabel?.Right ?? 0,
+					Math.Max(capLabel?.Right ?? 0, themeLabel?.Right ?? 0));
+				int minComboLeft = maxLabelRight + this.LogicalToDeviceUnits(6);
+
+				if (this.AnimationStyleCombo != null && animLabel != null)
+				{
+					int animLeft = Math.Max(this.AnimationStyleCombo.Left, minComboLeft);
+					int animTop = Math.Max(this.AnimationStyleCombo.Top, prevBottom + comboGap);
+					Point animLoc = new Point(animLeft, animTop);
+					if (this.AnimationStyleCombo.Location != animLoc)
+					{
+						this.AnimationStyleCombo.Location = animLoc;
+					}
+					int labelY = animTop + Math.Max(0, (this.AnimationStyleCombo.Height - animLabel.Height) / 2);
+					Point labelLoc = new Point(animLabel.Left, labelY);
+					if (animLabel.Location != labelLoc)
+					{
+						animLabel.Location = labelLoc;
+					}
+					prevBottom = Math.Max(this.AnimationStyleCombo.Bottom, animLabel.Bottom);
+				}
+
+				if (this.CaptionOnClientsStyleCombo != null && capLabel != null)
+				{
+					int capLeft = Math.Max(this.CaptionOnClientsStyleCombo.Left, minComboLeft);
+					int capTop = Math.Max(this.CaptionOnClientsStyleCombo.Top, prevBottom + comboGap);
+					Point capLoc = new Point(capLeft, capTop);
+					if (this.CaptionOnClientsStyleCombo.Location != capLoc)
+					{
+						this.CaptionOnClientsStyleCombo.Location = capLoc;
+					}
+					int labelY = capTop + Math.Max(0, (this.CaptionOnClientsStyleCombo.Height - capLabel.Height) / 2);
+					Point labelLoc = new Point(capLabel.Left, labelY);
+					if (capLabel.Location != labelLoc)
+					{
+						capLabel.Location = labelLoc;
+					}
+					prevBottom = Math.Max(this.CaptionOnClientsStyleCombo.Bottom, capLabel.Bottom);
+				}
+
+				CheckBox[] bottomCheckBoxes = new CheckBox[]
+				{
+					this.ShowThumbnailsAlwaysOnTopCheckBox,
+					this.HideThumbnailsOnLostFocusCheckBox,
+					this.EnablePerClientThumbnailsLayoutsCheckBox,
+					this.CoreAffinityCheckBox,
+					this.UseLazyMinimizeCheckBox,
+					this.PriorityBoostFrontGpuCheckBox
+				};
+
+				for (int i = 0; i < bottomCheckBoxes.Length; i++)
+				{
+					CheckBox cb = bottomCheckBoxes[i];
+					if (cb == null) continue;
+					int gap = (i == 0) ? comboGap : rowGap;
+					if (cb.Top < prevBottom + gap)
+					{
+						cb.Location = new Point(cb.Left, prevBottom + gap);
+					}
+					prevBottom = cb.Bottom;
+				}
+
+				if (this._themeComboBox != null)
+				{
+					int themeLeft = Math.Max(this._themeComboBox.Left, minComboLeft);
+					int themeTop = Math.Max(this._themeComboBox.Top, prevBottom + themeGap);
+					Point themeLoc = new Point(themeLeft, themeTop);
+					if (this._themeComboBox.Location != themeLoc)
+					{
+						this._themeComboBox.Location = themeLoc;
+					}
+					if (themeLabel != null)
+					{
+						int labelY = themeTop + Math.Max(0, (this._themeComboBox.Height - themeLabel.Height) / 2);
+						Point labelLoc = new Point(themeLabel.Left, labelY);
+						if (themeLabel.Location != labelLoc)
+						{
+							themeLabel.Location = labelLoc;
+						}
+					}
+				}
+
+				Control[] leftControls = new Control[]
+				{
+					this.MinimizeToTrayCheckBox,
+					this.EnableClientLayoutTrackingCheckBox,
+					this.HideActiveClientThumbnailCheckBox,
+					this.MinimizeInactiveClientsCheckBox,
+					this.UnminimizeNextInCycleCheckBox,
+					this.AnimationStyleCombo,
+					this.CaptionOnClientsStyleCombo,
+					this.ShowThumbnailsAlwaysOnTopCheckBox,
+					this.HideThumbnailsOnLostFocusCheckBox,
+					this.EnablePerClientThumbnailsLayoutsCheckBox,
+					this.CoreAffinityCheckBox,
+					this.UseLazyMinimizeCheckBox,
+					this.PriorityBoostFrontGpuCheckBox,
+					this._themeComboBox
+				};
+
+				int leftMaxRight = 0;
+				foreach (Control lc in leftControls)
+				{
+					if (lc != null && lc.Right > leftMaxRight)
+					{
+						leftMaxRight = lc.Right;
+					}
+				}
+
+				int minRightColX = leftMaxRight + this.LogicalToDeviceUnits(12);
+				Control[] rightColControls = new Control[]
+				{
+					this.KeepCharacterAfterLogOffCheckBox,
+					this.TellLoginScreensApartCheckBox,
+					this.LoginScreensButton,
+					this.LookUpCharacterNamesCheckBox
+				};
+				foreach (Control rc in rightColControls)
+				{
+					if (rc != null && rc.Left < minRightColX)
+					{
+						rc.Location = new Point(minRightColX, rc.Top);
+					}
+				}
+
+				int minHintColX = minRightColX + this.LogicalToDeviceUnits(18);
+				Control[] rightHintControls = new Control[]
+				{
+					this.TellLoginScreensApartHintLabel,
+					this.LookUpCharacterNamesHintLabel
+				};
+				foreach (Control hc in rightHintControls)
+				{
+					if (hc != null && hc.Left < minHintColX)
+					{
+						hc.Location = new Point(minHintColX, hc.Top);
+					}
+				}
+
+				int maxBottom = 0;
+				int maxRight = 0;
+				foreach (Control c in generalPanel.Controls)
+				{
+					if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
+					{
+						continue;
+					}
+					if (c.Bottom > maxBottom) maxBottom = c.Bottom;
+					if (c.Right > maxRight) maxRight = c.Right;
+				}
+
+				int borderHeight = Math.Max(2, generalPanel.Height - generalPanel.ClientSize.Height);
+				int borderWidth = Math.Max(2, generalPanel.Width - generalPanel.ClientSize.Width);
+				int frameAndPaddingH = this.GeneralTabPage.Padding.Vertical + borderHeight;
+				int frameAndPaddingW = this.GeneralTabPage.Padding.Horizontal + borderWidth;
+				int innerPad = this.LogicalToDeviceUnits(4);
+
+				int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
+				int requiredPageWidth = maxRight + innerPad + frameAndPaddingW;
+
+				int baseMinW = Math.Max(this.LogicalToDeviceUnits(515), this.GeneralTabPage.MinimumSize.Width);
+				int baseMinH = this.LogicalToDeviceUnits(345);
+				int minW = Math.Max(baseMinW, requiredPageWidth);
+				int minH = Math.Max(baseMinH, requiredPageHeight);
+
+				Size newMinSize = new Size(minW, minH);
+				if (this.GeneralTabPage.MinimumSize != newMinSize)
+				{
+					this.GeneralTabPage.MinimumSize = newMinSize;
+				}
+			}
+			finally
+			{
+				this._updatingGeneralLayout = false;
 			}
 		}
 
@@ -388,6 +648,17 @@ namespace EveOPreview.View
 
 			// 10 pages in Step 1a
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "General");
+			if (this.GeneralTabPage?.Controls["GeneralSettingsPanel"] is Panel generalPanel)
+			{
+				generalPanel.Layout += (s, e) =>
+				{
+					this.UpdateGeneralLayout();
+					if (this.CurrentPage == this.GeneralTabPage)
+					{
+						this.UpdatePageHostLayout();
+					}
+				};
+			}
 			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Thumbnails");
 			this.RegisterPage(this.ZoomTabPage, "ZoomTabPage", "Zoom");
 			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");

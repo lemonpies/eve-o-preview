@@ -75,6 +75,11 @@ namespace EveOPreview.View
 
 				panel.Controls.Add(themeLabel);
 				panel.Controls.Add(this._themeComboBox);
+				this.UpdateGeneralLayout();
+				if (this.CurrentPage == this.GeneralTabPage)
+				{
+					this.UpdatePageHostLayout();
+				}
 			}
 
 			if (this.NotifyIcon?.ContextMenuStrip != null)
@@ -262,7 +267,7 @@ namespace EveOPreview.View
 						button.FlatStyle = FlatStyle.Standard;
 						break;
 					case LinkLabel link:
-						link.LinkColor = Color.Empty;
+						MainForm.ApplyLinkLabelColors(link);
 						break;
 					case DataGridView grid:
 						MainForm.ApplyGridSystemColors(grid);
@@ -276,9 +281,23 @@ namespace EveOPreview.View
 			}
 		}
 
+		internal static void ApplyLinkLabelColors(LinkLabel link)
+		{
+#pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
+			bool isDark = Application.IsDarkModeEnabled;
+#pragma warning restore WFO5001
+			Color linkColor = isDark ? Color.FromArgb(120, 170, 255) : Color.Empty;
+			link.LinkColor = linkColor;
+			link.ActiveLinkColor = linkColor;
+			link.VisitedLinkColor = linkColor;
+		}
+
 		internal static void ApplyGridSystemColors(DataGridView grid)
 		{
-			grid.EnableHeadersVisualStyles = false;
+#pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
+			grid.EnableHeadersVisualStyles = !Application.IsDarkModeEnabled;
+#pragma warning restore WFO5001
+			grid.BorderStyle = BorderStyle.Fixed3D;
 			grid.BackgroundColor = SystemColors.AppWorkspace;
 			grid.GridColor = SystemColors.ControlDark;
 			grid.DefaultCellStyle.BackColor = SystemColors.Window;
@@ -301,11 +320,19 @@ namespace EveOPreview.View
 			{
 				MainForm.ApplyGridSystemColors(selfGrid);
 			}
+			else if (parent is LinkLabel selfLink)
+			{
+				MainForm.ApplyLinkLabelColors(selfLink);
+			}
 			foreach (Control control in parent.Controls)
 			{
 				if (control is DataGridView grid)
 				{
 					MainForm.ApplyGridSystemColors(grid);
+				}
+				else if (control is LinkLabel link)
+				{
+					MainForm.ApplyLinkLabelColors(link);
 				}
 				if (control.HasChildren)
 				{
@@ -347,10 +374,14 @@ namespace EveOPreview.View
 					case LinkLabel link:
 						link.BackColor = back;
 						link.ForeColor = fore;
-						link.LinkColor = Color.FromArgb(120, 170, 255);
+						Color darkLinkColor = Color.FromArgb(120, 170, 255);
+						link.LinkColor = darkLinkColor;
+						link.ActiveLinkColor = darkLinkColor;
+						link.VisitedLinkColor = darkLinkColor;
 						break;
 					case DataGridView grid:
 						grid.EnableHeadersVisualStyles = false;
+						grid.BorderStyle = BorderStyle.Fixed3D;
 						grid.BackgroundColor = back;
 						grid.GridColor = Color.FromArgb(70, 70, 74);
 						grid.DefaultCellStyle.BackColor = inputBack;
