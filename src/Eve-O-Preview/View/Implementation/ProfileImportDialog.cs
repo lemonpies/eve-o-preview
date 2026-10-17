@@ -249,6 +249,9 @@ namespace EveOPreview.View
 			{
 				this.ValidateProfileName();
 			}
+
+			this.ResumeLayout(false);
+			this.PerformLayout();
 		}
 
 		private void PopulateReportViews(ProfileImportReport rep)

@@ -25,33 +25,42 @@ namespace EveOPreview.View
 				MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 		}
 
+		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
+		{
+			DialogBase dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330));
+			Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
+			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
+			foreach (string program in runningPrograms ?? new List<string>())
+			{
+				list.Items.Add(program);
+			}
+			TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23) };
+			list.SelectedIndexChanged += (sender, e) => name.Text = list.SelectedItem?.ToString() ?? name.Text;
+			list.DoubleClick += (sender, e) =>
+			{
+				if (list.SelectedItem != null)
+				{
+					dialog.DialogResult = DialogResult.OK;
+				}
+			};
+
+			dialog.Controls.Add(prompt);
+			dialog.Controls.Add(list);
+			dialog.Controls.Add(name);
+			dialog.AddDialogButtons(290);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+			dialog.Shown += (sender, e) => name.Focus();
+
+			nameBox = name;
+			listBox = list;
+			return dialog;
+		}
+
 		public string PromptAddProgram(IReadOnlyList<string> runningPrograms)
 		{
-			using (DialogBase dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330)))
+			using (DialogBase dialog = this.BuildAddProgramDialog(runningPrograms, out TextBox name, out _))
 			{
-				Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
-				ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
-				foreach (string program in runningPrograms ?? new List<string>())
-				{
-					list.Items.Add(program);
-				}
-				TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23) };
-				list.SelectedIndexChanged += (sender, e) => name.Text = list.SelectedItem?.ToString() ?? name.Text;
-				list.DoubleClick += (sender, e) =>
-				{
-					if (list.SelectedItem != null)
-					{
-						dialog.DialogResult = DialogResult.OK;
-					}
-				};
-
-				dialog.Controls.Add(prompt);
-				dialog.Controls.Add(list);
-				dialog.AddDialogButtons(this.LogicalToDeviceUnits(290));
-				dialog.ResumeLayout(false);
-				dialog.PerformLayout();
-				dialog.Shown += (sender, e) => name.Focus();
-
 				return (dialog.ShowDialog(this) == DialogResult.OK) ? name.Text.Trim() : null;
 			}
 		}
@@ -103,7 +112,7 @@ namespace EveOPreview.View
 				dialog.Controls.Add(match);
 				dialog.Controls.Add(appWindow);
 				dialog.Controls.Add(move);
-				Button ok = dialog.AddDialogButtons(this.LogicalToDeviceUnits(400));
+				Button ok = dialog.AddDialogButtons(400);
 				dialog.ResumeLayout(false);
 				dialog.PerformLayout();
 
@@ -146,7 +155,7 @@ namespace EveOPreview.View
 			return new DialogBase
 			{
 				Text = title,
-				ClientSize = new Size(this.LogicalToDeviceUnits(clientSize.Width), this.LogicalToDeviceUnits(clientSize.Height))
+				ClientSize = clientSize
 			};
 		}
 	}

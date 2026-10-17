@@ -315,12 +315,12 @@ namespace EveOPreview.View
 				Name = MainForm.OtherProgramsTab,
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				MinimumSize = new Size(400, 345),
-				Padding = new Padding(this.LogicalToDeviceUnits(6))
+				MinimumSize = new Size(400, 345)
 			};
 			tab.SuspendLayout();
 			tab.AutoScaleMode = AutoScaleMode.Dpi;
 			tab.AutoScaleDimensions = new SizeF(96F, 96F);
+			tab.Padding = new Padding(6);
 
 			// Fill first, then the docked edges (the last added docks outermost)
 			tab.Controls.Add(this._entriesGrid);

@@ -68,14 +68,14 @@ namespace EveOPreview.View
 			}
 		}
 
+		public new Size SizeFromClientSize(Size clientSize) => base.SizeFromClientSize(clientSize);
+
 		private void InitShell()
 		{
 			this.FormBorderStyle = FormBorderStyle.Sizable;
 			this.MaximizeBox = true;
-			this.MinimumSize = this.SizeFromClientSize(new Size(this.LogicalToDeviceUnits(Ui.MinimumWindowWidth), this.LogicalToDeviceUnits(Ui.MinimumWindowHeight)));
-			this.AutoScaleMode = AutoScaleMode.Dpi;
-			this.AutoScaleDimensions = new SizeF(96F, 96F);
-			this.ClientSize = new Size(this.LogicalToDeviceUnits(Ui.DefaultWindowWidth), this.LogicalToDeviceUnits(Ui.DefaultWindowHeight));
+			this.MinimumSize = this.SizeFromClientSize(new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight));
+			this.ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
 
 			// Top bar: Room for search box on left, Active profile on right
 			this._topBarPanel = new Panel

@@ -38,13 +38,13 @@ namespace EveOPreview.View
 				Name = "HotkeysTabPage",
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				AutoScrollMinSize = new Size(this.LogicalToDeviceUnits(400), this.LogicalToDeviceUnits(540)),
-				MinimumSize = new Size(400, 345),
-				Padding = new Padding(this.LogicalToDeviceUnits(6))
+				MinimumSize = new Size(400, 345)
 			};
 			hotkeysPage.SuspendLayout();
 			hotkeysPage.AutoScaleMode = AutoScaleMode.Dpi;
 			hotkeysPage.AutoScaleDimensions = new SizeF(96F, 96F);
+			hotkeysPage.AutoScrollMinSize = new Size(400, 540);
+			hotkeysPage.Padding = new Padding(6);
 
 			// Per-client switch hotkeys: scrollable area that fills the space below the cycle UI.
 			// Rows are appended/removed by AddThumbnails / RemoveThumbnails.

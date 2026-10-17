@@ -18,7 +18,7 @@ namespace EveOPreview.View
 		}
 
 		// One account's row
-		private sealed class LoginScreenRow
+		internal sealed class LoginScreenRow
 		{
 			public LoginScreenAccount Account;
 			public Label NameLabel;
@@ -27,95 +27,104 @@ namespace EveOPreview.View
 			public bool Forget;
 		}
 
-		public IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts)
+		internal DialogBase BuildLoginScreensDialog(string profileName, IReadOnlyList<LoginScreenAccount> accounts, out List<LoginScreenRow> rows)
 		{
 			string notSet = this.LoginScreensText("LoginScreensNotSet", "(not set)");
 			string forgetText = this.LoginScreensText("LoginScreensForget", "Forget");
 			string undoText = this.LoginScreensText("LoginScreensUndo", "Undo");
-			List<LoginScreenRow> rows = new List<LoginScreenRow>();
+			List<LoginScreenRow> resultRows = new List<LoginScreenRow>();
 			ToolTip toolTip = new ToolTip();
 
-			using (toolTip)
-			using (DialogBase dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392)))
+			DialogBase dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392));
+			dialog.Disposed += (sender, e) => toolTip.Dispose();
+
+			// One struck-out font for every forgotten row, freed once the dialog and its labels are
+			Font strikeoutFont = new Font(dialog.Font, FontStyle.Strikeout);
+			dialog.Disposed += (sender, e) => strikeoutFont.Dispose();
+
+			Label note = new Label
 			{
-				// One struck-out font for every forgotten row, freed once the dialog and its labels are
-				Font strikeoutFont = new Font(dialog.Font, FontStyle.Strikeout);
-				dialog.Disposed += (sender, e) => strikeoutFont.Dispose();
+				Text = this.LoginScreensText("LoginScreensNote", "A login screen started by the EVE launcher goes as the character picked here for its account, in this profile. Each profile is a preset: switch profiles to switch presets. Without a pick it goes by the account's only known character, and stays plain EVE when the account has several."),
+				Location = new Point(12, 10),
+				Size = new Size(536, 56)
+			};
+			Label accountHeader = new Label { Text = this.LoginScreensText("LoginScreensAccount", "Account"), Location = new Point(12, 70), AutoSize = true };
+			Label goesAsHeader = new Label { Text = this.LoginScreensText("LoginScreensGoesAs", "Login screen goes as"), Location = new Point(270, 70), AutoSize = true };
+			Panel list = new Panel { Location = new Point(12, 90), Size = new Size(536, 250), AutoScroll = true, BorderStyle = BorderStyle.FixedSingle };
 
-				Label note = new Label
+			const int rowHeight = 32;
+			for (int index = 0; index < accounts.Count; index++)
+			{
+				LoginScreenAccount account = accounts[index];
+				int top = index * rowHeight + 2;
+				// The account by its name if the player gave one, else by its named characters (and how many were not seen yet),
+				// else by how many characters it has; never by an id
+				string notSeen = (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNotSeen", " + {0} not seen yet"), account.UnnamedCharacters) : "";
+				string shown = !string.IsNullOrWhiteSpace(account.AccountName) ? account.AccountName
+					: (account.Characters.Count > 0) ? string.Join(", ", account.Characters) + notSeen
+					: (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNoneNamed", "Account ({0} characters, none named yet)"), account.UnnamedCharacters)
+					: this.LoginScreensText("LoginScreensNoCharacters", "(no characters known)");
+
+				LoginScreenRow row = new LoginScreenRow { Account = account };
+				row.NameLabel = new Label { Text = shown, Location = new Point(4, top + 5), Size = new Size(250, 20), AutoEllipsis = true };
+				toolTip.SetToolTip(row.NameLabel, shown);
+				row.GoesAs = new ComboBox { Location = new Point(258, top + 2), Size = new Size(176, 23), DropDownStyle = ComboBoxStyle.DropDownList };
+				row.GoesAs.Items.Add(notSet);
+				foreach (string character in account.Characters)
 				{
-					Text = this.LoginScreensText("LoginScreensNote", "A login screen started by the EVE launcher goes as the character picked here for its account, in this profile. Each profile is a preset: switch profiles to switch presets. Without a pick it goes by the account's only known character, and stays plain EVE when the account has several."),
-					Location = new Point(12, 10),
-					Size = new Size(536, 56)
-				};
-				Label accountHeader = new Label { Text = this.LoginScreensText("LoginScreensAccount", "Account"), Location = new Point(12, 70), AutoSize = true };
-				Label goesAsHeader = new Label { Text = this.LoginScreensText("LoginScreensGoesAs", "Login screen goes as"), Location = new Point(270, 70), AutoSize = true };
-				Panel list = new Panel { Location = new Point(12, 90), Size = new Size(536, 250), AutoScroll = true, BorderStyle = BorderStyle.FixedSingle };
+					row.GoesAs.Items.Add(character);
+				}
 
-				const int rowHeight = 32;
-				for (int index = 0; index < accounts.Count; index++)
+				int picked = string.IsNullOrEmpty(account.LoginScreenAs) ? -1 : account.Characters.ToList().FindIndex(character => string.Equals(character, account.LoginScreenAs, StringComparison.OrdinalIgnoreCase));
+				row.GoesAs.SelectedIndex = picked + 1;
+				row.ForgetButton = new Button { Text = forgetText, Location = new Point(442, top + 1), Size = new Size(70, 26) };
+				row.ForgetButton.Click += (sender, e) =>
 				{
-					LoginScreenAccount account = accounts[index];
-					int top = index * rowHeight + 2;
-					// The account by its name if the player gave one, else by its named characters (and how many were not seen yet),
-					// else by how many characters it has; never by an id
-					string notSeen = (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNotSeen", " + {0} not seen yet"), account.UnnamedCharacters) : "";
-					string shown = !string.IsNullOrWhiteSpace(account.AccountName) ? account.AccountName
-						: (account.Characters.Count > 0) ? string.Join(", ", account.Characters) + notSeen
-						: (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNoneNamed", "Account ({0} characters, none named yet)"), account.UnnamedCharacters)
-						: this.LoginScreensText("LoginScreensNoCharacters", "(no characters known)");
-
-					LoginScreenRow row = new LoginScreenRow { Account = account };
-					row.NameLabel = new Label { Text = shown, Location = new Point(4, top + 5), Size = new Size(250, 20), AutoEllipsis = true };
-					toolTip.SetToolTip(row.NameLabel, shown);
-					row.GoesAs = new ComboBox { Location = new Point(258, top + 2), Size = new Size(176, 23), DropDownStyle = ComboBoxStyle.DropDownList };
-					row.GoesAs.Items.Add(notSet);
-					foreach (string character in account.Characters)
+					row.Forget = !row.Forget;
+					row.ForgetButton.Text = row.Forget ? undoText : forgetText;
+					row.GoesAs.Enabled = !row.Forget;
+					if (row.Forget)
 					{
-						row.GoesAs.Items.Add(character);
+						row.NameLabel.Font = strikeoutFont;
 					}
-
-					int picked = string.IsNullOrEmpty(account.LoginScreenAs) ? -1 : account.Characters.ToList().FindIndex(character => string.Equals(character, account.LoginScreenAs, StringComparison.OrdinalIgnoreCase));
-					row.GoesAs.SelectedIndex = picked + 1;
-					row.ForgetButton = new Button { Text = forgetText, Location = new Point(442, top + 1), Size = new Size(70, 26) };
-					row.ForgetButton.Click += (sender, e) =>
+					else
 					{
-						row.Forget = !row.Forget;
-						row.ForgetButton.Text = row.Forget ? undoText : forgetText;
-						row.GoesAs.Enabled = !row.Forget;
-						if (row.Forget)
-						{
-							row.NameLabel.Font = strikeoutFont;
-						}
-						else
-						{
-							row.NameLabel.ResetFont();
-						}
-					};
+						row.NameLabel.ResetFont();
+					}
+				};
 
-					list.Controls.Add(row.NameLabel);
-					list.Controls.Add(row.GoesAs);
-					list.Controls.Add(row.ForgetButton);
-					rows.Add(row);
-				}
+				list.Controls.Add(row.NameLabel);
+				list.Controls.Add(row.GoesAs);
+				list.Controls.Add(row.ForgetButton);
+				resultRows.Add(row);
+			}
 
-				if (accounts.Count == 0)
+			if (accounts.Count == 0)
+			{
+				list.Controls.Add(new Label
 				{
-					list.Controls.Add(new Label
-					{
-						Text = this.LoginScreensText("LoginScreensNone", "No accounts known yet. EVE-O learns an account when a character logs in on a client the EVE launcher started."),
-						Location = new Point(4, 6),
-						Size = new Size(510, 40)
-					});
-				}
+					Text = this.LoginScreensText("LoginScreensNone", "No accounts known yet. EVE-O learns an account when a character logs in on a client the EVE launcher started."),
+					Location = new Point(4, 6),
+					Size = new Size(510, 40)
+				});
+			}
 
-				dialog.Controls.Add(note);
-				dialog.Controls.Add(accountHeader);
-				dialog.Controls.Add(goesAsHeader);
-				dialog.AddDialogButtons(this.LogicalToDeviceUnits(352));
-				dialog.ResumeLayout(false);
-				dialog.PerformLayout();
+			dialog.Controls.Add(note);
+			dialog.Controls.Add(accountHeader);
+			dialog.Controls.Add(goesAsHeader);
+			dialog.Controls.Add(list);
+			dialog.AddDialogButtons(352);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
 
+			rows = resultRows;
+			return dialog;
+		}
+
+		public IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts)
+		{
+			using (DialogBase dialog = this.BuildLoginScreensDialog(profileName, accounts, out List<LoginScreenRow> rows))
+			{
 				if (dialog.ShowDialog(this) != DialogResult.OK)
 				{
 					return null;

@@ -128,12 +128,12 @@ namespace EveOPreview.View
 				Name = "ProfilesTabPage",
 				Dock = DockStyle.Fill,
 				AutoScroll = true,
-				MinimumSize = new Size(400, 345),
-				Padding = new Padding(this.LogicalToDeviceUnits(6))
+				MinimumSize = new Size(400, 345)
 			};
 			profilesPage.SuspendLayout();
 			profilesPage.AutoScaleMode = AutoScaleMode.Dpi;
 			profilesPage.AutoScaleDimensions = new SizeF(96F, 96F);
+			profilesPage.Padding = new Padding(6);
 
 			// Add Fill first so it claims the remaining space after the docked edges.
 			profilesPage.Controls.Add(this._profilesList);

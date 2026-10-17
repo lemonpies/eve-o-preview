@@ -21,8 +21,6 @@ namespace EveOPreview.View
 
 		protected override void OnShown(EventArgs e)
 		{
-			this.ResumeLayout(false);
-			this.PerformLayout();
 			base.OnShown(e);
 			this.TopMost = true;
 			this.TopMost = false;
@@ -32,10 +30,10 @@ namespace EveOPreview.View
 		// Standard OK and Cancel button row at the dialog's bottom right
 		public Button AddDialogButtons(int top)
 		{
-			int btnW = this.LogicalToDeviceUnits(75);
-			int btnH = this.LogicalToDeviceUnits(26);
-			int cancelX = this.ClientSize.Width - this.LogicalToDeviceUnits(87);
-			int okX = this.ClientSize.Width - this.LogicalToDeviceUnits(166);
+			int btnW = 75;
+			int btnH = 26;
+			int cancelX = this.ClientSize.Width - 87;
+			int okX = this.ClientSize.Width - 166;
 
 			Button okButton = new Button
 			{
