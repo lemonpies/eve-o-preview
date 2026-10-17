@@ -400,7 +400,7 @@ namespace EveOPreview.View
 							MessageBoxButtons.OK,
 							MessageBoxIcon.Information);
 					}
-					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // File write failure or access denied
 					{
 						MessageBox.Show(this, ex.Message, this.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
 					}

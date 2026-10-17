@@ -182,7 +182,7 @@ namespace EveOPreview.Configuration.Import
 					? new Font(fontFam, fontSize > 0 ? fontSize : 12f, FontStyle.Bold)
 					: new Font(ThumbnailLimits.DefaultFontFamily, fontSize > 0 ? fontSize : 12f, FontStyle.Bold);
 			}
-			catch (Exception)
+			catch (Exception) // Protects against GDI+ ArgumentException when font family is unknown or invalid on this system
 			{
 				overlayFont = new Font(ThumbnailLimits.DefaultFontFamily, fontSize > 0 ? fontSize : 12f, FontStyle.Bold);
 			}
@@ -666,7 +666,7 @@ namespace EveOPreview.Configuration.Import
 				color = ColorTranslator.FromHtml(colorStr.Trim());
 				return true;
 			}
-			catch (Exception)
+			catch (Exception) // Protects against ArgumentException or FormatException on malformed HTML color strings
 			{
 				color = Color.Empty;
 				return false;

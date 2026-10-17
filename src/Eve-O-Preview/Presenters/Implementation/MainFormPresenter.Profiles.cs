@@ -1,4 +1,4 @@
-using EveOPreview.Configuration.Implementation;
+﻿using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;
 using System;
@@ -164,7 +164,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			string baseName = Path.GetFileNameWithoutExtension(path);
+			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
 			string candidateName = this.MakeUniqueProfileName(baseName);
 
 			ProfileImportChoice choice = this.View.PromptProfileImportPreview(report, candidateName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));
@@ -176,7 +176,7 @@ namespace EveOPreview.Presenters
 
 			List<string> importedNames = new List<string>();
 
-			if (choice.SelectedProfiles != null && choice.SelectedProfiles.Count > 1)
+			if (choice.SelectedProfiles != null)
 			{
 				foreach (string sourceProfileName in choice.SelectedProfiles)
 				{
@@ -193,20 +193,16 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
-				string sourceProfileName = (choice.SelectedProfiles != null && choice.SelectedProfiles.Count == 1)
-					? choice.SelectedProfiles[0]
-					: null;
-				ProfileImportReport profileReport = sourceProfileName != null ? report.GetReportForProfile(sourceProfileName) : report;
-				ThumbnailConfiguration importedConfig = profileReport.CreateConfiguration(choice.EnabledSections);
+				ThumbnailConfiguration importedConfig = report.CreateConfiguration(choice.EnabledSections);
 				string targetName = !string.IsNullOrWhiteSpace(choice.TargetProfileName)
 					? choice.TargetProfileName
-					: (sourceProfileName != null ? this.MakeUniqueProfileName(sourceProfileName) : candidateName);
+					: candidateName;
 
 				string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
 				if (createdName != null)
 				{
 					importedNames.Add(createdName);
-					ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
+					ProfileImportLog.Write(path, createdName, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
 				}
 			}
 
