@@ -25,18 +25,37 @@ namespace EveOPreview.Configuration.Import
 
 		public static ProfileImportReport Read(string sourcePath)
 		{
-			string json;
+			if (Directory.Exists(sourcePath))
+			{
+				return ReadEveApmDirectory(sourcePath);
+			}
+
+			string content;
 			try
 			{
-				json = File.ReadAllText(sourcePath, Encoding.UTF8);
+				content = File.ReadAllText(sourcePath, Encoding.UTF8);
 			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Source file missing, locked or inaccessible
 			{
-				// Source file missing, locked or inaccessible
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}
 
-			return ReadJson(json, sourcePath);
+			if (Path.GetExtension(sourcePath).Equals(".ini", StringComparison.OrdinalIgnoreCase) || LooksLikeIni(content))
+			{
+				return ReadEveApm(content, sourcePath);
+			}
+
+			return ReadJson(content, sourcePath);
+		}
+
+		private static bool LooksLikeIni(string text)
+		{
+			if (string.IsNullOrWhiteSpace(text)) return false;
+			string trimmed = text.TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
+			if (trimmed.StartsWith("{")) return false;
+			if (trimmed.StartsWith("[") || trimmed.StartsWith(";") || trimmed.StartsWith("#")) return true;
+			if (trimmed.StartsWith("config/", StringComparison.OrdinalIgnoreCase)) return true;
+			return false;
 		}
 
 		public static ProfileImportReport ReadJson(string json, string sourcePath = "")
@@ -52,6 +71,11 @@ namespace EveOPreview.Configuration.Import
 				json = json.Substring(1);
 			}
 
+			if (LooksLikeIni(json))
+			{
+				return ReadEveApm(json, sourcePath);
+			}
+
 			JObject root;
 			try
 			{
@@ -65,9 +89,12 @@ namespace EveOPreview.Configuration.Import
 					});
 				}
 			}
-			catch (Exception ex) when (ex is JsonException || ex is IOException)
+			catch (Exception ex) when (ex is JsonException || ex is IOException) // Malformed JSON syntax
 			{
-				// Malformed JSON syntax
+				if (LooksLikeIni(json))
+				{
+					return ReadEveApm(json, sourcePath);
+				}
 				return new ProfileImportReport(sourcePath, false, "Not a valid JSON file: " + ex.Message, null, null, null, null);
 			}
 

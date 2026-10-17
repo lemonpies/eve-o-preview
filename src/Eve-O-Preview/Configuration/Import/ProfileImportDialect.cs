@@ -10,6 +10,7 @@ namespace EveOPreview.Configuration.Import
 		public const string OlderEveO = "Older EVE-O";
 		public const string EveOPlus = "EveOPlus";
 		public const string EveX = "EVE-X / MultiPreview";
+		public const string EveApm = "EVE-APM";
 
 		private static readonly string[] EveOPlusSignatures = new[]
 		{
@@ -131,6 +132,72 @@ namespace EveOPreview.Configuration.Import
 			if (hasKnownKey)
 			{
 				dialect = Heavy;
+				return true;
+			}
+
+			refusalReason = "Not an EVE-O profile (no known configuration keys found).";
+			return false;
+		}
+
+		private static readonly string[] EveApmSections = new[]
+		{
+			"thumbnail",
+			"ui",
+			"window",
+			"position",
+			"overlay",
+			"characterHotkeys",
+			"cycleGroups",
+			"clientWindowRects",
+			"thumbnailPositions",
+			"thumbnailSizes",
+			"characterBorderColors",
+			"thumbnailCustomNames",
+			"hotkeys"
+		};
+
+		public static bool DetectEveApm(QtIniReader reader, string sourcePath, out string dialect, out string refusalReason)
+		{
+			dialect = null;
+			refusalReason = null;
+
+			if (reader == null)
+			{
+				refusalReason = "Not an EVE-O profile (no configuration data found).";
+				return false;
+			}
+
+			string fileName = !string.IsNullOrEmpty(sourcePath) ? Path.GetFileName(sourcePath) : "";
+
+			// Refuse EVE-APM global settings file
+			if (fileName.Equals("settings.global.ini", StringComparison.OrdinalIgnoreCase))
+			{
+				refusalReason = "EVE-APM app settings, not a profile";
+				return false;
+			}
+
+			bool hasConfigVersion = reader.TryGetString("config", "version", out _) ||
+				reader.TryGetString("", "config/version", out _);
+
+			bool hasApmSection = false;
+			foreach (string sec in EveApmSections)
+			{
+				if (reader.HasSection(sec))
+				{
+					hasApmSection = true;
+					break;
+				}
+			}
+
+			if (reader.HasSection("global") && !hasApmSection)
+			{
+				refusalReason = "EVE-APM app settings, not a profile";
+				return false;
+			}
+
+			if (hasConfigVersion || hasApmSection)
+			{
+				dialect = EveApm;
 				return true;
 			}
 
