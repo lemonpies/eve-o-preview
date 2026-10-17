@@ -28,8 +28,10 @@ namespace EveOPreview.Configuration
 		}
 
 		// The preview places per client in front (PerClientLayout): the layout saved while the client was in front (the outer
-		// key, 1), and its place in every other client's layout (the inner keys, 1 each). Another client's layout stays, also
-		// when it is left empty: its key is that client's
+		// key, 1), and its place in every other client's layout (the inner keys, 1 each). Another client's layout that the
+		// removal leaves empty goes too: an empty layout is no setting (a preview's place falls back to the flat layout, as
+		// with none, ThumbnailConfiguration.GetThumbnailLocation, and SetThumbnailLocation makes one again when needed), and
+		// left behind it would count as that client's setting
 		public static int RemoveNested<T>(IDictionary<string, Dictionary<string, T>> map, string client, bool apply)
 		{
 			if ((map == null) || string.IsNullOrEmpty(client))
@@ -38,12 +40,23 @@ namespace EveOPreview.Configuration
 			}
 
 			int count = 0;
+			List<string> emptied = new List<string>();
 			foreach (KeyValuePair<string, Dictionary<string, T>> layout in map)
 			{
 				if (!string.Equals(layout.Key, client, StringComparison.Ordinal))
 				{
-					count += ClientKeyRemove.Remove(layout.Value, client, apply);
+					int removed = ClientKeyRemove.Remove(layout.Value, client, apply);
+					count += removed;
+					if (apply && (removed > 0) && (layout.Value.Count == 0))
+					{
+						emptied.Add(layout.Key);
+					}
 				}
+			}
+
+			foreach (string key in emptied)
+			{
+				map.Remove(key);
 			}
 
 			return count + ClientKeyRemove.Remove(map, client, apply);
@@ -96,11 +109,12 @@ namespace EveOPreview.Configuration
 			return 1;
 		}
 
-		// The login-screen preset (LoginScreenCharacters): character names, compared in any case as
-		// MainFormPresenter.ListedFor compares them. Every listed spelling of the name
+		// The login-screen preset (LoginScreenCharacters): character names, compared in any case, as
+		// MainFormPresenter.ListedFor compares them, and trimmed, so a hand-edited name with spaces around it is found too.
+		// Every listed spelling
 		public static int RemoveName(IList<string> names, string name, bool apply)
 		{
-			if ((names == null) || string.IsNullOrEmpty(name))
+			if ((names == null) || string.IsNullOrWhiteSpace(name))
 			{
 				return 0;
 			}
@@ -108,7 +122,7 @@ namespace EveOPreview.Configuration
 			int count = 0;
 			for (int i = names.Count - 1; i >= 0; i--)
 			{
-				if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase))
+				if (string.Equals(names[i]?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase))
 				{
 					count++;
 					if (apply)

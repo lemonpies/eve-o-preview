@@ -109,39 +109,38 @@ namespace EveOPreview.Configuration
 			IEnumerable<string> launcherNames = wanted
 				? appSettings.LauncherIdentity.Accounts().SelectMany(account => account.Characters)
 				: Enumerable.Empty<string>();
-			return KnownCharacters.List(openTitles, profile.GetClientSettingTitles(), launcherNames, profile.HasAnyClientSetting);
+
+			// The login-screen preset's keys are names, compared in any case (entry 17); every other setting keys a title exactly
+			List<ThumbnailConfiguration.ClientSettingEntry> settings = profile.GetAllClientSettings().ToList();
+			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);
+			IEnumerable<string> exactTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys());
+			IEnumerable<string> nameTitles = settings.Where(ByName).SelectMany(setting => setting.Keys())
+				.Concat(launcherNames.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => KnownCharacters.TitleOfName(name.Trim())));
+			return KnownCharacters.List(openTitles, exactTitles, nameTitles, profile.HasAnyClientSetting);
 		}
 
-		// The union, in the order found: (a) the open titles, (b) the titles the settings hold, (c) the character names as
-		// "EVE - Name". An EVE title is one row in any case, the first spelling found (an open client's) kept: a character name
-		// is unique in any case, and the login-screen preset and the launcher route compare names so. Other titles are rows as
-		// spelled, as the profile's dictionaries key them
-		public static IReadOnlyList<KnownCharacter> List(IEnumerable<string> openTitles, IEnumerable<string> settingTitles, IEnumerable<string> characterNames, Func<string, bool> hasSettings)
+		// The union, in the order found: (a) the open titles, (b) the titles the settings key exactly, (c) the titles made from
+		// character names ("EVE - Name": the login-screen preset's, the launcher's). (a) and (b) are rows as spelled, since every
+		// reader of those settings compares the title exactly: "EVE - Alpha" and "EVE - ALPHA" are two rows, each forgotten on
+		// its own. A title of (c) joins a row that equals it in any case, the first one found (an open client's), as the preset
+		// and the launcher route compare names so; else it is a row of its own
+		public static IReadOnlyList<KnownCharacter> List(IEnumerable<string> openTitles, IEnumerable<string> settingTitles, IEnumerable<string> nameTitles, Func<string, bool> hasSettings)
 		{
 			List<string> titles = new List<string>();
 			HashSet<string> open = new HashSet<string>(StringComparer.Ordinal);
 			HashSet<string> exact = new HashSet<string>(StringComparer.Ordinal);
-			HashSet<string> eveAnyCase = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			HashSet<string> anyCase = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-			void Add(string title)
+			void Add(string title, bool joinsInAnyCase)
 			{
-				if (string.IsNullOrEmpty(title) || exact.Contains(title))
-				{
-					return;
-				}
-
-				bool eve = WindowIdentity.LooksLikeEve(title);
-				if (eve && eveAnyCase.Contains(title))
+				if (string.IsNullOrEmpty(title) || exact.Contains(title) || (joinsInAnyCase && anyCase.Contains(title)))
 				{
 					return;
 				}
 
 				titles.Add(title);
 				exact.Add(title);
-				if (eve)
-				{
-					eveAnyCase.Add(title);
-				}
+				anyCase.Add(title);
 			}
 
 			// (a)
@@ -150,27 +149,24 @@ namespace EveOPreview.Configuration
 				if (!string.IsNullOrEmpty(title))
 				{
 					open.Add(title);
-					Add(title);
+					Add(title, false);
 				}
 			}
 
 			// (b)
 			foreach (string title in settingTitles ?? Enumerable.Empty<string>())
 			{
-				Add(title);
+				Add(title, false);
 			}
 
 			// (c)
-			foreach (string name in characterNames ?? Enumerable.Empty<string>())
+			foreach (string title in nameTitles ?? Enumerable.Empty<string>())
 			{
-				if (!string.IsNullOrWhiteSpace(name))
-				{
-					Add(KnownCharacters.TitleOfName(name.Trim()));
-				}
+				Add(title, true);
 			}
 
 			// (d) The characters the user imported (the app-wide ImportedCharacters of the character import, plan step 12) join
-			// here, as names like (c)
+			// here, as titles made from names like (c)
 
 			return titles.Select(title => new KnownCharacter(title, open.Contains(title), (hasSettings != null) && hasSettings(title))).ToList();
 		}

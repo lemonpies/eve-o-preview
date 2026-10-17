@@ -257,13 +257,13 @@ namespace EveOPreview.Configuration.Implementation
 				() => ThumbnailConfiguration.KeysOf(this._cycleGroupExclusions),
 				(client, apply) => ClientKeyRemove.Remove(this._cycleGroupExclusions, client, apply));
 
-			// 17. LoginScreenCharacters: list of character names.
+			// 17. LoginScreenCharacters: list of character names, compared trimmed and in any case.
 			yield return new ClientSettingEntry(
 				nameof(this.LoginScreenCharacters),
 				client => ClientKeyRemove.RemoveName(this.LoginScreenCharacters, KnownCharacters.NameOfTitle(client), false) > 0,
 				null,
 				() => (this.LoginScreenCharacters ?? new List<string>()).Where(name => !string.IsNullOrWhiteSpace(name))
-					.Select(KnownCharacters.TitleOfName).Distinct(StringComparer.Ordinal).ToList(),
+					.Select(name => KnownCharacters.TitleOfName(name.Trim())).Distinct(StringComparer.Ordinal).ToList(),
 				(client, apply) => ClientKeyRemove.RemoveName(this.LoginScreenCharacters, KnownCharacters.NameOfTitle(client), apply));
 		}
 
