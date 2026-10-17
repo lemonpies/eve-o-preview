@@ -9,6 +9,7 @@ namespace EveOPreview.Configuration.Import
 		public const string Heavy = "EVE-O / Heavy";
 		public const string OlderEveO = "Older EVE-O";
 		public const string EveOPlus = "EveOPlus";
+		public const string EveX = "EVE-X / MultiPreview";
 
 		private static readonly string[] EveOPlusSignatures = new[]
 		{
@@ -35,6 +36,13 @@ namespace EveOPreview.Configuration.Import
 			{
 				refusalReason = "Not an EVE-O profile (no configuration data found).";
 				return false;
+			}
+
+			// 0. Detect EVE-X / MultiPreview dialect by shape
+			if (root["global_Settings"] != null && root["_Profiles"] != null)
+			{
+				dialect = EveX;
+				return true;
 			}
 
 			// 1. Refuse EveOPlus global app settings files

@@ -1,7 +1,8 @@
-﻿using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -164,18 +165,7 @@ namespace EveOPreview.Presenters
 			}
 
 			string baseName = Path.GetFileNameWithoutExtension(path);
-			if (!ConfigurationStorage.IsValidProfileName(baseName))
-			{
-				baseName = "Imported";
-			}
-
-			string candidateName = baseName;
-			int suffix = 2;
-			while (this._configurationStorage.GetProfileNames().Contains(candidateName, StringComparer.OrdinalIgnoreCase))
-			{
-				candidateName = baseName + " (" + suffix + ")";
-				suffix++;
-			}
+			string candidateName = this.MakeUniqueProfileName(baseName);
 
 			ProfileImportChoice choice = this.View.PromptProfileImportPreview(report, candidateName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));
 			if (choice == null)
@@ -184,21 +174,76 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			ThumbnailConfiguration importedConfig = report.CreateConfiguration(choice.EnabledSections);
-			string name = this._configurationStorage.ImportProfile(path, importedConfig, choice.TargetProfileName);
-			if (name != null)
+			List<string> importedNames = new List<string>();
+
+			if (choice.SelectedProfiles != null && choice.SelectedProfiles.Count > 1)
+			{
+				foreach (string sourceProfileName in choice.SelectedProfiles)
+				{
+					ProfileImportReport profileReport = report.GetReportForProfile(sourceProfileName);
+					string targetName = this.MakeUniqueProfileName(sourceProfileName);
+					ThumbnailConfiguration importedConfig = profileReport.CreateConfiguration(choice.EnabledSections);
+					string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
+					if (createdName != null)
+					{
+						importedNames.Add(createdName);
+						ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
+					}
+				}
+			}
+			else
+			{
+				string sourceProfileName = (choice.SelectedProfiles != null && choice.SelectedProfiles.Count == 1)
+					? choice.SelectedProfiles[0]
+					: null;
+				ProfileImportReport profileReport = sourceProfileName != null ? report.GetReportForProfile(sourceProfileName) : report;
+				ThumbnailConfiguration importedConfig = profileReport.CreateConfiguration(choice.EnabledSections);
+				string targetName = !string.IsNullOrWhiteSpace(choice.TargetProfileName)
+					? choice.TargetProfileName
+					: (sourceProfileName != null ? this.MakeUniqueProfileName(sourceProfileName) : candidateName);
+
+				string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
+				if (createdName != null)
+				{
+					importedNames.Add(createdName);
+					ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
+				}
+			}
+
+			if (importedNames.Count > 0)
 			{
 				this.SyncProfileHotkeys();
 				this.RefreshProfilesView();
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
-				this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
-					.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
-				ProfileImportLog.Write(path, name, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
+
+				if (importedNames.Count == 1)
+				{
+					string name = importedNames[0];
+					this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
+					this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
+						.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
+				}
+				else
+				{
+					this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportMultipleDone", "Imported {0} profiles: {1}. Select a profile in the list and click Activate to use it.", importedNames.Count, string.Join(", ", importedNames)));
+				}
 			}
 			else
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
 			}
+		}
+
+		private string MakeUniqueProfileName(string rawName)
+		{
+			string baseName = ConfigurationStorage.IsValidProfileName(rawName) ? rawName : "Imported";
+			string candidateName = baseName;
+			int suffix = 2;
+			while (this._configurationStorage.GetProfileNames().Contains(candidateName, StringComparer.OrdinalIgnoreCase))
+			{
+				candidateName = baseName + " (" + suffix + ")";
+				suffix++;
+			}
+			return candidateName;
 		}
 
 		// An edit of the profile file that can't be read: until it is fixed no save is made, so the user is told (the

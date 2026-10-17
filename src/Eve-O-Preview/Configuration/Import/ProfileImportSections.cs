@@ -156,7 +156,15 @@ namespace EveOPreview.Configuration.Import
 			"EVE - cycle group 4",
 			"EVE - cycle group 5",
 			"EVE - Example Toon 1",
-			"EVE - Example Toon 2"
+			"EVE - Example Toon 2",
+			"Example Name1",
+			"Example Name2",
+			"Example Name3",
+			"EVE - Example Name1",
+			"EVE - Example Name2",
+			"EVE - Example Name3",
+			"Example Char",
+			"EVE - Example Char"
 		};
 
 		public static IReadOnlyDictionary<string, ProfileImportSection> KeyMap => KeyToSectionMap;
@@ -173,7 +181,14 @@ namespace EveOPreview.Configuration.Import
 
 		public static bool IsSamplePlaceholder(string name)
 		{
-			return (name != null) && SamplePlaceholders.Contains(name);
+			if (string.IsNullOrWhiteSpace(name))
+			{
+				return false;
+			}
+
+			return SamplePlaceholders.Contains(name) ||
+				SamplePlaceholders.Contains("EVE - " + name) ||
+				(name.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase) && SamplePlaceholders.Contains(name.Substring(6)));
 		}
 	}
 }
