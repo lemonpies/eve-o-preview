@@ -129,6 +129,32 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
+			// When a switch is pending to a minimized EVE client (not another program's window), post
+			// MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore.
+			var pendingToMinimize = new List<IntPtr>();
+			if (this._activationPending.IsPending && !this._otherProgramWindows.Contains(this._activationPending.Handle)
+				&& this._windowManager.IsWindowMinimized(this._activationPending.Handle))
+			{
+				pendingToMinimize.Add(this._activationPending.Handle);
+			}
+
+			foreach (IntPtr handle in this._thumbnailViews.Keys)
+			{
+				if (!this._otherProgramWindows.Contains(handle) && !pendingToMinimize.Contains(handle)
+					&& this._windowManager.IsWindowMinimized(handle) && this._prewarmSteal.AwaitsOwnRestore(handle))
+				{
+					pendingToMinimize.Add(handle);
+				}
+			}
+
+			DateTime now = this._clock.UtcNow;
+			foreach (IntPtr handle in pendingToMinimize)
+			{
+				this._windowManager.MinimizeWindowAsync(handle);
+				this._postedMinimizes.Sent(handle, now, wasMinimized: true);
+			}
+
+			this._activationPending.Clear();
 			// The prewarm's clients first, so the client in front, once minimized, doesn't hand focus to one of them
 			List<IntPtr> prewarmed = this.PrewarmBeforeMinimizeAll();
 #if !LINUX
