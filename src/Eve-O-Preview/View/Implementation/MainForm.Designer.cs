@@ -278,7 +278,7 @@ namespace EveOPreview.View
 			// PriorityBoostFrontGpuCheckBox
 			// 
 			PriorityBoostFrontGpuCheckBox.AutoSize = true;
-			PriorityBoostFrontGpuCheckBox.Location = new Point(9, 295);
+			PriorityBoostFrontGpuCheckBox.Location = new Point(9, 283);
 			PriorityBoostFrontGpuCheckBox.Margin = new Padding(6, 7, 6, 7);
 			PriorityBoostFrontGpuCheckBox.Name = "PriorityBoostFrontGpuCheckBox";
 			PriorityBoostFrontGpuCheckBox.Size = new Size(221, 19);
@@ -292,7 +292,7 @@ namespace EveOPreview.View
 			UseLazyMinimizeCheckBox.AutoSize = true;
 			UseLazyMinimizeCheckBox.Checked = true;
 			UseLazyMinimizeCheckBox.CheckState = CheckState.Checked;
-			UseLazyMinimizeCheckBox.Location = new Point(9, 274);
+			UseLazyMinimizeCheckBox.Location = new Point(9, 261);
 			UseLazyMinimizeCheckBox.Margin = new Padding(6, 7, 6, 7);
 			UseLazyMinimizeCheckBox.Name = "UseLazyMinimizeCheckBox";
 			UseLazyMinimizeCheckBox.Size = new Size(123, 19);
@@ -306,7 +306,7 @@ namespace EveOPreview.View
 			CoreAffinityCheckBox.AutoSize = true;
 			CoreAffinityCheckBox.Checked = true;
 			CoreAffinityCheckBox.CheckState = CheckState.Checked;
-			CoreAffinityCheckBox.Location = new Point(9, 253);
+			CoreAffinityCheckBox.Location = new Point(9, 239);
 			CoreAffinityCheckBox.Margin = new Padding(6, 7, 6, 7);
 			CoreAffinityCheckBox.Name = "CoreAffinityCheckBox";
 			CoreAffinityCheckBox.Size = new Size(136, 19);
@@ -318,7 +318,7 @@ namespace EveOPreview.View
 			// captionBarStyleLabel
 			// 
 			captionBarStyleLabel.AutoSize = true;
-			captionBarStyleLabel.Location = new Point(6, 171);
+			captionBarStyleLabel.Location = new Point(6, 148);
 			captionBarStyleLabel.Margin = new Padding(4, 0, 4, 0);
 			captionBarStyleLabel.Name = "captionBarStyleLabel";
 			captionBarStyleLabel.Size = new Size(94, 15);
@@ -329,7 +329,7 @@ namespace EveOPreview.View
 			// 
 			CaptionOnClientsStyleCombo.DropDownStyle = ComboBoxStyle.DropDownList;
 			CaptionOnClientsStyleCombo.FormattingEnabled = true;
-			CaptionOnClientsStyleCombo.Location = new Point(171, 168);
+			CaptionOnClientsStyleCombo.Location = new Point(140, 145);
 			CaptionOnClientsStyleCombo.Margin = new Padding(4);
 			CaptionOnClientsStyleCombo.Name = "CaptionOnClientsStyleCombo";
 			CaptionOnClientsStyleCombo.Size = new Size(142, 23);
@@ -339,7 +339,7 @@ namespace EveOPreview.View
 			// animationStyleLabel
 			// 
 			animationStyleLabel.AutoSize = true;
-			animationStyleLabel.Location = new Point(6, 144);
+			animationStyleLabel.Location = new Point(6, 121);
 			animationStyleLabel.Margin = new Padding(4, 0, 4, 0);
 			animationStyleLabel.Name = "animationStyleLabel";
 			animationStyleLabel.Size = new Size(91, 15);
@@ -350,7 +350,7 @@ namespace EveOPreview.View
 			// 
 			AnimationStyleCombo.DropDownStyle = ComboBoxStyle.DropDownList;
 			AnimationStyleCombo.FormattingEnabled = true;
-			AnimationStyleCombo.Location = new Point(171, 141);
+			AnimationStyleCombo.Location = new Point(140, 118);
 			AnimationStyleCombo.Margin = new Padding(4);
 			AnimationStyleCombo.Name = "AnimationStyleCombo";
 			AnimationStyleCombo.Size = new Size(142, 23);
@@ -489,7 +489,7 @@ namespace EveOPreview.View
 			ShowThumbnailsAlwaysOnTopCheckBox.AutoSize = true;
 			ShowThumbnailsAlwaysOnTopCheckBox.Checked = true;
 			ShowThumbnailsAlwaysOnTopCheckBox.CheckState = CheckState.Checked;
-			ShowThumbnailsAlwaysOnTopCheckBox.Location = new Point(9, 190);
+			ShowThumbnailsAlwaysOnTopCheckBox.Location = new Point(9, 173);
 			ShowThumbnailsAlwaysOnTopCheckBox.Margin = new Padding(4);
 			ShowThumbnailsAlwaysOnTopCheckBox.Name = "ShowThumbnailsAlwaysOnTopCheckBox";
 			ShowThumbnailsAlwaysOnTopCheckBox.RightToLeft = RightToLeft.No;
@@ -504,7 +504,7 @@ namespace EveOPreview.View
 			HideThumbnailsOnLostFocusCheckBox.AutoSize = true;
 			HideThumbnailsOnLostFocusCheckBox.Checked = true;
 			HideThumbnailsOnLostFocusCheckBox.CheckState = CheckState.Checked;
-			HideThumbnailsOnLostFocusCheckBox.Location = new Point(9, 211);
+			HideThumbnailsOnLostFocusCheckBox.Location = new Point(9, 195);
 			HideThumbnailsOnLostFocusCheckBox.Margin = new Padding(4);
 			HideThumbnailsOnLostFocusCheckBox.Name = "HideThumbnailsOnLostFocusCheckBox";
 			HideThumbnailsOnLostFocusCheckBox.Size = new Size(252, 19);
@@ -518,7 +518,7 @@ namespace EveOPreview.View
 			EnablePerClientThumbnailsLayoutsCheckBox.AutoSize = true;
 			EnablePerClientThumbnailsLayoutsCheckBox.Checked = true;
 			EnablePerClientThumbnailsLayoutsCheckBox.CheckState = CheckState.Checked;
-			EnablePerClientThumbnailsLayoutsCheckBox.Location = new Point(9, 233);
+			EnablePerClientThumbnailsLayoutsCheckBox.Location = new Point(9, 217);
 			EnablePerClientThumbnailsLayoutsCheckBox.Margin = new Padding(4);
 			EnablePerClientThumbnailsLayoutsCheckBox.Name = "EnablePerClientThumbnailsLayoutsCheckBox";
 			EnablePerClientThumbnailsLayoutsCheckBox.Size = new Size(200, 19);
@@ -1599,7 +1599,7 @@ namespace EveOPreview.View
 			// RuntimeRequirementLabel
 			//
 			RuntimeRequirementLabel.AutoSize = true;
-			RuntimeRequirementLabel.Location = new Point(0, 246);
+			RuntimeRequirementLabel.Location = new Point(0, 264);
 			RuntimeRequirementLabel.Margin = new Padding(4, 0, 4, 0);
 			RuntimeRequirementLabel.Name = "RuntimeRequirementLabel";
 			RuntimeRequirementLabel.Padding = new Padding(9, 4, 9, 4);
@@ -1610,7 +1610,7 @@ namespace EveOPreview.View
 			// CreditMaintLabel
 			// 
 			CreditMaintLabel.AutoSize = true;
-			CreditMaintLabel.Location = new Point(0, 165);
+			CreditMaintLabel.Location = new Point(0, 170);
 			CreditMaintLabel.Margin = new Padding(4, 0, 4, 0);
 			CreditMaintLabel.Name = "CreditMaintLabel";
 			CreditMaintLabel.Padding = new Padding(9, 4, 9, 4);
@@ -1621,7 +1621,7 @@ namespace EveOPreview.View
 			// DocumentationLinkLabel
 			// 
 			DocumentationLinkLabel.AutoSize = true;
-			DocumentationLinkLabel.Location = new Point(0, 188);
+			DocumentationLinkLabel.Location = new Point(0, 197);
 			DocumentationLinkLabel.Margin = new Padding(4, 0, 4, 0);
 			DocumentationLinkLabel.Name = "DocumentationLinkLabel";
 			DocumentationLinkLabel.Padding = new Padding(9, 4, 9, 4);
@@ -1631,12 +1631,13 @@ namespace EveOPreview.View
 			// 
 			// DescriptionLabel
 			// 
+			DescriptionLabel.AutoSize = true;
 			DescriptionLabel.BackColor = Color.Transparent;
 			DescriptionLabel.Location = new Point(0, 34);
 			DescriptionLabel.Margin = new Padding(4, 0, 4, 0);
 			DescriptionLabel.Name = "DescriptionLabel";
 			DescriptionLabel.Padding = new Padding(9, 4, 9, 4);
-			DescriptionLabel.Size = new Size(304, 167);
+			DescriptionLabel.Size = new Size(304, 128);
 			DescriptionLabel.TabIndex = 5;
 			DescriptionLabel.Text = resources.GetString("DescriptionLabel.Text");
 			// 
@@ -1664,7 +1665,8 @@ namespace EveOPreview.View
 			// 
 			// DocumentationLink
 			// 
-			DocumentationLink.Location = new Point(0, 204);
+			DocumentationLink.AutoSize = true;
+			DocumentationLink.Location = new Point(0, 220);
 			DocumentationLink.Margin = new Padding(35, 4, 4, 4);
 			DocumentationLink.Name = "DocumentationLink";
 			DocumentationLink.Padding = new Padding(9, 4, 9, 4);

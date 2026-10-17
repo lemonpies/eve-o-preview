@@ -43,27 +43,22 @@ namespace EveOPreview.View
 			Panel panel = this.Controls.Find("GeneralSettingsPanel", true).FirstOrDefault() as Panel;
 			if (panel != null)
 			{
-				int y = this.LogicalToDeviceUnits(8);
-				foreach (Control existing in panel.Controls)
-				{
-					y = Math.Max(y, existing.Bottom);
-				}
-				y += this.LogicalToDeviceUnits(10);
+				int y = this.PriorityBoostFrontGpuCheckBox.Bottom + this.LogicalToDeviceUnits(6);
 
 				Label themeLabel = new Label
 				{
 					Name = "ThemeLabel",
 					Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:"),
 					AutoSize = true,
-					Location = new Point(this.LogicalToDeviceUnits(9), y + this.LogicalToDeviceUnits(3))
+					Location = new Point(this.LogicalToDeviceUnits(6), y + this.LogicalToDeviceUnits(3))
 				};
 
 				this._themeComboBox = new ComboBox
 				{
 					Name = "ThemeComboBox",
 					DropDownStyle = ComboBoxStyle.DropDownList,
-					Location = new Point(this.LogicalToDeviceUnits(70), y),
-					Width = this.LogicalToDeviceUnits(140)
+					Location = new Point(this.LogicalToDeviceUnits(140), y),
+					Width = this.LogicalToDeviceUnits(142)
 				};
 
 				this.RefreshThemeComboBoxItems();
@@ -78,7 +73,6 @@ namespace EveOPreview.View
 					}
 				};
 
-				panel.AutoScroll = true;
 				panel.Controls.Add(themeLabel);
 				panel.Controls.Add(this._themeComboBox);
 			}
@@ -102,6 +96,10 @@ namespace EveOPreview.View
 			if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
 			{
 				this.ApplyDarkFallbackTheme();
+			}
+			else
+			{
+				this.ApplyAllGridsSystemColors();
 			}
 		}
 
@@ -267,21 +265,63 @@ namespace EveOPreview.View
 						link.LinkColor = Color.Empty;
 						break;
 					case DataGridView grid:
-						grid.EnableHeadersVisualStyles = true;
-						grid.BackgroundColor = SystemColors.AppWorkspace;
-						grid.GridColor = SystemColors.ControlDark;
-						grid.DefaultCellStyle.BackColor = Color.Empty;
-						grid.DefaultCellStyle.ForeColor = Color.Empty;
-						grid.DefaultCellStyle.SelectionBackColor = Color.Empty;
-						grid.DefaultCellStyle.SelectionForeColor = Color.Empty;
-						grid.ColumnHeadersDefaultCellStyle.BackColor = Color.Empty;
-						grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.Empty;
+						MainForm.ApplyGridSystemColors(grid);
 						break;
 				}
 
 				if (control.HasChildren)
 				{
 					ResetControlFallbackTheme(control);
+				}
+			}
+		}
+
+		internal static void ApplyGridSystemColors(DataGridView grid)
+		{
+			grid.EnableHeadersVisualStyles = false;
+			grid.BackgroundColor = SystemColors.AppWorkspace;
+			grid.GridColor = SystemColors.ControlDark;
+			grid.DefaultCellStyle.BackColor = SystemColors.Window;
+			grid.DefaultCellStyle.ForeColor = SystemColors.WindowText;
+			grid.DefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
+			grid.DefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
+			grid.ColumnHeadersDefaultCellStyle.BackColor = SystemColors.Control;
+			grid.ColumnHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
+			grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Control;
+			grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = SystemColors.ControlText;
+			grid.RowHeadersDefaultCellStyle.BackColor = SystemColors.Control;
+			grid.RowHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
+			grid.RowHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
+			grid.RowHeadersDefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
+		}
+
+		internal static void ApplyGridsSystemColorsIn(Control parent)
+		{
+			if (parent is DataGridView selfGrid)
+			{
+				MainForm.ApplyGridSystemColors(selfGrid);
+			}
+			foreach (Control control in parent.Controls)
+			{
+				if (control is DataGridView grid)
+				{
+					MainForm.ApplyGridSystemColors(grid);
+				}
+				if (control.HasChildren)
+				{
+					MainForm.ApplyGridsSystemColorsIn(control);
+				}
+			}
+		}
+
+		internal void ApplyAllGridsSystemColors()
+		{
+			MainForm.ApplyGridsSystemColorsIn(this);
+			if (this._pages != null)
+			{
+				foreach (UserControl page in this._pages)
+				{
+					MainForm.ApplyGridsSystemColorsIn(page);
 				}
 			}
 		}

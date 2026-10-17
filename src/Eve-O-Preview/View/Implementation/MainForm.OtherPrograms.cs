@@ -203,6 +203,7 @@ namespace EveOPreview.View
 
 			this._entriesGrid = new DataGridView
 			{
+				Name = "OtherProgramEntriesGrid",
 				Dock = DockStyle.Fill,
 				AllowUserToAddRows = false,
 				AllowUserToDeleteRows = false,
@@ -214,6 +215,7 @@ namespace EveOPreview.View
 				ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
 			};
 			this._entriesGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+			MainForm.ApplyGridSystemColors(this._entriesGrid);
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryNameColumn", HeaderText = "Name", Width = 110, MaxInputLength = 256 });
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryTitleContainsColumn", HeaderText = "Title contains", Width = 130 });
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryAppWindowColumn", HeaderText = "App window", Width = 90 });

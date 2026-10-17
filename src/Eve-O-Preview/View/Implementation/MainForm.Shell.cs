@@ -258,6 +258,10 @@ namespace EveOPreview.View
 					this.ApplyLightFallbackTheme(page);
 				}
 			}
+			else
+			{
+				MainForm.ApplyGridsSystemColorsIn(page);
+			}
 
 			if (page.Name == "HotkeysTabPage" && this._hotkeyRowsPanel != null)
 			{
@@ -286,6 +290,94 @@ namespace EveOPreview.View
 
 			page.SetBounds(0, 0, targetW, targetH);
 			this._pageHost.AutoScrollMinSize = new Size(minW, minH);
+
+			if (page == this.AboutTabPage)
+			{
+				this.UpdateAboutLayout();
+			}
+		}
+
+		private bool _updatingAboutLayout;
+
+		public void UpdateAboutLayout()
+		{
+			if (this._updatingAboutLayout || this.AboutTabPage == null)
+			{
+				return;
+			}
+
+			Panel aboutPanel = this.AboutTabPage.Controls["AboutPanel"] as Panel;
+			if (aboutPanel == null || aboutPanel.ClientSize.Width <= 0)
+			{
+				return;
+			}
+
+			this._updatingAboutLayout = true;
+			try
+			{
+				int padRight = this.LogicalToDeviceUnits(24);
+				int maxRight = Math.Min(
+					this.LogicalToDeviceUnits(460),
+					Math.Max(this.LogicalToDeviceUnits(100), aboutPanel.ClientSize.Width - padRight));
+				int gap = this.LogicalToDeviceUnits(4);
+
+				Control nameLabel = aboutPanel.Controls["NameLabel"];
+				Control versionLabel = aboutPanel.Controls["VersionLabel"];
+				if (nameLabel is Label nl)
+				{
+					if (!nl.AutoSize) nl.AutoSize = true;
+					Size nlMax = new Size(Math.Max(1, maxRight - nl.Left), 0);
+					if (nl.MaximumSize != nlMax) nl.MaximumSize = nlMax;
+				}
+				if (versionLabel is Label vl)
+				{
+					if (nameLabel != null)
+					{
+						int minVersionLeft = this.LogicalToDeviceUnits(155);
+						Point vlLoc = new Point(Math.Max(minVersionLeft, nameLabel.Right + this.LogicalToDeviceUnits(12)), vl.Top);
+						if (vl.Location != vlLoc) vl.Location = vlLoc;
+					}
+					if (!vl.AutoSize) vl.AutoSize = true;
+					Size vlMax = new Size(Math.Max(1, maxRight - vl.Left), 0);
+					if (vl.MaximumSize != vlMax) vl.MaximumSize = vlMax;
+				}
+
+				int y = this.LogicalToDeviceUnits(34);
+				if (nameLabel != null)
+				{
+					y = Math.Max(y, nameLabel.Bottom + gap);
+				}
+				if (versionLabel != null)
+				{
+					y = Math.Max(y, versionLabel.Bottom + gap);
+				}
+
+				string[] stackedNames = new string[]
+				{
+					"DescriptionLabel",
+					"CreditMaintLabel",
+					"DocumentationLinkLabel",
+					"DocumentationLink",
+					"RuntimeRequirementLabel"
+				};
+
+				foreach (string controlName in stackedNames)
+				{
+					if (aboutPanel.Controls[controlName] is Label label)
+					{
+						if (!label.AutoSize) label.AutoSize = true;
+						Size maxSz = new Size(Math.Max(1, maxRight - label.Left), 0);
+						if (label.MaximumSize != maxSz) label.MaximumSize = maxSz;
+						Point loc = new Point(label.Left, y);
+						if (label.Location != loc) label.Location = loc;
+						y = label.Bottom + gap;
+					}
+				}
+			}
+			finally
+			{
+				this._updatingAboutLayout = false;
+			}
 		}
 
 		private void RegisterAllPages()
@@ -302,6 +394,12 @@ namespace EveOPreview.View
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.LanguageTabPage, "LanguageTabPage", "Language");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
+			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
+			{
+				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
+				aboutPanel.Layout += (s, e) => this.UpdateAboutLayout();
+				this.UpdateAboutLayout();
+			}
 			if (this._hotkeysPage != null)
 			{
 				this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
@@ -449,6 +547,10 @@ namespace EveOPreview.View
 				{
 					this.ApplyLightFallbackTheme();
 				}
+			}
+			else
+			{
+				this.ApplyAllGridsSystemColors();
 			}
 			this.ResumeLayout(true);
 		}
