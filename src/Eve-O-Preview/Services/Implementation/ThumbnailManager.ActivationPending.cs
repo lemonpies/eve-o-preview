@@ -81,6 +81,7 @@ namespace EveOPreview.Services
 			return true;
 		}
 
+		// Test seam for L1 test suite to inspect and verify ActivationPending holds state
 		internal ActivationPending ActivationPending => this._activationPending;
 	}
 }

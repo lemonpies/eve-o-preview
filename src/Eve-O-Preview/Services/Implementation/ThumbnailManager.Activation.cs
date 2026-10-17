@@ -147,9 +147,11 @@ namespace EveOPreview.Services
 				}
 			}
 
+			DateTime now = this._clock.UtcNow;
 			foreach (IntPtr handle in pendingToMinimize)
 			{
 				this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
+				this._postedMinimizes.Sent(handle, now, wasMinimized: true);
 			}
 
 			this._activationPending.Clear();
