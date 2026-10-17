@@ -48,18 +48,10 @@ namespace EveOPreview.Services.Implementation
 		// The ids cut into requests of at most MaxIdsPerRequest, in order
 		public static List<List<long>> Batches(IEnumerable<long> ids)
 		{
-			List<List<long>> batches = new List<List<long>>();
-			foreach (long id in ids)
-			{
-				if ((batches.Count == 0) || (batches[batches.Count - 1].Count >= EsiNames.MaxIdsPerRequest))
-				{
-					batches.Add(new List<long>());
-				}
-
-				batches[batches.Count - 1].Add(id);
-			}
-
-			return batches;
+			return (ids ?? Enumerable.Empty<long>())
+				.Chunk(EsiNames.MaxIdsPerRequest)
+				.Select(chunk => chunk.ToList())
+				.ToList();
 		}
 
 		// [{"category":"character","id":2100000001,"name":"Test Pilot One"}, ...]: the entries of category "character" whose id was

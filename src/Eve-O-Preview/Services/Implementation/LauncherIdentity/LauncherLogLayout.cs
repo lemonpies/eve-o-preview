@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -291,6 +292,9 @@ namespace EveOPreview.Services.Implementation
 			return (afterMessage < 0) || (afterMessage >= eventText.Length) ? -1 : eventText.IndexOf('[', afterMessage);
 		}
 
+		private static readonly SearchValues<char> Base64Characters =
+			SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=-_");
+
 		// ASSUMED (A4): the base64 after the one prefix, or null when the line has none. It ends at the first character that
 		// isn't a base64 one; the end of the line counts, as the parser only looks at whole lines. Nothing else of the line is
 		// read, and the arguments around it (the tokens) are never looked at.
@@ -303,20 +307,15 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			int start = at + LauncherLogLayout.LauncherDataPrefix.Length;
-			int end = start;
-			while ((end < line.Length) && LauncherLogLayout.IsBase64Character(line[end]))
-			{
-				end++;
-			}
-
-			return line.Substring(start, end - start);
+			ReadOnlySpan<char> span = line.AsSpan(start);
+			int nonBase64 = span.IndexOfAnyExcept(LauncherLogLayout.Base64Characters);
+			int length = (nonBase64 < 0) ? span.Length : nonBase64;
+			return line.Substring(start, length);
 		}
 
 		private static bool IsBase64Character(char character)
 		{
-			return ((character >= 'A') && (character <= 'Z')) || ((character >= 'a') && (character <= 'z'))
-				|| ((character >= '0') && (character <= '9')) || (character == '+') || (character == '/') || (character == '=')
-				|| (character == '-') || (character == '_');
+			return LauncherLogLayout.Base64Characters.Contains(character);
 		}
 	}
 }

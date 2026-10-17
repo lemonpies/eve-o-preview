@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 
@@ -6,6 +7,9 @@ namespace EveOPreview.Configuration.Implementation
 {
 	internal static class ProfileNames
 	{
+		private static readonly SearchValues<char> InvalidFileNameChars =
+			SearchValues.Create([.. Path.GetInvalidFileNameChars(), '/', '\\', ':']);
+
 		private static readonly HashSet<string> ReservedDeviceNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
 			"CON", "PRN", "AUX", "NUL",
@@ -21,8 +25,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			// Reject invalid file-name characters, directory separators, colons, or rooted paths
-			if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
-				|| name.Contains('/') || name.Contains('\\') || name.Contains(':')
+			if (name.AsSpan().IndexOfAny(InvalidFileNameChars) >= 0
 				|| Path.IsPathRooted(name)
 				|| name.StartsWith("/") || name.StartsWith("\\"))
 			{
