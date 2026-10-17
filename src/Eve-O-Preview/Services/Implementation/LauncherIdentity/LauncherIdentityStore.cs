@@ -249,8 +249,8 @@ namespace EveOPreview.Services.Implementation
 				}
 
 				tenant.Characters.TryGetValue(id, out CharacterRecord named);
-				// A name-only entry of the account for this id's name gets the id
-				AccountCharacter entry = (named == null) ? null : account.Characters.FirstOrDefault(known => LauncherIdentityStore.SameName(known.Name, named.Name));
+				// A name-only entry of the account for this id's name gets the id (only if the id's record has a name)
+				AccountCharacter entry = (named?.Name == null) ? null : account.Characters.FirstOrDefault(known => (known.Name != null) && LauncherIdentityStore.SameName(known.Name, named.Name));
 				LauncherIdentityStore.TakeCharacterFromOtherAccounts(tenant, userId, id, named?.Name);
 				if (entry != null)
 				{
@@ -323,7 +323,7 @@ namespace EveOPreview.Services.Implementation
 
 			Tenant tenant = this.GetTenant(tenantName);
 			name = name.Trim();
-			if ((tenant.Characters.TryGetValue(characterId, out CharacterRecord existing) && (existing.Name != null)) || tenant.Characters.Values.Any(character => LauncherIdentityStore.SameName(character.Name, name)))
+			if ((tenant.Characters.TryGetValue(characterId, out CharacterRecord existing) && (existing.Name != null)) || tenant.Characters.Values.Any(character => (character.Name != null) && LauncherIdentityStore.SameName(character.Name, name)))
 			{
 				return false;
 			}
@@ -343,9 +343,9 @@ namespace EveOPreview.Services.Implementation
 
 			Tenant tenant = this.GetTenant(gone.Tenant);
 			string name = gone.Name.Trim();
-			if (tenant.Characters.TryGetValue(gone.CharacterId, out CharacterRecord known))
+			if (tenant.Characters.TryGetValue(gone.CharacterId, out CharacterRecord known) && (known.Name != null))
 			{
-				if (known.Name != null && LauncherIdentityStore.SameName(known.Name, name) && (known.LastSeen != today.Date))
+				if (LauncherIdentityStore.SameName(known.Name, name) && (known.LastSeen != today.Date))
 				{
 					known.LastSeen = today.Date;
 					this._changed = true;
@@ -354,7 +354,7 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-			if (tenant.Characters.Values.Any(character => LauncherIdentityStore.SameName(character.Name, name)))
+			if (tenant.Characters.Values.Any(character => (character.Name != null) && LauncherIdentityStore.SameName(character.Name, name)))
 			{
 				return;
 			}
@@ -370,7 +370,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			// A name is one character's: another id that had it was wrong
-			foreach (long other in tenant.Characters.Where(pair => (pair.Key != characterId) && LauncherIdentityStore.SameName(pair.Value.Name, name)).Select(pair => pair.Key).ToList())
+			foreach (long other in tenant.Characters.Where(pair => (pair.Key != characterId) && (pair.Value.Name != null) && LauncherIdentityStore.SameName(pair.Value.Name, name)).Select(pair => pair.Key).ToList())
 			{
 				tenant.Characters.Remove(other);
 			}
@@ -392,7 +392,7 @@ namespace EveOPreview.Services.Implementation
 					continue;
 				}
 
-				AccountCharacter byName = account.Characters.FirstOrDefault(character => LauncherIdentityStore.SameName(character.Name, name));
+				AccountCharacter byName = account.Characters.FirstOrDefault(character => (character.Name != null) && LauncherIdentityStore.SameName(character.Name, name));
 				if (byName != null)
 				{
 					byName.Id = characterId;
@@ -406,7 +406,7 @@ namespace EveOPreview.Services.Implementation
 				// The name is one character's: a name-only entry of another account is a guess the id's account overrules
 				foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Value != account).ToList())
 				{
-					other.Value.Characters.RemoveAll(character => (character.Id != characterId) && LauncherIdentityStore.SameName(character.Name, name));
+					other.Value.Characters.RemoveAll(character => (character.Id != characterId) && (character.Name != null) && LauncherIdentityStore.SameName(character.Name, name));
 					if (SameName(other.Value.LastPlayed, name))
 					{
 						other.Value.LastPlayed = null;

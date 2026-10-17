@@ -144,7 +144,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly Func<bool> _enabled;
 		private readonly HashSet<long> _skipped = new HashSet<long>();
 		private readonly Queue<List<long>> _halves = new Queue<List<long>>();
-		private readonly TimeSpan _minInterval;
+		private TimeSpan _minInterval;
 		private bool _inFlight;
 		private bool _stopped;
 		private int _failures;
@@ -161,6 +161,21 @@ namespace EveOPreview.Services.Implementation
 			this._log = log ?? ((eventName, detail) => { });
 			this._enabled = enabled;
 			this._minInterval = minInterval ?? CharacterNameLookupScheduler.MinInterval;
+		}
+
+		// The interval between requests (default 30 s, import sets 2 s)
+		public TimeSpan CurrentMinInterval => this._minInterval;
+
+		public void SetMinInterval(TimeSpan interval)
+		{
+			TimeSpan newInterval = (interval <= TimeSpan.Zero) ? CharacterNameLookupScheduler.MinInterval : interval;
+			DateTime now = this._utcNow();
+			if (this._nextAt > now + newInterval)
+			{
+				this._nextAt = now + newInterval;
+			}
+
+			this._minInterval = newInterval;
 		}
 
 		// Requests made (for the tests and the log)

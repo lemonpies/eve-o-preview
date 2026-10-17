@@ -19,6 +19,8 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		private readonly Action<string> _log;
 		private readonly List<ImportCharacterRow> _rows = new List<ImportCharacterRow>();
 		private readonly CharacterNameLookupScheduler _scheduler;
+		private readonly bool _ownsScheduler;
+		private readonly TimeSpan _previousInterval;
 		private bool _lookUpCharacterNames;
 		private bool _stopped;
 
@@ -29,7 +31,8 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			Func<DateTime> utcNow = null,
 			Action<Action> postToUi = null,
 			Action<string> log = null,
-			bool lookUpCharacterNames = false)
+			bool lookUpCharacterNames = false,
+			CharacterNameLookupScheduler sharedScheduler = null)
 		{
 			this._store = store ?? throw new ArgumentNullException(nameof(store));
 			this._lookup = lookup ?? new EsiCharacterNameLookup();
@@ -38,23 +41,35 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			this._log = log;
 			this._lookUpCharacterNames = lookUpCharacterNames;
 
-			Action<Action> wrappedPostToUi = action =>
+			if (sharedScheduler != null)
 			{
-				this._postToUi(() =>
+				this._scheduler = sharedScheduler;
+				this._ownsScheduler = false;
+				this._previousInterval = sharedScheduler.CurrentMinInterval;
+				sharedScheduler.SetMinInterval(TimeSpan.FromSeconds(2));
+			}
+			else
+			{
+				Action<Action> wrappedPostToUi = action =>
 				{
-					action();
-					this.SyncNamesFromStore();
-				});
-			};
+					this._postToUi(() =>
+					{
+						action();
+						this.SyncNamesFromStore();
+					});
+				};
 
-			this._scheduler = new CharacterNameLookupScheduler(
-				this._store,
-				this._lookup,
-				this._utcNow,
-				wrappedPostToUi,
-				(eventName, detail) => this._log?.Invoke($"{eventName}: {detail}"),
-				() => this.LookUpCharacterNames,
-				TimeSpan.FromSeconds(2));
+				this._ownsScheduler = true;
+				this._previousInterval = CharacterNameLookupScheduler.MinInterval;
+				this._scheduler = new CharacterNameLookupScheduler(
+					this._store,
+					this._lookup,
+					this._utcNow,
+					wrappedPostToUi,
+					(eventName, detail) => this._log?.Invoke($"{eventName}: {detail}"),
+					() => this.LookUpCharacterNames,
+					TimeSpan.FromSeconds(2));
+			}
 
 			if (discoveredCharacters != null)
 			{
@@ -180,7 +195,15 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		public void Stop()
 		{
 			this._stopped = true;
-			this._scheduler.Stop();
+			if (this._ownsScheduler)
+			{
+				this._scheduler.Stop();
+			}
+			else
+			{
+				this._scheduler.SetMinInterval(this._previousInterval);
+			}
+
 			this._log?.Invoke("Import: name lookup stopped");
 		}
 
@@ -268,6 +291,11 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 				{
 					count++;
 				}
+			}
+
+			if (!this._ownsScheduler)
+			{
+				this._scheduler.SetMinInterval(this._previousInterval);
 			}
 
 			this._log?.Invoke($"Import: brought in {count} characters");
