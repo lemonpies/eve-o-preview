@@ -149,7 +149,9 @@ Build 8.0.2.83 is the first release built on **.NET 10** (`net10.0-windows8.0`).
   - Includes a profile checklist to select which profiles to import, converting layouts (with DPI notes), per-client sizes, highlight colors, and cycle groups.
   - Full AutoHotkey hotkey translator converts AHK modifier syntax (`^`, `+`, `!`, `&`, etc.) and key aliases into standard EVE-O hotkeys, dropping invalid mouse button hotkeys.
   - Forbidden crop settings (`Crops`, `CropEnabled`) are dropped unread, ensuring preview compliance (whole clients only).
-- **Characters & Settings:** **Character management backend and "Forget"**:
+
+### Under the hood
+- **Characters & Settings:** **Character management backend and "Forget"**: groundwork for the settings window's Characters page and the character import; no visible change yet.
   - Unified per-client settings backend tracking all 17 per-client configuration keys.
   - Support for forgetting retired character entries (`ForgetClient`, `ForgetExamples`), removing them from all 17 per-client settings and cleaning up empty preview layouts while leaving open clients untouched.
   - Safe character ID discovery from client settings file names (`core_char_<id>.dat` in `%LOCALAPPDATA%\CCP\EVE\`) without ever opening, reading, or modifying files, laying the foundation for character importing with opt-in ESI name resolution.
@@ -162,7 +164,7 @@ Build 8.0.2.83 is the first release built on **.NET 10** (`net10.0-windows8.0`).
 
 ### Testing and validation
 - **Lab release check r132** (2026-10-17 on Windows 11 with test clients, no EVE):
-  - Full double pass (every family x2) against 8.0.2.82 baselines across 376 sessions: 0 regressions, all window restores confirmed, zero wrong-client switches or focus leaks.
+  - Full double pass (every family x2) against 8.0.2.82 baselines across 376 sessions: no check that passed on 8.0.2.82 fails, no switch to a wrong client, all restores confirmed.
   - .NET 10 performance impact: startup initialization uses ~0.5 s of additional CPU time during initial JIT/tiering, and private memory usage increased by only a few MB, running flat during cycling.
 
 ### Known issues
