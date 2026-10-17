@@ -302,6 +302,25 @@ namespace EveOPreview.Services
 			return due;
 		}
 
+		// Armed as MinimizeAll, up, and not in the foreground: must be re-minimized behind
+		public IReadOnlyList<IntPtr> TakeMinimizeAllBehindDue(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone)
+		{
+			if (this._armed.Count == 0)
+			{
+				return Array.Empty<IntPtr>();
+			}
+
+			var due = new List<IntPtr>();
+			foreach (var entry in this._armed)
+			{
+				if ((entry.Value.Kind == Kind.MinimizeAll) && !isGone(entry.Key) && (entry.Key != foreground) && !isMinimized(entry.Key))
+				{
+					due.Add(entry.Key);
+				}
+			}
+			return due;
+		}
+
 		// The prewarm posted a restore of this client
 		public void ArmRestore(IntPtr handle, DateTime now)
 		{
@@ -331,7 +350,7 @@ namespace EveOPreview.Services
 			this._armed.Remove(handle);
 		}
 
-		// The prewarm off: its own armings go; a switch's restore superseded by a later switch is still looked after
+		// The prewarm off: its own armings go; a switch's restore superseded by a later switch, or a Minimize all arming, is still looked after
 		public void ClearPrewarm()
 		{
 			if (this._armed.Count == 0)
@@ -339,7 +358,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			foreach (var entry in this._armed.Where(e => e.Value.Kind != Kind.Superseded).ToList())
+			foreach (var entry in this._armed.Where(e => (e.Value.Kind != Kind.Superseded) && (e.Value.Kind != Kind.MinimizeAll)).ToList())
 			{
 				this._armed.Remove(entry.Key);
 			}
@@ -434,7 +453,7 @@ namespace EveOPreview.Services
 			judgement.ArmedAt = arming.ArmedAt;
 			judgement.RestoredSeenAt = arming.RestoredSeenAt;
 			judgement.WasUp = arming.WasUp;
-			if (foreground == active)
+			if ((foreground == active) && (arming.Kind != Kind.MinimizeAll))
 			{
 				// EVE-O has switched to it already
 				this._armed.Remove(foreground);

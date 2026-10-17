@@ -129,6 +129,10 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
+			IntPtr pendingSwitch = (this._activationPending.IsPending && this._windowManager.IsWindowMinimized(this._activationPending.Handle))
+				? this._activationPending.Handle
+				: IntPtr.Zero;
+			this._activationPending.Clear();
 			// The prewarm's clients first, so the client in front, once minimized, doesn't hand focus to one of them
 			List<IntPtr> prewarmed = this.PrewarmBeforeMinimizeAll();
 #if !LINUX
@@ -137,7 +141,7 @@ namespace EveOPreview.Services
 			List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome = this.PrewarmRestoresToCome();
 			if (restoresToCome.Count > 0)
 			{
-				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome);
+				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome, pendingSwitch);
 				return;
 			}
 #endif
@@ -164,7 +168,7 @@ namespace EveOPreview.Services
 				}
 				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
 			}
-			this.PrewarmAfterMinimizeAll();
+			this.PrewarmAfterMinimizeAll(pendingSwitch);
 		}
 		public void ToggleHideAllPreviews()
 		{

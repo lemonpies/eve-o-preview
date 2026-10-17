@@ -98,8 +98,8 @@ namespace EveOPreview.Services
 		{
 			wasMinimized = false;
 			IntPtr handle = view.Id;
-			if ((handle == this._activeClient.Handle) || (!evenInForeground && (handle == this._windowManager.GetForegroundWindowHandle()))
-				|| !this._configuration.MinimizeInactiveClients || this._configuration.IsPriorityClient(view.Title))
+			if (!evenInForeground && ((handle == this._activeClient.Handle) || (handle == this._windowManager.GetForegroundWindowHandle())
+				|| !this._configuration.MinimizeInactiveClients || this._configuration.IsPriorityClient(view.Title)))
 			{
 				return false;
 			}
@@ -197,16 +197,26 @@ namespace EveOPreview.Services
 				.ToList();
 		}
 
-		// After Minimize all's own minimizes: a restore posted by the prewarm and not carried out yet is carried out after
-		// them (a no-op on a window still minimized), and the client would come up again untracked. A minimize queued
-		// behind it covers that; the prewarm's episodes end here
-		private void PrewarmAfterMinimizeAll()
+		// After Minimize all's own minimizes: a restore posted by the prewarm or a pending switch to a minimized client,
+		// not carried out yet, is carried out after them (a no-op on a window still minimized), and the client would come up
+		// again untracked. A minimize queued behind it covers that, and PrewarmStealGuard re-minimizes it; the prewarm's episodes end here
+		private void PrewarmAfterMinimizeAll(IntPtr pendingSwitch = default(IntPtr))
 		{
 			DateTime now = this._clock.UtcNow;
-			// Until the next switch, the foreground on one of the prewarm's clients is not a switch (see PrewarmStealGuard)
+			var handles = new List<IntPtr>();
+			if (pendingSwitch != IntPtr.Zero)
+			{
+				handles.Add(pendingSwitch);
+			}
+			// Until the next switch, the foreground on one of the prewarm's clients or a pending-switch client is not a switch (see PrewarmStealGuard)
 			if (this.PrewarmActive)
 			{
-				this._prewarmSteal.ArmMinimizeAll(this._prewarm.All.Select(e => e.Handle).Concat(this._prewarmReminimizes.Pending(now)), now);
+				handles.AddRange(this._prewarm.All.Select(e => e.Handle));
+				handles.AddRange(this._prewarmReminimizes.Pending(now));
+			}
+			if (handles.Count > 0)
+			{
+				this._prewarmSteal.ArmMinimizeAll(handles, now);
 			}
 			foreach (PrewarmEpisode episode in this._prewarm.All)
 			{
@@ -303,7 +313,7 @@ namespace EveOPreview.Services
 		// (PrewarmFrontMinimize): after a switch or an activation EVE-O started, the rest is not minimized. Nothing is
 		// prewarmed until the next switch; a foreground on one of these clients meanwhile or later is not a switch
 		// (PrewarmStealGuard)
-		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome)
+		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, IntPtr pendingSwitch = default(IntPtr))
 		{
 			List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
 			var budget = new MinimizeBudget();
@@ -311,7 +321,7 @@ namespace EveOPreview.Services
 			{
 				this.MinimizeWaiting(handle, false, "minimize_all", budget);
 			}
-			this.PrewarmAfterMinimizeAll();
+			this.PrewarmAfterMinimizeAll(pendingSwitch);
 
 			var press = this._prewarmFrontMinimize.Note(false);
 			DateTime pressAt = this._clock.UtcNow;
