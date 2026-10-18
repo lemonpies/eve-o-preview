@@ -94,6 +94,7 @@ namespace EveOPreview.Presenters
 			this.PushAdvancedOptionsToView();
 			this.PushPreviewsToView();
 			this.PushOverlayToView();
+			this.PushWindowsCpuToView();
 		}
 
 		// Sets the window's animation style list to the style in effect, and remembers it as shown

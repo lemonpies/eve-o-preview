@@ -107,23 +107,6 @@ namespace EveOPreview.View
 		{
 			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
 		}
-		public ViewCaptionBarStyle CaptionOnClientsStyle
-		{
-			get => (ViewCaptionBarStyle)this.CaptionOnClientsStyleCombo.SelectedItem;
-			set => this.CaptionOnClientsStyleCombo.SelectedIndex = (int)value;
-		}
-		public ViewAnimationStyle WindowsAnimationStyle
-		{
-			get => (ViewAnimationStyle)this.AnimationStyleCombo.SelectedItem;
-			set
-			{
-				// Also set by the presenter while saving (the default style can switch itself), so no change event
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				this.AnimationStyleCombo.SelectedIndex = (int)value;
-				this._suppressEvents = suppress;
-			}
-		}
 		public ViewOutlineStyle ActiveClientOutlineStyle
 		{
 			get => (ViewOutlineStyle)this.ActiveClientOutlineStyleCombo.SelectedItem;

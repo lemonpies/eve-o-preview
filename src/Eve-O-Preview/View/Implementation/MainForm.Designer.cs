@@ -41,8 +41,6 @@ namespace EveOPreview.View
 			ToolStripMenuItem TitleMenuItem;
 			ToolStripSeparator SeparatorMenuItem;
 			Panel GeneralSettingsPanel;
-			Label captionBarStyleLabel;
-			Label animationStyleLabel;
 			Panel ThumbnailSettingsPanel;
 			Label HeigthLabel;
 			Label WidthLabel;
@@ -65,8 +63,6 @@ namespace EveOPreview.View
 			UseLazyMinimizeCheckBox = new CheckBox();
 			PriorityBoostFrontGpuCheckBox = new CheckBox();
 			CoreAffinityCheckBox = new CheckBox();
-			CaptionOnClientsStyleCombo = new ComboBox();
-			AnimationStyleCombo = new ComboBox();
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
 			KeepCharacterAfterLogOffCheckBox = new CheckBox();
@@ -154,8 +150,6 @@ namespace EveOPreview.View
 			SeparatorMenuItem = new ToolStripSeparator();
 			GeneralTabPage = new UserControl();
 			GeneralSettingsPanel = new Panel();
-			captionBarStyleLabel = new Label();
-			animationStyleLabel = new Label();
 			ThumbnailTabPage = new UserControl();
 			ThumbnailSettingsPanel = new Panel();
 			HeigthLabel = new Label();
@@ -250,10 +244,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(UseLazyMinimizeCheckBox);
 			GeneralSettingsPanel.Controls.Add(PriorityBoostFrontGpuCheckBox);
 			GeneralSettingsPanel.Controls.Add(CoreAffinityCheckBox);
-			GeneralSettingsPanel.Controls.Add(captionBarStyleLabel);
-			GeneralSettingsPanel.Controls.Add(CaptionOnClientsStyleCombo);
-			GeneralSettingsPanel.Controls.Add(animationStyleLabel);
-			GeneralSettingsPanel.Controls.Add(AnimationStyleCombo);
 			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
 			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
@@ -314,48 +304,6 @@ namespace EveOPreview.View
 			CoreAffinityCheckBox.Text = "Enforce Core Affinity";
 			CoreAffinityCheckBox.UseVisualStyleBackColor = true;
 			CoreAffinityCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// captionBarStyleLabel
-			// 
-			captionBarStyleLabel.AutoSize = true;
-			captionBarStyleLabel.Location = new Point(6, 148);
-			captionBarStyleLabel.Margin = new Padding(4, 0, 4, 0);
-			captionBarStyleLabel.Name = "captionBarStyleLabel";
-			captionBarStyleLabel.Size = new Size(94, 15);
-			captionBarStyleLabel.TabIndex = 30;
-			captionBarStyleLabel.Text = "Captionbar Style";
-			// 
-			// CaptionOnClientsStyleCombo
-			// 
-			CaptionOnClientsStyleCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-			CaptionOnClientsStyleCombo.FormattingEnabled = true;
-			CaptionOnClientsStyleCombo.Location = new Point(140, 145);
-			CaptionOnClientsStyleCombo.Margin = new Padding(4);
-			CaptionOnClientsStyleCombo.Name = "CaptionOnClientsStyleCombo";
-			CaptionOnClientsStyleCombo.Size = new Size(142, 23);
-			CaptionOnClientsStyleCombo.TabIndex = 29;
-			CaptionOnClientsStyleCombo.SelectedIndexChanged += OptionChanged_Handler;
-			// 
-			// animationStyleLabel
-			// 
-			animationStyleLabel.AutoSize = true;
-			animationStyleLabel.Location = new Point(6, 121);
-			animationStyleLabel.Margin = new Padding(4, 0, 4, 0);
-			animationStyleLabel.Name = "animationStyleLabel";
-			animationStyleLabel.Size = new Size(91, 15);
-			animationStyleLabel.TabIndex = 27;
-			animationStyleLabel.Text = "Animation Style";
-			// 
-			// AnimationStyleCombo
-			// 
-			AnimationStyleCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-			AnimationStyleCombo.FormattingEnabled = true;
-			AnimationStyleCombo.Location = new Point(140, 118);
-			AnimationStyleCombo.Margin = new Padding(4);
-			AnimationStyleCombo.Name = "AnimationStyleCombo";
-			AnimationStyleCombo.Size = new Size(142, 23);
-			AnimationStyleCombo.TabIndex = 26;
-			AnimationStyleCombo.SelectedIndexChanged += OptionChanged_Handler;
 			// 
 			// MinimizeInactiveClientsCheckBox
 			// 
@@ -1773,7 +1721,6 @@ namespace EveOPreview.View
         private RadioButton OverlayLabelSRadioButton;
         private RadioButton OverlayLabelERadioButton;
         private RadioButton OverlayLabelSWRadioButton;
-		private ComboBox AnimationStyleCombo;
 		private Button btnLabelFont;
 		private Label LabelOverlayLabelFont;
 		private CheckBox PreventPreviewsCheckBox;
@@ -1791,7 +1738,6 @@ namespace EveOPreview.View
 		private RadioButton CycleGroupIndicatorSRadioButton;
 		private RadioButton CycleGroupIndicatorERadioButton;
 		private RadioButton CycleGroupIndicatorSWRadioButton;
-		private ComboBox CaptionOnClientsStyleCombo;
 		private Label LanguageLabel;
 		private ComboBox LanguageCombo;
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;

@@ -288,6 +288,10 @@ namespace EveOPreview.View
 			{
 				this.UpdateOverlayLayout();
 			}
+			else if (page == this._windowsCpuPage)
+			{
+				this.UpdateWindowsCpuLayout();
+			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
@@ -437,49 +441,9 @@ namespace EveOPreview.View
 					prevBottom = cb.Bottom;
 				}
 
-				Control animLabel = generalPanel.Controls["animationStyleLabel"];
-				Control capLabel = generalPanel.Controls["captionBarStyleLabel"];
 				Control themeLabel = generalPanel.Controls["ThemeLabel"];
-				int maxLabelRight = Math.Max(
-					animLabel?.Right ?? 0,
-					Math.Max(capLabel?.Right ?? 0, themeLabel?.Right ?? 0));
+				int maxLabelRight = themeLabel?.Right ?? 0;
 				int minComboLeft = maxLabelRight + this.LogicalToDeviceUnits(6);
-
-				if (this.AnimationStyleCombo != null && animLabel != null)
-				{
-					int animLeft = Math.Max(this.AnimationStyleCombo.Left, minComboLeft);
-					int animTop = Math.Max(this.AnimationStyleCombo.Top, prevBottom + comboGap);
-					Point animLoc = new Point(animLeft, animTop);
-					if (this.AnimationStyleCombo.Location != animLoc)
-					{
-						this.AnimationStyleCombo.Location = animLoc;
-					}
-					int labelY = animTop + Math.Max(0, (this.AnimationStyleCombo.Height - animLabel.Height) / 2);
-					Point labelLoc = new Point(animLabel.Left, labelY);
-					if (animLabel.Location != labelLoc)
-					{
-						animLabel.Location = labelLoc;
-					}
-					prevBottom = Math.Max(this.AnimationStyleCombo.Bottom, animLabel.Bottom);
-				}
-
-				if (this.CaptionOnClientsStyleCombo != null && capLabel != null)
-				{
-					int capLeft = Math.Max(this.CaptionOnClientsStyleCombo.Left, minComboLeft);
-					int capTop = Math.Max(this.CaptionOnClientsStyleCombo.Top, prevBottom + comboGap);
-					Point capLoc = new Point(capLeft, capTop);
-					if (this.CaptionOnClientsStyleCombo.Location != capLoc)
-					{
-						this.CaptionOnClientsStyleCombo.Location = capLoc;
-					}
-					int labelY = capTop + Math.Max(0, (this.CaptionOnClientsStyleCombo.Height - capLabel.Height) / 2);
-					Point labelLoc = new Point(capLabel.Left, labelY);
-					if (capLabel.Location != labelLoc)
-					{
-						capLabel.Location = labelLoc;
-					}
-					prevBottom = Math.Max(this.CaptionOnClientsStyleCombo.Bottom, capLabel.Bottom);
-				}
 
 				CheckBox[] bottomCheckBoxes = new CheckBox[]
 				{
@@ -530,8 +494,6 @@ namespace EveOPreview.View
 					this.HideActiveClientThumbnailCheckBox,
 					this.MinimizeInactiveClientsCheckBox,
 					this.UnminimizeNextInCycleCheckBox,
-					this.AnimationStyleCombo,
-					this.CaptionOnClientsStyleCombo,
 					this.ShowThumbnailsAlwaysOnTopCheckBox,
 					this.HideThumbnailsOnLostFocusCheckBox,
 					this.EnablePerClientThumbnailsLayoutsCheckBox,
@@ -759,6 +721,7 @@ namespace EveOPreview.View
 					};
 				}
 			}
+			this.RegisterWindowsCpuPage();
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)

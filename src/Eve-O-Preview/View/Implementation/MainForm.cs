@@ -43,8 +43,6 @@ namespace EveOPreview.View
 			this.InitOverlayLabelMap();
 			this.InitCycleGroupIndicatorMap();
 
-			this.AnimationStyleCombo.DataSource = Enum.GetValues(typeof(AnimationStyle));
-			this.CaptionOnClientsStyleCombo.DataSource = Enum.GetValues(typeof(CaptionBarStyle));
 			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
 			this.InitHotkeysTab();
 			this.InitOtherProgramsTab();
@@ -53,6 +51,7 @@ namespace EveOPreview.View
 			this.InitStartPage();
 			this.InitPreviewsPage();
 			this.InitOverlayPage();
+			this.InitWindowsCpuPage();
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();

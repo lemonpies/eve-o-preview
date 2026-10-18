@@ -109,6 +109,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> OverlayPageControls =>
 			Entries.Where(e => e.PageName == "OverlayTabPage").ToList();
 
+		public static IReadOnlyList<SettingControlEntry> WindowsCpuPageControls =>
+			Entries.Where(e => e.PageName == "WindowsCpuTabPage").ToList();
+
 		public static void Register(SettingControlEntry entry)
 		{
 			if (entry == null)
@@ -210,6 +213,7 @@ namespace EveOPreview.Configuration
 			RegisterStartPageControls();
 			RegisterPreviewsPageControls();
 			RegisterOverlayPageControls();
+			RegisterWindowsCpuPageControls();
 		}
 
 		private static void RegisterStartPageControls()
@@ -288,6 +292,20 @@ namespace EveOPreview.Configuration
 			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v);
 			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v);
 			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v);
+		}
+
+		private static void RegisterWindowsCpuPageControls()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+
+			// Group "Windows" (visible), moved from Start
+			Register("CaptionOnClientsStyle", "CaptionBarStylePanel", "WindowsCpuTabPage", SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle, (c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v);
+			Register("WindowsAnimationStyle", "AnimationStylePanel", "WindowsCpuTabPage", SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle, (c, v) => c.WindowsAnimationStyle = (AnimationStyle)v);
+
+			// Advanced group "Compatibility and timing" (3 keys)
+			Register("ThumbnailRefreshPeriod", "ThumbnailRefreshPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v);
+			Register("ThumbnailResizeTimeoutPeriod", "ThumbnailResizeTimeoutPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v);
+			Register("WineCompatibilityMode", "EnableWineCompatibilityModeCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v);
 		}
 	}
 }

@@ -39,8 +39,6 @@ namespace EveOPreview.View
 			}
 
 			Label savedThemeLabel = generalPanel.Controls["ThemeLabel"] as Label;
-			Label savedAnimLabel = generalPanel.Controls["animationStyleLabel"] as Label;
-			Label savedCapLabel = generalPanel.Controls["captionBarStyleLabel"] as Label;
 
 			generalPanel.SuspendLayout();
 			generalPanel.Controls.Clear();
@@ -278,39 +276,7 @@ namespace EveOPreview.View
 			advFlow.Controls.Add(this._showAdvancedCheckBox);
 			advFlow.Controls.Add(this._advancedSettingsDiffLabel);
 
-			// Animation, caption, GPU boost, and affinity rows in left column
-			FlowLayoutPanel animRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			Label animLabel = savedAnimLabel ?? new Label { Name = "animationStyleLabel" };
-			animLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.animationStyleLabel", "Animation Style:");
-			animLabel.AutoSize = true;
-			animLabel.Margin = new Padding(2, 3, 2, 0);
-			this.AnimationStyleCombo.Width = this.LogicalToDeviceUnits(120);
-			this.AnimationStyleCombo.Margin = new Padding(2, 0, 2, 0);
-			animRow.Controls.Add(animLabel);
-			animRow.Controls.Add(this.AnimationStyleCombo);
-
-			FlowLayoutPanel capRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			Label capLabel = savedCapLabel ?? new Label { Name = "captionBarStyleLabel" };
-			capLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.captionBarStyleLabel", "Caption Bar:");
-			capLabel.AutoSize = true;
-			capLabel.Margin = new Padding(2, 3, 2, 0);
-			this.CaptionOnClientsStyleCombo.Width = this.LogicalToDeviceUnits(120);
-			this.CaptionOnClientsStyleCombo.Margin = new Padding(2, 0, 2, 0);
-			capRow.Controls.Add(capLabel);
-			capRow.Controls.Add(this.CaptionOnClientsStyleCombo);
-
+			// GPU boost and affinity rows in left column
 			this.PriorityBoostFrontGpuCheckBox.AutoSize = true;
 			this.PriorityBoostFrontGpuCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.CoreAffinityCheckBox.AutoSize = true;
@@ -318,8 +284,6 @@ namespace EveOPreview.View
 
 			leftFlow.Controls.Add(this.WindowGroupBox);
 			leftFlow.Controls.Add(this.SwitchingGroupBox);
-			leftFlow.Controls.Add(animRow);
-			leftFlow.Controls.Add(capRow);
 			leftFlow.Controls.Add(this.PriorityBoostFrontGpuCheckBox);
 			leftFlow.Controls.Add(this.CoreAffinityCheckBox);
 
