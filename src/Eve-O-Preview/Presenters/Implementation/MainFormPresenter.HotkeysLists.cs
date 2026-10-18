@@ -23,6 +23,9 @@ namespace EveOPreview.Presenters
 		private string _hotkeyListProfile;
 		private int _hotkeyListLoad;
 
+		// The player was told that the open editor went stale and it was asked to close: one message, not one per key typed into it
+		private bool _hotkeyListStaleTold;
+
 		private void InitHotkeyLists()
 		{
 			this.View.HotkeyListEditRequested = this.OpenHotkeyList;
@@ -41,6 +44,7 @@ namespace EveOPreview.Presenters
 
 			this._hotkeyListProfile = this._configurationStorage.ActiveProfileName;
 			this._hotkeyListLoad = this._configurationLoads;
+			this._hotkeyListStaleTold = false;
 			this.View.ShowHotkeyListEditor(list, groupIndex, this.HotkeyListOf(list, groupIndex) ?? new List<string>());
 		}
 
@@ -130,9 +134,16 @@ namespace EveOPreview.Presenters
 		}
 
 		// A change in a stale editor: the message says so, the editor closes, and nothing is written. The configuration then holds
-		// another profile's list, or the reloaded one, which the editor's copy would overwrite
+		// another profile's list, or the reloaded one, which the editor's copy would overwrite. Said once per opening: the editor
+		// asks again for every key typed before it has closed
 		private void CloseStaleHotkeyList()
 		{
+			if (this._hotkeyListStaleTold)
+			{
+				return;
+			}
+
+			this._hotkeyListStaleTold = true;
 			this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("ListChanged", MainFormPresenter.StaleListEnglish));
 			this.View.CloseHotkeyListEditor();
 		}
