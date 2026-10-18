@@ -243,6 +243,17 @@ namespace EveOPreview.Configuration
 			Register("DisableThumbnail", "HidePreviewColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
 			Register("PriorityClients", "NeverAutoMinimizeColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
+
+			// The detail panel of the selected character (plan 4.2, rows 7 to 13; built on its first show with the switch on).
+			// Each is an override: "no entry" (the global value) or an entry, so the default is no entry and the control is the
+			// check box that switches the override on (the preview mode's is the panel with its three option buttons)
+			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientPreventPreviews);
+			Register("PerClientPreventPreviewColor", "CharacterPlainColorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientPreventPreviewColor);
+			Register("PerClientActiveClientHighlightColor", "CharacterHighlightColorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientActiveClientHighlightColor);
+			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientThumbnailSize);
+			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientZoomAnchor);
+			Register("PerClientCoreAffinity", "CharacterCoreMaskCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientCoreAffinity);
+			Register("PriorityBoostAlwaysCpu", "CharacterAlwaysCpuCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PriorityBoostAlwaysCpu);
 		}
 
 		private static void RegisterStartPageControls()

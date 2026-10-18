@@ -18,6 +18,7 @@ namespace EveOPreview.Configuration
 		Dictionary<string, string> PerClientAliases { get; set; }
 		Dictionary<string, bool> PerClientPreventPreviews { get; set; }
 		Dictionary<string, Size> PerClientThumbnailSize { get; set; }
+		Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
 		Dictionary<string, bool> CycleGroupExclusions { get; set; }
 		bool ExcludeLoginScreensTogether { get; set; }
 		// A client that logs off to character selection keeps its character until it closes (see WindowIdentity.ResolveEve)

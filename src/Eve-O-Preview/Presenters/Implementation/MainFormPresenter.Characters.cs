@@ -47,6 +47,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
+			this.InitCharacterDetails();
 		}
 
 		private List<string> OpenClientTitles()
@@ -74,7 +75,7 @@ namespace EveOPreview.Presenters
 			all.AddRange(added.Select(title => new KnownCharacter(title, false, false)));
 
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups))
+			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal)))
 				.OrderBy(row => row.IsOpen ? 0 : row.IsExample ? 2 : 1)
 				.ThenBy(row => row.Label, StringComparer.CurrentCultureIgnoreCase)
 				.ToList();
@@ -82,14 +83,15 @@ namespace EveOPreview.Presenters
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
 		}
 
-		private CharacterRow CharacterRowOf(KnownCharacter character, List<CycleGroupConfiguration> groups)
+		private CharacterRow CharacterRowOf(KnownCharacter character, List<CycleGroupConfiguration> groups, bool added)
 		{
 			string title = character.Title;
 			string alias = ((this._configuration.PerClientAliases != null) && this._configuration.PerClientAliases.TryGetValue(title, out string saved)) ? saved : string.Empty;
 			int[] positions = groups.Select(group => MainFormPresenter.CyclePositionOf(group, title)).ToArray();
 
 			return new CharacterRow(title, this.ClientLabelOf(title), character.Kind, character.IsOpen, character.HasSettings, character.IsExample,
-				alias, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions);
+				alias, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions,
+				this.DetailsOf(title, this.CanForgetTitle(title, character.IsOpen, character.HasSettings, added)));
 		}
 
 		// The place of a member in the group's cycle order, from 1 (the order is by value, gaps don't count); 0 for a non-member

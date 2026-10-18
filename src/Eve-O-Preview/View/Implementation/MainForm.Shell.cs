@@ -241,6 +241,12 @@ namespace EveOPreview.View
 			this.UpdatePageHostLayout();
 			this._pageHost.ResumeLayout(true);
 
+			// The detail panel is built the first time the page is shown with the Advanced switch on, before the page is themed
+			if (page == this._charactersPage)
+			{
+				this.UpdateCharactersAdvancedOptions();
+			}
+
 			if (MainForm.NeedsDarkThemeFallback())
 			{
 				if (this.IsEffectiveDarkTheme())

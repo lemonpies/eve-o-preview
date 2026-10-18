@@ -248,6 +248,7 @@ namespace EveOPreview.View
 		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
 		public void CancelCharactersEdit()
 		{
+			this.CancelCharacterDetailsEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
 				return;
@@ -360,6 +361,7 @@ namespace EveOPreview.View
 
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
+			this.RefreshCharacterDetailsTexts();
 			this._charactersGrid?.Invalidate();
 		}
 
