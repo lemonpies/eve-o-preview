@@ -409,11 +409,13 @@ namespace EveOPreview.View
 				TextAlign = ContentAlignment.MiddleLeft
 			};
 
+			// The key is not the control name: ApplyLocalization sets every label from the key named after it, which would
+			// put the raw "{0}" text back over the formatted count
 			this._logFilesListLabel = new Label
 			{
-				Name = "LogFilesListLabel",
+				Name = "LogFilesSummaryLabel",
 				Text = LocalizationExtensions.Format(
-					this.TabText("ProfilesTabPage", "LogFilesListLabel", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length),
+					this.TabText("ProfilesTabPage", "LogFilesSummary", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length),
 				AutoEllipsis = true,
 				AutoSize = true,
 				Margin = new Padding(0, 3, 0, 3),
