@@ -871,7 +871,7 @@ namespace EveOPreview.View
 
 			overlayPanel.Controls.Add(this._overlayColumnsPanel);
 			overlayPanel.Controls.Add(topPanel);
-			topPanel.BringToFront();
+			topPanel.SendToBack();
 
 			this.InitOverlayToolTips();
 

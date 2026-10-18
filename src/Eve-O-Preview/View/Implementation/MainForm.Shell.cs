@@ -310,6 +310,14 @@ namespace EveOPreview.View
 				page.Size = targetSize;
 			}
 
+			if (page == this.OverlayTabPage && !fitsWithoutScroll && this._pageHost.HorizontalScroll.Visible && minW <= this._pageHost.ClientSize.Width && page.Width <= this._pageHost.ClientSize.Width)
+			{
+				this._pageHost.AutoScroll = false;
+				this._pageHost.AutoScroll = true;
+				this._pageHost.AutoScrollMinSize = minScrollSize;
+				this._pageHost.PerformLayout();
+			}
+
 			if (fitsWithoutScroll && (this._pageHost.VerticalScroll.Visible || this._pageHost.HorizontalScroll.Visible))
 			{
 				this._pageHost.AutoScroll = false;
