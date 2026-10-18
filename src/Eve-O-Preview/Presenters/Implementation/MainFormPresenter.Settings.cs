@@ -122,6 +122,9 @@ namespace EveOPreview.Presenters
 				this.PushDeferredConfigurationToUi();
 			}
 
+			// The launcher's character names are rows of the Characters page only while both launcher settings are on
+			bool launcherNamesShown = KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart);
+
 			// The list shows the style in effect; one the user picks there is kept as their choice from then on. Compared
 			// with the style the list was set to, not the one in effect now: that one can change by itself (the
 			// refresh-minimized or minimize-all hotkey), and the list showing the old one isn't a pick.
@@ -247,6 +250,13 @@ namespace EveOPreview.Presenters
 			this._configuration.IconName = this.View.IconName;
 
 			this._configurationStorage.Save();
+
+			// The Characters page lists the launcher's names (KnownCharacters.List) from the moment both settings are on, and
+			// stops at once when one goes off
+			if (launcherNamesShown != KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart))
+			{
+				this.PushCharactersToView();
+			}
 
 			this.View.RefreshZoomSettings();
 

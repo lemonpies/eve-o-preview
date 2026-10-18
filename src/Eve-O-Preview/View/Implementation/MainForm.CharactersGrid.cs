@@ -25,6 +25,10 @@ namespace EveOPreview.View
 		private const string CharacterCycleGroupsColumn = "CycleGroupsColumn";
 		// Beyond this many cycle groups the grid shows one "Groups" column with a checklist instead of a column per group
 		public const int MaxCycleGroupColumns = 6;
+		// The widest a group column grows for its group's name, in logical pixels
+		private const int MaxCycleGroupColumnWidth = 100;
+		// The least width of the hotkey cell the box is placed over while the grid is scrolled sideways, in logical pixels
+		private const int MinHotkeyBoxWidth = 24;
 
 		private DataGridView _charactersGrid;
 		private HotkeyInputControl _characterHotkeyBox;
@@ -41,7 +45,7 @@ namespace EveOPreview.View
 
 		private DataGridView BuildCharactersGrid()
 		{
-			this._charactersGrid = new DataGridView
+			this._charactersGrid = new CharactersGridView
 			{
 				Name = "CharactersGrid",
 				Dock = DockStyle.Fill,
@@ -74,6 +78,8 @@ namespace EveOPreview.View
 			this._charactersGrid.CellFormatting += this.CharactersGrid_CellFormatting;
 			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
+			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
+			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
 			this._charactersGrid.KeyDown += this.CharactersGrid_KeyDown;
 			// A tick counts at once, not only when the cell is left
 			this._charactersGrid.CurrentCellDirtyStateChanged += (sender, e) =>
@@ -151,10 +157,12 @@ namespace EveOPreview.View
 					column.ToolTipText = this.CharactersText(MainForm.CharacterCycleGroupsColumn + ".ToolTip",
 						"How many of the cycle groups this client is in. Click to pick its groups; the order within a group is set in the group editor on the Hotkeys page. Default: none");
 				}
-				else if (column.Tag is int)
+				else if (column.Tag is int groupIndex)
 				{
-					column.ToolTipText = this.CharactersText("CycleGroupColumns.ToolTip",
+					// Names the group: its header may show only the start of a long name
+					string generic = this.CharactersText("CycleGroupColumns.ToolTip",
 						"One column per cycle group: #N is this client's place in the group's cycle order. Click to add the client to the group (last) or to take it out; the order is set in the group editor on the Hotkeys page. Default: not a member");
+					column.ToolTipText = ((groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count)) ? this._cycleGroupNames[groupIndex] + ": " + generic : generic;
 				}
 			}
 		}
@@ -185,6 +193,7 @@ namespace EveOPreview.View
 				{
 					DataGridViewTextBoxColumn column = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupColumnPrefix + i, 46, readOnly: true, frozen: false);
 					column.HeaderText = this._cycleGroupNames[i];
+					column.Width = this.CycleGroupColumnWidth(this._cycleGroupNames[i], column.Width);
 					column.Tag = i;
 					column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 					this._charactersGrid.Columns.Add(column);
@@ -193,6 +202,15 @@ namespace EveOPreview.View
 
 			this._cycleGroupColumnNames = this._cycleGroupNames.ToList();
 			this.RefreshCharactersGridTexts();
+		}
+
+		// A group column is as wide as the longest word of its group's name (the header wraps at spaces), up to a cap; a name
+		// longer than the cap is cut, and the header's tooltip names the group in full (plan 10.10 MUST-4: compact headers)
+		private int CycleGroupColumnWidth(string groupName, int minimumWidth)
+		{
+			Font font = this._charactersGrid.ColumnHeadersDefaultCellStyle.Font ?? this._charactersGrid.Font;
+			int longestWord = (groupName ?? string.Empty).Split(' ').Max(word => TextRenderer.MeasureText(word, font).Width);
+			return Math.Max(minimumWidth, Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCycleGroupColumnWidth), longestWord + this.LogicalToDeviceUnits(10)));
 		}
 
 		private static bool IsCycleGroupColumn(DataGridViewColumn column)
@@ -251,8 +269,10 @@ namespace EveOPreview.View
 			if ((this._characterTitleToSelect != null) && rows.Any(row => row.Title == this._characterTitleToSelect))
 			{
 				selectedTitle = this._characterTitleToSelect;
-				this._characterTitleToSelect = null;
 			}
+
+			// Asked for once: a row the filter or the Show choice hides isn't selected by a later refresh
+			this._characterTitleToSelect = null;
 
 			this.HideCharacterHotkeyEditor();
 			if (grid.IsCurrentCellInEditMode)
@@ -496,7 +516,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The box over its cell (true), or hidden while the cell is scrolled out of sight (false). The box's own Visible
+		// The box over its cell (true), or hidden while the cell is scrolled out of sight or under the frozen column (false). The box's own Visible
 		// isn't read anywhere: it answers false whenever an ancestor isn't shown, so the edited row's index is the state
 		private bool PlaceCharacterHotkeyEditor()
 		{
@@ -505,16 +525,33 @@ namespace EveOPreview.View
 				return false;
 			}
 
-			Rectangle cell = this.CharacterCellBounds(MainForm.CharacterHotkeyColumn, this._characterHotkeyRowIndex);
-			if (cell.IsEmpty)
+			// Only the part of the cell in the area that scrolls: the box never lies over the frozen name column or the grid's
+			// scroll bar, and goes when too little of the cell is left to type into
+			Rectangle visible = Rectangle.Intersect(this.CharacterCellBounds(MainForm.CharacterHotkeyColumn, this._characterHotkeyRowIndex), this.CharacterScrollingArea());
+			if (visible.Width < this.LogicalToDeviceUnits(MainForm.MinHotkeyBoxWidth))
 			{
 				this._characterHotkeyBox.Visible = false;
 				return false;
 			}
 
-			this._characterHotkeyBox.Bounds = cell;
+			this._characterHotkeyBox.Bounds = visible;
 			this._characterHotkeyBox.Visible = true;
 			return true;
+		}
+
+		// The part of the grid's client area in which the columns that aren't frozen scroll: right of the frozen columns, left
+		// of the vertical scroll bar when the rows need one, above the horizontal one when the columns need one
+		private Rectangle CharacterScrollingArea()
+		{
+			DataGridView grid = this._charactersGrid;
+			int left = grid.Columns.Cast<DataGridViewColumn>().Where(column => column.Visible && column.Frozen).Sum(column => column.Width);
+			int columnsWidth = grid.Columns.Cast<DataGridViewColumn>().Where(column => column.Visible).Sum(column => column.Width);
+			int rowsHeight = grid.Rows.GetRowsHeight(DataGridViewElementStates.Visible) + grid.ColumnHeadersHeight;
+			bool verticalBar = rowsHeight > grid.ClientSize.Height;
+			int right = grid.ClientSize.Width - (verticalBar ? SystemInformation.VerticalScrollBarWidth : 0);
+			bool horizontalBar = columnsWidth > right;
+			int bottom = grid.ClientSize.Height - (horizontalBar ? SystemInformation.HorizontalScrollBarHeight : 0);
+			return new Rectangle(left, 0, Math.Max(0, right - left), Math.Max(0, bottom));
 		}
 
 		// Where a cell is in the grid's client area, from the grid's scroll position and the sizes of its headers, rows and
@@ -609,24 +646,37 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
-		// Every group whose tick changed goes through the membership path, one by one, as the group columns do
 		private void PromptCharacterCycleGroups(CharacterRow row)
 		{
 			using (DialogBase dialog = this.BuildCycleGroupsPickDialog(row, out CheckedListBox list))
 			{
-				if (dialog.ShowDialog(this) != DialogResult.OK)
+				if (dialog.ShowDialog(this) == DialogResult.OK)
 				{
-					return;
+					this.ApplyCharacterCycleGroupPick(row, list);
 				}
+			}
+		}
 
-				for (int i = 0; i < list.Items.Count; i++)
+		// The groups ticked in the checklist go to the presenter as one request (one save, one registration of the hotkeys),
+		// and in a grid event: a push of the rows meanwhile waits for it, as for a click on a group column. Nothing is sent
+		// when no tick differs from the groups the client is in
+		internal void ApplyCharacterCycleGroupPick(CharacterRow row, CheckedListBox list)
+		{
+			List<int> picked = new List<int>();
+			bool changed = false;
+			for (int i = 0; i < list.Items.Count; i++)
+			{
+				bool ticked = list.GetItemChecked(i);
+				changed |= ticked != (MainForm.CyclePositionOf(row, i) > 0);
+				if (ticked)
 				{
-					bool wasMember = MainForm.CyclePositionOf(row, i) > 0;
-					if (list.GetItemChecked(i) != wasMember)
-					{
-						this.CycleGroupMembershipChanged?.Invoke(i, row.Title, !wasMember);
-					}
+					picked.Add(i);
 				}
+			}
+
+			if (changed)
+			{
+				this.InCharactersGridEvent(() => this.CharacterCycleGroupsSet?.Invoke(row.Title, picked));
 			}
 		}
 

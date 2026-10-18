@@ -357,7 +357,7 @@ namespace EveOPreview.View
 				"The window keeps this entry whatever its title becomes, until it closes. Off: it lets go when the title stops matching");
 			this._entriesGrid.Columns["EntryBackgroundColumn"].HeaderText = this.OtherProgramsText("EntryBackgroundColumn", "While another tab is in front");
 			this._entriesGrid.Columns["EntryBackgroundColumn"].ToolTipText = this.OtherProgramsText("EntryBackgroundColumn.ToolTip",
-				"What the preview shows while the window's title doesn't match (another tab in front). A preview hidden in Active Clients stays hidden");
+				"What the preview shows while the window's title doesn't match (another tab in front). A preview hidden on the Characters page stays hidden");
 			this._entriesGrid.Columns["EntryRestorePositionColumn"].HeaderText = this.OtherProgramsText("EntryRestorePositionColumn", "Restore this window's position");
 			this._entriesGrid.Columns["EntryRestorePositionColumn"].ToolTipText = this.OtherProgramsText("EntryRestorePositionColumn.ToolTip",
 				"With Track client locations on: the window's position is saved under the entry and restored when the window appears");

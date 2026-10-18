@@ -51,6 +51,8 @@ namespace EveOPreview.View
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
 		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
+		// (title, the indexes of the cycle groups the client is to be in): the "Groups" checklist
+		public Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
 
 		// The Show filter's choices, in the order the list shows them
 		private enum CharactersShown
@@ -212,6 +214,9 @@ namespace EveOPreview.View
 
 			if ((this._charactersPage != null) && (this.CurrentPage == this._charactersPage) && (this._charactersGridEventDepth == 0))
 			{
+				// While a cell is being edited the rows wait: changing them would end the edit, and a presenter's push
+				// drops what the edit then reports (UserEdit does nothing during a push), so a typed alias would be lost.
+				// CellEndEdit shows them (ShowCharactersPushedDuringEdit)
 				this.RefreshCharactersIfDirty();
 			}
 			else if ((this._charactersGridEventDepth > 0) && this.IsHandleCreated)
@@ -222,9 +227,19 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The edit of a cell ended (kept or cancelled): the rows that arrived meanwhile are shown, once the grid is done with
+		// its event (a rebuild inside one would set the current cell again from within SetCurrentCellAddressCore)
+		private void ShowCharactersPushedDuringEdit()
+		{
+			if (this._charactersDirty && this.IsHandleCreated)
+			{
+				this.BeginInvoke(new Action(this.RefreshCharactersIfDirty));
+			}
+		}
+
 		private void RefreshCharactersIfDirty()
 		{
-			if (!this._charactersDirty || (this._charactersGrid == null) || (this._charactersGridEventDepth > 0))
+			if (!this._charactersDirty || (this._charactersGrid == null) || (this._charactersGridEventDepth > 0) || this._charactersGrid.IsCurrentCellInEditMode)
 			{
 				return;
 			}

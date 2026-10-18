@@ -267,6 +267,39 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
+		// The Characters page's "Groups" checklist: the client is to be in exactly the groups listed. A group it joins takes it
+		// last, as a tick of its group column would; the others lose it. One save and one registration of the hotkeys for all
+		private async void SetCharacterCycleGroups(string clientTitle, List<int> groupIndexes)
+		{
+			if (string.IsNullOrEmpty(clientTitle) || (groupIndexes == null))
+			{
+				return;
+			}
+
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			bool changed = false;
+			for (int i = 0; i < groups.Count; i++)
+			{
+				CycleGroupConfiguration group = groups[i];
+				if (group.ClientsOrder == null)
+				{
+					group.ClientsOrder = new Dictionary<string, int>();
+				}
+
+				changed |= groupIndexes.Contains(i) ? MainFormPresenter.AddCycleGroupMember(group, clientTitle) : group.ClientsOrder.Remove(clientTitle);
+			}
+
+			if (!changed)
+			{
+				return;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushSelectedCycleGroupDetail();
+			this.PushCharactersToView();
+		}
+
 		// A new member goes last; a member already in the group keeps its place
 		private static bool AddCycleGroupMember(CycleGroupConfiguration group, string clientTitle)
 		{

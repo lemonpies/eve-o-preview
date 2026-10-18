@@ -59,5 +59,8 @@ namespace EveOPreview.View
 		Action<string> CharacterAddRequested { get; set; }
 		// The group editor's "Add member…": (groupIndex, the titles picked, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
+		// The "Groups" checklist (more than MaxCycleGroupColumns groups): (title, the indexes of the groups the client is to be
+		// in); every group changed goes in one request
+		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
 	}
 }

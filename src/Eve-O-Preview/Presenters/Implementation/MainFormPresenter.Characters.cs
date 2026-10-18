@@ -22,8 +22,22 @@ namespace EveOPreview.Presenters
 	// - Alias and Never auto-minimize had no control (JSON only): they save as a hand edit of the file is applied
 	public partial class MainFormPresenter
 	{
-		// Rows added with "+ Add character…" in this session: titles no setting holds yet, listed until one does
-		private readonly List<string> _addedCharacterTitles = new List<string>();
+		// Rows added with "+ Add character…" in this session, per profile: titles no setting of that profile holds yet, listed
+		// until one does
+		private readonly Dictionary<string, List<string>> _addedCharacterTitles = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+		// The added titles of the active profile
+		private List<string> AddedCharacterTitles()
+		{
+			string profile = this._configurationStorage.ActiveProfileName ?? string.Empty;
+			if (!this._addedCharacterTitles.TryGetValue(profile, out List<string> titles))
+			{
+				titles = new List<string>();
+				this._addedCharacterTitles[profile] = titles;
+			}
+
+			return titles;
+		}
 
 		private void InitCharacters()
 		{
@@ -32,6 +46,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
+			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
 		}
 
 		private List<string> OpenClientTitles()
@@ -53,9 +68,10 @@ namespace EveOPreview.Presenters
 				: KnownCharacters.List(open, null, null, null);
 
 			HashSet<string> listed = new HashSet<string>(known.Select(character => character.Title), StringComparer.Ordinal);
-			this._addedCharacterTitles.RemoveAll(listed.Contains);
+			List<string> added = this.AddedCharacterTitles();
+			added.RemoveAll(listed.Contains);
 			List<KnownCharacter> all = known.ToList();
-			all.AddRange(this._addedCharacterTitles.Select(title => new KnownCharacter(title, false, false)));
+			all.AddRange(added.Select(title => new KnownCharacter(title, false, false)));
 
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
 			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups))
@@ -138,9 +154,10 @@ namespace EveOPreview.Presenters
 			}
 
 			string title = KnownCharacters.TitleOfName(trimmed);
-			if (!this._addedCharacterTitles.Contains(title, StringComparer.Ordinal))
+			List<string> added = this.AddedCharacterTitles();
+			if (!added.Contains(title, StringComparer.Ordinal))
 			{
-				this._addedCharacterTitles.Add(title);
+				added.Add(title);
 			}
 
 			this.PushCharactersToView();
