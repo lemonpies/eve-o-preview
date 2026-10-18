@@ -309,6 +309,7 @@ namespace EveOPreview.View
 				this._topBarPanel.Controls.Add(this._closeButton);
 			}
 
+			this.InitSearch();
 			this.RefreshChromeLocalization();
 			this.AttachChildHitTestRecursive(this);
 		}
@@ -331,6 +332,8 @@ namespace EveOPreview.View
 				this._windowIconBox.Image = null;
 				img.Dispose();
 			}
+
+			this.RemoveSearchOutsideClickFilter();
 
 			if (this._chromeToolTip != null)
 			{
@@ -416,9 +419,11 @@ namespace EveOPreview.View
 				int labelY = Math.Max(edge, (topBarH - this._activeProfileTopLabel.PreferredHeight) / 2);
 				this._activeProfileTopLabel.Location = new Point(labelX, labelY);
 
+				// The search button and, while open, its box sit left of the label (MainForm.Search.cs); the title hides before them
+				int leftEdge = this.LayoutSearchControls(labelX, topBarH, edge);
 				if (this._windowTitleLabel != null)
 				{
-					this._windowTitleLabel.Visible = (this._windowTitleLabel.Right + this.ScaleLogical(8) <= this._activeProfileTopLabel.Left);
+					this._windowTitleLabel.Visible = (this._windowTitleLabel.Right + this.ScaleLogical(8) <= leftEdge);
 				}
 			}
 		}
@@ -459,6 +464,7 @@ namespace EveOPreview.View
 		public void RefreshChromeLocalization()
 		{
 			this._chromeToolTip = this._chromeToolTip ?? new ToolTip();
+			this.RefreshSearchLocalization();
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
 			string closeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");
 			string moveText = LocalizationExtensions.GetString("MainForm.WindowMenu.Move", "Move");
