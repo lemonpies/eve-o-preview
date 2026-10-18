@@ -282,9 +282,10 @@ namespace EveOPreview.Services.Implementation
 
 		// The minimize message (WM_SYSCOMMAND, SC_MINIMIZE), as SendMessage sent it, waited for timeoutMs at most (by default
 		// MINIMIZE_TIMEOUT_MS; less when a Minimize all has spent most of its budget, see MinimizeBudget).
-		// false: not carried out within that time; a message the wait timed out on stays queued, so the client may carry it
-		// out when it next reads its queue. Not SMTO_ABORTIFHUNG: for a client Windows takes as hung (not reading its queue
-		// for 5 s, a long load) it returns at once without sending, and the minimize would be lost, not late
+		// false: not carried out within that time; Windows drops a SendMessageTimeout that timed out, so MinimizeWaiting posts
+		// MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) instead. Not SMTO_ABORTIFHUNG: the flag stays off because the
+		// lab-measured behaviour does not depend on it now (for a client Windows takes as hung it returns at once without
+		// waiting out timeoutMs).
 		private static bool SendMinimize(IntPtr handle, uint timeoutMs)
 		{
 			return User32NativeMethods.SendMessageTimeout(handle, (uint)InteropConstants.WM_SYSCOMMAND, new IntPtr(InteropConstants.SC_MINIMIZE), IntPtr.Zero,

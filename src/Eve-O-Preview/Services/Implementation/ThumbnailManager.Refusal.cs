@@ -16,8 +16,9 @@ namespace EveOPreview.Services
 		//   and then restored through ActivateWindow, as above; the client comes back with a new first frame (it is flagged so,
 		//   see PrewarmAfterSwitch). Not a priority client, never minimized by EVE-O, nor another program's window, nor one
 		//   that didn't carry out a minimize lately (the wait for the message holds the UI thread up)
-		// - a client that doesn't carry out the minimize message in time keeps it queued, and would be left minimized by it
-		//   once it reads its queue: a restore is posted behind it and the switch goes on, so the client ends restored
+		// - a client that doesn't carry out the minimize message in time has MinimizeWindowAsync posted by MinimizeWaiting, and
+		//   would be left minimized by it once it reads its queue: a restore is posted behind it and the switch goes on, so the
+		//   client ends restored
 		// The client left keeps the foreground until the restore is carried out: that is noted (_refusedFront), so the follow of
 		// the foreground doesn't take it for the user's switch back, and the steal guard looks after the restore as for any
 		// switch's. If the refusal cannot go on or is refused too, the switch is dropped and the client left is raised again.
@@ -50,9 +51,9 @@ namespace EveOPreview.Services
 			}
 			else if (!this.MinimizeWaiting(handle, false, "refused"))
 			{
-				// Its minimize stays queued and would be carried out later, with the switch dropped: a restore behind it, so the
-				// client ends restored, the switch going on (the restore, carried out then, brings it to the front). The note of
-				// the late minimize is forgotten: the restore covers it
+				// MinimizeWaiting posted MinimizeWindowAsync when the wait timed out, which would be carried out later with the
+				// switch dropped: a restore behind it, so the client ends restored, the switch going on (the restore, carried out
+				// then, brings it to the front). The note of the late minimize is forgotten: the restore covers it
 				DateTime late = this._clock.UtcNow;
 				this._seenHung[handle] = late;
 				this._windowManager.RestoreWindowAsync(handle);
