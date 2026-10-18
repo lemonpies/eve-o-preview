@@ -373,6 +373,21 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			return this.PriorityClients.Contains(currentClient);
 		}
+
+		// The title is listed once, or not at all (a hand-edited file may list it more than once: every copy goes)
+		public void SetPriorityClient(string currentClient, bool isPriority)
+		{
+			if (string.IsNullOrEmpty(currentClient))
+			{
+				return;
+			}
+
+			this.PriorityClients.RemoveAll(client => client == currentClient);
+			if (isPriority)
+			{
+				this.PriorityClients.Add(currentClient);
+			}
+		}
 		public bool IsExecutableToPreview(string processName)
 		{
 			return this.ExecutablesToPreview.Any(s => s.Equals(processName, StringComparison.OrdinalIgnoreCase));

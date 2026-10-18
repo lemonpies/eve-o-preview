@@ -10,18 +10,18 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// Hotkeys tab (issue #13): live per-client hotkey rows, keyed by client title.
-		private FlowLayoutPanel _hotkeyRowsPanel;
-		private readonly Dictionary<string, Panel> _clientHotkeyRows = new Dictionary<string, Panel>();
-		// Cycle-group master/detail controls (issue: unlimited named cycle groups).
+		// Cycle-group master/detail controls (issue: unlimited named cycle groups). The per-client hotkey rows the tab had
+		// (issue #13) are the Characters page's Hotkey column now (settings GUI plan 4.4); the member list is an order editor
+		// of the selected group's members, with "Add member…" and "Remove from group" (the ticks are the page's group columns)
 		private ListBox _cycleGroupsList;
 		private HotkeyInputControl _cycleForwardControl;
 		private HotkeyInputControl _cycleBackwardControl;
-		private CheckedListBox _cycleMembersList;
+		private ListBox _cycleMembersList;
+		private Button _cycleAddMemberButton;
+		private Button _cycleRemoveMemberButton;
 		private CheckBox _cycleKeepPlaceCheckBox;
 		private ToolTip _cycleKeepPlaceToolTip;
 		private ToolTip _hotkeysOffToolTip;
-		private bool _allowCycleMemberListCheckToggle;
 		private HotkeyInputControl _minimizeAllControl;
 		private HotkeyInputControl _refreshAllControl;
 		private HotkeyInputControl _hideAllPreviewsControl;
@@ -43,25 +43,13 @@ namespace EveOPreview.View
 			hotkeysPage.SuspendLayout();
 			hotkeysPage.AutoScaleMode = AutoScaleMode.Dpi;
 			hotkeysPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			hotkeysPage.AutoScrollMinSize = new Size(400, 540);
+			hotkeysPage.AutoScrollMinSize = new Size(400, 460);
 			hotkeysPage.Padding = new Padding(6);
-
-			// Per-client switch hotkeys: scrollable area that fills the space below the cycle UI.
-			// Rows are appended/removed by AddThumbnails / RemoveThumbnails.
-			this._hotkeyRowsPanel = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoScroll = true
-			};
-			this._hotkeyRowsPanel.Controls.Add(this.CreateSectionLabel("PerClientHotkeysLabel", "Per-Client Switch Hotkeys"));
 
 			Panel minimizePanel = this.BuildMinimizeAllRow();
 			Panel cyclePanel = this.BuildCycleGroupsPanel();
 
-			// Add Fill first, then the docked-Top panels (last added sits on top).
-			hotkeysPage.Controls.Add(this._hotkeyRowsPanel);
+			// The docked-Top panels: the last added sits on top.
 			hotkeysPage.Controls.Add(minimizePanel);
 			hotkeysPage.Controls.Add(cyclePanel);
 
@@ -76,24 +64,10 @@ namespace EveOPreview.View
 		private const string ContextualDisableToolTipText = "In other applications the keys of EVE-O Preview's hotkeys work as normal keys";
 		private const string CaretDisableToolTipText = "While a text box with a blinking cursor has the focus in another application or in these settings, its keys are typed. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected";
 
-		private Label CreateSectionLabel(string name, string text)
-		{
-			return new Label
-			{
-				Name = name,
-				Text = text,
-				AutoSize = false,
-				Width = 360,
-				Height = 22,
-				Padding = new Padding(3, 4, 3, 0),
-				Font = new Font(this.Font, FontStyle.Bold)
-			};
-		}
-
 		// Master/detail editor for unlimited named cycle groups.
 		private Panel BuildCycleGroupsPanel()
 		{
-			Panel panel = new Panel { Dock = DockStyle.Top, Height = 234 };
+			Panel panel = new Panel { Dock = DockStyle.Top, Height = 268 };
 
 			Label header = new Label
 			{
@@ -172,52 +146,16 @@ namespace EveOPreview.View
 				}
 			};
 
+			// The members in their cycle order; a member is added from the Characters page (its group column) or with
+			// "Add member…" below, and taken out with "Remove from group" or the page
 			Label membersLabel = new Label { Name = "CycleGroupMembersLabel", Text = "Members:", Location = new Point(176, 84), AutoSize = true };
-			this._cycleMembersList = new CheckedListBox
+			this._cycleMembersList = new ListBox
 			{
+				Name = "CycleGroupMembersList",
 				Location = new Point(176, 102),
 				Size = new Size(262, 100),
-				CheckOnClick = true,
 				IntegralHeight = false
 			};
-			this._cycleMembersList.ItemCheck += (sender, e) =>
-			{
-				if (!this._allowCycleMemberListCheckToggle)
-				{
-					e.NewValue = e.CurrentValue; // cancel the click-driven toggle
-					return;
-				}
-
-				if (this._suppressCycleEvents || (this._cycleGroupsList.SelectedIndex < 0))
-				{
-					return;
-				}
-				string title = MainForm.ClientKeyOf(this._cycleMembersList.Items[e.Index]);
-				this.CycleGroupMembershipChanged?.Invoke(this._cycleGroupsList.SelectedIndex, title, e.NewValue == CheckState.Checked);
-			};
-
-			this._cycleMembersList.MouseDoubleClick += (sender, e) =>
-			{
-				int index = this._cycleMembersList.IndexFromPoint(e.Location);
-				if (index < 0 || index >= this._cycleMembersList.Items.Count)
-				{
-					return;
-				}
-
-				this._allowCycleMemberListCheckToggle = true;
-				try
-				{
-					CheckState current = this._cycleMembersList.GetItemCheckState(index);
-					this._cycleMembersList.SetItemCheckState(
-						index,
-						current == CheckState.Checked ? CheckState.Unchecked : CheckState.Checked);
-				}
-				finally
-				{
-					this._allowCycleMemberListCheckToggle = false;
-				}
-			};
-
 
 			Button upButton = new Button { Text = "↑", Location = new Point(this._cycleMembersList.Right + 6, this._cycleMembersList.Top), Size = new Size(32, 32) };
 			upButton.Click += (sender, e) => this.MoveSelectedCycleMember(-1);
@@ -225,12 +163,18 @@ namespace EveOPreview.View
 			Button downButton = new Button { Text = "↓", Location = new Point(this._cycleMembersList.Right + 6, this._cycleMembersList.Bottom - 32), Size = new Size(32, 32) };
 			downButton.Click += (sender, e) => this.MoveSelectedCycleMember(1);
 
+			this._cycleAddMemberButton = new Button { Name = "CycleGroupAddMemberButton", Text = "Add member…", Location = new Point(176, this._cycleMembersList.Bottom + 4), Size = new Size(128, 26) };
+			this._cycleAddMemberButton.Click += (sender, e) => this.AddCycleGroupMembersByDialog();
+
+			this._cycleRemoveMemberButton = new Button { Name = "CycleGroupRemoveMemberButton", Text = "Remove from group", Location = new Point(this._cycleAddMemberButton.Right + 4, this._cycleAddMemberButton.Top), Size = new Size(130, 26) };
+			this._cycleRemoveMemberButton.Click += (sender, e) => this.RemoveSelectedCycleMember();
+
 			// KeepPlace: from another group, the group's key continues after its member last in front (see CycleGroupResume)
 			this._cycleKeepPlaceCheckBox = new CheckBox
 			{
 				Name = "CycleGroupKeepPlaceCheckBox",
 				Text = "Keep place: resume after the group's client last in front",
-				Location = new Point(176, this._cycleMembersList.Bottom + 6),
+				Location = new Point(176, this._cycleAddMemberButton.Bottom + 6),
 				AutoSize = true
 			};
 			this._cycleKeepPlaceCheckBox.CheckedChanged += (sender, e) =>
@@ -256,6 +200,8 @@ namespace EveOPreview.View
 			panel.Controls.Add(this._cycleMembersList);
 			panel.Controls.Add(upButton);
 			panel.Controls.Add(downButton);
+			panel.Controls.Add(this._cycleAddMemberButton);
+			panel.Controls.Add(this._cycleRemoveMemberButton);
 			panel.Controls.Add(this._cycleKeepPlaceCheckBox);
 			return panel;
 		}
@@ -271,19 +217,44 @@ namespace EveOPreview.View
 			}
 
 			object item = this._cycleMembersList.Items[index];
-			var itemChecked = this._cycleMembersList.GetItemChecked(index);
 			this._cycleMembersList.Items.RemoveAt(index);
 			this._cycleMembersList.Items.Insert(targetIndex, item);
 			this._cycleMembersList.SelectedIndex = targetIndex;
-			this._allowCycleMemberListCheckToggle = true;
-			this._cycleMembersList.SetItemChecked(targetIndex, itemChecked);
-			this._allowCycleMemberListCheckToggle = false;
 
 			List<string> clientMembers = Enumerable.Range(0, this._cycleMembersList.Items.Count)
-				.Where(i => this._cycleMembersList.GetItemChecked(i))
 				.Select(i => MainForm.ClientKeyOf(this._cycleMembersList.Items[i]))
 				.ToList();
 			this.CycleGroupMembershipRenumberRequested?.Invoke(this._cycleGroupsList.SelectedIndex, clientMembers);
+		}
+
+		// "Remove from group": the selected member leaves the group, as unticking it did
+		private void RemoveSelectedCycleMember()
+		{
+			int index = this._cycleMembersList.SelectedIndex;
+			if ((index < 0) || (this._cycleGroupsList.SelectedIndex < 0))
+			{
+				return;
+			}
+
+			string title = MainForm.ClientKeyOf(this._cycleMembersList.Items[index]);
+			this.CycleGroupMembershipChanged?.Invoke(this._cycleGroupsList.SelectedIndex, title, false);
+		}
+
+		// "Add member…": a checklist of the known characters not in the group (the Characters page's rows); the ticked ones
+		// join the group in the list's order
+		private void AddCycleGroupMembersByDialog()
+		{
+			int groupIndex = this._cycleGroupsList.SelectedIndex;
+			if ((groupIndex < 0) || (groupIndex >= this._cycleGroupsList.Items.Count))
+			{
+				return;
+			}
+
+			List<string> picked = this.PromptAddMembers(this._cycleGroupsList.Items[groupIndex].ToString(), this.CycleGroupMemberCandidates(groupIndex));
+			if ((picked != null) && (picked.Count > 0))
+			{
+				this.CycleGroupMembersAddRequested?.Invoke(groupIndex, picked);
+			}
 		}
 
 		private Panel BuildMinimizeAllRow()
@@ -401,29 +372,23 @@ namespace EveOPreview.View
 			this._cycleForwardControl.SetHotkeySilently(forward);
 			this._cycleBackwardControl.SetHotkeySilently(backward);
 			this._cycleKeepPlaceCheckBox.Checked = keepPlace;
-			this._cycleKeepPlaceCheckBox.Enabled = this._cycleGroupsList.SelectedIndex >= 0;
+			bool groupSelected = this._cycleGroupsList.SelectedIndex >= 0;
+			this._cycleKeepPlaceCheckBox.Enabled = groupSelected;
+			this._cycleAddMemberButton.Enabled = groupSelected;
+			this._cycleRemoveMemberButton.Enabled = groupSelected;
 
-			// Show every known client title (live rows + any members not currently running) and
-			// tick the ones that belong to the selected group.
-			HashSet<string> members = new HashSet<string>(memberClients ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
-			List<string> titles = new List<string>();
-			titles.AddRange(memberClients);
-			HashSet<string> existingTitles = new HashSet<string>(titles, StringComparer.OrdinalIgnoreCase);
-			foreach (string member in this._clientHotkeyRows.Keys)
-			{
-				if (existingTitles.Add(member))
-				{
-					titles.Add(member);
-				}
-			}
+			// The selected group's members in their cycle order, the selection kept on its member
+			string selectedTitle = (this._cycleMembersList.SelectedItem != null) ? MainForm.ClientKeyOf(this._cycleMembersList.SelectedItem) : null;
 			this._cycleMembersList.BeginUpdate();
 			this._cycleMembersList.Items.Clear();
-			_allowCycleMemberListCheckToggle = true;
-			foreach (string title in titles)
+			foreach (string title in memberClients ?? new List<string>())
 			{
-				this._cycleMembersList.Items.Add(new ClientListItem(title, this.LabelOf(title)), members.Contains(title));
+				int index = this._cycleMembersList.Items.Add(new ClientListItem(title, this.LabelOf(title)));
+				if (title == selectedTitle)
+				{
+					this._cycleMembersList.SelectedIndex = index;
+				}
 			}
-			_allowCycleMemberListCheckToggle = false;
 			this._cycleMembersList.EndUpdate();
 
 			this._suppressCycleEvents = false;
@@ -458,50 +423,7 @@ namespace EveOPreview.View
 			this._suppressCycleEvents = false;
 		}
 
-		// Shows a client's hotkey in its row without reporting it back (a key the presenter refused)
-		public void SetClientHotkey(string title, Keys hotkey)
-		{
-			if (this._clientHotkeyRows.TryGetValue(title, out Panel row))
-			{
-				row.Controls.OfType<HotkeyInputControl>().FirstOrDefault()?.SetHotkeySilently(hotkey);
-			}
-		}
-
-		// One row = client title (its label: another program's entry with the program in brackets) + a HotkeyInputControl
-		// that reports changes back to the presenter.
-		private Panel CreateHotkeyRow(string title, Keys hotkey, string label = null)
-		{
-			Panel row = new Panel
-			{
-				Width = 360,
-				Height = 28,
-				Margin = new Padding(2)
-			};
-
-			Label titleLabel = new Label
-			{
-				Text = label ?? this.LabelOf(title),
-				AutoEllipsis = true,
-				UseMnemonic = false,
-				Location = new Point(3, 6),
-				Size = new Size(170, 20)
-			};
-
-			HotkeyInputControl hotkeyControl = new HotkeyInputControl
-			{
-				Location = new Point(178, 3),
-				Size = new Size(178, 23)
-			};
-			hotkeyControl.SetHotkeySilently(hotkey);
-			hotkeyControl.HotkeyChanged += (sender, e) =>
-				this.ClientHotkeyChanged?.Invoke(title, hotkeyControl.Hotkey);
-
-			row.Controls.Add(titleLabel);
-			row.Controls.Add(hotkeyControl);
-
-			return row;
-		}
-
+		// (title, hotkey): the Characters page's Hotkey column (the tab's per-client rows before it); see MainForm.CharactersGrid.cs
 		public Action<string, Keys> ClientHotkeyChanged { get; set; }
 
 		public Action<int> CycleGroupSelected { get; set; }

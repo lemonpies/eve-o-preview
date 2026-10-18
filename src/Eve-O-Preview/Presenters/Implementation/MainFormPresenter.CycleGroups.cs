@@ -38,6 +38,9 @@ namespace EveOPreview.Presenters
 			this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
 			this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
 			this.View.SetHotkeysOffSettings(this._configuration.CaretDisable, this._configuration.ContextualDisable);
+
+			// The Characters page has a column per group: its rows follow the groups (and the configuration they came from)
+			this.PushCharactersToView();
 		}
 
 		private void PushSelectedCycleGroupDetail()
@@ -180,6 +183,7 @@ namespace EveOPreview.Presenters
 			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushCharactersToView();
 		}
 
 		// KeepPlace on or off for a group, saved at once. The cycle keys read it from the group when pressed, but the
@@ -199,6 +203,8 @@ namespace EveOPreview.Presenters
 			await this.RefreshAllHotkeys();
 		}
 
+		// A tick of a group column on the Characters page, or the group editor's "Remove from group". The member list of the
+		// group editor and the page's "#N" cells follow
 		private async void SaveCycleGroupMembership(int index, string clientTitle, bool isMember)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
@@ -215,11 +221,7 @@ namespace EveOPreview.Presenters
 
 			if (isMember)
 			{
-				if (!group.ClientsOrder.ContainsKey(clientTitle))
-				{
-					int nextOrder = (group.ClientsOrder.Count > 0) ? group.ClientsOrder.Values.Max() + 1 : 1;
-					group.ClientsOrder[clientTitle] = nextOrder;
-				}
+				MainFormPresenter.AddCycleGroupMember(group, clientTitle);
 			}
 			else
 			{
@@ -228,6 +230,54 @@ namespace EveOPreview.Presenters
 
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushSelectedCycleGroupDetail();
+			this.PushCharactersToView();
+		}
+
+		// The group editor's "Add member…" (settings GUI plan decision 7): the picked titles join the group in the order
+		// picked, each as a tick of its group column would add it, with one save
+		private async void AddCycleGroupMembers(int index, List<string> clientTitles)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count) || (clientTitles == null))
+			{
+				return;
+			}
+
+			CycleGroupConfiguration group = groups[index];
+			if (group.ClientsOrder == null)
+			{
+				group.ClientsOrder = new Dictionary<string, int>();
+			}
+
+			bool added = false;
+			foreach (string clientTitle in clientTitles)
+			{
+				added |= MainFormPresenter.AddCycleGroupMember(group, clientTitle);
+			}
+
+			if (!added)
+			{
+				return;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushSelectedCycleGroupDetail();
+			this.PushCharactersToView();
+		}
+
+		// A new member goes last; a member already in the group keeps its place
+		private static bool AddCycleGroupMember(CycleGroupConfiguration group, string clientTitle)
+		{
+			if (string.IsNullOrEmpty(clientTitle) || group.ClientsOrder.ContainsKey(clientTitle))
+			{
+				return false;
+			}
+
+			int nextOrder = (group.ClientsOrder.Count > 0) ? group.ClientsOrder.Values.Max() + 1 : 1;
+			group.ClientsOrder[clientTitle] = nextOrder;
+			return true;
 		}
 
 		private async void SaveMinimizeAllHotkey(Keys hotkey)

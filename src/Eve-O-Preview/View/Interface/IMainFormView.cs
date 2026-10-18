@@ -75,8 +75,6 @@ namespace EveOPreview.View
 
 		void Minimize();
 
-		void AddThumbnails(IList<ThumbnailDescription> thumbnails);
-		void RemoveThumbnails(IList<ThumbnailDescription> thumbnails);
 		void RefreshZoomSettings();
 
 		void InitializeLanguageControls();
@@ -87,17 +85,19 @@ namespace EveOPreview.View
 		Action<ViewCloseRequest> FormCloseRequested { get; set; }
 		Action ApplicationSettingsChanged { get; set; }
 		Action ThumbnailsSizeChanged { get; set; }
-		Action<string> ThumbnailStateChanged { get; set; }
+		// (title, hidden): the Characters page's Hide preview column (the Active Clients tab's tick before it)
+		Action<string, bool> ThumbnailStateChanged { get; set; }
 		Action DocumentationLinkActivated { get; set; }
 
-		// Raised when the user assigns/clears a per-client hotkey on the Hotkeys tab (issue #13).
+		// Raised when the user assigns/clears a per-client hotkey in the Characters page's Hotkey column (issue #13; the
+		// Hotkeys tab's per-client rows before it)
 		Action<string, Keys> ClientHotkeyChanged { get; set; }
 		void SetClientHotkey(string title, Keys hotkey);
 
 		// Cycle-group master/detail (issue: unlimited named cycle groups).
 		// Master list:
 		void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex);
-		// Detail for the selected group: its forward/back hotkeys, the titles of its member clients and its KeepPlace.
+		// Detail for the selected group: its forward/back hotkeys, the titles of its member clients in their cycle order, and its KeepPlace.
 		void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace);
 		void SetMinimizeAllHotkey(Keys hotkey);
 		void SetRefreshAllHotkey(Keys hotkey);

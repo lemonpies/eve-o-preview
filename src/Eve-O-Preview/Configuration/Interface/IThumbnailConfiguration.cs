@@ -126,6 +126,8 @@ namespace EveOPreview.Configuration
 		Keys StringToKey(string hotkey);
 		string KeyToString(Keys hotkey);
 		bool IsPriorityClient(string currentClient);
+		// The Characters page's Never auto-minimize column (settings GUI plan 2.5): into or out of PriorityClients
+		void SetPriorityClient(string currentClient, bool isPriority);
 		bool IsExecutableToPreview(string processName);
 
 		bool IsThumbnailDisabled(string currentClient);

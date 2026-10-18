@@ -257,9 +257,15 @@ namespace EveOPreview.View
 				MainForm.ApplyGridsSystemColorsIn(page);
 			}
 
-			if (page.Name == "HotkeysTabPage" && this._hotkeyRowsPanel != null)
+			if (page.Name == "HotkeysTabPage" && this._cycleGroupsList != null)
 			{
 				this.PushSelectedCycleGroupDetailRequested?.Invoke();
+			}
+
+			// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3)
+			if (page == this._charactersPage)
+			{
+				this.RefreshCharactersIfDirty();
 			}
 		}
 
@@ -508,6 +514,8 @@ namespace EveOPreview.View
 					};
 				}
 			}
+			// Page 2 (plan 10.11): the Characters page, straight after Start
+			this.RegisterCharactersPage();
 			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Previews");
 			if (this.ThumbnailTabPage != null)
 			{
@@ -544,7 +552,6 @@ namespace EveOPreview.View
 			}
 			this.RegisterWindowsCpuPage();
 			this.RegisterLoginScreensPage();
-			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{

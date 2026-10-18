@@ -37,10 +37,8 @@ namespace EveOPreview.Presenters
 			}
 
 			this.View.Language = this._configuration.Language;
-			// Before the rows: they show another program's entry by its label
+			// Before the Characters rows (pushed with the cycle groups below): they show another program's entry by its label
 			this.PushOtherProgramsToView();
-			// Before the theme, so the rows it rebuilds get the theme too
-			this.RefreshThumbnailDescriptions();
 			this.View.MinimizeToTray = this._configuration.MinimizeToTray;
 
 			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;

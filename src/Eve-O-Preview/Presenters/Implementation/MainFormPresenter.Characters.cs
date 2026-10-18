@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Mediator.Messages;
+using EveOPreview.View;
+
+namespace EveOPreview.Presenters
+{
+	// The Characters page (settings GUI plan 4): one row per title EVE-O knows (KnownCharacters: the open clients, every
+	// title a per-client setting holds, the launcher's names), with the daily columns. The rows are pushed whole whenever
+	// what they show may have changed: a client appears or closes (AddThumbnails, RemoveThumbnails), the configuration is
+	// loaded or reloaded, the cycle groups change (PushCycleGroupsToView), or an edit of this page was saved.
+	//
+	// Each column writes the profile the way the control it replaces did (plan 4.2, 4.6):
+	// - Hide preview: ToggleThumbnail + SaveConfiguration, as the Active Clients tab's tick (UpdateThumbnailState); the
+	//   previews read it at their next refresh (ThumbnailManager.RefreshThumbnails: IsThumbnailDisabled)
+	// - Hotkey: SaveClientHotkey (MainFormPresenter.cs), as the Hotkeys tab's per-client row
+	// - a cycle group: SaveCycleGroupMembership (MainFormPresenter.CycleGroups.cs), as the group editor's tick
+	// - Alias and Never auto-minimize had no control (JSON only): they save as a hand edit of the file is applied
+	public partial class MainFormPresenter
+	{
+		// Rows added with "+ Add character…" in this session: titles no setting holds yet, listed until one does
+		private readonly List<string> _addedCharacterTitles = new List<string>();
+
+		private void InitCharacters()
+		{
+			this.View.ThumbnailStateChanged = this.UserEdit<string, bool>(this.UpdateThumbnailState);
+			this.View.CharacterAliasChanged = this.UserEdit<string, string>(this.SaveCharacterAlias);
+			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
+			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
+			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
+		}
+
+		private List<string> OpenClientTitles()
+		{
+			lock (this._openClients)
+			{
+				return this._openClients.ToList();
+			}
+		}
+
+		// The rows: open clients first, then the other titles, the example titles of a new profile last, each part by label
+		private void PushCharactersToView()
+		{
+			using IDisposable push = this.PushingToView();
+
+			List<string> open = this.OpenClientTitles();
+			IReadOnlyList<KnownCharacter> known = (this._configuration is ThumbnailConfiguration profile)
+				? KnownCharacters.List(profile, this._configurationStorage.AppSettings, open)
+				: KnownCharacters.List(open, null, null, null);
+
+			HashSet<string> listed = new HashSet<string>(known.Select(character => character.Title), StringComparer.Ordinal);
+			this._addedCharacterTitles.RemoveAll(listed.Contains);
+			List<KnownCharacter> all = known.ToList();
+			all.AddRange(this._addedCharacterTitles.Select(title => new KnownCharacter(title, false, false)));
+
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups))
+				.OrderBy(row => row.IsOpen ? 0 : row.IsExample ? 2 : 1)
+				.ThenBy(row => row.Label, StringComparer.CurrentCultureIgnoreCase)
+				.ToList();
+
+			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
+		}
+
+		private CharacterRow CharacterRowOf(KnownCharacter character, List<CycleGroupConfiguration> groups)
+		{
+			string title = character.Title;
+			string alias = ((this._configuration.PerClientAliases != null) && this._configuration.PerClientAliases.TryGetValue(title, out string saved)) ? saved : string.Empty;
+			int[] positions = groups.Select(group => MainFormPresenter.CyclePositionOf(group, title)).ToArray();
+
+			return new CharacterRow(title, this.ClientLabelOf(title), character.Kind, character.IsOpen, character.HasSettings, character.IsExample,
+				alias, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions);
+		}
+
+		// The place of a member in the group's cycle order, from 1 (the order is by value, gaps don't count); 0 for a non-member
+		private static int CyclePositionOf(CycleGroupConfiguration group, string title)
+		{
+			if ((group?.ClientsOrder == null) || !group.ClientsOrder.TryGetValue(title, out int order))
+			{
+				return 0;
+			}
+
+			return group.ClientsOrder.Values.Count(value => value < order) + 1;
+		}
+
+		// The Alias column. A hand edit of the alias reaches the open previews through the reload of the profile file
+		// (ApplyReloadedConfigurationToUi, UpdatePreviewSettings: ThumbnailFrameSettingsUpdated has ThumbnailManager.
+		// UpdateThumbnailFrames set every preview's label again); an edit here takes the same route
+		private async void SaveCharacterAlias(string title, string alias)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			Dictionary<string, string> aliases = this._configuration.PerClientAliases ??= new Dictionary<string, string>();
+			string trimmed = (alias ?? string.Empty).Trim();
+			if (trimmed.Length == 0)
+			{
+				aliases.Remove(title);
+			}
+			else
+			{
+				aliases[title] = trimmed;
+			}
+
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+			this.PushCharactersToView();
+		}
+
+		// The Never auto-minimize column (PriorityClients). The switching core asks IsPriorityClient when it minimizes, so the
+		// saved list is read at the next switch, as after a hand edit of the file
+		private async void SaveNeverAutoMinimize(string title, bool neverAutoMinimize)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			this._configuration.SetPriorityClient(title, neverAutoMinimize);
+			await this._mediator.Send(new SaveConfiguration());
+			this.PushCharactersToView();
+		}
+
+		// "+ Add character…": a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
+		// is kept in this session until a setting holds the title (then the settings list it)
+		private void AddCharacterRow(string name)
+		{
+			string trimmed = (name ?? string.Empty).Trim();
+			if (trimmed.Length == 0)
+			{
+				return;
+			}
+
+			string title = KnownCharacters.TitleOfName(trimmed);
+			if (!this._addedCharacterTitles.Contains(title, StringComparer.Ordinal))
+			{
+				this._addedCharacterTitles.Add(title);
+			}
+
+			this.PushCharactersToView();
+		}
+	}
+}

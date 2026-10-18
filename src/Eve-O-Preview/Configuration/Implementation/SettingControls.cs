@@ -124,6 +124,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> LoginScreensPageControls =>
 			Entries.Where(e => e.PageName == "LoginScreensTabPage").ToList();
 
+		public static IReadOnlyList<SettingControlEntry> CharactersPageControls =>
+			Entries.Where(e => e.PageName == "CharactersTabPage").ToList();
+
 		public static void Register(SettingControlEntry entry)
 		{
 			if (entry == null)
@@ -227,6 +230,19 @@ namespace EveOPreview.Configuration
 			RegisterOverlayPageControls();
 			RegisterWindowsCpuPageControls();
 			RegisterLoginScreensPageControls();
+			RegisterCharactersPageControls();
+		}
+
+		// The Characters page's daily columns (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no
+		// single default to reset to and no setter (the grid writes one title at a time); the getter answers the setting
+		// itself. The control names are the grid's column names (the columns aren't controls; the grid is CharactersGrid)
+		private static void RegisterCharactersPageControls()
+		{
+			Register("PerClientAliases", "AliasColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientAliases);
+			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());
+			Register("DisableThumbnail", "HidePreviewColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
+			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
+			Register("PriorityClients", "NeverAutoMinimizeColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 		}
 
 		private static void RegisterStartPageControls()

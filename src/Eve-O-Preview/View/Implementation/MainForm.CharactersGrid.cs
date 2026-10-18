@@ -1,0 +1,629 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.UI.Hotkeys;
+
+namespace EveOPreview.View
+{
+	// The "Characters" page, part 2: the grid. Virtual mode (settings GUI plan 9.2 rule 4): the rows are the snapshot the
+	// presenter pushed, read by CellValueNeeded and written back by CellValuePushed; no control per cell. The daily columns
+	// (plan 4.2): the name (with what is known about the title), Alias, Hotkey (one shared HotkeyInputControl over the cell,
+	// made on the first edit), Hide preview, Never auto-minimize, and one column per cycle group showing "#N", the place in
+	// the group's cycle order (plan 4.3, 10.10 MUST-4); beyond MaxCycleGroupColumns groups one "Groups" column with a
+	// checklist replaces them. Every edit goes to the presenter one at a time, to the path the old control used.
+	public partial class MainForm
+	{
+		private const string CharacterNameColumn = "NameColumn";
+		private const string CharacterAliasColumn = "AliasColumn";
+		private const string CharacterHotkeyColumn = "HotkeyColumn";
+		private const string CharacterHidePreviewColumn = "HidePreviewColumn";
+		private const string CharacterNeverAutoMinimizeColumn = "NeverAutoMinimizeColumn";
+		private const string CharacterCycleGroupColumnPrefix = "CycleGroupColumn";
+		private const string CharacterCycleGroupsColumn = "CycleGroupsColumn";
+		// Beyond this many cycle groups the grid shows one "Groups" column with a checklist instead of a column per group
+		public const int MaxCycleGroupColumns = 6;
+
+		private DataGridView _charactersGrid;
+		private HotkeyInputControl _characterHotkeyBox;
+		// The shown row the hotkey box edits, or -1
+		private int _characterHotkeyRowIndex = -1;
+		// Above zero while the grid (or the hotkey box) is in one of its own events: SetCharacters then defers the rebuild
+		private int _charactersGridEventDepth;
+		// The group names the group columns were last built for
+		private IReadOnlyList<string> _cycleGroupColumnNames = Array.Empty<string>();
+
+		public DataGridView CharactersGrid => this._charactersGrid;
+		public HotkeyInputControl CharacterHotkeyBox => this._characterHotkeyBox;
+		public int CharacterHotkeyRowIndex => this._characterHotkeyRowIndex;
+
+		private DataGridView BuildCharactersGrid()
+		{
+			this._charactersGrid = new DataGridView
+			{
+				Name = "CharactersGrid",
+				Dock = DockStyle.Fill,
+				VirtualMode = true,
+				AllowUserToAddRows = false,
+				AllowUserToDeleteRows = false,
+				AllowUserToResizeRows = false,
+				AllowUserToOrderColumns = false,
+				RowHeadersVisible = false,
+				MultiSelect = false,
+				SelectionMode = DataGridViewSelectionMode.CellSelect,
+				AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
+				ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+				ShowCellToolTips = true,
+				StandardTab = true
+			};
+			this._charactersGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+			MainForm.ApplyGridSystemColors(this._charactersGrid);
+
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 180, readOnly: true, frozen: true));
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 90, readOnly: false, frozen: false));
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 110, readOnly: true, frozen: false));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 58));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 72));
+
+			this._charactersGrid.CellValueNeeded += this.CharactersGrid_CellValueNeeded;
+			this._charactersGrid.CellValuePushed += this.CharactersGrid_CellValuePushed;
+			this._charactersGrid.CellFormatting += this.CharactersGrid_CellFormatting;
+			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
+			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
+			this._charactersGrid.KeyDown += this.CharactersGrid_KeyDown;
+			// A tick counts at once, not only when the cell is left
+			this._charactersGrid.CurrentCellDirtyStateChanged += (sender, e) =>
+			{
+				if (this._charactersGrid.IsCurrentCellDirty && (this._charactersGrid.CurrentCell is DataGridViewCheckBoxCell))
+				{
+					this._charactersGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+				}
+			};
+			// The grid raises DataError for a value a cell can't take (a push of a null into a check box cell); it is shown
+			// as the cell's default, not as a dialog, as the Other programs grid does
+			this._charactersGrid.DataError += (sender, e) => e.ThrowException = false;
+			// The hotkey box sits over its cell: it follows the cell, and goes when the cell scrolls out of sight
+			this._charactersGrid.Scroll += (sender, e) => this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.Resize += (sender, e) => this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.ColumnWidthChanged += (sender, e) => this.PlaceCharacterHotkeyEditor();
+
+			return this._charactersGrid;
+		}
+
+		private DataGridViewTextBoxColumn CreateCharacterTextColumn(string name, int logicalWidth, bool readOnly, bool frozen)
+		{
+			return new DataGridViewTextBoxColumn
+			{
+				Name = name,
+				Width = this.LogicalToDeviceUnits(logicalWidth),
+				ReadOnly = readOnly,
+				Frozen = frozen,
+				SortMode = DataGridViewColumnSortMode.NotSortable,
+				MaxInputLength = 64
+			};
+		}
+
+		private DataGridViewCheckBoxColumn CreateCharacterCheckColumn(string name, int logicalWidth)
+		{
+			return new DataGridViewCheckBoxColumn
+			{
+				Name = name,
+				Width = this.LogicalToDeviceUnits(logicalWidth),
+				SortMode = DataGridViewColumnSortMode.NotSortable,
+				ValueType = typeof(bool),
+				TrueValue = true,
+				FalseValue = false
+			};
+		}
+
+		// The column headers and tooltips, in the window's language
+		private void RefreshCharactersGridTexts()
+		{
+			if (this._charactersGrid == null)
+			{
+				return;
+			}
+
+			DataGridViewColumnCollection columns = this._charactersGrid.Columns;
+			columns[MainForm.CharacterNameColumn].HeaderText = this.CharactersText(MainForm.CharacterNameColumn, "Character");
+			columns[MainForm.CharacterAliasColumn].HeaderText = this.CharactersText(MainForm.CharacterAliasColumn, "Alias");
+			columns[MainForm.CharacterAliasColumn].ToolTipText = this.CharactersText(MainForm.CharacterAliasColumn + ".ToolTip",
+				"The name the preview shows instead of the character's; empty shows the character's name. Default: none");
+			columns[MainForm.CharacterHotkeyColumn].HeaderText = this.CharactersText(MainForm.CharacterHotkeyColumn, "Hotkey");
+			columns[MainForm.CharacterHotkeyColumn].ToolTipText = this.CharactersText(MainForm.CharacterHotkeyColumn + ".ToolTip",
+				"The key, mouse button or wheel that switches to this client: click the cell, then press it; Backspace clears it. Default: none");
+			columns[MainForm.CharacterHidePreviewColumn].HeaderText = this.CharactersText(MainForm.CharacterHidePreviewColumn, "Hide preview");
+			columns[MainForm.CharacterHidePreviewColumn].ToolTipText = this.CharactersText(MainForm.CharacterHidePreviewColumn + ".ToolTip",
+				"No preview for this client. Default: Off");
+			columns[MainForm.CharacterNeverAutoMinimizeColumn].HeaderText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn, "Never auto-minimize");
+			columns[MainForm.CharacterNeverAutoMinimizeColumn].ToolTipText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn + ".ToolTip",
+				"With Minimize inactive EVE clients on, this client is left where it is when another client comes to the front. Default: Off");
+
+			foreach (DataGridViewColumn column in columns)
+			{
+				if (column.Name == MainForm.CharacterCycleGroupsColumn)
+				{
+					column.HeaderText = this.CharactersText(MainForm.CharacterCycleGroupsColumn, "Groups");
+					column.ToolTipText = this.CharactersText(MainForm.CharacterCycleGroupsColumn + ".ToolTip",
+						"How many of the cycle groups this client is in. Click to pick its groups; the order within a group is set in the group editor on the Hotkeys page. Default: none");
+				}
+				else if (column.Tag is int)
+				{
+					column.ToolTipText = this.CharactersText("CycleGroupColumns.ToolTip",
+						"One column per cycle group: #N is this client's place in the group's cycle order. Click to add the client to the group (last) or to take it out; the order is set in the group editor on the Hotkeys page. Default: not a member");
+				}
+			}
+		}
+
+		// One column per cycle group, in the groups' order, or one "Groups" column beyond MaxCycleGroupColumns groups. Built
+		// again only when the groups changed (added, removed, renamed or reordered)
+		private void RebuildCycleGroupColumns()
+		{
+			if (this._charactersGrid == null || this._cycleGroupColumnNames.SequenceEqual(this._cycleGroupNames, StringComparer.Ordinal))
+			{
+				return;
+			}
+
+			this.HideCharacterHotkeyEditor();
+			foreach (DataGridViewColumn column in this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(MainForm.IsCycleGroupColumn).ToList())
+			{
+				this._charactersGrid.Columns.Remove(column);
+			}
+
+			if (this._cycleGroupNames.Count > MainForm.MaxCycleGroupColumns)
+			{
+				DataGridViewTextBoxColumn groups = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupsColumn, 70, readOnly: true, frozen: false);
+				this._charactersGrid.Columns.Add(groups);
+			}
+			else
+			{
+				for (int i = 0; i < this._cycleGroupNames.Count; i++)
+				{
+					DataGridViewTextBoxColumn column = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupColumnPrefix + i, 46, readOnly: true, frozen: false);
+					column.HeaderText = this._cycleGroupNames[i];
+					column.Tag = i;
+					column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+					this._charactersGrid.Columns.Add(column);
+				}
+			}
+
+			this._cycleGroupColumnNames = this._cycleGroupNames.ToList();
+			this.RefreshCharactersGridTexts();
+		}
+
+		private static bool IsCycleGroupColumn(DataGridViewColumn column)
+		{
+			return (column.Tag is int) || (column.Name == MainForm.CharacterCycleGroupsColumn);
+		}
+
+		// The cycle group columns of the grid, in the groups' order (none while the "Groups" column stands in for them)
+		public IReadOnlyList<DataGridViewColumn> CycleGroupColumns =>
+			this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(column => column.Tag is int).OrderBy(column => (int)column.Tag).ToList();
+
+		private CharacterRow ShownCharacterAt(int rowIndex)
+		{
+			return ((rowIndex >= 0) && (rowIndex < this._shownCharacterRows.Count)) ? this._shownCharacterRows[rowIndex] : null;
+		}
+
+		private int IndexOfShownCharacter(string title)
+		{
+			if (title == null)
+			{
+				return -1;
+			}
+
+			for (int i = 0; i < this._shownCharacterRows.Count; i++)
+			{
+				if (this._shownCharacterRows[i].Title == title)
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+
+		private static int CyclePositionOf(CharacterRow row, int groupIndex)
+		{
+			return ((groupIndex >= 0) && (groupIndex < row.CycleGroupPositions.Count)) ? row.CycleGroupPositions[groupIndex] : 0;
+		}
+
+		// Shows the rows given, keeping the selected cell, the first row shown and the hotkey box on their titles (plan 4.6)
+		private void RefreshCharactersGrid()
+		{
+			DataGridView grid = this._charactersGrid;
+			if (grid == null)
+			{
+				return;
+			}
+
+			List<CharacterRow> previous = this._shownCharacterRows.ToList();
+			string selectedTitle = (grid.CurrentCell != null) && (grid.CurrentCell.RowIndex >= 0) && (grid.CurrentCell.RowIndex < previous.Count) ? previous[grid.CurrentCell.RowIndex].Title : null;
+			int selectedColumn = grid.CurrentCell?.ColumnIndex ?? 0;
+			int first = grid.FirstDisplayedScrollingRowIndex;
+			string firstTitle = ((first >= 0) && (first < previous.Count)) ? previous[first].Title : null;
+			bool hotkeyBoxShown = (this._characterHotkeyBox != null) && this._characterHotkeyBox.Visible;
+			string hotkeyTitle = ((this._characterHotkeyRowIndex >= 0) && (this._characterHotkeyRowIndex < previous.Count)) ? previous[this._characterHotkeyRowIndex].Title : null;
+			if ((this._characterTitleToSelect != null) && this._shownCharacterRows.Any(row => row.Title == this._characterTitleToSelect))
+			{
+				selectedTitle = this._characterTitleToSelect;
+				this._characterTitleToSelect = null;
+			}
+
+			this.HideCharacterHotkeyEditor();
+			if (grid.RowCount != this._shownCharacterRows.Count)
+			{
+				grid.RowCount = this._shownCharacterRows.Count;
+			}
+			grid.Invalidate();
+
+			int selectedIndex = this.IndexOfShownCharacter(selectedTitle);
+			if ((selectedIndex >= 0) && (selectedColumn >= 0) && (selectedColumn < grid.ColumnCount))
+			{
+				DataGridViewCell cell = grid.Rows[selectedIndex].Cells[selectedColumn];
+				if (grid.CurrentCell != cell)
+				{
+					grid.CurrentCell = cell;
+				}
+			}
+
+			int firstIndex = this.IndexOfShownCharacter(firstTitle);
+			if ((firstIndex >= 0) && (firstIndex < grid.RowCount) && grid.IsHandleCreated && (grid.FirstDisplayedScrollingRowIndex != firstIndex))
+			{
+				grid.FirstDisplayedScrollingRowIndex = firstIndex;
+			}
+
+			int hotkeyIndex = this.IndexOfShownCharacter(hotkeyTitle);
+			if (hotkeyBoxShown && (hotkeyIndex >= 0))
+			{
+				this.ShowCharacterHotkeyEditor(hotkeyIndex);
+			}
+		}
+
+		// Runs a handler of the grid's own events: a push of the rows meanwhile waits for the event to end
+		private void InCharactersGridEvent(Action handler)
+		{
+			this._charactersGridEventDepth++;
+			try
+			{
+				handler();
+			}
+			finally
+			{
+				this._charactersGridEventDepth--;
+			}
+		}
+
+		private void CharactersGrid_CellValueNeeded(object sender, DataGridViewCellValueEventArgs e)
+		{
+			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			if ((row == null) || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
+			{
+				return;
+			}
+
+			DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
+			switch (column.Name)
+			{
+				case MainForm.CharacterNameColumn:
+					e.Value = row.Label + this.CharacterStatusText(row);
+					break;
+				case MainForm.CharacterAliasColumn:
+					e.Value = row.Alias;
+					break;
+				case MainForm.CharacterHotkeyColumn:
+					e.Value = (row.Hotkey == Keys.None) ? string.Empty : HotkeyText.Format(row.Hotkey);
+					break;
+				case MainForm.CharacterHidePreviewColumn:
+					e.Value = row.HidePreview;
+					break;
+				case MainForm.CharacterNeverAutoMinimizeColumn:
+					e.Value = row.NeverAutoMinimize;
+					break;
+				case MainForm.CharacterCycleGroupsColumn:
+					e.Value = row.CycleGroupPositions.Count(position => position > 0) + " / " + this._cycleGroupNames.Count;
+					break;
+				default:
+					if (column.Tag is int groupIndex)
+					{
+						int position = MainForm.CyclePositionOf(row, groupIndex);
+						e.Value = (position > 0) ? "#" + position : string.Empty;
+					}
+					break;
+			}
+		}
+
+		// An edit of the Alias column or a tick of Hide preview or Never auto-minimize: the row shows it at once, the presenter
+		// saves it and pushes the rows again
+		private void CharactersGrid_CellValuePushed(object sender, DataGridViewCellValueEventArgs e)
+		{
+			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			if ((row == null) || this._suppressCharacterEvents || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
+			{
+				return;
+			}
+
+			this.InCharactersGridEvent(() =>
+			{
+				switch (this._charactersGrid.Columns[e.ColumnIndex].Name)
+				{
+					case MainForm.CharacterAliasColumn:
+						string alias = ((e.Value as string) ?? string.Empty).Trim();
+						row.Alias = alias;
+						this.CharacterAliasChanged?.Invoke(row.Title, alias);
+						break;
+					case MainForm.CharacterHidePreviewColumn:
+						row.HidePreview = (e.Value is bool hidden) && hidden;
+						this.ThumbnailStateChanged?.Invoke(row.Title, row.HidePreview);
+						break;
+					case MainForm.CharacterNeverAutoMinimizeColumn:
+						row.NeverAutoMinimize = (e.Value is bool never) && never;
+						this.CharacterNeverAutoMinimizeChanged?.Invoke(row.Title, row.NeverAutoMinimize);
+						break;
+				}
+			});
+		}
+
+		// A row that isn't open is greyed
+		private void CharactersGrid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+		{
+			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			if ((row != null) && !row.IsOpen)
+			{
+				e.CellStyle.ForeColor = SystemColors.GrayText;
+			}
+		}
+
+		// The name cell's tooltip is the title itself (the key every setting uses), which the label may not show in full
+		private void CharactersGrid_CellToolTipTextNeeded(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
+		{
+			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			if ((row != null) && (e.ColumnIndex >= 0) && (this._charactersGrid.Columns[e.ColumnIndex].Name == MainForm.CharacterNameColumn))
+			{
+				e.ToolTipText = row.Title;
+			}
+		}
+
+		private void CharactersGrid_CellClick(object sender, DataGridViewCellEventArgs e)
+		{
+			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			if ((row == null) || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
+			{
+				return;
+			}
+
+			DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
+			if (column.Name == MainForm.CharacterHotkeyColumn)
+			{
+				this.ShowCharacterHotkeyEditor(e.RowIndex);
+				return;
+			}
+
+			this.HideCharacterHotkeyEditor();
+			if (column.Tag is int groupIndex)
+			{
+				this.ToggleCharacterCycleGroup(row, groupIndex);
+			}
+			else if (column.Name == MainForm.CharacterCycleGroupsColumn)
+			{
+				this.PromptCharacterCycleGroups(row);
+			}
+		}
+
+		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does
+		private void CharactersGrid_KeyDown(object sender, KeyEventArgs e)
+		{
+			DataGridViewCell current = this._charactersGrid.CurrentCell;
+			if ((current == null) || ((e.KeyCode != Keys.F2) && (e.KeyCode != Keys.Enter)) || (this._charactersGrid.Columns[current.ColumnIndex].Name != MainForm.CharacterHotkeyColumn))
+			{
+				return;
+			}
+
+			this.ShowCharacterHotkeyEditor(current.RowIndex);
+			e.Handled = true;
+			e.SuppressKeyPress = true;
+		}
+
+		// A click on a group cell: into the group (last) or out of it, through the same presenter path as the group editor's
+		// ticks used (SaveCycleGroupMembership)
+		private void ToggleCharacterCycleGroup(CharacterRow row, int groupIndex)
+		{
+			bool isMember = MainForm.CyclePositionOf(row, groupIndex) > 0;
+			this.InCharactersGridEvent(() => this.CycleGroupMembershipChanged?.Invoke(groupIndex, row.Title, !isMember));
+		}
+
+		// --- The hotkey box: one HotkeyInputControl, made on the first edit, placed over the hotkey cell being edited ---
+
+		private void EnsureCharacterHotkeyBox()
+		{
+			if (this._characterHotkeyBox != null)
+			{
+				return;
+			}
+
+			this._characterHotkeyBox = new HotkeyInputControl
+			{
+				Name = "CharacterHotkeyBox",
+				Visible = false,
+				BorderStyle = BorderStyle.FixedSingle
+			};
+			this._characterHotkeyBox.HotkeyChanged += (sender, e) =>
+			{
+				CharacterRow row = this.ShownCharacterAt(this._characterHotkeyRowIndex);
+				if ((row == null) || this._suppressCharacterEvents)
+				{
+					return;
+				}
+
+				row.Hotkey = this._characterHotkeyBox.Hotkey;
+				this._charactersGrid.InvalidateCell(this._charactersGrid.Columns[MainForm.CharacterHotkeyColumn].Index, this._characterHotkeyRowIndex);
+				// The same path as the Hotkeys tab's per-client rows: the presenter refuses a profile hotkey's key through
+				// SetClientHotkey, else saves and registers the hotkeys anew
+				this.InCharactersGridEvent(() => this.ClientHotkeyChanged?.Invoke(row.Title, row.Hotkey));
+			};
+			this._characterHotkeyBox.Leave += (sender, e) => this.HideCharacterHotkeyEditor();
+			this._charactersGrid.Controls.Add(this._characterHotkeyBox);
+		}
+
+		private void ShowCharacterHotkeyEditor(int rowIndex)
+		{
+			CharacterRow row = this.ShownCharacterAt(rowIndex);
+			if (row == null)
+			{
+				return;
+			}
+
+			this.EnsureCharacterHotkeyBox();
+			this._characterHotkeyRowIndex = rowIndex;
+			this._characterHotkeyBox.SetHotkeySilently(row.Hotkey);
+			this.PlaceCharacterHotkeyEditor();
+			if (this._characterHotkeyBox.Visible)
+			{
+				this._characterHotkeyBox.BringToFront();
+				this._characterHotkeyBox.Focus();
+			}
+		}
+
+		// The box over its cell; hidden while the cell is scrolled out of sight
+		private void PlaceCharacterHotkeyEditor()
+		{
+			if ((this._characterHotkeyBox == null) || (this._characterHotkeyRowIndex < 0))
+			{
+				return;
+			}
+
+			int columnIndex = this._charactersGrid.Columns[MainForm.CharacterHotkeyColumn].Index;
+			Rectangle cell = this._charactersGrid.GetCellDisplayRectangle(columnIndex, this._characterHotkeyRowIndex, true);
+			if ((cell.Width <= 0) || (cell.Height <= 0))
+			{
+				this._characterHotkeyBox.Visible = false;
+				return;
+			}
+
+			this._characterHotkeyBox.Bounds = cell;
+			this._characterHotkeyBox.Visible = true;
+		}
+
+		private void HideCharacterHotkeyEditor()
+		{
+			this._characterHotkeyRowIndex = -1;
+			if ((this._characterHotkeyBox != null) && this._characterHotkeyBox.Visible)
+			{
+				this._characterHotkeyBox.Visible = false;
+			}
+		}
+
+		// Shows a client's hotkey in its row without reporting it back (a key the presenter refused), as the Hotkeys tab's
+		// row did
+		public void SetClientHotkey(string title, Keys hotkey)
+		{
+			foreach (CharacterRow row in this._characterRows)
+			{
+				if (row.Title == title)
+				{
+					row.Hotkey = hotkey;
+				}
+			}
+
+			int index = this.IndexOfShownCharacter(title);
+			if ((index < 0) || (this._charactersGrid == null))
+			{
+				return;
+			}
+
+			this._charactersGrid.InvalidateCell(this._charactersGrid.Columns[MainForm.CharacterHotkeyColumn].Index, index);
+			if ((this._characterHotkeyRowIndex == index) && (this._characterHotkeyBox != null))
+			{
+				this._characterHotkeyBox.SetHotkeySilently(hotkey);
+			}
+		}
+
+		// --- The "Groups" checklist (more than MaxCycleGroupColumns groups) and the group editor's "Add member…" picker ---
+
+		// The checklist of a client's cycle groups, ticked where it is a member
+		internal DialogBase BuildCycleGroupsPickDialog(CharacterRow row, out CheckedListBox list)
+		{
+			DialogBase dialog = this.CreateDialog(string.Format(this.CharactersText("CycleGroupsPickTitle", "Cycle groups of {0}"), row.Label), new Size(360, 330));
+			Label prompt = new Label { Text = this.CharactersText("CycleGroupsPickPrompt", "Tick the cycle groups this client is in:"), Location = new Point(9, 10), Size = new Size(340, 20) };
+			CheckedListBox groups = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
+			for (int i = 0; i < this._cycleGroupNames.Count; i++)
+			{
+				groups.Items.Add(this._cycleGroupNames[i], MainForm.CyclePositionOf(row, i) > 0);
+			}
+
+			dialog.Controls.Add(prompt);
+			dialog.Controls.Add(groups);
+			dialog.AddDialogButtons(290);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			list = groups;
+			return dialog;
+		}
+
+		// Every group whose tick changed goes through the membership path, one by one, as the group columns do
+		private void PromptCharacterCycleGroups(CharacterRow row)
+		{
+			using (DialogBase dialog = this.BuildCycleGroupsPickDialog(row, out CheckedListBox list))
+			{
+				if (dialog.ShowDialog(this) != DialogResult.OK)
+				{
+					return;
+				}
+
+				for (int i = 0; i < list.Items.Count; i++)
+				{
+					bool wasMember = MainForm.CyclePositionOf(row, i) > 0;
+					if (list.GetItemChecked(i) != wasMember)
+					{
+						this.CycleGroupMembershipChanged?.Invoke(i, row.Title, !wasMember);
+					}
+				}
+			}
+		}
+
+		// The rows that aren't in the group, as the "Add member…" picker lists them (the page's order: open clients first)
+		internal IReadOnlyList<CharacterRow> CycleGroupMemberCandidates(int groupIndex)
+		{
+			return this._characterRows.Where(row => MainForm.CyclePositionOf(row, groupIndex) == 0).ToList();
+		}
+
+		// The group editor's "Add member…" (plan decision 7): a checklist of the characters not in the group; the ticked ones
+		// join the group in the list's order
+		internal DialogBase BuildAddMembersDialog(string groupName, IReadOnlyList<CharacterRow> candidates, out CheckedListBox list)
+		{
+			DialogBase dialog = this.CreateDialog(string.Format(this.TabText("HotkeysTabPage", "AddMembersTitle", "Add members to {0}"), groupName), new Size(360, 330));
+			Label prompt = new Label { Text = this.TabText("HotkeysTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
+			CheckedListBox members = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
+			foreach (CharacterRow row in candidates ?? new List<CharacterRow>())
+			{
+				members.Items.Add(new ClientListItem(row.Title, row.Label));
+			}
+
+			dialog.Controls.Add(prompt);
+			dialog.Controls.Add(members);
+			dialog.AddDialogButtons(290);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			list = members;
+			return dialog;
+		}
+
+		// The picked titles in the list's order, or null if cancelled
+		private List<string> PromptAddMembers(string groupName, IReadOnlyList<CharacterRow> candidates)
+		{
+			using (DialogBase dialog = this.BuildAddMembersDialog(groupName, candidates, out CheckedListBox list))
+			{
+				if (dialog.ShowDialog(this) != DialogResult.OK)
+				{
+					return null;
+				}
+
+				return list.CheckedItems.Cast<object>().Select(MainForm.ClientKeyOf).ToList();
+			}
+		}
+	}
+}

@@ -103,31 +103,17 @@ namespace EveOPreview.View
 				this._clientLabels[label.Key] = label.Value;
 			}
 
-			// The rows shown already
-			foreach (KeyValuePair<string, Panel> row in this._clientHotkeyRows)
-			{
-				Label text = row.Value.Controls.OfType<Label>().FirstOrDefault();
-				if (text != null)
-				{
-					text.Text = this.LabelOf(row.Key);
-				}
-			}
-
+			// The group editor's member list shown already (the Characters rows come with their labels from the presenter)
 			if (this._cycleMembersList != null)
 			{
-				bool allow = this._allowCycleMemberListCheckToggle;
 				bool suppress = this._suppressCycleEvents;
-				this._allowCycleMemberListCheckToggle = true;
 				this._suppressCycleEvents = true;
 				for (int i = 0; i < this._cycleMembersList.Items.Count; i++)
 				{
 					string key = MainForm.ClientKeyOf(this._cycleMembersList.Items[i]);
-					bool isChecked = this._cycleMembersList.GetItemChecked(i);
 					this._cycleMembersList.Items[i] = new ClientListItem(key, this.LabelOf(key));
-					this._cycleMembersList.SetItemChecked(i, isChecked);
 				}
 				this._suppressCycleEvents = suppress;
-				this._allowCycleMemberListCheckToggle = allow;
 			}
 		}
 

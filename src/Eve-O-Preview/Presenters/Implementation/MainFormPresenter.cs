@@ -28,7 +28,8 @@ namespace EveOPreview.Presenters
 		private readonly IConfigurationStorage _configurationStorage;
 		// The Other programs tab's lists of running programs and a program's windows
 		private readonly Services.IProcessMonitor _processMonitor;
-		private readonly IDictionary<string, ThumbnailDescription> _descriptionsCache;
+		// The titles of the clients open now (other programs' windows included): the open rows of the Characters page
+		private readonly HashSet<string> _openClients;
 		// The profile hotkeys registered, by profile (see SyncProfileHotkeys)
 		private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
 		private bool _suppressSizeNotifications;
@@ -50,7 +51,7 @@ namespace EveOPreview.Presenters
 			this._configurationStorage = configurationStorage;
 			this._processMonitor = processMonitor;
 
-			this._descriptionsCache = new Dictionary<string, ThumbnailDescription>();
+			this._openClients = new HashSet<string>(StringComparer.Ordinal);
 
 			this._suppressSizeNotifications = false;
 			this._exitApplication = false;
@@ -66,7 +67,6 @@ namespace EveOPreview.Presenters
 			this.View.ViewShown = this.OnViewShown;
 			this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
 			this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
-			this.View.ThumbnailStateChanged = this.UserEdit<string>(this.UpdateThumbnailState);
 			this.View.DocumentationLinkActivated = this.OpenDocumentationLink;
 			this.View.ApplicationExitRequested = this.ExitApplication;
 			this.View.ClientHotkeyChanged = this.UserEdit<string, Keys>(this.SaveClientHotkey);
@@ -103,6 +103,7 @@ namespace EveOPreview.Presenters
 			this.InitWindowsCpu();
 			this.InitPriority();
 			this.InitLogin();
+			this.InitCharacters();
 			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())
@@ -259,91 +260,38 @@ namespace EveOPreview.Presenters
 		}
 
 
+		// Clients that appeared (ThumbnailListUpdated): their rows on the Characters page become open rows. The rows are
+		// pushed, never edited by the view, so a hidden preview shown again saves nothing (the Active Clients list's check
+		// event once saved the profile each time such a window appeared)
 		public void AddThumbnails(IList<string> thumbnailTitles)
 		{
-			IList<ThumbnailDescription> descriptions = new List<ThumbnailDescription>(thumbnailTitles.Count);
-
-			lock (this._descriptionsCache)
+			lock (this._openClients)
 			{
 				foreach (string title in thumbnailTitles)
 				{
-					ThumbnailDescription description = this.CreateThumbnailDescription(title);
-					this._descriptionsCache[title] = description;
-
-					descriptions.Add(description);
+					this._openClients.Add(title);
 				}
 			}
 
-			// A push: the list ticks the row of a title whose preview is hidden, which raises its check event, and that
-			// saved the profile again each time such a window appeared or showed that title again
-			using (this.PushingToView())
-			{
-				this.View.AddThumbnails(descriptions);
-			}
+			this.PushCharactersToView();
 		}
 
+		// Clients that closed: their rows stay while a setting holds the title, as "not open"
 		public void RemoveThumbnails(IList<string> thumbnailTitles)
 		{
-			IList<ThumbnailDescription> descriptions = new List<ThumbnailDescription>(thumbnailTitles.Count);
-
-			lock (this._descriptionsCache)
+			lock (this._openClients)
 			{
 				foreach (string title in thumbnailTitles)
 				{
-					if (!this._descriptionsCache.TryGetValue(title, out ThumbnailDescription description))
-					{
-						continue;
-					}
-
-					this._descriptionsCache.Remove(title);
-					descriptions.Add(description);
+					this._openClients.Remove(title);
 				}
 			}
 
-			this.View.RemoveThumbnails(descriptions);
+			this.PushCharactersToView();
 		}
 
-		// The client list (thumbnail on/off) and the per-client hotkey rows are built when a client appears, from the
-		// configuration of that moment. After a profile switch, Reset to Defaults or a reload of the profile file they
-		// are rebuilt from the configuration loaded. Runs within a push: the list's check event, which also changes the
-		// description it shows, saves nothing then.
-		private void RefreshThumbnailDescriptions()
-		{
-			IList<ThumbnailDescription> shown;
-			IList<ThumbnailDescription> loaded;
-
-			lock (this._descriptionsCache)
-			{
-				shown = this._descriptionsCache.Values.ToList();
-				if (shown.All(description => (description.IsDisabled == this._configuration.IsThumbnailDisabled(description.Title))
-											 && (description.ClientHotkey == this._configuration.GetClientHotkey(description.Title))
-											 && (description.Label == this.ClientLabelOf(description.Title))))
-				{
-					return;
-				}
-
-				// All of them, so the list keeps its order
-				loaded = new List<ThumbnailDescription>(shown.Count);
-				foreach (ThumbnailDescription description in shown)
-				{
-					ThumbnailDescription reloaded = this.CreateThumbnailDescription(description.Title);
-					this._descriptionsCache[description.Title] = reloaded;
-					loaded.Add(reloaded);
-				}
-			}
-
-			this.View.RemoveThumbnails(shown);
-			this.View.AddThumbnails(loaded);
-		}
-
-		private ThumbnailDescription CreateThumbnailDescription(string title)
-		{
-			bool isDisabled = this._configuration.IsThumbnailDisabled(title);
-			Keys hotkey = this._configuration.GetClientHotkey(title);
-			return new ThumbnailDescription(title, isDisabled, hotkey, this.ClientLabelOf(title));
-		}
-
-		// Apply a per-client hotkey change from the GUI live, without a restart (issue #13).
+		// Apply a per-client hotkey change from the GUI live, without a restart (issue #13). The Characters page's Hotkey
+		// column reports here, as the Hotkeys tab's per-client rows did
 		private async void SaveClientHotkey(string title, Keys hotkey)
 		{
 			if (this.RefuseProfileHotkey(hotkey))
@@ -355,17 +303,21 @@ namespace EveOPreview.Presenters
 			this._configuration.SetClientHotkey(title, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushCharactersToView();
 		}
 
-
-		private async void UpdateThumbnailState(String title)
+		// The Characters page's Hide preview column (the Active Clients tab's tick before it): the flag goes into the
+		// profile and is saved; the previews read it at their next refresh (ThumbnailManager.RefreshThumbnails)
+		private async void UpdateThumbnailState(string title, bool isDisabled)
 		{
-			if (this._descriptionsCache.TryGetValue(title, out ThumbnailDescription description))
+			if (string.IsNullOrEmpty(title))
 			{
-				this._configuration.ToggleThumbnail(title, description.IsDisabled);
+				return;
 			}
 
+			this._configuration.ToggleThumbnail(title, isDisabled);
 			await this._mediator.Send(new SaveConfiguration());
+			this.PushCharactersToView();
 		}
 
 		public void UpdateThumbnailSize(Size size)
