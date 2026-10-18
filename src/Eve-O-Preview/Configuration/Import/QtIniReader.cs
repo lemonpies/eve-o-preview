@@ -13,6 +13,9 @@ namespace EveOPreview.Configuration.Import
 		private static readonly Regex SizeRegex = new Regex(@"^@Size\s*\(\s*(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex RectRegex = new Regex(@"^@Rect\s*\(\s*(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout);
 
+		// Test seam: used by QtIniReaderTests to simulate RegexMatchTimeoutException
+		internal static Action MatchSeam;
+
 		public const int MaxUnreadableLines = 100;
 
 		// Section -> (Key -> Value)
@@ -258,13 +261,21 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			Match m = PointRegex.Match(str.Trim());
-			if (m.Success &&
-				int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) &&
-				int.TryParse(m.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int y))
+			try
 			{
-				point = new Point(x, y);
-				return true;
+				MatchSeam?.Invoke();
+				Match m = PointRegex.Match(str.Trim());
+				if (m.Success &&
+					int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) &&
+					int.TryParse(m.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int y))
+				{
+					point = new Point(x, y);
+					return true;
+				}
+			}
+			catch (RegexMatchTimeoutException) // Protects against regex backtracking timeout on crafted Point value
+			{
+				return false;
 			}
 
 			return false;
@@ -289,13 +300,21 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			Match m = SizeRegex.Match(str.Trim());
-			if (m.Success &&
-				int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) &&
-				int.TryParse(m.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h))
+			try
 			{
-				size = new Size(w, h);
-				return true;
+				MatchSeam?.Invoke();
+				Match m = SizeRegex.Match(str.Trim());
+				if (m.Success &&
+					int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) &&
+					int.TryParse(m.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h))
+				{
+					size = new Size(w, h);
+					return true;
+				}
+			}
+			catch (RegexMatchTimeoutException) // Protects against regex backtracking timeout on crafted Size value
+			{
+				return false;
 			}
 
 			return false;
@@ -320,15 +339,23 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			Match m = RectRegex.Match(str.Trim());
-			if (m.Success &&
-				int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) &&
-				int.TryParse(m.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int y) &&
-				int.TryParse(m.Groups[3].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) &&
-				int.TryParse(m.Groups[4].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h))
+			try
 			{
-				rect = new Rectangle(x, y, w, h);
-				return true;
+				MatchSeam?.Invoke();
+				Match m = RectRegex.Match(str.Trim());
+				if (m.Success &&
+					int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int x) &&
+					int.TryParse(m.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int y) &&
+					int.TryParse(m.Groups[3].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) &&
+					int.TryParse(m.Groups[4].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int h))
+				{
+					rect = new Rectangle(x, y, w, h);
+					return true;
+				}
+			}
+			catch (RegexMatchTimeoutException) // Protects against regex backtracking timeout on crafted Rect value
+			{
+				return false;
 			}
 
 			return false;
