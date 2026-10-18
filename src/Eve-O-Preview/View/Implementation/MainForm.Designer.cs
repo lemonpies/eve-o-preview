@@ -1695,12 +1695,12 @@ namespace EveOPreview.View
 			AutoScaleMode = AutoScaleMode.Dpi;
 			AutoScaleDimensions = new SizeF(96F, 96F);
 			BackColor = SystemColors.Control;
+			FormBorderStyle = FormBorderStyle.None;
+			MaximizeBox = false;
 			ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
 			MinimumSize = SizeFromClientSize(new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight));
-			FormBorderStyle = FormBorderStyle.Sizable;
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Margin = new Padding(0);
-			MaximizeBox = true;
 			Name = "MainForm";
 			Text = "EVE-O-Preview";
 			TopMost = true;

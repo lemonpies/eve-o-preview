@@ -72,10 +72,11 @@ namespace EveOPreview.View
 
 		internal void InitShell()
 		{
-			this.FormBorderStyle = FormBorderStyle.Sizable;
-			this.MaximizeBox = true;
+			this.FormBorderStyle = FormBorderStyle.None;
+			this.MaximizeBox = false;
+			this.MinimizeBox = true;
 
-			// Top bar: Room for search box on left, Active profile on right
+			// Top bar: Icon and title on left, Active profile and Minimize/Close buttons on right
 			this._topBarPanel = new Panel
 			{
 				Name = "TopBarPanel",
@@ -158,6 +159,7 @@ namespace EveOPreview.View
 			this.Controls.Add(this._footerPanel);
 			this.Controls.Add(this._topBarPanel);
 
+			this.InitChrome();
 			this.UpdateTopBarLayout();
 		}
 
@@ -173,16 +175,7 @@ namespace EveOPreview.View
 			this._updatingTopBarLayout = true;
 			try
 			{
-				int gap = this.LogicalToDeviceUnits(Ui.Gap);
-				int comboW = this._activeProfileComboBox.Width;
-				int comboX = this._topBarPanel.ClientSize.Width - gap - comboW;
-				int comboY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileComboBox.Height) / 2);
-				this._activeProfileComboBox.Location = new Point(Math.Max(0, comboX), comboY);
-
-				int labelW = this._activeProfileTopLabel.PreferredWidth;
-				int labelX = comboX - this.LogicalToDeviceUnits(6) - labelW;
-				int labelY = Math.Max(0, (this._topBarPanel.ClientSize.Height - this._activeProfileTopLabel.PreferredHeight) / 2);
-				this._activeProfileTopLabel.Location = new Point(Math.Max(0, labelX), labelY);
+				this.UpdateChromeTopBarLayout();
 			}
 			finally
 			{
@@ -684,6 +677,7 @@ namespace EveOPreview.View
 				this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 			}
 
+			this.AttachPagesHitTest();
 			this.RefreshNavListTitles();
 			if (this._navList.Items.Count > 0)
 			{
@@ -733,7 +727,8 @@ namespace EveOPreview.View
 			this._suppressNavEvents = false;
 		}
 
-		// Keyboard navigation: Ctrl+Tab and Ctrl+Shift+Tab move between pages (SHOULD-10)
+		// Keyboard navigation: Ctrl+Tab and Ctrl+Shift+Tab move between pages (SHOULD-10);
+		// Alt+Space opens the borderless window menu and Alt+F4 closes the window.
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
 			if (keyData == (Keys.Control | Keys.Tab))
@@ -744,6 +739,16 @@ namespace EveOPreview.View
 			if (keyData == (Keys.Control | Keys.Shift | Keys.Tab))
 			{
 				this.SelectNextPage(forward: false);
+				return true;
+			}
+			if (keyData == (Keys.Alt | Keys.Space))
+			{
+				this.OpenWindowSystemMenu();
+				return true;
+			}
+			if (keyData == (Keys.Alt | Keys.F4))
+			{
+				this.Close();
 				return true;
 			}
 			return base.ProcessCmdKey(ref msg, keyData);
