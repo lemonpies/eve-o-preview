@@ -203,6 +203,14 @@ namespace EveOPreview.View
 			panel.Controls.Add(this._cycleAddMemberButton);
 			panel.Controls.Add(this._cycleRemoveMemberButton);
 			panel.Controls.Add(this._cycleKeepPlaceCheckBox);
+
+			// The "Keys…" editors of the forward and back lists (the boxes keep the first key); a group must be selected for them
+			this._cycleForwardKeysButton = this.CreateHotkeyListButton(ViewHotkeyList.CycleForward, this._cycleForwardControl);
+			this._cycleBackwardKeysButton = this.CreateHotkeyListButton(ViewHotkeyList.CycleBackward, this._cycleBackwardControl);
+			this._cycleForwardKeysButton.Enabled = false;
+			this._cycleBackwardKeysButton.Enabled = false;
+			panel.Controls.Add(this._cycleForwardKeysButton);
+			panel.Controls.Add(this._cycleBackwardKeysButton);
 			return panel;
 		}
 
@@ -321,6 +329,12 @@ namespace EveOPreview.View
 			this._hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, MainForm.ContextualDisableToolTipText);
 			this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, MainForm.CaretDisableToolTipText);
 
+			// The "Keys…" editors of the four global lists (the boxes keep the first key)
+			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.MinimizeAll, this._minimizeAllControl));
+			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.RefreshAll, this._refreshAllControl));
+			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.HideAllPreviews, this._hideAllPreviewsControl));
+			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.ToggleHotkeys, this._toggleHotkeysControl));
+
 			panel.Controls.Add(minimizeAllLabel);
 			panel.Controls.Add(this._minimizeAllControl);
 
@@ -376,6 +390,8 @@ namespace EveOPreview.View
 			this._cycleKeepPlaceCheckBox.Enabled = groupSelected;
 			this._cycleAddMemberButton.Enabled = groupSelected;
 			this._cycleRemoveMemberButton.Enabled = groupSelected;
+			this._cycleForwardKeysButton.Enabled = groupSelected;
+			this._cycleBackwardKeysButton.Enabled = groupSelected;
 
 			// The selected group's members in their cycle order, the selection kept on its member
 			string selectedTitle = (this._cycleMembersList.SelectedItem != null) ? MainForm.ClientKeyOf(this._cycleMembersList.SelectedItem) : null;
