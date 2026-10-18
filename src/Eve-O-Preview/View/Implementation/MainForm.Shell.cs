@@ -450,9 +450,7 @@ namespace EveOPreview.View
 					this.ShowThumbnailsAlwaysOnTopCheckBox,
 					this.HideThumbnailsOnLostFocusCheckBox,
 					this.EnablePerClientThumbnailsLayoutsCheckBox,
-					this.CoreAffinityCheckBox,
-					this.UseLazyMinimizeCheckBox,
-					this.PriorityBoostFrontGpuCheckBox
+					this.UseLazyMinimizeCheckBox
 				};
 
 				for (int i = 0; i < bottomCheckBoxes.Length; i++)
@@ -497,9 +495,7 @@ namespace EveOPreview.View
 					this.ShowThumbnailsAlwaysOnTopCheckBox,
 					this.HideThumbnailsOnLostFocusCheckBox,
 					this.EnablePerClientThumbnailsLayoutsCheckBox,
-					this.CoreAffinityCheckBox,
 					this.UseLazyMinimizeCheckBox,
-					this.PriorityBoostFrontGpuCheckBox,
 					this._themeComboBox
 				};
 

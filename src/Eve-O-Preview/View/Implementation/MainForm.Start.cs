@@ -276,16 +276,8 @@ namespace EveOPreview.View
 			advFlow.Controls.Add(this._showAdvancedCheckBox);
 			advFlow.Controls.Add(this._advancedSettingsDiffLabel);
 
-			// GPU boost and affinity rows in left column
-			this.PriorityBoostFrontGpuCheckBox.AutoSize = true;
-			this.PriorityBoostFrontGpuCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.CoreAffinityCheckBox.AutoSize = true;
-			this.CoreAffinityCheckBox.Margin = new Padding(2, 0, 2, 0);
-
 			leftFlow.Controls.Add(this.WindowGroupBox);
 			leftFlow.Controls.Add(this.SwitchingGroupBox);
-			leftFlow.Controls.Add(this.PriorityBoostFrontGpuCheckBox);
-			leftFlow.Controls.Add(this.CoreAffinityCheckBox);
 
 			// --- Right Column ---
 			FlowLayoutPanel rightFlow = new FlowLayoutPanel
@@ -448,9 +440,6 @@ namespace EveOPreview.View
 			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(12));
 			this.UpdateMultilineCheckBox(this.UseLazyMinimizeCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this.HideActiveClientThumbnailCheckBox, contentW);
-
-			this.UpdateMultilineCheckBox(this.PriorityBoostFrontGpuCheckBox, groupW - this.LogicalToDeviceUnits(4));
-			this.UpdateMultilineCheckBox(this.CoreAffinityCheckBox, groupW - this.LogicalToDeviceUnits(4));
 
 			this.UpdateMultilineCheckBox(this.ShowThumbnailsAlwaysOnTopCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this.HideThumbnailsOnLostFocusCheckBox, contentW);

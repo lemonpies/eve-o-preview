@@ -242,8 +242,6 @@ namespace EveOPreview.View
 			// 
 			GeneralSettingsPanel.BorderStyle = BorderStyle.FixedSingle;
 			GeneralSettingsPanel.Controls.Add(UseLazyMinimizeCheckBox);
-			GeneralSettingsPanel.Controls.Add(PriorityBoostFrontGpuCheckBox);
-			GeneralSettingsPanel.Controls.Add(CoreAffinityCheckBox);
 			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
 			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
