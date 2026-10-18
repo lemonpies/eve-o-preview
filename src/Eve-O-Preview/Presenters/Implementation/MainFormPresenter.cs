@@ -100,6 +100,7 @@ namespace EveOPreview.Presenters
 			this.InitOverlay();
 			this.InitWindowsCpu();
 			this.InitPriority();
+			this.InitLogin();
 			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())

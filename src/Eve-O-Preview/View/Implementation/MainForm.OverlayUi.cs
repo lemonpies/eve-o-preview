@@ -251,9 +251,6 @@ namespace EveOPreview.View
 			cycleRow.Controls.Add(this.CycleGroupIndicatorPositionLabel);
 			cycleRow.Controls.Add(this.CycleGroupIndicatorAnchorPicker);
 
-			this.ExcludeLoginScreensTogetherCheckBox.AutoSize = true;
-			this.ExcludeLoginScreensTogetherCheckBox.Margin = new Padding(2, 1, 2, 1);
-
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
 			charFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
 			charFlow.Controls.Add(fontRow);
@@ -261,7 +258,6 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(posRow);
 			charFlow.Controls.Add(cycleRow);
-			charFlow.Controls.Add(this.ExcludeLoginScreensTogetherCheckBox);
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)

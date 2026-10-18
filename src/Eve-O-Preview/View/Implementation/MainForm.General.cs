@@ -13,7 +13,6 @@ namespace EveOPreview.View
 		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null);
 
 		private ToolTip _unminimizeNextInCycleToolTip;
-		private ToolTip _keepCharacterToolTip;
 		public bool MinimizeToTray
 		{
 			get => this.MinimizeToTrayCheckBox.Checked;
@@ -139,59 +138,6 @@ namespace EveOPreview.View
 		{
 			get => this.EnablePerClientThumbnailsLayoutsCheckBox.Checked;
 			set => this.EnablePerClientThumbnailsLayoutsCheckBox.Checked = value;
-		}
-
-		public bool ExcludeLoginScreensTogether
-		{
-			get => this.ExcludeLoginScreensTogetherCheckBox.Checked;
-			set => this.ExcludeLoginScreensTogetherCheckBox.Checked = value;
-		}
-
-		public bool KeepCharacterAfterLogOff
-		{
-			get => this.KeepCharacterAfterLogOffCheckBox.Checked;
-			set => this.KeepCharacterAfterLogOffCheckBox.Checked = value;
-		}
-
-		public bool TellLoginScreensApart
-		{
-			get => this.TellLoginScreensApartCheckBox.Checked;
-			set => this.TellLoginScreensApartCheckBox.Checked = value;
-		}
-
-		public Action LoginScreensRequested { get; set; }
-
-		public bool LookUpCharacterNames
-		{
-			get => this.LookUpCharacterNamesCheckBox.Checked;
-			set => this.LookUpCharacterNamesCheckBox.Checked = value;
-		}
-
-		// The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off, and a
-		// small hint says why (a disabled control shows no tooltip)
-		private void KeepCharacterAfterLogOffCheckBox_CheckedChanged(object sender, EventArgs e)
-		{
-			this.TellLoginScreensApartCheckBox.Enabled = this.KeepCharacterAfterLogOffCheckBox.Checked;
-			this.TellLoginScreensApartHintLabel.Visible = !this.KeepCharacterAfterLogOffCheckBox.Checked;
-			this.UpdateLoginScreensButton();
-		}
-
-		private void TellLoginScreensApartCheckBox_CheckedChanged(object sender, EventArgs e)
-		{
-			this.UpdateLoginScreensButton();
-		}
-
-		// The Login screens button works while the launcher-log setting is on (and so usable)
-		private void UpdateLoginScreensButton()
-		{
-			this.LoginScreensButton.Enabled = this.TellLoginScreensApartCheckBox.Enabled && this.TellLoginScreensApartCheckBox.Checked;
-			// The name lookup works on what the launcher-log setting learns: greyed out (and keeps its value) while that is off
-			this.LookUpCharacterNamesCheckBox.Enabled = this.LoginScreensButton.Enabled;
-		}
-
-		private void LoginScreensButton_Click(object sender, EventArgs e)
-		{
-			this.LoginScreensRequested?.Invoke();
 		}
 
 		public bool CoreAffinity

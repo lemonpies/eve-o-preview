@@ -292,6 +292,10 @@ namespace EveOPreview.View
 			{
 				this.UpdateWindowsCpuLayout();
 			}
+			else if (page == this._loginScreensPage)
+			{
+				this.UpdateLoginScreensLayout();
+			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
@@ -361,10 +365,6 @@ namespace EveOPreview.View
 					int maxBottom = 0;
 					foreach (Control c in GetAllLeafControls(generalPanel))
 					{
-						if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
-						{
-							continue;
-						}
 						if (c == this._advancedSettingsDiffLabel && string.IsNullOrEmpty(this._advancedSettingsDiffLabel?.Text))
 						{
 							continue;
@@ -485,67 +485,10 @@ namespace EveOPreview.View
 					}
 				}
 
-				Control[] leftControls = new Control[]
-				{
-					this.MinimizeToTrayCheckBox,
-					this.EnableClientLayoutTrackingCheckBox,
-					this.HideActiveClientThumbnailCheckBox,
-					this.MinimizeInactiveClientsCheckBox,
-					this.UnminimizeNextInCycleCheckBox,
-					this.ShowThumbnailsAlwaysOnTopCheckBox,
-					this.HideThumbnailsOnLostFocusCheckBox,
-					this.EnablePerClientThumbnailsLayoutsCheckBox,
-					this.UseLazyMinimizeCheckBox,
-					this._themeComboBox
-				};
-
-				int leftMaxRight = 0;
-				foreach (Control lc in leftControls)
-				{
-					if (lc != null && lc.Right > leftMaxRight)
-					{
-						leftMaxRight = lc.Right;
-					}
-				}
-
-				int minRightColX = leftMaxRight + this.LogicalToDeviceUnits(12);
-				Control[] rightColControls = new Control[]
-				{
-					this.KeepCharacterAfterLogOffCheckBox,
-					this.TellLoginScreensApartCheckBox,
-					this.LoginScreensButton,
-					this.LookUpCharacterNamesCheckBox
-				};
-				foreach (Control rc in rightColControls)
-				{
-					if (rc != null && rc.Left < minRightColX)
-					{
-						rc.Location = new Point(minRightColX, rc.Top);
-					}
-				}
-
-				int minHintColX = minRightColX + this.LogicalToDeviceUnits(18);
-				Control[] rightHintControls = new Control[]
-				{
-					this.TellLoginScreensApartHintLabel,
-					this.LookUpCharacterNamesHintLabel
-				};
-				foreach (Control hc in rightHintControls)
-				{
-					if (hc != null && hc.Left < minHintColX)
-					{
-						hc.Location = new Point(minHintColX, hc.Top);
-					}
-				}
-
 				int maxBottom = 0;
 				int maxRight = 0;
 				foreach (Control c in generalPanel.Controls)
 				{
-					if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
-					{
-						continue;
-					}
 					if (c.Bottom > maxBottom) maxBottom = c.Bottom;
 					if (c.Right > maxRight) maxRight = c.Right;
 				}
@@ -718,6 +661,7 @@ namespace EveOPreview.View
 				}
 			}
 			this.RegisterWindowsCpuPage();
+			this.RegisterLoginScreensPage();
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)

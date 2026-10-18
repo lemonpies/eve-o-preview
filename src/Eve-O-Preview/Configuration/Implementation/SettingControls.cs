@@ -112,6 +112,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> WindowsCpuPageControls =>
 			Entries.Where(e => e.PageName == "WindowsCpuTabPage").ToList();
 
+		public static IReadOnlyList<SettingControlEntry> LoginScreensPageControls =>
+			Entries.Where(e => e.PageName == "LoginScreensTabPage").ToList();
+
 		public static void Register(SettingControlEntry entry)
 		{
 			if (entry == null)
@@ -214,6 +217,7 @@ namespace EveOPreview.Configuration
 			RegisterPreviewsPageControls();
 			RegisterOverlayPageControls();
 			RegisterWindowsCpuPageControls();
+			RegisterLoginScreensPageControls();
 		}
 
 		private static void RegisterStartPageControls()
@@ -262,7 +266,7 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			// Visible (11 keys + ExcludeLoginScreensTogether)
+			// Visible (11 keys)
 			Register("ShowThumbnailOverlays", "ShowThumbnailOverlaysCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v);
 			Register("ShowThumbnailFrames", "ShowThumbnailFramesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v);
 			Register("OverlayLabelAnchor", "OverlayLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v);
@@ -274,7 +278,6 @@ namespace EveOPreview.Configuration
 			Register("EnableActiveClientHighlight", "EnableActiveClientHighlightCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v);
 			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v);
 			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v);
-			Register("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v);
 
 			// Advanced group "System label" (6 keys)
 			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v);
@@ -314,6 +317,24 @@ namespace EveOPreview.Configuration
 			Register("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "WindowsCpuTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v);
 			Register("PriorityBoostNextInCycle", "PriorityBoostNextInCycleCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v);
 			Register("EveOPriorityHigh", "EveOPriorityHighCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v);
+		}
+
+		private static void RegisterLoginScreensPageControls()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+
+			// Profile keys: 4 visible (KeepCharacterAfterLogOff and the Login screens button moved from Start, ExcludeLoginScreensTogether
+			// from Overlay, HideLoginClientThumbnail is new) and 1 Advanced
+			Register("KeepCharacterAfterLogOff", "KeepCharacterAfterLogOffCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v);
+			Register("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v);
+			Register("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v);
+			Register("LoginScreenCharacters", "LoginScreensButton", "LoginScreensTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v);
+			Register("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "LoginScreensTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = (Point)v);
+
+			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
+			// getter answers the default
+			Register("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "LoginScreensTabPage", SettingLevel.Normal, false, c => false);
+			Register("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "LoginScreensTabPage", SettingLevel.Normal, false, c => false);
 		}
 	}
 }

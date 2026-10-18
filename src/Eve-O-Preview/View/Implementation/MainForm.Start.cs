@@ -12,7 +12,6 @@ namespace EveOPreview.View
 		private GroupBox WindowGroupBox;
 		private GroupBox SwitchingGroupBox;
 		private GroupBox PreviewsGroupBox;
-		private GroupBox OtherGroupBox;
 		private ToolTip _startPageToolTip;
 
 		private void InitStartPage()
@@ -331,53 +330,7 @@ namespace EveOPreview.View
 			previewsFlow.Controls.Add(this.EnablePerClientThumbnailsLayoutsCheckBox);
 			this.PreviewsGroupBox.Controls.Add(previewsFlow);
 
-			// Temporary Group: Other options (login/character/system options to move in future steps)
-			this.OtherGroupBox = new GroupBox
-			{
-				Name = "OtherGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.OtherGroupBox", "Other options"),
-				Width = this.LogicalToDeviceUnits(245),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 1, 2, 0)
-			};
-
-			FlowLayoutPanel otherFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			this.KeepCharacterAfterLogOffCheckBox.AutoSize = true;
-			this.KeepCharacterAfterLogOffCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.TellLoginScreensApartCheckBox.AutoSize = true;
-			this.TellLoginScreensApartCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.TellLoginScreensApartHintLabel.AutoSize = true;
-			this.TellLoginScreensApartHintLabel.Margin = new Padding(16, 0, 2, 0);
-			this.LoginScreensButton.Height = this.LogicalToDeviceUnits(20);
-			this.LoginScreensButton.Margin = new Padding(2, 0, 2, 0);
-			this.LookUpCharacterNamesCheckBox.AutoSize = true;
-			this.LookUpCharacterNamesCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.LookUpCharacterNamesHintLabel.AutoSize = true;
-			this.LookUpCharacterNamesHintLabel.Margin = new Padding(16, 0, 2, 0);
-
-			otherFlow.Controls.Add(this.KeepCharacterAfterLogOffCheckBox);
-			otherFlow.Controls.Add(this.TellLoginScreensApartCheckBox);
-			otherFlow.Controls.Add(this.TellLoginScreensApartHintLabel);
-			otherFlow.Controls.Add(this.LoginScreensButton);
-			otherFlow.Controls.Add(this.LookUpCharacterNamesCheckBox);
-			otherFlow.Controls.Add(this.LookUpCharacterNamesHintLabel);
-			this.OtherGroupBox.Controls.Add(otherFlow);
-
 			rightFlow.Controls.Add(this.PreviewsGroupBox);
-			rightFlow.Controls.Add(this.OtherGroupBox);
 			rightFlow.Controls.Add(advFlow);
 
 			columnsPanel.Controls.Add(leftFlow, 0, 0);
@@ -427,11 +380,6 @@ namespace EveOPreview.View
 				this.PreviewsGroupBox.Width = groupW;
 				this.PreviewsGroupBox.MaximumSize = new Size(groupW, 0);
 			}
-			if (this.OtherGroupBox != null)
-			{
-				this.OtherGroupBox.Width = groupW;
-				this.OtherGroupBox.MaximumSize = new Size(groupW, 0);
-			}
 
 			int contentW = groupW - this.LogicalToDeviceUnits(16);
 
@@ -446,16 +394,7 @@ namespace EveOPreview.View
 			this.UpdateMultilineCheckBox(this.EnableClientLayoutTrackingCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this.EnablePerClientThumbnailsLayoutsCheckBox, contentW);
 
-			this.UpdateMultilineCheckBox(this.KeepCharacterAfterLogOffCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.TellLoginScreensApartCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.LookUpCharacterNamesCheckBox, contentW);
-
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, groupW - this.LogicalToDeviceUnits(4));
-
-			int hintPad = this.LogicalToDeviceUnits(16);
-			int hintW = contentW - hintPad;
-			this.UpdateHintLabel(this.TellLoginScreensApartHintLabel, hintW);
-			this.UpdateHintLabel(this.LookUpCharacterNamesHintLabel, hintW);
 
 			if (this._advancedSettingsDiffLabel != null)
 			{

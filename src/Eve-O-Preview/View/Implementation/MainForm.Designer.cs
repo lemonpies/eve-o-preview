@@ -367,10 +367,9 @@ namespace EveOPreview.View
 			LoginScreensButton.UseVisualStyleBackColor = true;
 			LoginScreensButton.Click += LoginScreensButton_Click;
 			// 
-			// LookUpCharacterNamesCheckBox (off by default; greyed out while the launcher-log checkbox is off)
+			// LookUpCharacterNamesCheckBox (off by default; usable on its own: it is not in the keep-character chain)
 			// 
 			LookUpCharacterNamesCheckBox.AutoSize = false;
-			LookUpCharacterNamesCheckBox.Enabled = false;
 			LookUpCharacterNamesCheckBox.Location = new Point(300, 186);
 			LookUpCharacterNamesCheckBox.Margin = new Padding(4);
 			LookUpCharacterNamesCheckBox.Name = "LookUpCharacterNamesCheckBox";
