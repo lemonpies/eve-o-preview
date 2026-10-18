@@ -237,9 +237,38 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A text cell (the alias) is open for typing: the grid has an editing control then. A ticked check box cell stays "in
+		// edit mode" as well, but with no editing control and nothing left to commit, and must not hold the rows back
+		private bool CharactersTextEditIsOpen()
+		{
+			return (this._charactersGrid != null) && this._charactersGrid.IsCurrentCellInEditMode && (this._charactersGrid.EditingControl != null);
+		}
+
+		// The open alias edit ends without its text being reported: the presenter is about to push the rows of another profile
+		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
+		public void CancelCharactersEdit()
+		{
+			if (!this.CharactersTextEditIsOpen())
+			{
+				return;
+			}
+
+			bool suppress = this._suppressCharacterEvents;
+			this._suppressCharacterEvents = true;
+			try
+			{
+				this._charactersGrid.CancelEdit();
+				this._charactersGrid.EndEdit();
+			}
+			finally
+			{
+				this._suppressCharacterEvents = suppress;
+			}
+		}
+
 		private void RefreshCharactersIfDirty()
 		{
-			if (!this._charactersDirty || (this._charactersGrid == null) || (this._charactersGridEventDepth > 0) || this._charactersGrid.IsCurrentCellInEditMode)
+			if (!this._charactersDirty || (this._charactersGrid == null) || (this._charactersGridEventDepth > 0) || this.CharactersTextEditIsOpen())
 			{
 				return;
 			}

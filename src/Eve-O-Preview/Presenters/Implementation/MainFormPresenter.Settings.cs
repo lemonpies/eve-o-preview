@@ -12,6 +12,9 @@ namespace EveOPreview.Presenters
 		// loadFile: false when the storage has applied the profile file already (the file watcher's reload)
 		private void LoadApplicationSettings(bool loadFile = true)
 		{
+			// An alias typed on the Characters page belongs to a row of the profile being left: it is dropped, not saved into
+			// the profile loaded now
+			this.View.CancelCharactersEdit();
 			using IDisposable push = this.PushingToView();
 
 			if (loadFile)

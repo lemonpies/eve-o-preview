@@ -51,6 +51,10 @@ namespace EveOPreview.View
 		// CycleGroupMembershipChanged (IMainFormView.cs)
 		void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames);
 
+		// Ends an alias edit that is open in the grid without reporting its text: called before the rows of another profile
+		// are pushed
+		void CancelCharactersEdit();
+
 		// (title, alias): the Alias column; an empty alias clears it
 		Action<string, string> CharacterAliasChanged { get; set; }
 		// (title, on): the Never auto-minimize column (PriorityClients)
