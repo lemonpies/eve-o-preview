@@ -119,17 +119,18 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// The minimize EVE-O waits for (Ctrl+click, Minimize all, the switch's with lazy minimize off): the minimize message,
-		// waited for WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
+		// The minimize EVE-O waits for (Ctrl+click, Minimize all, the refusal's): the minimize message, waited for
+		// WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
 		// NoAnimationGlobal, Windows' animation setting) for as long as it doesn't respond. false: not carried out by then;
-		// the client may carry it out once it reads its queue: logged (via: ctrl_click, switch, minimize_all), and a switch
-		// back to it queues a restore behind it (see LateMinimizes). The clients of one Minimize all share a budget
-		// (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the posted minimize
-		// (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients hold EVE-O up for
-		// about 1 s, not 4
+		// Windows drops a SendMessageTimeout that timed out, so MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) is posted
+		// instead for the client to carry out once it reads its queue: logged (via: ctrl_click, refused, minimize_all), and a
+		// switch back to it queues a restore behind that posted minimize (see LateMinimizes). The clients of one Minimize all
+		// share a budget (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the
+		// posted minimize (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients
+		// hold EVE-O up for about 1 s, not 4
 		// ownBound: the client in front of a Minimize all, always sent the message with the normal bound
-		// (MINIMIZE_TIMEOUT_MS) and never posted instead: its wait still counts against the budget, so the rest of the
-		// clients are posted sooner after it
+		// (MINIMIZE_TIMEOUT_MS) and never posted without waiting first: its wait still counts against the budget, so the rest
+		// of the clients are posted sooner after it
 		private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false)
 		{
 			DateTime start = this._clock.UtcNow;
@@ -152,6 +153,7 @@ namespace EveOPreview.Services
 				{
 					return true;
 				}
+				this._windowManager.MinimizeWindowAsync(handle);
 			}
 
 			DateTime now = this._clock.UtcNow;
@@ -161,12 +163,12 @@ namespace EveOPreview.Services
 			return false;
 		}
 
-		// Before EVE-O activates a client (or follows a switch to it): a minimize of it EVE-O stopped waiting for (see
-		// LateMinimizes), or posted without waiting (the lazy minimize's, see _postedMinimizes), may still be queued: a busy
-		// client carries it out when it next reads its queue. While the client is up, the activation would post no restore,
-		// and that minimize, carried out later, would leave it minimized in front: a restore is queued behind it (the one a
-		// switch posts, as for a minimize of the prewarm not seen carried out). Minimized already, the activation's own
-		// restore covers it
+		// Before EVE-O activates a client (or follows a switch to it): a minimize of it EVE-O stopped waiting for and posted
+		// instead (see MinimizeWaiting, LateMinimizes), or posted without waiting (the lazy minimize's, see _postedMinimizes),
+		// may still be queued: a busy client carries it out when it next reads its queue. While the client is up, the
+		// activation would post no restore, and that minimize, carried out later, would leave it minimized in front: a restore
+		// is queued behind it (the one a switch posts, as for a minimize of the prewarm not seen carried out). Minimized
+		// already, the activation's own restore covers it
 		private void RestoreBehindPendingMinimize(IntPtr handle, string via)
 		{
 			DateTime now = this._clock.UtcNow;
