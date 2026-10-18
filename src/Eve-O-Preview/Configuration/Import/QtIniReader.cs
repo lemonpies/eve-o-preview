@@ -14,7 +14,7 @@ namespace EveOPreview.Configuration.Import
 		private static readonly Regex RectRegex = new Regex(@"^@Rect\s*\(\s*(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout);
 
 		// Test seam: used by QtIniReaderTests to simulate RegexMatchTimeoutException
-		internal static Action MatchSeam;
+		internal static Action MatchSeam { get; set; }
 
 		public const int MaxUnreadableLines = 100;
 
