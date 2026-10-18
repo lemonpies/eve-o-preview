@@ -139,13 +139,16 @@ namespace EveOPreview.View
 		protected override Rectangle GetScaledBounds(Rectangle bounds, SizeF factor, BoundsSpecified specified)
 		{
 			Rectangle rect = bounds;
-			if ((specified & BoundsSpecified.X) != 0)
+			if (!this.TopLevel)
 			{
-				rect.X = (int)Math.Round(bounds.X * factor.Width);
-			}
-			if ((specified & BoundsSpecified.Y) != 0)
-			{
-				rect.Y = (int)Math.Round(bounds.Y * factor.Height);
+				if ((specified & BoundsSpecified.X) != 0)
+				{
+					rect.X = (int)Math.Round(bounds.X * factor.Width);
+				}
+				if ((specified & BoundsSpecified.Y) != 0)
+				{
+					rect.Y = (int)Math.Round(bounds.Y * factor.Height);
+				}
 			}
 			if ((specified & BoundsSpecified.Width) != 0)
 			{
@@ -567,7 +570,7 @@ namespace EveOPreview.View
 
 		internal bool HandleChromeWndProc(ref Message m)
 		{
-			if (m.Msg == WM_NCCALCSIZE && this.WindowState == FormWindowState.Normal)
+			if (m.Msg == WM_NCCALCSIZE)
 			{
 				// Suppress the standard non-client frame and title bar while keeping WS_THICKFRAME in GWL_STYLE
 				m.Result = IntPtr.Zero;
