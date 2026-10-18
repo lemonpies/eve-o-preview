@@ -104,6 +104,7 @@ namespace EveOPreview.Presenters
 			this.InitPriority();
 			this.InitLogin();
 			this.InitCharacters();
+			this.InitHotkeyLists();
 			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())

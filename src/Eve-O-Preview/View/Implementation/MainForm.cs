@@ -292,6 +292,7 @@ namespace EveOPreview.View
 			this.RefreshActiveProfileLabel();
 			this.RefreshOtherProgramsTexts();
 			this.RefreshCharactersTexts();
+			this.RefreshHotkeyListButtons();
 			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();

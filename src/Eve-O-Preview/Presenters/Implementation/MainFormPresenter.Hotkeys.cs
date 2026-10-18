@@ -67,42 +67,61 @@ namespace EveOPreview.Presenters
 		// A key set in the active profile that switches to a profile: refused with a message, true then
 		private bool RefuseProfileHotkey(Keys hotkey)
 		{
-			if (hotkey == Keys.None)
+			string holder = this.ProfileHotkeyHolder(hotkey);
+			if (holder == null)
 			{
 				return false;
+			}
+
+			this.View.ShowMessage(holder);
+			return true;
+		}
+
+		// What holds a key as a profile's switch key, as a message (the profile it switches to), or null
+		private string ProfileHotkeyHolder(Keys hotkey)
+		{
+			if (hotkey == Keys.None)
+			{
+				return null;
 			}
 
 			foreach (KeyValuePair<string, string> entry in this._configurationStorage.GetProfileHotkeys())
 			{
 				if (this._configuration.StringToKey(entry.Value) == hotkey)
 				{
-					this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".",
-						this._configuration.KeyToString(hotkey), entry.Key));
-					return true;
+					return MainFormPresenter.ProfileHotkeyText("InUseByProfile", "{0} already switches to profile \"{1}\".",
+						this._configuration.KeyToString(hotkey), entry.Key);
 				}
 			}
 
-			return false;
+			return null;
 		}
 
 		// Every hotkey a profile's settings use, with what it does
 		private static IEnumerable<(Keys Key, string Use)> HotkeysOf(IThumbnailConfiguration configuration)
 		{
+			return MainFormPresenter.HotkeySlotsOf(configuration).Select(slot => (slot.Key, slot.Use));
+		}
+
+		// Every hotkey a profile's settings use, with what it does and the list it is in: Owner is that list (the object the
+		// configuration holds; a list editor on the Hotkeys page leaves its own keys out), or null for a client's own key
+		private static IEnumerable<(Keys Key, string Use, List<string> Owner)> HotkeySlotsOf(IThumbnailConfiguration configuration)
+		{
 			foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
 			{
-				yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key));
+				yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key), (List<string>)null);
 			}
 
 			foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
 			{
 				foreach (string key in group.ForwardHotkeys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name));
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name), group.ForwardHotkeys);
 				}
 
 				foreach (string key in group.BackwardHotkeys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name));
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name), group.BackwardHotkeys);
 				}
 			}
 
@@ -114,7 +133,7 @@ namespace EveOPreview.Presenters
 			{
 				foreach (string key in keys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english));
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), keys);
 				}
 			}
 		}

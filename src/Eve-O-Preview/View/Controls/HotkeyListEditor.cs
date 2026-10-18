@@ -111,7 +111,7 @@ namespace EveOPreview.View.Controls
 				TabStop = false,
 				AccessibleName = "Hotkey refusal reason",
 				AccessibleRole = AccessibleRole.StaticText,
-				AutoSize = true,
+				AutoSize = false,
 				Text = string.Empty,
 				Location = new Point(0, this._hotkeyInput.Bottom + this.LogicalToDeviceUnits(4))
 			};
@@ -122,7 +122,7 @@ namespace EveOPreview.View.Controls
 				TabStop = false,
 				AccessibleName = "Hotkey hint",
 				AccessibleRole = AccessibleRole.StaticText,
-				AutoSize = true,
+				AutoSize = false,
 				Text = string.Empty,
 				Location = new Point(0, this._errorLabel.Bottom + this.LogicalToDeviceUnits(2))
 			};
@@ -217,6 +217,11 @@ namespace EveOPreview.View.Controls
 			this._replaceButton.Location = new Point(this._addButton.Right + pad, pad);
 			this._removeButton.Location = new Point(this._replaceButton.Right + pad, pad);
 
+			// The texts wrap to the editor's width, so a long hint or refusal stays inside the dialog (review finding 1)
+			int width = this.ClientSize.Width;
+			this._errorLabel.Size = HotkeyListEditor.WrappedSize(this._errorLabel, width);
+			this._hintLabel.Size = HotkeyListEditor.WrappedSize(this._hintLabel, width);
+
 			int y = this._hotkeyInput.Bottom + pad;
 			this._errorLabel.Location = new Point(0, y);
 			if (!string.IsNullOrEmpty(this._errorLabel.Text))
@@ -230,6 +235,13 @@ namespace EveOPreview.View.Controls
 				: (!string.IsNullOrEmpty(this._errorLabel.Text) ? this._errorLabel.Bottom + pad : this._hotkeyInput.Bottom + pad);
 
 			this._actionPanel.Height = totalBottom;
+		}
+
+		// A label's size for its text wrapped to the width given: a label that sizes itself (AutoSize) would be one line as wide as its
+		// text, and the dialog would cut it at its edge. No width (the editor not sized yet) means no wrap, and a later layout fixes it
+		private static Size WrappedSize(Label label, int width)
+		{
+			return label.GetPreferredSize((width > 0) ? new Size(width, 0) : Size.Empty);
 		}
 
 		private void OnListBoxSelectedIndexChanged(object sender, EventArgs e)
