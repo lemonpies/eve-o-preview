@@ -34,6 +34,7 @@ namespace EveOPreview.View
 		private Button _openLogFolderButton;
 		private Label _logFilesTitleLabel;
 		private Label _logFilesListLabel;
+		private ToolTip _filesToolTip;
 
 		private string _profilesDirectory;
 		private string _appSettingsDirectory;
@@ -50,10 +51,27 @@ namespace EveOPreview.View
 		public Button OpenLogFolderButton => this._openLogFolderButton;
 		public Label LogFilesTitleLabel => this._logFilesTitleLabel;
 		public Label LogFilesListLabel => this._logFilesListLabel;
+		public ToolTip FilesToolTip => this._filesToolTip;
 
 		public Action<string> FolderOpener { get; set; }
 		public Action OpenProfilesFolderRequested { get; set; }
 		public Action OpenLogFolderRequested { get; set; }
+
+		// The ten diagnostic CSV logs EVE-O writes next to the exe, one CsvLog each (git grep -n "new CsvLog(" -- src)
+		private static readonly string[] DiagnosticLogFileNames = new string[]
+		{
+			"EVE-O-Preview-import.csv",
+			"EVE-O-Preview-cycle.csv",
+			"EVE-O-Preview-hotkeys.csv",
+			"EVE-O-Preview-mouse-hotkeys.csv",
+			"EVE-O-Preview-animation.csv",
+			"EVE-O-Preview-priority.csv",
+			"EVE-O-Preview-exclusions.csv",
+			"EVE-O-Preview-identity.csv",
+			"EVE-O-Preview-windows.csv",
+			"EVE-O-Preview-prewarm.csv"
+		};
+		private const string LogFilesListEnglish = "EVE-O-Preview-*.csv in the log folder ({0} logs)";
 
 		private static readonly string[] KnownIconNames = new string[]
 		{
@@ -394,7 +412,8 @@ namespace EveOPreview.View
 			this._logFilesListLabel = new Label
 			{
 				Name = "LogFilesListLabel",
-				Text = "EVE-O-Preview-cycle.csv, EVE-O-Preview-hotkeys.csv, EVE-O-Preview-mouse-hotkeys.csv",
+				Text = LocalizationExtensions.Format(
+					this.TabText("ProfilesTabPage", "LogFilesListLabel", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length),
 				AutoEllipsis = true,
 				AutoSize = true,
 				Margin = new Padding(0, 3, 0, 3),
@@ -419,40 +438,41 @@ namespace EveOPreview.View
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
 
-			ToolTip filesToolTip = new ToolTip();
+			this._filesToolTip = new ToolTip();
 			string profilesFolderTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfilesFolder.ToolTip",
 				"Folder where profile configuration files are stored");
-			filesToolTip.SetToolTip(this._profilesFolderTitleLabel, profilesFolderTip);
-			filesToolTip.SetToolTip(this._profilesFolderPathLabel, profilesFolderTip);
+			this._filesToolTip.SetToolTip(this._profilesFolderTitleLabel, profilesFolderTip);
+			this._filesToolTip.SetToolTip(this._profilesFolderPathLabel, profilesFolderTip);
 
 			string appSettingsTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.AppSettingsFolder.ToolTip",
 				"Folder where application-wide settings and launcher identity are stored");
-			filesToolTip.SetToolTip(this._appSettingsFolderTitleLabel, appSettingsTip);
-			filesToolTip.SetToolTip(this._appSettingsFolderPathLabel, appSettingsTip);
+			this._filesToolTip.SetToolTip(this._appSettingsFolderTitleLabel, appSettingsTip);
+			this._filesToolTip.SetToolTip(this._appSettingsFolderPathLabel, appSettingsTip);
 
 			string storageSourceTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.StorageSource.ToolTip",
 				"How the configuration folder was selected");
-			filesToolTip.SetToolTip(this._storageSourceTitleLabel, storageSourceTip);
-			filesToolTip.SetToolTip(this._storageSourceValueLabel, storageSourceTip);
+			this._filesToolTip.SetToolTip(this._storageSourceTitleLabel, storageSourceTip);
+			this._filesToolTip.SetToolTip(this._storageSourceValueLabel, storageSourceTip);
 
 			string openFolderTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenFolderButton.ToolTip",
 				"Open the profiles folder in Windows Explorer");
-			filesToolTip.SetToolTip(this._openFolderButton, openFolderTip);
+			this._filesToolTip.SetToolTip(this._openFolderButton, openFolderTip);
 
 			string openLogFolderTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenLogFolderButton.ToolTip",
 				"Open the folder containing diagnostic CSV log files in Windows Explorer");
-			filesToolTip.SetToolTip(this._openLogFolderButton, openLogFolderTip);
+			this._filesToolTip.SetToolTip(this._openLogFolderButton, openLogFolderTip);
 
 			string logFilesTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.LogFiles.ToolTip",
-				"Diagnostic CSV log files written by EVE-O Preview");
-			filesToolTip.SetToolTip(this._logFilesTitleLabel, logFilesTip);
-			filesToolTip.SetToolTip(this._logFilesListLabel, logFilesTip);
+				"Diagnostic CSV log files written by EVE-O Preview")
+				+ Environment.NewLine + string.Join(Environment.NewLine, DiagnosticLogFileNames);
+			this._filesToolTip.SetToolTip(this._logFilesTitleLabel, logFilesTip);
+			this._filesToolTip.SetToolTip(this._logFilesListLabel, logFilesTip);
 
 			this.UpdateStorageDetailsText();
 

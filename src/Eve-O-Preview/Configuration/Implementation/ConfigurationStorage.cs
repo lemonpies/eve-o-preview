@@ -461,12 +461,6 @@ namespace EveOPreview.Configuration.Implementation
 		/// any existing *.json profiles next to the exe are copied to AppData once without
 		/// moving or deleting anything in the exe folder.
 		/// </summary>
-		public static StorageLocationSource StorageSource { get; internal set; } = StorageLocationSource.ApplicationDirectory;
-
-		public string ProfilesDirectory => this.GetProfilesDirectory();
-		public string AppSettingsDirectory => ConfigurationStorage.GetAppSettingsDirectory();
-		StorageLocationSource IConfigurationStorage.StorageSource => StorageSource;
-
 		public static bool DecideUseAppdata(bool userAppdataRequested, string exeDirectory = null, string appDataProfilesDirectory = null)
 		{
 			if (userAppdataRequested)
@@ -553,6 +547,12 @@ namespace EveOPreview.Configuration.Implementation
 			StorageSource = StorageLocationSource.AutomaticAppDataFallback;
 			return true;
 		}
+
+		public static StorageLocationSource StorageSource { get; internal set; } = StorageLocationSource.ApplicationDirectory;
+
+		public string ProfilesDirectory => this.GetProfilesDirectory();
+		public string AppSettingsDirectory => ConfigurationStorage.GetAppSettingsDirectory();
+		StorageLocationSource IConfigurationStorage.StorageSource => StorageSource;
 
 		internal static string AppDataDirectoryOverride { get; set; }
 		internal static string ExeDirectoryOverride { get; set; }
