@@ -103,6 +103,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> StartPageControls =>
 			Entries.Where(e => e.PageName == "GeneralTabPage").ToList();
 
+		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
+			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
+
 		public static void Register(SettingControlEntry entry)
 		{
 			if (entry == null)
@@ -202,6 +205,7 @@ namespace EveOPreview.Configuration
 		static SettingControls()
 		{
 			RegisterStartPageControls();
+			RegisterPreviewsPageControls();
 		}
 
 		private static void RegisterStartPageControls()
@@ -220,6 +224,30 @@ namespace EveOPreview.Configuration
 			Register("HideThumbnailsOnLostFocus", "HideThumbnailsOnLostFocusCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.HideThumbnailsOnLostFocus, c => c.HideThumbnailsOnLostFocus, (c, v) => c.HideThumbnailsOnLostFocus = (bool)v);
 			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
 			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
+		}
+
+		private static void RegisterPreviewsPageControls()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+
+			// Visible (11 keys)
+			Register("ThumbnailsOpacity", "ThumbnailOpacityTrackBar", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailOpacity, c => c.ThumbnailOpacity, (c, v) => c.ThumbnailOpacity = (double)v);
+			Register("ThumbnailSize", "ThumbnailsWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = (Size)v);
+			Register("PreventPreviews", "PreventPreviewsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviews, c => c.PreventPreviews, (c, v) => c.PreventPreviews = (bool)v);
+			Register("PreventPreviewColor", "PreventPreviewColorButton", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v);
+			Register("LockThumbnailLocation", "LockThumbnailLocationCheckbox", "ThumbnailTabPage", SettingLevel.Normal, defaults.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v);
+			Register("ThumbnailSnapToGrid", "ThumbnailSnapToGridCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v);
+			Register("ThumbnailSnapToGridSizeX", "ThumbnailSnapToGridSizeXNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeX, c => c.ThumbnailSnapToGridSizeX, (c, v) => c.ThumbnailSnapToGridSizeX = (int)v);
+			Register("ThumbnailSnapToGridSizeY", "ThumbnailSnapToGridSizeYNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeY, c => c.ThumbnailSnapToGridSizeY, (c, v) => c.ThumbnailSnapToGridSizeY = (int)v);
+			Register("EnableThumbnailZoom", "EnableThumbnailZoomCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v);
+			Register("ThumbnailZoomFactor", "ThumbnailZoomFactorNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v);
+			Register("ThumbnailZoomAnchor", "ZoomAnchorPanel", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v);
+
+			// Advanced (4 keys)
+			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = (Size)v);
+			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = (Size)v);
+			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
+			Register("HideThumbnailsDelay", "HideThumbnailsDelayNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay, c => c.HideThumbnailsDelay, (c, v) => c.HideThumbnailsDelay = (int)v);
 		}
 	}
 }

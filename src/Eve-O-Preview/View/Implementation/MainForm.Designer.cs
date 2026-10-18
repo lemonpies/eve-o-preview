@@ -93,7 +93,6 @@ namespace EveOPreview.View
 			ThumbnailsWidthNumericEdit = new NumericUpDown();
 			ThumbnailsHeightNumericEdit = new NumericUpDown();
 			ThumbnailOpacityTrackBar = new TrackBar();
-			ZoomTabPage = new UserControl();
 			ZoomAnchorPanel = new Panel();
 			ZoomAanchorNWRadioButton = new RadioButton();
 			ZoomAanchorNRadioButton = new RadioButton();
@@ -188,7 +187,6 @@ namespace EveOPreview.View
 			((System.ComponentModel.ISupportInitialize)ThumbnailsWidthNumericEdit).BeginInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailsHeightNumericEdit).BeginInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).BeginInit();
-			ZoomTabPage.SuspendLayout();
 			ZoomSettingsPanel.SuspendLayout();
 			ZoomAnchorPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).BeginInit();
@@ -555,7 +553,7 @@ namespace EveOPreview.View
 			ThumbnailTabPage.Padding = new Padding(4);
 			ThumbnailTabPage.Size = new Size(515, 345);
 			ThumbnailTabPage.TabIndex = 1;
-			ThumbnailTabPage.Text = "Thumbnail";
+			ThumbnailTabPage.Text = "Previews";
 			// 
 			// ThumbnailSettingsPanel
 			// 
@@ -764,22 +762,6 @@ namespace EveOPreview.View
 			OpacityLabel.Size = new Size(48, 15);
 			OpacityLabel.TabIndex = 19;
 			OpacityLabel.Text = "Opacity";
-			// 
-			// ZoomTabPage
-			// 
-			ZoomTabPage.AutoScaleMode = AutoScaleMode.Dpi;
-			ZoomTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			ZoomTabPage.AutoScroll = true;
-			ZoomTabPage.BackColor = SystemColors.Control;
-			ZoomTabPage.Controls.Add(ZoomSettingsPanel);
-			ZoomTabPage.Location = new Point(0, 0);
-			ZoomTabPage.Margin = new Padding(0);
-			ZoomTabPage.MinimumSize = new Size(515, 345);
-			ZoomTabPage.Name = "ZoomTabPage";
-			ZoomTabPage.Padding = new Padding(4);
-			ZoomTabPage.Size = new Size(515, 345);
-			ZoomTabPage.TabIndex = 2;
-			ZoomTabPage.Text = "Zoom";
 			// 
 			// ZoomSettingsPanel
 			// 
@@ -1702,7 +1684,6 @@ namespace EveOPreview.View
 			((System.ComponentModel.ISupportInitialize)ThumbnailsWidthNumericEdit).EndInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailsHeightNumericEdit).EndInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).EndInit();
-			ZoomTabPage.ResumeLayout(false);
 			ZoomSettingsPanel.ResumeLayout(false);
 			ZoomSettingsPanel.PerformLayout();
 			ZoomAnchorPanel.ResumeLayout(false);
@@ -1732,7 +1713,6 @@ namespace EveOPreview.View
 		private ContextMenuStrip TrayMenu;
 		private UserControl GeneralTabPage;
 		private UserControl ThumbnailTabPage;
-		private UserControl ZoomTabPage;
 		private UserControl OverlayTabPage;
 		private UserControl ClientsTabPage;
 		private UserControl AboutTabPage;

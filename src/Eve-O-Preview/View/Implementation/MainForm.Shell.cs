@@ -280,6 +280,10 @@ namespace EveOPreview.View
 			{
 				this.UpdateGeneralLayout();
 			}
+			else if (page == this.ThumbnailTabPage)
+			{
+				this.UpdatePreviewsLayout();
+			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
@@ -709,8 +713,23 @@ namespace EveOPreview.View
 					};
 				}
 			}
-			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Thumbnails");
-			this.RegisterPage(this.ZoomTabPage, "ZoomTabPage", "Zoom");
+			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Previews");
+			if (this.ThumbnailTabPage != null)
+			{
+				this.ThumbnailTabPage.Resize += (s, e) => this.UpdatePreviewsLayout();
+				if (this.ThumbnailTabPage.Controls["ThumbnailSettingsPanel"] is Panel thumbnailPanel)
+				{
+					thumbnailPanel.Resize += (s, e) => this.UpdatePreviewsLayout();
+					thumbnailPanel.Layout += (s, e) =>
+					{
+						this.UpdatePreviewsLayout();
+						if (this.CurrentPage == this.ThumbnailTabPage)
+						{
+							this.UpdatePageHostLayout();
+						}
+					};
+				}
+			}
 			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
@@ -908,9 +927,16 @@ namespace EveOPreview.View
 			{
 				if (child is Panel or GroupBox or TableLayoutPanel or FlowLayoutPanel)
 				{
-					foreach (Control leaf in GetAllLeafControls(child))
+					if (child.Controls.Count == 0)
 					{
-						yield return leaf;
+						yield return child;
+					}
+					else
+					{
+						foreach (Control leaf in GetAllLeafControls(child))
+						{
+							yield return leaf;
+						}
 					}
 				}
 				else

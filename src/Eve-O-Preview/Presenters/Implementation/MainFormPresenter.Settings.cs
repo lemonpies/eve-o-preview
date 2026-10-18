@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Presenters.Implementation;
@@ -92,6 +92,7 @@ namespace EveOPreview.Presenters
 
 			this.PushCycleGroupsToView();
 			this.PushAdvancedOptionsToView();
+			this.PushPreviewsToView();
 		}
 
 		// Sets the window's animation style list to the style in effect, and remembers it as shown
