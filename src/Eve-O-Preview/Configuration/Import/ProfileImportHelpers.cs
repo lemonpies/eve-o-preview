@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using EveOPreview.Configuration.Implementation;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace EveOPreview.Configuration.Import
+{
+	internal static class ProfileImportHelpers
+	{
+		internal static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
+		{
+			ObjectCreationHandling = ObjectCreationHandling.Replace
+		};
+
+		public static bool TryParseColor(string str, out Color color)
+		{
+			color = Color.Empty;
+			if (string.IsNullOrWhiteSpace(str))
+			{
+				return false;
+			}
+
+			str = str.Trim();
+
+			// #RRGGBB or #AARRGGBB
+			if (str.StartsWith("#"))
+			{
+				try
+				{
+					color = ColorTranslator.FromHtml(str);
+					return true;
+				}
+				catch (Exception) // Protects against FormatException / ArgumentException on invalid hex
+				{
+					return false;
+				}
+			}
+
+			// Named color (e.g. Red, Green, Blue)
+			Color named = Color.FromName(str);
+			if (named.IsKnownColor)
+			{
+				color = named;
+				return true;
+			}
+
+			// RGB decimal: r, g, b
+			string[] parts = str.Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+			if (parts.Length >= 3 &&
+				byte.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out byte r) &&
+				byte.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out byte g) &&
+				byte.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out byte b))
+			{
+				color = Color.FromArgb(r, g, b);
+				return true;
+			}
+
+			return false;
+		}
+
+		public static bool IsEveLoginScreenTitle(string title)
+		{
+			if (string.IsNullOrWhiteSpace(title))
+			{
+				return true;
+			}
+
+			string trimmed = title.Trim();
+			return string.Equals(trimmed, "EVE", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(trimmed, "EVE - EVE", StringComparison.OrdinalIgnoreCase);
+		}
+
+		public static string NormalizeClientTitle(string rawName)
+		{
+			if (rawName == null)
+			{
+				return null;
+			}
+
+			string trimmed = rawName.Trim();
+			if (trimmed.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase))
+			{
+				return trimmed;
+			}
+
+			return "EVE - " + trimmed;
+		}
+
+		public static void ClampPerClientSizes(
+			ThumbnailConfiguration config,
+			Size minSize,
+			Size maxSize,
+			List<ProfileImportEntry> kept,
+			List<ProfileImportEntry> changed)
+		{
+			if (config.PerClientThumbnailSize == null) return;
+
+			var keys = config.PerClientThumbnailSize.Keys.ToList();
+			foreach (string client in keys)
+			{
+				Size current = config.PerClientThumbnailSize[client];
+				int w = Math.Clamp(current.Width, minSize.Width, maxSize.Width);
+				int h = Math.Clamp(current.Height, minSize.Height, maxSize.Height);
+				Size clamped = new Size(w, h);
+				config.PerClientThumbnailSize[client] = clamped;
+
+				if (clamped != current)
+				{
+					changed?.Add(new ProfileImportEntry(
+						ProfileImportSection.PerClient,
+						$"PerClientThumbnailSize[{client}]",
+						ImportEntryKind.Changed,
+						$"{current.Width}, {current.Height}",
+						$"{clamped.Width}, {clamped.Height}",
+						"clamped",
+						$"clamped from {current.Width}x{current.Height} to {clamped.Width}x{clamped.Height}"));
+				}
+				else if (kept != null)
+				{
+					kept.Add(new ProfileImportEntry(
+						ProfileImportSection.PerClient,
+						$"PerClientThumbnailSize[{client}]",
+						ImportEntryKind.Kept,
+						null,
+						$"{current.Width}, {current.Height}",
+						null,
+						null));
+				}
+			}
+		}
+
+		public static Func<ISet<ProfileImportSection>, ThumbnailConfiguration> CreateFilteredConfigFactory(JObject root)
+		{
+			return enabledSections =>
+			{
+				ThumbnailConfiguration config = new ThumbnailConfiguration();
+				JObject filtered = new JObject();
+				foreach (JProperty prop in root.Properties())
+				{
+					ProfileImportSection sec = ProfileImportSection.Behaviour;
+					if (ProfileImportSections.TryGetSection(prop.Name, out ProfileImportSection s))
+					{
+						sec = s;
+					}
+					if (enabledSections == null || enabledSections.Contains(sec))
+					{
+						filtered.Add(prop.Name, prop.Value.DeepClone());
+					}
+				}
+
+				JsonConvert.PopulateObject(filtered.ToString(Formatting.None), config, SerializerSettings);
+				config.ConfigVersion = Math.Max(config.ConfigVersion, 2);
+				config.ApplyRestrictions();
+
+				if (enabledSections == null || enabledSections.Contains(ProfileImportSection.PerClient))
+				{
+					ClampPerClientSizes(config, config.ThumbnailMinimumSize, config.ThumbnailMaximumSize, null, null);
+				}
+
+				return config;
+			};
+		}
+	}
+}

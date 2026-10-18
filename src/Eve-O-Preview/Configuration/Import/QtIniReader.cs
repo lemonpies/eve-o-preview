@@ -347,22 +347,7 @@ namespace EveOPreview.Configuration.Import
 
 		public static bool TryParseColor(string str, out Color color)
 		{
-			color = Color.Empty;
-			if (string.IsNullOrWhiteSpace(str))
-			{
-				return false;
-			}
-
-			try
-			{
-				color = ColorTranslator.FromHtml(str.Trim());
-				return true;
-			}
-			catch (Exception) // Protects against FormatException or ArgumentException on malformed color strings
-			{
-				color = Color.Empty;
-				return false;
-			}
+			return ProfileImportHelpers.TryParseColor(str, out color);
 		}
 	}
 }

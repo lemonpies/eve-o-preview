@@ -177,9 +177,9 @@ namespace EveOPreview.Configuration.Import
 
 							if (!string.IsNullOrWhiteSpace(charName))
 							{
-								if (!charName.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase) && !string.Equals(charName, "EVE", StringComparison.OrdinalIgnoreCase))
+								if (!ProfileImportHelpers.IsEveLoginScreenTitle(charName))
 								{
-									charName = "EVE - " + charName;
+									charName = ProfileImportHelpers.NormalizeClientTitle(charName);
 								}
 
 								string hotkey = null;
@@ -220,9 +220,9 @@ namespace EveOPreview.Configuration.Import
 									string pilot = p.Value?.ToString() ?? "";
 									if (!string.IsNullOrWhiteSpace(pilot))
 									{
-										if (!pilot.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase) && !string.Equals(pilot, "EVE", StringComparison.OrdinalIgnoreCase))
+										if (!ProfileImportHelpers.IsEveLoginScreenTitle(pilot))
 										{
-											pilot = "EVE - " + pilot;
+											pilot = ProfileImportHelpers.NormalizeClientTitle(pilot);
 										}
 										int orderVal = int.TryParse(p.Name, out int ord) ? ord : 1;
 										newOrder[pilot] = orderVal;
