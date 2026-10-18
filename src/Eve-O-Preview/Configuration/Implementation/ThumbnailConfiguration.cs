@@ -25,17 +25,16 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty("Language")]
 		public string Language { get; set; }
 
-		private Dictionary<string, bool> _cycleGroupExclusions;
 		[JsonProperty("CycleGroupExclusions")]
 		public Dictionary<string, bool> CycleGroupExclusions
 		{
-			get => this._cycleGroupExclusions ?? (this._cycleGroupExclusions = new Dictionary<string, bool>());
-			set => this._cycleGroupExclusions = value ?? new Dictionary<string, bool>();
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
 		}
 
 		public bool ShouldSerializeCycleGroupExclusions()
 		{
-			return this._cycleGroupExclusions != null && this._cycleGroupExclusions.Count > 0;
+			return this.CycleGroupExclusions.Count > 0;
 		}
 
 		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]

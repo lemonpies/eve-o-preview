@@ -69,17 +69,16 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		private bool _tellLoginScreensApart;
 		// The player (or the code) set the checkbox since the settings were created: it is not taken from the file later
 		private bool _checkboxSet;
 
 		// Tell login screens apart by the EVE launcher's log (the launch-line route). Off by default
 		public bool TellLoginScreensApart
 		{
-			get => this._tellLoginScreensApart;
+			get => field;
 			set
 			{
-				this._tellLoginScreensApart = value;
+				field = value;
 				this._checkboxSet = true;
 			}
 		}
@@ -88,17 +87,16 @@ namespace EveOPreview.Configuration
 		// LauncherBackfillRunner), the first time the route was on. Never read again after that
 		public bool LauncherBackfillDone { get; set; }
 
-		private bool _lookUpCharacterNames;
 		private bool _lookUpSet;
 
 		// Look up the names of character ids learned from the launcher's log at CCP's public ESI (only the ids are sent, see
 		// CharacterNameLookup). Needs the launcher-log setting. Off by default
 		public bool LookUpCharacterNames
 		{
-			get => this._lookUpCharacterNames;
+			get => field;
 			set
 			{
-				this._lookUpCharacterNames = value;
+				field = value;
 				this._lookUpSet = true;
 			}
 		}
@@ -171,7 +169,7 @@ namespace EveOPreview.Configuration
 		// save reads it once more and takes it in (see Save)
 		private bool _lockedAtLoad;
 
-		private readonly object _saveLock = new object();
+		private readonly Lock _saveLock = new Lock();
 		// Lives for the process, never disposed
 		private readonly ManualResetEventSlim _idleEvent = new ManualResetEventSlim(true);
 		private byte[] _pendingBytes;
@@ -231,9 +229,11 @@ namespace EveOPreview.Configuration
 
 				settings._theme = data.Theme;
 				settings._showAdvancedOptions = data.ShowAdvancedOptions;
-				settings._tellLoginScreensApart = data.TellLoginScreensApart;
+				settings.TellLoginScreensApart = data.TellLoginScreensApart;
+				settings._checkboxSet = false;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
-				settings._lookUpCharacterNames = data.LookUpCharacterNames;
+				settings.LookUpCharacterNames = data.LookUpCharacterNames;
+				settings._lookUpSet = false;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 				if (data.ImportedCharacters != null)
 				{
@@ -299,7 +299,8 @@ namespace EveOPreview.Configuration
 
 			if (!this._checkboxSet)
 			{
-				this._tellLoginScreensApart = older._tellLoginScreensApart;
+				this.TellLoginScreensApart = older.TellLoginScreensApart;
+				this._checkboxSet = false;
 			}
 
 			if (!this._themeSet)
@@ -315,7 +316,8 @@ namespace EveOPreview.Configuration
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;
 			if (!this._lookUpSet)
 			{
-				this._lookUpCharacterNames = older._lookUpCharacterNames;
+				this.LookUpCharacterNames = older.LookUpCharacterNames;
+				this._lookUpSet = false;
 			}
 
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());

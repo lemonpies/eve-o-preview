@@ -37,8 +37,8 @@ namespace EveOPreview.Services.Implementation
 
 		private readonly string _path;
 		private readonly Dictionary<int, PriorityLedgerEntry> _entries = new Dictionary<int, PriorityLedgerEntry>();
-		private readonly object _sync = new object();
-		private readonly object _writeSync = new object();
+		private readonly Lock _sync = new Lock();
+		private readonly Lock _writeSync = new Lock();
 		private Timer _debounceTimer;
 		private int _saveCount;
 		private int _dirtyVersion;
