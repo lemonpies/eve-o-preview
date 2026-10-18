@@ -51,8 +51,6 @@ namespace EveOPreview.View
 			Panel OverlaySettingsPanel;
 			Label label2;
 			Label label1;
-			Panel ClientsPanel;
-			Label ThumbnailsListLabel;
 			Panel AboutPanel;
 			Label CreditMaintLabel;
 			Label DocumentationLinkLabel;
@@ -137,7 +135,6 @@ namespace EveOPreview.View
 			EnableActiveClientHighlightCheckBox = new CheckBox();
 			ShowThumbnailOverlaysCheckBox = new CheckBox();
 			ShowThumbnailFramesCheckBox = new CheckBox();
-			ThumbnailsList = new CheckedListBox();
 			LanguageLabel = new Label();
 			LanguageCombo = new ComboBox();
 			VersionLabel = new Label();
@@ -162,9 +159,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel = new Panel();
 			label2 = new Label();
 			label1 = new Label();
-			ClientsTabPage = new UserControl();
-			ClientsPanel = new Panel();
-			ThumbnailsListLabel = new Label();
 			AboutTabPage = new UserControl();
 			AboutPanel = new Panel();
 			CreditMaintLabel = new Label();
@@ -189,8 +183,6 @@ namespace EveOPreview.View
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).BeginInit();
 			panel2.SuspendLayout();
 			panel1.SuspendLayout();
-			ClientsTabPage.SuspendLayout();
-			ClientsPanel.SuspendLayout();
 			AboutTabPage.SuspendLayout();
 			AboutPanel.SuspendLayout();
 			TrayMenu.SuspendLayout();
@@ -1399,60 +1391,7 @@ namespace EveOPreview.View
 			ShowThumbnailFramesCheckBox.Text = "Show frames";
 			ShowThumbnailFramesCheckBox.UseVisualStyleBackColor = true;
 			ShowThumbnailFramesCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ClientsTabPage
-			// 
-			ClientsTabPage.AutoScaleMode = AutoScaleMode.Dpi;
-			ClientsTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			ClientsTabPage.AutoScroll = true;
-			ClientsTabPage.BackColor = SystemColors.Control;
-			ClientsTabPage.Controls.Add(ClientsPanel);
-			ClientsTabPage.Location = new Point(0, 0);
-			ClientsTabPage.Margin = new Padding(0);
-			ClientsTabPage.MinimumSize = new Size(515, 345);
-			ClientsTabPage.Name = "ClientsTabPage";
-			ClientsTabPage.Padding = new Padding(4);
-			ClientsTabPage.Size = new Size(515, 345);
-			ClientsTabPage.TabIndex = 4;
-			ClientsTabPage.Text = "Active Clients";
-			// 
-			// ClientsPanel
-			// 
-			ClientsPanel.BorderStyle = BorderStyle.FixedSingle;
-			ClientsPanel.Controls.Add(ThumbnailsList);
-			ClientsPanel.Controls.Add(ThumbnailsListLabel);
-			ClientsPanel.Dock = DockStyle.Fill;
-			ClientsPanel.Location = new Point(0, 0);
-			ClientsPanel.Margin = new Padding(4);
-			ClientsPanel.Name = "ClientsPanel";
-			ClientsPanel.Size = new Size(511, 331);
-			ClientsPanel.TabIndex = 32;
-			// 
-			// ThumbnailsList
-			// 
-			ThumbnailsList.BackColor = SystemColors.Window;
-			ThumbnailsList.BorderStyle = BorderStyle.FixedSingle;
-			ThumbnailsList.CheckOnClick = true;
-			ThumbnailsList.Dock = DockStyle.Bottom;
-			ThumbnailsList.FormattingEnabled = true;
-			ThumbnailsList.IntegralHeight = false;
-			ThumbnailsList.Location = new Point(0, 100);
-			ThumbnailsList.Margin = new Padding(4);
-			ThumbnailsList.Name = "ThumbnailsList";
-			ThumbnailsList.Size = new Size(509, 207);
-			ThumbnailsList.TabIndex = 34;
-			ThumbnailsList.ItemCheck += ThumbnailsList_ItemCheck_Handler;
-			// 
-			// ThumbnailsListLabel
-			// 
-			ThumbnailsListLabel.AutoSize = true;
-			ThumbnailsListLabel.Location = new Point(9, 10);
-			ThumbnailsListLabel.Margin = new Padding(4, 0, 4, 0);
-			ThumbnailsListLabel.Name = "ThumbnailsListLabel";
-			ThumbnailsListLabel.Size = new Size(182, 15);
-			ThumbnailsListLabel.TabIndex = 33;
-			ThumbnailsListLabel.Text = "Thumbnails (check to force hide)";
-			// 
+			//
 			// LanguageLabel
 			// 
 			LanguageLabel.AutoSize = true;
@@ -1642,9 +1581,6 @@ namespace EveOPreview.View
 			panel2.PerformLayout();
 			panel1.ResumeLayout(false);
 			panel1.PerformLayout();
-			ClientsTabPage.ResumeLayout(false);
-			ClientsPanel.ResumeLayout(false);
-			ClientsPanel.PerformLayout();
 			AboutTabPage.ResumeLayout(false);
 			AboutPanel.ResumeLayout(false);
 			AboutPanel.PerformLayout();
@@ -1659,7 +1595,6 @@ namespace EveOPreview.View
 		private UserControl GeneralTabPage;
 		private UserControl ThumbnailTabPage;
 		private UserControl OverlayTabPage;
-		private UserControl ClientsTabPage;
 		private UserControl AboutTabPage;
 		private CheckBox EnableClientLayoutTrackingCheckBox;
 		private CheckBox HideActiveClientThumbnailCheckBox;
@@ -1687,7 +1622,6 @@ namespace EveOPreview.View
 		private CheckBox EnableActiveClientHighlightCheckBox;
 		private CheckBox ShowThumbnailOverlaysCheckBox;
 		private CheckBox ShowThumbnailFramesCheckBox;
-		private CheckedListBox ThumbnailsList;
 		private LinkLabel DocumentationLink;
 		private Label VersionLabel;
 		private CheckBox MinimizeInactiveClientsCheckBox;

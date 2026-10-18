@@ -134,9 +134,9 @@ namespace EveOPreview.Services
 		private readonly Dictionary<long, Binding> _bindings = new Dictionary<long, Binding>();
 
 		// The name a window goes by now; at its discovery and at each change of its title, and when the other programs'
-		// settings change. Binds a window of another program to the first free entry of its program it matches, and lets
-		// it go as the entry says. isEve: the window's process is EVE's (IsEveClient). isHidden: an entry's preview is
-		// hidden (Active Clients): its window keeps it even with "keep until closed" off, so it never comes back as a
+		// settings change. Binds a window of another program to the first free entry of its program it matches, and lets it
+		// go as the entry says. isEve: the window's process is EVE's (IsEveClient). isHidden: an entry's preview is hidden
+		// (on the Characters page): its window keeps it even with "keep until closed" off, so it never comes back as a
 		// visible preview under another name when its page changes (a hidden entry stays hidden)
 		public WindowName Resolve(long handle, bool isEve, string program, string liveTitle, string appId, IEnumerable<OtherProgramConfiguration> programs,
 			Func<string, bool> isHidden = null)

@@ -103,31 +103,17 @@ namespace EveOPreview.View
 				this._clientLabels[label.Key] = label.Value;
 			}
 
-			// The rows shown already
-			foreach (KeyValuePair<string, Panel> row in this._clientHotkeyRows)
-			{
-				Label text = row.Value.Controls.OfType<Label>().FirstOrDefault();
-				if (text != null)
-				{
-					text.Text = this.LabelOf(row.Key);
-				}
-			}
-
+			// The group editor's member list shown already (the Characters rows come with their labels from the presenter)
 			if (this._cycleMembersList != null)
 			{
-				bool allow = this._allowCycleMemberListCheckToggle;
 				bool suppress = this._suppressCycleEvents;
-				this._allowCycleMemberListCheckToggle = true;
 				this._suppressCycleEvents = true;
 				for (int i = 0; i < this._cycleMembersList.Items.Count; i++)
 				{
 					string key = MainForm.ClientKeyOf(this._cycleMembersList.Items[i]);
-					bool isChecked = this._cycleMembersList.GetItemChecked(i);
 					this._cycleMembersList.Items[i] = new ClientListItem(key, this.LabelOf(key));
-					this._cycleMembersList.SetItemChecked(i, isChecked);
 				}
 				this._suppressCycleEvents = suppress;
-				this._allowCycleMemberListCheckToggle = allow;
 			}
 		}
 
@@ -371,7 +357,7 @@ namespace EveOPreview.View
 				"The window keeps this entry whatever its title becomes, until it closes. Off: it lets go when the title stops matching");
 			this._entriesGrid.Columns["EntryBackgroundColumn"].HeaderText = this.OtherProgramsText("EntryBackgroundColumn", "While another tab is in front");
 			this._entriesGrid.Columns["EntryBackgroundColumn"].ToolTipText = this.OtherProgramsText("EntryBackgroundColumn.ToolTip",
-				"What the preview shows while the window's title doesn't match (another tab in front). A preview hidden in Active Clients stays hidden");
+				"What the preview shows while the window's title doesn't match (another tab in front). A preview hidden on the Characters page stays hidden");
 			this._entriesGrid.Columns["EntryRestorePositionColumn"].HeaderText = this.OtherProgramsText("EntryRestorePositionColumn", "Restore this window's position");
 			this._entriesGrid.Columns["EntryRestorePositionColumn"].ToolTipText = this.OtherProgramsText("EntryRestorePositionColumn.ToolTip",
 				"With Track client locations on: the window's position is saved under the entry and restored when the window appears");

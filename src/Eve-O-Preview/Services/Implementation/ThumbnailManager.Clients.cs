@@ -349,7 +349,7 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// The names with a row in the settings window (Active Clients, the Hotkeys tab): every preview's name but the login
+		// The names with a row in the settings window (the Characters page): every preview's name but the login
 		// title's, which keeps its own handling (see ClientRowChanges)
 		private HashSet<string> ListedNames()
 		{

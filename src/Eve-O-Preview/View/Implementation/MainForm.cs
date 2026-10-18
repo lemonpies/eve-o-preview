@@ -36,9 +36,6 @@ namespace EveOPreview.View
 
 			InitializeComponent();
 
-			// The row's text: the client's title, or "Wanderer (chrome)" for another program's entry
-			this.ThumbnailsList.DisplayMember = "Label";
-
 			this.InitZoomAnchorMap();
 			this.InitOverlayLabelMap();
 			this.InitCycleGroupIndicatorMap();
@@ -49,6 +46,7 @@ namespace EveOPreview.View
 			this.InitUnminimizeNextInCycle();
 			this.InitProfilesTab();
 			this.InitStartPage();
+			this.InitCharactersPage();
 			this.InitPreviewsPage();
 			this.InitOverlayPage();
 			this.InitWindowsCpuPage();
@@ -104,56 +102,6 @@ namespace EveOPreview.View
 		public void SetDocumentationUrl(string url)
 		{
 			this.DocumentationLink.Text = url;
-		}
-
-		public void AddThumbnails(IList<ThumbnailDescription> thumbnails)
-		{
-			this.ThumbnailsList.BeginUpdate();
-
-			foreach (ThumbnailDescription view in thumbnails)
-			{
-				this.ThumbnailsList.SetItemChecked(this.ThumbnailsList.Items.Add(view), view.IsDisabled);
-			}
-
-			this.ThumbnailsList.EndUpdate();
-
-			// Keep the Hotkeys tab (issue #13) in sync with the live client list.
-			foreach (ThumbnailDescription view in thumbnails)
-			{
-				if (!this._clientHotkeyRows.ContainsKey(view.Title))
-				{
-					Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey, view.Label);
-					if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
-					{
-						this.ApplyDarkFallbackTheme(row);
-					}
-					this._clientHotkeyRows[view.Title] = row;
-					this._hotkeyRowsPanel?.Controls.Add(row);
-				}
-			}
-		}
-
-		public void RemoveThumbnails(IList<ThumbnailDescription> thumbnails)
-		{
-			this.ThumbnailsList.BeginUpdate();
-
-			foreach (ThumbnailDescription view in thumbnails)
-			{
-				this.ThumbnailsList.Items.Remove(view);
-			}
-
-			this.ThumbnailsList.EndUpdate();
-
-			// Remove the matching Hotkeys-tab rows (issue #13).
-			foreach (ThumbnailDescription view in thumbnails)
-			{
-				if (this._clientHotkeyRows.TryGetValue(view.Title, out Panel row))
-				{
-					this._hotkeyRowsPanel?.Controls.Remove(row);
-					row.Dispose();
-					this._clientHotkeyRows.Remove(view.Title);
-				}
-			}
 		}
 
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
@@ -343,6 +291,7 @@ namespace EveOPreview.View
 			}
 			this.RefreshActiveProfileLabel();
 			this.RefreshOtherProgramsTexts();
+			this.RefreshCharactersTexts();
 			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();
@@ -390,7 +339,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Every hotkey box in the window, the ones of the client rows too
+		// Every hotkey box in the window, the Characters grid's one too (a child of the grid)
 		private static IEnumerable<HotkeyInputControl> HotkeyBoxes(Control parent)
 		{
 			foreach (Control child in parent.Controls)

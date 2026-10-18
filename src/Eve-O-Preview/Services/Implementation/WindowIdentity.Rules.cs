@@ -164,9 +164,9 @@ namespace EveOPreview.Services
 			return (programs ?? Enumerable.Empty<OtherProgramConfiguration>()).FirstOrDefault(record => (record != null) && WindowIdentity.SameProgram(record.Executable, program));
 		}
 
-		// What an entry's window shows. The design rule: an entry whose preview is hidden (Active Clients, DisableThumbnail
-		// under the entry's name) stays hidden whatever the window shows, never a placeholder. Otherwise the live picture
-		// while its title matches, and the entry's "while another tab is in front" choice while it doesn't
+		// What an entry's window shows. The design rule: an entry whose preview is hidden (the Characters page, DisableThumbnail
+		// under the entry's name) stays hidden whatever the window shows, never a placeholder. Otherwise the live picture while
+		// its title matches, and the entry's "while another tab is in front" choice while it doesn't
 		public static EntryPreview PreviewOf(bool hidden, bool otherTabInFront, EntryBackground background)
 		{
 			if (hidden)

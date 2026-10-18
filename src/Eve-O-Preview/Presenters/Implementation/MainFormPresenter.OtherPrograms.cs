@@ -393,14 +393,16 @@ namespace EveOPreview.Presenters
 			await this._mediator.Publish(new OtherProgramsChanged());
 
 			this.PushOtherProgramsToView();
-			using (this.PushingToView())
-			{
-				this.RefreshThumbnailDescriptions();
-			}
 
+			// The Characters rows show the entries' labels and the settings a move took along; the groups' columns follow a
+			// moved member (PushCycleGroupsToView pushes the rows too)
 			if (settingsMoved || entriesChanged)
 			{
 				this.PushCycleGroupsToView();
+			}
+			else
+			{
+				this.PushCharactersToView();
 			}
 
 			if (settingsMoved)

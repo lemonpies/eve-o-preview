@@ -37,8 +37,6 @@ namespace EveOPreview.View
 		}
 		private Color _preventPreviewColor;
 
-		public Action<string> ThumbnailStateChanged { get; set; }
-
 		private void EditColorOption(Color current, Action<Color> setter, object sender, EventArgs e)
 		{
 			using (ColorDialog dialog = new ColorDialog())
@@ -59,18 +57,6 @@ namespace EveOPreview.View
 		private void ActiveClientHighlightColorButton_Click(object sender, EventArgs e)
 		{
 			this.EditColorOption(this.ActiveClientHighlightColor, color => this.ActiveClientHighlightColor = color, sender, e);
-		}
-
-		private void ThumbnailsList_ItemCheck_Handler(object sender, ItemCheckEventArgs e)
-		{
-			if (!(this.ThumbnailsList.Items[e.Index] is ThumbnailDescription selectedItem))
-			{
-				return;
-			}
-
-			selectedItem.IsDisabled = (e.NewValue == CheckState.Checked);
-
-			this.ThumbnailStateChanged?.Invoke(selectedItem.Title);
 		}
 
 		private void PreventPreviewColorButton_Click(object sender, EventArgs e)

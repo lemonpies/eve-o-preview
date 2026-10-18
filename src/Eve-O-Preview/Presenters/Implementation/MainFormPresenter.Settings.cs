@@ -12,6 +12,9 @@ namespace EveOPreview.Presenters
 		// loadFile: false when the storage has applied the profile file already (the file watcher's reload)
 		private void LoadApplicationSettings(bool loadFile = true)
 		{
+			// An alias typed on the Characters page belongs to a row of the profile being left: it is dropped, not saved into
+			// the profile loaded now
+			this.View.CancelCharactersEdit();
 			using IDisposable push = this.PushingToView();
 
 			if (loadFile)
@@ -37,10 +40,8 @@ namespace EveOPreview.Presenters
 			}
 
 			this.View.Language = this._configuration.Language;
-			// Before the rows: they show another program's entry by its label
+			// Before the Characters rows (pushed with the cycle groups below): they show another program's entry by its label
 			this.PushOtherProgramsToView();
-			// Before the theme, so the rows it rebuilds get the theme too
-			this.RefreshThumbnailDescriptions();
 			this.View.MinimizeToTray = this._configuration.MinimizeToTray;
 
 			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;
@@ -123,6 +124,9 @@ namespace EveOPreview.Presenters
 			{
 				this.PushDeferredConfigurationToUi();
 			}
+
+			// The launcher's character names are rows of the Characters page only while both launcher settings are on
+			bool launcherNamesShown = KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart);
 
 			// The list shows the style in effect; one the user picks there is kept as their choice from then on. Compared
 			// with the style the list was set to, not the one in effect now: that one can change by itself (the
@@ -249,6 +253,13 @@ namespace EveOPreview.Presenters
 			this._configuration.IconName = this.View.IconName;
 
 			this._configurationStorage.Save();
+
+			// The Characters page lists the launcher's names (KnownCharacters.List) from the moment both settings are on, and
+			// stops at once when one goes off
+			if (launcherNamesShown != KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart))
+			{
+				this.PushCharactersToView();
+			}
 
 			this.View.RefreshZoomSettings();
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace EveOPreview.Services
 {
-	// What the settings window's client rows (Active Clients, the Hotkeys tab) are told after an update of the previews: the
+	// What the settings window's client rows (the Characters page) are told after an update of the previews: the
 	// net change of the names that have a row, from the names before and after the update. A name held before and after
 	// keeps its row, even when one window let it go and another took it in the same update (an entry handed from a
 	// window that closed to the next matching one): published as a removal and an addition, the handler added the new
