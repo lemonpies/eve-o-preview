@@ -39,6 +39,7 @@ namespace EveOPreview.View
 					{
 						this.Icon = icon;
 						this.NotifyIcon.Icon = icon;
+						this.SyncWindowChromeIcon();
 						this._appIcon.Applied();
 					}
 					else if (iconObject is byte[] iconBytes)
@@ -46,6 +47,7 @@ namespace EveOPreview.View
 						using var ms = new MemoryStream(iconBytes);
 						this.Icon = new Icon(ms);
 						this.NotifyIcon.Icon = this.Icon;
+						this.SyncWindowChromeIcon();
 						this._appIcon.Applied();
 					}
 				}
