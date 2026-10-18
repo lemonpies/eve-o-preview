@@ -117,12 +117,13 @@ namespace EveOPreview.View
 		// The dialog with the list's editor, its OK button closes it; nothing is saved by OK, every change was saved as it was made
 		internal DialogBase BuildHotkeyListDialog(ViewHotkeyList list, int groupIndex, IReadOnlyList<string> keys, out HotkeyListEditor editor)
 		{
-			DialogBase dialog = this.CreateDialog(this.HotkeyListTitle(list, groupIndex), new Size(420, 262));
+			DialogBase dialog = this.CreateDialog(this.HotkeyListTitle(list, groupIndex), new Size(420, 302));
 
 			HotkeyListEditor created = new HotkeyListEditor
 			{
 				Location = new Point(12, 12),
-				Size = new Size(396, 200),
+				// Tall enough for the list to keep some rows when the hint and a refusal wrap to a few lines each
+				Size = new Size(396, 240),
 				HintText = this.TabText("HotkeysTabPage", "KeyListHint", "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key."),
 				EmptyReason = this.TabText("HotkeysTabPage", "KeyListEmpty", "Hotkey cannot be empty."),
 				DuplicateReason = this.TabText("HotkeysTabPage", "KeyListDuplicate", "This key is already in this list."),
@@ -138,7 +139,7 @@ namespace EveOPreview.View
 			{
 				Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"),
 				DialogResult = DialogResult.OK,
-				Location = new Point(333, 224),
+				Location = new Point(333, 264),
 				Size = new Size(75, 26)
 			};
 
