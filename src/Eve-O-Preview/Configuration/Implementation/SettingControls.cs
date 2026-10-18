@@ -209,7 +209,7 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
 			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v);
-			Register("IconName", "IconCombo", "GeneralTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v);
+			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v);
 			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
 			Register("DarkMode", "ThemeComboBox", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark);
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);

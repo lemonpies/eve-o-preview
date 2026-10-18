@@ -330,17 +330,22 @@ namespace EveOPreview.View
 			}
 
 			if (generalPanel.Controls["StartTopFlowPanel"] is FlowLayoutPanel startTop &&
-				generalPanel.Controls["StartColumnsPanel"] is TableLayoutPanel startCols)
+				generalPanel.Controls["StartColumnsPanel"] is Control startCols)
 			{
 				this._updatingGeneralLayout = true;
 				try
 				{
+					this.UpdateStartPageLayout(generalPanel, startCols);
 					generalPanel.PerformLayout();
 
 					int maxBottom = 0;
 					foreach (Control c in GetAllLeafControls(generalPanel))
 					{
 						if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
+						{
+							continue;
+						}
+						if (c == this._advancedSettingsDiffLabel && string.IsNullOrEmpty(this._advancedSettingsDiffLabel?.Text))
 						{
 							continue;
 						}
