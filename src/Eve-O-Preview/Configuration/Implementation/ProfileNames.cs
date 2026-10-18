@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Buffers;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 
@@ -10,12 +11,12 @@ namespace EveOPreview.Configuration.Implementation
 		private static readonly SearchValues<char> InvalidFileNameChars =
 			SearchValues.Create([.. Path.GetInvalidFileNameChars(), '/', '\\', ':']);
 
-		private static readonly HashSet<string> ReservedDeviceNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		private static readonly FrozenSet<string> ReservedDeviceNames = new[]
 		{
 			"CON", "PRN", "AUX", "NUL",
 			"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
 			"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
-		};
+		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
 		public static bool IsValid(string name)
 		{

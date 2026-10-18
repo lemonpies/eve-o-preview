@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using EveOPreview.Configuration.Implementation;
@@ -50,7 +51,7 @@ namespace EveOPreview.Configuration
 		private const string FrontierTitlePrefix = "EVE Frontier - ";
 		private const string ExampleTitlePrefix = "EVE - Example ";
 		// The legacy groups 3 to 5 of a new profile hold these as their only member
-		private static readonly string[] ExampleGroupTitles = { "EVE - cycle group 3", "EVE - cycle group 4", "EVE - cycle group 5" };
+		private static readonly FrozenSet<string> ExampleGroupTitles = new[] { "EVE - cycle group 3", "EVE - cycle group 4", "EVE - cycle group 5" }.ToFrozenSet(StringComparer.Ordinal);
 
 		// The kind of a title, by the test WindowIdentity.LooksLikeEve uses (trimmed, any case)
 		public static KnownCharacterKind KindOf(string title)
@@ -73,7 +74,7 @@ namespace EveOPreview.Configuration
 		public static bool IsExample(string title)
 		{
 			return (title != null)
-				&& (title.StartsWith(KnownCharacters.ExampleTitlePrefix, StringComparison.Ordinal) || KnownCharacters.ExampleGroupTitles.Contains(title, StringComparer.Ordinal));
+				&& (title.StartsWith(KnownCharacters.ExampleTitlePrefix, StringComparison.Ordinal) || KnownCharacters.ExampleGroupTitles.Contains(title));
 		}
 
 		// The character name of a title "EVE - Name", or null for the login screen's title and any other. As the launcher route

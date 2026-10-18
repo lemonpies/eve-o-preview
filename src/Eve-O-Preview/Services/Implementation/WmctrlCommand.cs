@@ -32,8 +32,8 @@ namespace EveOPreview.Services
 		public static IReadOnlyList<string> Arguments(bool inFlatpak, string windowName)
 		{
 			return inFlatpak
-				? new[] { "--host", WMCTRL, "-F", "-a", windowName }
-				: new[] { "-F", "-a", windowName };
+				? ["--host", WMCTRL, "-F", "-a", windowName]
+				: ["-F", "-a", windowName];
 		}
 
 		public static ProcessStartInfo CreateStartInfo(bool inFlatpak, string wmctrlLocation, string flatpakSpawnLocation, string windowName)

@@ -1,5 +1,6 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,7 +12,8 @@ namespace EveOPreview.Configuration.Implementation
 	public static class LocalizationExtensions
 	{
 		private static readonly object _syncLock = new object();
-		private static Dictionary<string, Dictionary<string, string>> _localizations = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+		private static FrozenDictionary<string, FrozenDictionary<string, string>> _localizations =
+			FrozenDictionary<string, FrozenDictionary<string, string>>.Empty;
 		private static List<string> _availableLanguages = new List<string>();
 		private static string _currentLanguage = "en-US";
 		private const string LOCALIZATION_FILENAME = "EVE-O-Preview.locale";
@@ -33,12 +35,12 @@ namespace EveOPreview.Configuration.Implementation
 				}
 
 				_availableLanguages = ReadAvailableLanguages(_localeFilePath);
-				_localizations.Clear();
+				var map = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
 				var en = ReadSingleLanguage(_localeFilePath, "en-US");
 				if (en != null)
 				{
-					_localizations["en-US"] = en;
+					map["en-US"] = en.ToFrozenDictionary(StringComparer.Ordinal);
 				}
 
 				if (!string.Equals(_currentLanguage, "en-US", StringComparison.OrdinalIgnoreCase))
@@ -46,13 +48,15 @@ namespace EveOPreview.Configuration.Implementation
 					var curr = ReadSingleLanguage(_localeFilePath, _currentLanguage);
 					if (curr != null)
 					{
-						_localizations[_currentLanguage] = curr;
+						map[_currentLanguage] = curr.ToFrozenDictionary(StringComparer.Ordinal);
 					}
 					else
 					{
 						_currentLanguage = "en-US";
 					}
 				}
+
+				_localizations = map.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 			}
 		}
 
@@ -256,11 +260,12 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					_currentLanguage = "en-US";
 					var en = ReadSingleLanguage(_localeFilePath, "en-US");
-					_localizations.Clear();
+					var map = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 					if (en != null)
 					{
-						_localizations["en-US"] = en;
+						map["en-US"] = en.ToFrozenDictionary(StringComparer.Ordinal);
 					}
+					_localizations = map.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 					return;
 				}
 
@@ -269,11 +274,12 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					_currentLanguage = "en-US";
 					var en = ReadSingleLanguage(_localeFilePath, "en-US");
-					_localizations.Clear();
+					var map = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 					if (en != null)
 					{
-						_localizations["en-US"] = en;
+						map["en-US"] = en.ToFrozenDictionary(StringComparer.Ordinal);
 					}
+					_localizations = map.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 					return;
 				}
 
@@ -281,15 +287,16 @@ namespace EveOPreview.Configuration.Implementation
 				var enDict = ReadSingleLanguage(_localeFilePath, "en-US");
 				var activeDict = ReadSingleLanguage(_localeFilePath, matched);
 
-				_localizations.Clear();
+				var newMap = new Dictionary<string, FrozenDictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 				if (enDict != null)
 				{
-					_localizations["en-US"] = enDict;
+					newMap["en-US"] = enDict.ToFrozenDictionary(StringComparer.Ordinal);
 				}
 				if (activeDict != null)
 				{
-					_localizations[matched] = activeDict;
+					newMap[matched] = activeDict.ToFrozenDictionary(StringComparer.Ordinal);
 				}
+				_localizations = newMap.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 			}
 		}
 
@@ -301,12 +308,13 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		internal static string Lookup(Dictionary<string, Dictionary<string, string>> localizations, string language, string key)
+		internal static string Lookup<TDict>(IReadOnlyDictionary<string, TDict> localizations, string language, string key)
+			where TDict : IReadOnlyDictionary<string, string>
 		{
-			return (localizations.TryGetValue(language, out Dictionary<string, string> texts) && texts != null && texts.TryGetValue(key, out string text)) ? text : null;
+			return (localizations != null && localizations.TryGetValue(language, out TDict texts) && texts != null && texts.TryGetValue(key, out string text)) ? text : null;
 		}
 
-		public static string Format(string text, string english, params object[] args)
+		public static string Format(string text, string english, params ReadOnlySpan<object> args)
 		{
 			try
 			{
@@ -335,9 +343,9 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				if (_availableLanguages.Count > 0)
 				{
-					return new List<string>(_availableLanguages);
+					return [.. _availableLanguages];
 				}
-				return new List<string> { "en-US" };
+				return ["en-US"];
 			}
 		}
 
