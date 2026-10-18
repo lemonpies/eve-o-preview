@@ -465,6 +465,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (userAppdataRequested)
 			{
+				StorageSource = StorageLocationSource.UserAppdata;
 				return true;
 			}
 
@@ -496,6 +497,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			if (isWritable)
 			{
+				StorageSource = StorageLocationSource.ApplicationDirectory;
 				return false;
 			}
 
@@ -542,8 +544,15 @@ namespace EveOPreview.Configuration.Implementation
 				// Non-fatal: if copying fails, still proceed with AppData
 			}
 
+			StorageSource = StorageLocationSource.AutomaticAppDataFallback;
 			return true;
 		}
+
+		public static StorageLocationSource StorageSource { get; internal set; } = StorageLocationSource.ApplicationDirectory;
+
+		public string ProfilesDirectory => this.GetProfilesDirectory();
+		public string AppSettingsDirectory => ConfigurationStorage.GetAppSettingsDirectory();
+		StorageLocationSource IConfigurationStorage.StorageSource => StorageSource;
 
 		internal static string AppDataDirectoryOverride { get; set; }
 		internal static string ExeDirectoryOverride { get; set; }
@@ -590,7 +599,7 @@ namespace EveOPreview.Configuration.Implementation
 			return baseDir;
 		}
 
-		private string GetProfilesDirectory()
+		public string GetProfilesDirectory()
 		{
 			string dir = Path.Combine(ConfigurationStorage.GetConfigDirectory(), PROFILES_FOLDER_NAME);
 			try
