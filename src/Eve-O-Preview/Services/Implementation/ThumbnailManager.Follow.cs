@@ -45,6 +45,11 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			if (this.MinimizePendingFor(foreground))
+			{
+				return;
+			}
+
 			string title = null;
 			if (foreground == this._activeClient.Handle)
 			{
@@ -86,6 +91,14 @@ namespace EveOPreview.Services
 #endif
 			// The same for the client of a switch whose activation is still on its way: the key goes on from that client
 			if (this.ActivationHoldsForeground(foreground, via))
+			{
+				return;
+			}
+
+			// A client whose minimize EVE-O still has pending: the key goes on from EVE-O's active client (a cycle key on a
+			// mouse button or with Alt is itself a watched press, so lastPress is not consulted here; a key that targets this
+			// client restores it via NotePrewarmActivation -> RestoreBehindPendingMinimize)
+			if (this.MinimizePendingFor(foreground, allowPress: false))
 			{
 				return;
 			}

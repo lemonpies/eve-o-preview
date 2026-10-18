@@ -73,9 +73,10 @@ namespace EveOPreview.Services
 				this.CancelPrewarmAfterHit();
 				this._prewarmRestoreTimer.Stop();
 				// A switch's restore superseded by a later switch is looked after with the setting off too (see
-				// PrewarmStealGuard), and the input watched only while one is armed
+				// PrewarmStealGuard), and the input watched only while one is armed or a minimize is pending
 				this.LookAfterSupersededRestores();
-				this._mouseReleaseGate.WatchActivationInput = this._prewarmSteal.IsArmed || this._activationPending.IsPending;
+				this._mouseReleaseGate.WatchActivationInput = this._prewarmSteal.IsArmed || this._activationPending.IsPending
+					|| (this._lateMinimizes.Count > 0) || (this._postedMinimizes.Count > 0);
 				return false;
 			}
 

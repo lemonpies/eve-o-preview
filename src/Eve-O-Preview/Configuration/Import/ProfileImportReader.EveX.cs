@@ -104,7 +104,7 @@ namespace EveOPreview.Configuration.Import
 				foreach (JToken item in dontMin)
 				{
 					string rawName = item?.ToString().Trim();
-					if (string.IsNullOrWhiteSpace(rawName) || IsEveLoginScreenTitle(rawName))
+					if (string.IsNullOrWhiteSpace(rawName) || ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 					{
 						continue;
 					}
@@ -115,7 +115,7 @@ namespace EveOPreview.Configuration.Import
 						continue;
 					}
 
-					string title = NormalizeClientTitle(rawName);
+					string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
 					if (!priorityClients.Contains(title, StringComparer.OrdinalIgnoreCase))
 					{
 						priorityClients.Add(title);
@@ -153,7 +153,7 @@ namespace EveOPreview.Configuration.Import
 			string rawHighlightColor = thumbSettings["ClientHighligtColor"]?.ToString();
 			if (!string.IsNullOrWhiteSpace(rawHighlightColor))
 			{
-				if (TryParseColor(rawHighlightColor, out Color c))
+				if (ProfileImportHelpers.TryParseColor(rawHighlightColor, out Color c))
 				{
 					activeHighlightColor = c;
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtColor", ImportEntryKind.Changed, rawHighlightColor, rawHighlightColor, "renamed", "renamed to ActiveClientHighlightColor"));
@@ -191,7 +191,7 @@ namespace EveOPreview.Configuration.Import
 			string rawTextColor = thumbSettings["ThumbnailTextColor"]?.ToString();
 			if (!string.IsNullOrWhiteSpace(rawTextColor))
 			{
-				if (TryParseColor(rawTextColor, out Color tc))
+				if (ProfileImportHelpers.TryParseColor(rawTextColor, out Color tc))
 				{
 					overlayColor = tc;
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ThumbnailTextColor", ImportEntryKind.Changed, rawTextColor, rawTextColor, "renamed", "renamed to OverlayLabelColor"));
@@ -333,7 +333,7 @@ namespace EveOPreview.Configuration.Import
 				foreach (JProperty prop in possitionsObj.Properties())
 				{
 					string rawName = prop.Name;
-					if (IsEveLoginScreenTitle(rawName))
+					if (ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 					{
 						continue;
 					}
@@ -343,7 +343,7 @@ namespace EveOPreview.Configuration.Import
 						continue;
 					}
 
-					string title = NormalizeClientTitle(rawName);
+					string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
 					if (prop.Value is JObject locObj)
 					{
 						int lx = 0;
@@ -398,7 +398,7 @@ namespace EveOPreview.Configuration.Import
 				foreach (JProperty prop in thumbPosObj.Properties())
 				{
 					string rawName = prop.Name;
-					if (IsEveLoginScreenTitle(rawName))
+					if (ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 					{
 						continue;
 					}
@@ -408,7 +408,7 @@ namespace EveOPreview.Configuration.Import
 						continue;
 					}
 
-					string title = NormalizeClientTitle(rawName);
+					string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
 					if (prop.Value is JObject posObj)
 					{
 						int tx = 0;
@@ -484,7 +484,7 @@ namespace EveOPreview.Configuration.Import
 							foreach (JToken charTok in charsArr)
 							{
 								string rawName = charTok?.ToString().Trim();
-								if (string.IsNullOrWhiteSpace(rawName) || IsEveLoginScreenTitle(rawName))
+								if (string.IsNullOrWhiteSpace(rawName) || ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 								{
 									continue;
 								}
@@ -494,7 +494,7 @@ namespace EveOPreview.Configuration.Import
 									continue;
 								}
 
-								string title = NormalizeClientTitle(rawName);
+								string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
 								if (!clientsOrder.ContainsKey(title))
 								{
 									clientsOrder[title] = orderIndex++;
@@ -583,7 +583,7 @@ namespace EveOPreview.Configuration.Import
 					for (int i = 0; i < count; i++)
 					{
 						string rawName = charNames[i]?.ToString().Trim();
-						if (string.IsNullOrWhiteSpace(rawName) || IsEveLoginScreenTitle(rawName))
+						if (string.IsNullOrWhiteSpace(rawName) || ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 						{
 							continue;
 						}
@@ -594,8 +594,8 @@ namespace EveOPreview.Configuration.Import
 						}
 
 						string colorHex = borderColors[i]?.ToString();
-						string title = NormalizeClientTitle(rawName);
-						if (TryParseColor(colorHex, out Color parsedC))
+						string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
+						if (ProfileImportHelpers.TryParseColor(colorHex, out Color parsedC))
 						{
 							perClientHighlight[title] = parsedC;
 							kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{title}]", ImportEntryKind.Kept, null, colorHex, null, null));
@@ -675,34 +675,7 @@ namespace EveOPreview.Configuration.Import
 				["ConfigVersion"] = 2
 			};
 
-			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = enabledSections =>
-			{
-				ThumbnailConfiguration config = new ThumbnailConfiguration();
-				JObject filtered = new JObject();
-				foreach (JProperty prop in heavyRoot.Properties())
-				{
-					ProfileImportSection sec = ProfileImportSection.Behaviour;
-					if (ProfileImportSections.TryGetSection(prop.Name, out ProfileImportSection s))
-					{
-						sec = s;
-					}
-					if (enabledSections == null || enabledSections.Contains(sec))
-					{
-						filtered.Add(prop.Name, prop.Value.DeepClone());
-					}
-				}
-
-				Newtonsoft.Json.JsonConvert.PopulateObject(filtered.ToString(Newtonsoft.Json.Formatting.None), config, SerializerSettings);
-				config.ConfigVersion = 2;
-				config.ApplyRestrictions();
-
-				if (enabledSections == null || enabledSections.Contains(ProfileImportSection.PerClient))
-				{
-					ClampPerClientSizes(config, config.ThumbnailMinimumSize, config.ThumbnailMaximumSize, null, null);
-				}
-
-				return config;
-			};
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(heavyRoot);
 
 			return new ProfileImportReport(sourcePath, true, null, ProfileImportDialect.EveX, kept, changed, dropped, factory);
 		}
@@ -715,7 +688,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> changed,
 			List<ProfileImportEntry> dropped)
 		{
-			if (string.IsNullOrWhiteSpace(rawName) || IsEveLoginScreenTitle(rawName))
+			if (string.IsNullOrWhiteSpace(rawName) || ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 			{
 				return;
 			}
@@ -726,7 +699,7 @@ namespace EveOPreview.Configuration.Import
 				return;
 			}
 
-			string title = NormalizeClientTitle(rawName);
+			string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
 			if (string.IsNullOrWhiteSpace(rawHotkey))
 			{
 				return;
@@ -757,7 +730,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> kept,
 			List<ProfileImportEntry> dropped)
 		{
-			if (string.IsNullOrWhiteSpace(rawName) || IsEveLoginScreenTitle(rawName))
+			if (string.IsNullOrWhiteSpace(rawName) || ProfileImportHelpers.IsEveLoginScreenTitle(rawName))
 			{
 				return;
 			}
@@ -768,52 +741,9 @@ namespace EveOPreview.Configuration.Import
 				return;
 			}
 
-			string title = NormalizeClientTitle(rawName);
+			string title = ProfileImportHelpers.NormalizeClientTitle(rawName);
 			disableThumbnail[title] = true;
 			kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"DisableThumbnail[{title}]", ImportEntryKind.Kept, null, "true", null, null));
-		}
-
-		private static bool IsEveLoginScreenTitle(string title)
-		{
-			if (string.IsNullOrWhiteSpace(title))
-			{
-				return true;
-			}
-
-			string trimmed = title.Trim();
-			return string.Equals(trimmed, "EVE", StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(trimmed, "EVE - EVE", StringComparison.OrdinalIgnoreCase);
-		}
-
-		private static string NormalizeClientTitle(string rawName)
-		{
-			string trimmed = rawName.Trim();
-			if (trimmed.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase))
-			{
-				return trimmed;
-			}
-
-			return "EVE - " + trimmed;
-		}
-
-		private static bool TryParseColor(string colorStr, out Color color)
-		{
-			color = Color.Empty;
-			if (string.IsNullOrWhiteSpace(colorStr))
-			{
-				return false;
-			}
-
-			try
-			{
-				color = ColorTranslator.FromHtml(colorStr.Trim());
-				return true;
-			}
-			catch (Exception) // Protects against ArgumentException or FormatException on malformed HTML color strings
-			{
-				color = Color.Empty;
-				return false;
-			}
 		}
 	}
 }

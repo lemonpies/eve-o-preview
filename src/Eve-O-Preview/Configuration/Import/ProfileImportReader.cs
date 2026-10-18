@@ -19,10 +19,7 @@ namespace EveOPreview.Configuration.Import
 		// for the test suite replaces both with the test client's, so it treats the test clients as EVE clients here too
 		internal const string EVE_PROCESS_NAME = Services.Implementation.EveProcess.Name;
 
-		private static readonly JsonSerializerSettings SerializerSettings = new JsonSerializerSettings
-		{
-			ObjectCreationHandling = ObjectCreationHandling.Replace
-		};
+		internal static readonly JsonSerializerSettings SerializerSettings = ProfileImportHelpers.SerializerSettings;
 
 		private static readonly JsonObjectContract Contract =
 			(JsonObjectContract)new DefaultContractResolver().ResolveContract(typeof(ThumbnailConfiguration));
@@ -195,34 +192,7 @@ namespace EveOPreview.Configuration.Import
 			CompareProperties(root, rawConfig, restrictedConfig, kept, changed);
 
 			// Step 6: Factory lambda for building final configuration based on enabled sections
-			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = enabledSections =>
-			{
-				ThumbnailConfiguration config = new ThumbnailConfiguration();
-				JObject filtered = new JObject();
-				foreach (JProperty prop in root.Properties())
-				{
-					ProfileImportSection sec = ProfileImportSection.Behaviour;
-					if (ProfileImportSections.TryGetSection(prop.Name, out ProfileImportSection s))
-					{
-						sec = s;
-					}
-					if (enabledSections == null || enabledSections.Contains(sec))
-					{
-						filtered.Add(prop.Name, prop.Value.DeepClone());
-					}
-				}
-
-				JsonConvert.PopulateObject(filtered.ToString(Formatting.None), config, SerializerSettings);
-				config.ConfigVersion = Math.Max(config.ConfigVersion, 2);
-				config.ApplyRestrictions();
-
-				if (enabledSections == null || enabledSections.Contains(ProfileImportSection.PerClient))
-				{
-					ClampPerClientSizes(config, config.ThumbnailMinimumSize, config.ThumbnailMaximumSize, null, null);
-				}
-
-				return config;
-			};
+			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(root);
 
 			return new ProfileImportReport(sourcePath, true, null, dialect, kept, changed, dropped, factory);
 		}
@@ -551,40 +521,7 @@ namespace EveOPreview.Configuration.Import
 			List<ProfileImportEntry> kept,
 			List<ProfileImportEntry> changed)
 		{
-			if (config.PerClientThumbnailSize == null) return;
-
-			var keys = config.PerClientThumbnailSize.Keys.ToList();
-			foreach (string client in keys)
-			{
-				Size current = config.PerClientThumbnailSize[client];
-				int w = Math.Clamp(current.Width, minSize.Width, maxSize.Width);
-				int h = Math.Clamp(current.Height, minSize.Height, maxSize.Height);
-				Size clamped = new Size(w, h);
-				config.PerClientThumbnailSize[client] = clamped;
-
-				if (clamped != current)
-				{
-					changed?.Add(new ProfileImportEntry(
-						ProfileImportSection.PerClient,
-						$"PerClientThumbnailSize[{client}]",
-						ImportEntryKind.Changed,
-						$"{current.Width}, {current.Height}",
-						$"{clamped.Width}, {clamped.Height}",
-						"clamped",
-						$"clamped from {current.Width}x{current.Height} to {clamped.Width}x{clamped.Height}"));
-				}
-				else
-				{
-					kept?.Add(new ProfileImportEntry(
-						ProfileImportSection.PerClient,
-						$"PerClientThumbnailSize[{client}]",
-						ImportEntryKind.Kept,
-						null,
-						$"{clamped.Width}, {clamped.Height}",
-						null,
-						null));
-				}
-			}
+			ProfileImportHelpers.ClampPerClientSizes(config, minSize, maxSize, kept, changed);
 		}
 
 		private static void CompareProperties(
