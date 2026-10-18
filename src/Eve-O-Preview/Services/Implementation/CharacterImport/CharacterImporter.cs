@@ -20,9 +20,12 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			this._rootOverride = rootOverride;
 		}
 
+		// The folder the walk starts from (%LOCALAPPDATA%\CCP\EVE, or the override): what the import panel names when nothing is found
+		public string RootDirectory => this._rootOverride ?? GetDefaultRootDirectory();
+
 		public CharacterImportResult DiscoverCharacters()
 		{
-			string root = this._rootOverride ?? GetDefaultRootDirectory();
+			string root = this.RootDirectory;
 
 			IEnumerable<ListedEntry> serverFolderEntries = this._listing.List(root);
 			if (serverFolderEntries == null)

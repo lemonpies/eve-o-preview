@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using EveOPreview.Configuration;
+
+namespace EveOPreview.View
+{
+	// What is known about a character the import found (settings GUI plan 4.8 item 2): its client is open now, it is on the
+	// Characters page already (a setting, the launcher's names or an earlier import), it has no name yet, or it is new
+	public enum CharacterImportRowStatus
+	{
+		NoName,
+		OpenNow,
+		OnThePage,
+		New
+	}
+
+	// Where the ESI name lookup stands (plan 4.8 item 3). Off: the lookup setting is off. Asking: a request is on its way, or
+	// the next one is due. Done: every id ESI could be asked for has a name. NotKnown: ESI was asked and does not know some
+	// ids. Failed: the last request got no usable answer (offline, a limit, a bad answer); it is tried again later
+	public enum CharacterImportLookupPhase
+	{
+		Off,
+		Asking,
+		Done,
+		NotKnown,
+		Failed
+	}
+
+	// One row of the import panel: a character id found under a server folder, as the presenter shows it to the view
+	public sealed class CharacterImportRowView
+	{
+		public CharacterImportRowView(long id, string tenant, string name, IReadOnlyList<string> folders, CharacterImportRowStatus status, bool ticked)
+		{
+			this.Id = id;
+			this.Tenant = tenant ?? string.Empty;
+			this.Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+			this.Folders = folders ?? Array.Empty<string>();
+			this.FoundIn = string.Join(", ", this.Folders);
+			this.Status = status;
+			this.Ticked = ticked;
+		}
+
+		public long Id { get; }
+		public string Tenant { get; }
+		// The character's name, or null while it has none
+		public string Name { get; }
+		// The settings_* folders (the launcher's groups) the id was found in, without the prefix, sorted
+		public IReadOnlyList<string> Folders { get; }
+		// The folders as one text: "Default, Quality"
+		public string FoundIn { get; }
+		public CharacterImportRowStatus Status { get; }
+		// The view changes it as the user ticks; the presenter is told of every change (CharacterImportTicksChanged)
+		public bool Ticked { get; set; }
+
+		public bool HasName => this.Name != null;
+		// Open and known characters are ticked and can't be unticked: they are on the page already
+		public bool IsLocked => (this.Status == CharacterImportRowStatus.OpenNow) || (this.Status == CharacterImportRowStatus.OnThePage);
+		public ImportedCharacterEntry Key => new ImportedCharacterEntry(this.Id, this.Tenant);
+	}
+
+	// Everything the import panel shows, pushed whole by the presenter (plan 4.8): before the listing (Listed false), the
+	// listing's counts, the rows, and where the name lookup stands
+	public sealed class CharacterImportState
+	{
+		// Look was clicked and the folders were listed
+		public bool Listed { get; set; }
+		// The folder the listing starts from, for the "nothing found" text
+		public string RootPath { get; set; } = string.Empty;
+		public int FileNameCount { get; set; }
+		public int FolderCount { get; set; }
+		public bool LookupOn { get; set; }
+		public int NamedCount { get; set; }
+		public int TotalCount { get; set; }
+		public CharacterImportLookupPhase Phase { get; set; }
+		// How many names are being asked for (Asking), or how many ids ESI does not know (NotKnown)
+		public int AskingCount { get; set; }
+		public int NotKnownCount { get; set; }
+		public IReadOnlyList<CharacterImportRowView> Rows { get; set; } = Array.Empty<CharacterImportRowView>();
+
+		public int CharacterCount => this.Rows.Count;
+	}
+
+	public partial interface IMainFormView
+	{
+		// "Import characters…" on the Start page or the Characters page
+		Action CharacterImportRequested { get; set; }
+		// The panel's Look button: nothing is listed before it (only when the user starts it)
+		Action CharacterImportLookRequested { get; set; }
+		// The panel's ESI check box: the app-wide LookUpCharacterNames setting, with its own enable rule (decision 10)
+		Action<bool> CharacterImportLookupChanged { get; set; }
+		// The rows ticked after a tick changed (a row, a folder group, Tick all named, Untick all): every ticked key
+		Action<IReadOnlyList<ImportedCharacterEntry>> CharacterImportTicksChanged { get; set; }
+		// (id, tenant, name): a name typed into the Name cell of a row without one
+		Action<long, string, string> CharacterImportNameTyped { get; set; }
+		// Bring in: the ticked, named rows go to the Characters page
+		Action CharacterImportBringInRequested { get; set; }
+		// Continue without the rest: the ticked rows without a name are left out, the named ones brought in, the lookup stops
+		Action CharacterImportContinueRequested { get; set; }
+		// The dialog closed (any way)
+		Action CharacterImportClosed { get; set; }
+
+		// Shows the import dialog until the user closes it, starting from this state (nothing listed)
+		void ShowCharacterImport(CharacterImportState state);
+		// The panel's state, pushed whole; does nothing while the dialog is not open
+		void SetCharacterImport(CharacterImportState state);
+		// Closes the open import dialog (after Bring in or Continue)
+		void CloseCharacterImport();
+		// The Characters page after Bring in (plan 4.8 item 6): shows the page, selects the first new row and says how many were added
+		void ShowCharactersImported(int count, string firstTitle);
+	}
+}

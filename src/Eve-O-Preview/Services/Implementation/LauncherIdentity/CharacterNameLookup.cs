@@ -173,6 +173,12 @@ namespace EveOPreview.Services.Implementation
 
 		// Requests made (for the tests and the log)
 		public int RequestsMade { get; private set; }
+		// A request is on its way and its answer not in yet (what the import panel shows as "Asking ESI…")
+		public bool InFlight => this._inFlight;
+		// Failures in a row since the last answer that was taken (0 after one): the import panel says "ESI did not answer"
+		public int Failures => this._failures;
+		// Some unnamed id of the tranquility tenant is still to be asked for (not skipped as unknown to ESI in this session)
+		public bool HasIdsToAsk => this._store.UnnamedCharacterIds(EsiNames.Datasource).Any(id => !this._skipped.Contains(id));
 		// Names taken from ESI so far in this session
 		public int NamesLearned { get; private set; }
 		// Counts the times names were taken (the caller looks at windows named by the store again when it changes)

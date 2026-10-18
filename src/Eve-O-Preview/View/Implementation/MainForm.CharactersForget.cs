@@ -66,6 +66,9 @@ namespace EveOPreview.View
 			bar.Controls.Add(this.CharacterForgetButton);
 			bar.Controls.Add(this.CharacterForgetExamplesButton);
 			bar.Controls.Add(this.CharacterForgetHintLabel);
+			// "Import characters…" (settings GUI step 12c, MainForm.CharacterImport.cs): here rather than in the filter row, which has no
+			// room for a sixth control at the default window width
+			bar.Controls.Add(this.BuildCharactersImportButton());
 			return bar;
 		}
 

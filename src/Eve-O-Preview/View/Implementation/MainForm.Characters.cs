@@ -113,6 +113,8 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 2, 2, 0)
 			};
 			this._charactersTopPanel.Controls.Add(this.CharactersIntroLabel);
+			// "N characters added" after an import, in the intro's place (MainForm.CharacterImport.cs)
+			this._charactersTopPanel.Controls.Add(this.BuildCharactersImportedLabel());
 
 			// --- Group "Known characters": the toolbar row and the grid ---
 			this.CharactersGroupBox = new GroupBox
@@ -408,6 +410,7 @@ namespace EveOPreview.View
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
 			this.RefreshCharacterForgetTexts();
+			this.RefreshCharacterImportTexts();
 			this.RefreshCharacterDetailsTexts();
 			this._charactersGrid?.Invalidate();
 		}

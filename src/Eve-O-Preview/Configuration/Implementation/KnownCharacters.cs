@@ -110,18 +110,23 @@ namespace EveOPreview.Configuration
 			IEnumerable<string> launcherNames = wanted
 				? appSettings.LauncherIdentity.Accounts().SelectMany(account => account.Characters)
 				: Enumerable.Empty<string>();
+			// (d) The characters the user imported (the app-wide ImportedCharacters of the character import, plan 4.7, step 12): ids
+			// and tenants, named by the identity store; one without a name there isn't a row (every setting is keyed by the title)
+			IEnumerable<string> importedNames = (appSettings != null)
+				? appSettings.ImportedCharacters.Select(entry => appSettings.LauncherIdentity.TryGetCharacterName(entry.Tenant, entry.Id, out string name) ? name : null)
+				: Enumerable.Empty<string>();
 
 			// The login-screen preset's keys are names, compared in any case (entry 17); every other setting keys a title exactly
 			List<ThumbnailConfiguration.ClientSettingEntry> settings = profile.GetAllClientSettings().ToList();
 			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);
 			IEnumerable<string> exactTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys());
 			IEnumerable<string> nameTitles = settings.Where(ByName).SelectMany(setting => setting.Keys())
-				.Concat(launcherNames.Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => KnownCharacters.TitleOfName(name.Trim())));
+				.Concat(launcherNames.Concat(importedNames).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => KnownCharacters.TitleOfName(name.Trim())));
 			return KnownCharacters.List(openTitles, exactTitles, nameTitles, profile.HasAnyClientSetting);
 		}
 
 		// The union, in the order found: (a) the open titles, (b) the titles the settings key exactly, (c) the titles made from
-		// character names ("EVE - Name": the login-screen preset's, the launcher's). (a) and (b) are rows as spelled, since every
+		// character names ("EVE - Name": the login-screen preset's, the launcher's, the imported ones). (a) and (b) are rows as spelled, since every
 		// reader of those settings compares the title exactly: "EVE - Alpha" and "EVE - ALPHA" are two rows, each forgotten on
 		// its own. A title of (c) joins a row that equals it in any case, the first one found (an open client's), as the preset
 		// and the launcher route compare names so; else it is a row of its own
@@ -165,9 +170,6 @@ namespace EveOPreview.Configuration
 			{
 				Add(title, true);
 			}
-
-			// (d) The characters the user imported (the app-wide ImportedCharacters of the character import, plan step 12) join
-			// here, as titles made from names like (c)
 
 			return titles.Select(title => new KnownCharacter(title, open.Contains(title), (hasSettings != null) && hasSettings(title))).ToList();
 		}
