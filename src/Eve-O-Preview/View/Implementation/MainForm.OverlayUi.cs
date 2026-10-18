@@ -33,15 +33,39 @@ namespace EveOPreview.View
 				this.OverlayTabPage.Controls.Add(overlayPanel);
 			}
 
-			this.OverlayLabelAnchorPanel = (this.OverlayLabelNWRadioButton?.Parent as Panel) ?? new Panel();
-			this.OverlayLabelAnchorPanel.Name = "OverlayLabelAnchorPanel";
-			this.OverlayLabelAnchorPanel.AccessibleName = "Overlay label anchor";
+			this.OverlayLabelAnchorPicker = new AnchorPicker
+			{
+				Name = "OverlayLabelAnchorPicker",
+				AccessibleName = "Overlay label position",
+				Margin = new Padding(0, 0, 2, 0)
+			};
+			this.OverlayLabelAnchorPicker.ValueChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.OptionChanged_Handler(s, e);
+				}
+			};
 
-			this.CycleGroupIndicatorAnchorPanel = (this.CycleGroupIndicatorNWRadioButton?.Parent as Panel) ?? new Panel();
-			this.CycleGroupIndicatorAnchorPanel.Name = "CycleGroupIndicatorAnchorPanel";
-			this.CycleGroupIndicatorAnchorPanel.AccessibleName = "Cycle group indicator anchor";
+			this.CycleGroupIndicatorAnchorPicker = new AnchorPicker
+			{
+				Name = "CycleGroupIndicatorAnchorPicker",
+				AccessibleName = "Cycle group indicator position",
+				Margin = new Padding(0, 0, 2, 0)
+			};
+			this.CycleGroupIndicatorAnchorPicker.ValueChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.OptionChanged_Handler(s, e);
+				}
+			};
 
 			this.ActiveClientOutlineStyleCombo.Name = "ActiveClientOutlineStyleCombo";
+			this.ActiveClientOutlineStyleCombo.DrawMode = DrawMode.OwnerDrawFixed;
+			this.ActiveClientOutlineStyleCombo.ItemHeight = this.LogicalToDeviceUnits(17);
+			this.ActiveClientOutlineStyleCombo.DrawItem -= this.ActiveClientOutlineStyleCombo_DrawItem;
+			this.ActiveClientOutlineStyleCombo.DrawItem += this.ActiveClientOutlineStyleCombo_DrawItem;
 
 			this.OverlayLabelOutlineSizeLabel = overlayPanel.Controls["label1"] as Label ?? new Label { Name = "OverlayLabelOutlineSizeLabel" };
 			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label { Name = "ActiveClientOutlineStyleLabel" };
@@ -79,7 +103,9 @@ namespace EveOPreview.View
 			this._overlayColumnsPanel = new TableLayoutPanel
 			{
 				Name = "OverlayColumnsPanel",
-				Dock = DockStyle.Fill,
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
 				RowCount = 1,
 				Padding = new Padding(0),
@@ -87,7 +113,7 @@ namespace EveOPreview.View
 			};
 			this._overlayColumnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 			this._overlayColumnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			this._overlayColumnsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			this._overlayColumnsPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
 			// --- Left Column ---
 			FlowLayoutPanel leftFlow = new FlowLayoutPanel
@@ -96,7 +122,8 @@ namespace EveOPreview.View
 				Dock = DockStyle.Fill,
 				FlowDirection = FlowDirection.TopDown,
 				WrapContents = false,
-				AutoSize = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				AutoScroll = false,
 				Padding = new Padding(0),
 				Margin = new Padding(0)
@@ -205,9 +232,9 @@ namespace EveOPreview.View
 			};
 			this.OverlayPositionLabel.AutoSize = true;
 			this.OverlayPositionLabel.Margin = new Padding(0, 3, 4, 0);
-			this.OverlayLabelAnchorPanel.Margin = new Padding(0, 0, 2, 0);
+			this.OverlayLabelAnchorPicker.Margin = new Padding(0, 0, 2, 0);
 			posRow.Controls.Add(this.OverlayPositionLabel);
-			posRow.Controls.Add(this.OverlayLabelAnchorPanel);
+			posRow.Controls.Add(this.OverlayLabelAnchorPicker);
 
 			// Cycle Indicator Row
 			FlowLayoutPanel cycleRow = new FlowLayoutPanel
@@ -220,9 +247,9 @@ namespace EveOPreview.View
 			};
 			this.CycleGroupIndicatorPositionLabel.AutoSize = true;
 			this.CycleGroupIndicatorPositionLabel.Margin = new Padding(0, 3, 4, 0);
-			this.CycleGroupIndicatorAnchorPanel.Margin = new Padding(0, 0, 2, 0);
+			this.CycleGroupIndicatorAnchorPicker.Margin = new Padding(0, 0, 2, 0);
 			cycleRow.Controls.Add(this.CycleGroupIndicatorPositionLabel);
-			cycleRow.Controls.Add(this.CycleGroupIndicatorAnchorPanel);
+			cycleRow.Controls.Add(this.CycleGroupIndicatorAnchorPicker);
 
 			this.ExcludeLoginScreensTogetherCheckBox.AutoSize = true;
 			this.ExcludeLoginScreensTogetherCheckBox.Margin = new Padding(2, 1, 2, 1);
@@ -473,7 +500,8 @@ namespace EveOPreview.View
 				Dock = DockStyle.Fill,
 				FlowDirection = FlowDirection.TopDown,
 				WrapContents = false,
-				AutoSize = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				AutoScroll = false,
 				Padding = new Padding(0),
 				Margin = new Padding(0)
@@ -843,6 +871,7 @@ namespace EveOPreview.View
 
 			overlayPanel.Controls.Add(this._overlayColumnsPanel);
 			overlayPanel.Controls.Add(topPanel);
+			topPanel.BringToFront();
 
 			this.InitOverlayToolTips();
 

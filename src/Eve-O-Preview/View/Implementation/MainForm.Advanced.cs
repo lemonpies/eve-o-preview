@@ -44,6 +44,7 @@ namespace EveOPreview.View
 		{
 			this.UpdatePreviewsAdvancedOptions();
 			this.UpdateOverlayAdvancedOptions();
+			this.UpdatePageHostLayout();
 
 			if (this._advancedSettingsDiffLabel == null)
 			{

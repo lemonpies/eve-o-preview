@@ -23,11 +23,15 @@ namespace EveOPreview.View
 		public GroupBox SystemLabelGroupBox { get; private set; }
 		public GroupBox AlertsAndMarkersGroupBox { get; private set; }
 
-		public Panel OverlayLabelAnchorPanel { get; private set; }
-		public Panel CycleGroupIndicatorAnchorPanel { get; private set; }
+		public AnchorPicker OverlayLabelAnchorPicker { get; private set; }
+		public AnchorPicker CycleGroupIndicatorAnchorPicker { get; private set; }
+
+		public Control OverlayLabelAnchorPanel => this.OverlayLabelAnchorPicker;
+		public Control CycleGroupIndicatorAnchorPanel => this.CycleGroupIndicatorAnchorPicker;
 
 		public Label OverlayLabelOutlineSizeLabel { get; private set; }
 		public Label ActiveClientOutlineStyleLabel { get; private set; }
+		public ComboBox ActiveClientOutlineStyleComboControl => this.ActiveClientOutlineStyleCombo;
 
 		public Label HighlightThicknessLabel { get; private set; }
 		public NumericUpDown ActiveClientHighlightThicknessNumericEdit { get; private set; }
@@ -89,14 +93,38 @@ namespace EveOPreview.View
 
 		public ViewZoomAnchor OverlayLabelAnchor
 		{
-			get => GetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor);
-			set => SetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor, value);
+			get => this.OverlayLabelAnchorPicker != null
+				? ViewZoomAnchorConverter.Convert(this.OverlayLabelAnchorPicker.Value)
+				: (this._overlayLabelMap != null ? GetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor) : ViewZoomAnchor.NW);
+			set
+			{
+				if (this.OverlayLabelAnchorPicker != null)
+				{
+					this.OverlayLabelAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
+				}
+				if (this._overlayLabelMap != null)
+				{
+					SetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor, value);
+				}
+			}
 		}
 
 		public ViewZoomAnchor CycleGroupIndicatorAnchor
 		{
-			get => GetAnchor(this._cycleGroupIndicatorMap, ref this._cachedCycleGroupIndicatorAnchor);
-			set => SetAnchor(this._cycleGroupIndicatorMap, ref this._cachedCycleGroupIndicatorAnchor, value);
+			get => this.CycleGroupIndicatorAnchorPicker != null
+				? ViewZoomAnchorConverter.Convert(this.CycleGroupIndicatorAnchorPicker.Value)
+				: (this._cycleGroupIndicatorMap != null ? GetAnchor(this._cycleGroupIndicatorMap, ref this._cachedCycleGroupIndicatorAnchor) : ViewZoomAnchor.NW);
+			set
+			{
+				if (this.CycleGroupIndicatorAnchorPicker != null)
+				{
+					this.CycleGroupIndicatorAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
+				}
+				if (this._cycleGroupIndicatorMap != null)
+				{
+					SetAnchor(this._cycleGroupIndicatorMap, ref this._cachedCycleGroupIndicatorAnchor, value);
+				}
+			}
 		}
 
 		private static ViewZoomAnchor GetAnchor(Dictionary<ViewZoomAnchor, RadioButton> map, ref ViewZoomAnchor cached)
@@ -572,6 +600,52 @@ namespace EveOPreview.View
 			this.EditColorOption(this.OverlayLabelOutlineColor, color => this.OverlayLabelOutlineColor = color, sender, e);
 		}
 
+		private void ActiveClientOutlineStyleCombo_DrawItem(object sender, DrawItemEventArgs e)
+		{
+			if (e.Index < 0 || this.ActiveClientOutlineStyleCombo == null)
+			{
+				return;
+			}
+
+			bool isDark = this.Theme == AppTheme.Dark;
+			Color backColor = isDark ? Color.FromArgb(51, 51, 55) : SystemColors.Window;
+			Color textColor = isDark ? Color.Gainsboro : SystemColors.WindowText;
+
+			if ((e.State & DrawItemState.Selected) == DrawItemState.Selected)
+			{
+				backColor = isDark ? Color.FromArgb(70, 70, 74) : SystemColors.Highlight;
+				textColor = isDark ? Color.White : SystemColors.HighlightText;
+			}
+
+			using (SolidBrush backBrush = new SolidBrush(backColor))
+			{
+				e.Graphics.FillRectangle(backBrush, e.Bounds);
+			}
+
+			string text = this.ActiveClientOutlineStyleCombo.Items[e.Index]?.ToString() ?? string.Empty;
+			using (SolidBrush textBrush = new SolidBrush(textColor))
+			{
+				using (StringFormat sf = new StringFormat
+				{
+					LineAlignment = StringAlignment.Center,
+					Alignment = StringAlignment.Near
+				})
+				{
+					Rectangle textBounds = new Rectangle(
+						e.Bounds.X + this.LogicalToDeviceUnits(2),
+						e.Bounds.Y,
+						e.Bounds.Width - this.LogicalToDeviceUnits(4),
+						e.Bounds.Height);
+					e.Graphics.DrawString(text, e.Font, textBrush, textBounds, sf);
+				}
+			}
+
+			if ((e.State & DrawItemState.Focus) == DrawItemState.Focus)
+			{
+				e.DrawFocusRectangle();
+			}
+		}
+
 		public void UpdateOverlayAdvancedOptions()
 		{
 			if (this.SystemLabelGroupBox != null)
@@ -599,8 +673,8 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailFramesCheckBox.ToolTip",
 				"Show standard window title bars and borders on thumbnail previews. Default: Off"));
 
-			this._overlayToolTip.SetToolTip(this.OverlayLabelAnchorPanel, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelAnchorPanel.ToolTip",
+			this._overlayToolTip.SetToolTip(this.OverlayLabelAnchorPicker, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelAnchorPicker.ToolTip",
 				"Corner or edge of the preview where the character name label is placed. Default: NW"));
 
 			this._overlayToolTip.SetToolTip(this.OverlayLabelColorButton, LocalizationExtensions.GetString(
@@ -619,8 +693,8 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.OverlayTabPage.btnLabelFont.ToolTip",
 				"Font used for displaying character and client names on preview overlays. Default: GenericSansSerif, 10pt, Bold"));
 
-			this._overlayToolTip.SetToolTip(this.CycleGroupIndicatorAnchorPanel, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.CycleGroupIndicatorAnchorPanel.ToolTip",
+			this._overlayToolTip.SetToolTip(this.CycleGroupIndicatorAnchorPicker, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.CycleGroupIndicatorAnchorPicker.ToolTip",
 				"Position of the indicator mark showing when a client is excluded from cycle groups. Default: NW"));
 
 			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
@@ -750,10 +824,24 @@ namespace EveOPreview.View
 				PerformRecursiveLayout(this._overlayColumnsPanel);
 				overlayPanel.PerformLayout();
 
+				bool isAdvancedChild(Control c)
+				{
+					Control cur = c;
+					while (cur != null && cur != overlayPanel)
+					{
+						if (cur == this.SystemLabelGroupBox || cur == this.AlertsAndMarkersGroupBox)
+						{
+							return true;
+						}
+						cur = cur.Parent;
+					}
+					return false;
+				}
+
 				int maxBottom = 0;
 				foreach (Control c in GetAllLeafControls(overlayPanel))
 				{
-					if (!c.Visible)
+					if (!this.ShowAdvancedOptions && isAdvancedChild(c))
 					{
 						continue;
 					}
@@ -775,8 +863,12 @@ namespace EveOPreview.View
 
 				foreach (GroupBox g in groups)
 				{
-					if (g != null && g.Visible)
+					if (g != null)
 					{
+						if (!this.ShowAdvancedOptions && (g == this.SystemLabelGroupBox || g == this.AlertsAndMarkersGroupBox))
+						{
+							continue;
+						}
 						Point p = overlayPanel.PointToClient(g.PointToScreen(Point.Empty));
 						int b = p.Y + g.Height;
 						if (b > maxBottom)
