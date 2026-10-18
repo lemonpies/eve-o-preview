@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 4: Forget and "Forget the examples" (settings GUI plan 4.1, 4.8 item 7) and their
+	// The "Characters" page, part 5: Forget and "Forget the examples" (settings GUI plan 4.1, 4.8 item 7) and their
 	// confirmations. The two buttons sit in a row of their own under the filter row, above the grid and with the switch on or
 	// off (plan 10.11 P12): a fresh profile's example rows can be cleared without Advanced. Forget acts on the grid's current
 	// row. The presenter takes the settings out; the view asks first, and says what goes: the settings of the character in this
