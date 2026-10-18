@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 
@@ -11,7 +12,8 @@ namespace EveOPreview.View
 	public sealed class CharacterRow
 	{
 		public CharacterRow(string title, string label, KnownCharacterKind kind, bool isOpen, bool hasSettings, bool isExample,
-			string alias, Keys hotkey, bool hidePreview, bool neverAutoMinimize, IReadOnlyList<int> cycleGroupPositions)
+			string alias, Keys hotkey, bool hidePreview, bool neverAutoMinimize, IReadOnlyList<int> cycleGroupPositions,
+			CharacterDetails details = null)
 		{
 			this.Title = title;
 			this.Label = string.IsNullOrEmpty(label) ? title : label;
@@ -24,6 +26,7 @@ namespace EveOPreview.View
 			this.HidePreview = hidePreview;
 			this.NeverAutoMinimize = neverAutoMinimize;
 			this.CycleGroupPositions = cycleGroupPositions ?? Array.Empty<int>();
+			this.Details = details ?? new CharacterDetails();
 		}
 
 		// The key of every per-client setting: the window's title as EVE-O names it
@@ -42,6 +45,54 @@ namespace EveOPreview.View
 		public bool NeverAutoMinimize { get; set; }
 		// One per cycle group, in the groups' order: 0 when not a member, else the place (from 1) in the group's cycle order
 		public IReadOnlyList<int> CycleGroupPositions { get; }
+
+		// The settings of the detail panel (Advanced); never null. The view sets them as the user edits a control, until the
+		// presenter pushes the rows again
+		public CharacterDetails Details { get; }
+	}
+
+	// How a character's preview looks (PerClientPreventPreviews): no entry follows the global setting; an entry of true is a
+	// plain colour in place of the picture, an entry of false is the live picture whatever the global setting says
+	public enum CharacterPreviewMode
+	{
+		Global,
+		PlainColor,
+		Live
+	}
+
+	// The overrides of the detail panel that follow a global value while they are off (the preview mode and Always CPU boost
+	// have none). Switching one on starts from the global value that applies at that moment, which the presenter reads from
+	// the profile
+	public enum CharacterOverride
+	{
+		PlainColor,
+		HighlightColor,
+		PreviewSize,
+		ZoomAnchor,
+		CoreMask
+	}
+
+	// The per-character settings of the detail panel (settings GUI plan 4.2, rows 7 to 13). Each override is "no entry" (null:
+	// the global value applies) or an entry, which may equal the global value and is then still an entry. The Global...
+	// members are the values that apply without an entry; they fill the control of an override that is off and the one just
+	// switched on
+	public sealed class CharacterDetails
+	{
+		public CharacterPreviewMode PreviewMode { get; set; }
+		public Color? PlainColor { get; set; }
+		public Color GlobalPlainColor { get; set; } = Color.Purple;
+		public Color? HighlightColor { get; set; }
+		public Color GlobalHighlightColor { get; set; } = Color.GreenYellow;
+		public Size? PreviewSize { get; set; }
+		public Size GlobalPreviewSize { get; set; } = new Size(384, 216);
+		public ViewZoomAnchor? ZoomAnchor { get; set; }
+		public ViewZoomAnchor GlobalZoomAnchor { get; set; } = ViewZoomAnchor.NW;
+		// "0"/"1" per core as CoreAffinityMask reads it; the empty text is "All cores"; null is no entry
+		public string CoreMask { get; set; }
+		public string GlobalCoreMask { get; set; } = string.Empty;
+		public bool AlwaysCpu { get; set; }
+		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
+		public bool CanForget { get; set; }
 	}
 
 	public partial interface IMainFormView
@@ -55,6 +106,10 @@ namespace EveOPreview.View
 		// are pushed
 		void CancelCharactersEdit();
 
+		// The Characters page is on screen again (shown, or the window was activated while it is shown): the rows are those of
+		// the last push, and the profile's global values or a preview's own size may have changed since
+		Action CharactersRefreshRequested { get; set; }
+
 		// (title, alias): the Alias column; an empty alias clears it
 		Action<string, string> CharacterAliasChanged { get; set; }
 		// (title, on): the Never auto-minimize column (PriorityClients)
@@ -66,5 +121,29 @@ namespace EveOPreview.View
 		// The "Groups" checklist (more than MaxCycleGroupColumns groups): (title, the indexes of the groups the client is to be
 		// in); every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
+
+		// The detail panel (Advanced), one edit at a time. An override reports its value when its control changes while it is
+		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching
+		// one on is reported by CharacterOverrideSwitchedOn, not as a value: the control shows the global value as the rows
+		// last carried it, and the entry is to be the one that applies now
+		Action<string, CharacterOverride> CharacterOverrideSwitchedOn { get; set; }
+		Action<string, CharacterPreviewMode> CharacterPreviewModeChanged { get; set; }
+		Action<string, Color?> CharacterPlainColorChanged { get; set; }
+		Action<string, Color?> CharacterHighlightColorChanged { get; set; }
+		Action<string, Size?> CharacterPreviewSizeChanged { get; set; }
+		Action<string, ViewZoomAnchor?> CharacterZoomAnchorChanged { get; set; }
+		Action<string, string> CharacterCoreMaskChanged { get; set; }
+		Action<string, bool> CharacterAlwaysCpuChanged { get; set; }
+
+		// Forget (plan 4.1): the selected row, and every example row. The presenter asks the view to confirm before it takes
+		// anything out
+		Action<string> CharacterForgetRequested { get; set; }
+		Action CharacterExamplesForgetRequested { get; set; }
+
+		// The confirmation of Forget: names the character and counts what goes (the settings of the profile, by the name of the
+		// per-client setting and the places it holds; importedRows is the app-wide imported rows, which leave every profile)
+		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
+		// The confirmation of "Forget the examples": how many example rows, and what goes in all
+		bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
 	}
 }

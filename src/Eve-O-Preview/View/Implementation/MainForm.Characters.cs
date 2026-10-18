@@ -50,6 +50,8 @@ namespace EveOPreview.View
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
+		// The presenter is to push the rows again (OnCharactersPageShown)
+		public Action CharactersRefreshRequested { get; set; }
 		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		// (title, the indexes of the cycle groups the client is to be in): the "Groups" checklist
 		public Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
@@ -189,6 +191,7 @@ namespace EveOPreview.View
 
 			// Fill first, then the docked top row (the last added docks outermost)
 			this.CharactersGroupBox.Controls.Add(this.BuildCharactersGrid());
+			this.CharactersGroupBox.Controls.Add(this.BuildCharacterForgetBar());
 			this.CharactersGroupBox.Controls.Add(this._charactersToolbar);
 
 			this._charactersPanel.Controls.Add(this.CharactersGroupBox);
@@ -197,11 +200,54 @@ namespace EveOPreview.View
 
 			this.RefreshCharactersTexts();
 			this._charactersPanel.ResumeLayout(true);
+
+			// Coming back to the window from a preview or another program: the rows may be out of date (a preview was resized)
+			this.Activated += (sender, e) => this.OnCharactersWindowActivated();
 		}
 
 		private void RegisterCharactersPage()
 		{
 			this.RegisterPage(this._charactersPage, "CharactersTabPage", "Characters");
+		}
+
+		// The page is on screen after being shown: the rows are those of the presenter's last push, so the global values in them
+		// (what an override that is off shows, and what one just switched on starts from) and a preview's own size may be out of
+		// date. The presenter pushes them again, and the grid shows them
+		private void OnCharactersPageShown()
+		{
+			this.CharactersRefreshRequested?.Invoke();
+			this.RefreshCharactersIfDirty();
+		}
+
+		// The window was activated while the page is shown: the same refresh. Not while one of the size boxes is the active
+		// control: a push would put the row's value over a number typed there
+		private void OnCharactersWindowActivated()
+		{
+			if ((this._charactersPage == null) || (this.CurrentPage != this._charactersPage) || this.CharacterSizeBoxIsActive())
+			{
+				return;
+			}
+
+			this.CharactersRefreshRequested?.Invoke();
+		}
+
+		private bool CharacterSizeBoxIsActive()
+		{
+			Control active = this;
+			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
+			{
+				active = container.ActiveControl;
+			}
+
+			for (Control control = active; control != null; control = control.Parent)
+			{
+				if (ReferenceEquals(control, this.CharacterSizeWidthNumeric) || ReferenceEquals(control, this.CharacterSizeHeightNumeric))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// The rows and the cycle groups, pushed whole by the presenter (plan 9.2 rule 3: a hidden page isn't updated; the
@@ -248,6 +294,7 @@ namespace EveOPreview.View
 		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
 		public void CancelCharactersEdit()
 		{
+			this.CancelCharacterDetailsEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
 				return;
@@ -360,6 +407,8 @@ namespace EveOPreview.View
 
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
+			this.RefreshCharacterForgetTexts();
+			this.RefreshCharacterDetailsTexts();
 			this._charactersGrid?.Invalidate();
 		}
 
