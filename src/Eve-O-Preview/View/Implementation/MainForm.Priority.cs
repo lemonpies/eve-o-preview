@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.View.Controls;
 
@@ -103,6 +104,12 @@ namespace EveOPreview.View
 				{
 					return;
 				}
+				// No shown core ticked (by unticking "All cores" or the last ticked core) means "All cores" again: an all-zero
+				// mask is not a mask (CoreAffinityMask reads it as all cores, and ThumbnailManager logs an error line for each client), so it is not saved
+				if (!this.DefaultCoreAffinityPicker.CoreCheckBoxes.Any(cb => cb.Checked))
+				{
+					this.DefaultCoreAffinityPicker.Value = string.Empty;
+				}
 				this.DefaultCoreAffinityChanged?.Invoke(this.DefaultCoreAffinityPicker.Value);
 			};
 
@@ -167,6 +174,15 @@ namespace EveOPreview.View
 			this.DefaultCoreAffinityPicker.Size = new Size(
 				Math.Max(this.LogicalToDeviceUnits(120), contentW - this.LogicalToDeviceUnits(16)),
 				this.LogicalToDeviceUnits(136));
+
+			// The group's padding and borders, and the picker's margins, come on top of the picker's width, and at 150 % the group
+			// grows to fit them: the picker gives up that difference, so the group keeps its column's width (a column clips a
+			// group wider than itself, and the group loses its right border)
+			int over = this.PriorityCpuGroupBox.PreferredSize.Width - groupW;
+			if (over > 0)
+			{
+				this.DefaultCoreAffinityPicker.Width = Math.Max(this.LogicalToDeviceUnits(120), this.DefaultCoreAffinityPicker.Width - over);
+			}
 		}
 	}
 }
