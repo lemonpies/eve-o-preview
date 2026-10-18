@@ -13,6 +13,16 @@ namespace EveOPreview.Presenters
 	// (MainFormPresenter.CycleGroups.cs), so the boxes work as they did.
 	public partial class MainFormPresenter
 	{
+		private const string StaleListEnglish = "The active profile changed while this list was open, so nothing was saved. Open the list again to change it.";
+
+		// Counts the loads of the configuration (startup, a profile switch, a reset, a reload of the file). An editor opened before a
+		// load holds a list that the configuration no longer holds (MainFormPresenter.Settings.cs counts)
+		private int _configurationLoads;
+
+		// The profile and the load an editor was opened in (OpenHotkeyList)
+		private string _hotkeyListProfile;
+		private int _hotkeyListLoad;
+
 		private void InitHotkeyLists()
 		{
 			this.View.HotkeyListEditRequested = this.OpenHotkeyList;
@@ -20,7 +30,8 @@ namespace EveOPreview.Presenters
 			this.View.HotkeyListRefusalRequested = this.HotkeyListRefusal;
 		}
 
-		// A "Keys…" button: the editor shows the list's keys (a cycle list of a group that is gone has no editor)
+		// A "Keys…" button: the editor shows the list's keys (a cycle list of a group that is gone has no editor). The profile and
+		// the load are noted: a change made after either has moved on is refused (HotkeyListIsStale)
 		private void OpenHotkeyList(ViewHotkeyList list, int groupIndex)
 		{
 			if (MainFormPresenter.IsCycleList(list) && (this.CycleGroupAt(groupIndex) == null))
@@ -28,6 +39,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this._hotkeyListProfile = this._configurationStorage.ActiveProfileName;
+			this._hotkeyListLoad = this._configurationLoads;
 			this.View.ShowHotkeyListEditor(list, groupIndex, this.HotkeyListOf(list, groupIndex) ?? new List<string>());
 		}
 
@@ -35,6 +48,12 @@ namespace EveOPreview.Presenters
 		// anew (RefreshAllHotkeys), as after every cycle group edit; the boxes then show the new first keys
 		private async void SaveHotkeyList(ViewHotkeyList list, int groupIndex, List<string> keys)
 		{
+			if (this.HotkeyListIsStale())
+			{
+				this.CloseStaleHotkeyList();
+				return;
+			}
+
 			if (!this.SetHotkeyListOf(list, groupIndex, keys ?? new List<string>()))
 			{
 				return;
@@ -46,12 +65,38 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// The editor's check of a key typed or added in a list: null if the key may join it, else what holds it. A profile's
-		// switch key is refused as the boxes refuse it; a key another list or a client holds is refused by name. The list's own
-		// keys don't count here (HotkeyListEdit refuses a key twice in one list)
+		// The editor's check of a key typed or added in its list: null if the key may join it, else what holds it. An editor that
+		// has gone stale refuses everything and closes (see CloseStaleHotkeyList)
 		private string HotkeyListRefusal(ViewHotkeyList list, int groupIndex, string keyText)
 		{
-			Keys key = this._configuration.StringToKey(keyText);
+			if (this.HotkeyListIsStale())
+			{
+				this.CloseStaleHotkeyList();
+				return MainFormPresenter.ProfileHotkeyText("ListChanged", MainFormPresenter.StaleListEnglish);
+			}
+
+			return this.HotkeyRefusalOf(list, groupIndex, this._configuration.StringToKey(keyText));
+		}
+
+		// A first-key box's new key (MainFormPresenter.CycleGroups.cs), refused as an editor refuses it: the message names what holds
+		// the key. The box keeps its old key, which the caller pushes back; nothing is saved
+		private bool RefuseFirstKey(ViewHotkeyList list, int groupIndex, Keys key)
+		{
+			string holder = this.HotkeyRefusalOf(list, groupIndex, key);
+			if (holder == null)
+			{
+				return false;
+			}
+
+			this.View.ShowMessage(holder);
+			return true;
+		}
+
+		// Why a key can't be in a list, or be a first key of its box: null if it may, else what holds it. A profile's switch key is
+		// refused as the boxes refuse it; a key another list or a client holds is refused by name. The list's own keys don't count
+		// (HotkeyListEdit refuses a key twice in one list; a box's ReplaceFirst drops a repeat in its own list)
+		private string HotkeyRefusalOf(ViewHotkeyList list, int groupIndex, Keys key)
+		{
 			if (key == Keys.None)
 			{
 				return null;
@@ -74,6 +119,22 @@ namespace EveOPreview.Presenters
 			}
 
 			return null;
+		}
+
+		// Whether the editor's list is no longer the one the window shows: the profile was switched, or the configuration was loaded
+		// again (a reload of the file, a reset)
+		private bool HotkeyListIsStale()
+		{
+			return (this._hotkeyListLoad != this._configurationLoads)
+				|| !string.Equals(this._hotkeyListProfile, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase);
+		}
+
+		// A change in a stale editor: the message says so, the editor closes, and nothing is written. The configuration then holds
+		// another profile's list, or the reloaded one, which the editor's copy would overwrite
+		private void CloseStaleHotkeyList()
+		{
+			this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("ListChanged", MainFormPresenter.StaleListEnglish));
+			this.View.CloseHotkeyListEditor();
 		}
 
 		// The four global boxes show each list's first key (the rest are in the list editors); the boxes of a group are

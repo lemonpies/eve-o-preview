@@ -1,5 +1,6 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -134,7 +135,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (this.RefuseProfileHotkey(hotkey))
+			if (this.RefuseFirstKey(isForward ? ViewHotkeyList.CycleForward : ViewHotkeyList.CycleBackward, index, hotkey))
 			{
 				this.PushSelectedCycleGroupDetail();
 				return;
@@ -312,7 +313,7 @@ namespace EveOPreview.Presenters
 
 		private async void SaveMinimizeAllHotkey(Keys hotkey)
 		{
-			if (this.RefuseProfileHotkey(hotkey))
+			if (this.RefuseFirstKey(ViewHotkeyList.MinimizeAll, -1, hotkey))
 			{
 				this.View.SetMinimizeAllHotkey(this.FirstHotkey(this._configuration.MinimizeAllClientsHotkeys));
 				return;
@@ -324,7 +325,7 @@ namespace EveOPreview.Presenters
 		}
 		private async void SaveRefreshAllHotkey(Keys hotkey)
 		{
-			if (this.RefuseProfileHotkey(hotkey))
+			if (this.RefuseFirstKey(ViewHotkeyList.RefreshAll, -1, hotkey))
 			{
 				this.View.SetRefreshAllHotkey(this.FirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys));
 				return;
@@ -336,7 +337,7 @@ namespace EveOPreview.Presenters
 		}
 		private async void SaveToggleHideAllPreviewsHotkey(Keys hotkey)
 		{
-			if (this.RefuseProfileHotkey(hotkey))
+			if (this.RefuseFirstKey(ViewHotkeyList.HideAllPreviews, -1, hotkey))
 			{
 				this.View.SetToggleHideAllPreviewsHotkey(this.FirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys));
 				return;
@@ -348,7 +349,7 @@ namespace EveOPreview.Presenters
 		}
 		private async void SaveToggleHotkeysHotkey(Keys hotkey)
 		{
-			if (this.RefuseProfileHotkey(hotkey))
+			if (this.RefuseFirstKey(ViewHotkeyList.ToggleHotkeys, -1, hotkey))
 			{
 				this.View.SetToggleHotkeysHotkey(this.FirstHotkey(this._configuration.ToggleHotkeysHotkeys));
 				return;

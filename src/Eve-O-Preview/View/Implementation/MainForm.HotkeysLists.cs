@@ -15,32 +15,101 @@ namespace EveOPreview.View
 	{
 		private Button _cycleForwardKeysButton;
 		private Button _cycleBackwardKeysButton;
+		private readonly Dictionary<ViewHotkeyList, Button> _hotkeyListButtons = new Dictionary<ViewHotkeyList, Button>();
+		private DialogBase _hotkeyListDialog;
 
 		public Action<ViewHotkeyList, int> HotkeyListEditRequested { get; set; }
 		public Action<ViewHotkeyList, int, List<string>> HotkeyListChanged { get; set; }
 		public Func<ViewHotkeyList, int, string, string> HotkeyListRefusalRequested { get; set; }
 
-		// The "Keys…" button beside a list's first-key box; a cycle list's button edits the list of the selected group
+		// Test seam: runs a list's dialog in place of ShowDialog (null: shown modally). A test acts on the dialog while it is
+		// open, and no window is shown
+		internal Action<DialogBase> HotkeyListDialogRun { get; set; }
+
+		// The "Keys…" button beside a list's first-key box; a cycle list's button edits the list of the selected group. Each button
+		// has a name of its own, since a locale text is looked up by name and the six share one text (RefreshHotkeyListButtons)
 		private Button CreateHotkeyListButton(ViewHotkeyList list, HotkeyInputControl box)
 		{
 			bool cycleList = (list == ViewHotkeyList.CycleForward) || (list == ViewHotkeyList.CycleBackward);
 			Button button = new Button
 			{
-				Name = "KeysButton",
-				Text = "Keys…",
+				Name = MainForm.HotkeyListButtonName(list),
 				Location = new Point(box.Right + 4, box.Top),
-				Size = new Size(64, box.Height)
+				AutoSize = true,
+				MinimumSize = new Size(64, 0)
 			};
 			button.Click += (sender, e) => this.HotkeyListEditRequested?.Invoke(list, cycleList ? this._cycleGroupsList.SelectedIndex : -1);
+			this._hotkeyListButtons[list] = button;
 			return button;
 		}
 
-		// The editor's dialog, shown by the presenter's request (not shown here: a test builds it this way, and the dialog is
-		// disposed when closed)
+		private static string HotkeyListButtonName(ViewHotkeyList list)
+		{
+			switch (list)
+			{
+				case ViewHotkeyList.MinimizeAll:
+					return "MinimizeAllKeysButton";
+				case ViewHotkeyList.RefreshAll:
+					return "RefreshAllKeysButton";
+				case ViewHotkeyList.HideAllPreviews:
+					return "HideAllPreviewsKeysButton";
+				case ViewHotkeyList.ToggleHotkeys:
+					return "ToggleHotkeysKeysButton";
+				case ViewHotkeyList.CycleForward:
+					return "CycleForwardKeysButton";
+				default:
+					return "CycleBackwardKeysButton";
+			}
+		}
+
+		// The buttons' text and accessible names, in the window's language. Called when the language changes and when the page's
+		// group detail is pushed: a cycle list's accessible name names its group
+		internal void RefreshHotkeyListButtons()
+		{
+			if ((this._hotkeysPage == null) || (this._cycleGroupsList == null))
+			{
+				return;
+			}
+
+			string text = this.TabText("HotkeysTabPage", "KeysButton", "Keys…");
+			foreach (KeyValuePair<ViewHotkeyList, Button> entry in this._hotkeyListButtons)
+			{
+				bool cycleList = (entry.Key == ViewHotkeyList.CycleForward) || (entry.Key == ViewHotkeyList.CycleBackward);
+				entry.Value.Text = text;
+				entry.Value.AccessibleName = this.HotkeyListTitle(entry.Key, cycleList ? this._cycleGroupsList.SelectedIndex : -1);
+			}
+		}
+
+		// The editor's dialog, shown by the presenter's request. The dialog is disposed when it closes
 		public void ShowHotkeyListEditor(ViewHotkeyList list, int groupIndex, IReadOnlyList<string> keys)
 		{
 			using DialogBase dialog = this.BuildHotkeyListDialog(list, groupIndex, keys, out _);
-			dialog.ShowDialog(this);
+			this._hotkeyListDialog = dialog;
+			try
+			{
+				if (this.HotkeyListDialogRun != null)
+				{
+					this.HotkeyListDialogRun(dialog);
+				}
+				else
+				{
+					dialog.ShowDialog(this);
+				}
+			}
+			finally
+			{
+				this._hotkeyListDialog = null;
+			}
+		}
+
+		// Closes the open editor (its dialog's result is Cancel); nothing is saved by that. The presenter closes it when a change
+		// is refused because the profile or the configuration changed while the editor was open
+		public void CloseHotkeyListEditor()
+		{
+			if (this._hotkeyListDialog != null)
+			{
+				this._hotkeyListDialog.DialogResult = DialogResult.Cancel;
+			}
 		}
 
 		// The dialog with the list's editor, its OK button closes it; nothing is saved by OK, every change was saved as it was made

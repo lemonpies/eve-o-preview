@@ -25,5 +25,7 @@ namespace EveOPreview.View
 		Func<ViewHotkeyList, int, string, string> HotkeyListRefusalRequested { get; set; }
 		// Shows the list's editor until the player closes it; the keys are the list's, in order
 		void ShowHotkeyListEditor(ViewHotkeyList list, int groupIndex, IReadOnlyList<string> keys);
+		// Closes the list's editor when it is open (a change was refused: the profile changed while it was open); nothing is saved
+		void CloseHotkeyListEditor();
 	}
 }

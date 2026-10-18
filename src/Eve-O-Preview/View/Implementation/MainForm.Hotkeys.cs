@@ -392,6 +392,7 @@ namespace EveOPreview.View
 			this._cycleRemoveMemberButton.Enabled = groupSelected;
 			this._cycleForwardKeysButton.Enabled = groupSelected;
 			this._cycleBackwardKeysButton.Enabled = groupSelected;
+			this.RefreshHotkeyListButtons();
 
 			// The selected group's members in their cycle order, the selection kept on its member
 			string selectedTitle = (this._cycleMembersList.SelectedItem != null) ? MainForm.ClientKeyOf(this._cycleMembersList.SelectedItem) : null;
