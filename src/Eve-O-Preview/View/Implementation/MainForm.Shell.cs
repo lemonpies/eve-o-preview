@@ -693,16 +693,21 @@ namespace EveOPreview.View
 
 			// Pages in Step 1
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Start");
-			if (this.GeneralTabPage?.Controls["GeneralSettingsPanel"] is Panel generalPanel)
+			if (this.GeneralTabPage != null)
 			{
-				generalPanel.Layout += (s, e) =>
+				this.GeneralTabPage.Resize += (s, e) => this.UpdateGeneralLayout();
+				if (this.GeneralTabPage.Controls["GeneralSettingsPanel"] is Panel generalPanel)
 				{
-					this.UpdateGeneralLayout();
-					if (this.CurrentPage == this.GeneralTabPage)
+					generalPanel.Resize += (s, e) => this.UpdateGeneralLayout();
+					generalPanel.Layout += (s, e) =>
 					{
-						this.UpdatePageHostLayout();
-					}
-				};
+						this.UpdateGeneralLayout();
+						if (this.CurrentPage == this.GeneralTabPage)
+						{
+							this.UpdatePageHostLayout();
+						}
+					};
+				}
 			}
 			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Thumbnails");
 			this.RegisterPage(this.ZoomTabPage, "ZoomTabPage", "Zoom");

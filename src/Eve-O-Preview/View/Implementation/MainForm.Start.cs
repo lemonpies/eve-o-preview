@@ -52,10 +52,10 @@ namespace EveOPreview.View
 			{
 				Name = "StartTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(28),
+				Height = this.LogicalToDeviceUnits(26),
 				AutoSize = false,
 				WrapContents = false,
-				Padding = new Padding(2, 1, 2, 1),
+				Padding = new Padding(2, 0, 2, 0),
 				Margin = new Padding(0)
 			};
 
@@ -66,7 +66,7 @@ namespace EveOPreview.View
 			this.LanguageLabel.Text = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.LanguageLabel", "Language:");
 			this.LanguageLabel.AutoSize = true;
-			this.LanguageLabel.Margin = new Padding(2, 6, 2, 2);
+			this.LanguageLabel.Margin = new Padding(2, 4, 2, 0);
 
 			if (this.LanguageCombo == null)
 			{
@@ -74,7 +74,7 @@ namespace EveOPreview.View
 			}
 			this.LanguageCombo.DropDownStyle = ComboBoxStyle.DropDownList;
 			this.LanguageCombo.Width = this.LogicalToDeviceUnits(80);
-			this.LanguageCombo.Margin = new Padding(2, 2, 16, 2);
+			this.LanguageCombo.Margin = new Padding(2, 1, 16, 0);
 
 			this.SetupWizardButton = new Button
 			{
@@ -83,8 +83,8 @@ namespace EveOPreview.View
 					$"{this.Name}.ContentTabControl.GeneralTabPage.SetupWizardButton", "Setup wizard…"),
 				Enabled = false,
 				AutoSize = true,
-				Height = this.LogicalToDeviceUnits(24),
-				Margin = new Padding(4, 2, 4, 2)
+				Height = this.LogicalToDeviceUnits(22),
+				Margin = new Padding(4, 1, 4, 0)
 			};
 
 			this.ImportCharactersButton = new Button
@@ -94,8 +94,8 @@ namespace EveOPreview.View
 					$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton", "Import characters…"),
 				Enabled = false,
 				AutoSize = true,
-				Height = this.LogicalToDeviceUnits(24),
-				Margin = new Padding(2, 2, 4, 2)
+				Height = this.LogicalToDeviceUnits(22),
+				Margin = new Padding(2, 1, 4, 0)
 			};
 
 			topPanel.Controls.Add(this.LanguageLabel);
@@ -132,7 +132,7 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = false,
 				AutoScroll = false,
-				Padding = new Padding(1),
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
 
@@ -145,8 +145,8 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 2, 4, 2),
-				Margin = new Padding(2, 1, 2, 1)
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 0, 2, 0)
 			};
 
 			FlowLayoutPanel windowFlow = new FlowLayoutPanel
@@ -156,11 +156,11 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(1),
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
 
-			this.MinimizeToTrayCheckBox.Margin = new Padding(2, 1, 2, 1);
+			this.MinimizeToTrayCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.MinimizeToTrayCheckBox.AutoSize = true;
 
 			FlowLayoutPanel themeRow = new FlowLayoutPanel
@@ -169,13 +169,13 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
+				Margin = new Padding(2, 0, 2, 0)
 			};
 
 			Label themeLabel = savedThemeLabel ?? new Label { Name = "ThemeLabel" };
 			themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
 			themeLabel.AutoSize = true;
-			themeLabel.Margin = new Padding(2, 4, 2, 2);
+			themeLabel.Margin = new Padding(2, 3, 2, 0);
 
 			if (this._themeComboBox == null)
 			{
@@ -184,7 +184,7 @@ namespace EveOPreview.View
 					Name = "ThemeComboBox",
 					DropDownStyle = ComboBoxStyle.DropDownList,
 					Width = this.LogicalToDeviceUnits(120),
-					Margin = new Padding(2, 1, 2, 1)
+					Margin = new Padding(2, 0, 2, 0)
 				};
 			}
 
@@ -204,8 +204,8 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 2, 4, 2),
-				Margin = new Padding(2, 1, 2, 1)
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 1, 2, 0)
 			};
 
 			FlowLayoutPanel switchingFlow = new FlowLayoutPanel
@@ -215,17 +215,17 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(1),
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
 
-			this.MinimizeInactiveClientsCheckBox.Margin = new Padding(2, 1, 2, 1);
+			this.MinimizeInactiveClientsCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.MinimizeInactiveClientsCheckBox.AutoSize = true;
-			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(12, 1, 2, 1);
+			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(12, 0, 2, 0);
 			this.UnminimizeNextInCycleCheckBox.AutoSize = true;
-			this.UseLazyMinimizeCheckBox.Margin = new Padding(2, 1, 2, 1);
+			this.UseLazyMinimizeCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.UseLazyMinimizeCheckBox.AutoSize = true;
-			this.HideActiveClientThumbnailCheckBox.Margin = new Padding(2, 1, 2, 1);
+			this.HideActiveClientThumbnailCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.HideActiveClientThumbnailCheckBox.AutoSize = true;
 
 			switchingFlow.Controls.Add(this.MinimizeInactiveClientsCheckBox);
@@ -284,14 +284,14 @@ namespace EveOPreview.View
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
-				Margin = new Padding(2)
+				Margin = new Padding(2, 0, 2, 0)
 			};
 			Label animLabel = savedAnimLabel ?? new Label { Name = "animationStyleLabel" };
 			animLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.animationStyleLabel", "Animation Style:");
 			animLabel.AutoSize = true;
-			animLabel.Margin = new Padding(2, 5, 2, 2);
+			animLabel.Margin = new Padding(2, 3, 2, 0);
 			this.AnimationStyleCombo.Width = this.LogicalToDeviceUnits(120);
-			this.AnimationStyleCombo.Margin = new Padding(2);
+			this.AnimationStyleCombo.Margin = new Padding(2, 0, 2, 0);
 			animRow.Controls.Add(animLabel);
 			animRow.Controls.Add(this.AnimationStyleCombo);
 
@@ -300,21 +300,21 @@ namespace EveOPreview.View
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
-				Margin = new Padding(2)
+				Margin = new Padding(2, 0, 2, 0)
 			};
 			Label capLabel = savedCapLabel ?? new Label { Name = "captionBarStyleLabel" };
 			capLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.captionBarStyleLabel", "Caption Bar:");
 			capLabel.AutoSize = true;
-			capLabel.Margin = new Padding(2, 5, 2, 2);
+			capLabel.Margin = new Padding(2, 3, 2, 0);
 			this.CaptionOnClientsStyleCombo.Width = this.LogicalToDeviceUnits(120);
-			this.CaptionOnClientsStyleCombo.Margin = new Padding(2);
+			this.CaptionOnClientsStyleCombo.Margin = new Padding(2, 0, 2, 0);
 			capRow.Controls.Add(capLabel);
 			capRow.Controls.Add(this.CaptionOnClientsStyleCombo);
 
 			this.PriorityBoostFrontGpuCheckBox.AutoSize = true;
-			this.PriorityBoostFrontGpuCheckBox.Margin = new Padding(2, 1, 2, 1);
+			this.PriorityBoostFrontGpuCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.CoreAffinityCheckBox.AutoSize = true;
-			this.CoreAffinityCheckBox.Margin = new Padding(2, 1, 2, 1);
+			this.CoreAffinityCheckBox.Margin = new Padding(2, 0, 2, 0);
 
 			leftFlow.Controls.Add(this.WindowGroupBox);
 			leftFlow.Controls.Add(this.SwitchingGroupBox);
@@ -332,7 +332,7 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = false,
 				AutoScroll = false,
-				Padding = new Padding(1),
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
 
@@ -345,8 +345,8 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 2, 4, 2),
-				Margin = new Padding(2, 1, 2, 1)
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 0, 2, 0)
 			};
 
 			FlowLayoutPanel previewsFlow = new FlowLayoutPanel
@@ -356,17 +356,17 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(1),
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
 
-			this.ShowThumbnailsAlwaysOnTopCheckBox.Margin = new Padding(2, 1, 2, 0);
+			this.ShowThumbnailsAlwaysOnTopCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.ShowThumbnailsAlwaysOnTopCheckBox.AutoSize = true;
-			this.HideThumbnailsOnLostFocusCheckBox.Margin = new Padding(2, 1, 2, 0);
+			this.HideThumbnailsOnLostFocusCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.HideThumbnailsOnLostFocusCheckBox.AutoSize = true;
-			this.EnableClientLayoutTrackingCheckBox.Margin = new Padding(2, 1, 2, 0);
+			this.EnableClientLayoutTrackingCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.EnableClientLayoutTrackingCheckBox.AutoSize = true;
-			this.EnablePerClientThumbnailsLayoutsCheckBox.Margin = new Padding(2, 1, 2, 0);
+			this.EnablePerClientThumbnailsLayoutsCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.EnablePerClientThumbnailsLayoutsCheckBox.AutoSize = true;
 
 			previewsFlow.Controls.Add(this.ShowThumbnailsAlwaysOnTopCheckBox);
@@ -384,8 +384,8 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 2, 4, 2),
-				Margin = new Padding(2, 1, 2, 1)
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 1, 2, 0)
 			};
 
 			FlowLayoutPanel otherFlow = new FlowLayoutPanel
@@ -395,23 +395,21 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(1),
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
 
 			this.KeepCharacterAfterLogOffCheckBox.AutoSize = true;
-			this.KeepCharacterAfterLogOffCheckBox.Margin = new Padding(2, 1, 2, 0);
+			this.KeepCharacterAfterLogOffCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.TellLoginScreensApartCheckBox.AutoSize = true;
-			this.TellLoginScreensApartCheckBox.Margin = new Padding(2, 1, 2, 0);
-			this.TellLoginScreensApartHintLabel.AutoSize = false;
-			this.TellLoginScreensApartHintLabel.Size = new Size(this.LogicalToDeviceUnits(220), this.LogicalToDeviceUnits(26));
+			this.TellLoginScreensApartCheckBox.Margin = new Padding(2, 0, 2, 0);
+			this.TellLoginScreensApartHintLabel.AutoSize = true;
 			this.TellLoginScreensApartHintLabel.Margin = new Padding(16, 0, 2, 0);
-			this.LoginScreensButton.Height = this.LogicalToDeviceUnits(22);
-			this.LoginScreensButton.Margin = new Padding(2, 1, 2, 0);
+			this.LoginScreensButton.Height = this.LogicalToDeviceUnits(20);
+			this.LoginScreensButton.Margin = new Padding(2, 0, 2, 0);
 			this.LookUpCharacterNamesCheckBox.AutoSize = true;
-			this.LookUpCharacterNamesCheckBox.Margin = new Padding(2, 1, 2, 0);
-			this.LookUpCharacterNamesHintLabel.AutoSize = false;
-			this.LookUpCharacterNamesHintLabel.Size = new Size(this.LogicalToDeviceUnits(220), this.LogicalToDeviceUnits(26));
+			this.LookUpCharacterNamesCheckBox.Margin = new Padding(2, 0, 2, 0);
+			this.LookUpCharacterNamesHintLabel.AutoSize = true;
 			this.LookUpCharacterNamesHintLabel.Margin = new Padding(16, 0, 2, 0);
 
 			otherFlow.Controls.Add(this.KeepCharacterAfterLogOffCheckBox);
@@ -451,8 +449,8 @@ namespace EveOPreview.View
 				availW = this.LogicalToDeviceUnits(560);
 			}
 
-			int colW = Math.Max(this.LogicalToDeviceUnits(230), availW / 2 - this.LogicalToDeviceUnits(4));
-			int groupW = colW - this.LogicalToDeviceUnits(4);
+			int colW = Math.Max(this.LogicalToDeviceUnits(235), availW / 2 - this.LogicalToDeviceUnits(4));
+			int groupW = colW - this.LogicalToDeviceUnits(6);
 
 			leftFlow.Margin = new Padding(0);
 			rightFlow.Margin = new Padding(0);
@@ -479,13 +477,27 @@ namespace EveOPreview.View
 				this.OtherGroupBox.MaximumSize = new Size(groupW, 0);
 			}
 
-			int contentW = groupW - this.LogicalToDeviceUnits(14);
+			int contentW = groupW - this.LogicalToDeviceUnits(16);
+
+			this.UpdateMultilineCheckBox(this.MinimizeToTrayCheckBox, contentW);
+			this.UpdateMultilineCheckBox(this.MinimizeInactiveClientsCheckBox, contentW);
+			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(12));
+			this.UpdateMultilineCheckBox(this.UseLazyMinimizeCheckBox, contentW);
+			this.UpdateMultilineCheckBox(this.HideActiveClientThumbnailCheckBox, contentW);
+
+			this.UpdateMultilineCheckBox(this.PriorityBoostFrontGpuCheckBox, groupW - this.LogicalToDeviceUnits(4));
+			this.UpdateMultilineCheckBox(this.CoreAffinityCheckBox, groupW - this.LogicalToDeviceUnits(4));
+
+			this.UpdateMultilineCheckBox(this.ShowThumbnailsAlwaysOnTopCheckBox, contentW);
+			this.UpdateMultilineCheckBox(this.HideThumbnailsOnLostFocusCheckBox, contentW);
+			this.UpdateMultilineCheckBox(this.EnableClientLayoutTrackingCheckBox, contentW);
+			this.UpdateMultilineCheckBox(this.EnablePerClientThumbnailsLayoutsCheckBox, contentW);
+
 			this.UpdateMultilineCheckBox(this.KeepCharacterAfterLogOffCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this.TellLoginScreensApartCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this.LookUpCharacterNamesCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.HideThumbnailsOnLostFocusCheckBox, groupW - this.LogicalToDeviceUnits(12));
-			this.UpdateMultilineCheckBox(this.EnablePerClientThumbnailsLayoutsCheckBox, groupW - this.LogicalToDeviceUnits(12));
-			this.UpdateMultilineCheckBox(this.PriorityBoostFrontGpuCheckBox, groupW - this.LogicalToDeviceUnits(8));
+
+			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, groupW - this.LogicalToDeviceUnits(4));
 
 			int hintPad = this.LogicalToDeviceUnits(16);
 			int hintW = contentW - hintPad;
@@ -494,7 +506,13 @@ namespace EveOPreview.View
 
 			if (this._advancedSettingsDiffLabel != null)
 			{
-				this._advancedSettingsDiffLabel.MaximumSize = new Size(contentW, 0);
+				this.UpdateHintLabel(this._advancedSettingsDiffLabel, contentW);
+			}
+
+			if (this.LanguageLabel != null)
+			{
+				this.LanguageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(120), 0);
+				this.LanguageLabel.AutoSize = true;
 			}
 
 			PerformRecursiveLayout(startCols);
@@ -524,6 +542,8 @@ namespace EveOPreview.View
 				return;
 			}
 
+			box.MaximumSize = new Size(availableWidth, 0);
+
 			int glyphW = this.LogicalToDeviceUnits(22);
 			int textW = Math.Max(10, availableWidth - glyphW);
 			Size singleLine = TextRenderer.MeasureText(box.Text, box.Font);
@@ -533,11 +553,12 @@ namespace EveOPreview.View
 					box.Text,
 					box.Font,
 					new Size(textW, int.MaxValue),
-					TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+					TextFormatFlags.WordBreak);
 				box.AutoSize = false;
 				box.CheckAlign = ContentAlignment.TopLeft;
 				box.TextAlign = ContentAlignment.TopLeft;
-				box.Size = new Size(availableWidth, Math.Max(this.LogicalToDeviceUnits(20), sz.Height + this.LogicalToDeviceUnits(2)));
+				int h = Math.Max(this.LogicalToDeviceUnits(22), sz.Height + this.LogicalToDeviceUnits(8));
+				box.Size = new Size(availableWidth, h);
 			}
 			else
 			{
@@ -554,14 +575,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			label.AutoSize = false;
-			label.Width = targetWidth;
-			Size sz = TextRenderer.MeasureText(
-				label.Text,
-				label.Font,
-				new Size(targetWidth, int.MaxValue),
-				TextFormatFlags.WordBreak);
-			label.Height = sz.Height + this.LogicalToDeviceUnits(2);
+			label.MaximumSize = new Size(targetWidth, 0);
+			label.AutoSize = true;
 		}
 	}
 }
