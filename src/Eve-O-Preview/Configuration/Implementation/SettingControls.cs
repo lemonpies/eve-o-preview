@@ -306,6 +306,14 @@ namespace EveOPreview.Configuration
 			Register("ThumbnailRefreshPeriod", "ThumbnailRefreshPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v);
 			Register("ThumbnailResizeTimeoutPeriod", "ThumbnailResizeTimeoutPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v);
 			Register("WineCompatibilityMode", "EnableWineCompatibilityModeCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v);
+
+			// Group "Priority and CPU": 4 visible keys and 2 Advanced; GPU boost and core affinity moved from Start
+			Register("PriorityBoostEnabled", "PriorityBoostEnabledCheckBox", "WindowsCpuTabPage", SettingLevel.Normal, defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v);
+			Register("PriorityBoostFrontGpu", "PriorityBoostFrontGpuCheckBox", "WindowsCpuTabPage", SettingLevel.Normal, defaults.PriorityBoostFrontGpu, c => c.PriorityBoostFrontGpu, (c, v) => c.PriorityBoostFrontGpu = (bool)v);
+			Register("CoreAffinity", "CoreAffinityCheckBox", "WindowsCpuTabPage", SettingLevel.Normal, defaults.CoreAffinity, c => c.CoreAffinity, (c, v) => c.CoreAffinity = (bool)v);
+			Register("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "WindowsCpuTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v);
+			Register("PriorityBoostNextInCycle", "PriorityBoostNextInCycleCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v);
+			Register("EveOPriorityHigh", "EveOPriorityHighCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v);
 		}
 	}
 }

@@ -324,12 +324,10 @@ namespace EveOPreview.View
 			this.RefreshNavListTitles();
 			this.RefreshThemeComboBoxItems();
 			this.RefreshChromeLocalization();
+			this.InitWindowsCpuToolTips();
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. As many clients as set under Clients to prepare ahead (1 by default); each is minimized again when the prediction moves on"));
-			this._unminimizeNextInCycleToolTip.SetToolTip(this.PriorityBoostFrontGpuCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.PriorityBoostFrontGpuCheckBox.Name}.ToolTip",
-				"Also raises the GPU scheduling priority of the client in front to Above Normal (its CPU priority is raised either way). Only for a client on the primary monitor: on a PC with 14 clients, raising the one client on a second monitor froze that client for up to 5 seconds. Experimental and off by default: whether it helps depends on the setup"));
 			this._keepCharacterToolTip = this._keepCharacterToolTip ?? new ToolTip();
 			this._keepCharacterToolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.KeepCharacterAfterLogOffCheckBox.Name}.ToolTip",

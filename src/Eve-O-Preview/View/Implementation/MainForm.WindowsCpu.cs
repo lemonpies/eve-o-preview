@@ -351,7 +351,8 @@ namespace EveOPreview.View
 			compatFlow.Controls.Add(this.EnableWineCompatibilityModeCheckBox);
 			compatFlow.Controls.Add(this.CompatibilityRestartHintLabel);
 			this.CompatibilityGroupBox.Controls.Add(compatFlow);
-			rightFlow.Controls.Add(this.CompatibilityGroupBox);
+			leftFlow.Controls.Add(this.CompatibilityGroupBox);
+			this.BuildPriorityCpuGroup(rightFlow);
 
 			this._windowsCpuColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._windowsCpuColumnsPanel.Controls.Add(rightFlow, 1, 0);
@@ -413,7 +414,13 @@ namespace EveOPreview.View
 
 		private void InitWindowsCpuToolTips()
 		{
-			this._windowsCpuToolTip = new ToolTip();
+			// Also called when the language changes; nothing to do before the page is built
+			if (this.CaptionBarStylePanel == null)
+			{
+				return;
+			}
+
+			this._windowsCpuToolTip ??= new ToolTip();
 
 			this._windowsCpuToolTip.SetToolTip(this.CaptionBarStylePanel, this.WindowsCpuText(
 				"CaptionBarStylePanel.ToolTip",
@@ -430,6 +437,7 @@ namespace EveOPreview.View
 			this._windowsCpuToolTip.SetToolTip(this.EnableWineCompatibilityModeCheckBox, this.WindowsCpuText(
 				"EnableWineCompatibilityModeCheckBox.ToolTip",
 				"Draw the previews from copies of the client pictures instead of live thumbnails. Default: Off (On in the Linux build)"));
+			this.SetPriorityCpuToolTips();
 		}
 
 		private void RegisterWindowsCpuPage()
@@ -474,6 +482,7 @@ namespace EveOPreview.View
 
 				this.WindowsStyleGroupBox.Width = groupW;
 				this.CompatibilityGroupBox.Width = groupW;
+				this.UpdatePriorityCpuLayout(groupW);
 				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
 
 				// The hint wraps inside the group instead of widening it
