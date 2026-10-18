@@ -292,6 +292,10 @@ namespace EveOPreview.View
 			{
 				this.UpdateWindowsCpuLayout();
 			}
+			else if (page == this._loginScreensPage)
+			{
+				this.UpdateLoginScreensLayout();
+			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
@@ -361,10 +365,6 @@ namespace EveOPreview.View
 					int maxBottom = 0;
 					foreach (Control c in GetAllLeafControls(generalPanel))
 					{
-						if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
-						{
-							continue;
-						}
 						if (c == this._advancedSettingsDiffLabel && string.IsNullOrEmpty(this._advancedSettingsDiffLabel?.Text))
 						{
 							continue;
@@ -398,181 +398,6 @@ namespace EveOPreview.View
 				{
 					this._updatingGeneralLayout = false;
 				}
-				return;
-			}
-
-			this._updatingGeneralLayout = true;
-			try
-			{
-				foreach (Control c in generalPanel.Controls)
-				{
-					if (c.AutoSize)
-					{
-						Size pref = c.PreferredSize;
-						if (c.Size != pref)
-						{
-							c.Size = pref;
-						}
-					}
-				}
-
-				int rowGap = this.LogicalToDeviceUnits(2);
-				int comboGap = this.LogicalToDeviceUnits(4);
-				int themeGap = this.LogicalToDeviceUnits(6);
-
-				CheckBox[] topCheckBoxes = new CheckBox[]
-				{
-					this.MinimizeToTrayCheckBox,
-					this.EnableClientLayoutTrackingCheckBox,
-					this.HideActiveClientThumbnailCheckBox,
-					this.MinimizeInactiveClientsCheckBox,
-					this.UnminimizeNextInCycleCheckBox
-				};
-
-				int prevBottom = 0;
-				for (int i = 0; i < topCheckBoxes.Length; i++)
-				{
-					CheckBox cb = topCheckBoxes[i];
-					if (cb == null) continue;
-					if (i > 0 && cb.Top < prevBottom + rowGap)
-					{
-						cb.Location = new Point(cb.Left, prevBottom + rowGap);
-					}
-					prevBottom = cb.Bottom;
-				}
-
-				Control themeLabel = generalPanel.Controls["ThemeLabel"];
-				int maxLabelRight = themeLabel?.Right ?? 0;
-				int minComboLeft = maxLabelRight + this.LogicalToDeviceUnits(6);
-
-				CheckBox[] bottomCheckBoxes = new CheckBox[]
-				{
-					this.ShowThumbnailsAlwaysOnTopCheckBox,
-					this.HideThumbnailsOnLostFocusCheckBox,
-					this.EnablePerClientThumbnailsLayoutsCheckBox,
-					this.UseLazyMinimizeCheckBox
-				};
-
-				for (int i = 0; i < bottomCheckBoxes.Length; i++)
-				{
-					CheckBox cb = bottomCheckBoxes[i];
-					if (cb == null) continue;
-					int gap = (i == 0) ? comboGap : rowGap;
-					if (cb.Top < prevBottom + gap)
-					{
-						cb.Location = new Point(cb.Left, prevBottom + gap);
-					}
-					prevBottom = cb.Bottom;
-				}
-
-				if (this._themeComboBox != null)
-				{
-					int themeLeft = Math.Max(this._themeComboBox.Left, minComboLeft);
-					int themeTop = Math.Max(this._themeComboBox.Top, prevBottom + themeGap);
-					Point themeLoc = new Point(themeLeft, themeTop);
-					if (this._themeComboBox.Location != themeLoc)
-					{
-						this._themeComboBox.Location = themeLoc;
-					}
-					if (themeLabel != null)
-					{
-						int labelY = themeTop + Math.Max(0, (this._themeComboBox.Height - themeLabel.Height) / 2);
-						Point labelLoc = new Point(themeLabel.Left, labelY);
-						if (themeLabel.Location != labelLoc)
-						{
-							themeLabel.Location = labelLoc;
-						}
-					}
-				}
-
-				Control[] leftControls = new Control[]
-				{
-					this.MinimizeToTrayCheckBox,
-					this.EnableClientLayoutTrackingCheckBox,
-					this.HideActiveClientThumbnailCheckBox,
-					this.MinimizeInactiveClientsCheckBox,
-					this.UnminimizeNextInCycleCheckBox,
-					this.ShowThumbnailsAlwaysOnTopCheckBox,
-					this.HideThumbnailsOnLostFocusCheckBox,
-					this.EnablePerClientThumbnailsLayoutsCheckBox,
-					this.UseLazyMinimizeCheckBox,
-					this._themeComboBox
-				};
-
-				int leftMaxRight = 0;
-				foreach (Control lc in leftControls)
-				{
-					if (lc != null && lc.Right > leftMaxRight)
-					{
-						leftMaxRight = lc.Right;
-					}
-				}
-
-				int minRightColX = leftMaxRight + this.LogicalToDeviceUnits(12);
-				Control[] rightColControls = new Control[]
-				{
-					this.KeepCharacterAfterLogOffCheckBox,
-					this.TellLoginScreensApartCheckBox,
-					this.LoginScreensButton,
-					this.LookUpCharacterNamesCheckBox
-				};
-				foreach (Control rc in rightColControls)
-				{
-					if (rc != null && rc.Left < minRightColX)
-					{
-						rc.Location = new Point(minRightColX, rc.Top);
-					}
-				}
-
-				int minHintColX = minRightColX + this.LogicalToDeviceUnits(18);
-				Control[] rightHintControls = new Control[]
-				{
-					this.TellLoginScreensApartHintLabel,
-					this.LookUpCharacterNamesHintLabel
-				};
-				foreach (Control hc in rightHintControls)
-				{
-					if (hc != null && hc.Left < minHintColX)
-					{
-						hc.Location = new Point(minHintColX, hc.Top);
-					}
-				}
-
-				int maxBottom = 0;
-				int maxRight = 0;
-				foreach (Control c in generalPanel.Controls)
-				{
-					if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
-					{
-						continue;
-					}
-					if (c.Bottom > maxBottom) maxBottom = c.Bottom;
-					if (c.Right > maxRight) maxRight = c.Right;
-				}
-
-				int borderHeight = Math.Max(2, generalPanel.Height - generalPanel.ClientSize.Height);
-				int borderWidth = Math.Max(2, generalPanel.Width - generalPanel.ClientSize.Width);
-				int frameAndPaddingH = this.GeneralTabPage.Padding.Vertical + borderHeight;
-				int frameAndPaddingW = this.GeneralTabPage.Padding.Horizontal + borderWidth;
-				int innerPad = this.LogicalToDeviceUnits(4);
-
-				int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
-				int requiredPageWidth = maxRight + innerPad + frameAndPaddingW;
-
-				int baseMinW = Math.Max(this.LogicalToDeviceUnits(515), this.GeneralTabPage.MinimumSize.Width);
-				int baseMinH = this.LogicalToDeviceUnits(345);
-				int minW = Math.Max(baseMinW, requiredPageWidth);
-				int minH = Math.Max(baseMinH, requiredPageHeight);
-
-				Size newMinSize = new Size(minW, minH);
-				if (this.GeneralTabPage.MinimumSize != newMinSize)
-				{
-					this.GeneralTabPage.MinimumSize = newMinSize;
-				}
-			}
-			finally
-			{
-				this._updatingGeneralLayout = false;
 			}
 		}
 
@@ -718,6 +543,7 @@ namespace EveOPreview.View
 				}
 			}
 			this.RegisterWindowsCpuPage();
+			this.RegisterLoginScreensPage();
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)

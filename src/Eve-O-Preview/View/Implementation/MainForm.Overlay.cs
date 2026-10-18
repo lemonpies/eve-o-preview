@@ -709,10 +709,6 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleCombo.ToolTip",
 				"Border line style for the active client thumbnail highlight. Default: DashDotDot"));
 
-			this._overlayToolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.ExcludeLoginScreensTogetherCheckBox.ToolTip",
-				"Hold Shift while clicking a login screen thumbnail to toggle excluding all login screens. Default: Off"));
-
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightThicknessNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightThicknessNumericEdit.ToolTip",
 				"Border thickness in pixels for the active client thumbnail highlight (1 to 6). Default: 4"));
@@ -818,7 +814,6 @@ namespace EveOPreview.View
 
 				this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
 				this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
-				this.UpdateMultilineCheckBox(this.ExcludeLoginScreensTogetherCheckBox, contentW);
 				this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 
 				PerformRecursiveLayout(this._overlayColumnsPanel);
