@@ -17,7 +17,16 @@ namespace EveOPreview.View
 			{
 				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked != value)
 				{
-					this._showAdvancedCheckBox.Checked = value;
+					bool suppress = this._suppressEvents;
+					this._suppressEvents = true;
+					try
+					{
+						this._showAdvancedCheckBox.Checked = value;
+					}
+					finally
+					{
+						this._suppressEvents = suppress;
+					}
 				}
 				this.UpdateAdvancedOptionsUi();
 			}

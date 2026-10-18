@@ -54,6 +54,10 @@ namespace EveOPreview.View
 				this.GeneralTabPage.Controls.Add(generalPanel);
 			}
 
+			Label savedThemeLabel = generalPanel.Controls["ThemeLabel"] as Label;
+			Label savedAnimLabel = generalPanel.Controls["animationStyleLabel"] as Label;
+			Label savedCapLabel = generalPanel.Controls["captionBarStyleLabel"] as Label;
+
 			generalPanel.SuspendLayout();
 			generalPanel.Controls.Clear();
 
@@ -217,17 +221,10 @@ namespace EveOPreview.View
 				Margin = new Padding(2)
 			};
 
-			Label themeLabel = generalPanel.Controls["ThemeLabel"] as Label;
-			if (themeLabel == null)
-			{
-				themeLabel = new Label
-				{
-					Name = "ThemeLabel",
-					Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:"),
-					AutoSize = true,
-					Margin = new Padding(2, 5, 2, 2)
-				};
-			}
+			Label themeLabel = savedThemeLabel ?? new Label { Name = "ThemeLabel" };
+			themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
+			themeLabel.AutoSize = true;
+			themeLabel.Margin = new Padding(2, 5, 2, 2);
 
 			if (this._themeComboBox == null)
 			{
@@ -306,6 +303,10 @@ namespace EveOPreview.View
 			};
 			this._showAdvancedCheckBox.CheckedChanged += (s, e) =>
 			{
+				if (this._suppressEvents)
+				{
+					return;
+				}
 				this.ShowAdvancedOptionsChanged?.Invoke(this._showAdvancedCheckBox.Checked);
 				this.UpdateAdvancedOptionsUi();
 			};
@@ -334,13 +335,10 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Margin = new Padding(2)
 			};
-			Label animLabel = generalPanel.Controls["animationStyleLabel"] as Label ?? new Label
-			{
-				Name = "animationStyleLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.animationStyleLabel", "Animation Style:"),
-				AutoSize = true,
-				Margin = new Padding(2, 5, 2, 2)
-			};
+			Label animLabel = savedAnimLabel ?? new Label { Name = "animationStyleLabel" };
+			animLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.animationStyleLabel", "Animation Style:");
+			animLabel.AutoSize = true;
+			animLabel.Margin = new Padding(2, 5, 2, 2);
 			this.AnimationStyleCombo.Width = this.LogicalToDeviceUnits(120);
 			this.AnimationStyleCombo.Margin = new Padding(2);
 			animRow.Controls.Add(animLabel);
@@ -353,13 +351,10 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Margin = new Padding(2)
 			};
-			Label capLabel = generalPanel.Controls["captionBarStyleLabel"] as Label ?? new Label
-			{
-				Name = "captionBarStyleLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.captionBarStyleLabel", "Caption Bar:"),
-				AutoSize = true,
-				Margin = new Padding(2, 5, 2, 2)
-			};
+			Label capLabel = savedCapLabel ?? new Label { Name = "captionBarStyleLabel" };
+			capLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.captionBarStyleLabel", "Caption Bar:");
+			capLabel.AutoSize = true;
+			capLabel.Margin = new Padding(2, 5, 2, 2);
 			this.CaptionOnClientsStyleCombo.Width = this.LogicalToDeviceUnits(120);
 			this.CaptionOnClientsStyleCombo.Margin = new Padding(2);
 			capRow.Controls.Add(capLabel);

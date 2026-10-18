@@ -147,7 +147,7 @@ namespace EveOPreview.Configuration
 			if (!DictionariesEqual(config.PerClientPreventPreviewColor, defaults.PerClientPreventPreviewColor)) count++;
 			if (!DictionariesEqual(config.PerClientActiveClientHighlightColor, defaults.PerClientActiveClientHighlightColor)) count++;
 			if (!DictionariesEqual(config.PerClientThumbnailSize, defaults.PerClientThumbnailSize)) count++;
-			if (config.ThumbnailZoomAnchor != defaults.ThumbnailZoomAnchor) count++;
+			if (config is ThumbnailConfiguration tc && !DictionariesEqual(tc.PerClientZoomAnchor, defaults.PerClientZoomAnchor)) count++;
 			if (!DictionariesEqual(config.PerClientCoreAffinity, defaults.PerClientCoreAffinity)) count++;
 			if (config.ThumbnailMinimumSize != defaults.ThumbnailMinimumSize) count++;
 			if (config.ThumbnailMaximumSize != defaults.ThumbnailMaximumSize) count++;

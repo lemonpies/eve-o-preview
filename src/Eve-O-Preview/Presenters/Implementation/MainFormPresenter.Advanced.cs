@@ -7,7 +7,7 @@ namespace EveOPreview.Presenters
 	{
 		private void InitAdvancedOptions()
 		{
-			this.View.ShowAdvancedOptionsChanged = this.ShowAdvancedOptionsChanged_Handler;
+			this.View.ShowAdvancedOptionsChanged = this.UserEdit<bool>(this.ShowAdvancedOptionsChanged_Handler);
 		}
 
 		private void PushAdvancedOptionsToView()
