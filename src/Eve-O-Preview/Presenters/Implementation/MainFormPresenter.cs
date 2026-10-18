@@ -96,6 +96,7 @@ namespace EveOPreview.Presenters
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
 			this.InitAdvancedOptions();
+			this.InitPreviews();
 			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())

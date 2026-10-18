@@ -51,6 +51,7 @@ namespace EveOPreview.View
 			this.InitUnminimizeNextInCycle();
 			this.InitProfilesTab();
 			this.InitStartPage();
+			this.InitPreviewsPage();
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
