@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 
 namespace EveOPreview.Configuration.Import
 {
 	public static class ProfileImportSections
 	{
-		private static readonly Dictionary<string, ProfileImportSection> KeyToSectionMap =
+		private static readonly FrozenDictionary<string, ProfileImportSection> KeyToSectionMap =
 			new Dictionary<string, ProfileImportSection>(StringComparer.OrdinalIgnoreCase)
 			{
 				// Previews
@@ -131,9 +132,9 @@ namespace EveOPreview.Configuration.Import
 				{ "IconName", ProfileImportSection.Behaviour },
 				{ "ExecutablesToPreview", ProfileImportSection.Behaviour },
 				{ "OtherPrograms", ProfileImportSection.Behaviour }
-			};
+			}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
-		public static readonly HashSet<string> RetiredKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"DarkMode",
 			"UnminimizeNextInCycleDepth",
@@ -143,9 +144,9 @@ namespace EveOPreview.Configuration.Import
 			"CycleWaitForMouseRelease",
 			"CycleMouseReleaseSettleMs",
 			"CycleMouseReleaseMaxWaitMs"
-		};
+		}.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-		public static readonly HashSet<string> SamplePlaceholders = new HashSet<string>(StringComparer.Ordinal)
+		public static readonly FrozenSet<string> SamplePlaceholders = new[]
 		{
 			"EVE - Example DPS Toon 1",
 			"EVE - Example DPS Toon 2",
@@ -166,7 +167,7 @@ namespace EveOPreview.Configuration.Import
 			"EVE - Example Name3",
 			"Example Char",
 			"EVE - Example Char"
-		};
+		}.ToFrozenSet(StringComparer.Ordinal);
 
 		public static IReadOnlyDictionary<string, ProfileImportSection> KeyMap => KeyToSectionMap;
 
