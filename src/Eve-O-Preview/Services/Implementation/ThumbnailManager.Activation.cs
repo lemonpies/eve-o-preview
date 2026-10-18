@@ -239,7 +239,7 @@ namespace EveOPreview.Services
 
 		}
 
-		private bool MinimizePendingFor(IntPtr handle)
+		private bool MinimizePendingFor(IntPtr handle, bool allowPress = true)
 		{
 			if (handle == IntPtr.Zero)
 			{
@@ -247,7 +247,7 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			DateTime? lastPress = allowPress ? this._mouseReleaseGate.ActivationInput.LastPress : null;
 			return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now, lastPress))
 				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now, lastPress));
 		}

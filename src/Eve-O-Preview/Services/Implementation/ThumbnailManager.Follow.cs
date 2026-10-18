@@ -95,6 +95,14 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// A client whose minimize EVE-O still has pending: the key goes on from EVE-O's active client (a cycle key on a
+			// mouse button or with Alt is itself a watched press, so lastPress is not consulted here; a key that targets this
+			// client restores it via NotePrewarmActivation -> RestoreBehindPendingMinimize)
+			if (this.MinimizePendingFor(foreground, allowPress: false))
+			{
+				return;
+			}
+
 			bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
 			string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
 				this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
