@@ -38,8 +38,10 @@ namespace EveOPreview.View
 		public const int WS_MINIMIZEBOX = 0x00020000;
 		public const int WS_THICKFRAME = 0x00040000;
 		public const int WS_SYSMENU = 0x00080000;
-		public const int DWMWA_BORDER_COLOR = 34;
-		public const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
+		public const int DWMWA_WINDOW_CORNER_PREFERENCE = DwmNativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE;
+		public const int DWMWCP_ROUND = DwmNativeMethods.DWMWCP_ROUND;
+		public const int DWMWA_BORDER_COLOR = DwmNativeMethods.DWMWA_BORDER_COLOR;
+		public const int DWMWA_COLOR_NONE = DwmNativeMethods.DWMWA_COLOR_NONE;
 
 		// Control.Visible returns false whenever the parent Form has not been shown on screen,
 		// so IsSelfVisible reads Control.GetState(STATE_VISIBLE) directly to check the control's
@@ -65,6 +67,7 @@ namespace EveOPreview.View
 		private ContextMenuStrip _windowSystemMenu;
 		private ToolTip _chromeToolTip;
 		private readonly Dictionary<Control, ChildHitTestWindow> _childHitTestWindows = new Dictionary<Control, ChildHitTestWindow>();
+		private readonly List<(IntPtr Handle, int Attribute, int Value)> _dwmWindowAttributeCalls = new List<(IntPtr Handle, int Attribute, int Value)>();
 
 		public PictureBox WindowIconBox => this._windowIconBox;
 		public Label WindowTitleLabel => this._windowTitleLabel;
@@ -73,6 +76,7 @@ namespace EveOPreview.View
 		public ContextMenuStrip WindowSystemMenu => this._windowSystemMenu;
 		public int WindowSystemMenuOpenedCount { get; private set; }
 		public int TrackedChildHitTestCount => this._childHitTestWindows.Count;
+		public IReadOnlyList<(IntPtr Handle, int Attribute, int Value)> DwmWindowAttributeCalls => this._dwmWindowAttributeCalls;
 
 		protected override CreateParams CreateParams
 		{
@@ -103,10 +107,23 @@ namespace EveOPreview.View
 				return;
 			}
 
+			IntPtr handle = this.Handle;
+			// Suppress Windows 11's 1-px native border on EVE-O's own borderless settings window;
+			// Windows 10 and Wine ignore DWMWA_BORDER_COLOR (HRESULT ignored).
+			this.SetOwnWindowDwmAttribute(handle, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE);
+			// Explicitly request Windows 11 rounded corners (DWMWCP_ROUND = 2) on EVE-O's own settings
+			// window handle because WM_NCCALCSIZE returning 0 with DWMWA_COLOR_NONE otherwise leaves
+			// the corners sharp; Windows 10 and Wine have no corner rounding and ignore this attribute.
+			this.SetOwnWindowDwmAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND);
+		}
+
+		private void SetOwnWindowDwmAttribute(IntPtr handle, int attribute, int value)
+		{
+			this._dwmWindowAttributeCalls.Add((handle, attribute, value));
 			try
 			{
-				int borderNone = DWMWA_COLOR_NONE;
-				DwmNativeMethods.DwmSetWindowAttribute(this.Handle, DWMWA_BORDER_COLOR, ref borderNone, sizeof(int));
+				int attrValue = value;
+				DwmNativeMethods.DwmSetWindowAttribute(handle, attribute, ref attrValue, sizeof(int));
 			}
 			catch
 			{
