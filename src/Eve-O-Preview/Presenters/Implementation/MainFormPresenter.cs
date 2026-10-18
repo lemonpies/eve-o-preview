@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Properties;
@@ -97,6 +97,7 @@ namespace EveOPreview.Presenters
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
 			this.InitAdvancedOptions();
 			this.InitPreviews();
+			this.InitOverlay();
 			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())

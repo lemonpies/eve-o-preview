@@ -284,6 +284,10 @@ namespace EveOPreview.View
 			{
 				this.UpdatePreviewsLayout();
 			}
+			else if (page == this.OverlayTabPage)
+			{
+				this.UpdateOverlayLayout();
+			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
@@ -731,6 +735,22 @@ namespace EveOPreview.View
 				}
 			}
 			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");
+			if (this.OverlayTabPage != null)
+			{
+				this.OverlayTabPage.Resize += (s, e) => this.UpdateOverlayLayout();
+				if (this.OverlayTabPage.Controls["OverlaySettingsPanel"] is Panel overlayPanel)
+				{
+					overlayPanel.Resize += (s, e) => this.UpdateOverlayLayout();
+					overlayPanel.Layout += (s, e) =>
+					{
+						this.UpdateOverlayLayout();
+						if (this.CurrentPage == this.OverlayTabPage)
+						{
+							this.UpdatePageHostLayout();
+						}
+					};
+				}
+			}
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)

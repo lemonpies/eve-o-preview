@@ -43,6 +43,7 @@ namespace EveOPreview.View
 		private void UpdateAdvancedOptionsUi()
 		{
 			this.UpdatePreviewsAdvancedOptions();
+			this.UpdateOverlayAdvancedOptions();
 
 			if (this._advancedSettingsDiffLabel == null)
 			{

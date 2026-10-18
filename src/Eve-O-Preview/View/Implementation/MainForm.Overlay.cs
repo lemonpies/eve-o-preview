@@ -1,10 +1,12 @@
-using EveOPreview.Configuration.Implementation;
-using EveOPreview.Services.Interop;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services.Interop;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -14,6 +16,77 @@ namespace EveOPreview.View
 		private readonly Dictionary<ViewZoomAnchor, RadioButton> _cycleGroupIndicatorMap;
 		private ViewZoomAnchor _cachedOverlayLabelAnchor;
 		private ViewZoomAnchor _cachedCycleGroupIndicatorAnchor;
+
+		public Label OverlayIntroLabel { get; private set; }
+		public GroupBox CharacterLabelGroupBox { get; private set; }
+		public GroupBox HighlightGroupBox { get; private set; }
+		public GroupBox SystemLabelGroupBox { get; private set; }
+		public GroupBox AlertsAndMarkersGroupBox { get; private set; }
+
+		public Panel OverlayLabelAnchorPanel { get; private set; }
+		public Panel CycleGroupIndicatorAnchorPanel { get; private set; }
+
+		public Label OverlayLabelOutlineSizeLabel { get; private set; }
+		public Label ActiveClientOutlineStyleLabel { get; private set; }
+
+		public Label HighlightThicknessLabel { get; private set; }
+		public NumericUpDown ActiveClientHighlightThicknessNumericEdit { get; private set; }
+
+		public Label SystemNameLabelAnchorLabel { get; private set; }
+		public AnchorPicker SystemNameLabelAnchorPicker { get; private set; }
+
+		public Label SystemNameLabelColorLabel { get; private set; }
+		public ColorSwatch SystemNameLabelColorButton { get; private set; }
+
+		public Label SystemNameLabelOutlineColorLabel { get; private set; }
+		public ColorSwatch SystemNameLabelOutlineColorButton { get; private set; }
+
+		public Label SystemNameLabelOutlineSizeLabel { get; private set; }
+		public NumericUpDown SystemNameLabelOutlineSizeNumericEdit { get; private set; }
+
+		public Label SystemNameLabelFontLabel { get; private set; }
+		public FontButton SystemNameLabelFontButton { get; private set; }
+
+		public Label AlertColorsLabel { get; private set; }
+		public Panel AlertColorsPanel { get; private set; }
+		public ColorSwatch[] AlertColorSwatches { get; private set; }
+
+		public Label AgressionColorLabel { get; private set; }
+		public ColorSwatch AgressionColorButton { get; private set; }
+
+		public Label AgressionAnchorLabel { get; private set; }
+		public AnchorPicker AgressionAnchorPicker { get; private set; }
+
+		public Label AlertSecondsLabel { get; private set; }
+		public NumericUpDown AlertSecondsNumericEdit { get; private set; }
+
+		public Label AlertThicknessLabel { get; private set; }
+		public NumericUpDown AlertThicknessNumericEdit { get; private set; }
+
+		public Label AgressionSecondsLabel { get; private set; }
+		public NumericUpDown AgressionSecondsNumericEdit { get; private set; }
+
+		public Label AgressionSizeLabel { get; private set; }
+		public NumericUpDown AgressionSizeNumericEdit { get; private set; }
+
+		private ToolTip _overlayToolTip;
+		private TableLayoutPanel _overlayColumnsPanel;
+
+		public Action<int> ActiveClientHighlightThicknessChanged { get; set; }
+		public Action<ZoomAnchor> SystemNameLabelAnchorChanged { get; set; }
+		public Action<Color> SystemNameLabelColorChanged { get; set; }
+		public Action<Color> SystemNameLabelOutlineColorChanged { get; set; }
+		public Action<int> SystemNameLabelOutlineSizeChanged { get; set; }
+		public Action<Font> SystemNameLabelFontChanged { get; set; }
+
+		public Action<int, Color> AlertColorSlotChanged { get; set; }
+		public Action<Color> AgressionColorChanged { get; set; }
+		public Action<ZoomAnchor> AgressionAnchorChanged { get; set; }
+		public Action<int> AlertSecondsChanged { get; set; }
+		public Action<int> AlertThicknessChanged { get; set; }
+		public Action<int> AgressionSecondsChanged { get; set; }
+		public Action<int> AgressionSizeChanged { get; set; }
+
 		public ViewZoomAnchor OverlayLabelAnchor
 		{
 			get => GetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor);
@@ -76,7 +149,10 @@ namespace EveOPreview.View
 			set
 			{
 				this._OverlayLabelColor = value;
-				this.OverlayLabelColorButton.BackColor = value;
+				if (this.OverlayLabelColorButton != null)
+				{
+					this.OverlayLabelColorButton.BackColor = value;
+				}
 			}
 		}
 		private Color _OverlayLabelColor;
@@ -87,14 +163,35 @@ namespace EveOPreview.View
 			set
 			{
 				this._OverlayLabelOutlineColor = value;
-				this.OverlayLabelOutlineColorButton.BackColor = value;
+				if (this.OverlayLabelOutlineColorButton != null)
+				{
+					this.OverlayLabelOutlineColorButton.BackColor = value;
+				}
 			}
 		}
 		private Color _OverlayLabelOutlineColor;
+
 		public int OverlayLabelOutlineSize
 		{
-			get => (int)this.OverlayLabelOutlineSizeNumericEdit.Value;
-			set => this.OverlayLabelOutlineSizeNumericEdit.Value = value;
+			get => (int)(this.OverlayLabelOutlineSizeNumericEdit?.Value ?? 1);
+			set
+			{
+				if (this.OverlayLabelOutlineSizeNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.OverlayLabelOutlineSizeNumericEdit.Value = Math.Max(this.OverlayLabelOutlineSizeNumericEdit.Minimum, Math.Min(this.OverlayLabelOutlineSizeNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
 		}
 
 		public Font OverlayLabelFont
@@ -103,10 +200,334 @@ namespace EveOPreview.View
 			set
 			{
 				this._OverlayLabelFont = value;
-				this.LabelOverlayLabelFont.Font = value;
+				if (this.LabelOverlayLabelFont != null)
+				{
+					this.LabelOverlayLabelFont.Font = value;
+				}
 			}
 		}
 		private Font _OverlayLabelFont;
+
+		public int ActiveClientHighlightThickness
+		{
+			get => (int)(this.ActiveClientHighlightThicknessNumericEdit?.Value ?? 4);
+			set
+			{
+				if (this.ActiveClientHighlightThicknessNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.ActiveClientHighlightThicknessNumericEdit.Value = Math.Max(this.ActiveClientHighlightThicknessNumericEdit.Minimum, Math.Min(this.ActiveClientHighlightThicknessNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public ZoomAnchor SystemNameLabelAnchor
+		{
+			get => this.SystemNameLabelAnchorPicker?.Value ?? ZoomAnchor.NE;
+			set
+			{
+				if (this.SystemNameLabelAnchorPicker == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.SystemNameLabelAnchorPicker.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public Color SystemNameLabelColor
+		{
+			get => this.SystemNameLabelColorButton?.Value ?? Color.Orange;
+			set
+			{
+				if (this.SystemNameLabelColorButton == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.SystemNameLabelColorButton.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public Color SystemNameLabelOutlineColor
+		{
+			get => this.SystemNameLabelOutlineColorButton?.Value ?? Color.Black;
+			set
+			{
+				if (this.SystemNameLabelOutlineColorButton == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.SystemNameLabelOutlineColorButton.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public int SystemNameLabelOutlineSize
+		{
+			get => (int)(this.SystemNameLabelOutlineSizeNumericEdit?.Value ?? 1);
+			set
+			{
+				if (this.SystemNameLabelOutlineSizeNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.SystemNameLabelOutlineSizeNumericEdit.Value = Math.Max(this.SystemNameLabelOutlineSizeNumericEdit.Minimum, Math.Min(this.SystemNameLabelOutlineSizeNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public Font SystemNameLabelFont
+		{
+			get => this.SystemNameLabelFontButton?.Value;
+			set
+			{
+				if (this.SystemNameLabelFontButton == null || value == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.SystemNameLabelFontButton.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		private Color[] _alertColors;
+
+		public Color[] AlertColors
+		{
+			get
+			{
+				if (this._alertColors == null)
+				{
+					this._alertColors = ThumbnailLimits.CreateDefaultAlertColors();
+				}
+				return (Color[])this._alertColors.Clone();
+			}
+			set
+			{
+				if (value == null || value.Length != ThumbnailLimits.AlertColorsCount)
+				{
+					this._alertColors = ThumbnailLimits.CreateDefaultAlertColors();
+				}
+				else
+				{
+					this._alertColors = (Color[])value.Clone();
+				}
+
+				if (this.AlertColorSwatches != null)
+				{
+					bool suppress = this._suppressEvents;
+					this._suppressEvents = true;
+					try
+					{
+						for (int i = 0; i < 5 && i < this.AlertColorSwatches.Length; i++)
+						{
+							if (this.AlertColorSwatches[i] != null)
+							{
+								this.AlertColorSwatches[i].Value = this._alertColors[i];
+							}
+						}
+					}
+					finally
+					{
+						this._suppressEvents = suppress;
+					}
+				}
+			}
+		}
+
+		public Color AgressionColor
+		{
+			get => this.AgressionColorButton?.Value ?? Color.Red;
+			set
+			{
+				if (this.AgressionColorButton == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.AgressionColorButton.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public ZoomAnchor AgressionAnchor
+		{
+			get => this.AgressionAnchorPicker?.Value ?? ZoomAnchor.E;
+			set
+			{
+				if (this.AgressionAnchorPicker == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.AgressionAnchorPicker.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public int AlertSeconds
+		{
+			get => (int)(this.AlertSecondsNumericEdit?.Value ?? 20);
+			set
+			{
+				if (this.AlertSecondsNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.AlertSecondsNumericEdit.Value = Math.Max(this.AlertSecondsNumericEdit.Minimum, Math.Min(this.AlertSecondsNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public int AlertThickness
+		{
+			get => (int)(this.AlertThicknessNumericEdit?.Value ?? 2);
+			set
+			{
+				if (this.AlertThicknessNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.AlertThicknessNumericEdit.Value = Math.Max(this.AlertThicknessNumericEdit.Minimum, Math.Min(this.AlertThicknessNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public int AgressionSeconds
+		{
+			get => (int)(this.AgressionSecondsNumericEdit?.Value ?? 60);
+			set
+			{
+				if (this.AgressionSecondsNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.AgressionSecondsNumericEdit.Value = Math.Max(this.AgressionSecondsNumericEdit.Minimum, Math.Min(this.AgressionSecondsNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		public int AgressionSize
+		{
+			get => (int)(this.AgressionSizeNumericEdit?.Value ?? 20);
+			set
+			{
+				if (this.AgressionSizeNumericEdit == null)
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.AgressionSizeNumericEdit.Value = Math.Max(this.AgressionSizeNumericEdit.Minimum, Math.Min(this.AgressionSizeNumericEdit.Maximum, value));
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
 
 		private void OverlayLabelColorButton_Click(object sender, EventArgs e)
 		{
@@ -149,6 +570,242 @@ namespace EveOPreview.View
 		private void OverlayLabelOutlineColorButton_Click(object sender, EventArgs e)
 		{
 			this.EditColorOption(this.OverlayLabelOutlineColor, color => this.OverlayLabelOutlineColor = color, sender, e);
+		}
+
+		public void UpdateOverlayAdvancedOptions()
+		{
+			if (this.SystemLabelGroupBox != null)
+			{
+				this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
+			}
+
+			if (this.AlertsAndMarkersGroupBox != null)
+			{
+				this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
+			}
+
+			this.UpdateOverlayLayout();
+		}
+
+		private void InitOverlayToolTips()
+		{
+			this._overlayToolTip = new ToolTip();
+
+			this._overlayToolTip.SetToolTip(this.ShowThumbnailOverlaysCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailOverlaysCheckBox.ToolTip",
+				"Display character and client names on preview thumbnails. Default: On"));
+
+			this._overlayToolTip.SetToolTip(this.ShowThumbnailFramesCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailFramesCheckBox.ToolTip",
+				"Show standard window title bars and borders on thumbnail previews. Default: Off"));
+
+			this._overlayToolTip.SetToolTip(this.OverlayLabelAnchorPanel, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelAnchorPanel.ToolTip",
+				"Corner or edge of the preview where the character name label is placed. Default: NW"));
+
+			this._overlayToolTip.SetToolTip(this.OverlayLabelColorButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelColorButton.ToolTip",
+				"Text color for the character name label on thumbnails. Default: Orange"));
+
+			this._overlayToolTip.SetToolTip(this.OverlayLabelOutlineColorButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineColorButton.ToolTip",
+				"Outline color for the character name label. Default: Black"));
+
+			this._overlayToolTip.SetToolTip(this.OverlayLabelOutlineSizeNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineSizeNumericEdit.ToolTip",
+				"Outline width in pixels for the character name label (0 to 10). Default: 1"));
+
+			this._overlayToolTip.SetToolTip(this.btnLabelFont, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.btnLabelFont.ToolTip",
+				"Font used for displaying character and client names on preview overlays. Default: GenericSansSerif, 10pt, Bold"));
+
+			this._overlayToolTip.SetToolTip(this.CycleGroupIndicatorAnchorPanel, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.CycleGroupIndicatorAnchorPanel.ToolTip",
+				"Position of the indicator mark showing when a client is excluded from cycle groups. Default: NW"));
+
+			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.EnableActiveClientHighlightCheckBox.ToolTip",
+				"Draw a highlighted border around the thumbnail of the currently focused client. Default: Off"));
+
+			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightColorButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightColorButton.ToolTip",
+				"Border color for the active client thumbnail highlight. Default: GreenYellow"));
+
+			this._overlayToolTip.SetToolTip(this.ActiveClientOutlineStyleCombo, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleCombo.ToolTip",
+				"Border line style for the active client thumbnail highlight. Default: DashDotDot"));
+
+			this._overlayToolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.ExcludeLoginScreensTogetherCheckBox.ToolTip",
+				"Hold Shift while clicking a login screen thumbnail to toggle excluding all login screens. Default: Off"));
+
+			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightThicknessNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightThicknessNumericEdit.ToolTip",
+				"Border thickness in pixels for the active client thumbnail highlight (1 to 6). Default: 4"));
+
+			this._overlayToolTip.SetToolTip(this.SystemNameLabelAnchorPicker, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelAnchorPicker.ToolTip",
+				"Corner or edge of the preview where the solar system name is displayed. Default: NE"));
+
+			this._overlayToolTip.SetToolTip(this.SystemNameLabelColorButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelColorButton.ToolTip",
+				"Text color for the solar system name label. Default: Orange"));
+
+			this._overlayToolTip.SetToolTip(this.SystemNameLabelOutlineColorButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelOutlineColorButton.ToolTip",
+				"Outline color for the solar system name label. Default: Black"));
+
+			this._overlayToolTip.SetToolTip(this.SystemNameLabelOutlineSizeNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelOutlineSizeNumericEdit.ToolTip",
+				"Outline width in pixels for the solar system name label (0 to 10). Default: 1"));
+
+			this._overlayToolTip.SetToolTip(this.SystemNameLabelFontButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelFontButton.ToolTip",
+				"Font used for displaying the solar system name on preview overlays. Default: GenericSansSerif, 10pt, Bold"));
+
+			this._overlayToolTip.SetToolTip(this.AlertColorsPanel, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertColorsPanel.ToolTip",
+				"Border colors for the 5 alert types received from external notifications. Default: Gold, Red, DeepSkyBlue, MediumOrchid, LimeGreen"));
+
+			this._overlayToolTip.SetToolTip(this.AgressionColorButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionColorButton.ToolTip",
+				"Color of the combat aggression indicator mark on thumbnails. Default: Red"));
+
+			this._overlayToolTip.SetToolTip(this.AgressionAnchorPicker, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionAnchorPicker.ToolTip",
+				"Corner or edge of the preview where the combat aggression indicator is placed. Default: E"));
+
+			this._overlayToolTip.SetToolTip(this.AlertSecondsNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertSecondsNumericEdit.ToolTip",
+				"Duration in seconds that an alert border remains visible on the thumbnail preview. Default: 20"));
+
+			this._overlayToolTip.SetToolTip(this.AlertThicknessNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertThicknessNumericEdit.ToolTip",
+				"Border thickness in pixels for thumbnail preview alerts. Default: 2"));
+
+			this._overlayToolTip.SetToolTip(this.AgressionSecondsNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionSecondsNumericEdit.ToolTip",
+				"Duration in seconds that the combat aggression mark remains visible. Default: 60"));
+
+			this._overlayToolTip.SetToolTip(this.AgressionSizeNumericEdit, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionSizeNumericEdit.ToolTip",
+				"Size in pixels of the combat aggression mark. Default: 20"));
+
+			if (this.AlertColorSwatches != null)
+			{
+				string[] defaultColors = new[] { "Gold", "Red", "DeepSkyBlue", "MediumOrchid", "LimeGreen" };
+				for (int i = 0; i < this.AlertColorSwatches.Length && i < defaultColors.Length; i++)
+				{
+					if (this.AlertColorSwatches[i] != null)
+					{
+						this._overlayToolTip.SetToolTip(this.AlertColorSwatches[i], $"Border color for alert type {i}. Default: {defaultColors[i]}");
+					}
+				}
+			}
+		}
+
+		private bool _updatingOverlayLayout;
+
+		public void UpdateOverlayLayout()
+		{
+			if (this._updatingOverlayLayout || this.OverlayTabPage == null)
+			{
+				return;
+			}
+
+			Panel overlayPanel = this.OverlayTabPage.Controls["OverlaySettingsPanel"] as Panel;
+			if (overlayPanel == null || this._overlayColumnsPanel == null)
+			{
+				return;
+			}
+
+			this._updatingOverlayLayout = true;
+			try
+			{
+				int totalW = Math.Max(this.LogicalToDeviceUnits(495), overlayPanel.ClientSize.Width);
+				int colGap = this.LogicalToDeviceUnits(4);
+				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
+				int groupW = colW - this.LogicalToDeviceUnits(4);
+
+				if (this.CharacterLabelGroupBox != null) this.CharacterLabelGroupBox.Width = groupW;
+				if (this.HighlightGroupBox != null) this.HighlightGroupBox.Width = groupW;
+				if (this.SystemLabelGroupBox != null)
+				{
+					this.SystemLabelGroupBox.Width = groupW;
+					this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
+				}
+				if (this.AlertsAndMarkersGroupBox != null)
+				{
+					this.AlertsAndMarkersGroupBox.Width = groupW;
+					this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
+				}
+
+				int contentW = groupW - this.LogicalToDeviceUnits(16);
+
+				this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
+				this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
+				this.UpdateMultilineCheckBox(this.ExcludeLoginScreensTogetherCheckBox, contentW);
+				this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
+
+				PerformRecursiveLayout(this._overlayColumnsPanel);
+				overlayPanel.PerformLayout();
+
+				int maxBottom = 0;
+				foreach (Control c in GetAllLeafControls(overlayPanel))
+				{
+					if (!c.Visible)
+					{
+						continue;
+					}
+					Point p = overlayPanel.PointToClient(c.PointToScreen(Point.Empty));
+					int b = p.Y + c.Height;
+					if (b > maxBottom)
+					{
+						maxBottom = b;
+					}
+				}
+
+				GroupBox[] groups = new GroupBox[]
+				{
+					this.CharacterLabelGroupBox,
+					this.HighlightGroupBox,
+					this.SystemLabelGroupBox,
+					this.AlertsAndMarkersGroupBox
+				};
+
+				foreach (GroupBox g in groups)
+				{
+					if (g != null && g.Visible)
+					{
+						Point p = overlayPanel.PointToClient(g.PointToScreen(Point.Empty));
+						int b = p.Y + g.Height;
+						if (b > maxBottom)
+						{
+							maxBottom = b;
+						}
+					}
+				}
+
+				int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
+				int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
+				int innerPad = this.LogicalToDeviceUnits(16);
+				int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
+
+				int baseMinW = this.LogicalToDeviceUnits(495);
+				int baseMinH = this.LogicalToDeviceUnits(345);
+				int minW = baseMinW;
+				int minH = Math.Max(baseMinH, requiredPageHeight);
+
+				Size newMinSize = new Size(minW, minH);
+				if (this.OverlayTabPage.MinimumSize != newMinSize)
+				{
+					this.OverlayTabPage.MinimumSize = newMinSize;
+				}
+			}
+			finally
+			{
+				this._updatingOverlayLayout = false;
+			}
 		}
 	}
 }

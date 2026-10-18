@@ -106,6 +106,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
 
+		public static IReadOnlyList<SettingControlEntry> OverlayPageControls =>
+			Entries.Where(e => e.PageName == "OverlayTabPage").ToList();
+
 		public static void Register(SettingControlEntry entry)
 		{
 			if (entry == null)
@@ -206,6 +209,7 @@ namespace EveOPreview.Configuration
 		{
 			RegisterStartPageControls();
 			RegisterPreviewsPageControls();
+			RegisterOverlayPageControls();
 		}
 
 		private static void RegisterStartPageControls()
@@ -248,6 +252,42 @@ namespace EveOPreview.Configuration
 			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = (Size)v);
 			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
 			Register("HideThumbnailsDelay", "HideThumbnailsDelayNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay, c => c.HideThumbnailsDelay, (c, v) => c.HideThumbnailsDelay = (int)v);
+		}
+
+		private static void RegisterOverlayPageControls()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+
+			// Visible (11 keys + ExcludeLoginScreensTogether)
+			Register("ShowThumbnailOverlays", "ShowThumbnailOverlaysCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v);
+			Register("ShowThumbnailFrames", "ShowThumbnailFramesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v);
+			Register("OverlayLabelAnchor", "OverlayLabelAnchorPanel", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v);
+			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v);
+			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v);
+			Register("OverlayLabelOutlineSize", "OverlayLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v);
+			Register("OverlayLabelFont", "btnLabelFont", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v);
+			Register("CycleGroupIndicatorAnchor", "CycleGroupIndicatorAnchorPanel", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v);
+			Register("EnableActiveClientHighlight", "EnableActiveClientHighlightCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v);
+			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v);
+			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v);
+			Register("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v);
+
+			// Advanced group "System label" (6 keys)
+			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v);
+			Register("SystemNameLabelAnchor", "SystemNameLabelAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v);
+			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v);
+			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v);
+			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v);
+			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v);
+
+			// Advanced group "Alerts and markers" (7 keys)
+			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v);
+			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v);
+			Register("AgressionAnchor", "AgressionAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v);
+			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v);
+			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v);
+			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v);
+			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v);
 		}
 	}
 }
