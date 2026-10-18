@@ -40,27 +40,8 @@ namespace EveOPreview.View
 		// Adds the Theme dropdown choice to the General tab and a matching tray-menu toggle.
 		private void InitThemeControls()
 		{
-			Panel panel = this.Controls.Find("GeneralSettingsPanel", true).FirstOrDefault() as Panel;
-			if (panel != null)
+			if (this._themeComboBox != null)
 			{
-				int y = this.PriorityBoostFrontGpuCheckBox.Bottom + this.LogicalToDeviceUnits(6);
-
-				Label themeLabel = new Label
-				{
-					Name = "ThemeLabel",
-					Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:"),
-					AutoSize = true,
-					Location = new Point(this.LogicalToDeviceUnits(6), y + this.LogicalToDeviceUnits(3))
-				};
-
-				this._themeComboBox = new ComboBox
-				{
-					Name = "ThemeComboBox",
-					DropDownStyle = ComboBoxStyle.DropDownList,
-					Location = new Point(this.LogicalToDeviceUnits(140), y),
-					Width = this.LogicalToDeviceUnits(142)
-				};
-
 				this.RefreshThemeComboBoxItems();
 
 				this._themeComboBox.SelectedIndexChanged += (sender, e) =>
@@ -72,13 +53,49 @@ namespace EveOPreview.View
 						this.ThemeChanged?.Invoke(selected);
 					}
 				};
-
-				panel.Controls.Add(themeLabel);
-				panel.Controls.Add(this._themeComboBox);
-				this.UpdateGeneralLayout();
-				if (this.CurrentPage == this.GeneralTabPage)
+			}
+			else
+			{
+				Panel panel = this.Controls.Find("GeneralSettingsPanel", true).FirstOrDefault() as Panel;
+				if (panel != null)
 				{
-					this.UpdatePageHostLayout();
+					int y = this.PriorityBoostFrontGpuCheckBox.Bottom + this.LogicalToDeviceUnits(6);
+
+					Label themeLabel = new Label
+					{
+						Name = "ThemeLabel",
+						Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:"),
+						AutoSize = true,
+						Location = new Point(this.LogicalToDeviceUnits(6), y + this.LogicalToDeviceUnits(3))
+					};
+
+					this._themeComboBox = new ComboBox
+					{
+						Name = "ThemeComboBox",
+						DropDownStyle = ComboBoxStyle.DropDownList,
+						Location = new Point(this.LogicalToDeviceUnits(140), y),
+						Width = this.LogicalToDeviceUnits(142)
+					};
+
+					this.RefreshThemeComboBoxItems();
+
+					this._themeComboBox.SelectedIndexChanged += (sender, e) =>
+					{
+						if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
+						{
+							AppTheme selected = (AppTheme)this._themeComboBox.SelectedIndex;
+							this.Theme = selected;
+							this.ThemeChanged?.Invoke(selected);
+						}
+					};
+
+					panel.Controls.Add(themeLabel);
+					panel.Controls.Add(this._themeComboBox);
+					this.UpdateGeneralLayout();
+					if (this.CurrentPage == this.GeneralTabPage)
+					{
+						this.UpdatePageHostLayout();
+					}
 				}
 			}
 

@@ -55,6 +55,15 @@ namespace EveOPreview.View
 				catch (Exception)
 				{
 				}
+
+				if (this.IconCombo != null)
+				{
+					bool suppress = this._suppressEvents;
+					this._suppressEvents = true;
+					this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
+					this._suppressEvents = suppress;
+				}
+				this.UpdateIconPreview(this._appIcon.Name);
 			}
 		}
 

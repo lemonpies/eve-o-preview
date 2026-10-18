@@ -143,7 +143,6 @@ namespace EveOPreview.View
 			ShowThumbnailOverlaysCheckBox = new CheckBox();
 			ShowThumbnailFramesCheckBox = new CheckBox();
 			ThumbnailsList = new CheckedListBox();
-			LanguageTabPage = new UserControl();
 			LanguageLabel = new Label();
 			LanguageCombo = new ComboBox();
 			VersionLabel = new Label();
@@ -200,7 +199,6 @@ namespace EveOPreview.View
 			panel1.SuspendLayout();
 			ClientsTabPage.SuspendLayout();
 			ClientsPanel.SuspendLayout();
-			LanguageTabPage.SuspendLayout();
 			AboutTabPage.SuspendLayout();
 			AboutPanel.SuspendLayout();
 			TrayMenu.SuspendLayout();
@@ -1528,23 +1526,6 @@ namespace EveOPreview.View
 			ThumbnailsListLabel.TabIndex = 33;
 			ThumbnailsListLabel.Text = "Thumbnails (check to force hide)";
 			// 
-			// LanguageTabPage
-			// 
-			LanguageTabPage.AutoScaleMode = AutoScaleMode.Dpi;
-			LanguageTabPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			LanguageTabPage.AutoScroll = true;
-			LanguageTabPage.BackColor = SystemColors.Control;
-			LanguageTabPage.Controls.Add(LanguageLabel);
-			LanguageTabPage.Controls.Add(LanguageCombo);
-			LanguageTabPage.Location = new Point(0, 0);
-			LanguageTabPage.Margin = new Padding(0);
-			LanguageTabPage.MinimumSize = new Size(515, 345);
-			LanguageTabPage.Name = "LanguageTabPage";
-			LanguageTabPage.Padding = new Padding(4);
-			LanguageTabPage.Size = new Size(515, 345);
-			LanguageTabPage.TabIndex = 6;
-			LanguageTabPage.Text = "Language";
-			// 
 			// LanguageLabel
 			// 
 			LanguageLabel.AutoSize = true;
@@ -1738,8 +1719,6 @@ namespace EveOPreview.View
 			ClientsTabPage.ResumeLayout(false);
 			ClientsPanel.ResumeLayout(false);
 			ClientsPanel.PerformLayout();
-			LanguageTabPage.ResumeLayout(false);
-			LanguageTabPage.PerformLayout();
 			AboutTabPage.ResumeLayout(false);
 			AboutPanel.ResumeLayout(false);
 			AboutPanel.PerformLayout();
@@ -1756,7 +1735,6 @@ namespace EveOPreview.View
 		private UserControl ZoomTabPage;
 		private UserControl OverlayTabPage;
 		private UserControl ClientsTabPage;
-		private UserControl LanguageTabPage;
 		private UserControl AboutTabPage;
 		private CheckBox EnableClientLayoutTrackingCheckBox;
 		private CheckBox HideActiveClientThumbnailCheckBox;

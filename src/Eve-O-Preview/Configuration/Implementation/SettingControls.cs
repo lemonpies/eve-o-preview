@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.Configuration
+{
+	public enum SettingLevel
+	{
+		Normal,
+		Advanced
+	}
+
+	public sealed class SettingControlEntry
+	{
+		public string PropertyName { get; }
+		public string ControlName { get; }
+		public string PageName { get; }
+		public SettingLevel Level { get; }
+		public object DefaultValue { get; }
+		public Func<IThumbnailConfiguration, object> Getter { get; }
+		public Action<IThumbnailConfiguration, object> Setter { get; }
+
+		public string LocaleKey => $"MainForm.ContentTabControl.{this.PageName}.{this.ControlName}";
+
+		public SettingControlEntry(
+			string propertyName,
+			string controlName,
+			string pageName,
+			SettingLevel level,
+			object defaultValue,
+			Func<IThumbnailConfiguration, object> getter,
+			Action<IThumbnailConfiguration, object> setter = null)
+		{
+			this.PropertyName = propertyName;
+			this.ControlName = controlName;
+			this.PageName = pageName;
+			this.Level = level;
+			this.DefaultValue = defaultValue;
+			this.Getter = getter;
+			this.Setter = setter;
+		}
+
+		public object GetValue(IThumbnailConfiguration config)
+		{
+			return this.Getter?.Invoke(config);
+		}
+
+		public void ResetToDefault(IThumbnailConfiguration config)
+		{
+			this.Setter?.Invoke(config, this.DefaultValue);
+		}
+
+		public bool IsDefault(IThumbnailConfiguration config)
+		{
+			object val = this.GetValue(config);
+			if (val == null && this.DefaultValue == null)
+			{
+				return true;
+			}
+			if (val == null || this.DefaultValue == null)
+			{
+				return false;
+			}
+
+			if (val is Array valArr && this.DefaultValue is Array defArr)
+			{
+				if (valArr.Length != defArr.Length)
+				{
+					return false;
+				}
+				for (int i = 0; i < valArr.Length; i++)
+				{
+					if (!Equals(valArr.GetValue(i), defArr.GetValue(i)))
+					{
+						return false;
+					}
+				}
+				return true;
+			}
+
+			return Equals(val, this.DefaultValue);
+		}
+	}
+
+	public static class SettingControls
+	{
+		private static readonly List<SettingControlEntry> _entries = new List<SettingControlEntry>();
+		private static readonly object _lock = new object();
+
+		public static IReadOnlyList<SettingControlEntry> Entries
+		{
+			get
+			{
+				lock (_lock)
+				{
+					return _entries.ToList();
+				}
+			}
+		}
+
+		public static IReadOnlyList<SettingControlEntry> StartPageControls =>
+			Entries.Where(e => e.PageName == "GeneralTabPage").ToList();
+
+		public static void Register(SettingControlEntry entry)
+		{
+			if (entry == null)
+			{
+				return;
+			}
+
+			lock (_lock)
+			{
+				if (!_entries.Any(e => e.PropertyName == entry.PropertyName && e.ControlName == entry.ControlName && e.PageName == entry.PageName))
+				{
+					_entries.Add(entry);
+				}
+			}
+		}
+
+		public static void Register(
+			string propertyName,
+			string controlName,
+			string pageName,
+			SettingLevel level,
+			object defaultValue,
+			Func<IThumbnailConfiguration, object> getter,
+			Action<IThumbnailConfiguration, object> setter = null)
+		{
+			Register(new SettingControlEntry(propertyName, controlName, pageName, level, defaultValue, getter, setter));
+		}
+
+		public static int CountDifferingAdvancedSettings(IThumbnailConfiguration config)
+		{
+			if (config == null)
+			{
+				return 0;
+			}
+
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+			int count = 0;
+
+			// Check all 30 Advanced settings defined in the plan inventory
+			if (config.PriorityBoostAlwaysCpu != null && config.PriorityBoostAlwaysCpu.Count > 0) count++;
+			if (!DictionariesEqual(config.PerClientPreventPreviews, defaults.PerClientPreventPreviews)) count++;
+			if (!DictionariesEqual(config.PerClientPreventPreviewColor, defaults.PerClientPreventPreviewColor)) count++;
+			if (!DictionariesEqual(config.PerClientActiveClientHighlightColor, defaults.PerClientActiveClientHighlightColor)) count++;
+			if (!DictionariesEqual(config.PerClientThumbnailSize, defaults.PerClientThumbnailSize)) count++;
+			if (config.ThumbnailZoomAnchor != defaults.ThumbnailZoomAnchor) count++;
+			if (!DictionariesEqual(config.PerClientCoreAffinity, defaults.PerClientCoreAffinity)) count++;
+			if (config.ThumbnailMinimumSize != defaults.ThumbnailMinimumSize) count++;
+			if (config.ThumbnailMaximumSize != defaults.ThumbnailMaximumSize) count++;
+			if (config.EnableThumbnailSnap != defaults.EnableThumbnailSnap) count++;
+			if (config.HideThumbnailsDelay != defaults.HideThumbnailsDelay) count++;
+			if (config.ActiveClientHighlightThickness != defaults.ActiveClientHighlightThickness) count++;
+			if (config.SystemNameLabelAnchor != defaults.SystemNameLabelAnchor) count++;
+			if (config.SystemNameLabelColor != defaults.SystemNameLabelColor) count++;
+			if (config.SystemNameLabelOutlineColor != defaults.SystemNameLabelOutlineColor) count++;
+			if (config.SystemNameLabelOutlineSize != defaults.SystemNameLabelOutlineSize) count++;
+			if (!Equals(config.SystemNameLabelFont, defaults.SystemNameLabelFont)) count++;
+			if (config.AlertColors != null && defaults.AlertColors != null)
+			{
+				bool diff = false;
+				for (int i = 0; i < Math.Min(config.AlertColors.Length, defaults.AlertColors.Length); i++)
+				{
+					if (config.AlertColors[i] != defaults.AlertColors[i]) { diff = true; break; }
+				}
+				if (diff) count++;
+			}
+			if (config.AgressionColor != defaults.AgressionColor) count++;
+			if (config.AgressionAnchor != defaults.AgressionAnchor) count++;
+			if (config.AlertSeconds != defaults.AlertSeconds) count++;
+			if (config.AlertThickness != defaults.AlertThickness) count++;
+			if (config.AgressionSeconds != defaults.AgressionSeconds) count++;
+			if (config.AgressionSize != defaults.AgressionSize) count++;
+			if (config.ThumbnailRefreshPeriod != defaults.ThumbnailRefreshPeriod) count++;
+			if (config.ThumbnailResizeTimeoutPeriod != defaults.ThumbnailResizeTimeoutPeriod) count++;
+			if (config.EnableWineCompatibilityMode != defaults.EnableWineCompatibilityMode) count++;
+			if (config.EveOPriorityHigh != defaults.EveOPriorityHigh) count++;
+			if (config.PriorityBoostNextInCycle != defaults.PriorityBoostNextInCycle) count++;
+			if (config.LoginThumbnailLocation != defaults.LoginThumbnailLocation) count++;
+
+			return count;
+		}
+
+		private static bool DictionariesEqual<TKey, TVal>(Dictionary<TKey, TVal> a, Dictionary<TKey, TVal> b)
+		{
+			if (ReferenceEquals(a, b)) return true;
+			if (a == null || b == null) return false;
+			if (a.Count != b.Count) return false;
+			foreach (var kvp in a)
+			{
+				if (!b.TryGetValue(kvp.Key, out var val) || !EqualityComparer<TVal>.Default.Equals(kvp.Value, val))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+
+		static SettingControls()
+		{
+			RegisterStartPageControls();
+		}
+
+		private static void RegisterStartPageControls()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+
+			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v);
+			Register("IconName", "IconCombo", "GeneralTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v);
+			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
+			Register("DarkMode", "ThemeComboBox", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark);
+			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
+			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
+			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);
+			Register("HideActiveClientThumbnail", "HideActiveClientThumbnailCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v);
+			Register("ShowThumbnailsAlwaysOnTop", "ShowThumbnailsAlwaysOnTopCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.ShowThumbnailsAlwaysOnTop, c => c.ShowThumbnailsAlwaysOnTop, (c, v) => c.ShowThumbnailsAlwaysOnTop = (bool)v);
+			Register("HideThumbnailsOnLostFocus", "HideThumbnailsOnLostFocusCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.HideThumbnailsOnLostFocus, c => c.HideThumbnailsOnLostFocus, (c, v) => c.HideThumbnailsOnLostFocus = (bool)v);
+			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
+			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
+		}
+	}
+}

@@ -329,6 +329,53 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (generalPanel.Controls["StartTopFlowPanel"] is FlowLayoutPanel startTop &&
+				generalPanel.Controls["StartColumnsPanel"] is TableLayoutPanel startCols)
+			{
+				this._updatingGeneralLayout = true;
+				try
+				{
+					generalPanel.PerformLayout();
+
+					int maxBottom = 0;
+					foreach (Control c in GetAllLeafControls(generalPanel))
+					{
+						if (c == this.TellLoginScreensApartHintLabel && (this.KeepCharacterAfterLogOffCheckBox?.Checked ?? true))
+						{
+							continue;
+						}
+						Point p = generalPanel.PointToClient(c.PointToScreen(Point.Empty));
+						int b = p.Y + c.Height;
+						if (b > maxBottom)
+						{
+							maxBottom = b;
+						}
+					}
+
+					int borderHeight = Math.Max(2, generalPanel.Height - generalPanel.ClientSize.Height);
+					int frameAndPaddingH = this.GeneralTabPage.Padding.Vertical + borderHeight;
+					int innerPad = this.LogicalToDeviceUnits(4);
+
+					int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
+
+					int baseMinW = this.LogicalToDeviceUnits(495);
+					int baseMinH = this.LogicalToDeviceUnits(345);
+					int minW = baseMinW;
+					int minH = Math.Max(baseMinH, requiredPageHeight);
+
+					Size newMinSize = new Size(minW, minH);
+					if (this.GeneralTabPage.MinimumSize != newMinSize)
+					{
+						this.GeneralTabPage.MinimumSize = newMinSize;
+					}
+				}
+				finally
+				{
+					this._updatingGeneralLayout = false;
+				}
+				return;
+			}
+
 			this._updatingGeneralLayout = true;
 			try
 			{
@@ -639,8 +686,8 @@ namespace EveOPreview.View
 			this._pageLocaleKeys.Clear();
 			this._pageDefaultTitles.Clear();
 
-			// 10 pages in Step 1a
-			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "General");
+			// Pages in Step 1
+			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Start");
 			if (this.GeneralTabPage?.Controls["GeneralSettingsPanel"] is Panel generalPanel)
 			{
 				generalPanel.Layout += (s, e) =>
@@ -656,7 +703,6 @@ namespace EveOPreview.View
 			this.RegisterPage(this.ZoomTabPage, "ZoomTabPage", "Zoom");
 			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");
 			this.RegisterPage(this.ClientsTabPage, "ClientsTabPage", "Active Clients");
-			this.RegisterPage(this.LanguageTabPage, "LanguageTabPage", "Language");
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
@@ -843,6 +889,24 @@ namespace EveOPreview.View
 			foreach (Control child in control.Controls)
 			{
 				RecreateControlHandles(child);
+			}
+		}
+
+		private static IEnumerable<Control> GetAllLeafControls(Control parent)
+		{
+			foreach (Control child in parent.Controls)
+			{
+				if (child is Panel or GroupBox or TableLayoutPanel or FlowLayoutPanel)
+				{
+					foreach (Control leaf in GetAllLeafControls(child))
+					{
+						yield return leaf;
+					}
+				}
+				else
+				{
+					yield return child;
+				}
 			}
 		}
 	}
