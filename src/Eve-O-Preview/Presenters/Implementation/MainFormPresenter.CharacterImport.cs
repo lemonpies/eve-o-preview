@@ -244,7 +244,9 @@ namespace EveOPreview.Presenters
 		{
 			this.StopCharacterImportTicks();
 			CharacterImportService service = this._characterImport;
-			if ((service == null) || !service.LookUpCharacterNames || (service.NamedCount == service.TotalCount))
+			// Without a UI synchronization context (a presenter made on a plain thread) there is no safe place to run the tick on: the
+			// lookup is then asked only when the user acts in the panel
+			if ((service == null) || !service.LookUpCharacterNames || (service.NamedCount == service.TotalCount) || (SynchronizationContext.Current == null))
 			{
 				return;
 			}
