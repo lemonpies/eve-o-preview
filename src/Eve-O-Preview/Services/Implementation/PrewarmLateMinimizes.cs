@@ -21,6 +21,7 @@ namespace EveOPreview.Services
 		private struct Entry
 		{
 			public DateTime At;
+			public DateTime AskedAt;
 			// The window was minimized when the minimize was posted: a restore may be queued ahead of it (the refresh-minimized
 			// hotkey's, to a busy client), so the window being minimized at a look doesn't show it carried out. It does once
 			// the window has been seen up and then minimized again
@@ -38,10 +39,11 @@ namespace EveOPreview.Services
 
 		public int Count => this._sent.Count;
 
-		// wasMinimized: the window was minimized when the minimize was posted
-		public void Sent(IntPtr handle, DateTime now, bool wasMinimized = false)
+		// wasMinimized: the window was minimized when the minimize was posted; askedAt: when the minimize was asked, if
+		// waited for before being recorded as late (defaults to now)
+		public void Sent(IntPtr handle, DateTime now, bool wasMinimized = false, DateTime? askedAt = null)
 		{
-			this._sent[handle] = new Entry { At = now, NeedsUp = wasMinimized, SeenUp = false };
+			this._sent[handle] = new Entry { At = now, AskedAt = askedAt ?? now, NeedsUp = wasMinimized, SeenUp = false };
 		}
 
 		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
@@ -77,10 +79,15 @@ namespace EveOPreview.Services
 			return (now - entry.At).TotalMilliseconds < this._pendingMs;
 		}
 
-		// Whether a minimize of this client is still on its way, without taking or removing it
-		public bool IsPending(IntPtr handle, DateTime now)
+		// Whether a minimize of this client is still on its way, without taking or removing it.
+		// lastPress: when input of the user's last went down (null: never, while watched; see MouseReleaseGate.ActivationInput);
+		// a press later than the minimize was asked (past PrewarmStealGuard.PRESS_MARGIN_MS) is the user switching to it on
+		// purpose, so FollowForeground follows it and RestoreBehindPendingMinimize queues a restore behind the minimize
+		public bool IsPending(IntPtr handle, DateTime now, DateTime? lastPress = null)
 		{
-			return (handle != IntPtr.Zero) && this._sent.TryGetValue(handle, out Entry entry) && ((now - entry.At).TotalMilliseconds < this._pendingMs);
+			return (handle != IntPtr.Zero) && this._sent.TryGetValue(handle, out Entry entry)
+				&& ((now - entry.At).TotalMilliseconds < this._pendingMs)
+				&& !(lastPress.HasValue && (lastPress.Value > entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)));
 		}
 	}
 }
