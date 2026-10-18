@@ -33,6 +33,7 @@ namespace EveOPreview.Configuration
 		{
 			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
+			public bool ShowAdvancedOptions { get; set; }
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
@@ -51,6 +52,20 @@ namespace EveOPreview.Configuration
 			{
 				this._theme = value;
 				this._themeSet = true;
+			}
+		}
+
+		private bool _showAdvancedOptions;
+		private bool _showAdvancedSet;
+
+		// The app-wide switch to show expert/advanced options across all pages. Off by default
+		public bool ShowAdvancedOptions
+		{
+			get => this._showAdvancedOptions;
+			set
+			{
+				this._showAdvancedOptions = value;
+				this._showAdvancedSet = true;
 			}
 		}
 
@@ -187,6 +202,7 @@ namespace EveOPreview.Configuration
 			return JsonConvert.SerializeObject(new FileData
 			{
 				Theme = this.Theme,
+				ShowAdvancedOptions = this.ShowAdvancedOptions,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				LookUpCharacterNames = this.LookUpCharacterNames,
@@ -214,6 +230,7 @@ namespace EveOPreview.Configuration
 				}
 
 				settings._theme = data.Theme;
+				settings._showAdvancedOptions = data.ShowAdvancedOptions;
 				settings._tellLoginScreensApart = data.TellLoginScreensApart;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
 				settings._lookUpCharacterNames = data.LookUpCharacterNames;
@@ -288,6 +305,11 @@ namespace EveOPreview.Configuration
 			if (!this._themeSet)
 			{
 				this._theme = older._theme;
+			}
+
+			if (!this._showAdvancedSet)
+			{
+				this._showAdvancedOptions = older._showAdvancedOptions;
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;

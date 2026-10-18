@@ -11,7 +11,7 @@ namespace EveOPreview.View
 	/// Main view interface
 	/// Presenter uses it to access GUI properties
 	/// </summary>
-	public interface IMainFormView : IView
+	public partial interface IMainFormView : IView
 	{
 		string Language { get; set; }
 		bool MinimizeToTray { get; set; }

@@ -95,6 +95,7 @@ namespace EveOPreview.Presenters
 			this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
+			this.InitAdvancedOptions();
 			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())

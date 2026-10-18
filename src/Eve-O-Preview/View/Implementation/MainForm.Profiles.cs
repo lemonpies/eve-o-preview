@@ -15,17 +15,86 @@ namespace EveOPreview.View
 		private Label _activeProfileLabel;
 		private ToolStripMenuItem _profilesTrayMenuItem;
 		private HotkeyInputControl _profileHotkeyControl;
+		private Label IconLabel;
+		private ComboBox IconCombo;
+		private PictureBox IconPreviewBox;
+
+		private static readonly string[] KnownIconNames = new string[]
+		{
+			"IconDefault",
+			"IconAmber",
+			"IconBlue",
+			"IconCherry",
+			"IconDal",
+			"IconDark",
+			"IconMint",
+			"IconPurple",
+			"IconUrns"
+		};
+
 		// --- Profiles tab + tray submenu ---
 		private void InitProfilesTab()
 		{
+			FlowLayoutPanel activeProfileTopPanel = new FlowLayoutPanel
+			{
+				Name = "ActiveProfileTopPanel",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(34),
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = false,
+				Padding = new Padding(2),
+				Margin = new Padding(0)
+			};
 
 			this._activeProfileLabel = new Label
 			{
-				Dock = DockStyle.Top,
-				Height = 32,
-				Padding = new Padding(3),
-				Text = "Active profile:"
+				Name = "ActiveProfileLabel",
+				Text = "Active profile:",
+				AutoSize = true,
+				Margin = new Padding(3, 7, 12, 3)
 			};
+
+			this.IconLabel = new Label
+			{
+				Name = "ProfileIconLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIconLabel", "Profile icon:"),
+				AutoSize = true,
+				Margin = new Padding(8, 7, 2, 3)
+			};
+
+			this.IconCombo = new ComboBox
+			{
+				Name = "IconCombo",
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Width = this.LogicalToDeviceUnits(95),
+				Margin = new Padding(2, 3, 4, 3)
+			};
+			this.IconCombo.Items.AddRange(KnownIconNames);
+			this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
+			this.IconCombo.SelectedIndexChanged += this.IconCombo_SelectedIndexChanged;
+
+			this.IconPreviewBox = new PictureBox
+			{
+				Name = "IconPreviewBox",
+				Size = new Size(16, 16),
+				SizeMode = PictureBoxSizeMode.CenterImage,
+				Margin = new Padding(2, 6, 8, 3)
+			};
+			this.UpdateIconPreview(this._appIcon.Name);
+
+			ToolTip iconToolTip = new ToolTip();
+			string iconTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip",
+				"The colour that shows which profile is active in the window's top-left corner, the taskbar and the tray");
+			iconToolTip.SetToolTip(this.IconCombo, iconTip);
+			iconToolTip.SetToolTip(this.IconLabel, iconTip);
+
+			activeProfileTopPanel.Controls.Add(this._activeProfileLabel);
+			activeProfileTopPanel.Controls.Add(this.IconLabel);
+			activeProfileTopPanel.Controls.Add(this.IconCombo);
+			activeProfileTopPanel.Controls.Add(this.IconPreviewBox);
 
 			this._profilesList = new ListBox
 			{
@@ -139,7 +208,7 @@ namespace EveOPreview.View
 			profilesPage.Controls.Add(this._profilesList);
 			profilesPage.Controls.Add(buttons);
 			profilesPage.Controls.Add(hotkeyPanel);
-			profilesPage.Controls.Add(this._activeProfileLabel);
+			profilesPage.Controls.Add(activeProfileTopPanel);
 
 			profilesPage.ResumeLayout(false);
 			profilesPage.PerformLayout();
@@ -342,5 +411,57 @@ namespace EveOPreview.View
 		public Action<string> ProfileSelected { get; set; }
 		public Action<string, Keys> ProfileHotkeyChanged { get; set; }
 
+		private void IconCombo_SelectedIndexChanged(object sender, EventArgs e)
+		{
+			if (this._suppressEvents)
+			{
+				return;
+			}
+
+			string selected = this.IconCombo.SelectedItem?.ToString();
+			if (!string.IsNullOrEmpty(selected))
+			{
+				this.IconName = selected;
+				this.UpdateIconPreview(selected);
+				this.OptionChanged_Handler(sender, e);
+			}
+		}
+
+		private void UpdateIconPreview(string iconName)
+		{
+			if (this.IconPreviewBox == null)
+			{
+				return;
+			}
+
+			try
+			{
+				string name = string.IsNullOrEmpty(iconName) ? AppIcon.DEFAULT_NAME : iconName;
+				object res = Properties.Resources.ResourceManager.GetObject(name);
+				if (res is Icon icon)
+				{
+					using (icon)
+					using (Icon smallIcon = new Icon(icon, new Size(16, 16)))
+					{
+						Bitmap bmp = smallIcon.ToBitmap();
+						this.IconPreviewBox.Image?.Dispose();
+						this.IconPreviewBox.Image = bmp;
+					}
+				}
+				else if (res is byte[] bytes)
+				{
+					using var ms = new System.IO.MemoryStream(bytes);
+					using Icon iconFromStream = new Icon(ms);
+					using Icon smallIcon = new Icon(iconFromStream, new Size(16, 16));
+					Bitmap bmp = smallIcon.ToBitmap();
+					this.IconPreviewBox.Image?.Dispose();
+					this.IconPreviewBox.Image = bmp;
+				}
+			}
+			catch (Exception)
+			{
+				// Ignore icon load failure
+			}
+		}
 	}
 }

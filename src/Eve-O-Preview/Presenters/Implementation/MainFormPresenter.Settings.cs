@@ -91,6 +91,7 @@ namespace EveOPreview.Presenters
 			this.View.IconName = this._configuration.IconName;
 
 			this.PushCycleGroupsToView();
+			this.PushAdvancedOptionsToView();
 		}
 
 		// Sets the window's animation style list to the style in effect, and remembers it as shown
@@ -245,6 +246,8 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 
 			this.View.RefreshZoomSettings();
+
+			this.UpdateAdvancedOptionsDifferenceCount();
 
 			await this._mediator.Send(new SaveConfiguration());
 		}
