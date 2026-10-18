@@ -55,7 +55,7 @@ namespace EveOPreview.Services
 			= new Dictionary<string, (int Left, int Top, int Right, int Bottom)>(StringComparer.Ordinal);
 		private IntPtr _externalApplication;
 
-		private readonly object _locationChangeNotificationSyncRoot;
+		private readonly Lock _locationChangeNotificationSyncRoot;
 		private (IntPtr Handle, string Title, string ActiveClient, Point Location, int Delay) _enqueuedLocationChangeNotification;
 
 		private bool _ignoreViewEvents;
@@ -312,7 +312,7 @@ namespace EveOPreview.Services
 			this._hoveredThumbnail = IntPtr.Zero;
 
 			this._forcedRefresh = new ForcedRefreshSchedule(this._clock.Milliseconds);
-			this._locationChangeNotificationSyncRoot = new object();
+			this._locationChangeNotificationSyncRoot = new Lock();
 			this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
 
 			this._thumbnailViews = new Dictionary<IntPtr, IThumbnailView>();

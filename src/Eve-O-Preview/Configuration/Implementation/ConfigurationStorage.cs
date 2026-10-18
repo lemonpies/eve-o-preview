@@ -35,7 +35,7 @@ namespace EveOPreview.Configuration.Implementation
 		private readonly ProfileHotkeyMap _profileHotkeys = new ProfileHotkeyMap();
 		// The mapping's file couldn't be read: a copy is kept before it's written over
 		private bool _profileHotkeysUnreadable;
-		private readonly object _ioSyncRoot = new object();
+		private readonly Lock _ioSyncRoot = new Lock();
 
 		private FileSystemWatcher _watcher;
 		// Reads the watched file once it's quiet. One timer per file: it reads only the file it was made for

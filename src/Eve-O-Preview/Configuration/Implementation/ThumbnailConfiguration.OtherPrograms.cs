@@ -248,14 +248,13 @@ namespace EveOPreview.Configuration.Implementation
 				yield return setting;
 			}
 
-			// 16. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys". Read through the field: the
-			// property makes an empty dictionary when there is none.
+			// 16. CycleGroupExclusions: dictionary mapping client to "left out of the cycle keys".
 			yield return new ClientSettingEntry(
 				nameof(this.CycleGroupExclusions),
-				client => this._cycleGroupExclusions?.ContainsKey(client) ?? false,
+				client => this.CycleGroupExclusions.ContainsKey(client),
 				null,
-				() => ThumbnailConfiguration.KeysOf(this._cycleGroupExclusions),
-				(client, apply) => ClientKeyRemove.Remove(this._cycleGroupExclusions, client, apply));
+				() => ThumbnailConfiguration.KeysOf(this.CycleGroupExclusions),
+				(client, apply) => ClientKeyRemove.Remove(this.CycleGroupExclusions, client, apply));
 
 			// 17. LoginScreenCharacters: list of character names, compared trimmed and in any case.
 			yield return new ClientSettingEntry(
