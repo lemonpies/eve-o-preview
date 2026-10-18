@@ -28,6 +28,7 @@ namespace EveOPreview.Presenters
 	{
 		private void InitCharacterDetails()
 		{
+			this.View.CharacterOverrideSwitchedOn = this.UserEdit<string, CharacterOverride>(this.SwitchCharacterOverrideOn);
 			this.View.CharacterPreviewModeChanged = this.UserEdit<string, CharacterPreviewMode>(this.SaveCharacterPreviewMode);
 			this.View.CharacterPlainColorChanged = this.UserEdit<string, Color?>(this.SaveCharacterPlainColor);
 			this.View.CharacterHighlightColorChanged = this.UserEdit<string, Color?>(this.SaveCharacterHighlightColor);
@@ -83,6 +84,31 @@ namespace EveOPreview.Presenters
 			else
 			{
 				map.Remove(title);
+			}
+		}
+
+		// An override was switched on: its entry starts as the global value that applies now, read here from the profile (the
+		// panel's copy of it is as old as the last push of the rows)
+		private void SwitchCharacterOverrideOn(string title, CharacterOverride which)
+		{
+			IThumbnailConfiguration profile = this._configuration;
+			switch (which)
+			{
+				case CharacterOverride.PlainColor:
+					this.SaveCharacterPlainColor(title, profile.PreventPreviewColor);
+					break;
+				case CharacterOverride.HighlightColor:
+					this.SaveCharacterHighlightColor(title, profile.ActiveClientHighlightColor);
+					break;
+				case CharacterOverride.PreviewSize:
+					this.SaveCharacterPreviewSize(title, profile.ThumbnailSize);
+					break;
+				case CharacterOverride.ZoomAnchor:
+					this.SaveCharacterZoomAnchor(title, ViewZoomAnchorConverter.Convert(profile.ThumbnailZoomAnchor));
+					break;
+				case CharacterOverride.CoreMask:
+					this.SaveCharacterCoreMask(title, profile.DefaultCoreAffinity ?? string.Empty);
+					break;
 			}
 		}
 

@@ -6,23 +6,37 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 5: Forget and "Forget the examples" (settings GUI plan 4.1, 4.8 item 7) in the detail panel,
-	// and their confirmations. The presenter takes the settings out; the view asks first, and says what goes: the settings of
-	// the character in this profile by name and number, and the imported rows, which leave every profile.
+	// The "Characters" page, part 4: Forget and "Forget the examples" (settings GUI plan 4.1, 4.8 item 7) and their
+	// confirmations. The two buttons sit in a row of their own under the filter row, above the grid and with the switch on or
+	// off (plan 10.11 P12): a fresh profile's example rows can be cleared without Advanced. Forget acts on the grid's current
+	// row. The presenter takes the settings out; the view asks first, and says what goes: the settings of the character in this
+	// profile by name and number, and the imported rows, which leave every profile.
 	public partial class MainForm
 	{
-		private void BuildCharacterForgetControls(FlowLayoutPanel column)
+		private FlowLayoutPanel BuildCharacterForgetBar()
 		{
+			FlowLayoutPanel bar = new FlowLayoutPanel
+			{
+				Name = "CharactersForgetFlowPanel",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(30),
+				AutoSize = false,
+				WrapContents = false,
+				Padding = new Padding(0, 2, 0, 2),
+				Margin = new Padding(0)
+			};
+
 			this.CharacterForgetButton = new Button
 			{
 				Name = "CharacterForgetButton",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(2), this.LogicalToDeviceUnits(6), 0)
+				Height = this.LogicalToDeviceUnits(23),
+				Margin = new Padding(2, 0, 2, 0)
 			};
 			this.CharacterForgetButton.Click += (s, e) =>
 			{
-				CharacterRow row = this._characterDetailsRow;
+				CharacterRow row = this.SelectedCharacterRow();
 				if (row != null)
 				{
 					this.CharacterForgetRequested?.Invoke(row.Title);
@@ -34,24 +48,25 @@ namespace EveOPreview.View
 				Name = "CharacterForgetExamplesButton",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(2), 0, 0)
+				Height = this.LogicalToDeviceUnits(23),
+				Margin = new Padding(2, 0, 2, 0)
 			};
 			this.CharacterForgetExamplesButton.Click += (s, e) => this.CharacterExamplesForgetRequested?.Invoke();
-
-			this.AddDetailsRow(column, this.CharacterForgetButton, this.CharacterForgetExamplesButton);
 
 			// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
 			this.CharacterForgetHintLabel = new Label
 			{
 				Name = "CharacterForgetHintLabel",
-				AutoSize = false,
-				Size = new Size(this.LogicalToDeviceUnits(MainForm.CharacterDetailsLeftWidth), this.LogicalToDeviceUnits(16)),
-				AutoEllipsis = true,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(2), 0, 0),
+				AutoSize = true,
+				Margin = new Padding(6, 5, 2, 0),
 				ForeColor = SystemColors.GrayText,
 				Visible = false
 			};
-			column.Controls.Add(this.CharacterForgetHintLabel);
+
+			bar.Controls.Add(this.CharacterForgetButton);
+			bar.Controls.Add(this.CharacterForgetExamplesButton);
+			bar.Controls.Add(this.CharacterForgetHintLabel);
+			return bar;
 		}
 
 		private void RefreshCharacterForgetTexts()
@@ -65,22 +80,25 @@ namespace EveOPreview.View
 				"Takes the settings of the example characters a new profile starts with out of this profile, after asking. Default: none"));
 		}
 
-		// Forget is offered for the row shown when its client is not open and something of it is saved; the examples' button
-		// when some example row can be forgotten
-		private void UpdateCharacterForgetControls(CharacterRow row)
+		// The grid's current row changed, or the rows were replaced: the panel (when built) shows the row's settings, and Forget is
+		// offered for the row when its client is not open and something of it is saved; the examples' button when some example
+		// row can be forgotten
+		private void UpdateCharactersSelection()
 		{
+			this.UpdateCharacterDetails();
+			CharacterRow row = this.SelectedCharacterRow();
 			this.CharacterForgetButton.Enabled = (row != null) && row.Details.CanForget;
 			this.CharacterForgetHintLabel.Visible = (row != null) && row.IsOpen;
 			this.CharacterForgetExamplesButton.Enabled = this._characterRows.Any(example => example.IsExample && example.Details.CanForget);
 		}
 
-		public virtual bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
+		public bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
 			return MessageBox.Show(this, this.ForgetCharacterMessage(label, removed, importedRows),
 				this.CharactersText("ForgetTitle", "Forget character"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 		}
 
-		public virtual bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
+		public bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
 			return MessageBox.Show(this, this.ForgetExamplesMessage(characters, removed, importedRows),
 				this.CharactersText("ForgetExamplesTitle", "Forget the examples"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;

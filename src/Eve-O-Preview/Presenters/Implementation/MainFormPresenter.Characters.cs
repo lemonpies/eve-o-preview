@@ -47,6 +47,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
+			this.View.CharactersRefreshRequested = this.UserEdit(this.PushCharactersToView);
 			this.InitCharacterDetails();
 		}
 

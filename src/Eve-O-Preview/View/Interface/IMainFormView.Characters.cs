@@ -60,6 +60,18 @@ namespace EveOPreview.View
 		Live
 	}
 
+	// The overrides of the detail panel that follow a global value while they are off (the preview mode and Always CPU boost
+	// have none). Switching one on starts from the global value that applies at that moment, which the presenter reads from
+	// the profile
+	public enum CharacterOverride
+	{
+		PlainColor,
+		HighlightColor,
+		PreviewSize,
+		ZoomAnchor,
+		CoreMask
+	}
+
 	// The per-character settings of the detail panel (settings GUI plan 4.2, rows 7 to 13). Each override is "no entry" (null:
 	// the global value applies) or an entry, which may equal the global value and is then still an entry. The Global...
 	// members are the values that apply without an entry; they fill the control of an override that is off and the one just
@@ -94,6 +106,10 @@ namespace EveOPreview.View
 		// are pushed
 		void CancelCharactersEdit();
 
+		// The Characters page is on screen again (shown, or the window was activated while it is shown): the rows are those of
+		// the last push, and the profile's global values or a preview's own size may have changed since
+		Action CharactersRefreshRequested { get; set; }
+
 		// (title, alias): the Alias column; an empty alias clears it
 		Action<string, string> CharacterAliasChanged { get; set; }
 		// (title, on): the Never auto-minimize column (PriorityClients)
@@ -106,8 +122,11 @@ namespace EveOPreview.View
 		// in); every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
 
-		// The detail panel (Advanced), one edit at a time. An override reports its value when it is switched on or its control
-		// changes, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text
+		// The detail panel (Advanced), one edit at a time. An override reports its value when its control changes while it is
+		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching
+		// one on is reported by CharacterOverrideSwitchedOn, not as a value: the control shows the global value as the rows
+		// last carried it, and the entry is to be the one that applies now
+		Action<string, CharacterOverride> CharacterOverrideSwitchedOn { get; set; }
 		Action<string, CharacterPreviewMode> CharacterPreviewModeChanged { get; set; }
 		Action<string, Color?> CharacterPlainColorChanged { get; set; }
 		Action<string, Color?> CharacterHighlightColorChanged { get; set; }

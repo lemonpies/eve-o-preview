@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Controls;
 
@@ -11,7 +12,7 @@ namespace EveOPreview.View
 	// Every setting is an override: unticked it follows the global value ("no entry", and its control shows that value, greyed);
 	// ticked it is an entry, which may equal the global value and is then still an entry. Switching it on reports the value the
 	// control shows, switching it off reports null and the entry goes. The controls are in MainForm.CharacterDetailsBuild.cs,
-	// Forget in MainForm.CharacterDetailsForget.cs.
+	// Forget and Forget the examples are above the grid, not in the panel: MainForm.CharactersForget.cs.
 	public partial class MainForm
 	{
 		private GroupBox _characterDetailsGroup;
@@ -19,6 +20,10 @@ namespace EveOPreview.View
 		private CharacterRow _characterDetailsRow;
 		// Above zero while the controls are filled from a row: their events then report nothing
 		private int _characterDetailsFilling;
+		// Counts the profile loads the panel has seen (CancelCharactersEdit): a colour picked in a dialog that was opened before
+		// a load belongs to the profile that was left. The epoch the open dialog started in, or -1 when none is open
+		private int _characterDetailsEpoch;
+		private int _characterColorPickEpoch = -1;
 
 		public GroupBox CharacterDetailsGroupBox => this._characterDetailsGroup;
 		public Panel CharacterPreviewModePanel { get; private set; }
@@ -40,7 +45,9 @@ namespace EveOPreview.View
 		public Button CharacterForgetButton { get; private set; }
 		public Button CharacterForgetExamplesButton { get; private set; }
 		public Label CharacterForgetHintLabel { get; private set; }
+		public Label CharacterCoreMaskHintLabel { get; private set; }
 
+		public Action<string, CharacterOverride> CharacterOverrideSwitchedOn { get; set; }
 		public Action<string, CharacterPreviewMode> CharacterPreviewModeChanged { get; set; }
 		public Action<string, Color?> CharacterPlainColorChanged { get; set; }
 		public Action<string, Color?> CharacterHighlightColorChanged { get; set; }
@@ -73,6 +80,7 @@ namespace EveOPreview.View
 				if (this._characterDetailsGroup != null)
 				{
 					this._characterDetailsGroup.Visible = true;
+					this.EnsureCharacterSelected();
 					this.UpdateCharacterDetails();
 				}
 			}
@@ -89,6 +97,20 @@ namespace EveOPreview.View
 		{
 			DataGridViewCell current = this._charactersGrid?.CurrentCell;
 			return (current == null) ? null : this.ShownCharacterAt(current.RowIndex);
+		}
+
+		// The panel shows the grid's current row, so with the panel on screen a row is current whenever there is one (the search
+		// focuses a control of the panel, which a panel without a row leaves greyed). Not called from the grid's own events
+		private void EnsureCharacterSelected()
+		{
+			DataGridView grid = this._charactersGrid;
+			if ((this._characterDetailsGroup == null) || !this.ShowAdvancedOptions || (grid == null) || (grid.CurrentCell != null)
+				|| (this._shownCharacterRows.Count == 0) || (grid.RowCount == 0) || (grid.ColumnCount == 0))
+			{
+				return;
+			}
+
+			grid.CurrentCell = grid.Rows[0].Cells[0];
 		}
 
 		// Fills the panel from the grid's current row; nothing is reported while it does. Called when the current row changes
@@ -137,12 +159,20 @@ namespace EveOPreview.View
 					this.CharacterCoreMaskPicker.Value = mask;
 				}
 
+				// The switching core applies no core mask to another program's window (ThumbnailManager.ApplyCoreAffinity), so the
+				// override is not offered for such a row; an entry it has stays shown
+				bool coreMaskApplies = (row == null) || (row.Kind != KnownCharacterKind.OtherProgram);
+				this.CharacterCoreMaskHintLabel.Visible = !coreMaskApplies;
+				this.CharacterCoreMaskCheckBox.Enabled = coreMaskApplies;
+				if (!coreMaskApplies)
+				{
+					this.CharacterCoreMaskPicker.Enabled = false;
+				}
+
 				if (this.CharacterAlwaysCpuCheckBox.Checked != details.AlwaysCpu)
 				{
 					this.CharacterAlwaysCpuCheckBox.Checked = details.AlwaysCpu;
 				}
-
-				this.UpdateCharacterForgetControls(row);
 			}
 			finally
 			{
@@ -216,6 +246,7 @@ namespace EveOPreview.View
 		// are dropped so that leaving the box does not write them into the other profile
 		private void CancelCharacterDetailsEdit()
 		{
+			this._characterDetailsEpoch++;
 			CharacterDetails details = this._characterDetailsRow?.Details;
 			if ((this._characterDetailsGroup == null) || (details == null))
 			{

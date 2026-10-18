@@ -167,12 +167,12 @@ namespace EveOPreview.Configuration
 
 			// Check all 30 Advanced settings defined in the plan inventory
 			if (config.PriorityBoostAlwaysCpu != null && config.PriorityBoostAlwaysCpu.Count > 0) count++;
-			if (!DictionariesEqual(config.PerClientPreventPreviews, defaults.PerClientPreventPreviews)) count++;
-			if (!DictionariesEqual(config.PerClientPreventPreviewColor, defaults.PerClientPreventPreviewColor)) count++;
-			if (!DictionariesEqual(config.PerClientActiveClientHighlightColor, defaults.PerClientActiveClientHighlightColor)) count++;
-			if (!DictionariesEqual(config.PerClientThumbnailSize, defaults.PerClientThumbnailSize)) count++;
-			if (config is ThumbnailConfiguration tc && !DictionariesEqual(tc.PerClientZoomAnchor, defaults.PerClientZoomAnchor)) count++;
-			if (!DictionariesEqual(config.PerClientCoreAffinity, defaults.PerClientCoreAffinity)) count++;
+			if (!PerClientEntriesEqual(config.PerClientPreventPreviews, defaults.PerClientPreventPreviews)) count++;
+			if (!PerClientEntriesEqual(config.PerClientPreventPreviewColor, defaults.PerClientPreventPreviewColor)) count++;
+			if (!PerClientEntriesEqual(config.PerClientActiveClientHighlightColor, defaults.PerClientActiveClientHighlightColor)) count++;
+			if (!PerClientEntriesEqual(config.PerClientThumbnailSize, defaults.PerClientThumbnailSize)) count++;
+			if (!PerClientEntriesEqual(config.PerClientZoomAnchor, defaults.PerClientZoomAnchor)) count++;
+			if (!PerClientEntriesEqual(config.PerClientCoreAffinity, defaults.PerClientCoreAffinity)) count++;
 			if (config.ThumbnailMinimumSize != defaults.ThumbnailMinimumSize) count++;
 			if (config.ThumbnailMaximumSize != defaults.ThumbnailMaximumSize) count++;
 			if (config.EnableThumbnailSnap != defaults.EnableThumbnailSnap) count++;
@@ -208,14 +208,22 @@ namespace EveOPreview.Configuration
 			return count;
 		}
 
-		private static bool DictionariesEqual<TKey, TVal>(Dictionary<TKey, TVal> a, Dictionary<TKey, TVal> b)
+		// The per-client entries of a profile as the defaults hold them, with one allowance: an example character's seeded entry
+		// that is gone (Forget the examples, or removing it by hand) is no difference. Every other missing, added or changed entry is
+		private static bool PerClientEntriesEqual<TVal>(Dictionary<string, TVal> a, Dictionary<string, TVal> b)
 		{
 			if (ReferenceEquals(a, b)) return true;
 			if (a == null || b == null) return false;
-			if (a.Count != b.Count) return false;
 			foreach (var kvp in a)
 			{
 				if (!b.TryGetValue(kvp.Key, out var val) || !EqualityComparer<TVal>.Default.Equals(kvp.Value, val))
+				{
+					return false;
+				}
+			}
+			foreach (string key in b.Keys)
+			{
+				if (!a.ContainsKey(key) && !KnownCharacters.IsExample(key))
 				{
 					return false;
 				}

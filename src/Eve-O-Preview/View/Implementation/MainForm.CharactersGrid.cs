@@ -79,7 +79,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
 			// The detail panel follows the selected row
-			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharacterDetails();
+			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
 			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
 			this._charactersGrid.KeyDown += this.CharactersGrid_KeyDown;
@@ -312,7 +312,8 @@ namespace EveOPreview.View
 				this.ShowCharacterHotkeyEditor(hotkeyIndex);
 			}
 
-			this.UpdateCharacterDetails();
+			this.EnsureCharacterSelected();
+			this.UpdateCharactersSelection();
 		}
 
 		// Runs a handler of the grid's own events: a push of the rows meanwhile waits for the event to end

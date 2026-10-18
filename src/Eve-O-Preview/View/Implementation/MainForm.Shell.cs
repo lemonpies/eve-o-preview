@@ -268,10 +268,10 @@ namespace EveOPreview.View
 				this.PushSelectedCycleGroupDetailRequested?.Invoke();
 			}
 
-			// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3)
+			// Rows pushed while the page was hidden are shown now (plan 9.2 rule 3), after the presenter has pushed them again
 			if (page == this._charactersPage)
 			{
-				this.RefreshCharactersIfDirty();
+				this.OnCharactersPageShown();
 			}
 		}
 

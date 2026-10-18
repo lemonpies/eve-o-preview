@@ -13,6 +13,10 @@ namespace EveOPreview.Presenters
 	// used. The view confirms first and names what goes.
 	public partial class MainFormPresenter
 	{
+		// How many times a profile was loaded (LoadApplicationSettings: a switch, a reloaded file). A Forget question that was open
+		// while one happened was asked about the profile that was left
+		private int _profileLoads;
+
 		// The imported rows (AppSettings.ImportedCharacters) that are this title: their name, which the launcher identity store
 		// holds, made into a title the way the launcher route does, compared in any case as the launcher names are
 		private List<ImportedCharacterEntry> ImportedEntriesOf(string title)
@@ -61,8 +65,12 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (!this.View.PromptForgetCharacter(this.ClientLabelOf(title), counted.Removed, importedRows))
+			int loads = this._profileLoads;
+			if (!this.View.PromptForgetCharacter(this.ClientLabelOf(title), counted.Removed, importedRows)
+				|| (loads != this._profileLoads))
 			{
+				// No, or a profile was loaded while the box was up (a profile hotkey): the answer was for the counts of the profile
+				// that was left, so nothing is forgotten in this one. The load pushed its rows
 				return;
 			}
 
@@ -98,8 +106,11 @@ namespace EveOPreview.Presenters
 				.GroupBy(setting => setting.Key).Select(group => new KeyValuePair<string, int>(group.Key, group.Sum(setting => setting.Value))).ToList();
 
 			int importedRows = titles.Sum(title => this.ImportedEntriesOf(title).Count);
-			if (!this.View.PromptForgetExamples(titles.Count, totals, importedRows))
+			int loads = this._profileLoads;
+			if (!this.View.PromptForgetExamples(titles.Count, totals, importedRows)
+				|| (loads != this._profileLoads))
 			{
+				// No, or a profile was loaded while the box was up: see ForgetCharacter
 				return;
 			}
 

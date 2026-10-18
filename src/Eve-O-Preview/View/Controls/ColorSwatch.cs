@@ -37,6 +37,9 @@ namespace EveOPreview.View.Controls
 
 		public event EventHandler ColorChanged;
 
+		/// <summary>Raised when a colour pick starts, before the dialog (or its test seam) is asked: a handler can note the state the pick belongs to.</summary>
+		public event EventHandler ColorPicking;
+
 		public Func<Color, Color?> ColorDialogSeam { get; set; }
 
 		public Color Value
@@ -93,6 +96,7 @@ namespace EveOPreview.View.Controls
 
 		public void PromptColor()
 		{
+			this.ColorPicking?.Invoke(this, EventArgs.Empty);
 			Color? selected;
 			if (this.ColorDialogSeam != null)
 			{
