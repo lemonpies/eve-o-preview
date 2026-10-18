@@ -61,11 +61,13 @@ namespace EveOPreview.View
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
 			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 180, readOnly: true, frozen: true));
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 90, readOnly: false, frozen: false));
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 110, readOnly: true, frozen: false));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 58));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 72));
+			// Compact widths (plan 10.10 MUST-4): the five fixed columns and two group columns fit the pane at the default
+			// window size; more groups scroll sideways behind the frozen name column
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 150, readOnly: true, frozen: true));
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 76, readOnly: false, frozen: false));
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 90, readOnly: true, frozen: false));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
 
 			this._charactersGrid.CellValueNeeded += this.CharactersGrid_CellValueNeeded;
 			this._charactersGrid.CellValuePushed += this.CharactersGrid_CellValuePushed;
