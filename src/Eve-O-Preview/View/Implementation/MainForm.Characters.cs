@@ -104,7 +104,7 @@ namespace EveOPreview.View
 			this.CharactersIntroLabel = new Label
 			{
 				Name = "IntroLabel",
-				Text = this.CharactersText("IntroLabel", "Every character and window EVE-O knows: alias, hotkey, hidden preview, cycle groups and auto-minimize in one place."),
+				Text = this.CharactersText("IntroLabel", "The characters and windows EVE-O knows, with their daily settings in one place."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};
@@ -268,16 +268,16 @@ namespace EveOPreview.View
 
 			string filter = (this._charactersFilterBox?.Text ?? string.Empty).Trim();
 			CharactersShown shown = this.ShownKind();
-			this._shownCharacterRows.Clear();
+			List<CharacterRow> rows = new List<CharacterRow>();
 			foreach (CharacterRow row in this._characterRows)
 			{
 				if (MainForm.CharacterRowShown(row, filter, shown))
 				{
-					this._shownCharacterRows.Add(row);
+					rows.Add(row);
 				}
 			}
 
-			this.RefreshCharactersGrid();
+			this.RefreshCharactersGrid(rows);
 		}
 
 		// "+ Add character…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>

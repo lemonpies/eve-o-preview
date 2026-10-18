@@ -85,9 +85,9 @@ namespace EveOPreview.View
 			// as the cell's default, not as a dialog, as the Other programs grid does
 			this._charactersGrid.DataError += (sender, e) => e.ThrowException = false;
 			// The hotkey box sits over its cell: it follows the cell, and goes when the cell scrolls out of sight
-			this._charactersGrid.Scroll += (sender, e) => this.PlaceCharacterHotkeyEditor();
-			this._charactersGrid.Resize += (sender, e) => this.PlaceCharacterHotkeyEditor();
-			this._charactersGrid.ColumnWidthChanged += (sender, e) => this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.Scroll += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.Resize += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.ColumnWidthChanged += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
 
 			return this._charactersGrid;
 		}
@@ -231,7 +231,7 @@ namespace EveOPreview.View
 		}
 
 		// Shows the rows given, keeping the selected cell, the first row shown and the hotkey box on their titles (plan 4.6)
-		private void RefreshCharactersGrid()
+		private void RefreshCharactersGrid(List<CharacterRow> rows)
 		{
 			DataGridView grid = this._charactersGrid;
 			if (grid == null)
@@ -244,15 +244,22 @@ namespace EveOPreview.View
 			int selectedColumn = grid.CurrentCell?.ColumnIndex ?? 0;
 			int first = grid.FirstDisplayedScrollingRowIndex;
 			string firstTitle = ((first >= 0) && (first < previous.Count)) ? previous[first].Title : null;
-			bool hotkeyBoxShown = (this._characterHotkeyBox != null) && this._characterHotkeyBox.Visible;
+			bool hotkeyBoxShown = this._characterHotkeyRowIndex >= 0;
 			string hotkeyTitle = ((this._characterHotkeyRowIndex >= 0) && (this._characterHotkeyRowIndex < previous.Count)) ? previous[this._characterHotkeyRowIndex].Title : null;
-			if ((this._characterTitleToSelect != null) && this._shownCharacterRows.Any(row => row.Title == this._characterTitleToSelect))
+			if ((this._characterTitleToSelect != null) && rows.Any(row => row.Title == this._characterTitleToSelect))
 			{
 				selectedTitle = this._characterTitleToSelect;
 				this._characterTitleToSelect = null;
 			}
 
 			this.HideCharacterHotkeyEditor();
+			if (grid.IsCurrentCellInEditMode)
+			{
+				// A typed alias is taken before the rows change under it
+				grid.EndEdit();
+			}
+			this._shownCharacterRows.Clear();
+			this._shownCharacterRows.AddRange(rows);
 			if (grid.RowCount != this._shownCharacterRows.Count)
 			{
 				grid.RowCount = this._shownCharacterRows.Count;
@@ -447,7 +454,9 @@ namespace EveOPreview.View
 			{
 				Name = "CharacterHotkeyBox",
 				Visible = false,
-				BorderStyle = BorderStyle.FixedSingle
+				BorderStyle = BorderStyle.FixedSingle,
+				// The cell's height, not the font's
+				AutoSize = false
 			};
 			this._characterHotkeyBox.HotkeyChanged += (sender, e) =>
 			{
@@ -478,38 +487,73 @@ namespace EveOPreview.View
 			this.EnsureCharacterHotkeyBox();
 			this._characterHotkeyRowIndex = rowIndex;
 			this._characterHotkeyBox.SetHotkeySilently(row.Hotkey);
-			this.PlaceCharacterHotkeyEditor();
-			if (this._characterHotkeyBox.Visible)
+			if (this.PlaceCharacterHotkeyEditor())
 			{
 				this._characterHotkeyBox.BringToFront();
 				this._characterHotkeyBox.Focus();
 			}
 		}
 
-		// The box over its cell; hidden while the cell is scrolled out of sight
-		private void PlaceCharacterHotkeyEditor()
+		// The box over its cell (true), or hidden while the cell is scrolled out of sight (false). The box's own Visible
+		// isn't read anywhere: it answers false whenever an ancestor isn't shown, so the edited row's index is the state
+		private bool PlaceCharacterHotkeyEditor()
 		{
 			if ((this._characterHotkeyBox == null) || (this._characterHotkeyRowIndex < 0))
 			{
-				return;
+				return false;
 			}
 
-			int columnIndex = this._charactersGrid.Columns[MainForm.CharacterHotkeyColumn].Index;
-			Rectangle cell = this._charactersGrid.GetCellDisplayRectangle(columnIndex, this._characterHotkeyRowIndex, true);
-			if ((cell.Width <= 0) || (cell.Height <= 0))
+			Rectangle cell = this.CharacterCellBounds(MainForm.CharacterHotkeyColumn, this._characterHotkeyRowIndex);
+			if (cell.IsEmpty)
 			{
 				this._characterHotkeyBox.Visible = false;
-				return;
+				return false;
 			}
 
 			this._characterHotkeyBox.Bounds = cell;
 			this._characterHotkeyBox.Visible = true;
+			return true;
+		}
+
+		// Where a cell is in the grid's client area, from the grid's scroll position and the sizes of its headers, rows and
+		// columns; empty for a row scrolled out of sight. Computed here rather than asked of the grid
+		// (GetCellDisplayRectangle), which answers an empty rectangle whenever an ancestor of the grid isn't shown
+		internal Rectangle CharacterCellBounds(string columnName, int rowIndex)
+		{
+			DataGridView grid = this._charactersGrid;
+			DataGridViewColumn column = grid.Columns[columnName];
+			int first = grid.FirstDisplayedScrollingRowIndex;
+			int shown = grid.DisplayedRowCount(true);
+			if ((column == null) || (rowIndex < 0) || (rowIndex >= grid.RowCount) || (first < 0) || (rowIndex < first) || (rowIndex >= first + shown))
+			{
+				return Rectangle.Empty;
+			}
+
+			int y = grid.ColumnHeadersVisible ? grid.ColumnHeadersHeight : 0;
+			for (int i = first; i < rowIndex; i++)
+			{
+				y += grid.Rows[i].Height;
+			}
+
+			// Frozen columns don't scroll sideways; the others start after them, less the scrolling offset
+			int x = 0;
+			foreach (DataGridViewColumn other in grid.Columns.Cast<DataGridViewColumn>().Where(c => c.Visible && (c.DisplayIndex < column.DisplayIndex)))
+			{
+				x += other.Width;
+			}
+
+			if (!column.Frozen)
+			{
+				x -= grid.HorizontalScrollingOffset;
+			}
+
+			return new Rectangle(x, y, column.Width, grid.Rows[rowIndex].Height);
 		}
 
 		private void HideCharacterHotkeyEditor()
 		{
 			this._characterHotkeyRowIndex = -1;
-			if ((this._characterHotkeyBox != null) && this._characterHotkeyBox.Visible)
+			if (this._characterHotkeyBox != null)
 			{
 				this._characterHotkeyBox.Visible = false;
 			}
