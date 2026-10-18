@@ -4,12 +4,14 @@ using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services.Interop;
 
 namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
 		public const int ResizeBorderLogicalPx = 6;
+		public const int WM_NCCALCSIZE = 0x0083;
 		public const int WM_NCHITTEST = 0x0084;
 		public const int WM_NCLBUTTONDBLCLK = 0x00A3;
 		public const int WM_NCRBUTTONUP = 0x00A5;
@@ -31,11 +33,30 @@ namespace EveOPreview.View
 		public const int SC_MAXIMIZE = 0xF030;
 		public const int SC_CLOSE = 0xF060;
 		public const int SC_KEYMENU = 0xF100;
-		public const int CS_DROPSHADOW = 0x00020000;
+		public const int GWL_STYLE = -16;
+		public const int WS_MAXIMIZEBOX = 0x00010000;
+		public const int WS_MINIMIZEBOX = 0x00020000;
+		public const int WS_THICKFRAME = 0x00040000;
+		public const int WS_SYSMENU = 0x00080000;
+		public const int DWMWA_BORDER_COLOR = 34;
+		public const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
 
+		// Control.Visible returns false whenever the parent Form has not been shown on screen,
+		// so IsSelfVisible reads Control.GetState(STATE_VISIBLE) directly to check the control's
+		// own visibility flag in both unshown unit tests and normal runtime windows.
 		private static readonly MethodInfo GetStateMethod =
 			typeof(Control).GetMethod("GetState", BindingFlags.Instance | BindingFlags.NonPublic);
 		private const int STATE_VISIBLE = 0x00000002;
+
+		// WinForms' Control.SetBoundsCore and Form.SetClientSizeCore call AdjustWindowRectEx with
+		// CreateParams.Style (which includes WS_THICKFRAME); syncing _clientWidth and _clientHeight
+		// keeps ClientSize == Size before and after handle creation matching our WM_NCCALCSIZE handler.
+		private static readonly FieldInfo ClientWidthField =
+			typeof(Control).GetField("_clientWidth", BindingFlags.Instance | BindingFlags.NonPublic)
+			?? typeof(Control).GetField("clientWidth", BindingFlags.Instance | BindingFlags.NonPublic);
+		private static readonly FieldInfo ClientHeightField =
+			typeof(Control).GetField("_clientHeight", BindingFlags.Instance | BindingFlags.NonPublic)
+			?? typeof(Control).GetField("clientHeight", BindingFlags.Instance | BindingFlags.NonPublic);
 
 		private PictureBox _windowIconBox;
 		private Label _windowTitleLabel;
@@ -51,14 +72,108 @@ namespace EveOPreview.View
 		public Button WindowCloseButton => this._closeButton;
 		public ContextMenuStrip WindowSystemMenu => this._windowSystemMenu;
 		public int WindowSystemMenuOpenedCount { get; private set; }
+		public int TrackedChildHitTestCount => this._childHitTestWindows.Count;
 
 		protected override CreateParams CreateParams
 		{
 			get
 			{
 				CreateParams cp = base.CreateParams;
-				cp.ClassStyle |= CS_DROPSHADOW;
+				// With FormBorderStyle.None, WinForms omits WS_THICKFRAME, WS_MINIMIZEBOX, and WS_SYSMENU
+				// and leaves WS_MAXIMIZEBOX set. Setting WS_THICKFRAME | WS_MINIMIZEBOX | WS_SYSMENU and
+				// clearing WS_MAXIMIZEBOX enables Aero side snap, taskbar click/Win+Down minimize, DWM's
+				// native shadow, and Wine edge resize (SC_SIZE), while preventing maximize; WM_NCCALCSIZE
+				// suppresses the visible frame.
+				cp.Style |= WS_THICKFRAME | WS_MINIMIZEBOX | WS_SYSMENU;
+				cp.Style &= ~WS_MAXIMIZEBOX;
 				return cp;
+			}
+		}
+
+		protected override void OnHandleCreated(EventArgs e)
+		{
+			base.OnHandleCreated(e);
+			this.SuppressNativeWindowBorder();
+		}
+
+		private void SuppressNativeWindowBorder()
+		{
+			if (!this.IsHandleCreated)
+			{
+				return;
+			}
+
+			try
+			{
+				int borderNone = DWMWA_COLOR_NONE;
+				DwmNativeMethods.DwmSetWindowAttribute(this.Handle, DWMWA_BORDER_COLOR, ref borderNone, sizeof(int));
+			}
+			catch
+			{
+				// DwmNativeMethods.Sim throws when SimDesktopBridge.ActiveDesktop is null in unit tests,
+				// and dwmapi.dll is unavailable on non-Windows platforms.
+			}
+		}
+
+		protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+		{
+			base.SetBoundsCore(x, y, width, height, specified);
+			if (this.WindowState == FormWindowState.Normal && ClientWidthField != null && ClientHeightField != null)
+			{
+				ClientWidthField.SetValue(this, this.Width);
+				ClientHeightField.SetValue(this, this.Height);
+			}
+		}
+
+		protected override void SetClientSizeCore(int x, int y)
+		{
+			this.SetBounds(this.Left, this.Top, x, y, BoundsSpecified.Size);
+			if (ClientWidthField != null && ClientHeightField != null)
+			{
+				ClientWidthField.SetValue(this, x);
+				ClientHeightField.SetValue(this, y);
+			}
+			this.OnClientSizeChanged(EventArgs.Empty);
+		}
+
+		protected override Rectangle GetScaledBounds(Rectangle bounds, SizeF factor, BoundsSpecified specified)
+		{
+			Rectangle rect = bounds;
+			if ((specified & BoundsSpecified.X) != 0)
+			{
+				rect.X = (int)Math.Round(bounds.X * factor.Width);
+			}
+			if ((specified & BoundsSpecified.Y) != 0)
+			{
+				rect.Y = (int)Math.Round(bounds.Y * factor.Height);
+			}
+			if ((specified & BoundsSpecified.Width) != 0)
+			{
+				rect.Width = (int)Math.Round(bounds.Width * factor.Width);
+			}
+			if ((specified & BoundsSpecified.Height) != 0)
+			{
+				rect.Height = (int)Math.Round(bounds.Height * factor.Height);
+			}
+			return rect;
+		}
+
+		protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+		{
+			Size minSize = this.MinimumSize;
+			Size maxSize = this.MaximumSize;
+			base.ScaleControl(factor, specified);
+			if (!minSize.IsEmpty)
+			{
+				this.MinimumSize = new Size(
+					(int)Math.Round(minSize.Width * factor.Width),
+					(int)Math.Round(minSize.Height * factor.Height));
+			}
+			if (!maxSize.IsEmpty)
+			{
+				this.MaximumSize = new Size(
+					(int)Math.Round(maxSize.Width * factor.Width),
+					(int)Math.Round(maxSize.Height * factor.Height));
 			}
 		}
 
@@ -90,9 +205,8 @@ namespace EveOPreview.View
 
 		internal void InitChrome()
 		{
+			// CreateParams sets WS_THICKFRAME | WS_MINIMIZEBOX | WS_SYSMENU and clears WS_MAXIMIZEBOX
 			this.FormBorderStyle = FormBorderStyle.None;
-			this.MaximizeBox = false;
-			this.MinimizeBox = true;
 
 			this._windowIconBox = new PictureBox
 			{
@@ -177,6 +291,38 @@ namespace EveOPreview.View
 
 			this.RefreshChromeLocalization();
 			this.AttachChildHitTestRecursive(this);
+		}
+
+		internal void DisposeChrome()
+		{
+			this.DetachChildHitTestRecursive(this);
+			if (this._childHitTestWindows.Count > 0)
+			{
+				foreach (ChildHitTestWindow hook in new List<ChildHitTestWindow>(this._childHitTestWindows.Values))
+				{
+					hook.Detach();
+				}
+				this._childHitTestWindows.Clear();
+			}
+
+			if (this._windowIconBox?.Image != null)
+			{
+				Image img = this._windowIconBox.Image;
+				this._windowIconBox.Image = null;
+				img.Dispose();
+			}
+
+			if (this._chromeToolTip != null)
+			{
+				this._chromeToolTip.Dispose();
+				this._chromeToolTip = null;
+			}
+
+			if (this._windowSystemMenu != null)
+			{
+				this._windowSystemMenu.Dispose();
+				this._windowSystemMenu = null;
+			}
 		}
 
 		internal void AttachPagesHitTest()
@@ -356,7 +502,6 @@ namespace EveOPreview.View
 			base.WndProc(ref msg);
 		}
 
-
 		public int HitTestClientPoint(Point formClientPoint)
 		{
 			int width = this.ClientSize.Width;
@@ -422,6 +567,13 @@ namespace EveOPreview.View
 
 		internal bool HandleChromeWndProc(ref Message m)
 		{
+			if (m.Msg == WM_NCCALCSIZE && this.WindowState == FormWindowState.Normal)
+			{
+				// Suppress the standard non-client frame and title bar while keeping WS_THICKFRAME in GWL_STYLE
+				m.Result = IntPtr.Zero;
+				return true;
+			}
+
 			if (m.Msg == WM_NCHITTEST)
 			{
 				Point screenPt = MainForm.DecodeScreenPoint(m.LParam);
@@ -587,7 +739,7 @@ namespace EveOPreview.View
 
 		private void AttachChildHitTestRecursive(Control root)
 		{
-			if (root == null)
+			if (root == null || root.IsDisposed)
 			{
 				return;
 			}
@@ -595,14 +747,41 @@ namespace EveOPreview.View
 			if (root != this && !this._childHitTestWindows.ContainsKey(root))
 			{
 				this._childHitTestWindows[root] = new ChildHitTestWindow(this, root);
+				root.Disposed -= this.OnTrackedControlDisposed;
+				root.Disposed += this.OnTrackedControlDisposed;
 			}
 
 			root.ControlAdded -= this.OnContainerControlAdded;
 			root.ControlAdded += this.OnContainerControlAdded;
+			root.ControlRemoved -= this.OnContainerControlRemoved;
+			root.ControlRemoved += this.OnContainerControlRemoved;
 
 			foreach (Control child in root.Controls)
 			{
 				this.AttachChildHitTestRecursive(child);
+			}
+		}
+
+		private void DetachChildHitTestRecursive(Control root)
+		{
+			if (root == null)
+			{
+				return;
+			}
+
+			root.ControlAdded -= this.OnContainerControlAdded;
+			root.ControlRemoved -= this.OnContainerControlRemoved;
+			root.Disposed -= this.OnTrackedControlDisposed;
+
+			if (this._childHitTestWindows.TryGetValue(root, out ChildHitTestWindow hook))
+			{
+				hook.Detach();
+				this._childHitTestWindows.Remove(root);
+			}
+
+			foreach (Control child in root.Controls)
+			{
+				this.DetachChildHitTestRecursive(child);
 			}
 		}
 
@@ -611,6 +790,31 @@ namespace EveOPreview.View
 			if (e?.Control != null)
 			{
 				this.AttachChildHitTestRecursive(e.Control);
+			}
+		}
+
+		private void OnContainerControlRemoved(object sender, ControlEventArgs e)
+		{
+			if (e?.Control == null)
+			{
+				return;
+			}
+
+			// ActivatePage swaps pages inside _pageHost via _pageHost.Controls.Clear();
+			// the 10 permanent pages in _pages live for the lifetime of MainForm.
+			if (sender == this._pageHost && e.Control is UserControl page && this._pages != null && this._pages.Contains(page))
+			{
+				return;
+			}
+
+			this.DetachChildHitTestRecursive(e.Control);
+		}
+
+		private void OnTrackedControlDisposed(object sender, EventArgs e)
+		{
+			if (sender is Control control)
+			{
+				this.DetachChildHitTestRecursive(control);
 			}
 		}
 
@@ -630,6 +834,16 @@ namespace EveOPreview.View
 
 				control.HandleCreated += this.OnHandleCreated;
 				control.HandleDestroyed += this.OnHandleDestroyed;
+			}
+
+			public void Detach()
+			{
+				this._control.HandleCreated -= this.OnHandleCreated;
+				this._control.HandleDestroyed -= this.OnHandleDestroyed;
+				if (this.Handle != IntPtr.Zero)
+				{
+					this.ReleaseHandle();
+				}
 			}
 
 			private void OnHandleCreated(object sender, EventArgs e)

@@ -68,13 +68,13 @@ namespace EveOPreview.View
 			}
 		}
 
-		public new Size SizeFromClientSize(Size clientSize) => base.SizeFromClientSize(clientSize);
+		public new Size SizeFromClientSize(Size clientSize) => clientSize;
 
 		internal void InitShell()
 		{
+			// Borderless window: CreateParams in MainForm.Chrome.cs sets WS_THICKFRAME | WS_MINIMIZEBOX | WS_SYSMENU
+			// and clears WS_MAXIMIZEBOX, while WM_NCCALCSIZE keeps ClientSize == Size.
 			this.FormBorderStyle = FormBorderStyle.None;
-			this.MaximizeBox = false;
-			this.MinimizeBox = true;
 
 			// Top bar: Icon and title on left, Active profile and Minimize/Close buttons on right
 			this._topBarPanel = new Panel

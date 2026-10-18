@@ -16,9 +16,13 @@ namespace EveOPreview.View
 		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
 		protected override void Dispose(bool disposing)
 		{
-			if (disposing && (components != null))
+			if (disposing)
 			{
-				components.Dispose();
+				this.DisposeChrome();
+				if (components != null)
+				{
+					components.Dispose();
+				}
 			}
 			base.Dispose(disposing);
 		}
@@ -1696,7 +1700,6 @@ namespace EveOPreview.View
 			AutoScaleDimensions = new SizeF(96F, 96F);
 			BackColor = SystemColors.Control;
 			FormBorderStyle = FormBorderStyle.None;
-			MaximizeBox = false;
 			ClientSize = new Size(Ui.DefaultWindowWidth, Ui.DefaultWindowHeight);
 			MinimumSize = SizeFromClientSize(new Size(Ui.MinimumWindowWidth, Ui.MinimumWindowHeight));
 			Icon = (Icon)resources.GetObject("$this.Icon");
