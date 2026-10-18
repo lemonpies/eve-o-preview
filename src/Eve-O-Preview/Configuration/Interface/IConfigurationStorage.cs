@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
@@ -54,5 +54,10 @@ namespace EveOPreview.Configuration
 		// A save failed and is to be tried again (the thumbnail manager does, at its refresh, until one succeeds). Asking does not
 		// read the file
 		bool AppSettingsSavePending { get; }
+
+		// --- Storage folder locations and selection reason ---
+		string ProfilesDirectory => string.Empty;
+		string AppSettingsDirectory => string.Empty;
+		StorageLocationSource StorageSource => StorageLocationSource.ApplicationDirectory;
 	}
 }

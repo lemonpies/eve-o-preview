@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;
@@ -17,6 +17,22 @@ namespace EveOPreview.Presenters
 		{
 			this.View.SetProfiles(this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
 			this.SelectProfile(this._configurationStorage.ActiveProfileName);
+			this.View.SetStorageDetails(
+				this._configurationStorage.ProfilesDirectory,
+				this._configurationStorage.AppSettingsDirectory,
+				this._configurationStorage.StorageSource);
+		}
+
+		private void OpenProfilesFolder()
+		{
+			string folder = this._configurationStorage.ProfilesDirectory;
+			this.View.OpenFolder(folder);
+		}
+
+		private void OpenLogFolder()
+		{
+			string folder = AppContext.BaseDirectory;
+			this.View.OpenFolder(folder);
 		}
 
 		// --- Profile hotkeys ---

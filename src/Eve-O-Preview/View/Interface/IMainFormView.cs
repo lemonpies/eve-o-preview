@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
@@ -130,6 +130,10 @@ namespace EveOPreview.View
 		Func<IReadOnlyList<Configuration.Import.DiscoveredConfigFile>> DiscoveredImportFilesRequested { get; set; }
 		Action<string> ProfileSelected { get; set; }
 		Action<string, Keys> ProfileHotkeyChanged { get; set; }
+		Action OpenProfilesFolderRequested { get; set; }
+		Action OpenLogFolderRequested { get; set; }
+		void OpenFolder(string path);
+		void SetStorageDetails(string profilesDirectory, string appSettingsDirectory, StorageLocationSource storageSource);
 		string PromptExportPath();
 		string PromptImportPath();
 		string PromptImportFolder();

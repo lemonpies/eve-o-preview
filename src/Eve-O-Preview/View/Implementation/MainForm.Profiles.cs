@@ -1,7 +1,10 @@
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -18,6 +21,39 @@ namespace EveOPreview.View
 		private Label IconLabel;
 		private ComboBox IconCombo;
 		private PictureBox IconPreviewBox;
+
+		// Files and logs group
+		private GroupBox _filesAndLogsGroup;
+		private Label _profilesFolderTitleLabel;
+		private Label _profilesFolderPathLabel;
+		private Label _appSettingsFolderTitleLabel;
+		private Label _appSettingsFolderPathLabel;
+		private Label _storageSourceTitleLabel;
+		private Label _storageSourceValueLabel;
+		private Button _openFolderButton;
+		private Button _openLogFolderButton;
+		private Label _logFilesTitleLabel;
+		private Label _logFilesListLabel;
+
+		private string _profilesDirectory;
+		private string _appSettingsDirectory;
+		private StorageLocationSource _storageSource;
+
+		public GroupBox FilesAndLogsGroupBox => this._filesAndLogsGroup;
+		public Label ProfilesFolderTitleLabel => this._profilesFolderTitleLabel;
+		public Label ProfilesFolderPathLabel => this._profilesFolderPathLabel;
+		public Label AppSettingsFolderTitleLabel => this._appSettingsFolderTitleLabel;
+		public Label AppSettingsFolderPathLabel => this._appSettingsFolderPathLabel;
+		public Label StorageSourceTitleLabel => this._storageSourceTitleLabel;
+		public Label StorageSourceValueLabel => this._storageSourceValueLabel;
+		public Button OpenFolderButton => this._openFolderButton;
+		public Button OpenLogFolderButton => this._openLogFolderButton;
+		public Label LogFilesTitleLabel => this._logFilesTitleLabel;
+		public Label LogFilesListLabel => this._logFilesListLabel;
+
+		public Action<string> FolderOpener { get; set; }
+		public Action OpenProfilesFolderRequested { get; set; }
+		public Action OpenLogFolderRequested { get; set; }
 
 		private static readonly string[] KnownIconNames = new string[]
 		{
@@ -192,6 +228,234 @@ namespace EveOPreview.View
 			buttons.Controls.Add(importButton);
 			buttons.Controls.Add(resetButton);
 
+			this._filesAndLogsGroup = new GroupBox
+			{
+				Name = "FilesAndLogsGroupBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.FilesAndLogsGroupBox", "Files and logs"),
+				Dock = DockStyle.Bottom,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(this.LogicalToDeviceUnits(6), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(6), this.LogicalToDeviceUnits(6)),
+				Margin = new Padding(this.LogicalToDeviceUnits(3), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(3), this.LogicalToDeviceUnits(2))
+			};
+
+			TableLayoutPanel filesTable = new TableLayoutPanel
+			{
+				Name = "FilesAndLogsTable",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				ColumnCount = 2,
+				RowCount = 5,
+				Margin = new Padding(0),
+				Padding = new Padding(0)
+			};
+			filesTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			filesTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+			this._profilesFolderTitleLabel = new Label
+			{
+				Name = "ProfilesFolderLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfilesFolderLabel", "Profiles folder:"),
+				AutoSize = true,
+				Margin = new Padding(0, 3, 6, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			this._profilesFolderPathLabel = new Label
+			{
+				Name = "ProfilesFolderPathLabel",
+				Text = string.Empty,
+				AutoEllipsis = true,
+				AutoSize = true,
+				Dock = DockStyle.Fill,
+				Margin = new Padding(0, 3, 0, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			this._appSettingsFolderTitleLabel = new Label
+			{
+				Name = "AppSettingsFolderLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.AppSettingsFolderLabel", "App settings folder:"),
+				AutoSize = true,
+				Margin = new Padding(0, 3, 6, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			this._appSettingsFolderPathLabel = new Label
+			{
+				Name = "AppSettingsFolderPathLabel",
+				Text = string.Empty,
+				AutoEllipsis = true,
+				AutoSize = true,
+				Dock = DockStyle.Fill,
+				Margin = new Padding(0, 3, 0, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			this._storageSourceTitleLabel = new Label
+			{
+				Name = "StorageSourceLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.StorageSourceLabel", "Location chosen by:"),
+				AutoSize = true,
+				Margin = new Padding(0, 3, 6, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			this._storageSourceValueLabel = new Label
+			{
+				Name = "StorageSourceValueLabel",
+				Text = string.Empty,
+				AutoSize = true,
+				Dock = DockStyle.Fill,
+				Margin = new Padding(0, 3, 0, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			FlowLayoutPanel buttonRow = new FlowLayoutPanel
+			{
+				Name = "FilesAndLogsButtonRow",
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(0, 3, 0, 3)
+			};
+
+			this._openFolderButton = new Button
+			{
+				Name = "OpenFolderButton",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenFolderButton", "Open folder"),
+				Width = this.LogicalToDeviceUnits(105),
+				Height = this.LogicalToDeviceUnits(28),
+				Margin = new Padding(0, 0, 6, 0)
+			};
+			this._openFolderButton.Click += (sender, e) =>
+			{
+				if (this.OpenProfilesFolderRequested != null)
+				{
+					this.OpenProfilesFolderRequested();
+				}
+				else
+				{
+					this.OpenFolder(this._profilesDirectory);
+				}
+			};
+
+			this._openLogFolderButton = new Button
+			{
+				Name = "OpenLogFolderButton",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenLogFolderButton", "Open log folder"),
+				Width = this.LogicalToDeviceUnits(120),
+				Height = this.LogicalToDeviceUnits(28),
+				Margin = new Padding(0, 0, 6, 0)
+			};
+			this._openLogFolderButton.Click += (sender, e) =>
+			{
+				if (this.OpenLogFolderRequested != null)
+				{
+					this.OpenLogFolderRequested();
+				}
+				else
+				{
+					this.OpenFolder(AppContext.BaseDirectory);
+				}
+			};
+
+			buttonRow.Controls.Add(this._openFolderButton);
+			buttonRow.Controls.Add(this._openLogFolderButton);
+
+			FlowLayoutPanel logRow = new FlowLayoutPanel
+			{
+				Name = "FilesAndLogsLogRow",
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(0, 3, 0, 1)
+			};
+
+			this._logFilesTitleLabel = new Label
+			{
+				Name = "LogFilesLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.LogFilesLabel", "Diagnostic logs:"),
+				AutoSize = true,
+				Margin = new Padding(0, 3, 6, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			this._logFilesListLabel = new Label
+			{
+				Name = "LogFilesListLabel",
+				Text = "EVE-O-Preview-cycle.csv, EVE-O-Preview-hotkeys.csv, EVE-O-Preview-mouse-hotkeys.csv",
+				AutoEllipsis = true,
+				AutoSize = true,
+				Margin = new Padding(0, 3, 0, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			logRow.Controls.Add(this._logFilesTitleLabel);
+			logRow.Controls.Add(this._logFilesListLabel);
+
+			filesTable.Controls.Add(this._profilesFolderTitleLabel, 0, 0);
+			filesTable.Controls.Add(this._profilesFolderPathLabel, 1, 0);
+			filesTable.Controls.Add(this._appSettingsFolderTitleLabel, 0, 1);
+			filesTable.Controls.Add(this._appSettingsFolderPathLabel, 1, 1);
+			filesTable.Controls.Add(this._storageSourceTitleLabel, 0, 2);
+			filesTable.Controls.Add(this._storageSourceValueLabel, 1, 2);
+
+			filesTable.Controls.Add(buttonRow, 0, 3);
+			filesTable.SetColumnSpan(buttonRow, 2);
+
+			filesTable.Controls.Add(logRow, 0, 4);
+			filesTable.SetColumnSpan(logRow, 2);
+
+			this._filesAndLogsGroup.Controls.Add(filesTable);
+
+			ToolTip filesToolTip = new ToolTip();
+			string profilesFolderTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfilesFolder.ToolTip",
+				"Folder where profile configuration files are stored");
+			filesToolTip.SetToolTip(this._profilesFolderTitleLabel, profilesFolderTip);
+			filesToolTip.SetToolTip(this._profilesFolderPathLabel, profilesFolderTip);
+
+			string appSettingsTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.AppSettingsFolder.ToolTip",
+				"Folder where application-wide settings and launcher identity are stored");
+			filesToolTip.SetToolTip(this._appSettingsFolderTitleLabel, appSettingsTip);
+			filesToolTip.SetToolTip(this._appSettingsFolderPathLabel, appSettingsTip);
+
+			string storageSourceTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.StorageSource.ToolTip",
+				"How the configuration folder was selected");
+			filesToolTip.SetToolTip(this._storageSourceTitleLabel, storageSourceTip);
+			filesToolTip.SetToolTip(this._storageSourceValueLabel, storageSourceTip);
+
+			string openFolderTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenFolderButton.ToolTip",
+				"Open the profiles folder in Windows Explorer");
+			filesToolTip.SetToolTip(this._openFolderButton, openFolderTip);
+
+			string openLogFolderTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenLogFolderButton.ToolTip",
+				"Open the folder containing diagnostic CSV log files in Windows Explorer");
+			filesToolTip.SetToolTip(this._openLogFolderButton, openLogFolderTip);
+
+			string logFilesTip = LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.LogFiles.ToolTip",
+				"Diagnostic CSV log files written by EVE-O Preview");
+			filesToolTip.SetToolTip(this._logFilesTitleLabel, logFilesTip);
+			filesToolTip.SetToolTip(this._logFilesListLabel, logFilesTip);
+
+			this.UpdateStorageDetailsText();
+
 			UserControl profilesPage = new UserControl
 			{
 				Name = "ProfilesTabPage",
@@ -205,15 +469,92 @@ namespace EveOPreview.View
 			profilesPage.Padding = new Padding(6);
 
 			// Add Fill first so it claims the remaining space after the docked edges.
+			// DockStyle.Bottom controls: the one added last takes the bottom-most position.
 			profilesPage.Controls.Add(this._profilesList);
-			profilesPage.Controls.Add(buttons);
 			profilesPage.Controls.Add(hotkeyPanel);
+			profilesPage.Controls.Add(buttons);
+			profilesPage.Controls.Add(this._filesAndLogsGroup);
 			profilesPage.Controls.Add(activeProfileTopPanel);
 
 			profilesPage.ResumeLayout(false);
 			profilesPage.PerformLayout();
 
 			this._profilesPage = profilesPage;
+		}
+
+		public void SetStorageDetails(string profilesDirectory, string appSettingsDirectory, StorageLocationSource storageSource)
+		{
+			this._profilesDirectory = profilesDirectory;
+			this._appSettingsDirectory = appSettingsDirectory;
+			this._storageSource = storageSource;
+			this.UpdateStorageDetailsText();
+		}
+
+		private void UpdateStorageDetailsText()
+		{
+			if (this._profilesFolderPathLabel != null)
+			{
+				this._profilesFolderPathLabel.Text = this._profilesDirectory ?? string.Empty;
+			}
+
+			if (this._appSettingsFolderPathLabel != null)
+			{
+				this._appSettingsFolderPathLabel.Text = this._appSettingsDirectory ?? string.Empty;
+			}
+
+			if (this._storageSourceValueLabel != null)
+			{
+				string keySuffix;
+				string defaultText;
+				switch (this._storageSource)
+				{
+					case StorageLocationSource.UserAppdata:
+						keySuffix = "StorageSourceUserAppdata";
+						defaultText = "Command-line argument (--userappdata)";
+						break;
+					case StorageLocationSource.AutomaticAppDataFallback:
+						keySuffix = "StorageSourceFallback";
+						defaultText = "Automatic AppData fallback";
+						break;
+					case StorageLocationSource.ApplicationDirectory:
+					default:
+						keySuffix = "StorageSourceApplication";
+						defaultText = "Application folder";
+						break;
+				}
+				this._storageSourceValueLabel.Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.{keySuffix}", defaultText);
+			}
+		}
+
+		public virtual void OpenFolder(string path)
+		{
+			if (this.FolderOpener != null)
+			{
+				this.FolderOpener(path);
+				return;
+			}
+
+			if (string.IsNullOrEmpty(path))
+			{
+				return;
+			}
+
+			try
+			{
+				if (Directory.Exists(path))
+				{
+					Process.Start(new ProcessStartInfo
+					{
+						FileName = path,
+						UseShellExecute = true
+					});
+				}
+			}
+			catch (Exception)
+			{
+				// Ignore failure to open folder in explorer (e.g. headless or explorer disabled)
+			}
 		}
 
 		private void RaiseActivateSelected()

@@ -93,6 +93,8 @@ namespace EveOPreview.Presenters
 			this.View.DiscoveredImportFilesRequested = () => this._configurationStorage.DiscoverImportableFiles();
 			this.View.ProfileSelected = this.SelectProfile;
 			this.View.ProfileHotkeyChanged = this.UserEdit<string, Keys>(this.SaveProfileHotkey);
+			this.View.OpenProfilesFolderRequested = this.OpenProfilesFolder;
+			this.View.OpenLogFolderRequested = this.OpenLogFolder;
 			this.View.ThemeChanged = this.UserEdit<AppTheme>(this.ChangeTheme);
 			this.View.LoginScreensRequested = this.UserEdit(this.EditLoginScreens);
 			this.InitAdvancedOptions();
