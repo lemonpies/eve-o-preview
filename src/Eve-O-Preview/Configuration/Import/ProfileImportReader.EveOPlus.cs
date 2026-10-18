@@ -54,7 +54,11 @@ namespace EveOPreview.Configuration.Import
 					}
 				}
 
-				List<string> normalized = NormalizeExecutablesToPreview(rawNames, out List<string> otherNames);
+				List<string> normalized = NormalizeExecutablesToPreview(rawNames, out List<string> otherNames, out List<string> droppedNames);
+				foreach (string droppedName in droppedNames)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "PreviewApplications", ImportEntryKind.Dropped, droppedName, null, "invalid process name", "contains path separators, control characters, or invalid length"));
+				}
 				root["ExecutablesToPreview"] = JArray.FromObject(normalized);
 
 				string detail = FormatExecutablesReportDetail(otherNames);

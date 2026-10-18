@@ -28,6 +28,7 @@ namespace EveOPreview.Configuration.Implementation
 	public static class SettingsSearch
 	{
 		private const int MaxResults = 12;
+		public const int MaxQueryLength = 64;
 
 		public const double ScoreWordPrefix = 1.0;
 		public const double ScoreSubstring = 0.8;
@@ -77,6 +78,13 @@ namespace EveOPreview.Configuration.Implementation
 				return Array.Empty<SettingsSearchEntry>();
 			}
 
+			// Pathological query length guard (Finding 7): cut overly long queries (e.g. pasted blocks)
+			// to prevent excessive character scanning on the UI thread during reverse substring synonym matching
+			if (trimmed.Length > SettingsSearch.MaxQueryLength)
+			{
+				trimmed = trimmed.Substring(0, SettingsSearch.MaxQueryLength);
+			}
+
 			Span<int> topIndices = stackalloc int[SettingsSearch.MaxResults];
 			Span<double> topScores = stackalloc double[SettingsSearch.MaxResults];
 			int topCount = 0;
@@ -122,6 +130,13 @@ namespace EveOPreview.Configuration.Implementation
 			if (trimmed.Length == 0)
 			{
 				return Array.Empty<SettingsSearchResult>();
+			}
+
+			// Pathological query length guard (Finding 7): cut overly long queries (e.g. pasted blocks)
+			// to prevent excessive character scanning on the UI thread during reverse substring synonym matching
+			if (trimmed.Length > SettingsSearch.MaxQueryLength)
+			{
+				trimmed = trimmed.Substring(0, SettingsSearch.MaxQueryLength);
 			}
 
 			Span<int> topIndices = stackalloc int[SettingsSearch.MaxResults];
@@ -170,6 +185,13 @@ namespace EveOPreview.Configuration.Implementation
 			if (trimmed.Length == 0)
 			{
 				return SettingsSearch.ScoreNone;
+			}
+
+			// Pathological query length guard (Finding 7): cut overly long queries (e.g. pasted blocks)
+			// to prevent excessive character scanning on the UI thread during reverse substring synonym matching
+			if (trimmed.Length > SettingsSearch.MaxQueryLength)
+			{
+				trimmed = trimmed.Substring(0, SettingsSearch.MaxQueryLength);
 			}
 
 			double bestScore = SettingsSearch.ScoreNone;

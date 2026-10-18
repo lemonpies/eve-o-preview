@@ -142,6 +142,7 @@ namespace EveOPreview.Services.Implementation
 		private int _failures;
 		private DateTime _nextAt = DateTime.MinValue;
 		private DateTime _pausedUntil = DateTime.MinValue;
+		private DateTime _backoffUntil = DateTime.MinValue;
 
 		public CharacterNameLookupScheduler(LauncherIdentityStore store, ICharacterNameLookup lookup, Func<DateTime> utcNow,
 			Action<Action> postToUi, Action<string, string> log, Func<bool> enabled, TimeSpan? minInterval = null)
@@ -198,7 +199,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			DateTime now = this._utcNow();
-			if ((now < this._nextAt) || (now < this._pausedUntil))
+			if ((now < this._nextAt) || (now < this._pausedUntil) || (now < this._backoffUntil))
 			{
 				return;
 			}
@@ -256,6 +257,7 @@ namespace EveOPreview.Services.Implementation
 				}
 
 				this._failures = 0;
+				this._backoffUntil = DateTime.MinValue;
 				int taken = 0;
 				foreach (KeyValuePair<long, string> pair in names)
 				{
@@ -366,9 +368,9 @@ namespace EveOPreview.Services.Implementation
 			this._failures++;
 			TimeSpan delay = CharacterNameLookupScheduler.Backoff(this._failures);
 			DateTime next = now + delay;
-			if (next > this._nextAt)
+			if (next > this._backoffUntil)
 			{
-				this._nextAt = next;
+				this._backoffUntil = next;
 			}
 
 			this._log("lookup", "failed: " + reason + "; next try in " + (int)delay.TotalSeconds + " s");
