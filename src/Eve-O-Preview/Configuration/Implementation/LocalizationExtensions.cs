@@ -308,6 +308,16 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
+		// The en-US text of a key whatever language the window shows: the settings search matches English labels too
+		// (settings GUI plan 3.9). Falls back to `current` when the key has no English text.
+		public static string GetEnglishString(string key, string current)
+		{
+			lock (_syncLock)
+			{
+				return Lookup(_localizations, "en-US", key) ?? current;
+			}
+		}
+
 		internal static string Lookup<TDict>(IReadOnlyDictionary<string, TDict> localizations, string language, string key)
 			where TDict : IReadOnlyDictionary<string, string>
 		{
