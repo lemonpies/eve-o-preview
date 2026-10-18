@@ -128,6 +128,62 @@ Fixes to behaviour that EVE-O 8.0.2.36 already had (base commit `0c523daaa`).
 
 ---
 
+## 8.0.2.84-pre (Windows only)
+*2026-10-18* | Commit: [`d2f7b8f74`](https://github.com/lemonpies/eve-o-preview/commit/d2f7b8f74) (tag: `8.0.2.84-pre`)
+
+Build 8.0.2.84 covers everything on `develop` since 8.0.2.83: *Minimize all* now reliably minimizes busy clients, the settings window rebuild begins with a borderless shell, page navigation, and a new Start page, profile import preserves EVE client process monitoring and hardens against malformed data, security pass 3 fixes, and code simplifications enabled by .NET 10. Tested on the test PC with test clients (no EVE): lab release checks r134, r136, and r138, every switching family twice against 8.0.2.82, and hang/crash and busy Ctrl+click checks all pass.
+
+> **Windows only release:** As 8.0.2.83, this release requires the **.NET 10 Desktop Runtime (x64)** on Windows 10 or 11. You can install it via `winget install Microsoft.DotNet.DesktopRuntime.10` or download the installer from the [.NET 10 download page](https://dotnet.microsoft.com/download/dotnet/10.0) (select "Desktop Runtime x64"). Linux (Wine / Lutris) users should stay on **8.0.2.82** for now; the .NET 10 Linux build is still being tested under Wine.
+
+### What users notice first
+- **Window Management & Switching:** ***Minimize all* minimizes a busy client**: when a client is busy (loading, stalled) as you press *Minimize all*, it could previously stay up or come back up a moment later. Three fixes resolve this:
+  - EVE-O no longer brings a client back up that Windows put in front while EVE-O was still minimizing it (`FollowForeground` and `FollowForegroundAtKey` skip a client with a pending minimize unless user input occurred since that minimize was requested; task 236, lab r135/r136, L1 seeds 187/229).
+  - When EVE-O can't wait for a busy client any longer (`MinimizeWaiting` times out after `WindowManager.SendMinimize`), the minimize is now queued asynchronously (`MinimizeWindowAsync` / `ShowWindowAsync(SW_MINIMIZE)`) so the client minimizes as soon as it wakes instead of Windows dropping the timed-out message (task 246, lab r132, r135, r136, r138).
+  - A client hotkey to a minimized, busy client followed quickly by *Minimize all* now leaves that client minimized: posts `SW_MINIMIZE` behind the pending restore and clears the pending switch hold (the known issue of 8.0.2.83; task 217).
+- **Settings GUI:** **Settings window rebuild (Part 1)**:
+  - **Borderless window shell**: a custom window without the standard Windows title bar (`MainForm.Chrome.cs`), with EVE-O's icon and title at top left, and Minimize and Close buttons at top right (no maximize button; double-clicking the background does nothing). The window can be dragged by any empty background (`HTCAPTION`) and resized from its invisible 6-logical-px outer edges and corners. Supports `Alt+Space` window menu (`Move`, `Size`, `Minimize`, `Close`), `Alt+F4` close, and explicitly requests Windows 11 rounded corners (`DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND`, with `DWMWA_BORDER_COLOR = DWMWA_COLOR_NONE` suppressing the 1-px border; tasks 244, 249).
+  - **Navigation & theme**: sizable window (minimum size 660x420, default 720x480) with a page list on the left instead of tabs, scaling properly at 125–150% display scaling. Native dark mode (`Application.SetColorMode`) with app-wide `Theme` (Dark default, Light, FollowWindows) in `AppSettings`, retiring per-profile `DarkMode`. Top bar active profile picker, and footer with save timestamp and "Saving paused" warning (task 219).
+  - **New Start page**: `GeneralTabPage` is replaced with a code-built Start page in layout panels with balanced columns, fitting without scrollbars at minimum size (660x420). Presents everyday settings in groups, moves the Language dropdown to the Start top bar (retiring `LanguageTabPage`), and introduces an app-wide "Show advanced options" switch (`AppSettings.ShowAdvancedOptions`, default `false`, with a difference counter for non-default advanced options; task 247).
+  - **Profiles page update**: the profile icon and 16-px preview are moved to the Profiles page. (Other pages retain their previous layout and will move into the new style over upcoming releases; everything works as before, with only the look mixed for now).
+- **Profiles:** **Profile import fixes and robustness**:
+  - **Preserves EVE client monitoring**: importing foreign profiles (EveOPlus with `PreviewApplications`, EVE-APM with `processNames`, or hand-edited heavy/EVE-O profiles) keeps EVE's client process name (`exefile`) first in `ExecutablesToPreview`, preventing imported profiles from dropping EVE client discovery and previews (the known issue of 8.0.2.83; task 225).
+  - **Tolerant parsing & validation**: malformed values in EVE-X files are safely dropped into the report as "unparseable"; out-of-range per-client sizes and thumbnail dimensions in EVE-X and EVE-APM are clamped during report generation (reported as "clamped" in Changed); EVE-APM placeholders and unconvertible cycle-group hotkeys are reported in Dropped; renamed APM keys are reported as Changed; literal `+` key parsed in AHK hotkeys; `ConfigurationStorage.ImportProfile` preserves `DefaultProfileName`; invalid file paths and files > 16 MB are refused gracefully without unhandled exceptions (task 226).
+  - **Regex timeout handling**: Qt value regex timeouts in `TryParsePoint`, `TryParseSize`, and `TryParseRect` are treated as unreadable lines instead of throwing unhandled `RegexMatchTimeoutException` (task 248).
+
+### Under the hood
+- **Security hardening (Security Pass 3)**: following review 230 (task 232):
+  - `CharacterNameLookup` failure backoff preserved during import pacing via a separate `_backoffUntil` deadline.
+  - `ConfigurationStorage.Discovery` catches `UnauthorizedAccessException` on `Default.json` copy.
+  - `QtIniReader` caps unreadable lines at 100 with omitted count and adds 250 ms `matchTimeout` to regexes.
+  - `ProfileImportReader` validates process names in `ExecutablesToPreview` (no path separators or control characters, max length 64) and reports dropped names.
+  - `SettingsSearch` caps query length at 64 characters to guard against pathological UI thread scans.
+- **Code simplifications (.NET 9/10)**: cleanups enabled by .NET 9/10 with zero behaviour change (task 229):
+  - Vectorized `SearchValues<char>` for `ClientRecord` (invalid title characters), `LauncherLogLayout` (Base64 characters), and `ProfileNames` (invalid file name characters).
+  - `ArgumentNullException.ThrowIfNull` in `AtomicFile` and `CharacterImportService`.
+  - `Enumerable.Chunk` in `CharacterNameLookup.Batches`.
+- **Profile import refactoring**: shared `ProfileImportHelpers` extracts duplicate `TryParseColor`, section-filtering config factory lambda, client title normalization, and per-client thumbnail size clamping; `ProfileImportReader.EveApm.cs` split by extracting VK hotkey, font, and anchor parsers into `ProfileImportReader.EveApm.Hotkeys.cs` partial class (749 lines, down from 956); five dialect golden characterization tests added covering all import formats (task 231).
+- **Settings GUI controls & search backend**:
+  - Controls kit 1: `ColorSwatch`, `AnchorPicker`, and `FontButton` controls in `View/Controls/` (AutoScaleMode and DPI friendly, keyboard accessible, screen reader names set, test seams for modal dialogs; task 221).
+  - Controls kit 2: `CoreMaskPicker` (per-core checkboxes, "All cores", 0/1 mask round-trip) and `HotkeyListEditor` (hotkey list, `HotkeyInputControl`, Add/Replace/Remove, inline refusal reasons, hint text), with `HotkeyListEdit.Add/Remove/Replace` (task 222).
+  - Settings search ranking: `SettingsSearch` and `SettingsSearchEntry` scorer and ranking (pure logic with no WinForms/System.Drawing, invariant culture case- and accent-insensitive, zero heap allocation per keystroke except result list, top 12 results, comma-separated synonyms parser; task 220).
+  - Test harness & localization: `SettingsWindow.Tests` UI test harness with 11 tests, screenshot generator, and per-page memory reporting; `LocalizationExtensions` maintains at most two languages in memory (`en-US` and active language), re-reading on change (tasks 219, 247).
+- **Desktop simulation realism**:
+  - `SimDesktop.SendMessageTimeout` drops timed-out `SC_MINIMIZE` sends to match Windows behavior (task 246).
+  - L1 simulator realism and regression tests expanded for hitched restores followed by *Minimize all* and promotion during freeze (tasks 217, 236, 246).
+
+### Testing and validation
+- **Lab runs with test clients** (standing in for EVE):
+  - **Minimize all fixes (r134, r136, r138)**: in r138 the busy client ended minimized in every frozen run (compared to remaining up in r135/r136).
+  - **Switching families twice against 8.0.2.82 (r136)**: no check that passed on 8.0.2.82 fails, apart from one timing reading also seen on 8.0.2.83.
+  - **Hang and crash family and busy Ctrl+click case (r138)**: all pass.
+- **Performance & resource impact**: on a clean PC, .NET 10 costs about +0.26 s of CPU per EVE-O start and no extra memory against 8.0.2.82 (measured in r136; the larger numbers reported for 8.0.2.83 were measured while another process loaded the PC).
+
+### Known issues
+- **Settings window mixed styles:** the settings window's pages are in two styles while the rebuild goes on (see above).
+- **Profiles page hotkey hint:** on the Profiles page, the profile hotkey box's hint text is cut off.
+
+---
+
 ## 8.0.2.83-pre (Windows only)
 *2026-10-17* | Commit: [`09cf7cc58`](https://github.com/lemonpies/eve-o-preview/commit/09cf7cc58) (tag: `8.0.2.83-pre`)
 
