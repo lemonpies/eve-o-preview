@@ -1,4 +1,5 @@
 ﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -133,15 +134,18 @@ namespace EveOPreview.View
 		string PromptImportPath();
 		string PromptImportFolder();
 		ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken);
-		Action<bool> ThemeChanged { get; set; }
-		void ApplyTheme(bool dark);
+		Action<AppTheme> ThemeChanged { get; set; }
+		AppTheme Theme { get; set; }
+		void RecreateWindow();
+		void SetSaveStatus(string status);
 
-		// Window placement persistence (remember position/minimized across restarts).
+		// Window placement persistence (remember position/size/minimized across restarts).
 		Point CurrentWindowLocation { get; }
+		Size CurrentWindowSize { get; }
 		bool IsCurrentlyMinimized { get; }
 		bool Visible { get; }
 		Action ViewShown { get; set; }
-		void RestoreWindowPlacement(Point location, bool minimized);
+		void RestoreWindowPlacement(Point location, Size size, bool minimized);
 		void SetProfiles(IReadOnlyList<string> names, string activeName);
 		void SetProfileHotkey(string profileName, Keys hotkey);
 		string PromptForProfileName();

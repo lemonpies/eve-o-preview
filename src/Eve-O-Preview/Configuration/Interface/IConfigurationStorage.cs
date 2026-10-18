@@ -13,6 +13,9 @@ namespace EveOPreview.Configuration
 		// config. Fires on the UI thread, where the reload is applied (issue #94).
 		event Action ConfigurationReloaded;
 
+		// Raised after a save of the configuration succeeds.
+		event Action ConfigurationSaved;
+
 		// Raised, on the same thread, when the edited file can't be read as a profile: the edit isn't applied and nothing is
 		// saved until it is fixed. The text says what is wrong and where.
 		event Action<string> ConfigurationReloadRejected;

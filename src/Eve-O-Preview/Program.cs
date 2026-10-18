@@ -55,11 +55,43 @@ namespace EveOPreview
 			ExceptionHandler handler = new ExceptionHandler();
 			handler.SetupExceptionHandlers();
 
-			IApplicationController controller = Program.InitializeApplicationController();
-
 			Program.InitializeWinForms();
 
+			AppSettings appSettings = AppSettings.Load(ConfigurationStorage.GetAppSettingsPath());
+			Program.ApplyColorMode(appSettings.Theme);
+
+			IApplicationController controller = Program.InitializeApplicationController();
+
 			controller.Run<MainFormPresenter>();
+		}
+
+		public static void ApplyColorMode(AppTheme theme)
+		{
+			SystemColorMode mode;
+			if (SystemInformation.HighContrast)
+			{
+				mode = SystemColorMode.Classic;
+			}
+			else
+			{
+				switch (theme)
+				{
+					case AppTheme.Light:
+						mode = SystemColorMode.Classic;
+						break;
+					case AppTheme.FollowWindows:
+						mode = SystemColorMode.System;
+						break;
+					case AppTheme.Dark:
+					default:
+						mode = SystemColorMode.Dark;
+						break;
+				}
+			}
+
+#pragma warning disable WFO5001 // Application.SetColorMode is experimental in .NET 10; uses native dark mode (plan 10.6)
+			Application.SetColorMode(mode);
+#pragma warning restore WFO5001
 		}
 
 		private static Mutex GetInstanceToken()

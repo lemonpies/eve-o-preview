@@ -16,12 +16,12 @@ namespace EveOPreview.View
 		private bool _suppressEvents;
 		private Size _minimumSize;
 		private Size _maximumSize;
-		// Base (smallest) client size that fits the standard tabs; the window auto-grows from here.
-		private Size _baseClientSize;
-		// Upper bound on auto-grow so a large client list can't push the window off-screen.
-		private const int MAX_AUTO_GROW_WIDTH = 700;
-		private const int MAX_AUTO_GROW_HEIGHT = 750;
 		#endregion
+
+		public MainForm()
+			: this(new ApplicationContext())
+		{
+		}
 
 		public MainForm(ApplicationContext context)
 		{
@@ -42,7 +42,6 @@ namespace EveOPreview.View
 			this.InitZoomAnchorMap();
 			this.InitOverlayLabelMap();
 			this.InitCycleGroupIndicatorMap();
-			this.InitFormSize();
 
 			this.AnimationStyleCombo.DataSource = Enum.GetValues(typeof(AnimationStyle));
 			this.CaptionOnClientsStyleCombo.DataSource = Enum.GetValues(typeof(CaptionBarStyle));
@@ -51,9 +50,9 @@ namespace EveOPreview.View
 			this.InitOtherProgramsTab();
 			this.InitUnminimizeNextInCycle();
 			this.InitProfilesTab();
+			this.InitShell();
+			this.RegisterAllPages();
 			this.InitThemeControls();
-			this.InitTabSeparator();
-			this.InitTabAutoSizing();
 		}
 
 		public string Language
@@ -65,10 +64,22 @@ namespace EveOPreview.View
 			}
 		}
 
+		public void SetLanguage(string language)
+		{
+			this.Language = language;
+			LocalizationExtensions.SetLanguage(language);
+			this.InitializeLanguageControls();
+		}
+
 		public new void Show()
 		{
 			// Registers the current instance as the application's Main Form
 			this._context.MainForm = this;
+
+			if (this.NotifyIcon != null)
+			{
+				this.NotifyIcon.Visible = true;
+			}
 
 			this._suppressEvents = true;
 			this.FormActivated?.Invoke();
@@ -109,7 +120,10 @@ namespace EveOPreview.View
 				if (!this._clientHotkeyRows.ContainsKey(view.Title))
 				{
 					Panel row = this.CreateHotkeyRow(view.Title, view.ClientHotkey, view.Label);
-					this.ApplyCurrentThemeToControl(row);
+					if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
+					{
+						this.ApplyDarkFallbackTheme(row);
+					}
 					this._clientHotkeyRows[view.Title] = row;
 					this._hotkeyRowsPanel?.Controls.Add(row);
 				}
@@ -154,20 +168,6 @@ namespace EveOPreview.View
 
 		public bool IsCurrentlyMinimized => this.WindowState == FormWindowState.Minimized;
 
-		public void RestoreWindowPlacement(Point location, bool minimized)
-		{
-			if (IsLocationVisible(location))
-			{
-				this.StartPosition = FormStartPosition.Manual;
-				this.Location = location;
-			}
-
-			if (minimized)
-			{
-				this.WindowState = FormWindowState.Minimized;
-			}
-		}
-
 		// True if a sliver of the title bar at this location lands on some monitor's work area.
 		private static bool IsLocationVisible(Point location)
 		{
@@ -182,87 +182,7 @@ namespace EveOPreview.View
 			return false;
 		}
 
-		// Re-runs the form sizing now that the Hotkeys/Profiles tabs exist, then makes the window
-		// auto-grow to fit each tab's content as the user switches tabs.
-		private void InitTabAutoSizing()
-		{
-			// InitFormSize ran in the constructor before the extra tabs were added, so the left
-			// tab strip was sized for fewer tabs. Re-run it now that all tabs are present.
-			this.InitFormSize();
-			this._baseClientSize = this.ClientSize;
 
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if (tabControl != null)
-			{
-				tabControl.SelectedIndexChanged += (sender, e) =>
-				{
-					this.ResizeToActiveTab();
-					if ((tabControl.SelectedTab.Name == "HotkeysTabPage") && (this._hotkeyRowsPanel != null))
-					{
-						this.PushSelectedCycleGroupDetailRequested?.Invoke();
-					}
-				};
-			}
-
-			this.ResizeToActiveTab();
-		}
-
-		// Grows the window to fit the active tab's content (the scrollable Hotkeys tab can exceed
-		// the base size) and shrinks back to the base size for tabs that fit. Never smaller than
-		// the base size, never larger than the screen's working area.
-		private void ResizeToActiveTab()
-		{
-			if (this._baseClientSize.IsEmpty)
-			{
-				return;
-			}
-
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if ((tabControl == null) || (tabControl.SelectedTab == null))
-			{
-				return;
-			}
-
-			Size target = this._baseClientSize;
-
-			// The Hotkeys tab is the one whose content can grow beyond the base size.
-			if ((tabControl.SelectedTab.Name == "HotkeysTabPage") && (this._hotkeyRowsPanel != null))
-			{
-				Size content = this._hotkeyRowsPanel.PreferredSize;
-				// The per-client list scrolls below the fixed cycle-group + minimize-all panels,
-				// so reserve their height and ensure the width fits the cycle detail (~366px).
-				int neededWidth = Math.Max(content.Width, 460);
-				int neededHeight = content.Height + this._hotkeyTopOffset;
-				int extraWidth = this.ClientSize.Width - tabControl.DisplayRectangle.Width + 20;
-				int extraHeight = this.ClientSize.Height - tabControl.DisplayRectangle.Height + 20;
-
-				target = new Size(
-					Math.Max(this._baseClientSize.Width, neededWidth + extraWidth),
-					Math.Max(this._baseClientSize.Height, neededHeight + extraHeight));
-			}
-
-			// The Other programs tab's entries grid wants room for its columns and a few rows
-			if (tabControl.SelectedTab.Name == MainForm.OtherProgramsTab)
-			{
-				int extraWidth = this.ClientSize.Width - tabControl.DisplayRectangle.Width + 20;
-				int extraHeight = this.ClientSize.Height - tabControl.DisplayRectangle.Height + 20;
-				target = new Size(Math.Max(target.Width, MainForm.OTHER_PROGRAMS_TAB_WIDTH + extraWidth),
-					Math.Max(target.Height, MainForm.OTHER_PROGRAMS_TAB_HEIGHT + extraHeight));
-			}
-
-			// Cap growth so a large number of clients can't push the window off-screen.
-			// Beyond this the Hotkeys panel scrolls (it is AutoScroll).
-			Rectangle workingArea = Screen.FromControl(this).WorkingArea;
-			int maxWidth = Math.Min(MAX_AUTO_GROW_WIDTH, workingArea.Width - 40);
-			int maxHeight = Math.Min(MAX_AUTO_GROW_HEIGHT, workingArea.Height - 60);
-			target.Width = Math.Min(target.Width, maxWidth);
-			target.Height = Math.Min(target.Height, maxHeight);
-
-			if (this.ClientSize != target)
-			{
-				this.ClientSize = target;
-			}
-		}
 
 		public void ShowMessage(string message)
 		{
@@ -273,7 +193,7 @@ namespace EveOPreview.View
 		// In the window's theme, as every dialog CreateDialog makes
 		private string ShowTextInputDialog(string prompt, string title, string currentValue)
 		{
-			using (Form dialog = this.CreateDialog(title, new Size(320, 110)))
+			using (DialogBase dialog = this.CreateDialog(title, new Size(320, 110)))
 			{
 				Label label = new Label { Text = prompt, AutoSize = true };
 				label.SetBounds(9, 14, 300, 16);
@@ -294,6 +214,9 @@ namespace EveOPreview.View
 				dialog.Controls.Add(cancelButton);
 				dialog.AcceptButton = okButton;
 				dialog.CancelButton = cancelButton;
+
+				dialog.ResumeLayout(false);
+				dialog.PerformLayout();
 
 				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
 				dialog.Shown += (s, e) => textBox.Focus();
@@ -379,22 +302,6 @@ namespace EveOPreview.View
 		}
 		#endregion
 
-		private void InitFormSize()
-		{
-			const int BUFFER_PIXEL_AMOUNT = 8;
-			// resize form height based on tabbed control item height
-			var tabControl = (System.Windows.Forms.TabControl)this.Controls.Find("ContentTabControl", false).First();
-			if (tabControl != null)
-			{
-				var furnitureSize = this.Height - tabControl.Height;
-				var calculatedHeight = (tabControl.ItemSize.Width * tabControl.Controls.Count) + furnitureSize + BUFFER_PIXEL_AMOUNT;
-				if (this.Height < calculatedHeight)
-				{
-					this.Height = calculatedHeight;
-				}
-			}
-		}
-
 		public void InitializeLanguageControls()
 		{
 			if (LanguageCombo.Items.Count == 0)
@@ -406,6 +313,9 @@ namespace EveOPreview.View
 			}
 
 			LocalizationExtensions.ApplyLocalization(this);
+			this.LocalizePages();
+			this.RefreshNavListTitles();
+			this.RefreshThemeComboBoxItems();
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. As many clients as set under Clients to prepare ahead (1 by default); each is minimized again when the prediction moves on"));
@@ -438,7 +348,7 @@ namespace EveOPreview.View
 			}
 			this.RefreshActiveProfileLabel();
 			this.RefreshOtherProgramsTexts();
-			foreach (HotkeyInputControl hotkeyBox in MainForm.HotkeyBoxes(this))
+			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();
 			}
@@ -453,6 +363,34 @@ namespace EveOPreview.View
 				// Skip non-ToolStripMenuItem tray entries such as ToolStripSeparator
 				catch
 				{
+				}
+			}
+		}
+
+		private void LocalizePages()
+		{
+			for (int i = 0; i < this._pages.Count; i++)
+			{
+				string keySuffix = this._pageLocaleKeys[i];
+				UserControl page = this._pages[i];
+				LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{keySuffix}");
+			}
+		}
+
+		private IEnumerable<HotkeyInputControl> AllHotkeyBoxes()
+		{
+			foreach (HotkeyInputControl box in MainForm.HotkeyBoxes(this))
+			{
+				yield return box;
+			}
+			foreach (UserControl page in this._pages)
+			{
+				if (page.Parent != this._pageHost)
+				{
+					foreach (HotkeyInputControl box in MainForm.HotkeyBoxes(page))
+					{
+						yield return box;
+					}
 				}
 			}
 		}

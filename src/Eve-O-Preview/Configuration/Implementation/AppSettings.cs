@@ -19,16 +19,39 @@ namespace EveOPreview.Configuration
 	//
 	// Nothing is written until the player turns the route on (or off again) or the route learns something: a PC that never
 	// uses the route has no such file. No WinForms, so unit tests can cover it (tests/unit/LauncherIdentity.Tests).
+	public enum AppTheme
+	{
+		Dark,
+		Light,
+		FollowWindows
+	}
+
 	public sealed class AppSettings
 	{
 		// What the file holds
 		private sealed class FileData
 		{
+			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
+			public AppTheme Theme { get; set; } = AppTheme.Dark;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
+		}
+
+		private AppTheme _theme = AppTheme.Dark;
+		private bool _themeSet;
+
+		// The app-wide color theme (Dark by default, Light, Follow Windows)
+		public AppTheme Theme
+		{
+			get => this._theme;
+			set
+			{
+				this._theme = value;
+				this._themeSet = true;
+			}
 		}
 
 		private bool _tellLoginScreensApart;
@@ -163,6 +186,7 @@ namespace EveOPreview.Configuration
 		{
 			return JsonConvert.SerializeObject(new FileData
 			{
+				Theme = this.Theme,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				LookUpCharacterNames = this.LookUpCharacterNames,
@@ -189,6 +213,7 @@ namespace EveOPreview.Configuration
 					return settings;
 				}
 
+				settings._theme = data.Theme;
 				settings._tellLoginScreensApart = data.TellLoginScreensApart;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
 				settings._lookUpCharacterNames = data.LookUpCharacterNames;
@@ -258,6 +283,11 @@ namespace EveOPreview.Configuration
 			if (!this._checkboxSet)
 			{
 				this._tellLoginScreensApart = older._tellLoginScreensApart;
+			}
+
+			if (!this._themeSet)
+			{
+				this._theme = older._theme;
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;

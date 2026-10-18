@@ -13,9 +13,6 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private const string OtherProgramsTab = "OtherProgramsTabPage";
-		// The room the tab wants for its entries grid (the window grows to it on this tab, see ResizeToActiveTab)
-		private const int OTHER_PROGRAMS_TAB_WIDTH = 640;
-		private const int OTHER_PROGRAMS_TAB_HEIGHT = 470;
 
 		// The Preview choices, in the order the list shows them
 		private static readonly OtherProgramPreview[] PreviewChoices = { OtherProgramPreview.WithEntry, OtherProgramPreview.EveryWindow, OtherProgramPreview.MainWindowOnly };
@@ -155,12 +152,6 @@ namespace EveOPreview.View
 
 		private void InitOtherProgramsTab()
 		{
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if (tabControl == null)
-			{
-				return;
-			}
-
 			// Programs, their buttons and the Preview setting
 			Panel programsPanel = new Panel { Dock = DockStyle.Top, Height = 150 };
 			Label programsLabel = new Label { Name = "OtherProgramsLabel", Text = "Programs", Font = new Font(this.Font, FontStyle.Bold), Location = new Point(3, 3), AutoSize = true };
@@ -212,6 +203,7 @@ namespace EveOPreview.View
 
 			this._entriesGrid = new DataGridView
 			{
+				Name = "OtherProgramEntriesGrid",
 				Dock = DockStyle.Fill,
 				AllowUserToAddRows = false,
 				AllowUserToDeleteRows = false,
@@ -223,6 +215,7 @@ namespace EveOPreview.View
 				ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
 			};
 			this._entriesGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+			MainForm.ApplyGridSystemColors(this._entriesGrid);
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryNameColumn", HeaderText = "Name", Width = 110, MaxInputLength = 256 });
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryTitleContainsColumn", HeaderText = "Title contains", Width = 130 });
 			this._entriesGrid.Columns.Add(new DataGridViewTextBoxColumn { Name = "EntryAppWindowColumn", HeaderText = "App window", Width = 90 });
@@ -319,13 +312,17 @@ namespace EveOPreview.View
 			entryButtons.Controls.Add(this._entryRemoveButton);
 			entryButtons.Controls.Add(this._entryFromWindowButton);
 
-			TabPage tab = new TabPage
+			UserControl tab = new UserControl
 			{
 				Name = MainForm.OtherProgramsTab,
-				Text = "Other programs",
-				UseVisualStyleBackColor = true,
-				Padding = new Padding(6)
+				Dock = DockStyle.Fill,
+				AutoScroll = true,
+				MinimumSize = new Size(400, 345)
 			};
+			tab.SuspendLayout();
+			tab.AutoScaleMode = AutoScaleMode.Dpi;
+			tab.AutoScaleDimensions = new SizeF(96F, 96F);
+			tab.Padding = new Padding(6);
 
 			// Fill first, then the docked edges (the last added docks outermost)
 			tab.Controls.Add(this._entriesGrid);
@@ -334,7 +331,10 @@ namespace EveOPreview.View
 			tab.Controls.Add(notePanel);
 			tab.Controls.Add(programsPanel);
 
-			tabControl.TabPages.Add(tab);
+			tab.ResumeLayout(false);
+			tab.PerformLayout();
+
+			this._otherProgramsPage = tab;
 			this.RefreshOtherProgramsTexts();
 			this.EnableOtherProgramDetail(false, false);
 		}

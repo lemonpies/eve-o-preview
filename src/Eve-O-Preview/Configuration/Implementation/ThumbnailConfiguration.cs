@@ -133,10 +133,10 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty("PerClientZoomAnchor")]
 		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
 		public bool MinimizeToTray { get; set; }
-		[JsonProperty("DarkMode")]
-		public bool DarkMode { get; set; }
 		[JsonProperty("MainWindowLocation")]
 		public Point MainWindowLocation { get; set; }
+		[JsonProperty("MainWindowSize")]
+		public Size MainWindowSize { get; set; }
 		[JsonProperty("MainWindowMinimized")]
 		public bool MainWindowMinimized { get; set; }
 		public int ThumbnailRefreshPeriod { get; set; }

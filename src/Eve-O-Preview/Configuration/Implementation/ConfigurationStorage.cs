@@ -62,6 +62,11 @@ namespace EveOPreview.Configuration.Implementation
 		public event Action ConfigurationReloaded;
 
 		/// <summary>
+		/// Raised on the window thread after a configuration save succeeds.
+		/// </summary>
+		public event Action ConfigurationSaved;
+
+		/// <summary>
 		/// Raised on the window thread when the active profile file is edited externally but can't be read as a profile.
 		/// The edit isn't applied and no save is made until it is fixed; the text says what is wrong and where.
 		/// </summary>
@@ -244,6 +249,7 @@ namespace EveOPreview.Configuration.Implementation
 					_lastWrittenHash = ComputeHash(rawData);
 					ConfigurationStorage.WriteFileAtomic(filename, rawData);
 					_currentConfiguration = rawData;
+					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaved?.Invoke()));
 				}
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{

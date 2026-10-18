@@ -25,39 +25,49 @@ namespace EveOPreview.View
 				MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 		}
 
+		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
+		{
+			DialogBase dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330));
+			Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
+			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
+			foreach (string program in runningPrograms ?? new List<string>())
+			{
+				list.Items.Add(program);
+			}
+			TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23) };
+			list.SelectedIndexChanged += (sender, e) => name.Text = list.SelectedItem?.ToString() ?? name.Text;
+			list.DoubleClick += (sender, e) =>
+			{
+				if (list.SelectedItem != null)
+				{
+					dialog.DialogResult = DialogResult.OK;
+				}
+			};
+
+			dialog.Controls.Add(prompt);
+			dialog.Controls.Add(list);
+			dialog.Controls.Add(name);
+			dialog.AddDialogButtons(290);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+			dialog.Shown += (sender, e) => name.Focus();
+
+			nameBox = name;
+			listBox = list;
+			return dialog;
+		}
+
 		public string PromptAddProgram(IReadOnlyList<string> runningPrograms)
 		{
-			using (Form dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330)))
+			using (DialogBase dialog = this.BuildAddProgramDialog(runningPrograms, out TextBox name, out _))
 			{
-				Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
-				ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
-				foreach (string program in runningPrograms ?? new List<string>())
-				{
-					list.Items.Add(program);
-				}
-				TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23) };
-				list.SelectedIndexChanged += (sender, e) => name.Text = list.SelectedItem?.ToString() ?? name.Text;
-				list.DoubleClick += (sender, e) =>
-				{
-					if (list.SelectedItem != null)
-					{
-						dialog.DialogResult = DialogResult.OK;
-					}
-				};
-
-				dialog.Controls.Add(prompt);
-				dialog.Controls.Add(list);
-				dialog.Controls.Add(name);
-				this.AddDialogButtons(dialog, 290);
-				dialog.Shown += (sender, e) => name.Focus();
-
 				return (dialog.ShowDialog(this) == DialogResult.OK) ? name.Text.Trim() : null;
 			}
 		}
 
 		public NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem)
 		{
-			using (Form dialog = this.CreateDialog(string.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), program), new Size(460, 440)))
+			using (DialogBase dialog = this.CreateDialog(string.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), program), new Size(460, 440)))
 			{
 				Label windowLabel = new Label { Text = this.OtherProgramsText("NewEntryWindowLabel", "Window:"), Location = new Point(9, 10), AutoSize = true };
 				ListBox list = new ListBox { Location = new Point(12, 30), Size = new Size(436, 150), IntegralHeight = false, HorizontalScrollbar = true };
@@ -102,7 +112,9 @@ namespace EveOPreview.View
 				dialog.Controls.Add(match);
 				dialog.Controls.Add(appWindow);
 				dialog.Controls.Add(move);
-				Button ok = this.AddDialogButtons(dialog, 400);
+				Button ok = dialog.AddDialogButtons(400);
+				dialog.ResumeLayout(false);
+				dialog.PerformLayout();
 
 				// Refused while no window is picked or the name can't be used: the dialog stays open
 				ok.Click += (sender, e) =>
@@ -137,51 +149,14 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A modal dialog in the window's theme
-		private Form CreateDialog(string title, Size clientSize)
+		// A modal dialog based on DialogBase
+		private DialogBase CreateDialog(string title, Size clientSize)
 		{
-			Form dialog = new Form
+			return new DialogBase
 			{
 				Text = title,
-				FormBorderStyle = FormBorderStyle.FixedDialog,
-				StartPosition = FormStartPosition.CenterParent,
-				ClientSize = clientSize,
-				MinimizeBox = false,
-				MaximizeBox = false,
-				ShowInTaskbar = false
+				ClientSize = clientSize
 			};
-			dialog.Shown += (sender, e) =>
-			{
-				dialog.TopMost = true;
-				dialog.TopMost = false;
-				dialog.Activate();
-			};
-			dialog.Load += (sender, e) =>
-			{
-				bool dark = this._darkModeCheckBox?.Checked ?? false;
-				var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
-				dialog.BackColor = back;
-				dialog.ForeColor = fore;
-				foreach (Control child in dialog.Controls)
-				{
-					MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
-				}
-			};
-			return dialog;
-		}
-
-		// OK and Cancel at the dialog's bottom right; returns OK
-		private Button AddDialogButtons(Form dialog, int top)
-		{
-			Button okButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"), DialogResult = DialogResult.OK };
-			okButton.SetBounds(dialog.ClientSize.Width - 166, top, 75, 26);
-			Button cancelButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"), DialogResult = DialogResult.Cancel };
-			cancelButton.SetBounds(dialog.ClientSize.Width - 87, top, 75, 26);
-			dialog.Controls.Add(okButton);
-			dialog.Controls.Add(cancelButton);
-			dialog.AcceptButton = okButton;
-			dialog.CancelButton = cancelButton;
-			return okButton;
 		}
 	}
 }

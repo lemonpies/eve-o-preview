@@ -41,11 +41,6 @@ namespace EveOPreview.Presenters
 			this.PushOtherProgramsToView();
 			// Before the theme, so the rows it rebuilds get the theme too
 			this.RefreshThumbnailDescriptions();
-			if (!this._lastLoadedDarkMode.HasValue || this._lastLoadedDarkMode.Value != this._configuration.DarkMode)
-			{
-				this.View.ApplyTheme(this._configuration.DarkMode);
-				this._lastLoadedDarkMode = this._configuration.DarkMode;
-			}
 			this.View.MinimizeToTray = this._configuration.MinimizeToTray;
 
 			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;

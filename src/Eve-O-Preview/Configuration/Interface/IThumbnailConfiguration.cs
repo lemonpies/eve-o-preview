@@ -26,8 +26,8 @@ namespace EveOPreview.Configuration
 		List<string> LoginScreenCharacters { get; set; }
 
 		bool MinimizeToTray { get; set; }
-		bool DarkMode { get; set; }
 		Point MainWindowLocation { get; set; }
+		Size MainWindowSize { get; set; }
 		bool MainWindowMinimized { get; set; }
 		int ThumbnailRefreshPeriod { get; set; }
 		int ThumbnailResizeTimeoutPeriod { get; set; }

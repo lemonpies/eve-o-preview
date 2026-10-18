@@ -108,9 +108,9 @@ namespace EveOPreview.Configuration.Import
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },
 				{ "Language", ProfileImportSection.Behaviour },
-				{ "DarkMode", ProfileImportSection.Behaviour },
 				{ "MinimizeToTray", ProfileImportSection.Behaviour },
 				{ "MainWindowLocation", ProfileImportSection.Behaviour },
+				{ "MainWindowSize", ProfileImportSection.Behaviour },
 				{ "MainWindowMinimized", ProfileImportSection.Behaviour },
 				{ "MinimizeInactiveClients", ProfileImportSection.Behaviour },
 				{ "UseLazyMinimize", ProfileImportSection.Behaviour },
@@ -135,6 +135,7 @@ namespace EveOPreview.Configuration.Import
 
 		public static readonly HashSet<string> RetiredKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
+			"DarkMode",
 			"UnminimizeNextInCycleDepth",
 			"UnminimizeNextInCycleSettleMs",
 			"PrewarmSettleMs",

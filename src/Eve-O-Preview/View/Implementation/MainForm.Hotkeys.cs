@@ -29,24 +29,22 @@ namespace EveOPreview.View
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
 		private bool _suppressCycleEvents;
-		private int _hotkeyTopOffset;
 		// Builds the "Hotkeys" tab in code so the large generated designer file is left untouched.
 		// The tab control is located by its Name because the designer declares it as a local.
 		private void InitHotkeysTab()
 		{
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if (tabControl == null)
-			{
-				return;
-			}
-
-			TabPage hotkeysTab = new TabPage
+			UserControl hotkeysPage = new UserControl
 			{
 				Name = "HotkeysTabPage",
-				Text = "Hotkeys",
-				UseVisualStyleBackColor = true,
-				Padding = new Padding(6)
+				Dock = DockStyle.Fill,
+				AutoScroll = true,
+				MinimumSize = new Size(400, 345)
 			};
+			hotkeysPage.SuspendLayout();
+			hotkeysPage.AutoScaleMode = AutoScaleMode.Dpi;
+			hotkeysPage.AutoScaleDimensions = new SizeF(96F, 96F);
+			hotkeysPage.AutoScrollMinSize = new Size(400, 540);
+			hotkeysPage.Padding = new Padding(6);
 
 			// Per-client switch hotkeys: scrollable area that fills the space below the cycle UI.
 			// Rows are appended/removed by AddThumbnails / RemoveThumbnails.
@@ -63,13 +61,14 @@ namespace EveOPreview.View
 			Panel cyclePanel = this.BuildCycleGroupsPanel();
 
 			// Add Fill first, then the docked-Top panels (last added sits on top).
-			hotkeysTab.Controls.Add(this._hotkeyRowsPanel);
-			hotkeysTab.Controls.Add(minimizePanel);
-			hotkeysTab.Controls.Add(cyclePanel);
+			hotkeysPage.Controls.Add(this._hotkeyRowsPanel);
+			hotkeysPage.Controls.Add(minimizePanel);
+			hotkeysPage.Controls.Add(cyclePanel);
 
-			tabControl.TabPages.Add(hotkeysTab);
+			hotkeysPage.ResumeLayout(false);
+			hotkeysPage.PerformLayout();
 
-			this._hotkeyTopOffset = this._hotkeyRowsPanel.Top;
+			this._hotkeysPage = hotkeysPage;
 		}
 
 		private const string CycleKeepPlaceToolTipText = "When this group's key is pressed while a client outside the group is in front, it goes on after the group's client that was last in front (the next one, or the one before for the back key) instead of starting again at the first one. If that client is gone, it starts at the first one";

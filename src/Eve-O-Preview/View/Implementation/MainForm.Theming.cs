@@ -1,267 +1,407 @@
-using EveOPreview.Configuration.Implementation;
-using EveOPreview.Services.Interop;
 using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// Theme (light/dark) controls and owner-drawn tab colors.
-		private CheckBox _darkModeCheckBox;
+		private ComboBox _themeComboBox;
 		private ToolStripMenuItem _darkModeTrayItem;
 		private bool _suppressThemeEvents;
-		private Color _tabSelectedBack = SystemColors.Control;
-		private Color _tabUnselectedBack = SystemColors.ControlDark;
-		private Color _tabTextColor = SystemColors.ActiveCaptionText;
-		public Action<bool> ThemeChanged { get; set; }
+		private AppTheme _currentTheme = AppTheme.Dark;
 
-		// Adds the "Dark mode" checkbox to the General tab and a matching tray-menu toggle.
+		public Action<AppTheme> ThemeChanged { get; set; }
+		public ComboBox ThemeComboBox => this._themeComboBox;
+		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
+
+		public AppTheme Theme
+		{
+			get => this._currentTheme;
+			set
+			{
+				this._currentTheme = value;
+				this._suppressThemeEvents = true;
+				if (this._themeComboBox != null && this._themeComboBox.Items.Count > (int)value)
+				{
+					this._themeComboBox.SelectedIndex = (int)value;
+				}
+				if (this._darkModeTrayItem != null)
+				{
+					this._darkModeTrayItem.Checked = (value == AppTheme.Dark);
+				}
+				this._suppressThemeEvents = false;
+			}
+		}
+
+		// Adds the Theme dropdown choice to the General tab and a matching tray-menu toggle.
 		private void InitThemeControls()
 		{
 			Panel panel = this.Controls.Find("GeneralSettingsPanel", true).FirstOrDefault() as Panel;
 			if (panel != null)
 			{
-				int y = 8;
-				foreach (Control existing in panel.Controls)
-				{
-					y = Math.Max(y, existing.Bottom);
-				}
-				y += 10;
+				int y = this.PriorityBoostFrontGpuCheckBox.Bottom + this.LogicalToDeviceUnits(6);
 
-				this._darkModeCheckBox = new CheckBox
+				Label themeLabel = new Label
 				{
-					Name = "DarkModeCheckBox",
-					Text = "Dark mode",
+					Name = "ThemeLabel",
+					Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:"),
 					AutoSize = true,
-					Location = new Point(9, y)
+					Location = new Point(this.LogicalToDeviceUnits(6), y + this.LogicalToDeviceUnits(3))
 				};
-				this._darkModeCheckBox.CheckedChanged += (sender, e) =>
+
+				this._themeComboBox = new ComboBox
 				{
-					if (!this._suppressThemeEvents)
+					Name = "ThemeComboBox",
+					DropDownStyle = ComboBoxStyle.DropDownList,
+					Location = new Point(this.LogicalToDeviceUnits(140), y),
+					Width = this.LogicalToDeviceUnits(142)
+				};
+
+				this.RefreshThemeComboBoxItems();
+
+				this._themeComboBox.SelectedIndexChanged += (sender, e) =>
+				{
+					if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
 					{
-						this.ThemeChanged?.Invoke(this._darkModeCheckBox.Checked);
+						AppTheme selected = (AppTheme)this._themeComboBox.SelectedIndex;
+						this.Theme = selected;
+						this.ThemeChanged?.Invoke(selected);
 					}
 				};
 
-				panel.AutoScroll = true;
-				panel.Controls.Add(this._darkModeCheckBox);
+				panel.Controls.Add(themeLabel);
+				panel.Controls.Add(this._themeComboBox);
+				this.UpdateGeneralLayout();
+				if (this.CurrentPage == this.GeneralTabPage)
+				{
+					this.UpdatePageHostLayout();
+				}
 			}
 
 			if (this.NotifyIcon?.ContextMenuStrip != null)
 			{
 				this._darkModeTrayItem = new ToolStripMenuItem("Dark Mode") { Name = "DarkModeTrayMenuItem" };
+				this._darkModeTrayItem.Checked = (this._currentTheme == AppTheme.Dark);
 				this._darkModeTrayItem.Click += (sender, e) =>
 				{
 					if (!this._suppressThemeEvents)
 					{
-						this.ThemeChanged?.Invoke(!this._darkModeTrayItem.Checked);
+						AppTheme newTheme = (this._currentTheme == AppTheme.Dark) ? AppTheme.Light : AppTheme.Dark;
+						this.Theme = newTheme;
+						this.ThemeChanged?.Invoke(newTheme);
 					}
 				};
 				this.NotifyIcon.ContextMenuStrip.Items.Insert(0, this._darkModeTrayItem);
 			}
+
+			if (MainForm.NeedsDarkThemeFallback() && this.IsEffectiveDarkTheme())
+			{
+				this.ApplyDarkFallbackTheme();
+			}
+			else
+			{
+				this.ApplyAllGridsSystemColors();
+			}
 		}
 
-		// Recolors the whole window for the chosen theme. WinForms has no built-in theming, so
-		// this walks the control tree applying a light/dark palette.
-		public void ApplyTheme(bool dark)
+		public void RefreshThemeComboBoxItems()
 		{
+			if (this._themeComboBox == null) return;
+			bool previousSuppress = this._suppressThemeEvents;
 			this._suppressThemeEvents = true;
-
-			var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
-
-			this.SuspendLayout();
-			this.BackColor = back;
-			this.ForeColor = fore;
-			foreach (Control child in this.Controls)
+			try
 			{
-				MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
+				int selected = this._themeComboBox.SelectedIndex;
+				this._themeComboBox.BeginUpdate();
+				this._themeComboBox.Items.Clear();
+				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
+				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
+				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
+				if (selected >= 0 && selected < this._themeComboBox.Items.Count)
+				{
+					this._themeComboBox.SelectedIndex = selected;
+				}
+				else
+				{
+					this._themeComboBox.SelectedIndex = (int)this._currentTheme;
+				}
+				this._themeComboBox.EndUpdate();
+
+				Control themeLabel = this.Controls.Find("ThemeLabel", true).FirstOrDefault();
+				if (themeLabel != null)
+				{
+					themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
+				}
 			}
-			this.ResumeLayout();
-
-			// Owner-drawn tab colors (used by ContentTabControl_DrawItem).
-			this._tabSelectedBack = dark ? Color.FromArgb(45, 45, 48) : SystemColors.Control;
-			this._tabUnselectedBack = dark ? Color.FromArgb(28, 28, 30) : SystemColors.ControlDark;
-			this._tabTextColor = dark ? Color.Gainsboro : SystemColors.ActiveCaptionText;
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			tabControl?.Invalidate();
-
-			if (this._darkModeCheckBox != null)
+			finally
 			{
-				this._darkModeCheckBox.Checked = dark;
+				this._suppressThemeEvents = previousSuppress;
 			}
-			if (this._darkModeTrayItem != null)
-			{
-				this._darkModeTrayItem.Checked = dark;
-			}
-
-			this.ApplyTitleBarTheme(dark);
-
-			this._suppressThemeEvents = false;
 		}
 
-		private static (Color Back, Color Fore, Color InputBack, Color InputFore) GetThemePalette(bool dark)
+		// True when native WinForms dark mode does not theme controls (Windows 10, and Wine: the Linux build).
+		// Never runs on Windows 11 (build >= 22000), where native dark mode themes controls properly.
+		internal static bool NeedsDarkThemeFallback()
 		{
-			Color back = dark ? Color.FromArgb(37, 37, 38) : SystemColors.Control;
-			Color fore = dark ? Color.Gainsboro : SystemColors.ControlText;
-			Color inputBack = dark ? Color.FromArgb(51, 51, 55) : SystemColors.Window;
-			Color inputFore = dark ? Color.Gainsboro : SystemColors.WindowText;
-			return (back, fore, inputBack, inputFore);
-		}
-
-		// A control made after ApplyTheme (a hotkey row for a client found later, or rows made again by a profile switch
-		// that kept the theme, which doesn't run ApplyTheme) gets the window's current theme, as ApplyTheme would give it
-		private void ApplyCurrentThemeToControl(Control control)
-		{
-			bool dark = this._darkModeCheckBox?.Checked ?? false;
-			var (back, fore, inputBack, inputFore) = GetThemePalette(dark);
-
-			MainForm.ApplyThemeToControl(control, back, fore, inputBack, inputFore, dark);
-		}
-
-		private static void ApplyThemeToControl(Control control, Color back, Color fore, Color inputBack, Color inputFore, bool dark)
-		{
-			switch (control)
+#if LINUX
+			return true;
+#else
+			if (MainForm.IsWine())
 			{
-				case TextBox _:
-				case NumericUpDown _:
-				case ListBox _: // also covers CheckedListBox (a ListBox subclass)
-				case ComboBox _:
-					control.BackColor = inputBack;
-					control.ForeColor = inputFore;
-					break;
-				case Button button:
-					button.BackColor = dark ? Color.FromArgb(62, 62, 66) : SystemColors.Control;
-					button.ForeColor = fore;
-					button.FlatStyle = dark ? FlatStyle.Flat : FlatStyle.Standard;
-					break;
-				case LinkLabel link:
-					link.BackColor = back;
-					link.ForeColor = fore;
-					link.LinkColor = dark ? Color.FromArgb(120, 170, 255) : Color.Blue;
-					break;
-				case DataGridView grid:
-					// The Other programs tab's entries
-					grid.EnableHeadersVisualStyles = !dark;
-					grid.BackgroundColor = dark ? back : SystemColors.AppWorkspace;
-					grid.GridColor = dark ? Color.FromArgb(70, 70, 74) : SystemColors.ControlDark;
-					grid.DefaultCellStyle.BackColor = inputBack;
-					grid.DefaultCellStyle.ForeColor = inputFore;
-					grid.DefaultCellStyle.SelectionBackColor = dark ? Color.FromArgb(62, 62, 66) : SystemColors.Highlight;
-					grid.DefaultCellStyle.SelectionForeColor = dark ? Color.White : SystemColors.HighlightText;
-					grid.ColumnHeadersDefaultCellStyle.BackColor = dark ? Color.FromArgb(45, 45, 48) : SystemColors.Control;
-					grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
-					break;
-				default:
-					control.BackColor = back;
-					control.ForeColor = fore;
-					break;
+				return true;
 			}
 
-			foreach (Control child in control.Controls)
-			{
-				MainForm.ApplyThemeToControl(child, back, fore, inputBack, inputFore, dark);
-			}
+			return Environment.OSVersion.Version.Major == 10 && Environment.OSVersion.Version.Build < 22000;
+#endif
 		}
 
-		// Darkens/lightens the OS title bar on Windows 10+ (harmless no-op elsewhere).
-		private void ApplyTitleBarTheme(bool dark)
+		private static bool IsWine()
 		{
 			try
 			{
-				int useDark = dark ? 1 : 0;
-				// DWMWA_USE_IMMERSIVE_DARK_MODE = 20 on Win10 2004+, 19 on older builds.
-				if (DwmNativeMethods.DwmSetWindowAttribute(this.Handle, 20, ref useDark, sizeof(int)) != 0)
+				using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Wine"))
 				{
-					DwmNativeMethods.DwmSetWindowAttribute(this.Handle, 19, ref useDark, sizeof(int));
+					if (key != null) return true;
+				}
+				using (var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"Software\Wine"))
+				{
+					if (key != null) return true;
 				}
 			}
 			catch
 			{
-				// dwmapi is unavailable on Linux/Wine — ignore.
+				// Ignore registry read failures
 			}
+			return false;
 		}
 
-		private void ContentTabControl_DrawItem(object sender, DrawItemEventArgs e)
+		private bool IsEffectiveDarkTheme()
 		{
-			TabControl control = (TabControl)sender;
-			TabPage page = control.TabPages[e.Index];
-			Rectangle bounds = control.GetTabRect(e.Index);
-
-			Graphics graphics = e.Graphics;
-			bool isSelected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-
-			// Flat look: unselected tabs blend with the form, the selected one
-			// is highlighted with a lighter background and an accent bar
-			using (
-			//Brush backgroundBrush = new SolidBrush(isSelected ? SystemColors.Window : SystemColors.Control)
-			Brush backgroundBrush = (e.State == DrawItemState.Selected)
-										? new SolidBrush(this._tabSelectedBack)
-										: new SolidBrush(this._tabUnselectedBack)
-				)
+			if (SystemInformation.HighContrast)
 			{
-				graphics.FillRectangle(backgroundBrush, bounds);
+				return false;
 			}
-
-			if (isSelected)
+			if (this._currentTheme == AppTheme.Dark)
 			{
-				using (Brush accentBrush = new SolidBrush(SystemColors.Highlight))
+				return true;
+			}
+			if (this._currentTheme == AppTheme.FollowWindows)
+			{
+				// In follow Windows mode on Win10/Wine fallback, check registry for AppsUseLightTheme
+				try
 				{
-					graphics.FillRectangle(accentBrush, new Rectangle(bounds.X, bounds.Y, this.LogicalToDeviceUnits(4), bounds.Height));
+					using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+					{
+						object val = key?.GetValue("AppsUseLightTheme");
+						if (val is int intVal)
+						{
+							return intVal == 0;
+						}
+					}
+				}
+				catch
+				{
+					// Ignore registry failures
 				}
 			}
+			return false;
+		}
 
-			using (Font font = new Font(this.Font.FontFamily, this.Font.Size * 1.5f, isSelected ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel))
-			using (
-				// Brush textBrush = new SolidBrush(SystemColors.ControlText)
-				Brush textBrush = new SolidBrush(this._tabTextColor)
-				)
-			using (StringFormat stringFormat = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+		// Small Dark colour pass for Windows 10 and Wine where native dark mode doesn't style controls
+		public void ApplyDarkFallbackTheme(Control target = null)
+		{
+			Color back = Color.FromArgb(37, 37, 38);
+			Color fore = Color.Gainsboro;
+			Color inputBack = Color.FromArgb(51, 51, 55);
+			Color inputFore = Color.Gainsboro;
+
+			Control root = target ?? this;
+			root.BackColor = back;
+			root.ForeColor = fore;
+			ApplyControlDarkFallback(root, back, fore, inputBack, inputFore);
+
+			if (target == null && this._pages != null)
 			{
-				Rectangle textBounds = new Rectangle(bounds.X + this.LogicalToDeviceUnits(12), bounds.Y, bounds.Width - this.LogicalToDeviceUnits(14), bounds.Height);
-				graphics.DrawString(page.Text, font, textBrush, textBounds, stringFormat);
+				foreach (UserControl page in this._pages)
+				{
+					page.BackColor = back;
+					page.ForeColor = fore;
+					ApplyControlDarkFallback(page, back, fore, inputBack, inputFore);
+				}
 			}
 		}
 
-		// The content area has no frame of its own; a single line separates it from the tab strip
-		private void InitTabSeparator()
+		// Light colour pass to reset fallback theme
+		public void ApplyLightFallbackTheme(Control target = null)
 		{
-			TabControl tabControl = (TabControl)this.Controls.Find("ContentTabControl", false).First();
+			Control root = target ?? this;
+			root.BackColor = Color.Empty;
+			root.ForeColor = Color.Empty;
+			ResetControlFallbackTheme(root);
 
-			foreach (TabPage page in tabControl.TabPages)
+			if (target == null && this._pages != null)
 			{
-				page.Paint += this.TabPage_Paint_Handler;
+				foreach (UserControl page in this._pages)
+				{
+					page.BackColor = Color.Empty;
+					page.ForeColor = Color.Empty;
+					ResetControlFallbackTheme(page);
+				}
 			}
 		}
 
-		private void TabPage_Paint_Handler(object sender, PaintEventArgs e)
+		private static void ResetControlFallbackTheme(Control parent)
 		{
-			TabPage page = (TabPage)sender;
+			foreach (Control control in parent.Controls)
+			{
+				control.BackColor = Color.Empty;
+				control.ForeColor = Color.Empty;
 
-			bool dark = this._darkModeCheckBox?.Checked == true;
+				switch (control)
+				{
+					case Button button:
+						button.FlatStyle = FlatStyle.Standard;
+						break;
+					case LinkLabel link:
+						MainForm.ApplyLinkLabelColors(link);
+						break;
+					case DataGridView grid:
+						MainForm.ApplyGridSystemColors(grid);
+						break;
+				}
 
-			Color borderColor = dark
-				? Color.FromArgb(70, 70, 74)
-				: Color.FromArgb(220, 220, 220);
-
-			Color background = dark
-				? Color.FromArgb(45, 45, 48)
-				: Color.White;
-
-			Rectangle rect = new Rectangle(
-				0,
-				0,
-				page.Width - 1,
-				page.Height - 1);
-
-			using (SolidBrush brush = new SolidBrush(background))
-				e.Graphics.FillRectangle(brush, rect);
-
-			using (Pen pen = new Pen(borderColor))
-				e.Graphics.DrawRectangle(pen, rect);
+				if (control.HasChildren)
+				{
+					ResetControlFallbackTheme(control);
+				}
+			}
 		}
 
+		internal static void ApplyLinkLabelColors(LinkLabel link)
+		{
+#pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
+			bool isDark = Application.IsDarkModeEnabled;
+#pragma warning restore WFO5001
+			Color linkColor = isDark ? Color.FromArgb(120, 170, 255) : Color.Empty;
+			link.LinkColor = linkColor;
+			link.ActiveLinkColor = linkColor;
+			link.VisitedLinkColor = linkColor;
+		}
+
+		internal static void ApplyGridSystemColors(DataGridView grid)
+		{
+#pragma warning disable WFO5001 // Application.IsDarkModeEnabled is experimental in .NET 10; uses native dark mode (plan 10.6)
+			grid.EnableHeadersVisualStyles = !Application.IsDarkModeEnabled;
+#pragma warning restore WFO5001
+			grid.BorderStyle = BorderStyle.Fixed3D;
+			grid.BackgroundColor = SystemColors.AppWorkspace;
+			grid.GridColor = SystemColors.ControlDark;
+			grid.DefaultCellStyle.BackColor = SystemColors.Window;
+			grid.DefaultCellStyle.ForeColor = SystemColors.WindowText;
+			grid.DefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
+			grid.DefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
+			grid.ColumnHeadersDefaultCellStyle.BackColor = SystemColors.Control;
+			grid.ColumnHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
+			grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Control;
+			grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = SystemColors.ControlText;
+			grid.RowHeadersDefaultCellStyle.BackColor = SystemColors.Control;
+			grid.RowHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
+			grid.RowHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
+			grid.RowHeadersDefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
+		}
+
+		internal static void ApplyGridsSystemColorsIn(Control parent)
+		{
+			if (parent is DataGridView selfGrid)
+			{
+				MainForm.ApplyGridSystemColors(selfGrid);
+			}
+			else if (parent is LinkLabel selfLink)
+			{
+				MainForm.ApplyLinkLabelColors(selfLink);
+			}
+			foreach (Control control in parent.Controls)
+			{
+				if (control is DataGridView grid)
+				{
+					MainForm.ApplyGridSystemColors(grid);
+				}
+				else if (control is LinkLabel link)
+				{
+					MainForm.ApplyLinkLabelColors(link);
+				}
+				if (control.HasChildren)
+				{
+					MainForm.ApplyGridsSystemColorsIn(control);
+				}
+			}
+		}
+
+		internal void ApplyAllGridsSystemColors()
+		{
+			MainForm.ApplyGridsSystemColorsIn(this);
+			if (this._pages != null)
+			{
+				foreach (UserControl page in this._pages)
+				{
+					MainForm.ApplyGridsSystemColorsIn(page);
+				}
+			}
+		}
+
+		private static void ApplyControlDarkFallback(Control parent, Color back, Color fore, Color inputBack, Color inputFore)
+		{
+			foreach (Control control in parent.Controls)
+			{
+				switch (control)
+				{
+					case TextBox _:
+					case NumericUpDown _:
+					case ListBox _:
+					case ComboBox _:
+						control.BackColor = inputBack;
+						control.ForeColor = inputFore;
+						break;
+					case Button button:
+						button.BackColor = Color.FromArgb(62, 62, 66);
+						button.ForeColor = fore;
+						button.FlatStyle = FlatStyle.Flat;
+						break;
+					case LinkLabel link:
+						link.BackColor = back;
+						link.ForeColor = fore;
+						Color darkLinkColor = Color.FromArgb(120, 170, 255);
+						link.LinkColor = darkLinkColor;
+						link.ActiveLinkColor = darkLinkColor;
+						link.VisitedLinkColor = darkLinkColor;
+						break;
+					case DataGridView grid:
+						grid.EnableHeadersVisualStyles = false;
+						grid.BorderStyle = BorderStyle.Fixed3D;
+						grid.BackgroundColor = back;
+						grid.GridColor = Color.FromArgb(70, 70, 74);
+						grid.DefaultCellStyle.BackColor = inputBack;
+						grid.DefaultCellStyle.ForeColor = inputFore;
+						grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(62, 62, 66);
+						grid.DefaultCellStyle.SelectionForeColor = Color.White;
+						grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
+						grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
+						break;
+					default:
+						control.BackColor = back;
+						control.ForeColor = fore;
+						break;
+				}
+
+				if (control.HasChildren)
+				{
+					ApplyControlDarkFallback(control, back, fore, inputBack, inputFore);
+				}
+			}
+		}
 	}
 }

@@ -197,6 +197,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.LoginThumbnailLocation = new Point(5, 5);
 			// Sentinel = "no saved location yet" (off all screens); restored only once set on close.
 			this.MainWindowLocation = new Point(-32000, -32000);
+			this.MainWindowSize = new Size(0, 0);
 		}
 	}
 }

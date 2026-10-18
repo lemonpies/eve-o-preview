@@ -18,11 +18,6 @@ namespace EveOPreview.View
 		// --- Profiles tab + tray submenu ---
 		private void InitProfilesTab()
 		{
-			TabControl tabControl = this.Controls.Find("ContentTabControl", true).FirstOrDefault() as TabControl;
-			if (tabControl == null)
-			{
-				return;
-			}
 
 			this._activeProfileLabel = new Label
 			{
@@ -128,21 +123,28 @@ namespace EveOPreview.View
 			buttons.Controls.Add(importButton);
 			buttons.Controls.Add(resetButton);
 
-			TabPage profilesTab = new TabPage
+			UserControl profilesPage = new UserControl
 			{
 				Name = "ProfilesTabPage",
-				Text = "Profiles",
-				UseVisualStyleBackColor = true,
-				Padding = new Padding(6)
+				Dock = DockStyle.Fill,
+				AutoScroll = true,
+				MinimumSize = new Size(400, 345)
 			};
+			profilesPage.SuspendLayout();
+			profilesPage.AutoScaleMode = AutoScaleMode.Dpi;
+			profilesPage.AutoScaleDimensions = new SizeF(96F, 96F);
+			profilesPage.Padding = new Padding(6);
 
 			// Add Fill first so it claims the remaining space after the docked edges.
-			profilesTab.Controls.Add(this._profilesList);
-			profilesTab.Controls.Add(buttons);
-			profilesTab.Controls.Add(hotkeyPanel);
-			profilesTab.Controls.Add(this._activeProfileLabel);
+			profilesPage.Controls.Add(this._profilesList);
+			profilesPage.Controls.Add(buttons);
+			profilesPage.Controls.Add(hotkeyPanel);
+			profilesPage.Controls.Add(this._activeProfileLabel);
 
-			tabControl.TabPages.Add(profilesTab);
+			profilesPage.ResumeLayout(false);
+			profilesPage.PerformLayout();
+
+			this._profilesPage = profilesPage;
 		}
 
 		private void RaiseActivateSelected()
@@ -167,6 +169,20 @@ namespace EveOPreview.View
 				this._profilesList.EndUpdate();
 			}
 
+			if (this._activeProfileComboBox != null)
+			{
+				this._suppressProfileComboEvents = true;
+				this._activeProfileComboBox.BeginUpdate();
+				this._activeProfileComboBox.Items.Clear();
+				foreach (string name in names)
+				{
+					this._activeProfileComboBox.Items.Add(name);
+				}
+				this._activeProfileComboBox.SelectedItem = activeName;
+				this._activeProfileComboBox.EndUpdate();
+				this._suppressProfileComboEvents = false;
+			}
+
 			this._activeProfileName = activeName;
 			this.RefreshActiveProfileLabel();
 
@@ -180,6 +196,12 @@ namespace EveOPreview.View
 			if (this._activeProfileLabel != null)
 			{
 				this._activeProfileLabel.Text = string.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), this._activeProfileName);
+			}
+
+			if (this._activeProfileTopLabel != null)
+			{
+				this._activeProfileTopLabel.Text = LocalizationExtensions.GetString("MainForm.ActiveProfileLabel", "Active profile:");
+				this.UpdateTopBarLayout();
 			}
 		}
 

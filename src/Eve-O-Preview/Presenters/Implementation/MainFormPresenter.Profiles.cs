@@ -1,4 +1,5 @@
-﻿using EveOPreview.Configuration.Implementation;
+﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 using EveOPreview.View;
 using System;
@@ -124,12 +125,12 @@ namespace EveOPreview.Presenters
 			this.ShowProfileHotkeysTaken(this._configurationStorage.ActiveProfileName, this._configuration);
 		}
 
-		private void ChangeTheme(bool dark)
+		private void ChangeTheme(AppTheme theme)
 		{
-			this._configuration.DarkMode = dark;
-			this._configurationStorage.Save();
-			this.View.ApplyTheme(dark);
-			this._lastLoadedDarkMode = dark;
+			this._configurationStorage.AppSettings.Theme = theme;
+			this._configurationStorage.SaveAppSettings();
+			Program.ApplyColorMode(theme);
+			this.View.RecreateWindow();
 		}
 
 		private void ExportConfiguration()
