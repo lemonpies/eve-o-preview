@@ -317,7 +317,11 @@ namespace EveOPreview.Configuration.Import
 					rawNames.Add(execTok.ToString());
 				}
 
-				List<string> normalized = NormalizeExecutablesToPreview(rawNames, out List<string> otherNames);
+				List<string> normalized = NormalizeExecutablesToPreview(rawNames, out List<string> otherNames, out List<string> droppedNames);
+				foreach (string droppedName in droppedNames)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "ExecutablesToPreview", ImportEntryKind.Dropped, droppedName, null, "invalid process name", "contains path separators, control characters, or invalid length"));
+				}
 				bool alreadyNormalized = isArray && rawNames.SequenceEqual(normalized, StringComparer.Ordinal);
 
 				if (!alreadyNormalized)
@@ -680,10 +684,37 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
+		public const int MaxProcessNameLength = 64;
+
+		internal static bool IsValidProcessName(string name)
+		{
+			if (string.IsNullOrWhiteSpace(name) || name.Length > MaxProcessNameLength || name == "." || name == "..")
+			{
+				return false;
+			}
+
+			for (int i = 0; i < name.Length; i++)
+			{
+				char c = name[i];
+				if (char.IsControl(c) || c == '\\' || c == '/' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' || c == '|')
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
 		internal static List<string> NormalizeExecutablesToPreview(IEnumerable<string> rawNames, out List<string> otherNames)
+		{
+			return NormalizeExecutablesToPreview(rawNames, out otherNames, out _);
+		}
+
+		internal static List<string> NormalizeExecutablesToPreview(IEnumerable<string> rawNames, out List<string> otherNames, out List<string> droppedNames)
 		{
 			List<string> normalized = new List<string> { EVE_PROCESS_NAME };
 			otherNames = new List<string>();
+			droppedNames = new List<string>();
 
 			if (rawNames != null)
 			{
@@ -707,6 +738,12 @@ namespace EveOPreview.Configuration.Import
 
 					if (string.Equals(name, EVE_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
 					{
+						continue;
+					}
+
+					if (!IsValidProcessName(name))
+					{
+						droppedNames.Add(raw.Trim());
 						continue;
 					}
 

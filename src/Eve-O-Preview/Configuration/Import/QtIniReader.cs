@@ -8,17 +8,22 @@ namespace EveOPreview.Configuration.Import
 {
 	public class QtIniReader
 	{
-		private static readonly Regex PointRegex = new Regex(@"^@Point\s*\(\s*(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-		private static readonly Regex SizeRegex = new Regex(@"^@Size\s*\(\s*(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-		private static readonly Regex RectRegex = new Regex(@"^@Rect\s*\(\s*(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+		private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
+		private static readonly Regex PointRegex = new Regex(@"^@Point\s*\(\s*(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout);
+		private static readonly Regex SizeRegex = new Regex(@"^@Size\s*\(\s*(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout);
+		private static readonly Regex RectRegex = new Regex(@"^@Rect\s*\(\s*(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)[,\s]+(-?\d+)\s*\)$", RegexOptions.IgnoreCase | RegexOptions.Compiled, RegexTimeout);
+
+		public const int MaxUnreadableLines = 100;
 
 		// Section -> (Key -> Value)
 		private readonly Dictionary<string, Dictionary<string, string>> _sections =
 			new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
 		private readonly List<string> _unreadableLines = new List<string>();
+		private int _omittedUnreadableLinesCount;
 
 		public IReadOnlyList<string> UnreadableLines => this._unreadableLines;
+		public int OmittedUnreadableLinesCount => this._omittedUnreadableLinesCount;
 
 		public static QtIniReader Parse(string content)
 		{
@@ -64,8 +69,15 @@ namespace EveOPreview.Configuration.Import
 				int eqIdx = line.IndexOf('=');
 				if (eqIdx < 0)
 				{
-					// Tolerant: unreadable line recorded as dropped and skipped
-					this._unreadableLines.Add(line);
+					// Tolerant: unreadable line recorded as dropped and skipped, capped to prevent UI freeze
+					if (this._unreadableLines.Count < MaxUnreadableLines)
+					{
+						this._unreadableLines.Add(line);
+					}
+					else
+					{
+						this._omittedUnreadableLinesCount++;
+					}
 					continue;
 				}
 

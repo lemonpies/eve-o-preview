@@ -121,6 +121,10 @@ namespace EveOPreview.Configuration.Import
 			{
 				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "syntax", ImportEntryKind.Dropped, badLine, null, "syntax", "unreadable line dropped"));
 			}
+			if (reader.OmittedUnreadableLinesCount > 0)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "syntax", ImportEntryKind.Dropped, $"{reader.OmittedUnreadableLinesCount} more unreadable lines", null, "syntax", "unreadable lines omitted"));
+			}
 
 			JObject heavyRoot = new JObject
 			{
@@ -172,8 +176,12 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetString("thumbnail", "processNames", out string procNames))
 			{
 				string[] procs = procNames.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
-				List<string> executablesToPreview = NormalizeExecutablesToPreview(procs, out List<string> otherNames);
+				List<string> executablesToPreview = NormalizeExecutablesToPreview(procs, out List<string> otherNames, out List<string> droppedNames);
 				heavyRoot["ExecutablesToPreview"] = JArray.FromObject(executablesToPreview);
+				foreach (string droppedName in droppedNames)
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Dropped, droppedName, null, "invalid process name", "contains path separators, control characters, or invalid length"));
+				}
 				string detail = FormatExecutablesReportDetail(otherNames);
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, "thumbnail/processNames", ImportEntryKind.Changed, procNames, string.Join(", ", executablesToPreview), "converted", detail));
 			}

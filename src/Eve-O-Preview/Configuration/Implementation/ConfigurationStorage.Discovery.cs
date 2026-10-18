@@ -63,9 +63,9 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				File.Copy(chosen, defaultPath);
 			}
-			catch (IOException)
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
-				// Target already exists or disk error; Load() will create from defaults
+				// Target already exists, permission denied (read-only target, protected folder), or disk error; Load() will create from defaults
 			}
 		}
 
