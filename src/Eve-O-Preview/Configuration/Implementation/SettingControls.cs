@@ -49,7 +49,10 @@ namespace EveOPreview.Configuration
 
 		public void ResetToDefault(IThumbnailConfiguration config)
 		{
-			this.Setter?.Invoke(config, this.DefaultValue);
+			// A list default is copied: the configuration must not share the registry's default list, or a later change to the
+			// configuration would change the default too
+			object value = this.DefaultValue is List<string> defaultList ? new List<string>(defaultList) : this.DefaultValue;
+			this.Setter?.Invoke(config, value);
 		}
 
 		public bool IsDefault(IThumbnailConfiguration config)
@@ -78,6 +81,12 @@ namespace EveOPreview.Configuration
 					}
 				}
 				return true;
+			}
+
+			// Lists (LoginScreenCharacters) are compared by their items: a reference comparison is never equal to the default
+			if (val is IEnumerable<string> valItems && this.DefaultValue is IEnumerable<string> defItems)
+			{
+				return valItems.SequenceEqual(defItems);
 			}
 
 			return Equals(val, this.DefaultValue);

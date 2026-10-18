@@ -11,8 +11,8 @@ namespace EveOPreview.View
 	// and, Advanced, where the login-screen previews start)
 	public partial class MainForm
 	{
-		// The window's coordinates stay inside a 16-bit range; the code moves a place off the screen onto it where it uses it
-		// (ThumbnailManager.GetClampedThumbnailLocation), so this limit only keeps the boxes usable
+		// The spin boxes take this range; the code moves a place off the screen onto it where it uses it
+		// (ThumbnailManager.GetClampedThumbnailLocation), so the range only keeps the boxes usable
 		private const int LoginLocationMinimum = -32768;
 		private const int LoginLocationMaximum = 32767;
 
@@ -59,14 +59,37 @@ namespace EveOPreview.View
 			set => this.HideLoginClientThumbnailCheckBox.Checked = value;
 		}
 
+		// The place as the profile has it, or as the user last typed it. The boxes show it clamped to their range; an edit sends
+		// the place with only the edited coordinate changed, so a value the boxes can't show stays as the profile has it
+		private Point _loginThumbnailLocation;
+
 		public Point LoginThumbnailLocation
 		{
-			get => new Point((int)this.LoginThumbnailLocationXNumericEdit.Value, (int)this.LoginThumbnailLocationYNumericEdit.Value);
+			get => this._loginThumbnailLocation;
 			set
 			{
-				this.LoginThumbnailLocationXNumericEdit.Value = Math.Clamp(value.X, LoginLocationMinimum, LoginLocationMaximum);
-				this.LoginThumbnailLocationYNumericEdit.Value = Math.Clamp(value.Y, LoginLocationMinimum, LoginLocationMaximum);
+				this._loginThumbnailLocation = value;
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.LoginThumbnailLocationXNumericEdit.Value = Math.Clamp(value.X, LoginLocationMinimum, LoginLocationMaximum);
+					this.LoginThumbnailLocationYNumericEdit.Value = Math.Clamp(value.Y, LoginLocationMinimum, LoginLocationMaximum);
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
 			}
+		}
+
+		// Called by a box's ValueChanged (not while a push runs): sends the place with its one coordinate changed
+		private void EditLoginThumbnailCoordinate(bool horizontal, int value)
+		{
+			this._loginThumbnailLocation = horizontal
+				? new Point(value, this._loginThumbnailLocation.Y)
+				: new Point(this._loginThumbnailLocation.X, value);
+			this.LoginThumbnailLocationChanged?.Invoke(this._loginThumbnailLocation);
 		}
 
 		// The launcher-log setting needs the keep-character one: it is greyed out (and keeps its value) while that is off, and a
@@ -84,7 +107,8 @@ namespace EveOPreview.View
 		}
 
 		// The Login screens button works while the launcher-log setting is on (and so usable). The name lookup is not part of
-		// this chain: it has its own rule (always usable), because the character import uses it without the launcher log
+		// this chain and has its own rule (always usable). Future work: the character import (a later step) will use the lookup
+		// without the launcher log; until then the lookup runs only while its route runs (keep character and the launcher log on)
 		private void UpdateLoginScreensButton()
 		{
 			this.LoginScreensButton.Enabled = this.TellLoginScreensApartCheckBox.Enabled && this.TellLoginScreensApartCheckBox.Checked;
@@ -116,7 +140,7 @@ namespace EveOPreview.View
 				"Pick the character a login screen goes as for each account EVE-O knows, in the active profile (each profile is a preset), or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE. Default: No character picked"));
 			this._loginScreensToolTip.SetToolTip(this.LookUpCharacterNamesCheckBox, this.LoginText(
 				"LookUpCharacterNamesCheckBox.ToolTip",
-				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. Default: Off"));
+				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. Until the character import (a later step) exists, names are looked up only while the two settings above (keep character and the launcher log) are on. Default: Off"));
 			this._loginScreensToolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, this.LoginText(
 				"ExcludeLoginScreensTogetherCheckBox.ToolTip",
 				"Hold Shift while clicking a login screen thumbnail to toggle excluding all login screens. Default: Off"));

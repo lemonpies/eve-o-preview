@@ -153,7 +153,8 @@ namespace EveOPreview.View
 			};
 			this.LoginThumbnailLocationXNumericEdit = this.CreateLoginLocationEdit(
 				"LoginThumbnailLocationXNumericEdit",
-				defaults.LoginThumbnailLocation.X);
+				defaults.LoginThumbnailLocation.X,
+				horizontal: true);
 			this.LoginThumbnailLocationYLabel = new Label
 			{
 				Name = "LoginThumbnailLocationYLabel",
@@ -163,7 +164,8 @@ namespace EveOPreview.View
 			};
 			this.LoginThumbnailLocationYNumericEdit = this.CreateLoginLocationEdit(
 				"LoginThumbnailLocationYNumericEdit",
-				defaults.LoginThumbnailLocation.Y);
+				defaults.LoginThumbnailLocation.Y,
+				horizontal: false);
 
 			FlowLayoutPanel locationRow = this.CreateRow();
 			locationRow.Controls.Add(this.LoginThumbnailLocationXLabel);
@@ -226,7 +228,7 @@ namespace EveOPreview.View
 			this._loginScreensPanel.ResumeLayout(true);
 		}
 
-		private NumericUpDown CreateLoginLocationEdit(string name, int value)
+		private NumericUpDown CreateLoginLocationEdit(string name, int value, bool horizontal)
 		{
 			NumericUpDown edit = new NumericUpDown
 			{
@@ -244,7 +246,7 @@ namespace EveOPreview.View
 				{
 					return;
 				}
-				this.LoginThumbnailLocationChanged?.Invoke(this.LoginThumbnailLocation);
+				this.EditLoginThumbnailCoordinate(horizontal, (int)edit.Value);
 			};
 			return edit;
 		}
