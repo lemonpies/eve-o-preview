@@ -64,35 +64,28 @@ namespace EveOPreview.Presenters
 			this.StopCharacterImportTicks();
 			this._characterImport?.Stop();
 			AppSettings app = this._configurationStorage.AppSettings;
-			CharacterImportService service = new CharacterImportService(app.LauncherIdentity, this._characterImportFound, this.CharacterImportLookup,
+			this._characterImport = new CharacterImportService(app.LauncherIdentity, this._characterImportFound, this.CharacterImportLookup,
 				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, app.LookUpCharacterNames);
-			this._characterImport = service;
-			// Names that arrive (the lookup's answer, applied on the UI thread) show at once; an answer for an import that was closed
-			// or listed again changes nothing
-			service.ProgressChanged += (named, total) =>
-			{
-				if (ReferenceEquals(service, this._characterImport))
-				{
-					this.LockKnownImportRows();
-					this.PushCharacterImport();
-				}
-			};
 
 			this.LockKnownImportRows();
 			this.TickCharacterImport();
 			this.ScheduleCharacterImportTick();
 		}
 
-		// The service's answers come from the lookup's thread: they are applied on the UI thread, where the presenter lives
+		// The lookup's answer comes from its own thread: the service applies it on the UI thread, where the presenter lives, and
+		// the panel then follows (names that arrived, a failure, nothing more to ask). An answer for an import that was closed or
+		// listed again is dropped by the service (Stop) and changes nothing here
 		private void PostToUi(Action action)
 		{
 			if (this._dispatcher.CheckAccess())
 			{
 				action();
+				this.LockKnownImportRows();
+				this.PushCharacterImport();
 			}
 			else
 			{
-				this._dispatcher.BeginInvoke(action);
+				this._dispatcher.BeginInvoke(new Action(() => this.PostToUi(action)));
 			}
 		}
 

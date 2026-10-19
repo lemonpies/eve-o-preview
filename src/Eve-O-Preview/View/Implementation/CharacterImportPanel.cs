@@ -170,10 +170,15 @@ namespace EveOPreview.View
 		// The labels wrap to the panel's width
 		protected override void OnLayout(LayoutEventArgs e)
 		{
-			int width = Math.Max(this.LogicalToDeviceUnits(200), this.ClientSize.Width - this.Padding.Horizontal - this.LogicalToDeviceUnits(4));
-			this.IntroLabel.MaximumSize = new Size(width, 0);
-			this.StatusLabel.MaximumSize = new Size(width, 0);
-			this.HintLabel.MaximumSize = new Size(width, 0);
+			// The constructor's first properties lay the control out before the labels exist
+			if (this.HintLabel != null)
+			{
+				int width = Math.Max(this.LogicalToDeviceUnits(200), this.ClientSize.Width - this.Padding.Horizontal - this.LogicalToDeviceUnits(4));
+				this.IntroLabel.MaximumSize = new Size(width, 0);
+				this.StatusLabel.MaximumSize = new Size(width, 0);
+				this.HintLabel.MaximumSize = new Size(width, 0);
+			}
+
 			base.OnLayout(e);
 		}
 
