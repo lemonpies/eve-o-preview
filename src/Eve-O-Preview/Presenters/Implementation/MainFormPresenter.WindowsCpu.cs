@@ -1,4 +1,6 @@
 using EveOPreview.Mediator.Messages;
+using EveOPreview.Presenters.Implementation;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
@@ -13,6 +15,10 @@ namespace EveOPreview.Presenters
 
 		private void PushWindowsCpuToView()
 		{
+			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
+			this.ShowWindowsAnimationStyle();
+			this.View.PriorityBoostFrontGpu = this._configuration.PriorityBoostFrontGpu;
+			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.ThumbnailRefreshPeriod = this._configuration.ThumbnailRefreshPeriod;
 			this.View.ThumbnailResizeTimeoutPeriod = this._configuration.ThumbnailResizeTimeoutPeriod;
 			this.View.EnableWineCompatibilityMode = this._configuration.EnableWineCompatibilityMode;

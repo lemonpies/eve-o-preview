@@ -106,10 +106,21 @@ namespace EveOPreview.View
 		{
 			this.UnminimizeNextInCycleCheckBox.Enabled = this.MinimizeInactiveClientsCheckBox.Checked;
 		}
+		private ViewOutlineStyle _cachedActiveClientOutlineStyle = ViewOutlineStyle.Solid;
+
 		public ViewOutlineStyle ActiveClientOutlineStyle
 		{
-			get => (ViewOutlineStyle)this.ActiveClientOutlineStyleCombo.SelectedItem;
-			set => this.ActiveClientOutlineStyleCombo.SelectedIndex = (int)value;
+			get => (this.ActiveClientOutlineStyleCombo.SelectedItem != null)
+				? (ViewOutlineStyle)this.ActiveClientOutlineStyleCombo.SelectedItem
+				: this._cachedActiveClientOutlineStyle;
+			set
+			{
+				this._cachedActiveClientOutlineStyle = value;
+				if (this.ActiveClientOutlineStyleCombo.Items.Count > (int)value && (int)value >= 0)
+				{
+					this.ActiveClientOutlineStyleCombo.SelectedIndex = (int)value;
+				}
+			}
 		}
 
 		public bool ShowThumbnailsAlwaysOnTop

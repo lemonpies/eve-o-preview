@@ -199,11 +199,15 @@ namespace EveOPreview.View
 
 			if (target == null && this._pages != null)
 			{
-				foreach (UserControl page in this._pages)
+				for (int i = 0; i < this._pages.Count; i++)
 				{
-					page.BackColor = back;
-					page.ForeColor = fore;
-					ApplyControlDarkFallback(page, back, fore, inputBack, inputFore);
+					if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
+					{
+						UserControl page = this._pages[i];
+						page.BackColor = back;
+						page.ForeColor = fore;
+						ApplyControlDarkFallback(page, back, fore, inputBack, inputFore);
+					}
 				}
 			}
 		}
@@ -218,11 +222,15 @@ namespace EveOPreview.View
 
 			if (target == null && this._pages != null)
 			{
-				foreach (UserControl page in this._pages)
+				for (int i = 0; i < this._pages.Count; i++)
 				{
-					page.BackColor = Color.Empty;
-					page.ForeColor = Color.Empty;
-					ResetControlFallbackTheme(page);
+					if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
+					{
+						UserControl page = this._pages[i];
+						page.BackColor = Color.Empty;
+						page.ForeColor = Color.Empty;
+						ResetControlFallbackTheme(page);
+					}
 				}
 			}
 		}
@@ -324,9 +332,12 @@ namespace EveOPreview.View
 			MainForm.ApplyGridsSystemColorsIn(this);
 			if (this._pages != null)
 			{
-				foreach (UserControl page in this._pages)
+				for (int i = 0; i < this._pages.Count; i++)
 				{
-					MainForm.ApplyGridsSystemColorsIn(page);
+					if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
+					{
+						MainForm.ApplyGridsSystemColorsIn(this._pages[i]);
+					}
 				}
 			}
 		}

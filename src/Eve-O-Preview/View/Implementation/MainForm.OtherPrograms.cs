@@ -12,7 +12,7 @@ namespace EveOPreview.View
 	// the Hotkeys and Profiles tabs. The presenter holds the settings; the tab shows copies and hands every edit back.
 	public partial class MainForm
 	{
-		private const string OtherProgramsTab = "OtherProgramsTabPage";
+		internal const string OtherProgramsTab = "OtherProgramsTabPage";
 
 		// The Preview choices, in the order the list shows them
 		private static readonly OtherProgramPreview[] PreviewChoices = { OtherProgramPreview.WithEntry, OtherProgramPreview.EveryWindow, OtherProgramPreview.MainWindowOnly };

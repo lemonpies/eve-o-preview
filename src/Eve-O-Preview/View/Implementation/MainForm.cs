@@ -13,10 +13,14 @@ namespace EveOPreview.View
 	{
 		#region Private fields
 		private readonly ApplicationContext _context;
+		private readonly HashSet<string> _builtPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		private bool _suppressEvents;
 		private Size _minimumSize;
 		private Size _maximumSize;
 		#endregion
+
+		public bool IsPageBuilt(string pageName) => this._builtPages.Contains(pageName);
+		public Action<string> PageShown { get; set; }
 
 		public MainForm()
 			: this(new ApplicationContext())
@@ -36,24 +40,14 @@ namespace EveOPreview.View
 
 			InitializeComponent();
 
-			this.InitZoomAnchorMap();
-			this.InitOverlayLabelMap();
-			this.InitCycleGroupIndicatorMap();
-
-			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
-			this.InitHotkeysTab();
-			this.InitOtherProgramsTab();
 			this.InitUnminimizeNextInCycle();
-			this.InitProfilesTab();
 			this.InitStartPage();
 			this.InitCharactersPage();
-			this.InitPreviewsPage();
-			this.InitOverlayPage();
-			this.InitWindowsCpuPage();
-			this.InitLoginScreensPage();
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
+			this._builtPages.Add("GeneralTabPage");
+			this._builtPages.Add("CharactersTabPage");
 		}
 
 		public string Language
@@ -273,8 +267,14 @@ namespace EveOPreview.View
 			this.RefreshNavListTitles();
 			this.RefreshThemeComboBoxItems();
 			this.RefreshChromeLocalization();
-			this.InitWindowsCpuToolTips();
-			this.InitLoginScreensToolTips();
+			if (this.IsPageBuilt("WindowsCpuTabPage"))
+			{
+				this.InitWindowsCpuToolTips();
+			}
+			if (this.IsPageBuilt("LoginScreensTabPage"))
+			{
+				this.InitLoginScreensToolTips();
+			}
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. As many clients as set under Clients to prepare ahead (1 by default); each is minimized again when the prediction moves on"));
@@ -290,9 +290,18 @@ namespace EveOPreview.View
 				this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, this.TabText("HotkeysTabPage", $"{this._caretDisableCheckBox.Name}.ToolTip", MainForm.CaretDisableToolTipText));
 			}
 			this.RefreshActiveProfileLabel();
-			this.RefreshOtherProgramsTexts();
-			this.RefreshCharactersTexts();
-			this.RefreshHotkeyListButtons();
+			if (this.IsPageBuilt("OtherProgramsTabPage"))
+			{
+				this.RefreshOtherProgramsTexts();
+			}
+			if (this.IsPageBuilt("CharactersTabPage"))
+			{
+				this.RefreshCharactersTexts();
+			}
+			if (this.IsPageBuilt("HotkeysTabPage"))
+			{
+				this.RefreshHotkeyListButtons();
+			}
 			foreach (HotkeyInputControl hotkeyBox in this.AllHotkeyBoxes())
 			{
 				hotkeyBox.RefreshText();
@@ -317,8 +326,11 @@ namespace EveOPreview.View
 			for (int i = 0; i < this._pages.Count; i++)
 			{
 				string keySuffix = this._pageLocaleKeys[i];
-				UserControl page = this._pages[i];
-				LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{keySuffix}");
+				if (this.IsPageBuilt(keySuffix))
+				{
+					UserControl page = this._pages[i];
+					LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{keySuffix}");
+				}
 			}
 		}
 

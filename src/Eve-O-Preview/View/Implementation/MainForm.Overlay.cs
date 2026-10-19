@@ -129,7 +129,12 @@ namespace EveOPreview.View
 
 		private static ViewZoomAnchor GetAnchor(Dictionary<ViewZoomAnchor, RadioButton> map, ref ViewZoomAnchor cached)
 		{
-			if (map[cached].Checked)
+			if (map == null || map.Count == 0)
+			{
+				return cached;
+			}
+
+			if (map.TryGetValue(cached, out RadioButton current) && current.Checked)
 			{
 				return cached;
 			}
@@ -146,13 +151,16 @@ namespace EveOPreview.View
 			}
 
 			// Default Value
-			return ViewZoomAnchor.NW;
+			return cached;
 		}
 
 		private static void SetAnchor(Dictionary<ViewZoomAnchor, RadioButton> map, ref ViewZoomAnchor cached, ViewZoomAnchor value)
 		{
 			cached = value;
-			map[cached].Checked = true;
+			if (map != null && map.TryGetValue(cached, out RadioButton radio))
+			{
+				radio.Checked = true;
+			}
 		}
 
 		private static void InitAnchorMap(Dictionary<ViewZoomAnchor, RadioButton> map,
@@ -568,6 +576,7 @@ namespace EveOPreview.View
 				this.OverlayLabelNWRadioButton, this.OverlayLabelNRadioButton, this.OverlayLabelNERadioButton,
 				this.OverlayLabelWRadioButton, this.OverlayLabelCRadioButton, this.OverlayLabelERadioButton,
 				this.OverlayLabelSWRadioButton, this.OverlayLabelSRadioButton, this.OverlayLabelSERadioButton);
+			this.OverlayLabelAnchor = this._cachedOverlayLabelAnchor;
 		}
 
 		private void InitCycleGroupIndicatorMap()
@@ -576,6 +585,7 @@ namespace EveOPreview.View
 				this.CycleGroupIndicatorNWRadioButton, this.CycleGroupIndicatorNRadioButton, this.CycleGroupIndicatorNERadioButton,
 				this.CycleGroupIndicatorWRadioButton, this.CycleGroupIndicatorCRadioButton, this.CycleGroupIndicatorERadioButton,
 				this.CycleGroupIndicatorSWRadioButton, this.CycleGroupIndicatorSRadioButton, this.CycleGroupIndicatorSERadioButton);
+			this.CycleGroupIndicatorAnchor = this._cachedCycleGroupIndicatorAnchor;
 		}
 
 		private void btnLabelFont_Click(object sender, EventArgs e)

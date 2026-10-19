@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
@@ -182,5 +182,8 @@ namespace EveOPreview.View
 		Action<string, int> OtherProgramEntryRemoveRequested { get; set; }
 		Action<string, int, OtherProgramEntry> OtherProgramEntryChanged { get; set; }
 		Action<string> OtherProgramNewEntryFromWindowRequested { get; set; }
+
+		bool IsPageBuilt(string pageName);
+		Action<string> PageShown { get; set; }
 	}
 }

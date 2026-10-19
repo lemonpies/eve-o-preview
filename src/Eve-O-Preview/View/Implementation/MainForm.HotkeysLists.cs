@@ -117,6 +117,7 @@ namespace EveOPreview.View
 		// The dialog with the list's editor, its OK button closes it; nothing is saved by OK, every change was saved as it was made
 		internal DialogBase BuildHotkeyListDialog(ViewHotkeyList list, int groupIndex, IReadOnlyList<string> keys, out HotkeyListEditor editor)
 		{
+			this.EnsurePageBuilt("HotkeysTabPage");
 			DialogBase dialog = this.CreateDialog(this.HotkeyListTitle(list, groupIndex), new Size(420, 302));
 
 			HotkeyListEditor created = new HotkeyListEditor

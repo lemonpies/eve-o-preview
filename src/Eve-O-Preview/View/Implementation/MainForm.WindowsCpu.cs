@@ -365,6 +365,17 @@ namespace EveOPreview.View
 			this.InitWindowsCpuToolTips();
 			this.CompatibilityGroupBox.Visible = false;
 
+			this._windowsCpuPage.Resize += (s, e) => this.UpdateWindowsCpuLayout();
+			this._windowsCpuPanel.Resize += (s, e) => this.UpdateWindowsCpuLayout();
+			this._windowsCpuPanel.Layout += (s, e) =>
+			{
+				this.UpdateWindowsCpuLayout();
+				if (this.CurrentPage == this._windowsCpuPage)
+				{
+					this.UpdatePageHostLayout();
+				}
+			};
+
 			this._windowsCpuPanel.ResumeLayout(true);
 		}
 
@@ -442,21 +453,17 @@ namespace EveOPreview.View
 
 		private void RegisterWindowsCpuPage()
 		{
+			this._windowsCpuPage ??= new UserControl { Name = "WindowsCpuTabPage" };
 			this.RegisterPage(this._windowsCpuPage, "WindowsCpuTabPage", "Windows and CPU");
-			this._windowsCpuPage.Resize += (s, e) => this.UpdateWindowsCpuLayout();
-			this._windowsCpuPanel.Resize += (s, e) => this.UpdateWindowsCpuLayout();
-			this._windowsCpuPanel.Layout += (s, e) =>
-			{
-				this.UpdateWindowsCpuLayout();
-				if (this.CurrentPage == this._windowsCpuPage)
-				{
-					this.UpdatePageHostLayout();
-				}
-			};
 		}
 
 		public void UpdateWindowsCpuAdvancedOptions()
 		{
+			if (!this.IsPageBuilt("WindowsCpuTabPage"))
+			{
+				return;
+			}
+
 			if (this.CompatibilityGroupBox != null)
 			{
 				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
@@ -467,7 +474,7 @@ namespace EveOPreview.View
 
 		public void UpdateWindowsCpuLayout()
 		{
-			if (this._updatingWindowsCpuLayout || this._windowsCpuPage == null || this._windowsCpuColumnsPanel == null)
+			if (this._updatingWindowsCpuLayout || !this.IsPageBuilt("WindowsCpuTabPage") || this._windowsCpuPage == null || this._windowsCpuColumnsPanel == null)
 			{
 				return;
 			}
