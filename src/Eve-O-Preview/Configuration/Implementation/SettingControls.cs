@@ -22,7 +22,17 @@ namespace EveOPreview.Configuration
 		public Func<IThumbnailConfiguration, object> Getter { get; }
 		public Action<IThumbnailConfiguration, object> Setter { get; }
 
-		public string LocaleKey => $"MainForm.ContentTabControl.{this.PageName}.{this.ControlName}";
+		// The control whose locale text names this setting when the setting's own control has none: the label next to a number
+		// box, a colour button, a combo or a group of option buttons (null: the control's own text, as for a check box)
+		public string LabelControlName { get; }
+
+		// A control whose locale text goes before the label ("Zoom on hover: Factor"), for labels that repeat on a page (Color:,
+		// Outline size:, X:); a group box or a check box (null: the label stands alone)
+		public string ContextControlName { get; }
+
+		public string LocaleKey => this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
+
+		public string ContextLocaleKey => (this.ContextControlName == null) ? null : this.LocaleKeyOf(this.ContextControlName);
 
 		public SettingControlEntry(
 			string propertyName,
@@ -31,7 +41,9 @@ namespace EveOPreview.Configuration
 			SettingLevel level,
 			object defaultValue,
 			Func<IThumbnailConfiguration, object> getter,
-			Action<IThumbnailConfiguration, object> setter = null)
+			Action<IThumbnailConfiguration, object> setter = null,
+			string labelControlName = null,
+			string contextControlName = null)
 		{
 			this.PropertyName = propertyName;
 			this.ControlName = controlName;
@@ -40,6 +52,36 @@ namespace EveOPreview.Configuration
 			this.DefaultValue = defaultValue;
 			this.Getter = getter;
 			this.Setter = setter;
+			this.LabelControlName = labelControlName;
+			this.ContextControlName = contextControlName;
+		}
+
+		private string LocaleKeyOf(string controlName)
+		{
+			return $"MainForm.ContentTabControl.{this.PageName}.{controlName}";
+		}
+
+		// The text the search shows and matches for this setting, from the locale: the label, with the context before it when
+		// there is one, without a trailing colon ("Alert duration (s):" is shown as "Alert duration (s)"). `lookup` is
+		// LocalizationExtensions.GetString (the window's language) or GetEnglishString (en-US); a label with no text falls back
+		// to the JSON key, which the registry test forbids
+		public string GetSearchLabel(Func<string, string, string> lookup)
+		{
+			string label = TrimLabel(lookup(this.LocaleKey, this.PropertyName));
+			if (this.ContextControlName == null)
+			{
+				return label;
+			}
+
+			string context = TrimLabel(lookup(this.ContextLocaleKey, string.Empty));
+			return (context.Length == 0) ? label : context + ": " + label;
+		}
+
+		private static string TrimLabel(string text)
+		{
+			// A colon at the end of a label (the Chinese locale uses the full-width one) or the "..." of a button that opens a dialog is the
+			// form's punctuation, not part of the name
+			return (text ?? string.Empty).Trim().TrimEnd(':', (char)0xFF1A, (char)0x2026, ' ');
 		}
 
 		public object GetValue(IThumbnailConfiguration config)
@@ -150,9 +192,11 @@ namespace EveOPreview.Configuration
 			SettingLevel level,
 			object defaultValue,
 			Func<IThumbnailConfiguration, object> getter,
-			Action<IThumbnailConfiguration, object> setter = null)
+			Action<IThumbnailConfiguration, object> setter = null,
+			string labelControlName = null,
+			string contextControlName = null)
 		{
-			Register(new SettingControlEntry(propertyName, controlName, pageName, level, defaultValue, getter, setter));
+			Register(new SettingControlEntry(propertyName, controlName, pageName, level, defaultValue, getter, setter, labelControlName, contextControlName));
 		}
 
 		public static int CountDifferingAdvancedSettings(IThumbnailConfiguration config)
@@ -239,6 +283,23 @@ namespace EveOPreview.Configuration
 			RegisterWindowsCpuPageControls();
 			RegisterLoginScreensPageControls();
 			RegisterCharactersPageControls();
+			RegisterHotkeysPageControls();
+		}
+
+		// The Hotkeys page's key lists (settings GUI plan 3.9, step 10): each list's "Keys..." button is the control the search
+		// focuses. The four global lists are profile keys; the two cycle lists belong to the selected cycle group, so, as on the
+		// Characters page, the entry has no single default or setter, and its label is the page's "Cycle Groups" header and the
+		// list's own label
+		private static void RegisterHotkeysPageControls()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+
+			Register("MinimizeAllClientsHotkeys", "MinimizeAllKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, labelControlName: "MinimizeAllLabel");
+			Register("RefreshMinimizedClientsHotkeys", "RefreshAllKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, labelControlName: "RefreshAllLabel");
+			Register("ToggleHideAllPreviewsHotkeys", "HideAllPreviewsKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, labelControlName: "HideAllPreviewsLabel");
+			Register("ToggleHotkeysHotkeys", "ToggleHotkeysKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, labelControlName: "ToggleHotkeysLabel");
+			Register("CycleGroups", "CycleForwardKeysButton", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupForwardLabel", contextControlName: "CycleGroupsLabel");
+			Register("CycleGroups", "CycleBackwardKeysButton", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupBackLabel", contextControlName: "CycleGroupsLabel");
 		}
 
 		// The Characters page's daily columns (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no
@@ -268,10 +329,10 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v);
-			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v);
+			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel");
+			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
 			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
-			Register("DarkMode", "ThemeComboBox", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark);
+			Register("DarkMode", "ThemeComboBox", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, labelControlName: "ThemeLabel");
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
 			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);
@@ -287,23 +348,23 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
 			// Visible (11 keys)
-			Register("ThumbnailsOpacity", "ThumbnailOpacityTrackBar", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailOpacity, c => c.ThumbnailOpacity, (c, v) => c.ThumbnailOpacity = (double)v);
-			Register("ThumbnailSize", "ThumbnailsWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = (Size)v);
+			Register("ThumbnailsOpacity", "ThumbnailOpacityTrackBar", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailOpacity, c => c.ThumbnailOpacity, (c, v) => c.ThumbnailOpacity = (double)v, labelControlName: "OpacityLabel");
+			Register("ThumbnailSize", "ThumbnailsWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = (Size)v, labelControlName: "WidthLabel", contextControlName: "DisplayGroupBox");
 			Register("PreventPreviews", "PreventPreviewsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviews, c => c.PreventPreviews, (c, v) => c.PreventPreviews = (bool)v);
-			Register("PreventPreviewColor", "PreventPreviewColorButton", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v);
+			Register("PreventPreviewColor", "PreventPreviewColorButton", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v, labelControlName: "DoNotDisplayPreviewColour", contextControlName: "PreventPreviewsCheckBox");
 			Register("LockThumbnailLocation", "LockThumbnailLocationCheckbox", "ThumbnailTabPage", SettingLevel.Normal, defaults.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v);
 			Register("ThumbnailSnapToGrid", "ThumbnailSnapToGridCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v);
-			Register("ThumbnailSnapToGridSizeX", "ThumbnailSnapToGridSizeXNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeX, c => c.ThumbnailSnapToGridSizeX, (c, v) => c.ThumbnailSnapToGridSizeX = (int)v);
-			Register("ThumbnailSnapToGridSizeY", "ThumbnailSnapToGridSizeYNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeY, c => c.ThumbnailSnapToGridSizeY, (c, v) => c.ThumbnailSnapToGridSizeY = (int)v);
+			Register("ThumbnailSnapToGridSizeX", "ThumbnailSnapToGridSizeXNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeX, c => c.ThumbnailSnapToGridSizeX, (c, v) => c.ThumbnailSnapToGridSizeX = (int)v, labelControlName: "SnapXLabel", contextControlName: "GridGroupBox");
+			Register("ThumbnailSnapToGridSizeY", "ThumbnailSnapToGridSizeYNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeY, c => c.ThumbnailSnapToGridSizeY, (c, v) => c.ThumbnailSnapToGridSizeY = (int)v, labelControlName: "SnapYLabel", contextControlName: "GridGroupBox");
 			Register("EnableThumbnailZoom", "EnableThumbnailZoomCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v);
-			Register("ThumbnailZoomFactor", "ThumbnailZoomFactorNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v);
-			Register("ThumbnailZoomAnchor", "ZoomAnchorPanel", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v);
+			Register("ThumbnailZoomFactor", "ThumbnailZoomFactorNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v, labelControlName: "ZoomFactorLabel", contextControlName: "ZoomGroupBox");
+			Register("ThumbnailZoomAnchor", "ZoomAnchorPanel", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, labelControlName: "ZoomAnchorLabel", contextControlName: "ZoomGroupBox");
 
 			// Advanced (4 keys)
-			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = (Size)v);
-			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = (Size)v);
+			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = (Size)v, labelControlName: "ThumbnailMinimumWidthLabel", contextControlName: "AdvancedGroupBox");
+			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = (Size)v, labelControlName: "ThumbnailMaximumWidthLabel", contextControlName: "AdvancedGroupBox");
 			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
-			Register("HideThumbnailsDelay", "HideThumbnailsDelayNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay, c => c.HideThumbnailsDelay, (c, v) => c.HideThumbnailsDelay = (int)v);
+			Register("HideThumbnailsDelay", "HideThumbnailsDelayNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay, c => c.HideThumbnailsDelay, (c, v) => c.HideThumbnailsDelay = (int)v, labelControlName: "HideThumbnailsDelayLabel");
 		}
 
 		private static void RegisterOverlayPageControls()
@@ -313,32 +374,32 @@ namespace EveOPreview.Configuration
 			// Visible (11 keys)
 			Register("ShowThumbnailOverlays", "ShowThumbnailOverlaysCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v);
 			Register("ShowThumbnailFrames", "ShowThumbnailFramesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v);
-			Register("OverlayLabelAnchor", "OverlayLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v);
-			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v);
-			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v);
-			Register("OverlayLabelOutlineSize", "OverlayLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v);
+			Register("OverlayLabelAnchor", "OverlayLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, labelControlName: "OverlayPositionLabel", contextControlName: "CharacterLabelGroupBox");
+			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v, labelControlName: "OverlayLabelColourLabel", contextControlName: "CharacterLabelGroupBox");
+			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, labelControlName: "OverlayLabelOutlineColourLabel", contextControlName: "CharacterLabelGroupBox");
+			Register("OverlayLabelOutlineSize", "OverlayLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, labelControlName: "OverlayLabelOutlineSizeLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelFont", "btnLabelFont", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v);
-			Register("CycleGroupIndicatorAnchor", "CycleGroupIndicatorAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v);
+			Register("CycleGroupIndicatorAnchor", "CycleGroupIndicatorAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v, labelControlName: "CycleGroupIndicatorPositionLabel");
 			Register("EnableActiveClientHighlight", "EnableActiveClientHighlightCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v);
-			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v);
-			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v);
+			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, labelControlName: "HighlightColorLabel", contextControlName: "HighlightGroupBox");
+			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, labelControlName: "ActiveClientOutlineStyleLabel", contextControlName: "HighlightGroupBox");
 
 			// Advanced group "System label" (6 keys)
-			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v);
-			Register("SystemNameLabelAnchor", "SystemNameLabelAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v);
-			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v);
-			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v);
-			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v);
-			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v);
+			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel");
+			Register("SystemNameLabelAnchor", "SystemNameLabelAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, labelControlName: "SystemNameLabelAnchorLabel");
+			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "SystemNameLabelColorLabel", contextControlName: "SystemLabelGroupBox");
+			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "SystemNameLabelOutlineColorLabel", contextControlName: "SystemLabelGroupBox");
+			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
+			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "SystemNameLabelFontLabel", contextControlName: "SystemLabelGroupBox");
 
 			// Advanced group "Alerts and markers" (7 keys)
-			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v);
-			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v);
-			Register("AgressionAnchor", "AgressionAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v);
-			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v);
-			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v);
-			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v);
-			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v);
+			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v, labelControlName: "AlertColorsLabel");
+			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v, labelControlName: "AgressionColorLabel");
+			Register("AgressionAnchor", "AgressionAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v, labelControlName: "AgressionAnchorLabel");
+			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v, labelControlName: "AlertSecondsLabel");
+			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v, labelControlName: "AlertThicknessLabel");
+			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v, labelControlName: "AgressionSecondsLabel");
+			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
 		}
 
 		private static void RegisterWindowsCpuPageControls()
@@ -346,19 +407,19 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
 			// Group "Windows" (visible), moved from Start
-			Register("CaptionOnClientsStyle", "CaptionBarStylePanel", "WindowsCpuTabPage", SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle, (c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v);
-			Register("WindowsAnimationStyle", "AnimationStylePanel", "WindowsCpuTabPage", SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle, (c, v) => c.WindowsAnimationStyle = (AnimationStyle)v);
+			Register("CaptionOnClientsStyle", "CaptionBarStylePanel", "WindowsCpuTabPage", SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle, (c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelControlName: "captionBarStyleLabel");
+			Register("WindowsAnimationStyle", "AnimationStylePanel", "WindowsCpuTabPage", SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle, (c, v) => c.WindowsAnimationStyle = (AnimationStyle)v, labelControlName: "animationStyleLabel");
 
 			// Advanced group "Compatibility and timing" (3 keys)
-			Register("ThumbnailRefreshPeriod", "ThumbnailRefreshPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v);
-			Register("ThumbnailResizeTimeoutPeriod", "ThumbnailResizeTimeoutPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v);
+			Register("ThumbnailRefreshPeriod", "ThumbnailRefreshPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailRefreshPeriod, c => c.ThumbnailRefreshPeriod, (c, v) => c.ThumbnailRefreshPeriod = (int)v, labelControlName: "ThumbnailRefreshPeriodLabel");
+			Register("ThumbnailResizeTimeoutPeriod", "ThumbnailResizeTimeoutPeriodNumericEdit", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.ThumbnailResizeTimeoutPeriod, c => c.ThumbnailResizeTimeoutPeriod, (c, v) => c.ThumbnailResizeTimeoutPeriod = (int)v, labelControlName: "ThumbnailResizeTimeoutPeriodLabel");
 			Register("WineCompatibilityMode", "EnableWineCompatibilityModeCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.EnableWineCompatibilityMode, c => c.EnableWineCompatibilityMode, (c, v) => c.EnableWineCompatibilityMode = (bool)v);
 
 			// Group "Priority and CPU": 4 visible keys and 2 Advanced; GPU boost and core affinity moved from Start
 			Register("PriorityBoostEnabled", "PriorityBoostEnabledCheckBox", "WindowsCpuTabPage", SettingLevel.Normal, defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v);
 			Register("PriorityBoostFrontGpu", "PriorityBoostFrontGpuCheckBox", "WindowsCpuTabPage", SettingLevel.Normal, defaults.PriorityBoostFrontGpu, c => c.PriorityBoostFrontGpu, (c, v) => c.PriorityBoostFrontGpu = (bool)v);
 			Register("CoreAffinity", "CoreAffinityCheckBox", "WindowsCpuTabPage", SettingLevel.Normal, defaults.CoreAffinity, c => c.CoreAffinity, (c, v) => c.CoreAffinity = (bool)v);
-			Register("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "WindowsCpuTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v);
+			Register("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "WindowsCpuTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v, labelControlName: "DefaultCoreAffinityLabel");
 			Register("PriorityBoostNextInCycle", "PriorityBoostNextInCycleCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v);
 			Register("EveOPriorityHigh", "EveOPriorityHighCheckBox", "WindowsCpuTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v);
 		}
@@ -373,7 +434,7 @@ namespace EveOPreview.Configuration
 			Register("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v);
 			Register("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v);
 			Register("LoginScreenCharacters", "LoginScreensButton", "LoginScreensTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v);
-			Register("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "LoginScreensTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = (Point)v);
+			Register("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "LoginScreensTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = (Point)v, labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginLocationGroupBox");
 
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
 			// getter answers the default
