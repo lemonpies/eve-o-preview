@@ -15,6 +15,7 @@ namespace EveOPreview.View
 		private Panel _loginScreensPanel;
 		private FlowLayoutPanel _loginScreensTopPanel;
 		private TableLayoutPanel _loginScreensColumnsPanel;
+		private FlowLayoutPanel _loginLocationRow;
 		private bool _updatingLoginScreensLayout;
 
 		public UserControl LoginScreensTabPage => this._loginScreensPage;
@@ -107,8 +108,9 @@ namespace EveOPreview.View
 			FlowLayoutPanel leftFlow = this.CreateColumnFlow("LoginScreensLeftFlowPanel");
 			FlowLayoutPanel rightFlow = this.CreateColumnFlow("LoginScreensRightFlowPanel");
 
-			// Group "Login screen previews" (visible): the setting moved from Overlay and the new one
+			// Group "Login screen previews" (visible): merged with place setting (Move 5)
 			this.LoginPreviewsGroupBox = this.CreateLoginGroupBox("LoginPreviewsGroupBox", "Login screen previews", new Padding(2, 0, 2, 2));
+			this.LoginLocationGroupBox = this.LoginPreviewsGroupBox;
 			FlowLayoutPanel previewsFlow = this.CreateGroupFlow();
 			previewsFlow.Padding = new Padding(0, 0, 0, this.LogicalToDeviceUnits(4));
 
@@ -133,15 +135,6 @@ namespace EveOPreview.View
 				this.HideLoginClientThumbnailChanged?.Invoke(this.HideLoginClientThumbnailCheckBox.Checked);
 			};
 
-			previewsFlow.Controls.Add(this.ExcludeLoginScreensTogetherCheckBox);
-			previewsFlow.Controls.Add(this.HideLoginClientThumbnailCheckBox);
-			this.LoginPreviewsGroupBox.Controls.Add(previewsFlow);
-			leftFlow.Controls.Add(this.LoginPreviewsGroupBox);
-
-			// Advanced group "Place of login screen previews": a point, so two boxes
-			this.LoginLocationGroupBox = this.CreateLoginGroupBox("LoginLocationGroupBox", "Place of login screen previews", new Padding(2, 0, 2, 2));
-			FlowLayoutPanel locationFlow = this.CreateGroupFlow();
-			locationFlow.Padding = new Padding(0, 0, 0, this.LogicalToDeviceUnits(4));
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
 			this.LoginThumbnailLocationXLabel = new Label
@@ -167,14 +160,19 @@ namespace EveOPreview.View
 				defaults.LoginThumbnailLocation.Y,
 				horizontal: false);
 
-			FlowLayoutPanel locationRow = this.CreateRow();
-			locationRow.Controls.Add(this.LoginThumbnailLocationXLabel);
-			locationRow.Controls.Add(this.LoginThumbnailLocationXNumericEdit);
-			locationRow.Controls.Add(this.LoginThumbnailLocationYLabel);
-			locationRow.Controls.Add(this.LoginThumbnailLocationYNumericEdit);
-			locationFlow.Controls.Add(locationRow);
-			this.LoginLocationGroupBox.Controls.Add(locationFlow);
-			leftFlow.Controls.Add(this.LoginLocationGroupBox);
+			this._loginLocationRow = this.CreateRow();
+			this._loginLocationRow.Name = "LoginLocationRow";
+			this._loginLocationRow.Controls.Add(this.LoginThumbnailLocationXLabel);
+			this._loginLocationRow.Controls.Add(this.LoginThumbnailLocationXNumericEdit);
+			this._loginLocationRow.Controls.Add(this.LoginThumbnailLocationYLabel);
+			this._loginLocationRow.Controls.Add(this.LoginThumbnailLocationYNumericEdit);
+			this._loginLocationRow.Visible = this.ShowAdvancedOptions;
+
+			previewsFlow.Controls.Add(this.ExcludeLoginScreensTogetherCheckBox);
+			previewsFlow.Controls.Add(this.HideLoginClientThumbnailCheckBox);
+			previewsFlow.Controls.Add(this._loginLocationRow);
+			this.LoginPreviewsGroupBox.Controls.Add(previewsFlow);
+			leftFlow.Controls.Add(this.LoginPreviewsGroupBox);
 
 			// Group "Characters and the launcher": keep character, the launcher-log setting, the Login screens button. They keep
 			// their Designer controls, handlers and save path; the greyed-out chain is in MainForm.Login.cs
@@ -275,9 +273,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (this.LoginLocationGroupBox != null)
+			if (this._loginLocationRow != null)
 			{
-				this.LoginLocationGroupBox.Visible = this.ShowAdvancedOptions;
+				this._loginLocationRow.Visible = this.ShowAdvancedOptions;
 			}
 
 			this.UpdateLoginScreensLayout();
@@ -298,8 +296,11 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				this.LoginLocationGroupBox.Visible = this.ShowAdvancedOptions;
-				foreach (GroupBox group in new[] { this.LoginPreviewsGroupBox, this.LoginLauncherGroupBox, this.LoginNamesGroupBox, this.LoginLocationGroupBox })
+				if (this._loginLocationRow != null)
+				{
+					this._loginLocationRow.Visible = this.ShowAdvancedOptions;
+				}
+				foreach (GroupBox group in new[] { this.LoginPreviewsGroupBox, this.LoginLauncherGroupBox, this.LoginNamesGroupBox })
 				{
 					group.Width = groupW;
 				}

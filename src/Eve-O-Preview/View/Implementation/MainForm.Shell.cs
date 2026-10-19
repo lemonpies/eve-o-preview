@@ -139,7 +139,7 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(Ui.NavListWidth),
 				IntegralHeight = false,
 				DrawMode = DrawMode.OwnerDrawFixed,
-				ItemHeight = this.LogicalToDeviceUnits(28),
+				ItemHeight = this.LogicalToDeviceUnits(Ui.NavItemHeight),
 				BorderStyle = BorderStyle.None
 			};
 			this._navList.DrawItem += this.NavList_DrawItem;
@@ -162,6 +162,7 @@ namespace EveOPreview.View
 
 			this.InitChrome();
 			this.UpdateTopBarLayout();
+			this.ApplyV6ShellStyle();
 		}
 
 		private bool _updatingTopBarLayout;
@@ -186,29 +187,7 @@ namespace EveOPreview.View
 
 		private void NavList_DrawItem(object sender, DrawItemEventArgs e)
 		{
-			if (e.Index < 0 || e.Index >= this._navList.Items.Count)
-			{
-				return;
-			}
-
-			e.DrawBackground();
-
-			string text = this._navList.Items[e.Index].ToString();
-			Rectangle textRect = new Rectangle(
-				e.Bounds.X + this.LogicalToDeviceUnits(8),
-				e.Bounds.Y,
-				e.Bounds.Width - this.LogicalToDeviceUnits(12),
-				e.Bounds.Height);
-
-			TextRenderer.DrawText(
-				e.Graphics,
-				text,
-				e.Font,
-				textRect,
-				e.ForeColor,
-				TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-
-			e.DrawFocusRectangle();
+			this.DrawV6NavItem(e);
 		}
 
 		private void NavList_SelectedIndexChanged(object sender, EventArgs e)
@@ -242,6 +221,7 @@ namespace EveOPreview.View
 			page.Location = Point.Empty;
 			this._pageHost.Controls.Add(page);
 			this.UpdatePageHostLayout();
+			this.ApplyV6PageStyle(page);
 			this._pageHost.ResumeLayout(true);
 
 			// The detail panel is built the first time the page is shown with the Advanced switch on, before the page is themed
@@ -611,7 +591,7 @@ namespace EveOPreview.View
 			this._pageLocaleKeys.Clear();
 			this._pageDefaultTitles.Clear();
 
-			// Pages in Step 1
+			// Page 1: Start
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Start");
 			if (this.GeneralTabPage != null)
 			{
@@ -629,8 +609,15 @@ namespace EveOPreview.View
 					};
 				}
 			}
-			// Page 2 (plan 10.11): the Characters page, straight after Start
+
+			// Page 2: Characters (straight after Start)
 			this.RegisterCharactersPage();
+
+			// Page 3: Hotkeys (plan 10.11: daily, 3rd)
+			this._hotkeysPage ??= new UserControl { Name = "HotkeysTabPage" };
+			this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
+
+			// Page 4: Previews
 			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Previews");
 			if (this.ThumbnailTabPage != null)
 			{
@@ -648,6 +635,8 @@ namespace EveOPreview.View
 					};
 				}
 			}
+
+			// Page 5: Overlay
 			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");
 			if (this.OverlayTabPage != null)
 			{
@@ -665,8 +654,22 @@ namespace EveOPreview.View
 					};
 				}
 			}
+
+			// Page 6: Windows and CPU
 			this.RegisterWindowsCpuPage();
+
+			// Page 7: Login screens
 			this.RegisterLoginScreensPage();
+
+			// Page 8: Other programs
+			this._otherProgramsPage ??= new UserControl { Name = MainForm.OtherProgramsTab };
+			this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
+
+			// Page 9: Profiles
+			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
+			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
+
+			// Page 10: About (plan 10.11: last)
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
@@ -674,14 +677,6 @@ namespace EveOPreview.View
 				aboutPanel.Layout += (s, e) => this.UpdateAboutLayout();
 				this.UpdateAboutLayout();
 			}
-			this._hotkeysPage ??= new UserControl { Name = "HotkeysTabPage" };
-			this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
-
-			this._otherProgramsPage ??= new UserControl { Name = MainForm.OtherProgramsTab };
-			this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
-
-			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
-			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 
 			this.AttachPagesHitTest();
 			this.RefreshNavListTitles();

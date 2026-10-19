@@ -432,7 +432,7 @@ namespace EveOPreview.Configuration
 			Register("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v);
 			Register("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "LoginScreensTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v);
 			Register("LoginScreenCharacters", "LoginScreensButton", "LoginScreensTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v);
-			Register("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "LoginScreensTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = (Point)v, labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginLocationGroupBox");
+			Register("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "LoginScreensTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = (Point)v, labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginPreviewsGroupBox");
 
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
 			// getter answers the default

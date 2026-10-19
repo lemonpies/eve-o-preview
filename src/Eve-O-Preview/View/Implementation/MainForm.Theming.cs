@@ -10,12 +10,14 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private ComboBox _themeComboBox;
+		private Controls.SegmentedChoiceControl _themeChoiceControl;
 		private ToolStripMenuItem _darkModeTrayItem;
 		private bool _suppressThemeEvents;
 		private AppTheme _currentTheme = AppTheme.Dark;
 
 		public Action<AppTheme> ThemeChanged { get; set; }
 		public ComboBox ThemeComboBox => this._themeComboBox;
+		public Controls.SegmentedChoiceControl ThemeChoiceControl => this._themeChoiceControl;
 		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
 
 		public AppTheme Theme
@@ -29,11 +31,28 @@ namespace EveOPreview.View
 				{
 					this._themeComboBox.SelectedIndex = (int)value;
 				}
+				if (this._themeChoiceControl != null && this._themeChoiceControl.Buttons.Count > (int)value)
+				{
+					this._themeChoiceControl.SelectedIndex = (int)value;
+				}
 				if (this._darkModeTrayItem != null)
 				{
 					this._darkModeTrayItem.Checked = (value == AppTheme.Dark);
 				}
 				this._suppressThemeEvents = false;
+
+				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
+				this.ApplyV6ShellStyle();
+				if (this._pages != null)
+				{
+					for (int i = 0; i < this._pages.Count; i++)
+					{
+						if (i < this._pageLocaleKeys.Count && this.IsPageBuilt(this._pageLocaleKeys[i]))
+						{
+							this.ApplyV6PageStyle(this._pages[i]);
+						}
+					}
+				}
 			}
 		}
 
@@ -103,6 +122,17 @@ namespace EveOPreview.View
 					this._themeComboBox.SelectedIndex = (int)this._currentTheme;
 				}
 				this._themeComboBox.EndUpdate();
+
+				if (this._themeChoiceControl != null)
+				{
+					this._themeChoiceControl.SetOptions(new[]
+					{
+						LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"),
+						LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"),
+						LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows")
+					});
+					this._themeChoiceControl.SelectedIndex = (int)this._currentTheme;
+				}
 
 				Control themeLabel = this.Controls.Find("ThemeLabel", true).FirstOrDefault();
 				if (themeLabel != null)

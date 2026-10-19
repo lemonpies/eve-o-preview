@@ -136,7 +136,7 @@ namespace EveOPreview.View
 				Name = "CharacterLabelGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.OverlayTabPage.CharacterLabelGroupBox", "Character label"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = this.LogicalToDeviceUnits(260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -222,43 +222,52 @@ namespace EveOPreview.View
 			outlineSizeRow.Controls.Add(this.OverlayLabelOutlineSizeLabel);
 			outlineSizeRow.Controls.Add(this.OverlayLabelOutlineSizeNumericEdit);
 
-			// Position Row
-			FlowLayoutPanel posRow = new FlowLayoutPanel
+			// Side-by-side pickers: Position and Cycle group indicator (Move 2)
+			FlowLayoutPanel posCol = new FlowLayoutPanel
 			{
-				FlowDirection = FlowDirection.LeftToRight,
+				FlowDirection = FlowDirection.TopDown,
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
+				Margin = new Padding(0, 1, 8, 1)
 			};
 			this.OverlayPositionLabel.AutoSize = true;
-			this.OverlayPositionLabel.Margin = new Padding(0, 3, 4, 0);
-			this.OverlayLabelAnchorPicker.Margin = new Padding(0, 0, 2, 0);
-			posRow.Controls.Add(this.OverlayPositionLabel);
-			posRow.Controls.Add(this.OverlayLabelAnchorPicker);
+			this.OverlayPositionLabel.Margin = new Padding(0, 1, 0, 2);
+			this.OverlayLabelAnchorPicker.Margin = new Padding(0, 0, 0, 0);
+			posCol.Controls.Add(this.OverlayPositionLabel);
+			posCol.Controls.Add(this.OverlayLabelAnchorPicker);
 
-			// Cycle Indicator Row
-			FlowLayoutPanel cycleRow = new FlowLayoutPanel
+			FlowLayoutPanel cycleCol = new FlowLayoutPanel
+			{
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(0, 1, 0, 1)
+			};
+			this.CycleGroupIndicatorPositionLabel.AutoSize = true;
+			this.CycleGroupIndicatorPositionLabel.Margin = new Padding(0, 1, 0, 2);
+			this.CycleGroupIndicatorAnchorPicker.Margin = new Padding(0, 0, 0, 0);
+			cycleCol.Controls.Add(this.CycleGroupIndicatorPositionLabel);
+			cycleCol.Controls.Add(this.CycleGroupIndicatorAnchorPicker);
+
+			FlowLayoutPanel pickersRow = new FlowLayoutPanel
 			{
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
+				Margin = new Padding(2, 2, 2, 2)
 			};
-			this.CycleGroupIndicatorPositionLabel.AutoSize = true;
-			this.CycleGroupIndicatorPositionLabel.Margin = new Padding(0, 3, 4, 0);
-			this.CycleGroupIndicatorAnchorPicker.Margin = new Padding(0, 0, 2, 0);
-			cycleRow.Controls.Add(this.CycleGroupIndicatorPositionLabel);
-			cycleRow.Controls.Add(this.CycleGroupIndicatorAnchorPicker);
+			pickersRow.Controls.Add(posCol);
+			pickersRow.Controls.Add(cycleCol);
 
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
 			charFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
 			charFlow.Controls.Add(fontRow);
 			charFlow.Controls.Add(colorRow);
 			charFlow.Controls.Add(outlineSizeRow);
-			charFlow.Controls.Add(posRow);
-			charFlow.Controls.Add(cycleRow);
+			charFlow.Controls.Add(pickersRow);
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)
@@ -267,7 +276,7 @@ namespace EveOPreview.View
 				Name = "SystemLabelGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.OverlayTabPage.SystemLabelGroupBox", "System label"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = this.LogicalToDeviceUnits(260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -510,7 +519,7 @@ namespace EveOPreview.View
 				Name = "HighlightGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.OverlayTabPage.HighlightGroupBox", "Highlight"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = this.LogicalToDeviceUnits(260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
@@ -577,7 +586,7 @@ namespace EveOPreview.View
 				Name = "AlertsAndMarkersGroupBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.OverlayTabPage.AlertsAndMarkersGroupBox", "Alerts and markers"),
-				Width = this.LogicalToDeviceUnits(245),
+				Width = this.LogicalToDeviceUnits(260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),

@@ -183,15 +183,84 @@ namespace EveOPreview.View
 					Name = "ThemeComboBox",
 					DropDownStyle = ComboBoxStyle.DropDownList,
 					Width = this.LogicalToDeviceUnits(120),
-					Margin = new Padding(2, 0, 2, 0)
+					Margin = new Padding(2, 0, 2, 0),
+					Visible = false
 				};
 			}
 
+			this._themeChoiceControl = new Controls.SegmentedChoiceControl(new[]
+			{
+				LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"),
+				LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"),
+				LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows")
+			})
+			{
+				Name = "ThemeSegmentedChoiceControl",
+				Margin = new Padding(2, 0, 2, 0)
+			};
+			this._themeChoiceControl.SelectedIndex = (int)this._currentTheme;
+			this._themeChoiceControl.SelectedIndexChanged += (s, e) =>
+			{
+				if (!this._suppressThemeEvents && this._themeChoiceControl.SelectedIndex >= 0)
+				{
+					AppTheme selected = (AppTheme)this._themeChoiceControl.SelectedIndex;
+					this.Theme = selected;
+					this.ThemeChanged?.Invoke(selected);
+				}
+			};
+
 			themeRow.Controls.Add(themeLabel);
+			themeRow.Controls.Add(this._themeChoiceControl);
 			themeRow.Controls.Add(this._themeComboBox);
+
+			// "Show advanced options" as the last line of the Window card (plan 10.11 P10)
+			FlowLayoutPanel advFlow = new FlowLayoutPanel
+			{
+				Name = "StartAdvancedFlowPanel",
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(0, this.LogicalToDeviceUnits(Ui.RowGap + 2), 0, 0)
+			};
+
+			this._showAdvancedCheckBox = new CheckBox
+			{
+				Name = "ShowAdvancedCheckBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Show advanced options"),
+				AutoSize = true,
+				Margin = new Padding(2, 0, 2, 0)
+			};
+			this._showAdvancedCheckBox.CheckedChanged += (s, e) =>
+			{
+				if (this._suppressEvents)
+				{
+					return;
+				}
+				this.ShowAdvancedOptionsChanged?.Invoke(this._showAdvancedCheckBox.Checked);
+				this.UpdateAdvancedOptionsUi();
+			};
+
+			this._startPageToolTip.SetToolTip(this._showAdvancedCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox.ToolTip", "Show advanced settings across all pages"));
+
+			this._advancedSettingsDiffLabel = new Label
+			{
+				Name = "AdvancedSettingsDiffLabel",
+				Text = string.Empty,
+				AutoSize = true,
+				Visible = false,
+				ForeColor = SystemColors.HotTrack,
+				Margin = new Padding(16, 2, 2, 2)
+			};
+
+			advFlow.Controls.Add(this._showAdvancedCheckBox);
+			advFlow.Controls.Add(this._advancedSettingsDiffLabel);
 
 			windowFlow.Controls.Add(this.MinimizeToTrayCheckBox);
 			windowFlow.Controls.Add(themeRow);
+			windowFlow.Controls.Add(advFlow);
 			this.WindowGroupBox.Controls.Add(windowFlow);
 
 			// Group 2: Switching
@@ -232,50 +301,6 @@ namespace EveOPreview.View
 			switchingFlow.Controls.Add(this.UseLazyMinimizeCheckBox);
 			switchingFlow.Controls.Add(this.HideActiveClientThumbnailCheckBox);
 			this.SwitchingGroupBox.Controls.Add(switchingFlow);
-
-			// Advanced switch at bottom of right column
-			FlowLayoutPanel advFlow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 0, 2, 0)
-			};
-
-			this._showAdvancedCheckBox = new CheckBox
-			{
-				Name = "ShowAdvancedCheckBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Show advanced options"),
-				AutoSize = true,
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			this._showAdvancedCheckBox.CheckedChanged += (s, e) =>
-			{
-				if (this._suppressEvents)
-				{
-					return;
-				}
-				this.ShowAdvancedOptionsChanged?.Invoke(this._showAdvancedCheckBox.Checked);
-				this.UpdateAdvancedOptionsUi();
-			};
-
-			this._startPageToolTip.SetToolTip(this._showAdvancedCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox.ToolTip", "Show advanced settings across all pages"));
-
-			this._advancedSettingsDiffLabel = new Label
-			{
-				Name = "AdvancedSettingsDiffLabel",
-				Text = string.Empty,
-				AutoSize = true,
-				Visible = false,
-				ForeColor = SystemColors.HotTrack,
-				Margin = new Padding(16, 2, 2, 2)
-			};
-
-			advFlow.Controls.Add(this._showAdvancedCheckBox);
-			advFlow.Controls.Add(this._advancedSettingsDiffLabel);
 
 			leftFlow.Controls.Add(this.WindowGroupBox);
 			leftFlow.Controls.Add(this.SwitchingGroupBox);
@@ -333,7 +358,6 @@ namespace EveOPreview.View
 			this.PreviewsGroupBox.Controls.Add(previewsFlow);
 
 			rightFlow.Controls.Add(this.PreviewsGroupBox);
-			rightFlow.Controls.Add(advFlow);
 
 			columnsPanel.Controls.Add(leftFlow, 0, 0);
 			columnsPanel.Controls.Add(rightFlow, 1, 0);
@@ -396,7 +420,7 @@ namespace EveOPreview.View
 			this.UpdateMultilineCheckBox(this.EnableClientLayoutTrackingCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this.EnablePerClientThumbnailsLayoutsCheckBox, contentW);
 
-			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, groupW - this.LogicalToDeviceUnits(4));
+			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
 
 			if (this._advancedSettingsDiffLabel != null)
 			{
