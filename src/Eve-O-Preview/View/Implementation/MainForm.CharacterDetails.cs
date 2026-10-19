@@ -41,7 +41,6 @@ namespace EveOPreview.View
 		public AnchorPicker CharacterZoomAnchorPicker { get; private set; }
 		public CheckBox CharacterCoreMaskCheckBox { get; private set; }
 		public CoreMaskPicker CharacterCoreMaskPicker { get; private set; }
-		public CheckBox CharacterAlwaysCpuCheckBox { get; private set; }
 		public Button CharacterForgetButton { get; private set; }
 		public Button CharacterForgetExamplesButton { get; private set; }
 		public Label CharacterForgetHintLabel { get; private set; }
@@ -54,7 +53,6 @@ namespace EveOPreview.View
 		public Action<string, Size?> CharacterPreviewSizeChanged { get; set; }
 		public Action<string, ViewZoomAnchor?> CharacterZoomAnchorChanged { get; set; }
 		public Action<string, string> CharacterCoreMaskChanged { get; set; }
-		public Action<string, bool> CharacterAlwaysCpuChanged { get; set; }
 		public Action<string> CharacterForgetRequested { get; set; }
 		public Action CharacterExamplesForgetRequested { get; set; }
 
@@ -167,11 +165,6 @@ namespace EveOPreview.View
 				if (!coreMaskApplies)
 				{
 					this.CharacterCoreMaskPicker.Enabled = false;
-				}
-
-				if (this.CharacterAlwaysCpuCheckBox.Checked != details.AlwaysCpu)
-				{
-					this.CharacterAlwaysCpuCheckBox.Checked = details.AlwaysCpu;
 				}
 			}
 			finally

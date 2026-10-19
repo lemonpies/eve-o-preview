@@ -31,7 +31,7 @@ namespace EveOPreview.Services
 
 	public sealed class PriorityBooster : IPriorityBooster
 	{
-		public enum Role { None, Always, Next, Front }
+		public enum Role { None, Next, Front }
 
 		private const int ERROR_ACCESS_DENIED = 5;
 		private const uint PROCESS_SET_INFORMATION = 0x0200;

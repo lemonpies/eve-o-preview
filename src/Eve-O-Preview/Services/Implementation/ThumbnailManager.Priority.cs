@@ -23,7 +23,7 @@ namespace EveOPreview.Services
 	{
 		// Posts the wanted priority of every shown client: the active client gets the front boost; the clients the most
 		// likely cycle key and the last-used cycle key would switch to get the CPU boost (two different clients after a
-		// jump to a client of another group), and so do clients in PriorityBoostAlwaysCpu.
+		// jump to a client of another group).
 		private void UpdatePriorityBoost()
 		{
 			bool enabled = this._configuration.PriorityBoostEnabled;
@@ -46,7 +46,6 @@ namespace EveOPreview.Services
 					}
 				}
 			}
-			List<string> always = this._configuration.PriorityBoostAlwaysCpu;
 
 			var wanted = new List<(int Pid, string Title, PriorityBooster.Role Role)>(this._thumbnailViews.Count);
 			foreach (IThumbnailView view in this._thumbnailViews.Values)
@@ -61,10 +60,6 @@ namespace EveOPreview.Services
 					else if (next.Contains(view))
 					{
 						role = PriorityBooster.Role.Next;
-					}
-					else if (always != null && always.Contains(view.Title))
-					{
-						role = PriorityBooster.Role.Always;
 					}
 				}
 				wanted.Add((view.ProcessId, view.Title, role));
