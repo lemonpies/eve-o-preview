@@ -443,22 +443,10 @@ namespace EveOPreview.View
 			}
 
 			this.HideCharacterHotkeyEditor();
-			if (column.Tag is int groupIndex)
-			{
-				this.ToggleCharacterCycleGroup(row, groupIndex);
-			}
-			else if (column.Name == MainForm.CharacterCycleGroupsColumn)
+			if (column.Name == MainForm.CharacterCycleGroupsColumn)
 			{
 				this.PromptCharacterCycleGroups(row);
 			}
-		}
-
-		// A click on a group cell: into the group (last) or out of it, through the same presenter path as the group editor's
-		// ticks used (SaveCycleGroupMembership)
-		private void ToggleCharacterCycleGroup(CharacterRow row, int groupIndex)
-		{
-			bool isMember = MainForm.CyclePositionOf(row, groupIndex) > 0;
-			this.InCharactersGridEvent(() => this.CycleGroupMembershipChanged?.Invoke(groupIndex, row.Title, !isMember));
 		}
 
 		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does
