@@ -1,0 +1,335 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.View
+{
+	// The character import panel (settings GUI plan 4.7, 4.8): one control, hosted by the "Import characters…" dialog now and
+	// by the setup wizard's screen 2 later (step 13b). It shows what the presenter pushes (CharacterImportState) and reports
+	// what the user does; it lists nothing itself and opens no file: the listing, the names and the bringing in are the
+	// presenter's and the CharacterImport services'. Before Look is clicked it says what the import does (4.8 item 1); after
+	// it, the rows found, grouped by settings folder with a tick per group, a filter box from FilterThreshold rows, "n of m
+	// named" and where the lookup stands, and the Bring in and Continue without the rest buttons. The grid is in
+	// CharacterImportPanel.Grid.cs
+	public partial class CharacterImportPanel : UserControl
+	{
+		public const string KeyPrefix = "MainForm.CharacterImport.";
+		// From this many characters the filter box is shown (plan 4.8 item 2)
+		public const int FilterThreshold = 20;
+
+		private readonly TableLayoutPanel _layout;
+		private readonly FlowLayoutPanel _lookupRow;
+		private readonly FlowLayoutPanel _filterRow;
+		private readonly FlowLayoutPanel _bottomRow;
+		private readonly ToolTip _toolTip = new ToolTip();
+		private CharacterImportState _state = new CharacterImportState();
+		private bool _suppressEvents;
+
+		public Label IntroLabel { get; }
+		public CheckBox LookupCheckBox { get; }
+		public Button LookButton { get; }
+		public Label StatusLabel { get; }
+		public Label HintLabel { get; }
+		public Label FilterLabel { get; }
+		public TextBox FilterBox { get; }
+		public Button TickAllNamedButton { get; }
+		public Button UntickAllButton { get; }
+		public Label ProgressLabel { get; }
+		public Button BringInButton { get; }
+		public Button ContinueButton { get; }
+
+		public Action LookRequested { get; set; }
+		public Action<bool> LookupChanged { get; set; }
+		public Action<IReadOnlyList<ImportedCharacterEntry>> TicksChanged { get; set; }
+		public Action<long, string, string> NameTyped { get; set; }
+		public Action BringInRequested { get; set; }
+		public Action ContinueRequested { get; set; }
+
+		// The state last pushed
+		public CharacterImportState State => this._state;
+
+		public static string ImportText(string key, string english)
+		{
+			return LocalizationExtensions.GetString(CharacterImportPanel.KeyPrefix + key, english);
+		}
+
+		public CharacterImportPanel()
+		{
+			this.SuspendLayout();
+			this.Name = "CharacterImportPanel";
+			this.AutoScaleMode = AutoScaleMode.Dpi;
+			this.AutoScaleDimensions = new SizeF(96F, 96F);
+			this.Padding = new Padding(8, 8, 8, 4);
+			this.MinimumSize = new Size(this.LogicalToDeviceUnits(420), this.LogicalToDeviceUnits(300));
+
+			this._layout = new TableLayoutPanel
+			{
+				Name = "ImportLayout",
+				Dock = DockStyle.Fill,
+				ColumnCount = 1,
+				RowCount = 7,
+				Margin = new Padding(0),
+				Padding = new Padding(0)
+			};
+			this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+			for (int row = 0; row < 7; row++)
+			{
+				this._layout.RowStyles.Add((row == 5) ? new RowStyle(SizeType.Percent, 100F) : new RowStyle(SizeType.AutoSize));
+			}
+
+			this.IntroLabel = new Label { Name = "IntroLabel", AutoSize = true, Margin = new Padding(0, 0, 0, 6) };
+
+			this._lookupRow = CharacterImportPanel.CreateRow("LookupRow");
+			this.LookupCheckBox = new CheckBox { Name = "LookupCheckBox", AutoSize = true, Margin = new Padding(0, 4, 10, 0) };
+			this.LookupCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.LookupChanged?.Invoke(this.LookupCheckBox.Checked);
+				}
+			};
+			this.LookButton = this.CreateButton("LookButton", 75);
+			this.LookButton.Click += (sender, e) => this.LookRequested?.Invoke();
+			this._lookupRow.Controls.Add(this.LookupCheckBox);
+			this._lookupRow.Controls.Add(this.LookButton);
+
+			this.StatusLabel = new Label { Name = "StatusLabel", AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
+			this.HintLabel = new Label { Name = "HintLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 2, 0, 4) };
+
+			this._filterRow = CharacterImportPanel.CreateRow("FilterRow");
+			this.FilterLabel = new Label { Name = "FilterLabel", AutoSize = true, Margin = new Padding(0, 6, 2, 0) };
+			this.FilterBox = new TextBox { Name = "FilterBox", Width = this.LogicalToDeviceUnits(140), Margin = new Padding(2, 2, 10, 0) };
+			this.FilterBox.TextChanged += (sender, e) => this.RefreshShownItems();
+			this.TickAllNamedButton = this.CreateButton("TickAllNamedButton", 100);
+			this.TickAllNamedButton.Click += (sender, e) => this.TickAllNamed();
+			this.UntickAllButton = this.CreateButton("UntickAllButton", 80);
+			this.UntickAllButton.Click += (sender, e) => this.UntickAll();
+			this._filterRow.Controls.Add(this.FilterLabel);
+			this._filterRow.Controls.Add(this.FilterBox);
+			this._filterRow.Controls.Add(this.TickAllNamedButton);
+			this._filterRow.Controls.Add(this.UntickAllButton);
+
+			DataGridView grid = this.BuildGrid();
+			grid.Margin = new Padding(0, 2, 0, 4);
+
+			this._bottomRow = CharacterImportPanel.CreateRow("BottomRow");
+			this.ProgressLabel = new Label { Name = "ProgressLabel", AutoSize = true, Margin = new Padding(0, 7, 12, 0) };
+			this.BringInButton = this.CreateButton("BringInButton", 90);
+			this.BringInButton.Click += (sender, e) => this.BringInRequested?.Invoke();
+			this.ContinueButton = this.CreateButton("ContinueButton", 150);
+			this.ContinueButton.Click += (sender, e) => this.ContinueRequested?.Invoke();
+			this._bottomRow.Controls.Add(this.ProgressLabel);
+			this._bottomRow.Controls.Add(this.BringInButton);
+			this._bottomRow.Controls.Add(this.ContinueButton);
+
+			this._layout.Controls.Add(this.IntroLabel, 0, 0);
+			this._layout.Controls.Add(this._lookupRow, 0, 1);
+			this._layout.Controls.Add(this.StatusLabel, 0, 2);
+			this._layout.Controls.Add(this.HintLabel, 0, 3);
+			this._layout.Controls.Add(this._filterRow, 0, 4);
+			this._layout.Controls.Add(grid, 0, 5);
+			this._layout.Controls.Add(this._bottomRow, 0, 6);
+			this.Controls.Add(this._layout);
+
+			this.RefreshTexts();
+			this.ShowState(this._state);
+			this.ResumeLayout(false);
+		}
+
+		private static FlowLayoutPanel CreateRow(string name)
+		{
+			return new FlowLayoutPanel
+			{
+				Name = name,
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = true,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Dock = DockStyle.Fill,
+				Margin = new Padding(0),
+				Padding = new Padding(0)
+			};
+		}
+
+		private Button CreateButton(string name, int logicalMinimumWidth)
+		{
+			return new Button
+			{
+				Name = name,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				MinimumSize = new Size(this.LogicalToDeviceUnits(logicalMinimumWidth), this.LogicalToDeviceUnits(26)),
+				Margin = new Padding(0, 1, 6, 1)
+			};
+		}
+
+		// The labels wrap to the panel's width
+		protected override void OnLayout(LayoutEventArgs e)
+		{
+			// The constructor's first properties lay the control out before the labels exist
+			if (this.HintLabel != null)
+			{
+				int width = Math.Max(this.LogicalToDeviceUnits(200), this.ClientSize.Width - this.Padding.Horizontal - this.LogicalToDeviceUnits(4));
+				this.IntroLabel.MaximumSize = new Size(width, 0);
+				this.StatusLabel.MaximumSize = new Size(width, 0);
+				this.HintLabel.MaximumSize = new Size(width, 0);
+			}
+
+			base.OnLayout(e);
+		}
+
+		// The texts in the window's language (the texts that follow the state are set in ShowState)
+		public void RefreshTexts()
+		{
+			this.IntroLabel.Text = CharacterImportPanel.ImportText("IntroLabel",
+				"EVE-O lists the file names core_char_<id>.dat under %LOCALAPPDATA%\\CCP\\EVE\\*\\settings_*\\. It opens no file. Only the ids go to CCP's ESI, and only if the box below is ticked.");
+			this.LookupCheckBox.Text = CharacterImportPanel.ImportText("LookupCheckBox", "Look up the names at CCP's ESI (character ids only, over the internet)");
+			this._toolTip.SetToolTip(this.LookupCheckBox, CharacterImportPanel.ImportText("LookupCheckBox.ToolTip",
+				"The same setting as on the Login screens page. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of the ids it found; only the ids are sent. Off: the names come from what EVE-O knows already, or you type them. Default: Off"));
+			this.LookButton.Text = CharacterImportPanel.ImportText("LookButton", "Look");
+			this._toolTip.SetToolTip(this.LookButton, CharacterImportPanel.ImportText("LookButton.ToolTip",
+				"Lists the file names now. Nothing is listed before you click. Default: none"));
+			this.FilterLabel.Text = CharacterImportPanel.ImportText("FilterLabel", "Filter:");
+			this._toolTip.SetToolTip(this.FilterBox, CharacterImportPanel.ImportText("FilterBox.ToolTip",
+				"Shows only the rows whose name or id contains this text. Default: empty"));
+			this.TickAllNamedButton.Text = CharacterImportPanel.ImportText("TickAllNamedButton", "Tick all named");
+			this._toolTip.SetToolTip(this.TickAllNamedButton, CharacterImportPanel.ImportText("TickAllNamedButton.ToolTip",
+				"Ticks every row that has a name. Default: nothing of yours is ticked"));
+			this.UntickAllButton.Text = CharacterImportPanel.ImportText("UntickAllButton", "Untick all");
+			this._toolTip.SetToolTip(this.UntickAllButton, CharacterImportPanel.ImportText("UntickAllButton.ToolTip",
+				"Unticks every row but the characters that are open or on the page already. Default: nothing of yours is ticked"));
+			this.BringInButton.Text = CharacterImportPanel.ImportText("BringInButton", "Bring in");
+			this._toolTip.SetToolTip(this.BringInButton, CharacterImportPanel.ImportText("BringInButton.ToolTip",
+				"The ticked, named characters go to the Characters page, where their hotkeys and groups can be set. A ticked row without a name holds it back: type its name, untick it, or use Continue without the rest. Default: none"));
+			this.ContinueButton.Text = CharacterImportPanel.ImportText("ContinueButton", "Continue without the rest");
+			this._toolTip.SetToolTip(this.ContinueButton, CharacterImportPanel.ImportText("ContinueButton.ToolTip",
+				"Brings in the ticked characters that have a name now, leaves the ticked rows without one out, and stops waiting for ESI. Default: none"));
+			this.RefreshGridTexts();
+			this.ShowStateTexts();
+		}
+
+		// The presenter's push: everything the panel shows follows it. Raises nothing
+		public void ShowState(CharacterImportState state)
+		{
+			this._state = state ?? new CharacterImportState();
+			this._suppressEvents = true;
+			try
+			{
+				this.LookupCheckBox.Checked = this._state.LookupOn;
+			}
+			finally
+			{
+				this._suppressEvents = false;
+			}
+
+			bool found = this.Found;
+			this.StatusLabel.Visible = this._state.Listed;
+			this._filterRow.Visible = found && (this._state.CharacterCount >= CharacterImportPanel.FilterThreshold);
+			this.Grid.Visible = found;
+			this.ProgressLabel.Visible = found;
+			this.BringInButton.Visible = found;
+			this.ContinueButton.Visible = found;
+			this.ShowStateTexts();
+			this.RefreshShownItems();
+			this.UpdateButtons();
+		}
+
+		// Look was clicked and at least one character was found
+		private bool Found => this._state.Listed && (this._state.CharacterCount > 0);
+
+		private void ShowStateTexts()
+		{
+			CharacterImportState state = this._state;
+			this.StatusLabel.Text = !state.Listed ? string.Empty
+				: this.Found ? string.Format(CharacterImportPanel.ImportText("StatusFound", "{0} file names in {1} folders: {2} characters"), state.FileNameCount, state.FolderCount, state.CharacterCount)
+				: string.Format(CharacterImportPanel.ImportText("StatusNothing",
+					"No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in."), state.RootPath);
+			string hint = this.HintText();
+			this.HintLabel.Text = hint ?? string.Empty;
+			this.HintLabel.Visible = hint != null;
+			this.ProgressLabel.Text = string.Format(CharacterImportPanel.ImportText("ProgressLabel", "{0} of {1} named"), state.NamedCount, state.TotalCount);
+		}
+
+		// Where the names stand (plan 4.8 item 3), or null when there is nothing to say
+		private string HintText()
+		{
+			CharacterImportState state = this._state;
+			if (!this.Found)
+			{
+				return null;
+			}
+
+			switch (state.Phase)
+			{
+				case CharacterImportLookupPhase.Asking:
+					return string.Format(CharacterImportPanel.ImportText("HintAsking", "Asking ESI for {0} names…"), state.AskingCount);
+				case CharacterImportLookupPhase.Failed:
+					return CharacterImportPanel.ImportText("HintFailed", "ESI did not answer (no network): type the names or try again later");
+				case CharacterImportLookupPhase.NotKnown:
+					return string.Format(CharacterImportPanel.ImportText("HintNotKnown", "{0} named, {1} not known to ESI: type their names, or leave them unticked"), state.NamedCount, state.NotKnownCount);
+				case CharacterImportLookupPhase.Done:
+					return null;
+				default:
+					return (state.NamedCount < state.TotalCount)
+						? CharacterImportPanel.ImportText("HintLookupOff", "Tick the lookup above to get names from CCP's ESI, or type them.")
+						: null;
+			}
+		}
+
+		private void UpdateButtons()
+		{
+			IReadOnlyList<CharacterImportRowView> rows = this._state.Rows;
+			bool found = this.Found;
+			int tickedNew = rows.Count(row => row.Ticked && row.HasName && !row.IsLocked);
+			int tickedUnnamed = rows.Count(row => row.Ticked && !row.HasName);
+			this.BringInButton.Enabled = found && (tickedNew > 0) && (tickedUnnamed == 0);
+			// Always usable once something is listed (plan 4.8 item 3): it brings in what is named and ticked, if anything
+			this.ContinueButton.Enabled = found;
+			this.TickAllNamedButton.Enabled = found && rows.Any(row => row.HasName && !row.Ticked);
+			this.UntickAllButton.Enabled = found && rows.Any(row => row.Ticked && !row.IsLocked);
+		}
+
+		private void TickAllNamed()
+		{
+			foreach (CharacterImportRowView row in this._state.Rows.Where(row => row.HasName))
+			{
+				row.Ticked = true;
+			}
+
+			this.ReportTicks();
+		}
+
+		private void UntickAll()
+		{
+			foreach (CharacterImportRowView row in this._state.Rows.Where(row => !row.IsLocked))
+			{
+				row.Ticked = false;
+			}
+
+			this.ReportTicks();
+		}
+
+		// Every ticked key goes to the presenter after a change of the ticks
+		private void ReportTicks()
+		{
+			this.Grid.Invalidate();
+			this.UpdateButtons();
+			this.TicksChanged?.Invoke(this._state.Rows.Where(row => row.Ticked).Select(row => row.Key).ToList());
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				this._toolTip.Dispose();
+				this._groupFont?.Dispose();
+			}
+
+			base.Dispose(disposing);
+		}
+	}
+}

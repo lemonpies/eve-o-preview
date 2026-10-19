@@ -89,11 +89,12 @@ namespace EveOPreview.View
 				Name = "ImportCharactersButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton", "Import characters…"),
-				Enabled = false,
 				AutoSize = true,
 				Height = this.LogicalToDeviceUnits(22),
 				Margin = new Padding(2, 1, 4, 0)
 			};
+			// The import dialog (MainForm.CharacterImport.cs), through the presenter
+			this.ImportCharactersButton.Click += (s, e) => this.CharacterImportRequested?.Invoke();
 
 			topPanel.Controls.Add(this.LanguageLabel);
 			topPanel.Controls.Add(this.LanguageCombo);
@@ -104,7 +105,8 @@ namespace EveOPreview.View
 			this._startPageToolTip.SetToolTip(this.SetupWizardButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.GeneralTabPage.SetupWizardButton.ToolTip", "Open the setup wizard to configure basic settings"));
 			this._startPageToolTip.SetToolTip(this.ImportCharactersButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton.ToolTip", "Import character settings from EVE Online client data"));
+				$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton.ToolTip",
+				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto the Characters page. Default: none"));
 
 			// --- Columns Panel (Left and Right) ---
 			TableLayoutPanel columnsPanel = new TableLayoutPanel
