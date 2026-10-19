@@ -62,7 +62,7 @@ namespace EveOPreview.Configuration
 			return count + ClientKeyRemove.Remove(map, client, apply);
 		}
 
-		// A list of clients (PriorityClients, PriorityBoostAlwaysCpu): every time it is listed
+		// A list of clients (PriorityClients): every time it is listed
 		public static int RemoveListItem(IList<string> list, string client, bool apply)
 		{
 			if ((list == null) || string.IsNullOrEmpty(client))

@@ -97,7 +97,7 @@ namespace EveOPreview.Configuration
 			return ClientKeyMove.Move(clientsOrder, from, to);
 		}
 
-		// A list of clients (PriorityClients, PriorityBoostAlwaysCpu): the new name takes the old one's place
+		// A list of clients (PriorityClients): the new name takes the old one's place
 		public static bool MoveListItem(IList<string> list, string from, string to)
 		{
 			if ((list == null) || !ClientKeyMove.IsMove(from, to))

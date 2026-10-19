@@ -209,8 +209,7 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 			int count = 0;
 
-			// Check all 30 Advanced settings defined in the plan inventory
-			if (config.PriorityBoostAlwaysCpu != null && config.PriorityBoostAlwaysCpu.Count > 0) count++;
+			// Check all 29 Advanced settings defined in the plan inventory
 			if (!PerClientEntriesEqual(config.PerClientPreventPreviews, defaults.PerClientPreventPreviews)) count++;
 			if (!PerClientEntriesEqual(config.PerClientPreventPreviewColor, defaults.PerClientPreventPreviewColor)) count++;
 			if (!PerClientEntriesEqual(config.PerClientActiveClientHighlightColor, defaults.PerClientActiveClientHighlightColor)) count++;
@@ -322,7 +321,6 @@ namespace EveOPreview.Configuration
 			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientThumbnailSize);
 			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientZoomAnchor);
 			Register("PerClientCoreAffinity", "CharacterCoreMaskCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientCoreAffinity);
-			Register("PriorityBoostAlwaysCpu", "CharacterAlwaysCpuCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PriorityBoostAlwaysCpu);
 		}
 
 		private static void RegisterStartPageControls()

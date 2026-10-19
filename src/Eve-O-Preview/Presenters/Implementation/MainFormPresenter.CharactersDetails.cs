@@ -35,7 +35,6 @@ namespace EveOPreview.Presenters
 			this.View.CharacterPreviewSizeChanged = this.UserEdit<string, Size?>(this.SaveCharacterPreviewSize);
 			this.View.CharacterZoomAnchorChanged = this.UserEdit<string, ViewZoomAnchor?>(this.SaveCharacterZoomAnchor);
 			this.View.CharacterCoreMaskChanged = this.UserEdit<string, string>(this.SaveCharacterCoreMask);
-			this.View.CharacterAlwaysCpuChanged = this.UserEdit<string, bool>(this.SaveCharacterAlwaysCpu);
 			this.View.CharacterForgetRequested = this.UserEdit<string>(this.ForgetCharacter);
 			this.View.CharacterExamplesForgetRequested = this.UserEdit(this.ForgetExampleCharacters);
 		}
@@ -63,7 +62,6 @@ namespace EveOPreview.Presenters
 				GlobalZoomAnchor = ViewZoomAnchorConverter.Convert(profile.ThumbnailZoomAnchor),
 				CoreMask = ((profile.PerClientCoreAffinity != null) && profile.PerClientCoreAffinity.TryGetValue(title, out string mask)) ? (mask ?? string.Empty) : null,
 				GlobalCoreMask = profile.DefaultCoreAffinity ?? string.Empty,
-				AlwaysCpu = (profile.PriorityBoostAlwaysCpu != null) && profile.PriorityBoostAlwaysCpu.Contains(title),
 				CanForget = canForget
 			};
 		}
@@ -209,23 +207,6 @@ namespace EveOPreview.Presenters
 			}
 
 			await this.FinishCharacterDetailEdit(false, false);
-		}
-
-		private async void SaveCharacterAlwaysCpu(string title, bool alwaysCpu)
-		{
-			if (string.IsNullOrEmpty(title))
-			{
-				return;
-			}
-
-			List<string> titles = this._configuration.PriorityBoostAlwaysCpu ??= new List<string>();
-			titles.RemoveAll(listed => string.Equals(listed, title, StringComparison.Ordinal));
-			if (alwaysCpu)
-			{
-				titles.Add(title);
-			}
-
-			await this.FinishCharacterDetailEdit(true, false);
 		}
 	}
 }

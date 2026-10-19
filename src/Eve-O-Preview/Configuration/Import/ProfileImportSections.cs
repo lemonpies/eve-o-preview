@@ -50,7 +50,6 @@ namespace EveOPreview.Configuration.Import
 				{ "PerClientAliases", ProfileImportSection.PerClient },
 				{ "DisableThumbnail", ProfileImportSection.PerClient },
 				{ "PriorityClients", ProfileImportSection.PerClient },
-				{ "PriorityBoostAlwaysCpu", ProfileImportSection.PerClient },
 				{ "LoginScreenCharacters", ProfileImportSection.PerClient },
 
 				// Cycle groups and hotkeys
@@ -137,6 +136,7 @@ namespace EveOPreview.Configuration.Import
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"DarkMode",
+			"PriorityBoostAlwaysCpu",
 			"UnminimizeNextInCycleDepth",
 			"UnminimizeNextInCycleSettleMs",
 			"PrewarmSettleMs",

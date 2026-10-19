@@ -95,15 +95,6 @@ namespace EveOPreview.View
 			this.CharacterSizeHeightNumeric.ValueChanged += (s, e) => this.ReportCharacterSize();
 			this.AddDetailsRow(left, this.CharacterSizeCheckBox, this.CharacterSizeWidthNumeric, times, this.CharacterSizeHeightNumeric);
 
-			// --- Always CPU boost: a plain setting of the title, no global value to follow ---
-			this.CharacterAlwaysCpuCheckBox = this.NewDetailsCheckBox("CharacterAlwaysCpuCheckBox");
-			this.CharacterAlwaysCpuCheckBox.CheckedChanged += (s, e) => this.CharacterDetailEdit(row =>
-			{
-				row.Details.AlwaysCpu = this.CharacterAlwaysCpuCheckBox.Checked;
-				this.CharacterAlwaysCpuChanged?.Invoke(row.Title, row.Details.AlwaysCpu);
-			});
-			this.AddDetailsRow(left, this.CharacterAlwaysCpuCheckBox);
-
 			// --- Zoom anchor: a check box and the 3 x 3 picker ---
 			this.CharacterZoomAnchorCheckBox = this.NewDetailsCheckBox("CharacterZoomAnchorCheckBox");
 			this.CharacterZoomAnchorCheckBox.Margin = new Padding(0, u(20), u(6), 0);
@@ -399,8 +390,6 @@ namespace EveOPreview.View
 				"Tick to give this character's preview its own zoom anchor; unticked it uses the global one. Default: no override", this.CharacterZoomAnchorPicker);
 			this.SetDetailsOverrideTexts(this.CharacterCoreMaskCheckBox, "Core mask",
 				"Tick to give this character's client its own CPU cores (needs Enforce Core Affinity on); unticked it uses the default mask. It is applied when the client opens or a profile is switched to. Default: no override", this.CharacterCoreMaskPicker);
-			this.SetDetailsOverrideTexts(this.CharacterAlwaysCpuCheckBox, "Always CPU boost",
-				"With the priority boost on, this client keeps its CPU boost even when it is not in front or next in the cycle. Default: Off");
 
 			this.CharacterCoreMaskHintLabel.Text = this.CharactersText("CharacterCoreMaskHintLabel", "Applies to EVE clients only.");
 			this.UpdateCharacterDetails();

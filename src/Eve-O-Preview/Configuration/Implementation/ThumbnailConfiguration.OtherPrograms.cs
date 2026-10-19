@@ -205,16 +205,7 @@ namespace EveOPreview.Configuration.Implementation
 				() => ThumbnailConfiguration.KeysOf(this.PriorityClients),
 				(client, apply) => ClientKeyRemove.RemoveListItem(this.PriorityClients, client, apply));
 
-			// 14. PriorityBoostAlwaysCpu: list of clients with CPU boost always enabled.
-			// Difference: Has checks list membership via Contains; Move uses MoveListItem.
-			yield return new ClientSettingEntry(
-				nameof(this.PriorityBoostAlwaysCpu),
-				client => this.PriorityBoostAlwaysCpu?.Contains(client) ?? false,
-				(from, to) => ClientKeyMove.MoveListItem(this.PriorityBoostAlwaysCpu, from, to),
-				() => ThumbnailConfiguration.KeysOf(this.PriorityBoostAlwaysCpu),
-				(client, apply) => ClientKeyRemove.RemoveListItem(this.PriorityBoostAlwaysCpu, client, apply));
-
-			// 15. CycleGroups: list of cycle groups, each with a ClientsOrder dictionary.
+			// 14. CycleGroups: list of cycle groups, each with a ClientsOrder dictionary.
 			// Difference: Has checks whether any group contains the client in ClientsOrder;
 			// Move iterates all groups and moves the member in each group's ClientsOrder.
 			// Remove takes the member out of every group and numbers each group's other members again (RemoveMember).
@@ -236,7 +227,7 @@ namespace EveOPreview.Configuration.Implementation
 				(client, apply) => (this.CycleGroups ?? new List<CycleGroupConfiguration>()).Sum(group => ClientKeyRemove.RemoveMember(group?.ClientsOrder, client, apply)));
 		}
 
-		// Every per-client setting (17): the 15 above, then the two a move doesn't take along (no Move), since a move of them
+		// Every per-client setting (16): the 14 above, then the two a move doesn't take along (no Move), since a move of them
 		// would change what "New entry from window..." does: the cycle exclusions, and the login-screen preset, whose entries are
 		// character names without "EVE - " (Keys gives their titles; Has and Remove take a title and compare its name in any
 		// case, as MainFormPresenter.ListedFor does). The Characters page's one table (settings GUI plan 4.1): who is known,

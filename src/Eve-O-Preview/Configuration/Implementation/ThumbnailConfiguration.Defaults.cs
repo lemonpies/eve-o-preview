@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.UI.Hotkeys;
@@ -136,7 +136,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.PriorityBoostEnabled = true;
 			this.PriorityBoostFrontGpu = false;
 			this.PriorityBoostNextInCycle = true;
-			this.PriorityBoostAlwaysCpu = new List<string>();
 			this.EveOPriorityHigh = true;
 
 			this.HideThumbnailsOnLostFocus = false;

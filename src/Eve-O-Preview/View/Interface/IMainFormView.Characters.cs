@@ -90,7 +90,6 @@ namespace EveOPreview.View
 		// "0"/"1" per core as CoreAffinityMask reads it; the empty text is "All cores"; null is no entry
 		public string CoreMask { get; set; }
 		public string GlobalCoreMask { get; set; } = string.Empty;
-		public bool AlwaysCpu { get; set; }
 		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
 		public bool CanForget { get; set; }
 	}
@@ -133,7 +132,6 @@ namespace EveOPreview.View
 		Action<string, Size?> CharacterPreviewSizeChanged { get; set; }
 		Action<string, ViewZoomAnchor?> CharacterZoomAnchorChanged { get; set; }
 		Action<string, string> CharacterCoreMaskChanged { get; set; }
-		Action<string, bool> CharacterAlwaysCpuChanged { get; set; }
 
 		// Forget (plan 4.1): the selected row, and every example row. The presenter asks the view to confirm before it takes
 		// anything out
