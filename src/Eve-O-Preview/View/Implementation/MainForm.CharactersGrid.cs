@@ -147,9 +147,9 @@ namespace EveOPreview.View
 			columns[MainForm.CharacterHidePreviewColumn].HeaderText = this.CharactersText(MainForm.CharacterHidePreviewColumn, "Hide preview");
 			columns[MainForm.CharacterHidePreviewColumn].ToolTipText = this.CharactersText(MainForm.CharacterHidePreviewColumn + ".ToolTip",
 				"No preview for this client. Default: Off");
-			columns[MainForm.CharacterNeverAutoMinimizeColumn].HeaderText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn, "Never auto-minimize");
+			columns[MainForm.CharacterNeverAutoMinimizeColumn].HeaderText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn, "Never minimize");
 			columns[MainForm.CharacterNeverAutoMinimizeColumn].ToolTipText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn + ".ToolTip",
-				"With Minimize inactive EVE clients on, this client is left where it is when another client comes to the front. Default: Off");
+				"Keeps this client up and its preview live; not the CPU or GPU boost. Default: Off");
 
 			foreach (DataGridViewColumn column in columns)
 			{
@@ -163,7 +163,7 @@ namespace EveOPreview.View
 				{
 					// Names the group: its header may show only the start of a long name
 					string generic = this.CharactersText("CycleGroupColumns.ToolTip",
-						"One column per cycle group: #N is this client's place in the group's cycle order. Click to add the client to the group (last) or to take it out; the order is set in the group editor on the Hotkeys page. Default: not a member");
+						"One column per cycle group: #N is this client's place in the group's cycle order. Type a number to set its place (0 or empty removes it; past the end puts it last). Default: not a member");
 					column.ToolTipText = ((groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count)) ? this._cycleGroupNames[groupIndex] + ": " + generic : generic;
 				}
 			}
@@ -193,7 +193,7 @@ namespace EveOPreview.View
 			{
 				for (int i = 0; i < this._cycleGroupNames.Count; i++)
 				{
-					DataGridViewTextBoxColumn column = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupColumnPrefix + i, 46, readOnly: true, frozen: false);
+					DataGridViewTextBoxColumn column = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupColumnPrefix + i, 46, readOnly: false, frozen: false);
 					column.HeaderText = this._cycleGroupNames[i];
 					column.Width = this.CycleGroupColumnWidth(this._cycleGroupNames[i], column.Width);
 					column.Tag = i;
@@ -381,7 +381,8 @@ namespace EveOPreview.View
 
 			this.InCharactersGridEvent(() =>
 			{
-				switch (this._charactersGrid.Columns[e.ColumnIndex].Name)
+				DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
+				switch (column.Name)
 				{
 					case MainForm.CharacterAliasColumn:
 						string alias = ((e.Value as string) ?? string.Empty).Trim();
@@ -395,6 +396,12 @@ namespace EveOPreview.View
 					case MainForm.CharacterNeverAutoMinimizeColumn:
 						row.NeverAutoMinimize = (e.Value is bool never) && never;
 						this.CharacterNeverAutoMinimizeChanged?.Invoke(row.Title, row.NeverAutoMinimize);
+						break;
+					default:
+						if (column.Tag is int groupIndex)
+						{
+							this.ApplyCycleGroupPositionEdit(row, groupIndex, e.Value);
+						}
 						break;
 				}
 			});
@@ -436,11 +443,7 @@ namespace EveOPreview.View
 			}
 
 			this.HideCharacterHotkeyEditor();
-			if (column.Tag is int groupIndex)
-			{
-				this.ToggleCharacterCycleGroup(row, groupIndex);
-			}
-			else if (column.Name == MainForm.CharacterCycleGroupsColumn)
+			if (column.Name == MainForm.CharacterCycleGroupsColumn)
 			{
 				this.PromptCharacterCycleGroups(row);
 			}
@@ -460,12 +463,39 @@ namespace EveOPreview.View
 			e.SuppressKeyPress = true;
 		}
 
-		// A click on a group cell: into the group (last) or out of it, through the same presenter path as the group editor's
-		// ticks used (SaveCycleGroupMembership)
-		private void ToggleCharacterCycleGroup(CharacterRow row, int groupIndex)
+		// An in-cell edit of a cycle group column: typing a number moves the character to that place in the group (the others
+		// shift); 0 or empty removes it; a number past the end puts it last. Invalid or refused entries change nothing
+		private void ApplyCycleGroupPositionEdit(CharacterRow row, int groupIndex, object rawValue)
 		{
-			bool isMember = MainForm.CyclePositionOf(row, groupIndex) > 0;
-			this.InCharactersGridEvent(() => this.CycleGroupMembershipChanged?.Invoke(groupIndex, row.Title, !isMember));
+			string text = (rawValue as string)?.Trim() ?? string.Empty;
+			if (text.StartsWith("#", StringComparison.Ordinal))
+			{
+				text = text.Substring(1).Trim();
+			}
+
+			int targetPosition;
+			if (string.IsNullOrEmpty(text) || (text == "0"))
+			{
+				targetPosition = 0;
+			}
+			else if (!int.TryParse(text, out targetPosition) || (targetPosition < 0))
+			{
+				int columnIndex = this._charactersGrid.Columns[MainForm.CharacterCycleGroupColumnPrefix + groupIndex]?.Index ?? -1;
+				int rowIndex = this.IndexOfShownCharacter(row.Title);
+				if ((columnIndex >= 0) && (rowIndex >= 0))
+				{
+					this._charactersGrid.InvalidateCell(columnIndex, rowIndex);
+				}
+				return;
+			}
+
+			int currentPosition = MainForm.CyclePositionOf(row, groupIndex);
+			if (targetPosition == currentPosition)
+			{
+				return;
+			}
+
+			this.CharacterCycleGroupPositionChanged?.Invoke(groupIndex, row.Title, targetPosition);
 		}
 
 		// --- The hotkey box: one HotkeyInputControl, made on the first edit, placed over the hotkey cell being edited ---

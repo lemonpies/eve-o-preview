@@ -1,4 +1,4 @@
-﻿using EveOPreview.Configuration;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View;
 using System;
@@ -181,6 +181,78 @@ namespace EveOPreview.Presenters
 			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushCharactersToView();
+		}
+
+		// An in-cell edit of a character's cycle group position. targetPosition <= 0 removes it; > 0 places it at that
+		// 1-based position (shifting others, past the end places it last), reusing the presenter's order change (one save,
+		// one hotkey refresh)
+		private async void SetCycleGroupMemberPosition(int index, string clientTitle, int targetPosition)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			if ((index < 0) || (index >= groups.Count) || string.IsNullOrEmpty(clientTitle))
+			{
+				return;
+			}
+
+			CycleGroupConfiguration group = groups[index];
+			if (group.ClientsOrder == null)
+			{
+				group.ClientsOrder = new Dictionary<string, int>();
+			}
+
+			if (targetPosition <= 0)
+			{
+				if (!group.ClientsOrder.ContainsKey(clientTitle))
+				{
+					return;
+				}
+
+				group.ClientsOrder.Remove(clientTitle);
+				List<string> remaining = group.ClientsOrder
+					.OrderBy(kvp => kvp.Value)
+					.Select(kvp => kvp.Key)
+					.ToList();
+				for (int i = 0; i < remaining.Count; i++)
+				{
+					group.ClientsOrder[remaining[i]] = i + 1;
+				}
+
+				this._configurationStorage.Save();
+				await this.RefreshAllHotkeys();
+				this.PushSelectedCycleGroupDetail();
+				this.PushCharactersToView();
+				return;
+			}
+
+			List<string> members = group.ClientsOrder
+				.Where(kvp => kvp.Key != clientTitle)
+				.OrderBy(kvp => kvp.Value)
+				.Select(kvp => kvp.Key)
+				.ToList();
+
+			int insertIndex = Math.Min(targetPosition - 1, members.Count);
+			members.Insert(insertIndex, clientTitle);
+
+			bool changed = false;
+			for (int i = 0; i < members.Count; i++)
+			{
+				int newPos = i + 1;
+				if (!group.ClientsOrder.TryGetValue(members[i], out int oldPos) || (oldPos != newPos))
+				{
+					changed = true;
+				}
+				group.ClientsOrder[members[i]] = newPos;
+			}
+
+			if (!changed)
+			{
+				return;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushSelectedCycleGroupDetail();
 			this.PushCharactersToView();
 		}
 

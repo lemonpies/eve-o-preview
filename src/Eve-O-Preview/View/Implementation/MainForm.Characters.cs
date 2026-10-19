@@ -55,6 +55,7 @@ namespace EveOPreview.View
 		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		// (title, the indexes of the cycle groups the client is to be in): the "Groups" checklist
 		public Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
+		public Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 
 		// The Show filter's choices, in the order the list shows them
 		private enum CharactersShown
