@@ -58,6 +58,15 @@ namespace EveOPreview.View
 			this._searchBox.TextChanged += (s, e) => this.UpdateSearchResults();
 			this._searchBox.KeyDown += (s, e) => this.OnSearchBoxKeyDown(e);
 
+			// The window hidden to the tray closes the box with its list, or they would still be open when it comes back
+			this.VisibleChanged += (s, e) =>
+			{
+				if (!this.Visible && this._searchOpen)
+				{
+					this.CloseSearch();
+				}
+			};
+
 			if (this._topBarPanel != null)
 			{
 				this._topBarPanel.Controls.Add(this._searchButton);
@@ -181,7 +190,7 @@ namespace EveOPreview.View
 			if (found.Length > 0)
 			{
 				page.ScrollControlIntoView(found[0]);
-				this.RequestSearchFocus(found[0]);
+				this.RequestSearchFocus(MainForm.SearchFocusTarget(found[0]));
 			}
 		}
 
@@ -230,8 +239,8 @@ namespace EveOPreview.View
 					jsonKey: source.PropertyName,
 					pageName: source.PageName,
 					isAdvanced: source.Level == SettingLevel.Advanced,
-					getLabel: () => LocalizationExtensions.GetString(source.LocaleKey, source.PropertyName),
-					getEnglishLabel: () => LocalizationExtensions.GetEnglishString(source.LocaleKey, source.PropertyName),
+					getLabel: () => source.GetSearchLabel(LocalizationExtensions.GetString),
+					getEnglishLabel: () => source.GetSearchLabel(LocalizationExtensions.GetEnglishString),
 					pageOrder: this.SearchPageOrder(source.PageName));
 				this._searchEntries.Add(entry);
 				this._searchControls[entry] = source;
@@ -365,12 +374,39 @@ namespace EveOPreview.View
 
 			Point origin = this._topBarPanel.Location;
 			int right = origin.X + this._searchButton.Right;
-			int left = origin.X + (this._searchOpen ? this._searchBox.Left : this._searchButton.Left);
+			int left = origin.X + this._searchBox.Left;
 			int width = Math.Max(this.ScaleLogical(SearchResultsLogicalMinWidth), right - left);
 			int height = (list.ItemHeight * this._searchHits.Count) + this.ScaleLogical(4);
 			list.Bounds = new Rectangle(Math.Max(0, right - width), origin.Y + this._topBarPanel.Height, width, height);
 			list.Visible = true;
 			list.BringToFront();
+		}
+
+		// A container (the option-button panels, the anchor and colour panels, the core mask picker) takes no focus itself, so the
+		// focus goes to what it holds: the checked option button, or else the first control in it that the user can act on
+		internal static Control SearchFocusTarget(Control control)
+		{
+			if (!((control is Panel) || (control is ContainerControl) || (control is GroupBox)))
+			{
+				return control;
+			}
+
+			Control first = null;
+			for (Control inner = control.GetNextControl(control, true); inner != null; inner = control.GetNextControl(inner, true))
+			{
+				if ((inner is RadioButton radio) && radio.Checked && radio.Enabled)
+				{
+					return radio;
+				}
+
+				bool actedOn = (inner.TabStop || (inner is ButtonBase) || (inner is ListControl) || (inner is UpDownBase) || (inner is TextBoxBase)) && !(inner is Label);
+				if ((first == null) && actedOn && inner.Enabled)
+				{
+					first = inner;
+				}
+			}
+
+			return first ?? control;
 		}
 
 		private void RequestSearchFocus(Control control)
