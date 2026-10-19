@@ -64,19 +64,6 @@ namespace EveOPreview.Presenters
 			return null;
 		}
 
-		// A key set in the active profile that switches to a profile: refused with a message, true then
-		private bool RefuseProfileHotkey(Keys hotkey)
-		{
-			string holder = this.ProfileHotkeyHolder(hotkey);
-			if (holder == null)
-			{
-				return false;
-			}
-
-			this.View.ShowMessage(holder);
-			return true;
-		}
-
 		// What holds a key as a profile's switch key, as a message (the profile it switches to), or null
 		private string ProfileHotkeyHolder(Keys hotkey)
 		{

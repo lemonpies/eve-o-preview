@@ -295,7 +295,7 @@ namespace EveOPreview.Presenters
 		// column reports here, as the Hotkeys tab's per-client rows did
 		private async void SaveClientHotkey(string title, Keys hotkey)
 		{
-			if (this.RefuseProfileHotkey(hotkey))
+			if (this.RefuseClientHotkey(hotkey))
 			{
 				this.View.SetClientHotkey(title, this._configuration.GetClientHotkey(title));
 				return;
