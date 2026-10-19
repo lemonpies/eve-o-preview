@@ -184,6 +184,11 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
+				// A "Never minimize" client is left up
+				if (this._configuration.IsPriorityClient(x.Value.Title))
+				{
+					continue;
+				}
 				// heavy's PR #26: a client minimized already is skipped (its minimize would wait for a busy client for nothing)
 				if (this._windowManager.IsWindowMinimized(x.Value.Id))
 				{

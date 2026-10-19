@@ -357,6 +357,11 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
+				// A "Never minimize" client is left up
+				if (this._configuration.IsPriorityClient(x.Value.Title))
+				{
+					continue;
+				}
 				if (!await this.WaitForPrewarmClientsUpLate(restoresToCome, pressAt, press))
 				{
 					return;
