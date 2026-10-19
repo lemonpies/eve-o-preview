@@ -22,7 +22,8 @@ namespace EveOPreview.View
 
 		// The panel of the open dialog, or null
 		public CharacterImportPanel CharacterImportPanel => this._characterImportPanel;
-		// The Characters page's "Import characters…" (the Start page's is ImportCharactersButton)
+		// The two "Import characters…" buttons: the Start page's (MainForm.Start.cs) and the Characters page's
+		public Button StartImportCharactersButton => this.ImportCharactersButton;
 		public Button CharactersImportButton => this._charactersImportButton;
 		public Label CharactersImportedLabel => this._charactersImportedLabel;
 
@@ -73,7 +74,8 @@ namespace EveOPreview.View
 			created.BringInRequested = () => this.CharacterImportBringInRequested?.Invoke();
 			created.ContinueRequested = () => this.CharacterImportContinueRequested?.Invoke();
 
-			Panel bottom = new Panel { Name = "ImportBottomPanel", Dock = DockStyle.Bottom, Height = 40 };
+			// As wide as the dialog before the button is placed: the button's right anchor then keeps it at the dialog's right edge
+			Panel bottom = new Panel { Name = "ImportBottomPanel", Dock = DockStyle.Bottom, Size = new Size(dialog.ClientSize.Width, 40) };
 			Button close = new Button
 			{
 				Name = "CloseButton",
