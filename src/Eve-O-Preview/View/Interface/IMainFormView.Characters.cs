@@ -121,6 +121,8 @@ namespace EveOPreview.View
 		// The "Groups" checklist (more than MaxCycleGroupColumns groups): (title, the indexes of the groups the client is to be
 		// in); every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
+		// The cycle group column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place
+		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 
 		// The detail panel (Advanced), one edit at a time. An override reports its value when its control changes while it is
 		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching
