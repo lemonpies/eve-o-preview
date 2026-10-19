@@ -17,6 +17,10 @@ namespace EveOPreview.Presenters
 		{
 			this.View.HideLoginClientThumbnail = this._configuration.HideLoginClientThumbnail;
 			this.View.LoginThumbnailLocation = this._configuration.LoginThumbnailLocation;
+			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
+			this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+			this.View.TellLoginScreensApart = this._configurationStorage.AppSettings.TellLoginScreensApart;
+			this.View.LookUpCharacterNames = this._configurationStorage.AppSettings.LookUpCharacterNames;
 		}
 
 		private async void SaveHideLoginClientThumbnail(bool hide)

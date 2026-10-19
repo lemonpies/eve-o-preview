@@ -3,6 +3,7 @@ using System.Drawing;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
+using EveOPreview.Presenters.Implementation;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -29,6 +30,19 @@ namespace EveOPreview.Presenters
 
 		private void PushOverlayToView()
 		{
+			this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
+			this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
+			this.View.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this._configuration.OverlayLabelAnchor);
+			this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
+			this.View.EnableActiveClientHighlight = this._configuration.EnableActiveClientHighlight;
+			this.View.ActiveClientHighlightColor = this._configuration.ActiveClientHighlightColor;
+			this.View.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert(this._configuration.ActiveClientHighlightDashStyle);
+
+			this.View.OverlayLabelColor = this._configuration.OverlayLabelColor;
+			this.View.OverlayLabelFont = this._configuration.OverlayLabelFont;
+			this.View.OverlayLabelOutlineColor = this._configuration.OverlayLabelOutlineColor;
+			this.View.OverlayLabelOutlineSize = this._configuration.OverlayLabelOutlineSize;
+
 			this.View.ActiveClientHighlightThickness = this._configuration.ActiveClientHighlightThickness;
 			this.View.SystemNameLabelAnchor = this._configuration.SystemNameLabelAnchor;
 			this.View.SystemNameLabelColor = this._configuration.SystemNameLabelColor;

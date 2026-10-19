@@ -66,6 +66,7 @@ namespace EveOPreview.View
 			this.ActiveClientOutlineStyleCombo.ItemHeight = this.LogicalToDeviceUnits(17);
 			this.ActiveClientOutlineStyleCombo.DrawItem -= this.ActiveClientOutlineStyleCombo_DrawItem;
 			this.ActiveClientOutlineStyleCombo.DrawItem += this.ActiveClientOutlineStyleCombo_DrawItem;
+			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
 
 			this.OverlayLabelOutlineSizeLabel = overlayPanel.Controls["label1"] as Label ?? new Label { Name = "OverlayLabelOutlineSizeLabel" };
 			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label { Name = "ActiveClientOutlineStyleLabel" };

@@ -16,10 +16,21 @@ namespace EveOPreview.Presenters
 
 		private void PushPreviewsToView()
 		{
+			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;
+			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
+			this.View.ThumbnailSize = this._configuration.ThumbnailSize;
 			this.View.ThumbnailMinimumSize = this._configuration.ThumbnailMinimumSize;
 			this.View.ThumbnailMaximumSize = this._configuration.ThumbnailMaximumSize;
 			this.View.EnableThumbnailSnap = this._configuration.EnableThumbnailSnap;
 			this.View.HideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
+			this.View.LockThumbnailLocation = this._configuration.LockThumbnailLocation;
+			this.View.ThumbnailSnapToGrid = this._configuration.ThumbnailSnapToGrid;
+			this.View.ThumbnailSnapToGridSizeX = this._configuration.ThumbnailSnapToGridSizeX;
+			this.View.ThumbnailSnapToGridSizeY = this._configuration.ThumbnailSnapToGridSizeY;
+			this.View.PreventPreviewColor = this._configuration.PreventPreviewColor;
+			this.View.EnableThumbnailZoom = this._configuration.ThumbnailZoomEnabled;
+			this.View.ThumbnailZoomFactor = this._configuration.ThumbnailZoomFactor;
+			this.View.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this._configuration.ThumbnailZoomAnchor);
 		}
 
 		private async void SaveThumbnailMinimumSize(Size size)

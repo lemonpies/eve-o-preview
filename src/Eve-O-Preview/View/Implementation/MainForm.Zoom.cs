@@ -47,6 +47,7 @@ namespace EveOPreview.View
 				this.ZoomAanchorNWRadioButton, this.ZoomAanchorNRadioButton, this.ZoomAanchorNERadioButton,
 				this.ZoomAanchorWRadioButton, this.ZoomAanchorCRadioButton, this.ZoomAanchorERadioButton,
 				this.ZoomAanchorSWRadioButton, this.ZoomAanchorSRadioButton, this.ZoomAanchorSERadioButton);
+			this.ThumbnailZoomAnchor = this._cachedThumbnailZoomAnchor;
 		}
 	}
 }

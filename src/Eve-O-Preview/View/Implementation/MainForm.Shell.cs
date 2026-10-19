@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
@@ -227,6 +228,8 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.EnsurePageBuilt(index);
+
 			UserControl page = this._pages[index];
 			if (this._pageHost.Controls.Count == 1 && this._pageHost.Controls[0] == page)
 			{
@@ -272,6 +275,112 @@ namespace EveOPreview.View
 			if (page == this._charactersPage)
 			{
 				this.OnCharactersPageShown();
+			}
+		}
+
+		public void EnsurePageBuilt(int index)
+		{
+			if (index < 0 || index >= this._pages.Count)
+			{
+				return;
+			}
+
+			string pageName = this._pageLocaleKeys[index];
+			if (this.IsPageBuilt(pageName))
+			{
+				return;
+			}
+
+			this.BuildPage(pageName);
+			this._builtPages.Add(pageName);
+			this.PageShown?.Invoke(pageName);
+		}
+
+		public void EnsurePageBuilt(string pageName)
+		{
+			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
+			if (index >= 0)
+			{
+				this.EnsurePageBuilt(index);
+			}
+		}
+
+		private void BuildPage(string pageName)
+		{
+			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
+			if (index < 0)
+			{
+				return;
+			}
+
+			switch (pageName)
+			{
+				case "GeneralTabPage":
+					this.InitStartPage();
+					break;
+				case "CharactersTabPage":
+					this.UpdateCharactersAdvancedOptions();
+					break;
+				case "ThumbnailTabPage":
+					this.InitZoomAnchorMap();
+					this.InitPreviewsPage();
+					this.UpdatePreviewsAdvancedOptions();
+					break;
+				case "OverlayTabPage":
+					this.InitOverlayLabelMap();
+					this.InitCycleGroupIndicatorMap();
+					this.InitOverlayPage();
+					this.UpdateOverlayAdvancedOptions();
+					break;
+				case "WindowsCpuTabPage":
+					this.InitWindowsCpuPage();
+					this._pages[index] = this._windowsCpuPage;
+					this.InitWindowsCpuToolTips();
+					this.UpdateWindowsCpuAdvancedOptions();
+					break;
+				case "LoginScreensTabPage":
+					this.InitLoginScreensPage();
+					this._pages[index] = this._loginScreensPage;
+					this.InitLoginScreensToolTips();
+					this.UpdateLoginScreensAdvancedOptions();
+					break;
+				case "AboutTabPage":
+					this.UpdateAboutLayout();
+					break;
+				case "HotkeysTabPage":
+					this.InitHotkeysTab();
+					this._pages[index] = this._hotkeysPage;
+					this.RefreshHotkeyListButtons();
+					break;
+				case MainForm.OtherProgramsTab:
+					this.InitOtherProgramsTab();
+					this._pages[index] = this._otherProgramsPage;
+					this.RefreshOtherProgramsTexts();
+					break;
+				case "ProfilesTabPage":
+					this.InitProfilesTab();
+					this._pages[index] = this._profilesPage;
+					this.RefreshActiveProfileLabel();
+					break;
+			}
+
+			UserControl page = this._pages[index];
+			LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{pageName}");
+
+			if (MainForm.NeedsDarkThemeFallback())
+			{
+				if (this.IsEffectiveDarkTheme())
+				{
+					this.ApplyDarkFallbackTheme(page);
+				}
+				else
+				{
+					this.ApplyLightFallbackTheme(page);
+				}
+			}
+			else
+			{
+				MainForm.ApplyGridsSystemColorsIn(page);
 			}
 		}
 
@@ -565,18 +674,14 @@ namespace EveOPreview.View
 				aboutPanel.Layout += (s, e) => this.UpdateAboutLayout();
 				this.UpdateAboutLayout();
 			}
-			if (this._hotkeysPage != null)
-			{
-				this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
-			}
-			if (this._otherProgramsPage != null)
-			{
-				this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
-			}
-			if (this._profilesPage != null)
-			{
-				this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
-			}
+			this._hotkeysPage ??= new UserControl { Name = "HotkeysTabPage" };
+			this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
+
+			this._otherProgramsPage ??= new UserControl { Name = MainForm.OtherProgramsTab };
+			this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
+
+			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
+			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 
 			this.AttachPagesHitTest();
 			this.RefreshNavListTitles();

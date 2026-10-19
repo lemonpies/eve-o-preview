@@ -225,6 +225,17 @@ namespace EveOPreview.View
 			this.InitLoginScreensToolTips();
 			this.LoginLocationGroupBox.Visible = false;
 
+			this._loginScreensPage.Resize += (s, e) => this.UpdateLoginScreensLayout();
+			this._loginScreensPanel.Resize += (s, e) => this.UpdateLoginScreensLayout();
+			this._loginScreensPanel.Layout += (s, e) =>
+			{
+				this.UpdateLoginScreensLayout();
+				if (this.CurrentPage == this._loginScreensPage)
+				{
+					this.UpdatePageHostLayout();
+				}
+			};
+
 			this._loginScreensPanel.ResumeLayout(true);
 		}
 
@@ -253,21 +264,17 @@ namespace EveOPreview.View
 
 		private void RegisterLoginScreensPage()
 		{
+			this._loginScreensPage ??= new UserControl { Name = "LoginScreensTabPage" };
 			this.RegisterPage(this._loginScreensPage, "LoginScreensTabPage", "Login screens");
-			this._loginScreensPage.Resize += (s, e) => this.UpdateLoginScreensLayout();
-			this._loginScreensPanel.Resize += (s, e) => this.UpdateLoginScreensLayout();
-			this._loginScreensPanel.Layout += (s, e) =>
-			{
-				this.UpdateLoginScreensLayout();
-				if (this.CurrentPage == this._loginScreensPage)
-				{
-					this.UpdatePageHostLayout();
-				}
-			};
 		}
 
 		public void UpdateLoginScreensAdvancedOptions()
 		{
+			if (!this.IsPageBuilt("LoginScreensTabPage"))
+			{
+				return;
+			}
+
 			if (this.LoginLocationGroupBox != null)
 			{
 				this.LoginLocationGroupBox.Visible = this.ShowAdvancedOptions;
@@ -278,7 +285,7 @@ namespace EveOPreview.View
 
 		public void UpdateLoginScreensLayout()
 		{
-			if (this._updatingLoginScreensLayout || this._loginScreensPage == null || this._loginScreensColumnsPanel == null)
+			if (this._updatingLoginScreensLayout || !this.IsPageBuilt("LoginScreensTabPage") || this._loginScreensPage == null || this._loginScreensColumnsPanel == null)
 			{
 				return;
 			}
