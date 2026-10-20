@@ -130,7 +130,7 @@ namespace EveOPreview.Presenters
 				this.PushDeferredConfigurationToUi();
 			}
 
-			// --- Start page settings (always read) ---
+			// --- Setup page settings and the General page's Designer controls (always read) ---
 			this._configuration.MinimizeToTray = this.View.MinimizeToTray;
 
 			// Nothing is selected when the locale file has no such language (it is missing or can't be read): the saved language stays

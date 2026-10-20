@@ -120,7 +120,7 @@ namespace EveOPreview.Configuration
 		private bool _lastPageSet;
 
 		// The settings window opens on this page (its key, such as "CharactersTabPage") when it is not the first run: the page the player
-		// left it on. Empty until the player has moved off Start
+		// left it on. Empty until the player has moved off Setup
 		public string LastPage
 		{
 			get => field;

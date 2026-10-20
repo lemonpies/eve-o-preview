@@ -12,7 +12,7 @@ namespace EveOPreview.View
 	// button of the dialog that picks a character for each account) and the character names lookup. The window is made when
 	// its button is clicked and disposed when it closes (plan 9.2 rule 1), so it holds no state: the main window keeps the values
 	// (MainForm.LoginWindow.cs) and the window shows them when it is made and while it is open; an edit goes back through the
-	// same actions the page had. The greyed-out chain of the first three is that of the Start page and of the page before it:
+	// same actions the page had. The greyed-out chain of the first three is that of the Setup page and of the page before it:
 	// the launcher-log setting needs the keep-character one, and the button needs the launcher-log one.
 	internal sealed class LoginScreensForm : SettingsPopup
 	{

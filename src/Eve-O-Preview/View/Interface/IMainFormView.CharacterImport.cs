@@ -82,7 +82,7 @@ namespace EveOPreview.View
 
 	public partial interface IMainFormView
 	{
-		// "Import characters…" on the Start page or the Characters page
+		// "Import characters…" on the Setup page or the Characters page
 		Action CharacterImportRequested { get; set; }
 		// The panel's Look button: nothing is listed before it (only when the user starts it)
 		Action CharacterImportLookRequested { get; set; }

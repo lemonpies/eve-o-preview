@@ -26,6 +26,11 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The control the search last asked a popup to focus, by name: the request itself is cleared when the popup is disposed, so the
+		// main window keeps nothing of a closed popup
+		private string _searchPopupFocusName;
+		internal string SearchFocusRequestName => this._searchFocusRequest?.Name ?? this._searchPopupFocusName;
+
 		// Shows the window modally on top of the settings window, or hands it to the test seam in place of that. The search wants a
 		// control of it focused: the request is noted at once (an unshown window cannot give a control the focus, so the tests read
 		// the request, as for a page) and carried out when the window is shown
@@ -38,6 +43,14 @@ namespace EveOPreview.View
 				{
 					Control target = MainForm.SearchFocusTarget(found[0]);
 					this._searchFocusRequest = target;
+					this._searchPopupFocusName = target.Name;
+					popup.Disposed += (sender, e) =>
+					{
+						if (ReferenceEquals(this._searchFocusRequest, target))
+						{
+							this._searchFocusRequest = null;
+						}
+					};
 					popup.Shown += (sender, e) => target.Focus();
 				}
 			}

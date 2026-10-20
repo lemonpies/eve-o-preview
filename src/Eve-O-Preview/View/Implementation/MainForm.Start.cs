@@ -6,6 +6,8 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
+	// The Setup page (what is app-wide). Its page key and these names are still GeneralTabPage and "General..." from when it was the Start
+	// page: not the General page, which is the profile-level page (MainForm.ProfileGeneral*.cs, key ProfileGeneralTabPage)
 	public partial class MainForm
 	{
 		private Button SetupWizardButton;

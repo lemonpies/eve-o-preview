@@ -116,7 +116,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// A hint, not a trap. With the switch off, Start shows one line "N advanced settings differ from their defaults"
+			// A hint, not a trap. With the switch off, Setup shows one line "N advanced settings differ from their defaults"
 			// when the profile holds non-default Advanced values, shown only when N > 0 and the switch is off.
 			if (this._advancedDiffCount > 0 && !this.ShowAdvancedOptions)
 			{
