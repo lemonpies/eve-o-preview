@@ -40,6 +40,7 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
+			public string LastPage { get; set; }
 		}
 
 		private AppTheme _theme = AppTheme.Dark;
@@ -113,6 +114,20 @@ namespace EveOPreview.Configuration
 			{
 				field = value;
 				this._setupWizardShownSet = true;
+			}
+		}
+
+		private bool _lastPageSet;
+
+		// The settings window opens on this page (its key, such as "CharactersTabPage") when it is not the first run: the page the player
+		// left it on. Empty until the player has moved off Start
+		public string LastPage
+		{
+			get => field;
+			set
+			{
+				field = value;
+				this._lastPageSet = true;
 			}
 		}
 
@@ -221,7 +236,8 @@ namespace EveOPreview.Configuration
 				LookUpCharacterNames = this.LookUpCharacterNames,
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
-				SetupWizardShown = this.SetupWizardShown
+				SetupWizardShown = this.SetupWizardShown,
+				LastPage = this.LastPage
 			}, Formatting.Indented);
 		}
 
@@ -252,6 +268,8 @@ namespace EveOPreview.Configuration
 				settings._lookUpSet = false;
 				settings.SetupWizardShown = data.SetupWizardShown;
 				settings._setupWizardShownSet = false;
+				settings.LastPage = data.LastPage;
+				settings._lastPageSet = false;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 				if (data.ImportedCharacters != null)
 				{
@@ -342,6 +360,12 @@ namespace EveOPreview.Configuration
 			{
 				this.SetupWizardShown = older.SetupWizardShown;
 				this._setupWizardShownSet = false;
+			}
+
+			if (!this._lastPageSet)
+			{
+				this.LastPage = older.LastPage;
+				this._lastPageSet = false;
 			}
 
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());

@@ -125,7 +125,7 @@ namespace EveOPreview.View
 		{
 			using (DialogBase dialog = this.BuildLoginScreensDialog(profileName, accounts, out List<LoginScreenRow> rows))
 			{
-				if (dialog.ShowDialog(this) != DialogResult.OK)
+				if (dialog.ShowDialog((Form)this._loginScreensWindow ?? this) != DialogResult.OK)
 				{
 					return null;
 				}

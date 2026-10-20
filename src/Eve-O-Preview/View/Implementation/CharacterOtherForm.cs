@@ -14,7 +14,7 @@ namespace EveOPreview.View
 	// off reports null and the entry goes. The window reports through the main window's Character... actions, which the
 	// presenter saves one edit at a time, and the presenter pushes the rows again: SetRow fills the controls from the new row.
 	// This file builds the controls and their texts; the filling and the reports are in CharacterOtherForm.Edits.cs.
-	internal sealed partial class CharacterOtherForm : DialogBase
+	internal sealed partial class CharacterOtherForm : SettingsPopup
 	{
 		private readonly MainForm _owner;
 		private readonly ToolTip _toolTip = new ToolTip();
@@ -78,7 +78,7 @@ namespace EveOPreview.View
 
 			this.ApplyTexts();
 			// The V6 look of the settings window's pages (cards, button and input colors), then the sizes that depend on its font
-			this._owner.StyleCharacterOtherDialog(this);
+			this._owner.StyleSettingsPopup(this);
 			this.SizeCoreMaskPicker();
 			this.SizeSavedCard();
 			this.ResumeLayout(true);
@@ -114,11 +114,6 @@ namespace EveOPreview.View
 		public Button ResetWindowLayoutButton { get; private set; }
 		public Label ResetHintLabel { get; private set; }
 		public Button CloseButton { get; private set; }
-
-		private int U(int logical)
-		{
-			return this.LogicalToDeviceUnits(logical);
-		}
 
 		private FlowLayoutPanel NewRow(string name)
 		{
@@ -521,40 +516,8 @@ namespace EveOPreview.View
 		// empty scroll bar track, a dark stub in the dark look. Run after the font is set
 		private void SizeCoreMaskPicker()
 		{
-			CheckBox first = this.CoreMaskPicker.CoreCheckBoxes[0];
-			Size box = first.GetPreferredSize(Size.Empty);
-			foreach (CheckBox core in this.CoreMaskPicker.CoreCheckBoxes)
-			{
-				box.Width = Math.Max(box.Width, core.GetPreferredSize(Size.Empty).Width);
-			}
-
-			int cell = box.Width + this.U(6);
-			int width = this.U(260);
-			int perRow = Math.Max(1, (width - this.U(8) - this.U(4)) / cell);
-			int rows = Math.Min(4, (this.CoreMaskPicker.ProcessorCount + perRow - 1) / perRow);
-			int allCores = this.CoreMaskPicker.AllCoresCheckBox.GetPreferredSize(Size.Empty).Height + this.U(6);
-			// The picker's padding, the all-cores row, the cores panel's top margin and padding, and the rows
-			int height = this.U(8) + allCores + this.U(4) + this.U(4) + rows * (box.Height + this.U(6)) + this.U(2);
-			this.CoreMaskPicker.Size = new Size(width, height);
+			this.FitCoreMaskPicker(this.CoreMaskPicker, 260);
 		}
-
-		protected override void OnHandleCreated(EventArgs e)
-		{
-			base.OnHandleCreated(e);
-			// The caption in the window's look: the main window's own DWM call, on this window's own handle only (Windows 10 before
-			// 20H1, Wine and the unit tests' simulated DWM ignore or refuse it)
-			try
-			{
-				int dark = ReferenceEquals(Ui.CurrentPalette, Ui.DarkPalette) ? 1 : 0;
-				EveOPreview.Services.Interop.DwmNativeMethods.DwmSetWindowAttribute(this.Handle, CharacterOtherForm.DwmUseImmersiveDarkMode, ref dark, sizeof(int));
-			}
-			catch
-			{
-				// DwmNativeMethods.Sim throws when no simulated desktop is active in unit tests, and dwmapi.dll is missing off Windows
-			}
-		}
-
-		private const int DwmUseImmersiveDarkMode = 20;
 
 		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close
 		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does

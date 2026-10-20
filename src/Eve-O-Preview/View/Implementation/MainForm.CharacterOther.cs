@@ -32,7 +32,7 @@ namespace EveOPreview.View
 		public Action CharacterExamplesForgetRequested { get; set; }
 
 		// The window in the look of the settings window's pages: the page background, the V6 cards and the button and input colors
-		internal void StyleCharacterOtherDialog(CharacterOtherForm dialog)
+		internal void StyleSettingsPopup(Form dialog)
 		{
 			UiPalette palette = Ui.CurrentPalette;
 			dialog.BackColor = palette.PageBack;
@@ -49,17 +49,7 @@ namespace EveOPreview.View
 		internal CharacterOtherForm BuildCharacterOtherDialog(CharacterRow row)
 		{
 			CharacterOtherForm dialog = new CharacterOtherForm(this, row);
-			if (MainForm.NeedsDarkThemeFallback())
-			{
-				if (this.IsEffectiveDarkTheme())
-				{
-					this.ApplyDarkFallbackTheme(dialog);
-				}
-				else
-				{
-					this.ApplyLightFallbackTheme(dialog);
-				}
-			}
+			this.ThemeSettingsPopup(dialog);
 
 			this._characterOther = dialog;
 			dialog.Disposed += (sender, e) =>

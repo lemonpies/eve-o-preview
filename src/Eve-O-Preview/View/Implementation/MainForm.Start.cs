@@ -12,8 +12,6 @@ namespace EveOPreview.View
 		public Button StartSetupWizardButton => this.SetupWizardButton;
 		private Button ImportCharactersButton;
 		private GroupBox WindowGroupBox;
-		private GroupBox SwitchingGroupBox;
-		private GroupBox PreviewsGroupBox;
 		private ToolTip _startPageToolTip;
 
 		private void InitStartPage()
@@ -111,18 +109,17 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton.ToolTip",
 				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto the Characters page. Default: none"));
 
-			// --- Columns Panel (Left and Right) ---
+			// --- Columns panel: one column, the Window card (the rest of what was on Start is on the General page and in the windows of the Characters page) ---
 			TableLayoutPanel columnsPanel = new TableLayoutPanel
 			{
 				Name = "StartColumnsPanel",
 				Dock = DockStyle.Fill,
-				ColumnCount = 2,
+				ColumnCount = 1,
 				RowCount = 1,
 				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
-			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 			columnsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
 			// --- Left Column ---
@@ -231,104 +228,10 @@ namespace EveOPreview.View
 			windowFlow.Controls.Add(this._advancedSettingsDiffLabel);
 			this.WindowGroupBox.Controls.Add(windowFlow);
 
-			// Group 2: Switching
-			this.SwitchingGroupBox = new GroupBox
-			{
-				Name = "SwitchingGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.SwitchingGroupBox", "Switching"),
-				Width = this.LogicalToDeviceUnits(245),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 1, 2, 0)
-			};
-
-			FlowLayoutPanel switchingFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			this.MinimizeInactiveClientsCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.MinimizeInactiveClientsCheckBox.AutoSize = true;
-			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(12, 0, 2, 0);
-			this.UnminimizeNextInCycleCheckBox.AutoSize = true;
-			this.UseLazyMinimizeCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.UseLazyMinimizeCheckBox.AutoSize = true;
-			this.HideActiveClientThumbnailCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.HideActiveClientThumbnailCheckBox.AutoSize = true;
-
-			switchingFlow.Controls.Add(this.MinimizeInactiveClientsCheckBox);
-			switchingFlow.Controls.Add(this.UnminimizeNextInCycleCheckBox);
-			switchingFlow.Controls.Add(this.UseLazyMinimizeCheckBox);
-			switchingFlow.Controls.Add(this.HideActiveClientThumbnailCheckBox);
-			this.SwitchingGroupBox.Controls.Add(switchingFlow);
-
 			leftFlow.Controls.Add(this.WindowGroupBox);
-			leftFlow.Controls.Add(this.SwitchingGroupBox);
 
-			// --- Right Column ---
-			FlowLayoutPanel rightFlow = new FlowLayoutPanel
-			{
-				Name = "StartRightFlowPanel",
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = false,
-				AutoScroll = false,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			// Group 3: Previews and layouts
-			this.PreviewsGroupBox = new GroupBox
-			{
-				Name = "PreviewsGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.PreviewsGroupBox", "Previews and layouts"),
-				Width = this.LogicalToDeviceUnits(245),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 0, 2, 0)
-			};
-
-			FlowLayoutPanel previewsFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			this.ShowThumbnailsAlwaysOnTopCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.ShowThumbnailsAlwaysOnTopCheckBox.AutoSize = true;
-			this.HideThumbnailsOnLostFocusCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.HideThumbnailsOnLostFocusCheckBox.AutoSize = true;
-			this.EnableClientLayoutTrackingCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.EnableClientLayoutTrackingCheckBox.AutoSize = true;
-			this.EnablePerClientThumbnailsLayoutsCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.EnablePerClientThumbnailsLayoutsCheckBox.AutoSize = true;
-
-			previewsFlow.Controls.Add(this.ShowThumbnailsAlwaysOnTopCheckBox);
-			previewsFlow.Controls.Add(this.HideThumbnailsOnLostFocusCheckBox);
-			previewsFlow.Controls.Add(this.EnableClientLayoutTrackingCheckBox);
-			previewsFlow.Controls.Add(this.EnablePerClientThumbnailsLayoutsCheckBox);
-			this.PreviewsGroupBox.Controls.Add(previewsFlow);
-
-			rightFlow.Controls.Add(this.PreviewsGroupBox);
 
 			columnsPanel.Controls.Add(leftFlow, 0, 0);
-			columnsPanel.Controls.Add(rightFlow, 1, 0);
 
 			generalPanel.Controls.Add(columnsPanel);
 			generalPanel.Controls.Add(topPanel);
@@ -340,8 +243,7 @@ namespace EveOPreview.View
 		private void UpdateStartPageLayout(Panel generalPanel, Control startCols)
 		{
 			FlowLayoutPanel leftFlow = startCols?.Controls["StartLeftFlowPanel"] as FlowLayoutPanel;
-			FlowLayoutPanel rightFlow = startCols?.Controls["StartRightFlowPanel"] as FlowLayoutPanel;
-			if (leftFlow == null || rightFlow == null || generalPanel == null)
+			if (leftFlow == null || generalPanel == null)
 			{
 				return;
 			}
@@ -356,38 +258,16 @@ namespace EveOPreview.View
 			int groupW = colW - this.LogicalToDeviceUnits(6);
 
 			leftFlow.Margin = new Padding(0);
-			rightFlow.Margin = new Padding(0);
 
 			if (this.WindowGroupBox != null)
 			{
 				this.WindowGroupBox.Width = groupW;
 				this.WindowGroupBox.MaximumSize = new Size(groupW, 0);
 			}
-			if (this.SwitchingGroupBox != null)
-			{
-				this.SwitchingGroupBox.Width = groupW;
-				this.SwitchingGroupBox.MaximumSize = new Size(groupW, 0);
-			}
-
-			if (this.PreviewsGroupBox != null)
-			{
-				this.PreviewsGroupBox.Width = groupW;
-				this.PreviewsGroupBox.MaximumSize = new Size(groupW, 0);
-			}
 
 			int contentW = groupW - this.LogicalToDeviceUnits(16);
 
 			this.UpdateMultilineCheckBox(this.MinimizeToTrayCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.MinimizeInactiveClientsCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(12));
-			this.UpdateMultilineCheckBox(this.UseLazyMinimizeCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.HideActiveClientThumbnailCheckBox, contentW);
-
-			this.UpdateMultilineCheckBox(this.ShowThumbnailsAlwaysOnTopCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.HideThumbnailsOnLostFocusCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.EnableClientLayoutTrackingCheckBox, contentW);
-			this.UpdateMultilineCheckBox(this.EnablePerClientThumbnailsLayoutsCheckBox, contentW);
-
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
 
 			if (this._advancedSettingsDiffLabel != null)
@@ -421,7 +301,7 @@ namespace EveOPreview.View
 			parent.PerformLayout();
 		}
 
-		private void UpdateMultilineCheckBox(CheckBox box, int availableWidth)
+		internal void UpdateMultilineCheckBox(CheckBox box, int availableWidth)
 		{
 			if (box == null)
 			{
@@ -454,7 +334,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void UpdateHintLabel(Label label, int targetWidth)
+		internal void UpdateHintLabel(Label label, int targetWidth)
 		{
 			if (label == null)
 			{

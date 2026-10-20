@@ -108,8 +108,7 @@ namespace EveOPreview.View
 		{
 			this.UpdatePreviewsAdvancedOptions();
 			this.UpdateOverlayAdvancedOptions();
-			this.UpdateWindowsCpuAdvancedOptions();
-			this.UpdateLoginScreensAdvancedOptions();
+			this.UpdateProfileGeneralAdvancedOptions();
 			this.UpdatePageHostLayout();
 
 			if (this._advancedSettingsDiffLabel == null)

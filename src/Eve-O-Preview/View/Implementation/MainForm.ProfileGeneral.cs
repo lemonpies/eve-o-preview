@@ -1,0 +1,291 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Controls;
+
+namespace EveOPreview.View
+{
+	// The "General" page, part 1: the page itself (its intro line, the cards in two columns), its layout and its helpers. It holds
+	// what is per profile and was spread over Start, Windows and CPU and Login screens before: the cards Switching, Performance and
+	// Previews and layouts (MainForm.ProfileGeneral.Cards.cs), EVE windows (caption bar style, animation style) and, Advanced,
+	// Compatibility and timing (MainForm.ProfileGeneral.Windows.cs). The app-wide settings stay on Start; the settings of the
+	// cores and of the login screens are in the two windows of the Characters page. Built when the page is first shown (plan 9.2 rule 1)
+	public partial class MainForm
+	{
+		internal const string ProfileGeneralTab = "ProfileGeneralTabPage";
+		private const string ProfileGeneralKeyPrefix = ".ContentTabControl.ProfileGeneralTabPage.";
+
+		private UserControl _profileGeneralPage;
+		private Panel _profileGeneralPanel;
+		private FlowLayoutPanel _profileGeneralTopPanel;
+		private TableLayoutPanel _profileGeneralColumnsPanel;
+		private ToolTip _profileGeneralToolTip;
+		private bool _updatingProfileGeneralLayout;
+
+		public UserControl ProfileGeneralTabPage => this._profileGeneralPage;
+		public Label ProfileGeneralIntroLabel { get; private set; }
+
+		internal string ProfileGeneralText(string keySuffix, string fallback)
+		{
+			return LocalizationExtensions.GetString($"{this.Name}{ProfileGeneralKeyPrefix}{keySuffix}", fallback);
+		}
+
+		private FlowLayoutPanel CreateRow()
+		{
+			return new FlowLayoutPanel
+			{
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(2, 1, 2, 1)
+			};
+		}
+
+		private FlowLayoutPanel CreateColumnFlow(string name)
+		{
+			return new FlowLayoutPanel
+			{
+				Name = name,
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				AutoScroll = false,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+		}
+
+		private FlowLayoutPanel CreateGroupFlow()
+		{
+			return new FlowLayoutPanel
+			{
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+		}
+
+		private GroupBox CreateGroupBox(string name, string defaultTitle, Padding margin)
+		{
+			return new GroupBox
+			{
+				Name = name,
+				Text = this.ProfileGeneralText(name, defaultTitle),
+				Width = this.LogicalToDeviceUnits(245),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowOnly,
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = margin
+			};
+		}
+
+		private CheckBox CreateGeneralCheckBox(string name, string defaultText, Action<bool> raiseChanged)
+		{
+			CheckBox box = new CheckBox
+			{
+				Name = name,
+				Text = this.ProfileGeneralText(name, defaultText),
+				AutoSize = true,
+				Margin = new Padding(2, 1, 2, 1)
+			};
+			box.CheckedChanged += (s, e) =>
+			{
+				if (this._suppressEvents)
+				{
+					return;
+				}
+				raiseChanged(box.Checked);
+			};
+			return box;
+		}
+
+		private void InitProfileGeneralPage()
+		{
+			this._profileGeneralPage = new UserControl
+			{
+				Name = ProfileGeneralTab,
+				Text = "General",
+				AutoScaleMode = AutoScaleMode.Dpi,
+				AutoScaleDimensions = new SizeF(96F, 96F),
+				AutoScroll = false,
+				Margin = new Padding(0),
+				Padding = new Padding(4),
+				MinimumSize = new Size(this.LogicalToDeviceUnits(515), this.LogicalToDeviceUnits(345)),
+				Size = new Size(this.LogicalToDeviceUnits(515), this.LogicalToDeviceUnits(345))
+			};
+
+			this._profileGeneralPanel = new Panel
+			{
+				Name = "ProfileGeneralSettingsPanel",
+				Dock = DockStyle.Fill,
+				BorderStyle = BorderStyle.None,
+				AutoScroll = false
+			};
+			this._profileGeneralPage.Controls.Add(this._profileGeneralPanel);
+			this._profileGeneralPanel.SuspendLayout();
+
+			// --- Top panel: the intro line under the page title ---
+			this._profileGeneralTopPanel = new FlowLayoutPanel
+			{
+				Name = "ProfileGeneralTopFlowPanel",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(26),
+				AutoSize = false,
+				WrapContents = false,
+				Padding = new Padding(2, 2, 2, 0),
+				Margin = new Padding(0)
+			};
+			this.ProfileGeneralIntroLabel = new Label
+			{
+				Name = "IntroLabel",
+				Text = this.ProfileGeneralText("IntroLabel", "How clients are switched, how much CPU they get and how EVE-O handles their windows. Per profile."),
+				AutoSize = true,
+				Margin = new Padding(2, 2, 2, 0)
+			};
+			this._profileGeneralTopPanel.Controls.Add(this.ProfileGeneralIntroLabel);
+
+			// --- Columns panel (left and right) ---
+			this._profileGeneralColumnsPanel = new TableLayoutPanel
+			{
+				Name = "ProfileGeneralColumnsPanel",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				ColumnCount = 2,
+				RowCount = 1,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+			this._profileGeneralColumnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+			this._profileGeneralColumnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+			this._profileGeneralColumnsPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+			FlowLayoutPanel leftFlow = this.CreateColumnFlow("ProfileGeneralLeftFlowPanel");
+			FlowLayoutPanel rightFlow = this.CreateColumnFlow("ProfileGeneralRightFlowPanel");
+
+			// The EVE windows card (full width: both settings are rule 11 grids of three choices)
+			this.BuildEveWindowsCard();
+			this.BuildSwitchingCard(leftFlow);
+			this.BuildPreviewsAndLayoutsCard(leftFlow);
+			this.BuildPerformanceCard(rightFlow);
+			this.BuildCompatibilityCard(rightFlow);
+
+			this._profileGeneralColumnsPanel.Controls.Add(leftFlow, 0, 0);
+			this._profileGeneralColumnsPanel.Controls.Add(rightFlow, 1, 0);
+			this._profileGeneralColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(Ui.GroupGap), 0, 0);
+
+			this._profileGeneralPanel.Controls.Add(this._profileGeneralColumnsPanel);
+			this._profileGeneralPanel.Controls.Add(this.WindowsStyleGroupBox);
+			this._profileGeneralPanel.Controls.Add(this._profileGeneralTopPanel);
+			// Top panel docks first (SendToBack), then the full-width EVE windows card, then the columns panel below it
+			this._profileGeneralTopPanel.SendToBack();
+			this.WindowsStyleGroupBox.BringToFront();
+			this._profileGeneralColumnsPanel.BringToFront();
+
+			this.InitProfileGeneralToolTips();
+			this.CompatibilityGroupBox.Visible = false;
+			this.UpdateKeepStackOrderVisible();
+
+			this._profileGeneralPage.Resize += (s, e) => this.UpdateProfileGeneralLayout();
+			this._profileGeneralPanel.Resize += (s, e) => this.UpdateProfileGeneralLayout();
+			this._profileGeneralPanel.Layout += (s, e) =>
+			{
+				this.UpdateProfileGeneralLayout();
+				if (this.CurrentPage == this._profileGeneralPage)
+				{
+					this.UpdatePageHostLayout();
+				}
+			};
+
+			this._profileGeneralPanel.ResumeLayout(true);
+		}
+
+		private void InitProfileGeneralToolTips()
+		{
+			// Also called when the language changes; nothing to do before the page is built
+			if (this.CaptionBarStylePanel == null)
+			{
+				return;
+			}
+
+			this._profileGeneralToolTip ??= new ToolTip();
+			this.SetEveWindowsToolTips();
+			this.SetCompatibilityToolTips();
+			this.SetPerformanceToolTips();
+		}
+
+		private void RegisterProfileGeneralPage()
+		{
+			this._profileGeneralPage ??= new UserControl { Name = ProfileGeneralTab };
+			this.RegisterPage(this._profileGeneralPage, ProfileGeneralTab, "General");
+		}
+
+		public void UpdateProfileGeneralAdvancedOptions()
+		{
+			if (!this.IsPageBuilt(ProfileGeneralTab))
+			{
+				return;
+			}
+
+			if (this.CompatibilityGroupBox != null)
+			{
+				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
+			}
+
+			this.UpdateProfileGeneralLayout();
+		}
+
+		public void UpdateProfileGeneralLayout()
+		{
+			if (this._updatingProfileGeneralLayout || !this.IsPageBuilt(ProfileGeneralTab) || this._profileGeneralPage == null || this._profileGeneralColumnsPanel == null)
+			{
+				return;
+			}
+
+			this._updatingProfileGeneralLayout = true;
+			try
+			{
+				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this._profileGeneralPanel.ClientSize.Width);
+				int colGap = this.LogicalToDeviceUnits(4);
+				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
+				int groupW = colW - this.LogicalToDeviceUnits(4);
+
+				this.CompatibilityGroupBox.Width = groupW;
+				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
+				this.UpdateCardsLayout(groupW);
+
+				// The hint wraps inside the group instead of widening it
+				this.CompatibilityRestartHintLabel.MaximumSize = new Size(Math.Max(1, groupW - this.LogicalToDeviceUnits(24)), 0);
+
+				PerformRecursiveLayout(this._profileGeneralColumnsPanel);
+				this._profileGeneralPanel.PerformLayout();
+
+				int borderHeight = Math.Max(2, this._profileGeneralPanel.Height - this._profileGeneralPanel.ClientSize.Height);
+				int frameAndPaddingH = this._profileGeneralPage.Padding.Vertical + borderHeight;
+				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
+				int requiredPageHeight = this._profileGeneralColumnsPanel.Bottom + innerPad + frameAndPaddingH;
+
+				Size newMinSize = new Size(
+					this.LogicalToDeviceUnits(495),
+					Math.Max(this.LogicalToDeviceUnits(345), requiredPageHeight));
+				if (this._profileGeneralPage.MinimumSize != newMinSize)
+				{
+					this._profileGeneralPage.MinimumSize = newMinSize;
+				}
+			}
+			finally
+			{
+				this._updatingProfileGeneralLayout = false;
+			}
+		}
+	}
+}

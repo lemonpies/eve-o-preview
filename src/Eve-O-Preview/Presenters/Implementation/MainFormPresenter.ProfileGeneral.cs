@@ -4,24 +4,31 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
+	// The "General" page: what it holds that is built with the page (the check boxes of Start that moved to it are read in
+	// SaveApplicationSettings with the rest). The settings that came from the Windows and CPU page keep their save paths
 	public partial class MainFormPresenter
 	{
-		private void InitWindowsCpu()
+		private void InitProfileGeneral()
 		{
 			this.View.ThumbnailRefreshPeriodChanged = this.UserEdit<int>(this.SaveThumbnailRefreshPeriod);
 			this.View.ThumbnailResizeTimeoutPeriodChanged = this.UserEdit<int>(this.SaveThumbnailResizeTimeoutPeriod);
 			this.View.EnableWineCompatibilityModeChanged = this.UserEdit<bool>(this.SaveEnableWineCompatibilityMode);
+			this.View.PriorityBoostEnabledChanged = this.UserEdit<bool>(this.SavePriorityBoostEnabled);
+			this.View.PriorityBoostNextInCycleChanged = this.UserEdit<bool>(this.SavePriorityBoostNextInCycle);
+			this.View.CycleKeepStackOrderChanged = this.UserEdit<bool>(this.SaveCycleKeepStackOrder);
 		}
 
-		private void PushWindowsCpuToView()
+		private void PushProfileGeneralToView()
 		{
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
 			this.ShowWindowsAnimationStyle();
 			this.View.PriorityBoostFrontGpu = this._configuration.PriorityBoostFrontGpu;
-			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.ThumbnailRefreshPeriod = this._configuration.ThumbnailRefreshPeriod;
 			this.View.ThumbnailResizeTimeoutPeriod = this._configuration.ThumbnailResizeTimeoutPeriod;
 			this.View.EnableWineCompatibilityMode = this._configuration.EnableWineCompatibilityMode;
+			this.View.PriorityBoostEnabled = this._configuration.PriorityBoostEnabled;
+			this.View.PriorityBoostNextInCycle = this._configuration.PriorityBoostNextInCycle;
+			this.View.CycleKeepStackOrder = this._configuration.CycleKeepStackOrder;
 		}
 
 		private async void SaveThumbnailRefreshPeriod(int period)
@@ -42,6 +49,25 @@ namespace EveOPreview.Presenters
 		{
 			this._configuration.EnableWineCompatibilityMode = enabled;
 			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		private async void SavePriorityBoostEnabled(bool enabled)
+		{
+			this._configuration.PriorityBoostEnabled = enabled;
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		private async void SavePriorityBoostNextInCycle(bool enabled)
+		{
+			this._configuration.PriorityBoostNextInCycle = enabled;
+			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		private async void SaveCycleKeepStackOrder(bool enabled)
+		{
+			this._configuration.CycleKeepStackOrder = enabled;
 			await this._mediator.Send(new SaveConfiguration());
 		}
 	}

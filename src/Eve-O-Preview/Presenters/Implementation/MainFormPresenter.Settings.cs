@@ -68,15 +68,12 @@ namespace EveOPreview.Presenters
 			{
 				this.PushOverlayToView();
 			}
-			if (this.View.IsPageBuilt("WindowsCpuTabPage"))
+			if (this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
 			{
-				this.PushWindowsCpuToView();
-				this.PushPriorityToView();
+				this.PushProfileGeneralToView();
 			}
-			if (this.View.IsPageBuilt("LoginScreensTabPage"))
-			{
-				this.PushLoginToView();
-			}
+			// The windows of the Characters page hold no state of their own: their values are pushed whether or not one is open
+			this.PushPopupsToView();
 			if (this.View.IsPageBuilt("HotkeysTabPage"))
 			{
 				this.PushCycleGroupsToView();
@@ -117,7 +114,7 @@ namespace EveOPreview.Presenters
 			this._dispatcher.BeginInvoke(new Action(() =>
 			{
 				this.ShowNavigationAnimation();
-				if (!this.View.IsPageBuilt("WindowsCpuTabPage"))
+				if (!this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
 				{
 					return;
 				}
@@ -158,8 +155,11 @@ namespace EveOPreview.Presenters
 			this._configuration.HideThumbnailsOnLostFocus = this.View.HideThumbnailsOnLostFocus;
 			this._configuration.EnablePerClientThumbnailLayouts = this.View.EnablePerClientThumbnailLayouts;
 
-			// --- WindowsCpuTabPage ---
-			if (this.View.IsPageBuilt("WindowsCpuTabPage"))
+			// --- The Cores… window of the Characters page (the view holds its values whether or not it is open) ---
+			this._configuration.CoreAffinity = this.View.CoreAffinity;
+
+			// --- ProfileGeneralTabPage ---
+			if (this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
 			{
 				AnimationStyle pickedAnimationStyle = ViewAnimationStyleConverter.Convert(this.View.WindowsAnimationStyle);
 				if (pickedAnimationStyle != this._shownAnimationStyle)
@@ -169,7 +169,6 @@ namespace EveOPreview.Presenters
 				}
 
 				this._configuration.PriorityBoostFrontGpu = this.View.PriorityBoostFrontGpu;
-				this._configuration.CoreAffinity = this.View.CoreAffinity;
 
 				// Minimize inactive clients may have switched the default style on or off
 				if (this._configuration.EffectiveWindowsAnimationStyle != pickedAnimationStyle)
@@ -241,34 +240,31 @@ namespace EveOPreview.Presenters
 				this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
 			}
 
-			// --- LoginScreensTabPage ---
+			// --- The Login screens… window of the Characters page (the view holds its values whether or not it is open) ---
 			bool launcherNamesShown = KnownCharacters.LauncherNamesWanted(this._configuration.KeepCharacterAfterLogOff, this._configurationStorage.AppSettings.TellLoginScreensApart);
 
-			if (this.View.IsPageBuilt("LoginScreensTabPage"))
+			if (this._configuration.ExcludeLoginScreensTogether != this.View.ExcludeLoginScreensTogether)
 			{
-				if (this._configuration.ExcludeLoginScreensTogether != this.View.ExcludeLoginScreensTogether)
-				{
-					this._configuration.ExcludeLoginScreensTogether = this.View.ExcludeLoginScreensTogether;
-					await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
-				}
+				this._configuration.ExcludeLoginScreensTogether = this.View.ExcludeLoginScreensTogether;
+				await this._mediator.Publish(new ThumbnailCycleGroupIndicatorUpdated());
+			}
 
-				// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
-				this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
+			// The thumbnail manager takes it up at its next refresh (see ThumbnailManager.SyncKeepCharacters)
+			this._configuration.KeepCharacterAfterLogOff = this.View.KeepCharacterAfterLogOff;
 
-				// App-wide, so not in the profile but in the app settings file; written only when the player changed it
-				// (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)
-				if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
-				{
-					this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
-					this.SaveAppSettingsOrWarn();
-				}
+			// App-wide, so not in the profile but in the app settings file; written only when the player changed it
+			// (the thumbnail manager takes it up at its next refresh, see ThumbnailManager.SyncLaunchRoute)
+			if (this._configurationStorage.AppSettings.TellLoginScreensApart != this.View.TellLoginScreensApart)
+			{
+				this._configurationStorage.AppSettings.TellLoginScreensApart = this.View.TellLoginScreensApart;
+				this.SaveAppSettingsOrWarn();
+			}
 
-				// Likewise app-wide (the thumbnail manager takes it up at its next refresh, see CharacterNameLookupScheduler)
-				if (this._configurationStorage.AppSettings.LookUpCharacterNames != this.View.LookUpCharacterNames)
-				{
-					this._configurationStorage.AppSettings.LookUpCharacterNames = this.View.LookUpCharacterNames;
-					this.SaveAppSettingsOrWarn();
-				}
+			// Likewise app-wide (the thumbnail manager takes it up at its next refresh, see CharacterNameLookupScheduler)
+			if (this._configurationStorage.AppSettings.LookUpCharacterNames != this.View.LookUpCharacterNames)
+			{
+				this._configurationStorage.AppSettings.LookUpCharacterNames = this.View.LookUpCharacterNames;
+				this.SaveAppSettingsOrWarn();
 			}
 
 			// --- ProfilesTabPage ---

@@ -255,6 +255,18 @@ namespace EveOPreview.View
 			{
 				this.OnCharactersPageShown();
 			}
+
+			this.PageSelected?.Invoke(this._pageLocaleKeys[index]);
+		}
+
+		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
+		public void ShowPage(string pageName)
+		{
+			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
+			if (index >= 0)
+			{
+				this.SelectedPageIndex = index;
+			}
 		}
 
 		public void EnsurePageBuilt(int index)
@@ -308,17 +320,11 @@ namespace EveOPreview.View
 					this.InitOverlayPage();
 					this.UpdateOverlayAdvancedOptions();
 					break;
-				case "WindowsCpuTabPage":
-					this.InitWindowsCpuPage();
-					this._pages[index] = this._windowsCpuPage;
-					this.InitWindowsCpuToolTips();
-					this.UpdateWindowsCpuAdvancedOptions();
-					break;
-				case "LoginScreensTabPage":
-					this.InitLoginScreensPage();
-					this._pages[index] = this._loginScreensPage;
-					this.InitLoginScreensToolTips();
-					this.UpdateLoginScreensAdvancedOptions();
+				case MainForm.ProfileGeneralTab:
+					this.InitProfileGeneralPage();
+					this._pages[index] = this._profileGeneralPage;
+					this.InitProfileGeneralToolTips();
+					this.UpdateProfileGeneralAdvancedOptions();
 					break;
 				case "AboutTabPage":
 					this.UpdateAboutLayout();
@@ -385,13 +391,9 @@ namespace EveOPreview.View
 			{
 				this.UpdateOverlayLayout();
 			}
-			else if (page == this._windowsCpuPage)
+			else if (page == this._profileGeneralPage)
 			{
-				this.UpdateWindowsCpuLayout();
-			}
-			else if (page == this._loginScreensPage)
-			{
-				this.UpdateLoginScreensLayout();
+				this.UpdateProfileGeneralLayout();
 			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
@@ -606,10 +608,10 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 2: Characters (straight after Start)
+			// Page 2: Characters
 			this.RegisterCharactersPage();
 
-			// Page 3: Hotkeys (plan 10.11: daily, 3rd)
+			// Page 3: Hotkeys
 			this._hotkeysPage ??= new UserControl { Name = "HotkeysTabPage" };
 			this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
 
@@ -651,21 +653,18 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 6: Windows and CPU
-			this.RegisterWindowsCpuPage();
+			// Page 6: General (what is per profile: switching, performance, EVE windows), where Windows and CPU was
+			this.RegisterProfileGeneralPage();
 
-			// Page 7: Login screens
-			this.RegisterLoginScreensPage();
-
-			// Page 8: Other programs
+			// Page 7: Other programs
 			this._otherProgramsPage ??= new UserControl { Name = MainForm.OtherProgramsTab };
 			this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
 
-			// Page 9: Profiles
+			// Page 8: Profiles
 			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
 			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 
-			// Page 10: About (plan 10.11: last)
+			// Page 9: About (plan 10.11: last)
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{

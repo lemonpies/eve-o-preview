@@ -150,11 +150,5 @@ namespace EveOPreview.View
 			get => this.EnablePerClientThumbnailsLayoutsCheckBox.Checked;
 			set => this.EnablePerClientThumbnailsLayoutsCheckBox.Checked = value;
 		}
-
-		public bool CoreAffinity
-		{
-			get => this.CoreAffinityCheckBox.Checked;
-			set => this.CoreAffinityCheckBox.Checked = value;
-		}
 	}
 }
