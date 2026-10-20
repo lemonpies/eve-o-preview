@@ -15,6 +15,7 @@ namespace EveOPreview.Presenters
 			this.View.EnableWineCompatibilityModeChanged = this.UserEdit<bool>(this.SaveEnableWineCompatibilityMode);
 			this.View.PriorityBoostEnabledChanged = this.UserEdit<bool>(this.SavePriorityBoostEnabled);
 			this.View.PriorityBoostNextInCycleChanged = this.UserEdit<bool>(this.SavePriorityBoostNextInCycle);
+			this.View.EveOPriorityHighChanged = this.UserEdit<bool>(this.SaveEveOPriorityHigh);
 			this.View.CycleKeepStackOrderChanged = this.UserEdit<bool>(this.SaveCycleKeepStackOrder);
 		}
 
@@ -28,6 +29,7 @@ namespace EveOPreview.Presenters
 			this.View.EnableWineCompatibilityMode = this._configuration.EnableWineCompatibilityMode;
 			this.View.PriorityBoostEnabled = this._configuration.PriorityBoostEnabled;
 			this.View.PriorityBoostNextInCycle = this._configuration.PriorityBoostNextInCycle;
+			this.View.EveOPriorityHigh = this._configuration.EveOPriorityHigh;
 			this.View.CycleKeepStackOrder = this._configuration.CycleKeepStackOrder;
 		}
 
@@ -61,6 +63,13 @@ namespace EveOPreview.Presenters
 		private async void SavePriorityBoostNextInCycle(bool enabled)
 		{
 			this._configuration.PriorityBoostNextInCycle = enabled;
+			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		private async void SaveEveOPriorityHigh(bool enabled)
+		{
+			this._configuration.EveOPriorityHigh = enabled;
 			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}

@@ -1,6 +1,6 @@
 namespace EveOPreview.Presenters
 {
-	// The page the settings window opens on: Start on the first run, else the page the player left it on.
+	// The page the settings window opens on: Setup on the first run, else the page the player left it on.
 	// The page is kept in the app settings, not in a profile: it is the window's, and a profile switch does not change it
 	public partial class MainFormPresenter
 	{
@@ -43,10 +43,16 @@ namespace EveOPreview.Presenters
 			}
 
 			this._lastPageRestored = true;
-			string lastPage = this._configurationStorage.AppSettings.LastPage;
-			if (!this._configurationStorage.ProfileCreatedFromDefaultsAtStart && !string.IsNullOrEmpty(lastPage))
+			// The first run stays on Setup (the page the window starts on); afterwards the page it was left on, or General when none is known
+			if (this._configurationStorage.ProfileCreatedFromDefaultsAtStart)
 			{
-				this.View.ShowPage(lastPage);
+				return;
+			}
+
+			string lastPage = this._configurationStorage.AppSettings.LastPage;
+			if (string.IsNullOrEmpty(lastPage) || !this.View.ShowPage(lastPage))
+			{
+				this.View.ShowPage("ProfileGeneralTabPage");
 			}
 		}
 	}

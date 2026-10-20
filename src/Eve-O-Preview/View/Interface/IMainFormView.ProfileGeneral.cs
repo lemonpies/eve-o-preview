@@ -11,6 +11,8 @@ namespace EveOPreview.View
 		bool EnableWineCompatibilityMode { get; set; }
 		bool PriorityBoostEnabled { get; set; }
 		bool PriorityBoostNextInCycle { get; set; }
+		// Run EVE-O itself at High priority (Advanced)
+		bool EveOPriorityHigh { get; set; }
 		// Keep the clients stacked in cycle order; shown only while Minimize inactive clients is off
 		bool CycleKeepStackOrder { get; set; }
 
@@ -19,6 +21,7 @@ namespace EveOPreview.View
 		Action<bool> EnableWineCompatibilityModeChanged { get; set; }
 		Action<bool> PriorityBoostEnabledChanged { get; set; }
 		Action<bool> PriorityBoostNextInCycleChanged { get; set; }
+		Action<bool> EveOPriorityHighChanged { get; set; }
 		Action<bool> CycleKeepStackOrderChanged { get; set; }
 	}
 }

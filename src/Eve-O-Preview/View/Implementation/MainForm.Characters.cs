@@ -439,7 +439,7 @@ namespace EveOPreview.View
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
 			this._charactersToolTip.SetToolTip(this._coresButton, this.CharactersText("CoresWindowButton.ToolTip",
-				"Opens the window of the CPU cores: Enforce Core Affinity, the cores for characters without their own, and, Advanced, EVE-O's own priority. Default: Enforce Core Affinity off"));
+				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
 			this._charactersToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",
 				"Opens the window of the login screens: their previews, the EVE launcher's log and the characters of its accounts, and the character names lookup. Default: Login screens are named EVE"));
 		}

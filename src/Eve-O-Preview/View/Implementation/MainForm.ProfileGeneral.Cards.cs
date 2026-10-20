@@ -15,10 +15,13 @@ namespace EveOPreview.View
 		public CheckBox PriorityBoostEnabledCheckBox { get; private set; }
 		public CheckBox PriorityBoostNextInCycleCheckBox { get; private set; }
 		public CheckBox CycleKeepStackOrderCheckBox { get; private set; }
+		public CheckBox EveOPriorityHighCheckBox { get; private set; }
+		public Label CycleKeepStackOrderHintLabel { get; private set; }
 
 		public Action<bool> PriorityBoostEnabledChanged { get; set; }
 		public Action<bool> PriorityBoostNextInCycleChanged { get; set; }
 		public Action<bool> CycleKeepStackOrderChanged { get; set; }
+		public Action<bool> EveOPriorityHighChanged { get; set; }
 
 		public bool PriorityBoostEnabled
 		{
@@ -30,6 +33,12 @@ namespace EveOPreview.View
 		{
 			get => this.PriorityBoostNextInCycleCheckBox.Checked;
 			set => this.PriorityBoostNextInCycleCheckBox.Checked = value;
+		}
+
+		public bool EveOPriorityHigh
+		{
+			get => this.EveOPriorityHighCheckBox.Checked;
+			set => this.EveOPriorityHighCheckBox.Checked = value;
 		}
 
 		public bool CycleKeepStackOrder
@@ -76,17 +85,35 @@ namespace EveOPreview.View
 				"CycleKeepStackOrderCheckBox",
 				"Keep the clients stacked in cycle order",
 				value => this.CycleKeepStackOrderChanged?.Invoke(value));
+			this.EveOPriorityHighCheckBox = this.CreateGeneralCheckBox(
+				"EveOPriorityHighCheckBox",
+				"Run EVE-O itself at High priority",
+				value => this.EveOPriorityHighChanged?.Invoke(value));
+			// A disabled check box shows no tooltip, so a hint says why it is greyed out (plan 3.11 rule 4)
+			this.CycleKeepStackOrderHintLabel = new Label
+			{
+				Name = "CycleKeepStackOrderHintLabel",
+				Text = this.ProfileGeneralText("CycleKeepStackOrderHintLabel", "Applies only while Minimize inactive EVE clients is off"),
+				AutoSize = true,
+				ForeColor = SystemColors.GrayText,
+				Margin = new Padding(14, 0, 2, 1)
+			};
 			this.PriorityBoostNextInCycleCheckBox.Visible = false;
+			this.EveOPriorityHighCheckBox.Visible = false;
 
-			// Unminimize the next client depends on Minimize inactive clients (it is greyed while that is off); Keep stack order only
-			// matters while it is off, so it shows only then (MainForm.General.cs: InitUnminimizeNextInCycle)
+			// Unminimize the next client depends on Minimize inactive clients (greyed while that is off); Keep stack order only matters while
+			// it is off, so it is greyed while it is on (MainForm.General.cs: InitUnminimizeNextInCycle)
 			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (s, e) => this.UpdateKeepStackOrderVisible();
 
 			this.PerformanceGroupBox = this.BuildCheckBoxCard(
 				"PerformanceGroupBox", "Performance", new Padding(2, 0, 2, 2),
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
-				this.UnminimizeNextInCycleCheckBox, this.CycleKeepStackOrderCheckBox);
+				this.UnminimizeNextInCycleCheckBox, this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox);
 			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(12, 1, 2, 1);
+			// The hint stands under the check box it explains
+			FlowLayoutPanel performanceFlow = (FlowLayoutPanel)this.PerformanceGroupBox.Controls[0];
+			performanceFlow.Controls.Add(this.CycleKeepStackOrderHintLabel);
+			performanceFlow.Controls.SetChildIndex(this.CycleKeepStackOrderHintLabel, performanceFlow.Controls.IndexOf(this.CycleKeepStackOrderCheckBox) + 1);
 			column.Controls.Add(this.PerformanceGroupBox);
 		}
 
@@ -94,7 +121,9 @@ namespace EveOPreview.View
 		{
 			if (this.CycleKeepStackOrderCheckBox != null)
 			{
-				this.CycleKeepStackOrderCheckBox.Visible = !this.MinimizeInactiveClientsCheckBox.Checked;
+				bool minimizing = this.MinimizeInactiveClientsCheckBox.Checked;
+				this.CycleKeepStackOrderCheckBox.Enabled = !minimizing;
+				this.CycleKeepStackOrderHintLabel.Visible = minimizing;
 			}
 		}
 
@@ -111,13 +140,17 @@ namespace EveOPreview.View
 				"Also raises the GPU scheduling priority of the client in front to Above Normal (its CPU priority is raised either way). Only for a client on the primary monitor: on a PC with 14 clients, raising the one client on a second monitor froze that client for up to 5 seconds. Experimental and off by default: whether it helps depends on the setup. Default: Off"));
 			this._profileGeneralToolTip.SetToolTip(this.CycleKeepStackOrderCheckBox, this.ProfileGeneralText(
 				"CycleKeepStackOrderCheckBox.ToolTip",
-				"Keeps the clients stacked on one spot in cycle order (by window order only, nothing is activated), so a click right after the cycle key lands on the next client even while that client is still busy. Shown while Minimize inactive EVE clients is off. Default: On"));
+				"Keeps the clients stacked on one spot in cycle order (by window order only, nothing is activated), so a click right after the cycle key lands on the next client even while that client is still busy. Applies only while Minimize inactive EVE clients is off. Default: On"));
+			this._profileGeneralToolTip.SetToolTip(this.EveOPriorityHighCheckBox, this.ProfileGeneralText(
+				"EveOPriorityHighCheckBox.ToolTip",
+				"EVE-O runs at High priority so its hotkeys and switches are never delayed by a busy CPU. Read when EVE-O starts. Default: On"));
 		}
 
 		// Sizes the cards to their column and wraps their check boxes inside them instead of widening them
 		private void UpdateCardsLayout(int groupW)
 		{
 			this.PriorityBoostNextInCycleCheckBox.Visible = this.ShowAdvancedOptions;
+			this.EveOPriorityHighCheckBox.Visible = this.ShowAdvancedOptions;
 			this.UpdateKeepStackOrderVisible();
 
 			foreach (GroupBox card in new[] { this.SwitchingGroupBox, this.PerformanceGroupBox })
@@ -131,13 +164,14 @@ namespace EveOPreview.View
 			{
 				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox,
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
-				this.CycleKeepStackOrderCheckBox, this.EnableWineCompatibilityModeCheckBox
+				this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox, this.EnableWineCompatibilityModeCheckBox
 			})
 			{
 				this.UpdateMultilineCheckBox(box, contentW);
 			}
 
 			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(12));
+			this.UpdateHintLabel(this.CycleKeepStackOrderHintLabel, contentW - this.LogicalToDeviceUnits(16));
 		}
 	}
 }

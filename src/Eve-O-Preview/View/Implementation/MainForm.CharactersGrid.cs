@@ -255,6 +255,8 @@ namespace EveOPreview.View
 			}
 
 			this._charactersGrid.Columns.Add(other);
+			// A column that was removed and added again keeps the display place it had, which put it before the group columns on screen
+			other.DisplayIndex = this._charactersGrid.Columns.Count - 1;
 			this._cycleGroupColumnNames = this._cycleGroupNames.ToList();
 			this.RefreshCharactersGridTexts();
 		}

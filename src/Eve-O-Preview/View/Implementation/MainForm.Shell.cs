@@ -260,13 +260,16 @@ namespace EveOPreview.View
 		}
 
 		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
-		public void ShowPage(string pageName)
+		public bool ShowPage(string pageName)
 		{
 			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
 			if (index >= 0)
 			{
 				this.SelectedPageIndex = index;
+				return true;
 			}
+
+			return false;
 		}
 
 		public void EnsurePageBuilt(int index)
@@ -452,8 +455,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (generalPanel.Controls["StartTopFlowPanel"] is FlowLayoutPanel startTop &&
-				generalPanel.Controls["StartColumnsPanel"] is Control startCols)
+			if (generalPanel.Controls["StartColumnsPanel"] is Control startCols)
 			{
 				this._updatingGeneralLayout = true;
 				try
@@ -589,24 +591,8 @@ namespace EveOPreview.View
 			this._pageLocaleKeys.Clear();
 			this._pageDefaultTitles.Clear();
 
-			// Page 1: Start
-			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Start");
-			if (this.GeneralTabPage != null)
-			{
-				this.GeneralTabPage.Resize += (s, e) => this.UpdateGeneralLayout();
-				if (this.GeneralTabPage.Controls["GeneralSettingsPanel"] is Panel generalPanel)
-				{
-					generalPanel.Resize += (s, e) => this.UpdateGeneralLayout();
-					generalPanel.Layout += (s, e) =>
-					{
-						this.UpdateGeneralLayout();
-						if (this.CurrentPage == this.GeneralTabPage)
-						{
-							this.UpdatePageHostLayout();
-						}
-					};
-				}
-			}
+			// Page 1: General (what is per profile: switching, performance, EVE windows)
+			this.RegisterProfileGeneralPage();
 
 			// Page 2: Characters
 			this.RegisterCharactersPage();
@@ -653,18 +639,34 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 6: General (what is per profile: switching, performance, EVE windows), where Windows and CPU was
-			this.RegisterProfileGeneralPage();
-
-			// Page 7: Other programs
+			// Page 6: Other programs
 			this._otherProgramsPage ??= new UserControl { Name = MainForm.OtherProgramsTab };
 			this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
 
-			// Page 8: Profiles
+			// Page 7: Profiles
 			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
 			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 
-			// Page 9: About (plan 10.11: last)
+			// Page 8: Setup (what is app-wide; the page key is still GeneralTabPage)
+			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Setup");
+			if (this.GeneralTabPage != null)
+			{
+				this.GeneralTabPage.Resize += (s, e) => this.UpdateGeneralLayout();
+				if (this.GeneralTabPage.Controls["GeneralSettingsPanel"] is Panel generalPanel)
+				{
+					generalPanel.Resize += (s, e) => this.UpdateGeneralLayout();
+					generalPanel.Layout += (s, e) =>
+					{
+						this.UpdateGeneralLayout();
+						if (this.CurrentPage == this.GeneralTabPage)
+						{
+							this.UpdatePageHostLayout();
+						}
+					};
+				}
+			}
+
+			// Page 9: About
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
@@ -673,15 +675,16 @@ namespace EveOPreview.View
 				this.UpdateAboutLayout();
 			}
 
+			// The window starts on Setup, the one page built at start-up (plan 9.2 rule 1); the presenter moves it to the last page used when it is first shown
 			this.AttachPagesHitTest();
 			this.RefreshNavListTitles();
 			if (this._navList.Items.Count > 0)
 			{
-				this._navList.SelectedIndex = 0;
+				this._navList.SelectedIndex = this._pageLocaleKeys.IndexOf("GeneralTabPage");
 			}
 			if (this._pages.Count > 0)
 			{
-				this.ActivatePage(0);
+				this.ActivatePage(this._pageLocaleKeys.IndexOf("GeneralTabPage"));
 			}
 		}
 

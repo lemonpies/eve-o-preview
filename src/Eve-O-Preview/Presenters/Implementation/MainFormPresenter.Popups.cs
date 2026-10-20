@@ -12,7 +12,6 @@ namespace EveOPreview.Presenters
 		private void InitPopups()
 		{
 			this.View.DefaultCoreAffinityChanged = this.UserEdit<string>(this.SaveDefaultCoreAffinity);
-			this.View.EveOPriorityHighChanged = this.UserEdit<bool>(this.SaveEveOPriorityHigh);
 			this.View.HideLoginClientThumbnailChanged = this.UserEdit<bool>(this.SaveHideLoginClientThumbnail);
 			this.View.LoginThumbnailLocationChanged = this.UserEdit<Point>(this.SaveLoginThumbnailLocation);
 			this.View.PageSelected = this.OnPageSelected;
@@ -22,7 +21,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CoreAffinity = this._configuration.CoreAffinity;
 			this.View.DefaultCoreAffinity = this._configuration.DefaultCoreAffinity;
-			this.View.EveOPriorityHigh = this._configuration.EveOPriorityHigh;
 			this.View.HideLoginClientThumbnail = this._configuration.HideLoginClientThumbnail;
 			this.View.LoginThumbnailLocation = this._configuration.LoginThumbnailLocation;
 			this.View.ExcludeLoginScreensTogether = this._configuration.ExcludeLoginScreensTogether;
@@ -35,13 +33,6 @@ namespace EveOPreview.Presenters
 		private async void SaveDefaultCoreAffinity(string mask)
 		{
 			this._configuration.DefaultCoreAffinity = mask;
-			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private async void SaveEveOPriorityHigh(bool enabled)
-		{
-			this._configuration.EveOPriorityHigh = enabled;
-			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

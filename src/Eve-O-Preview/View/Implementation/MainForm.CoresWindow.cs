@@ -16,7 +16,6 @@ namespace EveOPreview.View
 		private bool _coreAffinity;
 		// The "0"/"1" text CoreAffinityMask reads; "All cores" is the empty text
 		private string _defaultCoreAffinity = string.Empty;
-		private bool _eveOPriorityHigh = true;
 
 		// Test seam: runs the window in place of ShowDialog (null: shown modally). A test acts on the window while it is open, and
 		// no window is shown
@@ -26,7 +25,6 @@ namespace EveOPreview.View
 		internal CoresForm CoresWindow => this._coresWindow;
 
 		public Action<string> DefaultCoreAffinityChanged { get; set; }
-		public Action<bool> EveOPriorityHighChanged { get; set; }
 
 		public bool CoreAffinity
 		{
@@ -48,16 +46,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public bool EveOPriorityHigh
-		{
-			get => this._eveOPriorityHigh;
-			set
-			{
-				this._eveOPriorityHigh = value;
-				this._coresWindow?.ShowValues();
-			}
-		}
-
 		// Enforce Core Affinity was ticked or unticked: saved with the rest of the settings the page's changed event saved
 		internal void CoreAffinityEdited(bool value)
 		{
@@ -69,12 +57,6 @@ namespace EveOPreview.View
 		{
 			this._defaultCoreAffinity = mask ?? string.Empty;
 			this.DefaultCoreAffinityChanged?.Invoke(this._defaultCoreAffinity);
-		}
-
-		internal void EveOPriorityHighEdited(bool value)
-		{
-			this._eveOPriorityHigh = value;
-			this.EveOPriorityHighChanged?.Invoke(value);
 		}
 
 		// The window as the button makes it: built, wired, registered as the open one until it is disposed

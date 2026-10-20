@@ -407,6 +407,7 @@ namespace EveOPreview.Configuration
 			Register("PriorityBoostFrontGpu", "PriorityBoostFrontGpuCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.PriorityBoostFrontGpu, c => c.PriorityBoostFrontGpu, (c, v) => c.PriorityBoostFrontGpu = (bool)v);
 			Register("PriorityBoostNextInCycle", "PriorityBoostNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v);
 			Register("CycleKeepStackOrder", "CycleKeepStackOrderCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CycleKeepStackOrder, c => c.CycleKeepStackOrder, (c, v) => c.CycleKeepStackOrder = (bool)v);
+			Register("EveOPriorityHigh", "EveOPriorityHighCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v);
 		}
 
 		// The settings inside the two windows of the Characters page. The locale keys are those of the Characters page; the search opens
@@ -415,10 +416,9 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			// "Cores…": Enforce Core Affinity, the default mask and, Advanced, EVE-O's own priority
+			// "Cores…": Enforce Core Affinity and the default mask
 			Register(new SettingControlEntry("CoreAffinity", "CoreAffinityCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.CoreAffinity, c => c.CoreAffinity, (c, v) => c.CoreAffinity = (bool)v, windowName: SettingControlEntry.CoresWindow));
 			Register(new SettingControlEntry("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "CharactersTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v, labelControlName: "DefaultCoreAffinityLabel", windowName: SettingControlEntry.CoresWindow));
-			Register(new SettingControlEntry("EveOPriorityHigh", "EveOPriorityHighCheckBox", "CharactersTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v, windowName: SettingControlEntry.CoresWindow));
 
 			// "Login screens…": 4 profile keys visible and 1 Advanced, and the two app-wide settings
 			Register(new SettingControlEntry("KeepCharacterAfterLogOff", "KeepCharacterAfterLogOffCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, windowName: SettingControlEntry.LoginScreensWindow));

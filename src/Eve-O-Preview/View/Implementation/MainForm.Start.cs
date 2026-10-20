@@ -11,7 +11,10 @@ namespace EveOPreview.View
 		private Button SetupWizardButton;
 		public Button StartSetupWizardButton => this.SetupWizardButton;
 		private Button ImportCharactersButton;
-		private GroupBox WindowGroupBox;
+		private GroupBox LanguageGroupBox;
+		private GroupBox GettingStartedGroupBox;
+		private Label SetupWizardDescriptionLabel;
+		private Label ImportCharactersDescriptionLabel;
 		private ToolTip _startPageToolTip;
 
 		private void InitStartPage()
@@ -21,7 +24,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.GeneralTabPage.Text = "Start";
+			this.GeneralTabPage.Text = "Setup";
 			this.GeneralTabPage.AutoScroll = false;
 
 			Panel generalPanel = this.GeneralTabPage.Controls["GeneralSettingsPanel"] as Panel;
@@ -43,18 +46,6 @@ namespace EveOPreview.View
 			generalPanel.Controls.Clear();
 
 			this._startPageToolTip = new ToolTip();
-
-			// --- Top Panel: Language, Icon, and Entry Buttons ---
-			FlowLayoutPanel topPanel = new FlowLayoutPanel
-			{
-				Name = "StartTopFlowPanel",
-				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
-				AutoSize = false,
-				WrapContents = false,
-				Padding = new Padding(2, 0, 2, 0),
-				Margin = new Padding(0)
-			};
 
 			if (this.LanguageLabel == null)
 			{
@@ -97,10 +88,6 @@ namespace EveOPreview.View
 			// The import dialog (MainForm.CharacterImport.cs), through the presenter
 			this.ImportCharactersButton.Click += (s, e) => this.CharacterImportRequested?.Invoke();
 
-			topPanel.Controls.Add(this.LanguageLabel);
-			topPanel.Controls.Add(this.LanguageCombo);
-			topPanel.Controls.Add(this.SetupWizardButton);
-			topPanel.Controls.Add(this.ImportCharactersButton);
 
 			// Tooltips
 			this._startPageToolTip.SetToolTip(this.SetupWizardButton, LocalizationExtensions.GetString(
@@ -109,17 +96,18 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton.ToolTip",
 				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto the Characters page. Default: none"));
 
-			// --- Columns panel: one column, the Window card (the rest of what was on Start is on the General page and in the windows of the Characters page) ---
+			// --- Columns panel: Language and look on the left, Getting started on the right ---
 			TableLayoutPanel columnsPanel = new TableLayoutPanel
 			{
 				Name = "StartColumnsPanel",
 				Dock = DockStyle.Fill,
-				ColumnCount = 1,
+				ColumnCount = 2,
 				RowCount = 1,
 				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
-			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 			columnsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
 			// --- Left Column ---
@@ -136,11 +124,11 @@ namespace EveOPreview.View
 			};
 
 			// Group 1: Window
-			this.WindowGroupBox = new GroupBox
+			this.LanguageGroupBox = new GroupBox
 			{
-				Name = "WindowGroupBox",
+				Name = "LanguageGroupBox",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.WindowGroupBox", "Window"),
+					$"{this.Name}.ContentTabControl.GeneralTabPage.LanguageGroupBox", "Language and look"),
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
@@ -221,20 +209,79 @@ namespace EveOPreview.View
 				Margin = new Padding(16, 2, 2, 2)
 			};
 
+			FlowLayoutPanel languageRow = new FlowLayoutPanel
+			{
+				Name = "LanguageRow",
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(0),
+				Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(4))
+			};
+			languageRow.Controls.Add(this.LanguageLabel);
+			languageRow.Controls.Add(this.LanguageCombo);
+			windowFlow.Controls.Add(languageRow);
 			windowFlow.Controls.Add(this.MinimizeToTrayCheckBox);
 			windowFlow.Controls.Add(themeLabel);
 			windowFlow.Controls.Add(this._themeChoiceControl);
 			windowFlow.Controls.Add(this._showAdvancedCheckBox);
 			windowFlow.Controls.Add(this._advancedSettingsDiffLabel);
-			this.WindowGroupBox.Controls.Add(windowFlow);
+			this.LanguageGroupBox.Controls.Add(windowFlow);
 
-			leftFlow.Controls.Add(this.WindowGroupBox);
+			leftFlow.Controls.Add(this.LanguageGroupBox);
+
+			// --- Right Column: Getting started: the two buttons, each with a line saying what it does ---
+			FlowLayoutPanel rightFlow = new FlowLayoutPanel
+			{
+				Name = "StartRightFlowPanel",
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = false,
+				AutoScroll = false,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+			this.GettingStartedGroupBox = new GroupBox
+			{
+				Name = "GettingStartedGroupBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.GeneralTabPage.GettingStartedGroupBox", "Getting started"),
+				Width = this.LogicalToDeviceUnits(245),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowOnly,
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 0, 2, 0)
+			};
+			FlowLayoutPanel startedFlow = new FlowLayoutPanel
+			{
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+			this.SetupWizardButton.Margin = new Padding(2, 2, 2, 0);
+			this.ImportCharactersButton.Margin = new Padding(2, 2, 2, 0);
+			this.SetupWizardDescriptionLabel = this.NewSetupDescription("SetupWizardDescriptionLabel",
+				"A few questions that set the basics: how clients switch, the previews and a first cycle group.");
+			this.ImportCharactersDescriptionLabel = this.NewSetupDescription("ImportCharactersDescriptionLabel",
+				"Brings the characters EVE knows on this PC onto the Characters page.");
+			startedFlow.Controls.Add(this.SetupWizardButton);
+			startedFlow.Controls.Add(this.SetupWizardDescriptionLabel);
+			startedFlow.Controls.Add(this.ImportCharactersButton);
+			startedFlow.Controls.Add(this.ImportCharactersDescriptionLabel);
+			this.GettingStartedGroupBox.Controls.Add(startedFlow);
+			rightFlow.Controls.Add(this.GettingStartedGroupBox);
 
 
 			columnsPanel.Controls.Add(leftFlow, 0, 0);
+			columnsPanel.Controls.Add(rightFlow, 1, 0);
 
 			generalPanel.Controls.Add(columnsPanel);
-			generalPanel.Controls.Add(topPanel);
 
 			this.UpdateStartPageLayout(generalPanel, columnsPanel);
 			generalPanel.ResumeLayout(true);
@@ -243,7 +290,8 @@ namespace EveOPreview.View
 		private void UpdateStartPageLayout(Panel generalPanel, Control startCols)
 		{
 			FlowLayoutPanel leftFlow = startCols?.Controls["StartLeftFlowPanel"] as FlowLayoutPanel;
-			if (leftFlow == null || generalPanel == null)
+			FlowLayoutPanel rightFlow = startCols?.Controls["StartRightFlowPanel"] as FlowLayoutPanel;
+			if (leftFlow == null || rightFlow == null || generalPanel == null)
 			{
 				return;
 			}
@@ -258,17 +306,20 @@ namespace EveOPreview.View
 			int groupW = colW - this.LogicalToDeviceUnits(6);
 
 			leftFlow.Margin = new Padding(0);
+			rightFlow.Margin = new Padding(0);
 
-			if (this.WindowGroupBox != null)
+			foreach (GroupBox card in new[] { this.LanguageGroupBox, this.GettingStartedGroupBox })
 			{
-				this.WindowGroupBox.Width = groupW;
-				this.WindowGroupBox.MaximumSize = new Size(groupW, 0);
+				card.Width = groupW;
+				card.MaximumSize = new Size(groupW, 0);
 			}
 
 			int contentW = groupW - this.LogicalToDeviceUnits(16);
 
 			this.UpdateMultilineCheckBox(this.MinimizeToTrayCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
+			this.UpdateHintLabel(this.SetupWizardDescriptionLabel, contentW - this.LogicalToDeviceUnits(32));
+			this.UpdateHintLabel(this.ImportCharactersDescriptionLabel, contentW - this.LogicalToDeviceUnits(32));
 
 			if (this._advancedSettingsDiffLabel != null)
 			{
@@ -332,6 +383,19 @@ namespace EveOPreview.View
 				box.CheckAlign = ContentAlignment.MiddleLeft;
 				box.TextAlign = ContentAlignment.MiddleLeft;
 			}
+		}
+
+		// The one line under a Setup button saying what it does
+		private Label NewSetupDescription(string name, string english)
+		{
+			return new Label
+			{
+				Name = name,
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.{name}", english),
+				AutoSize = true,
+				ForeColor = SystemColors.GrayText,
+				Margin = new Padding(2, 2, 2, this.LogicalToDeviceUnits(8))
+			};
 		}
 
 		internal void UpdateHintLabel(Label label, int targetWidth)

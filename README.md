@@ -75,8 +75,8 @@ CCP Grimmi wrote:
 
 ### Application Options Available Via GUI
 
-#### **Start** Tab
-What is for the whole of EVE-O, not for a profile. The window opens on this page on the first run, and afterwards on the page it was left on.
+#### **Setup** Tab
+What is for the whole of EVE-O, not for a profile, in two cards: **Language and look** (language, theme, minimize to tray, show advanced options) and **Getting started** (**Setup wizard…** and **Import characters…**, each with a line saying what it does). The window opens on this page on the first run, and afterwards on the page it was left on. The pages are listed in this order: General, Characters, Hotkeys, Previews, Overlay, Other programs, Profiles, Setup, About.
 
 | Option | Description |
 | --- | --- |
@@ -88,7 +88,7 @@ What is for the whole of EVE-O, not for a profile. The window opens on this page
 | Show advanced options | Shows the advanced settings on every page (app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). With the switch off, one line says how many advanced settings differ from their defaults |
 
 #### **General** Tab
-What is per profile: how clients are switched, how much CPU they get and how EVE-O handles their windows. Cards: **Switching**, **Performance**, **EVE windows** and, with **Show advanced options**, **Compatibility and timing**. The card **Previews and layouts** is on the **Thumbnail** tab (the page the window calls **Previews**).
+What is per profile: how clients are switched, how much CPU they get and how EVE-O handles their windows. Cards: **Switching**, **Performance** (with **Run EVE-O itself at High priority**, Advanced), **EVE windows** and, with **Show advanced options**, **Compatibility and timing**. The card **Previews and layouts** is on the **Thumbnail** tab (the page the window calls **Previews**).
 
 | Option | Description |
 | --- | --- |
@@ -102,6 +102,7 @@ What is per profile: how clients are switched, how much CPU they get and how EVE
 | Keep the clients stacked in cycle order | Keeps the clients stacked on one spot in cycle order, by window order only (nothing is activated), so a click right after the cycle key lands on the next client even while that client is still busy (**CycleKeepStackOrder**, default on; shown only while **Minimize inactive EVE clients** is off, since it matters then; it was in the profile file only before) |
 | CaptionBar Style | Force show caption bar, force No caption bar or do Nothing on all eve clients (**CaptionOnClientsStyle**, default **Do Nothing**). Switching back to **Do Nothing**, switching to a profile set to **Do Nothing**, or quitting EVE-O puts back the title bar and resize border that EVE-O removed or added, on EVE clients that are still open and still as EVE-O left them (a client whose window mode was changed in game meanwhile is left alone). Windows of other programs in **ExecutablesToPreview** are left as they are. |
 | Animation Style | **Original animation (0)**, **No animation (global) (1)**, or **No animation (EVE clients only) (2)** (**WindowsAnimationStyle**, default 1). Original is cleaner with fixed window mode. For windowed mode or when minimizing inactive clients, **No animation (EVE clients only)** disables minimize/restore animations per window without altering system-wide Windows settings. While unchosen (the profile key **WindowsAnimationStyleChosen** is false), using minimize inactive clients or the minimize/refresh hotkeys automatically switches to **No animation (EVE clients only)**; choosing an animation style in the GUI sets **WindowsAnimationStyleChosen** to true and preserves your selection. |
+| Run EVE-O itself at High priority | Advanced (**EveOPriorityHigh**, default on): EVE-O runs at High priority so its hotkeys and switches are never delayed by a busy CPU. Read when EVE-O starts |
 | Refresh period, Resize timeout, Wine compatibility mode | Advanced (**ThumbnailRefreshPeriod**, **ThumbnailResizeTimeoutPeriod**, **EnableWineCompatibilityMode**): how often the previews are refreshed and how long resize events are ignored after a size change, in milliseconds (default 500 each), and drawing the previews from copies of the client pictures instead of live thumbnails (default off, on in the Linux build). Restart EVE-O after changing the refresh period or the Wine mode |
 #### **Thumbnail** Tab
 | Option | Description |
@@ -153,7 +154,7 @@ One row for every title EVE-O knows: the clients that are running (first), and t
 | Hide preview | When ticked, the client has no preview (**DisableThumbnail**, by client name); it stays hidden on the next EVE client or EVE-O Preview run, until unticked again |
 | Never minimize | When ticked, the client is left where it is when another client comes to the front with **Minimize inactive EVE clients** on (**PriorityClients**), and **Minimize all clients** skips it too |
 | One column per cycle group | **#N** shows the client's place in the group's cycle order; a click adds the client to the group (last) or takes it out. The order is set in the group editor on the **Hotkeys** tab. With more than six groups one **Groups** column replaces them: a click opens a checklist of the groups the client is in |
-| Cores… | Opens a window with **Enforce Core Affinity**, **Cores for characters without their own** and, with **Show advanced options**, **Run EVE-O itself at High priority**. See _The Cores… window_ below |
+| Cores… | Opens a window with **Enforce Core Affinity**, **Cores for characters without their own**. See _The Cores… window_ below |
 | Login screens… | Opens a window with everything about login screens: their previews, the launcher's log and the character names lookup. See _The Login screens… window_ below |
 
 Another program's window bound to an entry (**Other programs** tab) has its row under the entry's name with the program in brackets, e.g. **Wanderer (chrome)**, and a preview hidden here stays hidden whatever page it shows; in **Every window** mode the program's other windows share one row, e.g. **chrome (other windows)**, which hides all of them.
@@ -165,7 +166,6 @@ The CPU cores. It is made when the button is clicked and closes with **Close** o
 | --- | --- |
 | Enforce Core Affinity | Request EVEOnline clients to have CPU core affinity as per configuration (stored in profile JSON under **CoreAfffinity**, spelled with three *f*s for backward compatibility). A character's own cores are set in its **Other…** window; the cores of a client without any are the next row's |
 | Cores for characters without their own | The cores such a client may run on: **All cores** (the default, the empty text of **DefaultCoreAffinity**) or only the ones ticked (one 0 or 1 for each core, core 0 first; unticking the last ticked core goes back to all cores). A line under the list says how many of this PC's cores a mask allows, e.g. **Allows 4 of 16 cores** for the old default `11001100`, which leaves the other cores out |
-| Run EVE-O itself at High priority | Advanced (**EveOPriorityHigh**, default on): EVE-O runs at High priority so its hotkeys and switches are never delayed by a busy CPU. Read when EVE-O starts |
 
 #### The **Login screens…** window (Characters tab)
 Everything about login screens and the launcher. It is made when the button is clicked and closes with **Close** or Esc; every change is saved at once.
