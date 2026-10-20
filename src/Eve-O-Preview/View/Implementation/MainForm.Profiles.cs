@@ -57,7 +57,7 @@ namespace EveOPreview.View
 		public Action OpenProfilesFolderRequested { get; set; }
 		public Action OpenLogFolderRequested { get; set; }
 
-		// The ten diagnostic CSV logs EVE-O writes next to the exe, one CsvLog each (git grep -n "new CsvLog(" -- src)
+		// The eleven diagnostic CSV logs EVE-O writes next to the exe, one CsvLog each (git grep -n "new CsvLog(" -- src)
 		private static readonly string[] DiagnosticLogFileNames = new string[]
 		{
 			"EVE-O-Preview-import.csv",
@@ -69,7 +69,8 @@ namespace EveOPreview.View
 			"EVE-O-Preview-exclusions.csv",
 			"EVE-O-Preview-identity.csv",
 			"EVE-O-Preview-windows.csv",
-			"EVE-O-Preview-prewarm.csv"
+			"EVE-O-Preview-prewarm.csv",
+			"EVE-O-Preview-previews.csv"
 		};
 		private const string LogFilesListEnglish = "EVE-O-Preview-*.csv in the log folder ({0} logs)";
 

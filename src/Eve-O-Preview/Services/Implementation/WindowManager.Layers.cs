@@ -1,18 +1,34 @@
 using EveOPreview.Services.Interop;
 using System;
+using System.Collections.Generic;
 
 namespace EveOPreview.Services.Implementation
 {
-	// EVE-O's own preview and overlay windows only: where they stand in the stack. Never called with a window of another
-	// program; nothing here activates a window or sends it input.
+	// EVE-O's own preview and overlay windows: where they stand in the stack. Nothing here activates a window or sends it
+	// input. The only reads of a client are the z-order walk and the topmost bit that the stack order makes already.
 	public partial class WindowManager
 	{
 		public WindowLayerState GetLayerState(IntPtr handle)
 		{
-			bool topMost = (User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOPMOST) != 0;
 			bool visible = User32NativeMethods.IsWindowVisible(handle);
-			bool cloaked = (DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_CLOAKED, out int cloakedValue, sizeof(int)) == 0) && (cloakedValue != 0);
-			return new WindowLayerState(topMost, visible, cloaked);
+			int cloaked = (DwmNativeMethods.DwmGetWindowAttribute(handle, DwmNativeMethods.DWMWA_CLOAKED, out int cloakedValue, sizeof(int)) == 0) ? cloakedValue : 0;
+			return new WindowLayerState(this.IsTopMost(handle), visible, cloaked);
+		}
+
+		public bool IsTopMost(IntPtr handle)
+		{
+			return (User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOPMOST) != 0;
+		}
+
+		// Every window above handle in the z-order, EVE-O's own included (GetWindowsAbove leaves those out). null: handle is gone
+		public HashSet<IntPtr> GetZOrderAbove(IntPtr handle)
+		{
+			if (User32NativeMethods.GetWindowThreadProcessId(handle, out uint _) == 0)
+			{
+				return null;
+			}
+
+			return new HashSet<IntPtr>(WindowManager.WalkZOrder(handle, User32NativeMethods.GW_HWNDPREV));
 		}
 
 		public void SetTopMostNoActivate(IntPtr handle)

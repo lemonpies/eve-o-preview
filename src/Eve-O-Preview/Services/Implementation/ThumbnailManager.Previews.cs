@@ -47,7 +47,8 @@ namespace EveOPreview.Services
 			if ((foregroundWindowHandle != this._activeClient.Handle) && !this._thumbnailViews.ContainsKey(foregroundWindowHandle) && !isClientWindow)
 			{
 				this._externalApplication = foregroundWindowHandle;
-				this._outsideWasInFront = true;
+				// Not EVE-O's own window (its settings): that is not another program (see CheckPreviewLayers)
+				this._outsideWasInFront |= !isMainWindowActive;
 			}
 
 			this.FollowForeground(foregroundWindowHandle);
@@ -97,6 +98,9 @@ namespace EveOPreview.Services
 					this.RaiseThumbnailLocationUpdatedNotification(locationChange.Title);
 				}
 			}
+
+			// Where the previews stand against the client in front, read once for all of them (see CheckPreviewLayers)
+			this.BeginPreviewLayerLook(foregroundWindowHandle, isClientWindow || isMainWindowActive);
 
 			// Hide, show, resize and move - update ZoomAnchor setting
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
