@@ -94,6 +94,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellFormatting += this.CharactersGrid_CellFormatting;
 			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
+			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
 			// Forget follows the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)

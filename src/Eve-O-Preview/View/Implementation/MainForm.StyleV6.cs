@@ -379,16 +379,6 @@ namespace EveOPreview.View
 			grid.RowsDefaultCellStyle.BackColor = pal.CardBack;
 			grid.RowsDefaultCellStyle.ForeColor = pal.BodyText;
 			grid.AlternatingRowsDefaultCellStyle.BackColor = pal.CardBack;
-
-			// A button column (the Characters page's "Other…") in the palette's button colors, flat, so it is dark in the dark look
-			foreach (DataGridViewButtonColumn column in grid.Columns.OfType<DataGridViewButtonColumn>())
-			{
-				column.FlatStyle = FlatStyle.Flat;
-				column.DefaultCellStyle.BackColor = pal.ButtonBack;
-				column.DefaultCellStyle.ForeColor = pal.BodyText;
-				column.DefaultCellStyle.SelectionBackColor = pal.ButtonBack;
-				column.DefaultCellStyle.SelectionForeColor = pal.BodyText;
-			}
 		}
 
 		private void SpaceCharactersPageCards(UserControl page)

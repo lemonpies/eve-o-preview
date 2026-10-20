@@ -86,6 +86,39 @@ namespace EveOPreview.View
 			this.RefreshCharactersIfDirty();
 		}
 
+		// The look of the "Other…" button: the grid's own button is drawn in the system colors, light in the dark look, so it is drawn
+		// here in the palette's button colors (the Previews and Overlay pages' buttons are those)
+		private void CharactersGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+		{
+			if ((e.RowIndex < 0) || (e.ColumnIndex < 0) || !(this._charactersGrid.Columns[e.ColumnIndex] is DataGridViewButtonColumn column)
+				|| (column.Name != MainForm.CharacterOtherColumn))
+			{
+				return;
+			}
+
+			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
+			UiPalette palette = Ui.CurrentPalette;
+			Rectangle button = Rectangle.Inflate(e.CellBounds, -this.LogicalToDeviceUnits(3), -this.LogicalToDeviceUnits(2));
+			using (SolidBrush back = new SolidBrush(palette.ButtonBack))
+			{
+				e.Graphics.FillRectangle(back, button);
+			}
+
+			using (Pen border = new Pen(palette.ButtonBorder))
+			{
+				e.Graphics.DrawRectangle(border, button.X, button.Y, button.Width - 1, button.Height - 1);
+			}
+
+			TextRenderer.DrawText(e.Graphics, column.Text, e.CellStyle.Font, button, palette.BodyText,
+				TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+			if (this._charactersGrid.Focused && ReferenceEquals(this._charactersGrid.CurrentCell, this._charactersGrid[e.ColumnIndex, e.RowIndex]))
+			{
+				ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(button, -2, -2));
+			}
+
+			e.Handled = true;
+		}
+
 		// The rows were pushed: the open window shows its character's new row
 		private void ShowRowsInCharacterOther()
 		{
