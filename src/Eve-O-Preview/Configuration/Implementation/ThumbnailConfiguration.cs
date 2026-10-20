@@ -19,13 +19,13 @@ namespace EveOPreview.Configuration.Implementation
 
 
 
-		[JsonProperty("ConfigVersion")]
+		[JsonProperty("ConfigVersion", Order = 902)]
 		public int ConfigVersion { get; set; }
 
-		[JsonProperty("Language")]
+		[JsonProperty("Language", Order = 801)]
 		public string Language { get; set; }
 
-		[JsonProperty("CycleGroupExclusions")]
+		[JsonProperty("CycleGroupExclusions", Order = 909)]
 		public Dictionary<string, bool> CycleGroupExclusions
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -37,14 +37,14 @@ namespace EveOPreview.Configuration.Implementation
 			return this.CycleGroupExclusions.Count > 0;
 		}
 
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 215, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 
 		// A client that logs off to character selection keeps its character (its place in cycle groups, own hotkey,
 		// priority, affinity, preview place and colours, alias) until another character logs in on it or it closes, and its
 		// preview reads "EVE (Name)" (client-identity design, question 2; see WindowIdentity.ResolveEve). On by default;
 		// only written to the profile when off. General tab
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 214, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool KeepCharacterAfterLogOff { get; set; }
 
 		[JsonProperty("CycleGroup1ForwardHotkeys")]
@@ -94,7 +94,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
 		// for one-time migration of old configs only and are no longer serialized.
-		[JsonProperty("CycleGroups")]
+		[JsonProperty("CycleGroups", Order = 204)]
 		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
 		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
@@ -113,53 +113,62 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeCycleGroup5BackwardHotkeys() => false;
 		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
-		[JsonProperty("PerClientPreventPreviewColor")]
+		[JsonProperty("PerClientPreventPreviewColor", Order = 207)]
 		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
 
-		[JsonProperty("PerClientActiveClientHighlightColor")]
+		[JsonProperty("PerClientActiveClientHighlightColor", Order = 208)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
-		[JsonProperty("PerClientPreventPreviews")]
+		[JsonProperty("PerClientPreventPreviews", Order = 206)]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
-		[JsonProperty("PerClientCoreAffinity")]
+		[JsonProperty("PerClientCoreAffinity", Order = 211)]
 		public Dictionary<string, string> PerClientCoreAffinity { get; set; }
 
-		[JsonProperty("PerClientAliases")]
+		[JsonProperty("PerClientAliases", Order = 201)]
 		public Dictionary<string, string> PerClientAliases { get; set; }
 
-		[JsonProperty("PerClientThumbnailSize")]
+		[JsonProperty("PerClientThumbnailSize", Order = 209)]
 		public Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 
-		[JsonProperty("PerClientZoomAnchor")]
+		[JsonProperty("PerClientZoomAnchor", Order = 210)]
 		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
+		[JsonProperty(Order = 802)]
 		public bool MinimizeToTray { get; set; }
-		[JsonProperty("MainWindowLocation")]
+		[JsonProperty("MainWindowLocation", Order = 903)]
 		public Point MainWindowLocation { get; set; }
-		[JsonProperty("MainWindowSize")]
+		[JsonProperty("MainWindowSize", Order = 904)]
 		public Size MainWindowSize { get; set; }
-		[JsonProperty("MainWindowMinimized")]
+		[JsonProperty("MainWindowMinimized", Order = 905)]
 		public bool MainWindowMinimized { get; set; }
+		[JsonProperty(Order = 112)]
 		public int ThumbnailRefreshPeriod { get; set; }
+		[JsonProperty(Order = 113)]
 		public int ThumbnailResizeTimeoutPeriod { get; set; }
 
-		[JsonProperty("WineCompatibilityMode")]
+		[JsonProperty("WineCompatibilityMode", Order = 114)]
 		public bool EnableWineCompatibilityMode { get; set; }
 
-		[JsonProperty("ThumbnailsOpacity")]
+		[JsonProperty("ThumbnailsOpacity", Order = 401)]
 		public double ThumbnailOpacity { get; set; }
 
+		[JsonProperty(Order = 414)]
 		public bool EnableClientLayoutTracking
 		{
 			get => this._enableClientLayoutTracking;
 			set => this._enableClientLayoutTracking = value;
 		}
 
+		[JsonProperty(Order = 105)]
 		public bool HideActiveClientThumbnail { get; set; }
+		[JsonProperty(Order = 216)]
 		public bool HideLoginClientThumbnail { get; set; }
+		[JsonProperty(Order = 103)]
 		public bool MinimizeInactiveClients { get; set; }
+		[JsonProperty(Order = 101)]
 		public CaptionBarStyle CaptionOnClientsStyle { get; set; }
+		[JsonProperty(Order = 102)]
 		public AnimationStyle WindowsAnimationStyle { get; set; }
 		// Set once the user picks an animation style in the GUI; until then the default may switch itself (see below)
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 901, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool WindowsAnimationStyleChosen { get; set; }
 		// Set (not saved) once the refresh-minimized or minimize-all hotkey has been used
 		[JsonIgnore]
@@ -176,119 +185,161 @@ namespace EveOPreview.Configuration.Implementation
 				? AnimationStyle.NoAnimationEve
 				: this.WindowsAnimationStyle;
 
+		[JsonProperty(Order = 412)]
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
+		[JsonProperty(Order = 104)]
 		public bool UseLazyMinimize { get; set; }
 		// With MinimizeInactiveClients: the client the cycle key will most likely switch to next is restored without
 		// activation, under the client in front, shortly after each switch (see ThumbnailManager.UpdatePrewarm). Only
 		// written to the config file when on
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 109, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool UnminimizeNextInCycle { get; set; }
 
 		// Keep the stacked clients in cycle order (window z-order only, see ThumbnailManager.KeepStackOrder), so a click
 		// right after the cycle key lands on the next client even while that client is still busy
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 110, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CycleKeepStackOrder { get; set; }
 
 		// Priority boost (see PriorityBooster): the client in front gets CPU Above Normal and, with PriorityBoostFrontGpu, GPU
 		// Above Normal while its window is on the primary monitor (off by default: on a second monitor the GPU raise froze a
 		// client for seconds); the client the cycle key will switch to next gets CPU Above Normal.
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 106, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostEnabled { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool PriorityBoostFrontGpu { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostNextInCycle { get; set; }
 		// EVE-O itself at High, so its hotkeys and switches are never delayed by a busy CPU
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 111, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool EveOPriorityHigh { get; set; }
 
+		[JsonProperty(Order = 415)]
 		public bool EnablePerClientThumbnailLayouts
 		{
 			get => this._enablePerClientThumbnailLayouts;
 			set => this._enablePerClientThumbnailLayouts = value;
 		}
 
+		[JsonProperty(Order = 403)]
 		public bool PreventPreviews { get; set; }
+		[JsonProperty(Order = 213)]
 		public string DefaultCoreAffinity { get; set; }
+		[JsonProperty(Order = 413)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
+		[JsonProperty(Order = 419)]
 		public int HideThumbnailsDelay { get; set; }
 
+		[JsonProperty(Order = 402)]
 		public Size ThumbnailSize { get; set; }
+		[JsonProperty(Order = 417)]
 		public Size ThumbnailMaximumSize { get; set; }
+		[JsonProperty(Order = 416)]
 		public Size ThumbnailMinimumSize { get; set; }
 
+		[JsonProperty(Order = 418)]
 		public bool EnableThumbnailSnap { get; set; }
 
-		[JsonProperty("EnableThumbnailZoom")]
+		[JsonProperty("EnableThumbnailZoom", Order = 409)]
 		public bool ThumbnailZoomEnabled { get; set; }
+		[JsonProperty(Order = 410)]
 		public int ThumbnailZoomFactor { get; set; }
+		[JsonProperty(Order = 411)]
 		public ZoomAnchor ThumbnailZoomAnchor { get; set; }
+		[JsonProperty(Order = 503)]
 		public ZoomAnchor OverlayLabelAnchor { get; set; }
+		[JsonProperty(Order = 513)]
 		public ZoomAnchor SystemNameLabelAnchor { get; set; }
+		[JsonProperty(Order = 508)]
 		public ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
+		[JsonProperty(Order = 520)]
 		public ZoomAnchor AgressionAnchor { get; set; }
+		[JsonProperty(Order = 524)]
 		public int AgressionSize { get; set; }
+		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
+		[JsonProperty(Order = 502)]
 		public bool ShowThumbnailFrames { get; set; }
+		[JsonProperty(Order = 405)]
 		public bool LockThumbnailLocation { get; set; }
+		[JsonProperty(Order = 406)]
 		public bool ThumbnailSnapToGrid { get; set; }
+		[JsonProperty(Order = 407)]
 		public int ThumbnailSnapToGridSizeX { get; set; }
+		[JsonProperty(Order = 408)]
 		public int ThumbnailSnapToGridSizeY { get; set; }
 
+		[JsonProperty(Order = 509)]
 		public bool EnableActiveClientHighlight { get; set; }
+		[JsonProperty(Order = 511)]
 		public OutlineStyle ActiveClientHighlightDashStyle { get; set; }
+		[JsonProperty(Order = 510)]
 		public Color ActiveClientHighlightColor { get; set; }
+		[JsonProperty(Order = 518)]
 		public Color[] AlertColors { get; set; }
+		[JsonProperty(Order = 521)]
 		public int AlertSeconds { get; set; }
+		[JsonProperty(Order = 519)]
 		public Color AgressionColor { get; set; }
+		[JsonProperty(Order = 523)]
 		public int AgressionSeconds { get; set; }
+		[JsonProperty(Order = 404)]
 		public Color PreventPreviewColor { get; set; }
+		[JsonProperty(Order = 504)]
 		public Color OverlayLabelColor { get; set; }
+		[JsonProperty(Order = 505)]
 		public Color OverlayLabelOutlineColor { get; set; }
+		[JsonProperty(Order = 506)]
 		public int OverlayLabelOutlineSize { get; set; }
 
+		[JsonProperty(Order = 514)]
 		public Color SystemNameLabelColor { get; set; }
+		[JsonProperty(Order = 515)]
 		public Color SystemNameLabelOutlineColor { get; set; }
+		[JsonProperty(Order = 516)]
 		public int SystemNameLabelOutlineSize { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 507)]
 		public Font OverlayLabelFont { get; set; }
+		[JsonProperty(Order = 517)]
 		public Font SystemNameLabelFont { get; set; }
+		[JsonProperty(Order = 701)]
 		public string IconName { get; set; }
 
+		[JsonProperty(Order = 512)]
 		public int ActiveClientHighlightThickness { get; set; }
+		[JsonProperty(Order = 522)]
 		public int AlertThickness { get; set; }
 
-		[JsonProperty("LoginThumbnailLocation")]
+		[JsonProperty("LoginThumbnailLocation", Order = 218)]
 		public Point LoginThumbnailLocation { get; set; }
-		[JsonProperty("CoreAfffinity")]
+		[JsonProperty("CoreAfffinity", Order = 212)]
 		public bool CoreAffinity { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 906)]
 		private Dictionary<string, Dictionary<string, Point>> PerClientLayout { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 907)]
 		private Dictionary<string, Point> FlatLayout { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 908)]
 		private Dictionary<string, ClientLayout> ClientLayout { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 202)]
 		private Dictionary<string, string> ClientHotkey { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 301)]
 		public List<string> MinimizeAllClientsHotkeys { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 302)]
 		public List<string> RefreshMinimizedClientsHotkeys { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 303)]
 		public List<string> ToggleHideAllPreviewsHotkeys { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 304)]
 		public List<string> ToggleHotkeysHotkeys { get; set; }
 		// Hotkeys off while typing in a text box outside EVE (CaretDisable), and while neither a client nor EVE-O is in
 		// front (ContextualDisable); see HotkeyHold
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 306, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CaretDisable { get; set; }
-		[JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool ContextualDisable { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 203)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 205)]
 		private List<string> PriorityClients { get; set; }
-		[JsonProperty]
+		[JsonProperty(Order = 601)]
 		private List<string> ExecutablesToPreview { get; set; }
 
 		public Point GetThumbnailLocation(string currentClient, string activeClient, Point defaultLocation)
