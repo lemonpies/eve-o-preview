@@ -510,6 +510,9 @@ namespace EveOPreview.View
 			this._isTopMost = enableTopmost;
 		}
 
+		public IntPtr WindowHandle => this.IsHandleCreated ? this.Handle : IntPtr.Zero;
+		public IntPtr OverlayHandle => ((this._overlay != null) && this._overlay.IsHandleCreated) ? this._overlay.Handle : IntPtr.Zero;
+
 		internal bool WindowTopMost => this._windowTopMost;
 		internal bool IsTopMostView => this._isTopMost;
 

@@ -25,6 +25,14 @@ namespace EveOPreview.Services
 		bool Overlaps(IntPtr a, IntPtr b);
 		bool OverlapsWhenRestored(IntPtr a, IntPtr b);
 		bool IsShownAndNotCloaked(IntPtr handle);
+		// EVE-O's own preview and overlay windows only: topmost bit, visible, cloaked (see ThumbnailManager.CheckPreviewLayers)
+		WindowLayerState GetLayerState(IntPtr handle);
+		// The topmost bit alone (EVE-O's overlays; the client in front, as the stack order reads it)
+		bool IsTopMost(IntPtr handle);
+		// Every window above handle in the z-order, EVE-O's own included; null when handle is gone
+		HashSet<IntPtr> GetZOrderAbove(IntPtr handle);
+		// HWND_TOPMOST again for one of EVE-O's own windows: no move, no size, no activation
+		void SetTopMostNoActivate(IntPtr handle);
 		IntPtr GetFirstVisibleWindowBelow(IntPtr handle);
 		IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient);
 		IntPtr[] GetWindowsAbove(IntPtr handle);

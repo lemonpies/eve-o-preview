@@ -33,6 +33,9 @@ namespace EveOPreview.View
 
 		ZoomAnchor ClientZoomAnchor { get; set; }
 		bool IsKnownHandle(IntPtr handle);
+		// The preview's window and its overlay's, Zero while not created (read only: what the stack check looks at)
+		IntPtr WindowHandle { get; }
+		IntPtr OverlayHandle { get; }
 
 		void SetSizeLimitations(Size minimumSize, Size maximumSize);
 		void SetOpacity(double opacity);

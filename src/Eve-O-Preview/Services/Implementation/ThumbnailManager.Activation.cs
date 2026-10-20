@@ -384,6 +384,9 @@ namespace EveOPreview.Services
 			this.UpdatePriorityBoost();
 
 			this.SaveForegroundClientLayout(foregroundClientHandle, foregroundClientTitle);
+
+			// The previews come back with the switch, not up to one tick later (only a look, see CheckPreviewLayers)
+			this.CheckPreviewLayers("switch");
 		}
 
 
