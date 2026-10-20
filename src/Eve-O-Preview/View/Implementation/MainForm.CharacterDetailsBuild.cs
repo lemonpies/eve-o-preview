@@ -43,9 +43,9 @@ namespace EveOPreview.View
 			// --- Preview mode: global, a plain colour, or live ---
 			FlowLayoutPanel modeRow = this.NewDetailsRow("CharacterPreviewModePanel");
 			Label modeLabel = new Label { Name = "CharacterPreviewModeLabel", AutoSize = true, Margin = new Padding(0, u(4), u(6), 0) };
-			this.CharacterPreviewGlobalRadio = this.NewPreviewModeRadio("CharacterPreviewGlobalRadio", CharacterPreviewMode.Global);
-			this.CharacterPreviewPlainRadio = this.NewPreviewModeRadio("CharacterPreviewPlainRadio", CharacterPreviewMode.PlainColor);
-			this.CharacterPreviewLiveRadio = this.NewPreviewModeRadio("CharacterPreviewLiveRadio", CharacterPreviewMode.Live);
+			this.CharacterPreviewGlobalRadio = this.NewPreviewModeRadio("CharacterPreviewGlobalRadio", CharacterPreviewMode.Global, SegmentPosition.First);
+			this.CharacterPreviewPlainRadio = this.NewPreviewModeRadio("CharacterPreviewPlainRadio", CharacterPreviewMode.PlainColor, SegmentPosition.Middle);
+			this.CharacterPreviewLiveRadio = this.NewPreviewModeRadio("CharacterPreviewLiveRadio", CharacterPreviewMode.Live, SegmentPosition.Last);
 			this.CharacterPreviewGlobalRadio.Checked = true;
 			modeRow.Controls.AddRange(new Control[] { modeLabel, this.CharacterPreviewGlobalRadio, this.CharacterPreviewPlainRadio, this.CharacterPreviewLiveRadio });
 			this.CharacterPreviewModePanel = modeRow;
@@ -247,9 +247,14 @@ namespace EveOPreview.View
 			};
 		}
 
-		private RadioButton NewPreviewModeRadio(string name, CharacterPreviewMode mode)
+		private SegmentedButton NewPreviewModeRadio(string name, CharacterPreviewMode mode, SegmentPosition position)
 		{
-			RadioButton radio = new RadioButton { Name = name, AutoSize = true, Margin = new Padding(0, this.LogicalToDeviceUnits(2), this.LogicalToDeviceUnits(4), 0) };
+			SegmentedButton radio = new SegmentedButton
+			{
+				Name = name,
+				Position = position,
+				Margin = new Padding(0)
+			};
 			radio.CheckedChanged += (s, e) =>
 			{
 				if (radio.Checked)
@@ -373,6 +378,14 @@ namespace EveOPreview.View
 			this.CharacterPreviewGlobalRadio.Text = this.CharactersText("PreviewModeGlobal", "Global");
 			this.CharacterPreviewPlainRadio.Text = this.CharactersText("PreviewModePlain", "Plain color");
 			this.CharacterPreviewLiveRadio.Text = this.CharactersText("PreviewModeLive", "Live");
+			(this.CharacterPreviewGlobalRadio as SegmentedButton)?.AdjustSize();
+			(this.CharacterPreviewPlainRadio as SegmentedButton)?.AdjustSize();
+			(this.CharacterPreviewLiveRadio as SegmentedButton)?.AdjustSize();
+			int preferredW = (this.CharacterPreviewGlobalRadio?.Width ?? 0) + (this.CharacterPreviewPlainRadio?.Width ?? 0) + (this.CharacterPreviewLiveRadio?.Width ?? 0) + this.LogicalToDeviceUnits(100);
+			if (this._characterDetailsGroup?.Controls.Find("CharacterDetailsLeftPanel", true).FirstOrDefault() is FlowLayoutPanel leftPanel && preferredW > leftPanel.Width)
+			{
+				leftPanel.Width = preferredW;
+			}
 			string modeTip = this.CharactersText("CharacterPreviewModePanel.ToolTip",
 				"How this character's preview looks: as the global setting says, a plain color in place of the picture, or the live picture. Default: Global");
 			foreach (Control control in new Control[] { this.CharacterDetailsControl("CharacterPreviewModeLabel"), this.CharacterPreviewGlobalRadio, this.CharacterPreviewPlainRadio, this.CharacterPreviewLiveRadio })

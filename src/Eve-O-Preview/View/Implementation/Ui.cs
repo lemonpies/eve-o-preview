@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
@@ -11,7 +12,103 @@ namespace EveOPreview.View
 		public const int FooterHeight = 24;
 		public const int MinimumWindowWidth = 660;
 		public const int MinimumWindowHeight = 420;
-		public const int DefaultWindowWidth = 720;
-		public const int DefaultWindowHeight = 480;
+		public const int CompactWindowWidth = 780;
+		public const int CompactWindowHeight = 520;
+		public const int AdvancedWindowWidth = 800;
+		public const int AdvancedWindowHeight = 560;
+		public const int DefaultWindowWidth = CompactWindowWidth;
+		public const int DefaultWindowHeight = CompactWindowHeight;
+
+		// Spacing (logical pixels, scaled by DPI at runtime)
+		public const int PagePadding = 8;
+		public const int GroupGap = 8;
+		public const int CardInnerPadding = 8;
+		public const int RowGap = 2;
+		public const int CardHeaderPadTop = 4;
+		public const int NavItemHeight = 30;
+
+		public static readonly UiPalette DarkPalette = new UiPalette
+		{
+			WindowBack = Color.FromArgb(32, 32, 32),
+			TopBarBack = Color.FromArgb(25, 25, 25),
+			FooterBack = Color.FromArgb(25, 25, 25),
+			NavBack = Color.FromArgb(28, 28, 28),
+			NavSelectedBack = Color.FromArgb(45, 45, 48),
+			NavSelectedText = Color.FromArgb(255, 255, 255),
+			NavText = Color.FromArgb(208, 208, 208),
+			PageBack = Color.FromArgb(32, 32, 32),
+			CardBack = Color.FromArgb(43, 43, 43),
+			CardBorder = Color.FromArgb(62, 62, 62),
+			HeadingText = Color.FromArgb(125, 211, 252),
+			BodyText = Color.FromArgb(240, 240, 240),
+			MutedText = Color.FromArgb(166, 166, 166),
+			InputBack = Color.FromArgb(54, 54, 54),
+			InputBorder = Color.FromArgb(88, 88, 88),
+			ButtonBack = Color.FromArgb(60, 60, 60),
+			ButtonBorder = Color.FromArgb(96, 96, 96),
+			Accent = Color.FromArgb(56, 189, 248),
+			AccentSoft = Color.FromArgb(30, 68, 92),
+			GridHeaderBack = Color.FromArgb(52, 52, 52),
+			GridSelectionBack = Color.FromArgb(30, 68, 92)
+		};
+
+		public static readonly UiPalette LightPalette = new UiPalette
+		{
+			WindowBack = Color.FromArgb(243, 243, 243),
+			TopBarBack = Color.FromArgb(234, 234, 234),
+			FooterBack = Color.FromArgb(234, 234, 234),
+			NavBack = Color.FromArgb(238, 238, 238),
+			NavSelectedBack = Color.FromArgb(226, 232, 240),
+			NavSelectedText = Color.FromArgb(15, 23, 42),
+			NavText = Color.FromArgb(54, 54, 54),
+			PageBack = Color.FromArgb(243, 243, 243),
+			CardBack = Color.FromArgb(251, 251, 251),
+			CardBorder = Color.FromArgb(218, 218, 218),
+			HeadingText = Color.FromArgb(3, 105, 161),
+			BodyText = Color.FromArgb(26, 26, 26),
+			MutedText = Color.FromArgb(102, 102, 102),
+			InputBack = Color.FromArgb(255, 255, 255),
+			InputBorder = Color.FromArgb(184, 184, 184),
+			ButtonBack = Color.FromArgb(245, 245, 245),
+			ButtonBorder = Color.FromArgb(188, 188, 188),
+			Accent = Color.FromArgb(2, 132, 199),
+			AccentSoft = Color.FromArgb(224, 242, 254),
+			GridHeaderBack = Color.FromArgb(236, 236, 236),
+			GridSelectionBack = Color.FromArgb(224, 242, 254)
+		};
+
+		public static UiPalette CurrentPalette { get; set; } = DarkPalette;
+
+		public static UiPalette PaletteOf(bool dark) => dark ? DarkPalette : LightPalette;
+
+		public static void ApplyTheme(AppTheme theme)
+		{
+			CurrentPalette = PaletteOf(theme != AppTheme.Light);
+		}
+	}
+
+	public sealed class UiPalette
+	{
+		public Color WindowBack { get; init; }
+		public Color TopBarBack { get; init; }
+		public Color FooterBack { get; init; }
+		public Color NavBack { get; init; }
+		public Color NavSelectedBack { get; init; }
+		public Color NavSelectedText { get; init; }
+		public Color NavText { get; init; }
+		public Color PageBack { get; init; }
+		public Color CardBack { get; init; }
+		public Color CardBorder { get; init; }
+		public Color HeadingText { get; init; }
+		public Color BodyText { get; init; }
+		public Color MutedText { get; init; }
+		public Color InputBack { get; init; }
+		public Color InputBorder { get; init; }
+		public Color ButtonBack { get; init; }
+		public Color ButtonBorder { get; init; }
+		public Color Accent { get; init; }
+		public Color AccentSoft { get; init; }
+		public Color GridHeaderBack { get; init; }
+		public Color GridSelectionBack { get; init; }
 	}
 }

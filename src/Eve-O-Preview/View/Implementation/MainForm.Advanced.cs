@@ -9,12 +9,23 @@ namespace EveOPreview.View
 		private CheckBox _showAdvancedCheckBox;
 		private Label _advancedSettingsDiffLabel;
 		private int _advancedDiffCount;
+		private bool _showAdvancedOptionsFallback;
+		private bool _userResizedWindow;
+		private bool _updatingAutomaticWindowSize;
+		private bool _initialized;
+
+		public bool UserResizedWindow
+		{
+			get => this._userResizedWindow;
+			set => this._userResizedWindow = value;
+		}
 
 		public bool ShowAdvancedOptions
 		{
-			get => this._showAdvancedCheckBox?.Checked ?? false;
+			get => this._showAdvancedCheckBox?.Checked ?? this._showAdvancedOptionsFallback;
 			set
 			{
+				this._showAdvancedOptionsFallback = value;
 				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked != value)
 				{
 					bool suppress = this._suppressEvents;
@@ -28,7 +39,60 @@ namespace EveOPreview.View
 						this._suppressEvents = suppress;
 					}
 				}
+				this.ApplyAutomaticWindowSize(value);
 				this.UpdateAdvancedOptionsUi();
+			}
+		}
+
+		private void ApplyAutomaticWindowSize(bool advanced)
+		{
+			if (this._userResizedWindow)
+			{
+				return;
+			}
+
+			System.Drawing.Size target = advanced
+				? new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth), this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight))
+				: new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth), this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+
+			this._updatingAutomaticWindowSize = true;
+			try
+			{
+				this.ClientSize = target;
+			}
+			finally
+			{
+				this._updatingAutomaticWindowSize = false;
+			}
+		}
+
+		protected override void OnClientSizeChanged(EventArgs e)
+		{
+			base.OnClientSizeChanged(e);
+			if (!this._initialized || this._updatingAutomaticWindowSize)
+			{
+				return;
+			}
+			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth), this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth), this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
+			if (this.ClientSize != compact && this.ClientSize != advanced)
+			{
+				this._userResizedWindow = true;
+			}
+		}
+
+		protected override void OnResizeEnd(EventArgs e)
+		{
+			base.OnResizeEnd(e);
+			if (!this._initialized || this._updatingAutomaticWindowSize)
+			{
+				return;
+			}
+			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth), this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth), this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
+			if (this.ClientSize != compact && this.ClientSize != advanced)
+			{
+				this._userResizedWindow = true;
 			}
 		}
 

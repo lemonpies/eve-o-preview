@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -123,23 +124,29 @@ namespace EveOPreview.View
 			FlowLayoutPanel panel = new FlowLayoutPanel
 			{
 				Name = panelName,
-				FlowDirection = FlowDirection.TopDown,
+				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(14, 0, 2, 4),
+				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
 
 			for (int i = 0; i < radios.Length; i++)
 			{
-				RadioButton radio = new RadioButton
+				SegmentPosition pos = (radios.Length == 1) ? SegmentPosition.Single
+					: (i == 0) ? SegmentPosition.First
+					: (i == radios.Length - 1) ? SegmentPosition.Last
+					: SegmentPosition.Middle;
+
+				SegmentedButton radio = new SegmentedButton
 				{
 					Name = radioNames[i],
 					Text = this.WindowsCpuText(radioKeys[i], radioTexts[i]),
-					AutoSize = true,
-					Margin = new Padding(0, 1, 2, 1)
+					Position = pos,
+					Margin = new Padding(0)
 				};
+				radio.AdjustSize();
 				radio.CheckedChanged += (s, e) =>
 				{
 					// Choosing one option unchecks the previous one too: only the newly checked radio is an edit
@@ -242,8 +249,17 @@ namespace EveOPreview.View
 			FlowLayoutPanel leftFlow = this.CreateColumnFlow("WindowsCpuLeftFlowPanel");
 			FlowLayoutPanel rightFlow = this.CreateColumnFlow("WindowsCpuRightFlowPanel");
 
-			// Group "Windows" (visible): both settings have three choices, so each is a group of round option buttons
-			this.WindowsStyleGroupBox = this.CreateGroupBox("WindowsStyleGroupBox", "WindowsStyleGroupBox", "Windows", new Padding(2, 0, 2, 2));
+			// Group "Windows" (visible): both settings have three choices, in one rule 11 grid spanning the full width
+			this.WindowsStyleGroupBox = new GroupBox
+			{
+				Name = "WindowsStyleGroupBox",
+				Text = this.WindowsCpuText("WindowsStyleGroupBox", "Windows"),
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 0, 2, 2)
+			};
 			FlowLayoutPanel windowsFlow = this.CreateGroupFlow();
 
 			this.CaptionBarStyleLabel = new Label
@@ -251,7 +267,7 @@ namespace EveOPreview.View
 				Name = "captionBarStyleLabel",
 				Text = this.WindowsCpuText("captionBarStyleLabel", "Captionbar Style"),
 				AutoSize = true,
-				Margin = new Padding(2, 1, 2, 1)
+				Margin = new Padding(0, 5, 6, 2)
 			};
 			this.CaptionBarStylePanel = this.CreateRadioGroup(
 				"CaptionBarStylePanel",
@@ -266,7 +282,7 @@ namespace EveOPreview.View
 				Name = "animationStyleLabel",
 				Text = this.WindowsCpuText("animationStyleLabel", "Animation Style"),
 				AutoSize = true,
-				Margin = new Padding(2, 1, 2, 1)
+				Margin = new Padding(0, 5, 6, 2)
 			};
 			this.AnimationStylePanel = this.CreateRadioGroup(
 				"AnimationStylePanel",
@@ -276,12 +292,14 @@ namespace EveOPreview.View
 				new[] { "Original animation", "No animation (system-wide)", "No animation (client windows only)" });
 			this._animationStyleRadios[(int)ViewAnimationStyle.NoAnimationGlobal].Checked = true;
 
-			windowsFlow.Controls.Add(this.CaptionBarStyleLabel);
-			windowsFlow.Controls.Add(this.CaptionBarStylePanel);
-			windowsFlow.Controls.Add(this.AnimationStyleLabel);
-			windowsFlow.Controls.Add(this.AnimationStylePanel);
+			TableLayoutPanel windowsGrid = SegmentedChoiceControl.BuildRule11Grid(new System.Collections.Generic.List<(Label, FlowLayoutPanel, RadioButton[])>
+			{
+				(this.CaptionBarStyleLabel, this.CaptionBarStylePanel, this._captionBarRadios),
+				(this.AnimationStyleLabel, this.AnimationStylePanel, this._animationStyleRadios)
+			}, this.LogicalToDeviceUnits(Ui.RowGap));
+
+			windowsFlow.Controls.Add(windowsGrid);
 			this.WindowsStyleGroupBox.Controls.Add(windowsFlow);
-			leftFlow.Controls.Add(this.WindowsStyleGroupBox);
 
 			// Advanced group "Compatibility and timing"
 			this.CompatibilityGroupBox = this.CreateGroupBox("CompatibilityGroupBox", "CompatibilityGroupBox", "Compatibility and timing", new Padding(2, 0, 2, 0));
@@ -356,11 +374,15 @@ namespace EveOPreview.View
 
 			this._windowsCpuColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._windowsCpuColumnsPanel.Controls.Add(rightFlow, 1, 0);
+			this._windowsCpuColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(Ui.GroupGap), 0, 0);
 
 			this._windowsCpuPanel.Controls.Add(this._windowsCpuColumnsPanel);
+			this._windowsCpuPanel.Controls.Add(this.WindowsStyleGroupBox);
 			this._windowsCpuPanel.Controls.Add(this._windowsCpuTopPanel);
-			// Both panels dock to the top; the one at the back of the z-order docks first, so the intro line goes there
+			// Top panel docks first (SendToBack), then full-width Windows group, then columns panel below it
 			this._windowsCpuTopPanel.SendToBack();
+			this.WindowsStyleGroupBox.BringToFront();
+			this._windowsCpuColumnsPanel.BringToFront();
 
 			this.InitWindowsCpuToolTips();
 			this.CompatibilityGroupBox.Visible = false;
@@ -487,7 +509,6 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				this.WindowsStyleGroupBox.Width = groupW;
 				this.CompatibilityGroupBox.Width = groupW;
 				this.UpdatePriorityCpuLayout(groupW);
 				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
@@ -500,8 +521,10 @@ namespace EveOPreview.View
 
 				int borderHeight = Math.Max(2, this._windowsCpuPanel.Height - this._windowsCpuPanel.ClientSize.Height);
 				int frameAndPaddingH = this._windowsCpuPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(16);
-				int requiredPageHeight = this._windowsCpuColumnsPanel.Bottom + innerPad + frameAndPaddingH;
+				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
+				int requiredPageHeight = !this.ShowAdvancedOptions
+					? this.LogicalToDeviceUnits(345)
+					: (this._windowsCpuColumnsPanel.Bottom + innerPad + frameAndPaddingH);
 
 				Size newMinSize = new Size(
 					this.LogicalToDeviceUnits(495),

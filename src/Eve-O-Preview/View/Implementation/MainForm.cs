@@ -48,6 +48,7 @@ namespace EveOPreview.View
 			this.InitThemeControls();
 			this._builtPages.Add("GeneralTabPage");
 			this._builtPages.Add("CharactersTabPage");
+			this._initialized = true;
 		}
 
 		public string Language
