@@ -506,8 +506,6 @@ namespace EveOPreview.View
 			this.WindowLayoutLabel.Text = string.Format(this.T("OtherWindowLayoutLabel", "Client window position and size: {0}"), details.HasSavedWindowLayout ? saved : none);
 		}
 
-		// The core mask picker as high as its cores need, up to four rows (then it scrolls): a picker taller than its cores shows an
-		// empty scroll bar track, a dark stub in the dark look. Run after the font is set
 		// The saved places card as large as its table and its inner padding and title need; again when the hint shows or goes
 		private void SizeSavedCard()
 		{
@@ -519,6 +517,8 @@ namespace EveOPreview.View
 			this._savedGroup.Size = new Size(need.Width + 2 * pad, inner.Top + need.Height + pad);
 		}
 
+		// The core mask picker as high as its cores need, up to four rows (then it scrolls): a picker taller than its cores shows an
+		// empty scroll bar track, a dark stub in the dark look. Run after the font is set
 		private void SizeCoreMaskPicker()
 		{
 			CheckBox first = this.CoreMaskPicker.CoreCheckBoxes[0];
