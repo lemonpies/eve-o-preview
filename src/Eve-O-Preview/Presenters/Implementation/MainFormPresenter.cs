@@ -106,6 +106,7 @@ namespace EveOPreview.Presenters
 			this.InitLogin();
 			this.InitCharacters();
 			this.InitCharacterImport();
+			this.InitWizard();
 			this.InitHotkeyLists();
 			this.WireOtherProgramsTab();
 

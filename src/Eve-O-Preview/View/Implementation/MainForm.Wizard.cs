@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+
+namespace EveOPreview.View
+{
+	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its
+	// screens report. The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the
+	// window builds nothing of it before. Its screen 2 is the CharacterImportPanel of step 12c: the panel's events go to the same
+	// CharacterImport* actions the import dialog's go to, and the window's open panel is the wizard's while it is up
+	public partial class MainForm
+	{
+		private WizardForm _wizard;
+
+		public Action<string> WizardLanguageChosen { get; set; }
+		public Action<AppTheme> WizardThemeChosen { get; set; }
+		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
+		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
+		public Action<bool> WizardCycleGroupChosen { get; set; }
+		public Action<bool, Keys> WizardCycleKeyChosen { get; set; }
+		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
+		public Action<int> WizardOpacityChosen { get; set; }
+		public Action<bool> WizardSnapChosen { get; set; }
+		public Action<bool> WizardShowAdvancedChosen { get; set; }
+		public Action WizardOpenCharactersRequested { get; set; }
+		public Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
+
+		// The open wizard, or null
+		public WizardForm SetupWizard => this._wizard;
+
+		// The wizard, shown by the presenter's request until the player closes it
+		public void ShowSetupWizard(WizardState state)
+		{
+			using (WizardForm wizard = this.BuildSetupWizard(state))
+			{
+				try
+				{
+					wizard.ShowDialog(this);
+				}
+				finally
+				{
+					this.EndSetupWizard();
+				}
+			}
+		}
+
+		// The wizard with its events wired to the window's. Becomes the open wizard until EndSetupWizard
+		internal WizardForm BuildSetupWizard(WizardState state)
+		{
+			WizardForm wizard = new WizardForm(state);
+			wizard.LanguageChosen = language => this.WizardLanguageChosen?.Invoke(language);
+			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);
+			wizard.SwitchingChosen = choice => this.WizardSwitchingChosen?.Invoke(choice);
+			wizard.PreviewsOnTopChosen = onTop => this.WizardPreviewsOnTopChosen?.Invoke(onTop);
+			wizard.CycleGroupChosen = on => this.WizardCycleGroupChosen?.Invoke(on);
+			wizard.CycleKeyChosen = (isForward, key) => this.WizardCycleKeyChosen?.Invoke(isForward, key);
+			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
+			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);
+			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);
+			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
+			wizard.OpenCharactersRequested = () => this.WizardOpenCharactersRequested?.Invoke();
+			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();
+
+			CharacterImportPanel panel = wizard.ImportPanel;
+			panel.LookRequested = () => this.CharacterImportLookRequested?.Invoke();
+			panel.LookupChanged = on => this.CharacterImportLookupChanged?.Invoke(on);
+			panel.TicksChanged = ticked => this.CharacterImportTicksChanged?.Invoke(ticked);
+			panel.NameTyped = (id, tenant, name) => this.CharacterImportNameTyped?.Invoke(id, tenant, name);
+			panel.BringInRequested = () => this.CharacterImportBringInRequested?.Invoke();
+			panel.ContinueRequested = () => this.CharacterImportContinueRequested?.Invoke();
+
+			this._wizard = wizard;
+			// The presenter's pushes of the import's state (SetCharacterImport) go to the wizard's panel
+			this._characterImportPanel = panel;
+			return wizard;
+		}
+
+		// The wizard is gone: the import it hosted ends, as the dialog's does (CharacterImportClosed stops a lookup on its way)
+		internal void EndSetupWizard()
+		{
+			if (this._wizard == null)
+			{
+				return;
+			}
+
+			this._wizard = null;
+			this._characterImportPanel = null;
+			this.CharacterImportClosed?.Invoke();
+		}
+
+		public void SetWizardImported(IReadOnlyList<string> titles)
+		{
+			this._wizard?.ShowImported(titles);
+		}
+
+		public void SetWizardCycleGroup(bool on, Keys forward, Keys backward)
+		{
+			this._wizard?.ShowCycleGroup(on, forward, backward);
+		}
+
+		// Selects the Characters page (the Start page and the wizard's last screen offer it)
+		public void ShowCharactersPage()
+		{
+			int index = this._pages.IndexOf(this._charactersPage);
+			if ((index >= 0) && (this.SelectedPageIndex != index))
+			{
+				this.SelectedPageIndex = index;
+			}
+		}
+	}
+}

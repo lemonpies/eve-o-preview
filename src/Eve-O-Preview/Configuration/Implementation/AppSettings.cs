@@ -39,6 +39,7 @@ namespace EveOPreview.Configuration
 			public bool LookUpCharacterNames { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
+			public bool SetupWizardShown { get; set; }
 		}
 
 		private AppTheme _theme = AppTheme.Dark;
@@ -98,6 +99,20 @@ namespace EveOPreview.Configuration
 			{
 				field = value;
 				this._lookUpSet = true;
+			}
+		}
+
+		private bool _setupWizardShownSet;
+
+		// The setup wizard (settings GUI plan 3.10) ran or was left: it does not open by itself again. The Start page's Setup wizard
+		// button opens it whatever this says. Off by default
+		public bool SetupWizardShown
+		{
+			get => field;
+			set
+			{
+				field = value;
+				this._setupWizardShownSet = true;
 			}
 		}
 
@@ -205,7 +220,8 @@ namespace EveOPreview.Configuration
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				LookUpCharacterNames = this.LookUpCharacterNames,
 				LauncherIdentity = this.LauncherIdentity.ToData(),
-				ImportedCharacters = this._importedCharacters
+				ImportedCharacters = this._importedCharacters,
+				SetupWizardShown = this.SetupWizardShown
 			}, Formatting.Indented);
 		}
 
@@ -234,6 +250,8 @@ namespace EveOPreview.Configuration
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
 				settings.LookUpCharacterNames = data.LookUpCharacterNames;
 				settings._lookUpSet = false;
+				settings.SetupWizardShown = data.SetupWizardShown;
+				settings._setupWizardShownSet = false;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 				if (data.ImportedCharacters != null)
 				{
@@ -318,6 +336,12 @@ namespace EveOPreview.Configuration
 			{
 				this.LookUpCharacterNames = older.LookUpCharacterNames;
 				this._lookUpSet = false;
+			}
+
+			if (!this._setupWizardShownSet)
+			{
+				this.SetupWizardShown = older.SetupWizardShown;
+				this._setupWizardShownSet = false;
 			}
 
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());

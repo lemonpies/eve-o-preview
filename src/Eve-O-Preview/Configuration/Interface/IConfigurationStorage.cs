@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
@@ -24,6 +24,10 @@ namespace EveOPreview.Configuration
 		string ActiveProfileName { get; }
 		bool ActiveProfileCorruptedAtStart { get; }
 		bool ActiveProfileUnreadableAtStart { get; }
+		// The first Load found no profile file at all (no Profiles\*.json and no legacy file to lift) and wrote the active profile
+		// from the defaults: a first run. An upgrade has profiles, so it is false there (settings GUI plan 3.10, the setup wizard).
+		// A default member: implementations that never start from nothing need not say
+		bool ProfileCreatedFromDefaultsAtStart => false;
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
 		bool DeleteProfile(string name);
