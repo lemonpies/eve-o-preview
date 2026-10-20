@@ -83,6 +83,7 @@ namespace EveOPreview.View
 
 	public partial interface IMainFormView
 	{
+		Action SetupWizardRequested { get; set; }
 		// Screen 1: the language (applied at once, so the rest is translated) and the theme
 		Action<string> WizardLanguageChosen { get; set; }
 		Action<AppTheme> WizardThemeChosen { get; set; }

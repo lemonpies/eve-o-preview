@@ -725,6 +725,7 @@ namespace EveOPreview.View
 				this._navList.SelectedIndex = 0;
 			}
 			this._navList.EndUpdate();
+			this._navList.Width = this.LogicalToDeviceUnits(Ui.NavListWidth);
 			this._suppressNavEvents = false;
 		}
 

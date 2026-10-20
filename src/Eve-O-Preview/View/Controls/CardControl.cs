@@ -22,8 +22,45 @@ namespace EveOPreview.View.Controls
 				true);
 
 			this.DoubleBuffered = true;
-			this.Padding = new Padding(8, 4, 8, 8);
+			this.Padding = new Padding(8, 8, 8, 8);
 			this.Margin = new Padding(4);
+		}
+
+		public Rectangle TitleRectangle
+		{
+			get
+			{
+				if (string.IsNullOrEmpty(this.Text))
+				{
+					return Rectangle.Empty;
+				}
+
+				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
+				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
+				Font baseFont = this.Font ?? Control.DefaultFont;
+				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
+				Size titleSize = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+				return new Rectangle(pad, padTop, Math.Max(1, this.ClientSize.Width - pad * 2), titleSize.Height);
+			}
+		}
+
+		public override Rectangle DisplayRectangle
+		{
+			get
+			{
+				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
+				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
+				int headerHeight = 0;
+				if (!string.IsNullOrEmpty(this.Text))
+				{
+					Font baseFont = this.Font ?? Control.DefaultFont;
+					using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
+					headerHeight = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Height;
+				}
+
+				int top = padTop + headerHeight + this.LogicalToDeviceUnits(Ui.RowGap);
+				return new Rectangle(pad, top, Math.Max(1, this.ClientSize.Width - pad * 2), Math.Max(1, this.ClientSize.Height - top - pad));
+			}
 		}
 
 		protected override void OnPaint(PaintEventArgs e)
@@ -68,13 +105,9 @@ namespace EveOPreview.View.Controls
 
 			if (!string.IsNullOrEmpty(this.Text))
 			{
-				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
-				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
+				Rectangle titleRect = this.TitleRectangle;
 				Font baseFont = this.Font ?? Control.DefaultFont;
 				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
-				Size titleSize = TextRenderer.MeasureText(g, this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-				Rectangle titleRect = new Rectangle(pad, padTop - this.LogicalToDeviceUnits(1), Math.Max(1, r.Width - pad * 2), titleSize.Height);
-
 				Color headingColor = Ui.CurrentPalette.HeadingText;
 				TextRenderer.DrawText(
 					g,

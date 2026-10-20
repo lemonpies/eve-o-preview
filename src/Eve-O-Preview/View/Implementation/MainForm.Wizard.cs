@@ -13,6 +13,7 @@ namespace EveOPreview.View
 	{
 		private WizardForm _wizard;
 
+		public Action SetupWizardRequested { get; set; }
 		public Action<string> WizardLanguageChosen { get; set; }
 		public Action<AppTheme> WizardThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }

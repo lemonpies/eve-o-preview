@@ -213,6 +213,78 @@ namespace EveOPreview.View
 			control.Margin = new Padding(m.Left, Ui.RowGap, m.Right, Ui.RowGap);
 		}
 
+		internal static Font GetNavItemFont(string text, bool bold, int availableWidth, int availableHeight)
+		{
+			Font baseFont = bold ? BodyBoldFont : BodyFont;
+			Size singleSize = TextRenderer.MeasureText(text, baseFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+			if (singleSize.Width <= availableWidth)
+			{
+				return new Font(baseFont.FontFamily, baseFont.SizeInPoints, baseFont.Style);
+			}
+
+			Size wrappedSize = TextRenderer.MeasureText(text, baseFont, new Size(availableWidth, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
+			if (wrappedSize.Height <= availableHeight && wrappedSize.Width <= availableWidth)
+			{
+				return new Font(baseFont.FontFamily, baseFont.SizeInPoints, baseFont.Style);
+			}
+
+			for (float size = 8.25f; size >= 6.5f; size -= 0.5f)
+			{
+				Font candidate = new Font(FontFamily.GenericSansSerif, size, bold ? FontStyle.Bold : FontStyle.Regular);
+				Size sz = TextRenderer.MeasureText(text, candidate, new Size(availableWidth, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak);
+				if (sz.Height <= availableHeight && sz.Width <= availableWidth)
+				{
+					return candidate;
+				}
+				Size singleSz = TextRenderer.MeasureText(text, candidate, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+				if (singleSz.Width <= availableWidth)
+				{
+					return candidate;
+				}
+			}
+
+			return new Font(FontFamily.GenericSansSerif, 6.5f, bold ? FontStyle.Bold : FontStyle.Regular);
+		}
+
+		public static Rectangle GetCardTitleRectangle(GroupBox group, Graphics g = null)
+		{
+			if (string.IsNullOrEmpty(group?.Text))
+			{
+				return Rectangle.Empty;
+			}
+
+			if (group is CardControl card)
+			{
+				return card.TitleRectangle;
+			}
+
+			int pad = Ui.CardInnerPadding;
+			int padTop = 1;
+			if (group.FindForm() is MainForm main)
+			{
+				pad = main.LogicalToDeviceUnits(Ui.CardInnerPadding);
+				padTop = main.LogicalToDeviceUnits(1);
+			}
+			else
+			{
+				using Graphics tempG = group.CreateGraphics();
+				pad = (int)Math.Round(Ui.CardInnerPadding * (tempG.DpiX / 96.0f));
+				padTop = (int)Math.Round(1 * (tempG.DpiY / 96.0f));
+			}
+
+			Font titleFont = SectionTitleFont;
+			if (group.Font != null && group.Font.SizeInPoints > titleFont.SizeInPoints)
+			{
+				titleFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
+			}
+
+			Size titleSize = (g != null)
+				? TextRenderer.MeasureText(g, group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine)
+				: TextRenderer.MeasureText(group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+
+			return new Rectangle(pad, padTop, Math.Max(1, group.ClientSize.Width - pad * 2), titleSize.Height);
+		}
+
 		private void StyleV6GroupBox(GroupBox group)
 		{
 			UiPalette pal = Ui.CurrentPalette;
@@ -270,15 +342,12 @@ namespace EveOPreview.View
 
 			if (!string.IsNullOrEmpty(group.Text))
 			{
-				int pad = this.LogicalToDeviceUnits(Ui.CardInnerPadding);
-				int padTop = this.LogicalToDeviceUnits(Ui.CardHeaderPadTop);
+				Rectangle titleRect = GetCardTitleRectangle(group, g);
 				Font titleFont = SectionTitleFont;
 				if (group.Font != null && group.Font.SizeInPoints > titleFont.SizeInPoints)
 				{
 					titleFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
 				}
-				Size titleSize = TextRenderer.MeasureText(g, group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-				Rectangle titleRect = new Rectangle(pad, padTop - this.LogicalToDeviceUnits(1), Math.Max(1, r.Width - pad * 2), titleSize.Height);
 
 				TextRenderer.DrawText(
 					g,
@@ -358,7 +427,7 @@ namespace EveOPreview.View
 				}
 
 				// The 3 px pill with rounded ends at the left
-				int pillLeft = bounds.X + this.LogicalToDeviceUnits(3);
+				int pillLeft = bounds.X + this.LogicalToDeviceUnits(2);
 				int pillTop = bounds.Y + this.LogicalToDeviceUnits(6);
 				int pillWidth = this.LogicalToDeviceUnits(3);
 				int pillHeight = bounds.Height - this.LogicalToDeviceUnits(12);
@@ -376,24 +445,26 @@ namespace EveOPreview.View
 
 			// 12x12 drawn glyph
 			int iconSize = this.LogicalToDeviceUnits(12);
-			int iconX = bounds.X + this.LogicalToDeviceUnits(12);
+			int iconX = bounds.X + this.LogicalToDeviceUnits(7);
 			int iconY = bounds.Y + (bounds.Height - iconSize) / 2;
 			Rectangle iconRect = new Rectangle(iconX, iconY, iconSize, iconSize);
 
 			string pageName = (e.Index < this._pageLocaleKeys.Count) ? this._pageLocaleKeys[e.Index] : string.Empty;
 			DrawV6Glyph(g, pageName, iconRect, selected ? pal.Accent : pal.MutedText);
 
-			int textLeft = iconRect.Right + this.LogicalToDeviceUnits(8);
+			int textLeft = iconRect.Right + this.LogicalToDeviceUnits(4);
 			string text = this._navList.Items[e.Index]?.ToString() ?? string.Empty;
-			Rectangle textRect = new Rectangle(textLeft, bounds.Y, Math.Max(1, bounds.Right - textLeft - this.LogicalToDeviceUnits(4)), bounds.Height);
+			int availableWidth = Math.Max(1, bounds.Right - textLeft - this.LogicalToDeviceUnits(2));
+			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
 
+			using Font navFont = GetNavItemFont(text, selected, availableWidth, bounds.Height);
 			TextRenderer.DrawText(
 				g,
 				text,
-				selected ? BodyBoldFont : BodyFont,
+				navFont,
 				textRect,
 				selected ? pal.NavSelectedText : pal.NavText,
-				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 		}
 
 		private static void DrawV6Glyph(Graphics g, string pageName, Rectangle r, Color color)

@@ -34,6 +34,7 @@ namespace EveOPreview.Presenters
 
 		private void InitWizard()
 		{
+			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
 			this.View.WizardLanguageChosen = this.UserEdit<string>(this.WizardChooseLanguage);
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);

@@ -9,6 +9,7 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private Button SetupWizardButton;
+		public Button StartSetupWizardButton => this.SetupWizardButton;
 		private Button ImportCharactersButton;
 		private GroupBox WindowGroupBox;
 		private GroupBox SwitchingGroupBox;
@@ -79,11 +80,12 @@ namespace EveOPreview.View
 				Name = "SetupWizardButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.GeneralTabPage.SetupWizardButton", "Setup wizard…"),
-				Enabled = false,
+				Enabled = true,
 				AutoSize = true,
 				Height = this.LogicalToDeviceUnits(22),
 				Margin = new Padding(4, 1, 4, 0)
 			};
+			this.SetupWizardButton.Click += (s, e) => this.SetupWizardRequested?.Invoke();
 
 			this.ImportCharactersButton = new Button
 			{
