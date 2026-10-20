@@ -1,6 +1,7 @@
 ﻿using EveOPreview.Configuration.Implementation;
 using System;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using EveOPreview.UI.Hotkeys;
 
@@ -25,9 +26,11 @@ namespace EveOPreview.View
 		private Keys _hotkey = Keys.None;
 		private bool _suppressChangeEvent;
 		private bool _capturing;
-		// The whole instruction, which does not fit in the box as its empty text; a box with a tooltip of its own turns this off
-		private readonly ToolTip _inputHint;
-		private bool _inputHintEnabled = true;
+		// The whole instruction, which does not fit in the box as its empty text. One ToolTip per form holds the
+		// tooltips of all its boxes, found when the box is in a form
+		private static readonly ConditionalWeakTable<Form, ToolTip> FormToolTips = new ConditionalWeakTable<Form, ToolTip>();
+		private ToolTip _inputHint;
+		private string _hintPrefix;
 		private static string MouseRefused
 		{
 			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
@@ -41,8 +44,6 @@ namespace EveOPreview.View
 			this.ShortcutsEnabled = false; // no cut/paste context menu hijacking the combo
 			this.Cursor = Cursors.Hand;
 			this.Text = FormatHotkey(Keys.None);
-			this._inputHint = new ToolTip();
-			this._inputHint.SetToolTip(this, InputHintText);
 		}
 
 		/// <summary>Raised whenever the captured hotkey changes (including being cleared).</summary>
@@ -52,20 +53,74 @@ namespace EveOPreview.View
 		public void RefreshText()
 		{
 			this.Text = FormatHotkey(this._hotkey);
-			this._inputHint.SetToolTip(this, this._inputHintEnabled ? InputHintText : null);
+			this.ApplyHint();
 		}
 
-		/// <summary>False for a box that has a tooltip of its own: two tooltips on one control would show over each other.</summary>
+		/// <summary>What the box says before the input instruction in its tooltip (the Toggle hotkeys box explains its job first).</summary>
 		[Browsable(false)]
 		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-		public bool InputHintEnabled
+		public string HintPrefix
 		{
-			get => this._inputHintEnabled;
+			get => this._hintPrefix;
 			set
 			{
-				this._inputHintEnabled = value;
-				this._inputHint.SetToolTip(this, value ? InputHintText : null);
+				this._hintPrefix = value;
+				this.ApplyHint();
 			}
+		}
+
+		/// <summary>The ToolTip of the form the box is in, which holds the tooltips of all the form's boxes; null before the box is in a form.</summary>
+		internal ToolTip SharedToolTip => this._inputHint;
+
+		/// <summary>The tooltip text of the box.</summary>
+		public string HintText
+		{
+			get { return string.IsNullOrEmpty(this._hintPrefix) ? InputHintText : this._hintPrefix + "\n" + InputHintText; }
+		}
+
+		// The box joins its form's one ToolTip as soon as it is inside a form; a box outside any form has no tooltip yet
+		private void ApplyHint()
+		{
+			Form form = this.FindForm();
+			if (form == null)
+			{
+				return;
+			}
+
+			ToolTip tip = FormToolTips.GetValue(form, HotkeyInputControl.NewFormToolTip);
+			if (!ReferenceEquals(tip, this._inputHint))
+			{
+				this._inputHint?.SetToolTip(this, null);
+				this._inputHint = tip;
+			}
+
+			tip.SetToolTip(this, this.HintText);
+		}
+
+		private static ToolTip NewFormToolTip(Form form)
+		{
+			ToolTip tip = new ToolTip();
+			form.Disposed += (sender, e) => tip.Dispose();
+			return tip;
+		}
+
+		protected override void OnParentChanged(EventArgs e)
+		{
+			base.OnParentChanged(e);
+			this.ApplyHint();
+		}
+
+		protected override void OnHandleCreated(EventArgs e)
+		{
+			base.OnHandleCreated(e);
+			this.ApplyHint();
+		}
+
+		// A parent that joins a form later passes this on to its children
+		protected override void OnBindingContextChanged(EventArgs e)
+		{
+			base.OnBindingContextChanged(e);
+			this.ApplyHint();
 		}
 
 		private static string InputHintText
@@ -77,7 +132,8 @@ namespace EveOPreview.View
 		{
 			if (disposing)
 			{
-				this._inputHint.Dispose();
+				// The form's ToolTip outlives the box
+				this._inputHint?.SetToolTip(this, null);
 			}
 
 			base.Dispose(disposing);

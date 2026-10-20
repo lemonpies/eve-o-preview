@@ -22,6 +22,8 @@ namespace EveOPreview.View
 		private readonly ToolTip _toolTip = new ToolTip();
 		// Above zero while the controls are filled from the main window's values: their events then report nothing
 		private int _filling;
+		// True while OnLayout wraps the boxes again: that changes sizes, which is no reason to wrap again
+		private bool _rewrapping;
 
 		private CardControl _previewsCard;
 		private FlowLayoutPanel _previewsContent;
@@ -328,11 +330,7 @@ namespace EveOPreview.View
 		private void WrapTexts()
 		{
 			int contentWidth = this.U(CardContentLogicalWidth);
-			foreach (CheckBox box in new[]
-			{
-				this.ExcludeLoginScreensTogetherCheckBox, this.HideLoginClientThumbnailCheckBox, this.KeepCharacterAfterLogOffCheckBox,
-				this.TellLoginScreensApartCheckBox, this.LookUpCharacterNamesCheckBox
-			})
+			foreach (CheckBox box in this.WrappingCheckBoxes())
 			{
 				this._owner.UpdateMultilineCheckBox(box, contentWidth);
 				if (!box.AutoSize)
@@ -345,6 +343,58 @@ namespace EveOPreview.View
 
 			this._owner.UpdateHintLabel(this.TellLoginScreensApartHintLabel, contentWidth - this.U(16));
 			this._owner.UpdateHintLabel(this.LookUpCharacterNamesHintLabel, contentWidth - this.U(16));
+		}
+
+		private CheckBox[] WrappingCheckBoxes()
+		{
+			return new[]
+			{
+				this.ExcludeLoginScreensTogetherCheckBox, this.HideLoginClientThumbnailCheckBox, this.KeepCharacterAfterLogOffCheckBox,
+				this.TellLoginScreensApartCheckBox, this.LookUpCharacterNamesCheckBox
+			};
+		}
+
+		// A scaled window (another screen's scale) keeps a wrapped text's height as it was: a text that now fits on one line would leave a
+		// gap under it. After a layout the wrapped boxes wrap again at the width they have now (nothing changes while that is the width
+		// they were wrapped at)
+		protected override void OnLayout(LayoutEventArgs levent)
+		{
+			base.OnLayout(levent);
+			if (this._rewrapping || this._namesCard == null)
+			{
+				return;
+			}
+
+			this._rewrapping = true;
+			try
+			{
+				bool changed = false;
+				foreach (CheckBox box in this.WrappingCheckBoxes())
+				{
+					if (box.AutoSize || box.Width <= 0)
+					{
+						continue;
+					}
+
+					Size before = box.Size;
+					this._owner.UpdateMultilineCheckBox(box, box.Width);
+					if (!box.AutoSize)
+					{
+						box.MaximumSize = box.Size;
+					}
+
+					changed |= box.AutoSize || box.Size != before;
+				}
+
+				if (changed)
+				{
+					this.SizeCards();
+				}
+			}
+			finally
+			{
+				this._rewrapping = false;
+			}
 		}
 
 		// The cards as large as their content needs; again when the hint shows or goes, or the Advanced row

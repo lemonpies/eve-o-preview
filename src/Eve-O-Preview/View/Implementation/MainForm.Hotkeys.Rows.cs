@@ -8,10 +8,16 @@ namespace EveOPreview.View
 	{
 		private Panel _globalHotkeyRowPanel;
 		private (Label Label, HotkeyInputControl Box, ViewHotkeyList List)[] _globalHotkeyRows;
+		// The label column as designed (164 px) beside boxes as designed (262 px wide): it grows to the longest label of the language up
+		// to one and a half times its designed width. That width is the boxes' width at the window's scale, so it follows the scale
+		private const int DesignLabelColumnWidth = 164;
+		private const int DesignHotkeyBoxWidth = 262;
 
 		// The four global hotkey rows (Minimize all, Refresh all, Hide all toggle, Toggle hotkeys) and the two check boxes under them. A
 		// row is as high as its label's text needs at the label's width (one line in most languages, two where a translation is long), the
-		// box and the Keys… button sit in the middle of it, and the panel is as high as all of it (the label was cut by its box)
+		// box and the Keys… button sit in the middle of it, and the panel is as high as all of it (the label was cut by its box). The label
+		// column is as wide as the longest label needs, up to one and a half times its design width (the page has the room sideways, not in
+		// height), so a long translation takes one line and the page needs no scroll bar
 		private void LayoutGlobalHotkeyRows()
 		{
 			if (this._globalHotkeyRows == null)
@@ -19,16 +25,27 @@ namespace EveOPreview.View
 				return;
 			}
 
+			int baseWidth = DesignLabelColumnWidth * this._globalHotkeyRows[0].Box.Width / DesignHotkeyBoxWidth;
+			int widest = 0;
+			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
+			{
+				widest = Math.Max(widest, TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + this.LogicalToDeviceUnits(6));
+			}
+
+			int labelWidth = Math.Max(baseWidth, Math.Min(widest, baseWidth * 3 / 2));
 			int y = this.LogicalToDeviceUnits(2);
 			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
 			{
+				label.Width = labelWidth;
+				box.Left = label.Right + this.LogicalToDeviceUnits(6);
 				Size text = TextRenderer.MeasureText(label.Text, label.Font, new Size(label.Width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
-				int height = Math.Max(this.LogicalToDeviceUnits(28), text.Height + this.LogicalToDeviceUnits(4));
+				int height = Math.Max(this.LogicalToDeviceUnits(27), text.Height + this.LogicalToDeviceUnits(4));
 				label.SetBounds(label.Left, y, label.Width, height);
 				box.Top = y + ((height - box.Height) / 2);
 				if (this._hotkeyListButtons.TryGetValue(list, out Button keys))
 				{
 					keys.Top = box.Top;
+					keys.Left = box.Right + this.LogicalToDeviceUnits(4);
 				}
 
 				y += height;
