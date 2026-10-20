@@ -37,7 +37,7 @@ namespace EveOPreview.Presenters
 		// then (plan 9.2 rule 1): a window started in the tray builds its page when it is first shown
 		private void RestoreLastPage()
 		{
-			if (this._lastPageRestored || !this.IsSettingsWindowShowing)
+			if (this._lastPageRestored || !(this.WizardWindowShowing?.Invoke() ?? this.IsSettingsWindowShowing))
 			{
 				return;
 			}
