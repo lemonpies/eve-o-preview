@@ -154,8 +154,13 @@ namespace EveOPreview.Services
 			{
 				this._prewarmAfterHitTimer.Stop();
 			}
-			this._prewarmAfterMinimizeAll = false;
-			this._prewarmAfterFrontMinimize = false;
+			// After Minimize all or front minimize: Windows handing focus to the window below (not picked by the user:
+			// sw.LeftMinimized and the new client was not minimized) does not count as a switch that resumes prewarm
+			if (!sw.LeftMinimized || sw.WasMinimized)
+			{
+				this._prewarmAfterMinimizeAll = false;
+				this._prewarmAfterFrontMinimize = false;
+			}
 			this._prewarmDeclined.Clear();
 			this._prewarmSkipsLogged.Clear();
 			this.ClearPrewarmPriorityPrepared();
