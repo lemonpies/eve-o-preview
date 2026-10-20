@@ -215,13 +215,16 @@ namespace EveOPreview.View
 				WrapContents = true
 			};
 
-			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", MinimumSize = new Size(90, 32), AutoSize = true, Margin = new Padding(3) };
+			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(activateButton, 90);
 			activateButton.Click += (sender, e) => this.RaiseActivateSelected();
 
-			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", MinimumSize = new Size(70, 32), AutoSize = true, Margin = new Padding(3) };
+			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(newButton, 70);
 			newButton.Click += (sender, e) => this.ProfileNewRequested?.Invoke();
 
-			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", MinimumSize = new Size(70, 32), AutoSize = true, Margin = new Padding(3) };
+			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(deleteButton, 70);
 			deleteButton.Click += (sender, e) =>
 			{
 				if (this._profilesList.SelectedItem != null)
@@ -230,13 +233,16 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export", MinimumSize = new Size(80, 32), AutoSize = true, Margin = new Padding(3) };
+			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export", Size = new Size(80, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(exportButton, 80);
 			exportButton.Click += (sender, e) => this.ProfileExportRequested?.Invoke();
 
-			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", MinimumSize = new Size(80, 32), AutoSize = true, Margin = new Padding(3) };
+			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(importButton, 80);
 			importButton.Click += (sender, e) => this.HandleImportButtonClick(importButton);
 
-			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset to Defaults", MinimumSize = new Size(180, 32), AutoSize = true, Margin = new Padding(3) };
+			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset to Defaults", Size = new Size(180, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(resetButton, 180);
 			resetButton.Click += (sender, e) => this.ProfileResetRequested?.Invoke();
 
 			buttons.Controls.Add(activateButton);
@@ -349,10 +355,11 @@ namespace EveOPreview.View
 				Name = "OpenFolderButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenFolderButton", "Open folder"),
-				AutoSize = true,
-				MinimumSize = new Size(this.LogicalToDeviceUnits(105), this.LogicalToDeviceUnits(28)),
+				Width = this.LogicalToDeviceUnits(105),
+				Height = this.LogicalToDeviceUnits(28),
 				Margin = new Padding(0, 0, 6, 0)
 			};
+			this.KeepButtonWide(this._openFolderButton, this.LogicalToDeviceUnits(105));
 			this._openFolderButton.Click += (sender, e) =>
 			{
 				if (this.OpenProfilesFolderRequested != null)
@@ -370,10 +377,11 @@ namespace EveOPreview.View
 				Name = "OpenLogFolderButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenLogFolderButton", "Open log folder"),
-				AutoSize = true,
-				MinimumSize = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(28)),
+				Width = this.LogicalToDeviceUnits(120),
+				Height = this.LogicalToDeviceUnits(28),
 				Margin = new Padding(0, 0, 6, 0)
 			};
+			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(120));
 			this._openLogFolderButton.Click += (sender, e) =>
 			{
 				if (this.OpenLogFolderRequested != null)

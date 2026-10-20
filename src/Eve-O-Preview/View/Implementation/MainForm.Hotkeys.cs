@@ -67,7 +67,7 @@ namespace EveOPreview.View
 		// Master/detail editor for unlimited named cycle groups.
 		private Panel BuildCycleGroupsPanel()
 		{
-			Panel panel = new Panel { Dock = DockStyle.Top, Height = 312 };
+			Panel panel = new Panel { Dock = DockStyle.Top, Height = 268 };
 
 			Label header = new Label
 			{
@@ -92,7 +92,8 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", MinimumSize = new Size(55, 32), AutoSize = true, Margin = new Padding(0, 0, 3, 3) };
+			Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Size = new Size(55, 32), Margin = new Padding(0, 0, 3, 3) };
+			this.KeepButtonWide(addButton, 55);
 			addButton.Click += (sender, e) =>
 			{
 				string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
@@ -103,7 +104,8 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", MinimumSize = new Size(90, 32), AutoSize = true, Margin = new Padding(0, 0, 3, 3) };
+			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Size = new Size(90, 32), Margin = new Padding(0, 0, 3, 3) };
+			this.KeepButtonWide(removeButton, 90);
 			removeButton.Click += (sender, e) =>
 			{
 				if (this._cycleGroupsList.SelectedIndex >= 0)
@@ -112,7 +114,8 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", MinimumSize = new Size(148, 32), AutoSize = true, Margin = new Padding(0, 0, 3, 3) };
+			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Size = new Size(148, 32), Margin = new Padding(0, 0, 3, 3) };
+			this.KeepButtonWide(renameButton, 148);
 			renameButton.Click += (sender, e) =>
 			{
 				if (this._cycleGroupsList.SelectedIndex >= 0)
@@ -163,10 +166,12 @@ namespace EveOPreview.View
 			Button downButton = new Button { Text = "↓", Location = new Point(this._cycleMembersList.Right + 6, this._cycleMembersList.Bottom - 32), Size = new Size(32, 32) };
 			downButton.Click += (sender, e) => this.MoveSelectedCycleMember(1);
 
-			this._cycleAddMemberButton = new Button { Name = "CycleGroupAddMemberButton", Text = "Add member…", MinimumSize = new Size(128, 26), AutoSize = true, Margin = new Padding(0, 0, 4, 3) };
+			this._cycleAddMemberButton = new Button { Name = "CycleGroupAddMemberButton", Text = "Add member…", Size = new Size(128, 26), Margin = new Padding(0, 0, 4, 3) };
+			this.KeepButtonWide(this._cycleAddMemberButton, 128);
 			this._cycleAddMemberButton.Click += (sender, e) => this.AddCycleGroupMembersByDialog();
 
-			this._cycleRemoveMemberButton = new Button { Name = "CycleGroupRemoveMemberButton", Text = "Remove from group", MinimumSize = new Size(130, 26), AutoSize = true, Margin = new Padding(0, 0, 4, 3) };
+			this._cycleRemoveMemberButton = new Button { Name = "CycleGroupRemoveMemberButton", Text = "Remove from group", Size = new Size(130, 26), Margin = new Padding(0, 0, 4, 3) };
+			this.KeepButtonWide(this._cycleRemoveMemberButton, 130);
 			this._cycleRemoveMemberButton.Click += (sender, e) => this.RemoveSelectedCycleMember();
 
 			// KeepPlace: from another group, the group's key continues after its member last in front (see CycleGroupResume)
@@ -178,8 +183,8 @@ namespace EveOPreview.View
 				AutoSize = true
 			};
 			// The text wraps within the flow's width, whatever the language's text needs
-			this._cycleKeepPlaceCheckBox.TextChanged += (sender, e) => this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(296));
-			this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(296));
+			this._cycleKeepPlaceCheckBox.TextChanged += (sender, e) => this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(356));
+			this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(356));
 			this._cycleKeepPlaceCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
@@ -193,7 +198,7 @@ namespace EveOPreview.View
 			panel.Controls.Add(header);
 			panel.Controls.Add(this._cycleGroupsList);
 			// The three buttons under the list wrap onto the next row when a translation needs the room
-			FlowLayoutPanel groupButtons = new FlowLayoutPanel { Name = "CycleGroupButtonsFlow", Location = new Point(6, 148), Size = new Size(152, 112), WrapContents = true };
+			FlowLayoutPanel groupButtons = new FlowLayoutPanel { Name = "CycleGroupButtonsFlow", Location = new Point(6, 148), MinimumSize = new Size(152, 0), MaximumSize = new Size(152, 0), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
 			panel.Controls.Add(groupButtons);
 			groupButtons.Controls.Add(addButton);
 			groupButtons.Controls.Add(removeButton);
@@ -207,11 +212,15 @@ namespace EveOPreview.View
 			panel.Controls.Add(upButton);
 			panel.Controls.Add(downButton);
 			// "Add member…", "Remove from group" and the keep-place box: a flow that wraps, the box wrapping its own text, so no translation is cut
-			FlowLayoutPanel memberActions = new FlowLayoutPanel { Name = "CycleGroupMemberActionsFlow", Location = new Point(176, this._cycleMembersList.Bottom + 4), Size = new Size(300, 104), WrapContents = true };
+			FlowLayoutPanel memberActions = new FlowLayoutPanel { Name = "CycleGroupMemberActionsFlow", Location = new Point(176, this._cycleMembersList.Bottom + 4), MinimumSize = new Size(360, 0), MaximumSize = new Size(360, 0), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
 			panel.Controls.Add(memberActions);
 			memberActions.Controls.Add(this._cycleAddMemberButton);
 			memberActions.Controls.Add(this._cycleRemoveMemberButton);
 			memberActions.Controls.Add(this._cycleKeepPlaceCheckBox);
+			// The panel is as high as what its two flows need: they wrap in a language that needs the room
+			EventHandler fitPanelHeight = (sender, e) => panel.Height = Math.Max(268, Math.Max(groupButtons.Bottom, memberActions.Bottom) + 6);
+			groupButtons.SizeChanged += fitPanelHeight;
+			memberActions.SizeChanged += fitPanelHeight;
 
 			// The "Keys…" editors of the forward and back lists (the boxes keep the first key); a group must be selected for them
 			this._cycleForwardKeysButton = this.CreateHotkeyListButton(ViewHotkeyList.CycleForward, this._cycleForwardControl);
@@ -274,8 +283,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A label of the global hotkey rows: the column left of the boxes is 164 wide and two lines high, so a long translation wraps
-		// instead of running under the box; the box sits 4 px lower, in the middle of the label's two lines
+		// A label of the global hotkey rows: the column left of the boxes is 164 wide, so a long translation wraps onto a second line
+		// instead of running under the box, and its row grows (LayoutGlobalHotkeyRows)
 		private static Label NewHotkeyRowLabel(string name, string text, int top)
 		{
 			return new Label
@@ -283,7 +292,7 @@ namespace EveOPreview.View
 				Name = name,
 				Text = text,
 				Location = new Point(6, top),
-				Size = new Size(164, 30),
+				Size = new Size(164, 26),
 				AutoSize = false,
 				TextAlign = ContentAlignment.MiddleLeft
 			};
@@ -291,7 +300,7 @@ namespace EveOPreview.View
 
 		private Panel BuildMinimizeAllRow()
 		{
-			Panel panel = new Panel { Dock = DockStyle.Top, Height = 190 };
+			Panel panel = new Panel { Dock = DockStyle.Top, Height = 172 };
 
 			Label minimizeAllLabel = MainForm.NewHotkeyRowLabel("MinimizeAllLabel", "Minimize all clients:", 2);
 			this._minimizeAllControl = new HotkeyInputControl { Location = new Point(176, minimizeAllLabel.Top + 4), Size = new Size(262, 23) };
@@ -373,6 +382,19 @@ namespace EveOPreview.View
 
 			panel.Controls.Add(this._contextualDisableCheckBox);
 			panel.Controls.Add(this._caretDisableCheckBox);
+			this._globalHotkeyRowPanel = panel;
+			this._globalHotkeyRows = new[]
+			{
+				(minimizeAllLabel, this._minimizeAllControl, ViewHotkeyList.MinimizeAll),
+				(refreshAllLabel, this._refreshAllControl, ViewHotkeyList.RefreshAll),
+				(hideAllPreviewsLabel, this._hideAllPreviewsControl, ViewHotkeyList.HideAllPreviews),
+				(toggleHotkeysLabel, this._toggleHotkeysControl, ViewHotkeyList.ToggleHotkeys)
+			};
+			foreach (var row in this._globalHotkeyRows)
+			{
+				row.Label.TextChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
+			}
+			this.LayoutGlobalHotkeyRows();
 			return panel;
 		}
 
