@@ -312,7 +312,7 @@ namespace EveOPreview.Configuration
 			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
 			Register("PriorityClients", "NeverAutoMinimizeColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 
-			// The detail panel of the selected character (plan 4.2, rows 7 to 13; built on its first show with the switch on).
+			// The "Other…" window of a character (plan 4.2, rows 7 to 13; made when a row's button is clicked).
 			// Each is an override: "no entry" (the global value) or an entry, so the default is no entry and the control is the
 			// check box that switches the override on (the preview mode's is the panel with its three option buttons)
 			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientPreventPreviews);

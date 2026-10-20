@@ -13,8 +13,8 @@ namespace EveOPreview.View
 	// (plan 4.2): the name (with what is known about the title), Alias, Hotkey (one shared HotkeyInputControl over the cell,
 	// made on the first edit), Hide preview, Never auto-minimize, and one column per cycle group showing "#N", the place in
 	// the group's cycle order (plan 4.3, 10.10 MUST-4); beyond MaxCycleGroupColumns groups one "Groups" column with a
-	// checklist replaces them. A read-only marker column shows a login-screen character (plan 10.11 P16 C), and the last column is
-	// the "Other…" button of every row (P16 A). Every edit goes to the presenter one at a time, to the path the old control used.
+	// checklist replaces them. A read-only marker column shows a login-screen character (plan 10.11 P16 C), and the "Other…" button of every row
+	// follows the Hotkey column (P16 A). Every edit goes to the presenter one at a time, to the path the old control used.
 	public partial class MainForm
 	{
 		private const string CharacterNameColumn = "NameColumn";
@@ -73,13 +73,7 @@ namespace EveOPreview.View
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 150, readOnly: true, frozen: true));
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 76, readOnly: false, frozen: false));
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 90, readOnly: true, frozen: false));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
-			// The marker of an account's login-screen character, read only; and the last column, the "Other…" button of every row
-			// (the cycle group columns are put in before it)
-			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 44, readOnly: true, frozen: false);
-			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-			this._charactersGrid.Columns.Add(loginMark);
+			// The "Other…" button of every row, right after the hotkey: always in sight, while the cycle group columns may scroll sideways
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
 			{
 				Name = MainForm.CharacterOtherColumn,
@@ -88,6 +82,12 @@ namespace EveOPreview.View
 				UseColumnTextForButtonValue = true,
 				FlatStyle = FlatStyle.Standard
 			});
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
+			// The marker of an account's login-screen character, read only
+			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 44, readOnly: true, frozen: false);
+			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+			this._charactersGrid.Columns.Add(loginMark);
 
 			this._charactersGrid.CellValueNeeded += this.CharactersGrid_CellValueNeeded;
 			this._charactersGrid.CellValuePushed += this.CharactersGrid_CellValuePushed;
@@ -213,7 +213,7 @@ namespace EveOPreview.View
 			if (this._cycleGroupNames.Count > MainForm.MaxCycleGroupColumns)
 			{
 				DataGridViewTextBoxColumn groups = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupsColumn, 70, readOnly: true, frozen: false);
-				this._charactersGrid.Columns.Insert(this._charactersGrid.Columns[MainForm.CharacterOtherColumn].Index, groups);
+				this._charactersGrid.Columns.Add(groups);
 			}
 			else
 			{
@@ -224,7 +224,7 @@ namespace EveOPreview.View
 					column.Width = this.CycleGroupColumnWidth(this._cycleGroupNames[i], column.Width);
 					column.Tag = i;
 					column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-					this._charactersGrid.Columns.Insert(this._charactersGrid.Columns[MainForm.CharacterOtherColumn].Index, column);
+					this._charactersGrid.Columns.Add(column);
 				}
 			}
 
