@@ -268,6 +268,7 @@ namespace EveOPreview.Configuration
 			RegisterPopupControls();
 			RegisterCharactersPageControls();
 			RegisterHotkeysPageControls();
+			RegisterOtherProgramsPageControls();
 		}
 
 		// The Hotkeys page's key lists (settings GUI plan 3.9, step 10): each list's "Keys..." button is the control the search
@@ -284,6 +285,19 @@ namespace EveOPreview.Configuration
 			Register("ToggleHotkeysHotkeys", "ToggleHotkeysKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, labelControlName: "ToggleHotkeysLabel");
 			Register("CycleGroups", "CycleForwardKeysButton", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupForwardLabel", contextControlName: "CycleGroupsLabel");
 			Register("CycleGroups", "CycleBackwardKeysButton", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupBackLabel", contextControlName: "CycleGroupsLabel");
+
+			// The two switches that hold the hotkeys back (found by the completeness test)
+			Register("ContextualDisable", "ContextualDisableCheckBox", "HotkeysTabPage", SettingLevel.Normal, defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v);
+			Register("CaretDisable", "CaretDisableCheckBox", "HotkeysTabPage", SettingLevel.Normal, defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v);
+		}
+
+		// The Other programs page: the program list (ExecutablesToPreview) and each program's entries (OtherPrograms). Neither is a single
+		// value, so, as for the Characters page's columns, the entries have no default or setter and the getter answers null (the page edits
+		// them through the presenter); the controls are the lists' own buttons and grid
+		private static void RegisterOtherProgramsPageControls()
+		{
+			Register("ExecutablesToPreview", "OtherProgramAddButton", "OtherProgramsTabPage", SettingLevel.Normal, null, c => null);
+			Register("OtherPrograms", "OtherProgramEntriesGrid", "OtherProgramsTabPage", SettingLevel.Normal, null, c => null, labelControlName: "OtherProgramEntriesLabel");
 		}
 
 		// The Characters page's daily columns (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no
@@ -315,6 +329,9 @@ namespace EveOPreview.Configuration
 			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel");
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
 			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
+
+			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
+			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, false, c => false);
 			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, labelControlName: "ThemeLabel");
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
