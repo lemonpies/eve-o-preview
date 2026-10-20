@@ -13,7 +13,11 @@ namespace EveOPreview
 
 		public LightInjectContainer()
 		{
-			this._container = new ServiceContainer(ContainerOptions.Default);
+			// Constructor injection only. With property injection on (LightInject's default), every settable Func<T> property of a
+			// type the container builds got a factory that resolves T: MainFormPresenter's test seam WizardWindowShowing (Func<bool>)
+			// threw "Unable to resolve type: System.Boolean" when the settings window was first shown (lab r144), and the character
+			// import's clock was replaced. No EVE-O type takes a service through a property
+			this._container = new ServiceContainer(new ContainerOptions { EnablePropertyInjection = false });
 		}
 
 		public bool IsRegistered<TService>()
