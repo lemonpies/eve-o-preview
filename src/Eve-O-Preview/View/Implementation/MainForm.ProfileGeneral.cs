@@ -260,6 +260,8 @@ namespace EveOPreview.View
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
 				this.CompatibilityGroupBox.Width = groupW;
+				this.CompatibilityGroupBox.MinimumSize = new Size(groupW, 0);
+				this.CompatibilityGroupBox.MaximumSize = new Size(groupW, 0);
 				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
 				this.UpdateCardsLayout(groupW);
 

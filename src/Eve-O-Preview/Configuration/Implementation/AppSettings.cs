@@ -40,6 +40,8 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
+			// Left out of the file when no page is known, so the file never holds "LastPage": null
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
 		}
 
@@ -237,7 +239,7 @@ namespace EveOPreview.Configuration
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
-				LastPage = this.LastPage
+				LastPage = string.IsNullOrEmpty(this.LastPage) ? null : this.LastPage
 			}, Formatting.Indented);
 		}
 
