@@ -714,6 +714,8 @@ namespace EveOPreview.View
 					return false;
 				}
 
+				// Collapsed, the empty part below the icons stays a drag area of the borderless window (drags it by its
+				// background): the mouse there neither opens the strip nor is a click
 				for (int i = 0; i < this._navList.Items.Count; i++)
 				{
 					if (this._navList.GetItemRectangle(i).Contains(leafClientPoint))

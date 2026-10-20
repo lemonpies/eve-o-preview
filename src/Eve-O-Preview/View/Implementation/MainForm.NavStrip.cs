@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using EveOPreview.View.Controls;
 
@@ -26,7 +26,8 @@ namespace EveOPreview.View
 		private bool _navPointerInside;
 		private bool _navSuppressHover;
 		private bool _navFocusOpen;
-		private bool _navIgnoreFocus;
+		private bool _navKeyboardNavigation;
+		private bool _navHoverRequested;
 		private long _navEnterMs;
 		private Timer _navSlideTimer;
 		private readonly Stopwatch _navSlideClock = new Stopwatch();
@@ -55,6 +56,29 @@ namespace EveOPreview.View
 		/// <summary>Where a page name starts in a row of the strip: the icon's left (7), its size (12) and a gap (4).</summary>
 		internal int NavTextLeft => this.LogicalToDeviceUnits(7) + this.LogicalToDeviceUnits(12) + this.LogicalToDeviceUnits(4);
 
+		// The hover is asked of the system for the strip's own window (never another program's): TME_HOVER with the hover time below,
+		// so a resting mouse opens the strip after NavHoverDelayMs and no timer object is needed. A test replaces the call.
+		private const uint TmeHover = 0x00000001;
+
+		[StructLayout(LayoutKind.Sequential)]
+		private struct TrackMouseEventData
+		{
+			public int cbSize;
+			public uint dwFlags;
+			public IntPtr hwndTrack;
+			public int dwHoverTime;
+		}
+
+		[DllImport("user32.dll")]
+		private static extern bool TrackMouseEvent(ref TrackMouseEventData data);
+
+		/// <summary>Asks for a WM_MOUSEHOVER on the window after the given time in ms: (window, flags, hover time). Replaced by tests.</summary>
+		internal static Func<IntPtr, uint, int, bool> TrackHoverRequest { get; set; } = (window, flags, hoverMs) =>
+		{
+			TrackMouseEventData data = new TrackMouseEventData { cbSize = Marshal.SizeOf<TrackMouseEventData>(), dwFlags = flags, hwndTrack = window, dwHoverTime = hoverMs };
+			return TrackMouseEvent(ref data);
+		};
+
 		private NavStripListBox NavStrip => (NavStripListBox)this._navList;
 
 		private void InitNavStrip()
@@ -82,14 +106,32 @@ namespace EveOPreview.View
 			this.Disposed += (s, e) => this.StopNavSlide();
 		}
 
-		// Activating the window gives its focus back to the control that had it; that is not the user tabbing into the strip
-		protected override void OnActivated(EventArgs e)
+		// Only the keyboard moving the focus (Tab, Shift+Tab, the arrow keys) opens the strip on focus: not the window's activation or
+		// restore, which give the focus back to the control that had it, and not a click. The window's key processing marks the move.
+		protected override bool ProcessDialogKey(Keys keyData)
 		{
-			base.OnActivated(e);
-			if (this.IsHandleCreated)
+			Keys key = keyData & Keys.KeyCode;
+			bool moves = (keyData & (Keys.Control | Keys.Alt)) == Keys.None && (key == Keys.Tab || key == Keys.Left || key == Keys.Right || key == Keys.Up || key == Keys.Down);
+			if (!moves)
 			{
-				this._navIgnoreFocus = true;
-				this.BeginInvoke(new Action(() => this._navIgnoreFocus = false));
+				return base.ProcessDialogKey(keyData);
+			}
+
+			return this.RunKeyboardNavigation(() => base.ProcessDialogKey(keyData));
+		}
+
+		// Runs a focus move that the keyboard made; the strip's focus handler reads the mark meanwhile
+		internal bool RunKeyboardNavigation(Func<bool> move)
+		{
+			bool before = this._navKeyboardNavigation;
+			this._navKeyboardNavigation = true;
+			try
+			{
+				return move();
+			}
+			finally
+			{
+				this._navKeyboardNavigation = before;
 			}
 		}
 
@@ -210,10 +252,18 @@ namespace EveOPreview.View
 		{
 			this._navPointerInside = true;
 			this._navEnterMs = nowMs;
+			this._navHoverRequested = false;
 		}
 
 		internal void NavPointerMoved(long nowMs)
 		{
+			// After the control's own tracking of this move: ask for the hover at our time (once per visit)
+			if (this._navPointerInside && !this._navHoverRequested && this._navList.IsHandleCreated)
+			{
+				this._navHoverRequested = true;
+				TrackHoverRequest(this._navList.Handle, TmeHover, NavHoverDelayMs);
+			}
+
 			if (this._navPointerInside && !this._navExpanded && !this._navSuppressHover && nowMs - this._navEnterMs >= NavHoverDelayMs)
 			{
 				this.SetNavExpanded(true);
@@ -242,15 +292,13 @@ namespace EveOPreview.View
 		// The keyboard
 		internal void NavFocusEntered()
 		{
-			if (this._navIgnoreFocus)
+			// The mouse rules decide while it is on the strip (a click gives the list focus and just picks the page)
+			if (!this._navKeyboardNavigation || this._navPointerInside || Control.MouseButtons != MouseButtons.None)
 			{
 				return;
 			}
 
-			if (!this._navPointerInside)
-			{
-				this._navFocusOpen = true;
-			}
+			this._navFocusOpen = true;
 			this.SetNavExpanded(true);
 		}
 
@@ -282,6 +330,32 @@ namespace EveOPreview.View
 				this._navSuppressHover = true;
 			}
 			this.SetNavExpanded(false);
+
+			// The list does not keep the keyboard: the page's first control gets it, so the arrow keys do not change pages unseen
+			// and a restored window does not give the focus back to the list
+			this.FocusCurrentPage();
+		}
+
+		private void FocusCurrentPage()
+		{
+			UserControl page = this.CurrentPage;
+			if (page == null)
+			{
+				return;
+			}
+
+			// The page's first control that takes the focus (a window not shown yet has no visible controls, so Visible counts only once it is shown)
+			Control first = null;
+			do
+			{
+				first = page.GetNextControl(first, true);
+			}
+			while (first != null && !(first.TabStop && first.Enabled && (first.Visible || !this.Visible)));
+
+			if (first != null)
+			{
+				this.ActiveControl = first;
+			}
 		}
 
 		private void NavList_MouseUp(object sender, MouseEventArgs e)
