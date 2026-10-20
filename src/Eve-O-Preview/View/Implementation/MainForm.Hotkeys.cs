@@ -342,7 +342,7 @@ namespace EveOPreview.View
 			};
 
 			Label toggleHotkeysLabel = MainForm.NewHotkeyRowLabel("ToggleHotkeysLabel", "Toggle hotkeys:", hideAllPreviewsLabel.Bottom + 2);
-			this._toggleHotkeysControl = new HotkeyInputControl { InputHintEnabled = false, Location = new Point(176, toggleHotkeysLabel.Top + 4), Size = new Size(262, 23) };
+			this._toggleHotkeysControl = new HotkeyInputControl { HintPrefix = MainForm.ToggleHotkeysToolTipText, Location = new Point(176, toggleHotkeysLabel.Top + 4), Size = new Size(262, 23) };
 			this._toggleHotkeysControl.HotkeyChanged += (sender, e) =>
 			{
 				if (!this._suppressCycleEvents)
@@ -367,7 +367,6 @@ namespace EveOPreview.View
 
 			// English until InitializeLanguageControls puts them in the window's language
 			this._hotkeysOffToolTip = new ToolTip();
-			this._hotkeysOffToolTip.SetToolTip(this._toggleHotkeysControl, MainForm.ToggleHotkeysToolTipText);
 			this._hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, MainForm.ContextualDisableToolTipText);
 			this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, MainForm.CaretDisableToolTipText);
 
