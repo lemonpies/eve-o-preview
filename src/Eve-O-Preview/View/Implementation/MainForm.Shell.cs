@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -132,11 +133,11 @@ namespace EveOPreview.View
 			this._footerPanel.Controls.Add(this._saveStatusLabel);
 
 			// Left nav list: one-line items with page names from locale
-			this._navList = new ListBox
+			this._navList = new NavStripListBox
 			{
 				Name = "NavListBox",
-				Dock = DockStyle.Left,
-				Width = this.LogicalToDeviceUnits(Ui.NavListWidth),
+				Dock = DockStyle.None,
+				Width = this.LogicalToDeviceUnits(Ui.NavStripWidth),
 				IntegralHeight = false,
 				DrawMode = DrawMode.OwnerDrawFixed,
 				ItemHeight = this.LogicalToDeviceUnits(Ui.NavItemHeight),
@@ -144,6 +145,7 @@ namespace EveOPreview.View
 			};
 			this._navList.DrawItem += this.NavList_DrawItem;
 			this._navList.SelectedIndexChanged += this.NavList_SelectedIndexChanged;
+			this.InitNavStrip();
 
 			// Page host: Dock = Fill, AutoScroll = true
 			this._pageHost = new Panel
@@ -156,9 +158,12 @@ namespace EveOPreview.View
 
 			// Add controls in reverse dock order so Fill claims remaining client area
 			this.Controls.Add(this._pageHost);
-			this.Controls.Add(this._navList);
+			this.Controls.Add(this._navSpacer);
 			this.Controls.Add(this._footerPanel);
 			this.Controls.Add(this._topBarPanel);
+			// The strip is not docked: it lies over the page (and over the spacer that keeps its place) and slides out over the page
+			this.Controls.Add(this._navList);
+			this._navList.BringToFront();
 
 			this.InitChrome();
 			this.UpdateTopBarLayout();
@@ -716,7 +721,7 @@ namespace EveOPreview.View
 				this._navList.SelectedIndex = 0;
 			}
 			this._navList.EndUpdate();
-			this._navList.Width = this.LogicalToDeviceUnits(Ui.NavListWidth);
+			this.ApplyNavMetrics();
 			this._suppressNavEvents = false;
 		}
 

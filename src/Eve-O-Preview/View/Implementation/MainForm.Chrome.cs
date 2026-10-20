@@ -708,6 +708,14 @@ namespace EveOPreview.View
 
 			if (leaf == this._navList)
 			{
+				// The open strip is all client: the mouse over its empty part must not hand over to the window (the strip would close)
+				if (this._navExpanded)
+				{
+					return false;
+				}
+
+				// Collapsed, the empty part below the icons stays a drag area of the borderless window (drags it by its
+				// background): the mouse there neither opens the strip nor is a click
 				for (int i = 0; i < this._navList.Items.Count; i++)
 				{
 					if (this._navList.GetItemRectangle(i).Contains(leafClientPoint))

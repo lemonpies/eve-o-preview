@@ -7,7 +7,9 @@ namespace EveOPreview.View
 	public static class Ui
 	{
 		public const int Gap = 8;
+		// The nav list is an icon strip of NavStripWidth next to the page and slides out to NavListWidth over the page (MainForm.NavStrip.cs)
 		public const int NavListWidth = 140;
+		public const int NavStripWidth = 26;
 		public const int TopBarHeight = 36;
 		public const int FooterHeight = 24;
 		public const int MinimumWindowWidth = 660;
