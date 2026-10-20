@@ -8,8 +8,10 @@ namespace EveOPreview.View
 	{
 		private Panel _globalHotkeyRowPanel;
 		private (Label Label, HotkeyInputControl Box, ViewHotkeyList List)[] _globalHotkeyRows;
-		// The label column as designed (164 at 100 %): it grows to the longest label of the language up to one and a half times that
-		private int _globalLabelBaseWidth;
+		// The label column as designed (164 px) beside boxes as designed (262 px wide): it grows to the longest label of the language up
+		// to one and a half times its designed width. That width is the boxes' width at the window's scale, so it follows the scale
+		private const int DesignLabelColumnWidth = 164;
+		private const int DesignHotkeyBoxWidth = 262;
 
 		// The four global hotkey rows (Minimize all, Refresh all, Hide all toggle, Toggle hotkeys) and the two check boxes under them. A
 		// row is as high as its label's text needs at the label's width (one line in most languages, two where a translation is long), the
@@ -23,18 +25,14 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (this._globalLabelBaseWidth == 0)
-			{
-				this._globalLabelBaseWidth = this._globalHotkeyRows[0].Label.Width;
-			}
-
+			int baseWidth = DesignLabelColumnWidth * this._globalHotkeyRows[0].Box.Width / DesignHotkeyBoxWidth;
 			int widest = 0;
 			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
 			{
 				widest = Math.Max(widest, TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + this.LogicalToDeviceUnits(6));
 			}
 
-			int labelWidth = Math.Max(this._globalLabelBaseWidth, Math.Min(widest, this._globalLabelBaseWidth * 3 / 2));
+			int labelWidth = Math.Max(baseWidth, Math.Min(widest, baseWidth * 3 / 2));
 			int y = this.LogicalToDeviceUnits(2);
 			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
 			{
