@@ -46,8 +46,7 @@ namespace EveOPreview.View
 				box.Top = y + ((height - box.Height) / 2);
 				if (this._hotkeyListButtons.TryGetValue(list, out Button keys))
 				{
-					// Centred on the box: the button is a little higher than the box, and the row as high as the button
-					keys.Top = box.Top - ((keys.Height - box.Height) / 2);
+					keys.Top = box.Top;
 					keys.Left = box.Right + this.LogicalToDeviceUnits(4);
 				}
 
