@@ -154,8 +154,14 @@ namespace EveOPreview.Services
 			{
 				this._prewarmAfterHitTimer.Stop();
 			}
-			this._prewarmAfterMinimizeAll = false;
-			this._prewarmAfterFrontMinimize = false;
+			// After Minimize all or front minimize: Windows handing focus to the window below (a foreground change EVE-O
+			// didn't make: sw.Via == "other" and sw.LeftMinimized) does not count as a switch that resumes prewarm.
+			// Any switch EVE-O itself made (sw.Via != "other") resumes prewarm even to a client already up
+			if ((sw.Via != "other") || !sw.LeftMinimized)
+			{
+				this._prewarmAfterMinimizeAll = false;
+				this._prewarmAfterFrontMinimize = false;
+			}
 			this._prewarmDeclined.Clear();
 			this._prewarmSkipsLogged.Clear();
 			this.ClearPrewarmPriorityPrepared();
@@ -184,6 +190,25 @@ namespace EveOPreview.Services
 				int ahead = wanted.FindIndex(v => v.Id == left.Handle) + 1;
 				this.SetPrewarmed(view, false, "since_switch_ms=0 left=1" + this.PrewarmAheadDetail(ahead) + " front=" + this._activeClient.Title, now);
 			}
+		}
+
+		// User activated a client that was already active in front (hotkey or thumbnail click): resumes prewarm if it was
+		// suppressed after Minimize all or front minimize
+		private void ResumePrewarmAfterUserAction(DateTime now)
+		{
+			if (!this._prewarmAfterMinimizeAll && !this._prewarmAfterFrontMinimize)
+			{
+				return;
+			}
+
+			this._prewarmAfterMinimizeAll = false;
+			this._prewarmAfterFrontMinimize = false;
+			this._prewarmDeclined.Clear();
+			this._prewarmSkipsLogged.Clear();
+			this.ClearPrewarmPriorityPrepared();
+			this._prewarmNextCheck = now;
+			this._prewarmNotBefore = now;
+			this.UpdatePrewarm();
 		}
 	}
 }

@@ -56,6 +56,7 @@ namespace EveOPreview.Services
 
 			if ((next.Value.Client.Key == this._activeClient.Handle) && (this._windowManager.GetForegroundWindowHandle() == this._activeClient.Handle))
 			{
+				this.ResumePrewarmAfterUserAction(this._clock.UtcNow);
 				return from;
 			}
 
