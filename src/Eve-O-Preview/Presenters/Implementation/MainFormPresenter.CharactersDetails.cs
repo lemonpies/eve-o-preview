@@ -8,7 +8,7 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// The Characters page's detail panel (settings GUI plan 4.2, rows 7 to 13; Advanced). Each setting is "no entry" (the
+	// The Characters page's "Other…" window (settings GUI plan 4.2, rows 7 to 13; 10.11 P16). Each setting is "no entry" (the
 	// global value applies) or an entry, which may equal the global value and is then still an entry: switching an override off
 	// removes the entry, switching it on writes one. The view reports one edit at a time; each is saved the way the control
 	// of the same setting elsewhere is, and the rows are pushed again.
@@ -23,7 +23,7 @@ namespace EveOPreview.Presenters
 	// - zoom anchor: read at every refresh (view.ClientZoomAnchor)
 	// - core mask: read when ApplyCoreAffinity runs (a client appears, a profile switch); like the default mask it is not applied
 	//   to the running clients at once
-	// - always CPU boost: read by UpdatePriorityBoost, which UpdateThumbnailFrames runs
+	// - saved places (reset): the entries are taken out and the profile saved (MainFormPresenter.CharactersLayouts.cs)
 	public partial class MainFormPresenter
 	{
 		private void InitCharacterDetails()
@@ -35,11 +35,12 @@ namespace EveOPreview.Presenters
 			this.View.CharacterPreviewSizeChanged = this.UserEdit<string, Size?>(this.SaveCharacterPreviewSize);
 			this.View.CharacterZoomAnchorChanged = this.UserEdit<string, ViewZoomAnchor?>(this.SaveCharacterZoomAnchor);
 			this.View.CharacterCoreMaskChanged = this.UserEdit<string, string>(this.SaveCharacterCoreMask);
+			this.View.CharacterLayoutResetRequested = this.UserEdit<string, CharacterLayoutKind>(this.ResetCharacterLayout);
 			this.View.CharacterForgetRequested = this.UserEdit<string>(this.ForgetCharacter);
 			this.View.CharacterExamplesForgetRequested = this.UserEdit(this.ForgetExampleCharacters);
 		}
 
-		// The detail panel's values of a title, from the profile: the entries, and the global values that apply without one
+		// The "Other…" window's values of a title, from the profile: the entries, and the global values that apply without one
 		private CharacterDetails DetailsOf(string title, bool canForget)
 		{
 			IThumbnailConfiguration profile = this._configuration;
@@ -62,6 +63,8 @@ namespace EveOPreview.Presenters
 				GlobalZoomAnchor = ViewZoomAnchorConverter.Convert(profile.ThumbnailZoomAnchor),
 				CoreMask = ((profile.PerClientCoreAffinity != null) && profile.PerClientCoreAffinity.TryGetValue(title, out string mask)) ? (mask ?? string.Empty) : null,
 				GlobalCoreMask = profile.DefaultCoreAffinity ?? string.Empty,
+				HasSavedPreviewPosition = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.PreviewPositionSettings, title),
+				HasSavedWindowLayout = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.WindowLayoutSettings, title),
 				CanForget = canForget
 			};
 		}
@@ -110,8 +113,8 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// After an edit of the panel: the difference count of the Advanced hint, the save, what the live previews need, and
-		// the rows again (the panel is filled from them)
+		// After an edit of the window: the difference count of the Advanced hint, the save, what the live previews need, and
+		// the rows again (the window is filled from them)
 		private async Task FinishCharacterDetailEdit(bool refreshPreviews, bool applySize)
 		{
 			this.UpdateAdvancedOptionsDifferenceCount();

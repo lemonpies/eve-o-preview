@@ -8,9 +8,10 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line, the group "Known
-	// characters" with the filter box, the Show filter, "+ Add character…" and the grid), the rows the presenter pushes and
-	// the filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs. It replaces the Active
-	// Clients tab (its Hide preview ticks), the Hotkeys page's per-client rows and the ticks of the group member list
+	// characters" with the filter box, the Show filter, "+ Add character…" and the grid, which takes the page's height), the
+	// rows the presenter pushes and the filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs;
+	// each row's "Other…" button opens the character's own window (MainForm.CharacterOther.cs). It replaces the Active Clients
+	// tab (its Hide preview ticks), the Hotkeys page's per-client rows and the ticks of the group member list
 	public partial class MainForm
 	{
 		private const string CharactersKeyPrefix = ".ContentTabControl.CharactersTabPage.";
@@ -65,7 +66,7 @@ namespace EveOPreview.View
 			OtherPrograms
 		}
 
-		private string CharactersText(string keySuffix, string fallback)
+		internal string CharactersText(string keySuffix, string fallback)
 		{
 			return LocalizationExtensions.GetString($"{this.Name}{CharactersKeyPrefix}{keySuffix}", fallback);
 		}
@@ -222,35 +223,15 @@ namespace EveOPreview.View
 			this.RefreshCharactersIfDirty();
 		}
 
-		// The window was activated while the page is shown: the same refresh. Not while one of the size boxes is the active
-		// control: a push would put the row's value over a number typed there
+		// The window was activated while the page is shown: the same refresh
 		private void OnCharactersWindowActivated()
 		{
-			if ((this._charactersPage == null) || (this.CurrentPage != this._charactersPage) || this.CharacterSizeBoxIsActive())
+			if ((this._charactersPage == null) || (this.CurrentPage != this._charactersPage))
 			{
 				return;
 			}
 
 			this.CharactersRefreshRequested?.Invoke();
-		}
-
-		private bool CharacterSizeBoxIsActive()
-		{
-			Control active = this;
-			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
-			{
-				active = container.ActiveControl;
-			}
-
-			for (Control control = active; control != null; control = control.Parent)
-			{
-				if (ReferenceEquals(control, this.CharacterSizeWidthNumeric) || ReferenceEquals(control, this.CharacterSizeHeightNumeric))
-				{
-					return true;
-				}
-			}
-
-			return false;
 		}
 
 		// The rows and the cycle groups, pushed whole by the presenter (plan 9.2 rule 3: a hidden page isn't updated; the
@@ -259,6 +240,7 @@ namespace EveOPreview.View
 		{
 			this._characterRows = rows ?? Array.Empty<CharacterRow>();
 			this._cycleGroupNames = cycleGroupNames ?? Array.Empty<string>();
+			this.ShowRowsInCharacterOther();
 			this._charactersDirty = true;
 
 			if ((this._charactersPage != null) && (this.CurrentPage == this._charactersPage) && (this._charactersGridEventDepth == 0))
@@ -297,7 +279,7 @@ namespace EveOPreview.View
 		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
 		public void CancelCharactersEdit()
 		{
-			this.CancelCharacterDetailsEdit();
+			this._characterOther?.CancelEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
 				return;
@@ -412,7 +394,6 @@ namespace EveOPreview.View
 			this.InitCharactersToolTips();
 			this.RefreshCharacterForgetTexts();
 			this.RefreshCharacterImportTexts();
-			this.RefreshCharacterDetailsTexts();
 			this._charactersGrid?.Invalidate();
 		}
 

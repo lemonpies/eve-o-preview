@@ -110,7 +110,6 @@ namespace EveOPreview.View
 			this.UpdateOverlayAdvancedOptions();
 			this.UpdateWindowsCpuAdvancedOptions();
 			this.UpdateLoginScreensAdvancedOptions();
-			this.UpdateCharactersAdvancedOptions();
 			this.UpdatePageHostLayout();
 
 			if (this._advancedSettingsDiffLabel == null)

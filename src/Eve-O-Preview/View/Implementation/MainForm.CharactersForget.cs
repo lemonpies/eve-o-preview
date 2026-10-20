@@ -13,6 +13,11 @@ namespace EveOPreview.View
 	// profile by name and number, and the imported rows, which leave every profile.
 	public partial class MainForm
 	{
+		public Button CharacterForgetButton { get; private set; }
+		public Button CharacterForgetExamplesButton { get; private set; }
+		// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
+		public Label CharacterForgetHintLabel { get; private set; }
+
 		private FlowLayoutPanel BuildCharacterForgetBar()
 		{
 			FlowLayoutPanel bar = new FlowLayoutPanel
@@ -83,12 +88,11 @@ namespace EveOPreview.View
 				"Takes the settings of the example characters a new profile starts with out of this profile, after asking. Default: none"));
 		}
 
-		// The grid's current row changed, or the rows were replaced: the panel (when built) shows the row's settings, and Forget is
+		// The grid's current row changed, or the rows were replaced: Forget is
 		// offered for the row when its client is not open and something of it is saved; the examples' button when some example
 		// row can be forgotten
 		private void UpdateCharactersSelection()
 		{
-			this.UpdateCharacterDetails();
 			CharacterRow row = this.SelectedCharacterRow();
 			this.CharacterForgetButton.Enabled = (row != null) && row.Details.CanForget;
 			this.CharacterForgetHintLabel.Visible = (row != null) && row.IsOpen;

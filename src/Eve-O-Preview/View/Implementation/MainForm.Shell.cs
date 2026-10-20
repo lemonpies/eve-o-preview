@@ -224,12 +224,6 @@ namespace EveOPreview.View
 			this.ApplyV6PageStyle(page);
 			this._pageHost.ResumeLayout(true);
 
-			// The detail panel is built the first time the page is shown with the Advanced switch on, before the page is themed
-			if (page == this._charactersPage)
-			{
-				this.UpdateCharactersAdvancedOptions();
-			}
-
 			if (MainForm.NeedsDarkThemeFallback())
 			{
 				if (this.IsEffectiveDarkTheme())
@@ -297,9 +291,6 @@ namespace EveOPreview.View
 			{
 				case "GeneralTabPage":
 					this.InitStartPage();
-					break;
-				case "CharactersTabPage":
-					this.UpdateCharactersAdvancedOptions();
 					break;
 				case "ThumbnailTabPage":
 					this.InitZoomAnchorMap();

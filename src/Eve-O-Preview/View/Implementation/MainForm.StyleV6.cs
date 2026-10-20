@@ -379,6 +379,16 @@ namespace EveOPreview.View
 			grid.RowsDefaultCellStyle.BackColor = pal.CardBack;
 			grid.RowsDefaultCellStyle.ForeColor = pal.BodyText;
 			grid.AlternatingRowsDefaultCellStyle.BackColor = pal.CardBack;
+
+			// A button column (the Characters page's "Other…") in the palette's button colors, flat, so it is dark in the dark look
+			foreach (DataGridViewButtonColumn column in grid.Columns.OfType<DataGridViewButtonColumn>())
+			{
+				column.FlatStyle = FlatStyle.Flat;
+				column.DefaultCellStyle.BackColor = pal.ButtonBack;
+				column.DefaultCellStyle.ForeColor = pal.BodyText;
+				column.DefaultCellStyle.SelectionBackColor = pal.ButtonBack;
+				column.DefaultCellStyle.SelectionForeColor = pal.BodyText;
+			}
 		}
 
 		private void SpaceCharactersPageCards(UserControl page)
@@ -387,19 +397,6 @@ namespace EveOPreview.View
 			{
 				int halfGap = this.LogicalToDeviceUnits(Math.Max(1, Ui.GroupGap / 2));
 				panel.Padding = new Padding(halfGap);
-
-				if (panel.Controls["CharacterDetailsGroupBox"] is GroupBox details && MainForm.IsSelfVisible(details) && panel.Controls["V6CardSpacer"] == null)
-				{
-					Panel spacer = new Panel
-					{
-						Name = "V6CardSpacer",
-						Dock = DockStyle.Bottom,
-						Height = this.LogicalToDeviceUnits(Ui.GroupGap),
-						BackColor = Ui.CurrentPalette.PageBack
-					};
-					panel.Controls.Add(spacer);
-					panel.Controls.SetChildIndex(spacer, panel.Controls.GetChildIndex(details) + 1);
-				}
 			}
 		}
 
