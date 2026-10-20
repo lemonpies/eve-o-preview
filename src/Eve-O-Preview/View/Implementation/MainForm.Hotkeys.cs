@@ -201,7 +201,7 @@ namespace EveOPreview.View
 					this.CycleGroupKeepPlaceChanged?.Invoke(this._cycleGroupsList.SelectedIndex, this._cycleKeepPlaceCheckBox.Checked);
 				}
 			};
-			this._cycleKeepPlaceToolTip = new ToolTip();
+			this._cycleKeepPlaceToolTip = FormToolTips.For(this);
 			this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
 
 			panel.Controls.Add(header);
@@ -366,7 +366,7 @@ namespace EveOPreview.View
 			this._caretDisableCheckBox.CheckedChanged += hotkeysOffChanged;
 
 			// English until InitializeLanguageControls puts them in the window's language
-			this._hotkeysOffToolTip = new ToolTip();
+			this._hotkeysOffToolTip = FormToolTips.For(this);
 			this._hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, MainForm.ContextualDisableToolTipText);
 			this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, MainForm.CaretDisableToolTipText);
 

@@ -217,7 +217,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._profileGeneralToolTip ??= new ToolTip();
+			this._profileGeneralToolTip ??= FormToolTips.For(this);
 			this.SetEveWindowsToolTips();
 			this.SetCompatibilityToolTips();
 			this.SetPerformanceToolTips();
@@ -246,6 +246,11 @@ namespace EveOPreview.View
 
 		public void UpdateProfileGeneralLayout()
 		{
+			if (this.BatchingPageLayout)
+			{
+				return;
+			}
+
 			if (this._updatingProfileGeneralLayout || !this.IsPageBuilt(ProfileGeneralTab) || this._profileGeneralPage == null || this._profileGeneralColumnsPanel == null)
 			{
 				return;

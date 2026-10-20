@@ -313,18 +313,24 @@ namespace EveOPreview.View
 					this.InitStartPage();
 					break;
 				case "ThumbnailTabPage":
-					this.InitZoomAnchorMap();
-					this.InitPreviewsPage();
+					this.WithoutPageLayout(() =>
+					{
+						this.InitZoomAnchorMap();
+						this.InitPreviewsPage();
+					});
 					this.UpdatePreviewsAdvancedOptions();
 					break;
 				case "OverlayTabPage":
-					this.InitOverlayLabelMap();
-					this.InitCycleGroupIndicatorMap();
-					this.InitOverlayPage();
+					this.WithoutPageLayout(() =>
+					{
+						this.InitOverlayLabelMap();
+						this.InitCycleGroupIndicatorMap();
+						this.InitOverlayPage();
+					});
 					this.UpdateOverlayAdvancedOptions();
 					break;
 				case MainForm.ProfileGeneralTab:
-					this.InitProfileGeneralPage();
+					this.WithoutPageLayout(() => this.InitProfileGeneralPage());
 					this._pages[index] = this._profileGeneralPage;
 					this.InitProfileGeneralToolTips();
 					this.UpdateProfileGeneralAdvancedOptions();
@@ -350,7 +356,7 @@ namespace EveOPreview.View
 			}
 
 			UserControl page = this._pages[index];
-			LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{pageName}");
+			this.WithoutPageLayout(() => LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{pageName}"));
 
 			if (MainForm.NeedsDarkThemeFallback())
 			{

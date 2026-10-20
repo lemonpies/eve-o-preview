@@ -101,16 +101,75 @@ namespace EveOPreview.View
 		public void SetAdvancedOptionsDifferenceCount(int count)
 		{
 			this._advancedDiffCount = count;
-			this.UpdateAdvancedOptionsUi();
+
+			// Only the hint line can change with a count (every edit of an Advanced value comes here, see the presenter's
+			// UpdateAdvancedOptionsDifferenceCount), so the pages are not laid out again: the switch itself does that (UpdateAdvancedOptionsUi)
+			string textBefore = this._advancedSettingsDiffLabel?.Text;
+			bool visibleBefore = this._advancedSettingsDiffLabel != null && this._advancedSettingsDiffLabel.Visible;
+			this.UpdateAdvancedDiffHint();
+			if (this._advancedSettingsDiffLabel != null
+				&& (this._advancedSettingsDiffLabel.Visible != visibleBefore || this._advancedSettingsDiffLabel.Text != textBefore))
+			{
+				this.UpdatePageHostLayout();
+			}
+		}
+
+		private bool _batchingPageLayout;
+
+		// True while the switch sets the visibility of the Advanced cards, or while a page is built: the Layout and Resize handlers of
+		// the pages then do not lay a page out for each card or control (the caller lays the page out once, after)
+		private bool BatchingPageLayout => this._batchingPageLayout;
+
+		// Runs a page's construction with the layout handlers off; the caller lays the page out afterwards
+		private void WithoutPageLayout(Action build)
+		{
+			bool before = this._batchingPageLayout;
+			this._batchingPageLayout = true;
+			try
+			{
+				build();
+			}
+			finally
+			{
+				this._batchingPageLayout = before;
+			}
 		}
 
 		private void UpdateAdvancedOptionsUi()
 		{
-			this.UpdatePreviewsAdvancedOptions();
-			this.UpdateOverlayAdvancedOptions();
-			this.UpdateProfileGeneralAdvancedOptions();
-			this.UpdatePageHostLayout();
+			// Only the page in front is laid out, once: a page that is not shown gets its layout when it is shown (ActivatePage ->
+			// UpdatePageHostLayout), so the switch costs one page's layout, not four times the page's several passes (lab r145: 1.7 to
+			// 1.9 s on the switch)
+			bool advanced = this.ShowAdvancedOptions;
+			this.WithoutPageLayout(() =>
+			{
+				if (this.AdvancedGroupBox != null)
+				{
+					this.AdvancedGroupBox.Visible = advanced;
+				}
 
+				if (this.SystemLabelGroupBox != null)
+				{
+					this.SystemLabelGroupBox.Visible = advanced;
+				}
+
+				if (this.AlertsAndMarkersGroupBox != null)
+				{
+					this.AlertsAndMarkersGroupBox.Visible = advanced;
+				}
+
+				if (this.IsPageBuilt(ProfileGeneralTab) && this.CompatibilityGroupBox != null)
+				{
+					this.CompatibilityGroupBox.Visible = advanced;
+				}
+			});
+
+			this.UpdatePageHostLayout();
+			this.UpdateAdvancedDiffHint();
+		}
+
+		private void UpdateAdvancedDiffHint()
+		{
 			if (this._advancedSettingsDiffLabel == null)
 			{
 				return;

@@ -28,7 +28,6 @@ namespace EveOPreview.View
 		private bool _capturing;
 		// The whole instruction, which does not fit in the box as its empty text. One ToolTip per form holds the
 		// tooltips of all its boxes, found when the box is in a form
-		private static readonly ConditionalWeakTable<Form, ToolTip> FormToolTips = new ConditionalWeakTable<Form, ToolTip>();
 		private ToolTip _inputHint;
 		private string _hintPrefix;
 		private static string MouseRefused
@@ -87,7 +86,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			ToolTip tip = FormToolTips.GetValue(form, HotkeyInputControl.NewFormToolTip);
+			ToolTip tip = FormToolTips.For(form);
 			if (!ReferenceEquals(tip, this._inputHint))
 			{
 				this._inputHint?.SetToolTip(this, null);
@@ -95,13 +94,6 @@ namespace EveOPreview.View
 			}
 
 			tip.SetToolTip(this, this.HintText);
-		}
-
-		private static ToolTip NewFormToolTip(Form form)
-		{
-			ToolTip tip = new ToolTip();
-			form.Disposed += (sender, e) => tip.Dispose();
-			return tip;
 		}
 
 		protected override void OnParentChanged(EventArgs e)

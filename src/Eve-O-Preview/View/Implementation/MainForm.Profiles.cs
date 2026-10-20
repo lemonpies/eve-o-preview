@@ -139,7 +139,7 @@ namespace EveOPreview.View
 			};
 			this.UpdateIconPreview(this._appIcon.Name);
 
-			ToolTip iconToolTip = new ToolTip();
+			ToolTip iconToolTip = FormToolTips.For(this);
 			string iconTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip",
 				"The colour that shows which profile is active in the window's top-left corner, the taskbar and the tray");
@@ -449,7 +449,7 @@ namespace EveOPreview.View
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
 
-			this._filesToolTip = new ToolTip();
+			this._filesToolTip = FormToolTips.For(this);
 			string profilesFolderTip = LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfilesFolder.ToolTip",
 				"Folder where profile configuration files are stored");

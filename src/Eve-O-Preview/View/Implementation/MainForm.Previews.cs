@@ -184,7 +184,7 @@ namespace EveOPreview.View
 			thumbnailPanel.SuspendLayout();
 			thumbnailPanel.Controls.Clear();
 
-			this._previewsToolTip = new ToolTip();
+			this._previewsToolTip = FormToolTips.For(this);
 
 			// --- Top Panel: Intro Line under Page Title (Rule 2) ---
 			FlowLayoutPanel topPanel = new FlowLayoutPanel
@@ -827,6 +827,11 @@ namespace EveOPreview.View
 
 		public void UpdatePreviewsLayout()
 		{
+			if (this.BatchingPageLayout)
+			{
+				return;
+			}
+
 			if (this._updatingPreviewsLayout || this.ThumbnailTabPage == null)
 			{
 				return;

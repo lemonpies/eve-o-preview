@@ -433,7 +433,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._charactersToolTip ??= new ToolTip();
+			this._charactersToolTip ??= FormToolTips.For(this);
 			this._charactersToolTip.SetToolTip(this._charactersFilterBox, this.CharactersText("CharactersFilterBox.ToolTip",
 				"Shows only the rows whose name contains this text. Default: empty"));
 			this._charactersToolTip.SetToolTip(this._charactersShowCombo, this.CharactersText("CharactersShowCombo.ToolTip",

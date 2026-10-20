@@ -97,7 +97,7 @@ namespace EveOPreview.View
 		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on
 		private void InitUnminimizeNextInCycle()
 		{
-			this._unminimizeNextInCycleToolTip = new ToolTip();
+			this._unminimizeNextInCycleToolTip = FormToolTips.For(this);
 			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (sender, e) => this.UpdateUnminimizeNextInCycleEnabled();
 			this.UpdateUnminimizeNextInCycleEnabled();
 		}

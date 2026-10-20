@@ -463,7 +463,7 @@ namespace EveOPreview.View
 
 		public void RefreshChromeLocalization()
 		{
-			this._chromeToolTip = this._chromeToolTip ?? new ToolTip();
+			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
 			this.RefreshSearchLocalization();
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
 			string closeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");

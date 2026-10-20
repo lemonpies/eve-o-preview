@@ -110,15 +110,25 @@ namespace EveOPreview.View
 				return;
 			}
 
-			UiPalette pal = Ui.CurrentPalette;
-			page.BackColor = pal.PageBack;
-			page.ForeColor = pal.BodyText;
-			page.Font = BodyFont;
-			page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
-
-			foreach (Control control in GetAllControls(page))
+			// Each property below can make an AutoSize parent lay itself out and raise the page's Layout handlers; with the handlers off the
+			// page is laid out once, after (this was a third of the time to show the Overlay page the first time)
+			this.WithoutPageLayout(() =>
 			{
-				StyleV6Control(control);
+				UiPalette pal = Ui.CurrentPalette;
+				page.BackColor = pal.PageBack;
+				page.ForeColor = pal.BodyText;
+				page.Font = BodyFont;
+				page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
+
+				foreach (Control control in GetAllControls(page))
+				{
+					StyleV6Control(control);
+				}
+			});
+
+			if (page == this.CurrentPage)
+			{
+				this.UpdatePageHostLayout();
 			}
 
 			if (page == this._charactersPage)

@@ -47,7 +47,7 @@ namespace EveOPreview.View
 			generalPanel.SuspendLayout();
 			generalPanel.Controls.Clear();
 
-			this._startPageToolTip = new ToolTip();
+			this._startPageToolTip = FormToolTips.For(this);
 
 			if (this.LanguageLabel == null)
 			{

@@ -76,19 +76,22 @@ namespace EveOPreview.View.Controls
 			{
 				this._toolTipText = value;
 				this.AccessibleDescription = value;
-				if (!string.IsNullOrEmpty(value))
+				if (this._toolTip != null)
 				{
-					if (this._toolTip == null)
-					{
-						this._toolTip = new ToolTip();
-					}
+					this._toolTip.SetToolTip(this, string.IsNullOrEmpty(value) ? null : value);
+				}
+			}
+		}
 
-					this._toolTip.SetToolTip(this, value);
-				}
-				else if (this._toolTip != null)
-				{
-					this._toolTip.SetToolTip(this, null);
-				}
+		// A ToolTip is a window and a GDI font: the swatch makes its own when the pointer first comes over it, not for every swatch of
+		// every page built (eight swatches on the Overlay page)
+		protected override void OnMouseEnter(EventArgs e)
+		{
+			base.OnMouseEnter(e);
+			if (this._toolTip == null && !string.IsNullOrEmpty(this._toolTipText))
+			{
+				this._toolTip = new ToolTip();
+				this._toolTip.SetToolTip(this, this._toolTipText);
 			}
 		}
 
