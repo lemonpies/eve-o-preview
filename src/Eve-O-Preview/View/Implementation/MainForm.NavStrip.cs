@@ -334,12 +334,13 @@ namespace EveOPreview.View
 			}
 
 			// The page's first control that takes the focus (a window not shown yet has no visible controls, so Visible counts only once it is shown)
+			// A hotkey recorder is skipped: it swallows Tab and Escape and records the next key, a keyboard trap right after a page pick
 			Control first = null;
 			do
 			{
 				first = page.GetNextControl(first, true);
 			}
-			while (first != null && !(first.TabStop && first.Enabled && (first.Visible || !this.Visible)));
+			while (first != null && (!(first.TabStop && first.Enabled && (first.Visible || !this.Visible)) || first is HotkeyInputControl));
 
 			if (first != null)
 			{
