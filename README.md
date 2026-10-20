@@ -277,6 +277,8 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 
 Everything else in a profile and in the app settings has a control and is described on its page above. These are written by EVE-O itself, and have no control; they are listed so they are known. A profile is in the `Profiles\` folder, the app settings in `%APPDATA%\EVE-O Preview\`. The completeness test of `tests/unit/SettingsWindow.Tests` fails when a key has neither a control nor a place in this table. Keys of earlier versions that were removed (such as **PriorityBoostAlwaysCpu**, **UnminimizeNextInCycleDepth**, **CycleMouseReleaseSettleMs**) are dropped on load and save.
 
+**Order of the keys.** EVE-O writes a profile's keys in the order of the settings window: General (EVE windows, Switching, Performance, Compatibility and timing), Characters (the grid, Other..., Cores..., Login screens...), Hotkeys, Previews, Overlay, Other programs, Profiles, Setup, then the keys that have no control. The order is only for reading the file; a file in any order loads the same.
+
 **Note on editing configuration files:** Profiles can be edited directly while EVE-O Preview is running. EVE-O automatically watches profile files and hot-reloads valid changes (updating controls is deferred while the settings window is hidden until it is shown again). If an invalid edit is saved (such as malformed JSON syntax or an unreadable file), the edit is rejected: EVE-O keeps the previous valid configuration active, displays a notice explaining that the profile could not be read, logs the error to `EVE-O-Preview-cycle.csv`, and suspends saving so the file is not overwritten until the syntax is corrected.
 
 | Option | Description |
