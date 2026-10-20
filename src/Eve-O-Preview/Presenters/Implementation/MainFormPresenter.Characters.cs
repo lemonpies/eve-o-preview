@@ -94,8 +94,11 @@ namespace EveOPreview.Presenters
 			CharacterRow row = new CharacterRow(title, this.ClientLabelOf(title), character.Kind, character.IsOpen, character.HasSettings, character.IsExample,
 				alias, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions,
 				this.DetailsOf(title, this.CanForgetTitle(title, character.IsOpen, character.HasSettings, added)));
-			// The login-screen preset lists character names, compared trimmed and in any case (ClientKeyRemove.RemoveName)
-			row.IsLoginScreenCharacter = ClientKeyRemove.RemoveName(this._configuration.LoginScreenCharacters, KnownCharacters.NameOfTitle(title), false) > 0;
+			// The login-screen preset lists character names; the launcher route compares them as written, in any case
+			// (LauncherIdentityStore.SameName), so a padded name is not a match
+			string name = KnownCharacters.NameOfTitle(title);
+			row.IsLoginScreenCharacter = (name != null) && (this._configuration.LoginScreenCharacters ?? new List<string>())
+				.Any(listed => string.Equals(listed, name, StringComparison.OrdinalIgnoreCase));
 			return row;
 		}
 

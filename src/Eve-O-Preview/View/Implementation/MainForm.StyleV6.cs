@@ -519,7 +519,7 @@ namespace EveOPreview.View
 			g.SmoothingMode = previous;
 		}
 
-		private static IEnumerable<Control> GetAllControls(Control parent)
+		internal static IEnumerable<Control> GetAllControls(Control parent)
 		{
 			foreach (Control c in parent.Controls)
 			{

@@ -32,7 +32,7 @@ namespace EveOPreview.View
 		private Label _modeLabel;
 		private TableLayoutPanel _overrides;
 		private Label _timesLabel;
-		private GroupBox _savedGroup;
+		private CardControl _savedGroup;
 
 		public CharacterOtherForm(MainForm owner, CharacterRow row)
 		{
@@ -61,10 +61,26 @@ namespace EveOPreview.View
 			this._content.Controls.Add(this.BuildModeRow());
 			this._content.Controls.Add(this.BuildOverrides());
 			this._content.Controls.Add(this.BuildSavedGroup());
-			this._content.Controls.Add(this.BuildCloseRow());
-			this.Controls.Add(this._content);
+			// The close row is outside what Fill greys, so Close and Esc always work (also when the row is gone)
+			FlowLayoutPanel root = new FlowLayoutPanel
+			{
+				Name = "CharacterOtherRoot",
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = Padding.Empty,
+				Margin = Padding.Empty
+			};
+			root.Controls.Add(this._content);
+			root.Controls.Add(this.BuildCloseRow());
+			this.Controls.Add(root);
 
 			this.ApplyTexts();
+			// The V6 look of the settings window's pages (cards, button and input colors), then the sizes that depend on its font
+			this._owner.StyleCharacterOtherDialog(this);
+			this.SizeCoreMaskPicker();
+			this.SizeSavedCard();
 			this.ResumeLayout(true);
 			this.PerformLayout();
 			this.Activated += (sender, e) => this.RefreshRowsUnlessTyping();
@@ -96,6 +112,7 @@ namespace EveOPreview.View
 		public Button ResetPreviewPositionButton { get; private set; }
 		public Label WindowLayoutLabel { get; private set; }
 		public Button ResetWindowLayoutButton { get; private set; }
+		public Label ResetHintLabel { get; private set; }
 		public Button CloseButton { get; private set; }
 
 		private int U(int logical)
@@ -241,7 +258,7 @@ namespace EveOPreview.View
 				Margin = Padding.Empty,
 				Enabled = false
 			};
-			this.CoreMaskPicker.Size = new Size(this.U(244), this.U(72));
+			this.CoreMaskPicker.Size = new Size(this.U(260), this.U(72));
 			this.CoreMaskHintLabel = new Label
 			{
 				Name = "CharacterCoreMaskHintLabel",
@@ -329,20 +346,17 @@ namespace EveOPreview.View
 		// --- The saved places: whether the character has a saved preview position and client window layout, each with a reset ---
 		private Control BuildSavedGroup()
 		{
-			this._savedGroup = new GroupBox
+			// A V6 card like the settings window's. Its inner area depends on its own size, so it is sized by SizeSavedCard, not by AutoSize
+			this._savedGroup = new CardControl
 			{
 				Name = "CharacterSavedPlacesGroup",
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(this.U(8), this.U(4), this.U(8), this.U(4)),
 				Margin = new Padding(0, 0, 0, this.U(8))
 			};
 			TableLayoutPanel table = new TableLayoutPanel
 			{
 				Name = "CharacterSavedPlacesTable",
 				ColumnCount = 2,
-				RowCount = 2,
-				Dock = DockStyle.Fill,
+				RowCount = 3,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = Padding.Empty,
@@ -350,6 +364,7 @@ namespace EveOPreview.View
 			};
 			table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -361,6 +376,11 @@ namespace EveOPreview.View
 			table.Controls.Add(this.ResetPreviewPositionButton, 1, 0);
 			table.Controls.Add(this.WindowLayoutLabel, 0, 1);
 			table.Controls.Add(this.ResetWindowLayoutButton, 1, 1);
+			// Why the resets are greyed while the client is open (plan 3.11 rule 4): a disabled control shows no tooltip. The same
+			// rule as Forget: an open client writes its places again as it is used
+			this.ResetHintLabel = new Label { Name = "CharacterResetHintLabel", AutoSize = true, Visible = false, ForeColor = SystemColors.GrayText, Margin = new Padding(0, this.U(2), 0, 0) };
+			table.Controls.Add(this.ResetHintLabel, 0, 2);
+			table.SetColumnSpan(this.ResetHintLabel, 2);
 			this._savedGroup.Controls.Add(table);
 			return this._savedGroup;
 		}
@@ -447,6 +467,7 @@ namespace EveOPreview.View
 				"Removes only this character's saved preview position; its preview goes back to the default place the next time it appears. Default: none saved"));
 			this._toolTip.SetToolTip(this.ResetWindowLayoutButton, this.T("CharacterResetWindowButton.ToolTip",
 				"Removes only this character's saved client window position and size. Default: none saved"));
+			this.ResetHintLabel.Text = this.T("OtherResetHintLabel", "Close the client first to reset.");
 			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
 			this.UpdateSavedTexts();
 		}
@@ -483,6 +504,69 @@ namespace EveOPreview.View
 			string none = this.T("OtherNotSaved", "none saved");
 			this.PreviewPositionLabel.Text = string.Format(this.T("OtherPreviewPositionLabel", "Preview position: {0}"), details.HasSavedPreviewPosition ? saved : none);
 			this.WindowLayoutLabel.Text = string.Format(this.T("OtherWindowLayoutLabel", "Client window position and size: {0}"), details.HasSavedWindowLayout ? saved : none);
+		}
+
+		// The core mask picker as high as its cores need, up to four rows (then it scrolls): a picker taller than its cores shows an
+		// empty scroll bar track, a dark stub in the dark look. Run after the font is set
+		// The saved places card as large as its table and its inner padding and title need; again when the hint shows or goes
+		private void SizeSavedCard()
+		{
+			TableLayoutPanel table = (TableLayoutPanel)this._savedGroup.Controls[0];
+			Rectangle inner = this._savedGroup.DisplayRectangle;
+			table.Location = inner.Location;
+			Size need = table.GetPreferredSize(Size.Empty);
+			int pad = inner.Left;
+			this._savedGroup.Size = new Size(need.Width + 2 * pad, inner.Top + need.Height + pad);
+		}
+
+		private void SizeCoreMaskPicker()
+		{
+			CheckBox first = this.CoreMaskPicker.CoreCheckBoxes[0];
+			Size box = first.GetPreferredSize(Size.Empty);
+			foreach (CheckBox core in this.CoreMaskPicker.CoreCheckBoxes)
+			{
+				box.Width = Math.Max(box.Width, core.GetPreferredSize(Size.Empty).Width);
+			}
+
+			int cell = box.Width + this.U(6);
+			int width = this.U(260);
+			int perRow = Math.Max(1, (width - this.U(8) - this.U(4)) / cell);
+			int rows = Math.Min(4, (this.CoreMaskPicker.ProcessorCount + perRow - 1) / perRow);
+			int allCores = this.CoreMaskPicker.AllCoresCheckBox.GetPreferredSize(Size.Empty).Height + this.U(6);
+			// The picker's padding, the all-cores row, the cores panel's top margin and padding, and the rows
+			int height = this.U(8) + allCores + this.U(4) + this.U(4) + rows * (box.Height + this.U(6)) + this.U(2);
+			this.CoreMaskPicker.Size = new Size(width, height);
+		}
+
+		protected override void OnHandleCreated(EventArgs e)
+		{
+			base.OnHandleCreated(e);
+			// The caption in the window's look: the main window's own DWM call, on this window's own handle only (Windows 10 before
+			// 20H1, Wine and the unit tests' simulated DWM ignore or refuse it)
+			try
+			{
+				int dark = ReferenceEquals(Ui.CurrentPalette, Ui.DarkPalette) ? 1 : 0;
+				EveOPreview.Services.Interop.DwmNativeMethods.DwmSetWindowAttribute(this.Handle, CharacterOtherForm.DwmUseImmersiveDarkMode, ref dark, sizeof(int));
+			}
+			catch
+			{
+				// DwmNativeMethods.Sim throws when no simulated desktop is active in unit tests, and dwmapi.dll is missing off Windows
+			}
+		}
+
+		private const int DwmUseImmersiveDarkMode = 20;
+
+		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close
+		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does
+		protected override void OnFormClosing(FormClosingEventArgs e)
+		{
+			if (this._row != null)
+			{
+				_ = this.SizeWidthNumeric.Value;
+				_ = this.SizeHeightNumeric.Value;
+			}
+
+			base.OnFormClosing(e);
 		}
 
 		protected override void Dispose(bool disposing)

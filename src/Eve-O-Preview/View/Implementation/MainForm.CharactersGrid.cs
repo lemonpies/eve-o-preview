@@ -170,7 +170,7 @@ namespace EveOPreview.View
 
 			columns[MainForm.CharacterLoginMarkColumn].HeaderText = this.CharactersText(MainForm.CharacterLoginMarkColumn, "Login");
 			columns[MainForm.CharacterLoginMarkColumn].ToolTipText = this.CharactersText(MainForm.CharacterLoginMarkColumn + ".ToolTip",
-				"A dot marks a character an account's login screen is kept for. It is set on the Login screens page. Default: none");
+				"A dot marks a character listed as a login-screen character. It is set on the Login screens page. Default: none");
 			DataGridViewButtonColumn other = (DataGridViewButtonColumn)columns[MainForm.CharacterOtherColumn];
 			other.HeaderText = this.CharactersText(MainForm.CharacterOtherColumn, "Other");
 			other.Text = this.CharactersText("OtherButton", "Other…");
@@ -192,6 +192,28 @@ namespace EveOPreview.View
 						"One column per cycle group: #N is this client's place in the group's cycle order. Type a number to set its place (0 or empty removes it; past the end puts it last). Default: not a member");
 					column.ToolTipText = ((groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count)) ? this._cycleGroupNames[groupIndex] + ": " + generic : generic;
 				}
+			}
+
+			this.FitCharacterColumnHeaders();
+		}
+
+		// Every fixed column is at least as wide as the longest word of its header in the window's language (the header wraps at
+		// spaces, and the row of headers grows in height with the lines), so no header is cut at the side. The cycle group
+		// columns are sized for their group's name (CycleGroupColumnWidth)
+		private void FitCharacterColumnHeaders()
+		{
+			DataGridView grid = this._charactersGrid;
+			// The headers are drawn in the V6 bold body font (StyleV6Grid)
+			Font font = MainForm.BodyBoldFont;
+			foreach (DataGridViewColumn column in grid.Columns)
+			{
+				if ((column.Tag is int) || string.IsNullOrEmpty(column.HeaderText))
+				{
+					continue;
+				}
+
+				int longest = column.HeaderText.Split(' ').Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
+				column.Width = Math.Max(column.Width, longest + this.LogicalToDeviceUnits(14));
 			}
 		}
 
@@ -462,7 +484,7 @@ namespace EveOPreview.View
 			}
 			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
 			{
-				e.ToolTipText = this.CharactersText("LoginMarkCellText", "An account's login-screen character (set on the Login screens page).");
+				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set on the Login screens page).");
 			}
 		}
 

@@ -30,6 +30,14 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (this.OpenClientTitles().Contains(title, System.StringComparer.Ordinal))
+			{
+				// The window offers no reset for an open client (it writes its places again as it is used, as Forget refuses it); the
+				// client opened since the rows were pushed
+				this.PushCharactersToView();
+				return;
+			}
+
 			string[] settings = (kind == CharacterLayoutKind.PreviewPosition) ? MainFormPresenter.PreviewPositionSettings : MainFormPresenter.WindowLayoutSettings;
 			int removed = profile.GetAllClientSettings().Where(setting => settings.Contains(setting.Name)).Sum(setting => setting.Remove(title, true));
 			if (removed > 0)

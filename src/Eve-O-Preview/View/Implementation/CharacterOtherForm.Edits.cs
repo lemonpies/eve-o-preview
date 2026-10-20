@@ -63,8 +63,12 @@ namespace EveOPreview.View
 				}
 
 				this.UpdateSavedTexts();
-				this.ResetPreviewPositionButton.Enabled = details.HasSavedPreviewPosition;
-				this.ResetWindowLayoutButton.Enabled = details.HasSavedWindowLayout;
+				// Not while the client is open, as Forget: it writes its places again as it is used
+				bool open = (row != null) && row.IsOpen;
+				this.ResetPreviewPositionButton.Enabled = details.HasSavedPreviewPosition && !open;
+				this.ResetWindowLayoutButton.Enabled = details.HasSavedWindowLayout && !open;
+				this.ResetHintLabel.Visible = open;
+				this.SizeSavedCard();
 			}
 			finally
 			{

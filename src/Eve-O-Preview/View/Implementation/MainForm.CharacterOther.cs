@@ -31,6 +31,19 @@ namespace EveOPreview.View
 		public Action<string> CharacterForgetRequested { get; set; }
 		public Action CharacterExamplesForgetRequested { get; set; }
 
+		// The window in the look of the settings window's pages: the page background, the V6 cards and the button and input colors
+		internal void StyleCharacterOtherDialog(CharacterOtherForm dialog)
+		{
+			UiPalette palette = Ui.CurrentPalette;
+			dialog.BackColor = palette.PageBack;
+			dialog.ForeColor = palette.BodyText;
+			dialog.Font = MainForm.BodyFont;
+			foreach (Control control in MainForm.GetAllControls(dialog))
+			{
+				this.StyleV6Control(control);
+			}
+		}
+
 		// The window for a row, made and wired, and registered as the open one until it is disposed. The row's profile pushes
 		// reach it through SetCharacters
 		internal CharacterOtherForm BuildCharacterOtherDialog(CharacterRow row)
