@@ -461,7 +461,7 @@ namespace EveOPreview.View
 			}
 			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
 			{
-				e.ToolTipText = this.CharactersText("LoginMarkCell.ToolTip", "An account's login-screen character (set on the Login screens page).");
+				e.ToolTipText = this.CharactersText("LoginMarkCellText", "An account's login-screen character (set on the Login screens page).");
 			}
 		}
 
