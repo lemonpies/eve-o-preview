@@ -47,6 +47,7 @@ namespace EveOPreview.Services
 			if ((foregroundWindowHandle != this._activeClient.Handle) && !this._thumbnailViews.ContainsKey(foregroundWindowHandle) && !isClientWindow)
 			{
 				this._externalApplication = foregroundWindowHandle;
+				this._outsideWasInFront = true;
 			}
 
 			this.FollowForeground(foregroundWindowHandle);
@@ -182,6 +183,9 @@ namespace EveOPreview.Services
 				{
 					view.Refresh(forceRefresh || this._refreshForcedFor.Contains(entry.Key));
 				}
+
+				// Still on top, shown and not cloaked? (see CheckPreviewLayers)
+				this.CheckPreviewLayer(view, "tick");
 
 			}
 
