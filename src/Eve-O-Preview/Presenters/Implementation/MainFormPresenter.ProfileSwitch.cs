@@ -15,12 +15,13 @@ namespace EveOPreview.Presenters
 
 		private void OnViewShown()
 		{
-			if (!this._uiSettingsStale || !this.IsSettingsWindowShowing)
+			if (this._uiSettingsStale && this.IsSettingsWindowShowing)
 			{
-				return;
+				this.PushDeferredConfigurationToUi();
 			}
 
-			this.PushDeferredConfigurationToUi();
+			// The first run's setup wizard (MainFormPresenter.Wizard.cs); it checks for itself that the window is up
+			this.OpenSetupWizardOnFirstRun();
 		}
 
 		private void PushDeferredConfigurationToUi()

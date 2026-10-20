@@ -333,6 +333,11 @@ namespace EveOPreview.Presenters
 				.Select(row => KnownCharacters.TitleOfName(row.Name.Trim()))
 				.OrderBy(title => title, StringComparer.CurrentCultureIgnoreCase)
 				.ToList();
+			// The ticked, named rows in the import's order: what the setup wizard's screen 3 offers as one cycle group
+			List<string> tickedTitles = this._characterImport.Rows
+				.Where(row => row.IsTicked && row.HasName)
+				.Select(row => KnownCharacters.TitleOfName(row.Name.Trim()))
+				.ToList();
 
 			if (!this._characterImport.BringIn(app))
 			{
@@ -346,7 +351,12 @@ namespace EveOPreview.Presenters
 			this.SaveAppSettingsOrWarn();
 			this.View.CloseCharacterImport();
 			this.PushCharactersToView();
-			if (added > 0)
+			if (this._wizardOpen)
+			{
+				// The panel is the wizard's screen 2: the Characters page is not shown behind it
+				this.WizardImported(tickedTitles);
+			}
+			else if (added > 0)
 			{
 				this.View.ShowCharactersImported(added, newTitles.FirstOrDefault());
 			}

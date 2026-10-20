@@ -75,8 +75,12 @@ namespace EveOPreview.Configuration.Implementation
 		public string ActiveProfileName => this._activeProfileName;
 		public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
 		public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
+		// Set by the first Load only: no profile file existed, so the active profile was written from the defaults (a first run)
+		public bool ProfileCreatedFromDefaultsAtStart => this._profileCreatedFromDefaultsAtStart;
 		private bool _activeProfileCorruptedAtStart;
 		private bool _activeProfileUnreadableAtStart;
+		private bool _profileCreatedFromDefaultsAtStart;
+		private bool _loadedOnce;
 		private string _currentConfiguration = "";
 
 		public void Load()
@@ -208,9 +212,17 @@ namespace EveOPreview.Configuration.Implementation
 			else
 			{
 				// Nothing on disk: write a default profile from the current (default) configuration.
+				// Only the first Load says it is a first run: a later Load (a profile deleted by hand, say) is not one
+				if (!this._loadedOnce)
+				{
+					this._profileCreatedFromDefaultsAtStart = true;
+				}
+
 				this._thumbnailConfiguration.ApplyRestrictions();
 				this.Save(true);
 			}
+
+			this._loadedOnce = true;
 
 			this.WriteActiveProfilePointer(this._activeProfileName);
 			this.StartWatching(activePath);
