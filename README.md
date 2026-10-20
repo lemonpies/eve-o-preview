@@ -88,7 +88,7 @@ What is for the whole of EVE-O, not for a profile. The window opens on this page
 | Show advanced options | Shows the advanced settings on every page (app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). With the switch off, one line says how many advanced settings differ from their defaults |
 
 #### **General** Tab
-What is per profile: how clients are switched, how much CPU they get, how EVE-O handles their windows and how the previews behave. Cards: **Switching**, **Performance**, **EVE windows**, **Previews and layouts** and, with **Show advanced options**, **Compatibility and timing**.
+What is per profile: how clients are switched, how much CPU they get and how EVE-O handles their windows. Cards: **Switching**, **Performance**, **EVE windows** and, with **Show advanced options**, **Compatibility and timing**. The card **Previews and layouts** is on the **Thumbnail** tab (the page the window calls **Previews**).
 
 | Option | Description |
 | --- | --- |
@@ -102,10 +102,6 @@ What is per profile: how clients are switched, how much CPU they get, how EVE-O 
 | Keep the clients stacked in cycle order | Keeps the clients stacked on one spot in cycle order, by window order only (nothing is activated), so a click right after the cycle key lands on the next client even while that client is still busy (**CycleKeepStackOrder**, default on; shown only while **Minimize inactive EVE clients** is off, since it matters then; it was in the profile file only before) |
 | CaptionBar Style | Force show caption bar, force No caption bar or do Nothing on all eve clients (**CaptionOnClientsStyle**, default **Do Nothing**). Switching back to **Do Nothing**, switching to a profile set to **Do Nothing**, or quitting EVE-O puts back the title bar and resize border that EVE-O removed or added, on EVE clients that are still open and still as EVE-O left them (a client whose window mode was changed in game meanwhile is left alone). Windows of other programs in **ExecutablesToPreview** are left as they are. |
 | Animation Style | **Original animation (0)**, **No animation (global) (1)**, or **No animation (EVE clients only) (2)** (**WindowsAnimationStyle**, default 1). Original is cleaner with fixed window mode. For windowed mode or when minimizing inactive clients, **No animation (EVE clients only)** disables minimize/restore animations per window without altering system-wide Windows settings. While unchosen (the profile key **WindowsAnimationStyleChosen** is false), using minimize inactive clients or the minimize/refresh hotkeys automatically switches to **No animation (EVE clients only)**; choosing an animation style in the GUI sets **WindowsAnimationStyleChosen** to true and preserves your selection. |
-| Previews always on top | Determines whether EVE client thumbnails should stay on top of all other windows |
-| Hide previews when EVE client is not active | Determines whether all thumbnails should be visible only when an EVE client is active |
-| Track client locations | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
-| Unique layout for each EVE client | Determines whether thumbnails positions are different depending on the EVE client being active |
 | Refresh period, Resize timeout, Wine compatibility mode | Advanced (**ThumbnailRefreshPeriod**, **ThumbnailResizeTimeoutPeriod**, **EnableWineCompatibilityMode**): how often the previews are refreshed and how long resize events are ignored after a size change, in milliseconds (default 500 each), and drawing the previews from copies of the client pictures instead of live thumbnails (default off, on in the Linux build). Restart EVE-O after changing the refresh period or the Wine mode |
 #### **Thumbnail** Tab
 | Option | Description |
@@ -118,6 +114,10 @@ What is per profile: how clients are switched, how much CPU they get, how EVE-O 
 | Snap X / Snap Y | X/Y grid Pixels |
 | Do not display previews | Prevent previews to show of clients - unless overridden by PerClient settings |
 | Do not display previews background color | Background colour to use for preview windows if not showing preview (and not overridden by PerClient settings). Do NOT select #000001 else you will be clashing with Transparency settings. |
+| Previews always on top | Determines whether EVE client thumbnails should stay on top of all other windows |
+| Hide previews when EVE client is not active | Determines whether all thumbnails should be visible only when an EVE client is active |
+| Track client locations | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
+| Unique layout for each EVE client | Determines whether thumbnails positions are different depending on the EVE client being active |
 
 #### **Zoom** Tab
 | Option | Description |

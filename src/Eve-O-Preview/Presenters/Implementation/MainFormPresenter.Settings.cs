@@ -101,7 +101,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// The settings window's page list slides out only with "Original animation"; with the other styles it just appears. The window
-		// has the page list from the start, so this is pushed whether or not the Windows and CPU page is built
+		// has the page list from the start, so this is pushed whether or not the General page is built
 		private void ShowNavigationAnimation()
 		{
 			this.View.AnimateNavigation = this._configuration.EffectiveWindowsAnimationStyle == AnimationStyle.OriginalAnimation;

@@ -195,7 +195,7 @@ namespace EveOPreview.Presenters
 			return state;
 		}
 
-		// The panel's ESI box: the app-wide setting, saved at once, the Login screens page's box set to it (under a push, so its
+		// The panel's ESI box: the app-wide setting, saved at once, the Login screens… window's box set to it (the view's value, set under a push, so its
 		// own save path doesn't run), and the lookup asked when it went on
 		private void SaveCharacterImportLookup(bool on)
 		{

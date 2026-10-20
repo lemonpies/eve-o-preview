@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "General" page, part 3: the cards Switching, Performance and Previews and layouts. Most of their check boxes are the Designer
+	// The "General" page, part 3: the cards Switching and Performance. Most of their check boxes are the Designer
 	// controls of Start (they keep their save path, the settings changed event, and are pushed and read whether or not this page is
 	// built); Boost CPU of the client in front, Also boost the next client and Keep stack order are built with the page and have an
 	// action of their own
@@ -12,7 +12,6 @@ namespace EveOPreview.View
 	{
 		public GroupBox SwitchingGroupBox { get; private set; }
 		public GroupBox PerformanceGroupBox { get; private set; }
-		public GroupBox PreviewsGroupBox { get; private set; }
 		public CheckBox PriorityBoostEnabledCheckBox { get; private set; }
 		public CheckBox PriorityBoostNextInCycleCheckBox { get; private set; }
 		public CheckBox CycleKeepStackOrderCheckBox { get; private set; }
@@ -91,15 +90,6 @@ namespace EveOPreview.View
 			column.Controls.Add(this.PerformanceGroupBox);
 		}
 
-		private void BuildPreviewsAndLayoutsCard(FlowLayoutPanel column)
-		{
-			this.PreviewsGroupBox = this.BuildCheckBoxCard(
-				"PreviewsGroupBox", "Previews and layouts", new Padding(2, 0, 2, 2),
-				this.ShowThumbnailsAlwaysOnTopCheckBox, this.HideThumbnailsOnLostFocusCheckBox,
-				this.EnableClientLayoutTrackingCheckBox, this.EnablePerClientThumbnailsLayoutsCheckBox);
-			column.Controls.Add(this.PreviewsGroupBox);
-		}
-
 		private void UpdateKeepStackOrderVisible()
 		{
 			if (this.CycleKeepStackOrderCheckBox != null)
@@ -130,7 +120,7 @@ namespace EveOPreview.View
 			this.PriorityBoostNextInCycleCheckBox.Visible = this.ShowAdvancedOptions;
 			this.UpdateKeepStackOrderVisible();
 
-			foreach (GroupBox card in new[] { this.SwitchingGroupBox, this.PerformanceGroupBox, this.PreviewsGroupBox })
+			foreach (GroupBox card in new[] { this.SwitchingGroupBox, this.PerformanceGroupBox })
 			{
 				card.Width = groupW;
 				card.MaximumSize = new Size(groupW, 0);
@@ -141,8 +131,7 @@ namespace EveOPreview.View
 			{
 				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox,
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
-				this.CycleKeepStackOrderCheckBox, this.ShowThumbnailsAlwaysOnTopCheckBox, this.HideThumbnailsOnLostFocusCheckBox,
-				this.EnableClientLayoutTrackingCheckBox, this.EnablePerClientThumbnailsLayoutsCheckBox, this.EnableWineCompatibilityModeCheckBox
+				this.CycleKeepStackOrderCheckBox, this.EnableWineCompatibilityModeCheckBox
 			})
 			{
 				this.UpdateMultilineCheckBox(box, contentW);

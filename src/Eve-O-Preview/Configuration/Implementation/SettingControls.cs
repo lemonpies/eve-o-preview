@@ -320,10 +320,6 @@ namespace EveOPreview.Configuration
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
 			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);
 			Register("HideActiveClientThumbnail", "HideActiveClientThumbnailCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.HideActiveClientThumbnail, c => c.HideActiveClientThumbnail, (c, v) => c.HideActiveClientThumbnail = (bool)v);
-			Register("ShowThumbnailsAlwaysOnTop", "ShowThumbnailsAlwaysOnTopCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ShowThumbnailsAlwaysOnTop, c => c.ShowThumbnailsAlwaysOnTop, (c, v) => c.ShowThumbnailsAlwaysOnTop = (bool)v);
-			Register("HideThumbnailsOnLostFocus", "HideThumbnailsOnLostFocusCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.HideThumbnailsOnLostFocus, c => c.HideThumbnailsOnLostFocus, (c, v) => c.HideThumbnailsOnLostFocus = (bool)v);
-			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
-			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
 		}
 
 		private static void RegisterPreviewsPageControls()
@@ -342,6 +338,12 @@ namespace EveOPreview.Configuration
 			Register("EnableThumbnailZoom", "EnableThumbnailZoomCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v);
 			Register("ThumbnailZoomFactor", "ThumbnailZoomFactorNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v, labelControlName: "ZoomFactorLabel", contextControlName: "ZoomGroupBox");
 			Register("ThumbnailZoomAnchor", "ZoomAnchorPanel", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, labelControlName: "ZoomAnchorLabel", contextControlName: "ZoomGroupBox");
+
+			// Card "Previews and layouts" (4 keys), moved from Start
+			Register("ShowThumbnailsAlwaysOnTop", "ShowThumbnailsAlwaysOnTopCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ShowThumbnailsAlwaysOnTop, c => c.ShowThumbnailsAlwaysOnTop, (c, v) => c.ShowThumbnailsAlwaysOnTop = (bool)v);
+			Register("HideThumbnailsOnLostFocus", "HideThumbnailsOnLostFocusCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.HideThumbnailsOnLostFocus, c => c.HideThumbnailsOnLostFocus, (c, v) => c.HideThumbnailsOnLostFocus = (bool)v);
+			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
+			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
 
 			// Advanced (4 keys)
 			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = (Size)v, labelControlName: "ThumbnailMinimumWidthLabel", contextControlName: "AdvancedGroupBox");
@@ -385,12 +387,12 @@ namespace EveOPreview.Configuration
 			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
 		}
 
-		// The General page: Switching, Performance, EVE windows, Previews and layouts, and the Advanced card Compatibility and timing
+		// The General page: Switching, Performance, EVE windows and the Advanced card Compatibility and timing
 		private static void RegisterProfileGeneralPageControls()
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			// Card "EVE windows" (visible), moved from Start through Windows and CPU
+			// Card "EVE windows" (visible), moved from Start through the old Windows and CPU page
 			Register("CaptionOnClientsStyle", "CaptionBarStylePanel", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CaptionOnClientsStyle, c => c.CaptionOnClientsStyle, (c, v) => c.CaptionOnClientsStyle = (CaptionBarStyle)v, labelControlName: "captionBarStyleLabel");
 			Register("WindowsAnimationStyle", "AnimationStylePanel", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.WindowsAnimationStyle, c => c.WindowsAnimationStyle, (c, v) => c.WindowsAnimationStyle = (AnimationStyle)v, labelControlName: "animationStyleLabel");
 

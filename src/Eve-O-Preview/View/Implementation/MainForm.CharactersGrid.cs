@@ -170,7 +170,7 @@ namespace EveOPreview.View
 
 			columns[MainForm.CharacterLoginMarkColumn].HeaderText = this.CharactersText(MainForm.CharacterLoginMarkColumn, "Login");
 			columns[MainForm.CharacterLoginMarkColumn].ToolTipText = this.CharactersText(MainForm.CharacterLoginMarkColumn + ".ToolTip",
-				"A dot marks a character listed as a login-screen character. It is set on the Login screens page. Default: none");
+				"A dot marks a character listed as a login-screen character. It is set in the Login screens… window of this page. Default: none");
 			DataGridViewButtonColumn other = (DataGridViewButtonColumn)columns[MainForm.CharacterOtherColumn];
 			other.HeaderText = this.CharactersText(MainForm.CharacterOtherColumn, "Other");
 			other.Text = this.CharactersText("OtherButton", "Other…");
@@ -489,7 +489,7 @@ namespace EveOPreview.View
 			}
 			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
 			{
-				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set on the Login screens page).");
+				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set in the Login screens… window).");
 			}
 		}
 

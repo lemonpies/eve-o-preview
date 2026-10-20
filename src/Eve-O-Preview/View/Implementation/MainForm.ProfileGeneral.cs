@@ -8,10 +8,11 @@ using EveOPreview.View.Controls;
 namespace EveOPreview.View
 {
 	// The "General" page, part 1: the page itself (its intro line, the cards in two columns), its layout and its helpers. It holds
-	// what is per profile and was spread over Start, Windows and CPU and Login screens before: the cards Switching, Performance and
-	// Previews and layouts (MainForm.ProfileGeneral.Cards.cs), EVE windows (caption bar style, animation style) and, Advanced,
-	// Compatibility and timing (MainForm.ProfileGeneral.Windows.cs). The app-wide settings stay on Start; the settings of the
-	// cores and of the login screens are in the two windows of the Characters page. Built when the page is first shown (plan 9.2 rule 1)
+	// what is per profile and was spread over Start, Windows and CPU and Login screens before: the cards Switching and Performance
+	// (MainForm.ProfileGeneral.Cards.cs), EVE windows (caption bar style, animation style) and, Advanced, Compatibility and timing
+	// (MainForm.ProfileGeneral.Windows.cs). "Previews and layouts" is on the Previews page. The app-wide settings stay on Start; the
+	// settings of the cores and of the login screens are in the two windows of the Characters page. Built when the page is first shown
+	// (plan 9.2 rule 1)
 	public partial class MainForm
 	{
 		internal const string ProfileGeneralTab = "ProfileGeneralTabPage";
@@ -175,7 +176,6 @@ namespace EveOPreview.View
 			// The EVE windows card (full width: both settings are rule 11 grids of three choices)
 			this.BuildEveWindowsCard();
 			this.BuildSwitchingCard(leftFlow);
-			this.BuildPreviewsAndLayoutsCard(leftFlow);
 			this.BuildPerformanceCard(rightFlow);
 			this.BuildCompatibilityCard(rightFlow);
 
