@@ -241,6 +241,7 @@ namespace EveOPreview.View
 				{
 					return candidate;
 				}
+				candidate.Dispose();
 			}
 
 			return new Font(FontFamily.GenericSansSerif, 6.5f, bold ? FontStyle.Bold : FontStyle.Regular);
