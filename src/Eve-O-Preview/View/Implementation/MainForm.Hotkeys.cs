@@ -182,9 +182,18 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 3, 0, 0),
 				AutoSize = true
 			};
-			// The text wraps within the flow's width, whatever the language's text needs
-			this._cycleKeepPlaceCheckBox.TextChanged += (sender, e) => this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(356));
-			this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(356));
+			// The text wraps within the flow's width, whatever the language's text needs A box that wraps is not AutoSize and keeps
+			// no maximum size: scaling a box with a maximum height of 0 leaves it 0 high
+			Action fitKeepPlace = () =>
+			{
+				this.UpdateMultilineCheckBox(this._cycleKeepPlaceCheckBox, this.LogicalToDeviceUnits(356));
+				if (!this._cycleKeepPlaceCheckBox.AutoSize)
+				{
+					this._cycleKeepPlaceCheckBox.MaximumSize = Size.Empty;
+				}
+			};
+			this._cycleKeepPlaceCheckBox.TextChanged += (sender, e) => fitKeepPlace();
+			fitKeepPlace();
 			this._cycleKeepPlaceCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
