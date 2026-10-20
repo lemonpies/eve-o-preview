@@ -123,6 +123,20 @@ namespace EveOPreview.View.Controls
 			{
 				g.FillPath(fill, path);
 				g.DrawPath(edge, path);
+
+				// The edges shared with a neighbour are straight and whole pixels: the end segments' rounded shape is wider than the
+				// button and clipped there, so its inner edge is not drawn by the path, and an antialiased path edge is only half a pixel
+				// in a middle one. A selected segment shows its accent outline on that side too, an unselected one the normal border
+				g.SmoothingMode = SmoothingMode.None;
+				if (this._position == SegmentPosition.First || this._position == SegmentPosition.Middle)
+				{
+					g.DrawLine(edge, r.Width - 1, 0, r.Width - 1, r.Height - 1);
+				}
+
+				if (this._position == SegmentPosition.Last || this._position == SegmentPosition.Middle)
+				{
+					g.DrawLine(edge, 0, 0, 0, r.Height - 1);
+				}
 			}
 
 			if (this.Focused && this.ShowFocusCues)
