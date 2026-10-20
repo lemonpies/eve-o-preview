@@ -33,6 +33,11 @@ namespace EveOPreview.Services
 		private bool _layerFrontKnown;
 		private bool _layerFrontTopMost;
 		private HashSet<IntPtr> _layerAboveFront;
+		private IntPtr _layerFront;
+
+		// Topmost clients whose cover has been logged; a client that is topmost for good (exclusive fullscreen) covers the previews
+		// at each activation and is logged once, until it stops being topmost
+		private readonly HashSet<IntPtr> _topMostFrontsLogged = new HashSet<IntPtr>();
 
 		// The foreground window for the looks that follow: an EVE client or EVE-O in front, and for a client its place in the
 		// z-order (the windows above it) and topmost bit
@@ -49,6 +54,7 @@ namespace EveOPreview.Services
 			this._layerFrontKnown = false;
 			this._layerFrontTopMost = false;
 			this._layerAboveFront = null;
+			this._layerFront = IntPtr.Zero;
 
 			if (!this._configuration.ShowThumbnailsAlwaysOnTop || (front == IntPtr.Zero) || !this._thumbnailViews.ContainsKey(front))
 			{
@@ -58,6 +64,11 @@ namespace EveOPreview.Services
 			this._layerAboveFront = this._windowManager.GetZOrderAbove(front);
 			this._layerFrontKnown = this._layerAboveFront != null;
 			this._layerFrontTopMost = this._layerFrontKnown && this._windowManager.IsTopMost(front);
+			this._layerFront = front;
+			if (this._layerFrontKnown && !this._layerFrontTopMost)
+			{
+				this._topMostFrontsLogged.Remove(front);
+			}
 		}
 
 		// After a switch EVE-O completed: every shown preview, so the previews come back with the switch. Only the topmost step
@@ -101,13 +112,18 @@ namespace EveOPreview.Services
 				this.WritePreviewLog("switch-after-outside", front, reading, LayerRepair.None);
 			}
 
-			// The case, whatever the reads said: the previews and overlays on top again, once, without activation
+			// The case, whatever the reads said: the previews and overlays on top again, once, without activation The
+			// zoomed preview last, so it stays above the others
 			foreach (IThumbnailView view in views)
 			{
-				if (view.IsActive && (view.WindowHandle != IntPtr.Zero))
+				if (view.IsActive && (view.WindowHandle != IntPtr.Zero) && (view.Id != this._hoveredThumbnail))
 				{
 					this.ReapplyTopMost(view, true, true);
 				}
+			}
+			if (this._thumbnailViews.TryGetValue(this._hoveredThumbnail, out IThumbnailView hovered) && hovered.IsActive && (hovered.WindowHandle != IntPtr.Zero))
+			{
+				this.ReapplyTopMost(hovered, true, true);
 			}
 		}
 
@@ -165,7 +181,9 @@ namespace EveOPreview.Services
 				view.Show();
 			}
 
-			if (verdict.Log)
+			// A topmost client's cover: one row per client, not one per preview at every switch to it
+			bool repeatedCover = verdict.Log && reading.FrontTopMost && reading.IsCovered && !this._topMostFrontsLogged.Add(this._layerFront);
+			if (verdict.Log && !repeatedCover)
 			{
 				this.WritePreviewLog(source, view, reading, verdict.Repair);
 			}
