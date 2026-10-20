@@ -209,13 +209,8 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 			int count = 0;
 
-			// Check all 29 Advanced settings defined in the plan inventory
-			if (!PerClientEntriesEqual(config.PerClientPreventPreviews, defaults.PerClientPreventPreviews)) count++;
-			if (!PerClientEntriesEqual(config.PerClientPreventPreviewColor, defaults.PerClientPreventPreviewColor)) count++;
-			if (!PerClientEntriesEqual(config.PerClientActiveClientHighlightColor, defaults.PerClientActiveClientHighlightColor)) count++;
-			if (!PerClientEntriesEqual(config.PerClientThumbnailSize, defaults.PerClientThumbnailSize)) count++;
-			if (!PerClientEntriesEqual(config.PerClientZoomAnchor, defaults.PerClientZoomAnchor)) count++;
-			if (!PerClientEntriesEqual(config.PerClientCoreAffinity, defaults.PerClientCoreAffinity)) count++;
+			// Check the Advanced settings defined in the plan inventory (a character's own overrides are not among them: the "Other…" window
+			// that holds them is there with the switch off)
 			if (config.ThumbnailMinimumSize != defaults.ThumbnailMinimumSize) count++;
 			if (config.ThumbnailMaximumSize != defaults.ThumbnailMaximumSize) count++;
 			if (config.EnableThumbnailSnap != defaults.EnableThumbnailSnap) count++;
@@ -249,29 +244,6 @@ namespace EveOPreview.Configuration
 			if (config.LoginThumbnailLocation != defaults.LoginThumbnailLocation) count++;
 
 			return count;
-		}
-
-		// The per-client entries of a profile as the defaults hold them, with one allowance: an example character's seeded entry
-		// that is gone (Forget the examples, or removing it by hand) is no difference. Every other missing, added or changed entry is
-		private static bool PerClientEntriesEqual<TVal>(Dictionary<string, TVal> a, Dictionary<string, TVal> b)
-		{
-			if (ReferenceEquals(a, b)) return true;
-			if (a == null || b == null) return false;
-			foreach (var kvp in a)
-			{
-				if (!b.TryGetValue(kvp.Key, out var val) || !EqualityComparer<TVal>.Default.Equals(kvp.Value, val))
-				{
-					return false;
-				}
-			}
-			foreach (string key in b.Keys)
-			{
-				if (!a.ContainsKey(key) && !KnownCharacters.IsExample(key))
-				{
-					return false;
-				}
-			}
-			return true;
 		}
 
 		static SettingControls()
@@ -312,15 +284,15 @@ namespace EveOPreview.Configuration
 			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
 			Register("PriorityClients", "NeverAutoMinimizeColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 
-			// The detail panel of the selected character (plan 4.2, rows 7 to 13; built on its first show with the switch on).
+			// The "Other…" window of a character (plan 4.2, rows 7 to 13; made when a row's button is clicked).
 			// Each is an override: "no entry" (the global value) or an entry, so the default is no entry and the control is the
 			// check box that switches the override on (the preview mode's is the panel with its three option buttons)
-			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientPreventPreviews);
-			Register("PerClientPreventPreviewColor", "CharacterPlainColorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientPreventPreviewColor);
-			Register("PerClientActiveClientHighlightColor", "CharacterHighlightColorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientActiveClientHighlightColor);
-			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientThumbnailSize);
-			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientZoomAnchor);
-			Register("PerClientCoreAffinity", "CharacterCoreMaskCheckBox", "CharactersTabPage", SettingLevel.Advanced, null, c => c.PerClientCoreAffinity);
+			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviews);
+			Register("PerClientPreventPreviewColor", "CharacterPlainColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewColor);
+			Register("PerClientActiveClientHighlightColor", "CharacterHighlightColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientActiveClientHighlightColor);
+			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientThumbnailSize);
+			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientZoomAnchor);
+			Register("PerClientCoreAffinity", "CharacterCoreMaskCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientCoreAffinity);
 		}
 
 		private static void RegisterStartPageControls()

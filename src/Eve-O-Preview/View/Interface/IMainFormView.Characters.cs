@@ -37,6 +37,9 @@ namespace EveOPreview.View
 		public bool IsOpen { get; }
 		public bool HasSettings { get; }
 		public bool IsExample { get; }
+		// The character is an account's login-screen character (LoginScreenCharacters): a read-only marker in the row. It is set on
+		// the Login screens page
+		public bool IsLoginScreenCharacter { get; set; }
 
 		// The daily columns; the view sets them as the user edits a cell, until the presenter pushes the rows again
 		public string Alias { get; set; }
@@ -46,7 +49,7 @@ namespace EveOPreview.View
 		// One per cycle group, in the groups' order: 0 when not a member, else the place (from 1) in the group's cycle order
 		public IReadOnlyList<int> CycleGroupPositions { get; }
 
-		// The settings of the detail panel (Advanced); never null. The view sets them as the user edits a control, until the
+		// The settings of the "Other…" window; never null. The view sets them as the user edits a control, until the
 		// presenter pushes the rows again
 		public CharacterDetails Details { get; }
 	}
@@ -60,8 +63,8 @@ namespace EveOPreview.View
 		Live
 	}
 
-	// The overrides of the detail panel that follow a global value while they are off (the preview mode and Always CPU boost
-	// have none). Switching one on starts from the global value that applies at that moment, which the presenter reads from
+	// The overrides of the "Other…" window that follow a global value while they are off (the preview mode has none).
+	// Switching one on starts from the global value that applies at that moment, which the presenter reads from
 	// the profile
 	public enum CharacterOverride
 	{
@@ -72,7 +75,16 @@ namespace EveOPreview.View
 		CoreMask
 	}
 
-	// The per-character settings of the detail panel (settings GUI plan 4.2, rows 7 to 13). Each override is "no entry" (null:
+	// The saved places the "Other…" window can reset
+	public enum CharacterLayoutKind
+	{
+		// The preview's position (FlatLayout, PerClientLayout)
+		PreviewPosition,
+		// The client window's position and size (ClientLayout)
+		WindowLayout
+	}
+
+	// The per-character settings of the "Other…" window (settings GUI plan 4.2, rows 7 to 13; 10.11 P16). Each override is "no entry" (null:
 	// the global value applies) or an entry, which may equal the global value and is then still an entry. The Global...
 	// members are the values that apply without an entry; they fill the control of an override that is off and the one just
 	// switched on
@@ -90,6 +102,10 @@ namespace EveOPreview.View
 		// "0"/"1" per core as CoreAffinityMask reads it; the empty text is "All cores"; null is no entry
 		public string CoreMask { get; set; }
 		public string GlobalCoreMask { get; set; } = string.Empty;
+		// A preview position is saved for the title (FlatLayout, PerClientLayout), and a client window layout (ClientLayout): each
+		// can be reset in the window, which removes only this title's entry
+		public bool HasSavedPreviewPosition { get; set; }
+		public bool HasSavedWindowLayout { get; set; }
 		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
 		public bool CanForget { get; set; }
 	}
@@ -123,7 +139,7 @@ namespace EveOPreview.View
 		// The cycle group column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 
-		// The detail panel (Advanced), one edit at a time. An override reports its value when its control changes while it is
+		// The "Other…" window, one edit at a time. An override reports its value when its control changes while it is
 		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching
 		// one on is reported by CharacterOverrideSwitchedOn, not as a value: the control shows the global value as the rows
 		// last carried it, and the entry is to be the one that applies now
@@ -134,6 +150,8 @@ namespace EveOPreview.View
 		Action<string, Size?> CharacterPreviewSizeChanged { get; set; }
 		Action<string, ViewZoomAnchor?> CharacterZoomAnchorChanged { get; set; }
 		Action<string, string> CharacterCoreMaskChanged { get; set; }
+		// (title, which): the window's reset of a saved place; only this title's entry goes
+		Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
 
 		// Forget (plan 4.1): the selected row, and every example row. The presenter asks the view to confirm before it takes
 		// anything out

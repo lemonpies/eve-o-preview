@@ -1,0 +1,290 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Controls;
+
+namespace EveOPreview.View
+{
+	// The "Other…" window, part 2: filling the controls from the character's row, and the reports of the user's edits
+	// (see CharacterOtherForm.cs). The rules are those of the detail panel the window replaced: nothing is reported while the
+	// controls are filled, a value control reports only while its override is on, and the check box switches the entry.
+	internal sealed partial class CharacterOtherForm
+	{
+		// The presenter pushed the rows: the window shows the new row of its character, or none when the row is gone
+		internal void SetRow(CharacterRow row)
+		{
+			this._row = row;
+			this.Fill();
+		}
+
+		// Fills the controls from the row; nothing is reported while it does. A control is set only when it differs, so a number
+		// being typed is left alone
+		private void Fill()
+		{
+			CharacterRow row = this._row;
+			this._filling++;
+			try
+			{
+				this._content.Enabled = row != null;
+				CharacterDetails details = row?.Details ?? new CharacterDetails();
+				this.FillPreviewMode(details.PreviewMode);
+				this.FillOverride(this.PlainColorCheckBox, details.PlainColor.HasValue, this.PlainColorSwatch, details.PlainColor ?? details.GlobalPlainColor);
+				this.FillOverride(this.HighlightColorCheckBox, details.HighlightColor.HasValue, this.HighlightColorSwatch, details.HighlightColor ?? details.GlobalHighlightColor);
+
+				Size size = details.PreviewSize ?? details.GlobalPreviewSize;
+				this.SetNumeric(this.SizeWidthNumeric, size.Width);
+				this.SetNumeric(this.SizeHeightNumeric, size.Height);
+				this.SetOverrideState(this.SizeCheckBox, details.PreviewSize.HasValue, this.SizeWidthNumeric, this.SizeHeightNumeric);
+
+				this.SetOverrideState(this.ZoomAnchorCheckBox, details.ZoomAnchor.HasValue, this.ZoomAnchorPicker);
+				ViewZoomAnchor anchor = details.ZoomAnchor ?? details.GlobalZoomAnchor;
+				if (this.ZoomAnchorPicker.Value != ViewZoomAnchorConverter.Convert(anchor))
+				{
+					this.ZoomAnchorPicker.Value = ViewZoomAnchorConverter.Convert(anchor);
+				}
+
+				this.SetOverrideState(this.CoreMaskCheckBox, details.CoreMask != null, this.CoreMaskPicker);
+				string mask = details.CoreMask ?? details.GlobalCoreMask ?? string.Empty;
+				if (this.CoreMaskPicker.Value != mask)
+				{
+					this.CoreMaskPicker.Value = mask;
+				}
+
+				// The switching core applies no core mask to another program's window (ThumbnailManager.ApplyCoreAffinity), so the
+				// override is not offered for such a row; an entry it has stays shown
+				bool coreMaskApplies = (row == null) || (row.Kind != KnownCharacterKind.OtherProgram);
+				this.CoreMaskHintLabel.Visible = !coreMaskApplies;
+				this.CoreMaskCheckBox.Enabled = coreMaskApplies;
+				if (!coreMaskApplies)
+				{
+					this.CoreMaskPicker.Enabled = false;
+				}
+
+				this.UpdateSavedTexts();
+				// Not while the client is open, as Forget: it writes its places again as it is used
+				bool open = (row != null) && row.IsOpen;
+				this.ResetPreviewPositionButton.Enabled = details.HasSavedPreviewPosition && !open;
+				this.ResetWindowLayoutButton.Enabled = details.HasSavedWindowLayout && !open;
+				this.ResetHintLabel.Visible = open;
+				this.SizeSavedCard();
+			}
+			finally
+			{
+				this._filling--;
+			}
+		}
+
+		private void FillPreviewMode(CharacterPreviewMode mode)
+		{
+			RadioButton radio = (mode == CharacterPreviewMode.PlainColor) ? this.PreviewPlainRadio
+				: (mode == CharacterPreviewMode.Live) ? this.PreviewLiveRadio : this.PreviewGlobalRadio;
+			if (!radio.Checked)
+			{
+				radio.Checked = true;
+			}
+		}
+
+		// A colour override: the check box says whether there is an entry; the swatch shows the entry, or else the global colour
+		private void FillOverride(CheckBox box, bool isOverridden, ColorSwatch swatch, Color color)
+		{
+			this.SetOverrideState(box, isOverridden, swatch);
+			if (swatch.Value != color)
+			{
+				swatch.Value = color;
+			}
+		}
+
+		// The check box is the entry; its value controls are greyed while there is none
+		private void SetOverrideState(CheckBox box, bool isOverridden, params Control[] values)
+		{
+			if (box.Checked != isOverridden)
+			{
+				box.Checked = isOverridden;
+			}
+
+			foreach (Control value in values)
+			{
+				value.Enabled = isOverridden && (this._row != null);
+			}
+		}
+
+		// A value of a stored size outside the box's range (a profile file is loaded as written) is shown at the nearest end and
+		// not written back
+		private void SetNumeric(NumericUpDown box, int value)
+		{
+			decimal shown = CharacterOtherForm.ClampedToRange(box, value);
+			if (box.Value != shown)
+			{
+				box.Value = shown;
+			}
+		}
+
+		private static decimal ClampedToRange(NumericUpDown box, int value)
+		{
+			return Math.Max(box.Minimum, Math.Min(box.Maximum, value));
+		}
+
+		// An edit of a control of the window: reported for the row shown, unless the control is being filled
+		private void Edit(Action<CharacterRow> report)
+		{
+			CharacterRow row = this._row;
+			if ((this._filling > 0) || (row == null))
+			{
+				return;
+			}
+
+			report(row);
+		}
+
+		// The row's profile changed under an edit in progress (a profile hotkey, a reloaded file): numbers typed but not yet taken
+		// are dropped so that leaving the box does not write them into the other profile
+		internal void CancelEdit()
+		{
+			this._epoch++;
+			CharacterDetails details = this._row?.Details;
+			if (details == null)
+			{
+				return;
+			}
+
+			// The text goes back to the value the row holds. The box's own Value is not read: it takes a typed text in first
+			Size size = details.PreviewSize ?? details.GlobalPreviewSize;
+			this._filling++;
+			try
+			{
+				this.SizeWidthNumeric.Text = CharacterOtherForm.ClampedToRange(this.SizeWidthNumeric, size.Width).ToString();
+				this.SizeHeightNumeric.Text = CharacterOtherForm.ClampedToRange(this.SizeHeightNumeric, size.Height).ToString();
+			}
+			finally
+			{
+				this._filling--;
+			}
+		}
+
+		// The window was activated (the user comes back from a preview or another program): the rows may be out of date, so the
+		// presenter pushes them again. Not while one of the size boxes is the active control: a push would put the row's value
+		// over a number typed there
+		private void RefreshRowsUnlessTyping()
+		{
+			if (!this.SizeBoxIsActive())
+			{
+				this._owner.CharactersRefreshRequested?.Invoke();
+			}
+		}
+
+		private bool SizeBoxIsActive()
+		{
+			Control active = this;
+			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
+			{
+				active = container.ActiveControl;
+			}
+
+			for (Control control = active; control != null; control = control.Parent)
+			{
+				if (ReferenceEquals(control, this.SizeWidthNumeric) || ReferenceEquals(control, this.SizeHeightNumeric))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// An override's check box was ticked or cleared. Ticked, the presenter writes the entry from the global value that applies
+		// now (the window's copy of it is as old as the last push); cleared, the entry goes (the row follows at the push)
+		private void ReportOverrideSwitch(CheckBox box, CharacterOverride which, Action<CharacterRow> cleared)
+		{
+			this.Edit(row =>
+			{
+				if (box.Checked)
+				{
+					this._owner.CharacterOverrideSwitchedOn?.Invoke(row.Title, which);
+				}
+				else
+				{
+					cleared(row);
+				}
+			});
+		}
+
+		// The check box switches the entry on or off (ReportOverrideSwitch); the swatch reports a new colour while the entry is
+		// on. A colour picked in a dialog that was opened before the profile changed is dropped: it was picked for a row of the
+		// profile that was left (the same rule as for a number typed in the size boxes, CancelEdit)
+		private void WireColorOverride(CheckBox box, ColorSwatch swatch, CharacterOverride which, Action<CharacterRow, Color?> report)
+		{
+			box.CheckedChanged += (sender, e) =>
+			{
+				swatch.Enabled = box.Checked && (this._row != null);
+				this.ReportOverrideSwitch(box, which, row => report(row, null));
+			};
+			swatch.ColorPicking += (sender, e) => this._colorPickEpoch = this._epoch;
+			swatch.ColorChanged += (sender, e) =>
+			{
+				if (this._filling > 0)
+				{
+					return;
+				}
+
+				bool profileChanged = (this._colorPickEpoch >= 0) && (this._colorPickEpoch != this._epoch);
+				this._colorPickEpoch = -1;
+				if (profileChanged)
+				{
+					this.Fill();
+				}
+				else if (box.Checked)
+				{
+					this.Edit(row => report(row, swatch.Value));
+				}
+			};
+		}
+
+		// The value controls report only while their override is on: they are greyed otherwise and change only when filled
+		private void ReportSize()
+		{
+			if (!this.SizeCheckBox.Checked)
+			{
+				return;
+			}
+
+			this.Edit(row =>
+			{
+				Size size = new Size((int)this.SizeWidthNumeric.Value, (int)this.SizeHeightNumeric.Value);
+				row.Details.PreviewSize = size;
+				this._owner.CharacterPreviewSizeChanged?.Invoke(row.Title, size);
+			});
+		}
+
+		private void ReportZoomAnchor()
+		{
+			if (!this.ZoomAnchorCheckBox.Checked)
+			{
+				return;
+			}
+
+			this.Edit(row =>
+			{
+				ViewZoomAnchor anchor = ViewZoomAnchorConverter.Convert(this.ZoomAnchorPicker.Value);
+				row.Details.ZoomAnchor = anchor;
+				this._owner.CharacterZoomAnchorChanged?.Invoke(row.Title, anchor);
+			});
+		}
+
+		private void ReportCoreMask()
+		{
+			if (!this.CoreMaskCheckBox.Checked)
+			{
+				return;
+			}
+
+			this.Edit(row =>
+			{
+				string mask = this.CoreMaskPicker.Value;
+				row.Details.CoreMask = mask;
+				this._owner.CharacterCoreMaskChanged?.Invoke(row.Title, mask);
+			});
+		}
+	}
+}

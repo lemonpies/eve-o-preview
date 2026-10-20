@@ -387,19 +387,6 @@ namespace EveOPreview.View
 			{
 				int halfGap = this.LogicalToDeviceUnits(Math.Max(1, Ui.GroupGap / 2));
 				panel.Padding = new Padding(halfGap);
-
-				if (panel.Controls["CharacterDetailsGroupBox"] is GroupBox details && MainForm.IsSelfVisible(details) && panel.Controls["V6CardSpacer"] == null)
-				{
-					Panel spacer = new Panel
-					{
-						Name = "V6CardSpacer",
-						Dock = DockStyle.Bottom,
-						Height = this.LogicalToDeviceUnits(Ui.GroupGap),
-						BackColor = Ui.CurrentPalette.PageBack
-					};
-					panel.Controls.Add(spacer);
-					panel.Controls.SetChildIndex(spacer, panel.Controls.GetChildIndex(details) + 1);
-				}
 			}
 		}
 
@@ -532,7 +519,7 @@ namespace EveOPreview.View
 			g.SmoothingMode = previous;
 		}
 
-		private static IEnumerable<Control> GetAllControls(Control parent)
+		internal static IEnumerable<Control> GetAllControls(Control parent)
 		{
 			foreach (Control c in parent.Controls)
 			{

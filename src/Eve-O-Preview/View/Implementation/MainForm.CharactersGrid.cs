@@ -13,7 +13,8 @@ namespace EveOPreview.View
 	// (plan 4.2): the name (with what is known about the title), Alias, Hotkey (one shared HotkeyInputControl over the cell,
 	// made on the first edit), Hide preview, Never auto-minimize, and one column per cycle group showing "#N", the place in
 	// the group's cycle order (plan 4.3, 10.10 MUST-4); beyond MaxCycleGroupColumns groups one "Groups" column with a
-	// checklist replaces them. Every edit goes to the presenter one at a time, to the path the old control used.
+	// checklist replaces them. A read-only marker column shows a login-screen character (plan 10.11 P16 C), and the "Other…" button of every row
+	// follows the Hotkey column (P16 A). Every edit goes to the presenter one at a time, to the path the old control used.
 	public partial class MainForm
 	{
 		private const string CharacterNameColumn = "NameColumn";
@@ -21,6 +22,8 @@ namespace EveOPreview.View
 		private const string CharacterHotkeyColumn = "HotkeyColumn";
 		private const string CharacterHidePreviewColumn = "HidePreviewColumn";
 		private const string CharacterNeverAutoMinimizeColumn = "NeverAutoMinimizeColumn";
+		private const string CharacterLoginMarkColumn = "LoginMarkColumn";
+		private const string CharacterOtherColumn = "OtherColumn";
 		private const string CharacterCycleGroupColumnPrefix = "CycleGroupColumn";
 		private const string CharacterCycleGroupsColumn = "CycleGroupsColumn";
 		// Beyond this many cycle groups the grid shows one "Groups" column with a checklist instead of a column per group
@@ -70,15 +73,29 @@ namespace EveOPreview.View
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 150, readOnly: true, frozen: true));
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 76, readOnly: false, frozen: false));
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 90, readOnly: true, frozen: false));
+			// The "Other…" button of every row, right after the hotkey: always in sight, while the cycle group columns may scroll sideways
+			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
+			{
+				Name = MainForm.CharacterOtherColumn,
+				Width = this.LogicalToDeviceUnits(70),
+				SortMode = DataGridViewColumnSortMode.NotSortable,
+				UseColumnTextForButtonValue = true,
+				FlatStyle = FlatStyle.Standard
+			});
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
+			// The marker of an account's login-screen character, read only
+			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 44, readOnly: true, frozen: false);
+			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+			this._charactersGrid.Columns.Add(loginMark);
 
 			this._charactersGrid.CellValueNeeded += this.CharactersGrid_CellValueNeeded;
 			this._charactersGrid.CellValuePushed += this.CharactersGrid_CellValuePushed;
 			this._charactersGrid.CellFormatting += this.CharactersGrid_CellFormatting;
 			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
-			// The detail panel follows the selected row
+			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
+			// Forget follows the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
 			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
@@ -151,6 +168,15 @@ namespace EveOPreview.View
 			columns[MainForm.CharacterNeverAutoMinimizeColumn].ToolTipText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn + ".ToolTip",
 				"Keeps this client up and its preview live; not the CPU or GPU boost. Default: Off");
 
+			columns[MainForm.CharacterLoginMarkColumn].HeaderText = this.CharactersText(MainForm.CharacterLoginMarkColumn, "Login");
+			columns[MainForm.CharacterLoginMarkColumn].ToolTipText = this.CharactersText(MainForm.CharacterLoginMarkColumn + ".ToolTip",
+				"A dot marks a character listed as a login-screen character. It is set on the Login screens page. Default: none");
+			DataGridViewButtonColumn other = (DataGridViewButtonColumn)columns[MainForm.CharacterOtherColumn];
+			other.HeaderText = this.CharactersText(MainForm.CharacterOtherColumn, "Other");
+			other.Text = this.CharactersText("OtherButton", "Other…");
+			other.ToolTipText = this.CharactersText(MainForm.CharacterOtherColumn + ".ToolTip",
+				"Opens a small window with this character's other settings: preview mode, colors, preview size, zoom anchor, core mask and saved places. Default: no overrides");
+
 			foreach (DataGridViewColumn column in columns)
 			{
 				if (column.Name == MainForm.CharacterCycleGroupsColumn)
@@ -166,6 +192,28 @@ namespace EveOPreview.View
 						"One column per cycle group: #N is this client's place in the group's cycle order. Type a number to set its place (0 or empty removes it; past the end puts it last). Default: not a member");
 					column.ToolTipText = ((groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count)) ? this._cycleGroupNames[groupIndex] + ": " + generic : generic;
 				}
+			}
+
+			this.FitCharacterColumnHeaders();
+		}
+
+		// Every fixed column is at least as wide as the longest word of its header in the window's language (the header wraps at
+		// spaces, and the row of headers grows in height with the lines), so no header is cut at the side. The cycle group
+		// columns are sized for their group's name (CycleGroupColumnWidth)
+		private void FitCharacterColumnHeaders()
+		{
+			DataGridView grid = this._charactersGrid;
+			// The headers are drawn in the V6 bold body font (StyleV6Grid)
+			Font font = MainForm.BodyBoldFont;
+			foreach (DataGridViewColumn column in grid.Columns)
+			{
+				if ((column.Tag is int) || string.IsNullOrEmpty(column.HeaderText))
+				{
+					continue;
+				}
+
+				int longest = column.HeaderText.Split(' ').Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
+				column.Width = Math.Max(column.Width, longest + this.LogicalToDeviceUnits(14));
 			}
 		}
 
@@ -312,7 +360,6 @@ namespace EveOPreview.View
 				this.ShowCharacterHotkeyEditor(hotkeyIndex);
 			}
 
-			this.EnsureCharacterSelected();
 			this.UpdateCharactersSelection();
 		}
 
@@ -355,6 +402,9 @@ namespace EveOPreview.View
 					break;
 				case MainForm.CharacterNeverAutoMinimizeColumn:
 					e.Value = row.NeverAutoMinimize;
+					break;
+				case MainForm.CharacterLoginMarkColumn:
+					e.Value = row.IsLoginScreenCharacter ? "●" : string.Empty;
 					break;
 				case MainForm.CharacterCycleGroupsColumn:
 					e.Value = row.CycleGroupPositions.Count(position => position > 0) + " / " + this._cycleGroupNames.Count;
@@ -417,13 +467,24 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The name cell's tooltip is the title itself (the key every setting uses), which the label may not show in full
+		// The name cell's tooltip is the title itself (the key every setting uses), which the label may not show in full; the
+		// login marker's says what the dot means
 		private void CharactersGrid_CellToolTipTextNeeded(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
 		{
 			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
-			if ((row != null) && (e.ColumnIndex >= 0) && (this._charactersGrid.Columns[e.ColumnIndex].Name == MainForm.CharacterNameColumn))
+			if ((row == null) || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
+			{
+				return;
+			}
+
+			string column = this._charactersGrid.Columns[e.ColumnIndex].Name;
+			if (column == MainForm.CharacterNameColumn)
 			{
 				e.ToolTipText = row.Title;
+			}
+			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
+			{
+				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set on the Login screens page).");
 			}
 		}
 
@@ -447,20 +508,45 @@ namespace EveOPreview.View
 			{
 				this.PromptCharacterCycleGroups(row);
 			}
+			else if (column.Name == MainForm.CharacterOtherColumn)
+			{
+				this.ShowCharacterOther(row);
+			}
 		}
 
-		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does
+		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on an "Other…" cell they open its window (Space
+		// does, as the cell is a button)
 		private void CharactersGrid_KeyDown(object sender, KeyEventArgs e)
 		{
 			DataGridViewCell current = this._charactersGrid.CurrentCell;
-			if ((current == null) || ((e.KeyCode != Keys.F2) && (e.KeyCode != Keys.Enter)) || (this._charactersGrid.Columns[current.ColumnIndex].Name != MainForm.CharacterHotkeyColumn))
+			if ((current == null) || ((e.KeyCode != Keys.F2) && (e.KeyCode != Keys.Enter)))
 			{
 				return;
 			}
 
-			this.ShowCharacterHotkeyEditor(current.RowIndex);
+			string column = this._charactersGrid.Columns[current.ColumnIndex].Name;
+			if (column == MainForm.CharacterHotkeyColumn)
+			{
+				this.ShowCharacterHotkeyEditor(current.RowIndex);
+			}
+			else if (column == MainForm.CharacterOtherColumn)
+			{
+				this.ShowCharacterOther(this.ShownCharacterAt(current.RowIndex));
+			}
+			else
+			{
+				return;
+			}
+
 			e.Handled = true;
 			e.SuppressKeyPress = true;
+		}
+
+		// The grid's current row, or null (no row, or the rows are being replaced)
+		private CharacterRow SelectedCharacterRow()
+		{
+			DataGridViewCell current = this._charactersGrid?.CurrentCell;
+			return (current == null) ? null : this.ShownCharacterAt(current.RowIndex);
 		}
 
 		// An in-cell edit of a cycle group column: typing a number moves the character to that place in the group (the others
