@@ -846,17 +846,17 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				if (this.DisplayGroupBox != null) this.DisplayGroupBox.Width = groupW;
-				if (this.GridGroupBox != null) this.GridGroupBox.Width = groupW;
-				if (this.ZoomGroupBox != null) this.ZoomGroupBox.Width = groupW;
-				if (this.PreviewsGroupBox != null) this.PreviewsGroupBox.Width = groupW;
+				MainForm.SetCardWidth(this.DisplayGroupBox, groupW);
+				MainForm.SetCardWidth(this.GridGroupBox, groupW);
+				MainForm.SetCardWidth(this.ZoomGroupBox, groupW);
+				MainForm.SetCardWidth(this.PreviewsGroupBox, groupW);
 				if (this.AdvancedGroupBox != null)
 				{
-					this.AdvancedGroupBox.Width = groupW;
+					MainForm.SetCardWidth(this.AdvancedGroupBox, groupW);
 					this.AdvancedGroupBox.Visible = this.ShowAdvancedOptions;
 				}
 
-				int contentW = groupW - this.LogicalToDeviceUnits(16);
+				int contentW = groupW - this.LogicalToDeviceUnits(20);
 
 				this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
 				this.UpdateMultilineCheckBox(this.LockThumbnailLocationCheckbox, contentW);

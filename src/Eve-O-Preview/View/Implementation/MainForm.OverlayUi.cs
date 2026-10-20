@@ -170,6 +170,8 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 1, 2, 1)
 			};
 			this.btnLabelFont.Size = new Size(this.LogicalToDeviceUnits(87), this.LogicalToDeviceUnits(26));
+			// As wide as the text of the window's language needs ("Fuente de etiqueta" wrapped and was cut), the height unchanged
+			this.KeepButtonWide(this.btnLabelFont, this.LogicalToDeviceUnits(87));
 			this.btnLabelFont.Margin = new Padding(0, 0, 4, 0);
 			this.LabelOverlayLabelFont.AutoSize = true;
 			this.LabelOverlayLabelFont.Margin = new Padding(0, 5, 2, 0);
@@ -382,6 +384,8 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(24),
 				Margin = new Padding(0, 0, 2, 0)
 			};
+			// The font's name and size are its text: as wide as they need
+			this.KeepButtonWide(this.SystemNameLabelFontButton, this.LogicalToDeviceUnits(120));
 			this.SystemNameLabelFontButton.ValueChanged += (s, e) =>
 			{
 				if (this._suppressEvents) return;

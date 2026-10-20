@@ -47,7 +47,7 @@ namespace EveOPreview.View
 			content.Location = inner.Location;
 			Size need = content.GetPreferredSize(Size.Empty);
 			int pad = inner.Left;
-			card.Size = new Size(need.Width + (2 * pad), inner.Top + need.Height + pad);
+			card.Size = new Size(Math.Max(need.Width, card.TitleTextWidth) + (2 * pad), inner.Top + need.Height + pad);
 		}
 
 		protected override void OnHandleCreated(EventArgs e)
