@@ -26,6 +26,17 @@ namespace EveOPreview.View.Controls
 			this.Margin = new Padding(4);
 		}
 
+		/// <summary>The width the title needs on one line, in the title's own font (a card narrower than this cuts its title).</summary>
+		public int TitleTextWidth
+		{
+			get
+			{
+				Font baseFont = this.Font ?? Control.DefaultFont;
+				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
+				return TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+			}
+		}
+
 		public Rectangle TitleRectangle
 		{
 			get

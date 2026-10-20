@@ -25,6 +25,9 @@ namespace EveOPreview.View
 		private Keys _hotkey = Keys.None;
 		private bool _suppressChangeEvent;
 		private bool _capturing;
+		// The whole instruction, which does not fit in the box as its empty text; a box with a tooltip of its own turns this off
+		private readonly ToolTip _inputHint;
+		private bool _inputHintEnabled = true;
 		private static string MouseRefused
 		{
 			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
@@ -38,6 +41,8 @@ namespace EveOPreview.View
 			this.ShortcutsEnabled = false; // no cut/paste context menu hijacking the combo
 			this.Cursor = Cursors.Hand;
 			this.Text = FormatHotkey(Keys.None);
+			this._inputHint = new ToolTip();
+			this._inputHint.SetToolTip(this, InputHintText);
 		}
 
 		/// <summary>Raised whenever the captured hotkey changes (including being cleared).</summary>
@@ -47,6 +52,35 @@ namespace EveOPreview.View
 		public void RefreshText()
 		{
 			this.Text = FormatHotkey(this._hotkey);
+			this._inputHint.SetToolTip(this, this._inputHintEnabled ? InputHintText : null);
+		}
+
+		/// <summary>False for a box that has a tooltip of its own: two tooltips on one control would show over each other.</summary>
+		[Browsable(false)]
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public bool InputHintEnabled
+		{
+			get => this._inputHintEnabled;
+			set
+			{
+				this._inputHintEnabled = value;
+				this._inputHint.SetToolTip(this, value ? InputHintText : null);
+			}
+		}
+
+		private static string InputHintText
+		{
+			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.Hint", "Click, then a key, mouse button or wheel — Backspace clears"); }
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				this._inputHint.Dispose();
+			}
+
+			base.Dispose(disposing);
 		}
 
 		// Assigns the hotkey without raising HotkeyChanged. Used when the presenter pushes
@@ -253,7 +287,7 @@ namespace EveOPreview.View
 		{
 			if (keys == Keys.None)
 			{
-				return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click, then a key, mouse button or wheel — Backspace clears)");
+				return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click, then press a key)");
 			}
 
 			// The same text the config stores (KeysConverter's, plus the wheel, see HotkeyText),

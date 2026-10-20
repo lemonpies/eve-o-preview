@@ -807,16 +807,16 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				if (this.CharacterLabelGroupBox != null) this.CharacterLabelGroupBox.Width = groupW;
-				if (this.HighlightGroupBox != null) this.HighlightGroupBox.Width = groupW;
+				MainForm.SetCardWidth(this.CharacterLabelGroupBox, groupW);
+				MainForm.SetCardWidth(this.HighlightGroupBox, groupW);
 				if (this.SystemLabelGroupBox != null)
 				{
-					this.SystemLabelGroupBox.Width = groupW;
+					MainForm.SetCardWidth(this.SystemLabelGroupBox, groupW);
 					this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
 				}
 				if (this.AlertsAndMarkersGroupBox != null)
 				{
-					this.AlertsAndMarkersGroupBox.Width = groupW;
+					MainForm.SetCardWidth(this.AlertsAndMarkersGroupBox, groupW);
 					this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
 				}
 

@@ -131,7 +131,7 @@ namespace EveOPreview.View
 		{
 			this._profileGeneralToolTip.SetToolTip(this.PriorityBoostEnabledCheckBox, this.ProfileGeneralText(
 				"PriorityBoostEnabledCheckBox.ToolTip",
-				"Master switch of the priority boost: the client in front runs at Above Normal CPU priority, and so do the client the cycle key will switch to next and the clients in the always-CPU list. Default: On"));
+				"Master switch of the priority boost: the client in front runs at Above Normal CPU priority, and so does the client the cycle key will switch to next. Default: On"));
 			this._profileGeneralToolTip.SetToolTip(this.PriorityBoostNextInCycleCheckBox, this.ProfileGeneralText(
 				"PriorityBoostNextInCycleCheckBox.ToolTip",
 				"The client the cycle key will most likely switch to next, and the one the last used cycle key would switch to, also get Above Normal CPU priority. Needs the master switch above. Default: On"));

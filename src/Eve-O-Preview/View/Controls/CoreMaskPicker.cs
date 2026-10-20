@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View.Controls
 {
@@ -20,6 +21,11 @@ namespace EveOPreview.View.Controls
 		private bool _updating;
 
 		public event EventHandler ValueChanged;
+
+		// The texts of the picker, in the window's language (the Cores… window and the Other… window are made after it is set)
+		private static string AllCoresText => LocalizationExtensions.GetString("MainForm.CoreMaskPicker.AllCores", "All cores");
+
+		private static string CoreText(int index) => string.Format(LocalizationExtensions.GetString("MainForm.CoreMaskPicker.Core", "Core {0}"), index);
 
 		public CoreMaskPicker()
 			: this(Environment.ProcessorCount)
@@ -41,8 +47,8 @@ namespace EveOPreview.View.Controls
 
 			this._allCoresCheckBox = new CheckBox
 			{
-				Text = "All cores",
-				AccessibleName = "All cores",
+				Text = CoreMaskPicker.AllCoresText,
+				AccessibleName = CoreMaskPicker.AllCoresText,
 				AccessibleRole = AccessibleRole.CheckButton,
 				AutoSize = true,
 				TabStop = true,
@@ -69,8 +75,8 @@ namespace EveOPreview.View.Controls
 				int coreIndex = i;
 				var cb = new CheckBox
 				{
-					Text = $"Core {coreIndex}",
-					AccessibleName = $"Core {coreIndex}",
+					Text = CoreMaskPicker.CoreText(coreIndex),
+					AccessibleName = CoreMaskPicker.CoreText(coreIndex),
 					AccessibleRole = AccessibleRole.CheckButton,
 					AutoSize = true,
 					TabStop = true,

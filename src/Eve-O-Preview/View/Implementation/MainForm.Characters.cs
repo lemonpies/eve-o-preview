@@ -136,9 +136,11 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersToolbarFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(30),
-				AutoSize = false,
-				WrapContents = false,
+				// The buttons wrap onto a second row when a translation needs the room ("Login screens…" was cut at the right edge)
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = true,
 				Padding = new Padding(0, 2, 0, 2),
 				Margin = new Padding(0)
 			};

@@ -258,7 +258,7 @@ namespace EveOPreview.View
 				WrapContents = true
 			};
 
-			this._entryAddButton = new Button { Name = "OtherProgramEntryAddButton", Text = "Add entry", Width = 110, Height = 32, Margin = new Padding(3) };
+			this._entryAddButton = new Button { Name = "OtherProgramEntryAddButton", Text = "Add entry", MinimumSize = new Size(110, 32), AutoSize = true, Margin = new Padding(3) };
 			this._entryAddButton.Click += (sender, e) =>
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown))
@@ -270,7 +270,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			this._entryRemoveButton = new Button { Name = "OtherProgramEntryRemoveButton", Text = "Remove entry", Width = 120, Height = 32, Margin = new Padding(3) };
+			this._entryRemoveButton = new Button { Name = "OtherProgramEntryRemoveButton", Text = "Remove entry", MinimumSize = new Size(120, 32), AutoSize = true, Margin = new Padding(3) };
 			this._entryRemoveButton.Click += (sender, e) =>
 			{
 				int index = this._entriesGrid.CurrentCell?.RowIndex ?? -1;
@@ -283,7 +283,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			this._entryFromWindowButton = new Button { Name = "OtherProgramEntryFromWindowButton", Text = "New entry from window…", Width = 200, Height = 32, Margin = new Padding(3) };
+			this._entryFromWindowButton = new Button { Name = "OtherProgramEntryFromWindowButton", Text = "New entry from window…", MinimumSize = new Size(200, 32), AutoSize = true, Margin = new Padding(3) };
 			this._entryFromWindowButton.Click += (sender, e) =>
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown))
@@ -361,6 +361,7 @@ namespace EveOPreview.View
 			this._entriesGrid.Columns["EntryRestorePositionColumn"].HeaderText = this.OtherProgramsText("EntryRestorePositionColumn", "Restore this window's position");
 			this._entriesGrid.Columns["EntryRestorePositionColumn"].ToolTipText = this.OtherProgramsText("EntryRestorePositionColumn.ToolTip",
 				"With Track client locations on: the window's position is saved under the entry and restored when the window appears");
+			this.FitEntryColumnWidths();
 
 			this._entryBackgroundColumn.DataSource = new List<BackgroundChoice>
 			{
