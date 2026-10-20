@@ -90,6 +90,12 @@ namespace EveOPreview.Services
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
 			// client of a cycle key (see UncoverAtKey)
+			if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
+			{
+				this._clientPickLastUse[view.Title] = ++this._keyUses;
+				this.InvalidatePredictionsCache();
+			}
+
 #if !LINUX
 			(IntPtr[] Above, bool Sunk) uncovered = (new IntPtr[0], false);
 			// The row written for this pick, for the line that follows it when Windows refuses the switch
@@ -97,11 +103,6 @@ namespace EveOPreview.Services
 #endif
 			if (view.Id != this._activeClient.Handle)
 			{
-				if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
-				{
-					this._clientPickLastUse[view.Title] = ++this._keyUses;
-					this.InvalidatePredictionsCache();
-				}
 				this.NotePrewarmSwitchStart(view.Id, via);
 #if !LINUX
 				var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
@@ -112,6 +113,10 @@ namespace EveOPreview.Services
 				ThumbnailManager.WriteCycleLog(press, press.KeyTime, "", 1, from, view.Title, "", this._lastStackMove, "picked", queuedMs: queuedMs);
 				picked = (press, from, this._lastStackMove, queuedMs);
 #endif
+			}
+			else
+			{
+				this.ResumePrewarmAfterUserAction(this._clock.UtcNow);
 			}
 
 			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
