@@ -16,7 +16,34 @@ namespace EveOPreview.View
 		private AppTheme _currentTheme = AppTheme.Dark;
 
 		public Action<AppTheme> ThemeChanged { get; set; }
-		public ComboBox ThemeComboBox => this._themeComboBox;
+		public ComboBox ThemeComboBox
+		{
+			get
+			{
+				if (this._themeComboBox == null)
+				{
+					this._themeComboBox = new ComboBox
+					{
+						Name = "ThemeComboBox",
+						DropDownStyle = ComboBoxStyle.DropDownList,
+						Visible = false
+					};
+					this.RefreshThemeComboBoxItems();
+					if (this._themeComboBox.Items.Count > (int)this._currentTheme)
+					{
+						this._themeComboBox.SelectedIndex = (int)this._currentTheme;
+					}
+					this._themeComboBox.SelectedIndexChanged += (s, e) =>
+					{
+						if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
+						{
+							this.Theme = (AppTheme)this._themeComboBox.SelectedIndex;
+						}
+					};
+				}
+				return this._themeComboBox;
+			}
+		}
 		public Controls.SegmentedChoiceControl ThemeChoiceControl => this._themeChoiceControl;
 		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
 

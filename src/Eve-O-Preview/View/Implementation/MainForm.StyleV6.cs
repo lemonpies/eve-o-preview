@@ -134,7 +134,6 @@ namespace EveOPreview.View
 			switch (control)
 			{
 				case CardControl card:
-					card.Font = SectionTitleFont;
 					card.BackColor = pal.CardBack;
 					card.ForeColor = pal.BodyText;
 					break;
@@ -142,27 +141,22 @@ namespace EveOPreview.View
 					StyleV6GroupBox(group);
 					break;
 				case CheckBox box:
-					box.Font = BodyFont;
 					box.ForeColor = box.Enabled ? pal.BodyText : pal.MutedText;
 					SetV6RowGap(box);
 					break;
 				case WholeRadioButton wholeRadio:
-					wholeRadio.Font = BodyFont;
 					wholeRadio.BackColor = wholeRadio.Parent?.BackColor ?? pal.CardBack;
 					SetV6RowGap(wholeRadio);
 					wholeRadio.AdjustSize();
 					break;
 				case SegmentedButton segButton:
-					segButton.Font = BodyFont;
 					segButton.AdjustSize();
 					break;
 				case RadioButton radio:
-					radio.Font = BodyFont;
 					radio.ForeColor = radio.Enabled ? pal.BodyText : pal.MutedText;
 					SetV6RowGap(radio);
 					break;
 				case LinkLabel link:
-					link.Font = BodyFont;
 					link.LinkColor = pal.Accent;
 					link.ActiveLinkColor = pal.Accent;
 					link.VisitedLinkColor = pal.Accent;
@@ -172,13 +166,19 @@ namespace EveOPreview.View
 						|| label.Name.Contains("Hint")
 						|| label.ForeColor == SystemColors.GrayText
 						|| label.ForeColor == SystemColors.HotTrack;
-					label.Font = hint ? HintFont : BodyFont;
-					label.ForeColor = hint ? pal.MutedText : pal.BodyText;
+					if (hint)
+					{
+						label.Font = HintFont;
+						label.ForeColor = pal.MutedText;
+					}
+					else
+					{
+						label.ForeColor = pal.BodyText;
+					}
 					break;
 				case Button button:
 					if (!button.Name.Contains("Color"))
 					{
-						button.Font = BodyFont;
 						button.UseVisualStyleBackColor = false;
 						button.BackColor = pal.ButtonBack;
 						button.ForeColor = button.Enabled ? pal.BodyText : pal.MutedText;
@@ -188,18 +188,15 @@ namespace EveOPreview.View
 					}
 					break;
 				case ComboBox combo:
-					combo.Font = BodyFont;
 					combo.BackColor = pal.InputBack;
 					combo.ForeColor = pal.BodyText;
 					break;
 				case NumericUpDown numeric:
-					numeric.Font = BodyFont;
 					numeric.BackColor = pal.InputBack;
 					numeric.ForeColor = pal.BodyText;
 					numeric.BorderStyle = BorderStyle.FixedSingle;
 					break;
 				case TextBox text:
-					text.Font = BodyFont;
 					text.BackColor = pal.InputBack;
 					text.ForeColor = pal.BodyText;
 					text.BorderStyle = BorderStyle.FixedSingle;
@@ -223,7 +220,6 @@ namespace EveOPreview.View
 			int padTop = this.LogicalToDeviceUnits(Ui.CardHeaderPadTop);
 			int half = this.LogicalToDeviceUnits(Math.Max(1, Ui.GroupGap / 2));
 
-			group.Font = SectionTitleFont;
 			group.BackColor = pal.CardBack;
 			group.ForeColor = pal.BodyText;
 			group.Padding = new Padding(inner, padTop, inner, inner);
@@ -276,13 +272,18 @@ namespace EveOPreview.View
 			{
 				int pad = this.LogicalToDeviceUnits(Ui.CardInnerPadding);
 				int padTop = this.LogicalToDeviceUnits(Ui.CardHeaderPadTop);
-				Size titleSize = TextRenderer.MeasureText(g, group.Text, group.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+				Font titleFont = SectionTitleFont;
+				if (group.Font != null && group.Font.SizeInPoints > titleFont.SizeInPoints)
+				{
+					titleFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
+				}
+				Size titleSize = TextRenderer.MeasureText(g, group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
 				Rectangle titleRect = new Rectangle(pad, padTop - this.LogicalToDeviceUnits(1), Math.Max(1, r.Width - pad * 2), titleSize.Height);
 
 				TextRenderer.DrawText(
 					g,
 					group.Text,
-					group.Font,
+					titleFont,
 					titleRect,
 					pal.HeadingText,
 					TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);

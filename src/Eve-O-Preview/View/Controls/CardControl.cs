@@ -24,7 +24,6 @@ namespace EveOPreview.View.Controls
 			this.DoubleBuffered = true;
 			this.Padding = new Padding(8, 4, 8, 8);
 			this.Margin = new Padding(4);
-			this.Font = new Font(FontFamily.GenericSansSerif, 9.25f, FontStyle.Bold);
 		}
 
 		protected override void OnPaint(PaintEventArgs e)
@@ -71,14 +70,16 @@ namespace EveOPreview.View.Controls
 			{
 				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
 				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
-				Size titleSize = TextRenderer.MeasureText(g, this.Text, this.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+				Font baseFont = this.Font ?? Control.DefaultFont;
+				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
+				Size titleSize = TextRenderer.MeasureText(g, this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
 				Rectangle titleRect = new Rectangle(pad, padTop - this.LogicalToDeviceUnits(1), Math.Max(1, r.Width - pad * 2), titleSize.Height);
 
 				Color headingColor = Ui.CurrentPalette.HeadingText;
 				TextRenderer.DrawText(
 					g,
 					this.Text,
-					this.Font,
+					titleFont,
 					titleRect,
 					headingColor,
 					TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);

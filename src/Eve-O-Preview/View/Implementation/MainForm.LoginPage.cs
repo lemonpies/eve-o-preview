@@ -221,7 +221,6 @@ namespace EveOPreview.View
 			this._loginScreensTopPanel.SendToBack();
 
 			this.InitLoginScreensToolTips();
-			this.LoginLocationGroupBox.Visible = false;
 
 			this._loginScreensPage.Resize += (s, e) => this.UpdateLoginScreensLayout();
 			this._loginScreensPanel.Resize += (s, e) => this.UpdateLoginScreensLayout();

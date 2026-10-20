@@ -330,7 +330,7 @@ namespace EveOPreview.Configuration
 			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel");
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
 			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
-			Register("DarkMode", "ThemeComboBox", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, labelControlName: "ThemeLabel");
+			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, labelControlName: "ThemeLabel");
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
 			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);

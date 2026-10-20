@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -291,10 +292,10 @@ namespace EveOPreview.View
 				new[] { "Original animation", "No animation (system-wide)", "No animation (client windows only)" });
 			this._animationStyleRadios[(int)ViewAnimationStyle.NoAnimationGlobal].Checked = true;
 
-			TableLayoutPanel windowsGrid = SegmentedChoiceControl.BuildRule11Grid(new System.Collections.Generic.List<(Label, RadioButton[])>
+			TableLayoutPanel windowsGrid = SegmentedChoiceControl.BuildRule11Grid(new System.Collections.Generic.List<(Label, FlowLayoutPanel, RadioButton[])>
 			{
-				(this.CaptionBarStyleLabel, this._captionBarRadios),
-				(this.AnimationStyleLabel, this._animationStyleRadios)
+				(this.CaptionBarStyleLabel, this.CaptionBarStylePanel, this._captionBarRadios),
+				(this.AnimationStyleLabel, this.AnimationStylePanel, this._animationStyleRadios)
 			}, this.LogicalToDeviceUnits(Ui.RowGap));
 
 			windowsFlow.Controls.Add(windowsGrid);
@@ -520,8 +521,10 @@ namespace EveOPreview.View
 
 				int borderHeight = Math.Max(2, this._windowsCpuPanel.Height - this._windowsCpuPanel.ClientSize.Height);
 				int frameAndPaddingH = this._windowsCpuPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(16);
-				int requiredPageHeight = this._windowsCpuColumnsPanel.Bottom + innerPad + frameAndPaddingH;
+				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
+				int requiredPageHeight = !this.ShowAdvancedOptions
+					? this.LogicalToDeviceUnits(345)
+					: (this._windowsCpuColumnsPanel.Bottom + innerPad + frameAndPaddingH);
 
 				Size newMinSize = new Size(
 					this.LogicalToDeviceUnits(495),

@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
@@ -11,8 +12,12 @@ namespace EveOPreview.View
 		public const int FooterHeight = 24;
 		public const int MinimumWindowWidth = 660;
 		public const int MinimumWindowHeight = 420;
-		public const int DefaultWindowWidth = 800;
-		public const int DefaultWindowHeight = 560;
+		public const int CompactWindowWidth = 780;
+		public const int CompactWindowHeight = 520;
+		public const int AdvancedWindowWidth = 800;
+		public const int AdvancedWindowHeight = 560;
+		public const int DefaultWindowWidth = CompactWindowWidth;
+		public const int DefaultWindowHeight = CompactWindowHeight;
 
 		// Spacing (logical pixels, scaled by DPI at runtime)
 		public const int PagePadding = 8;
@@ -75,6 +80,11 @@ namespace EveOPreview.View
 		public static UiPalette CurrentPalette { get; set; } = DarkPalette;
 
 		public static UiPalette PaletteOf(bool dark) => dark ? DarkPalette : LightPalette;
+
+		public static void ApplyTheme(AppTheme theme)
+		{
+			CurrentPalette = PaletteOf(theme != AppTheme.Light);
+		}
 	}
 
 	public sealed class UiPalette

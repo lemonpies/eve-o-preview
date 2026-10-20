@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
@@ -162,31 +163,11 @@ namespace EveOPreview.View
 			this.MinimizeToTrayCheckBox.Margin = new Padding(2, 0, 2, 0);
 			this.MinimizeToTrayCheckBox.AutoSize = true;
 
-			FlowLayoutPanel themeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 0, 2, 0)
-			};
-
 			Label themeLabel = savedThemeLabel ?? new Label { Name = "ThemeLabel" };
 			themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
 			themeLabel.AutoSize = true;
-			themeLabel.Margin = new Padding(2, 3, 2, 0);
+			themeLabel.Margin = new Padding(2, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0);
 
-			if (this._themeComboBox == null)
-			{
-				this._themeComboBox = new ComboBox
-				{
-					Name = "ThemeComboBox",
-					DropDownStyle = ComboBoxStyle.DropDownList,
-					Width = this.LogicalToDeviceUnits(120),
-					Margin = new Padding(2, 0, 2, 0),
-					Visible = false
-				};
-			}
 
 			this._themeChoiceControl = new Controls.SegmentedChoiceControl(new[]
 			{
@@ -209,28 +190,14 @@ namespace EveOPreview.View
 				}
 			};
 
-			themeRow.Controls.Add(themeLabel);
-			themeRow.Controls.Add(this._themeChoiceControl);
-			themeRow.Controls.Add(this._themeComboBox);
-
 			// "Show advanced options" as the last line of the Window card (plan 10.11 P10)
-			FlowLayoutPanel advFlow = new FlowLayoutPanel
-			{
-				Name = "StartAdvancedFlowPanel",
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(Ui.RowGap + 2), 0, 0)
-			};
-
 			this._showAdvancedCheckBox = new CheckBox
 			{
 				Name = "ShowAdvancedCheckBox",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Show advanced options"),
 				AutoSize = true,
-				Margin = new Padding(2, 0, 2, 0)
+				Margin = new Padding(2, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
 			};
 			this._showAdvancedCheckBox.CheckedChanged += (s, e) =>
 			{
@@ -255,12 +222,11 @@ namespace EveOPreview.View
 				Margin = new Padding(16, 2, 2, 2)
 			};
 
-			advFlow.Controls.Add(this._showAdvancedCheckBox);
-			advFlow.Controls.Add(this._advancedSettingsDiffLabel);
-
 			windowFlow.Controls.Add(this.MinimizeToTrayCheckBox);
-			windowFlow.Controls.Add(themeRow);
-			windowFlow.Controls.Add(advFlow);
+			windowFlow.Controls.Add(themeLabel);
+			windowFlow.Controls.Add(this._themeChoiceControl);
+			windowFlow.Controls.Add(this._showAdvancedCheckBox);
+			windowFlow.Controls.Add(this._advancedSettingsDiffLabel);
 			this.WindowGroupBox.Controls.Add(windowFlow);
 
 			// Group 2: Switching

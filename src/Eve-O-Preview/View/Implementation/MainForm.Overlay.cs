@@ -885,7 +885,7 @@ namespace EveOPreview.View
 
 				int borderHeight = Math.Max(2, overlayPanel.Height - overlayPanel.ClientSize.Height);
 				int frameAndPaddingH = this.OverlayTabPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(16);
+				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
 				int requiredPageHeight = maxBottom + innerPad + frameAndPaddingH;
 
 				int baseMinW = this.LogicalToDeviceUnits(495);

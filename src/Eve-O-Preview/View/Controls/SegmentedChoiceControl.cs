@@ -56,10 +56,19 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		public override Size GetPreferredSize(Size proposedSize)
+		{
+			if (this.MinimumSize.Width > 0)
+			{
+				return this.MinimumSize;
+			}
+			Size text = TextRenderer.MeasureText(this.Text, this.Font);
+			return new Size(text.Width + this.LogicalToDeviceUnits(14), this.LogicalToDeviceUnits(24));
+		}
+
 		public void AdjustSize()
 		{
-			Size text = TextRenderer.MeasureText(this.Text, this.Font);
-			this.Size = new Size(text.Width + this.LogicalToDeviceUnits(20), this.LogicalToDeviceUnits(24));
+			this.Size = this.GetPreferredSize(Size.Empty);
 		}
 
 		protected override void OnGotFocus(EventArgs e)
@@ -174,14 +183,19 @@ namespace EveOPreview.View.Controls
 			this.TabStop = true;
 		}
 
-		public void AdjustSize()
+		public override Size GetPreferredSize(Size proposedSize)
 		{
 			Size text = TextRenderer.MeasureText(this.Text, this.Font);
 			int d = this.LogicalToDeviceUnits(RoundDiameterLogical);
 			int left = this.LogicalToDeviceUnits(RoundLeftLogical);
 			int w = left + d + this.LogicalToDeviceUnits(5) + text.Width + this.LogicalToDeviceUnits(3);
 			int h = Math.Max(this.LogicalToDeviceUnits(22), d + this.LogicalToDeviceUnits(6));
-			this.Size = new Size(w, h);
+			return new Size(w, h);
+		}
+
+		public void AdjustSize()
+		{
+			this.Size = this.GetPreferredSize(Size.Empty);
 		}
 
 		protected override void OnGotFocus(EventArgs e)
@@ -345,39 +359,60 @@ namespace EveOPreview.View.Controls
 				this.Controls.Add(button);
 			}
 
-			if (this._buttons.Count > 0)
+			this._suppressEvents = true;
+			try
 			{
-				this._buttons[0].Checked = true;
+				if (this._buttons.Count > 0)
+				{
+					this._buttons[0].Checked = true;
+				}
+			}
+			finally
+			{
+				this._suppressEvents = false;
 			}
 
 			this.ResumeLayout(true);
 		}
 
 		/// <summary>
-		/// Rule 11: one grid per group, the label column as wide as its longest label, one AutoSize column per choice.
+		/// Rule 11: one grid per group, the label column as wide as its longest label, choices aligned across rows.
 		/// </summary>
-		public static TableLayoutPanel BuildRule11Grid(List<(Label Label, RadioButton[] Options)> rows, int rowGap = 2)
+		public static TableLayoutPanel BuildRule11Grid(List<(Label Label, FlowLayoutPanel Panel, RadioButton[] Options)> rows, int rowGap = 2)
 		{
-			int columns = 1 + rows.Max(row => row.Options.Length);
 			TableLayoutPanel grid = new TableLayoutPanel
 			{
 				Name = "Rule11ChoiceGrid",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				ColumnCount = columns,
+				ColumnCount = 2,
 				RowCount = rows.Count,
 				Margin = new Padding(0, rowGap, 0, rowGap),
 				Padding = new Padding(0),
 				BackColor = Color.Transparent
 			};
 
-			for (int c = 0; c < columns; c++)
-			{
-				grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-			}
+			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			for (int r = 0; r < rows.Count; r++)
 			{
 				grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+			}
+
+			int maxOptions = rows.Max(row => row.Options.Length);
+			int[] maxColWidths = new int[maxOptions];
+			for (int i = 0; i < maxOptions; i++)
+			{
+				int maxW = 0;
+				foreach (var row in rows)
+				{
+					if (i < row.Options.Length)
+					{
+						int w = row.Options[i].GetPreferredSize(Size.Empty).Width;
+						if (w > maxW) maxW = w;
+					}
+				}
+				maxColWidths[i] = maxW;
 			}
 
 			for (int r = 0; r < rows.Count; r++)
@@ -389,18 +424,53 @@ namespace EveOPreview.View.Controls
 				label.Anchor = AnchorStyles.Left | AnchorStyles.Top;
 				grid.Controls.Add(label, 0, r);
 
+				FlowLayoutPanel panel = rows[r].Panel;
+				panel.Parent?.Controls.Remove(panel);
+				panel.FlowDirection = FlowDirection.LeftToRight;
+				panel.WrapContents = false;
+				panel.AutoSize = true;
+				panel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+				panel.Margin = new Padding(0, rowGap, 0, rowGap);
+				panel.Padding = new Padding(0);
+
 				RadioButton[] options = rows[r].Options;
 				for (int i = 0; i < options.Length; i++)
 				{
 					RadioButton radio = options[i];
-					radio.Parent?.Controls.Remove(radio);
-					radio.Margin = new Padding(0, rowGap, 0, rowGap);
-					radio.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
-					grid.Controls.Add(radio, 1 + i, r);
+					radio.Margin = new Padding(0);
+					radio.MinimumSize = new Size(maxColWidths[i], radio.Height);
+					radio.MaximumSize = new Size(maxColWidths[i], radio.Height);
+					radio.Size = new Size(maxColWidths[i], radio.Height);
+					if (!panel.Controls.Contains(radio))
+					{
+						panel.Controls.Add(radio);
+					}
 				}
+
+				grid.Controls.Add(panel, 1, r);
 			}
 
 			return grid;
+		}
+
+		public static TableLayoutPanel BuildRule11Grid(List<(Label Label, RadioButton[] Options)> rows, int rowGap = 2)
+		{
+			var withPanels = new List<(Label Label, FlowLayoutPanel Panel, RadioButton[] Options)>();
+			for (int i = 0; i < rows.Count; i++)
+			{
+				FlowLayoutPanel p = new FlowLayoutPanel
+				{
+					Name = $"Rule11RowPanel_{i}",
+					FlowDirection = FlowDirection.LeftToRight,
+					WrapContents = false,
+					AutoSize = true,
+					AutoSizeMode = AutoSizeMode.GrowAndShrink,
+					Margin = new Padding(0),
+					Padding = new Padding(0)
+				};
+				withPanels.Add((rows[i].Label, p, rows[i].Options));
+			}
+			return BuildRule11Grid(withPanels, rowGap);
 		}
 	}
 }
