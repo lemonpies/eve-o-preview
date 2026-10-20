@@ -74,7 +74,7 @@ namespace EveOPreview.View
 
 			if (this._navList != null)
 			{
-				this._navList.Width = this.LogicalToDeviceUnits(Ui.NavListWidth);
+				this.ApplyNavMetrics();
 				this._navList.ItemHeight = this.LogicalToDeviceUnits(Ui.NavItemHeight);
 				this._navList.Font = BodyFont;
 				this._navList.BackColor = pal.NavBack;
@@ -440,9 +440,15 @@ namespace EveOPreview.View
 			string pageName = (e.Index < this._pageLocaleKeys.Count) ? this._pageLocaleKeys[e.Index] : string.Empty;
 			DrawV6Glyph(g, pageName, iconRect, selected ? pal.Accent : pal.MutedText);
 
+			// Only the icon shows while the list is the strip; the names are laid out for the open width and the list's edge clips them
+			if (this._navList.Width <= this.NavCollapsedWidth)
+			{
+				return;
+			}
+
 			int textLeft = iconRect.Right + this.LogicalToDeviceUnits(4);
 			string text = this._navList.Items[e.Index]?.ToString() ?? string.Empty;
-			int availableWidth = Math.Max(1, bounds.Right - textLeft - this.LogicalToDeviceUnits(2));
+			int availableWidth = Math.Max(1, bounds.X + this.NavExpandedWidth - textLeft - this.LogicalToDeviceUnits(2));
 			Rectangle textRect = new Rectangle(textLeft, bounds.Y, availableWidth, bounds.Height);
 
 			using Font navFont = GetNavItemFont(text, selected, availableWidth, bounds.Height);

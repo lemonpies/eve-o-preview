@@ -25,6 +25,8 @@ namespace EveOPreview.View
 		bool PriorityBoostFrontGpu { get; set; }
 		ViewCaptionBarStyle CaptionOnClientsStyle { get; set; }
 		ViewAnimationStyle WindowsAnimationStyle { get; set; }
+		// The navigation strip slides out over the page (the Animation style is "Original animation") instead of just appearing
+		bool AnimateNavigation { get; set; }
 		ViewOutlineStyle ActiveClientOutlineStyle { get; set; }
 		bool ShowThumbnailsAlwaysOnTop { get; set; }
 		bool UseLazyMinimize { get; set; }

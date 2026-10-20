@@ -73,7 +73,13 @@ namespace EveOPreview.View
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 150, readOnly: true, frozen: true));
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 76, readOnly: false, frozen: false));
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 90, readOnly: true, frozen: false));
-			// The "Other…" button of every row, right after the hotkey: always in sight, while the cycle group columns may scroll sideways
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
+			// The marker of an account's login-screen character, read only
+			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 44, readOnly: true, frozen: false);
+			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+			this._charactersGrid.Columns.Add(loginMark);
+			// The "Other…" button of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there)
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
 			{
 				Name = MainForm.CharacterOtherColumn,
@@ -82,12 +88,6 @@ namespace EveOPreview.View
 				UseColumnTextForButtonValue = true,
 				FlatStyle = FlatStyle.Standard
 			});
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
-			// The marker of an account's login-screen character, read only
-			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 44, readOnly: true, frozen: false);
-			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-			this._charactersGrid.Columns.Add(loginMark);
 
 			this._charactersGrid.CellValueNeeded += this.CharactersGrid_CellValueNeeded;
 			this._charactersGrid.CellValuePushed += this.CharactersGrid_CellValuePushed;
@@ -232,6 +232,10 @@ namespace EveOPreview.View
 				this._charactersGrid.Columns.Remove(column);
 			}
 
+			// The button column leaves while the group columns are added, and comes back last
+			DataGridViewColumn other = this._charactersGrid.Columns[MainForm.CharacterOtherColumn];
+			this._charactersGrid.Columns.Remove(other);
+
 			if (this._cycleGroupNames.Count > MainForm.MaxCycleGroupColumns)
 			{
 				DataGridViewTextBoxColumn groups = this.CreateCharacterTextColumn(MainForm.CharacterCycleGroupsColumn, 70, readOnly: true, frozen: false);
@@ -250,6 +254,7 @@ namespace EveOPreview.View
 				}
 			}
 
+			this._charactersGrid.Columns.Add(other);
 			this._cycleGroupColumnNames = this._cycleGroupNames.ToList();
 			this.RefreshCharactersGridTexts();
 		}
