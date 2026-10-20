@@ -100,7 +100,7 @@ namespace EveOPreview.View
 			this._wizard?.ShowCycleGroup(on, forward, backward);
 		}
 
-		// Selects the Characters page (the Start page and the wizard's last screen offer it)
+		// Selects the Characters page (the Setup page and the wizard's last screen offer it)
 		public void ShowCharactersPage()
 		{
 			int index = this._pages.IndexOf(this._charactersPage);

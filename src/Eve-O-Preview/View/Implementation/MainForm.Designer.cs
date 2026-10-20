@@ -60,15 +60,8 @@ namespace EveOPreview.View
 			Label NameLabel;
 			UseLazyMinimizeCheckBox = new CheckBox();
 			PriorityBoostFrontGpuCheckBox = new CheckBox();
-			CoreAffinityCheckBox = new CheckBox();
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
-			KeepCharacterAfterLogOffCheckBox = new CheckBox();
-			TellLoginScreensApartCheckBox = new CheckBox();
-			TellLoginScreensApartHintLabel = new Label();
-			LoginScreensButton = new Button();
-			LookUpCharacterNamesCheckBox = new CheckBox();
-			LookUpCharacterNamesHintLabel = new Label();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
 			HideActiveClientThumbnailCheckBox = new CheckBox();
 			ShowThumbnailsAlwaysOnTopCheckBox = new CheckBox();
@@ -105,7 +98,6 @@ namespace EveOPreview.View
 			OverlayLabelOutlineColorButton = new Panel();
 			CycleGroupIndicatorPositionLabel = new Label();
 			panel2 = new Panel();
-			ExcludeLoginScreensTogetherCheckBox = new CheckBox();
 			CycleGroupIndicatorNWRadioButton = new RadioButton();
 			CycleGroupIndicatorNRadioButton = new RadioButton();
 			CycleGroupIndicatorNERadioButton = new RadioButton();
@@ -236,12 +228,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(UseLazyMinimizeCheckBox);
 			GeneralSettingsPanel.Controls.Add(MinimizeInactiveClientsCheckBox);
 			GeneralSettingsPanel.Controls.Add(UnminimizeNextInCycleCheckBox);
-			GeneralSettingsPanel.Controls.Add(KeepCharacterAfterLogOffCheckBox);
-			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartCheckBox);
-			GeneralSettingsPanel.Controls.Add(TellLoginScreensApartHintLabel);
-			GeneralSettingsPanel.Controls.Add(LoginScreensButton);
-			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesCheckBox);
-			GeneralSettingsPanel.Controls.Add(LookUpCharacterNamesHintLabel);
 			GeneralSettingsPanel.Controls.Add(EnableClientLayoutTrackingCheckBox);
 			GeneralSettingsPanel.Controls.Add(HideActiveClientThumbnailCheckBox);
 			GeneralSettingsPanel.Controls.Add(ShowThumbnailsAlwaysOnTopCheckBox);
@@ -281,20 +267,6 @@ namespace EveOPreview.View
 			UseLazyMinimizeCheckBox.UseVisualStyleBackColor = true;
 			UseLazyMinimizeCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
-			// CoreAffinityCheckBox
-			// 
-			CoreAffinityCheckBox.AutoSize = true;
-			CoreAffinityCheckBox.Checked = true;
-			CoreAffinityCheckBox.CheckState = CheckState.Checked;
-			CoreAffinityCheckBox.Location = new Point(9, 239);
-			CoreAffinityCheckBox.Margin = new Padding(6, 7, 6, 7);
-			CoreAffinityCheckBox.Name = "CoreAffinityCheckBox";
-			CoreAffinityCheckBox.Size = new Size(136, 19);
-			CoreAffinityCheckBox.TabIndex = 31;
-			CoreAffinityCheckBox.Text = "Enforce Core Affinity";
-			CoreAffinityCheckBox.UseVisualStyleBackColor = true;
-			CoreAffinityCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
 			// MinimizeInactiveClientsCheckBox
 			// 
 			MinimizeInactiveClientsCheckBox.AutoSize = true;
@@ -306,81 +278,6 @@ namespace EveOPreview.View
 			MinimizeInactiveClientsCheckBox.Text = "Minimize inactive EVE clients";
 			MinimizeInactiveClientsCheckBox.UseVisualStyleBackColor = true;
 			MinimizeInactiveClientsCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// KeepCharacterAfterLogOffCheckBox
-			// 
-			KeepCharacterAfterLogOffCheckBox.AutoSize = false;
-			KeepCharacterAfterLogOffCheckBox.Checked = true;
-			KeepCharacterAfterLogOffCheckBox.CheckState = CheckState.Checked;
-			KeepCharacterAfterLogOffCheckBox.Location = new Point(300, 8);
-			KeepCharacterAfterLogOffCheckBox.Margin = new Padding(4);
-			KeepCharacterAfterLogOffCheckBox.Name = "KeepCharacterAfterLogOffCheckBox";
-			KeepCharacterAfterLogOffCheckBox.Size = new Size(195, 56);
-			KeepCharacterAfterLogOffCheckBox.TabIndex = 33;
-			KeepCharacterAfterLogOffCheckBox.Text = "Clients keep their character after logging off (until the client closes)";
-			KeepCharacterAfterLogOffCheckBox.UseVisualStyleBackColor = true;
-			KeepCharacterAfterLogOffCheckBox.CheckedChanged += OptionChanged_Handler;
-			KeepCharacterAfterLogOffCheckBox.CheckedChanged += KeepCharacterAfterLogOffCheckBox_CheckedChanged;
-			// 
-			// TellLoginScreensApartCheckBox
-			// 
-			TellLoginScreensApartCheckBox.AutoSize = false;
-			TellLoginScreensApartCheckBox.Location = new Point(300, 66);
-			TellLoginScreensApartCheckBox.Margin = new Padding(4);
-			TellLoginScreensApartCheckBox.Name = "TellLoginScreensApartCheckBox";
-			TellLoginScreensApartCheckBox.Size = new Size(195, 56);
-			TellLoginScreensApartCheckBox.TabIndex = 34;
-			TellLoginScreensApartCheckBox.Text = "Tell login screens apart by the EVE launcher's log";
-			TellLoginScreensApartCheckBox.UseVisualStyleBackColor = true;
-			TellLoginScreensApartCheckBox.CheckedChanged += OptionChanged_Handler;
-			TellLoginScreensApartCheckBox.CheckedChanged += TellLoginScreensApartCheckBox_CheckedChanged;
-			// 
-			// TellLoginScreensApartHintLabel (shown while the checkbox is greyed out: a disabled control shows no tooltip)
-			// 
-			TellLoginScreensApartHintLabel.AutoSize = false;
-			TellLoginScreensApartHintLabel.ForeColor = SystemColors.GrayText;
-			TellLoginScreensApartHintLabel.Location = new Point(318, 122);
-			TellLoginScreensApartHintLabel.Margin = new Padding(4, 0, 4, 0);
-			TellLoginScreensApartHintLabel.Name = "TellLoginScreensApartHintLabel";
-			TellLoginScreensApartHintLabel.Size = new Size(177, 30);
-			TellLoginScreensApartHintLabel.TabIndex = 35;
-			TellLoginScreensApartHintLabel.Text = "Needs: Clients keep their character after logging off";
-			TellLoginScreensApartHintLabel.Visible = false;
-			// 
-			// LoginScreensButton (the Login screens dialog; enabled while the checkbox above is on)
-			// 
-			LoginScreensButton.Enabled = false;
-			LoginScreensButton.Location = new Point(300, 154);
-			LoginScreensButton.Margin = new Padding(4);
-			LoginScreensButton.Name = "LoginScreensButton";
-			LoginScreensButton.Size = new Size(195, 26);
-			LoginScreensButton.TabIndex = 36;
-			LoginScreensButton.Text = "Login screens\u2026";
-			LoginScreensButton.UseVisualStyleBackColor = true;
-			LoginScreensButton.Click += LoginScreensButton_Click;
-			// 
-			// LookUpCharacterNamesCheckBox (off by default; usable on its own: it is not in the keep-character chain)
-			// 
-			LookUpCharacterNamesCheckBox.AutoSize = false;
-			LookUpCharacterNamesCheckBox.Location = new Point(300, 186);
-			LookUpCharacterNamesCheckBox.Margin = new Padding(4);
-			LookUpCharacterNamesCheckBox.Name = "LookUpCharacterNamesCheckBox";
-			LookUpCharacterNamesCheckBox.Size = new Size(195, 56);
-			LookUpCharacterNamesCheckBox.TabIndex = 37;
-			LookUpCharacterNamesCheckBox.Text = "Look up character names from CCP's public API";
-			LookUpCharacterNamesCheckBox.UseVisualStyleBackColor = true;
-			LookUpCharacterNamesCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// LookUpCharacterNamesHintLabel (always shown: a disabled control shows no tooltip)
-			// 
-			LookUpCharacterNamesHintLabel.AutoSize = false;
-			LookUpCharacterNamesHintLabel.ForeColor = SystemColors.GrayText;
-			LookUpCharacterNamesHintLabel.Location = new Point(318, 242);
-			LookUpCharacterNamesHintLabel.Margin = new Padding(4, 0, 4, 0);
-			LookUpCharacterNamesHintLabel.Name = "LookUpCharacterNamesHintLabel";
-			LookUpCharacterNamesHintLabel.Size = new Size(177, 48);
-			LookUpCharacterNamesHintLabel.TabIndex = 38;
-			LookUpCharacterNamesHintLabel.Text = "Sends only character ids to esi.evetech.net";
 			// 
 			// UnminimizeNextInCycleCheckBox
 			// 
@@ -917,7 +814,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.Controls.Add(OverlayLabelOutlineColorButton);
 			OverlaySettingsPanel.Controls.Add(CycleGroupIndicatorPositionLabel);
 			OverlaySettingsPanel.Controls.Add(panel2);
-			OverlaySettingsPanel.Controls.Add(ExcludeLoginScreensTogetherCheckBox);
 			OverlaySettingsPanel.Controls.Add(LabelOverlayLabelFont);
 			OverlaySettingsPanel.Controls.Add(btnLabelFont);
 			OverlaySettingsPanel.Controls.Add(OverlayPositionLabel);
@@ -1136,19 +1032,6 @@ namespace EveOPreview.View
 			CycleGroupIndicatorSWRadioButton.TabStop = true;
 			CycleGroupIndicatorSWRadioButton.UseVisualStyleBackColor = true;
 			CycleGroupIndicatorSWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ExcludeLoginScreensTogetherCheckBox
-			// 
-			ExcludeLoginScreensTogetherCheckBox.AutoSize = true;
-			ExcludeLoginScreensTogetherCheckBox.Location = new Point(305, 65);
-			ExcludeLoginScreensTogetherCheckBox.Margin = new Padding(4);
-			ExcludeLoginScreensTogetherCheckBox.Name = "ExcludeLoginScreensTogetherCheckBox";
-			ExcludeLoginScreensTogetherCheckBox.RightToLeft = RightToLeft.No;
-			ExcludeLoginScreensTogetherCheckBox.Size = new Size(185, 19);
-			ExcludeLoginScreensTogetherCheckBox.TabIndex = 48;
-			ExcludeLoginScreensTogetherCheckBox.Text = "Exclude login screens together";
-			ExcludeLoginScreensTogetherCheckBox.UseVisualStyleBackColor = true;
-			ExcludeLoginScreensTogetherCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// LabelOverlayLabelFont
 			// 
@@ -1627,12 +1510,6 @@ namespace EveOPreview.View
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
 		private CheckBox PriorityBoostFrontGpuCheckBox;
-		private CheckBox KeepCharacterAfterLogOffCheckBox;
-		private CheckBox TellLoginScreensApartCheckBox;
-		private Label TellLoginScreensApartHintLabel;
-		private Button LoginScreensButton;
-		private CheckBox LookUpCharacterNamesCheckBox;
-		private Label LookUpCharacterNamesHintLabel;
         private CheckBox LockThumbnailLocationCheckbox;
         private NumericUpDown ThumbnailSnapToGridSizeYNumericEdit;
         private Label SnapYLabel;
@@ -1659,7 +1536,6 @@ namespace EveOPreview.View
 		private Panel PreventPreviewColorButton;
 		private Label CycleGroupIndicatorPositionLabel;
 		private Panel panel2;
-		private CheckBox ExcludeLoginScreensTogetherCheckBox;
 		private RadioButton CycleGroupIndicatorNWRadioButton;
 		private RadioButton CycleGroupIndicatorNRadioButton;
 		private RadioButton CycleGroupIndicatorNERadioButton;
@@ -1674,7 +1550,6 @@ namespace EveOPreview.View
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;
 		private Label OverlayLabelOutlineColourLabel;
 		private Panel OverlayLabelOutlineColorButton;
-		private CheckBox CoreAffinityCheckBox;
 		private CheckBox UseLazyMinimizeCheckBox;
 		private ComboBox ActiveClientOutlineStyleCombo;
 	}

@@ -189,7 +189,7 @@ namespace EveOPreview.View
 				"EVE-O lists the file names core_char_<id>.dat under %LOCALAPPDATA%\\CCP\\EVE\\*\\settings_*\\. It opens no file. Only the ids go to CCP's ESI, and only if the box below is ticked.");
 			this.LookupCheckBox.Text = CharacterImportPanel.ImportText("LookupCheckBox", "Look up the names at CCP's ESI (character ids only, over the internet)");
 			this._toolTip.SetToolTip(this.LookupCheckBox, CharacterImportPanel.ImportText("LookupCheckBox.ToolTip",
-				"The same setting as on the Login screens page. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of the ids it found; only the ids are sent. Off: the names come from what EVE-O knows already, or you type them. Default: Off"));
+				"The same setting as in the Login screens… window of the Characters page. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of the ids it found; only the ids are sent. Off: the names come from what EVE-O knows already, or you type them. Default: Off"));
 			this.LookButton.Text = CharacterImportPanel.ImportText("LookButton", "Look");
 			this._toolTip.SetToolTip(this.LookButton, CharacterImportPanel.ImportText("LookButton.ToolTip",
 				"Lists the file names now. Nothing is listed before you click. Default: none"));

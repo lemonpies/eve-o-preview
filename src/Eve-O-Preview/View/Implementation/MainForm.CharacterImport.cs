@@ -7,7 +7,7 @@ using EveOPreview.Configuration;
 namespace EveOPreview.View
 {
 	// Character import (settings GUI plan 4.7, 4.8, step 12c): the "Import characters…" dialog around the CharacterImportPanel,
-	// opened from the Start page's button and the Characters page's button, the page's "N characters added" line, and the view
+	// opened from the Setup page's button and the Characters page's button, the page's "N characters added" line, and the view
 	// methods the presenter drives it with. The dialog is created when opened and disposed when closed (plan 9.2 rule 8)
 	public partial class MainForm
 	{
@@ -22,7 +22,7 @@ namespace EveOPreview.View
 
 		// The panel of the open dialog, or null
 		public CharacterImportPanel CharacterImportPanel => this._characterImportPanel;
-		// The two "Import characters…" buttons: the Start page's (MainForm.Start.cs) and the Characters page's
+		// The two "Import characters…" buttons: the Setup page's (MainForm.Start.cs) and the Characters page's
 		public Button StartImportCharactersButton => this.ImportCharactersButton;
 		public Button CharactersImportButton => this._charactersImportButton;
 		public Label CharactersImportedLabel => this._charactersImportedLabel;

@@ -8,11 +8,11 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// Settings search (settings GUI plan 3.9 and 10.11 P5, step 13a part 2). A magnifier button in the top bar, left of the
-	// Active profile picker, opens a text box beside it with the cursor in it. Each keystroke ranks the SettingControls
-	// registry with SettingsSearch and lists the best results (page › label) under the box. Enter or a click opens the
-	// page, scrolls to the control and focuses it; an Advanced result turns the Advanced switch on. No keyboard shortcut:
-	// wants Ctrl+F left for other uses.
+	// Settings search (settings GUI plan 3.9 and 10.11 P5, step 13a part 2). A magnifier button in the top bar, left of the Active profile
+	// picker, opens a text box beside it with the cursor in it. Each keystroke ranks the SettingControls registry with SettingsSearch and lists
+	// the best results (page › label) under the box. Enter or a click opens the page, scrolls to the control and focuses it (for a setting inside
+	// the Cores… or Login screens… window of the Characters page, opens that window on top of the page and focuses the control in it); an
+	// Advanced result turns the Advanced switch on. No keyboard shortcut: wants Ctrl+F left for other uses.
 	public partial class MainForm
 	{
 		private const string SearchPageSeparator = " › ";
@@ -185,12 +185,32 @@ namespace EveOPreview.View
 			}
 
 			this.SelectedPageIndex = pageIndex;
+			if (setting.WindowName != null)
+			{
+				// A setting inside one of the small windows of the Characters page: the page is open behind, the window opens on top of it
+				// with the control focused
+				this.ShowSearchWindow(setting);
+				return;
+			}
+
 			UserControl page = this._pages[pageIndex];
 			Control[] found = page.Controls.Find(setting.ControlName, true);
 			if (found.Length > 0)
 			{
 				page.ScrollControlIntoView(found[0]);
 				this.RequestSearchFocus(MainForm.SearchFocusTarget(found[0]));
+			}
+		}
+
+		private void ShowSearchWindow(SettingControlEntry setting)
+		{
+			if (setting.WindowName == SettingControlEntry.CoresWindow)
+			{
+				this.ShowCoresWindow(setting.ControlName);
+			}
+			else if (setting.WindowName == SettingControlEntry.LoginScreensWindow)
+			{
+				this.ShowLoginScreensWindow(setting.ControlName);
 			}
 		}
 

@@ -24,6 +24,8 @@ namespace EveOPreview.View
 		private TextBox _charactersFilterBox;
 		private ComboBox _charactersShowCombo;
 		private Button _addCharacterButton;
+		private Button _coresButton;
+		private Button _loginScreensWindowButton;
 		private bool _suppressCharacterEvents;
 		// The rows arrived while the page was hidden, or while the grid was in one of its own events: shown at the next chance
 		private bool _charactersDirty;
@@ -42,6 +44,8 @@ namespace EveOPreview.View
 		public Label CharactersShowLabel { get; private set; }
 		public ComboBox CharactersShowCombo => this._charactersShowCombo;
 		public Button AddCharacterButton => this._addCharacterButton;
+		public Button CoresWindowButton => this._coresButton;
+		public Button LoginScreensWindowButton => this._loginScreensWindowButton;
 		public IReadOnlyList<CharacterRow> CharacterRows => this._characterRows;
 		public IReadOnlyList<CharacterRow> ShownCharacterRows => this._shownCharacterRows;
 		public IReadOnlyList<string> CharacterCycleGroupNames => this._cycleGroupNames;
@@ -187,11 +191,19 @@ namespace EveOPreview.View
 			};
 			this._addCharacterButton.Click += (s, e) => this.AddCharacterByName();
 
+			// The two windows on top of the page: the cores (Enforce Core Affinity and the default mask) and the login screens
+			this._coresButton = this.NewCharactersWindowButton("CoresWindowButton", "Cores…");
+			this._coresButton.Click += (s, e) => this.ShowCoresWindow();
+			this._loginScreensWindowButton = this.NewCharactersWindowButton("LoginScreensWindowButton", "Login screens…");
+			this._loginScreensWindowButton.Click += (s, e) => this.ShowLoginScreensWindow();
+
 			this._charactersToolbar.Controls.Add(this.CharactersFilterLabel);
 			this._charactersToolbar.Controls.Add(this._charactersFilterBox);
 			this._charactersToolbar.Controls.Add(this.CharactersShowLabel);
 			this._charactersToolbar.Controls.Add(this._charactersShowCombo);
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
+			this._charactersToolbar.Controls.Add(this._coresButton);
+			this._charactersToolbar.Controls.Add(this._loginScreensWindowButton);
 
 			// Fill first, then the docked top row (the last added docks outermost)
 			this.CharactersGroupBox.Controls.Add(this.BuildCharactersGrid());
@@ -390,11 +402,26 @@ namespace EveOPreview.View
 			this._charactersShowCombo.SelectedIndex = shown;
 			this._suppressCharacterEvents = suppress;
 
+			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
+			this._loginScreensWindowButton.Text = this.CharactersText("LoginScreensWindowButton", "Login screens…");
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
 			this.RefreshCharacterForgetTexts();
 			this.RefreshCharacterImportTexts();
 			this._charactersGrid?.Invalidate();
+		}
+
+		private Button NewCharactersWindowButton(string name, string defaultText)
+		{
+			return new Button
+			{
+				Name = name,
+				Text = this.CharactersText(name, defaultText),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(23),
+				Margin = new Padding(2, 0, 2, 0)
+			};
 		}
 
 		private void InitCharactersToolTips()
@@ -411,6 +438,10 @@ namespace EveOPreview.View
 				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
+			this._charactersToolTip.SetToolTip(this._coresButton, this.CharactersText("CoresWindowButton.ToolTip",
+				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
+			this._charactersToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",
+				"Opens the window of the login screens: their previews, the EVE launcher's log and the characters of its accounts, and the character names lookup. Default: Login screens are named EVE"));
 		}
 
 		// The words after a row's name: what is known about the title besides its settings

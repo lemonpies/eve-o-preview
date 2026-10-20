@@ -685,6 +685,7 @@ namespace EveOPreview.View
 			this.AdvancedGroupBox.Controls.Add(advFlow);
 
 			rightFlow.Controls.Add(this.ZoomGroupBox);
+			this.BuildPreviewsAndLayoutsCard(rightFlow);
 			rightFlow.Controls.Add(this.AdvancedGroupBox);
 
 			this._previewsColumnsPanel.Controls.Add(leftFlow, 0, 0);
@@ -818,6 +819,8 @@ namespace EveOPreview.View
 			this._previewsToolTip.SetToolTip(this.HideThumbnailsDelayNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayNumericEdit.ToolTip",
 				"Number of refresh cycles to wait before hiding previews when inactive (each tick is 500 ms). Default: 2"));
+
+			this.SetPreviewsAndLayoutsToolTips();
 		}
 
 		private bool _updatingPreviewsLayout;
@@ -846,6 +849,7 @@ namespace EveOPreview.View
 				if (this.DisplayGroupBox != null) this.DisplayGroupBox.Width = groupW;
 				if (this.GridGroupBox != null) this.GridGroupBox.Width = groupW;
 				if (this.ZoomGroupBox != null) this.ZoomGroupBox.Width = groupW;
+				if (this.PreviewsGroupBox != null) this.PreviewsGroupBox.Width = groupW;
 				if (this.AdvancedGroupBox != null)
 				{
 					this.AdvancedGroupBox.Width = groupW;
@@ -859,6 +863,10 @@ namespace EveOPreview.View
 				this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
 				this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);
 				this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
+				if (this.PreviewsGroupBox != null)
+				{
+					this.UpdatePreviewsAndLayoutsCard(groupW, contentW);
+				}
 
 				PerformRecursiveLayout(this._previewsColumnsPanel);
 				thumbnailPanel.PerformLayout();

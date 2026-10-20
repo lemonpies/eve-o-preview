@@ -38,7 +38,7 @@ namespace EveOPreview.View
 		public bool HasSettings { get; }
 		public bool IsExample { get; }
 		// The character is an account's login-screen character (LoginScreenCharacters): a read-only marker in the row. It is set on
-		// the Login screens page
+		// the Login screens… window
 		public bool IsLoginScreenCharacter { get; set; }
 
 		// The daily columns; the view sets them as the user edits a cell, until the presenter pushes the rows again

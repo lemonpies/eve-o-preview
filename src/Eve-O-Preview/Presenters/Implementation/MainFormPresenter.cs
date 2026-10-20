@@ -101,9 +101,8 @@ namespace EveOPreview.Presenters
 			this.InitAdvancedOptions();
 			this.InitPreviews();
 			this.InitOverlay();
-			this.InitWindowsCpu();
-			this.InitPriority();
-			this.InitLogin();
+			this.InitProfileGeneral();
+			this.InitPopups();
 			this.InitCharacters();
 			this.InitCharacterImport();
 			this.InitWizard();
@@ -127,12 +126,8 @@ namespace EveOPreview.Presenters
 				case "OverlayTabPage":
 					this.PushOverlayToView();
 					break;
-				case "WindowsCpuTabPage":
-					this.PushWindowsCpuToView();
-					this.PushPriorityToView();
-					break;
-				case "LoginScreensTabPage":
-					this.PushLoginToView();
+				case MainForm.ProfileGeneralTab:
+					this.PushProfileGeneralToView();
 					break;
 				case "HotkeysTabPage":
 					this.PushCycleGroupsToView();
@@ -249,6 +244,8 @@ namespace EveOPreview.Presenters
 
 		private void Minimize()
 		{
+			this.SaveLastPage();
+
 			if (!this._configuration.MinimizeToTray)
 			{
 				return;
@@ -262,6 +259,7 @@ namespace EveOPreview.Presenters
 			if (this._exitApplication || !this.View.MinimizeToTray || (request != null && request.CloseReason == CloseReason.WindowsShutDown))
 			{
 				this._mediator.Send(new StopService()).Wait();
+				this.SaveLastPage();
 
 				// Remember where/how the window was when closed so we can reopen there.
 				// (The live config already reflects any external edits via hot-reload, so this

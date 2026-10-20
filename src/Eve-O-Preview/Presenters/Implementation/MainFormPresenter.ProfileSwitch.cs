@@ -20,6 +20,8 @@ namespace EveOPreview.Presenters
 				this.PushDeferredConfigurationToUi();
 			}
 
+			this.RestoreLastPage();
+
 			// The first run's setup wizard (MainFormPresenter.Wizard.cs); it checks for itself that the window is up
 			this.OpenSetupWizardOnFirstRun();
 		}

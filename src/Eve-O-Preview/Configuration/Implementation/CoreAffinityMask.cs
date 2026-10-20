@@ -73,6 +73,28 @@ namespace EveOPreview.Configuration.Implementation
 			return false;
 		}
 
+		// How many of the PC's logical cores the text allows, as Build reads it: all of them for empty text, text that is not a
+		// 0 and 1 text, or a text that allows none of the first processorCount cores (Build reads those as all cores). The Cores
+		// window says it under the default mask ("Allows 4 of 16 cores")
+		public static int AllowedCount(string coreAffinity, int processorCount)
+		{
+			if (string.IsNullOrWhiteSpace(coreAffinity) || !IsValidAndNonZero(coreAffinity, processorCount))
+			{
+				return processorCount;
+			}
+
+			int allowed = 0;
+			for (int i = 0; i < processorCount && i < coreAffinity.Length; i++)
+			{
+				if (coreAffinity[i] == '1')
+				{
+					allowed++;
+				}
+			}
+
+			return allowed;
+		}
+
 		private static long AllCores(int processorCount)
 		{
 			string allOnes = new string('1', processorCount);

@@ -11,9 +11,9 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// The setup wizard (settings GUI plan 3.10, step 13b). It writes no way of its own: every screen writes through what the
-	// pages write through (the Start page's controls and SaveApplicationSettings, the app settings, the cycle group methods of
+	// pages write through (the Setup page's controls and SaveApplicationSettings, the app settings, the cycle group methods of
 	// the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only, from
-	// OnViewShown, and on the Start page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown
+	// OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown
 	// flag when it closes, any way (Finish, Skip, the close box). The import panel of screen 2 is the one of step 12c
 	public partial class MainFormPresenter
 	{
@@ -63,7 +63,7 @@ namespace EveOPreview.Presenters
 			this.OpenSetupWizard();
 		}
 
-		// Opens the wizard, modal: returns when it has closed. The Start page's button calls this once it is enabled
+		// Opens the wizard, modal: returns when it has closed. The Setup page's button calls this once it is enabled
 		public void OpenSetupWizard()
 		{
 			if (this._wizardOpen)
@@ -122,7 +122,7 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// Screen 1, the language: through the Start page's language box, as a click on it goes. The box saves the profile
+		// Screen 1, the language: through the Setup page's language box, as a click on it goes. The box saves the profile
 		// (SaveApplicationSettings) and applies the language to the window (the window's texts follow at once)
 		private void WizardChooseLanguage(string language)
 		{
@@ -132,7 +132,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// Screen 1, the theme: the app setting the Start page's Theme box writes (ChangeTheme), without the window being
+		// Screen 1, the theme: the app setting the Setup page's Theme box writes (ChangeTheme), without the window being
 		// recreated yet: that waits for the wizard to close
 		private void WizardChooseTheme(AppTheme theme)
 		{
@@ -143,7 +143,7 @@ namespace EveOPreview.Presenters
 			this._wizardThemeChanged = true;
 		}
 
-		// Screen 3: the Start page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
+		// Screen 3: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
 		private void WizardChooseSwitching(WizardSwitchingChoice choice)
 		{
 			if (choice == WizardSwitchingChoice.DecideLater)
@@ -305,7 +305,7 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// Screen 5's Show advanced options: the Start page's box and its own handler
+		// Screen 5's Show advanced options: the Setup page's box and its own handler
 		private void WizardChooseShowAdvanced(bool show)
 		{
 			using (this.PushingToView())
