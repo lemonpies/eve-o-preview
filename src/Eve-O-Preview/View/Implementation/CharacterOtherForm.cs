@@ -509,7 +509,18 @@ namespace EveOPreview.View
 			table.Location = inner.Location;
 			Size need = table.GetPreferredSize(Size.Empty);
 			int pad = inner.Left;
-			this._savedGroup.Size = new Size(need.Width + 2 * pad, inner.Top + need.Height + pad);
+			// As wide as the window's content, like the other cards (the widest row above it, its margins included), and wider only
+			// when its own table needs it
+			int rowsWidth = 0;
+			foreach (Control row in this._content.Controls)
+			{
+				if (!ReferenceEquals(row, this._savedGroup))
+				{
+					rowsWidth = Math.Max(rowsWidth, Math.Max(row.Width, row.GetPreferredSize(Size.Empty).Width) + row.Margin.Horizontal);
+				}
+			}
+
+			this._savedGroup.Size = new Size(Math.Max(need.Width + 2 * pad, rowsWidth), inner.Top + need.Height + pad);
 		}
 
 		// The core mask picker as high as its cores need, up to four rows (then it scrolls): a picker taller than its cores shows an
