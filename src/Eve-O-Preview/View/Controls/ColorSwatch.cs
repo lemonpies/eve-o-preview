@@ -83,11 +83,23 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		// A ToolTip is a window and a GDI font: the swatch makes its own when the pointer first comes over it, not for every swatch of
-		// every page built (eight swatches on the Overlay page)
+		// A ToolTip is a window and a GDI font: the swatch makes its own when the pointer first comes over it or it first gets the
+		// keyboard focus (OnEnter runs before GotFocus, where WinForms shows the tooltip of a registered control), not for every swatch
+		// of every page built (eight swatches on the Overlay page)
 		protected override void OnMouseEnter(EventArgs e)
 		{
 			base.OnMouseEnter(e);
+			this.EnsureToolTip();
+		}
+
+		protected override void OnEnter(EventArgs e)
+		{
+			this.EnsureToolTip();
+			base.OnEnter(e);
+		}
+
+		private void EnsureToolTip()
+		{
 			if (this._toolTip == null && !string.IsNullOrEmpty(this._toolTipText))
 			{
 				this._toolTip = new ToolTip();

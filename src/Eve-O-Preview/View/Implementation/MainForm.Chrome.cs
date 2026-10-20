@@ -335,11 +335,8 @@ namespace EveOPreview.View
 
 			this.RemoveSearchOutsideClickFilter();
 
-			if (this._chromeToolTip != null)
-			{
-				this._chromeToolTip.Dispose();
-				this._chromeToolTip = null;
-			}
+			// The form's one ToolTip (FormToolTips) is disposed with the form there; this only lets go of it
+			this._chromeToolTip = null;
 
 			if (this._windowSystemMenu != null)
 			{
