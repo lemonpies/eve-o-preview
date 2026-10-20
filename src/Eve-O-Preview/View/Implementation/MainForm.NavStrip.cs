@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using EveOPreview.Services.Interop;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
@@ -60,23 +61,11 @@ namespace EveOPreview.View
 		// so a resting mouse opens the strip after NavHoverDelayMs and no timer object is needed. A test replaces the call.
 		private const uint TmeHover = 0x00000001;
 
-		[StructLayout(LayoutKind.Sequential)]
-		private struct TrackMouseEventData
-		{
-			public int cbSize;
-			public uint dwFlags;
-			public IntPtr hwndTrack;
-			public int dwHoverTime;
-		}
-
-		[DllImport("user32.dll")]
-		private static extern bool TrackMouseEvent(ref TrackMouseEventData data);
-
 		/// <summary>Asks for a WM_MOUSEHOVER on the window after the given time in ms: (window, flags, hover time). Replaced by tests.</summary>
 		internal static Func<IntPtr, uint, int, bool> TrackHoverRequest { get; set; } = (window, flags, hoverMs) =>
 		{
-			TrackMouseEventData data = new TrackMouseEventData { cbSize = Marshal.SizeOf<TrackMouseEventData>(), dwFlags = flags, hwndTrack = window, dwHoverTime = hoverMs };
-			return TrackMouseEvent(ref data);
+			TRACKMOUSEEVENT data = new TRACKMOUSEEVENT { cbSize = Marshal.SizeOf<TRACKMOUSEEVENT>(), dwFlags = flags, hwndTrack = window, dwHoverTime = hoverMs };
+			return User32NativeMethods.TrackMouseEvent(ref data);
 		};
 
 		private NavStripListBox NavStrip => (NavStripListBox)this._navList;
