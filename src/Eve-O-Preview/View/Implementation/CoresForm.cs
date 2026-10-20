@@ -204,7 +204,7 @@ namespace EveOPreview.View
 			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
 
 			this._toolTip.SetToolTip(this.CoreAffinityCheckBox, this.T("CoreAffinityCheckBox.ToolTip",
-				"Keeps every client on the cores chosen below, or on the cores set for that character in its Other… window. Default: Off"));
+				"Keeps every client on the default cores chosen below, or on the cores set for that client. Default: Off"));
 			string pickerTip = this.T("DefaultCoreAffinityPicker.ToolTip",
 				"The cores a client without cores of its own may run on: all cores, or only the ones checked. Default: All cores");
 			this._toolTip.SetToolTip(this.DefaultCoreAffinityLabel, pickerTip);

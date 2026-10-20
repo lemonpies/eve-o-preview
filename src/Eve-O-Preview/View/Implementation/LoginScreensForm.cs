@@ -334,9 +334,13 @@ namespace EveOPreview.View
 				this.TellLoginScreensApartCheckBox, this.LookUpCharacterNamesCheckBox
 			})
 			{
-				// Auto-sized with a widest width, so the text wraps by itself and keeps wrapping when the window is scaled
-				box.AutoSize = true;
-				box.MaximumSize = new Size(contentWidth, 0);
+				this._owner.UpdateMultilineCheckBox(box, contentWidth);
+				if (!box.AutoSize)
+				{
+					// A wrapped text has its size set by hand: a widest width with no height would make it 0 high when the window is scaled, so its
+					// widest size is the size it was given
+					box.MaximumSize = box.Size;
+				}
 			}
 
 			this._owner.UpdateHintLabel(this.TellLoginScreensApartHintLabel, contentWidth - this.U(16));
