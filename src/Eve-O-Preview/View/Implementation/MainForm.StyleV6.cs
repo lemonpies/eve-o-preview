@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
@@ -335,9 +336,15 @@ namespace EveOPreview.View
 			}
 
 			Color pageBack = group.Parent?.BackColor ?? pal.PageBack;
-			using (SolidBrush outside = new SolidBrush(pageBack))
+			bool isDefaultPageBack = (pageBack == pal.PageBack);
+			Brush outside = isDefaultPageBack ? pal.PageBackBrush : new SolidBrush(pageBack);
+			try
 			{
 				g.FillRectangle(outside, r);
+			}
+			finally
+			{
+				if (!isDefaultPageBack) outside.Dispose();
 			}
 
 			Rectangle card = new Rectangle(0, 0, r.Width - 1, r.Height - 1);
@@ -348,15 +355,8 @@ namespace EveOPreview.View
 
 			using (GraphicsPath path = CardControl.CreateRoundedRectanglePath(card, radius))
 			{
-				using (SolidBrush back = new SolidBrush(pal.CardBack))
-				{
-					g.FillPath(back, path);
-				}
-
-				using (Pen edge = new Pen(pal.CardBorder, 1f))
-				{
-					g.DrawPath(edge, path);
-				}
+				g.FillPath(pal.CardBackBrush, path);
+				g.DrawPath(pal.CardBorderPen, path);
 			}
 			g.SmoothingMode = previous;
 
@@ -430,17 +430,11 @@ namespace EveOPreview.View
 			Rectangle bounds = e.Bounds;
 			Graphics g = e.Graphics;
 
-			using (SolidBrush back = new SolidBrush(pal.NavBack))
-			{
-				g.FillRectangle(back, bounds);
-			}
+			g.FillRectangle(pal.NavBackBrush, bounds);
 
 			if (selected)
 			{
-				using (SolidBrush selectedBack = new SolidBrush(pal.NavSelectedBack))
-				{
-					g.FillRectangle(selectedBack, bounds);
-				}
+				g.FillRectangle(pal.NavSelectedBackBrush, bounds);
 
 				// The 3 px pill with rounded ends at the left
 				int pillLeft = bounds.X + this.LogicalToDeviceUnits(2);
@@ -451,10 +445,9 @@ namespace EveOPreview.View
 
 				SmoothingMode previous = g.SmoothingMode;
 				g.SmoothingMode = SmoothingMode.AntiAlias;
-				using (SolidBrush accent = new SolidBrush(pal.Accent))
 				using (GraphicsPath path = CardControl.CreateRoundedRectanglePath(pill, Math.Max(1, pillWidth / 2)))
 				{
-					g.FillPath(accent, path);
+					g.FillPath(pal.AccentBrush, path);
 				}
 				g.SmoothingMode = previous;
 			}
@@ -546,6 +539,132 @@ namespace EveOPreview.View
 			}
 
 			g.SmoothingMode = previous;
+		}
+
+		internal void ApplyPageLocalizationAndStyle(UserControl page, string localePath)
+		{
+			if (page == null)
+			{
+				return;
+			}
+
+			UiPalette pal = Ui.CurrentPalette;
+			page.Font = BodyFont;
+			page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
+
+			bool needsFallback = MainForm.NeedsDarkThemeFallback();
+			bool darkFallback = needsFallback && this.IsEffectiveDarkTheme();
+			Color back = Color.FromArgb(37, 37, 38);
+			Color fore = Color.Gainsboro;
+			Color inputBack = Color.FromArgb(51, 51, 55);
+			Color inputFore = Color.Gainsboro;
+
+			if (needsFallback)
+			{
+				if (darkFallback)
+				{
+					page.BackColor = back;
+					page.ForeColor = fore;
+				}
+				else
+				{
+					page.BackColor = Color.Empty;
+					page.ForeColor = Color.Empty;
+				}
+			}
+			else
+			{
+				page.BackColor = pal.PageBack;
+				page.ForeColor = pal.BodyText;
+			}
+
+			void ProcessControl(Control control, string currentLocPath)
+			{
+				if (!string.IsNullOrEmpty(currentLocPath))
+				{
+					string name = control.Name;
+					if (!string.IsNullOrEmpty(name))
+					{
+						if (control is GroupBox gb)
+						{
+							gb.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", gb.Text);
+						}
+						else if (control is CheckBox cb)
+						{
+							cb.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", cb.Text);
+						}
+						else if (control is Label lbl)
+						{
+							lbl.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", lbl.Text);
+						}
+						else if (control is Button btn)
+						{
+							btn.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", btn.Text);
+						}
+					}
+				}
+
+				this.StyleV6Control(control);
+
+				if (needsFallback)
+				{
+					if (darkFallback)
+					{
+						MainForm.ApplySingleControlDarkFallback(control, back, fore, inputBack, inputFore);
+					}
+					else
+					{
+						MainForm.ResetSingleControlFallbackTheme(control);
+					}
+				}
+				else
+				{
+					if (control is DataGridView grid)
+					{
+						MainForm.ApplyGridSystemColors(grid);
+					}
+					else if (control is LinkLabel link)
+					{
+						MainForm.ApplyLinkLabelColors(link);
+					}
+				}
+
+				if (control is TabControl tabControl)
+				{
+					foreach (TabPage tabPage in tabControl.TabPages)
+					{
+						string tabLocPath = currentLocPath != null ? $"{currentLocPath}.{tabControl.Name}.{tabPage.Name}" : null;
+						if (tabLocPath != null)
+						{
+							tabPage.Text = LocalizationExtensions.GetString(tabLocPath, tabPage.Text);
+						}
+						ProcessControl(tabPage, tabLocPath);
+					}
+				}
+				else if (control.HasChildren)
+				{
+					string childLocPath = (currentLocPath != null && (control is Panel || control is GroupBox || control is UserControl || control is SplitContainer))
+						? currentLocPath
+						: null;
+
+					foreach (Control child in control.Controls)
+					{
+						ProcessControl(child, childLocPath);
+					}
+				}
+			}
+
+			foreach (Control rootChild in page.Controls)
+			{
+				ProcessControl(rootChild, localePath);
+			}
+
+			if (page == this._charactersPage)
+			{
+				SpaceCharactersPageCards(page);
+			}
+
+			this._styledPages.Add(page);
 		}
 
 		internal static IEnumerable<Control> GetAllControls(Control parent)

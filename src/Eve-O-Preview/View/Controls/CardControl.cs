@@ -39,25 +39,54 @@ namespace EveOPreview.View.Controls
 			return new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
 		}
 
-		/// <summary>The width the title needs on one line, in the title's own font (a card narrower than this cuts its title).</summary>
-		public int TitleTextWidth
+		private Size _cachedTitleSize = Size.Empty;
+		private string _cachedTitleText;
+		private Font _cachedTitleFont;
+
+		private Size EnsureTitleSize()
 		{
-			get
+			string text = this.Text;
+			if (string.IsNullOrEmpty(text))
 			{
-				Font titleFont = this.GetTitleFont(out bool dispose);
-				try
+				return Size.Empty;
+			}
+
+			Font titleFont = this.GetTitleFont(out bool dispose);
+			try
+			{
+				if (this._cachedTitleSize != Size.Empty && string.Equals(this._cachedTitleText, text, StringComparison.Ordinal) && ReferenceEquals(this._cachedTitleFont, titleFont))
 				{
-					return TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+					return this._cachedTitleSize;
 				}
-				finally
+
+				this._cachedTitleSize = TextRenderer.MeasureText(text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+				this._cachedTitleText = text;
+				this._cachedTitleFont = titleFont;
+				return this._cachedTitleSize;
+			}
+			finally
+			{
+				if (dispose)
 				{
-					if (dispose)
-					{
-						titleFont.Dispose();
-					}
+					titleFont.Dispose();
 				}
 			}
 		}
+
+		protected override void OnTextChanged(EventArgs e)
+		{
+			this._cachedTitleSize = Size.Empty;
+			base.OnTextChanged(e);
+		}
+
+		protected override void OnFontChanged(EventArgs e)
+		{
+			this._cachedTitleSize = Size.Empty;
+			base.OnFontChanged(e);
+		}
+
+		/// <summary>The width the title needs on one line, in the title's own font (a card narrower than this cuts its title).</summary>
+		public int TitleTextWidth => this.EnsureTitleSize().Width;
 
 		public Rectangle TitleRectangle
 		{
@@ -70,19 +99,8 @@ namespace EveOPreview.View.Controls
 
 				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
 				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
-				Font titleFont = this.GetTitleFont(out bool dispose);
-				try
-				{
-					Size titleSize = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-					return new Rectangle(pad, padTop, Math.Max(1, this.ClientSize.Width - pad * 2), titleSize.Height);
-				}
-				finally
-				{
-					if (dispose)
-					{
-						titleFont.Dispose();
-					}
-				}
+				Size titleSize = this.EnsureTitleSize();
+				return new Rectangle(pad, padTop, Math.Max(1, this.ClientSize.Width - pad * 2), titleSize.Height);
 			}
 		}
 
@@ -92,23 +110,7 @@ namespace EveOPreview.View.Controls
 			{
 				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
 				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
-				int headerHeight = 0;
-				if (!string.IsNullOrEmpty(this.Text))
-				{
-					Font titleFont = this.GetTitleFont(out bool dispose);
-					try
-					{
-						headerHeight = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Height;
-					}
-					finally
-					{
-						if (dispose)
-						{
-							titleFont.Dispose();
-						}
-					}
-				}
-
+				int headerHeight = string.IsNullOrEmpty(this.Text) ? 0 : this.EnsureTitleSize().Height;
 				int top = padTop + headerHeight + this.LogicalToDeviceUnits(Ui.RowGap);
 				return new Rectangle(pad, top, Math.Max(1, this.ClientSize.Width - pad * 2), Math.Max(1, this.ClientSize.Height - top - pad));
 			}
@@ -124,9 +126,15 @@ namespace EveOPreview.View.Controls
 			}
 
 			Color pageBack = this.Parent?.BackColor ?? Ui.CurrentPalette.PageBack;
-			using (SolidBrush outside = new SolidBrush(pageBack))
+			bool isDefaultPageBack = (pageBack == Ui.CurrentPalette.PageBack);
+			Brush outside = isDefaultPageBack ? Ui.CurrentPalette.PageBackBrush : new SolidBrush(pageBack);
+			try
 			{
 				g.FillRectangle(outside, r);
+			}
+			finally
+			{
+				if (!isDefaultPageBack) outside.Dispose();
 			}
 
 			Rectangle card = new Rectangle(0, 0, r.Width - 1, r.Height - 1);
@@ -137,20 +145,18 @@ namespace EveOPreview.View.Controls
 
 			using (GraphicsPath path = CreateRoundedRectanglePath(card, radius))
 			{
-				Color cardBack = (this.BackColor != Color.Transparent && this.BackColor != Color.Empty && this.BackColor != SystemColors.Control)
-					? this.BackColor
-					: Ui.CurrentPalette.CardBack;
-
-				using (SolidBrush back = new SolidBrush(cardBack))
+				bool isDefaultCardBack = (this.BackColor == Color.Transparent || this.BackColor == Color.Empty || this.BackColor == SystemColors.Control || this.BackColor == Ui.CurrentPalette.CardBack);
+				Brush back = isDefaultCardBack ? Ui.CurrentPalette.CardBackBrush : new SolidBrush(this.BackColor);
+				try
 				{
 					g.FillPath(back, path);
 				}
-
-				Color borderColor = Ui.CurrentPalette.CardBorder;
-				using (Pen edge = new Pen(borderColor, 1f))
+				finally
 				{
-					g.DrawPath(edge, path);
+					if (!isDefaultCardBack) back.Dispose();
 				}
+
+				g.DrawPath(Ui.CurrentPalette.CardBorderPen, path);
 			}
 			g.SmoothingMode = previous;
 

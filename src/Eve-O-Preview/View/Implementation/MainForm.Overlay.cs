@@ -862,8 +862,7 @@ namespace EveOPreview.View
 						{
 							continue;
 						}
-						Point p = overlayPanel.PointToClient(g.PointToScreen(Point.Empty));
-						int b = p.Y + g.Height;
+						int b = GetControlBottomIn(g, overlayPanel);
 						if (b > maxBottom)
 						{
 							maxBottom = b;

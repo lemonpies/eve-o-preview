@@ -166,10 +166,17 @@ namespace EveOPreview.View
 			}
 		}
 
+		internal static bool? ForceNeedsDarkThemeFallback { get; set; }
+
 		// True when native WinForms dark mode does not theme controls (Windows 10, and Wine: the Linux build).
 		// Never runs on Windows 11 (build >= 22000), where native dark mode themes controls properly.
 		internal static bool NeedsDarkThemeFallback()
 		{
+			if (ForceNeedsDarkThemeFallback.HasValue)
+			{
+				return ForceNeedsDarkThemeFallback.Value;
+			}
+
 #if LINUX
 			return true;
 #else
@@ -285,25 +292,30 @@ namespace EveOPreview.View
 			}
 		}
 
+		internal static void ResetSingleControlFallbackTheme(Control control)
+		{
+			control.BackColor = Color.Empty;
+			control.ForeColor = Color.Empty;
+
+			switch (control)
+			{
+				case Button button:
+					button.FlatStyle = FlatStyle.Standard;
+					break;
+				case LinkLabel link:
+					MainForm.ApplyLinkLabelColors(link);
+					break;
+				case DataGridView grid:
+					MainForm.ApplyGridSystemColors(grid);
+					break;
+			}
+		}
+
 		private static void ResetControlFallbackTheme(Control parent)
 		{
 			foreach (Control control in parent.Controls)
 			{
-				control.BackColor = Color.Empty;
-				control.ForeColor = Color.Empty;
-
-				switch (control)
-				{
-					case Button button:
-						button.FlatStyle = FlatStyle.Standard;
-						break;
-					case LinkLabel link:
-						MainForm.ApplyLinkLabelColors(link);
-						break;
-					case DataGridView grid:
-						MainForm.ApplyGridSystemColors(grid);
-						break;
-				}
+				ResetSingleControlFallbackTheme(control);
 
 				if (control.HasChildren)
 				{
@@ -392,54 +404,59 @@ namespace EveOPreview.View
 			}
 		}
 
+		internal static void ApplySingleControlDarkFallback(Control control, Color back, Color fore, Color inputBack, Color inputFore)
+		{
+			switch (control)
+			{
+				case TextBox _:
+				case NumericUpDown _:
+				case ListBox _:
+				case ComboBox _:
+					control.BackColor = inputBack;
+					control.ForeColor = inputFore;
+					break;
+				case Button button:
+					button.BackColor = Color.FromArgb(62, 62, 66);
+					button.ForeColor = fore;
+					button.FlatStyle = FlatStyle.Flat;
+					break;
+				case LinkLabel link:
+					link.BackColor = back;
+					link.ForeColor = fore;
+					Color darkLinkColor = Color.FromArgb(120, 170, 255);
+					link.LinkColor = darkLinkColor;
+					link.ActiveLinkColor = darkLinkColor;
+					link.VisitedLinkColor = darkLinkColor;
+					break;
+				case DataGridView grid:
+					grid.EnableHeadersVisualStyles = false;
+					grid.BorderStyle = BorderStyle.Fixed3D;
+					grid.BackgroundColor = back;
+					grid.GridColor = Color.FromArgb(70, 70, 74);
+					grid.DefaultCellStyle.BackColor = inputBack;
+					grid.DefaultCellStyle.ForeColor = inputFore;
+					grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(62, 62, 66);
+					grid.DefaultCellStyle.SelectionForeColor = Color.White;
+					grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
+					grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
+					if (grid is CharactersGridView)
+					{
+						// The area right of the last fixed-width column shows the cells' colour, as in the light theme
+						grid.BackgroundColor = inputBack;
+					}
+					break;
+				default:
+					control.BackColor = back;
+					control.ForeColor = fore;
+					break;
+			}
+		}
+
 		private static void ApplyControlDarkFallback(Control parent, Color back, Color fore, Color inputBack, Color inputFore)
 		{
 			foreach (Control control in parent.Controls)
 			{
-				switch (control)
-				{
-					case TextBox _:
-					case NumericUpDown _:
-					case ListBox _:
-					case ComboBox _:
-						control.BackColor = inputBack;
-						control.ForeColor = inputFore;
-						break;
-					case Button button:
-						button.BackColor = Color.FromArgb(62, 62, 66);
-						button.ForeColor = fore;
-						button.FlatStyle = FlatStyle.Flat;
-						break;
-					case LinkLabel link:
-						link.BackColor = back;
-						link.ForeColor = fore;
-						Color darkLinkColor = Color.FromArgb(120, 170, 255);
-						link.LinkColor = darkLinkColor;
-						link.ActiveLinkColor = darkLinkColor;
-						link.VisitedLinkColor = darkLinkColor;
-						break;
-					case DataGridView grid:
-						grid.EnableHeadersVisualStyles = false;
-						grid.BorderStyle = BorderStyle.Fixed3D;
-						grid.BackgroundColor = back;
-						grid.GridColor = Color.FromArgb(70, 70, 74);
-						grid.DefaultCellStyle.BackColor = inputBack;
-						grid.DefaultCellStyle.ForeColor = inputFore;
-						grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(62, 62, 66);
-						grid.DefaultCellStyle.SelectionForeColor = Color.White;
-						grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
-						grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
-						if (grid is CharactersGridView)
-						{
-							// The area right of the last fixed-width column shows the cells' colour, as in the light theme
-							grid.BackgroundColor = inputBack;
-						}
-						break;
-					default:
-						control.BackColor = back;
-						control.ForeColor = fore;
-						break;
-				}
+				ApplySingleControlDarkFallback(control, back, fore, inputBack, inputFore);
 
 				if (control.HasChildren)
 				{
