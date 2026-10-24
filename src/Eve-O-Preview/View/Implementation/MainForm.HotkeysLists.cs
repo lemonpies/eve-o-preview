@@ -148,6 +148,13 @@ namespace EveOPreview.View
 			dialog.Controls.Add(okButton);
 			dialog.AcceptButton = okButton;
 			dialog.CancelButton = okButton;
+
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+
 			editor = created;
 			return dialog;
 		}
