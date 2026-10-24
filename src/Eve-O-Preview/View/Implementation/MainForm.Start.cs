@@ -18,6 +18,7 @@ namespace EveOPreview.View
 		private Label SetupWizardDescriptionLabel;
 		private Label ImportCharactersDescriptionLabel;
 		private ToolTip _startPageToolTip;
+		public Label StartIntroLabel { get; private set; }
 
 		private void InitStartPage()
 		{
@@ -48,6 +49,28 @@ namespace EveOPreview.View
 			generalPanel.Controls.Clear();
 
 			this._startPageToolTip = FormToolTips.For(this);
+
+			FlowLayoutPanel topPanel = new FlowLayoutPanel
+			{
+				Name = "StartTopFlowPanel",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(26),
+				AutoSize = false,
+				WrapContents = false,
+				Padding = new Padding(2, 2, 2, 0),
+				Margin = new Padding(0)
+			};
+
+			this.StartIntroLabel = new Label
+			{
+				Name = "StartIntroLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.GeneralTabPage.IntroLabel",
+					"Application language, theme, advanced options and getting started."),
+				AutoSize = true,
+				Margin = new Padding(2, 2, 2, 0)
+			};
+			topPanel.Controls.Add(this.StartIntroLabel);
 
 			if (this.LanguageLabel == null)
 			{
@@ -284,6 +307,9 @@ namespace EveOPreview.View
 			columnsPanel.Controls.Add(rightFlow, 1, 0);
 
 			generalPanel.Controls.Add(columnsPanel);
+			generalPanel.Controls.Add(topPanel);
+			topPanel.SendToBack();
+			columnsPanel.BringToFront();
 
 			this.UpdateStartPageLayout(generalPanel, columnsPanel);
 			generalPanel.ResumeLayout(true);

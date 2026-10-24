@@ -686,7 +686,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Application language, theme, advanced options and getting started.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Cycle groups, client navigation keys, and global hotkeys.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Global hotkeys",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Cycle groups",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Manage profiles, assign profile hotkeys and icons, and view configuration files and logs.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profiles",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Version, credits and documentation for EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programs",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Entries"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -1375,7 +1384,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "应用程序语言、主题、高级选项和入门指南。",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "轮换分组、客户端导航快捷键和全局快捷键。",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "全局快捷键",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "轮换分组",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "管理配置文件，分配快捷键和图标，查看配置文件和日志。",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "配置文件",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "EVE-O Preview 的版本、致谢和说明文档。",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "程序",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "条目"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -2066,7 +2084,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Programmsprache, Design, erweiterte Optionen und erste Schritte.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Wechselgruppen, Client-Navigationsschlüssel und globale Hotkeys.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Globale Hotkeys",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Wechselgruppen",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Profile verwalten, Hotkeys und Symbole zuweisen sowie Konfigurationsdateien und Protokolle anzeigen.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profile",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Version, Danksagungen und Dokumentation für EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programme",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Einträge"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -2755,7 +2782,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Idioma de la aplicación, tema, opciones avanzadas y primeros pasos.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Grupos de rotación, teclas de navegación de clientes y teclas de acceso rápido globales.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Teclas rápidas globales",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Grupos de rotación",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Administrar perfiles, asignar teclas e iconos y ver archivos de configuración y registros.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Perfiles",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Versión, créditos y documentación de EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programas",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Entradas"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -3444,7 +3480,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Langue de l'application, thème, options avancées et prise en main.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Groupes de rotation, touches de navigation des clients et raccourcis globaux.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Raccourcis globaux",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Groupes de rotation",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Gérer les profils, attribuer des raccourcis et icônes, et afficher les fichiers de configuration et journaux.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profils",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Version, remerciements et documentation pour EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programmes",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Entrées"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -4133,7 +4178,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Язык приложения, тема, расширенные настройки и начало работы.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Группы переключения, клавиши навигации клиентов и глобальные горячие клавиши.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Глобальные горячие клавиши",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Группы переключения",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Управление профилями, назначение горячих клавиш и значков, просмотр файлов конфигурации и журналов.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Профили",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Версия, благодарности и документация EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Программы",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Записи"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -4822,7 +4876,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Język aplikacji, motyw, opcje zaawansowane i wprowadzenie.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Grupy przełączania, klawisze nawigacji klientów i globalne skróty klawiszowe.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Globalne skróty klawiszowe",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Grupy przełączania",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Zarządzanie profilami, przypisywanie skrótów i ikon oraz przeglądanie plików konfiguracyjnych i dzienników.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profile",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Wersja, podziękowania i dokumentacja EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programy",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Wpisy"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -5511,7 +5574,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Taal van de toepassing, thema, geavanceerde opties en aan de slag.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Wisselgroepen, navigatietoetsen voor clients en globale sneltoetsen.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Globale sneltoetsen",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Wisselgroepen",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Profielen beheren, sneltoetsen en pictogrammen toewijzen en configuratiebestanden en logboeken bekijken.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profielen",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Versie, credits en documentatie voor EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programma's",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Items"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -6200,7 +6272,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Programspråk, tema, avancerade alternativ och komma igång.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Växlingsgrupper, klientnavigeringstangenter och globala snabbtangenter.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Globala snabbtangenter",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Växlingsgrupper",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Hantera profiler, tilldela snabbtangenter och ikoner samt visa konfigurationsfiler och loggar.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profiler",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Version, tack och dokumentation för EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Program",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Poster"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -6889,7 +6970,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Programsprog, tema, avancerede indstillinger og startguide.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Skiftegrupper, klientnavigationstaster og globale genvejstaster.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Globale genvejstaster",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Skiftegrupper",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Administrer profiler, tildel genvejstaster og ikoner, og se konfigurationsfiler og logfiler.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profiler",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Version, bidragydere og dokumentation til EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programmer",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Poster"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -7578,7 +7668,16 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Sovelluksen kieli, teema, lisäasetukset ja aloitusopas.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Kierrätysryhmät, asiakasohjelmien siirtymisnäppäimet ja yleiset pikanäppäimet.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Yleiset pikanäppäimet",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Kierrätysryhmät",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Hallitse profiileja, määritä pikanäppäimiä ja kuvakkeita sekä tarkastele määritystiedostoja ja lokeja.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profiilit",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "EVE-O Preview -sovelluksen versio, tekijätiedot ja dokumentaatio.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Ohjelmat",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Merkinnät"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -8267,6 +8366,15 @@
         "MainForm.ContentTabControl.HotkeysTabPage.HideAllPreviewsKeysButton.Search": "hide all previews, toggle previews",
         "MainForm.ContentTabControl.HotkeysTabPage.ToggleHotkeysKeysButton.Search": "suspend hotkeys, pause hotkeys, disable keys",
         "MainForm.ContentTabControl.HotkeysTabPage.CycleForwardKeysButton.Search": "next client, cycle forward, rotate clients",
-        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle"
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleBackwardKeysButton.Search": "previous client, cycle backward, reverse cycle",
+        "MainForm.ContentTabControl.GeneralTabPage.IntroLabel": "Programspråk, tema, avanserte alternativer og kom i gang.",
+        "MainForm.ContentTabControl.HotkeysTabPage.IntroLabel": "Vekslingsgrupper, klientnavigeringstaster og globale hurtigtaster.",
+        "MainForm.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox": "Globale hurtigtaster",
+        "MainForm.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox": "Vekslingsgrupper",
+        "MainForm.ContentTabControl.ProfilesTabPage.IntroLabel": "Administrer profiler, tilordne hurtigtaster og ikoner, og se konfigurasjonsfiler og logger.",
+        "MainForm.ContentTabControl.ProfilesTabPage.ProfilesGroupBox": "Profiler",
+        "MainForm.ContentTabControl.AboutTabPage.IntroLabel": "Versjon, bidragsytere og dokumentasjon for EVE-O Preview.",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramsGroupBox": "Programmer",
+        "MainForm.ContentTabControl.OtherProgramsTabPage.OtherProgramEntriesGroupBox": "Oppføringer"
     }
 }

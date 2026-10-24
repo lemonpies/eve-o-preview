@@ -29,6 +29,9 @@ namespace EveOPreview.View
 		private CheckBox _contextualDisableCheckBox;
 		private CheckBox _caretDisableCheckBox;
 		private bool _suppressCycleEvents;
+		public Label HotkeysIntroLabel { get; private set; }
+		public GroupBox CycleGroupsGroupBox { get; private set; }
+		public GroupBox GlobalHotkeysGroupBox { get; private set; }
 		// Builds the "Hotkeys" tab in code so the large generated designer file is left untouched.
 		// The tab control is located by its Name because the designer declares it as a local.
 		private void InitHotkeysTab()
@@ -43,15 +46,39 @@ namespace EveOPreview.View
 			hotkeysPage.SuspendLayout();
 			hotkeysPage.AutoScaleMode = AutoScaleMode.Dpi;
 			hotkeysPage.AutoScaleDimensions = new SizeF(96F, 96F);
-			hotkeysPage.AutoScrollMinSize = new Size(400, 460);
 			hotkeysPage.Padding = new Padding(6);
 
-			Panel minimizePanel = this.BuildMinimizeAllRow();
-			Panel cyclePanel = this.BuildCycleGroupsPanel();
+			FlowLayoutPanel topPanel = new FlowLayoutPanel
+			{
+				Name = "HotkeysTopFlowPanel",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(20),
+				AutoSize = false,
+				WrapContents = false,
+				Padding = new Padding(2, 2, 2, 0),
+				Margin = new Padding(0)
+			};
 
-			// The docked-Top panels: the last added sits on top.
-			hotkeysPage.Controls.Add(minimizePanel);
-			hotkeysPage.Controls.Add(cyclePanel);
+			this.HotkeysIntroLabel = new Label
+			{
+				Name = "HotkeysIntroLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.HotkeysTabPage.IntroLabel",
+					"Cycle groups, client navigation keys, and global hotkeys."),
+				AutoSize = true,
+				Margin = new Padding(2, 2, 2, 0)
+			};
+			topPanel.Controls.Add(this.HotkeysIntroLabel);
+
+			GroupBox minimizeGroup = this.BuildMinimizeAllRow();
+			GroupBox cycleGroup = this.BuildCycleGroupsPanel();
+
+			hotkeysPage.Controls.Add(cycleGroup);
+			hotkeysPage.Controls.Add(minimizeGroup);
+			hotkeysPage.Controls.Add(topPanel);
+			hotkeysPage.Controls.SetChildIndex(topPanel, 2);
+			hotkeysPage.Controls.SetChildIndex(minimizeGroup, 1);
+			hotkeysPage.Controls.SetChildIndex(cycleGroup, 0);
 
 			hotkeysPage.ResumeLayout(false);
 			hotkeysPage.PerformLayout();
@@ -64,6 +91,8 @@ namespace EveOPreview.View
 					this.LayoutGlobalHotkeyRows();
 				}
 			};
+			cycleGroup.Layout += (sender, e) => this.AlignCycleKeysButtons();
+			this.AlignCycleKeysButtons();
 
 			this._hotkeysPage = hotkeysPage;
 		}
@@ -74,9 +103,17 @@ namespace EveOPreview.View
 		private const string CaretDisableToolTipText = "While a text box with a blinking cursor has the focus in another application or in these settings, its keys are typed. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected";
 
 		// Master/detail editor for unlimited named cycle groups.
-		private Panel BuildCycleGroupsPanel()
+		private GroupBox BuildCycleGroupsPanel()
 		{
-			Panel panel = new Panel { Dock = DockStyle.Top, Height = 268 };
+			GroupBox group = new GroupBox
+			{
+				Name = "CycleGroupsGroupBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.HotkeysTabPage.CycleGroupsGroupBox", "Cycle groups"),
+				Dock = DockStyle.Top,
+				Height = 240
+			};
+			this.CycleGroupsGroupBox = group;
 
 			Label header = new Label
 			{
@@ -84,13 +121,14 @@ namespace EveOPreview.View
 				Text = "Cycle Groups",
 				Font = MainForm.BodyBoldFont,
 				Location = new Point(3, 3),
-				AutoSize = true
+				AutoSize = true,
+				Visible = false
 			};
 
 			this._cycleGroupsList = new ListBox
 			{
-				Location = new Point(6, 26),
-				Size = new Size(150, 118),
+				Location = new Point(6, 20),
+				Size = new Size(150, 98),
 				IntegralHeight = false
 			};
 			this._cycleGroupsList.SelectedIndexChanged += (sender, e) =>
@@ -141,8 +179,8 @@ namespace EveOPreview.View
 				}
 			};
 
-			Label forwardLabel = new Label { Name = "CycleGroupForwardLabel", Text = "Forward:", Location = new Point(176, 28), AutoSize = true };
-			this._cycleForwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 25), Size = new Size(200, 23) };
+			Label forwardLabel = new Label { Name = "CycleGroupForwardLabel", Text = "Forward:", Location = new Point(176, 22), AutoSize = true };
+			this._cycleForwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 19), Size = new Size(200, 23) };
 			this._cycleForwardControl.HotkeyChanged += (sender, e) =>
 			{
 				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
@@ -151,8 +189,8 @@ namespace EveOPreview.View
 				}
 			};
 
-			Label backLabel = new Label { Name = "CycleGroupBackLabel", Text = "Back:", Location = new Point(176, 56), AutoSize = true };
-			this._cycleBackwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 53), Size = new Size(200, 23) };
+			Label backLabel = new Label { Name = "CycleGroupBackLabel", Text = "Back:", Location = new Point(176, 48), AutoSize = true };
+			this._cycleBackwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 45), Size = new Size(200, 23) };
 			this._cycleBackwardControl.HotkeyChanged += (sender, e) =>
 			{
 				if (!this._suppressCycleEvents && (this._cycleGroupsList.SelectedIndex >= 0))
@@ -163,12 +201,12 @@ namespace EveOPreview.View
 
 			// The members in their cycle order; a member is added from the Characters page (its group column) or with
 			// "Add member…" below, and taken out with "Remove from group" or the page
-			Label membersLabel = new Label { Name = "CycleGroupMembersLabel", Text = "Members:", Location = new Point(176, 84), AutoSize = true };
+			Label membersLabel = new Label { Name = "CycleGroupMembersLabel", Text = "Members:", Location = new Point(176, 74), AutoSize = true };
 			this._cycleMembersList = new ListBox
 			{
 				Name = "CycleGroupMembersList",
-				Location = new Point(176, 102),
-				Size = new Size(262, 100),
+				Location = new Point(176, 92),
+				Size = new Size(262, 80),
 				IntegralHeight = false
 			};
 
@@ -216,30 +254,30 @@ namespace EveOPreview.View
 			this._cycleKeepPlaceToolTip = FormToolTips.For(this);
 			this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
 
-			panel.Controls.Add(header);
-			panel.Controls.Add(this._cycleGroupsList);
+			group.Controls.Add(header);
+			group.Controls.Add(this._cycleGroupsList);
 			// The three buttons under the list wrap onto the next row when a translation needs the room
-			FlowLayoutPanel groupButtons = new FlowLayoutPanel { Name = "CycleGroupButtonsFlow", Location = new Point(6, 148), MinimumSize = new Size(152, 0), MaximumSize = new Size(152, 0), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
-			panel.Controls.Add(groupButtons);
+			FlowLayoutPanel groupButtons = new FlowLayoutPanel { Name = "CycleGroupButtonsFlow", Location = new Point(6, 122), MinimumSize = new Size(152, 0), MaximumSize = new Size(152, 0), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
+			group.Controls.Add(groupButtons);
 			groupButtons.Controls.Add(addButton);
 			groupButtons.Controls.Add(removeButton);
 			groupButtons.Controls.Add(renameButton);
-			panel.Controls.Add(forwardLabel);
-			panel.Controls.Add(this._cycleForwardControl);
-			panel.Controls.Add(backLabel);
-			panel.Controls.Add(this._cycleBackwardControl);
-			panel.Controls.Add(membersLabel);
-			panel.Controls.Add(this._cycleMembersList);
-			panel.Controls.Add(upButton);
-			panel.Controls.Add(downButton);
+			group.Controls.Add(forwardLabel);
+			group.Controls.Add(this._cycleForwardControl);
+			group.Controls.Add(backLabel);
+			group.Controls.Add(this._cycleBackwardControl);
+			group.Controls.Add(membersLabel);
+			group.Controls.Add(this._cycleMembersList);
+			group.Controls.Add(upButton);
+			group.Controls.Add(downButton);
 			// "Add member…", "Remove from group" and the keep-place box: a flow that wraps, the box wrapping its own text, so no translation is cut
 			FlowLayoutPanel memberActions = new FlowLayoutPanel { Name = "CycleGroupMemberActionsFlow", Location = new Point(176, this._cycleMembersList.Bottom + 4), MinimumSize = new Size(360, 0), MaximumSize = new Size(360, 0), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
-			panel.Controls.Add(memberActions);
+			group.Controls.Add(memberActions);
 			memberActions.Controls.Add(this._cycleAddMemberButton);
 			memberActions.Controls.Add(this._cycleRemoveMemberButton);
 			memberActions.Controls.Add(this._cycleKeepPlaceCheckBox);
 			// The panel is as high as what its two flows need: they wrap in a language that needs the room
-			EventHandler fitPanelHeight = (sender, e) => panel.Height = Math.Max(268, Math.Max(groupButtons.Bottom, memberActions.Bottom) + 6);
+			EventHandler fitPanelHeight = (sender, e) => group.Height = Math.Max(240, Math.Max(groupButtons.Bottom, memberActions.Bottom) + 6);
 			groupButtons.SizeChanged += fitPanelHeight;
 			memberActions.SizeChanged += fitPanelHeight;
 
@@ -248,9 +286,9 @@ namespace EveOPreview.View
 			this._cycleBackwardKeysButton = this.CreateHotkeyListButton(ViewHotkeyList.CycleBackward, this._cycleBackwardControl);
 			this._cycleForwardKeysButton.Enabled = false;
 			this._cycleBackwardKeysButton.Enabled = false;
-			panel.Controls.Add(this._cycleForwardKeysButton);
-			panel.Controls.Add(this._cycleBackwardKeysButton);
-			return panel;
+			group.Controls.Add(this._cycleForwardKeysButton);
+			group.Controls.Add(this._cycleBackwardKeysButton);
+			return group;
 		}
 
 		private void MoveSelectedCycleMember(int offset)
@@ -319,9 +357,17 @@ namespace EveOPreview.View
 			};
 		}
 
-		private Panel BuildMinimizeAllRow()
+		private GroupBox BuildMinimizeAllRow()
 		{
-			Panel panel = new Panel { Dock = DockStyle.Top, Height = 172 };
+			GroupBox group = new GroupBox
+			{
+				Name = "GlobalHotkeysGroupBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.HotkeysTabPage.GlobalHotkeysGroupBox", "Global hotkeys"),
+				Dock = DockStyle.Top,
+				Height = 172
+			};
+			this.GlobalHotkeysGroupBox = group;
 
 			Label minimizeAllLabel = MainForm.NewHotkeyRowLabel("MinimizeAllLabel", "Minimize all clients:", 2);
 			this._minimizeAllControl = new HotkeyInputControl { Location = new Point(176, minimizeAllLabel.Top + 4), Size = new Size(262, 23) };
@@ -383,26 +429,26 @@ namespace EveOPreview.View
 			this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, MainForm.CaretDisableToolTipText);
 
 			// The "Keys…" editors of the four global lists (the boxes keep the first key)
-			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.MinimizeAll, this._minimizeAllControl));
-			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.RefreshAll, this._refreshAllControl));
-			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.HideAllPreviews, this._hideAllPreviewsControl));
-			panel.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.ToggleHotkeys, this._toggleHotkeysControl));
+			group.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.MinimizeAll, this._minimizeAllControl));
+			group.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.RefreshAll, this._refreshAllControl));
+			group.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.HideAllPreviews, this._hideAllPreviewsControl));
+			group.Controls.Add(this.CreateHotkeyListButton(ViewHotkeyList.ToggleHotkeys, this._toggleHotkeysControl));
 
-			panel.Controls.Add(minimizeAllLabel);
-			panel.Controls.Add(this._minimizeAllControl);
+			group.Controls.Add(minimizeAllLabel);
+			group.Controls.Add(this._minimizeAllControl);
 
-			panel.Controls.Add(refreshAllLabel);
-			panel.Controls.Add(this._refreshAllControl);
+			group.Controls.Add(refreshAllLabel);
+			group.Controls.Add(this._refreshAllControl);
 
-			panel.Controls.Add(hideAllPreviewsLabel);
-			panel.Controls.Add(this._hideAllPreviewsControl);
+			group.Controls.Add(hideAllPreviewsLabel);
+			group.Controls.Add(this._hideAllPreviewsControl);
 
-			panel.Controls.Add(toggleHotkeysLabel);
-			panel.Controls.Add(this._toggleHotkeysControl);
+			group.Controls.Add(toggleHotkeysLabel);
+			group.Controls.Add(this._toggleHotkeysControl);
 
-			panel.Controls.Add(this._contextualDisableCheckBox);
-			panel.Controls.Add(this._caretDisableCheckBox);
-			this._globalHotkeyRowPanel = panel;
+			group.Controls.Add(this._contextualDisableCheckBox);
+			group.Controls.Add(this._caretDisableCheckBox);
+			this._globalHotkeyRowPanel = group;
 			this._globalHotkeyRows = new[]
 			{
 				(minimizeAllLabel, this._minimizeAllControl, ViewHotkeyList.MinimizeAll),
@@ -414,9 +460,9 @@ namespace EveOPreview.View
 			{
 				row.Label.TextChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
 			}
-			panel.ParentChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
+			group.ParentChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
 			this.LayoutGlobalHotkeyRows();
-			return panel;
+			return group;
 		}
 
 		public void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex)

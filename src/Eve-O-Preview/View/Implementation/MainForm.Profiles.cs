@@ -29,6 +29,8 @@ namespace EveOPreview.View
 		public Button ProfileRenameButton => this._profileRenameButton;
 		public Label ActiveProfileLabel => this._activeProfileLabel;
 		public HotkeyInputControl ProfileHotkeyControl => this._profileHotkeyControl;
+		public Label ProfilesIntroLabel { get; private set; }
+		public GroupBox ProfilesGroupBox { get; private set; }
 
 		// Files and logs group
 		private GroupBox _filesAndLogsGroup;
@@ -508,6 +510,44 @@ namespace EveOPreview.View
 
 			this.UpdateStorageDetailsText();
 
+			FlowLayoutPanel topPanel = new FlowLayoutPanel
+			{
+				Name = "ProfilesTopFlowPanel",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(20),
+				AutoSize = false,
+				WrapContents = false,
+				Padding = new Padding(2, 2, 2, 0),
+				Margin = new Padding(0)
+			};
+
+			this.ProfilesIntroLabel = new Label
+			{
+				Name = "ProfilesIntroLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.IntroLabel",
+					"Manage profiles, assign hotkeys and icons, and view configuration files and logs."),
+				AutoSize = true,
+				Margin = new Padding(2, 2, 2, 0)
+			};
+			topPanel.Controls.Add(this.ProfilesIntroLabel);
+
+			GroupBox profilesGroup = new GroupBox
+			{
+				Name = "ProfilesGroupBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.ProfilesGroupBox", "Profiles"),
+				Dock = DockStyle.Fill
+			};
+			this.ProfilesGroupBox = profilesGroup;
+
+			profilesGroup.Controls.Add(this._profilesList);
+			profilesGroup.Controls.Add(hotkeyPanel);
+			profilesGroup.Controls.Add(buttons);
+			profilesGroup.Controls.Add(activeProfileTopPanel);
+			activeProfileTopPanel.SendToBack();
+			this._profilesList.BringToFront();
+
 			UserControl profilesPage = new UserControl
 			{
 				Name = "ProfilesTabPage",
@@ -520,13 +560,12 @@ namespace EveOPreview.View
 			profilesPage.AutoScaleDimensions = new SizeF(96F, 96F);
 			profilesPage.Padding = new Padding(6);
 
-			// Add Fill first so it claims the remaining space after the docked edges.
-			// DockStyle.Bottom controls: the one added last takes the bottom-most position.
-			profilesPage.Controls.Add(this._profilesList);
-			profilesPage.Controls.Add(hotkeyPanel);
-			profilesPage.Controls.Add(buttons);
+			profilesPage.Controls.Add(profilesGroup);
 			profilesPage.Controls.Add(this._filesAndLogsGroup);
-			profilesPage.Controls.Add(activeProfileTopPanel);
+			profilesPage.Controls.Add(topPanel);
+			topPanel.SendToBack();
+			this._filesAndLogsGroup.SendToBack();
+			profilesGroup.BringToFront();
 
 			profilesPage.ResumeLayout(false);
 			profilesPage.PerformLayout();

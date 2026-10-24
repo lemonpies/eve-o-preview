@@ -35,6 +35,7 @@ namespace EveOPreview.View
 		private UserControl _hotkeysPage;
 		private UserControl _otherProgramsPage;
 		private UserControl _profilesPage;
+		public Label AboutIntroLabel { get; private set; }
 
 		public int SelectedPageIndex
 		{
@@ -708,9 +709,37 @@ namespace EveOPreview.View
 			}
 
 			// Page 9: About
+			if (this.AboutTabPage != null)
+			{
+				FlowLayoutPanel aboutTopPanel = new FlowLayoutPanel
+				{
+					Name = "AboutTopFlowPanel",
+					Dock = DockStyle.Top,
+					Height = this.LogicalToDeviceUnits(20),
+					AutoSize = false,
+					WrapContents = false,
+					Padding = new Padding(2, 2, 2, 0),
+					Margin = new Padding(0)
+				};
+
+				this.AboutIntroLabel = new Label
+				{
+					Name = "AboutIntroLabel",
+					Text = LocalizationExtensions.GetString(
+						$"{this.Name}.ContentTabControl.AboutTabPage.IntroLabel",
+						"Version, contributors, and documentation for EVE-O Preview."),
+					AutoSize = true,
+					Margin = new Padding(2, 2, 2, 0)
+				};
+				aboutTopPanel.Controls.Add(this.AboutIntroLabel);
+				this.AboutTabPage.Controls.Add(aboutTopPanel);
+				aboutTopPanel.SendToBack();
+			}
+
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
+				aboutPanel.BringToFront();
 				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
 				this.UpdateAboutLayout();
 			}
