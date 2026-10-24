@@ -22,13 +22,74 @@ namespace EveOPreview.View
 		private readonly Dictionary<Control, SettingControlEntry> _controlToSettingEntry = new Dictionary<Control, SettingControlEntry>();
 		private readonly HashSet<Control> _attachedResetControls = new HashSet<Control>();
 
-		public ContextMenuStrip ResetContextMenuStrip => this._resetContextMenuStrip;
-		public ToolStripMenuItem ResetToDefaultMenuItem => this._resetToDefaultMenuItem;
+		protected override void OnCreateControl()
+		{
+			base.OnCreateControl();
+			this.EnsureResetMenuInitialized();
+		}
+
+		public ContextMenuStrip ResetContextMenuStrip
+		{
+			get
+			{
+				this.EnsureResetMenuInitialized();
+				return this._resetContextMenuStrip;
+			}
+		}
+
+		public ToolStripMenuItem ResetToDefaultMenuItem
+		{
+			get
+			{
+				this.EnsureResetMenuInitialized();
+				return this._resetToDefaultMenuItem;
+			}
+		}
+
+		private bool _pageHostResetMenusHooked;
+
+		private void HookResetMenusToPageHost()
+		{
+			if (this._pageHostResetMenusHooked || this._pageHost == null)
+			{
+				return;
+			}
+
+			this._pageHost.ControlAdded += (sender, e) =>
+			{
+				if (e.Control is UserControl page)
+				{
+					this.AttachResetMenusToPage(page);
+				}
+			};
+			this._pageHostResetMenusHooked = true;
+		}
+
+		private void AttachResetMenusToAllPages()
+		{
+			if (this.GeneralTabPage != null)
+			{
+				this.AttachResetMenusToPage(this.GeneralTabPage);
+			}
+
+			if (this._pages != null)
+			{
+				foreach (UserControl page in this._pages)
+				{
+					if (page != null)
+					{
+						this.AttachResetMenusToPage(page);
+					}
+				}
+			}
+		}
 
 		internal void EnsureResetMenuInitialized()
 		{
 			if (this._resetContextMenuStrip != null)
 			{
+				this.HookResetMenusToPageHost();
+				this.AttachResetMenusToAllPages();
 				return;
 			}
 
@@ -41,12 +102,29 @@ namespace EveOPreview.View
 			this._resetContextMenuStrip.Items.Add(this._resetToDefaultMenuItem);
 			this._resetContextMenuStrip.Opening += this.ResetContextMenuStrip_Opening;
 
-			this.AttachResetMenusToPage(this.GeneralTabPage);
+			this.HookResetMenusToPageHost();
+			this.AttachResetMenusToAllPages();
 		}
 
 		private void ResetContextMenuStrip_Opening(object sender, System.ComponentModel.CancelEventArgs e)
 		{
 			Control source = this._resetContextMenuStrip.SourceControl;
+			if (source != null && !this._controlToSettingEntry.ContainsKey(source))
+			{
+				Form parentForm = source.FindForm();
+				if (parentForm != null && parentForm != this)
+				{
+					if (string.Equals(parentForm.Name, "CoresForm", StringComparison.OrdinalIgnoreCase))
+					{
+						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.CoresWindow);
+					}
+					else if (string.Equals(parentForm.Name, "LoginScreensForm", StringComparison.OrdinalIgnoreCase))
+					{
+						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.LoginScreensWindow);
+					}
+				}
+			}
+
 			SettingControlEntry entry = this.FindSettingEntry(source);
 			if (entry == null || !entry.HasSetter)
 			{
@@ -260,19 +338,27 @@ namespace EveOPreview.View
 		{
 			this.EnsureResetMenuInitialized();
 
-			if (this.GeneralTabPage != null)
+			this.AttachResetMenusToAllPages();
+
+			if (this._coresWindow != null)
 			{
-				this.AttachResetMenusToPage(this.GeneralTabPage);
+				this.AttachResetMenusToWindow(this._coresWindow, SettingControlEntry.CoresWindow);
 			}
 
-			if (this._pages != null)
+			if (this._loginScreensWindow != null)
 			{
-				foreach (UserControl page in this._pages)
+				this.AttachResetMenusToWindow(this._loginScreensWindow, SettingControlEntry.LoginScreensWindow);
+			}
+
+			foreach (Form owned in this.OwnedForms)
+			{
+				if (owned is CoresForm cores)
 				{
-					if (page != null)
-					{
-						this.AttachResetMenusToPage(page);
-					}
+					this.AttachResetMenusToWindow(cores, SettingControlEntry.CoresWindow);
+				}
+				else if (owned is LoginScreensForm login)
+				{
+					this.AttachResetMenusToWindow(login, SettingControlEntry.LoginScreensWindow);
 				}
 			}
 
