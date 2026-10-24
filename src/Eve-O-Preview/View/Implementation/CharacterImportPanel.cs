@@ -99,7 +99,7 @@ namespace EveOPreview.View
 					this.LookupChanged?.Invoke(this.LookupCheckBox.Checked);
 				}
 			};
-			this.LookButton = this.CreateButton("LookButton", 150);
+			this.LookButton = this.CreateButton("LookButton", 200);
 			this.LookButton.Click += (sender, e) => this.LookRequested?.Invoke();
 			this._lookupRow.Controls.Add(this.LookupCheckBox);
 			this._lookupRow.Controls.Add(this.LookButton);
@@ -206,6 +206,35 @@ namespace EveOPreview.View
 			}
 
 			base.OnLayout(e);
+
+			this.SnapGridToWholeRows();
+		}
+
+		private void SnapGridToWholeRows()
+		{
+			if (this.Grid == null || !this.Found || this.Grid.Height <= 0)
+			{
+				return;
+			}
+
+			int rowHeight = this.Grid.RowTemplate.Height;
+			if (rowHeight <= 0)
+			{
+				rowHeight = this.LogicalToDeviceUnits(22);
+			}
+
+			int headersHeight = this.Grid.ColumnHeadersVisible ? this.Grid.ColumnHeadersHeight : 0;
+			int baselineBottom = this.LogicalToDeviceUnits(4);
+			int rawAvailable = this.Grid.ClientSize.Height + (this.Grid.Margin.Bottom - baselineBottom) - headersHeight;
+			if (rawAvailable > rowHeight)
+			{
+				int remainder = rawAvailable % rowHeight;
+				int targetBottom = baselineBottom + remainder;
+				if (this.Grid.Margin.Bottom != targetBottom)
+				{
+					this.Grid.Margin = new Padding(0, this.Grid.Margin.Top, 0, targetBottom);
+				}
+			}
 		}
 
 		// The texts in the window's language (the texts that follow the state are set in ShowState)
@@ -258,19 +287,36 @@ namespace EveOPreview.View
 
 			bool found = this.Found;
 			this.StatusLabel.Visible = this._state.Listed;
-			this._esiBar.Visible = found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
+			this._esiBar.Visible = this.EsiBarShowing;
 			this._filterRow.Visible = found && (this._state.CharacterCount >= CharacterImportPanel.FilterThreshold);
 			this.Grid.Visible = found;
 			this.ProgressLabel.Visible = found;
 			this.BringInButton.Visible = found;
-			this.ContinueButton.Visible = found;
+			this.ContinueButton.Visible = this.NamesPending;
 			this.ShowStateTexts();
 			this.RefreshShownItems();
 			this.UpdateButtons();
+
+			if (this._state.Listed)
+			{
+				Form form = this.FindForm();
+				if (form is DialogBase dialog && dialog.ClientSize.Height < this.LogicalToDeviceUnits(440))
+				{
+					dialog.ClientSize = new Size(Math.Max(dialog.ClientSize.Width, this.LogicalToDeviceUnits(600)), this.LogicalToDeviceUnits(480));
+					dialog.MinimumSize = new Size(this.LogicalToDeviceUnits(500), this.LogicalToDeviceUnits(440));
+					dialog.AcceptButton = this.BringInButton;
+				}
+			}
 		}
 
 		// Look was clicked and at least one character was found
 		private bool Found => this._state.Listed && (this._state.CharacterCount > 0);
+
+		// ESI lookup bar is showing above the grid
+		private bool EsiBarShowing => this.Found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
+
+		// Names are still pending lookup from ESI (M15)
+		private bool NamesPending => this.Found && this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount) && (this._state.Phase == CharacterImportLookupPhase.Asking || this._state.Phase == CharacterImportLookupPhase.Failed);
 
 		private void ShowStateTexts()
 		{
@@ -280,8 +326,9 @@ namespace EveOPreview.View
 				: string.Format(CharacterImportPanel.ImportText("StatusNothing",
 					"No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in."), state.RootPath);
 			string hint = this.HintText();
-			this.HintLabel.Text = hint ?? string.Empty;
-			this.HintLabel.Visible = hint != null;
+			bool showHint = (hint != null) && !this.EsiBarShowing;
+			this.HintLabel.Text = showHint ? hint : string.Empty;
+			this.HintLabel.Visible = showHint;
 			this.ProgressLabel.Text = string.Format(CharacterImportPanel.ImportText("ProgressLabel", "{0} of {1} named"), state.NamedCount, state.TotalCount);
 		}
 
@@ -318,8 +365,9 @@ namespace EveOPreview.View
 			int tickedNew = rows.Count(row => row.Ticked && row.HasName && !row.IsLocked);
 			int tickedUnnamed = rows.Count(row => row.Ticked && !row.HasName);
 			this.BringInButton.Enabled = found && (tickedNew > 0) && (tickedUnnamed == 0);
-			// Always usable once something is listed (plan 4.8 item 3): it brings in what is named and ticked, if anything
-			this.ContinueButton.Enabled = found;
+			bool pending = this.NamesPending;
+			this.ContinueButton.Visible = pending;
+			this.ContinueButton.Enabled = pending;
 			this.TickAllNamedButton.Enabled = found && rows.Any(row => row.HasName && !row.Ticked);
 			this.UntickAllButton.Enabled = found && rows.Any(row => row.Ticked && !row.IsLocked);
 			this.EsiLookupNowButton.Enabled = found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
