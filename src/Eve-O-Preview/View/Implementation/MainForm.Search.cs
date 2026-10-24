@@ -182,7 +182,7 @@ namespace EveOPreview.View
 			this.CloseSearch();
 			if (entry.IsAdvanced && !this.ShowAdvancedOptions && (this.ShowAdvancedCheckBox != null))
 			{
-				this.ShowAdvancedCheckBox.Checked = true;
+				this.ShowAdvancedCheckBox.Checked = false;
 			}
 
 			this.SelectedPageIndex = pageIndex;

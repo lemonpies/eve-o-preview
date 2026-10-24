@@ -209,7 +209,7 @@ namespace EveOPreview.View
 			{
 				Name = "ShowAdvancedCheckBox",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Show advanced options"),
+					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Hide advanced options"),
 				AutoSize = true,
 				Margin = new Padding(2, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
 			};
@@ -219,13 +219,13 @@ namespace EveOPreview.View
 				{
 					return;
 				}
-				this.SyncShowAdvancedCheckBoxes(this._showAdvancedCheckBox.Checked);
-				this.ShowAdvancedOptionsChanged?.Invoke(this._showAdvancedCheckBox.Checked);
+				this.SyncShowAdvancedCheckBoxes(!this._showAdvancedCheckBox.Checked);
+				this.ShowAdvancedOptionsChanged?.Invoke(!this._showAdvancedCheckBox.Checked);
 				this.UpdateAdvancedOptionsUi();
 			};
 
 			this._startPageToolTip.SetToolTip(this._showAdvancedCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox.ToolTip", "Show advanced settings across all pages"));
+				$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 
 			this._advancedSettingsDiffLabel = new Label
 			{

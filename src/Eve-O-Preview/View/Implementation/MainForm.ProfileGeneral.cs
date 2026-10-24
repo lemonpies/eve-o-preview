@@ -215,7 +215,7 @@ namespace EveOPreview.View
 			this.SetCompatibilityToolTips();
 			this.SetPerformanceToolTips();
 			this._profileGeneralToolTip.SetToolTip(this.ProfileGeneralShowAdvancedCheckBox, this.ProfileGeneralText(
-				"ProfileGeneralShowAdvancedCheckBox.ToolTip", "Show advanced settings across all pages"));
+				"ProfileGeneralShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 		}
 
 		private void RegisterProfileGeneralPage()

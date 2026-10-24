@@ -9,7 +9,7 @@ namespace EveOPreview.View
 		private CheckBox _showAdvancedCheckBox;
 		private Label _advancedSettingsDiffLabel;
 		private int _advancedDiffCount;
-		private bool _showAdvancedOptionsFallback;
+		private bool _showAdvancedOptionsFallback = true;
 		private bool _userResizedWindow;
 		private bool _updatingAutomaticWindowSize;
 		private bool _initialized;
@@ -22,7 +22,8 @@ namespace EveOPreview.View
 
 		public bool ShowAdvancedOptions
 		{
-			get => this._showAdvancedCheckBox?.Checked ?? this._showAdvancedOptionsFallback;
+			// The boxes say "Hide advanced options": ticked = hidden
+			get => this._showAdvancedCheckBox != null ? !this._showAdvancedCheckBox.Checked : this._showAdvancedOptionsFallback;
 			set
 			{
 				this._showAdvancedOptionsFallback = value;
@@ -40,14 +41,14 @@ namespace EveOPreview.View
 			this._suppressEvents = true;
 			try
 			{
-				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked != value)
+				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked == value)
 				{
-					this._showAdvancedCheckBox.Checked = value;
+					this._showAdvancedCheckBox.Checked = !value;
 				}
 
-				if (this.ProfileGeneralShowAdvancedCheckBox != null && this.ProfileGeneralShowAdvancedCheckBox.Checked != value)
+				if (this.ProfileGeneralShowAdvancedCheckBox != null && this.ProfileGeneralShowAdvancedCheckBox.Checked == value)
 				{
-					this.ProfileGeneralShowAdvancedCheckBox.Checked = value;
+					this.ProfileGeneralShowAdvancedCheckBox.Checked = !value;
 				}
 			}
 			finally

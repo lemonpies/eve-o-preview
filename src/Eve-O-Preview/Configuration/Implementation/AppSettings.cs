@@ -33,7 +33,7 @@ namespace EveOPreview.Configuration
 		{
 			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
-			public bool ShowAdvancedOptions { get; set; }
+			public bool ShowAdvancedOptions { get; set; } = true;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
@@ -59,10 +59,10 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		private bool _showAdvancedOptions;
+		private bool _showAdvancedOptions = true;
 		private bool _showAdvancedSet;
 
-		// The app-wide switch to show expert/advanced options across all pages. Off by default
+		// The app-wide switch to show expert/advanced options across all pages. On by default (a file saved with Off keeps it)
 		public bool ShowAdvancedOptions
 		{
 			get => this._showAdvancedOptions;

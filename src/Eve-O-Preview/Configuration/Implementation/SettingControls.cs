@@ -252,8 +252,8 @@ namespace EveOPreview.Configuration
 				};
 				string fallback = ans switch
 				{
-					AnimationStyle.NoAnimationGlobal => "No animation (system-wide)",
-					AnimationStyle.NoAnimationEve => "No animation (client windows only)",
+					AnimationStyle.NoAnimationGlobal => "No animation (global)",
+					AnimationStyle.NoAnimationEve => "No animation (EVE)",
 					AnimationStyle.OriginalAnimation => "Original animation",
 					_ => ans.ToString()
 				};
@@ -594,7 +594,7 @@ namespace EveOPreview.Configuration
 			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
-			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { });
+			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { });
 			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel");
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);

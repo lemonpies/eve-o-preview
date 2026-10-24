@@ -16,9 +16,9 @@ namespace EveOPreview.View
 			this.ProfileGeneralShowAdvancedCheckBox = new CheckBox
 			{
 				Name = "ProfileGeneralShowAdvancedCheckBox",
-				Text = this.ProfileGeneralText("ProfileGeneralShowAdvancedCheckBox", "Show advanced options"),
+				Text = this.ProfileGeneralText("ProfileGeneralShowAdvancedCheckBox", "Hide advanced options"),
 				AutoSize = true,
-				Checked = this.ShowAdvancedOptions,
+				Checked = !this.ShowAdvancedOptions,
 				Margin = new System.Windows.Forms.Padding(6, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
 			};
 			this.ProfileGeneralShowAdvancedCheckBox.CheckedChanged += (s, e) =>
@@ -28,7 +28,7 @@ namespace EveOPreview.View
 					return;
 				}
 
-				bool value = this.ProfileGeneralShowAdvancedCheckBox.Checked;
+				bool value = !this.ProfileGeneralShowAdvancedCheckBox.Checked;
 				this.SyncShowAdvancedCheckBoxes(value);
 				this.ShowAdvancedOptionsChanged?.Invoke(value);
 				this.UpdateAdvancedOptionsUi();

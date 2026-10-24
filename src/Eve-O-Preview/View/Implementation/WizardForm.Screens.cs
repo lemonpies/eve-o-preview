@@ -365,12 +365,12 @@ namespace EveOPreview.View
 			this._doneIntroLabel = this.NewWrappingLabel("DoneIntroLabel");
 			this.SummaryList = new ListBox { Name = "SummaryList", Dock = DockStyle.Fill, IntegralHeight = false, Margin = new Padding(0, 0, 0, 8), HorizontalScrollbar = true };
 			this.ShowAdvancedCheckBox = this.NewCheckBox("ShowAdvancedCheckBox");
-			this.ShowAdvancedCheckBox.Checked = state.ShowAdvancedOptions;
+			this.ShowAdvancedCheckBox.Checked = !state.ShowAdvancedOptions;
 			this.ShowAdvancedCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppress)
 				{
-					this.ShowAdvancedChosen?.Invoke(this.ShowAdvancedCheckBox.Checked);
+					this.ShowAdvancedChosen?.Invoke(!this.ShowAdvancedCheckBox.Checked);
 				}
 			};
 			this.OpenCharactersButton = new Button
