@@ -24,6 +24,12 @@ namespace EveOPreview.View
 		private bool _suppressNavEvents;
 		private bool _suppressProfileComboEvents;
 		private readonly HashSet<string> _buildingPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		private readonly HashSet<UserControl> _styledPages = new HashSet<UserControl>();
+
+		internal void ResetStyledPages()
+		{
+			this._styledPages.Clear();
+		}
 
 		// Code-built pages (formerly TabPages)
 		private UserControl _hotkeysPage;
@@ -206,6 +212,37 @@ namespace EveOPreview.View
 			this.ActivatePage(this._navList.SelectedIndex);
 		}
 
+		private void EnsurePageStyled(UserControl page)
+		{
+			if (page == null || this._styledPages.Contains(page))
+			{
+				return;
+			}
+
+			this.WithoutPageLayout(() =>
+			{
+				this.ApplyV6PageStyle(page);
+
+				if (MainForm.NeedsDarkThemeFallback())
+				{
+					if (this.IsEffectiveDarkTheme())
+					{
+						this.ApplyDarkFallbackTheme(page);
+					}
+					else
+					{
+						this.ApplyLightFallbackTheme(page);
+					}
+				}
+				else
+				{
+					MainForm.ApplyGridsSystemColorsIn(page);
+				}
+			});
+
+			this._styledPages.Add(page);
+		}
+
 		private void ActivatePage(int index)
 		{
 			if (index < 0 || index >= this._pages.Count)
@@ -221,30 +258,22 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._pageHost.SuspendLayout();
-			this._pageHost.Controls.Clear();
-			page.Dock = DockStyle.None;
-			page.Location = Point.Empty;
-			this._pageHost.Controls.Add(page);
-			this.UpdatePageHostLayout();
-			this.ApplyV6PageStyle(page);
-			this._pageHost.ResumeLayout(true);
+			this.WithoutPageLayout(() =>
+			{
+				this._pageHost.SuspendLayout();
+				this._pageHost.Controls.Clear();
+				page.Dock = DockStyle.None;
+				page.Location = Point.Empty;
+				if (this._pageHost.ClientSize.Width > 0 && this._pageHost.ClientSize.Height > 0)
+				{
+					page.Size = this._pageHost.ClientSize;
+				}
+				this._pageHost.Controls.Add(page);
+				this.EnsurePageStyled(page);
+				this._pageHost.ResumeLayout(false);
+			});
 
-			if (MainForm.NeedsDarkThemeFallback())
-			{
-				if (this.IsEffectiveDarkTheme())
-				{
-					this.ApplyDarkFallbackTheme(page);
-				}
-				else
-				{
-					this.ApplyLightFallbackTheme(page);
-				}
-			}
-			else
-			{
-				MainForm.ApplyGridsSystemColorsIn(page);
-			}
+			this.UpdatePageHostLayout();
 
 			if (page.Name == "HotkeysTabPage" && this._cycleGroupsList != null)
 			{
@@ -353,17 +382,17 @@ namespace EveOPreview.View
 					this.UpdateAboutLayout();
 					break;
 				case "HotkeysTabPage":
-					this.InitHotkeysTab();
+					this.WithoutPageLayout(() => this.InitHotkeysTab());
 					this._pages[index] = this._hotkeysPage;
 					this.RefreshHotkeyListButtons();
 					break;
 				case MainForm.OtherProgramsTab:
-					this.InitOtherProgramsTab();
+					this.WithoutPageLayout(() => this.InitOtherProgramsTab());
 					this._pages[index] = this._otherProgramsPage;
 					this.RefreshOtherProgramsTexts();
 					break;
 				case "ProfilesTabPage":
-					this.InitProfilesTab();
+					this.WithoutPageLayout(() => this.InitProfilesTab());
 					this._pages[index] = this._profilesPage;
 					this.RefreshActiveProfileLabel();
 					break;
@@ -371,27 +400,12 @@ namespace EveOPreview.View
 
 			UserControl page = this._pages[index];
 			this.WithoutPageLayout(() => LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{pageName}"));
-
-			if (MainForm.NeedsDarkThemeFallback())
-			{
-				if (this.IsEffectiveDarkTheme())
-				{
-					this.ApplyDarkFallbackTheme(page);
-				}
-				else
-				{
-					this.ApplyLightFallbackTheme(page);
-				}
-			}
-			else
-			{
-				MainForm.ApplyGridsSystemColorsIn(page);
-			}
+			this.EnsurePageStyled(page);
 		}
 
 		public void UpdatePageHostLayout()
 		{
-			if (this._pageHost == null || this._pageHost.Controls.Count == 0)
+			if (this.BatchingPageLayout || this._pageHost == null || this._pageHost.Controls.Count == 0)
 			{
 				return;
 			}
@@ -438,6 +452,11 @@ namespace EveOPreview.View
 			if (page.Size != targetSize)
 			{
 				page.Size = targetSize;
+				page.PerformLayout();
+				if (page == this._profileGeneralPage)
+				{
+					this.UpdateProfileGeneralLayout();
+				}
 			}
 
 			if (page == this.OverlayTabPage && !fitsWithoutScroll && this._pageHost.HorizontalScroll.Visible && minW <= this._pageHost.ClientSize.Width && page.Width <= this._pageHost.ClientSize.Width)
@@ -629,14 +648,6 @@ namespace EveOPreview.View
 				if (this.ThumbnailTabPage.Controls["ThumbnailSettingsPanel"] is Panel thumbnailPanel)
 				{
 					thumbnailPanel.Resize += (s, e) => this.UpdatePreviewsLayout();
-					thumbnailPanel.Layout += (s, e) =>
-					{
-						this.UpdatePreviewsLayout();
-						if (this.CurrentPage == this.ThumbnailTabPage)
-						{
-							this.UpdatePageHostLayout();
-						}
-					};
 				}
 			}
 
@@ -648,14 +659,6 @@ namespace EveOPreview.View
 				if (this.OverlayTabPage.Controls["OverlaySettingsPanel"] is Panel overlayPanel)
 				{
 					overlayPanel.Resize += (s, e) => this.UpdateOverlayLayout();
-					overlayPanel.Layout += (s, e) =>
-					{
-						this.UpdateOverlayLayout();
-						if (this.CurrentPage == this.OverlayTabPage)
-						{
-							this.UpdatePageHostLayout();
-						}
-					};
 				}
 			}
 
@@ -675,14 +678,6 @@ namespace EveOPreview.View
 				if (this.GeneralTabPage.Controls["GeneralSettingsPanel"] is Panel generalPanel)
 				{
 					generalPanel.Resize += (s, e) => this.UpdateGeneralLayout();
-					generalPanel.Layout += (s, e) =>
-					{
-						this.UpdateGeneralLayout();
-						if (this.CurrentPage == this.GeneralTabPage)
-						{
-							this.UpdatePageHostLayout();
-						}
-					};
 				}
 			}
 
@@ -691,7 +686,6 @@ namespace EveOPreview.View
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
 				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
-				aboutPanel.Layout += (s, e) => this.UpdateAboutLayout();
 				this.UpdateAboutLayout();
 			}
 

@@ -70,6 +70,7 @@ namespace EveOPreview.View
 
 				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
+				this.ResetStyledPages();
 				if (this._pages != null)
 				{
 					for (int i = 0; i < this._pages.Count; i++)

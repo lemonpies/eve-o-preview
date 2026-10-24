@@ -231,11 +231,6 @@ namespace EveOPreview.View
 
 		public void UpdateProfileGeneralAdvancedOptions()
 		{
-			if (!this.IsPageBuilt(ProfileGeneralTab))
-			{
-				return;
-			}
-
 			if (this.CompatibilityGroupBox != null)
 			{
 				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
@@ -251,7 +246,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (this._updatingProfileGeneralLayout || !this.IsPageBuilt(ProfileGeneralTab) || this._profileGeneralPage == null || this._profileGeneralColumnsPanel == null)
+			if (this._updatingProfileGeneralLayout || this._profileGeneralPage == null || this._profileGeneralColumnsPanel == null)
 			{
 				return;
 			}
