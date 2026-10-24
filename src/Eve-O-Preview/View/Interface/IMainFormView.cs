@@ -127,6 +127,7 @@ namespace EveOPreview.View
 		// --- Profiles ---
 		Action<string> ProfileActivateRequested { get; set; }
 		Action ProfileNewRequested { get; set; }
+		Action<string> ProfileRenameRequested { get; set; }
 		Action<string> ProfileDeleteRequested { get; set; }
 		Action ProfileResetRequested { get; set; }
 		Action ProfileExportRequested { get; set; }
@@ -156,7 +157,9 @@ namespace EveOPreview.View
 		void RestoreWindowPlacement(Point location, Size size, bool minimized);
 		void SetProfiles(IReadOnlyList<string> names, string activeName);
 		void SetProfileHotkey(string profileName, Keys hotkey);
+		void SelectProfileInList(string name);
 		string PromptForProfileName();
+		string PromptForProfileRename(string currentName);
 		bool PromptResetToDefaults();
 		void ShowMessage(string message);
 		void ShowNotice(string message);

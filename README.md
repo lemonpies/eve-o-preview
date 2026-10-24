@@ -232,7 +232,8 @@ Profiles store separate configuration sets in the `Profiles\` folder. Switching 
 | Profiles list | Lists all available profiles. Selecting a profile displays its name and lets you assign a profile hotkey or perform profile actions |
 | Profile hotkey | The hotkey that switches directly to the selected profile while playing, without opening the EVE-O Preview window. Saved in `Profiles\EVE-O-Preview.profile-hotkeys`. See _Switching profiles with hotkeys_ |
 | Activate | Switches to the selected profile immediately |
-| New | Prompts for a profile name and creates a new profile as a copy of the currently active profile's settings |
+| New | Prompts for a profile name and creates a new profile as a copy of the currently active profile's settings, activating it immediately |
+| Rename | Prompts for a new profile name and renames the selected profile, updating its file, active pointer, and profile hotkey mapping |
 | Delete | Deletes the selected profile (cannot delete the active profile) |
 | Export | Exports the selected profile to a JSON file |
 | Import | Discovers and imports older EVE-O, EveOPlus, EVE-X-Preview / EVE MultiPreview, and EVE-APM Preview profiles, showing a preview report of kept, changed and dropped settings before saving |
@@ -465,7 +466,7 @@ A profile can have a hotkey that switches to it while you play, without opening 
 * **Your clients stay where they are.** A switch doesn't restore, activate or minimize any client. With _Track client locations_ on, the new profile's window positions are applied as they are: a client that is up is moved, and a minimized one comes back at its new place when it's next restored. A client that would have to be maximized or un-maximized gets its new layout the next time you bring it to the front.
 * **Switching saves first,** by hotkey or in the Profiles tab, without asking. Every edit in the window is saved at once, so what's left to save is what EVE-O tracks by itself, such as the clients' window positions with _Track client locations_ on. Switching never saves over an edit of the profile file that EVE-O hasn't applied yet (or can't read).
 * **The same rules as the other hotkeys:** profile hotkeys are held back when the others are: while the toggle hotkey has turned hotkeys off, and, with those settings on, while you type in a text box outside EVE or while no EVE client or EVE-O is in front (see _Turning hotkeys off_).
-* **Where they are kept:** one file for all profiles, `Profiles\EVE-O-Preview.profile-hotkeys`, since a switch swaps the profile files. It's written only when a profile hotkey is set or cleared, or a profile that has one is deleted, so nothing changes for players who set none. A new or imported profile starts without a hotkey.
+* **Where they are kept:** one file for all profiles, `Profiles\EVE-O-Preview.profile-hotkeys`, since a switch swaps the profile files. It's written only when a profile hotkey is set or cleared, or a profile that has one is renamed or deleted, so nothing changes for players who set none. A new or imported profile starts without a hotkey.
 * **A key that can't be registered** is left out and logged in `EVE-O-Preview-hotkeys.csv` as `not registered`, with the reason: another application holds it, or the active profile uses it itself. The tabs refuse such a key, so that comes from a hand edit of a profile file, an import or _Reset to Defaults_; the last two tell you which profile hotkeys the profile takes.
 
 ### Per Client Border Color
