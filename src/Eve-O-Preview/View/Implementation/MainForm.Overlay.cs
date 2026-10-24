@@ -812,27 +812,35 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				MainForm.SetCardWidth(this.CharacterLabelGroupBox, groupW);
-				MainForm.SetCardWidth(this.HighlightGroupBox, groupW);
-				if (this.SystemLabelGroupBox != null)
+				SuspendRecursiveLayout(this._overlayColumnsPanel);
+				overlayPanel.SuspendLayout();
+				try
 				{
-					MainForm.SetCardWidth(this.SystemLabelGroupBox, groupW);
-					this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
+					MainForm.SetCardWidth(this.CharacterLabelGroupBox, groupW);
+					MainForm.SetCardWidth(this.HighlightGroupBox, groupW);
+					if (this.SystemLabelGroupBox != null)
+					{
+						MainForm.SetCardWidth(this.SystemLabelGroupBox, groupW);
+						this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
+					}
+					if (this.AlertsAndMarkersGroupBox != null)
+					{
+						MainForm.SetCardWidth(this.AlertsAndMarkersGroupBox, groupW);
+						this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
+					}
+
+					int contentW = groupW - this.LogicalToDeviceUnits(16);
+
+					this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
+					this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
+					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 				}
-				if (this.AlertsAndMarkersGroupBox != null)
+				finally
 				{
-					MainForm.SetCardWidth(this.AlertsAndMarkersGroupBox, groupW);
-					this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
+					ResumeRecursiveLayout(this._overlayColumnsPanel);
+					overlayPanel.ResumeLayout(false);
+					overlayPanel.PerformLayout();
 				}
-
-				int contentW = groupW - this.LogicalToDeviceUnits(16);
-
-				this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
-				this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
-				this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
-
-				PerformRecursiveLayout(this._overlayColumnsPanel);
-				overlayPanel.PerformLayout();
 
 				GroupBox[] groups = new GroupBox[]
 				{

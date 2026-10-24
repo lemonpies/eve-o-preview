@@ -851,30 +851,38 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				MainForm.SetCardWidth(this.DisplayGroupBox, groupW);
-				MainForm.SetCardWidth(this.GridGroupBox, groupW);
-				MainForm.SetCardWidth(this.ZoomGroupBox, groupW);
-				MainForm.SetCardWidth(this.PreviewsGroupBox, groupW);
-				if (this.AdvancedGroupBox != null)
+				SuspendRecursiveLayout(this._previewsColumnsPanel);
+				thumbnailPanel.SuspendLayout();
+				try
 				{
-					MainForm.SetCardWidth(this.AdvancedGroupBox, groupW);
-					this.AdvancedGroupBox.Visible = this.ShowAdvancedOptions;
+					MainForm.SetCardWidth(this.DisplayGroupBox, groupW);
+					MainForm.SetCardWidth(this.GridGroupBox, groupW);
+					MainForm.SetCardWidth(this.ZoomGroupBox, groupW);
+					MainForm.SetCardWidth(this.PreviewsGroupBox, groupW);
+					if (this.AdvancedGroupBox != null)
+					{
+						MainForm.SetCardWidth(this.AdvancedGroupBox, groupW);
+						this.AdvancedGroupBox.Visible = this.ShowAdvancedOptions;
+					}
+
+					int contentW = groupW - this.LogicalToDeviceUnits(20);
+
+					this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
+					this.UpdateMultilineCheckBox(this.LockThumbnailLocationCheckbox, contentW);
+					this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
+					this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);
+					this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
+					if (this.PreviewsGroupBox != null)
+					{
+						this.UpdatePreviewsAndLayoutsCard(groupW, contentW);
+					}
 				}
-
-				int contentW = groupW - this.LogicalToDeviceUnits(20);
-
-				this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
-				this.UpdateMultilineCheckBox(this.LockThumbnailLocationCheckbox, contentW);
-				this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
-				this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);
-				this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
-				if (this.PreviewsGroupBox != null)
+				finally
 				{
-					this.UpdatePreviewsAndLayoutsCard(groupW, contentW);
+					ResumeRecursiveLayout(this._previewsColumnsPanel);
+					thumbnailPanel.ResumeLayout(false);
+					thumbnailPanel.PerformLayout();
 				}
-
-				PerformRecursiveLayout(this._previewsColumnsPanel);
-				thumbnailPanel.PerformLayout();
 
 				int maxBottom = 0;
 				foreach (Control c in GetAllLeafControls(thumbnailPanel))

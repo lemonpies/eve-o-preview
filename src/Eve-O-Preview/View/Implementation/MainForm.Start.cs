@@ -338,6 +338,47 @@ namespace EveOPreview.View
 			generalPanel.PerformLayout();
 		}
 
+		private static bool IsLayoutContainer(Control control)
+		{
+			return control is TableLayoutPanel
+				|| control is GroupBox
+				|| (control is FlowLayoutPanel fp && (fp.FlowDirection == FlowDirection.TopDown || fp.WrapContents))
+				|| (control is Panel && !(control is FlowLayoutPanel) && !(control is TableLayoutPanel));
+		}
+
+		private static void SuspendRecursiveLayout(Control parent)
+		{
+			if (parent == null)
+			{
+				return;
+			}
+			parent.SuspendLayout();
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren && IsLayoutContainer(child))
+				{
+					SuspendRecursiveLayout(child);
+				}
+			}
+		}
+
+		private static void ResumeRecursiveLayout(Control parent)
+		{
+			if (parent == null)
+			{
+				return;
+			}
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren && IsLayoutContainer(child))
+				{
+					ResumeRecursiveLayout(child);
+				}
+			}
+			parent.ResumeLayout(false);
+			parent.PerformLayout();
+		}
+
 		private static void PerformRecursiveLayout(Control parent)
 		{
 			if (parent == null)
@@ -346,7 +387,7 @@ namespace EveOPreview.View
 			}
 			foreach (Control child in parent.Controls)
 			{
-				if (child.HasChildren)
+				if (child.HasChildren && IsLayoutContainer(child))
 				{
 					PerformRecursiveLayout(child);
 				}
@@ -361,7 +402,11 @@ namespace EveOPreview.View
 				return;
 			}
 
-			box.MaximumSize = new Size(availableWidth, 0);
+			Size max = new Size(availableWidth, 0);
+			if (box.MaximumSize != max)
+			{
+				box.MaximumSize = max;
+			}
 
 			int glyphW = this.LogicalToDeviceUnits(22);
 			int textW = Math.Max(10, availableWidth - glyphW);
@@ -373,17 +418,39 @@ namespace EveOPreview.View
 					box.Font,
 					new Size(textW, int.MaxValue),
 					TextFormatFlags.WordBreak);
-				box.AutoSize = false;
-				box.CheckAlign = ContentAlignment.TopLeft;
-				box.TextAlign = ContentAlignment.TopLeft;
+				if (box.AutoSize)
+				{
+					box.AutoSize = false;
+				}
+				if (box.CheckAlign != ContentAlignment.TopLeft)
+				{
+					box.CheckAlign = ContentAlignment.TopLeft;
+				}
+				if (box.TextAlign != ContentAlignment.TopLeft)
+				{
+					box.TextAlign = ContentAlignment.TopLeft;
+				}
 				int h = Math.Max(this.LogicalToDeviceUnits(22), sz.Height + this.LogicalToDeviceUnits(8));
-				box.Size = new Size(availableWidth, h);
+				Size targetSize = new Size(availableWidth, h);
+				if (box.Size != targetSize)
+				{
+					box.Size = targetSize;
+				}
 			}
 			else
 			{
-				box.AutoSize = true;
-				box.CheckAlign = ContentAlignment.MiddleLeft;
-				box.TextAlign = ContentAlignment.MiddleLeft;
+				if (!box.AutoSize)
+				{
+					box.AutoSize = true;
+				}
+				if (box.CheckAlign != ContentAlignment.MiddleLeft)
+				{
+					box.CheckAlign = ContentAlignment.MiddleLeft;
+				}
+				if (box.TextAlign != ContentAlignment.MiddleLeft)
+				{
+					box.TextAlign = ContentAlignment.MiddleLeft;
+				}
 			}
 		}
 
@@ -407,8 +474,15 @@ namespace EveOPreview.View
 				return;
 			}
 
-			label.MaximumSize = new Size(targetWidth, 0);
-			label.AutoSize = true;
+			Size max = new Size(targetWidth, 0);
+			if (label.MaximumSize != max)
+			{
+				label.MaximumSize = max;
+			}
+			if (!label.AutoSize)
+			{
+				label.AutoSize = true;
+			}
 		}
 	}
 }

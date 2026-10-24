@@ -135,6 +135,30 @@ namespace EveOPreview.View
 			}
 		}
 
+		private static void SetControlVisibleDeferred(Control control, bool visible)
+		{
+			if (control == null)
+			{
+				return;
+			}
+
+			Control parent = control.Parent;
+			Control grandParent = parent?.Parent;
+			grandParent?.SuspendLayout();
+			parent?.SuspendLayout();
+			control.SuspendLayout();
+			try
+			{
+				control.Visible = visible;
+			}
+			finally
+			{
+				control.ResumeLayout(false);
+				parent?.ResumeLayout(false);
+				grandParent?.ResumeLayout(false);
+			}
+		}
+
 		private void UpdateAdvancedOptionsUi()
 		{
 			// Only the page in front is laid out, once: a page that is not shown gets its layout when it is shown (ActivatePage ->
@@ -143,24 +167,14 @@ namespace EveOPreview.View
 			bool advanced = this.ShowAdvancedOptions;
 			this.WithoutPageLayout(() =>
 			{
-				if (this.AdvancedGroupBox != null)
+				SetControlVisibleDeferred(this.AdvancedGroupBox, advanced);
+				SetControlVisibleDeferred(this.SystemLabelGroupBox, advanced);
+				SetControlVisibleDeferred(this.AlertsAndMarkersGroupBox, advanced);
+				if (this.IsPageBuilt(ProfileGeneralTab))
 				{
-					this.AdvancedGroupBox.Visible = advanced;
-				}
-
-				if (this.SystemLabelGroupBox != null)
-				{
-					this.SystemLabelGroupBox.Visible = advanced;
-				}
-
-				if (this.AlertsAndMarkersGroupBox != null)
-				{
-					this.AlertsAndMarkersGroupBox.Visible = advanced;
-				}
-
-				if (this.IsPageBuilt(ProfileGeneralTab) && this.CompatibilityGroupBox != null)
-				{
-					this.CompatibilityGroupBox.Visible = advanced;
+					SetControlVisibleDeferred(this.CompatibilityGroupBox, advanced);
+					SetControlVisibleDeferred(this.PriorityBoostNextInCycleCheckBox, advanced);
+					SetControlVisibleDeferred(this.EveOPriorityHighCheckBox, advanced);
 				}
 			});
 

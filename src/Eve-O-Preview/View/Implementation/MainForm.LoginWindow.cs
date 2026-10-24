@@ -164,10 +164,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			using (LoginScreensForm window = this.BuildLoginScreensWindow())
-			{
-				this.RunPopup(window, this.LoginScreensWindowRun, focusControl);
-			}
+			LoginScreensForm window = this.BuildLoginScreensWindow();
+			this.RunPopup(window, this.LoginScreensWindowRun, focusControl);
 		}
 	}
 }

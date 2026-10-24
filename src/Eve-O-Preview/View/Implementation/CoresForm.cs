@@ -23,6 +23,11 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _coresContent;
 
 		public CoresForm(MainForm owner)
+			: this(owner, 0)
+		{
+		}
+
+		public CoresForm(MainForm owner, int processorCount)
 		{
 			// DialogBase's constructor suspended the layout
 			this._owner = owner;
@@ -42,7 +47,7 @@ namespace EveOPreview.View
 				Padding = Padding.Empty,
 				Margin = Padding.Empty
 			};
-			root.Controls.Add(this.BuildCoresCard());
+			root.Controls.Add(this.BuildCoresCard(processorCount));
 			root.Controls.Add(this.BuildCloseRow());
 			this.Controls.Add(root);
 
@@ -64,7 +69,7 @@ namespace EveOPreview.View
 		public Button CloseButton { get; private set; }
 		public CardControl CoresCard => this._coresCard;
 
-		private Control BuildCoresCard()
+		private Control BuildCoresCard(int processorCount)
 		{
 			this._coresCard = new CardControl { Name = "CoresGroupBox", Margin = new Padding(0, 0, 0, this.U(8)) };
 			this._coresContent = new FlowLayoutPanel
@@ -88,7 +93,7 @@ namespace EveOPreview.View
 			};
 
 			this.DefaultCoreAffinityLabel = new Label { Name = "DefaultCoreAffinityLabel", AutoSize = true, Margin = new Padding(0, 0, 0, this.U(4)) };
-			this.DefaultCoreAffinityPicker = new CoreMaskPicker { Name = "DefaultCoreAffinityPicker", Margin = Padding.Empty };
+			this.DefaultCoreAffinityPicker = new CoreMaskPicker(processorCount) { Name = "DefaultCoreAffinityPicker", Margin = Padding.Empty };
 			this.DefaultCoreAffinityPicker.Size = new Size(this.U(300), this.U(72));
 			this.DefaultCoreAffinityPicker.ValueChanged += (sender, e) =>
 			{

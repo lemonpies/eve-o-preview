@@ -21,6 +21,9 @@ namespace EveOPreview.View
 		// no window is shown
 		internal Action<DialogBase> CoresWindowRun { get; set; }
 
+		// Test seam: logical core count for the window's CoreMaskPicker (0: Environment.ProcessorCount)
+		internal int CoresWindowProcessorCount { get; set; }
+
 		// The open window, or null
 		internal CoresForm CoresWindow => this._coresWindow;
 
@@ -62,7 +65,7 @@ namespace EveOPreview.View
 		// The window as the button makes it: built, wired, registered as the open one until it is disposed
 		internal CoresForm BuildCoresWindow()
 		{
-			CoresForm window = new CoresForm(this);
+			CoresForm window = new CoresForm(this, this.CoresWindowProcessorCount);
 			this.ThemeSettingsPopup(window);
 			this._coresWindow = window;
 			window.Disposed += (sender, e) =>
@@ -84,10 +87,8 @@ namespace EveOPreview.View
 				return;
 			}
 
-			using (CoresForm window = this.BuildCoresWindow())
-			{
-				this.RunPopup(window, this.CoresWindowRun, focusControl);
-			}
+			CoresForm window = this.BuildCoresWindow();
+			this.RunPopup(window, this.CoresWindowRun, focusControl);
 		}
 	}
 }
