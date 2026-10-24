@@ -6,7 +6,7 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private Panel _globalHotkeyRowPanel;
+		private GroupBox _globalHotkeyRowPanel;
 		private (Label Label, HotkeyInputControl Box, ViewHotkeyList List)[] _globalHotkeyRows;
 		// The label column as designed (164 px) beside boxes as designed (262 px wide): it grows to the longest label of the language up
 		// to one and a half times its designed width. That width is the boxes' width at the window's scale, so it follows the scale
@@ -36,7 +36,7 @@ namespace EveOPreview.View
 			}
 
 			int labelWidth = Math.Max(baseWidth, Math.Min(widest, baseWidth * 3 / 2));
-			int y = scale(2);
+			int y = scale(18);
 			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
 			{
 				label.Width = labelWidth;
@@ -55,9 +55,26 @@ namespace EveOPreview.View
 				y += height;
 			}
 
-			this._contextualDisableCheckBox.Top = y + scale(4);
-			this._caretDisableCheckBox.Top = this._contextualDisableCheckBox.Bottom + scale(6);
+			this._contextualDisableCheckBox.Top = y + scale(3);
+			this._caretDisableCheckBox.Top = this._contextualDisableCheckBox.Bottom + scale(4);
 			this._globalHotkeyRowPanel.Height = this._caretDisableCheckBox.Bottom + scale(6);
+
+			this.AlignCycleKeysButtons();
+		}
+
+		private void AlignCycleKeysButtons()
+		{
+			if ((this._cycleForwardControl != null) && (this._cycleForwardKeysButton != null))
+			{
+				this._cycleForwardKeysButton.Top = this._cycleForwardControl.Top;
+				this._cycleForwardKeysButton.Left = this._cycleForwardControl.Right + 4;
+			}
+
+			if ((this._cycleBackwardControl != null) && (this._cycleBackwardKeysButton != null))
+			{
+				this._cycleBackwardKeysButton.Top = this._cycleBackwardControl.Top;
+				this._cycleBackwardKeysButton.Left = this._cycleBackwardControl.Right + 4;
+			}
 		}
 	}
 }

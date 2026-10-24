@@ -17,6 +17,9 @@ namespace EveOPreview.View
 		// The Preview choices, in the order the list shows them
 		private static readonly OtherProgramPreview[] PreviewChoices = { OtherProgramPreview.WithEntry, OtherProgramPreview.EveryWindow, OtherProgramPreview.MainWindowOnly };
 
+		public GroupBox OtherProgramsGroupBox { get; private set; }
+		public GroupBox OtherProgramEntriesGroupBox { get; private set; }
+
 		private ListBox _otherProgramsList;
 		private Button _otherProgramRemoveButton;
 		private Label _otherProgramPreviewLabel;
@@ -139,9 +142,17 @@ namespace EveOPreview.View
 		private void InitOtherProgramsTab()
 		{
 			// Programs, their buttons and the Preview setting
-			Panel programsPanel = new Panel { Dock = DockStyle.Top, Height = 150 };
-			Label programsLabel = new Label { Name = "OtherProgramsLabel", Text = "Programs", Font = MainForm.BodyBoldFont, Location = new Point(3, 3), AutoSize = true };
-			this._otherProgramsList = new ListBox { Location = new Point(6, 26), Size = new Size(200, 118), IntegralHeight = false };
+			GroupBox programsGroup = new GroupBox
+			{
+				Name = "OtherProgramsGroupBox",
+				Text = this.OtherProgramsText("OtherProgramsGroupBox", "Programs"),
+				Dock = DockStyle.Top,
+				Height = 150
+			};
+			this.OtherProgramsGroupBox = programsGroup;
+
+			Label programsLabel = new Label { Name = "OtherProgramsLabel", Text = "Programs", Font = MainForm.BodyBoldFont, Location = new Point(3, 3), AutoSize = true, Visible = false };
+			this._otherProgramsList = new ListBox { Location = new Point(6, 20), Size = new Size(200, 122), IntegralHeight = false };
 			this._otherProgramsList.SelectedIndexChanged += (sender, e) =>
 			{
 				if (!this._suppressOtherProgramEvents && (this._otherProgramsList.SelectedItem is ProgramListItem item))
@@ -150,10 +161,10 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button addButton = new Button { Name = "OtherProgramAddButton", Text = "Add program…", Location = new Point(214, 26), Size = new Size(160, 32) };
+			Button addButton = new Button { Name = "OtherProgramAddButton", Text = "Add program…", Location = new Point(214, 20), Size = new Size(160, 30) };
 			addButton.Click += (sender, e) => this.OtherProgramAddRequested?.Invoke();
 
-			this._otherProgramRemoveButton = new Button { Name = "OtherProgramRemoveButton", Text = "Remove program", Location = new Point(214, 61), Size = new Size(160, 32) };
+			this._otherProgramRemoveButton = new Button { Name = "OtherProgramRemoveButton", Text = "Remove program", Location = new Point(214, 54), Size = new Size(160, 30) };
 			this._otherProgramRemoveButton.Click += (sender, e) =>
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown) && !this._otherProgramShownIsEve)
@@ -162,8 +173,8 @@ namespace EveOPreview.View
 				}
 			};
 
-			this._otherProgramPreviewLabel = new Label { Name = "OtherProgramPreviewLabel", Text = "Preview:", Location = new Point(214, 100), AutoSize = true };
-			this._otherProgramPreviewCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(214, 118), Size = new Size(290, 23) };
+			this._otherProgramPreviewLabel = new Label { Name = "OtherProgramPreviewLabel", Text = "Preview:", Location = new Point(214, 88), AutoSize = true };
+			this._otherProgramPreviewCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(214, 108), Size = new Size(290, 23) };
 			this._otherProgramPreviewCombo.SelectedIndexChanged += (sender, e) =>
 			{
 				int index = this._otherProgramPreviewCombo.SelectedIndex;
@@ -174,18 +185,26 @@ namespace EveOPreview.View
 				}
 			};
 
-			programsPanel.Controls.Add(programsLabel);
-			programsPanel.Controls.Add(this._otherProgramsList);
-			programsPanel.Controls.Add(addButton);
-			programsPanel.Controls.Add(this._otherProgramRemoveButton);
-			programsPanel.Controls.Add(this._otherProgramPreviewLabel);
-			programsPanel.Controls.Add(this._otherProgramPreviewCombo);
+			programsGroup.Controls.Add(programsLabel);
+			programsGroup.Controls.Add(this._otherProgramsList);
+			programsGroup.Controls.Add(addButton);
+			programsGroup.Controls.Add(this._otherProgramRemoveButton);
+			programsGroup.Controls.Add(this._otherProgramPreviewLabel);
+			programsGroup.Controls.Add(this._otherProgramPreviewCombo);
+
+			GroupBox entriesGroup = new GroupBox
+			{
+				Name = "OtherProgramEntriesGroupBox",
+				Text = this.OtherProgramsText("OtherProgramEntriesGroupBox", "Entries"),
+				Dock = DockStyle.Fill
+			};
+			this.OtherProgramEntriesGroupBox = entriesGroup;
 
 			Panel notePanel = new Panel { Dock = DockStyle.Top, Height = 44 };
 			this._otherProgramNote = new Label { Dock = DockStyle.Fill, Padding = new Padding(3, 2, 3, 0) };
 			notePanel.Controls.Add(this._otherProgramNote);
 
-			Label entriesLabel = new Label { Name = "OtherProgramEntriesLabel", Text = "Entries", Font = MainForm.BodyBoldFont, Dock = DockStyle.Top, Height = 22, Padding = new Padding(3, 4, 3, 0) };
+			Label entriesLabel = new Label { Name = "OtherProgramEntriesLabel", Text = "Entries", Font = MainForm.BodyBoldFont, Dock = DockStyle.Top, Height = 22, Padding = new Padding(3, 4, 3, 0), Visible = false };
 
 			this._entriesGrid = new DataGridView
 			{
@@ -313,12 +332,16 @@ namespace EveOPreview.View
 			tab.AutoScaleDimensions = new SizeF(96F, 96F);
 			tab.Padding = new Padding(6);
 
-			// Fill first, then the docked edges (the last added docks outermost)
-			tab.Controls.Add(this._entriesGrid);
-			tab.Controls.Add(entryButtons);
-			tab.Controls.Add(entriesLabel);
-			tab.Controls.Add(notePanel);
-			tab.Controls.Add(programsPanel);
+			// Fill first, then the docked edges
+			entriesGroup.Controls.Add(this._entriesGrid);
+			entriesGroup.Controls.Add(entryButtons);
+			entriesGroup.Controls.Add(entriesLabel);
+			entriesGroup.Controls.Add(notePanel);
+
+			tab.Controls.Add(entriesGroup);
+			tab.Controls.Add(programsGroup);
+			programsGroup.SendToBack();
+			entriesGroup.BringToFront();
 
 			tab.ResumeLayout(false);
 			tab.PerformLayout();
