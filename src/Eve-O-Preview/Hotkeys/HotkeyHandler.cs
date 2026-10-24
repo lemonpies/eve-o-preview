@@ -18,6 +18,11 @@ namespace EveOPreview.UI.Hotkeys
 
 		private static readonly HotkeyMessageWindow _messageWindow = new HotkeyMessageWindow();
 
+		// Test seam: replaces Windows RegisterHotKey and MouseHotkeyHook registration with a fake. A static
+		// field, never a settable property on a container-built type (rule).
+		internal static Func<HotkeyHandler, bool> RegistrationHook;
+		internal static Action<HotkeyHandler> UnregistrationHook;
+
 		public static long LastQueuedMs { get; internal set; }
 
 		#region Private fields
@@ -115,6 +120,12 @@ namespace EveOPreview.UI.Hotkeys
 				return;
 			}
 
+			if (HotkeyHandler.RegistrationHook != null)
+			{
+				this._isHeld = !this._isHeld;
+				return;
+			}
+
 			if (this.IsMouse)
 			{
 				// Stays with the hook, which lets its button through while it is held back (see Hold, which passes it on)
@@ -153,6 +164,11 @@ namespace EveOPreview.UI.Hotkeys
 		// Retries hotkeys that failed Windows registration due to a clash with another application
 		public static void RetryClashed()
 		{
+			if (HotkeyHandler.RegistrationHook != null)
+			{
+				return;
+			}
+
 			foreach (HotkeyHandler handler in HotkeyHandler._registered.ToArray())
 			{
 				if (!handler.IsMouse && handler._isHeld && !handler.IsHeldBack())
@@ -193,6 +209,19 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					return false;
 				}
+			}
+
+			if (HotkeyHandler.RegistrationHook != null)
+			{
+				bool registered = HotkeyHandler.RegistrationHook(this);
+				if (registered)
+				{
+					this._isHeld = this.IsHeldBack();
+					HotkeyHandler._registered.Add(this);
+					this.IsRegistered = true;
+				}
+
+				return registered;
 			}
 
 			if (this.IsMouse)
@@ -266,6 +295,12 @@ namespace EveOPreview.UI.Hotkeys
 			this.IsRegistered = false;
 
 			HotkeyHandler._registered.Remove(this);
+
+			if (HotkeyHandler.RegistrationHook != null)
+			{
+				HotkeyHandler.UnregistrationHook?.Invoke(this);
+				return;
+			}
 
 			if (this.IsMouse)
 			{
@@ -400,6 +435,18 @@ namespace EveOPreview.UI.Hotkeys
 
 			// Return whether we handled the event or not
 			return handledEventArgs.Handled;
+		}
+
+		internal static void ResetStaticsForTesting()
+		{
+			HotkeyHandler._registered.Clear();
+			HotkeyHandler._currentId = 0;
+			HotkeyHandler._held = (HotkeyDisableMode)0;
+			HotkeyHandler.BeforePressed = null;
+			HotkeyHandler.LastQueuedMs = 0;
+			HotkeyHandler.PressedByMouse = false;
+			HotkeyHandler.RegistrationHook = null;
+			HotkeyHandler.UnregistrationHook = null;
 		}
 	}
 }
