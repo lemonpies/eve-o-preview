@@ -1,6 +1,7 @@
 ﻿{
     "en-US": {
         "MainForm": "EVE-O-Preview en-US",
+        "MainForm.ResetToDefaultMenuItem": "Reset to default ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Setup",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimize inactive EVE clients",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Unminimize the next client in the cycle",
@@ -689,6 +690,7 @@
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
+        "MainForm.ResetToDefaultMenuItem": "恢复默认值 ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "设置",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "最小化非活动的EVE客户端",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "提前还原循环中的下一个客户端",
@@ -1377,6 +1379,7 @@
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
+        "MainForm.ResetToDefaultMenuItem": "Auf Standard zurücksetzen ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Einrichtung",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Inaktive EVE Fenster minimieren",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Nächsten Client im Zyklus wiederherstellen",
@@ -2067,6 +2070,7 @@
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
+        "MainForm.ResetToDefaultMenuItem": "Restablecer a predeterminado ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Configuración",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimizar clientes EVE inactivos",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Restaurar el siguiente cliente del ciclo",
@@ -2755,6 +2759,7 @@
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
+        "MainForm.ResetToDefaultMenuItem": "Rétablir par défaut ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Configuration",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimiser les clients EVE inactifs",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Restaurer le prochain client du cycle",
@@ -3443,6 +3448,7 @@
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
+        "MainForm.ResetToDefaultMenuItem": "Сбросить по умолчанию ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Настройка",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Сворачивать неактивные клиенты EVE",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Разворачивать следующий клиент в цикле",
@@ -4131,6 +4137,7 @@
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
+        "MainForm.ResetToDefaultMenuItem": "Przywróć domyślne ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Konfiguracja",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimalizuj nieaktywne klienty EVE",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Przywracaj następnego klienta w cyklu",
@@ -4819,6 +4826,7 @@
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
+        "MainForm.ResetToDefaultMenuItem": "Standaard herstellen ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Instellen",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Inactieve EVE-clienten minimaliseren",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Volgende client in de cyclus herstellen",
@@ -5507,6 +5515,7 @@
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
+        "MainForm.ResetToDefaultMenuItem": "Återställ till standard ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Konfiguration",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimera inaktiva EVE-klienter",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Återställ nästa klient i cykeln",
@@ -6195,6 +6204,7 @@
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
+        "MainForm.ResetToDefaultMenuItem": "Nulstil til standard ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Opsætning",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimer inaktive EVE-klienter",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Gendan den næste klient i cyklussen",
@@ -6883,6 +6893,7 @@
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
+        "MainForm.ResetToDefaultMenuItem": "Palauta oletus ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Käyttöönotto",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Pienennä passiiviset EVE-asiakasohjelmat",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Palauta syklin seuraava asiakasohjelma",
@@ -7571,6 +7582,7 @@
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
+        "MainForm.ResetToDefaultMenuItem": "Tilbakestill til standard ({0})",
         "MainForm.ContentTabControl.GeneralTabPage": "Oppsett",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.MinimizeInactiveClientsCheckBox": "Minimer inaktive EVE-klienter",
         "MainForm.ContentTabControl.ProfileGeneralTabPage.UnminimizeNextInCycleCheckBox": "Gjenopprett neste klient i syklusen",
