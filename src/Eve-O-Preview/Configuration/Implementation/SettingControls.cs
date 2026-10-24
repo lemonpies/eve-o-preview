@@ -131,12 +131,129 @@ namespace EveOPreview.Configuration
 			return this.Getter?.Invoke(config);
 		}
 
+		public bool HasSetter => this.Setter != null;
+
 		public void ResetToDefault(IThumbnailConfiguration config)
 		{
 			// A list default is copied: the configuration must not share the registry's default list, or a later change to the
 			// configuration would change the default too
 			object value = this.DefaultValue is List<string> defaultList ? new List<string>(defaultList) : this.DefaultValue;
 			this.Setter?.Invoke(config, value);
+		}
+
+		public string GetDefaultValueDisplayText()
+		{
+			if (this.DefaultValue == null)
+			{
+				return "none";
+			}
+
+			if (this.DefaultValue is bool b)
+			{
+				return b ? "On" : "Off";
+			}
+
+			if (this.DefaultValue is Size s)
+			{
+				if (this.ControlName.EndsWith("WidthNumericEdit", StringComparison.OrdinalIgnoreCase) ||
+					this.ControlName.Contains("Width", StringComparison.OrdinalIgnoreCase))
+				{
+					return s.Width.ToString();
+				}
+
+				if (this.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase) ||
+					this.ControlName.Contains("Height", StringComparison.OrdinalIgnoreCase))
+				{
+					return s.Height.ToString();
+				}
+
+				return $"{s.Width}x{s.Height}";
+			}
+
+			if (this.DefaultValue is Point p)
+			{
+				return $"{p.X}, {p.Y}";
+			}
+
+			if (this.DefaultValue is Color c)
+			{
+				return c.IsNamedColor ? c.Name : $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+			}
+
+			if (this.DefaultValue is Color[] colors)
+			{
+				return string.Join(", ", colors.Select(col => col.IsNamedColor ? col.Name : $"#{col.R:X2}{col.G:X2}{col.B:X2}"));
+			}
+
+			if (this.DefaultValue is Font f)
+			{
+				return $"{f.FontFamily.Name}, {f.SizeInPoints}pt{(f.Bold ? ", Bold" : "")}";
+			}
+
+			if (this.DefaultValue is double d)
+			{
+				if (d <= 1.0)
+				{
+					return $"{(int)Math.Round(d * 100)}%";
+				}
+
+				return d.ToString();
+			}
+
+			if (this.DefaultValue is float fl)
+			{
+				if (fl <= 1.0f)
+				{
+					return $"{(int)Math.Round(fl * 100)}%";
+				}
+
+				return fl.ToString();
+			}
+
+			if (this.DefaultValue is CaptionBarStyle cbs)
+			{
+				return cbs switch
+				{
+					CaptionBarStyle.DoNothing => "Do nothing",
+					CaptionBarStyle.ForceCaption => "Force caption bar",
+					CaptionBarStyle.ForceNoCaption => "Force no caption bar",
+					_ => cbs.ToString()
+				};
+			}
+
+			if (this.DefaultValue is AnimationStyle ans)
+			{
+				return ans switch
+				{
+					AnimationStyle.NoAnimationGlobal => "No animation (system-wide)",
+					AnimationStyle.NoAnimationEve => "No animation (client windows only)",
+					AnimationStyle.OriginalAnimation => "Original animation",
+					_ => ans.ToString()
+				};
+			}
+
+			if (this.DefaultValue is ZoomAnchor za)
+			{
+				return za.ToString();
+			}
+
+			if (this.DefaultValue is OutlineStyle os)
+			{
+				return os.ToString();
+			}
+
+			if (this.DefaultValue is IEnumerable<string> list)
+			{
+				List<string> items = list.ToList();
+				return items.Count == 0 ? "none" : string.Join(", ", items);
+			}
+
+			if (this.DefaultValue is string str)
+			{
+				return string.IsNullOrEmpty(str) ? "none" : str;
+			}
+
+			return this.DefaultValue.ToString();
 		}
 
 		public bool IsDefault(IThumbnailConfiguration config)
