@@ -87,7 +87,26 @@ namespace EveOPreview.View
 
 		public void Minimize()
 		{
+			this.CommitActiveNumericUpDown();
 			this.WindowState = FormWindowState.Minimized;
+		}
+
+		public void CommitActiveNumericUpDown()
+		{
+			Control active = this;
+			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
+			{
+				active = container.ActiveControl;
+			}
+
+			for (Control control = active; control != null; control = control.Parent)
+			{
+				if (control is NumericUpDown numeric)
+				{
+					_ = numeric.Value;
+					break;
+				}
+			}
 		}
 
 		public void SetVersionInfo(string version)
@@ -208,11 +227,13 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.CommitActiveNumericUpDown();
 			this.FormMinimized?.Invoke();
 		}
 
 		private void MainFormClosing_Handler(object sender, FormClosingEventArgs e)
 		{
+			this.CommitActiveNumericUpDown();
 			ViewCloseRequest request = new ViewCloseRequest(e.CloseReason);
 
 			this.FormCloseRequested?.Invoke(request);

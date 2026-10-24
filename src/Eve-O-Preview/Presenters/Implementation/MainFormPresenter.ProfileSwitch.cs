@@ -91,6 +91,8 @@ namespace EveOPreview.Presenters
 		// or over an edit of the file that isn't applied (still waiting for quiet, or unreadable): the edit wins
 		private bool SaveAndSwitchProfile(string name)
 		{
+			this.View.CommitActiveNumericUpDown();
+
 			if (this._configurationStorage.IsDirty() && !this._configurationStorage.HasUnappliedEdit())
 			{
 				this._configurationStorage.Save();

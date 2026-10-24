@@ -114,6 +114,11 @@ namespace EveOPreview.View
 		// not written back
 		private void SetNumeric(NumericUpDown box, int value)
 		{
+			if (this.IsBoxActive(box))
+			{
+				return;
+			}
+
 			decimal shown = CharacterOtherForm.ClampedToRange(box, value);
 			if (box.Value != shown)
 			{
@@ -176,6 +181,21 @@ namespace EveOPreview.View
 
 		private bool SizeBoxIsActive()
 		{
+			return this.IsBoxActive(this.SizeWidthNumeric) || this.IsBoxActive(this.SizeHeightNumeric);
+		}
+
+		private bool IsBoxActive(NumericUpDown box)
+		{
+			if (box == null)
+			{
+				return false;
+			}
+
+			if (box.ContainsFocus)
+			{
+				return true;
+			}
+
 			Control active = this;
 			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
 			{
@@ -184,7 +204,7 @@ namespace EveOPreview.View
 
 			for (Control control = active; control != null; control = control.Parent)
 			{
-				if (ReferenceEquals(control, this.SizeWidthNumeric) || ReferenceEquals(control, this.SizeHeightNumeric))
+				if (ReferenceEquals(control, box))
 				{
 					return true;
 				}
