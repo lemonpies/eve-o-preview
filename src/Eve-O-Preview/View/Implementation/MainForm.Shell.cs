@@ -23,6 +23,7 @@ namespace EveOPreview.View
 		private readonly List<string> _pageDefaultTitles = new List<string>();
 		private bool _suppressNavEvents;
 		private bool _suppressProfileComboEvents;
+		private readonly HashSet<string> _buildingPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 		// Code-built pages (formerly TabPages)
 		private UserControl _hotkeysPage;
@@ -280,12 +281,21 @@ namespace EveOPreview.View
 			}
 
 			string pageName = this._pageLocaleKeys[index];
-			if (this.IsPageBuilt(pageName))
+			if (this.IsPageBuilt(pageName) || this._buildingPages.Contains(pageName))
 			{
 				return;
 			}
 
-			this.BuildPage(pageName);
+			this._buildingPages.Add(pageName);
+			try
+			{
+				this.BuildPage(pageName);
+			}
+			finally
+			{
+				this._buildingPages.Remove(pageName);
+			}
+
 			this._builtPages.Add(pageName);
 			this.PageShown?.Invoke(pageName);
 		}
@@ -311,6 +321,10 @@ namespace EveOPreview.View
 			{
 				case "GeneralTabPage":
 					this.InitStartPage();
+					break;
+				case "CharactersTabPage":
+					this.WithoutPageLayout(() => this.InitCharactersPage());
+					this._pages[index] = this._charactersPage;
 					break;
 				case "ThumbnailTabPage":
 					this.WithoutPageLayout(() =>
@@ -813,8 +827,14 @@ namespace EveOPreview.View
 
 			this.SuspendLayout();
 			this.RecreateHandle();
-			foreach (UserControl p in this._pages)
+			for (int i = 0; i < this._pages.Count; i++)
 			{
+				UserControl p = this._pages[i];
+				if (p.Parent != null || !this.IsPageBuilt(this._pageLocaleKeys[i]))
+				{
+					continue;
+				}
+
 				RecreateControlHandles(p);
 			}
 			this.RestoreWindowPlacement(loc, sz, minimized);
