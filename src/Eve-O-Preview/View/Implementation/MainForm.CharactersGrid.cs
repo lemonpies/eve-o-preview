@@ -41,6 +41,8 @@ namespace EveOPreview.View
 		private int _charactersGridEventDepth;
 		// The group names the group columns were last built for
 		private IReadOnlyList<string> _cycleGroupColumnNames = Array.Empty<string>();
+		private int _cycleGroupsPickLoad;
+		private int _addMembersPickLoad;
 
 		public DataGridView CharactersGrid => this._charactersGrid;
 		public HotkeyInputControl CharacterHotkeyBox => this._characterHotkeyBox;
@@ -756,6 +758,7 @@ namespace EveOPreview.View
 		// The checklist of a client's cycle groups, ticked where it is a member
 		internal DialogBase BuildCycleGroupsPickDialog(CharacterRow row, out CheckedListBox list)
 		{
+			this._cycleGroupsPickLoad = this._charactersProfileLoads;
 			DialogBase dialog = this.CreateDialog(string.Format(this.CharactersText("CycleGroupsPickTitle", "Cycle groups of {0}"), row.Label), new Size(360, 330));
 			Label prompt = new Label { Text = this.CharactersText("CycleGroupsPickPrompt", "Tick the cycle groups this client is in:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox groups = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
@@ -790,6 +793,11 @@ namespace EveOPreview.View
 		// when no tick differs from the groups the client is in
 		internal void ApplyCharacterCycleGroupPick(CharacterRow row, CheckedListBox list)
 		{
+			if (this._cycleGroupsPickLoad != this._charactersProfileLoads)
+			{
+				return;
+			}
+
 			List<int> picked = new List<int>();
 			bool changed = false;
 			for (int i = 0; i < list.Items.Count; i++)
@@ -818,6 +826,7 @@ namespace EveOPreview.View
 		// join the group in the list's order
 		internal DialogBase BuildAddMembersDialog(string groupName, IReadOnlyList<CharacterRow> candidates, out CheckedListBox list)
 		{
+			this._addMembersPickLoad = this._charactersProfileLoads;
 			DialogBase dialog = this.CreateDialog(string.Format(this.TabText("HotkeysTabPage", "AddMembersTitle", "Add members to {0}"), groupName), new Size(360, 330));
 			Label prompt = new Label { Text = this.TabText("HotkeysTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox members = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
@@ -841,7 +850,7 @@ namespace EveOPreview.View
 		{
 			using (DialogBase dialog = this.BuildAddMembersDialog(groupName, candidates, out CheckedListBox list))
 			{
-				if (dialog.ShowDialog(this) != DialogResult.OK)
+				if ((dialog.ShowDialog(this) != DialogResult.OK) || (this._addMembersPickLoad != this._charactersProfileLoads))
 				{
 					return null;
 				}

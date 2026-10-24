@@ -100,13 +100,14 @@ namespace EveOPreview.Presenters
 		// (the default for a program added here), until its Preview setting says otherwise
 		private async void AddOtherProgram()
 		{
+			int loads = this._profileLoads;
 			IReadOnlyList<string> listed = this._configuration.GetExecutablesToPreview();
 			List<string> running = this._processMonitor.GetProgramsWithWindows()
 				.Where(program => !listed.Any(name => string.Equals(name, program, StringComparison.OrdinalIgnoreCase)))
 				.ToList();
 
 			string name = this.View.PromptAddProgram(running);
-			if (string.IsNullOrWhiteSpace(name))
+			if (string.IsNullOrWhiteSpace(name) || (loads != this._profileLoads))
 			{
 				return;
 			}
@@ -161,8 +162,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			int loads = this._profileLoads;
 			int entries = this._configuration.GetOtherProgram(program)?.Entries?.Count ?? 0;
-			if (!this.View.PromptRemoveOtherProgram(program, entries))
+			if (!this.View.PromptRemoveOtherProgram(program, entries) || (loads != this._profileLoads))
 			{
 				return;
 			}
@@ -191,7 +193,13 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			int loads = this._profileLoads;
 			bool onlyWithEntry = this.AskOnlyWindowsWithEntry(program);
+			if (loads != this._profileLoads)
+			{
+				return;
+			}
+
 			OtherProgramConfiguration record = this.OtherProgramRecord(program);
 			record.Entries.Add(new OtherProgramEntry { Name = this.FreeEntryName(MainFormPresenter.OtherProgramsText("NewEntryName", "Entry")) });
 			if (onlyWithEntry)
@@ -282,10 +290,11 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			int loads = this._profileLoads;
 			NewEntryChoice choice = this.View.PromptNewEntryFromWindow(program, windows,
 				title => this.FreeEntryName(WindowIdentity.SuggestMatch(title)),
 				name => this.EntryNameProblemText(name, null));
-			if ((choice == null) || (this.EntryNameProblemText(choice.Name, null) != null))
+			if ((choice == null) || (loads != this._profileLoads) || (this.EntryNameProblemText(choice.Name, null) != null))
 			{
 				return;
 			}
@@ -293,6 +302,10 @@ namespace EveOPreview.Presenters
 			// Judged before the new entry exists, against the names things go by now
 			bool move = choice.MoveSettings && this.IsPlainWindowTitle(choice.WindowTitle);
 			bool onlyWithEntry = this.AskOnlyWindowsWithEntry(program);
+			if (loads != this._profileLoads)
+			{
+				return;
+			}
 
 			OtherProgramConfiguration record = this.OtherProgramRecord(program);
 			record.Entries.Add(new OtherProgramEntry

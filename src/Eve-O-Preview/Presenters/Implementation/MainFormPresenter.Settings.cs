@@ -12,6 +12,8 @@ namespace EveOPreview.Presenters
 		// loadFile: false when the storage has applied the profile file already (the file watcher's reload)
 		private void LoadApplicationSettings(bool loadFile = true)
 		{
+			this.CancelPendingSizeSave();
+
 			// Every load (a profile switch, a reset, a reload of the file, the start) makes a Hotkeys list editor opened before it stale
 			// (MainFormPresenter.HotkeysLists.cs)
 			this._configurationLoads++;

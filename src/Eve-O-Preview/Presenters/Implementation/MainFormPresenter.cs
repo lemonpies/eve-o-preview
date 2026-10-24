@@ -58,6 +58,7 @@ namespace EveOPreview.Presenters
 
 			// The presenter is created on the UI thread, as the storage is: the storage raises its reload there too
 			this._dispatcher = Dispatcher.CurrentDispatcher;
+			this._configurationStorage.ConfigurationSaved += this.OnConfigurationSaved;
 			this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 			this._configurationStorage.ConfigurationReloadRejected += this.OnConfigurationReloadRejected;
 
@@ -201,26 +202,6 @@ namespace EveOPreview.Presenters
 			// Restore the window position/size/state saved on last exit (startup only — not on profile switch).
 			this.View.RestoreWindowPlacement(this._configuration.MainWindowLocation, this._configuration.MainWindowSize, this._configuration.MainWindowMinimized);
 
-			this._configurationStorage.ConfigurationSaved += () =>
-			{
-				string timeStr = DateTime.Now.ToString("HH:mm:ss");
-				string text = string.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), timeStr);
-				this.View.SetSaveStatus(text);
-			};
-			this._configurationStorage.ConfigurationReloadRejected += (_) =>
-			{
-				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
-			};
-			this._configurationStorage.ConfigurationReloaded += () =>
-			{
-				if (!this._configurationStorage.HasUnappliedEdit())
-				{
-					string timeStr = DateTime.Now.ToString("HH:mm:ss");
-					string text = string.Format(LocalizationExtensions.GetString("MainForm.ReloadedAt", "Reloaded {0}"), timeStr);
-					this.View.SetSaveStatus(text);
-				}
-			};
-
 			if (this._configurationStorage.HasUnappliedEdit())
 			{
 				this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
@@ -358,38 +339,75 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
+		private void CancelPendingSizeSave()
+		{
+			if (this._sizeSaveCts == null)
+			{
+				return;
+			}
+
+			CancellationTokenSource cts = this._sizeSaveCts;
+			this._sizeSaveCts = null;
+			cts.Cancel();
+			cts.Dispose();
+		}
+
+		// A preview resize on screen saves the new ThumbnailSize to the active profile. When the settings window is hidden and
+		// a profile switch or reload is still deferred (_uiSettingsStale), saving the size directly keeps the UI push deferred
+		// until the window is actually shown (review P7-01 /)
+		private async void SaveCommittedThumbnailSize()
+		{
+			if (this._uiSettingsStale)
+			{
+				this._configurationStorage.Save();
+				this.UpdateAdvancedOptionsDifferenceCount();
+				await this._mediator.Send(new SaveConfiguration());
+				return;
+			}
+
+			this.SaveApplicationSettings();
+		}
+
 		public void UpdateThumbnailSize(Size size)
 		{
-			this._suppressSizeNotifications = true;
-			this.View.ThumbnailSize = size;
-			this._suppressSizeNotifications = false;
+			if (!this._uiSettingsStale)
+			{
+				this._suppressSizeNotifications = true;
+				this.View.ThumbnailSize = size;
+				this._suppressSizeNotifications = false;
+			}
+
 			this._configuration.ThumbnailSize = size;
 			this._lastConfiguredThumbnailSize = size;
 
-			this._sizeSaveCts?.Cancel();
-			this._sizeSaveCts?.Dispose();
-			this._sizeSaveCts = new CancellationTokenSource();
-			CancellationToken token = this._sizeSaveCts.Token;
+			this.CancelPendingSizeSave();
+			CancellationTokenSource cts = new CancellationTokenSource();
+			this._sizeSaveCts = cts;
+			CancellationToken token = cts.Token;
 			_ = System.Threading.Tasks.Task.Delay(500, token).ContinueWith(t =>
 			{
-				if (!t.IsCanceled)
+				if (!t.IsCanceled && ReferenceEquals(this._sizeSaveCts, cts))
 				{
-					this.SaveApplicationSettings();
+					this._sizeSaveCts = null;
+					cts.Dispose();
+					this.SaveCommittedThumbnailSize();
 				}
 			}, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
 		}
 
 		public void CommitThumbnailSize(Size size)
 		{
-			this._sizeSaveCts?.Cancel();
-			this._sizeSaveCts?.Dispose();
-			this._sizeSaveCts = null;
-			this._suppressSizeNotifications = true;
-			this.View.ThumbnailSize = size;
-			this._suppressSizeNotifications = false;
+			this.CancelPendingSizeSave();
+			if (!this._uiSettingsStale)
+			{
+				this._suppressSizeNotifications = true;
+				this.View.ThumbnailSize = size;
+				this._suppressSizeNotifications = false;
+			}
+
 			this._configuration.ThumbnailSize = size;
 			this._lastConfiguredThumbnailSize = size;
-			this.SaveApplicationSettings();
+			this.SaveCommittedThumbnailSize();
 		}
 
 		private void OpenDocumentationLink()

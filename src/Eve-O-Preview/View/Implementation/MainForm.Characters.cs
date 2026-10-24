@@ -35,6 +35,8 @@ namespace EveOPreview.View
 		private readonly List<CharacterRow> _shownCharacterRows = new List<CharacterRow>();
 		// A title to select when its row arrives ("+ Add character…")
 		private string _characterTitleToSelect;
+		// Incremented on each profile load/switch/reload so modal dialogs opened on MainForm drop edits across profile changes
+		private int _charactersProfileLoads;
 
 		public UserControl CharactersTabPage => this._charactersPage;
 		public Label CharactersIntroLabel { get; private set; }
@@ -293,6 +295,7 @@ namespace EveOPreview.View
 		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
 		public void CancelCharactersEdit()
 		{
+			this._charactersProfileLoads++;
 			this._characterOther?.CancelEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
@@ -373,10 +376,11 @@ namespace EveOPreview.View
 		// "+ Add character…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>
 		private void AddCharacterByName()
 		{
+			int loads = this._charactersProfileLoads;
 			string name = this.ShowTextInputDialog(
 				this.CharactersText("AddCharacterPrompt", "Character name (its window is titled EVE - <name>):"),
 				this.CharactersText("AddCharacterTitle", "Add character"), "");
-			if (string.IsNullOrWhiteSpace(name))
+			if (string.IsNullOrWhiteSpace(name) || (loads != this._charactersProfileLoads))
 			{
 				return;
 			}

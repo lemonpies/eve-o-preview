@@ -130,7 +130,8 @@ namespace EveOPreview.Presenters
 
 		private async void ResetProfileToDefaults()
 		{
-			if (!this.View.PromptResetToDefaults())
+			int loads = this._profileLoads;
+			if (!this.View.PromptResetToDefaults() || (loads != this._profileLoads))
 			{
 				return;
 			}
@@ -259,10 +260,18 @@ namespace EveOPreview.Presenters
 			return candidateName;
 		}
 
+		private void OnConfigurationSaved()
+		{
+			string timeStr = DateTime.Now.ToString("HH:mm:ss");
+			string text = string.Format(LocalizationExtensions.GetString("MainForm.SavedAt", "Saved {0}"), timeStr);
+			this.View.SetSaveStatus(text);
+		}
+
 		// An edit of the profile file that can't be read: until it is fixed no save is made, so the user is told (the
 		// storage raises this on the window thread)
 		private void OnConfigurationReloadRejected(string error)
 		{
+			this.View.SetSaveStatus(LocalizationExtensions.GetString("MainForm.SavingPaused", "Saving paused"));
 			this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ReloadRejected", "Profile \"{0}\" was edited but can't be read ({1}). The edit isn't applied, and nothing is saved until it is fixed.", this._configurationStorage.ActiveProfileName, error));
 		}
 
@@ -271,6 +280,13 @@ namespace EveOPreview.Presenters
 		// storage applies the reload: the view follows after it.
 		private void OnConfigurationReloaded()
 		{
+			if (!this._configurationStorage.HasUnappliedEdit())
+			{
+				string timeStr = DateTime.Now.ToString("HH:mm:ss");
+				string text = string.Format(LocalizationExtensions.GetString("MainForm.ReloadedAt", "Reloaded {0}"), timeStr);
+				this.View.SetSaveStatus(text);
+			}
+
 			this._dispatcher.BeginInvoke(new Action(this.ApplyReloadedConfigurationToUi));
 		}
 	}

@@ -93,7 +93,9 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CommitActiveNumericUpDown();
 
-			if (this._configurationStorage.IsDirty() && !this._configurationStorage.HasUnappliedEdit())
+			bool pendingSizeSave = this._sizeSaveCts != null;
+			this.CancelPendingSizeSave();
+			if ((pendingSizeSave || this._configurationStorage.IsDirty()) && !this._configurationStorage.HasUnappliedEdit())
 			{
 				this._configurationStorage.Save();
 			}
@@ -114,6 +116,7 @@ namespace EveOPreview.Presenters
 		// the size in the window. The priority boost is refreshed by ThumbnailManager's own reaction.
 		private async void ApplyReloadedConfigurationToUi()
 		{
+			this.CancelPendingSizeSave();
 			if (this.IsSettingsWindowShowing)
 			{
 				this._uiSettingsStale = false;
@@ -122,6 +125,9 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
+				this._configurationLoads++;
+				this.View.CancelCharactersEdit();
+				this._profileLoads++;
 				this._uiSettingsStale = true;
 			}
 
@@ -137,6 +143,7 @@ namespace EveOPreview.Presenters
 		// again, and one that couldn't be written would undo the switch without a word
 		private async Task ApplyConfigurationToUi()
 		{
+			this.CancelPendingSizeSave();
 			if (this.IsSettingsWindowShowing)
 			{
 				this._uiSettingsStale = false;
@@ -145,6 +152,9 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
+				this._configurationLoads++;
+				this.View.CancelCharactersEdit();
+				this._profileLoads++;
 				this._uiSettingsStale = true;
 			}
 
