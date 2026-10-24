@@ -127,6 +127,7 @@ namespace EveOPreview.Presenters
 
 		private async void SaveApplicationSettings()
 		{
+			this.CancelPendingCoalescedSave();
 			this.View.CommitActiveNumericUpDown();
 
 			if (this._uiSettingsStale)
@@ -294,6 +295,29 @@ namespace EveOPreview.Presenters
 			this.UpdateAdvancedOptionsDifferenceCount();
 
 			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		private async void ScheduleCoalescedApplicationSettingsSave()
+		{
+			this.View.CommitActiveNumericUpDown();
+
+			if (this.View.IsPageBuilt("ThumbnailTabPage"))
+			{
+				this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
+				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
+				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
+				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
+				this.View.RefreshZoomSettings();
+				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+			}
+
+			if (this.View.IsPageBuilt("OverlayTabPage"))
+			{
+				this._configuration.OverlayLabelOutlineSize = this.View.OverlayLabelOutlineSize;
+			}
+
+			this.UpdateAdvancedOptionsDifferenceCount();
+			this.ScheduleCoalescedConfigurationSave();
 		}
 	}
 }

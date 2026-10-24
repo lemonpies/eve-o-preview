@@ -201,6 +201,8 @@ namespace EveOPreview.View
 
 		public Action ApplicationSettingsChanged { get; set; }
 
+		public Action ApplicationSettingsCoalescedChanged { get; set; }
+
 		public Action DocumentationLinkActivated { get; set; }
 
 		#region UI events
@@ -209,6 +211,12 @@ namespace EveOPreview.View
 		{
 			if (this._suppressEvents)
 			{
+				return;
+			}
+
+			if (sender is NumericUpDown || sender is TrackBar)
+			{
+				this.ApplicationSettingsCoalescedChanged?.Invoke();
 				return;
 			}
 

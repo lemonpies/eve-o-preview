@@ -88,6 +88,7 @@ namespace EveOPreview.View
 		Action FormMinimized { get; set; }
 		Action<ViewCloseRequest> FormCloseRequested { get; set; }
 		Action ApplicationSettingsChanged { get; set; }
+		Action ApplicationSettingsCoalescedChanged { get; set; }
 		Action ThumbnailsSizeChanged { get; set; }
 		// (title, hidden): the Characters page's Hide preview column (the Active Clients tab's tick before it)
 		Action<string, bool> ThumbnailStateChanged { get; set; }

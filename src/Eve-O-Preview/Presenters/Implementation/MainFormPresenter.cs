@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Threading;
 
@@ -34,6 +35,8 @@ namespace EveOPreview.Presenters
 		private readonly Dictionary<string, HotkeyHandler> _profileHotkeyHandlers = new Dictionary<string, HotkeyHandler>(StringComparer.OrdinalIgnoreCase);
 		private bool _suppressSizeNotifications;
 		private CancellationTokenSource _sizeSaveCts;
+		private const int COALESCED_SAVE_DELAY_MS = 300;
+		private CancellationTokenSource _coalescedSaveCts;
 		private int _viewPushDepth;
 		// The animation style the window's list was last set to (see SaveApplicationSettings)
 		private AnimationStyle _shownAnimationStyle;
@@ -67,6 +70,7 @@ namespace EveOPreview.Presenters
 			this.View.FormCloseRequested = this.Close;
 			this.View.ViewShown = this.OnViewShown;
 			this.View.ApplicationSettingsChanged = this.UserEdit(this.SaveApplicationSettings);
+			this.View.ApplicationSettingsCoalescedChanged = this.UserEdit(this.ScheduleCoalescedApplicationSettingsSave);
 			this.View.ThumbnailsSizeChanged = this.UserEdit(this.UpdateThumbnailsSize);
 			this.View.DocumentationLinkActivated = this.OpenDocumentationLink;
 			this.View.ApplicationExitRequested = this.ExitApplication;
@@ -226,6 +230,7 @@ namespace EveOPreview.Presenters
 
 		private void Minimize()
 		{
+			this.FlushPendingCoalescedSave();
 			this.SaveLastPage();
 
 			if (!this._configuration.MinimizeToTray)
@@ -239,6 +244,9 @@ namespace EveOPreview.Presenters
 		private void Close(ViewCloseRequest request)
 		{
 			this.View.CommitActiveNumericUpDown();
+
+			bool pendingCoalescedSave = this._coalescedSaveCts != null;
+			this.CancelPendingCoalescedSave();
 
 			if (this._exitApplication || !this.View.MinimizeToTray || (request != null && request.CloseReason == CloseReason.WindowsShutDown))
 			{
@@ -265,6 +273,12 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (pendingCoalescedSave && !this._configurationStorage.HasUnappliedEdit())
+			{
+				this._configurationStorage.Save();
+				this.UpdateAdvancedOptionsDifferenceCount();
+			}
+
 			request.Allow = false;
 			this.View.Minimize();
 		}
@@ -274,8 +288,9 @@ namespace EveOPreview.Presenters
 			if (!this._suppressSizeNotifications)
 			{
 				this._lastConfiguredThumbnailSize = this.View.ThumbnailSize;
-				this.SaveApplicationSettings();
+				this._configuration.ThumbnailSize = this.View.ThumbnailSize;
 				await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
+				this.ScheduleCoalescedConfigurationSave();
 			}
 		}
 
@@ -349,6 +364,69 @@ namespace EveOPreview.Presenters
 
 			CancellationTokenSource cts = this._sizeSaveCts;
 			this._sizeSaveCts = null;
+			cts.Cancel();
+			cts.Dispose();
+		}
+
+		private void ScheduleCoalescedConfigurationSave()
+		{
+			this.CancelPendingCoalescedSave();
+
+			CancellationTokenSource cts = new CancellationTokenSource();
+			this._coalescedSaveCts = cts;
+			CancellationToken token = cts.Token;
+
+			TaskScheduler scheduler = SynchronizationContext.Current != null
+				? TaskScheduler.FromCurrentSynchronizationContext()
+				: TaskScheduler.Current;
+
+			_ = Task.Delay(COALESCED_SAVE_DELAY_MS, token).ContinueWith(t =>
+			{
+				if (!t.IsCanceled && ReferenceEquals(this._coalescedSaveCts, cts))
+				{
+					this._coalescedSaveCts = null;
+					cts.Dispose();
+					this.PerformCoalescedSave();
+				}
+			}, scheduler);
+		}
+
+		private async void PerformCoalescedSave()
+		{
+			if (this._configurationStorage.HasUnappliedEdit())
+			{
+				return;
+			}
+
+			this._configurationStorage.Save();
+			this.UpdateAdvancedOptionsDifferenceCount();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		private void FlushPendingCoalescedSave()
+		{
+			if (this._coalescedSaveCts == null)
+			{
+				return;
+			}
+
+			this.CancelPendingCoalescedSave();
+			if (!this._configurationStorage.HasUnappliedEdit())
+			{
+				this._configurationStorage.Save();
+				this.UpdateAdvancedOptionsDifferenceCount();
+			}
+		}
+
+		private void CancelPendingCoalescedSave()
+		{
+			if (this._coalescedSaveCts == null)
+			{
+				return;
+			}
+
+			CancellationTokenSource cts = this._coalescedSaveCts;
+			this._coalescedSaveCts = null;
 			cts.Cancel();
 			cts.Dispose();
 		}
