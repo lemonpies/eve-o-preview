@@ -37,7 +37,9 @@ namespace EveOPreview.View
 					{
 						if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
 						{
-							this.Theme = (AppTheme)this._themeComboBox.SelectedIndex;
+							AppTheme selected = (AppTheme)this._themeComboBox.SelectedIndex;
+							this.Theme = selected;
+							this.ThemeChanged?.Invoke(selected);
 						}
 					};
 				}
@@ -90,16 +92,6 @@ namespace EveOPreview.View
 			if (this._themeComboBox != null)
 			{
 				this.RefreshThemeComboBoxItems();
-
-				this._themeComboBox.SelectedIndexChanged += (sender, e) =>
-				{
-					if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
-					{
-						AppTheme selected = (AppTheme)this._themeComboBox.SelectedIndex;
-						this.Theme = selected;
-						this.ThemeChanged?.Invoke(selected);
-					}
-				};
 			}
 
 			if (this.NotifyIcon?.ContextMenuStrip != null)

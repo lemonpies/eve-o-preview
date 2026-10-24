@@ -140,7 +140,7 @@ namespace EveOPreview.View
 		{
 			// Programs, their buttons and the Preview setting
 			Panel programsPanel = new Panel { Dock = DockStyle.Top, Height = 150 };
-			Label programsLabel = new Label { Name = "OtherProgramsLabel", Text = "Programs", Font = new Font(this.Font, FontStyle.Bold), Location = new Point(3, 3), AutoSize = true };
+			Label programsLabel = new Label { Name = "OtherProgramsLabel", Text = "Programs", Font = MainForm.BodyBoldFont, Location = new Point(3, 3), AutoSize = true };
 			this._otherProgramsList = new ListBox { Location = new Point(6, 26), Size = new Size(200, 118), IntegralHeight = false };
 			this._otherProgramsList.SelectedIndexChanged += (sender, e) =>
 			{
@@ -185,7 +185,7 @@ namespace EveOPreview.View
 			this._otherProgramNote = new Label { Dock = DockStyle.Fill, Padding = new Padding(3, 2, 3, 0) };
 			notePanel.Controls.Add(this._otherProgramNote);
 
-			Label entriesLabel = new Label { Name = "OtherProgramEntriesLabel", Text = "Entries", Font = new Font(this.Font, FontStyle.Bold), Dock = DockStyle.Top, Height = 22, Padding = new Padding(3, 4, 3, 0) };
+			Label entriesLabel = new Label { Name = "OtherProgramEntriesLabel", Text = "Entries", Font = MainForm.BodyBoldFont, Dock = DockStyle.Top, Height = 22, Padding = new Padding(3, 4, 3, 0) };
 
 			this._entriesGrid = new DataGridView
 			{
