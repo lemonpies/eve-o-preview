@@ -4,6 +4,32 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View.Controls
 {
+	// The settings window that shows the common dialogs of its controls (MainForm). An interface, because the EveoLogic test project
+	// compiles this file without the form
+	internal interface ICommonDialogHost
+	{
+		DialogResult ShowCommonDialog(CommonDialog dialog, IWin32Window owner);
+	}
+
+	// Shows a control's common dialog through the settings window that hosts the control (so that closing the settings window closes
+	// it), or with the control's own form when there is no settings window above the control
+	internal static class CommonDialogOfControl
+	{
+		internal static DialogResult Show(Control control, CommonDialog dialog)
+		{
+			Form owner = control.FindForm();
+			for (Form form = owner; form != null; form = form.Owner)
+			{
+				if (form is ICommonDialogHost host)
+				{
+					return host.ShowCommonDialog(dialog, owner);
+				}
+			}
+
+			return dialog.ShowDialog(owner);
+		}
+	}
+
 	/// <summary>
 	/// Displays a colour swatch, allowing the user to pick a colour via a dialog.
 	/// </summary>
@@ -111,6 +137,11 @@ namespace EveOPreview.View.Controls
 
 		public void PromptColor()
 		{
+			if (this.IsDisposed || ((this.FindForm() is Form ownerForm) && ownerForm.IsDisposed))
+			{
+				return;
+			}
+
 			this.ColorPicking?.Invoke(this, EventArgs.Empty);
 			Color? selected;
 			if (this.ColorDialogSeam != null)
@@ -122,7 +153,8 @@ namespace EveOPreview.View.Controls
 				using (ColorDialog dialog = new ColorDialog())
 				{
 					dialog.Color = this.Value;
-					if (dialog.ShowDialog() == DialogResult.OK)
+					DialogResult result = CommonDialogOfControl.Show(this, dialog);
+					if (result == DialogResult.OK)
 					{
 						selected = dialog.Color;
 					}
@@ -131,6 +163,11 @@ namespace EveOPreview.View.Controls
 						selected = null;
 					}
 				}
+			}
+
+			if (this.IsDisposed || ((this.FindForm() is Form afterForm) && afterForm.IsDisposed))
+			{
+				return;
 			}
 
 			if (selected.HasValue && !selected.Value.IsEmpty && selected.Value.A > 0)
@@ -147,7 +184,14 @@ namespace EveOPreview.View.Controls
 		protected override void OnClick(EventArgs e)
 		{
 			base.OnClick(e);
-			this.PromptColor();
+			if ((this.ColorDialogSeam == null) && this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke((Action)(() => { if (!this.IsDisposed && this.IsHandleCreated && this.Visible) { this.PromptColor(); } }));
+			}
+			else
+			{
+				this.PromptColor();
+			}
 		}
 
 		protected override void OnKeyDown(KeyEventArgs e)
@@ -160,7 +204,15 @@ namespace EveOPreview.View.Controls
 
 			if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
 			{
-				this.PromptColor();
+				if ((this.ColorDialogSeam == null) && this.IsHandleCreated && this.Visible)
+				{
+					this.BeginInvoke((Action)(() => { if (!this.IsDisposed && this.IsHandleCreated && this.Visible) { this.PromptColor(); } }));
+				}
+				else
+				{
+					this.PromptColor();
+				}
+
 				e.Handled = true;
 			}
 		}

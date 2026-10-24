@@ -567,7 +567,7 @@ namespace EveOPreview.View
 
 		private void OverlayLabelColorButton_Click(object sender, EventArgs e)
 		{
-			this.EditColorOption(this.OverlayLabelColor, color => this.OverlayLabelColor = color, sender, e);
+			this.RunAfterClick(() => this.EditColorOption(this.OverlayLabelColor, color => this.OverlayLabelColor = color, sender, e));
 		}
 
 		private void InitOverlayLabelMap()
@@ -590,24 +590,27 @@ namespace EveOPreview.View
 
 		private void btnLabelFont_Click(object sender, EventArgs e)
 		{
-			using (FontDialog fontSelector = new FontDialog())
+			this.RunAfterClick(() =>
 			{
-				fontSelector.Font = OverlayLabelFont;
-				fontSelector.ShowColor = false;
-				fontSelector.ShowApply = false;
-				fontSelector.ShowHelp = false;
-				if (fontSelector.ShowDialog() != DialogResult.Cancel)
+				using (FontDialog fontSelector = new FontDialog())
 				{
-					OverlayLabelFont = fontSelector.Font;
-					LabelOverlayLabelFont.Font = fontSelector.Font;
-					this.OptionChanged_Handler(sender, e);
+					fontSelector.Font = OverlayLabelFont;
+					fontSelector.ShowColor = false;
+					fontSelector.ShowApply = false;
+					fontSelector.ShowHelp = false;
+					if (this.ShowCommonDialog(fontSelector) != DialogResult.Cancel)
+					{
+						OverlayLabelFont = fontSelector.Font;
+						LabelOverlayLabelFont.Font = fontSelector.Font;
+						this.OptionChanged_Handler(sender, e);
+					}
 				}
-			}
+			});
 		}
 
 		private void OverlayLabelOutlineColorButton_Click(object sender, EventArgs e)
 		{
-			this.EditColorOption(this.OverlayLabelOutlineColor, color => this.OverlayLabelOutlineColor = color, sender, e);
+			this.RunAfterClick(() => this.EditColorOption(this.OverlayLabelOutlineColor, color => this.OverlayLabelOutlineColor = color, sender, e));
 		}
 
 		private void ActiveClientOutlineStyleCombo_DrawItem(object sender, DrawItemEventArgs e)

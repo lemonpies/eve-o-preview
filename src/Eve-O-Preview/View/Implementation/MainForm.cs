@@ -150,7 +150,8 @@ namespace EveOPreview.View
 
 		public void ShowMessage(string message)
 		{
-			MessageBox.Show(this, message, "EVE-O Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			DialogBase dialog = this.BuildMessageDialog(message, "EVE-O Preview");
+			this.RunPopup(dialog, null, null);
 		}
 
 		internal DialogBase BuildTextInputDialog(string prompt, string title, string currentValue, out TextBox textBox)
@@ -159,7 +160,10 @@ namespace EveOPreview.View
 			Label label = new Label { Text = prompt, AutoSize = true };
 			label.SetBounds(12, 14, 296, 16);
 
-			TextBox input = new TextBox();
+			TextBox input = new TextBox
+			{
+				Name = "PromptTextBox"
+			};
 			input.SetBounds(12, 36, 296, 23);
 			input.Text = currentValue;
 
@@ -187,7 +191,7 @@ namespace EveOPreview.View
 				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
 				dialog.Shown += (s, e) => textBox.Focus();
 
-				return dialog.ShowDialog(this) == DialogResult.OK ? textBox.Text.Trim() : null;
+				return this.ShowModalDialog(dialog) == DialogResult.OK ? textBox.Text.Trim() : null;
 			}
 		}
 

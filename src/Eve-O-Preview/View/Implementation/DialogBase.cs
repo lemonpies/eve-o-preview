@@ -19,9 +19,30 @@ namespace EveOPreview.View
 			this.AutoScaleDimensions = new SizeF(96F, 96F);
 		}
 
+		internal bool CloseRequestedBeforeShown { get; private set; }
+
+		public new void Close()
+		{
+			if (!this.IsHandleCreated)
+			{
+				this.CloseRequestedBeforeShown = true;
+				this.DialogResult = DialogResult.Cancel;
+				return;
+			}
+
+			base.Close();
+		}
+
 		protected override void OnShown(EventArgs e)
 		{
 			base.OnShown(e);
+			if (this.CloseRequestedBeforeShown)
+			{
+				this.DialogResult = DialogResult.Cancel;
+				base.Close();
+				return;
+			}
+
 			this.TopMost = true;
 			this.TopMost = false;
 			this.Activate();
@@ -37,6 +58,7 @@ namespace EveOPreview.View
 
 			Button okButton = new Button
 			{
+				Name = "OkButton",
 				Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"),
 				DialogResult = DialogResult.OK
 			};
@@ -44,6 +66,7 @@ namespace EveOPreview.View
 
 			Button cancelButton = new Button
 			{
+				Name = "CancelButton",
 				Text = LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel"),
 				DialogResult = DialogResult.Cancel
 			};

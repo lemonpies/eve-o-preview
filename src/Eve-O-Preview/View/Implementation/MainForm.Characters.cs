@@ -281,7 +281,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(23),
 				Margin = new Padding(2, 0, 2, 0)
 			};
-			this._addCharacterButton.Click += (s, e) => this.AddCharacterByName();
+			this._addCharacterButton.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
 
 			// The two windows on top of the page: the cores (Enforce Core Affinity and the default mask) and the login screens
 			this._coresButton = this.NewCharactersWindowButton("CoresWindowButton", "Cores…");

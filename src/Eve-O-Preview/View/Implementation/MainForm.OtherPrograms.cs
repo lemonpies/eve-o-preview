@@ -162,16 +162,16 @@ namespace EveOPreview.View
 			};
 
 			Button addButton = new Button { Name = "OtherProgramAddButton", Text = "Add program…", Location = new Point(214, 20), Size = new Size(160, 30) };
-			addButton.Click += (sender, e) => this.OtherProgramAddRequested?.Invoke();
+			addButton.Click += (sender, e) => this.RunAfterClick(() => this.OtherProgramAddRequested?.Invoke());
 
 			this._otherProgramRemoveButton = new Button { Name = "OtherProgramRemoveButton", Text = "Remove program", Location = new Point(214, 54), Size = new Size(160, 30) };
-			this._otherProgramRemoveButton.Click += (sender, e) =>
+			this._otherProgramRemoveButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown) && !this._otherProgramShownIsEve)
 				{
 					this.OtherProgramRemoveRequested?.Invoke(this._otherProgramShown);
 				}
-			};
+			});
 
 			this._otherProgramPreviewLabel = new Label { Name = "OtherProgramPreviewLabel", Text = "Preview:", Location = new Point(214, 88), AutoSize = true };
 			this._otherProgramPreviewCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(214, 108), Size = new Size(290, 23) };
