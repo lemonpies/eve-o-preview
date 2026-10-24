@@ -253,6 +253,7 @@ What is for the whole of EVE-O, not for a profile, in two cards: **Language and 
 | Minimize to System Tray | Determines whether the main window is minimized to the Windows tray when it is closed (**MinimizeToTray**) |
 | Theme | Native color theme for the settings window (**Theme** in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`: **Dark** (default), **Light**, or **Follow Windows**; the profile key **DarkMode** is retired). The tray icon's menu toggles between Dark and Light mode |
 | Show advanced options (**ShowAdvancedOptions**) | Shows the advanced settings on every page (app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). With the switch off, one line says how many advanced settings differ from their defaults |
+| Keep menu open (**KeepMenuOpen**) | The toggle with the pin icon at the bottom of the page list on the left of the settings window (app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`, off by default). Off, the list is a narrow icon strip that slides out over the page when the mouse is over it (a short slide, about 0.12 s) and slides back a moment after the mouse leaves; the page under the mouse gets a soft highlight. On, the list is always open next to the page and the window is wider by the list's extra width, so the page keeps its size; off again, the window is narrower by the same amount |
 
 #### **About** Tab
 The version, the credits, the link to the forum thread and the runtime EVE-O needs (.NET 10 Desktop Runtime, x64).

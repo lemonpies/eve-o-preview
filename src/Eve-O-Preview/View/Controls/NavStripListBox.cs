@@ -25,6 +25,34 @@ namespace EveOPreview.View.Controls
 		/// <summary>True while the list lies over the page (expanded or sliding).</summary>
 		public bool EdgeVisible { get; set; }
 
+		private int _hoverIndex = -1;
+
+		/// <summary>The item under the pointer (-1: none); only the rows that change are redrawn.</summary>
+		public int HoverIndex
+		{
+			get => this._hoverIndex;
+			set
+			{
+				if (this._hoverIndex == value)
+				{
+					return;
+				}
+
+				int previous = this._hoverIndex;
+				this._hoverIndex = value;
+				this.InvalidateItem(previous);
+				this.InvalidateItem(value);
+			}
+		}
+
+		private void InvalidateItem(int index)
+		{
+			if (index >= 0 && index < this.Items.Count && this.IsHandleCreated)
+			{
+				this.Invalidate(this.GetItemRectangle(index));
+			}
+		}
+
 		protected override void WndProc(ref Message m)
 		{
 			base.WndProc(ref m);

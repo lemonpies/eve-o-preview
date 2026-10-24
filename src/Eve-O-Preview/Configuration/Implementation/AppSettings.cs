@@ -34,6 +34,7 @@ namespace EveOPreview.Configuration
 			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
 			public bool ShowAdvancedOptions { get; set; }
+			public bool KeepMenuOpen { get; set; }
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
@@ -70,6 +71,20 @@ namespace EveOPreview.Configuration
 			{
 				this._showAdvancedOptions = value;
 				this._showAdvancedSet = true;
+			}
+		}
+
+		private bool _keepMenuOpen;
+		private bool _keepMenuOpenSet;
+
+		// The settings window's page list stays open all the time ("Keep menu open" at the bottom of the list). Off by default
+		public bool KeepMenuOpen
+		{
+			get => this._keepMenuOpen;
+			set
+			{
+				this._keepMenuOpen = value;
+				this._keepMenuOpenSet = true;
 			}
 		}
 
@@ -233,6 +248,7 @@ namespace EveOPreview.Configuration
 			{
 				Theme = this.Theme,
 				ShowAdvancedOptions = this.ShowAdvancedOptions,
+				KeepMenuOpen = this.KeepMenuOpen,
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				LookUpCharacterNames = this.LookUpCharacterNames,
@@ -263,6 +279,7 @@ namespace EveOPreview.Configuration
 
 				settings._theme = data.Theme;
 				settings._showAdvancedOptions = data.ShowAdvancedOptions;
+				settings._keepMenuOpen = data.KeepMenuOpen;
 				settings.TellLoginScreensApart = data.TellLoginScreensApart;
 				settings._checkboxSet = false;
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
@@ -349,6 +366,11 @@ namespace EveOPreview.Configuration
 			if (!this._showAdvancedSet)
 			{
 				this._showAdvancedOptions = older._showAdvancedOptions;
+			}
+
+			if (!this._keepMenuOpenSet)
+			{
+				this._keepMenuOpen = older._keepMenuOpen;
 			}
 
 			this.LauncherBackfillDone |= older.LauncherBackfillDone;

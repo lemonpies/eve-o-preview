@@ -10,16 +10,20 @@ namespace EveOPreview.View
 {
 	// The page list as a collapsing sidebar (plan 10.11 P13 item 4, P16 D). The list is always an icon strip next to the page
 	// (Ui.NavStripWidth); the page keeps the rest of the width. A spacer docked to the left keeps the strip's place in the layout.
-	// The list itself is not docked: on hover (after a short delay) and on keyboard focus it widens to Ui.NavListWidth over the
-	// page, so the page's bounds never change. It narrows again when the mouse leaves, on Escape, and when a page is picked.
+	// The list itself is not docked: on hover (after a short debounce) and on keyboard focus it widens to Ui.NavListWidth over the
+	// page, so the page's bounds never change. It narrows again a grace time after the mouse leaves, at once on Escape, and when a
+	// page is picked. With "Keep menu open" on (MainForm.NavStrip.Pin.cs) it is always wide and the spacer holds that width.
 	//
-	// No timer exists while the strip rests. With the Animation style "Original animation" (AnimateNavigation) the widening and
-	// narrowing is a short slide driven by one timer that is created when the slide starts and disposed when it ends; with any
-	// other style the strip just changes width. The hover delay needs no timer: the strip opens on the first mouse move after
-	// NavHoverDelayMs inside it, or on the system's own hover message (the mouse rests).
+	// No timer exists while the strip rests. Opening and closing is always a short ease-out slide (NavSlideMs), whatever the
+	// Animation style is, driven by one timer that is created when the slide starts and disposed when it ends. A close after the
+	// mouse left first waits NavCloseGraceMs with the same timer (the width does not change yet), so crossing from the strip to
+	// the page's edge, or onto the pin toggle, does not flicker; the mouse coming back in that time cancels the close. The
+	// open debounce needs no timer: the strip opens on the first mouse move after NavHoverDelayMs inside it, or on the system's
+	// own hover message (the mouse rests), so passing over the 26 px strip does not open it.
 	public partial class MainForm
 	{
-		private const int NavHoverDelayMs = 150;
+		private const int NavHoverDelayMs = 50;
+		private const int NavCloseGraceMs = 250;
 		private const int NavSlideMs = 120;
 		private const int NavSlideIntervalMs = 15;
 
@@ -35,17 +39,15 @@ namespace EveOPreview.View
 		private readonly Stopwatch _navSlideClock = new Stopwatch();
 		private int _navSlideFrom;
 		private int _navSlideTo;
-
-		/// <summary>True when the navigation strip slides out and back (the Animation style is "Original animation"); false: it just appears.</summary>
-		public bool AnimateNavigation { get; set; }
+		private int _navSlideDelayMs;
 
 		/// <summary>True while the strip is open (or opening): the state it is heading for.</summary>
 		public bool NavExpanded => this._navExpanded;
 
-		/// <summary>True while the slide timer exists: only during a slide.</summary>
+		/// <summary>True while the slide timer exists: only during a slide (and the grace time before a close).</summary>
 		public bool NavSlideTimerExists => this._navSlideTimer != null;
 
-		/// <summary>How many slide timers have been created in this window's life (0 when the Animation style is off).</summary>
+		/// <summary>How many slide timers have been created in this window's life.</summary>
 		public int NavSlideTimersCreated { get; private set; }
 
 		internal int NavCollapsedWidth => this.LogicalToDeviceUnits(Ui.NavStripWidth);
@@ -86,15 +88,28 @@ namespace EveOPreview.View
 			this._navList.MouseEnter += (s, e) => this.NavPointerEntered(Environment.TickCount64);
 			this._navList.MouseMove += (s, e) => this.NavPointerMoved(Environment.TickCount64);
 			this._navList.MouseMove += (s, e) => this.UpdateNavToolTip(e.Location);
+			this._navList.MouseMove += (s, e) => this.UpdateNavHover(e.Location);
 			this._navList.MouseHover += (s, e) => this.NavPointerHovered();
-			this._navList.MouseLeave += (s, e) => this.NavPointerLeft();
+			this._navList.MouseLeave += (s, e) =>
+			{
+				this.UpdateNavHover(new Point(-1, -1));
+				this.NavPointerLeft();
+			};
 			this._navList.MouseUp += this.NavList_MouseUp;
 			this._navList.Enter += (s, e) => this.NavFocusEntered();
 			this._navList.Leave += (s, e) => this.NavFocusLeft();
 			this._navList.KeyDown += this.NavList_KeyDown;
 
+			this.InitNavPinToggle();
+
 			// The slide timer must not outlive the window
 			this.Disposed += (s, e) => this.StopNavSlide();
+		}
+
+		// The item under the pointer gets the soft highlight (-1 point: none)
+		internal void UpdateNavHover(Point location)
+		{
+			this.NavStrip.HoverIndex = this._navList.IndexFromPoint(location);
 		}
 
 		// Only the keyboard moving the focus (Tab, Shift+Tab, the arrow keys) opens the strip on focus: not the window's activation or
@@ -136,10 +151,10 @@ namespace EveOPreview.View
 
 			UiPalette pal = Ui.CurrentPalette;
 			this._navSpacer.BackColor = pal.NavBack;
-			this._navSpacer.Width = this.NavCollapsedWidth;
+			this._navSpacer.Width = this.NavSpacerWidth;
 			this.NavStrip.EdgeColor = pal.CardBorder;
 			this.StopNavSlide();
-			this.SetNavWidth(this._navExpanded ? this.NavExpandedWidth : this.NavCollapsedWidth);
+			this.SetNavWidth(this._navExpanded || this._navPinned ? this.NavExpandedWidth : this.NavCollapsedWidth);
 		}
 
 		private void LayoutNavStrip()
@@ -150,18 +165,21 @@ namespace EveOPreview.View
 			}
 
 			this._navList.SetBounds(this._navSpacer.Left, this._navSpacer.Top, this._navList.Width, this._navSpacer.Height);
+			this.LayoutNavPinToggle();
 		}
 
 		private void SetNavWidth(int width)
 		{
 			this.NavStrip.EdgeVisible = width > this.NavCollapsedWidth;
 			this._navList.SetBounds(this._navSpacer.Left, this._navSpacer.Top, width, this._navSpacer.Height);
+			this.LayoutNavPinToggle();
 			this._navList.Invalidate();
 		}
 
-		private void SetNavExpanded(bool expand)
+		// closeGraceMs: how long a close waits before the slide starts (the mouse left; 0 for every other close)
+		private void SetNavExpanded(bool expand, int closeGraceMs = 0)
 		{
-			if (this._navExpanded == expand)
+			if (this._navPinned || this._navExpanded == expand)
 			{
 				return;
 			}
@@ -170,23 +188,24 @@ namespace EveOPreview.View
 			int target = expand ? this.NavExpandedWidth : this.NavCollapsedWidth;
 			if (expand)
 			{
-				this._navList.BringToFront();
+				this.RaiseNavStrip();
 			}
 
-			if (!this.AnimateNavigation || !this.IsHandleCreated)
+			if (!this.IsHandleCreated)
 			{
 				this.StopNavSlide();
 				this.SetNavWidth(target);
 				return;
 			}
 
-			this.StartNavSlide(target);
+			this.StartNavSlide(target, expand ? 0 : closeGraceMs);
 		}
 
-		private void StartNavSlide(int target)
+		private void StartNavSlide(int target, int delayMs = 0)
 		{
 			this._navSlideFrom = this._navList.Width;
 			this._navSlideTo = target;
+			this._navSlideDelayMs = delayMs;
 			if (this._navSlideFrom == target)
 			{
 				this.StopNavSlide();
@@ -205,13 +224,35 @@ namespace EveOPreview.View
 
 		private void NavSlideTick(object sender, EventArgs e)
 		{
-			double t = Math.Min(1.0, this._navSlideClock.ElapsedMilliseconds / (double)NavSlideMs);
-			double eased = 1.0 - Math.Pow(1.0 - t, 3);
-			this.SetNavWidth(this._navSlideFrom + (int)Math.Round((this._navSlideTo - this._navSlideFrom) * eased));
+			this.StepNavSlide(this._navSlideClock.ElapsedMilliseconds);
+		}
+
+		// One step of the slide at the given time since it was started (a test gives the time). Nothing moves during the grace time
+		internal void StepNavSlide(long elapsedMs)
+		{
+			if (this._navSlideTimer == null)
+			{
+				return;
+			}
+
+			long sliding = elapsedMs - this._navSlideDelayMs;
+			if (sliding < 0)
+			{
+				return;
+			}
+
+			double t = Math.Min(1.0, sliding / (double)NavSlideMs);
+			this.SetNavWidth(this._navSlideFrom + (int)Math.Round((this._navSlideTo - this._navSlideFrom) * NavEaseOut(t)));
 			if (t >= 1.0)
 			{
 				this.StopNavSlide();
 			}
+		}
+
+		/// <summary>The slide's curve: fast at the start, gentle at the end (0 gives 0, 1 gives 1).</summary>
+		internal static double NavEaseOut(double t)
+		{
+			return 1.0 - Math.Pow(1.0 - t, 3);
 		}
 
 		/// <summary>Ends a slide in progress at its target width (a test, or a window that must be settled).</summary>
@@ -302,7 +343,7 @@ namespace EveOPreview.View
 			this._navSuppressHover = false;
 			if (!this._navFocusOpen)
 			{
-				this.SetNavExpanded(false);
+				this.SetNavExpanded(false, NavCloseGraceMs);
 			}
 		}
 
@@ -324,7 +365,8 @@ namespace EveOPreview.View
 			this._navFocusOpen = false;
 			if (!this._navPointerInside)
 			{
-				this.SetNavExpanded(false);
+				// With the grace time: the focus moving from the list to the toggle (or back) must not flicker
+				this.SetNavExpanded(false, NavCloseGraceMs);
 			}
 		}
 

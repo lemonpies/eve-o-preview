@@ -52,8 +52,8 @@ namespace EveOPreview.View
 			}
 
 			System.Drawing.Size target = advanced
-				? new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth), this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight))
-				: new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth), this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+				? new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight))
+				: new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
 
 			this._updatingAutomaticWindowSize = true;
 			try
@@ -73,8 +73,8 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth), this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
-			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth), this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
+			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
 			if (this.ClientSize != compact && this.ClientSize != advanced)
 			{
 				this._userResizedWindow = true;
@@ -88,8 +88,8 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth), this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
-			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth), this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
+			System.Drawing.Size compact = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+			System.Drawing.Size advanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight));
 			if (this.ClientSize != compact && this.ClientSize != advanced)
 			{
 				this._userResizedWindow = true;

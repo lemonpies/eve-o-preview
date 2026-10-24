@@ -200,6 +200,17 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (setting.ControlName == "NavKeepOpenToggle")
+			{
+				// The toggle at the bottom of the page list: focused as by the keyboard, so the list opens to show it
+				this.RunKeyboardNavigation(() =>
+				{
+					this.RequestSearchFocus(this._navPinToggle);
+					return true;
+				});
+				return;
+			}
+
 			UserControl page = this._pages[pageIndex];
 			Control[] found = page.Controls.Find(setting.ControlName, true);
 			if (found.Length > 0)
