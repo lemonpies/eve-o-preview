@@ -77,13 +77,21 @@ namespace EveOPreview.Presenters
 			this._wizardImportTitles = new List<string>();
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
+			WizardState state = this.WizardStateOf();
+			bool finished = false;
 			try
 			{
-				this.View.ShowSetupWizard(this.WizardStateOf());
+				this.View.ShowSetupWizard(state);
 			}
 			finally
 			{
 				this._wizardOpen = false;
+				finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
+			}
+
+			if (finished)
+			{
+				this.ForgetExamplesOnWizardFinish();
 			}
 
 			// Closed, any way: it does not open by itself again
@@ -99,6 +107,28 @@ namespace EveOPreview.Presenters
 			{
 				this.View.ShowCharactersPage();
 			}
+		}
+
+		// Plan 10.10 MUST-2: finishing the wizard forgets every example row (the same path as ForgetExampleCharacters,
+		// without its confirmation dialog). Open example clients are refused by ForgetExamples, as in the button's path
+		private void ForgetExamplesOnWizardFinish()
+		{
+			if (!(this._configuration is ThumbnailConfiguration profile))
+			{
+				return;
+			}
+
+			List<string> open = this.OpenClientTitles();
+			List<string> titles = profile.GetClientSettingTitles().Concat(this.AddedCharacterTitles())
+				.Where(title => KnownCharacters.IsExample(title) && !open.Contains(title, StringComparer.Ordinal))
+				.Distinct(StringComparer.Ordinal).ToList();
+			if (titles.Count == 0)
+			{
+				return;
+			}
+
+			profile.ForgetExamples(open);
+			this.FinishForget(titles);
 		}
 
 		private WizardState WizardStateOf()

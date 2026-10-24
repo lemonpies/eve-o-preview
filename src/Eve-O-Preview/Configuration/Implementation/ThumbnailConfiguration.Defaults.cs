@@ -15,79 +15,29 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.CycleGroup1ForwardHotkeys = new List<string> { "F14", "Control+F14" };
 			this.CycleGroup1BackwardHotkeys = new List<string> { "F13", "Control+F13" };
-			this.CycleGroup1ClientsOrder = new Dictionary<string, int>
-			{
-				{ "EVE - Example DPS Toon 1", 1 },
-				{ "EVE - Example DPS Toon 2", 2 },
-				{ "EVE - Example DPS Toon 3", 3 }
-			};
+			this.CycleGroup1ClientsOrder = new Dictionary<string, int>();
 
 			this.CycleGroup2ForwardHotkeys = new List<string> { "F16", "Control+F16" };
 			this.CycleGroup2BackwardHotkeys = new List<string> { "F15", "Control+F15" };
-			this.CycleGroup2ClientsOrder = new Dictionary<string, int>
-			{
-				{ "EVE - Example Logi Toon 1", 1 },
-				{ "EVE - Example Scout Toon 2", 2 },
-				{ "EVE - Example Tackle Toon 3", 3 }
-			};
+			this.CycleGroup2ClientsOrder = new Dictionary<string, int>();
 
 			this.CycleGroup3ForwardHotkeys = new List<string> { "" };
 			this.CycleGroup3BackwardHotkeys = new List<string> { "" };
-			this.CycleGroup3ClientsOrder = new Dictionary<string, int>
-			{
-				{ "EVE - cycle group 3", 1 },
-			};
+			this.CycleGroup3ClientsOrder = new Dictionary<string, int>();
 			this.CycleGroup4ForwardHotkeys = new List<string> { "" };
 			this.CycleGroup4BackwardHotkeys = new List<string> { "" };
-			this.CycleGroup4ClientsOrder = new Dictionary<string, int>
-			{
-				{ "EVE - cycle group 4", 1 },
-			};
+			this.CycleGroup4ClientsOrder = new Dictionary<string, int>();
 			this.CycleGroup5ForwardHotkeys = new List<string> { "" };
 			this.CycleGroup5BackwardHotkeys = new List<string> { "" };
-			this.CycleGroup5ClientsOrder = new Dictionary<string, int>
-			{
-				{ "EVE - cycle group 5", 1 },
-			};
+			this.CycleGroup5ClientsOrder = new Dictionary<string, int>();
 
-			this.PerClientActiveClientHighlightColor = new Dictionary<string, Color>
-			{
-				{"EVE - Example Toon 1", Color.Red},
-				{"EVE - Example Toon 2", Color.Green}
-			};
-			this.PerClientPreventPreviewColor = new Dictionary<string, Color>
-			{
-				{"EVE - Example Toon 1", Color.Red},
-				{"EVE - Example Toon 2", Color.Green}
-			};
-			this.PerClientCoreAffinity = new Dictionary<string, string>
-			{
-				{"EVE - Example Toon 1", "110000000000"},
-				{"EVE - Example Toon 2", "001100000000"}
-			};
-			this.PerClientPreventPreviews = new Dictionary<string, bool>
-			{
-				{"EVE - Example Toon 1", false},
-				{"EVE - Example Toon 2", true}
-			};
-
-			this.PerClientAliases = new Dictionary<string, string>
-			{
-				{"EVE - Example Toon 1", "Main"},
-				{"EVE - Example Toon 2", "Alt"}
-			};
-
-			this.PerClientThumbnailSize = new Dictionary<string, Size>
-			{
-				{"EVE - Example Toon 1", new Size(200, 200)},
-				{"EVE - Example Toon 2", new Size(200, 200)}
-			};
-
-			this.PerClientZoomAnchor = new Dictionary<string, ZoomAnchor>
-			{
-				{"EVE - Example Toon 1", ZoomAnchor.N },
-				{"EVE - Example Toon 2", ZoomAnchor.S}
-			};
+			this.PerClientActiveClientHighlightColor = new Dictionary<string, Color>();
+			this.PerClientPreventPreviewColor = new Dictionary<string, Color>();
+			this.PerClientCoreAffinity = new Dictionary<string, string>();
+			this.PerClientPreventPreviews = new Dictionary<string, bool>();
+			this.PerClientAliases = new Dictionary<string, string>();
+			this.PerClientThumbnailSize = new Dictionary<string, Size>();
+			this.PerClientZoomAnchor = new Dictionary<string, ZoomAnchor>();
 
 			this.PerClientLayout = new Dictionary<string, Dictionary<string, Point>>();
 			this.FlatLayout = new Dictionary<string, Point>();
