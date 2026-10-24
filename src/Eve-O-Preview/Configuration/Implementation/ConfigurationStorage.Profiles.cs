@@ -56,6 +56,59 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
+		public bool RenameProfile(string oldName, string newName)
+		{
+			if (!IsValidProfileName(oldName) || !IsValidProfileName(newName))
+			{
+				return false;
+			}
+
+			if (string.Equals(oldName, newName, StringComparison.OrdinalIgnoreCase))
+			{
+				return false;
+			}
+
+			string oldPath = this.GetProfilePath(oldName);
+			string newPath = this.GetProfilePath(newName);
+
+			if (!File.Exists(oldPath) || File.Exists(newPath))
+			{
+				return false;
+			}
+
+			bool isActive = string.Equals(oldName, this._activeProfileName, StringComparison.OrdinalIgnoreCase);
+
+			lock (_ioSyncRoot)
+			{
+				try
+				{
+					File.Move(oldPath, newPath);
+				}
+				// Profile file locked, in use, or permission denied: rename fails
+				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+				{
+					return false;
+				}
+
+				if (isActive)
+				{
+					this._activeProfileName = newName;
+					this.WriteActiveProfilePointer(newName);
+					this.StartWatching(newPath);
+				}
+
+				string hotkey = this._profileHotkeys.Get(oldName);
+				if (hotkey != null)
+				{
+					this._profileHotkeys.Remove(oldName);
+					this._profileHotkeys.Set(newName, hotkey);
+					this.SaveProfileHotkeys();
+				}
+			}
+
+			return true;
+		}
+
 		public bool DeleteProfile(string name)
 		{
 			if (!IsValidProfileName(name))
