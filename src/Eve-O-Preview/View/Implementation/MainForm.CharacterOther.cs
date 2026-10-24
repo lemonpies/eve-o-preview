@@ -72,15 +72,26 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.InCharactersGridEvent(() =>
+			this._charactersGridEventDepth++;
+			bool ended = false;
+			void EndEvent()
 			{
-				using (CharacterOtherForm dialog = this.BuildCharacterOtherDialog(row))
+				if (ended)
 				{
-					this.RunPopup(dialog, this.CharacterOtherDialogRun, focusControl);
+					return;
 				}
-			});
 
-			this.RefreshCharactersIfDirty();
+				ended = true;
+				this._charactersGridEventDepth--;
+				if (!this.IsDisposed)
+				{
+					this.RefreshCharactersIfDirty();
+				}
+			}
+
+			CharacterOtherForm dialog = this.BuildCharacterOtherDialog(row);
+			dialog.Disposed += (sender, e) => EndEvent();
+			this.RunPopup(dialog, this.CharacterOtherDialogRun, focusControl);
 		}
 
 		// The search chose a setting inside the "Other…" window of a character: opens the window for the selected

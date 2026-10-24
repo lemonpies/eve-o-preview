@@ -14,8 +14,15 @@ namespace EveOPreview.View
 				return;
 			}
 
-			card.MinimumSize = new Size(width, 0);
-			card.Width = width;
+			Size min = new Size(width, 0);
+			if (card.MinimumSize != min)
+			{
+				card.MinimumSize = min;
+			}
+			if (card.Width != width)
+			{
+				card.Width = width;
+			}
 		}
 	}
 }

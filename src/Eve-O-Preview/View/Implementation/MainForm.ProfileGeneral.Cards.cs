@@ -157,9 +157,11 @@ namespace EveOPreview.View
 			{
 				// A card grows to its content (AutoSize) and ignores a Width set on it, so the width is its minimum too: the cards of both
 				// columns are one width, whatever their texts
-				card.Width = groupW;
-				card.MinimumSize = new Size(groupW, 0);
-				card.MaximumSize = new Size(groupW, 0);
+				MainForm.SetCardWidth(card, groupW);
+				if (card.MaximumSize.Width != groupW)
+				{
+					card.MaximumSize = new Size(groupW, 0);
+				}
 			}
 
 			int contentW = groupW - this.LogicalToDeviceUnits(24);

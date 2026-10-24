@@ -440,7 +440,14 @@ namespace EveOPreview.View
 			Size minScrollSize = fitsWithoutScroll ? Size.Empty : new Size(minW, minH);
 			if (this._pageHost.AutoScrollMinSize != minScrollSize)
 			{
-				this._pageHost.AutoScrollMinSize = minScrollSize;
+				this.WithoutPageLayout(() =>
+				{
+					if (!fitsWithoutScroll && page.Width > minW)
+					{
+						page.Width = minW;
+					}
+					this._pageHost.AutoScrollMinSize = minScrollSize;
+				});
 			}
 
 			int availW = fitsWithoutScroll ? this._pageHost.Width : this._pageHost.ClientSize.Width;
@@ -451,11 +458,30 @@ namespace EveOPreview.View
 			Size targetSize = new Size(targetW, targetH);
 			if (page.Size != targetSize)
 			{
-				page.Size = targetSize;
-				page.PerformLayout();
-				if (page == this._profileGeneralPage)
+				bool widthChanged = page.Width != targetSize.Width;
+				this.WithoutPageLayout(() =>
 				{
-					this.UpdateProfileGeneralLayout();
+					page.Size = targetSize;
+					page.PerformLayout();
+				});
+				if (widthChanged)
+				{
+					if (page == this.GeneralTabPage)
+					{
+						this.UpdateGeneralLayout();
+					}
+					else if (page == this.ThumbnailTabPage)
+					{
+						this.UpdatePreviewsLayout();
+					}
+					else if (page == this.OverlayTabPage)
+					{
+						this.UpdateOverlayLayout();
+					}
+					else if (page == this._profileGeneralPage)
+					{
+						this.UpdateProfileGeneralLayout();
+					}
 				}
 			}
 

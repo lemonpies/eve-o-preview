@@ -31,9 +31,9 @@ namespace EveOPreview.View
 		private string _searchPopupFocusName;
 		internal string SearchFocusRequestName => this._searchFocusRequest?.Name ?? this._searchPopupFocusName;
 
-		// Shows the window modally on top of the settings window, or hands it to the test seam in place of that. The search wants a
-		// control of it focused: the request is noted at once (an unshown window cannot give a control the focus, so the tests read
-		// the request, as for a page) and carried out when the window is shown
+		// Shows the window modally on top of the settings window, or hands it to the test seam in place of that, and disposes it when
+		// it closes. The search wants a control of it focused: the request is noted at once (an unshown window cannot give a control
+		// the focus, so the tests read the request, as for a page) and carried out when the window is shown
 		internal void RunPopup(DialogBase popup, Action<DialogBase> seam, string focusControl)
 		{
 			if (focusControl != null)
@@ -55,13 +55,69 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (seam != null)
+			void RunAndDispose()
 			{
-				seam(popup);
+				try
+				{
+					if (seam != null)
+					{
+						seam(popup);
+					}
+					else if (!this.IsDisposed && !popup.IsDisposed)
+					{
+						popup.ShowDialog(this);
+					}
+				}
+				finally
+				{
+					popup.Dispose();
+				}
+			}
+
+			// On a shown window with no test seam, ShowDialog runs on the next message-loop turn so a UI Automation
+			// InvokePattern.Invoke() on the button that opened the popup returns before ShowDialog enters its modal loop
+			// (holding IInvokeProvider.Invoke on the UI thread stack during ShowDialog blocks UI Automation's FromHandle
+			// and property queries against the popup until the popup closes; lab r145, r153)
+			if ((seam == null) && this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke((Action)RunAndDispose);
 			}
 			else
 			{
-				popup.ShowDialog(this);
+				RunAndDispose();
+			}
+		}
+
+		// Closes or cancels any open or pending popup of the settings window when the main window itself is closing
+		internal void CloseOpenPopups()
+		{
+			MainForm.ClosePopup(this._coresWindow);
+			MainForm.ClosePopup(this._loginScreensWindow);
+			MainForm.ClosePopup(this._characterOther);
+			MainForm.ClosePopup(this._wizard);
+			MainForm.ClosePopup(this._characterImportDialog);
+			MainForm.ClosePopup(this._hotkeyListDialog);
+			foreach (Form owned in this.OwnedForms)
+			{
+				MainForm.ClosePopup(owned);
+			}
+		}
+
+		private static void ClosePopup(Form popup)
+		{
+			if ((popup == null) || popup.IsDisposed)
+			{
+				return;
+			}
+
+			if (popup.Modal)
+			{
+				popup.DialogResult = DialogResult.Cancel;
+				popup.Close();
+			}
+			else
+			{
+				popup.Dispose();
 			}
 		}
 	}

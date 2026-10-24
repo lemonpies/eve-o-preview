@@ -241,6 +241,7 @@ namespace EveOPreview.View
 
 		private void MainFormClosing_Handler(object sender, FormClosingEventArgs e)
 		{
+			this.CloseOpenPopups();
 			this.CommitActiveNumericUpDown();
 			ViewCloseRequest request = new ViewCloseRequest(e.CloseReason);
 

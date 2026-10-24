@@ -69,6 +69,7 @@ namespace EveOPreview.View.Controls
 				Padding = new Padding(this.LogicalToDeviceUnits(2)),
 				Margin = new Padding(0, this.LogicalToDeviceUnits(4), 0, 0)
 			};
+			this._coresPanel.SuspendLayout();
 
 			for (int i = 0; i < this._processorCount; i++)
 			{
@@ -88,6 +89,8 @@ namespace EveOPreview.View.Controls
 				this._coreCheckBoxes.Add(cb);
 				this._coresPanel.Controls.Add(cb);
 			}
+
+			this._coresPanel.ResumeLayout(false);
 
 			// Dock order: add Fill first, then Top
 			this.Controls.Add(this._coresPanel);

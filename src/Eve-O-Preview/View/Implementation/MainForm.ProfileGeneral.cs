@@ -195,16 +195,7 @@ namespace EveOPreview.View
 			this.CompatibilityGroupBox.Visible = false;
 			this.UpdateKeepStackOrderVisible();
 
-			this._profileGeneralPage.Resize += (s, e) => this.UpdateProfileGeneralLayout();
 			this._profileGeneralPanel.Resize += (s, e) => this.UpdateProfileGeneralLayout();
-			this._profileGeneralPanel.Layout += (s, e) =>
-			{
-				this.UpdateProfileGeneralLayout();
-				if (this.CurrentPage == this._profileGeneralPage)
-				{
-					this.UpdatePageHostLayout();
-				}
-			};
 
 			this._profileGeneralPanel.ResumeLayout(true);
 		}
@@ -259,17 +250,31 @@ namespace EveOPreview.View
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
 
-				this.CompatibilityGroupBox.Width = groupW;
-				this.CompatibilityGroupBox.MinimumSize = new Size(groupW, 0);
-				this.CompatibilityGroupBox.MaximumSize = new Size(groupW, 0);
-				this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
-				this.UpdateCardsLayout(groupW);
+				SuspendRecursiveLayout(this._profileGeneralColumnsPanel);
+				this._profileGeneralPanel.SuspendLayout();
+				try
+				{
+					MainForm.SetCardWidth(this.CompatibilityGroupBox, groupW);
+					if (this.CompatibilityGroupBox.MaximumSize.Width != groupW)
+					{
+						this.CompatibilityGroupBox.MaximumSize = new Size(groupW, 0);
+					}
+					this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
+					this.UpdateCardsLayout(groupW);
 
-				// The hint wraps inside the group instead of widening it
-				this.CompatibilityRestartHintLabel.MaximumSize = new Size(Math.Max(1, groupW - this.LogicalToDeviceUnits(24)), 0);
-
-				PerformRecursiveLayout(this._profileGeneralColumnsPanel);
-				this._profileGeneralPanel.PerformLayout();
+					// The hint wraps inside the group instead of widening it
+					Size hintMax = new Size(Math.Max(1, groupW - this.LogicalToDeviceUnits(24)), 0);
+					if (this.CompatibilityRestartHintLabel.MaximumSize != hintMax)
+					{
+						this.CompatibilityRestartHintLabel.MaximumSize = hintMax;
+					}
+				}
+				finally
+				{
+					ResumeRecursiveLayout(this._profileGeneralColumnsPanel);
+					this._profileGeneralPanel.ResumeLayout(false);
+					this._profileGeneralPanel.PerformLayout();
+				}
 
 				int borderHeight = Math.Max(2, this._profileGeneralPanel.Height - this._profileGeneralPanel.ClientSize.Height);
 				int frameAndPaddingH = this._profileGeneralPage.Padding.Vertical + borderHeight;
