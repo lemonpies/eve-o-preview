@@ -52,10 +52,15 @@ namespace EveOPreview.View
 
 		public string Language
 		{
-			get => this.LanguageCombo.Text;
+			// The items are the locale codes (the combo shows their names), so the code is the selected item, not the shown text
+			get => this.LanguageCombo.SelectedItem as string ?? string.Empty;
 			set
 			{
-				this.LanguageCombo.Text = value;
+				int index = (value == null) ? -1 : this.LanguageCombo.Items.IndexOf(value);
+				if (index >= 0)
+				{
+					this.LanguageCombo.SelectedIndex = index;
+				}
 			}
 		}
 

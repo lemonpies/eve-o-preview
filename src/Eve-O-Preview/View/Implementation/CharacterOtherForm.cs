@@ -108,6 +108,7 @@ namespace EveOPreview.View
 		public CheckBox CoreMaskCheckBox { get; private set; }
 		public CoreMaskPicker CoreMaskPicker { get; private set; }
 		public Label CoreMaskHintLabel { get; private set; }
+		public Label OwnValueHeaderLabel { get; private set; }
 		public Label PreviewPositionLabel { get; private set; }
 		public Button ResetPreviewPositionButton { get; private set; }
 		public Label WindowLayoutLabel { get; private set; }
@@ -179,6 +180,12 @@ namespace EveOPreview.View
 			this._overrides.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			this._overrides.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
+			// The header over the check boxes: ticked, the row is this character's own value; unticked it shows the global one
+			this.OwnValueHeaderLabel = new Label { Name = "CharacterOtherOwnValueHeader", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 0, this.U(10), this.U(2)) };
+			this._overrides.RowCount = 1;
+			this._overrides.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+			this._overrides.Controls.Add(this.OwnValueHeaderLabel, 0, 0);
+
 			this.PlainColorCheckBox = this.NewCheckBox("CharacterPlainColorCheckBox");
 			this.PlainColorSwatch = this.NewSwatch("CharacterPlainColorSwatch");
 			this.WireColorOverride(this.PlainColorCheckBox, this.PlainColorSwatch, CharacterOverride.PlainColor,
@@ -227,6 +234,7 @@ namespace EveOPreview.View
 			this.ZoomAnchorPicker = new AnchorPicker
 			{
 				Name = "CharacterZoomAnchorPicker",
+				CellToolTipHost = this._toolTip,
 				Size = new Size(this.U(54), this.U(54)),
 				Margin = new Padding(0, 0, 0, this.U(6)),
 				Enabled = false,
@@ -429,7 +437,7 @@ namespace EveOPreview.View
 			this.Text = string.Format(this.T("OtherTitle", "Other settings of {0}"), this._row.Label);
 			this._modeLabel.Text = this.T("CharacterPreviewModePanel", "Preview mode");
 			this.PreviewGlobalRadio.Text = this.T("PreviewModeGlobal", "Global");
-			this.PreviewPlainRadio.Text = this.T("PreviewModePlain", "Plain color");
+			this.PreviewPlainRadio.Text = this.T("PreviewModePlain", "Plain preview");
 			this.PreviewLiveRadio.Text = this.T("PreviewModeLive", "Live");
 			foreach (SegmentedButton radio in new[] { this.PreviewGlobalRadio, this.PreviewPlainRadio, this.PreviewLiveRadio })
 			{
@@ -454,6 +462,7 @@ namespace EveOPreview.View
 			this.SetOverrideTexts(this.CoreMaskCheckBox, "Core mask",
 				"Tick to give this character's client its own CPU cores (needs Enforce Core Affinity on); unticked it uses the default mask. It is applied when the client opens or a profile is switched to. Default: no override", this.CoreMaskPicker);
 			this.CoreMaskHintLabel.Text = this.T("CharacterCoreMaskHintLabel", "Applies to EVE clients only.");
+			this.OwnValueHeaderLabel.Text = this.T("OtherOwnValueHeader", "Own value");
 
 			this._savedGroup.Text = this.T("OtherSavedGroup", "Saved places");
 			this.ResetPreviewPositionButton.Text = this.T("OtherResetButton", "Reset");

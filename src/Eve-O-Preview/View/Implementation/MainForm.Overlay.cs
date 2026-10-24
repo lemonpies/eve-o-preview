@@ -787,7 +787,9 @@ namespace EveOPreview.View
 				{
 					if (this.AlertColorSwatches[i] != null)
 					{
-						this._overlayToolTip.SetToolTip(this.AlertColorSwatches[i], $"Border color for alert type {i}. Default: {defaultColors[i]}");
+						this._overlayToolTip.SetToolTip(this.AlertColorSwatches[i], string.Format(LocalizationExtensions.GetString(
+							$"{this.Name}.ContentTabControl.OverlayTabPage.AlertColorSwatch.ToolTip",
+							"Alert {0}: border color for this alert type. Default: {1}"), i + 1, defaultColors[i]));
 					}
 				}
 			}

@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -203,7 +205,7 @@ namespace EveOPreview.View
 				Name = "PreviewsIntroLabel",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.IntroLabel",
-					"Configure preview size, opacity, grid snapping, and zoom on hover."),
+					"Preview size, opacity, grid snapping and zoom on hover."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};
@@ -501,7 +503,7 @@ namespace EveOPreview.View
 			{
 				Name = "AdvancedGroupBox",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Advanced options"),
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Limits, snapping and delay"),
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
@@ -662,7 +664,7 @@ namespace EveOPreview.View
 			{
 				Name = "HideThumbnailsDelayLabel",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayLabel", "Hide delay (ticks):"),
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayLabel", "Hide delay (× 0.5 s):"),
 				AutoSize = true,
 				Margin = new Padding(0, 3, 4, 0)
 			};
@@ -799,6 +801,10 @@ namespace EveOPreview.View
 			this._previewsToolTip.SetToolTip(this.ZoomAnchorPanel, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomAnchorPanel.ToolTip",
 				"Corner or edge from which the zoomed preview expands. Default: NW"));
+			foreach (KeyValuePair<ViewZoomAnchor, RadioButton> cell in this._zoomAnchorMap)
+			{
+				this._previewsToolTip.SetToolTip(cell.Value, AnchorCellNames.Of(ViewZoomAnchorConverter.Convert(cell.Key)));
+			}
 
 			this._previewsToolTip.SetToolTip(this.ThumbnailMinimumWidthNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMinimumWidthNumericEdit.ToolTip",
@@ -822,7 +828,7 @@ namespace EveOPreview.View
 
 			this._previewsToolTip.SetToolTip(this.HideThumbnailsDelayNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayNumericEdit.ToolTip",
-				"Number of refresh cycles to wait before hiding previews when inactive (each tick is 500 ms). Default: 2"));
+				"Number of refresh cycles to wait before hiding previews when inactive (each step is 0.5 s). Default: 2"));
 
 			this.SetPreviewsAndLayoutsToolTips();
 		}

@@ -148,7 +148,7 @@ namespace EveOPreview.View
 			this.ProfileGeneralIntroLabel = new Label
 			{
 				Name = "IntroLabel",
-				Text = this.ProfileGeneralText("IntroLabel", "How clients are switched, how much CPU they get and how EVE-O handles their windows. Per profile."),
+				Text = this.ProfileGeneralText("IntroLabel", "Client switching, CPU use and window handling. Per profile."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};

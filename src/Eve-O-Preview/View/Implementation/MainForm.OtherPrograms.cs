@@ -18,6 +18,7 @@ namespace EveOPreview.View
 		private static readonly OtherProgramPreview[] PreviewChoices = { OtherProgramPreview.WithEntry, OtherProgramPreview.EveryWindow, OtherProgramPreview.MainWindowOnly };
 
 		public GroupBox OtherProgramsGroupBox { get; private set; }
+		public Label OtherProgramsIntroLabel { get; private set; }
 		public GroupBox OtherProgramEntriesGroupBox { get; private set; }
 
 		private ListBox _otherProgramsList;
@@ -352,9 +353,21 @@ namespace EveOPreview.View
 			entriesGroup.Controls.Add(entriesLabel);
 			entriesGroup.Controls.Add(notePanel);
 
+			// The intro line, as on the other pages: docked above the programs
+			this.OtherProgramsIntroLabel = new Label
+			{
+				Name = "OtherProgramsIntroLabel",
+				Text = this.OtherProgramsText("IntroLabel", "Programs other than EVE that get previews, and how their windows are named."),
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				Padding = new Padding(2, 2, 2, 6)
+			};
+
 			tab.Controls.Add(entriesGroup);
 			tab.Controls.Add(programsGroup);
+			tab.Controls.Add(this.OtherProgramsIntroLabel);
 			programsGroup.SendToBack();
+			this.OtherProgramsIntroLabel.SendToBack();
 			entriesGroup.BringToFront();
 
 			tab.ResumeLayout(false);
@@ -383,6 +396,7 @@ namespace EveOPreview.View
 			this._otherProgramPreviewCombo.Items.Add(this.OtherProgramsText("PreviewMainWindowOnly", "Main window only (as before)"));
 			this._otherProgramPreviewCombo.SelectedIndex = previewIndex;
 
+			this.OtherProgramsIntroLabel.Text = this.OtherProgramsText("IntroLabel", "Programs other than EVE that get previews, and how their windows are named.");
 			this._entriesGrid.Columns["EntryNameColumn"].HeaderText = this.OtherProgramsText("EntryNameColumn", "Name");
 			this._entriesGrid.Columns["EntryNameColumn"].ToolTipText = this.OtherProgramsText("EntryNameColumn.ToolTip",
 				"The window's name in EVE-O: its hotkey, hidden preview, cycle groups, preview place, colours and alias are saved under it");

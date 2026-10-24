@@ -95,7 +95,7 @@ namespace EveOPreview.View
 				Name = "OverlayIntroLabel",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.OverlayTabPage.IntroLabel",
-					"Configure thumbnail overlays, frames, active client highlight, and markers."),
+					"Thumbnail overlays, frames, active client highlight and markers."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};

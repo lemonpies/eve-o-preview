@@ -125,6 +125,7 @@ namespace EveOPreview.View
 
 			this._languageLabel = new Label { Name = "LanguageLabel", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
 			this.LanguageCombo = new ComboBox { Name = "LanguageCombo", DropDownStyle = ComboBoxStyle.DropDownList, Width = this.LogicalToDeviceUnits(150), Margin = new Padding(0, 2, 0, 0) };
+			LanguageNames.Show(this.LanguageCombo);
 			foreach (string language in LocalizationExtensions.GetLanguages())
 			{
 				this.LanguageCombo.Items.Add(language);

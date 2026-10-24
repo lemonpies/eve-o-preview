@@ -458,6 +458,22 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The close button hides the window to the tray (it does not exit) while "Minimize to system tray" is on: its tooltip says so
+		internal void UpdateCloseButtonToolTip()
+		{
+			if (this._closeButton == null)
+			{
+				return;
+			}
+
+			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
+			bool toTray = (this.MinimizeToTrayCheckBox != null) && this.MinimizeToTrayCheckBox.Checked;
+			string text = toTray
+				? LocalizationExtensions.GetString("MainForm.WindowMenu.CloseToTray", "Close to the system tray")
+				: LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");
+			this._chromeToolTip.SetToolTip(this._closeButton, text);
+		}
+
 		public void RefreshChromeLocalization()
 		{
 			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
@@ -475,7 +491,7 @@ namespace EveOPreview.View
 			if (this._closeButton != null)
 			{
 				this._closeButton.Text = "\u00D7";
-				this._chromeToolTip.SetToolTip(this._closeButton, closeText);
+				this.UpdateCloseButtonToolTip();
 			}
 			if (this._windowSystemMenu != null)
 			{

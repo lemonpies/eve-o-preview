@@ -235,7 +235,7 @@ namespace EveOPreview.View
 			this._cycleKeepPlaceCheckBox = new CheckBox
 			{
 				Name = "CycleGroupKeepPlaceCheckBox",
-				Text = "Keep place: resume after the group's client last in front",
+				Text = "Resume where this group left off",
 				Margin = new Padding(0, 3, 0, 0),
 				AutoSize = true
 			};

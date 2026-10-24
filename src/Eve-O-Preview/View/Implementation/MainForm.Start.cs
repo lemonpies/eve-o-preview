@@ -86,7 +86,8 @@ namespace EveOPreview.View
 				this.LanguageCombo = new ComboBox { Name = "LanguageCombo" };
 			}
 			this.LanguageCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-			this.LanguageCombo.Width = this.LogicalToDeviceUnits(80);
+			this.LanguageCombo.Width = this.LogicalToDeviceUnits(120);
+			LanguageNames.Show(this.LanguageCombo);
 			this.LanguageCombo.Margin = new Padding(2, 1, 16, 0);
 
 			this.SetupWizardButton = new Button
@@ -173,6 +174,7 @@ namespace EveOPreview.View
 			};
 
 			this.MinimizeToTrayCheckBox.Margin = new Padding(2, 0, 2, 0);
+			this.MinimizeToTrayCheckBox.CheckedChanged += (s, e) => this.UpdateCloseButtonToolTip();
 			this.MinimizeToTrayCheckBox.AutoSize = true;
 
 			Label themeLabel = savedThemeLabel ?? new Label { Name = "ThemeLabel" };

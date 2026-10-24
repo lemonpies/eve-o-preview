@@ -84,6 +84,7 @@ namespace EveOPreview.View
 			string text = LocalizationExtensions.GetString("MainForm.SearchSettings", "Search settings");
 			this._searchButton.AccessibleName = text;
 			this._searchBox.AccessibleName = text;
+			this._searchBox.PlaceholderText = text;
 			if (this._chromeToolTip != null)
 			{
 				this._chromeToolTip.SetToolTip(this._searchButton, text);

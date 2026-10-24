@@ -176,7 +176,7 @@ namespace EveOPreview.View
 			this.CaptionBarStyleLabel = new Label
 			{
 				Name = "captionBarStyleLabel",
-				Text = this.ProfileGeneralText("captionBarStyleLabel", "Captionbar Style"),
+				Text = this.ProfileGeneralText("captionBarStyleLabel", "Caption bar style:"),
 				AutoSize = true,
 				Margin = new Padding(0, 5, 6, 2)
 			};
@@ -190,7 +190,7 @@ namespace EveOPreview.View
 			this.AnimationStyleLabel = new Label
 			{
 				Name = "animationStyleLabel",
-				Text = this.ProfileGeneralText("animationStyleLabel", "Animation Style"),
+				Text = this.ProfileGeneralText("animationStyleLabel", "Animation style:"),
 				AutoSize = true,
 				Margin = new Padding(0, 5, 6, 2)
 			};

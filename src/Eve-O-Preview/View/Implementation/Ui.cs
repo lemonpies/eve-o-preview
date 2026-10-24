@@ -43,7 +43,7 @@ namespace EveOPreview.View
 			CardBorder = Color.FromArgb(62, 62, 62),
 			HeadingText = Color.FromArgb(125, 211, 252),
 			BodyText = Color.FromArgb(240, 240, 240),
-			MutedText = Color.FromArgb(166, 166, 166),
+			MutedText = Color.FromArgb(182, 182, 182),
 			InputBack = Color.FromArgb(54, 54, 54),
 			InputBorder = Color.FromArgb(88, 88, 88),
 			ButtonBack = Color.FromArgb(60, 60, 60),

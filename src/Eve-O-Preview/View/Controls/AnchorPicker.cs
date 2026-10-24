@@ -208,6 +208,47 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		// The tooltip of the grid says which cell is under the pointer ("Top left"), after the tooltip the grid had, which says what the
+		// grid is for. A cell cannot have a tooltip of its own: the grid is one control.
+		private string _baseToolTip;
+
+		/// <summary>The ToolTip that holds this grid's tooltip, when it is not the form's shared one (see <see cref="FormToolTips"/>).</summary>
+		public ToolTip CellToolTipHost { get; set; }
+
+		private ZoomAnchor? _toolTipCell;
+
+		protected override void OnMouseMove(MouseEventArgs e)
+		{
+			base.OnMouseMove(e);
+			ZoomAnchor? cell = this.PointToAnchor(e.Location);
+			ToolTip tip = this.CellToolTipHost ?? (this.FindForm() is Form form ? FormToolTips.For(form) : null);
+			if (cell == this._toolTipCell || tip == null)
+			{
+				return;
+			}
+
+			if (this._toolTipCell == null)
+			{
+				this._baseToolTip = tip.GetToolTip(this);
+			}
+
+			this._toolTipCell = cell;
+			string separator = string.IsNullOrEmpty(this._baseToolTip) ? string.Empty : Environment.NewLine;
+			tip.SetToolTip(this, cell.HasValue ? AnchorCellNames.Of(cell.Value) + separator + this._baseToolTip : this._baseToolTip);
+		}
+
+		protected override void OnMouseLeave(EventArgs e)
+		{
+			base.OnMouseLeave(e);
+			ToolTip tip = this.CellToolTipHost ?? (this.FindForm() is Form form ? FormToolTips.For(form) : null);
+			if (this._toolTipCell.HasValue && tip != null)
+			{
+				tip.SetToolTip(this, this._baseToolTip);
+			}
+
+			this._toolTipCell = null;
+		}
+
 		protected override void OnMouseDown(MouseEventArgs e)
 		{
 			base.OnMouseDown(e);

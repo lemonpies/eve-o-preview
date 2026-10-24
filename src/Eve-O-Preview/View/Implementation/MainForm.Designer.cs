@@ -263,7 +263,7 @@ namespace EveOPreview.View
 			UseLazyMinimizeCheckBox.Name = "UseLazyMinimizeCheckBox";
 			UseLazyMinimizeCheckBox.Size = new Size(123, 19);
 			UseLazyMinimizeCheckBox.TabIndex = 32;
-			UseLazyMinimizeCheckBox.Text = "Use Lazy Minimize";
+			UseLazyMinimizeCheckBox.Text = "Use lazy minimize";
 			UseLazyMinimizeCheckBox.UseVisualStyleBackColor = true;
 			UseLazyMinimizeCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
@@ -369,7 +369,7 @@ namespace EveOPreview.View
 			MinimizeToTrayCheckBox.Name = "MinimizeToTrayCheckBox";
 			MinimizeToTrayCheckBox.Size = new Size(155, 19);
 			MinimizeToTrayCheckBox.TabIndex = 18;
-			MinimizeToTrayCheckBox.Text = "Minimize to System Tray";
+			MinimizeToTrayCheckBox.Text = "Minimize to system tray";
 			MinimizeToTrayCheckBox.UseVisualStyleBackColor = true;
 			MinimizeToTrayCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
@@ -442,7 +442,7 @@ namespace EveOPreview.View
 			PreventPreviewsCheckBox.Name = "PreventPreviewsCheckBox";
 			PreventPreviewsCheckBox.Size = new Size(151, 19);
 			PreventPreviewsCheckBox.TabIndex = 33;
-			PreventPreviewsCheckBox.Text = "Do not display previews";
+			PreventPreviewsCheckBox.Text = "Plain previews (no live picture)";
 			PreventPreviewsCheckBox.UseVisualStyleBackColor = true;
 			PreventPreviewsCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
@@ -840,7 +840,7 @@ namespace EveOPreview.View
 			label2.Name = "label2";
 			label2.Size = new Size(74, 15);
 			label2.TabIndex = 53;
-			label2.Text = "Outline Style";
+			label2.Text = "Outline style:";
 			// 
 			// OutlineStyleCombo
 			// 
@@ -861,7 +861,7 @@ namespace EveOPreview.View
 			label1.Name = "label1";
 			label1.Size = new Size(69, 15);
 			label1.TabIndex = 51;
-			label1.Text = "Outline Size";
+			label1.Text = "Outline size (px):";
 			// 
 			// OverlayLabelOutlineSizeNumericEdit
 			// 
@@ -904,7 +904,7 @@ namespace EveOPreview.View
 			CycleGroupIndicatorPositionLabel.Name = "CycleGroupIndicatorPositionLabel";
 			CycleGroupIndicatorPositionLabel.Size = new Size(168, 15);
 			CycleGroupIndicatorPositionLabel.TabIndex = 47;
-			CycleGroupIndicatorPositionLabel.Text = "Cycle Group Indicator Position";
+			CycleGroupIndicatorPositionLabel.Text = "Cycle group indicator position:";
 			CycleGroupIndicatorPositionLabel.TextAlign = ContentAlignment.MiddleRight;
 			// 
 			// panel2

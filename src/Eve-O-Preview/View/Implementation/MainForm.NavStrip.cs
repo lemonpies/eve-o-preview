@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using EveOPreview.Services.Interop;
@@ -84,6 +85,7 @@ namespace EveOPreview.View
 
 			this._navList.MouseEnter += (s, e) => this.NavPointerEntered(Environment.TickCount64);
 			this._navList.MouseMove += (s, e) => this.NavPointerMoved(Environment.TickCount64);
+			this._navList.MouseMove += (s, e) => this.UpdateNavToolTip(e.Location);
 			this._navList.MouseHover += (s, e) => this.NavPointerHovered();
 			this._navList.MouseLeave += (s, e) => this.NavPointerLeft();
 			this._navList.MouseUp += this.NavList_MouseUp;
@@ -234,6 +236,32 @@ namespace EveOPreview.View
 			this._navSlideTimer.Dispose();
 			this._navSlideTimer = null;
 			this._navSlideClock.Reset();
+		}
+
+		// The collapsed strip shows icons only: the page name under the pointer is its tooltip (the open strip shows the names)
+		private string _navToolTipText;
+
+		internal string NavToolTipFor(int index)
+		{
+			if (this._navExpanded || index < 0 || index >= this._navList.Items.Count)
+			{
+				return string.Empty;
+			}
+
+			return this._navList.Items[index].ToString();
+		}
+
+		private void UpdateNavToolTip(Point location)
+		{
+			int index = this._navList.IndexFromPoint(location);
+			string text = this.NavToolTipFor(index);
+			if (text == this._navToolTipText)
+			{
+				return;
+			}
+
+			this._navToolTipText = text;
+			FormToolTips.For(this).SetToolTip(this._navList, text);
 		}
 
 		// The mouse (these take the time, so a test can give it)

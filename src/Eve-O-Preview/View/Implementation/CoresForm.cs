@@ -170,7 +170,7 @@ namespace EveOPreview.View
 		{
 			this.Text = this.T("CoresTitle", "Cores");
 			this._coresCard.Text = this.T("CoresGroupBox", "Core affinity");
-			this.CoreAffinityCheckBox.Text = this.T("CoreAffinityCheckBox", "Enforce Core Affinity");
+			this.CoreAffinityCheckBox.Text = this.T("CoreAffinityCheckBox", "Enforce core affinity");
 			this.DefaultCoreAffinityLabel.Text = this.T("DefaultCoreAffinityLabel", "Cores for characters without their own");
 			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
 
