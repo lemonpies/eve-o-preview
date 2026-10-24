@@ -225,8 +225,6 @@ namespace EveOPreview.View
 					child.ContextMenuStrip = this._resetContextMenuStrip;
 					this._controlToSettingEntry[child] = entry;
 				}
-
-				this.AttachPairedNumericEdit(control, entry);
 			}
 			else if (control is Panel panel)
 			{
@@ -238,51 +236,18 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (!string.IsNullOrEmpty(entry.LabelControlName) && control.Parent != null)
+			if (!string.IsNullOrEmpty(entry.LabelControlName))
 			{
-				Control[] labels = control.Parent.Controls.Find(entry.LabelControlName, true);
+				Control[] labels = control.Parent != null ? control.Parent.Controls.Find(entry.LabelControlName, true) : Array.Empty<Control>();
+				if (labels.Length == 0)
+				{
+					labels = control.FindForm()?.Controls.Find(entry.LabelControlName, true) ?? Array.Empty<Control>();
+				}
 				if (labels.Length > 0 && !this._attachedResetControls.Contains(labels[0]))
 				{
 					this._attachedResetControls.Add(labels[0]);
 					labels[0].ContextMenuStrip = this._resetContextMenuStrip;
 					this._controlToSettingEntry[labels[0]] = entry;
-				}
-			}
-		}
-
-		private void AttachPairedNumericEdit(Control control, SettingControlEntry entry)
-		{
-			if (!(entry.DefaultValue is Size || entry.DefaultValue is Point))
-			{
-				return;
-			}
-
-			string pairedName = null;
-			if (entry.ControlName.EndsWith("WidthNumericEdit", StringComparison.OrdinalIgnoreCase))
-			{
-				pairedName = entry.ControlName.Substring(0, entry.ControlName.Length - "WidthNumericEdit".Length) + "HeightNumericEdit";
-			}
-			else if (entry.ControlName.EndsWith("XNumericEdit", StringComparison.OrdinalIgnoreCase))
-			{
-				pairedName = entry.ControlName.Substring(0, entry.ControlName.Length - "XNumericEdit".Length) + "YNumericEdit";
-			}
-
-			if (pairedName != null)
-			{
-				foreach (Control paired in this.FindControlsByName(pairedName))
-				{
-					if (!this._attachedResetControls.Contains(paired))
-					{
-						this._attachedResetControls.Add(paired);
-						paired.ContextMenuStrip = this._resetContextMenuStrip;
-						this._controlToSettingEntry[paired] = entry;
-						foreach (Control child in paired.Controls)
-						{
-							this._attachedResetControls.Add(child);
-							child.ContextMenuStrip = this._resetContextMenuStrip;
-							this._controlToSettingEntry[child] = entry;
-						}
-					}
 				}
 			}
 		}
@@ -371,6 +336,19 @@ namespace EveOPreview.View
 				{
 					this.AttachResetMenu(ctrl, entry);
 				}
+
+				if (!string.IsNullOrEmpty(entry.LabelControlName))
+				{
+					foreach (Control lbl in this.FindControlsByName(entry.LabelControlName))
+					{
+						if (!this._attachedResetControls.Contains(lbl))
+						{
+							this._attachedResetControls.Add(lbl);
+							lbl.ContextMenuStrip = this._resetContextMenuStrip;
+							this._controlToSettingEntry[lbl] = entry;
+						}
+					}
+				}
 			}
 		}
 
@@ -430,8 +408,29 @@ namespace EveOPreview.View
 				case "IconName":
 					if (this.IconCombo != null)
 					{
-						this.IconCombo.SelectedItem = (string)entry.DefaultValue ?? AppIcon.DEFAULT_NAME;
+						string target = (string)entry.DefaultValue ?? AppIcon.DEFAULT_NAME;
+						var match = this.IconCombo.Items.OfType<IconChoiceItem>().FirstOrDefault(i => string.Equals(i.Id, target, StringComparison.OrdinalIgnoreCase));
+						if (match != null)
+						{
+							this.IconCombo.SelectedItem = match;
+						}
+						else
+						{
+							this.IconCombo.SelectedItem = target;
+						}
 					}
+					break;
+				case "ShowAdvancedOptions":
+					this.ShowAdvancedOptions = (bool)entry.DefaultValue;
+					if (this._showAdvancedCheckBox != null)
+					{
+						this._showAdvancedCheckBox.Checked = (bool)entry.DefaultValue;
+					}
+					this.ShowAdvancedOptionsChanged?.Invoke((bool)entry.DefaultValue);
+					break;
+				case "DarkMode":
+					this.Theme = (AppTheme)entry.DefaultValue;
+					this.ThemeChanged?.Invoke((AppTheme)entry.DefaultValue);
 					break;
 				case "MinimizeToTray":
 					this.MinimizeToTray = (bool)entry.DefaultValue;
@@ -458,8 +457,18 @@ namespace EveOPreview.View
 					this.OptionChanged_Handler(this.ThumbnailOpacityTrackBar, EventArgs.Empty);
 					break;
 				case "ThumbnailSize":
-					this.ThumbnailSize = (Size)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailsWidthNumericEdit, EventArgs.Empty);
+					Size defThumbSize = (Size)entry.DefaultValue;
+					bool isThumbHeight = entry.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase);
+					if (isThumbHeight)
+					{
+						this.ThumbnailSize = new Size(this.ThumbnailSize.Width, defThumbSize.Height);
+						this.OptionChanged_Handler(this.ThumbnailsHeightNumericEdit, EventArgs.Empty);
+					}
+					else
+					{
+						this.ThumbnailSize = new Size(defThumbSize.Width, this.ThumbnailSize.Height);
+						this.OptionChanged_Handler(this.ThumbnailsWidthNumericEdit, EventArgs.Empty);
+					}
 					break;
 				case "PreventPreviews":
 					this.PreventPreviews = (bool)entry.DefaultValue;
@@ -514,12 +523,22 @@ namespace EveOPreview.View
 					this.OptionChanged_Handler(this.EnablePerClientThumbnailsLayoutsCheckBox, EventArgs.Empty);
 					break;
 				case "ThumbnailMinimumSize":
-					this.ThumbnailMinimumSize = (Size)entry.DefaultValue;
-					this.ThumbnailMinimumSizeChanged?.Invoke((Size)entry.DefaultValue);
+					Size defMin = (Size)entry.DefaultValue;
+					Size curMin = this.ThumbnailMinimumSize;
+					Size newMin = entry.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase)
+						? new Size(curMin.Width, defMin.Height)
+						: new Size(defMin.Width, curMin.Height);
+					this.ThumbnailMinimumSize = newMin;
+					this.ThumbnailMinimumSizeChanged?.Invoke(newMin);
 					break;
 				case "ThumbnailMaximumSize":
-					this.ThumbnailMaximumSize = (Size)entry.DefaultValue;
-					this.ThumbnailMaximumSizeChanged?.Invoke((Size)entry.DefaultValue);
+					Size defMax = (Size)entry.DefaultValue;
+					Size curMax = this.ThumbnailMaximumSize;
+					Size newMax = entry.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase)
+						? new Size(curMax.Width, defMax.Height)
+						: new Size(defMax.Width, curMax.Height);
+					this.ThumbnailMaximumSize = newMax;
+					this.ThumbnailMaximumSizeChanged?.Invoke(newMax);
 					break;
 				case "EnableThumbnailSnap":
 					this.EnableThumbnailSnap = (bool)entry.DefaultValue;
@@ -735,8 +754,27 @@ namespace EveOPreview.View
 				case "LoginScreenCharacters":
 					break;
 				case "LoginThumbnailLocation":
-					this.LoginThumbnailLocation = (Point)entry.DefaultValue;
-					this.LoginThumbnailLocationChanged?.Invoke(this.LoginThumbnailLocation);
+					Point defLoc = (Point)entry.DefaultValue;
+					Point curLoc = this.LoginThumbnailLocation;
+					Point newLoc = entry.ControlName.EndsWith("YNumericEdit", StringComparison.OrdinalIgnoreCase)
+						? new Point(curLoc.X, defLoc.Y)
+						: new Point(defLoc.X, curLoc.Y);
+					this.LoginThumbnailLocation = newLoc;
+					this.LoginThumbnailLocationChanged?.Invoke(newLoc);
+					break;
+				case "TellLoginScreensApart":
+					this.TellLoginScreensApartEdited((bool)entry.DefaultValue);
+					if (this._loginScreensWindow != null)
+					{
+						this._loginScreensWindow.TellLoginScreensApartCheckBox.Checked = (bool)entry.DefaultValue;
+					}
+					break;
+				case "LookUpCharacterNames":
+					this.LookUpCharacterNamesEdited((bool)entry.DefaultValue);
+					if (this._loginScreensWindow != null)
+					{
+						this._loginScreensWindow.LookUpCharacterNamesCheckBox.Checked = (bool)entry.DefaultValue;
+					}
 					break;
 				default:
 					foreach (Control ctrl in this.FindControlsByName(entry.ControlName))

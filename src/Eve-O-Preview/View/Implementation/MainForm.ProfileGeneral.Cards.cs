@@ -67,7 +67,8 @@ namespace EveOPreview.View
 		{
 			this.SwitchingGroupBox = this.BuildCheckBoxCard(
 				"SwitchingGroupBox", "Switching", new Padding(2, 0, 2, 2),
-				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox);
+				this.MinimizeInactiveClientsCheckBox, this.UnminimizeNextInCycleCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox);
+			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(14, 1, 2, 1);
 			column.Controls.Add(this.SwitchingGroupBox);
 		}
 
@@ -108,8 +109,7 @@ namespace EveOPreview.View
 			this.PerformanceGroupBox = this.BuildCheckBoxCard(
 				"PerformanceGroupBox", "Performance", new Padding(2, 0, 2, 2),
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
-				this.UnminimizeNextInCycleCheckBox, this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox);
-			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(12, 1, 2, 1);
+				this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox);
 			// The hint stands under the check box it explains
 			FlowLayoutPanel performanceFlow = (FlowLayoutPanel)this.PerformanceGroupBox.Controls[0];
 			performanceFlow.Controls.Add(this.CycleKeepStackOrderHintLabel);
@@ -125,6 +125,22 @@ namespace EveOPreview.View
 				this.CycleKeepStackOrderCheckBox.Enabled = !minimizing;
 				this.CycleKeepStackOrderHintLabel.Visible = minimizing;
 			}
+		}
+
+		internal void SetSwitchingToolTips()
+		{
+			this._profileGeneralToolTip.SetToolTip(this.MinimizeInactiveClientsCheckBox, this.ProfileGeneralText(
+				"MinimizeInactiveClientsCheckBox.ToolTip",
+				"Minimize other EVE clients when a client window is brought to front. Default: Off"));
+			this._profileGeneralToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, this.ProfileGeneralText(
+				"UnminimizeNextInCycleCheckBox.ToolTip",
+				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. Each is minimized again when the prediction moves on. Default: Off"));
+			this._profileGeneralToolTip.SetToolTip(this.UseLazyMinimizeCheckBox, this.ProfileGeneralText(
+				"UseLazyMinimizeCheckBox.ToolTip",
+				"Wait briefly before minimizing inactive clients to reduce window switching overhead. Default: On"));
+			this._profileGeneralToolTip.SetToolTip(this.HideActiveClientThumbnailCheckBox, this.ProfileGeneralText(
+				"HideActiveClientThumbnailCheckBox.ToolTip",
+				"Hide the preview thumbnail of the currently active EVE client. Default: Off"));
 		}
 
 		private void SetPerformanceToolTips()
@@ -175,7 +191,7 @@ namespace EveOPreview.View
 				this.UpdateMultilineCheckBox(box, contentW);
 			}
 
-			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(12));
+			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(14));
 			this.UpdateHintLabel(this.CycleKeepStackOrderHintLabel, contentW - this.LogicalToDeviceUnits(16));
 		}
 	}

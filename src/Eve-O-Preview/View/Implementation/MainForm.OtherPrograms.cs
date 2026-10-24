@@ -292,17 +292,31 @@ namespace EveOPreview.View
 
 			this._entryRemoveButton = new Button { Name = "OtherProgramEntryRemoveButton", Text = "Remove entry", Size = new Size(120, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(this._entryRemoveButton, 120);
-			this._entryRemoveButton.Click += (sender, e) =>
+			this._entryRemoveButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				int index = this._entriesGrid.CurrentCell?.RowIndex ?? -1;
 				if (!string.IsNullOrEmpty(this._otherProgramShown) && (index >= 0))
 				{
-					// The cell being edited is in the row that goes
-					string program = this._otherProgramShown;
-					this._entriesGrid.CancelEdit();
-					this.PostOtherProgramRequest(() => this.OtherProgramEntryRemoveRequested?.Invoke(program, index));
+					string entryName = this._entriesGrid.Rows[index].Cells["EntryNameColumn"]?.Value?.ToString();
+					if (string.IsNullOrWhiteSpace(entryName))
+					{
+						entryName = this._entriesGrid.Rows[index].Cells["EntryTitleContainsColumn"]?.Value?.ToString();
+					}
+
+					string prompt = string.IsNullOrWhiteSpace(entryName)
+						? this.OtherProgramsText("RemoveEntryPromptNoTitle", "Remove this entry? Its settings stay in the profile.")
+						: string.Format(this.OtherProgramsText("RemoveEntryPrompt", "Remove entry \"{0}\"? Its settings stay in the profile."), entryName);
+					string title = this.OtherProgramsText("RemoveEntryTitle", "Remove Entry");
+
+					if (this.ShowConfirmDialog(prompt, title))
+					{
+						// The cell being edited is in the row that goes
+						string program = this._otherProgramShown;
+						this._entriesGrid.CancelEdit();
+						this.PostOtherProgramRequest(() => this.OtherProgramEntryRemoveRequested?.Invoke(program, index));
+					}
 				}
-			};
+			});
 
 			this._entryFromWindowButton = new Button { Name = "OtherProgramEntryFromWindowButton", Text = "New entry from window…", Size = new Size(200, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(this._entryFromWindowButton, 200);

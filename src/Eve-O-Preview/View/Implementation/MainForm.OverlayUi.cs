@@ -304,8 +304,10 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
+				Margin = new Padding(2, 1, 2, 1),
+				Visible = this.ShowAdvancedOptions
 			};
+			this.HighlightThicknessRow = thickRow;
 			this.HighlightThicknessLabel = new Label
 			{
 				Name = "HighlightThicknessLabel",
@@ -492,7 +494,6 @@ namespace EveOPreview.View
 			sysOutlineSizeRow.Controls.Add(this.SystemNameLabelOutlineSizeLabel);
 			sysOutlineSizeRow.Controls.Add(this.SystemNameLabelOutlineSizeNumericEdit);
 
-			sysFlow.Controls.Add(thickRow);
 			sysFlow.Controls.Add(sysPosRow);
 			sysFlow.Controls.Add(sysFontRow);
 			sysFlow.Controls.Add(sysColorRow);
@@ -582,6 +583,7 @@ namespace EveOPreview.View
 			hlFlow.Controls.Add(this.EnableActiveClientHighlightCheckBox);
 			hlFlow.Controls.Add(hlColorRow);
 			hlFlow.Controls.Add(styleRow);
+			hlFlow.Controls.Add(thickRow);
 			this.HighlightGroupBox.Controls.Add(hlFlow);
 
 			// Group 4: Alerts and markers (Advanced)

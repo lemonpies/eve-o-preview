@@ -150,7 +150,7 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is bool b)
 			{
-				return b ? "On" : "Off";
+				return LocalizationExtensions.GetString(b ? "MainForm.ResetDefault.On" : "MainForm.ResetDefault.Off", b ? "On" : "Off");
 			}
 
 			if (this.DefaultValue is Size s)
@@ -172,6 +172,18 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is Point p)
 			{
+				if (this.ControlName.EndsWith("XNumericEdit", StringComparison.OrdinalIgnoreCase) ||
+					this.ControlName.Contains("XNumeric", StringComparison.OrdinalIgnoreCase))
+				{
+					return p.X.ToString();
+				}
+
+				if (this.ControlName.EndsWith("YNumericEdit", StringComparison.OrdinalIgnoreCase) ||
+					this.ControlName.Contains("YNumeric", StringComparison.OrdinalIgnoreCase))
+				{
+					return p.Y.ToString();
+				}
+
 				return $"{p.X}, {p.Y}";
 			}
 
@@ -212,24 +224,59 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is CaptionBarStyle cbs)
 			{
-				return cbs switch
+				string key = cbs switch
+				{
+					CaptionBarStyle.DoNothing => "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarDoNothingRadioButton",
+					CaptionBarStyle.ForceCaptionBar => "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarForceCaptionRadioButton",
+					CaptionBarStyle.ForceNoCaptionBar => "MainForm.ContentTabControl.ProfileGeneralTabPage.CaptionBarForceNoCaptionRadioButton",
+					_ => null
+				};
+				string fallback = cbs switch
 				{
 					CaptionBarStyle.DoNothing => "Do nothing",
 					CaptionBarStyle.ForceCaptionBar => "Force caption bar",
 					CaptionBarStyle.ForceNoCaptionBar => "Force no caption bar",
 					_ => cbs.ToString()
 				};
+				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
 			}
 
 			if (this.DefaultValue is AnimationStyle ans)
 			{
-				return ans switch
+				string key = ans switch
+				{
+					AnimationStyle.NoAnimationGlobal => "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationNoGlobalRadioButton",
+					AnimationStyle.NoAnimationEve => "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationNoEveRadioButton",
+					AnimationStyle.OriginalAnimation => "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationOriginalRadioButton",
+					_ => null
+				};
+				string fallback = ans switch
 				{
 					AnimationStyle.NoAnimationGlobal => "No animation (system-wide)",
 					AnimationStyle.NoAnimationEve => "No animation (client windows only)",
 					AnimationStyle.OriginalAnimation => "Original animation",
 					_ => ans.ToString()
 				};
+				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
+			}
+
+			if (this.DefaultValue is AppTheme theme)
+			{
+				string key = theme switch
+				{
+					AppTheme.Dark => "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark",
+					AppTheme.Light => "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light",
+					AppTheme.FollowWindows => "MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows",
+					_ => null
+				};
+				string fallback = theme switch
+				{
+					AppTheme.Dark => "Dark",
+					AppTheme.Light => "Light",
+					AppTheme.FollowWindows => "Follow Windows",
+					_ => theme.ToString()
+				};
+				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
 			}
 
 			if (this.DefaultValue is ZoomAnchor za)
@@ -246,6 +293,11 @@ namespace EveOPreview.Configuration
 			{
 				List<string> items = list.ToList();
 				return items.Count == 0 ? "none" : string.Join(", ", items);
+			}
+
+			if (this.PropertyName == "IconName")
+			{
+				return "Default";
 			}
 
 			if (this.DefaultValue is string str)
@@ -268,6 +320,12 @@ namespace EveOPreview.Configuration
 				return false;
 			}
 
+			if (this.PropertyName == "IconName")
+			{
+				string current = val as string;
+				return string.IsNullOrEmpty(current) || string.Equals(current, "IconDefault", StringComparison.OrdinalIgnoreCase);
+			}
+
 			if (val is Array valArr && this.DefaultValue is Array defArr)
 			{
 				if (valArr.Length != defArr.Length)
@@ -288,6 +346,30 @@ namespace EveOPreview.Configuration
 			if (val is IEnumerable<string> valItems && this.DefaultValue is IEnumerable<string> defItems)
 			{
 				return valItems.SequenceEqual(defItems);
+			}
+
+			if (val is Size valSize && this.DefaultValue is Size defSize)
+			{
+				if (this.ControlName.EndsWith("WidthNumericEdit", StringComparison.OrdinalIgnoreCase))
+				{
+					return valSize.Width == defSize.Width;
+				}
+				if (this.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase))
+				{
+					return valSize.Height == defSize.Height;
+				}
+			}
+
+			if (val is Point valPt && this.DefaultValue is Point defPt)
+			{
+				if (this.ControlName.EndsWith("XNumericEdit", StringComparison.OrdinalIgnoreCase))
+				{
+					return valPt.X == defPt.X;
+				}
+				if (this.ControlName.EndsWith("YNumericEdit", StringComparison.OrdinalIgnoreCase))
+				{
+					return valPt.Y == defPt.Y;
+				}
 			}
 
 			return Equals(val, this.DefaultValue);
@@ -468,6 +550,7 @@ namespace EveOPreview.Configuration
 			// The two switches that hold the hotkeys back (found by the completeness test)
 			Register("ContextualDisable", "ContextualDisableCheckBox", "HotkeysTabPage", SettingLevel.Normal, defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v);
 			Register("CaretDisable", "CaretDisableCheckBox", "HotkeysTabPage", SettingLevel.Normal, defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v);
+			Register("CycleGroups", "CycleGroupKeepPlaceCheckBox", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, contextControlName: "CycleGroupsLabel");
 		}
 
 		// The Other programs page: the program list (ExecutablesToPreview) and each program's entries (OtherPrograms). Neither is a single
@@ -507,11 +590,12 @@ namespace EveOPreview.Configuration
 
 			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel");
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
+			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
 			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
-			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, false, c => false);
-			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, labelControlName: "ThemeLabel");
+			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { });
+			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel");
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
 			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);
@@ -522,9 +606,10 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			// Visible (11 keys)
+			// Visible (12 keys)
 			Register("ThumbnailsOpacity", "ThumbnailOpacityTrackBar", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailOpacity, c => c.ThumbnailOpacity, (c, v) => c.ThumbnailOpacity = (double)v, labelControlName: "OpacityLabel");
-			Register("ThumbnailSize", "ThumbnailsWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = (Size)v, labelControlName: "WidthLabel", contextControlName: "DisplayGroupBox");
+			Register("ThumbnailSize", "ThumbnailsWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = new Size(((Size)v).Width, c.ThumbnailSize.Height), labelControlName: "WidthLabel", contextControlName: "DisplayGroupBox");
+			Register("ThumbnailSize", "ThumbnailsHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = new Size(c.ThumbnailSize.Width, ((Size)v).Height), labelControlName: "HeigthLabel", contextControlName: "DisplayGroupBox");
 			Register("PreventPreviews", "PreventPreviewsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviews, c => c.PreventPreviews, (c, v) => c.PreventPreviews = (bool)v);
 			Register("PreventPreviewColor", "PreventPreviewColorButton", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v, labelControlName: "DoNotDisplayPreviewColour", contextControlName: "PreventPreviewsCheckBox");
 			Register("LockThumbnailLocation", "LockThumbnailLocationCheckbox", "ThumbnailTabPage", SettingLevel.Normal, defaults.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v);
@@ -541,9 +626,11 @@ namespace EveOPreview.Configuration
 			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
 			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
 
-			// Advanced (4 keys)
-			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = (Size)v, labelControlName: "ThumbnailMinimumWidthLabel", contextControlName: "AdvancedGroupBox");
-			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = (Size)v, labelControlName: "ThumbnailMaximumWidthLabel", contextControlName: "AdvancedGroupBox");
+			// Advanced (6 keys)
+			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = new Size(((Size)v).Width, c.ThumbnailMinimumSize.Height), labelControlName: "ThumbnailMinimumWidthLabel", contextControlName: "AdvancedGroupBox");
+			Register("ThumbnailMinimumSize", "ThumbnailMinimumHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = new Size(c.ThumbnailMinimumSize.Width, ((Size)v).Height), labelControlName: "ThumbnailMinimumHeightLabel", contextControlName: "AdvancedGroupBox");
+			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = new Size(((Size)v).Width, c.ThumbnailMaximumSize.Height), labelControlName: "ThumbnailMaximumWidthLabel", contextControlName: "AdvancedGroupBox");
+			Register("ThumbnailMaximumSize", "ThumbnailMaximumHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = new Size(c.ThumbnailMaximumSize.Width, ((Size)v).Height), labelControlName: "ThumbnailMaximumHeightLabel", contextControlName: "AdvancedGroupBox");
 			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
 			Register("HideThumbnailsDelay", "HideThumbnailsDelayNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay, c => c.HideThumbnailsDelay, (c, v) => c.HideThumbnailsDelay = (int)v, labelControlName: "HideThumbnailsDelayLabel");
 		}
@@ -565,8 +652,9 @@ namespace EveOPreview.Configuration
 			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, labelControlName: "HighlightColorLabel", contextControlName: "HighlightGroupBox");
 			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, labelControlName: "ActiveClientOutlineStyleLabel", contextControlName: "HighlightGroupBox");
 
-			// Advanced group "System label" (6 keys)
-			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel");
+			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel", contextControlName: "HighlightGroupBox");
+
+			// Advanced group "System label" (5 keys)
 			Register("SystemNameLabelAnchor", "SystemNameLabelAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, labelControlName: "SystemNameLabelAnchorLabel");
 			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "SystemNameLabelColorLabel", contextControlName: "SystemLabelGroupBox");
 			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "SystemNameLabelOutlineColorLabel", contextControlName: "SystemLabelGroupBox");
@@ -621,12 +709,13 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, windowName: SettingControlEntry.LoginScreensWindow));
 			Register(new SettingControlEntry("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, windowName: SettingControlEntry.LoginScreensWindow));
 			Register(new SettingControlEntry("LoginScreenCharacters", "LoginScreensButton", "CharactersTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "CharactersTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = (Point)v, labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow));
+			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "CharactersTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(((Point)v).X, c.LoginThumbnailLocation.Y), labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow));
+			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationYNumericEdit", "CharactersTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(c.LoginThumbnailLocation.X, ((Point)v).Y), labelControlName: "LoginThumbnailLocationYLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow));
 
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
 			// getter answers the default
-			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "CharactersTabPage", SettingLevel.Normal, false, c => false, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "CharactersTabPage", SettingLevel.Normal, false, c => false, windowName: SettingControlEntry.LoginScreensWindow));
+			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "CharactersTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow));
+			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "CharactersTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow));
 		}
 	}
 }

@@ -35,6 +35,7 @@ namespace EveOPreview.View
 
 		public Label HighlightThicknessLabel { get; private set; }
 		public NumericUpDown ActiveClientHighlightThicknessNumericEdit { get; private set; }
+		public FlowLayoutPanel HighlightThicknessRow { get; private set; }
 
 		public Label SystemNameLabelAnchorLabel { get; private set; }
 		public AnchorPicker SystemNameLabelAnchorPicker { get; private set; }
@@ -661,6 +662,11 @@ namespace EveOPreview.View
 
 		public void UpdateOverlayAdvancedOptions()
 		{
+			if (this.HighlightThicknessRow != null)
+			{
+				this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
+			}
+
 			if (this.SystemLabelGroupBox != null)
 			{
 				this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;

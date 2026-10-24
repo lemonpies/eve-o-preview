@@ -84,17 +84,29 @@ namespace EveOPreview.View
 		};
 		private const string LogFilesListEnglish = "EVE-O-Preview-*.csv in the log folder ({0} logs)";
 
-		private static readonly string[] KnownIconNames = new string[]
+		internal sealed class IconChoiceItem
 		{
-			"IconDefault",
-			"IconAmber",
-			"IconBlue",
-			"IconCherry",
-			"IconDal",
-			"IconDark",
-			"IconMint",
-			"IconPurple",
-			"IconUrns"
+			public string Id { get; }
+			public string DisplayName { get; }
+			public IconChoiceItem(string id, string displayName) { this.Id = id; this.DisplayName = displayName; }
+			public override string ToString() => this.DisplayName;
+			public override bool Equals(object obj) =>
+				obj is IconChoiceItem other ? string.Equals(this.Id, other.Id, StringComparison.OrdinalIgnoreCase) :
+				obj is string str && (string.Equals(this.Id, str, StringComparison.OrdinalIgnoreCase) || string.Equals(this.DisplayName, str, StringComparison.OrdinalIgnoreCase));
+			public override int GetHashCode() => this.Id != null ? StringComparer.OrdinalIgnoreCase.GetHashCode(this.Id) : 0;
+		}
+
+		private static readonly IconChoiceItem[] KnownIcons = new IconChoiceItem[]
+		{
+			new IconChoiceItem("IconDefault", "Default"),
+			new IconChoiceItem("IconAmber", "Amber"),
+			new IconChoiceItem("IconBlue", "Blue"),
+			new IconChoiceItem("IconCherry", "Cherry"),
+			new IconChoiceItem("IconDal", "Teal (Dal)"),
+			new IconChoiceItem("IconDark", "Dark"),
+			new IconChoiceItem("IconMint", "Mint"),
+			new IconChoiceItem("IconPurple", "Purple"),
+			new IconChoiceItem("IconUrns", "Urns")
 		};
 
 		// --- Profiles tab + tray submenu ---
@@ -133,10 +145,10 @@ namespace EveOPreview.View
 			{
 				Name = "IconCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(95),
+				Width = this.LogicalToDeviceUnits(110),
 				Margin = new Padding(2, 3, 4, 3)
 			};
-			this.IconCombo.Items.AddRange(KnownIconNames);
+			this.IconCombo.Items.AddRange(KnownIcons);
 			this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
 			this.IconCombo.SelectedIndexChanged += this.IconCombo_SelectedIndexChanged;
 
@@ -250,30 +262,40 @@ namespace EveOPreview.View
 			this.KeepButtonWide(deleteButton, 70);
 			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
-				if (this._profilesList.SelectedItem != null)
+				string selected = this._profilesList.SelectedItem?.ToString();
+				if (!string.IsNullOrEmpty(selected))
 				{
-					this.ProfileDeleteRequested?.Invoke(this._profilesList.SelectedItem.ToString());
+					string prompt = LocalizationExtensions.Format(
+						this.TabText("ProfilesTabPage", "DeletePrompt", "Delete profile \"{0}\"? This cannot be undone."),
+						"Delete profile \"{0}\"? This cannot be undone.",
+						selected);
+					string title = this.TabText("ProfilesTabPage", "DeleteTitle", "Delete Profile");
+					if (this.ShowConfirmDialog(prompt, title))
+					{
+						this.ProfileDeleteRequested?.Invoke(selected);
+					}
 				}
 			});
-
-			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export", Size = new Size(80, 32), Margin = new Padding(3) };
-			this.KeepButtonWide(exportButton, 80);
-			exportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
 
 			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(importButton, 80);
 			importButton.Click += (sender, e) => this.HandleImportButtonClick(importButton);
 
-			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset to Defaults", Size = new Size(180, 32), Margin = new Padding(3) };
-			this.KeepButtonWide(resetButton, 180);
+			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export Active", Size = new Size(110, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(exportButton, 110);
+			exportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
+
+			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset Active to Defaults", Size = new Size(200, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(resetButton, 200);
 			resetButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
 
 			buttons.Controls.Add(activateButton);
 			buttons.Controls.Add(newButton);
 			buttons.Controls.Add(renameButton);
 			buttons.Controls.Add(deleteButton);
-			buttons.Controls.Add(exportButton);
 			buttons.Controls.Add(importButton);
+			buttons.SetFlowBreak(importButton, true);
+			buttons.Controls.Add(exportButton);
 			buttons.Controls.Add(resetButton);
 
 			this._filesAndLogsGroup = new GroupBox
@@ -762,8 +784,13 @@ namespace EveOPreview.View
 
 		public bool PromptResetToDefaults()
 		{
+			string profileName = this._activeProfileName ?? "current";
+			string prompt = LocalizationExtensions.Format(
+				this.TabText("ProfilesTabPage", "ResetPrompt", "Reset profile \"{0}\" to default settings? This cannot be undone."),
+				"Reset profile \"{0}\" to default settings? This cannot be undone.",
+				profileName);
 			return this.ShowConfirmDialog(
-				this.TabText("ProfilesTabPage", "ResetPrompt", "Reset the current profile to default settings? This cannot be undone."),
+				prompt,
 				this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"));
 		}
 
@@ -882,7 +909,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			string selected = this.IconCombo.SelectedItem?.ToString();
+			string selected = (this.IconCombo.SelectedItem as IconChoiceItem)?.Id ?? this.IconCombo.SelectedItem?.ToString();
 			if (!string.IsNullOrEmpty(selected))
 			{
 				this.IconName = selected;
