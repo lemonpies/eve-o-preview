@@ -282,7 +282,7 @@ namespace EveOPreview.View
 		internal void NavFocusEntered()
 		{
 			// The mouse rules decide while it is on the strip (a click gives the list focus and just picks the page)
-			if (!this._navKeyboardNavigation || this._navPointerInside || Control.MouseButtons != MouseButtons.None)
+			if (!this._navKeyboardNavigation || this._navPointerInside)
 			{
 				return;
 			}
