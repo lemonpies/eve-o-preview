@@ -549,8 +549,6 @@ namespace EveOPreview.View
 			}
 
 			UiPalette pal = Ui.CurrentPalette;
-			page.BackColor = pal.PageBack;
-			page.ForeColor = pal.BodyText;
 			page.Font = BodyFont;
 			page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
 
@@ -560,30 +558,49 @@ namespace EveOPreview.View
 			Color fore = Color.Gainsboro;
 			Color inputBack = Color.FromArgb(51, 51, 55);
 			Color inputFore = Color.Gainsboro;
-			Color darkLinkColor = Color.FromArgb(120, 170, 255);
 
-			void ProcessControl(Control control)
+			if (needsFallback)
 			{
-				string name = control.Name;
-				bool hasName = !string.IsNullOrEmpty(name);
-
-				if (hasName && localePath != null)
+				if (darkFallback)
 				{
-					if (control is GroupBox gb)
+					page.BackColor = back;
+					page.ForeColor = fore;
+				}
+				else
+				{
+					page.BackColor = Color.Empty;
+					page.ForeColor = Color.Empty;
+				}
+			}
+			else
+			{
+				page.BackColor = pal.PageBack;
+				page.ForeColor = pal.BodyText;
+			}
+
+			void ProcessControl(Control control, string currentLocPath)
+			{
+				if (!string.IsNullOrEmpty(currentLocPath))
+				{
+					string name = control.Name;
+					if (!string.IsNullOrEmpty(name))
 					{
-						gb.Text = LocalizationExtensions.GetString($"{localePath}.{name}", gb.Text);
-					}
-					else if (control is CheckBox cb)
-					{
-						cb.Text = LocalizationExtensions.GetString($"{localePath}.{name}", cb.Text);
-					}
-					else if (control is Label lbl)
-					{
-						lbl.Text = LocalizationExtensions.GetString($"{localePath}.{name}", lbl.Text);
-					}
-					else if (control is Button btn)
-					{
-						btn.Text = LocalizationExtensions.GetString($"{localePath}.{name}", btn.Text);
+						if (control is GroupBox gb)
+						{
+							gb.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", gb.Text);
+						}
+						else if (control is CheckBox cb)
+						{
+							cb.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", cb.Text);
+						}
+						else if (control is Label lbl)
+						{
+							lbl.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", lbl.Text);
+						}
+						else if (control is Button btn)
+						{
+							btn.Text = LocalizationExtensions.GetString($"{currentLocPath}.{name}", btn.Text);
+						}
 					}
 				}
 
@@ -593,61 +610,11 @@ namespace EveOPreview.View
 				{
 					if (darkFallback)
 					{
-						switch (control)
-						{
-							case TextBox _:
-							case NumericUpDown _:
-							case ListBox _:
-							case ComboBox _:
-								control.BackColor = inputBack;
-								control.ForeColor = inputFore;
-								break;
-							case Button button:
-								button.BackColor = Color.FromArgb(62, 62, 66);
-								button.ForeColor = fore;
-								button.FlatStyle = FlatStyle.Flat;
-								break;
-							case LinkLabel link:
-								link.BackColor = back;
-								link.ForeColor = fore;
-								link.LinkColor = darkLinkColor;
-								link.ActiveLinkColor = darkLinkColor;
-								link.VisitedLinkColor = darkLinkColor;
-								break;
-							case DataGridView grid:
-								grid.EnableHeadersVisualStyles = false;
-								grid.BorderStyle = BorderStyle.Fixed3D;
-								grid.BackgroundColor = (grid is CharactersGridView) ? inputBack : back;
-								grid.GridColor = Color.FromArgb(70, 70, 74);
-								grid.DefaultCellStyle.BackColor = inputBack;
-								grid.DefaultCellStyle.ForeColor = inputFore;
-								grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(62, 62, 66);
-								grid.DefaultCellStyle.SelectionForeColor = Color.White;
-								grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
-								grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
-								break;
-							default:
-								control.BackColor = back;
-								control.ForeColor = fore;
-								break;
-						}
+						MainForm.ApplySingleControlDarkFallback(control, back, fore, inputBack, inputFore);
 					}
 					else
 					{
-						control.BackColor = Color.Empty;
-						control.ForeColor = Color.Empty;
-						if (control is Button btn)
-						{
-							btn.FlatStyle = FlatStyle.Standard;
-						}
-						else if (control is LinkLabel link)
-						{
-							MainForm.ApplyLinkLabelColors(link);
-						}
-						else if (control is DataGridView grid)
-						{
-							MainForm.ApplyGridSystemColors(grid);
-						}
+						MainForm.ResetSingleControlFallbackTheme(control);
 					}
 				}
 				else
@@ -662,18 +629,34 @@ namespace EveOPreview.View
 					}
 				}
 
-				if (control.HasChildren)
+				if (control is TabControl tabControl)
 				{
+					foreach (TabPage tabPage in tabControl.TabPages)
+					{
+						string tabLocPath = currentLocPath != null ? $"{currentLocPath}.{tabControl.Name}.{tabPage.Name}" : null;
+						if (tabLocPath != null)
+						{
+							tabPage.Text = LocalizationExtensions.GetString(tabLocPath, tabPage.Text);
+						}
+						ProcessControl(tabPage, tabLocPath);
+					}
+				}
+				else if (control.HasChildren)
+				{
+					string childLocPath = (currentLocPath != null && (control is Panel || control is GroupBox || control is UserControl || control is SplitContainer))
+						? currentLocPath
+						: null;
+
 					foreach (Control child in control.Controls)
 					{
-						ProcessControl(child);
+						ProcessControl(child, childLocPath);
 					}
 				}
 			}
 
 			foreach (Control rootChild in page.Controls)
 			{
-				ProcessControl(rootChild);
+				ProcessControl(rootChild, localePath);
 			}
 
 			if (page == this._charactersPage)
