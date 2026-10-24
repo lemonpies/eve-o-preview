@@ -51,6 +51,10 @@ namespace EveOPreview.View
 			dialog.AddDialogButtons(290);
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+
 			dialog.Shown += (sender, e) => name.Focus();
 
 			nameBox = name;
@@ -66,74 +70,88 @@ namespace EveOPreview.View
 			}
 		}
 
+		internal DialogBase BuildNewEntryFromWindowDialog(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem, out ListBox listBox, out TextBox nameBox, out TextBox matchBox, out CheckBox appWindowBox, out CheckBox moveBox)
+		{
+			DialogBase dialog = this.CreateDialog(string.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), program), new Size(460, 440));
+			Label windowLabel = new Label { Text = this.OtherProgramsText("NewEntryWindowLabel", "Window:"), Location = new Point(9, 10), AutoSize = true };
+			ListBox list = new ListBox { Location = new Point(12, 30), Size = new Size(436, 150), IntegralHeight = false, HorizontalScrollbar = true };
+			foreach (OtherProgramWindow window in windows ?? new List<OtherProgramWindow>())
+			{
+				list.Items.Add(window.Title);
+			}
+
+			Label nameLabel = new Label { Text = this.OtherProgramsText("NewEntryNameLabel", "Name:"), Location = new Point(9, 192), AutoSize = true };
+			TextBox name = new TextBox { Location = new Point(130, 189), Size = new Size(318, 23), MaxLength = 256 };
+			Label matchLabel = new Label { Text = this.OtherProgramsText("NewEntryMatchLabel", "Title contains:"), Location = new Point(9, 222), AutoSize = true };
+			TextBox match = new TextBox { Location = new Point(130, 219), Size = new Size(318, 23) };
+			CheckBox appWindow = new CheckBox { Location = new Point(12, 252), Size = new Size(436, 40), Enabled = false };
+			CheckBox move = new CheckBox { Location = new Point(12, 296), Size = new Size(436, 40), Enabled = false,
+				Text = this.OtherProgramsText("NewEntryMove", "Move the settings saved under this window's title to the new entry (cycle groups, hotkey, hidden preview, places, colours, alias)") };
+
+			string noAppId = this.OtherProgramsText("NewEntryNoAppWindow", "Match by app window: this window has no app ID");
+			appWindow.Text = noAppId;
+			list.SelectedIndexChanged += (sender, e) =>
+			{
+				if (list.SelectedIndex < 0 || windows == null || list.SelectedIndex >= windows.Count)
+				{
+					return;
+				}
+
+				OtherProgramWindow window = windows[list.SelectedIndex];
+				name.Text = suggestName?.Invoke(window.Title) ?? window.Title;
+				match.Text = EveOPreview.Services.WindowIdentity.SuggestMatch(window.Title);
+				bool hasAppId = !string.IsNullOrEmpty(window.AppId);
+				appWindow.Enabled = hasAppId;
+				appWindow.Checked = false;
+				appWindow.Text = hasAppId ? string.Format(this.OtherProgramsText("NewEntryAppWindow", "Match by app window (an installed web app): {0}"), window.AppId) : noAppId;
+				move.Enabled = window.HasSettings;
+				move.Checked = window.HasSettings;
+			};
+
+			dialog.Controls.Add(windowLabel);
+			dialog.Controls.Add(list);
+			dialog.Controls.Add(nameLabel);
+			dialog.Controls.Add(name);
+			dialog.Controls.Add(matchLabel);
+			dialog.Controls.Add(match);
+			dialog.Controls.Add(appWindow);
+			dialog.Controls.Add(move);
+			Button ok = dialog.AddDialogButtons(400);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+
+			// Refused while no window is picked or the name can't be used: the dialog stays open
+			ok.Click += (sender, e) =>
+			{
+				string problem = (list.SelectedIndex < 0) ? this.OtherProgramsText("NewEntryPickWindow", "Pick a window.") : nameProblem?.Invoke(name.Text.Trim());
+				if (problem != null)
+				{
+					dialog.DialogResult = DialogResult.None;
+					DialogBase notice = this.BuildMessageDialog(problem, dialog.Text);
+					this.RunPopup(notice, null, null);
+				}
+			};
+
+			if (list.Items.Count > 0)
+			{
+				list.SelectedIndex = 0;
+			}
+
+			listBox = list;
+			nameBox = name;
+			matchBox = match;
+			appWindowBox = appWindow;
+			moveBox = move;
+			return dialog;
+		}
+
 		public NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem)
 		{
-			using (DialogBase dialog = this.CreateDialog(string.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), program), new Size(460, 440)))
+			using (DialogBase dialog = this.BuildNewEntryFromWindowDialog(program, windows, suggestName, nameProblem, out ListBox list, out TextBox name, out TextBox match, out CheckBox appWindow, out CheckBox move))
 			{
-				Label windowLabel = new Label { Text = this.OtherProgramsText("NewEntryWindowLabel", "Window:"), Location = new Point(9, 10), AutoSize = true };
-				ListBox list = new ListBox { Location = new Point(12, 30), Size = new Size(436, 150), IntegralHeight = false, HorizontalScrollbar = true };
-				foreach (OtherProgramWindow window in windows)
-				{
-					list.Items.Add(window.Title);
-				}
-
-				Label nameLabel = new Label { Text = this.OtherProgramsText("NewEntryNameLabel", "Name:"), Location = new Point(9, 192), AutoSize = true };
-				TextBox name = new TextBox { Location = new Point(130, 189), Size = new Size(318, 23), MaxLength = 256 };
-				Label matchLabel = new Label { Text = this.OtherProgramsText("NewEntryMatchLabel", "Title contains:"), Location = new Point(9, 222), AutoSize = true };
-				TextBox match = new TextBox { Location = new Point(130, 219), Size = new Size(318, 23) };
-				CheckBox appWindow = new CheckBox { Location = new Point(12, 252), Size = new Size(436, 40), Enabled = false };
-				CheckBox move = new CheckBox { Location = new Point(12, 296), Size = new Size(436, 40), Enabled = false,
-					Text = this.OtherProgramsText("NewEntryMove", "Move the settings saved under this window's title to the new entry (cycle groups, hotkey, hidden preview, places, colours, alias)") };
-
-				string noAppId = this.OtherProgramsText("NewEntryNoAppWindow", "Match by app window: this window has no app ID");
-				appWindow.Text = noAppId;
-				list.SelectedIndexChanged += (sender, e) =>
-				{
-					if (list.SelectedIndex < 0)
-					{
-						return;
-					}
-
-					OtherProgramWindow window = windows[list.SelectedIndex];
-					name.Text = suggestName(window.Title);
-					match.Text = EveOPreview.Services.WindowIdentity.SuggestMatch(window.Title);
-					bool hasAppId = !string.IsNullOrEmpty(window.AppId);
-					appWindow.Enabled = hasAppId;
-					appWindow.Checked = false;
-					appWindow.Text = hasAppId ? string.Format(this.OtherProgramsText("NewEntryAppWindow", "Match by app window (an installed web app): {0}"), window.AppId) : noAppId;
-					move.Enabled = window.HasSettings;
-					move.Checked = window.HasSettings;
-				};
-
-				dialog.Controls.Add(windowLabel);
-				dialog.Controls.Add(list);
-				dialog.Controls.Add(nameLabel);
-				dialog.Controls.Add(name);
-				dialog.Controls.Add(matchLabel);
-				dialog.Controls.Add(match);
-				dialog.Controls.Add(appWindow);
-				dialog.Controls.Add(move);
-				Button ok = dialog.AddDialogButtons(400);
-				dialog.ResumeLayout(false);
-				dialog.PerformLayout();
-
-				// Refused while no window is picked or the name can't be used: the dialog stays open
-				ok.Click += (sender, e) =>
-				{
-					string problem = (list.SelectedIndex < 0) ? this.OtherProgramsText("NewEntryPickWindow", "Pick a window.") : nameProblem(name.Text.Trim());
-					if (problem != null)
-					{
-						dialog.DialogResult = DialogResult.None;
-						DialogBase notice = this.BuildMessageDialog(problem, dialog.Text);
-						this.RunPopup(notice, null, null);
-					}
-				};
-
-				if (list.Items.Count > 0)
-				{
-					list.SelectedIndex = 0;
-				}
-
 				if (this.ShowModalDialog(dialog) != DialogResult.OK)
 				{
 					return null;

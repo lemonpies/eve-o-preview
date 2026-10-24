@@ -47,9 +47,11 @@ namespace EveOPreview.View
 		// The dialog: the panel, and a Close button under it. Becomes the open dialog until EndCharacterImport
 		internal DialogBase BuildCharacterImportDialog(CharacterImportState state, out CharacterImportPanel panel)
 		{
-			DialogBase dialog = this.CreateDialog(CharacterImportPanel.ImportText("Title", "Import characters"), new Size(600, 440));
+			bool listed = state?.Listed ?? false;
+			Size initialSize = listed ? new Size(600, 480) : new Size(600, 240);
+			DialogBase dialog = this.CreateDialog(CharacterImportPanel.ImportText("Title", "Import characters"), initialSize);
 			dialog.FormBorderStyle = FormBorderStyle.Sizable;
-			dialog.MinimumSize = dialog.Size;
+			dialog.MinimumSize = listed ? new Size(500, 440) : new Size(480, 220);
 
 			CharacterImportPanel created = new CharacterImportPanel { Dock = DockStyle.Fill };
 			created.LookRequested = () => this.CharacterImportLookRequested?.Invoke();
@@ -76,9 +78,13 @@ namespace EveOPreview.View
 			dialog.Controls.Add(created);
 			dialog.Controls.Add(bottom);
 			dialog.CancelButton = close;
+			dialog.AcceptButton = listed ? created.BringInButton : created.LookButton;
 			created.ShowState(state);
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
 
 			this._characterImportDialog = dialog;
 			this._characterImportPanel = created;

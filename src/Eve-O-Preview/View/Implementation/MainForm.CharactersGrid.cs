@@ -87,22 +87,25 @@ namespace EveOPreview.View
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.Font = MainForm.BodyBoldFont;
 			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
-			// Compact widths (plan 10.10 MUST-4): the five fixed columns and two group columns fit the pane at the default
-			// window size; more groups scroll sideways behind the frozen name column
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 150, readOnly: true, frozen: true));
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 76, readOnly: false, frozen: false));
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 90, readOnly: true, frozen: false));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 56));
-			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 84));
+			// Compact widths (plan 10.10 MUST-4, A9): the fixed columns and two group columns fit the pane at the default
+			// window size and at 150 % bounds without horizontal clipping; AliasColumn takes the slack (Fill)
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 130, readOnly: true, frozen: true));
+			DataGridViewTextBoxColumn aliasColumn = this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 64, readOnly: false, frozen: false);
+			aliasColumn.MinimumWidth = this.LogicalToDeviceUnits(64);
+			aliasColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+			this._charactersGrid.Columns.Add(aliasColumn);
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 70, readOnly: true, frozen: false));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 48));
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 64));
 			// The marker of an account's login-screen character, read only
-			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 44, readOnly: true, frozen: false);
+			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 40, readOnly: true, frozen: false);
 			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			this._charactersGrid.Columns.Add(loginMark);
 			// The "Other…" button of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there)
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
 			{
 				Name = MainForm.CharacterOtherColumn,
-				Width = this.LogicalToDeviceUnits(70),
+				Width = this.LogicalToDeviceUnits(66),
 				SortMode = DataGridViewColumnSortMode.NotSortable,
 				UseColumnTextForButtonValue = true,
 				FlatStyle = FlatStyle.Standard
@@ -223,7 +226,7 @@ namespace EveOPreview.View
 		{
 			DataGridView grid = this._charactersGrid;
 			// The headers are drawn in the V6 bold body font (StyleV6Grid)
-			Font font = MainForm.BodyBoldFont;
+			Font font = grid.ColumnHeadersDefaultCellStyle.Font ?? MainForm.BodyBoldFont;
 			foreach (DataGridViewColumn column in grid.Columns)
 			{
 				if ((column.Tag is int) || string.IsNullOrEmpty(column.HeaderText))
@@ -232,7 +235,15 @@ namespace EveOPreview.View
 				}
 
 				int longest = column.HeaderText.Split(' ').Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
-				column.Width = Math.Max(column.Width, longest + this.LogicalToDeviceUnits(14));
+				int targetWidth = longest + this.LogicalToDeviceUnits(14);
+				if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
+				{
+					column.MinimumWidth = Math.Max(column.MinimumWidth, targetWidth);
+				}
+				else
+				{
+					column.Width = Math.Max(column.Width, targetWidth);
+				}
 			}
 		}
 
@@ -796,6 +807,9 @@ namespace EveOPreview.View
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();
 
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+
 			list = groups;
 			return dialog;
 		}
@@ -863,6 +877,9 @@ namespace EveOPreview.View
 			dialog.AddDialogButtons(290);
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
 
 			list = members;
 			return dialog;

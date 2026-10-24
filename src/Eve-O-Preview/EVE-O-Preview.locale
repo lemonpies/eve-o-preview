@@ -1,4 +1,4 @@
-﻿{
+{
     "en-US": {
         "MainForm": "EVE-O-Preview en-US",
         "MainForm.ResetToDefaultMenuItem": "Reset to default ({0})",
@@ -1482,7 +1482,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.ShowAll": "Alle",
         "MainForm.ContentTabControl.CharactersTabPage.ShowCharacters": "Charaktere",
         "MainForm.ContentTabControl.CharactersTabPage.ShowOtherPrograms": "Andere Programme",
-        "MainForm.ContentTabControl.CharactersTabPage.AddCharacterButton": "+ Charakter hinzufügen…",
+        "MainForm.ContentTabControl.CharactersTabPage.AddCharacterButton": "+ Hinzufügen…",
         "MainForm.ContentTabControl.CharactersTabPage.AddCharacterButton.ToolTip": "Eine Zeile für einen Charakter, der sich noch nicht angemeldet hat, damit Hotkey und Zyklusgruppen vorher gesetzt werden können. Sein Fenster heißt EVE - <Name>. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddCharacterPrompt": "Charaktername (sein Fenster heißt EVE - <Name>):",
         "MainForm.ContentTabControl.CharactersTabPage.AddCharacterTitle": "Charakter hinzufügen",

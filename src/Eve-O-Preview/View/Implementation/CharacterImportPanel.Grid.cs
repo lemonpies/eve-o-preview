@@ -71,6 +71,7 @@ namespace EveOPreview.View
 				StandardTab = true,
 				BackgroundColor = SystemColors.Window
 			};
+			this.Grid.RowTemplate.Height = this.LogicalToDeviceUnits(22);
 
 			this.Grid.Columns.Add(new DataGridViewCheckBoxColumn
 			{
@@ -81,7 +82,10 @@ namespace EveOPreview.View
 				TrueValue = true,
 				FalseValue = false
 			});
-			this.Grid.Columns.Add(this.CreateTextColumn(CharacterImportPanel.NameColumn, 190, readOnly: false));
+			DataGridViewTextBoxColumn nameColumn = this.CreateTextColumn(CharacterImportPanel.NameColumn, 190, readOnly: false);
+			nameColumn.MinimumWidth = this.LogicalToDeviceUnits(160);
+			nameColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+			this.Grid.Columns.Add(nameColumn);
 			this.Grid.Columns.Add(this.CreateTextColumn(CharacterImportPanel.FoundInColumn, 150, readOnly: true));
 			this.Grid.Columns.Add(this.CreateTextColumn(CharacterImportPanel.StatusColumn, 110, readOnly: true));
 
@@ -354,7 +358,7 @@ namespace EveOPreview.View
 			}
 			else if (item.Row.IsLocked || (!item.Row.HasName && (this.ColumnNameAt(e.ColumnIndex) == CharacterImportPanel.NameColumn)))
 			{
-				e.CellStyle.ForeColor = SystemColors.GrayText;
+				e.CellStyle.ForeColor = Ui.CurrentPalette?.MutedText ?? SystemColors.GrayText;
 			}
 		}
 
