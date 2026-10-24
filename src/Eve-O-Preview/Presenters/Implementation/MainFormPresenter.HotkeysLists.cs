@@ -101,15 +101,14 @@ namespace EveOPreview.Presenters
 		// (HotkeyListEdit refuses a key twice in one list; a box's ReplaceFirst drops a repeat in its own list)
 		private string HotkeyRefusalOf(ViewHotkeyList list, int groupIndex, Keys key)
 		{
-			return this.RefusalOfKey(this.HotkeyListOf(list, groupIndex), key, true);
+			return this.RefusalOfKey(null, this.HotkeyListOf(list, groupIndex), key);
 		}
 
-		// A client's key typed on the Characters page (SaveClientHotkey), refused as a list's key is: a profile's switch key, or a key
-		// a hotkey list holds, with the holder named. Another client's key is not checked (that was never checked, and is not this
-		// change), and the client's own key is no conflict
-		private bool RefuseClientHotkey(Keys key)
+		// A client's key typed on the Characters page (SaveClientHotkey), refused as a list's key is: a profile's switch key, a key
+		// a hotkey list holds, or another client's key, with the holder named. The client's own key is no conflict
+		private bool RefuseClientHotkey(string title, Keys key)
 		{
-			string holder = this.RefusalOfKey(null, key, false);
+			string holder = this.RefusalOfKey(title, null, key);
 			if (holder == null)
 			{
 				return false;
@@ -120,8 +119,8 @@ namespace EveOPreview.Presenters
 		}
 
 		// The check behind both: the profile holders first, then the keys of the lists (own, the list being edited, is left out),
-		// then the clients' keys when clientKeysHold. Null if the key may be taken, else what holds it, as a message
-		private string RefusalOfKey(List<string> own, Keys key, bool clientKeysHold)
+		// and the clients' keys (ownClient, the client being edited, is left out). Null if the key may be taken, else what holds it, as a message
+		private string RefusalOfKey(string ownClient, List<string> ownList, Keys key)
 		{
 			if (key == Keys.None)
 			{
@@ -134,11 +133,11 @@ namespace EveOPreview.Presenters
 				return profile;
 			}
 
-			foreach ((Keys slotKey, string use, List<string> owner) in MainFormPresenter.HotkeySlotsOf(this._configuration))
+			foreach ((Keys slotKey, string use, List<string> owner, string clientTitle) in MainFormPresenter.HotkeySlotsOf(this._configuration))
 			{
-				bool isClient = owner == null;
-				bool isOwnList = (own != null) && ReferenceEquals(owner, own);
-				if ((slotKey == key) && !isOwnList && (clientKeysHold || !isClient))
+				bool isOwnClient = (ownClient != null) && string.Equals(clientTitle, ownClient, StringComparison.OrdinalIgnoreCase);
+				bool isOwnList = (ownList != null) && ReferenceEquals(owner, ownList);
+				if ((slotKey == key) && !isOwnList && !isOwnClient)
 				{
 					return MainFormPresenter.ProfileHotkeyText("InUseAs", "{0} is already used for {1}.", this._configuration.KeyToString(key), use);
 				}

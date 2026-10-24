@@ -253,7 +253,7 @@ namespace EveOPreview.View
 				Margin = Padding.Empty,
 				Enabled = false
 			};
-			this.CoreMaskPicker.Size = new Size(this.U(260), this.U(72));
+			this.CoreMaskPicker.Size = new Size(this.U(300), this.U(72));
 			this.CoreMaskHintLabel = new Label
 			{
 				Name = "CharacterCoreMaskHintLabel",
@@ -527,7 +527,7 @@ namespace EveOPreview.View
 		// empty scroll bar track, a dark stub in the dark look. Run after the font is set
 		private void SizeCoreMaskPicker()
 		{
-			this.FitCoreMaskPicker(this.CoreMaskPicker, 260);
+			this.FitCoreMaskPicker(this.CoreMaskPicker, 300);
 		}
 
 		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close

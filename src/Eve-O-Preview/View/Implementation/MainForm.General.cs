@@ -136,7 +136,11 @@ namespace EveOPreview.View
 		public bool PreventPreviews
 		{
 			get => this.PreventPreviewsCheckBox.Checked;
-			set => this.PreventPreviewsCheckBox.Checked = value;
+			set
+			{
+				this.PreventPreviewsCheckBox.Checked = value;
+				this.UpdatePreventPreviewEnabledState();
+			}
 		}
 
 		public bool HideThumbnailsOnLostFocus

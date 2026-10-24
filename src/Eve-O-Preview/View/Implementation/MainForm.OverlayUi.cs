@@ -69,7 +69,8 @@ namespace EveOPreview.View
 			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
 
 			this.OverlayLabelOutlineSizeLabel = overlayPanel.Controls["label1"] as Label ?? new Label { Name = "OverlayLabelOutlineSizeLabel" };
-			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label { Name = "ActiveClientOutlineStyleLabel" };
+			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label();
+			this.ActiveClientOutlineStyleLabel.Name = "ActiveClientOutlineStyleLabel";
 
 			this.OverlayLabelOutlineSizeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineSizeLabel", "Outline size:");
 			this.ActiveClientOutlineStyleLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleLabel", "Outline style:");
@@ -300,6 +301,7 @@ namespace EveOPreview.View
 			// Active client highlight thickness row
 			FlowLayoutPanel thickRow = new FlowLayoutPanel
 			{
+				Name = "HighlightThicknessRow",
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
@@ -584,6 +586,8 @@ namespace EveOPreview.View
 			hlFlow.Controls.Add(hlColorRow);
 			hlFlow.Controls.Add(styleRow);
 			hlFlow.Controls.Add(thickRow);
+			this.EnableActiveClientHighlightCheckBox.CheckedChanged += (s, e) => this.UpdateActiveClientHighlightEnabledState();
+			this.UpdateActiveClientHighlightEnabledState();
 			this.HighlightGroupBox.Controls.Add(hlFlow);
 
 			// Group 4: Alerts and markers (Advanced)

@@ -122,26 +122,28 @@ namespace EveOPreview.View
 
 		public void RefreshThemeComboBoxItems()
 		{
-			if (this._themeComboBox == null) return;
 			bool previousSuppress = this._suppressThemeEvents;
 			this._suppressThemeEvents = true;
 			try
 			{
-				int selected = this._themeComboBox.SelectedIndex;
-				this._themeComboBox.BeginUpdate();
-				this._themeComboBox.Items.Clear();
-				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
-				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
-				this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
-				if (selected >= 0 && selected < this._themeComboBox.Items.Count)
+				if (this._themeComboBox != null)
 				{
-					this._themeComboBox.SelectedIndex = selected;
+					int selected = this._themeComboBox.SelectedIndex;
+					this._themeComboBox.BeginUpdate();
+					this._themeComboBox.Items.Clear();
+					this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
+					this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
+					this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
+					if (selected >= 0 && selected < this._themeComboBox.Items.Count)
+					{
+						this._themeComboBox.SelectedIndex = selected;
+					}
+					else
+					{
+						this._themeComboBox.SelectedIndex = (int)this._currentTheme;
+					}
+					this._themeComboBox.EndUpdate();
 				}
-				else
-				{
-					this._themeComboBox.SelectedIndex = (int)this._currentTheme;
-				}
-				this._themeComboBox.EndUpdate();
 
 				if (this._themeChoiceControl != null)
 				{

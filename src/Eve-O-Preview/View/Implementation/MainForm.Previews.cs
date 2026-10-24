@@ -338,6 +338,8 @@ namespace EveOPreview.View
 			preventRow.Controls.Add(this.PreventPreviewsCheckBox);
 			preventRow.Controls.Add(this.DoNotDisplayPreviewColour);
 			preventRow.Controls.Add(this.PreventPreviewColorButton);
+			this.PreventPreviewsCheckBox.CheckedChanged += (s, e) => this.UpdatePreventPreviewEnabledState();
+			this.UpdatePreventPreviewEnabledState();
 
 			// Lock Location
 			this.LockThumbnailLocationCheckbox.AutoSize = true;
@@ -400,6 +402,8 @@ namespace EveOPreview.View
 
 			gridFlow.Controls.Add(this.ThumbnailSnapToGridCheckBox);
 			gridFlow.Controls.Add(gridSizeRow);
+			this.ThumbnailSnapToGridCheckBox.CheckedChanged += (s, e) => this.UpdateThumbnailSnapToGridEnabledState();
+			this.UpdateThumbnailSnapToGridEnabledState();
 			this.GridGroupBox.Controls.Add(gridFlow);
 
 			leftFlow.Controls.Add(this.DisplayGroupBox);
