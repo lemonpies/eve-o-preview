@@ -284,16 +284,25 @@ namespace EveOPreview.View
 			}
 
 			Font titleFont = SectionTitleFont;
+			Font customFont = null;
 			if (group.Font != null && group.Font.SizeInPoints > titleFont.SizeInPoints)
 			{
-				titleFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
+				customFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
+				titleFont = customFont;
 			}
 
-			Size titleSize = (g != null)
-				? TextRenderer.MeasureText(g, group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine)
-				: TextRenderer.MeasureText(group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+			try
+			{
+				Size titleSize = (g != null)
+					? TextRenderer.MeasureText(g, group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine)
+					: TextRenderer.MeasureText(group.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
 
-			return new Rectangle(pad, padTop, Math.Max(1, group.ClientSize.Width - pad * 2), titleSize.Height);
+				return new Rectangle(pad, padTop, Math.Max(1, group.ClientSize.Width - pad * 2), titleSize.Height);
+			}
+			finally
+			{
+				customFont?.Dispose();
+			}
 		}
 
 		private void StyleV6GroupBox(GroupBox group)
@@ -355,18 +364,27 @@ namespace EveOPreview.View
 			{
 				Rectangle titleRect = GetCardTitleRectangle(group, g);
 				Font titleFont = SectionTitleFont;
+				Font customFont = null;
 				if (group.Font != null && group.Font.SizeInPoints > titleFont.SizeInPoints)
 				{
-					titleFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
+					customFont = new Font(group.Font.FontFamily, group.Font.SizeInPoints, FontStyle.Bold);
+					titleFont = customFont;
 				}
 
-				TextRenderer.DrawText(
-					g,
-					group.Text,
-					titleFont,
-					titleRect,
-					pal.HeadingText,
-					TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+				try
+				{
+					TextRenderer.DrawText(
+						g,
+						group.Text,
+						titleFont,
+						titleRect,
+						pal.HeadingText,
+						TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+				}
+				finally
+				{
+					customFont?.Dispose();
+				}
 			}
 		}
 
