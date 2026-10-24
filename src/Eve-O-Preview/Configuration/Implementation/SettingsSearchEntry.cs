@@ -74,7 +74,7 @@ namespace EveOPreview.Configuration.Implementation
 			this._synonymsFunc = getSynonyms;
 		}
 
-		private static int ResolveDefaultPageOrder(string pageName)
+		internal static int ResolveDefaultPageOrder(string pageName)
 		{
 			if (string.IsNullOrEmpty(pageName))
 			{
@@ -83,18 +83,15 @@ namespace EveOPreview.Configuration.Implementation
 
 			return pageName switch
 			{
-				"Start" => 1,
-				"Characters" => 2,
-				"Hotkeys" => 3,
-				"Previews" => 4,
-				"Zoom" => 5,
-				"Overlay" => 6,
-				"Switching" => 7,
-				"Priority and CPU" => 8,
-				"Login screens" => 9,
-				"Other programs" => 10,
-				"Profiles" => 11,
-				"About" => 12,
+				"General" or "ProfileGeneralTabPage" => 1,
+				"Characters" or "CharactersTabPage" => 2,
+				"Hotkeys" or "HotkeysTabPage" => 3,
+				"Previews" or "ThumbnailTabPage" => 4,
+				"Overlay" or "OverlayTabPage" => 5,
+				"Other programs" or "Other Programs" or "OtherProgramsTabPage" => 6,
+				"Profiles" or "ProfilesTabPage" => 7,
+				"Setup" or "Start" or "GeneralTabPage" => 8,
+				"About" or "AboutTabPage" => 9,
 				_ => 999
 			};
 		}
