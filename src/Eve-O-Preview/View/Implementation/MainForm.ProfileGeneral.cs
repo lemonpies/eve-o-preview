@@ -179,6 +179,7 @@ namespace EveOPreview.View
 			this.BuildPerformanceCard(rightFlow);
 			this.BuildCompatibilityCard(rightFlow);
 
+			this.BuildShowAdvancedLine(leftFlow);
 			this._profileGeneralColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._profileGeneralColumnsPanel.Controls.Add(rightFlow, 1, 0);
 			this._profileGeneralColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(Ui.GroupGap), 0, 0);
@@ -213,6 +214,8 @@ namespace EveOPreview.View
 			this.SetEveWindowsToolTips();
 			this.SetCompatibilityToolTips();
 			this.SetPerformanceToolTips();
+			this._profileGeneralToolTip.SetToolTip(this.ProfileGeneralShowAdvancedCheckBox, this.ProfileGeneralText(
+				"ProfileGeneralShowAdvancedCheckBox.ToolTip", "Show advanced settings across all pages"));
 		}
 
 		private void RegisterProfileGeneralPage()

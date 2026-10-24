@@ -274,6 +274,12 @@ namespace EveOPreview.View
 					this.AttachResetMenu(found[0], entry);
 				}
 			}
+
+			// The second "Show advanced options" box (General) resets the same setting as the one on Setup
+			if (this.ProfileGeneralShowAdvancedCheckBox != null && ReferenceEquals(page, this._profileGeneralPage))
+			{
+				this.AttachResetMenu(this.ProfileGeneralShowAdvancedCheckBox, SettingControls.Entries.First(e => e.PropertyName == "ShowAdvancedOptions" && e.HasSetter));
+			}
 		}
 
 		internal void AttachResetMenusToWindow(Form window, string windowName)
@@ -422,10 +428,6 @@ namespace EveOPreview.View
 					break;
 				case "ShowAdvancedOptions":
 					this.ShowAdvancedOptions = (bool)entry.DefaultValue;
-					if (this._showAdvancedCheckBox != null)
-					{
-						this._showAdvancedCheckBox.Checked = (bool)entry.DefaultValue;
-					}
 					this.ShowAdvancedOptionsChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "DarkMode":

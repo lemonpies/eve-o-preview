@@ -26,21 +26,33 @@ namespace EveOPreview.View
 			set
 			{
 				this._showAdvancedOptionsFallback = value;
-				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked != value)
-				{
-					bool suppress = this._suppressEvents;
-					this._suppressEvents = true;
-					try
-					{
-						this._showAdvancedCheckBox.Checked = value;
-					}
-					finally
-					{
-						this._suppressEvents = suppress;
-					}
-				}
+				this.SyncShowAdvancedCheckBoxes(value);
 				this.ApplyAutomaticWindowSize(value);
 				this.UpdateAdvancedOptionsUi();
+			}
+		}
+
+		// The one setting has two check boxes (Setup, and General once that page is built); both always show the same state. Neither
+		// raises its changed event here, so the setting is saved once, by whichever box the user ticked
+		private void SyncShowAdvancedCheckBoxes(bool value)
+		{
+			bool suppress = this._suppressEvents;
+			this._suppressEvents = true;
+			try
+			{
+				if (this._showAdvancedCheckBox != null && this._showAdvancedCheckBox.Checked != value)
+				{
+					this._showAdvancedCheckBox.Checked = value;
+				}
+
+				if (this.ProfileGeneralShowAdvancedCheckBox != null && this.ProfileGeneralShowAdvancedCheckBox.Checked != value)
+				{
+					this.ProfileGeneralShowAdvancedCheckBox.Checked = value;
+				}
+			}
+			finally
+			{
+				this._suppressEvents = suppress;
 			}
 		}
 

@@ -219,6 +219,7 @@ namespace EveOPreview.View
 				{
 					return;
 				}
+				this.SyncShowAdvancedCheckBoxes(this._showAdvancedCheckBox.Checked);
 				this.ShowAdvancedOptionsChanged?.Invoke(this._showAdvancedCheckBox.Checked);
 				this.UpdateAdvancedOptionsUi();
 			};
