@@ -33,20 +33,20 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this._configuration.ThumbnailZoomAnchor);
 		}
 
-		private async void SaveThumbnailMinimumSize(Size size)
+		private void SaveThumbnailMinimumSize(Size size)
 		{
 			this._configuration.ThumbnailMinimumSize = size;
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
-		private async void SaveThumbnailMaximumSize(Size size)
+		private void SaveThumbnailMaximumSize(Size size)
 		{
 			this._configuration.ThumbnailMaximumSize = size;
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		private async void SaveEnableThumbnailSnap(bool enabled)
@@ -56,11 +56,11 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		private async void SaveHideThumbnailsDelay(int delay)
+		private void SaveHideThumbnailsDelay(int delay)
 		{
 			this._configuration.HideThumbnailsDelay = delay;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 	}
 }

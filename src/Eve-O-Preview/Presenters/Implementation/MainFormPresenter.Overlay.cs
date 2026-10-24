@@ -64,7 +64,7 @@ namespace EveOPreview.Presenters
 			this._configuration.ActiveClientHighlightThickness = thickness;
 			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		private async void SaveSystemNameLabelAnchor(ZoomAnchor anchor)
@@ -88,11 +88,11 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		private async void SaveSystemNameLabelOutlineSize(int size)
+		private void SaveSystemNameLabelOutlineSize(int size)
 		{
 			this._configuration.SystemNameLabelOutlineSize = size;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		private async void SaveSystemNameLabelFont(Font font)
@@ -133,32 +133,32 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
-		private async void SaveAlertSeconds(int seconds)
+		private void SaveAlertSeconds(int seconds)
 		{
 			this._configuration.AlertSeconds = seconds;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
-		private async void SaveAlertThickness(int thickness)
+		private void SaveAlertThickness(int thickness)
 		{
 			this._configuration.AlertThickness = thickness;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
-		private async void SaveAgressionSeconds(int seconds)
+		private void SaveAgressionSeconds(int seconds)
 		{
 			this._configuration.AgressionSeconds = seconds;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
-		private async void SaveAgressionSize(int size)
+		private void SaveAgressionSize(int size)
 		{
 			this._configuration.AgressionSize = size;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 	}
 }

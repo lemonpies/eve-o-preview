@@ -33,18 +33,18 @@ namespace EveOPreview.Presenters
 			this.View.CycleKeepStackOrder = this._configuration.CycleKeepStackOrder;
 		}
 
-		private async void SaveThumbnailRefreshPeriod(int period)
+		private void SaveThumbnailRefreshPeriod(int period)
 		{
 			this._configuration.ThumbnailRefreshPeriod = period;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
-		private async void SaveThumbnailResizeTimeoutPeriod(int period)
+		private void SaveThumbnailResizeTimeoutPeriod(int period)
 		{
 			this._configuration.ThumbnailResizeTimeoutPeriod = period;
 			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
+			this.ScheduleCoalescedConfigurationSave();
 		}
 
 		private async void SaveEnableWineCompatibilityMode(bool enabled)

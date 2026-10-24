@@ -95,7 +95,9 @@ namespace EveOPreview.Presenters
 
 			bool pendingSizeSave = this._sizeSaveCts != null;
 			this.CancelPendingSizeSave();
-			if ((pendingSizeSave || this._configurationStorage.IsDirty()) && !this._configurationStorage.HasUnappliedEdit())
+			bool pendingCoalescedSave = this._coalescedSaveCts != null;
+			this.CancelPendingCoalescedSave();
+			if ((pendingSizeSave || pendingCoalescedSave || this._configurationStorage.IsDirty()) && !this._configurationStorage.HasUnappliedEdit())
 			{
 				this._configurationStorage.Save();
 			}
@@ -117,6 +119,7 @@ namespace EveOPreview.Presenters
 		private async void ApplyReloadedConfigurationToUi()
 		{
 			this.CancelPendingSizeSave();
+			this.CancelPendingCoalescedSave();
 			if (this.IsSettingsWindowShowing)
 			{
 				this._uiSettingsStale = false;

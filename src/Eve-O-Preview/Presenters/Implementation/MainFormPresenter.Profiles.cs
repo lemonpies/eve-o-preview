@@ -136,6 +136,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.CancelPendingSizeSave();
+			this.CancelPendingCoalescedSave();
 			this._configurationStorage.ResetActiveProfileToDefaults();
 			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
