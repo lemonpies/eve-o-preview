@@ -88,8 +88,6 @@ namespace EveOPreview.View
 		{
 			if (this._resetContextMenuStrip != null)
 			{
-				this.HookResetMenusToPageHost();
-				this.AttachResetMenusToAllPages();
 				return;
 			}
 
