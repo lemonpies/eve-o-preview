@@ -382,7 +382,11 @@ namespace EveOPreview.View
 				// Closes the wizard as Finish does
 				DialogResult = DialogResult.OK
 			};
-			this.OpenCharactersButton.Click += (sender, e) => this.OpenCharactersRequested?.Invoke();
+			this.OpenCharactersButton.Click += (sender, e) =>
+			{
+				this.MarkFinished();
+				this.OpenCharactersRequested?.Invoke();
+			};
 
 			WizardForm.AddRow(screen, this._doneIntroLabel);
 			WizardForm.AddRow(screen, this.SummaryList, true);

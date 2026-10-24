@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -19,7 +20,9 @@ namespace EveOPreview.View
 		public const int ScreenCount = 5;
 		// About 520 x 400 (the plan), a little more so the Switching screen's texts have their room
 		public static readonly Size LogicalClientSize = new Size(540, 440);
+		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
 
+		private readonly WizardState _state;
 		private readonly Panel[] _screens = new Panel[WizardForm.ScreenCount];
 		private readonly Panel _host;
 		private readonly Label _titleLabel;
@@ -53,8 +56,24 @@ namespace EveOPreview.View
 
 		// The screen shown, 0 to 4
 		public int Screen => this._screen;
+		public bool IsFinished { get; private set; }
 		// The panel is built with the form; the window wires its events (MainForm.BuildSetupWizard)
 		public CharacterImportPanel ImportPanel { get; private set; }
+
+		internal static bool ConsumeFinished(WizardState state)
+		{
+			return (state != null) && WizardForm.FinishedStates.Remove(state);
+		}
+
+		private void MarkFinished()
+		{
+			this.IsFinished = true;
+			if (this._state != null)
+			{
+				WizardForm.FinishedStates.Remove(this._state);
+				WizardForm.FinishedStates.Add(this._state, new object());
+			}
+		}
 
 		public static string WizardText(string key, string english)
 		{
@@ -64,7 +83,8 @@ namespace EveOPreview.View
 		public WizardForm(WizardState state)
 		{
 			// DialogBase's constructor suspended the layout
-			state = state ?? new WizardState();
+			this._state = state ?? new WizardState();
+			state = this._state;
 			this.Name = "WizardForm";
 			this.ClientSize = WizardForm.LogicalClientSize;
 			this.Padding = Padding.Empty;
@@ -96,6 +116,7 @@ namespace EveOPreview.View
 			this.FinishButton = this.CreateButton("FinishButton", DialogResult.OK);
 			this.BackButton.Click += (sender, e) => this.ShowScreen(this._screen - 1);
 			this.NextButton.Click += (sender, e) => this.ShowScreen(this._screen + 1);
+			this.FinishButton.Click += (sender, e) => this.MarkFinished();
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
 			{
