@@ -4,6 +4,32 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View.Controls
 {
+	// The settings window that shows the common dialogs of its controls (MainForm). An interface, because the EveoLogic test project
+	// compiles this file without the form
+	internal interface ICommonDialogHost
+	{
+		DialogResult ShowCommonDialog(CommonDialog dialog, IWin32Window owner);
+	}
+
+	// Shows a control's common dialog through the settings window that hosts the control (so that closing the settings window closes
+	// it), or with the control's own form when there is no settings window above the control
+	internal static class CommonDialogOfControl
+	{
+		internal static DialogResult Show(Control control, CommonDialog dialog)
+		{
+			Form owner = control.FindForm();
+			for (Form form = owner; form != null; form = form.Owner)
+			{
+				if (form is ICommonDialogHost host)
+				{
+					return host.ShowCommonDialog(dialog, owner);
+				}
+			}
+
+			return dialog.ShowDialog(owner);
+		}
+	}
+
 	/// <summary>
 	/// Displays a colour swatch, allowing the user to pick a colour via a dialog.
 	/// </summary>
@@ -127,7 +153,7 @@ namespace EveOPreview.View.Controls
 				using (ColorDialog dialog = new ColorDialog())
 				{
 					dialog.Color = this.Value;
-					DialogResult result = MainForm.ShowCommonDialogOf(this, dialog);
+					DialogResult result = CommonDialogOfControl.Show(this, dialog);
 					if (result == DialogResult.OK)
 					{
 						selected = dialog.Color;

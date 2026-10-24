@@ -5,13 +5,14 @@ using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
 	// What the small windows on top of the settings window share (SettingsPopup: the "Other…" window of a character and the Cores… and
 	// Login screens… windows of the Characters page, plus modal prompts and editors): their theme fallback and how they are run, with
 	// the search's focus request for a setting inside one of them
-	public partial class MainForm
+	public partial class MainForm : ICommonDialogHost
 	{
 		private readonly List<Form> _openPopups = new List<Form>();
 		private readonly List<IWin32Window> _openCommonDialogs = new List<IWin32Window>();
@@ -98,33 +99,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The settings window a control belongs to (its form, or the form that owns it), or null
-		internal static MainForm HostOf(Control control)
-		{
-			for (Form form = control?.FindForm(); form != null; form = form.Owner)
-			{
-				if (form is MainForm host)
-				{
-					return host;
-				}
-			}
-
-			return null;
-		}
-
-		// Shows a Win32 CommonDialog of a control of the settings window with the settings window as host, or with the control's own form
-		// where there is none (never in practice: the settings controls are all in the settings window)
-		internal static DialogResult ShowCommonDialogOf(Control control, CommonDialog dialog)
-		{
-			MainForm host = MainForm.HostOf(control);
-			Form owner = control.FindForm();
-			return (host != null) ? host.ShowCommonDialog(dialog, owner) : dialog.ShowDialog(owner);
-		}
-
 		// Shows a Win32 CommonDialog (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog) with its real owner
 		// (the window that opened it, which Windows disables while the dialog is open). CloseOpenPopups closes an open one by posting
 		// WM_CLOSE to it (see CloseNativeDialogOf), and the result is Cancel when that ran while the dialog was open.
-		internal DialogResult ShowCommonDialog(CommonDialog dialog, IWin32Window owner = null)
+		public DialogResult ShowCommonDialog(CommonDialog dialog, IWin32Window owner = null)
 		{
 			if ((dialog == null) || this.IsDisposed)
 			{

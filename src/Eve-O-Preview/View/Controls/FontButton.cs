@@ -76,7 +76,7 @@ namespace EveOPreview.View.Controls
 					dialog.ShowColor = false;
 					dialog.ShowApply = false;
 					dialog.ShowHelp = false;
-					DialogResult result = MainForm.ShowCommonDialogOf(this, dialog);
+					DialogResult result = CommonDialogOfControl.Show(this, dialog);
 					if (result != DialogResult.Cancel)
 					{
 						selected = dialog.Font;
