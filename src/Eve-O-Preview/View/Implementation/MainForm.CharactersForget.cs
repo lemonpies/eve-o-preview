@@ -13,10 +13,40 @@ namespace EveOPreview.View
 	// profile by name and number, and the imported rows, which leave every profile.
 	public partial class MainForm
 	{
-		public Button CharacterForgetButton { get; private set; }
-		public Button CharacterForgetExamplesButton { get; private set; }
+		private Button _characterForgetButton;
+		private Button _characterForgetExamplesButton;
+		private Label _characterForgetHintLabel;
+
+		public Button CharacterForgetButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterForgetButton;
+			}
+			private set => this._characterForgetButton = value;
+		}
+
+		public Button CharacterForgetExamplesButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterForgetExamplesButton;
+			}
+			private set => this._characterForgetExamplesButton = value;
+		}
+
 		// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
-		public Label CharacterForgetHintLabel { get; private set; }
+		public Label CharacterForgetHintLabel
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterForgetHintLabel;
+			}
+			private set => this._characterForgetHintLabel = value;
+		}
 
 		private FlowLayoutPanel BuildCharacterForgetBar()
 		{
@@ -31,7 +61,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			this.CharacterForgetButton = new Button
+			this._characterForgetButton = new Button
 			{
 				Name = "CharacterForgetButton",
 				AutoSize = true,
@@ -39,7 +69,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(23),
 				Margin = new Padding(2, 0, 2, 0)
 			};
-			this.CharacterForgetButton.Click += (s, e) =>
+			this._characterForgetButton.Click += (s, e) =>
 			{
 				CharacterRow row = this.SelectedCharacterRow();
 				if (row != null)
@@ -48,7 +78,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			this.CharacterForgetExamplesButton = new Button
+			this._characterForgetExamplesButton = new Button
 			{
 				Name = "CharacterForgetExamplesButton",
 				AutoSize = true,
@@ -56,10 +86,10 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(23),
 				Margin = new Padding(2, 0, 2, 0)
 			};
-			this.CharacterForgetExamplesButton.Click += (s, e) => this.CharacterExamplesForgetRequested?.Invoke();
+			this._characterForgetExamplesButton.Click += (s, e) => this.CharacterExamplesForgetRequested?.Invoke();
 
 			// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
-			this.CharacterForgetHintLabel = new Label
+			this._characterForgetHintLabel = new Label
 			{
 				Name = "CharacterForgetHintLabel",
 				AutoSize = true,
@@ -68,9 +98,9 @@ namespace EveOPreview.View
 				Visible = false
 			};
 
-			bar.Controls.Add(this.CharacterForgetButton);
-			bar.Controls.Add(this.CharacterForgetExamplesButton);
-			bar.Controls.Add(this.CharacterForgetHintLabel);
+			bar.Controls.Add(this._characterForgetButton);
+			bar.Controls.Add(this._characterForgetExamplesButton);
+			bar.Controls.Add(this._characterForgetHintLabel);
 			// "Import characters…" (settings GUI step 12c, MainForm.CharacterImport.cs): here rather than in the filter row, which has no
 			// room for a sixth control at the default window width
 			bar.Controls.Add(this.BuildCharactersImportButton());
@@ -79,12 +109,12 @@ namespace EveOPreview.View
 
 		private void RefreshCharacterForgetTexts()
 		{
-			this.CharacterForgetButton.Text = this.CharactersText("CharacterForgetButton", "Forget…");
-			this.CharacterForgetExamplesButton.Text = this.CharactersText("CharacterForgetExamplesButton", "Forget the examples…");
-			this.CharacterForgetHintLabel.Text = this.CharactersText("CharacterForgetHintLabel", "Close the client first to forget it.");
-			this._charactersToolTip.SetToolTip(this.CharacterForgetButton, this.CharactersText("CharacterForgetButton.ToolTip",
+			this._characterForgetButton.Text = this.CharactersText("CharacterForgetButton", "Forget…");
+			this._characterForgetExamplesButton.Text = this.CharactersText("CharacterForgetExamplesButton", "Forget the examples…");
+			this._characterForgetHintLabel.Text = this.CharactersText("CharacterForgetHintLabel", "Close the client first to forget it.");
+			this._charactersToolTip.SetToolTip(this._characterForgetButton, this.CharactersText("CharacterForgetButton.ToolTip",
 				"Takes this character's settings out of this profile, after asking. Not available while its client is open. Default: none"));
-			this._charactersToolTip.SetToolTip(this.CharacterForgetExamplesButton, this.CharactersText("CharacterForgetExamplesButton.ToolTip",
+			this._charactersToolTip.SetToolTip(this._characterForgetExamplesButton, this.CharactersText("CharacterForgetExamplesButton.ToolTip",
 				"Takes the settings of the example characters a new profile starts with out of this profile, after asking. Default: none"));
 		}
 

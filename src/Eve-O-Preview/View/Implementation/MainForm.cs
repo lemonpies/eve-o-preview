@@ -43,12 +43,10 @@ namespace EveOPreview.View
 
 			this.InitUnminimizeNextInCycle();
 			this.InitStartPage();
-			this.InitCharactersPage();
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
 			this._builtPages.Add("GeneralTabPage");
-			this._builtPages.Add("CharactersTabPage");
 			this._initialized = true;
 		}
 
@@ -155,35 +153,37 @@ namespace EveOPreview.View
 			MessageBox.Show(this, message, "EVE-O Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
 		}
 
+		internal DialogBase BuildTextInputDialog(string prompt, string title, string currentValue, out TextBox textBox)
+		{
+			DialogBase dialog = this.CreateDialog(title, new Size(320, 120));
+			Label label = new Label { Text = prompt, AutoSize = true };
+			label.SetBounds(12, 14, 296, 16);
+
+			TextBox input = new TextBox();
+			input.SetBounds(12, 36, 296, 23);
+			input.Text = currentValue;
+
+			dialog.Controls.Add(label);
+			dialog.Controls.Add(input);
+
+			dialog.AddDialogButtons(76);
+
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+
+			textBox = input;
+			return dialog;
+		}
+
 		// Minimal modal text-input dialog (WinForms has no built-in InputBox).
 		// In the window's theme, as every dialog CreateDialog makes
 		private string ShowTextInputDialog(string prompt, string title, string currentValue)
 		{
-			using (DialogBase dialog = this.CreateDialog(title, new Size(320, 110)))
+			using (DialogBase dialog = this.BuildTextInputDialog(prompt, title, currentValue, out TextBox textBox))
 			{
-				Label label = new Label { Text = prompt, AutoSize = true };
-				label.SetBounds(9, 14, 300, 16);
-
-				TextBox textBox = new TextBox();
-				textBox.SetBounds(12, 34, 296, 23);
-				textBox.Text = currentValue;
-
-				Button okButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogOkButton", "OK"), DialogResult = DialogResult.OK };
-				okButton.SetBounds(150, 70, 75, 26);
-
-				Button cancelButton = new Button { Text = LocalizationExtensions.GetString($"{this.Name}.DialogCancelButton", "Cancel"), DialogResult = DialogResult.Cancel };
-				cancelButton.SetBounds(233, 70, 75, 26);
-
-				dialog.Controls.Add(label);
-				dialog.Controls.Add(textBox);
-				dialog.Controls.Add(okButton);
-				dialog.Controls.Add(cancelButton);
-				dialog.AcceptButton = okButton;
-				dialog.CancelButton = cancelButton;
-
-				dialog.ResumeLayout(false);
-				dialog.PerformLayout();
-
 				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus
 				dialog.Shown += (s, e) => textBox.Focus();
 

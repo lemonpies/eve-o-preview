@@ -35,17 +35,107 @@ namespace EveOPreview.View
 		private readonly List<CharacterRow> _shownCharacterRows = new List<CharacterRow>();
 		// A title to select when its row arrives ("+ Add character…")
 		private string _characterTitleToSelect;
+		// Incremented on each profile load/switch/reload so modal dialogs opened on MainForm drop edits across profile changes
+		private int _charactersProfileLoads;
 
-		public UserControl CharactersTabPage => this._charactersPage;
-		public Label CharactersIntroLabel { get; private set; }
-		public GroupBox CharactersGroupBox { get; private set; }
-		public Label CharactersFilterLabel { get; private set; }
-		public TextBox CharactersFilterBox => this._charactersFilterBox;
-		public Label CharactersShowLabel { get; private set; }
-		public ComboBox CharactersShowCombo => this._charactersShowCombo;
-		public Button AddCharacterButton => this._addCharacterButton;
-		public Button CoresWindowButton => this._coresButton;
-		public Button LoginScreensWindowButton => this._loginScreensWindowButton;
+		private Label _charactersIntroLabel;
+		private GroupBox _charactersGroupBox;
+		private Label _charactersFilterLabel;
+		private Label _charactersShowLabel;
+
+		public UserControl CharactersTabPage
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersPage;
+			}
+		}
+
+		public Label CharactersIntroLabel
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersIntroLabel;
+			}
+			private set => this._charactersIntroLabel = value;
+		}
+
+		public GroupBox CharactersGroupBox
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersGroupBox;
+			}
+			private set => this._charactersGroupBox = value;
+		}
+
+		public Label CharactersFilterLabel
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersFilterLabel;
+			}
+			private set => this._charactersFilterLabel = value;
+		}
+
+		public TextBox CharactersFilterBox
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersFilterBox;
+			}
+		}
+
+		public Label CharactersShowLabel
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersShowLabel;
+			}
+			private set => this._charactersShowLabel = value;
+		}
+
+		public ComboBox CharactersShowCombo
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersShowCombo;
+			}
+		}
+
+		public Button AddCharacterButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._addCharacterButton;
+			}
+		}
+
+		public Button CoresWindowButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._coresButton;
+			}
+		}
+
+		public Button LoginScreensWindowButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._loginScreensWindowButton;
+			}
+		}
 		public IReadOnlyList<CharacterRow> CharacterRows => this._characterRows;
 		public IReadOnlyList<CharacterRow> ShownCharacterRows => this._shownCharacterRows;
 		public IReadOnlyList<string> CharacterCycleGroupNames => this._cycleGroupNames;
@@ -111,19 +201,19 @@ namespace EveOPreview.View
 				Padding = new Padding(2, 2, 2, 0),
 				Margin = new Padding(0)
 			};
-			this.CharactersIntroLabel = new Label
+			this._charactersIntroLabel = new Label
 			{
 				Name = "IntroLabel",
 				Text = this.CharactersText("IntroLabel", "The characters and windows EVE-O knows, with their daily settings in one place."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};
-			this._charactersTopPanel.Controls.Add(this.CharactersIntroLabel);
+			this._charactersTopPanel.Controls.Add(this._charactersIntroLabel);
 			// "N characters added" after an import, in the intro's place (MainForm.CharacterImport.cs)
 			this._charactersTopPanel.Controls.Add(this.BuildCharactersImportedLabel());
 
 			// --- Group "Known characters": the toolbar row and the grid ---
-			this.CharactersGroupBox = new GroupBox
+			this._charactersGroupBox = new GroupBox
 			{
 				Name = "CharactersGroupBox",
 				Text = this.CharactersText("CharactersGroupBox", "Known characters"),
@@ -145,7 +235,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			this.CharactersFilterLabel = new Label
+			this._charactersFilterLabel = new Label
 			{
 				Name = "CharactersFilterLabel",
 				Text = this.CharactersText("CharactersFilterLabel", "Filter:"),
@@ -160,7 +250,7 @@ namespace EveOPreview.View
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
 
-			this.CharactersShowLabel = new Label
+			this._charactersShowLabel = new Label
 			{
 				Name = "CharactersShowLabel",
 				Text = this.CharactersText("CharactersShowLabel", "Show:"),
@@ -199,20 +289,20 @@ namespace EveOPreview.View
 			this._loginScreensWindowButton = this.NewCharactersWindowButton("LoginScreensWindowButton", "Login screens…");
 			this._loginScreensWindowButton.Click += (s, e) => this.ShowLoginScreensWindow();
 
-			this._charactersToolbar.Controls.Add(this.CharactersFilterLabel);
+			this._charactersToolbar.Controls.Add(this._charactersFilterLabel);
 			this._charactersToolbar.Controls.Add(this._charactersFilterBox);
-			this._charactersToolbar.Controls.Add(this.CharactersShowLabel);
+			this._charactersToolbar.Controls.Add(this._charactersShowLabel);
 			this._charactersToolbar.Controls.Add(this._charactersShowCombo);
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
 			this._charactersToolbar.Controls.Add(this._coresButton);
 			this._charactersToolbar.Controls.Add(this._loginScreensWindowButton);
 
 			// Fill first, then the docked top row (the last added docks outermost)
-			this.CharactersGroupBox.Controls.Add(this.BuildCharactersGrid());
-			this.CharactersGroupBox.Controls.Add(this.BuildCharacterForgetBar());
-			this.CharactersGroupBox.Controls.Add(this._charactersToolbar);
+			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
+			this._charactersGroupBox.Controls.Add(this.BuildCharacterForgetBar());
+			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 
-			this._charactersPanel.Controls.Add(this.CharactersGroupBox);
+			this._charactersPanel.Controls.Add(this._charactersGroupBox);
 			this._charactersPanel.Controls.Add(this._charactersTopPanel);
 			this._charactersTopPanel.SendToBack();
 
@@ -225,6 +315,7 @@ namespace EveOPreview.View
 
 		private void RegisterCharactersPage()
 		{
+			this._charactersPage ??= new UserControl { Name = "CharactersTabPage" };
 			this.RegisterPage(this._charactersPage, "CharactersTabPage", "Characters");
 		}
 
@@ -293,6 +384,7 @@ namespace EveOPreview.View
 		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
 		public void CancelCharactersEdit()
 		{
+			this._charactersProfileLoads++;
 			this._characterOther?.CancelEdit();
 			if (!this.CharactersTextEditIsOpen())
 			{
@@ -373,10 +465,11 @@ namespace EveOPreview.View
 		// "+ Add character…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>
 		private void AddCharacterByName()
 		{
+			int loads = this._charactersProfileLoads;
 			string name = this.ShowTextInputDialog(
 				this.CharactersText("AddCharacterPrompt", "Character name (its window is titled EVE - <name>):"),
 				this.CharactersText("AddCharacterTitle", "Add character"), "");
-			if (string.IsNullOrWhiteSpace(name))
+			if (string.IsNullOrWhiteSpace(name) || (loads != this._charactersProfileLoads))
 			{
 				return;
 			}

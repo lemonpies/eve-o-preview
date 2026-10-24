@@ -56,6 +56,15 @@ namespace EveOPreview.View
 			hotkeysPage.ResumeLayout(false);
 			hotkeysPage.PerformLayout();
 
+			hotkeysPage.ParentChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
+			hotkeysPage.VisibleChanged += (sender, e) =>
+			{
+				if (hotkeysPage.Visible)
+				{
+					this.LayoutGlobalHotkeyRows();
+				}
+			};
+
 			this._hotkeysPage = hotkeysPage;
 		}
 
@@ -96,9 +105,10 @@ namespace EveOPreview.View
 			this.KeepButtonWide(addButton, 55);
 			addButton.Click += (sender, e) =>
 			{
+				int loads = this._charactersProfileLoads;
 				string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
 					this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"), "");
-				if (!string.IsNullOrWhiteSpace(name))
+				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
 				{
 					this.CycleGroupAddRequested?.Invoke(name);
 				}
@@ -118,13 +128,15 @@ namespace EveOPreview.View
 			this.KeepButtonWide(renameButton, 148);
 			renameButton.Click += (sender, e) =>
 			{
-				if (this._cycleGroupsList.SelectedIndex >= 0)
+				int groupIndex = this._cycleGroupsList.SelectedIndex;
+				if (groupIndex >= 0)
 				{
+					int loads = this._charactersProfileLoads;
 					string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
-						this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"), this._cycleGroupsList.Items[this._cycleGroupsList.SelectedIndex].ToString());
-					if (!string.IsNullOrWhiteSpace(name))
+						this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"), this._cycleGroupsList.Items[groupIndex].ToString());
+					if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
 					{
-						this.CycleGroupRenameRequested?.Invoke(this._cycleGroupsList.SelectedIndex, name);
+						this.CycleGroupRenameRequested?.Invoke(groupIndex, name);
 					}
 				}
 			};
@@ -402,6 +414,7 @@ namespace EveOPreview.View
 			{
 				row.Label.TextChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
 			}
+			panel.ParentChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
 			this.LayoutGlobalHotkeyRows();
 			return panel;
 		}

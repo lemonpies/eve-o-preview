@@ -41,6 +41,7 @@ namespace EveOPreview.Presenters
 
 		private void EditLoginScreens()
 		{
+			int loads = this._profileLoads;
 			LauncherIdentityStore store = this._configurationStorage.AppSettings.LauncherIdentity;
 			List<string> preset = (this._configuration.LoginScreenCharacters ?? new List<string>()).ToList();
 			List<LoginScreenAccount> accounts = store.Accounts()
@@ -48,7 +49,7 @@ namespace EveOPreview.Presenters
 				.ToList();
 
 			IReadOnlyList<LoginScreenChoice> choices = this.View.PromptLoginScreens(this._configurationStorage.ActiveProfileName, accounts);
-			if (choices == null)
+			if ((choices == null) || (loads != this._profileLoads))
 			{
 				return;
 			}

@@ -41,9 +41,27 @@ namespace EveOPreview.View
 		private int _charactersGridEventDepth;
 		// The group names the group columns were last built for
 		private IReadOnlyList<string> _cycleGroupColumnNames = Array.Empty<string>();
+		private int _cycleGroupsPickLoad;
+		private int _addMembersPickLoad;
 
-		public DataGridView CharactersGrid => this._charactersGrid;
-		public HotkeyInputControl CharacterHotkeyBox => this._characterHotkeyBox;
+		public DataGridView CharactersGrid
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersGrid;
+			}
+		}
+
+		public HotkeyInputControl CharacterHotkeyBox
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterHotkeyBox;
+			}
+		}
+
 		public int CharacterHotkeyRowIndex => this._characterHotkeyRowIndex;
 
 		private DataGridView BuildCharactersGrid()
@@ -66,6 +84,7 @@ namespace EveOPreview.View
 				StandardTab = true
 			};
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+			this._charactersGrid.ColumnHeadersDefaultCellStyle.Font = MainForm.BodyBoldFont;
 			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
 			// Compact widths (plan 10.10 MUST-4): the five fixed columns and two group columns fit the pane at the default
@@ -265,7 +284,7 @@ namespace EveOPreview.View
 		// longer than the cap is cut, and the header's tooltip names the group in full (plan 10.10 MUST-4: compact headers)
 		private int CycleGroupColumnWidth(string groupName, int minimumWidth)
 		{
-			Font font = this._charactersGrid.ColumnHeadersDefaultCellStyle.Font ?? this._charactersGrid.Font;
+			Font font = this._charactersGrid.ColumnHeadersDefaultCellStyle.Font ?? MainForm.BodyBoldFont;
 			int longestWord = (groupName ?? string.Empty).Split(' ').Max(word => TextRenderer.MeasureText(word, font).Width);
 			return Math.Max(minimumWidth, Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCycleGroupColumnWidth), longestWord + this.LogicalToDeviceUnits(10)));
 		}
@@ -276,8 +295,14 @@ namespace EveOPreview.View
 		}
 
 		// The cycle group columns of the grid, in the groups' order (none while the "Groups" column stands in for them)
-		public IReadOnlyList<DataGridViewColumn> CycleGroupColumns =>
-			this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(column => column.Tag is int).OrderBy(column => (int)column.Tag).ToList();
+		public IReadOnlyList<DataGridViewColumn> CycleGroupColumns
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(column => column.Tag is int).OrderBy(column => (int)column.Tag).ToList();
+			}
+		}
 
 		private CharacterRow ShownCharacterAt(int rowIndex)
 		{
@@ -756,6 +781,7 @@ namespace EveOPreview.View
 		// The checklist of a client's cycle groups, ticked where it is a member
 		internal DialogBase BuildCycleGroupsPickDialog(CharacterRow row, out CheckedListBox list)
 		{
+			this._cycleGroupsPickLoad = this._charactersProfileLoads;
 			DialogBase dialog = this.CreateDialog(string.Format(this.CharactersText("CycleGroupsPickTitle", "Cycle groups of {0}"), row.Label), new Size(360, 330));
 			Label prompt = new Label { Text = this.CharactersText("CycleGroupsPickPrompt", "Tick the cycle groups this client is in:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox groups = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
@@ -790,6 +816,11 @@ namespace EveOPreview.View
 		// when no tick differs from the groups the client is in
 		internal void ApplyCharacterCycleGroupPick(CharacterRow row, CheckedListBox list)
 		{
+			if (this._cycleGroupsPickLoad != this._charactersProfileLoads)
+			{
+				return;
+			}
+
 			List<int> picked = new List<int>();
 			bool changed = false;
 			for (int i = 0; i < list.Items.Count; i++)
@@ -818,6 +849,7 @@ namespace EveOPreview.View
 		// join the group in the list's order
 		internal DialogBase BuildAddMembersDialog(string groupName, IReadOnlyList<CharacterRow> candidates, out CheckedListBox list)
 		{
+			this._addMembersPickLoad = this._charactersProfileLoads;
 			DialogBase dialog = this.CreateDialog(string.Format(this.TabText("HotkeysTabPage", "AddMembersTitle", "Add members to {0}"), groupName), new Size(360, 330));
 			Label prompt = new Label { Text = this.TabText("HotkeysTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox members = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
@@ -841,7 +873,7 @@ namespace EveOPreview.View
 		{
 			using (DialogBase dialog = this.BuildAddMembersDialog(groupName, candidates, out CheckedListBox list))
 			{
-				if (dialog.ShowDialog(this) != DialogResult.OK)
+				if ((dialog.ShowDialog(this) != DialogResult.OK) || (this._addMembersPickLoad != this._charactersProfileLoads))
 				{
 					return null;
 				}
