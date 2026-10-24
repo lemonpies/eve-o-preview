@@ -885,17 +885,15 @@ namespace EveOPreview.View
 				}
 
 				int maxBottom = 0;
-				foreach (Control c in GetAllLeafControls(thumbnailPanel))
+				foreach (GroupBox g in new[] { this.DisplayGroupBox, this.GridGroupBox, this.ZoomGroupBox, this.PreviewsGroupBox, this.AdvancedGroupBox })
 				{
-					if (!c.Visible)
+					if (g != null && g.Visible)
 					{
-						continue;
-					}
-					Point p = thumbnailPanel.PointToClient(c.PointToScreen(Point.Empty));
-					int b = p.Y + c.Height;
-					if (b > maxBottom)
-					{
-						maxBottom = b;
+						int b = GetControlBottomIn(g, thumbnailPanel);
+						if (b > maxBottom)
+						{
+							maxBottom = b;
+						}
 					}
 				}
 

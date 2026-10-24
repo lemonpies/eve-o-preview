@@ -112,5 +112,19 @@ namespace EveOPreview.View
 		public Color AccentSoft { get; init; }
 		public Color GridHeaderBack { get; init; }
 		public Color GridSelectionBack { get; init; }
+
+		private SolidBrush _cardBackBrush;
+		private Pen _cardBorderPen;
+		private SolidBrush _pageBackBrush;
+		private SolidBrush _navBackBrush;
+		private SolidBrush _navSelectedBackBrush;
+		private SolidBrush _accentBrush;
+
+		public SolidBrush CardBackBrush => this._cardBackBrush ??= new SolidBrush(this.CardBack);
+		public Pen CardBorderPen => this._cardBorderPen ??= new Pen(this.CardBorder, 1f);
+		public SolidBrush PageBackBrush => this._pageBackBrush ??= new SolidBrush(this.PageBack);
+		public SolidBrush NavBackBrush => this._navBackBrush ??= new SolidBrush(this.NavBack);
+		public SolidBrush NavSelectedBackBrush => this._navSelectedBackBrush ??= new SolidBrush(this.NavSelectedBack);
+		public SolidBrush AccentBrush => this._accentBrush ??= new SolidBrush(this.Accent);
 	}
 }

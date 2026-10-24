@@ -38,7 +38,8 @@ namespace EveOPreview.View
 				Location = new Point(box.Right + 4, box.Top),
 				// As wide as the text of the window's language needs (at least 64), as high as the box beside it
 				AutoSize = true,
-				MinimumSize = new Size(64, box.Height)
+				MinimumSize = new Size(64, box.Height),
+				MaximumSize = new Size(0, box.Height)
 			};
 			button.Click += (sender, e) => this.HotkeyListEditRequested?.Invoke(list, cycleList ? this._cycleGroupsList.SelectedIndex : -1);
 			this._hotkeyListButtons[list] = button;

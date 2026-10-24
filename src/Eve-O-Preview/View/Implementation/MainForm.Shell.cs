@@ -347,61 +347,60 @@ namespace EveOPreview.View
 				return;
 			}
 
-			switch (pageName)
+			UserControl page = this._pages[index];
+			page.SuspendLayout();
+			this.WithoutPageLayout(() =>
 			{
-				case "GeneralTabPage":
-					this.InitStartPage();
-					break;
-				case "CharactersTabPage":
-					this.WithoutPageLayout(() => this.InitCharactersPage());
-					this._pages[index] = this._charactersPage;
-					break;
-				case "ThumbnailTabPage":
-					this.WithoutPageLayout(() =>
-					{
+				switch (pageName)
+				{
+					case "GeneralTabPage":
+						this.InitStartPage();
+						break;
+					case "CharactersTabPage":
+						this.InitCharactersPage();
+						this._pages[index] = this._charactersPage;
+						break;
+					case "ThumbnailTabPage":
 						this.InitZoomAnchorMap();
 						this.InitPreviewsPage();
-					});
-					this.UpdatePreviewsAdvancedOptions();
-					break;
-				case "OverlayTabPage":
-					this.WithoutPageLayout(() =>
-					{
+						this.UpdatePreviewsAdvancedOptions();
+						break;
+					case "OverlayTabPage":
 						this.InitOverlayLabelMap();
 						this.InitCycleGroupIndicatorMap();
 						this.InitOverlayPage();
-					});
-					this.UpdateOverlayAdvancedOptions();
-					break;
-				case MainForm.ProfileGeneralTab:
-					this.WithoutPageLayout(() => this.InitProfileGeneralPage());
-					this._pages[index] = this._profileGeneralPage;
-					this.InitProfileGeneralToolTips();
-					this.UpdateProfileGeneralAdvancedOptions();
-					break;
-				case "AboutTabPage":
-					this.UpdateAboutLayout();
-					break;
-				case "HotkeysTabPage":
-					this.WithoutPageLayout(() => this.InitHotkeysTab());
-					this._pages[index] = this._hotkeysPage;
-					this.RefreshHotkeyListButtons();
-					break;
-				case MainForm.OtherProgramsTab:
-					this.WithoutPageLayout(() => this.InitOtherProgramsTab());
-					this._pages[index] = this._otherProgramsPage;
-					this.RefreshOtherProgramsTexts();
-					break;
-				case "ProfilesTabPage":
-					this.WithoutPageLayout(() => this.InitProfilesTab());
-					this._pages[index] = this._profilesPage;
-					this.RefreshActiveProfileLabel();
-					break;
-			}
+						this.UpdateOverlayAdvancedOptions();
+						break;
+					case MainForm.ProfileGeneralTab:
+						this.InitProfileGeneralPage();
+						this._pages[index] = this._profileGeneralPage;
+						this.InitProfileGeneralToolTips();
+						this.UpdateProfileGeneralAdvancedOptions();
+						break;
+					case "AboutTabPage":
+						this.UpdateAboutLayout();
+						break;
+					case "HotkeysTabPage":
+						this.InitHotkeysTab();
+						this._pages[index] = this._hotkeysPage;
+						this.RefreshHotkeyListButtons();
+						break;
+					case MainForm.OtherProgramsTab:
+						this.InitOtherProgramsTab();
+						this._pages[index] = this._otherProgramsPage;
+						this.RefreshOtherProgramsTexts();
+						break;
+					case "ProfilesTabPage":
+						this.InitProfilesTab();
+						this._pages[index] = this._profilesPage;
+						this.RefreshActiveProfileLabel();
+						break;
+				}
 
-			UserControl page = this._pages[index];
-			this.WithoutPageLayout(() => LocalizationExtensions.ApplyLocalization(page, $"{this.Name}.ContentTabControl.{pageName}"));
-			this.EnsurePageStyled(page);
+				page = this._pages[index];
+				this.ApplyPageLocalizationAndStyle(page, $"{this.Name}.ContentTabControl.{pageName}");
+			});
+			page.ResumeLayout(false);
 		}
 
 		public void UpdatePageHostLayout()
@@ -530,14 +529,20 @@ namespace EveOPreview.View
 					generalPanel.PerformLayout();
 
 					int maxBottom = 0;
-					foreach (Control c in GetAllLeafControls(generalPanel))
+					foreach (GroupBox g in new[] { this.LanguageGroupBox, this.GettingStartedGroupBox })
 					{
-						if (c == this._advancedSettingsDiffLabel && string.IsNullOrEmpty(this._advancedSettingsDiffLabel?.Text))
+						if (g != null && g.Visible)
 						{
-							continue;
+							int b = GetControlBottomIn(g, generalPanel);
+							if (b > maxBottom)
+							{
+								maxBottom = b;
+							}
 						}
-						Point p = generalPanel.PointToClient(c.PointToScreen(Point.Empty));
-						int b = p.Y + c.Height;
+					}
+					if (this._advancedSettingsDiffLabel != null && this._advancedSettingsDiffLabel.Visible && !string.IsNullOrEmpty(this._advancedSettingsDiffLabel?.Text))
+					{
+						int b = GetControlBottomIn(this._advancedSettingsDiffLabel, generalPanel);
 						if (b > maxBottom)
 						{
 							maxBottom = b;
@@ -921,29 +926,21 @@ namespace EveOPreview.View
 			}
 		}
 
-		private static IEnumerable<Control> GetAllLeafControls(Control parent)
+		internal static int GetControlBottomIn(Control control, Control container)
 		{
-			foreach (Control child in parent.Controls)
+			if (control == null || container == null)
 			{
-				if (child is Panel or GroupBox or TableLayoutPanel or FlowLayoutPanel)
-				{
-					if (child.Controls.Count == 0)
-					{
-						yield return child;
-					}
-					else
-					{
-						foreach (Control leaf in GetAllLeafControls(child))
-						{
-							yield return leaf;
-						}
-					}
-				}
-				else
-				{
-					yield return child;
-				}
+				return 0;
 			}
+
+			int y = control.Bottom;
+			Control cur = control.Parent;
+			while (cur != null && cur != container)
+			{
+				y += cur.Top;
+				cur = cur.Parent;
+			}
+			return y;
 		}
 	}
 }
