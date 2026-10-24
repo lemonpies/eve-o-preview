@@ -133,6 +133,7 @@ namespace EveOPreview.View
 			});
 			this.HideLoginClientThumbnailCheckBox = this.NewCheckBox("HideLoginClientThumbnailCheckBox", (sender, e) =>
 			{
+				this.UpdateChain();
 				if (this._filling == 0)
 				{
 					this._owner.HideLoginClientThumbnailEdited(this.HideLoginClientThumbnailCheckBox.Checked);
@@ -148,7 +149,7 @@ namespace EveOPreview.View
 			{
 				Name = "LoginLocationRow",
 				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
+				WrapContents = true,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = Padding.Empty,
@@ -291,12 +292,14 @@ namespace EveOPreview.View
 			this._namesCard.Text = this.T("LoginNamesGroupBox", "Character names");
 			this.ExcludeLoginScreensTogetherCheckBox.Text = this.T("ExcludeLoginScreensTogetherCheckBox", "Exclude login screens together");
 			this.HideLoginClientThumbnailCheckBox.Text = this.T("HideLoginClientThumbnailCheckBox", "No preview for a client at the login screen");
-			this.LoginThumbnailLocationXLabel.Text = this.T("LoginThumbnailLocationXLabel", "X:");
-			this.LoginThumbnailLocationYLabel.Text = this.T("LoginThumbnailLocationYLabel", "Y:");
+			this.LoginThumbnailLocationXLabel.Text = this.T("LoginThumbnailLocationXLabel", "Login screen preview X:");
+			this.LoginThumbnailLocationYLabel.Text = this.T("LoginThumbnailLocationYLabel", "Login screen preview Y:");
+			this.LoginThumbnailLocationXNumericEdit.AccessibleName = this.LoginThumbnailLocationXLabel.Text.TrimEnd(':', ' ');
+			this.LoginThumbnailLocationYNumericEdit.AccessibleName = this.LoginThumbnailLocationYLabel.Text.TrimEnd(':', ' ');
 			this.KeepCharacterAfterLogOffCheckBox.Text = this.T("KeepCharacterAfterLogOffCheckBox", "Clients keep their character after logging off (until the client closes)");
 			this.TellLoginScreensApartCheckBox.Text = this.T("TellLoginScreensApartCheckBox", "Tell login screens apart by the EVE launcher's log");
 			this.TellLoginScreensApartHintLabel.Text = this.T("TellLoginScreensApartHintLabel", "Needs: Clients keep their character after logging off");
-			this.LoginScreensButton.Text = this.T("LoginScreensButton", "Login screens…");
+			this.LoginScreensButton.Text = this.T("LoginScreensButton", "Accounts and their characters…");
 			this.LookUpCharacterNamesCheckBox.Text = this.T("LookUpCharacterNamesCheckBox", "Look up character names from CCP's public API");
 			this.LookUpCharacterNamesHintLabel.Text = this.T("LookUpCharacterNamesHintLabel", "Sends only character ids to esi.evetech.net");
 			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
@@ -320,10 +323,14 @@ namespace EveOPreview.View
 				"HideLoginClientThumbnailCheckBox.ToolTip",
 				"Clients that are still at the login screen get no preview. Default: Off"));
 			string locationToolTip = this.T(
-				"LoginThumbnailLocationNumericEdit.ToolTip",
-				"Where the previews of clients at the login screen start, in pixels from the top left corner of the screen. A place off the screen is moved onto it. Default: 5, 5");
+				"LoginThumbnailLocationXLabel.ToolTip",
+				this.T(
+					"LoginThumbnailLocationNumericEdit.ToolTip",
+					"Where the previews of clients at the login screen start, in pixels from the top left corner of the screen. A place off the screen is moved onto it. Default: 5, 5"));
 			this._toolTip.SetToolTip(this.LoginThumbnailLocationXNumericEdit, locationToolTip);
 			this._toolTip.SetToolTip(this.LoginThumbnailLocationYNumericEdit, locationToolTip);
+			this._toolTip.SetToolTip(this.LoginThumbnailLocationXLabel, locationToolTip);
+			this._toolTip.SetToolTip(this.LoginThumbnailLocationYLabel, locationToolTip);
 		}
 
 		// The check boxes and hints wrap inside their card instead of widening it
@@ -414,6 +421,12 @@ namespace EveOPreview.View
 		// of this chain
 		private void UpdateChain()
 		{
+			bool locationEnabled = !this.HideLoginClientThumbnailCheckBox.Checked;
+			this.LoginThumbnailLocationXLabel.Enabled = locationEnabled;
+			this.LoginThumbnailLocationXNumericEdit.Enabled = locationEnabled;
+			this.LoginThumbnailLocationYLabel.Enabled = locationEnabled;
+			this.LoginThumbnailLocationYNumericEdit.Enabled = locationEnabled;
+
 			this.TellLoginScreensApartCheckBox.Enabled = this.KeepCharacterAfterLogOffCheckBox.Checked;
 			this.TellLoginScreensApartHintLabel.Visible = !this.KeepCharacterAfterLogOffCheckBox.Checked;
 			this.LoginScreensButton.Enabled = this.TellLoginScreensApartCheckBox.Enabled && this.TellLoginScreensApartCheckBox.Checked;

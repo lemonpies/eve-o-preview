@@ -91,24 +91,25 @@ namespace EveOPreview.Presenters
 		}
 
 		// Every hotkey a profile's settings use, with what it does and the list it is in: Owner is that list (the object the
-		// configuration holds; a list editor on the Hotkeys page leaves its own keys out), or null for a client's own key
-		private static IEnumerable<(Keys Key, string Use, List<string> Owner)> HotkeySlotsOf(IThumbnailConfiguration configuration)
+		// configuration holds; a list editor on the Hotkeys page leaves its own keys out), or null for a client's own key.
+		// ClientTitle is the client title for a client's hotkey, or null for other hotkeys.
+		private static IEnumerable<(Keys Key, string Use, List<string> Owner, string ClientTitle)> HotkeySlotsOf(IThumbnailConfiguration configuration)
 		{
 			foreach (KeyValuePair<string, Keys> client in configuration.GetClientHotkeys())
 			{
-				yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key), (List<string>)null);
+				yield return (client.Value, MainFormPresenter.ProfileHotkeyText("UseClient", "the hotkey of client \"{0}\"", client.Key), null, client.Key);
 			}
 
 			foreach (CycleGroupConfiguration group in (configuration.CycleGroups ?? new List<CycleGroupConfiguration>()).Where(group => group != null))
 			{
 				foreach (string key in group.ForwardHotkeys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name), group.ForwardHotkeys);
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleForward", "cycle group \"{0}\", forward", group.Name), group.ForwardHotkeys, null);
 				}
 
 				foreach (string key in group.BackwardHotkeys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name), group.BackwardHotkeys);
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText("UseCycleBackward", "cycle group \"{0}\", backward", group.Name), group.BackwardHotkeys, null);
 				}
 			}
 
@@ -120,7 +121,7 @@ namespace EveOPreview.Presenters
 			{
 				foreach (string key in keys ?? new List<string>())
 				{
-					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), keys);
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), keys, null);
 				}
 			}
 		}

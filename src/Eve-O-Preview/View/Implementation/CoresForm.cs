@@ -86,6 +86,7 @@ namespace EveOPreview.View
 			this.CoreAffinityCheckBox = new CheckBox { Name = "CoreAffinityCheckBox", AutoSize = true, Margin = new Padding(0, this.U(2), 0, this.U(8)) };
 			this.CoreAffinityCheckBox.CheckedChanged += (sender, e) =>
 			{
+				this.UpdatePickerEnabled();
 				if (this._filling == 0)
 				{
 					this._owner.CoreAffinityEdited(this.CoreAffinityCheckBox.Checked);
@@ -202,6 +203,13 @@ namespace EveOPreview.View
 			this.SizeCards();
 		}
 
+		private void UpdatePickerEnabled()
+		{
+			bool enabled = this.CoreAffinityCheckBox.Checked;
+			this.DefaultCoreAffinityLabel.Enabled = enabled;
+			this.DefaultCoreAffinityPicker.Enabled = enabled;
+		}
+
 		// The main window's values into the controls; nothing is reported while it does. A control is set only when it differs
 		private void Fill()
 		{
@@ -212,6 +220,8 @@ namespace EveOPreview.View
 				{
 					this.CoreAffinityCheckBox.Checked = this._owner.CoreAffinity;
 				}
+
+				this.UpdatePickerEnabled();
 
 				string mask = this._owner.DefaultCoreAffinity ?? string.Empty;
 				if (this.DefaultCoreAffinityPicker.Value != mask)
