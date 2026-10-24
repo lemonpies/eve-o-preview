@@ -256,6 +256,8 @@ namespace EveOPreview.Presenters
 
 		private void Close(ViewCloseRequest request)
 		{
+			this.View.CommitActiveNumericUpDown();
+
 			if (this._exitApplication || !this.View.MinimizeToTray || (request != null && request.CloseReason == CloseReason.WindowsShutDown))
 			{
 				this._mediator.Send(new StopService()).Wait();

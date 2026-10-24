@@ -81,6 +81,8 @@ namespace EveOPreview.View
 
 		void InitializeLanguageControls();
 
+		void CommitActiveNumericUpDown();
+
 		Action ApplicationExitRequested { get; set; }
 		Action FormActivated { get; set; }
 		Action FormMinimized { get; set; }

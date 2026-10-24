@@ -125,6 +125,8 @@ namespace EveOPreview.Presenters
 
 		private async void SaveApplicationSettings()
 		{
+			this.View.CommitActiveNumericUpDown();
+
 			if (this._uiSettingsStale)
 			{
 				this.PushDeferredConfigurationToUi();
