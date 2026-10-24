@@ -25,35 +25,39 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int baseWidth = DesignLabelColumnWidth * this._globalHotkeyRows[0].Box.Width / DesignHotkeyBoxWidth;
+			int boxWidth = this._globalHotkeyRows[0].Box.Width;
+			int scale(int logical) => Math.Max(1, (int)Math.Round((double)logical * boxWidth / DesignHotkeyBoxWidth));
+
+			int baseWidth = DesignLabelColumnWidth * boxWidth / DesignHotkeyBoxWidth;
 			int widest = 0;
 			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
 			{
-				widest = Math.Max(widest, TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + this.LogicalToDeviceUnits(6));
+				widest = Math.Max(widest, TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width + scale(6));
 			}
 
 			int labelWidth = Math.Max(baseWidth, Math.Min(widest, baseWidth * 3 / 2));
-			int y = this.LogicalToDeviceUnits(2);
+			int y = scale(2);
 			foreach ((Label label, HotkeyInputControl box, ViewHotkeyList list) in this._globalHotkeyRows)
 			{
 				label.Width = labelWidth;
-				box.Left = label.Right + this.LogicalToDeviceUnits(6);
+				box.Left = label.Right + scale(6);
 				Size text = TextRenderer.MeasureText(label.Text, label.Font, new Size(label.Width, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
-				int height = Math.Max(this.LogicalToDeviceUnits(27), text.Height + this.LogicalToDeviceUnits(4));
-				label.SetBounds(label.Left, y, label.Width, height);
+				int height = Math.Max(scale(27), text.Height + scale(4));
+				int labelHeight = text.Height + scale(4);
+				label.SetBounds(label.Left, y + ((height - labelHeight) / 2), label.Width, labelHeight);
 				box.Top = y + ((height - box.Height) / 2);
 				if (this._hotkeyListButtons.TryGetValue(list, out Button keys))
 				{
 					keys.Top = box.Top;
-					keys.Left = box.Right + this.LogicalToDeviceUnits(4);
+					keys.Left = box.Right + scale(4);
 				}
 
 				y += height;
 			}
 
-			this._contextualDisableCheckBox.Top = y + this.LogicalToDeviceUnits(4);
-			this._caretDisableCheckBox.Top = this._contextualDisableCheckBox.Bottom + this.LogicalToDeviceUnits(6);
-			this._globalHotkeyRowPanel.Height = this._caretDisableCheckBox.Bottom + this.LogicalToDeviceUnits(6);
+			this._contextualDisableCheckBox.Top = y + scale(4);
+			this._caretDisableCheckBox.Top = this._contextualDisableCheckBox.Bottom + scale(6);
+			this._globalHotkeyRowPanel.Height = this._caretDisableCheckBox.Bottom + scale(6);
 		}
 	}
 }

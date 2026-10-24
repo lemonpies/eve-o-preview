@@ -56,6 +56,15 @@ namespace EveOPreview.View
 			hotkeysPage.ResumeLayout(false);
 			hotkeysPage.PerformLayout();
 
+			hotkeysPage.ParentChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
+			hotkeysPage.VisibleChanged += (sender, e) =>
+			{
+				if (hotkeysPage.Visible)
+				{
+					this.LayoutGlobalHotkeyRows();
+				}
+			};
+
 			this._hotkeysPage = hotkeysPage;
 		}
 
@@ -405,6 +414,7 @@ namespace EveOPreview.View
 			{
 				row.Label.TextChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
 			}
+			panel.ParentChanged += (sender, e) => this.LayoutGlobalHotkeyRows();
 			this.LayoutGlobalHotkeyRows();
 			return panel;
 		}
