@@ -215,8 +215,8 @@ namespace EveOPreview.Configuration
 				return cbs switch
 				{
 					CaptionBarStyle.DoNothing => "Do nothing",
-					CaptionBarStyle.ForceCaption => "Force caption bar",
-					CaptionBarStyle.ForceNoCaption => "Force no caption bar",
+					CaptionBarStyle.ForceCaptionBar => "Force caption bar",
+					CaptionBarStyle.ForceNoCaptionBar => "Force no caption bar",
 					_ => cbs.ToString()
 				};
 			}
@@ -291,6 +291,21 @@ namespace EveOPreview.Configuration
 			}
 
 			return Equals(val, this.DefaultValue);
+		}
+
+		public static object CloneDefaultValue(object value)
+		{
+			if (value is Color[] colors)
+			{
+				return (Color[])colors.Clone();
+			}
+
+			if (value is List<string> list)
+			{
+				return new List<string>(list);
+			}
+
+			return value;
 		}
 	}
 

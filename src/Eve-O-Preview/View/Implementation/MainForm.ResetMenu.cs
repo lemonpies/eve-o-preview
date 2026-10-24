@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Presenters.Implementation;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
@@ -557,7 +558,7 @@ namespace EveOPreview.View
 					this.ThumbnailResizeTimeoutPeriodChanged?.Invoke((int)entry.DefaultValue);
 					break;
 				case "WineCompatibilityMode":
-					this.WineCompatibilityMode = (bool)entry.DefaultValue;
+					this.EnableWineCompatibilityMode = (bool)entry.DefaultValue;
 					this.EnableWineCompatibilityModeChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "PriorityBoostEnabled":
@@ -593,12 +594,16 @@ namespace EveOPreview.View
 					this.HotkeyListChanged?.Invoke(ViewHotkeyList.ToggleHotkeys, -1, (List<string>)SettingControlEntry.CloneDefaultValue(entry.DefaultValue));
 					break;
 				case "ContextualDisable":
-					this.ContextualDisable = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this._contextualDisableCheckBox, EventArgs.Empty);
+					if (this._contextualDisableCheckBox != null)
+					{
+						this._contextualDisableCheckBox.Checked = (bool)entry.DefaultValue;
+					}
 					break;
 				case "CaretDisable":
-					this.CaretDisable = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this._caretDisableCheckBox, EventArgs.Empty);
+					if (this._caretDisableCheckBox != null)
+					{
+						this._caretDisableCheckBox.Checked = (bool)entry.DefaultValue;
+					}
 					break;
 				case "CoreAffinity":
 					this.CoreAffinityEdited((bool)entry.DefaultValue);
@@ -607,20 +612,15 @@ namespace EveOPreview.View
 					this.DefaultCoreAffinityEdited((string)entry.DefaultValue);
 					break;
 				case "KeepCharacterAfterLogOff":
-					this.KeepCharacterAfterLogOff = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(null, EventArgs.Empty);
+					this.KeepCharacterAfterLogOffEdited((bool)entry.DefaultValue);
 					break;
 				case "ExcludeLoginScreensTogether":
-					this.ExcludeLoginScreensTogether = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(null, EventArgs.Empty);
+					this.ExcludeLoginScreensTogetherEdited((bool)entry.DefaultValue);
 					break;
 				case "HideLoginClientThumbnail":
-					this.HideLoginClientThumbnail = (bool)entry.DefaultValue;
-					this.LoginThumbnailOptionEdited(this.HideLoginClientThumbnail);
+					this.HideLoginClientThumbnailEdited((bool)entry.DefaultValue);
 					break;
 				case "LoginScreenCharacters":
-					this.LoginScreenCharacters = (List<string>)SettingControlEntry.CloneDefaultValue(entry.DefaultValue);
-					this.OptionChanged_Handler(null, EventArgs.Empty);
 					break;
 				case "LoginThumbnailLocation":
 					this.LoginThumbnailLocation = (Point)entry.DefaultValue;
