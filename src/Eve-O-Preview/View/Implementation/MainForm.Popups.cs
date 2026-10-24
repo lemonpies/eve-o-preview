@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Services.Interop;
 
 namespace EveOPreview.View
 {
@@ -13,12 +14,12 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private readonly List<Form> _openPopups = new List<Form>();
-		private int _openCommonDialogCount;
+		private readonly List<IWin32Window> _openCommonDialogs = new List<IWin32Window>();
 		private int _closePopupsGeneration;
 
 		// Test seam for Win32 CommonDialogs (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog)
 		internal Func<CommonDialog, DialogResult> CommonDialogSeam = null;
-		internal int OpenCommonDialogCount => this._openCommonDialogCount;
+		internal int OpenCommonDialogCount => this._openCommonDialogs.Count;
 
 		// The currently open modal prompt or popup (most recently opened), or null
 		internal DialogBase OpenModalPrompt => this._openPopups.OfType<DialogBase>().LastOrDefault();
@@ -97,10 +98,32 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Shows a Win32 CommonDialog (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog) owned by a
-		// tracked proxy Form on top of the settings window (or an open popup of it). When CloseOpenPopups runs while the common
-		// dialog is open, disposing the proxy Form destroys its HWND, which closes the native Win32 dialog owned by it and
-		// cancels the result.
+		// The settings window a control belongs to (its form, or the form that owns it), or null
+		internal static MainForm HostOf(Control control)
+		{
+			for (Form form = control?.FindForm(); form != null; form = form.Owner)
+			{
+				if (form is MainForm host)
+				{
+					return host;
+				}
+			}
+
+			return null;
+		}
+
+		// Shows a Win32 CommonDialog of a control of the settings window with the settings window as host, or with the control's own form
+		// where there is none (never in practice: the settings controls are all in the settings window)
+		internal static DialogResult ShowCommonDialogOf(Control control, CommonDialog dialog)
+		{
+			MainForm host = MainForm.HostOf(control);
+			Form owner = control.FindForm();
+			return (host != null) ? host.ShowCommonDialog(dialog, owner) : dialog.ShowDialog(owner);
+		}
+
+		// Shows a Win32 CommonDialog (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog) with its real owner
+		// (the window that opened it, which Windows disables while the dialog is open). CloseOpenPopups closes an open one by posting
+		// WM_CLOSE to it (see CloseNativeDialogOf), and the result is Cancel when that ran while the dialog was open.
 		internal DialogResult ShowCommonDialog(CommonDialog dialog, IWin32Window owner = null)
 		{
 			if ((dialog == null) || this.IsDisposed)
@@ -113,64 +136,47 @@ namespace EveOPreview.View
 				return DialogResult.Cancel;
 			}
 
+			IWin32Window parent = owner ?? this;
 			int closeGenBefore = this._closePopupsGeneration;
-			this._openCommonDialogCount++;
-			Form ownerProxy = null;
+			DialogResult result;
+			this._openCommonDialogs.Add(parent);
 			try
 			{
-				DialogResult result;
-				if (this.CommonDialogSeam != null)
-				{
-					result = this.CommonDialogSeam(dialog);
-				}
-				else
-				{
-					Form parentForm = (owner as Form) ?? this;
-					if (parentForm.IsHandleCreated)
-					{
-						ownerProxy = new Form
-						{
-							ShowInTaskbar = false,
-							FormBorderStyle = FormBorderStyle.None,
-							StartPosition = FormStartPosition.Manual,
-							Location = new Point(-32000, -32000),
-							Size = Size.Empty,
-							Owner = parentForm
-						};
-						_ = ownerProxy.Handle;
-						this._openPopups.Add(ownerProxy);
-						result = dialog.ShowDialog(ownerProxy);
-					}
-					else
-					{
-						result = dialog.ShowDialog(owner ?? this);
-					}
-				}
-
-				if (this.IsDisposed || (this._closePopupsGeneration != closeGenBefore))
-				{
-					return DialogResult.Cancel;
-				}
-
-				if ((owner is Control afterOwner) && afterOwner.IsDisposed)
-				{
-					return DialogResult.Cancel;
-				}
-
-				return result;
+				result = (this.CommonDialogSeam != null) ? this.CommonDialogSeam(dialog) : dialog.ShowDialog(parent);
 			}
 			finally
 			{
-				if (ownerProxy != null)
-				{
-					this._openPopups.Remove(ownerProxy);
-					if (!ownerProxy.IsDisposed)
-					{
-						ownerProxy.Dispose();
-					}
-				}
+				this._openCommonDialogs.Remove(parent);
+			}
 
-				this._openCommonDialogCount--;
+			if (this.IsDisposed || (this._closePopupsGeneration != closeGenBefore))
+			{
+				return DialogResult.Cancel;
+			}
+
+			if ((owner is Control afterOwner) && afterOwner.IsDisposed)
+			{
+				return DialogResult.Cancel;
+			}
+
+			return result;
+		}
+
+		// Posts WM_CLOSE to the common dialog that an owner window (EVE-O's own) has open. GW_ENABLEDPOPUP is the enabled popup window
+		// owned by it: the dialog (its own window, which the dialog's close answers with Cancel), or itself when there is none
+		private static void CloseNativeDialogOf(IWin32Window owner)
+		{
+			if (!(owner is Control control) || !control.IsHandleCreated)
+			{
+				return;
+			}
+
+			const uint GW_ENABLEDPOPUP = 6;
+			const uint WM_CLOSE = 0x0010;
+			IntPtr dialog = User32NativeMethods.GetWindow(control.Handle, GW_ENABLEDPOPUP);
+			if ((dialog != IntPtr.Zero) && (dialog != control.Handle))
+			{
+				User32NativeMethods.PostMessage(dialog, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
 			}
 		}
 
@@ -339,6 +345,12 @@ namespace EveOPreview.View
 		internal void CloseOpenPopups()
 		{
 			this._closePopupsGeneration++;
+			// With the test seam there is no native dialog to close (and the unit tests' window simulator has no desktop to ask)
+			foreach (IWin32Window commonDialogOwner in (this.CommonDialogSeam == null) ? this._openCommonDialogs.ToArray() : Array.Empty<IWin32Window>())
+			{
+				MainForm.CloseNativeDialogOf(commonDialogOwner);
+			}
+
 			MainForm.ClosePopup(this._coresWindow);
 			MainForm.ClosePopup(this._loginScreensWindow);
 			MainForm.ClosePopup(this._characterOther);

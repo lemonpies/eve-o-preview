@@ -127,8 +127,7 @@ namespace EveOPreview.View.Controls
 				using (ColorDialog dialog = new ColorDialog())
 				{
 					dialog.Color = this.Value;
-					Form parentForm = this.FindForm();
-					DialogResult result = (parentForm != null) ? dialog.ShowDialog(parentForm) : dialog.ShowDialog();
+					DialogResult result = MainForm.ShowCommonDialogOf(this, dialog);
 					if (result == DialogResult.OK)
 					{
 						selected = dialog.Color;

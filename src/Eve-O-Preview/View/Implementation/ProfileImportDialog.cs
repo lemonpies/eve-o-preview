@@ -33,9 +33,9 @@ namespace EveOPreview.View
 		internal Button SaveReportButton => this._saveReportButton;
 		internal Func<string> SaveReportPathSeam = null;
 
-		public ProfileImportDialog(ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken, MainForm owner = null)
+		public ProfileImportDialog(ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken, MainForm owner)
 		{
-			this._owner = owner;
+			this._owner = owner ?? throw new ArgumentNullException(nameof(owner));
 			this._report = report;
 			this._isNameTaken = isNameTaken ?? (_ => false);
 			this._sectionCheckBoxes = new Dictionary<ProfileImportSection, CheckBox>();
@@ -366,33 +366,16 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The Save click runs after the click, on the settings window's next message-loop turn (see MainForm.RunAfterClick)
 		private void RunAfterSaveClick(Action action)
 		{
-			MainForm mainForm = this._owner ?? (this.Owner as MainForm);
-			if ((mainForm != null) && mainForm.IsHandleCreated && mainForm.Visible)
+			this._owner.RunAfterClick(() =>
 			{
-				mainForm.RunAfterClick(() =>
+				if (!this.IsDisposed)
 				{
-					if (!this.IsDisposed)
-					{
-						action();
-					}
-				});
-			}
-			else if (this.IsHandleCreated && this.Visible)
-			{
-				this.BeginInvoke((Action)(() =>
-				{
-					if (!this.IsDisposed && this.IsHandleCreated && this.Visible)
-					{
-						action();
-					}
-				}));
-			}
-			else
-			{
-				action();
-			}
+					action();
+				}
+			});
 		}
 
 		private void SaveReportClick(object sender, EventArgs e)
@@ -409,11 +392,7 @@ namespace EveOPreview.View
 					sfd.Title = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReportTitle", "Save Import Report");
 					sfd.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
 					sfd.FileName = "profile-import-report.txt";
-					MainForm mainForm = this._owner ?? (this.Owner as MainForm);
-					DialogResult result = (mainForm != null)
-						? mainForm.ShowCommonDialog(sfd, this)
-						: sfd.ShowDialog(this);
-					if (result == DialogResult.OK)
+					if (this._owner.ShowCommonDialog(sfd, this) == DialogResult.OK)
 					{
 						targetPath = sfd.FileName;
 					}
@@ -464,12 +443,8 @@ namespace EveOPreview.View
 
 		private void ShowReportNotice(string message)
 		{
-			MainForm mainForm = this._owner ?? (this.Owner as MainForm);
-			if (mainForm != null)
-			{
-				DialogBase dialog = mainForm.BuildMessageDialog(message, this.Text);
-				mainForm.RunPopup(dialog, null, null);
-			}
+			DialogBase dialog = this._owner.BuildMessageDialog(message, this.Text);
+			this._owner.RunPopup(dialog, null, null);
 		}
 
 		private static ListView CreateListView(string[] headers, int[] widths)
