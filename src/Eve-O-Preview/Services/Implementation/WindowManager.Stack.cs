@@ -207,7 +207,9 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// Walks the z-order from start using nextWindow until the end of the chain, a cycle (HashSet), or maxSteps (MSDN
-		// GetWindow loop hazard). Stops before returning an already-seen window.
+		// GetWindow loop hazard). Stops before returning an already-seen window. If start itself moves ahead of the walk on
+		// another thread (a client raising to the top of the normal band during an upward walk from it), meeting start once
+		// at its new place steps past it rather than cutting the walk short there.
 		internal static IEnumerable<IntPtr> WalkZOrder(IntPtr start, Func<IntPtr, IntPtr> nextWindow, int maxSteps = 20000)
 		{
 			if ((start == IntPtr.Zero) || (nextWindow == null))
@@ -215,13 +217,16 @@ namespace EveOPreview.Services.Implementation
 				yield break;
 			}
 
-			var seen = new HashSet<IntPtr> { start };
+			var seen = new HashSet<IntPtr>();
 			IntPtr current = nextWindow(start);
 			int steps = 0;
 
 			while ((current != IntPtr.Zero) && (steps < maxSteps) && seen.Add(current))
 			{
-				yield return current;
+				if (current != start)
+				{
+					yield return current;
+				}
 				steps++;
 				current = nextWindow(current);
 			}

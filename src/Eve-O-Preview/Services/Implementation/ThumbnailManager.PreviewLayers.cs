@@ -28,7 +28,8 @@ namespace EveOPreview.Services
 		// A window of another program was in front at a refresh, and no switch has been seen since
 		private bool _outsideWasInFront;
 
-		// What is in front, read once for a look at all previews (BeginPreviewLayerLook)
+		// What is in front, read once for a look at all previews (BeginPreviewLayerLook), and the handles already verified to
+		// stand above the front client during this look (filled as ReadPreviewLayers walks upward from each shown preview)
 		private bool _layerEveInFront;
 		private bool _layerFrontKnown;
 		private bool _layerFrontTopMost;
@@ -39,8 +40,7 @@ namespace EveOPreview.Services
 		// at each activation and is logged once, until it stops being topmost
 		private readonly HashSet<IntPtr> _topMostFrontsLogged = new HashSet<IntPtr>();
 
-		// The foreground window for the looks that follow: an EVE client or EVE-O in front, and for a client its place in the
-		// z-order (the windows above it) and topmost bit
+		// The foreground window for the looks that follow: an EVE client or EVE-O in front, and for a client its topmost bit
 		private void BeginPreviewLayerLook(IntPtr foreground, bool eveInFront)
 		{
 			this.BeginPreviewLayerLook(foreground, eveInFront, foreground);
@@ -61,11 +61,11 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			this._layerAboveFront = this._windowManager.GetZOrderAbove(front);
-			this._layerFrontKnown = this._layerAboveFront != null;
-			this._layerFrontTopMost = this._layerFrontKnown && this._windowManager.IsTopMost(front);
+			this._layerFrontKnown = true;
+			this._layerFrontTopMost = this._windowManager.IsTopMost(front);
 			this._layerFront = front;
-			if (this._layerFrontKnown && !this._layerFrontTopMost)
+			this._layerAboveFront = new HashSet<IntPtr>();
+			if (!this._layerFrontTopMost)
 			{
 				this._topMostFrontsLogged.Remove(front);
 			}
@@ -197,8 +197,31 @@ namespace EveOPreview.Services
 			IntPtr overlay = view.OverlayHandle;
 			bool overlayTop = (overlay == IntPtr.Zero) || this._windowManager.IsTopMost(overlay);
 
-			bool covered = this._layerFrontKnown && !this._layerAboveFront.Contains(view.WindowHandle);
-			return new LayerReading(state.TopMost, overlayTop, state.Visible, state.CloakedValue, this._layerEveInFront, this._layerFrontKnown, covered, this._layerFrontTopMost);
+			bool frontKnown = this._layerFrontKnown;
+			bool covered = false;
+			if (frontKnown && !this._layerAboveFront.Contains(view.WindowHandle))
+			{
+				// Walk upward (GW_HWNDPREV) from the preview itself, after view.Show() has placed it: a topmost preview in the
+				// topmost band only visits windows above it in that band and never enters the normal band where clients move;
+				// it is covered only when the client in front is really encountered above it (a topmost client above it in the
+				// topmost band, or the preview itself sitting below the client out of the topmost band)
+				HashSet<IntPtr> abovePreview = this._windowManager.GetZOrderAbove(view.WindowHandle);
+				if (abovePreview == null)
+				{
+					frontKnown = false;
+				}
+				else if (abovePreview.Contains(this._layerFront))
+				{
+					covered = true;
+				}
+				else
+				{
+					this._layerAboveFront.Add(view.WindowHandle);
+					this._layerAboveFront.UnionWith(abovePreview);
+				}
+			}
+
+			return new LayerReading(state.TopMost, overlayTop, state.Visible, state.CloakedValue, this._layerEveInFront, frontKnown, covered, this._layerFrontTopMost);
 		}
 
 		private void WritePreviewLog(string eventName, IThumbnailView view, LayerReading reading, LayerRepair repair)
