@@ -759,10 +759,25 @@ namespace EveOPreview.View
 			}
 		}
 
+		internal ContextMenuStrip LastImportMenu { get; private set; }
+
 		private void HandleImportButtonClick(Button importButton)
 		{
+			this.LastImportMenu?.Dispose();
 			IReadOnlyList<Configuration.Import.DiscoveredConfigFile> files = this.DiscoveredImportFilesRequested?.Invoke();
 			ContextMenuStrip menu = new ContextMenuStrip();
+			this.LastImportMenu = menu;
+			menu.Closed += (s, e) =>
+			{
+				if (System.Threading.SynchronizationContext.Current != null)
+				{
+					System.Threading.SynchronizationContext.Current.Post(_ => menu.Dispose(), null);
+				}
+				else
+				{
+					menu.Dispose();
+				}
+			};
 			if (files != null && files.Count > 0)
 			{
 				foreach (Configuration.Import.DiscoveredConfigFile file in files)

@@ -82,7 +82,7 @@ namespace EveOPreview.View
 			{
 				Name = "CycleGroupsLabel",
 				Text = "Cycle Groups",
-				Font = new Font(this.Font, FontStyle.Bold),
+				Font = MainForm.BodyBoldFont,
 				Location = new Point(3, 3),
 				AutoSize = true
 			};
