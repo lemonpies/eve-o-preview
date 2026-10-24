@@ -58,6 +58,11 @@ namespace EveOPreview.View.Controls
 
 		public void PromptFont()
 		{
+			if (this.IsDisposed || ((this.FindForm() is Form ownerForm) && ownerForm.IsDisposed))
+			{
+				return;
+			}
+
 			Font selected;
 			if (this.FontDialogSeam != null)
 			{
@@ -71,7 +76,8 @@ namespace EveOPreview.View.Controls
 					dialog.ShowColor = false;
 					dialog.ShowApply = false;
 					dialog.ShowHelp = false;
-					if (dialog.ShowDialog() != DialogResult.Cancel)
+					DialogResult result = CommonDialogOfControl.Show(this, dialog);
+					if (result != DialogResult.Cancel)
 					{
 						selected = dialog.Font;
 					}
@@ -80,6 +86,11 @@ namespace EveOPreview.View.Controls
 						selected = null;
 					}
 				}
+			}
+
+			if (this.IsDisposed || ((this.FindForm() is Form afterForm) && afterForm.IsDisposed))
+			{
+				return;
 			}
 
 			if (selected != null)
@@ -91,7 +102,14 @@ namespace EveOPreview.View.Controls
 		protected override void OnClick(EventArgs e)
 		{
 			base.OnClick(e);
-			this.PromptFont();
+			if ((this.FontDialogSeam == null) && this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke((Action)(() => { if (!this.IsDisposed && this.IsHandleCreated && this.Visible) { this.PromptFont(); } }));
+			}
+			else
+			{
+				this.PromptFont();
+			}
 		}
 
 		private void UpdateText()

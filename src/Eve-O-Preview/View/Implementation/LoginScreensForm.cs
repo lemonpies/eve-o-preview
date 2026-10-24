@@ -221,7 +221,7 @@ namespace EveOPreview.View
 				Enabled = false,
 				Margin = new Padding(0, this.U(4), 0, this.U(2))
 			};
-			this.LoginScreensButton.Click += (sender, e) => this._owner.LoginScreensRequested?.Invoke();
+			this.LoginScreensButton.Click += (sender, e) => this._owner.RunAfterClick(() => this._owner.LoginScreensRequested?.Invoke());
 
 			this._launcherContent.Controls.Add(this.KeepCharacterAfterLogOffCheckBox);
 			this._launcherContent.Controls.Add(this.TellLoginScreensApartCheckBox);

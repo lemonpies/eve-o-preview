@@ -33,17 +33,9 @@ namespace EveOPreview.View
 		// The wizard, shown by the presenter's request until the player closes it
 		public void ShowSetupWizard(WizardState state)
 		{
-			using (WizardForm wizard = this.BuildSetupWizard(state))
-			{
-				try
-				{
-					wizard.ShowDialog(this);
-				}
-				finally
-				{
-					this.EndSetupWizard();
-				}
-			}
+			WizardForm wizard = this.BuildSetupWizard(state);
+			wizard.Disposed += (sender, e) => this.EndSetupWizard();
+			this.RunPopup(wizard, null, null);
 		}
 
 		// The wizard with its events wired to the window's. Becomes the open wizard until EndSetupWizard

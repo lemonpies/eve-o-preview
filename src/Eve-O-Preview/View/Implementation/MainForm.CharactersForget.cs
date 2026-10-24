@@ -69,14 +69,14 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(23),
 				Margin = new Padding(2, 0, 2, 0)
 			};
-			this._characterForgetButton.Click += (s, e) =>
+			this._characterForgetButton.Click += (s, e) => this.RunAfterClick(() =>
 			{
 				CharacterRow row = this.SelectedCharacterRow();
 				if (row != null)
 				{
 					this.CharacterForgetRequested?.Invoke(row.Title);
 				}
-			};
+			});
 
 			this._characterForgetExamplesButton = new Button
 			{
@@ -86,7 +86,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(23),
 				Margin = new Padding(2, 0, 2, 0)
 			};
-			this._characterForgetExamplesButton.Click += (s, e) => this.CharacterExamplesForgetRequested?.Invoke();
+			this._characterForgetExamplesButton.Click += (s, e) => this.RunAfterClick(() => this.CharacterExamplesForgetRequested?.Invoke());
 
 			// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
 			this._characterForgetHintLabel = new Label
@@ -131,14 +131,18 @@ namespace EveOPreview.View
 
 		public bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
-			return MessageBox.Show(this, this.ForgetCharacterMessage(label, removed, importedRows),
-				this.CharactersText("ForgetTitle", "Forget character"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+			return this.ShowConfirmDialog(
+				this.ForgetCharacterMessage(label, removed, importedRows),
+				this.CharactersText("ForgetTitle", "Forget character"),
+				defaultNo: true);
 		}
 
 		public bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
-			return MessageBox.Show(this, this.ForgetExamplesMessage(characters, removed, importedRows),
-				this.CharactersText("ForgetExamplesTitle", "Forget the examples"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+			return this.ShowConfirmDialog(
+				this.ForgetExamplesMessage(characters, removed, importedRows),
+				this.CharactersText("ForgetExamplesTitle", "Forget the examples"),
+				defaultNo: true);
 		}
 
 		// "Forget EVE - Alpha?", what goes ("hotkey, alias, 2 cycle groups, a saved preview place"), the imported rows that leave
