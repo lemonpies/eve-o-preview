@@ -774,7 +774,7 @@ namespace EveOPreview.View
 				dialog.Title = this.TabText("ProfilesTabPage", "ExportTitle", "Export Configuration");
 				dialog.Filter = "EVE-O Preview config (*.json)|*.json|All files (*.*)|*.*";
 				dialog.FileName = "eve-o-preview-config.json";
-				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.FileName : null;
+				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}
 		}
 
@@ -785,7 +785,7 @@ namespace EveOPreview.View
 				dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
 				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|EVE-APM Preview (*.ini)|*.ini|All files (*.*)|*.*";
 				dialog.CheckFileExists = true;
-				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.FileName : null;
+				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
 			}
 		}
 
@@ -794,7 +794,7 @@ namespace EveOPreview.View
 			using (FolderBrowserDialog dialog = new FolderBrowserDialog())
 			{
 				dialog.Description = this.TabText("ProfilesTabPage", "ImportFolderTitle", "Select a folder containing profiles (such as an EVE-APM profiles folder)");
-				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.SelectedPath : null;
+				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.SelectedPath : null;
 			}
 		}
 
@@ -856,8 +856,10 @@ namespace EveOPreview.View
 
 		public ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken)
 		{
-			using (ProfileImportDialog dialog = new ProfileImportDialog(report, defaultName, isNameTaken))
+			using (ProfileImportDialog dialog = new ProfileImportDialog(report, defaultName, isNameTaken, this))
 			{
+				this.StyleSettingsPopup(dialog);
+				this.ThemeSettingsPopup(dialog);
 				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? dialog.Choice : null;
 			}
 		}

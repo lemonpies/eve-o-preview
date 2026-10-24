@@ -12,12 +12,14 @@ namespace EveOPreview.View
 {
 	sealed class ProfileImportDialog : DialogBase
 	{
+		private readonly MainForm _owner;
 		private readonly ProfileImportReport _report;
 		private readonly Func<string, bool> _isNameTaken;
 		private readonly bool _isMultiProfile;
 		private readonly TextBox _nameTextBox;
 		private readonly CheckedListBox _profilesCheckList;
 		private readonly Label _validationLabel;
+		private readonly Button _saveReportButton;
 		private readonly Button _importButton;
 		private readonly Dictionary<ProfileImportSection, CheckBox> _sectionCheckBoxes;
 		private readonly TabPage _keptPage;
@@ -28,9 +30,12 @@ namespace EveOPreview.View
 		private readonly ListView _droppedView;
 
 		public ProfileImportChoice Choice { get; private set; }
+		internal Button SaveReportButton => this._saveReportButton;
+		internal Func<string> SaveReportPathSeam = null;
 
-		public ProfileImportDialog(ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken)
+		public ProfileImportDialog(ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken, MainForm owner = null)
 		{
+			this._owner = owner;
 			this._report = report;
 			this._isNameTaken = isNameTaken ?? (_ => false);
 			this._sectionCheckBoxes = new Dictionary<ProfileImportSection, CheckBox>();
@@ -200,23 +205,14 @@ namespace EveOPreview.View
 
 			// Bottom button panel
 			Panel bottomPanel = new Panel { Dock = DockStyle.Bottom, Height = 45, Padding = new Padding(8) };
-			Button saveReportButton = new Button
+			this._saveReportButton = new Button
 			{
+				Name = "SaveReportButton",
 				Location = new Point(8, 8),
 				Size = new Size(110, 28),
 				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReport", "Save report...")
 			};
-			saveReportButton.Click += (s, e) =>
-			{
-				if (this.IsHandleCreated && this.Visible)
-				{
-					this.BeginInvoke((Action)(() => this.SaveReportClick(s, e)));
-				}
-				else
-				{
-					this.SaveReportClick(s, e);
-				}
-			};
+			this._saveReportButton.Click += (s, e) => this.RunAfterSaveClick(() => this.SaveReportClick(s, e));
 
 			this._importButton = new Button
 			{
@@ -237,7 +233,7 @@ namespace EveOPreview.View
 				DialogResult = DialogResult.Cancel
 			};
 
-			bottomPanel.Controls.Add(saveReportButton);
+			bottomPanel.Controls.Add(this._saveReportButton);
 			bottomPanel.Controls.Add(this._importButton);
 			bottomPanel.Controls.Add(cancelButton);
 
@@ -370,54 +366,109 @@ namespace EveOPreview.View
 			}
 		}
 
+		private void RunAfterSaveClick(Action action)
+		{
+			MainForm mainForm = this._owner ?? (this.Owner as MainForm);
+			if ((mainForm != null) && mainForm.IsHandleCreated && mainForm.Visible)
+			{
+				mainForm.RunAfterClick(() =>
+				{
+					if (!this.IsDisposed)
+					{
+						action();
+					}
+				});
+			}
+			else if (this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke((Action)(() =>
+				{
+					if (!this.IsDisposed && this.IsHandleCreated && this.Visible)
+					{
+						action();
+					}
+				}));
+			}
+			else
+			{
+				action();
+			}
+		}
+
 		private void SaveReportClick(object sender, EventArgs e)
 		{
-			using (SaveFileDialog sfd = new SaveFileDialog())
+			string targetPath = null;
+			if (this.SaveReportPathSeam != null)
 			{
-				sfd.Title = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReportTitle", "Save Import Report");
-				sfd.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
-				sfd.FileName = "profile-import-report.txt";
-				if (sfd.ShowDialog(this) == DialogResult.OK)
+				targetPath = this.SaveReportPathSeam();
+			}
+			else
+			{
+				using (SaveFileDialog sfd = new SaveFileDialog())
 				{
-					try
+					sfd.Title = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReportTitle", "Save Import Report");
+					sfd.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
+					sfd.FileName = "profile-import-report.txt";
+					MainForm mainForm = this._owner ?? (this.Owner as MainForm);
+					DialogResult result = (mainForm != null)
+						? mainForm.ShowCommonDialog(sfd, this)
+						: sfd.ShowDialog(this);
+					if (result == DialogResult.OK)
 					{
-						StringBuilder sb = new StringBuilder();
-						if (this._isMultiProfile)
-						{
-							List<string> selected = this._profilesCheckList.CheckedItems.Cast<string>().ToList();
-							if (selected.Count == 0)
-							{
-								selected = this._report.AvailableProfiles.ToList();
-							}
-
-							for (int i = 0; i < selected.Count; i++)
-							{
-								string profName = selected[i];
-								ProfileImportReport sub = this._report.GetReportForProfile(profName);
-								sb.AppendLine(sub.FormatAsText(profName, this.GetEnabledSections()));
-								if (i < selected.Count - 1)
-								{
-									sb.AppendLine();
-								}
-							}
-						}
-						else
-						{
-							sb.Append(this._report.FormatAsText(this._nameTextBox.Text.Trim(), this.GetEnabledSections()));
-						}
-
-						File.WriteAllText(sfd.FileName, sb.ToString());
-						MessageBox.Show(this,
-							LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportReportSaved", "Report saved."),
-							this.Text,
-							MessageBoxButtons.OK,
-							MessageBoxIcon.Information);
-					}
-					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // File write failure or access denied
-					{
-						MessageBox.Show(this, ex.Message, this.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+						targetPath = sfd.FileName;
 					}
 				}
+			}
+
+			if (string.IsNullOrEmpty(targetPath))
+			{
+				return;
+			}
+
+			try
+			{
+				StringBuilder sb = new StringBuilder();
+				if (this._isMultiProfile)
+				{
+					List<string> selected = this._profilesCheckList.CheckedItems.Cast<string>().ToList();
+					if (selected.Count == 0)
+					{
+						selected = this._report.AvailableProfiles.ToList();
+					}
+
+					for (int i = 0; i < selected.Count; i++)
+					{
+						string profName = selected[i];
+						ProfileImportReport sub = this._report.GetReportForProfile(profName);
+						sb.AppendLine(sub.FormatAsText(profName, this.GetEnabledSections()));
+						if (i < selected.Count - 1)
+						{
+							sb.AppendLine();
+						}
+					}
+				}
+				else
+				{
+					sb.Append(this._report.FormatAsText(this._nameTextBox.Text.Trim(), this.GetEnabledSections()));
+				}
+
+				File.WriteAllText(targetPath, sb.ToString());
+				this.ShowReportNotice(
+					LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportReportSaved", "Report saved."));
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // File write failure or access denied
+			{
+				this.ShowReportNotice(ex.Message);
+			}
+		}
+
+		private void ShowReportNotice(string message)
+		{
+			MainForm mainForm = this._owner ?? (this.Owner as MainForm);
+			if (mainForm != null)
+			{
+				DialogBase dialog = mainForm.BuildMessageDialog(message, this.Text);
+				mainForm.RunPopup(dialog, null, null);
 			}
 		}
 

@@ -43,7 +43,7 @@ namespace EveOPreview.View
 			{
 				dialog.Color = current;
 
-				if (dialog.ShowDialog() != DialogResult.OK)
+				if (this.ShowCommonDialog(dialog) != DialogResult.OK)
 				{
 					return;
 				}

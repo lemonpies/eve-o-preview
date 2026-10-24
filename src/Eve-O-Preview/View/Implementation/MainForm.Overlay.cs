@@ -598,7 +598,7 @@ namespace EveOPreview.View
 					fontSelector.ShowColor = false;
 					fontSelector.ShowApply = false;
 					fontSelector.ShowHelp = false;
-					if (fontSelector.ShowDialog() != DialogResult.Cancel)
+					if (this.ShowCommonDialog(fontSelector) != DialogResult.Cancel)
 					{
 						OverlayLabelFont = fontSelector.Font;
 						LabelOverlayLabelFont.Font = fontSelector.Font;

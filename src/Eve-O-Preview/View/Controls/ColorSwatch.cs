@@ -111,6 +111,11 @@ namespace EveOPreview.View.Controls
 
 		public void PromptColor()
 		{
+			if (this.IsDisposed || ((this.FindForm() is Form ownerForm) && ownerForm.IsDisposed))
+			{
+				return;
+			}
+
 			this.ColorPicking?.Invoke(this, EventArgs.Empty);
 			Color? selected;
 			if (this.ColorDialogSeam != null)
@@ -122,7 +127,9 @@ namespace EveOPreview.View.Controls
 				using (ColorDialog dialog = new ColorDialog())
 				{
 					dialog.Color = this.Value;
-					if (dialog.ShowDialog() == DialogResult.OK)
+					Form parentForm = this.FindForm();
+					DialogResult result = (parentForm != null) ? dialog.ShowDialog(parentForm) : dialog.ShowDialog();
+					if (result == DialogResult.OK)
 					{
 						selected = dialog.Color;
 					}
@@ -131,6 +138,11 @@ namespace EveOPreview.View.Controls
 						selected = null;
 					}
 				}
+			}
+
+			if (this.IsDisposed || ((this.FindForm() is Form afterForm) && afterForm.IsDisposed))
+			{
+				return;
 			}
 
 			if (selected.HasValue && !selected.Value.IsEmpty && selected.Value.A > 0)
@@ -149,7 +161,7 @@ namespace EveOPreview.View.Controls
 			base.OnClick(e);
 			if ((this.ColorDialogSeam == null) && this.IsHandleCreated && this.Visible)
 			{
-				this.BeginInvoke(new Action(this.PromptColor));
+				this.BeginInvoke((Action)(() => { if (!this.IsDisposed && this.IsHandleCreated && this.Visible) { this.PromptColor(); } }));
 			}
 			else
 			{
@@ -169,7 +181,7 @@ namespace EveOPreview.View.Controls
 			{
 				if ((this.ColorDialogSeam == null) && this.IsHandleCreated && this.Visible)
 				{
-					this.BeginInvoke(new Action(this.PromptColor));
+					this.BeginInvoke((Action)(() => { if (!this.IsDisposed && this.IsHandleCreated && this.Visible) { this.PromptColor(); } }));
 				}
 				else
 				{

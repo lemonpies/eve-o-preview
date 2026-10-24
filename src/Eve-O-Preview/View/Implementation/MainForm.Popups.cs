@@ -13,6 +13,12 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private readonly List<Form> _openPopups = new List<Form>();
+		private int _openCommonDialogCount;
+		private int _closePopupsGeneration;
+
+		// Test seam for Win32 CommonDialogs (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog)
+		internal Func<CommonDialog, DialogResult> CommonDialogSeam = null;
+		internal int OpenCommonDialogCount => this._openCommonDialogCount;
 
 		// The currently open modal prompt or popup (most recently opened), or null
 		internal DialogBase OpenModalPrompt => this._openPopups.OfType<DialogBase>().LastOrDefault();
@@ -88,6 +94,83 @@ namespace EveOPreview.View
 			finally
 			{
 				this._openPopups.Remove(dialog);
+			}
+		}
+
+		// Shows a Win32 CommonDialog (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog) owned by a
+		// tracked proxy Form on top of the settings window (or an open popup of it). When CloseOpenPopups runs while the common
+		// dialog is open, disposing the proxy Form destroys its HWND, which closes the native Win32 dialog owned by it and
+		// cancels the result.
+		internal DialogResult ShowCommonDialog(CommonDialog dialog, IWin32Window owner = null)
+		{
+			if ((dialog == null) || this.IsDisposed)
+			{
+				return DialogResult.Cancel;
+			}
+
+			if ((owner is Control ownerControl) && ownerControl.IsDisposed)
+			{
+				return DialogResult.Cancel;
+			}
+
+			int closeGenBefore = this._closePopupsGeneration;
+			this._openCommonDialogCount++;
+			Form ownerProxy = null;
+			try
+			{
+				DialogResult result;
+				if (this.CommonDialogSeam != null)
+				{
+					result = this.CommonDialogSeam(dialog);
+				}
+				else
+				{
+					Form parentForm = (owner as Form) ?? this;
+					if (parentForm.IsHandleCreated)
+					{
+						ownerProxy = new Form
+						{
+							ShowInTaskbar = false,
+							FormBorderStyle = FormBorderStyle.None,
+							StartPosition = FormStartPosition.Manual,
+							Location = new Point(-32000, -32000),
+							Size = Size.Empty,
+							Owner = parentForm
+						};
+						_ = ownerProxy.Handle;
+						this._openPopups.Add(ownerProxy);
+						result = dialog.ShowDialog(ownerProxy);
+					}
+					else
+					{
+						result = dialog.ShowDialog(owner ?? this);
+					}
+				}
+
+				if (this.IsDisposed || (this._closePopupsGeneration != closeGenBefore))
+				{
+					return DialogResult.Cancel;
+				}
+
+				if ((owner is Control afterOwner) && afterOwner.IsDisposed)
+				{
+					return DialogResult.Cancel;
+				}
+
+				return result;
+			}
+			finally
+			{
+				if (ownerProxy != null)
+				{
+					this._openPopups.Remove(ownerProxy);
+					if (!ownerProxy.IsDisposed)
+					{
+						ownerProxy.Dispose();
+					}
+				}
+
+				this._openCommonDialogCount--;
 			}
 		}
 
@@ -255,6 +338,7 @@ namespace EveOPreview.View
 		// Closes or cancels any open or pending popup or prompt of the settings window when the main window itself is closing
 		internal void CloseOpenPopups()
 		{
+			this._closePopupsGeneration++;
 			MainForm.ClosePopup(this._coresWindow);
 			MainForm.ClosePopup(this._loginScreensWindow);
 			MainForm.ClosePopup(this._characterOther);
