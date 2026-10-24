@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Presenters.Implementation;
+using EveOPreview.UI.Hotkeys;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
@@ -175,6 +176,11 @@ namespace EveOPreview.View
 
 		private void AttachPairedNumericEdit(Control control, SettingControlEntry entry)
 		{
+			if (!(entry.DefaultValue is Size || entry.DefaultValue is Point))
+			{
+				return;
+			}
+
 			string pairedName = null;
 			if (entry.ControlName.EndsWith("WidthNumericEdit", StringComparison.OrdinalIgnoreCase))
 			{
@@ -582,28 +588,50 @@ namespace EveOPreview.View
 					this.EveOPriorityHighChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "MinimizeAllClientsHotkeys":
-					this.HotkeyListChanged?.Invoke(ViewHotkeyList.MinimizeAll, -1, (List<string>)SettingControlEntry.CloneDefaultValue(entry.DefaultValue));
+					Keys minKey = GetFirstHotkey(entry.DefaultValue);
+					if (this._minimizeAllControl != null)
+					{
+						this._minimizeAllControl.SetHotkeySilently(minKey);
+					}
+					this.MinimizeAllHotkeyChanged?.Invoke(minKey);
 					break;
 				case "RefreshMinimizedClientsHotkeys":
-					this.HotkeyListChanged?.Invoke(ViewHotkeyList.RefreshAll, -1, (List<string>)SettingControlEntry.CloneDefaultValue(entry.DefaultValue));
+					Keys refKey = GetFirstHotkey(entry.DefaultValue);
+					if (this._refreshAllControl != null)
+					{
+						this._refreshAllControl.SetHotkeySilently(refKey);
+					}
+					this.RefreshAllHotkeyChanged?.Invoke(refKey);
 					break;
 				case "ToggleHideAllPreviewsHotkeys":
-					this.HotkeyListChanged?.Invoke(ViewHotkeyList.HideAllPreviews, -1, (List<string>)SettingControlEntry.CloneDefaultValue(entry.DefaultValue));
+					Keys hideKey = GetFirstHotkey(entry.DefaultValue);
+					if (this._hideAllPreviewsControl != null)
+					{
+						this._hideAllPreviewsControl.SetHotkeySilently(hideKey);
+					}
+					this.HideAllPreviewsHotkeyChanged?.Invoke(hideKey);
 					break;
 				case "ToggleHotkeysHotkeys":
-					this.HotkeyListChanged?.Invoke(ViewHotkeyList.ToggleHotkeys, -1, (List<string>)SettingControlEntry.CloneDefaultValue(entry.DefaultValue));
+					Keys togKey = GetFirstHotkey(entry.DefaultValue);
+					if (this._toggleHotkeysControl != null)
+					{
+						this._toggleHotkeysControl.SetHotkeySilently(togKey);
+					}
+					this.ToggleHotkeysHotkeyChanged?.Invoke(togKey);
 					break;
 				case "ContextualDisable":
 					if (this._contextualDisableCheckBox != null)
 					{
 						this._contextualDisableCheckBox.Checked = (bool)entry.DefaultValue;
 					}
+					this.HotkeysOffSettingsChanged?.Invoke(this._caretDisableCheckBox?.Checked ?? false, (bool)entry.DefaultValue);
 					break;
 				case "CaretDisable":
 					if (this._caretDisableCheckBox != null)
 					{
 						this._caretDisableCheckBox.Checked = (bool)entry.DefaultValue;
 					}
+					this.HotkeysOffSettingsChanged?.Invoke((bool)entry.DefaultValue, this._contextualDisableCheckBox?.Checked ?? false);
 					break;
 				case "CoreAffinity":
 					this.CoreAffinityEdited((bool)entry.DefaultValue);
@@ -642,6 +670,16 @@ namespace EveOPreview.View
 					}
 					break;
 			}
+		}
+
+		private static Keys GetFirstHotkey(object defaultValue)
+		{
+			if (defaultValue is List<string> list && list.Count > 0)
+			{
+				return HotkeyText.Parse(list[0]);
+			}
+
+			return Keys.None;
 		}
 	}
 }
