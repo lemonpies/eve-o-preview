@@ -42,8 +42,24 @@ namespace EveOPreview.View
 		// The group names the group columns were last built for
 		private IReadOnlyList<string> _cycleGroupColumnNames = Array.Empty<string>();
 
-		public DataGridView CharactersGrid => this._charactersGrid;
-		public HotkeyInputControl CharacterHotkeyBox => this._characterHotkeyBox;
+		public DataGridView CharactersGrid
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersGrid;
+			}
+		}
+
+		public HotkeyInputControl CharacterHotkeyBox
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterHotkeyBox;
+			}
+		}
+
 		public int CharacterHotkeyRowIndex => this._characterHotkeyRowIndex;
 
 		private DataGridView BuildCharactersGrid()
@@ -66,6 +82,7 @@ namespace EveOPreview.View
 				StandardTab = true
 			};
 			this._charactersGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+			this._charactersGrid.ColumnHeadersDefaultCellStyle.Font = MainForm.BodyBoldFont;
 			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
 			// Compact widths (plan 10.10 MUST-4): the five fixed columns and two group columns fit the pane at the default
@@ -265,7 +282,7 @@ namespace EveOPreview.View
 		// longer than the cap is cut, and the header's tooltip names the group in full (plan 10.10 MUST-4: compact headers)
 		private int CycleGroupColumnWidth(string groupName, int minimumWidth)
 		{
-			Font font = this._charactersGrid.ColumnHeadersDefaultCellStyle.Font ?? this._charactersGrid.Font;
+			Font font = this._charactersGrid.ColumnHeadersDefaultCellStyle.Font ?? MainForm.BodyBoldFont;
 			int longestWord = (groupName ?? string.Empty).Split(' ').Max(word => TextRenderer.MeasureText(word, font).Width);
 			return Math.Max(minimumWidth, Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCycleGroupColumnWidth), longestWord + this.LogicalToDeviceUnits(10)));
 		}
@@ -276,8 +293,14 @@ namespace EveOPreview.View
 		}
 
 		// The cycle group columns of the grid, in the groups' order (none while the "Groups" column stands in for them)
-		public IReadOnlyList<DataGridViewColumn> CycleGroupColumns =>
-			this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(column => column.Tag is int).OrderBy(column => (int)column.Tag).ToList();
+		public IReadOnlyList<DataGridViewColumn> CycleGroupColumns
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersGrid.Columns.Cast<DataGridViewColumn>().Where(column => column.Tag is int).OrderBy(column => (int)column.Tag).ToList();
+			}
+		}
 
 		private CharacterRow ShownCharacterAt(int rowIndex)
 		{

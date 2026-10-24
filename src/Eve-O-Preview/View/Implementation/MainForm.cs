@@ -43,12 +43,10 @@ namespace EveOPreview.View
 
 			this.InitUnminimizeNextInCycle();
 			this.InitStartPage();
-			this.InitCharactersPage();
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
 			this._builtPages.Add("GeneralTabPage");
-			this._builtPages.Add("CharactersTabPage");
 			this._initialized = true;
 		}
 
