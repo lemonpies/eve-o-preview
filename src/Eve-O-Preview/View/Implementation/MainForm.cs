@@ -31,10 +31,9 @@ namespace EveOPreview.View
 		public MainForm(ApplicationContext context)
 		{
 			this._context = context;
-			this._zoomAnchorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
+			this.ZoomAnchorPicker.ValueChanged += (sender, e) => this.OptionChanged_Handler(sender, e);
 			this._overlayLabelMap = new Dictionary<ViewZoomAnchor, RadioButton>();
 			this._cycleGroupIndicatorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
-			this._cachedThumbnailZoomAnchor = ViewZoomAnchor.NW;
 			this._suppressEvents = false;
 			this._minimumSize = new Size(20, 20);
 			this._maximumSize = new Size(20, 20);

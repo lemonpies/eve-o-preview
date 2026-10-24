@@ -170,14 +170,26 @@ namespace EveOPreview.View
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(2, 1, 2, 1)
 			};
-			this.btnLabelFont.Size = new Size(this.LogicalToDeviceUnits(87), this.LogicalToDeviceUnits(26));
-			// As wide as the text of the window's language needs ("Fuente de etiqueta" wrapped and was cut), the height unchanged
-			this.KeepButtonWide(this.btnLabelFont, this.LogicalToDeviceUnits(87));
-			this.btnLabelFont.Margin = new Padding(0, 0, 4, 0);
-			this.LabelOverlayLabelFont.AutoSize = true;
-			this.LabelOverlayLabelFont.Margin = new Padding(0, 5, 2, 0);
+			// The same font picker as the system label's: a button that shows the font name and size, which are its text, so as wide as they need
+			this.OverlayLabelFontLabel = new Label
+			{
+				Name = "OverlayLabelFontLabel",
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelFontLabel", "Font:"),
+				AutoSize = true,
+				Margin = new Padding(0, 3, 4, 0)
+			};
+			this.btnLabelFont.Size = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(24));
+			this.KeepButtonWide(this.btnLabelFont, this.LogicalToDeviceUnits(120));
+			this.btnLabelFont.Margin = new Padding(0, 0, 2, 0);
+			this.btnLabelFont.ValueChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.OptionChanged_Handler(s, e);
+				}
+			};
+			fontRow.Controls.Add(this.OverlayLabelFontLabel);
 			fontRow.Controls.Add(this.btnLabelFont);
-			fontRow.Controls.Add(this.LabelOverlayLabelFont);
 
 			// Colors Row
 			FlowLayoutPanel colorRow = new FlowLayoutPanel

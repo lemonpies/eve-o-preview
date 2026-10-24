@@ -477,21 +477,8 @@ namespace EveOPreview.View
 			};
 
 			this.ZoomAnchorLabel.Margin = new Padding(0, 3, 4, 0);
-			this.ZoomAnchorPanel.AccessibleName = "Zoom anchor";
-			this.ZoomAnchorPanel.Margin = new Padding(0, 0, 2, 0);
-
-			this.ZoomAanchorNWRadioButton.AccessibleName = "Top Left";
-			this.ZoomAanchorNRadioButton.AccessibleName = "Top";
-			this.ZoomAanchorNERadioButton.AccessibleName = "Top Right";
-			this.ZoomAanchorWRadioButton.AccessibleName = "Left";
-			this.ZoomAanchorCRadioButton.AccessibleName = "Center";
-			this.ZoomAanchorERadioButton.AccessibleName = "Right";
-			this.ZoomAanchorSWRadioButton.AccessibleName = "Bottom Left";
-			this.ZoomAanchorSRadioButton.AccessibleName = "Bottom";
-			this.ZoomAanchorSERadioButton.AccessibleName = "Bottom Right";
-
 			zoomAnchorRow.Controls.Add(this.ZoomAnchorLabel);
-			zoomAnchorRow.Controls.Add(this.ZoomAnchorPanel);
+			zoomAnchorRow.Controls.Add(this.ZoomAnchorPicker);
 
 			zoomFlow.Controls.Add(this.EnableThumbnailZoomCheckBox);
 			zoomFlow.Controls.Add(zoomFactorRow);
@@ -798,13 +785,9 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailZoomFactorNumericEdit.ToolTip",
 				"Magnification factor for preview zoom (2 to 10). Default: 2"));
 
-			this._previewsToolTip.SetToolTip(this.ZoomAnchorPanel, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomAnchorPanel.ToolTip",
+			this._previewsToolTip.SetToolTip(this.ZoomAnchorPicker, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomAnchorPicker.ToolTip",
 				"Corner or edge from which the zoomed preview expands. Default: NW"));
-			foreach (KeyValuePair<ViewZoomAnchor, RadioButton> cell in this._zoomAnchorMap)
-			{
-				this._previewsToolTip.SetToolTip(cell.Value, AnchorCellNames.Of(ViewZoomAnchorConverter.Convert(cell.Key)));
-			}
 
 			this._previewsToolTip.SetToolTip(this.ThumbnailMinimumWidthNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMinimumWidthNumericEdit.ToolTip",

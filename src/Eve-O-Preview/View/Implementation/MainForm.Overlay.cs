@@ -51,6 +51,7 @@ namespace EveOPreview.View
 
 		public Label SystemNameLabelFontLabel { get; private set; }
 		public FontButton SystemNameLabelFontButton { get; private set; }
+		public Label OverlayLabelFontLabel { get; private set; }
 
 		public Label AlertColorsLabel { get; private set; }
 		public Panel AlertColorsPanel { get; private set; }
@@ -233,17 +234,26 @@ namespace EveOPreview.View
 
 		public Font OverlayLabelFont
 		{
-			get => (Font)this._OverlayLabelFont;
+			get => this.btnLabelFont.Value;
 			set
 			{
-				this._OverlayLabelFont = value;
-				if (this.LabelOverlayLabelFont != null)
+				if (value == null)
 				{
-					this.LabelOverlayLabelFont.Font = value;
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.btnLabelFont.Value = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
 				}
 			}
 		}
-		private Font _OverlayLabelFont;
 
 		public int ActiveClientHighlightThickness
 		{
@@ -587,26 +597,6 @@ namespace EveOPreview.View
 				this.CycleGroupIndicatorWRadioButton, this.CycleGroupIndicatorCRadioButton, this.CycleGroupIndicatorERadioButton,
 				this.CycleGroupIndicatorSWRadioButton, this.CycleGroupIndicatorSRadioButton, this.CycleGroupIndicatorSERadioButton);
 			this.CycleGroupIndicatorAnchor = this._cachedCycleGroupIndicatorAnchor;
-		}
-
-		private void btnLabelFont_Click(object sender, EventArgs e)
-		{
-			this.RunAfterClick(() =>
-			{
-				using (FontDialog fontSelector = new FontDialog())
-				{
-					fontSelector.Font = OverlayLabelFont;
-					fontSelector.ShowColor = false;
-					fontSelector.ShowApply = false;
-					fontSelector.ShowHelp = false;
-					if (this.ShowCommonDialog(fontSelector) != DialogResult.Cancel)
-					{
-						OverlayLabelFont = fontSelector.Font;
-						LabelOverlayLabelFont.Font = fontSelector.Font;
-						this.OptionChanged_Handler(sender, e);
-					}
-				}
-			});
 		}
 
 		private void OverlayLabelOutlineColorButton_Click(object sender, EventArgs e)

@@ -40,6 +40,7 @@ namespace EveOPreview.View
 
 		private Label _charactersIntroLabel;
 		private GroupBox _charactersGroupBox;
+		private Label _charactersGroupColumnsHint;
 		private Label _charactersFilterLabel;
 		private Label _charactersShowLabel;
 
@@ -299,6 +300,7 @@ namespace EveOPreview.View
 
 			// Fill first, then the docked top row (the last added docks outermost)
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
+			this._charactersGroupBox.Controls.Add(this.BuildCharactersGroupColumnsHint());
 			this._charactersGroupBox.Controls.Add(this.BuildCharacterForgetBar());
 			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 
@@ -311,6 +313,32 @@ namespace EveOPreview.View
 
 			// Coming back to the window from a preview or another program: the rows may be out of date (a preview was resized)
 			this.Activated += (sender, e) => this.OnCharactersWindowActivated();
+		}
+
+		// One grey line under the grid: the group columns take a place number typed into the cell, which the cells do not say
+		private Label BuildCharactersGroupColumnsHint()
+		{
+			this._charactersGroupColumnsHint = new Label
+			{
+				Name = "CharactersGroupColumnsHintLabel",
+				Dock = DockStyle.Bottom,
+				AutoSize = false,
+				AutoEllipsis = true,
+				Height = this.LogicalToDeviceUnits(20),
+				TextAlign = ContentAlignment.MiddleLeft,
+				Padding = new Padding(0, 2, 0, 0),
+				ForeColor = SystemColors.GrayText
+			};
+			return this._charactersGroupColumnsHint;
+		}
+
+		public Label CharactersGroupColumnsHintLabel
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersGroupColumnsHint;
+			}
 		}
 
 		private void RegisterCharactersPage()
@@ -497,6 +525,7 @@ namespace EveOPreview.View
 			this._charactersShowCombo.SelectedIndex = shown;
 			this._suppressCharacterEvents = suppress;
 
+			this._charactersGroupColumnsHint.Text = this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
 			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
 			this._loginScreensWindowButton.Text = this.CharactersText("LoginScreensWindowButton", "Login screens…");
 			this.RefreshCharactersGridTexts();

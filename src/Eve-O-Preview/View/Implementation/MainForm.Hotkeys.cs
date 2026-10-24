@@ -139,8 +139,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Size = new Size(55, 32), Margin = new Padding(0, 0, 3, 3) };
-			this.KeepButtonWide(addButton, 55);
+			Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Size = new Size(55, 26), Margin = new Padding(0, 0, 3, 0) };
 			addButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				int loads = this._charactersProfileLoads;
@@ -152,8 +151,7 @@ namespace EveOPreview.View
 				}
 			});
 
-			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Size = new Size(90, 32), Margin = new Padding(0, 0, 3, 3) };
-			this.KeepButtonWide(removeButton, 90);
+			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Size = new Size(55, 26), Margin = new Padding(0, 0, 3, 0) };
 			removeButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				int index = this._cycleGroupsList.SelectedIndex;
@@ -169,8 +167,7 @@ namespace EveOPreview.View
 				}
 			});
 
-			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Size = new Size(148, 32), Margin = new Padding(0, 0, 3, 3) };
-			this.KeepButtonWide(renameButton, 148);
+			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Size = new Size(55, 26), Margin = new Padding(0, 0, 0, 0) };
 			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				int groupIndex = this._cycleGroupsList.SelectedIndex;
@@ -213,7 +210,7 @@ namespace EveOPreview.View
 			{
 				Name = "CycleGroupMembersList",
 				Location = new Point(176, 92),
-				Size = new Size(262, 80),
+				Size = new Size(262, 64),
 				IntegralHeight = false
 			};
 
@@ -263,8 +260,9 @@ namespace EveOPreview.View
 
 			group.Controls.Add(header);
 			group.Controls.Add(this._cycleGroupsList);
-			// The three buttons under the list wrap onto the next row when a translation needs the room
-			FlowLayoutPanel groupButtons = new FlowLayoutPanel { Name = "CycleGroupButtonsFlow", Location = new Point(6, 122), MinimumSize = new Size(152, 0), MaximumSize = new Size(152, 0), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true };
+			// Add, Remove and Rename in one row under the list and the members' buttons (the row is wider than the column the list is in, so it cannot sit beside the members), all as wide as the widest text of the window's language needs
+			FlowLayoutPanel groupButtons = new FlowLayoutPanel { Name = "CycleGroupButtonsFlow", Location = new Point(6, 212), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
+			this.KeepButtonsEqual(new[] { addButton, removeButton, renameButton }, 55);
 			group.Controls.Add(groupButtons);
 			groupButtons.Controls.Add(addButton);
 			groupButtons.Controls.Add(removeButton);
@@ -283,10 +281,17 @@ namespace EveOPreview.View
 			memberActions.Controls.Add(this._cycleAddMemberButton);
 			memberActions.Controls.Add(this._cycleRemoveMemberButton);
 			memberActions.Controls.Add(this._cycleKeepPlaceCheckBox);
-			// The panel is as high as what its two flows need: they wrap in a language that needs the room
-			EventHandler fitPanelHeight = (sender, e) => group.Height = Math.Max(240, Math.Max(groupButtons.Bottom, memberActions.Bottom) + 6);
+			// The panel is as high as what its two flows need: they wrap in a language that needs the room The row of
+			// buttons goes under the members' buttons, the list of groups reaches down to it
+			EventHandler fitPanelHeight = (sender, e) =>
+			{
+				groupButtons.Top = Math.Max(memberActions.Bottom, this._cycleGroupsList.Top + 98) + 4;
+				this._cycleGroupsList.Height = groupButtons.Top - 4 - this._cycleGroupsList.Top;
+				group.Height = groupButtons.Bottom + 6;
+			};
 			groupButtons.SizeChanged += fitPanelHeight;
 			memberActions.SizeChanged += fitPanelHeight;
+			fitPanelHeight(group, EventArgs.Empty);
 
 			// The "Keys…" editors of the forward and back lists (the boxes keep the first key); a group must be selected for them
 			this._cycleForwardKeysButton = this.CreateHotkeyListButton(ViewHotkeyList.CycleForward, this._cycleForwardControl);

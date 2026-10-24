@@ -361,7 +361,6 @@ namespace EveOPreview.View
 						this._pages[index] = this._charactersPage;
 						break;
 					case "ThumbnailTabPage":
-						this.InitZoomAnchorMap();
 						this.InitPreviewsPage();
 						this.UpdatePreviewsAdvancedOptions();
 						break;

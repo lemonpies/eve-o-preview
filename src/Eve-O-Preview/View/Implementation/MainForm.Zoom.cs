@@ -1,5 +1,6 @@
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
+using EveOPreview.View.Controls;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,8 +11,14 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private readonly Dictionary<ViewZoomAnchor, RadioButton> _zoomAnchorMap;
-		private ViewZoomAnchor _cachedThumbnailZoomAnchor;
+		// Made with the form, not with the page: the presenter may set the anchor before the Previews page is first opened
+		public AnchorPicker ZoomAnchorPicker { get; } = new AnchorPicker
+		{
+			Name = "ZoomAnchorPicker",
+			AccessibleName = "Zoom anchor",
+			Margin = new Padding(0, 0, 2, 0)
+		};
+
 		public bool EnableThumbnailZoom
 		{
 			get => this.EnableThumbnailZoomCheckBox.Checked;
@@ -30,24 +37,15 @@ namespace EveOPreview.View
 
 		public ViewZoomAnchor ThumbnailZoomAnchor
 		{
-			get => GetAnchor(this._zoomAnchorMap, ref this._cachedThumbnailZoomAnchor);
-			set => SetAnchor(this._zoomAnchorMap, ref this._cachedThumbnailZoomAnchor, value);
+			get => ViewZoomAnchorConverter.Convert(this.ZoomAnchorPicker.Value);
+			set => this.ZoomAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
 		}
 
 		public void RefreshZoomSettings()
 		{
 			bool enableControls = this.EnableThumbnailZoom;
 			this.ThumbnailZoomFactorNumericEdit.Enabled = enableControls;
-			this.ZoomAnchorPanel.Enabled = enableControls;
-		}
-
-		private void InitZoomAnchorMap()
-		{
-			InitAnchorMap(this._zoomAnchorMap,
-				this.ZoomAanchorNWRadioButton, this.ZoomAanchorNRadioButton, this.ZoomAanchorNERadioButton,
-				this.ZoomAanchorWRadioButton, this.ZoomAanchorCRadioButton, this.ZoomAanchorERadioButton,
-				this.ZoomAanchorSWRadioButton, this.ZoomAanchorSRadioButton, this.ZoomAanchorSERadioButton);
-			this.ThumbnailZoomAnchor = this._cachedThumbnailZoomAnchor;
+			this.ZoomAnchorPicker.Enabled = enableControls;
 		}
 	}
 }

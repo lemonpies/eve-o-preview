@@ -217,6 +217,9 @@ namespace EveOPreview.View.Controls
 
 		private ZoomAnchor? _toolTipCell;
 
+		// What this picker last put on the ToolTip. A different text there means the grid's own text was set again (a language change) while the pointer rests on the grid.
+		private string _shownToolTip;
+
 		protected override void OnMouseMove(MouseEventArgs e)
 		{
 			base.OnMouseMove(e);
@@ -227,14 +230,20 @@ namespace EveOPreview.View.Controls
 				return;
 			}
 
-			if (this._toolTipCell == null)
-			{
-				this._baseToolTip = tip.GetToolTip(this);
-			}
-
+			this.ReadBaseToolTip(tip);
 			this._toolTipCell = cell;
 			string separator = string.IsNullOrEmpty(this._baseToolTip) ? string.Empty : Environment.NewLine;
-			tip.SetToolTip(this, cell.HasValue ? AnchorCellNames.Of(cell.Value) + separator + this._baseToolTip : this._baseToolTip);
+			this._shownToolTip = cell.HasValue ? AnchorCellNames.Of(cell.Value) + separator + this._baseToolTip : this._baseToolTip;
+			tip.SetToolTip(this, this._shownToolTip);
+		}
+
+		private void ReadBaseToolTip(ToolTip tip)
+		{
+			string current = tip.GetToolTip(this);
+			if (current != this._shownToolTip)
+			{
+				this._baseToolTip = current;
+			}
 		}
 
 		protected override void OnMouseLeave(EventArgs e)
@@ -243,9 +252,11 @@ namespace EveOPreview.View.Controls
 			ToolTip tip = this.CellToolTipHost ?? (this.FindForm() is Form form ? FormToolTips.For(form) : null);
 			if (this._toolTipCell.HasValue && tip != null)
 			{
+				this.ReadBaseToolTip(tip);
 				tip.SetToolTip(this, this._baseToolTip);
 			}
 
+			this._shownToolTip = null;
 			this._toolTipCell = null;
 		}
 

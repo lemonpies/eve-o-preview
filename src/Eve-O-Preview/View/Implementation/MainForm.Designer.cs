@@ -1,3 +1,4 @@
+using EveOPreview.View.Controls;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -80,16 +81,6 @@ namespace EveOPreview.View
 			ThumbnailsWidthNumericEdit = new NumericUpDown();
 			ThumbnailsHeightNumericEdit = new NumericUpDown();
 			ThumbnailOpacityTrackBar = new TrackBar();
-			ZoomAnchorPanel = new Panel();
-			ZoomAanchorNWRadioButton = new RadioButton();
-			ZoomAanchorNRadioButton = new RadioButton();
-			ZoomAanchorNERadioButton = new RadioButton();
-			ZoomAanchorWRadioButton = new RadioButton();
-			ZoomAanchorSERadioButton = new RadioButton();
-			ZoomAanchorCRadioButton = new RadioButton();
-			ZoomAanchorSRadioButton = new RadioButton();
-			ZoomAanchorERadioButton = new RadioButton();
-			ZoomAanchorSWRadioButton = new RadioButton();
 			EnableThumbnailZoomCheckBox = new CheckBox();
 			ThumbnailZoomFactorNumericEdit = new NumericUpDown();
 			ActiveClientOutlineStyleCombo = new ComboBox();
@@ -107,8 +98,7 @@ namespace EveOPreview.View
 			CycleGroupIndicatorSRadioButton = new RadioButton();
 			CycleGroupIndicatorERadioButton = new RadioButton();
 			CycleGroupIndicatorSWRadioButton = new RadioButton();
-			LabelOverlayLabelFont = new Label();
-			btnLabelFont = new Button();
+			btnLabelFont = new FontButton();
 			OverlayPositionLabel = new Label();
 			OverlayLabelColourLabel = new Label();
 			OverlayLabelColorButton = new Panel();
@@ -168,7 +158,6 @@ namespace EveOPreview.View
 			((System.ComponentModel.ISupportInitialize)ThumbnailsHeightNumericEdit).BeginInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).BeginInit();
 			ZoomSettingsPanel.SuspendLayout();
-			ZoomAnchorPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).BeginInit();
 			OverlayTabPage.SuspendLayout();
 			OverlaySettingsPanel.SuspendLayout();
@@ -442,7 +431,7 @@ namespace EveOPreview.View
 			PreventPreviewsCheckBox.Name = "PreventPreviewsCheckBox";
 			PreventPreviewsCheckBox.Size = new Size(151, 19);
 			PreventPreviewsCheckBox.TabIndex = 33;
-			PreventPreviewsCheckBox.Text = "Plain previews (no live picture)";
+			PreventPreviewsCheckBox.Text = "Plain previews";
 			PreventPreviewsCheckBox.UseVisualStyleBackColor = true;
 			PreventPreviewsCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
@@ -601,7 +590,6 @@ namespace EveOPreview.View
 			// 
 			ZoomSettingsPanel.BorderStyle = BorderStyle.FixedSingle;
 			ZoomSettingsPanel.Controls.Add(ZoomFactorLabel);
-			ZoomSettingsPanel.Controls.Add(ZoomAnchorPanel);
 			ZoomSettingsPanel.Controls.Add(ZoomAnchorLabel);
 			ZoomSettingsPanel.Controls.Add(EnableThumbnailZoomCheckBox);
 			ZoomSettingsPanel.Controls.Add(ThumbnailZoomFactorNumericEdit);
@@ -621,132 +609,6 @@ namespace EveOPreview.View
 			ZoomFactorLabel.Size = new Size(75, 15);
 			ZoomFactorLabel.TabIndex = 39;
 			ZoomFactorLabel.Text = "Zoom Factor";
-			// 
-			// ZoomAnchorPanel
-			// 
-			ZoomAnchorPanel.BorderStyle = BorderStyle.FixedSingle;
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorNWRadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorNRadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorNERadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorWRadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorSERadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorCRadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorSRadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorERadioButton);
-			ZoomAnchorPanel.Controls.Add(ZoomAanchorSWRadioButton);
-			ZoomAnchorPanel.Location = new Point(112, 62);
-			ZoomAnchorPanel.Margin = new Padding(4);
-			ZoomAnchorPanel.Name = "ZoomAnchorPanel";
-			ZoomAnchorPanel.Size = new Size(90, 84);
-			ZoomAnchorPanel.TabIndex = 38;
-			// 
-			// ZoomAanchorNWRadioButton
-			// 
-			ZoomAanchorNWRadioButton.AutoSize = true;
-			ZoomAanchorNWRadioButton.Location = new Point(4, 4);
-			ZoomAanchorNWRadioButton.Margin = new Padding(4);
-			ZoomAanchorNWRadioButton.Name = "ZoomAanchorNWRadioButton";
-			ZoomAanchorNWRadioButton.Size = new Size(14, 13);
-			ZoomAanchorNWRadioButton.TabIndex = 0;
-			ZoomAanchorNWRadioButton.TabStop = true;
-			ZoomAanchorNWRadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorNWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorNRadioButton
-			// 
-			ZoomAanchorNRadioButton.AutoSize = true;
-			ZoomAanchorNRadioButton.Location = new Point(36, 4);
-			ZoomAanchorNRadioButton.Margin = new Padding(4);
-			ZoomAanchorNRadioButton.Name = "ZoomAanchorNRadioButton";
-			ZoomAanchorNRadioButton.Size = new Size(14, 13);
-			ZoomAanchorNRadioButton.TabIndex = 1;
-			ZoomAanchorNRadioButton.TabStop = true;
-			ZoomAanchorNRadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorNRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorNERadioButton
-			// 
-			ZoomAanchorNERadioButton.AutoSize = true;
-			ZoomAanchorNERadioButton.Location = new Point(69, 4);
-			ZoomAanchorNERadioButton.Margin = new Padding(4);
-			ZoomAanchorNERadioButton.Name = "ZoomAanchorNERadioButton";
-			ZoomAanchorNERadioButton.Size = new Size(14, 13);
-			ZoomAanchorNERadioButton.TabIndex = 2;
-			ZoomAanchorNERadioButton.TabStop = true;
-			ZoomAanchorNERadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorNERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorWRadioButton
-			// 
-			ZoomAanchorWRadioButton.AutoSize = true;
-			ZoomAanchorWRadioButton.Location = new Point(4, 34);
-			ZoomAanchorWRadioButton.Margin = new Padding(4);
-			ZoomAanchorWRadioButton.Name = "ZoomAanchorWRadioButton";
-			ZoomAanchorWRadioButton.Size = new Size(14, 13);
-			ZoomAanchorWRadioButton.TabIndex = 3;
-			ZoomAanchorWRadioButton.TabStop = true;
-			ZoomAanchorWRadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorSERadioButton
-			// 
-			ZoomAanchorSERadioButton.AutoSize = true;
-			ZoomAanchorSERadioButton.Location = new Point(69, 64);
-			ZoomAanchorSERadioButton.Margin = new Padding(4);
-			ZoomAanchorSERadioButton.Name = "ZoomAanchorSERadioButton";
-			ZoomAanchorSERadioButton.Size = new Size(14, 13);
-			ZoomAanchorSERadioButton.TabIndex = 8;
-			ZoomAanchorSERadioButton.TabStop = true;
-			ZoomAanchorSERadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorSERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorCRadioButton
-			// 
-			ZoomAanchorCRadioButton.AutoSize = true;
-			ZoomAanchorCRadioButton.Location = new Point(36, 34);
-			ZoomAanchorCRadioButton.Margin = new Padding(4);
-			ZoomAanchorCRadioButton.Name = "ZoomAanchorCRadioButton";
-			ZoomAanchorCRadioButton.Size = new Size(14, 13);
-			ZoomAanchorCRadioButton.TabIndex = 4;
-			ZoomAanchorCRadioButton.TabStop = true;
-			ZoomAanchorCRadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorCRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorSRadioButton
-			// 
-			ZoomAanchorSRadioButton.AutoSize = true;
-			ZoomAanchorSRadioButton.Location = new Point(36, 64);
-			ZoomAanchorSRadioButton.Margin = new Padding(4);
-			ZoomAanchorSRadioButton.Name = "ZoomAanchorSRadioButton";
-			ZoomAanchorSRadioButton.Size = new Size(14, 13);
-			ZoomAanchorSRadioButton.TabIndex = 7;
-			ZoomAanchorSRadioButton.TabStop = true;
-			ZoomAanchorSRadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorSRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorERadioButton
-			// 
-			ZoomAanchorERadioButton.AutoSize = true;
-			ZoomAanchorERadioButton.Location = new Point(69, 34);
-			ZoomAanchorERadioButton.Margin = new Padding(4);
-			ZoomAanchorERadioButton.Name = "ZoomAanchorERadioButton";
-			ZoomAanchorERadioButton.Size = new Size(14, 13);
-			ZoomAanchorERadioButton.TabIndex = 5;
-			ZoomAanchorERadioButton.TabStop = true;
-			ZoomAanchorERadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// ZoomAanchorSWRadioButton
-			// 
-			ZoomAanchorSWRadioButton.AutoSize = true;
-			ZoomAanchorSWRadioButton.Location = new Point(4, 64);
-			ZoomAanchorSWRadioButton.Margin = new Padding(4);
-			ZoomAanchorSWRadioButton.Name = "ZoomAanchorSWRadioButton";
-			ZoomAanchorSWRadioButton.Size = new Size(14, 13);
-			ZoomAanchorSWRadioButton.TabIndex = 6;
-			ZoomAanchorSWRadioButton.TabStop = true;
-			ZoomAanchorSWRadioButton.UseVisualStyleBackColor = true;
-			ZoomAanchorSWRadioButton.CheckedChanged += OptionChanged_Handler;
 			// 
 			// ZoomAnchorLabel
 			// 
@@ -814,7 +676,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.Controls.Add(OverlayLabelOutlineColorButton);
 			OverlaySettingsPanel.Controls.Add(CycleGroupIndicatorPositionLabel);
 			OverlaySettingsPanel.Controls.Add(panel2);
-			OverlaySettingsPanel.Controls.Add(LabelOverlayLabelFont);
 			OverlaySettingsPanel.Controls.Add(btnLabelFont);
 			OverlaySettingsPanel.Controls.Add(OverlayPositionLabel);
 			OverlaySettingsPanel.Controls.Add(OverlayLabelColourLabel);
@@ -1033,16 +894,6 @@ namespace EveOPreview.View
 			CycleGroupIndicatorSWRadioButton.UseVisualStyleBackColor = true;
 			CycleGroupIndicatorSWRadioButton.CheckedChanged += OptionChanged_Handler;
 			// 
-			// LabelOverlayLabelFont
-			// 
-			LabelOverlayLabelFont.AutoSize = true;
-			LabelOverlayLabelFont.Location = new Point(9, 142);
-			LabelOverlayLabelFont.Margin = new Padding(4, 0, 4, 0);
-			LabelOverlayLabelFont.Name = "LabelOverlayLabelFont";
-			LabelOverlayLabelFont.Size = new Size(47, 15);
-			LabelOverlayLabelFont.TabIndex = 45;
-			LabelOverlayLabelFont.Text = "Overlay";
-			// 
 			// btnLabelFont
 			// 
 			btnLabelFont.Location = new Point(6, 114);
@@ -1050,9 +901,7 @@ namespace EveOPreview.View
 			btnLabelFont.Name = "btnLabelFont";
 			btnLabelFont.Size = new Size(87, 26);
 			btnLabelFont.TabIndex = 44;
-			btnLabelFont.Text = "Label Font";
 			btnLabelFont.UseVisualStyleBackColor = true;
-			btnLabelFont.Click += btnLabelFont_Click;
 			// 
 			// OverlayPositionLabel
 			// 
@@ -1453,8 +1302,6 @@ namespace EveOPreview.View
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).EndInit();
 			ZoomSettingsPanel.ResumeLayout(false);
 			ZoomSettingsPanel.PerformLayout();
-			ZoomAnchorPanel.ResumeLayout(false);
-			ZoomAnchorPanel.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).EndInit();
 			OverlayTabPage.ResumeLayout(false);
 			OverlaySettingsPanel.ResumeLayout(false);
@@ -1488,16 +1335,6 @@ namespace EveOPreview.View
 		private NumericUpDown ThumbnailsWidthNumericEdit;
 		private NumericUpDown ThumbnailsHeightNumericEdit;
 		private TrackBar ThumbnailOpacityTrackBar;
-		private Panel ZoomAnchorPanel;
-		private RadioButton ZoomAanchorNWRadioButton;
-		private RadioButton ZoomAanchorNRadioButton;
-		private RadioButton ZoomAanchorNERadioButton;
-		private RadioButton ZoomAanchorWRadioButton;
-		private RadioButton ZoomAanchorSERadioButton;
-		private RadioButton ZoomAanchorCRadioButton;
-		private RadioButton ZoomAanchorSRadioButton;
-		private RadioButton ZoomAanchorERadioButton;
-		private RadioButton ZoomAanchorSWRadioButton;
 		private CheckBox EnableThumbnailZoomCheckBox;
 		private NumericUpDown ThumbnailZoomFactorNumericEdit;
 		private Label HighlightColorLabel;
@@ -1529,8 +1366,7 @@ namespace EveOPreview.View
         private RadioButton OverlayLabelSRadioButton;
         private RadioButton OverlayLabelERadioButton;
         private RadioButton OverlayLabelSWRadioButton;
-		private Button btnLabelFont;
-		private Label LabelOverlayLabelFont;
+		private FontButton btnLabelFont;
 		private CheckBox PreventPreviewsCheckBox;
 		private Label DoNotDisplayPreviewColour;
 		private Panel PreventPreviewColorButton;

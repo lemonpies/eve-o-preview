@@ -504,7 +504,7 @@ namespace EveOPreview.View
 					break;
 				case "ThumbnailZoomAnchor":
 					this.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this.ZoomAnchorPanel, EventArgs.Empty);
+					this.OptionChanged_Handler(this.ZoomAnchorPicker, EventArgs.Empty);
 					break;
 				case "ShowThumbnailsAlwaysOnTop":
 					this.ShowThumbnailsAlwaysOnTop = (bool)entry.DefaultValue;
