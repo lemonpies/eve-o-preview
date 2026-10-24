@@ -154,13 +154,20 @@ namespace EveOPreview.View
 
 			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Size = new Size(90, 32), Margin = new Padding(0, 0, 3, 3) };
 			this.KeepButtonWide(removeButton, 90);
-			removeButton.Click += (sender, e) =>
+			removeButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
-				if (this._cycleGroupsList.SelectedIndex >= 0)
+				int index = this._cycleGroupsList.SelectedIndex;
+				if (index >= 0)
 				{
-					this.CycleGroupRemoveRequested?.Invoke(this._cycleGroupsList.SelectedIndex);
+					string groupName = this._cycleGroupsList.Items[index]?.ToString() ?? string.Empty;
+					string prompt = string.Format(this.TabText("HotkeysTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"), groupName);
+					string title = this.TabText("HotkeysTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
+					if (this.ShowConfirmDialog(prompt, title))
+					{
+						this.CycleGroupRemoveRequested?.Invoke(index);
+					}
 				}
-			};
+			});
 
 			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Size = new Size(148, 32), Margin = new Padding(0, 0, 3, 3) };
 			this.KeepButtonWide(renameButton, 148);
@@ -389,7 +396,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			Label hideAllPreviewsLabel = MainForm.NewHotkeyRowLabel("HideAllPreviewsLabel", "Hide all clients toggle:", refreshAllLabel.Bottom + 2);
+			Label hideAllPreviewsLabel = MainForm.NewHotkeyRowLabel("HideAllPreviewsLabel", "Hide all previews (toggle):", refreshAllLabel.Bottom + 2);
 			this._hideAllPreviewsControl = new HotkeyInputControl { Location = new Point(176, hideAllPreviewsLabel.Top + 4), Size = new Size(262, 23) };
 			this._hideAllPreviewsControl.HotkeyChanged += (sender, e) =>
 			{

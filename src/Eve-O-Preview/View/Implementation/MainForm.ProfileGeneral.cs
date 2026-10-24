@@ -209,6 +209,7 @@ namespace EveOPreview.View
 			}
 
 			this._profileGeneralToolTip ??= FormToolTips.For(this);
+			this.SetSwitchingToolTips();
 			this.SetEveWindowsToolTips();
 			this.SetCompatibilityToolTips();
 			this.SetPerformanceToolTips();

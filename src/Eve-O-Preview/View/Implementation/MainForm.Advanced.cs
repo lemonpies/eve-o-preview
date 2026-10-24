@@ -168,6 +168,7 @@ namespace EveOPreview.View
 			this.WithoutPageLayout(() =>
 			{
 				SetControlVisibleDeferred(this.AdvancedGroupBox, advanced);
+				SetControlVisibleDeferred(this.HighlightThicknessRow, advanced);
 				SetControlVisibleDeferred(this.SystemLabelGroupBox, advanced);
 				SetControlVisibleDeferred(this.AlertsAndMarkersGroupBox, advanced);
 				if (this.IsPageBuilt(ProfileGeneralTab))

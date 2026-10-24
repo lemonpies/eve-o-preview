@@ -247,8 +247,19 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
+		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
+
 		internal bool ShowConfirmDialog(string message, string title, bool defaultNo = false)
 		{
+			if (this.ConfirmDialogSeam != null)
+			{
+				bool? seamResult = this.ConfirmDialogSeam(message, title, defaultNo);
+				if (seamResult.HasValue)
+				{
+					return seamResult.Value;
+				}
+			}
+
 			using (DialogBase dialog = this.BuildConfirmDialog(message, title, defaultNo))
 			{
 				return this.ShowModalDialog(dialog) == DialogResult.Yes;
