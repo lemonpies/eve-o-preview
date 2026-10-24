@@ -37,6 +37,8 @@ namespace EveOPreview.Configuration
 		public const string CoresWindow = "Cores";
 		public const string LoginScreensWindow = "LoginScreens";
 
+		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
+
 		public string LocaleKey => this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
 
 		public string ContextLocaleKey => (this.ContextControlName == null) ? null : this.LocaleKeyOf(this.ContextControlName);
@@ -84,6 +86,37 @@ namespace EveOPreview.Configuration
 
 			string context = TrimLabel(lookup(this.ContextLocaleKey, string.Empty));
 			return (context.Length == 0) ? label : context + ": " + label;
+		}
+
+		public string GetSearchTooltip(Func<string, string, string> lookup)
+		{
+			string tooltip = lookup(this.LocaleKeyOf(this.ControlName) + ".ToolTip", null);
+			if (tooltip == null && this.ControlName.EndsWith("XNumericEdit", StringComparison.Ordinal))
+			{
+				tooltip = lookup(this.LocaleKeyOf(this.ControlName.Substring(0, this.ControlName.Length - 12) + "NumericEdit") + ".ToolTip", null);
+			}
+			if (tooltip == null && this.LabelControlName != null)
+			{
+				tooltip = lookup(this.LocaleKeyOf(this.LabelControlName) + ".ToolTip", null);
+			}
+			if (tooltip == null)
+			{
+				tooltip = lookup(this.LocaleKeyOf(this.PropertyName) + ".ToolTip", null);
+			}
+
+			return tooltip ?? string.Empty;
+		}
+
+		public IReadOnlyList<string> GetSearchSynonyms(Func<string, string, string> lookup)
+		{
+			string synonymsRaw = lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
+				?? lookup(this.LocaleKeyOf(this.PropertyName) + ".Search", null);
+			if (string.IsNullOrEmpty(synonymsRaw))
+			{
+				return Array.Empty<string>();
+			}
+
+			return SettingsSearch.ParseSynonyms(synonymsRaw);
 		}
 
 		private static string TrimLabel(string text)
@@ -178,6 +211,20 @@ namespace EveOPreview.Configuration
 
 		public static IReadOnlyList<SettingControlEntry> LoginScreensWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.LoginScreensWindow).ToList();
+
+		public static bool IsOtherWindowControl(string controlName)
+		{
+			return controlName switch
+			{
+				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or
+				"CharacterHighlightColorCheckBox" or "CharacterSizeCheckBox" or
+				"CharacterZoomAnchorCheckBox" or "CharacterCoreMaskCheckBox" => true,
+				_ => false
+			};
+		}
+
+		public static IReadOnlyList<SettingControlEntry> OtherWindowControls =>
+			Entries.Where(e => e.IsOtherWindow).ToList();
 
 		public static IReadOnlyList<SettingControlEntry> CharactersPageControls =>
 			Entries.Where(e => e.PageName == "CharactersTabPage" && e.WindowName == null).ToList();

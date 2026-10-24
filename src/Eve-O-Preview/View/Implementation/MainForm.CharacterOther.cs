@@ -63,8 +63,9 @@ namespace EveOPreview.View
 		}
 
 		// The "Other…" button of a row was clicked (or Enter or F2 on its cell): the window of that character, until it is closed.
-		// Run as one of the grid's own events, so the page's rows wait for it (SetCharacters) and are shown when it is closed
-		internal void ShowCharacterOther(CharacterRow row)
+		// Run as one of the grid's own events, so the page's rows wait for it (SetCharacters) and are shown when it is closed.
+		// focusControl: the name of the control to focus, or null
+		internal void ShowCharacterOther(CharacterRow row, string focusControl = null)
 		{
 			if ((row == null) || (this._characterOther != null))
 			{
@@ -75,18 +76,22 @@ namespace EveOPreview.View
 			{
 				using (CharacterOtherForm dialog = this.BuildCharacterOtherDialog(row))
 				{
-					if (this.CharacterOtherDialogRun != null)
-					{
-						this.CharacterOtherDialogRun(dialog);
-					}
-					else
-					{
-						dialog.ShowDialog(this);
-					}
+					this.RunPopup(dialog, this.CharacterOtherDialogRun, focusControl);
 				}
 			});
 
 			this.RefreshCharactersIfDirty();
+		}
+
+		// The search chose a setting inside the "Other…" window of a character: opens the window for the selected
+		// character (or the first character) with the control focused
+		internal void ShowOtherWindow(string focusControl = null)
+		{
+			CharacterRow row = this.SelectedCharacterRow() ?? this.ShownCharacterAt(0);
+			if (row != null)
+			{
+				this.ShowCharacterOther(row, focusControl);
+			}
 		}
 
 		// The look of the "Other…" button: the grid's own button is drawn in the system colors, light in the dark look, so it is drawn
