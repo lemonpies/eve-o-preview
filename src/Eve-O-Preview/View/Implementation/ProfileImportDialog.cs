@@ -206,7 +206,17 @@ namespace EveOPreview.View
 				Size = new Size(110, 28),
 				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReport", "Save report...")
 			};
-			saveReportButton.Click += this.SaveReportClick;
+			saveReportButton.Click += (s, e) =>
+			{
+				if (this.IsHandleCreated && this.Visible)
+				{
+					this.BeginInvoke((Action)(() => this.SaveReportClick(s, e)));
+				}
+				else
+				{
+					this.SaveReportClick(s, e);
+				}
+			};
 
 			this._importButton = new Button
 			{

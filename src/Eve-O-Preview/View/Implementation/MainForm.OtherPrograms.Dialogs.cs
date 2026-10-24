@@ -10,9 +10,9 @@ namespace EveOPreview.View
 	{
 		public bool PromptOnlyWindowsWithEntry(string program)
 		{
-			return MessageBox.Show(this,
+			return this.ShowConfirmDialog(
 				string.Format(this.OtherProgramsText("EntryModePrompt", "Show only the windows of {0} that have an entry? Its other windows get no preview."), program),
-				this.OtherProgramsText("EntryModeTitle", "Only windows with an entry"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+				this.OtherProgramsText("EntryModeTitle", "Only windows with an entry"));
 		}
 
 		public bool PromptRemoveOtherProgram(string program, int entryCount)
@@ -20,9 +20,10 @@ namespace EveOPreview.View
 			string prompt = (entryCount == 1)
 				? string.Format(this.OtherProgramsText("RemoveProgramPromptSingle", "Remove {0} and its 1 entry?"), program)
 				: string.Format(this.OtherProgramsText("RemoveProgramPromptPlural", "Remove {0} and its {1} entries?"), program, entryCount);
-			return MessageBox.Show(this, prompt,
+			return this.ShowConfirmDialog(
+				prompt,
 				this.OtherProgramsText("RemoveProgramTitle", "Remove Program"),
-				MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+				defaultNo: true);
 		}
 
 		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
@@ -61,7 +62,7 @@ namespace EveOPreview.View
 		{
 			using (DialogBase dialog = this.BuildAddProgramDialog(runningPrograms, out TextBox name, out _))
 			{
-				return (dialog.ShowDialog(this) == DialogResult.OK) ? name.Text.Trim() : null;
+				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? name.Text.Trim() : null;
 			}
 		}
 
@@ -122,8 +123,9 @@ namespace EveOPreview.View
 					string problem = (list.SelectedIndex < 0) ? this.OtherProgramsText("NewEntryPickWindow", "Pick a window.") : nameProblem(name.Text.Trim());
 					if (problem != null)
 					{
-						MessageBox.Show(dialog, problem, dialog.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
 						dialog.DialogResult = DialogResult.None;
+						DialogBase notice = this.BuildMessageDialog(problem, dialog.Text);
+						this.RunPopup(notice, null, null);
 					}
 				};
 
@@ -132,7 +134,7 @@ namespace EveOPreview.View
 					list.SelectedIndex = 0;
 				}
 
-				if (dialog.ShowDialog(this) != DialogResult.OK)
+				if (this.ShowModalDialog(dialog) != DialogResult.OK)
 				{
 					return null;
 				}

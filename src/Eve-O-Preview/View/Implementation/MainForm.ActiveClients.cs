@@ -56,12 +56,12 @@ namespace EveOPreview.View
 
 		private void ActiveClientHighlightColorButton_Click(object sender, EventArgs e)
 		{
-			this.EditColorOption(this.ActiveClientHighlightColor, color => this.ActiveClientHighlightColor = color, sender, e);
+			this.RunAfterClick(() => this.EditColorOption(this.ActiveClientHighlightColor, color => this.ActiveClientHighlightColor = color, sender, e));
 		}
 
 		private void PreventPreviewColorButton_Click(object sender, EventArgs e)
 		{
-			this.EditColorOption(this.PreventPreviewColor, color => this.PreventPreviewColor = color, sender, e);
+			this.RunAfterClick(() => this.EditColorOption(this.PreventPreviewColor, color => this.PreventPreviewColor = color, sender, e));
 		}
 
 	}

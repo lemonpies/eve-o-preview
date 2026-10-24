@@ -141,7 +141,7 @@ namespace EveOPreview.View
 
 			Button addButton = new Button { Name = "CycleGroupAddButton", Text = "Add", Size = new Size(55, 32), Margin = new Padding(0, 0, 3, 3) };
 			this.KeepButtonWide(addButton, 55);
-			addButton.Click += (sender, e) =>
+			addButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				int loads = this._charactersProfileLoads;
 				string name = this.ShowTextInputDialog(this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
@@ -150,7 +150,7 @@ namespace EveOPreview.View
 				{
 					this.CycleGroupAddRequested?.Invoke(name);
 				}
-			};
+			});
 
 			Button removeButton = new Button { Name = "CycleGroupRemoveButton", Text = "Remove", Size = new Size(90, 32), Margin = new Padding(0, 0, 3, 3) };
 			this.KeepButtonWide(removeButton, 90);
@@ -164,7 +164,7 @@ namespace EveOPreview.View
 
 			Button renameButton = new Button { Name = "CycleGroupRenameButton", Text = "Rename", Size = new Size(148, 32), Margin = new Padding(0, 0, 3, 3) };
 			this.KeepButtonWide(renameButton, 148);
-			renameButton.Click += (sender, e) =>
+			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				int groupIndex = this._cycleGroupsList.SelectedIndex;
 				if (groupIndex >= 0)
@@ -177,7 +177,7 @@ namespace EveOPreview.View
 						this.CycleGroupRenameRequested?.Invoke(groupIndex, name);
 					}
 				}
-			};
+			});
 
 			Label forwardLabel = new Label { Name = "CycleGroupForwardLabel", Text = "Forward:", Location = new Point(176, 22), AutoSize = true };
 			this._cycleForwardControl = new HotkeyInputControl { Location = new Point(forwardLabel.Right + 3, 19), Size = new Size(200, 23) };
@@ -218,7 +218,7 @@ namespace EveOPreview.View
 
 			this._cycleAddMemberButton = new Button { Name = "CycleGroupAddMemberButton", Text = "Add member…", Size = new Size(128, 26), Margin = new Padding(0, 0, 4, 3) };
 			this.KeepButtonWide(this._cycleAddMemberButton, 128);
-			this._cycleAddMemberButton.Click += (sender, e) => this.AddCycleGroupMembersByDialog();
+			this._cycleAddMemberButton.Click += (sender, e) => this.RunAfterClick(this.AddCycleGroupMembersByDialog);
 
 			this._cycleRemoveMemberButton = new Button { Name = "CycleGroupRemoveMemberButton", Text = "Remove from group", Size = new Size(130, 26), Margin = new Padding(0, 0, 4, 3) };
 			this.KeepButtonWide(this._cycleRemoveMemberButton, 130);

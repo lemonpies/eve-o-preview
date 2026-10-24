@@ -538,7 +538,7 @@ namespace EveOPreview.View
 			this.HideCharacterHotkeyEditor();
 			if (column.Name == MainForm.CharacterCycleGroupsColumn)
 			{
-				this.PromptCharacterCycleGroups(row);
+				this.RunAfterClick(() => this.PromptCharacterCycleGroups(row));
 			}
 			else if (column.Name == MainForm.CharacterOtherColumn)
 			{
@@ -804,7 +804,7 @@ namespace EveOPreview.View
 		{
 			using (DialogBase dialog = this.BuildCycleGroupsPickDialog(row, out CheckedListBox list))
 			{
-				if (dialog.ShowDialog(this) == DialogResult.OK)
+				if (this.ShowModalDialog(dialog) == DialogResult.OK)
 				{
 					this.ApplyCharacterCycleGroupPick(row, list);
 				}
@@ -873,7 +873,7 @@ namespace EveOPreview.View
 		{
 			using (DialogBase dialog = this.BuildAddMembersDialog(groupName, candidates, out CheckedListBox list))
 			{
-				if ((dialog.ShowDialog(this) != DialogResult.OK) || (this._addMembersPickLoad != this._charactersProfileLoads))
+				if ((this.ShowModalDialog(dialog) != DialogResult.OK) || (this._addMembersPickLoad != this._charactersProfileLoads))
 				{
 					return null;
 				}

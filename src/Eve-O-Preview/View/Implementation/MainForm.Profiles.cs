@@ -166,7 +166,7 @@ namespace EveOPreview.View
 				Dock = DockStyle.Fill,
 				IntegralHeight = false
 			};
-			this._profilesList.DoubleClick += (sender, e) => this.RaiseActivateSelected();
+			this._profilesList.DoubleClick += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
 			this._profilesList.SelectedIndexChanged += (sender, e) =>
 			{
 				string selected = this._profilesList.SelectedItem?.ToString();
@@ -228,37 +228,37 @@ namespace EveOPreview.View
 
 			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(activateButton, 90);
-			activateButton.Click += (sender, e) => this.RaiseActivateSelected();
+			activateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
 
 			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(newButton, 70);
-			newButton.Click += (sender, e) => this.ProfileNewRequested?.Invoke();
+			newButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
 			this._profileNewButton = newButton;
 
 			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(renameButton, 70);
-			renameButton.Click += (sender, e) =>
+			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				if (this._profilesList.SelectedItem != null)
 				{
 					this.ProfileRenameRequested?.Invoke(this._profilesList.SelectedItem.ToString());
 				}
-			};
+			});
 			this._profileRenameButton = renameButton;
 
 			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(deleteButton, 70);
-			deleteButton.Click += (sender, e) =>
+			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				if (this._profilesList.SelectedItem != null)
 				{
 					this.ProfileDeleteRequested?.Invoke(this._profilesList.SelectedItem.ToString());
 				}
-			};
+			});
 
 			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export", Size = new Size(80, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(exportButton, 80);
-			exportButton.Click += (sender, e) => this.ProfileExportRequested?.Invoke();
+			exportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
 
 			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(importButton, 80);
@@ -266,7 +266,7 @@ namespace EveOPreview.View
 
 			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset to Defaults", Size = new Size(180, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(resetButton, 180);
-			resetButton.Click += (sender, e) => this.ProfileResetRequested?.Invoke();
+			resetButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
 
 			buttons.Controls.Add(activateButton);
 			buttons.Controls.Add(newButton);
@@ -762,9 +762,9 @@ namespace EveOPreview.View
 
 		public bool PromptResetToDefaults()
 		{
-			return MessageBox.Show(this,
+			return this.ShowConfirmDialog(
 				this.TabText("ProfilesTabPage", "ResetPrompt", "Reset the current profile to default settings? This cannot be undone."),
-				this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+				this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"));
 		}
 
 		public string PromptExportPath()
@@ -823,32 +823,32 @@ namespace EveOPreview.View
 				{
 					string capturedPath = file.Path;
 					ToolStripMenuItem item = new ToolStripMenuItem($"{file.Path} ({file.LastModified:yyyy-MM-dd HH:mm})");
-					item.Click += (s, e) => this.ProfileImportRequested?.Invoke(capturedPath);
+					item.Click += (s, e) => this.RunAfterClick(() => this.ProfileImportRequested?.Invoke(capturedPath));
 					menu.Items.Add(item);
 				}
 				menu.Items.Add(new ToolStripSeparator());
 			}
 
 			ToolStripMenuItem otherItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFile", "Other file..."));
-			otherItem.Click += (s, e) =>
+			otherItem.Click += (s, e) => this.RunAfterClick(() =>
 			{
 				string path = this.PromptImportPath();
 				if (!string.IsNullOrEmpty(path))
 				{
 					this.ProfileImportRequested?.Invoke(path);
 				}
-			};
+			});
 			menu.Items.Add(otherItem);
 
 			ToolStripMenuItem folderItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFolder", "Other folder..."));
-			folderItem.Click += (s, e) =>
+			folderItem.Click += (s, e) => this.RunAfterClick(() =>
 			{
 				string folder = this.PromptImportFolder();
 				if (!string.IsNullOrEmpty(folder))
 				{
 					this.ProfileImportRequested?.Invoke(folder);
 				}
-			};
+			});
 			menu.Items.Add(folderItem);
 
 			menu.Show(importButton, new Point(0, importButton.Height));
@@ -858,7 +858,7 @@ namespace EveOPreview.View
 		{
 			using (ProfileImportDialog dialog = new ProfileImportDialog(report, defaultName, isNameTaken))
 			{
-				return (dialog.ShowDialog(this) == DialogResult.OK) ? dialog.Choice : null;
+				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? dialog.Choice : null;
 			}
 		}
 

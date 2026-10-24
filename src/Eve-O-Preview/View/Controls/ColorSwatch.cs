@@ -147,7 +147,14 @@ namespace EveOPreview.View.Controls
 		protected override void OnClick(EventArgs e)
 		{
 			base.OnClick(e);
-			this.PromptColor();
+			if ((this.ColorDialogSeam == null) && this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke(new Action(this.PromptColor));
+			}
+			else
+			{
+				this.PromptColor();
+			}
 		}
 
 		protected override void OnKeyDown(KeyEventArgs e)
@@ -160,7 +167,15 @@ namespace EveOPreview.View.Controls
 
 			if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
 			{
-				this.PromptColor();
+				if ((this.ColorDialogSeam == null) && this.IsHandleCreated && this.Visible)
+				{
+					this.BeginInvoke(new Action(this.PromptColor));
+				}
+				else
+				{
+					this.PromptColor();
+				}
+
 				e.Handled = true;
 			}
 		}

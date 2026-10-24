@@ -39,24 +39,9 @@ namespace EveOPreview.View
 		// The dialog, shown by the presenter's request until the user closes it (or Bring in does)
 		public void ShowCharacterImport(CharacterImportState state)
 		{
-			using (DialogBase dialog = this.BuildCharacterImportDialog(state, out _))
-			{
-				try
-				{
-					if (this.CharacterImportDialogRun != null)
-					{
-						this.CharacterImportDialogRun(dialog);
-					}
-					else
-					{
-						dialog.ShowDialog(this);
-					}
-				}
-				finally
-				{
-					this.EndCharacterImport();
-				}
-			}
+			DialogBase dialog = this.BuildCharacterImportDialog(state, out _);
+			dialog.Disposed += (sender, e) => this.EndCharacterImport();
+			this.RunPopup(dialog, this.CharacterImportDialogRun, null);
 		}
 
 		// The dialog: the panel, and a Close button under it. Becomes the open dialog until EndCharacterImport

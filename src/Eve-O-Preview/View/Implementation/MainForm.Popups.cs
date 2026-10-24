@@ -1,13 +1,22 @@
 using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
 	// What the small windows on top of the settings window share (SettingsPopup: the "Other…" window of a character and the Cores… and
-	// Login screens… windows of the Characters page): their theme fallback and how they are run, with the search's focus request for
-	// a setting inside one of them
+	// Login screens… windows of the Characters page, plus modal prompts and editors): their theme fallback and how they are run, with
+	// the search's focus request for a setting inside one of them
 	public partial class MainForm
 	{
+		private readonly List<Form> _openPopups = new List<Form>();
+
+		// The currently open modal prompt or popup (most recently opened), or null
+		internal DialogBase OpenModalPrompt => this._openPopups.OfType<DialogBase>().LastOrDefault();
+
 		// The window in the dark or light fallback look, where the system colors cannot give it (the same as a page)
 		internal void ThemeSettingsPopup(Form popup)
 		{
@@ -30,6 +39,154 @@ namespace EveOPreview.View
 		// main window keeps nothing of a closed popup
 		private string _searchPopupFocusName;
 		internal string SearchFocusRequestName => this._searchFocusRequest?.Name ?? this._searchPopupFocusName;
+
+		// Runs an action that opens a modal prompt or dialog on the next message-loop turn when the settings window is shown,
+		// so a UI Automation InvokePattern.Invoke() on the control that triggered it returns before ShowDialog enters its modal
+		// loop (holding IInvokeProvider.Invoke on the UI thread stack during ShowDialog blocks UI Automation's FromHandle and
+		// property queries against the modal window until it closes; lab r145, r153, r155). On an unshown window (unit tests)
+		// the action runs synchronously.
+		internal void RunAfterClick(Action action)
+		{
+			if (action == null)
+			{
+				return;
+			}
+
+			if (this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke((Action)(() =>
+				{
+					if (!this.IsDisposed && this.IsHandleCreated && this.Visible)
+					{
+						action();
+					}
+				}));
+			}
+			else
+			{
+				action();
+			}
+		}
+
+		// Shows a DialogBase modally, tracking it while open so CloseOpenPopups can cancel and close it when the main window closes
+		internal DialogResult ShowModalDialog(DialogBase dialog, Form owner = null)
+		{
+			if ((dialog == null) || dialog.IsDisposed || this.IsDisposed || dialog.CloseRequestedBeforeShown)
+			{
+				return DialogResult.Cancel;
+			}
+
+			if (!this._openPopups.Contains(dialog))
+			{
+				this._openPopups.Add(dialog);
+			}
+
+			try
+			{
+				return dialog.ShowDialog(owner ?? this);
+			}
+			finally
+			{
+				this._openPopups.Remove(dialog);
+			}
+		}
+
+		// A modal notice/refusal dialog in the settings window's theme (replaces MessageBox.Show for ShowMessage)
+		internal DialogBase BuildMessageDialog(string message, string title)
+		{
+			string body = message ?? string.Empty;
+			int textHeight = Math.Max(36, TextRenderer.MeasureText(body, MainForm.BodyFont, new Size(336, int.MaxValue), TextFormatFlags.WordBreak).Height + 8);
+			int buttonTop = 14 + textHeight + 12;
+			DialogBase dialog = this.CreateDialog(title, new Size(360, buttonTop + 40));
+
+			Label label = new Label
+			{
+				Name = "PromptMessageLabel",
+				Text = body,
+				Location = new Point(12, 14),
+				Size = new Size(336, textHeight),
+				AutoSize = false
+			};
+			Button okButton = new Button
+			{
+				Name = "OkButton",
+				Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"),
+				DialogResult = DialogResult.OK,
+				Location = new Point(360 - 87, buttonTop),
+				Size = new Size(75, 26)
+			};
+
+			dialog.Controls.Add(label);
+			dialog.Controls.Add(okButton);
+			dialog.AcceptButton = okButton;
+			dialog.CancelButton = okButton;
+
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+			return dialog;
+		}
+
+		// A modal Yes/No confirmation dialog in the settings window's theme (replaces MessageBox.Show for confirmations)
+		internal DialogBase BuildConfirmDialog(string message, string title, bool defaultNo = false)
+		{
+			string body = message ?? string.Empty;
+			int textHeight = Math.Max(40, TextRenderer.MeasureText(body, MainForm.BodyFont, new Size(356, int.MaxValue), TextFormatFlags.WordBreak).Height + 8);
+			int buttonTop = 14 + textHeight + 12;
+			DialogBase dialog = this.CreateDialog(title, new Size(380, buttonTop + 40));
+
+			Label label = new Label
+			{
+				Name = "PromptMessageLabel",
+				Text = body,
+				Location = new Point(12, 14),
+				Size = new Size(356, textHeight),
+				AutoSize = false
+			};
+			Button yesButton = new Button
+			{
+				Name = "YesButton",
+				Text = LocalizationExtensions.GetString("MainForm.DialogYesButton", "Yes"),
+				DialogResult = DialogResult.Yes,
+				Location = new Point(380 - 166, buttonTop),
+				Size = new Size(75, 26)
+			};
+			Button noButton = new Button
+			{
+				Name = "NoButton",
+				Text = LocalizationExtensions.GetString("MainForm.DialogNoButton", "No"),
+				DialogResult = DialogResult.No,
+				Location = new Point(380 - 87, buttonTop),
+				Size = new Size(75, 26)
+			};
+
+			dialog.Controls.Add(label);
+			dialog.Controls.Add(yesButton);
+			dialog.Controls.Add(noButton);
+			dialog.AcceptButton = defaultNo ? noButton : yesButton;
+			dialog.CancelButton = noButton;
+			if (defaultNo)
+			{
+				dialog.Shown += (s, e) => noButton.Focus();
+			}
+
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+			return dialog;
+		}
+
+		internal bool ShowConfirmDialog(string message, string title, bool defaultNo = false)
+		{
+			using (DialogBase dialog = this.BuildConfirmDialog(message, title, defaultNo))
+			{
+				return this.ShowModalDialog(dialog) == DialogResult.Yes;
+			}
+		}
 
 		// Shows the window modally on top of the settings window, or hands it to the test seam in place of that, and disposes it when
 		// it closes. The search wants a control of it focused: the request is noted at once (an unshown window cannot give a control
@@ -55,6 +212,12 @@ namespace EveOPreview.View
 				}
 			}
 
+			bool deferred = (seam == null) && this.IsHandleCreated && this.Visible;
+			if (deferred)
+			{
+				this._openPopups.Add(popup);
+			}
+
 			void RunAndDispose()
 			{
 				try
@@ -63,13 +226,14 @@ namespace EveOPreview.View
 					{
 						seam(popup);
 					}
-					else if (!this.IsDisposed && !popup.IsDisposed)
+					else if (!this.IsDisposed && (!deferred || (this.IsHandleCreated && this.Visible)) && !popup.IsDisposed && !popup.CloseRequestedBeforeShown)
 					{
-						popup.ShowDialog(this);
+						this.ShowModalDialog(popup);
 					}
 				}
 				finally
 				{
+					this._openPopups.Remove(popup);
 					popup.Dispose();
 				}
 			}
@@ -78,7 +242,7 @@ namespace EveOPreview.View
 			// InvokePattern.Invoke() on the button that opened the popup returns before ShowDialog enters its modal loop
 			// (holding IInvokeProvider.Invoke on the UI thread stack during ShowDialog blocks UI Automation's FromHandle
 			// and property queries against the popup until the popup closes; lab r145, r153)
-			if ((seam == null) && this.IsHandleCreated && this.Visible)
+			if (deferred)
 			{
 				this.BeginInvoke((Action)RunAndDispose);
 			}
@@ -88,7 +252,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Closes or cancels any open or pending popup of the settings window when the main window itself is closing
+		// Closes or cancels any open or pending popup or prompt of the settings window when the main window itself is closing
 		internal void CloseOpenPopups()
 		{
 			MainForm.ClosePopup(this._coresWindow);
@@ -97,6 +261,11 @@ namespace EveOPreview.View
 			MainForm.ClosePopup(this._wizard);
 			MainForm.ClosePopup(this._characterImportDialog);
 			MainForm.ClosePopup(this._hotkeyListDialog);
+			foreach (Form popup in this._openPopups.ToArray())
+			{
+				MainForm.ClosePopup(popup);
+			}
+
 			foreach (Form owned in this.OwnedForms)
 			{
 				MainForm.ClosePopup(owned);

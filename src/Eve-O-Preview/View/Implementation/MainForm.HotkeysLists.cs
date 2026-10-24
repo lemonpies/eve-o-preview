@@ -85,23 +85,16 @@ namespace EveOPreview.View
 		// The editor's dialog, shown by the presenter's request. The dialog is disposed when it closes
 		public void ShowHotkeyListEditor(ViewHotkeyList list, int groupIndex, IReadOnlyList<string> keys)
 		{
-			using DialogBase dialog = this.BuildHotkeyListDialog(list, groupIndex, keys, out _);
+			DialogBase dialog = this.BuildHotkeyListDialog(list, groupIndex, keys, out _);
 			this._hotkeyListDialog = dialog;
-			try
+			dialog.Disposed += (sender, e) =>
 			{
-				if (this.HotkeyListDialogRun != null)
+				if (ReferenceEquals(this._hotkeyListDialog, dialog))
 				{
-					this.HotkeyListDialogRun(dialog);
+					this._hotkeyListDialog = null;
 				}
-				else
-				{
-					dialog.ShowDialog(this);
-				}
-			}
-			finally
-			{
-				this._hotkeyListDialog = null;
-			}
+			};
+			this.RunPopup(dialog, this.HotkeyListDialogRun, null);
 		}
 
 		// Closes the open editor (its dialog's result is Cancel); nothing is saved by that. The presenter closes it when a change
@@ -138,6 +131,7 @@ namespace EveOPreview.View
 
 			Button okButton = new Button
 			{
+				Name = "OkButton",
 				Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK"),
 				DialogResult = DialogResult.OK,
 				Location = new Point(333, 264),

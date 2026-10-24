@@ -91,7 +91,14 @@ namespace EveOPreview.View.Controls
 		protected override void OnClick(EventArgs e)
 		{
 			base.OnClick(e);
-			this.PromptFont();
+			if ((this.FontDialogSeam == null) && this.IsHandleCreated && this.Visible)
+			{
+				this.BeginInvoke(new Action(this.PromptFont));
+			}
+			else
+			{
+				this.PromptFont();
+			}
 		}
 
 		private void UpdateText()
