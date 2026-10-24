@@ -93,10 +93,11 @@ namespace EveOPreview.Presenters
 			return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage." + name, english), english, args);
 		}
 
-		private void CreateProfile()
+		private async void CreateProfile()
 		{
+			int loads = this._profileLoads;
 			string name = this.View.PromptForProfileName();
-			if (string.IsNullOrWhiteSpace(name))
+			if (string.IsNullOrWhiteSpace(name) || (loads != this._profileLoads))
 			{
 				return;
 			}
@@ -108,7 +109,58 @@ namespace EveOPreview.Presenters
 			}
 
 			this.SyncProfileHotkeys();
+			if (!this.SaveAndSwitchProfile(name))
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
+				this.RefreshProfilesView();
+				return;
+			}
+
+			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
+		}
+
+		private void RenameProfile(string oldName)
+		{
+			if (string.IsNullOrEmpty(oldName))
+			{
+				return;
+			}
+
+			int loads = this._profileLoads;
+			string newName = this.View.PromptForProfileRename(oldName);
+			if (string.IsNullOrWhiteSpace(newName) || (loads != this._profileLoads))
+			{
+				return;
+			}
+
+			if (string.Equals(oldName, newName, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+
+			bool wasActive = string.Equals(oldName, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase);
+			if (wasActive)
+			{
+				this.View.CommitActiveNumericUpDown();
+				bool pendingSizeSave = this._sizeSaveCts != null;
+				this.CancelPendingSizeSave();
+				if ((pendingSizeSave || this._configurationStorage.IsDirty()) && !this._configurationStorage.HasUnappliedEdit())
+				{
+					this._configurationStorage.Save();
+				}
+			}
+
+			if (!this._configurationStorage.RenameProfile(oldName, newName))
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("RenameFailed", "Could not rename profile. The name may be invalid or already in use."));
+				return;
+			}
+
+			this.SyncProfileHotkeys();
+			this.RefreshProfilesView();
+			this.View.SelectProfileInList(newName);
+			this.SelectProfile(newName);
 		}
 
 		private void DeleteProfile(string name)

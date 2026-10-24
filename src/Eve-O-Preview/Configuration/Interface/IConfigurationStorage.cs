@@ -30,6 +30,7 @@ namespace EveOPreview.Configuration
 		bool ProfileCreatedFromDefaultsAtStart => false;
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
+		bool RenameProfile(string oldName, string newName);
 		bool DeleteProfile(string name);
 		bool SwitchProfile(string name);
 		void ResetActiveProfileToDefaults();

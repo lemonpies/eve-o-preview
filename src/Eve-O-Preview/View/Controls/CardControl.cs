@@ -26,14 +26,36 @@ namespace EveOPreview.View.Controls
 			this.Margin = new Padding(4);
 		}
 
+		private Font GetTitleFont(out bool dispose)
+		{
+			Font baseFont = this.Font ?? Control.DefaultFont;
+			if (baseFont.SizeInPoints <= 9.25f && (baseFont.FontFamily == null || string.Equals(baseFont.FontFamily.Name, FontFamily.GenericSansSerif.Name, StringComparison.OrdinalIgnoreCase)))
+			{
+				dispose = false;
+				return MainForm.SectionTitleFont;
+			}
+
+			dispose = true;
+			return new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
+		}
+
 		/// <summary>The width the title needs on one line, in the title's own font (a card narrower than this cuts its title).</summary>
 		public int TitleTextWidth
 		{
 			get
 			{
-				Font baseFont = this.Font ?? Control.DefaultFont;
-				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
-				return TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+				Font titleFont = this.GetTitleFont(out bool dispose);
+				try
+				{
+					return TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+				}
+				finally
+				{
+					if (dispose)
+					{
+						titleFont.Dispose();
+					}
+				}
 			}
 		}
 
@@ -48,10 +70,19 @@ namespace EveOPreview.View.Controls
 
 				int pad = Math.Max(4, this.LogicalToDeviceUnits(Ui.CardInnerPadding));
 				int padTop = Math.Max(2, this.LogicalToDeviceUnits(Ui.CardHeaderPadTop));
-				Font baseFont = this.Font ?? Control.DefaultFont;
-				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
-				Size titleSize = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-				return new Rectangle(pad, padTop, Math.Max(1, this.ClientSize.Width - pad * 2), titleSize.Height);
+				Font titleFont = this.GetTitleFont(out bool dispose);
+				try
+				{
+					Size titleSize = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+					return new Rectangle(pad, padTop, Math.Max(1, this.ClientSize.Width - pad * 2), titleSize.Height);
+				}
+				finally
+				{
+					if (dispose)
+					{
+						titleFont.Dispose();
+					}
+				}
 			}
 		}
 
@@ -64,9 +95,18 @@ namespace EveOPreview.View.Controls
 				int headerHeight = 0;
 				if (!string.IsNullOrEmpty(this.Text))
 				{
-					Font baseFont = this.Font ?? Control.DefaultFont;
-					using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
-					headerHeight = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Height;
+					Font titleFont = this.GetTitleFont(out bool dispose);
+					try
+					{
+						headerHeight = TextRenderer.MeasureText(this.Text, titleFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Height;
+					}
+					finally
+					{
+						if (dispose)
+						{
+							titleFont.Dispose();
+						}
+					}
 				}
 
 				int top = padTop + headerHeight + this.LogicalToDeviceUnits(Ui.RowGap);
@@ -117,16 +157,25 @@ namespace EveOPreview.View.Controls
 			if (!string.IsNullOrEmpty(this.Text))
 			{
 				Rectangle titleRect = this.TitleRectangle;
-				Font baseFont = this.Font ?? Control.DefaultFont;
-				using Font titleFont = new Font(baseFont.FontFamily, Math.Max(baseFont.SizeInPoints, 9.25f), FontStyle.Bold);
-				Color headingColor = Ui.CurrentPalette.HeadingText;
-				TextRenderer.DrawText(
-					g,
-					this.Text,
-					titleFont,
-					titleRect,
-					headingColor,
-					TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+				Font titleFont = this.GetTitleFont(out bool dispose);
+				try
+				{
+					Color headingColor = Ui.CurrentPalette.HeadingText;
+					TextRenderer.DrawText(
+						g,
+						this.Text,
+						titleFont,
+						titleRect,
+						headingColor,
+						TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+				}
+				finally
+				{
+					if (dispose)
+					{
+						titleFont.Dispose();
+					}
+				}
 			}
 		}
 

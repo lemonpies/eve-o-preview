@@ -91,6 +91,7 @@ namespace EveOPreview.Presenters
 			this.View.HotkeysOffSettingsChanged = this.UserEdit<bool, bool>(this.SaveHotkeysOffSettings);
 			this.View.ProfileActivateRequested = this.ActivateProfile;
 			this.View.ProfileNewRequested = this.CreateProfile;
+			this.View.ProfileRenameRequested = this.RenameProfile;
 			this.View.ProfileDeleteRequested = this.DeleteProfile;
 			this.View.ProfileResetRequested = this.ResetProfileToDefaults;
 			this.View.ProfileExportRequested = this.ExportConfiguration;

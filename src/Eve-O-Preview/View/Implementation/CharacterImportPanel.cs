@@ -23,6 +23,7 @@ namespace EveOPreview.View
 
 		private readonly TableLayoutPanel _layout;
 		private readonly FlowLayoutPanel _lookupRow;
+		private readonly FlowLayoutPanel _esiBar;
 		private readonly FlowLayoutPanel _filterRow;
 		private readonly FlowLayoutPanel _bottomRow;
 		private readonly ToolTip _toolTip = new ToolTip();
@@ -32,8 +33,12 @@ namespace EveOPreview.View
 		public Label IntroLabel { get; }
 		public CheckBox LookupCheckBox { get; }
 		public Button LookButton { get; }
+		public Button ScanButton => this.LookButton;
 		public Label StatusLabel { get; }
 		public Label HintLabel { get; }
+		public FlowLayoutPanel EsiBar => this._esiBar;
+		public Button EsiLookupNowButton { get; }
+		public Label EsiLookupPrivacyLabel { get; }
 		public Label FilterLabel { get; }
 		public TextBox FilterBox { get; }
 		public Button TickAllNamedButton { get; }
@@ -43,6 +48,8 @@ namespace EveOPreview.View
 		public Button ContinueButton { get; }
 
 		public Action LookRequested { get; set; }
+		public Action ScanRequested { get => this.LookRequested; set => this.LookRequested = value; }
+		public Action EsiLookupNowRequested { get; set; }
 		public Action<bool> LookupChanged { get; set; }
 		public Action<IReadOnlyList<ImportedCharacterEntry>> TicksChanged { get; set; }
 		public Action<long, string, string> NameTyped { get; set; }
@@ -71,14 +78,14 @@ namespace EveOPreview.View
 				Name = "ImportLayout",
 				Dock = DockStyle.Fill,
 				ColumnCount = 1,
-				RowCount = 7,
+				RowCount = 8,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
 			this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-			for (int row = 0; row < 7; row++)
+			for (int row = 0; row < 8; row++)
 			{
-				this._layout.RowStyles.Add((row == 5) ? new RowStyle(SizeType.Percent, 100F) : new RowStyle(SizeType.AutoSize));
+				this._layout.RowStyles.Add((row == 6) ? new RowStyle(SizeType.Percent, 100F) : new RowStyle(SizeType.AutoSize));
 			}
 
 			this.IntroLabel = new Label { Name = "IntroLabel", AutoSize = true, Margin = new Padding(0, 0, 0, 6) };
@@ -92,13 +99,27 @@ namespace EveOPreview.View
 					this.LookupChanged?.Invoke(this.LookupCheckBox.Checked);
 				}
 			};
-			this.LookButton = this.CreateButton("LookButton", 75);
+			this.LookButton = this.CreateButton("LookButton", 150);
 			this.LookButton.Click += (sender, e) => this.LookRequested?.Invoke();
 			this._lookupRow.Controls.Add(this.LookupCheckBox);
 			this._lookupRow.Controls.Add(this.LookButton);
 
 			this.StatusLabel = new Label { Name = "StatusLabel", AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
 			this.HintLabel = new Label { Name = "HintLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 2, 0, 4) };
+
+			this._esiBar = CharacterImportPanel.CreateRow("EsiBar");
+			this._esiBar.Margin = new Padding(0, 2, 0, 4);
+			this.EsiLookupNowButton = this.CreateButton("EsiLookupNowButton", 220);
+			this.EsiLookupNowButton.Click += (sender, e) => this.TriggerEsiLookupNow();
+			this.EsiLookupPrivacyLabel = new Label
+			{
+				Name = "EsiLookupPrivacyLabel",
+				AutoSize = true,
+				ForeColor = SystemColors.GrayText,
+				Margin = new Padding(4, 6, 0, 0)
+			};
+			this._esiBar.Controls.Add(this.EsiLookupNowButton);
+			this._esiBar.Controls.Add(this.EsiLookupPrivacyLabel);
 
 			this._filterRow = CharacterImportPanel.CreateRow("FilterRow");
 			this.FilterLabel = new Label { Name = "FilterLabel", AutoSize = true, Margin = new Padding(0, 6, 2, 0) };
@@ -130,9 +151,10 @@ namespace EveOPreview.View
 			this._layout.Controls.Add(this._lookupRow, 0, 1);
 			this._layout.Controls.Add(this.StatusLabel, 0, 2);
 			this._layout.Controls.Add(this.HintLabel, 0, 3);
-			this._layout.Controls.Add(this._filterRow, 0, 4);
-			this._layout.Controls.Add(grid, 0, 5);
-			this._layout.Controls.Add(this._bottomRow, 0, 6);
+			this._layout.Controls.Add(this._esiBar, 0, 4);
+			this._layout.Controls.Add(this._filterRow, 0, 5);
+			this._layout.Controls.Add(grid, 0, 6);
+			this._layout.Controls.Add(this._bottomRow, 0, 7);
 			this.Controls.Add(this._layout);
 
 			this.RefreshTexts();
@@ -177,6 +199,10 @@ namespace EveOPreview.View
 				this.IntroLabel.MaximumSize = new Size(width, 0);
 				this.StatusLabel.MaximumSize = new Size(width, 0);
 				this.HintLabel.MaximumSize = new Size(width, 0);
+				if (this.EsiLookupPrivacyLabel != null)
+				{
+					this.EsiLookupPrivacyLabel.MaximumSize = new Size(width, 0);
+				}
 			}
 
 			base.OnLayout(e);
@@ -190,9 +216,13 @@ namespace EveOPreview.View
 			this.LookupCheckBox.Text = CharacterImportPanel.ImportText("LookupCheckBox", "Look up the names at CCP's ESI (character ids only, over the internet)");
 			this._toolTip.SetToolTip(this.LookupCheckBox, CharacterImportPanel.ImportText("LookupCheckBox.ToolTip",
 				"The same setting as in the Login screens… window of the Characters page. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of the ids it found; only the ids are sent. Off: the names come from what EVE-O knows already, or you type them. Default: Off"));
-			this.LookButton.Text = CharacterImportPanel.ImportText("LookButton", "Look");
+			this.LookButton.Text = CharacterImportPanel.ImportText("LookButton", "Scan EVE settings folder");
 			this._toolTip.SetToolTip(this.LookButton, CharacterImportPanel.ImportText("LookButton.ToolTip",
 				"Lists the file names now. Nothing is listed before you click. Default: none"));
+			this.EsiLookupNowButton.Text = CharacterImportPanel.ImportText("EsiLookupNowButton", "Look up these names via CCP's ESI now");
+			this._toolTip.SetToolTip(this.EsiLookupNowButton, CharacterImportPanel.ImportText("EsiLookupNowButton.ToolTip",
+				"Turns on character name lookup at CCP's public ESI and requests names for the unnamed characters now. Default: none"));
+			this.EsiLookupPrivacyLabel.Text = CharacterImportPanel.ImportText("EsiLookupPrivacyLabel", "Sends only character ids to esi.evetech.net");
 			this.FilterLabel.Text = CharacterImportPanel.ImportText("FilterLabel", "Filter:");
 			this._toolTip.SetToolTip(this.FilterBox, CharacterImportPanel.ImportText("FilterBox.ToolTip",
 				"Shows only the rows whose name or id contains this text. Default: empty"));
@@ -228,6 +258,7 @@ namespace EveOPreview.View
 
 			bool found = this.Found;
 			this.StatusLabel.Visible = this._state.Listed;
+			this._esiBar.Visible = found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
 			this._filterRow.Visible = found && (this._state.CharacterCount >= CharacterImportPanel.FilterThreshold);
 			this.Grid.Visible = found;
 			this.ProgressLabel.Visible = found;
@@ -291,6 +322,20 @@ namespace EveOPreview.View
 			this.ContinueButton.Enabled = found;
 			this.TickAllNamedButton.Enabled = found && rows.Any(row => row.HasName && !row.Ticked);
 			this.UntickAllButton.Enabled = found && rows.Any(row => row.Ticked && !row.IsLocked);
+			this.EsiLookupNowButton.Enabled = found && !this._state.LookupOn && (this._state.NamedCount < this._state.TotalCount);
+		}
+
+		public void TriggerEsiLookupNow()
+		{
+			this.EsiLookupNowRequested?.Invoke();
+			if (!this.LookupCheckBox.Checked)
+			{
+				this.LookupCheckBox.Checked = true;
+			}
+			else
+			{
+				this.LookupChanged?.Invoke(true);
+			}
 		}
 
 		private void TickAllNamed()

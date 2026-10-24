@@ -15,12 +15,20 @@ namespace EveOPreview.View
 		private string _activeProfileName;
 		// Profiles tab + tray submenu.
 		private ListBox _profilesList;
+		private Button _profileNewButton;
+		private Button _profileRenameButton;
 		private Label _activeProfileLabel;
 		private ToolStripMenuItem _profilesTrayMenuItem;
 		private HotkeyInputControl _profileHotkeyControl;
 		private Label IconLabel;
 		private ComboBox IconCombo;
 		private PictureBox IconPreviewBox;
+
+		public ListBox ProfilesList => this._profilesList;
+		public Button ProfileNewButton => this._profileNewButton;
+		public Button ProfileRenameButton => this._profileRenameButton;
+		public Label ActiveProfileLabel => this._activeProfileLabel;
+		public HotkeyInputControl ProfileHotkeyControl => this._profileHotkeyControl;
 
 		// Files and logs group
 		private GroupBox _filesAndLogsGroup;
@@ -223,6 +231,18 @@ namespace EveOPreview.View
 			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(newButton, 70);
 			newButton.Click += (sender, e) => this.ProfileNewRequested?.Invoke();
+			this._profileNewButton = newButton;
+
+			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(renameButton, 70);
+			renameButton.Click += (sender, e) =>
+			{
+				if (this._profilesList.SelectedItem != null)
+				{
+					this.ProfileRenameRequested?.Invoke(this._profilesList.SelectedItem.ToString());
+				}
+			};
+			this._profileRenameButton = renameButton;
 
 			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(deleteButton, 70);
@@ -248,6 +268,7 @@ namespace EveOPreview.View
 
 			buttons.Controls.Add(activateButton);
 			buttons.Controls.Add(newButton);
+			buttons.Controls.Add(renameButton);
 			buttons.Controls.Add(deleteButton);
 			buttons.Controls.Add(exportButton);
 			buttons.Controls.Add(importButton);
@@ -678,6 +699,20 @@ namespace EveOPreview.View
 				this.TabText("ProfilesTabPage", "NewProfileTitle", "New Profile"), "");
 		}
 
+		public string PromptForProfileRename(string currentName)
+		{
+			return this.ShowTextInputDialog(this.TabText("ProfilesTabPage", "RenameProfilePrompt", "New profile name:"),
+				this.TabText("ProfilesTabPage", "RenameProfileTitle", "Rename Profile"), currentName ?? "");
+		}
+
+		public void SelectProfileInList(string name)
+		{
+			if (this._profilesList != null && !string.IsNullOrEmpty(name))
+			{
+				this._profilesList.SelectedItem = name;
+			}
+		}
+
 		public void SetProfileHotkey(string profileName, Keys hotkey)
 		{
 			if (string.Equals(this._profilesList?.SelectedItem?.ToString(), profileName, StringComparison.OrdinalIgnoreCase))
@@ -775,6 +810,7 @@ namespace EveOPreview.View
 
 		public Action<string> ProfileActivateRequested { get; set; }
 		public Action ProfileNewRequested { get; set; }
+		public Action<string> ProfileRenameRequested { get; set; }
 		public Action<string> ProfileDeleteRequested { get; set; }
 		public Action ProfileResetRequested { get; set; }
 		public Action ProfileExportRequested { get; set; }

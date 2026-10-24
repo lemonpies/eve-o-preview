@@ -834,35 +834,6 @@ namespace EveOPreview.View
 				PerformRecursiveLayout(this._overlayColumnsPanel);
 				overlayPanel.PerformLayout();
 
-				bool isAdvancedChild(Control c)
-				{
-					Control cur = c;
-					while (cur != null && cur != overlayPanel)
-					{
-						if (cur == this.SystemLabelGroupBox || cur == this.AlertsAndMarkersGroupBox)
-						{
-							return true;
-						}
-						cur = cur.Parent;
-					}
-					return false;
-				}
-
-				int maxBottom = 0;
-				foreach (Control c in GetAllLeafControls(overlayPanel))
-				{
-					if (!this.ShowAdvancedOptions && isAdvancedChild(c))
-					{
-						continue;
-					}
-					Point p = overlayPanel.PointToClient(c.PointToScreen(Point.Empty));
-					int b = p.Y + c.Height;
-					if (b > maxBottom)
-					{
-						maxBottom = b;
-					}
-				}
-
 				GroupBox[] groups = new GroupBox[]
 				{
 					this.CharacterLabelGroupBox,
@@ -871,6 +842,7 @@ namespace EveOPreview.View
 					this.AlertsAndMarkersGroupBox
 				};
 
+				int maxBottom = 0;
 				foreach (GroupBox g in groups)
 				{
 					if (g != null)
