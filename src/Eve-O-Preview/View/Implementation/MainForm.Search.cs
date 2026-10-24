@@ -193,6 +193,12 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (setting.IsOtherWindow)
+			{
+				this.ShowOtherWindow(setting.ControlName);
+				return;
+			}
+
 			UserControl page = this._pages[pageIndex];
 			Control[] found = page.Controls.Find(setting.ControlName, true);
 			if (found.Length > 0)
@@ -200,6 +206,49 @@ namespace EveOPreview.View
 				page.ScrollControlIntoView(found[0]);
 				this.RequestSearchFocus(MainForm.SearchFocusTarget(found[0]));
 			}
+			else if (this.FocusCharactersColumn(setting.ControlName))
+			{
+				return;
+			}
+		}
+
+		private bool FocusCharactersColumn(string controlName)
+		{
+			if (this._charactersGrid == null)
+			{
+				return false;
+			}
+
+			DataGridViewColumn column = null;
+			if (controlName == "CycleGroupColumns")
+			{
+				if (this._charactersGrid.Columns.Contains(MainForm.CharacterCycleGroupsColumn))
+				{
+					column = this._charactersGrid.Columns[MainForm.CharacterCycleGroupsColumn];
+				}
+				else if (this.CycleGroupColumns.Count > 0)
+				{
+					column = this.CycleGroupColumns[0];
+				}
+			}
+			else if (this._charactersGrid.Columns.Contains(controlName))
+			{
+				column = this._charactersGrid.Columns[controlName];
+			}
+
+			if (column == null)
+			{
+				return false;
+			}
+
+			int rowIndex = Math.Max(0, this._charactersGrid.CurrentCell?.RowIndex ?? 0);
+			if ((rowIndex >= 0) && (rowIndex < this._charactersGrid.RowCount))
+			{
+				this._charactersGrid.CurrentCell = this._charactersGrid[column.Index, rowIndex];
+			}
+
+			this.RequestSearchFocus(this._charactersGrid);
+			return true;
 		}
 
 		private void ShowSearchWindow(SettingControlEntry setting)
@@ -261,6 +310,13 @@ namespace EveOPreview.View
 					isAdvanced: source.Level == SettingLevel.Advanced,
 					getLabel: () => source.GetSearchLabel(LocalizationExtensions.GetString),
 					getEnglishLabel: () => source.GetSearchLabel(LocalizationExtensions.GetEnglishString),
+					getTooltip: () => source.GetSearchTooltip(LocalizationExtensions.GetString),
+					getEnglishTooltip: () => source.GetSearchTooltip(LocalizationExtensions.GetEnglishString),
+					getSynonyms: () =>
+					{
+						IReadOnlyList<string> synonyms = source.GetSearchSynonyms(LocalizationExtensions.GetString);
+						return (synonyms.Count > 0) ? synonyms : source.GetSearchSynonyms(LocalizationExtensions.GetEnglishString);
+					},
 					pageOrder: this.SearchPageOrder(source.PageName));
 				this._searchEntries.Add(entry);
 				this._searchControls[entry] = source;
