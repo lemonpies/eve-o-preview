@@ -427,6 +427,15 @@ namespace EveOPreview.View
 				MinimumSize = new Size(this.U(84), this.U(26)),
 				Margin = Padding.Empty
 			};
+			// Shown modally, the button's DialogResult ends the window; shown modeless (the settings window's Characters page, so that
+			// another character's "Other…" button stays usable) a DialogResult does not close it
+			this.CloseButton.Click += (sender, e) =>
+			{
+				if (!this.Modal)
+				{
+					this.Close();
+				}
+			};
 			row.Controls.Add(this.CloseButton);
 			this.CancelButton = this.CloseButton;
 			return row;
@@ -544,13 +553,18 @@ namespace EveOPreview.View
 		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
+			this.TakeTypedSizes();
+			base.OnFormClosing(e);
+		}
+
+		// Also run before the window is closed for another character's (MainForm.ShowCharacterOther)
+		internal void TakeTypedSizes()
+		{
 			if (this._row != null)
 			{
 				_ = this.SizeWidthNumeric.Value;
 				_ = this.SizeHeightNumeric.Value;
 			}
-
-			base.OnFormClosing(e);
 		}
 
 		protected override void Dispose(bool disposing)
