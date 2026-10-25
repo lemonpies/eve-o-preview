@@ -77,6 +77,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
 		// Set by the first Load only: no profile file existed, so the active profile was written from the defaults (a first run)
 		public bool ProfileCreatedFromDefaultsAtStart => this._profileCreatedFromDefaultsAtStart;
+		// What the first start does (FirstStartDecision); Nothing unless the first Load created the profile from the defaults
+		public FirstStartDecision FirstStart => this._firstStart;
+		private FirstStartDecision _firstStart = FirstStartDecision.Nothing;
 		private bool _activeProfileCorruptedAtStart;
 		private bool _activeProfileUnreadableAtStart;
 		private bool _profileCreatedFromDefaultsAtStart;
@@ -89,7 +92,6 @@ namespace EveOPreview.Configuration.Implementation
 			this._activeProfileUnreadableAtStart = false;
 			string profilesDir = this.GetProfilesDirectory();
 
-			this.MigrateToProfiles(profilesDir);
 			this.MigrateAppSettings();
 
 			string active = this.ReadActiveProfilePointer();
@@ -216,10 +218,20 @@ namespace EveOPreview.Configuration.Implementation
 				if (!this._loadedOnce)
 				{
 					this._profileCreatedFromDefaultsAtStart = true;
+					this._firstStart = ConfigurationStorage.DecideFirstStart(profilesDir);
+					// The wizard-shown flag is per PC, but a first start is per profiles folder: this folder has not had its wizard
+					if (this.AppSettings.SetupWizardShown)
+					{
+						this.AppSettings.SetupWizardShown = false;
+					}
 				}
 
 				this._thumbnailConfiguration.ApplyRestrictions();
 				this.Save(true);
+				if (!this._loadedOnce)
+				{
+					this._firstStartDefaultHash = this._lastWrittenHash;
+				}
 			}
 
 			this._loadedOnce = true;
@@ -466,100 +478,6 @@ namespace EveOPreview.Configuration.Implementation
 		#endregion
 
 		#region Paths & migration (issues #94 / #128 / profiles)
-		/// <summary>
-		/// Decides at start-up where configuration lives. If --userappdata was passed, or if the
-		/// Profiles folder next to the exe cannot be created or written to, AppData is used.
-		/// When falling back to AppData and the AppData Profiles folder does not exist yet,
-		/// any existing *.json profiles next to the exe are copied to AppData once without
-		/// moving or deleting anything in the exe folder.
-		/// </summary>
-		public static bool DecideUseAppdata(bool userAppdataRequested, string exeDirectory = null, string appDataProfilesDirectory = null)
-		{
-			if (userAppdataRequested)
-			{
-				StorageSource = StorageLocationSource.UserAppdata;
-				return true;
-			}
-
-			string baseDir = exeDirectory ?? GetExeDirectory();
-			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
-
-			bool isWritable = false;
-			try
-			{
-				// A file named Profiles where the directory should be cannot be used as a folder
-				if (!File.Exists(exeProfilesDir))
-				{
-					if (!Directory.Exists(exeProfilesDir))
-					{
-						Directory.CreateDirectory(exeProfilesDir);
-					}
-
-					if (Directory.Exists(exeProfilesDir))
-					{
-						// Probe write/delete twice with fresh names before concluding unwritable (cheap, no sleep)
-						isWritable = TryProbeFolderWritable(exeProfilesDir) || TryProbeFolderWritable(exeProfilesDir);
-					}
-				}
-			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
-			{
-				isWritable = false;
-			}
-
-			if (isWritable)
-			{
-				StorageSource = StorageLocationSource.ApplicationDirectory;
-				return false;
-			}
-
-			// Fallback to AppData: copy existing profiles if folder exists and AppData Profiles does not exist yet
-			try
-			{
-				if (Directory.Exists(exeProfilesDir))
-				{
-					string targetDir = appDataProfilesDirectory ?? Path.Combine(
-						GetAppDataDirectory(),
-						CONFIG_FOLDER_NAME,
-						PROFILES_FOLDER_NAME);
-
-					if (!Directory.Exists(targetDir))
-					{
-						Directory.CreateDirectory(targetDir);
-
-						foreach (string sourceFile in Directory.GetFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION))
-						{
-							string fileName = Path.GetFileName(sourceFile);
-							string destFile = Path.Combine(targetDir, fileName);
-							if (!File.Exists(destFile))
-							{
-								File.Copy(sourceFile, destFile, false);
-							}
-						}
-
-						// Also copy the active-profile pointer, the profile-hotkeys file, and the client record if present, never overwriting
-						string[] companionFiles = { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME };
-						foreach (string companion in companionFiles)
-						{
-							string sourceFile = Path.Combine(exeProfilesDir, companion);
-							string destFile = Path.Combine(targetDir, companion);
-							if (File.Exists(sourceFile) && !File.Exists(destFile))
-							{
-								File.Copy(sourceFile, destFile, false);
-							}
-						}
-					}
-				}
-			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
-			{
-				// Non-fatal: if copying fails, still proceed with AppData
-			}
-
-			StorageSource = StorageLocationSource.AutomaticAppDataFallback;
-			return true;
-		}
-
 		public static StorageLocationSource StorageSource { get; internal set; } = StorageLocationSource.ApplicationDirectory;
 
 		public string ProfilesDirectory => this.GetProfilesDirectory();

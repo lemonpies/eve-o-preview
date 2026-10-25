@@ -1,78 +1,175 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
 	// The texts of the setup wizard, in the window's language (the keys are MainForm.Wizard.<name>; the English here is what
-	// shows when EVE-O-Preview.locale has no text for a language)
+	// shows when EVE-O-Preview.locale has no text for a language). Every choice has a hint that says what it does
 	public sealed partial class WizardForm
 	{
-		// Every text, read again: at the start, and after the language was changed on screen 1
+		// Every text, read again: at the start, and after the language was changed on the first screen
 		public void RefreshTexts()
 		{
 			this.Text = WizardForm.WizardText("Title", "Setup wizard");
-
-			this._welcomeLabel.Text = WizardForm.WizardText("Screen1.Intro",
-				"A few questions to get EVE-O set up. Each answer is saved as you give it, you can change everything later in the settings, and you can leave at any time.");
-			this._languageLabel.Text = WizardForm.WizardText("LanguageLabel", "Language:");
-			this._themeLabel.Text = WizardForm.WizardText("ThemeLabel", "Theme:");
-			this.FillThemeItems(this.ThemeCombo.SelectedIndex);
-
-			this._switchingIntroLabel.Text = WizardForm.WizardText("Screen3.Intro", "How should EVE-O handle your clients when you switch between them?");
-			this.SwitchMinimizeRadio.Text = WizardForm.WizardText("SwitchMinimize", "Minimize inactive clients and prepare the next one (recommended for many clients)");
-			this.SwitchKeepOpenRadio.Text = WizardForm.WizardText("SwitchKeepOpen", "Keep clients open (a few clients, several monitors)");
-			this.SwitchLaterRadio.Text = WizardForm.WizardText("SwitchLater", "Decide later");
-			this.OnTopCheckBox.Text = WizardForm.WizardText("OnTopCheckBox", "Previews stay on top");
-			this.GroupNoneLabel.Text = WizardForm.WizardText("GroupNone", "Bring in characters on the previous screen to cycle through them with two keys.");
-			this._forwardLabel.Text = WizardForm.WizardText("ForwardLabel", "Forward key:");
-			this._backLabel.Text = WizardForm.WizardText("BackLabel", "Back key:");
-			this.KeysHintLabel.Text = WizardForm.WizardText("KeysHint", "Click a box and press a key. Mouse buttons (not left or right) and the wheel work as keys too.");
-			this.ForwardKeyBox.RefreshText();
-			this.BackKeyBox.RefreshText();
-
-			this._previewsIntroLabel.Text = WizardForm.WizardText("Screen4.Intro", "How big should the previews be?");
-			this.SizeSmallRadio.Text = WizardForm.WizardText("SizeSmall", "Small (192 \u00d7 108)");
-			this.SizeMediumRadio.Text = WizardForm.WizardText("SizeMedium", "Medium (384 \u00d7 216)");
-			this.SizeLargeRadio.Text = WizardForm.WizardText("SizeLarge", "Large (576 \u00d7 324)");
-			this._opacityLabel.Text = WizardForm.WizardText("OpacityLabel", "Opacity:");
-			this.SnapCheckBox.Text = WizardForm.WizardText("SnapCheckBox", "Snap previews to a grid");
+			this.RefreshFoundTexts();
+			this.RefreshStartTexts();
+			this.RefreshBringInTexts();
+			this.RefreshLoginAndSwitchingTexts();
+			this.RefreshKeysAndPreviewsTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.ShowAdvancedCheckBox.Text = WizardForm.WizardText("ShowAdvancedCheckBox", "Hide advanced options");
 			this.OpenCharactersButton.Text = WizardForm.WizardText("OpenCharactersButton", "Open the Characters page");
+			this.PortableCheckBox.Text = WizardForm.WizardText("PortableCheckBox", "Keep my settings next to EVE-O (portable)");
+			this._portableHintLabel.Text = this._portableIsOn
+				? WizardForm.WizardText("PortableHintOn", "EVE-O keeps your settings in a Profiles folder next to EVE-O.exe, so the whole folder can be moved or copied.")
+				: WizardForm.WizardText("PortableHint", "Your settings are in %APPDATA%\\EVE-O Preview, so they survive when the EVE-O folder is replaced or deleted. Ticked, EVE-O copies them into a Profiles folder next to EVE-O.exe when this wizard closes and uses that from then on, so the whole folder can be moved or copied. The folder must be writable.");
 
 			this.BackButton.Text = WizardForm.WizardText("BackButton", "Back");
 			this.NextButton.Text = WizardForm.WizardText("NextButton", "Next");
 			this.SkipButton.Text = WizardForm.WizardText("SkipButton", "Skip setup");
 			this.FinishButton.Text = WizardForm.WizardText("FinishButton", "Finish");
 
-			// Screen 2's panel has its own texts
+			// The Characters screen's panel has its own texts
 			this.ImportPanel.RefreshTexts();
 			this.RefreshScreenTexts();
-			if (this._screen == WizardForm.ScreenCount - 1)
+			if (this.CurrentScreen == WizardScreenId.Done)
 			{
 				this.ShowSummary();
 			}
 		}
 
+		private void RefreshFoundTexts()
+		{
+			const string intro = "Settings saved by EVE-O {1} were found on this PC:\n{0}";
+			this._foundIntroLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("FoundIntro", intro), intro, this._foundPath ?? string.Empty, this._foundVersion ?? string.Empty);
+			this.FoundUseButton.Text = WizardForm.WizardText("FoundUse", "Use these settings");
+			this._foundUseHintLabel.Text = WizardForm.WizardText("FoundUseHint",
+				"Brings in that folder's profiles, profile keys and client record as they are, and makes its newest profile the active one. Nothing there is changed.");
+			this.FoundRunButton.Text = WizardForm.WizardText("FoundRun", "Run the setup wizard instead");
+			this._foundRunHintLabel.Text = WizardForm.WizardText("FoundRunHint",
+				"Starts with the questions. The found settings stay where they are; you can bring them in later from the Profiles page.");
+		}
+
+		private void RefreshStartTexts()
+		{
+			this._welcomeLabel.Text = WizardForm.WizardText("Screen1.Intro",
+				"A few questions to get EVE-O set up. Each answer is saved as you give it, you can change everything later in the settings, and you can leave at any time.");
+			this._languageLabel.Text = WizardForm.WizardText("LanguageLabel", "Language:");
+			this._themeLabel.Text = WizardForm.WizardText("ThemeLabel", "Theme:");
+			this.FillThemeItems(this.ThemeCombo.SelectedIndex);
+			if (this._olderConfigs.Count > 0)
+			{
+				const string older = "Older settings were found on this PC, for example: {0}. They are never taken over by themselves. Choose \"Bring in my settings\" to bring one in.";
+				this.OlderConfigsLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("OlderFound", older), older, this._olderConfigs[0], this._olderConfigs.Count);
+			}
+
+			this._waysHeadingLabel.Text = WizardForm.WizardText("WaysHeading", "How do you want to start?");
+			this.WayStepRadio.Text = WizardForm.WizardText("WayStep", "Set up step by step");
+			this._wayStepHintLabel.Text = WizardForm.WizardText("WayStepHint", "A few questions about switching, keys and previews. Good if this is your first preview program.");
+			this.WayBringInRadio.Text = WizardForm.WizardText("WayBringIn", "Bring in my settings from another program");
+			this._wayBringInHintLabel.Text = WizardForm.WizardText("WayBringInHint",
+				"From an older EVE-O, EveOPlus, EVE-X-Preview, EVE MultiPreview or EVE-APM. You see what comes over before anything is saved.");
+			this.WayCharactersRadio.Text = WizardForm.WizardText("WayCharacters", "Find my characters on this PC");
+			this._wayCharactersHintLabel.Text = WizardForm.WizardText("WayCharactersHint",
+				"EVE-O lists the characters EVE has played here, so you can set their keys and groups. It uses what EVE-O learns from the EVE launcher's log and reads the file names (not the contents) of EVE's character files, and offers login-screen support.");
+			this._chooseWayLabel.Text = WizardForm.WizardText("ChooseWay", "Choose one to go on.");
+		}
+
+		private void RefreshLoginAndSwitchingTexts()
+		{
+			this._loginIntroLabel.Text = WizardForm.WizardText("LoginIntro",
+				"A login screen is an EVE client that has not logged in yet, or has logged off. These two settings let EVE-O give it its character's keys and place. Both are on to start with.");
+			this.KeepCharacterCheckBox.Text = WizardForm.WizardText("KeepCheckBox", "Clients keep their character after logging off");
+			this._keepHintLabel.Text = WizardForm.WizardText("KeepHint",
+				"A client that logs off keeps its keys, groups and preview place until another character logs in on it or it closes. Turned off, it becomes a plain login screen at once.");
+			this.TellLoginScreensCheckBox.Text = WizardForm.WizardText("TellCheckBox", "Tell login screens apart");
+			this._tellHintLabel.Text = WizardForm.WizardText("TellHint",
+				"For clients started by the EVE launcher. EVE-O reads the launcher's log file (read only) and each client's start time to see which account and character it was started for, so a login screen already has its character's keys and place. What it learns stays on this PC. Start accounts at least 1 second apart. Needs the box above.");
+
+			this._switchingIntroLabel.Text = WizardForm.WizardText("Screen3.Intro", "How should EVE-O handle your clients when you switch between them?");
+			this.SwitchMinimizeRadio.Text = WizardForm.WizardText("SwitchMinimize", "Minimize inactive clients and prepare the next one (recommended for many clients)");
+			this._switchMinimizeHintLabel.Text = WizardForm.WizardText("SwitchMinimizeHint",
+				"Helps performance: minimized clients use less of your graphics card, and EVE-O gets the next client ready behind the one in front, so switching stays quick. But the previews of minimized clients are not live.");
+			this.SwitchKeepOpenRadio.Text = WizardForm.WizardText("SwitchKeepOpen", "Keep clients open (a few clients, several monitors)");
+			this._switchKeepOpenHintLabel.Text = WizardForm.WizardText("SwitchKeepOpenHint",
+				"Every client stays open and keeps drawing, so every preview stays live. It uses more of your graphics card and processor.");
+			this.SwitchLaterRadio.Text = WizardForm.WizardText("SwitchLater", "Decide later");
+			this._switchLaterHintLabel.Text = WizardForm.WizardText("SwitchLaterHint", "Changes nothing now: what is set stays.");
+		}
+
+		private void RefreshKeysAndPreviewsTexts()
+		{
+			this._keysIntroLabel.Text = WizardForm.WizardText("KeysIntro", "Two keys take you from client to client: one goes forward, one goes back.");
+			this._forwardLabel.Text = WizardForm.WizardText("ForwardLabel", "Forward key:");
+			this._backLabel.Text = WizardForm.WizardText("BackLabel", "Back key:");
+			this.KeysHintLabel.Text = WizardForm.WizardText("KeysHint", "Click a box and press a key. Mouse buttons (not left or right) and the wheel work as keys too.");
+			this._keysNoteLabel.Text = WizardForm.WizardText("KeysNote",
+				"A box you leave empty keeps the key EVE-O comes with (F14 forward, F13 back; many keyboards have no such keys, so you may want your own). A group with no characters in it takes you through all open clients, in the order EVE-O found them.");
+			this._groupHintLabel.Text = WizardForm.WizardText("GroupHint",
+				"Ticked: the keys go only through these characters. Unticked: the group keeps the members it has; with none, the keys go through all open clients.");
+			this.ForwardKeyBox.RefreshText();
+			this.BackKeyBox.RefreshText();
+
+			this._previewsIntroLabel.Text = WizardForm.WizardText("Screen4.Intro", "How big should the previews be?");
+			this.SizeSmallRadio.Text = WizardForm.WizardText("SizeSmall", "Small (192 × 108)");
+			this.SizeMediumRadio.Text = WizardForm.WizardText("SizeMedium", "Medium (384 × 216)");
+			this.SizeLargeRadio.Text = WizardForm.WizardText("SizeLarge", "Large (576 × 324)");
+			this._sizeHintLabel.Text = WizardForm.WizardText("SizeHint", "Bigger previews are easier to read and cover more of your screen. Each character can have its own size later.");
+			this._opacityLabel.Text = WizardForm.WizardText("OpacityLabel", "Opacity:");
+			this._opacityHintLabel.Text = WizardForm.WizardText("OpacityHint", "Lower is more see-through: a preview hides less of what is behind it.");
+			this.OnTopCheckBox.Text = WizardForm.WizardText("OnTopCheckBox", "Previews stay on top");
+			this._onTopHintLabel.Text = WizardForm.WizardText("OnTopHint", "Previews stay above all other windows, EVE included. Without it, other windows can cover them.");
+			this.SnapCheckBox.Text = WizardForm.WizardText("SnapCheckBox", "Snap previews to a grid");
+			this._snapHintLabel.Text = WizardForm.WizardText("SnapHint", "When you drag a preview it lines up with the others.");
+			this.HideActiveCheckBox.Text = WizardForm.WizardText("HideActiveCheckBox", "Hide the preview of the client in front");
+			this._hideActiveHintLabel.Text = WizardForm.WizardText("HideActiveHint", "You see that client already, so its preview would only repeat it. The other previews stay.");
+		}
+
 		// The texts that follow the screen shown and what was brought in
 		private void RefreshScreenTexts()
 		{
-			string[] titles =
+			string title;
+			switch (this.CurrentScreen)
 			{
-				WizardForm.WizardText("Screen1.Title", "Welcome"),
-				WizardForm.WizardText("Screen2.Title", "Find the characters on this PC"),
-				WizardForm.WizardText("Screen3.Title", "Switching"),
-				WizardForm.WizardText("Screen4.Title", "Previews"),
-				WizardForm.WizardText("Screen5.Title", "Done")
-			};
-			this._titleLabel.Text = titles[this._screen];
-			this._stepLabel.Text = string.Format(WizardForm.WizardText("StepFormat", "Step {0} of {1}"), this._screen + 1, WizardForm.ScreenCount);
+				case WizardScreenId.Found:
+					title = WizardForm.WizardText("ScreenFound.Title", "Found your settings");
+					break;
+				case WizardScreenId.BringIn:
+					title = WizardForm.WizardText("ScreenBringIn.Title", "Bring in settings");
+					break;
+				case WizardScreenId.Characters:
+					title = WizardForm.WizardText("Screen2.Title", "Find the characters on this PC");
+					break;
+				case WizardScreenId.LoginScreens:
+					title = WizardForm.WizardText("ScreenLogin.Title", "Login screens");
+					break;
+				case WizardScreenId.Switching:
+					title = WizardForm.WizardText("Screen3.Title", "Switching");
+					break;
+				case WizardScreenId.CycleKeys:
+					title = WizardForm.WizardText("ScreenKeys.Title", "Cycle keys");
+					break;
+				case WizardScreenId.Previews:
+					title = WizardForm.WizardText("Screen4.Title", "Previews");
+					break;
+				case WizardScreenId.Done:
+					title = WizardForm.WizardText("Screen5.Title", "Done");
+					break;
+				default:
+					title = WizardForm.WizardText("Screen1.Title", "Welcome");
+					break;
+			}
+
+			this._titleLabel.Text = title;
+			// The steps are the way's screens, so there is no count before a way is ticked (nor on the found config offer)
+			bool counted = (this.Way != WizardWay.None) && (this.CurrentScreen != WizardScreenId.Found);
+			this._stepLabel.Text = counted
+				? string.Format(WizardForm.WizardText("StepFormat", "Step {0} of {1}"), this._screen + 1, this._flow.Count)
+				: string.Empty;
 
 			int count = this._importTitles.Count;
 			this.ImportedLabel.Text = string.Format(WizardForm.WizardText("ImportedLabel", "{0} characters brought in"), count);
-			this.GroupCheckBox.Text = string.Format(WizardForm.WizardText("GroupCheckBox", "Cycle through the {0} characters brought in, with these keys:"), count);
+			this.GroupCheckBox.Text = string.Format(WizardForm.WizardText("GroupMembers", "Cycle through the {0} characters brought in, in this order"), count);
 		}
 	}
 }

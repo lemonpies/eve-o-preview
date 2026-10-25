@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
@@ -76,14 +77,43 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
-		// The first keys of the cycle group the wizard writes to (None when it has no key yet)
+		// The keys the Cycle keys screen shows for the first cycle group: None (an empty box) when the group still has the keys EVE-O
+		// comes with, which then stay
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
+		public bool HideActiveClientPreview { get; set; }
+		// The Switching screen's ticked choice: Decide later (nothing changes) unless the settings are known, as after a profile was brought in
+		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.DecideLater;
+		public bool KeepCharacterAfterLogOff { get; set; }
+		public bool TellLoginScreensApart { get; set; }
+		// Where the profiles are kept now (the Done screen offers the opt-out only for the AppData default, and shows it done for next to the exe)
+		public StorageLocationSource Storage { get; set; } = StorageLocationSource.ApplicationDirectory;
+		// The first start's offer: a config of EVE-O 9.x.x.x or newer was found at this path (null: none); the wizard opens on it
+		public string FoundPath { get; set; }
+		public string FoundAppVersion { get; set; }
+		// Older configs found and never taken over (FirstStartDecision.OlderConfigs); the first screen names them
+		public IReadOnlyList<string> OlderConfigs { get; set; } = Array.Empty<string>();
 	}
 
 	public partial interface IMainFormView
 	{
 		Action SetupWizardRequested { get; set; }
+		// The first screen: how the player starts (the screens that follow are the way's)
+		Action<WizardWay> WizardWayChosen { get; set; }
+		// The Bring in settings screen: the profile import for a file of the list (the path), or for a file the player picks (null)
+		Action<string> WizardBringInRequested { get; set; }
+		// The Bring in settings screen's "Other folder": the profile import for a folder the player picks
+		Action WizardBringInFolderRequested { get; set; }
+		// The Bring in settings screen's list: the settings files found on this PC
+		Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
+		// The found config screen: bring the found settings in; true when it worked (the wizard closes)
+		Func<bool> WizardFoundUseRequested { get; set; }
+		// The Login screens screen: (keep the character after log-off, tell login screens apart)
+		Action<bool, bool> WizardLoginChosen { get; set; }
+		// The Previews screen: hide the preview of the client in front
+		Action<bool> WizardHideActiveChosen { get; set; }
+		// The Done screen: keep the settings next to EVE-O (portable) ticked or not; done when the wizard closes
+		Action<bool> WizardPortableChosen { get; set; }
 		// Screen 1: the language (applied at once, so the rest is translated) and the theme
 		Action<string> WizardLanguageChosen { get; set; }
 		Action<AppTheme> WizardThemeChosen { get; set; }
@@ -104,8 +134,10 @@ namespace EveOPreview.View
 		// Screen 5's list: what is set, read back from the settings
 		Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
 
-		// Shows the wizard, modal, until the player closes it, starting from this state
-		void ShowSetupWizard(WizardState state);
+		// Shows the wizard, modal, until the player closes it, starting from this state. On a shown window it opens on the next
+		// message-loop turn, so this returns before it has opened: closed is called once, when the wizard has closed (or was
+		// never shown), however it ended
+		void ShowSetupWizard(WizardState state, Action closed);
 		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the wizard's
 		// screen 3 offers them as one cycle group). Does nothing while the wizard is not open
 		void SetWizardImported(IReadOnlyList<string> titles);
@@ -113,5 +145,11 @@ namespace EveOPreview.View
 		void SetWizardCycleGroup(bool on, Keys forward, Keys backward);
 		// Selects the Characters page
 		void ShowCharactersPage();
+		// Asks which of the profiles a file brought in to use (the player's choice, or null when the player leaves it). A dialog over the wizard
+		string PromptWizardProfilePick(IReadOnlyList<string> names);
+		// After a profile was brought in and made active: every screen shows its settings (state), and says whose they are
+		void SetWizardImportedProfile(WizardState state, string profileName);
+		// The line on the Bring in settings screen that says what the last try did (empty: nothing yet)
+		void SetWizardBringInStatus(string text);
 	}
 }

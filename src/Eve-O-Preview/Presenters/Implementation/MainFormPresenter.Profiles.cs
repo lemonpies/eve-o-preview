@@ -217,6 +217,8 @@ namespace EveOPreview.Presenters
 				: MainFormPresenter.ProfilesTabText("ExportFailed", "Could not export the configuration."));
 		}
 
+		// The Profiles page's import: the file pick, the preview of what comes over, the new profile(s), and the messages. The reading,
+		// the preview and the saving are ImportProfilesFrom (MainFormPresenter.ProfileImport.cs), which the setup wizard calls too
 		private void ImportConfiguration(string path)
 		{
 			if (string.IsNullOrEmpty(path))
@@ -228,76 +230,33 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			ProfileImportReport report = ProfileImportReader.Read(path);
-			if (!report.IsValidProfile)
-			{
-				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
-				return;
-			}
-
-			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
-			string candidateName = this.MakeUniqueProfileName(baseName);
-
-			ProfileImportChoice choice = this.View.PromptProfileImportPreview(report, candidateName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));
-			if (choice == null)
+			ProfileImportOutcome outcome = this.ImportProfilesFrom(path);
+			if (outcome.Status == ProfileImportStatus.Cancelled)
 			{
 				// User cancelled: changes nothing
 				return;
 			}
 
-			List<string> importedNames = new List<string>();
-
-			if (choice.SelectedProfiles != null)
-			{
-				foreach (string sourceProfileName in choice.SelectedProfiles)
-				{
-					ProfileImportReport profileReport = report.GetReportForProfile(sourceProfileName);
-					string targetName = this.MakeUniqueProfileName(sourceProfileName);
-					ThumbnailConfiguration importedConfig = profileReport.CreateConfiguration(choice.EnabledSections);
-					string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
-					if (createdName != null)
-					{
-						importedNames.Add(createdName);
-						ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
-					}
-				}
-			}
-			else
-			{
-				ThumbnailConfiguration importedConfig = report.CreateConfiguration(choice.EnabledSections);
-				string targetName = !string.IsNullOrWhiteSpace(choice.TargetProfileName)
-					? choice.TargetProfileName
-					: candidateName;
-
-				string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
-				if (createdName != null)
-				{
-					importedNames.Add(createdName);
-					ProfileImportLog.Write(path, createdName, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
-				}
-			}
-
-			if (importedNames.Count > 0)
-			{
-				this.SyncProfileHotkeys();
-				this.RefreshProfilesView();
-
-				if (importedNames.Count == 1)
-				{
-					string name = importedNames[0];
-					this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
-					this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
-						.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
-				}
-				else
-				{
-					this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportMultipleDone", "Imported {0} profiles: {1}. Select a profile in the list and click Activate to use it.", importedNames.Count, string.Join(", ", importedNames)));
-				}
-			}
-			else
+			if (outcome.Status != ProfileImportStatus.Imported)
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				return;
+			}
+
+			List<string> importedNames = outcome.Names;
+			this.SyncProfileHotkeys();
+			this.RefreshProfilesView();
+
+			if (importedNames.Count == 1)
+			{
+				string name = importedNames[0];
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportDone", "Imported as profile \"{0}\". Select it in the list and click Activate to use it.", name));
+				this.ShowProfileHotkeysTaken(name, this._configurationStorage.GetProfileConfigurations()
+					.Where(profile => string.Equals(profile.Key, name, StringComparison.OrdinalIgnoreCase)).Select(profile => profile.Value).FirstOrDefault());
+			}
+			else
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportMultipleDone", "Imported {0} profiles: {1}. Select a profile in the list and click Activate to use it.", importedNames.Count, string.Join(", ", importedNames)));
 			}
 		}
 

@@ -110,6 +110,8 @@ namespace EveOPreview.Configuration.Import
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },
+				// The stamp of the EVE-O that saved the file: no setting, the import drops it before it reads the keys
+				{ "AppVersion", ProfileImportSection.Behaviour },
 				{ "Language", ProfileImportSection.Behaviour },
 				{ "MinimizeToTray", ProfileImportSection.Behaviour },
 				{ "MainWindowLocation", ProfileImportSection.Behaviour },

@@ -21,6 +21,8 @@ namespace EveOPreview.View
 		// Test seam for Win32 CommonDialogs (ColorDialog, FontDialog, OpenFileDialog, SaveFileDialog, FolderBrowserDialog)
 		internal Func<CommonDialog, DialogResult> CommonDialogSeam = null;
 		internal int OpenCommonDialogCount => this._openCommonDialogs.Count;
+		// The windows the open common dialogs are shown over (a test reads it from inside CommonDialogSeam)
+		internal IReadOnlyList<IWin32Window> OpenCommonDialogOwners => this._openCommonDialogs;
 
 		// The currently open modal prompt or popup (most recently opened), or null
 		internal DialogBase OpenModalPrompt => this._openPopups.OfType<DialogBase>().LastOrDefault();
@@ -76,6 +78,18 @@ namespace EveOPreview.View
 			}
 		}
 
+		// Test seam: takes the place of ShowDialog, with the dialog and the window it was to open over. null: ShowDialog
+		internal Func<DialogBase, Form, DialogResult> ModalDialogSeam = null;
+
+		// The setup wizard when a dialog (not the wizard itself) is to open while the wizard is up, else null. The wizard is modal over the
+		// settings window, so a dialog owned by the window would open behind it, out of the player's reach; a dialog owned by the wizard
+		// stays over it and closes with it
+		private WizardForm WizardToOpenOver(Form dialog)
+		{
+			WizardForm wizard = this._wizard;
+			return ((wizard != null) && !this._wizardAwaitingShow && !wizard.IsDisposed && !ReferenceEquals(wizard, dialog)) ? wizard : null;
+		}
+
 		// Shows a DialogBase modally, tracking it while open so CloseOpenPopups can cancel and close it when the main window closes
 		internal DialogResult ShowModalDialog(DialogBase dialog, Form owner = null)
 		{
@@ -89,9 +103,15 @@ namespace EveOPreview.View
 				this._openPopups.Add(dialog);
 			}
 
+			if (ReferenceEquals(dialog, this._wizard))
+			{
+				this._wizardAwaitingShow = false;
+			}
+
 			try
 			{
-				return dialog.ShowDialog(owner ?? this);
+				Form parent = owner ?? (Form)this.WizardToOpenOver(dialog) ?? this;
+				return (this.ModalDialogSeam != null) ? this.ModalDialogSeam(dialog, parent) : dialog.ShowDialog(parent);
 			}
 			finally
 			{
@@ -114,7 +134,7 @@ namespace EveOPreview.View
 				return DialogResult.Cancel;
 			}
 
-			IWin32Window parent = owner ?? this;
+			IWin32Window parent = owner ?? (IWin32Window)this.WizardToOpenOver(null) ?? this;
 			int closeGenBefore = this._closePopupsGeneration;
 			DialogResult result;
 			this._openCommonDialogs.Add(parent);

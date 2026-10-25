@@ -8,29 +8,32 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b): one modal form on DialogBase, five screens (Welcome, Characters,
-	// Switching, Previews, Done), Back, Next, Skip setup and Finish. It is created when it is needed and disposed after (plan 9.2
-	// rules 1 and 8), and it holds no setting: every choice is reported to the window (the Action properties), which hands it to the
-	// presenter, which writes it through the same methods the pages use. Screen 2 is the CharacterImportPanel of step 12c as it is.
-	// The screens are in WizardForm.Screens.cs, the texts in WizardForm.Texts.cs. Built plainly in today's look: the settings
-	// window's restyle does not touch it
+	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2): one modal form on DialogBase with
+	// Back, Next, Skip setup and Finish. The first screen asks for the language, the theme and how to start; the way ticked there
+	// decides which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it
+	// holds no setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes
+	// it through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c as it is. The screens
+	// are in WizardForm.Start.cs (found config, start, bring in), WizardForm.Screens.cs, WizardForm.Login.cs and
+	// WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
-		public const int ScreenCount = 5;
-		// About 520 x 400 (the plan), a little more so the Switching screen's texts have their room
-		public static readonly Size LogicalClientSize = new Size(540, 440);
+		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does)
+		public static readonly Size LogicalClientSize = new Size(620, 520);
 		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
 
 		private readonly WizardState _state;
-		private readonly Panel[] _screens = new Panel[WizardForm.ScreenCount];
+		private readonly Control[] _screens = new Control[Enum.GetValues(typeof(WizardScreenId)).Length];
 		private readonly Panel _host;
 		private readonly Label _titleLabel;
 		private readonly Label _stepLabel;
 		private readonly Font _titleFont;
-		// The labels and choices that wrap to the width of the screen (see ApplyWidths)
+		private readonly Font _boldFont;
+		// The labels and choices that wrap to the width of the screen (see ApplyWidths), and the hints under a choice (indented)
 		private readonly List<Control> _wrapping = new List<Control>();
+		private readonly List<Control> _hints = new List<Control>();
 		private List<string> _importTitles = new List<string>();
+		private IReadOnlyList<WizardScreenId> _flow = WizardFlow.Screens(WizardWay.None);
 		private int _screen;
 		private bool _suppress;
 
@@ -41,6 +44,16 @@ namespace EveOPreview.View
 		// "N characters brought in", at the footer's left, after the import panel's Bring in
 		public Label ImportedLabel { get; }
 
+		public Action<WizardWay> WayChosen { get; set; }
+		// The Bring in settings screen: the picked file of the list (its path), or null for "Other file"; "Other folder"; the files found
+		public Action<string> BringInRequested { get; set; }
+		public Action BringInFolderRequested { get; set; }
+		public Func<IReadOnlyList<EveOPreview.Configuration.Import.DiscoveredConfigFile>> ImportFilesRequested { get; set; }
+		// The found config screen's Use these settings: true when they were brought in (the wizard closes), false when that failed
+		public Func<bool> FoundUseRequested { get; set; }
+		public Action<bool, bool> LoginChosen { get; set; }
+		public Action<bool> HideActiveChosen { get; set; }
+		public Action<bool> PortableChosen { get; set; }
 		public Action<string> LanguageChosen { get; set; }
 		public Action<AppTheme> ThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> SwitchingChosen { get; set; }
@@ -54,8 +67,12 @@ namespace EveOPreview.View
 		public Action OpenCharactersRequested { get; set; }
 		public Func<IReadOnlyList<string>> SummaryRequested { get; set; }
 
-		// The screen shown, 0 to 4
+		// The place of the screen shown in the screens of the way (0 for the first), and which screen it is
 		public int Screen => this._screen;
+		public WizardScreenId CurrentScreen => this._flow[this._screen];
+		// The screens of the way ticked on the first screen, in order (only the first screen before one is ticked)
+		public IReadOnlyList<WizardScreenId> Flow => this._flow;
+		public WizardWay Way { get; private set; }
 		public bool IsFinished { get; private set; }
 		// The panel is built with the form; the window wires its events (MainForm.BuildSetupWizard)
 		public CharacterImportPanel ImportPanel { get; private set; }
@@ -89,6 +106,7 @@ namespace EveOPreview.View
 			this.ClientSize = WizardForm.LogicalClientSize;
 			this.Padding = Padding.Empty;
 			this._titleFont = new Font(this.Font.FontFamily, this.Font.Size + 3F, FontStyle.Bold);
+			this._boldFont = new Font(this.Font, FontStyle.Bold);
 
 			this._host = new Panel { Name = "WizardHost", Dock = DockStyle.Fill, Padding = new Padding(12, 4, 12, 4) };
 
@@ -115,7 +133,7 @@ namespace EveOPreview.View
 			this.NextButton = this.CreateButton("NextButton", DialogResult.None);
 			this.FinishButton = this.CreateButton("FinishButton", DialogResult.OK);
 			this.BackButton.Click += (sender, e) => this.ShowScreen(this._screen - 1);
-			this.NextButton.Click += (sender, e) => this.ShowScreen(this._screen + 1);
+			this.NextButton.Click += (sender, e) => this.GoNext();
 			this.FinishButton.Click += (sender, e) => this.MarkFinished();
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
@@ -149,11 +167,20 @@ namespace EveOPreview.View
 			footer.Controls.Add(this.ImportedLabel, 0, 0);
 			footer.Controls.Add(buttons, 1, 0);
 
-			this.BuildScreen1(state);
-			this.BuildScreen2(state);
-			this.BuildScreen3(state);
-			this.BuildScreen4(state);
-			this.BuildScreen5(state);
+			this.BuildFoundScreen(state);
+			this.BuildStartScreen(state);
+			this.BuildBringInScreen();
+			this.BuildCharactersScreen(state);
+			this.BuildLoginScreen(state);
+			this.BuildSwitchingScreen(state);
+			this.BuildCycleKeysScreen(state);
+			this.BuildPreviewsScreen(state);
+			this.BuildDoneScreen(state);
+			if (!string.IsNullOrEmpty(state.FoundPath))
+			{
+				// A config of 9.x.x.x or newer was found at the first start: its offer comes before the ways
+				this._flow = new[] { WizardScreenId.Found };
+			}
 
 			// The fill first, then the docked rows (the last added docks outermost)
 			this.Controls.Add(this._host);
@@ -179,30 +206,68 @@ namespace EveOPreview.View
 			};
 		}
 
-		// Shows one screen (clamped to 0 to 4) with the buttons that belong to it
+		// Shows one screen of the way (the index is clamped to the way's screens) with the buttons that belong to it
 		public void ShowScreen(int index)
 		{
-			int last = WizardForm.ScreenCount - 1;
-			this._screen = Math.Min(Math.Max(index, 0), last);
+			this._screen = Math.Min(Math.Max(index, 0), this._flow.Count - 1);
+			WizardScreenId id = this.CurrentScreen;
 			for (int i = 0; i < this._screens.Length; i++)
 			{
-				this._screens[i].Visible = i == this._screen;
+				this._screens[i].Visible = i == (int)id;
 			}
 
+			bool done = id == WizardScreenId.Done;
 			this.BackButton.Visible = this._screen > 0;
-			this.NextButton.Visible = this._screen < last;
-			this.SkipButton.Visible = this._screen < last;
-			this.FinishButton.Visible = this._screen == last;
+			// The found config screen has its own two buttons; Skip setup leaves
+			this.NextButton.Visible = !done && (id != WizardScreenId.Found);
+			this.NextButton.Enabled = (id != WizardScreenId.Start) || (this.Way != WizardWay.None);
+			this.SkipButton.Visible = !done;
+			this.FinishButton.Visible = done;
 			// Esc leaves: it skips the setup, or finishes it on the last screen
-			this.CancelButton = (this._screen == last) ? this.FinishButton : this.SkipButton;
-			if (this._screen == last)
+			this.CancelButton = done ? this.FinishButton : this.SkipButton;
+			if (done)
 			{
 				this.ShowSummary();
 			}
 
-			this.ImportedLabel.Visible = (this._screen == 1) && (this._importTitles.Count > 0);
+			if (id == WizardScreenId.LoginScreens)
+			{
+				this.PrimeLoginScreen();
+			}
+
+			if (id == WizardScreenId.BringIn)
+			{
+				this.FillBringInList();
+			}
+
+			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importTitles.Count > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
+		}
+
+		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that)
+		private void GoNext()
+		{
+			if (this.CurrentScreen == WizardScreenId.LoginScreens)
+			{
+				this.ReportLogin();
+			}
+
+			this.ShowScreen(this._screen + 1);
+		}
+
+		// A way ticked on the first screen: the screens after it are the way's
+		private void SelectWay(WizardWay way)
+		{
+			if (this._suppress || (way == this.Way))
+			{
+				return;
+			}
+
+			this.Way = way;
+			this._flow = WizardFlow.Screens(way);
+			this.ShowScreen(0);
+			this.WayChosen?.Invoke(way);
 		}
 
 		// The labels and choices wrap to the screen's width
@@ -218,6 +283,11 @@ namespace EveOPreview.View
 			{
 				control.MaximumSize = new Size(width, 0);
 			}
+
+			foreach (Control hint in this._hints)
+			{
+				hint.MaximumSize = new Size(width - hint.Margin.Left, 0);
+			}
 		}
 
 		protected override void OnLayout(LayoutEventArgs levent)
@@ -231,6 +301,7 @@ namespace EveOPreview.View
 			if (disposing)
 			{
 				this._titleFont.Dispose();
+				this._boldFont.Dispose();
 			}
 
 			base.Dispose(disposing);

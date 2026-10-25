@@ -28,6 +28,16 @@ namespace EveOPreview.Configuration
 		// from the defaults: a first run. An upgrade has profiles, so it is false there (settings GUI plan 3.10, the setup wizard).
 		// A default member: implementations that never start from nothing need not say
 		bool ProfileCreatedFromDefaultsAtStart => false;
+		// What the first start does: run the wizard, offer a config of 9.x.x.x or newer found elsewhere, or nothing (not a first start).
+		// The wizard-shown flag is not part of it (the presenter checks it). A default member, like the one above
+		FirstStartDecision FirstStart => ProfileCreatedFromDefaultsAtStart ? FirstStartDecision.RunWizard : FirstStartDecision.Nothing;
+		// "Use it" on the offer of a found config: brings in the whole set of the file's folder (never overwriting), makes the
+		// offered profile active, replaces the untouched Default. Returns the active profile's name, or null when it did not work
+		string UseFoundConfig(string foundPath) => null;
+		// The wizard's opt-out of the AppData default (profiles next to the exe, "portable"): copies the profiles now in use to the Profiles
+		// folder next to the exe and writes the marker file there; it takes effect at the next start. Refused, with nothing changed, when
+		// that folder already holds EVE-O files or cannot be written. A default member: implementations without the choice refuse
+		Implementation.PortableResult EnablePortable() => Implementation.PortableResult.ExeFolderNotWritable;
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
 		bool RenameProfile(string oldName, string newName);
@@ -65,4 +75,4 @@ namespace EveOPreview.Configuration
 		string AppSettingsDirectory => string.Empty;
 		StorageLocationSource StorageSource => StorageLocationSource.ApplicationDirectory;
 	}
-}
+}

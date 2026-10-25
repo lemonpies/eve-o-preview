@@ -10,11 +10,13 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b). It writes no way of its own: every screen writes through what the
-	// pages write through (the Setup page's controls and SaveApplicationSettings, the app settings, the cycle group methods of
-	// the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only, from
-	// OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown
-	// flag when it closes, any way (Finish, Skip, the close box). The import panel of screen 2 is the one of step 12c
+	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2). It writes no way of its own: every screen
+	// writes through what the pages write through (the Setup page's controls and SaveApplicationSettings, the app settings, the cycle
+	// group methods of the Hotkeys page with their key checks, the import's own presenter methods). It opens on the first run only,
+	// from OnViewShown, and on the Setup page's "Setup wizard..." button (OpenSetupWizard), and sets the app-wide SetupWizardShown
+	// flag when it closes, any way (Finish, Skip, the close box). The import panel of the Characters screen is the one of step 12c.
+	// The ways' screens are the form's (WizardFlow); the Login screens, Cycle keys, Previews and Done screens' writes are in
+	// MainFormPresenter.Wizard.Ways.cs. A config of 9.x.x.x or newer found at the first start is offered on the wizard's first screen
 	public partial class MainFormPresenter
 	{
 		private bool _wizardOpen;
@@ -22,6 +24,13 @@ namespace EveOPreview.Presenters
 		// can't have its owner's window handle recreated under it)
 		private bool _wizardThemeChanged;
 		private bool _wizardOpenCharacters;
+		// The way ticked on the first screen
+		private WizardWay _wizardWay;
+		// The config found at the first start that this wizard offers (null: none), and whether the player used it
+		private FoundConfig _wizardFound;
+		private bool _wizardFoundUsed;
+		// The Done screen's "keep my settings next to EVE-O" is ticked: done when the wizard closes
+		private bool _wizardPortableWanted;
 		// The characters the import brought in (ticked and named), in the import's order: screen 3's cycle group
 		private List<string> _wizardImportTitles = new List<string>();
 		// The group the wizard writes to, and the titles it put in it (a second click on the box takes only those out again)
@@ -35,6 +44,14 @@ namespace EveOPreview.Presenters
 		private void InitWizard()
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
+			this.View.WizardWayChosen = this.UserEdit<WizardWay>(way => this._wizardWay = way);
+			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
+			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
+			this.View.WizardImportFilesRequested = this.WizardImportFiles;
+			this.View.WizardFoundUseRequested = this.WizardUseFound;
+			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
+			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
+			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
 			this.View.WizardLanguageChosen = this.UserEdit<string>(this.WizardChooseLanguage);
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
@@ -60,11 +77,18 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.OpenSetupWizard();
+			FirstStartDecision decision = this._configurationStorage.FirstStart;
+			this.OpenSetupWizardOn((decision.Action == FirstStartAction.OfferFoundConfig) ? decision.Found : null);
 		}
 
-		// Opens the wizard, modal: returns when it has closed. The Setup page's button calls this once it is enabled
+		// Opens the wizard. The Setup page's button calls this once it is enabled; a second call is refused until the wizard has closed
 		public void OpenSetupWizard()
+		{
+			this.OpenSetupWizardOn(null);
+		}
+
+		// found: a config of 9.x.x.x or newer found at the first start; the wizard opens on its offer ("use these settings, or run the wizard")
+		private void OpenSetupWizardOn(FoundConfig found)
 		{
 			if (this._wizardOpen)
 			{
@@ -74,21 +98,46 @@ namespace EveOPreview.Presenters
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
 			this._wizardOpenCharacters = false;
+			this._wizardWay = WizardWay.None;
+			this._wizardFound = found;
+			this._wizardFoundUsed = false;
+			this._wizardPortableWanted = false;
+			this._wizardImportedProfile = null;
 			this._wizardImportTitles = new List<string>();
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
 			WizardState state = this.WizardStateOf();
-			bool finished = false;
+			bool closed = false;
 			try
 			{
-				this.View.ShowSetupWizard(state);
+				// On a shown window the view opens the wizard on the next message-loop turn, so ShowSetupWizard returns before the
+				// wizard has opened: all that follows its closing runs in this continuation, once, when it has closed
+				this.View.ShowSetupWizard(state, () =>
+				{
+					if (!closed)
+					{
+						closed = true;
+						this.OnSetupWizardClosed(state);
+					}
+				});
 			}
-			finally
+			catch
 			{
-				this._wizardOpen = false;
-				finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
-			}
+				// The view failed before it could open the wizard (nothing will call the continuation): the wizard may be opened again
+				if (!closed)
+				{
+					this._wizardOpen = false;
+				}
 
+				throw;
+			}
+		}
+
+		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed)
+		private void OnSetupWizardClosed(WizardState state)
+		{
+			this._wizardOpen = false;
+			bool finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
 			if (finished)
 			{
 				this.ForgetExamplesOnWizardFinish();
@@ -97,6 +146,11 @@ namespace EveOPreview.Presenters
 			// Closed, any way: it does not open by itself again
 			this._configurationStorage.AppSettings.SetupWizardShown = true;
 			this.SaveAppSettingsOrWarn();
+			this.WizardApplyPortable();
+			if (this._wizardFoundUsed)
+			{
+				this.ApplyProfileSwitchToUi();
+			}
 
 			if (this._wizardThemeChanged)
 			{
@@ -143,16 +197,23 @@ namespace EveOPreview.Presenters
 				Theme = app.Theme,
 				Import = this.CharacterImportStateOf(),
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
+				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
+				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
+				TellLoginScreensApart = app.TellLoginScreensApart,
+				Storage = this._configurationStorage.StorageSource,
+				FoundPath = this._wizardFound?.Path,
+				FoundAppVersion = this._wizardFound?.AppVersion,
+				OlderConfigs = this._configurationStorage.FirstStart.OlderConfigs,
 				PreviewSize = WizardPreviewSizes.Of(this._configuration.ThumbnailSize),
 				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
-				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
-				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
+				ForwardKey = (first != null) ? this.WizardShownKey(first.ForwardHotkeys, true) : Keys.None,
+				BackwardKey = (first != null) ? this.WizardShownKey(first.BackwardHotkeys, false) : Keys.None
 			};
 		}
 
-		// Screen 1, the language: through the Setup page's language box, as a click on it goes. The box saves the profile
+		// The first screen, the language: through the Setup page's language box, as a click on it goes. The box saves the profile
 		// (SaveApplicationSettings) and applies the language to the window (the window's texts follow at once)
 		private void WizardChooseLanguage(string language)
 		{
@@ -162,7 +223,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// Screen 1, the theme: the app setting the Setup page's Theme box writes (ChangeTheme), without the window being
+		// The first screen, the theme: the app setting the Setup page's Theme box writes (ChangeTheme), without the window being
 		// recreated yet: that waits for the wizard to close
 		private void WizardChooseTheme(AppTheme theme)
 		{
@@ -173,7 +234,7 @@ namespace EveOPreview.Presenters
 			this._wizardThemeChanged = true;
 		}
 
-		// Screen 3: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
+		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
 		private void WizardChooseSwitching(WizardSwitchingChoice choice)
 		{
 			if (choice == WizardSwitchingChoice.DecideLater)
@@ -201,7 +262,7 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// The group of screen 3: the first one of the profile (made when the profile has none). The characters brought in are
+		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none). The characters brought in are
 		// added to it in the import's order by the Hotkeys page's own method (one save), after the example members the defaults put
 		// in it, which name no real client, are taken out through the tick's method
 		private void WizardChooseCycleGroup(bool on)
@@ -251,8 +312,53 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.SaveCycleGroupHotkey(index, isForward, key);
+			CycleGroupConfiguration group = this.CycleGroups[index];
+			List<string> before = isForward ? group.ForwardHotkeys : group.BackwardHotkeys;
+			List<string> shipped = MainFormPresenter.ShippedCycleList(isForward);
+
+			// An emptied box means "the key EVE-O comes with", as its note says: the shipped first key comes back
+			Keys shippedFirst = this._configuration.StringToKey(shipped[0]);
+			Keys wanted = (key == Keys.None) ? shippedFirst : key;
+
+			// A key of the player's own is then the one key that cycles: the shipped second key (Control+F14), which the screen never
+			// shows, goes, unless the list holds other keys the player added. An emptied box after that brings both shipped keys back
+			List<string> preset = before;
+			if ((wanted != shippedFirst) && (before != null) && (before.Count == shipped.Count)
+				&& before.Skip(1).SequenceEqual(shipped.Skip(1), StringComparer.OrdinalIgnoreCase))
+			{
+				preset = new List<string> { before[0] };
+			}
+			else if ((key == Keys.None) && (before != null) && (before.Count == 1))
+			{
+				preset = new List<string>(shipped);
+			}
+
+			if (!ReferenceEquals(preset, before))
+			{
+				this.SetWizardCycleList(group, isForward, preset);
+			}
+
+			this.SaveCycleGroupHotkey(index, isForward, wanted);
+
+			// Refused (a key something else holds): the save changed nothing, so the list is still the one set above, and goes back
+			if (!ReferenceEquals(preset, before) && ReferenceEquals(isForward ? group.ForwardHotkeys : group.BackwardHotkeys, preset))
+			{
+				this.SetWizardCycleList(group, isForward, before);
+			}
+
 			this.PushWizardCycleGroup(true);
+		}
+
+		private void SetWizardCycleList(CycleGroupConfiguration group, bool isForward, List<string> list)
+		{
+			if (isForward)
+			{
+				group.ForwardHotkeys = list;
+			}
+			else
+			{
+				group.BackwardHotkeys = list;
+			}
 		}
 
 		private int WizardGroupIndexOrNew()
@@ -276,7 +382,7 @@ namespace EveOPreview.Presenters
 			CycleGroupConfiguration group = ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count)) ? this.CycleGroups[this._wizardGroupIndex] : null;
 			using (this.PushingToView())
 			{
-				this.View.SetWizardCycleGroup(on, (group != null) ? this.FirstHotkey(group.ForwardHotkeys) : Keys.None, (group != null) ? this.FirstHotkey(group.BackwardHotkeys) : Keys.None);
+				this.View.SetWizardCycleGroup(on, (group != null) ? this.WizardShownKey(group.ForwardHotkeys, true) : Keys.None, (group != null) ? this.WizardShownKey(group.BackwardHotkeys, false) : Keys.None);
 			}
 		}
 
@@ -288,7 +394,7 @@ namespace EveOPreview.Presenters
 			this.View.SetWizardImported(this._wizardImportTitles);
 		}
 
-		// Screen 4. A size goes through the same steps as one typed on the Previews page (the configuration, the page's push when
+		// The Previews screen. A size goes through the same steps as one typed on the Previews page (the configuration, the page's push when
 		// it exists, the page's save, and the previews told of the new size)
 		private async void WizardChoosePreviewSize(WizardPreviewSize choice)
 		{
@@ -335,7 +441,7 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// Screen 5's Show advanced options: the Setup page's box and its own handler
+		// The Done screen's Show advanced options: the Setup page's box and its own handler
 		private void WizardChooseShowAdvanced(bool show)
 		{
 			using (this.PushingToView())
@@ -346,28 +452,51 @@ namespace EveOPreview.Presenters
 			this.ShowAdvancedOptionsChanged_Handler(show);
 		}
 
-		// Screen 5's list: what is set now, read back from the settings, so it says what a restart would find
+		// The Done screen's list: what is set now, read back from the settings, so it says what a restart would find
 		private IReadOnlyList<string> WizardSummary()
 		{
 			List<string> lines = new List<string>();
 			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
 			lines.Add(MainFormPresenter.WizardText("SummaryLanguage", "Language: {0}", language));
 			lines.Add(MainFormPresenter.WizardText("SummaryTheme", "Theme: {0}", this.WizardThemeName(this._configurationStorage.AppSettings.Theme)));
+			if (this._wizardImportedProfile != null)
+			{
+				lines.Add(MainFormPresenter.WizardText("SummaryBroughtIn", "Settings brought in: profile \"{0}\" (active)", this._wizardImportedProfile));
+			}
+
 			if (this._wizardImportTitles.Count > 0)
 			{
 				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardImportTitles.Count));
 			}
 
-			string switching = this._configuration.MinimizeInactiveClients
-				? MainFormPresenter.WizardText("SummaryMinimize", "minimize inactive clients")
-				: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
+			// Minimize and prepare are two settings; a profile with only one of them (an imported one) is left as it is
+			string switching = (this._configuration.MinimizeInactiveClients != this._configuration.UnminimizeNextInCycle)
+				? MainFormPresenter.WizardText("SummaryMixed", "left as it is: minimize and prepare differ")
+				: this._configuration.MinimizeInactiveClients
+					? MainFormPresenter.WizardText("SummaryMinimize", "minimize inactive clients")
+					: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
 			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: {0}", switching));
 
-			if ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count) && (this._wizardGroupAdded.Count > 0))
+			bool groupLine = (this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count) && (this._wizardGroupAdded.Count > 0);
+			if (groupLine)
 			{
 				CycleGroupConfiguration group = this.CycleGroups[this._wizardGroupIndex];
 				lines.Add(MainFormPresenter.WizardText("SummaryGroup", "Cycle group: {0} characters, forward {1}, back {2}", group.ClientsOrder.Count,
 					this._configuration.KeyToString(this.FirstHotkey(group.ForwardHotkeys)), this._configuration.KeyToString(this.FirstHotkey(group.BackwardHotkeys))));
+			}
+
+			// The group line already names the keys
+			if (!groupLine)
+			{
+				this.AddWizardKeysSummary(lines);
+			}
+
+			if (this._wizardWay == WizardWay.FindCharacters)
+			{
+				lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
+					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+					// Tell apart needs keep character (its box is greyed without), so it is only on when both are
+					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 			}
 
 			Size size = this._configuration.ThumbnailSize;

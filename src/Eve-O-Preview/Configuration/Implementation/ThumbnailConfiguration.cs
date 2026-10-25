@@ -19,6 +19,17 @@ namespace EveOPreview.Configuration.Implementation
 
 
 
+		// The version of EVE-O that saved the profile (AppVersionStamp). A save always writes the running version; a load takes
+		// nothing from the file (the setter does nothing), so the live configuration never holds another version's stamp. The file's
+		// own stamp is read from its text when a first start looks for a config of 9.x.x.x or newer. ConfigVersion below stays the
+		// schema number
+		[JsonProperty(AppVersionStamp.KeyName, Order = 910)]
+		public string AppVersion
+		{
+			get => AppVersionStamp.Current;
+			set { }
+		}
+
 		[JsonProperty("ConfigVersion", Order = 902)]
 		public int ConfigVersion { get; set; }
 
