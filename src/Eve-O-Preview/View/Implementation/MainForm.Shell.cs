@@ -432,6 +432,18 @@ namespace EveOPreview.View
 			{
 				this.UpdateProfileGeneralLayout();
 			}
+			else if (page == this._hotkeysPage)
+			{
+				this.FitStackedCards(page.ClientSize.Width - page.Padding.Horizontal, this.GlobalHotkeysGroupBox, this.CycleGroupsGroupBox);
+			}
+			else if (page == this._profilesPage)
+			{
+				this.FitStackedCards(page.ClientSize.Width - page.Padding.Horizontal, this.ProfilesGroupBox, this.FilesAndLogsGroupBox);
+			}
+			else if (page == this._otherProgramsPage)
+			{
+				this.FitStackedCards(page.ClientSize.Width - page.Padding.Horizontal, this.OtherProgramsGroupBox, this.OtherProgramEntriesGroupBox);
+			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);

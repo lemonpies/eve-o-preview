@@ -28,6 +28,8 @@ namespace EveOPreview.View
 		public const int RowGap = 2;
 		public const int CardHeaderPadTop = 4;
 		public const int NavItemHeight = 30;
+		// The widest a wrapped line of text inside a card may be (logical pixels): long check box and hint texts wrap here instead of stretching the card
+		public const int CardTextMaxWidth = 300;
 
 		public static readonly UiPalette DarkPalette = new UiPalette
 		{
@@ -39,7 +41,7 @@ namespace EveOPreview.View
 			NavSelectedText = Color.FromArgb(255, 255, 255),
 			NavText = Color.FromArgb(208, 208, 208),
 			PageBack = Color.FromArgb(32, 32, 32),
-			CardBack = Color.FromArgb(43, 43, 43),
+			CardBack = Color.FromArgb(37, 37, 37),
 			CardBorder = Color.FromArgb(62, 62, 62),
 			HeadingText = Color.FromArgb(125, 211, 252),
 			BodyText = Color.FromArgb(240, 240, 240),
@@ -64,8 +66,8 @@ namespace EveOPreview.View
 			NavSelectedText = Color.FromArgb(15, 23, 42),
 			NavText = Color.FromArgb(54, 54, 54),
 			PageBack = Color.FromArgb(243, 243, 243),
-			CardBack = Color.FromArgb(251, 251, 251),
-			CardBorder = Color.FromArgb(218, 218, 218),
+			CardBack = Color.FromArgb(238, 238, 238),
+			CardBorder = Color.FromArgb(204, 204, 204),
 			HeadingText = Color.FromArgb(3, 105, 161),
 			BodyText = Color.FromArgb(26, 26, 26),
 			MutedText = Color.FromArgb(102, 102, 102),
@@ -75,7 +77,7 @@ namespace EveOPreview.View
 			ButtonBorder = Color.FromArgb(188, 188, 188),
 			Accent = Color.FromArgb(2, 132, 199),
 			AccentSoft = Color.FromArgb(224, 242, 254),
-			GridHeaderBack = Color.FromArgb(236, 236, 236),
+			GridHeaderBack = Color.FromArgb(226, 226, 226),
 			GridSelectionBack = Color.FromArgb(224, 242, 254)
 		};
 

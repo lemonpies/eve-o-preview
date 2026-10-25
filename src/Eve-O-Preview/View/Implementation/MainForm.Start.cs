@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
@@ -339,13 +340,7 @@ namespace EveOPreview.View
 			leftFlow.Margin = new Padding(0);
 			rightFlow.Margin = new Padding(0);
 
-			foreach (GroupBox card in new[] { this.LanguageGroupBox, this.GettingStartedGroupBox })
-			{
-				card.Width = groupW;
-				card.MaximumSize = new Size(groupW, 0);
-			}
-
-			int contentW = groupW - this.LogicalToDeviceUnits(16);
+			int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
 
 			this.UpdateMultilineCheckBox(this.MinimizeToTrayCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
@@ -364,6 +359,12 @@ namespace EveOPreview.View
 			}
 
 			PerformRecursiveLayout(startCols);
+			// Narrow cards, each into the shorter column
+			if (startCols is TableLayoutPanel startTable)
+			{
+				this.FitAndBalanceCards(startTable, groupW, new List<Control> { this.LanguageGroupBox, this.GettingStartedGroupBox });
+				PerformRecursiveLayout(startCols);
+			}
 			generalPanel.PerformLayout();
 		}
 
