@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace EveOPreview.View
+{
+	// The Characters page, the grid's width budget (UX CH2). Each fixed column wants its natural width (its first width, or the
+	// longest word of its header in the window's language plus room around it); when those, the cycle group columns and the
+	// vertical scroll bar are wider than the grid, the columns give width back, in proportion to their slack, never below what
+	// their header's longest word needs (a column built wider than that). A language whose headers do not fit even so needs
+	// shorter header texts in the locale. So the Other... column stays whole and no horizontal scroll bar shows
+	public partial class MainForm
+	{
+		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, a check box column
+		// 40, the login dot 28, the Other... button 60). Columns not listed (the cycle group columns) are not shrunk
+		private static readonly Dictionary<string, int> CharacterColumnFloors = new Dictionary<string, int>
+		{
+			[MainForm.CharacterNameColumn] = 72,
+			[MainForm.CharacterShowNameColumn] = 40,
+			[MainForm.CharacterLabelColumn] = 48,
+			[MainForm.CharacterHotkeyColumn] = 56,
+			[MainForm.CharacterHidePreviewColumn] = 40,
+			[MainForm.CharacterNeverAutoMinimizeColumn] = 40,
+			[MainForm.CharacterLoginMarkColumn] = 28,
+			[MainForm.CharacterOtherColumn] = 60
+		};
+
+		// The width a column was built with: the least its natural width is
+		private readonly Dictionary<string, int> _characterColumnBaseWidths = new Dictionary<string, int>();
+
+		// The width a column wants in the current language, before the grid's budget takes from it
+		private readonly Dictionary<string, int> _characterColumnNaturalWidths = new Dictionary<string, int>();
+
+		// The width its header's longest word needs in the current language
+		private readonly Dictionary<string, int> _characterColumnWordWidths = new Dictionary<string, int>();
+
+		// Records a column's natural width (its built width or the header's target, whichever is wider) and its header's need
+		private void NoteCharacterColumnNaturalWidth(DataGridViewColumn column, int headerTarget)
+		{
+			if (!this._characterColumnBaseWidths.TryGetValue(column.Name, out int baseWidth))
+			{
+				baseWidth = (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill) ? column.MinimumWidth : column.Width;
+				this._characterColumnBaseWidths[column.Name] = baseWidth;
+			}
+
+			this._characterColumnNaturalWidths[column.Name] = Math.Max(baseWidth, headerTarget);
+			this._characterColumnWordWidths[column.Name] = headerTarget;
+		}
+
+		private void FitCharacterColumnsToGrid()
+		{
+			DataGridView grid = this._charactersGrid;
+			if ((grid == null) || (grid.ClientSize.Width <= 0))
+			{
+				return;
+			}
+
+			// The vertical scroll bar is counted always (the Label column takes the room while it is not shown), and 4 px stay free: the
+			// grid showed a horizontal scroll bar for a total only 2 px under its width (Polish, 100 %)
+			int available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+			List<DataGridViewColumn> flexible = grid.Columns.Cast<DataGridViewColumn>()
+				.Where(column => this._characterColumnNaturalWidths.ContainsKey(column.Name) && MainForm.CharacterColumnFloors.ContainsKey(column.Name)).ToList();
+			int fixedWidth = grid.Columns.Cast<DataGridViewColumn>().Except(flexible).Sum(column => column.Width);
+			int[] natural = flexible.Select(column => this._characterColumnNaturalWidths[column.Name]).ToArray();
+			int[] hardFloor = flexible.Select((column, i) => Math.Min(natural[i], this.LogicalToDeviceUnits(MainForm.CharacterColumnFloors[column.Name]))).ToArray();
+			int[] wordFloor = flexible.Select((column, i) => Math.Max(hardFloor[i], Math.Min(natural[i], this._characterColumnWordWidths[column.Name]))).ToArray();
+
+			int deficit = fixedWidth + natural.Sum() - available;
+			int[] widths = (int[])natural.Clone();
+			MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+
+			for (int i = 0; i < flexible.Count; i++)
+			{
+				if (flexible[i].AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
+				{
+					flexible[i].MinimumWidth = widths[i];
+				}
+				else
+				{
+					flexible[i].Width = widths[i];
+				}
+			}
+
+			// The fill column and the scroll bars follow the new widths now, not at the next paint
+			grid.PerformLayout();
+		}
+
+		// Takes the deficit from the widths above their floors, in proportion to the slack; returns what could not be taken
+		private static int TakeCharacterColumnWidth(int[] widths, int[] floors, int deficit)
+		{
+			if (deficit <= 0)
+			{
+				return 0;
+			}
+
+			int slackTotal = widths.Select((width, i) => width - floors[i]).Sum();
+			if (slackTotal <= 0)
+			{
+				return deficit;
+			}
+
+			int taken = 0;
+			for (int i = 0; i < widths.Length; i++)
+			{
+				int slack = widths[i] - floors[i];
+				int take = Math.Min(slack, (int)Math.Ceiling((double)deficit * slack / slackTotal));
+				widths[i] -= take;
+				taken += take;
+			}
+
+			return Math.Max(0, deficit - taken);
+		}
+	}
+}
