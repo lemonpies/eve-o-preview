@@ -13,6 +13,7 @@ namespace EveOPreview.Presenters
 		private void InitOverlay()
 		{
 			this.View.ActiveClientHighlightThicknessChanged = this.UserEdit<int>(this.SaveActiveClientHighlightThickness);
+			this.View.ClientLabelAnchorChanged = this.UserEdit<ZoomAnchor>(this.SaveClientLabelAnchor);
 			this.View.SystemNameLabelAnchorChanged = this.UserEdit<ZoomAnchor>(this.SaveSystemNameLabelAnchor);
 			this.View.SystemNameLabelColorChanged = this.UserEdit<Color>(this.SaveSystemNameLabelColor);
 			this.View.SystemNameLabelOutlineColorChanged = this.UserEdit<Color>(this.SaveSystemNameLabelOutlineColor);
@@ -34,6 +35,7 @@ namespace EveOPreview.Presenters
 			this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
 			this.View.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this._configuration.OverlayLabelAnchor);
 			this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
+			this.View.ClientLabelAnchor = this._configuration.ClientLabelAnchor;
 			this.View.EnableActiveClientHighlight = this._configuration.EnableActiveClientHighlight;
 			this.View.ActiveClientHighlightColor = this._configuration.ActiveClientHighlightColor;
 			this.View.ActiveClientOutlineStyle = ViewOutlineStyleConverter.Convert(this._configuration.ActiveClientHighlightDashStyle);
@@ -65,6 +67,14 @@ namespace EveOPreview.Presenters
 			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 			this.ScheduleCoalescedConfigurationSave();
+		}
+
+		// The label's place reaches the open previews the way the profile reload's does: every preview sets its overlay up again
+		private async void SaveClientLabelAnchor(ZoomAnchor anchor)
+		{
+			this._configuration.ClientLabelAnchor = anchor;
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
 		private async void SaveSystemNameLabelAnchor(ZoomAnchor anchor)

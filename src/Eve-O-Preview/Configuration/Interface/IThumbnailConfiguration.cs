@@ -15,7 +15,8 @@ namespace EveOPreview.Configuration
 		Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
 		Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
 		Dictionary<string, string> PerClientCoreAffinity { get; set; }
-		Dictionary<string, string> PerClientAliases { get; set; }
+		Dictionary<string, bool> PerClientHideName { get; set; }
+		Dictionary<string, string> PerClientLabels { get; set; }
 		Dictionary<string, bool> PerClientPreventPreviews { get; set; }
 		Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 		Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
@@ -70,6 +71,7 @@ namespace EveOPreview.Configuration
 		ZoomAnchor ThumbnailZoomAnchor { get; set; }
 		ZoomAnchor OverlayLabelAnchor { get; set; }
 		ZoomAnchor SystemNameLabelAnchor { get; set; }
+		ZoomAnchor ClientLabelAnchor { get; set; }
 		ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
 		ZoomAnchor AgressionAnchor { get; set; }
 
@@ -119,6 +121,10 @@ namespace EveOPreview.Configuration
 
 		ClientLayout GetClientLayout(string currentClient);
 		void SetClientLayout(string currentClient, ClientLayout layout);
+
+		// Show name (on unless the profile hides this character's name) and the character's label (empty when none)
+		bool IsClientNameShown(string currentClient);
+		string GetClientLabel(string currentClient);
 
 		Keys GetClientHotkey(string currentClient);
 		void SetClientHotkey(string currentClient, Keys hotkey);

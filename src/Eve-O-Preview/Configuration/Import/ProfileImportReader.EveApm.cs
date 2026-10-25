@@ -472,6 +472,8 @@ namespace EveOPreview.Configuration.Import
 				heavyRoot["PerClientActiveClientHighlightColor"] = JObject.FromObject(perClientHighlight);
 			}
 
+			// EVE-APM's custom thumbnail names replaced the character's name on its thumbnail: here each becomes the character's
+			// label with its name hidden, so the preview reads the same
 			Dictionary<string, string> aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			IReadOnlyDictionary<string, string> aliasSection = reader.GetSection("thumbnailCustomNames");
 			foreach (var kvp in aliasSection)
@@ -479,19 +481,20 @@ namespace EveOPreview.Configuration.Import
 				string rawName = kvp.Key;
 				if (ProfileImportSections.IsSamplePlaceholder(rawName))
 				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientAliases[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientLabels[{rawName}]", ImportEntryKind.Dropped, kvp.Value, null, "placeholder", "sample placeholder skipped"));
 					continue;
 				}
 				string client = NormalizeClientName(rawName);
 				if (client != null && !string.IsNullOrWhiteSpace(kvp.Value))
 				{
 					aliases[client] = kvp.Value.Trim();
-					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientAliases[{client}]", ImportEntryKind.Kept, null, kvp.Value.Trim(), null, null));
+					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientLabels[{client}]", ImportEntryKind.Kept, null, kvp.Value.Trim(), null, null));
 				}
 			}
 			if (aliases.Count > 0)
 			{
-				heavyRoot["PerClientAliases"] = JObject.FromObject(aliases);
+				heavyRoot["PerClientLabels"] = JObject.FromObject(aliases);
+				heavyRoot["PerClientHideName"] = JObject.FromObject(aliases.Keys.ToDictionary(client => client, client => true, StringComparer.OrdinalIgnoreCase));
 			}
 
 			// 8. Hotkeys

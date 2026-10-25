@@ -11,7 +11,7 @@ namespace EveOPreview.Configuration
 	// the profile's own dictionaries and lists are handed in by ThumbnailConfiguration.GetAllClientSettings.
 	public static class ClientKeyRemove
 	{
-		// One setting per client (hotkey, hidden preview, preview place, colours, alias, cycle exclusion, ...): 1 if it has one
+		// One setting per client (hotkey, hidden preview, preview place, colours, label, cycle exclusion, ...): 1 if it has one
 		public static int Remove<T>(IDictionary<string, T> map, string client, bool apply)
 		{
 			if ((map == null) || string.IsNullOrEmpty(client) || !map.ContainsKey(client))
@@ -137,7 +137,7 @@ namespace EveOPreview.Configuration
 	}
 
 	// What Forget took out of a profile, or would take (ThumbnailConfiguration.CountClientSettings): per setting, how many
-	// places held the client. The confirmation's counts ("Hotkey, alias, 2 cycle groups, a saved preview place")
+	// places held the client. The confirmation's counts ("Hotkey, label, 2 cycle groups, a saved preview place")
 	public sealed class ClientRemoval
 	{
 		public ClientRemoval(string client, bool refused, IReadOnlyList<KeyValuePair<string, int>> removed)

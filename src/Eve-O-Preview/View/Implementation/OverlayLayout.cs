@@ -39,6 +39,78 @@ namespace EveOPreview.View
 			}
 		}
 
+		// Which side of its box a label's text sits on, per direction
+		public enum LabelSide
+		{
+			Start,
+			Middle,
+			End
+		}
+
+		// Where a label (the character label, the system label, the character's own label) sits and where its text sits in it
+		public readonly struct LabelSpot
+		{
+			public LabelSpot(Point origin, LabelSide horizontal, LabelSide vertical)
+			{
+				this.Origin = origin;
+				this.Horizontal = horizontal;
+				this.Vertical = vertical;
+			}
+
+			public Point Origin { get; }
+			public LabelSide Horizontal { get; }
+			public LabelSide Vertical { get; }
+		}
+
+		// The top left corner of a label labelWidth by labelHeight at an anchor of an overlay width by height, margin in from the
+		// edge, never left of or above the overlay; null for an anchor the profile has out of range (the label stays where it is)
+		public static LabelSpot? LabelPlace(ZoomAnchor anchor, int width, int height, int labelWidth, int labelHeight, int margin)
+		{
+			LabelSide horizontal;
+			LabelSide vertical;
+			switch (anchor)
+			{
+				case ZoomAnchor.NW:
+				case ZoomAnchor.W:
+				case ZoomAnchor.SW:
+					horizontal = LabelSide.Start;
+					break;
+				case ZoomAnchor.N:
+				case ZoomAnchor.C:
+				case ZoomAnchor.S:
+					horizontal = LabelSide.Middle;
+					break;
+				case ZoomAnchor.NE:
+				case ZoomAnchor.E:
+				case ZoomAnchor.SE:
+					horizontal = LabelSide.End;
+					break;
+				default:
+					return null;
+			}
+
+			switch (anchor)
+			{
+				case ZoomAnchor.NW:
+				case ZoomAnchor.N:
+				case ZoomAnchor.NE:
+					vertical = LabelSide.Start;
+					break;
+				case ZoomAnchor.W:
+				case ZoomAnchor.C:
+				case ZoomAnchor.E:
+					vertical = LabelSide.Middle;
+					break;
+				default:
+					vertical = LabelSide.End;
+					break;
+			}
+
+			int x = (horizontal == LabelSide.Start) ? margin : (horizontal == LabelSide.Middle) ? (width / 2) - (labelWidth / 2) : width - labelWidth - margin;
+			int y = (vertical == LabelSide.Start) ? margin : (vertical == LabelSide.Middle) ? (height / 2) - (labelHeight / 2) : height - labelHeight - margin;
+			return new LabelSpot(new Point(System.Math.Max(x, 0), System.Math.Max(y, 0)), horizontal, vertical);
+		}
+
 		// The top left corner of the cycle group's X (a circle with a cross, 40 px across)
 		public static Point CycleGroupIndicator(ZoomAnchor anchor, int borderWidth, int width, int height)
 		{

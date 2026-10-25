@@ -164,13 +164,21 @@ namespace EveOPreview.Configuration.Implementation
 				() => ThumbnailConfiguration.KeysOf(this.PerClientCoreAffinity),
 				(client, apply) => ClientKeyRemove.Remove(this.PerClientCoreAffinity, client, apply));
 
-			// 9. PerClientAliases: dictionary mapping client to alias string.
+			// 9. PerClientHideName: dictionary mapping client to "the preview does not show the character's name".
 			yield return new ClientSettingEntry(
-				nameof(this.PerClientAliases),
-				client => this.PerClientAliases?.ContainsKey(client) ?? false,
-				(from, to) => ClientKeyMove.Move(this.PerClientAliases, from, to),
-				() => ThumbnailConfiguration.KeysOf(this.PerClientAliases),
-				(client, apply) => ClientKeyRemove.Remove(this.PerClientAliases, client, apply));
+				nameof(this.PerClientHideName),
+				client => this.PerClientHideName?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientHideName, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientHideName),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientHideName, client, apply));
+
+			// 9b. PerClientLabels: dictionary mapping client to its label string.
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientLabels),
+				client => this.PerClientLabels?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientLabels, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientLabels),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientLabels, client, apply));
 
 			// 10. PerClientPreventPreviews: dictionary mapping client to bool.
 			yield return new ClientSettingEntry(
@@ -342,7 +350,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// Every per-client setting: cycle membership (same place in each group), own hotkey, hidden preview, preview places,
-		// window position, colours, alias, fake preview, size, zoom anchor, core affinity, priority lists. A setting the new
+		// window position, colours, name and label, fake preview, size, zoom anchor, core affinity, priority lists. A setting the new
 		// name has already stays, and so does the old name's for that setting; a hidden preview wins over a leftover "not
 		// hidden". Never from or to a name an EVE client has
 		public bool MoveClientSettings(string from, string to)

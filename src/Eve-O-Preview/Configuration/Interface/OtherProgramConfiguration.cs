@@ -88,7 +88,7 @@ namespace EveOPreview.Configuration
 	}
 
 	// An entry: a name for a window of another program, the key every per-client setting of that window goes under
-	// (hotkey, hiding, cycle groups, preview place, colours, alias), instead of the window's title. A window keeps its
+	// (hotkey, hiding, cycle groups, preview place, colours, name and label), instead of the window's title. A window keeps its
 	// entry until it closes (KeepUntilClosed), whatever its title becomes. One window per entry.
 	//
 	// Stage 2 (not built): an entry may name a tab of a browser window ("Bring this tab to the front when picked",

@@ -33,6 +33,7 @@ namespace EveOPreview.View
 			OverlayAreaPictureBox = new System.Windows.Forms.PictureBox();
 			OverlayLabel = new BorderLabel();
 			SystemNameLabel = new BorderLabel();
+			ClientLabel = new BorderLabel();
 			((System.ComponentModel.ISupportInitialize)OverlayAreaPictureBox).BeginInit();
 			SuspendLayout();
 			// 
@@ -91,6 +92,25 @@ namespace EveOPreview.View
 			SystemNameLabel.MouseLeave += OverlayArea_MouseLeave;
 			SystemNameLabel.MouseMove += OverlayArea_MouseMove;
 			SystemNameLabel.MouseUp += OverlayArea_MouseUp;
+			//
+			// ClientLabel
+			//
+			ClientLabel.AutoSize = true;
+			ClientLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
+			ClientLabel.BorderColor = System.Drawing.SystemColors.ControlText;
+			ClientLabel.BorderSize = 1;
+			ClientLabel.Font = new System.Drawing.Font("Consolas", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, 0);
+			ClientLabel.ForeColor = System.Drawing.Color.DarkGray;
+			ClientLabel.Location = new System.Drawing.Point(8, 8);
+			ClientLabel.Name = "ClientLabel";
+			ClientLabel.Size = new System.Drawing.Size(0, 20);
+			ClientLabel.TabIndex = 1;
+			ClientLabel.Visible = false;
+			ClientLabel.MouseDown += OverlayArea_MouseDown;
+			ClientLabel.MouseEnter += OverlayArea_MouseEnter;
+			ClientLabel.MouseLeave += OverlayArea_MouseLeave;
+			ClientLabel.MouseMove += OverlayArea_MouseMove;
+			ClientLabel.MouseUp += OverlayArea_MouseUp;
 			// 
 			// ThumbnailOverlay
 			// 
@@ -100,6 +120,7 @@ namespace EveOPreview.View
 			ControlBox = false;
 			Controls.Add(OverlayLabel);
 			Controls.Add(SystemNameLabel);
+			Controls.Add(ClientLabel);
 			Controls.Add(OverlayAreaPictureBox);
 			FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
 			MaximizeBox = false;
@@ -120,6 +141,7 @@ namespace EveOPreview.View
 
 		private BorderLabel OverlayLabel;
 		private BorderLabel SystemNameLabel;
+		private BorderLabel ClientLabel;
 		private System.Windows.Forms.PictureBox OverlayAreaPictureBox;
 	}
 }

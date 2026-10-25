@@ -18,6 +18,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			this.MigrateCycleGroupsIfNeeded();
 			this.ReplaceNullCollections();
+			this.MigrateAliases();
 			this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
 
 			this.CycleGroups?.RemoveAll(g => g == null);
@@ -109,6 +110,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailZoomAnchor = ThumbnailConfiguration.DefinedOr(this.ThumbnailZoomAnchor, ThumbnailLimits.ThumbnailZoomAnchorDefault);
 			this.OverlayLabelAnchor = ThumbnailConfiguration.DefinedOr(this.OverlayLabelAnchor, ThumbnailLimits.OverlayLabelAnchorDefault);
 			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
+			this.ClientLabelAnchor = ThumbnailConfiguration.DefinedOr(this.ClientLabelAnchor, ThumbnailLimits.ClientLabelAnchorDefault);
 			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
 			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ThumbnailLimits.AgressionAnchorDefault);
 
@@ -165,6 +167,25 @@ namespace EveOPreview.Configuration.Implementation
 			return (source == null)
 				? new List<string>()
 				: source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
+		}
+
+		// A profile from before the Alias column went: each alias is the character's label and its name is hidden. A label
+		// the profile already has for that character stays. Once, then the old key is gone and is not written again
+		private void MigrateAliases()
+		{
+			Dictionary<string, string> aliases = this._legacyAliases;
+			this._legacyAliases = null;
+			foreach (KeyValuePair<string, string> alias in aliases ?? new Dictionary<string, string>())
+			{
+				string label = (alias.Value ?? string.Empty).Trim();
+				if (string.IsNullOrEmpty(alias.Key) || (label.Length == 0))
+				{
+					continue;
+				}
+
+				this.PerClientLabels.TryAdd(alias.Key, label);
+				this.PerClientHideName[alias.Key] = true;
+			}
 		}
 
 		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:

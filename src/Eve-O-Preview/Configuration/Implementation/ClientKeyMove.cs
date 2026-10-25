@@ -13,7 +13,7 @@ namespace EveOPreview.Configuration
 	// ThumbnailConfiguration.MoveClientSettings.
 	public static class ClientKeyMove
 	{
-		// One setting per client (hotkey, hidden preview, preview place, colours, alias, ...). true if moved
+		// One setting per client (hotkey, hidden preview, preview place, colours, label, ...). true if moved
 		public static bool Move<T>(IDictionary<string, T> map, string from, string to)
 		{
 			if ((map == null) || !ClientKeyMove.IsMove(from, to) || !map.TryGetValue(from, out T value) || map.ContainsKey(to))

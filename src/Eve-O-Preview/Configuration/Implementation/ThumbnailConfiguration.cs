@@ -37,14 +37,14 @@ namespace EveOPreview.Configuration.Implementation
 			return this.CycleGroupExclusions.Count > 0;
 		}
 
-		[JsonProperty(Order = 215, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 216, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 
 		// A client that logs off to character selection keeps its character (its place in cycle groups, own hotkey,
-		// priority, affinity, preview place and colours, alias) until another character logs in on it or it closes, and its
+		// priority, affinity, preview place and colours, name and label) until another character logs in on it or it closes, and its
 		// preview reads "EVE (Name)" (client-identity design, question 2; see WindowIdentity.ResolveEve). On by default;
 		// only written to the profile when off. General tab
-		[JsonProperty(Order = 214, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 215, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool KeepCharacterAfterLogOff { get; set; }
 
 		[JsonProperty("CycleGroup1ForwardHotkeys")]
@@ -94,7 +94,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
 		// for one-time migration of old configs only and are no longer serialized.
-		[JsonProperty("CycleGroups", Order = 204)]
+		[JsonProperty("CycleGroups", Order = 205)]
 		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
 		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
@@ -113,23 +113,40 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeCycleGroup5BackwardHotkeys() => false;
 		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
-		[JsonProperty("PerClientPreventPreviewColor", Order = 207)]
+		[JsonProperty("PerClientPreventPreviewColor", Order = 208)]
 		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
 
-		[JsonProperty("PerClientActiveClientHighlightColor", Order = 208)]
+		[JsonProperty("PerClientActiveClientHighlightColor", Order = 209)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
-		[JsonProperty("PerClientPreventPreviews", Order = 206)]
+		[JsonProperty("PerClientPreventPreviews", Order = 207)]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
-		[JsonProperty("PerClientCoreAffinity", Order = 211)]
+		[JsonProperty("PerClientCoreAffinity", Order = 212)]
 		public Dictionary<string, string> PerClientCoreAffinity { get; set; }
 
-		[JsonProperty("PerClientAliases", Order = 201)]
-		public Dictionary<string, string> PerClientAliases { get; set; }
+		// Characters whose name the preview does not show (Show name off): a title maps to true. Empty by default = every name
+		// is shown
+		[JsonProperty("PerClientHideName", Order = 201)]
+		public Dictionary<string, bool> PerClientHideName { get; set; }
 
-		[JsonProperty("PerClientThumbnailSize", Order = 209)]
+		// A label per character (a role: "Scout"), drawn on the preview at ClientLabelAnchor only when set
+		[JsonProperty("PerClientLabels", Order = 202)]
+		public Dictionary<string, string> PerClientLabels { get; set; }
+
+		// The old Alias column (PerClientAliases): read from a profile that still has it and never written (it has no getter).
+		// ApplyRestrictions turns each alias into that character's label with its name hidden, so the preview reads as it
+		// did; it is held until then because the file may list it before or after the new keys
+		private Dictionary<string, string> _legacyAliases;
+
+		[JsonProperty("PerClientAliases")]
+		private Dictionary<string, string> LegacyPerClientAliases
+		{
+			set => this._legacyAliases = (value == null) ? null : new Dictionary<string, string>(value);
+		}
+
+		[JsonProperty("PerClientThumbnailSize", Order = 210)]
 		public Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 
-		[JsonProperty("PerClientZoomAnchor", Order = 210)]
+		[JsonProperty("PerClientZoomAnchor", Order = 211)]
 		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
 		[JsonProperty(Order = 802)]
 		public bool MinimizeToTray { get; set; }
@@ -159,7 +176,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		[JsonProperty(Order = 105)]
 		public bool HideActiveClientThumbnail { get; set; }
-		[JsonProperty(Order = 216)]
+		[JsonProperty(Order = 217)]
 		public bool HideLoginClientThumbnail { get; set; }
 		[JsonProperty(Order = 103)]
 		public bool MinimizeInactiveClients { get; set; }
@@ -222,7 +239,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		[JsonProperty(Order = 403)]
 		public bool PreventPreviews { get; set; }
-		[JsonProperty(Order = 213)]
+		[JsonProperty(Order = 214)]
 		public string DefaultCoreAffinity { get; set; }
 		[JsonProperty(Order = 413)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
@@ -255,6 +272,9 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor AgressionAnchor { get; set; }
 		[JsonProperty(Order = 524)]
 		public int AgressionSize { get; set; }
+		// Where the per-character label (PerClientLabels) is drawn on every preview
+		[JsonProperty(Order = 525)]
+		public ZoomAnchor ClientLabelAnchor { get; set; }
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
 		[JsonProperty(Order = 502)]
@@ -309,9 +329,9 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 522)]
 		public int AlertThickness { get; set; }
 
-		[JsonProperty("LoginThumbnailLocation", Order = 218)]
+		[JsonProperty("LoginThumbnailLocation", Order = 219)]
 		public Point LoginThumbnailLocation { get; set; }
-		[JsonProperty("CoreAfffinity", Order = 212)]
+		[JsonProperty("CoreAfffinity", Order = 213)]
 		public bool CoreAffinity { get; set; }
 		[JsonProperty(Order = 906)]
 		private Dictionary<string, Dictionary<string, Point>> PerClientLayout { get; set; }
@@ -319,7 +339,7 @@ namespace EveOPreview.Configuration.Implementation
 		private Dictionary<string, Point> FlatLayout { get; set; }
 		[JsonProperty(Order = 908)]
 		private Dictionary<string, ClientLayout> ClientLayout { get; set; }
-		[JsonProperty(Order = 202)]
+		[JsonProperty(Order = 203)]
 		private Dictionary<string, string> ClientHotkey { get; set; }
 		[JsonProperty(Order = 301)]
 		public List<string> MinimizeAllClientsHotkeys { get; set; }
@@ -335,9 +355,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool CaretDisable { get; set; }
 		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool ContextualDisable { get; set; }
-		[JsonProperty(Order = 203)]
+		[JsonProperty(Order = 204)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
-		[JsonProperty(Order = 205)]
+		[JsonProperty(Order = 206)]
 		private List<string> PriorityClients { get; set; }
 		[JsonProperty(Order = 601)]
 		private List<string> ExecutablesToPreview { get; set; }
@@ -419,6 +439,20 @@ namespace EveOPreview.Configuration.Implementation
 		public bool IsPriorityClient(string currentClient)
 		{
 			return this.PriorityClients.Contains(currentClient);
+		}
+
+		// Show name: on unless the profile hides this character's name
+		public bool IsClientNameShown(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || (this.PerClientHideName == null) || !this.PerClientHideName.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// The character's label, or an empty string when none is set
+		public string GetClientLabel(string currentClient)
+		{
+			return (!string.IsNullOrEmpty(currentClient) && (this.PerClientLabels != null) && this.PerClientLabels.TryGetValue(currentClient, out string label))
+				? (label ?? string.Empty).Trim()
+				: string.Empty;
 		}
 
 		// The title is listed once, or not at all (a hand-edited file may list it more than once: every copy goes)

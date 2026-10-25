@@ -35,7 +35,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.PerClientPreventPreviewColor = new Dictionary<string, Color>();
 			this.PerClientCoreAffinity = new Dictionary<string, string>();
 			this.PerClientPreventPreviews = new Dictionary<string, bool>();
-			this.PerClientAliases = new Dictionary<string, string>();
+			this.PerClientHideName = new Dictionary<string, bool>();
+			this.PerClientLabels = new Dictionary<string, string>();
 			this.PerClientThumbnailSize = new Dictionary<string, Size>();
 			this.PerClientZoomAnchor = new Dictionary<string, ZoomAnchor>();
 
@@ -104,6 +105,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailZoomAnchor = ThumbnailLimits.ThumbnailZoomAnchorDefault;
 			this.OverlayLabelAnchor = ThumbnailLimits.OverlayLabelAnchorDefault;
 			this.SystemNameLabelAnchor = ThumbnailLimits.SystemNameLabelAnchorDefault;
+			this.ClientLabelAnchor = ThumbnailLimits.ClientLabelAnchorDefault;
 			this.CycleGroupIndicatorAnchor = ThumbnailLimits.CycleGroupIndicatorAnchorDefault;
 
 			this.ShowThumbnailOverlays = true;

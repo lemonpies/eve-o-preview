@@ -66,8 +66,10 @@ namespace EveOPreview.View
 		private bool IsOverlayStale()
 		{
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+			this._overlay.SetLabelOnly(this.IsLabelOnlyOverlay());
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
 
 			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
 			{
@@ -75,6 +77,19 @@ namespace EveOPreview.View
 			}
 
 			return this._overlay.IsAnimated && ((++this._overlayAnimationRefreshes % ThumbnailView.OVERLAY_ANIMATION_REFRESHES) == 0);
+		}
+
+		// The overlay window exists for the overlay switch, for a label (alone, see IsLabelOnlyOverlay), and for a fake preview
+		private bool NeedsOverlayWindow(bool visible)
+		{
+			return ((this.IsOverlayEnabled || this._hasClientLabel) && visible) || this._preventPreviews.Value || (this._placeholder && visible);
+		}
+
+		// The overlay switch is off and the preview has a label: its overlay window shows that label and nothing else. Not
+		// for a fake preview (a placeholder, "do not display previews"): its overlay is there for the fill and its marks
+		private bool IsLabelOnlyOverlay()
+		{
+			return !this.IsOverlayEnabled && !this._placeholder && !this._preventPreviews.Value;
 		}
 
 		protected abstract void RefreshThumbnail(bool forceRefresh);
@@ -125,8 +140,9 @@ namespace EveOPreview.View
 			// Only show overlay if enabled AND thumbnail is active/visible. A placeholder always has its label: it is the
 			// only way to tell which entry it stands for
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
+			this._overlay.SetLabelOnly(this.IsLabelOnlyOverlay());
 
-			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title))
+			if (!this._isOverlayVisible && this.NeedsOverlayWindow(this.Visible) && !_config.IsThumbnailDisabled(this.Title))
 			{
 				// One-time action to show the Overlay before it is set up
 				// Otherwise its position won't be set
@@ -146,6 +162,7 @@ namespace EveOPreview.View
 
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
 
 			this._overlay.Location = overlayLocation;
 			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh

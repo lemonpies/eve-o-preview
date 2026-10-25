@@ -77,6 +77,8 @@ namespace EveOPreview.View
 		private bool _labelsWindowTitle;
 		private bool _isLoggedOff;
 		private bool _isAccountStandIn;
+		// The character has a label (Label column): the overlay is shown for it even when the overlay switch is off
+		private bool _hasClientLabel;
 		private bool _placeholder;
 		#endregion
 
@@ -213,30 +215,29 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The alias of the key, or the key; for a program's windows without an entry their own title; "EVE (Name)" or "EVE
-		// (alias)" for a logged-off window that goes by its character
+		// The name the character label shows: the key, or for a program's windows that share an entry their own title; "EVE
+		// (Name)" for a logged-off window that goes by its character; nothing (or "EVE") when the character's Show name is off.
+		// Then the character's own label, which is drawn at its own place whenever it is set
 		private void SetLabel()
 		{
-			string label = this.Title ?? "";
+			string title = this.Title ?? "";
+			// A placeholder always shows its name (the Show name box does not apply): it is the only way to tell which entry
+			// it stands for
+			bool showName = this._placeholder || this._config.IsClientNameShown(title);
+			string name;
 			if (this._isLoggedOff)
 			{
-				this._config.PerClientAliases.TryGetValue(this.Title ?? "", out string loggedOffAlias);
-				this._overlay.SetOverlayLabel(this._isAccountStandIn
-					? WindowIdentity.AccountLabel(this.Title, loggedOffAlias)
-					: WindowIdentity.LoggedOffLabel(this.Title, loggedOffAlias));
-				return;
+				name = this._isAccountStandIn ? WindowIdentity.AccountLabel(this.Title, showName) : WindowIdentity.LoggedOffLabel(this.Title, showName);
+			}
+			else
+			{
+				name = WindowIdentity.PreviewName(this.Title, this._windowTitle, this._labelsWindowTitle, showName);
 			}
 
-			if (this._config.PerClientAliases.Any(x => x.Key == this.Title))
-			{
-				label = this._config.PerClientAliases[Title];
-			}
-			else if (this._labelsWindowTitle && !string.IsNullOrEmpty(this._windowTitle))
-			{
-				label = this._windowTitle;
-			}
-
-			this._overlay.SetOverlayLabel(label.Replace("EVE - ", "").Replace("EVE Frontier - ", "*"));
+			this._overlay.SetOverlayLabel(name);
+			string clientLabel = this._config.GetClientLabel(title);
+			this._hasClientLabel = clientLabel.Length > 0;
+			this._overlay.SetClientLabel(clientLabel);
 		}
 
 		public bool IsActive { get; set; }
@@ -291,6 +292,8 @@ namespace EveOPreview.View
 			}
 
 			this._placeholder = placeholder;
+			// Its name shows whatever Show name says (see SetLabel)
+			this.SetLabel();
 			if (placeholder)
 			{
 				// The window's picture goes, not only covered by the fill: it shows the unrelated page
@@ -477,7 +480,7 @@ namespace EveOPreview.View
 			this.FormBorderStyle = style;
 			this.ApplySizeLimitations();
 		}
-		// The label again, after the aliases changed (a profile switch, a reload of the profile file)
+		// The label again, after the names or labels changed (a profile switch, a reload of the profile file)
 		public void SetOverlayLabel()
 		{
 			this.SetLabel();

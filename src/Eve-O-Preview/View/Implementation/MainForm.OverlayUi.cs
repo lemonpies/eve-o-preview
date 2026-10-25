@@ -283,6 +283,7 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(colorRow);
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(pickersRow);
+			charFlow.Controls.Add(this.BuildClientLabelPositionRow());
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)

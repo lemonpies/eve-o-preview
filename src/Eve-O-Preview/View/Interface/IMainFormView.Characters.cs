@@ -12,8 +12,8 @@ namespace EveOPreview.View
 	public sealed class CharacterRow
 	{
 		public CharacterRow(string title, string label, KnownCharacterKind kind, bool isOpen, bool hasSettings, bool isExample,
-			string alias, Keys hotkey, bool hidePreview, bool neverAutoMinimize, IReadOnlyList<int> cycleGroupPositions,
-			CharacterDetails details = null)
+			string clientLabel, Keys hotkey, bool hidePreview, bool neverAutoMinimize, IReadOnlyList<int> cycleGroupPositions,
+			CharacterDetails details = null, bool showName = true)
 		{
 			this.Title = title;
 			this.Label = string.IsNullOrEmpty(label) ? title : label;
@@ -21,7 +21,8 @@ namespace EveOPreview.View
 			this.IsOpen = isOpen;
 			this.HasSettings = hasSettings;
 			this.IsExample = isExample;
-			this.Alias = alias ?? string.Empty;
+			this.ClientLabel = clientLabel ?? string.Empty;
+			this.ShowName = showName;
 			this.Hotkey = hotkey;
 			this.HidePreview = hidePreview;
 			this.NeverAutoMinimize = neverAutoMinimize;
@@ -42,7 +43,10 @@ namespace EveOPreview.View
 		public bool IsLoginScreenCharacter { get; set; }
 
 		// The daily columns; the view sets them as the user edits a cell, until the presenter pushes the rows again
-		public string Alias { get; set; }
+		// Show name: the preview shows the character's name (on unless the profile hides it)
+		public bool ShowName { get; set; }
+		// The character's own label (Label column; empty = none). Not Label, which is how the window labels the title
+		public string ClientLabel { get; set; }
 		public Keys Hotkey { get; set; }
 		public bool HidePreview { get; set; }
 		public bool NeverAutoMinimize { get; set; }
@@ -117,7 +121,7 @@ namespace EveOPreview.View
 		// CycleGroupMembershipChanged (IMainFormView.cs)
 		void SetCharacters(IReadOnlyList<CharacterRow> rows, IReadOnlyList<string> cycleGroupNames);
 
-		// Ends an alias edit that is open in the grid without reporting its text: called before the rows of another profile
+		// Ends a label edit that is open in the grid without reporting its text: called before the rows of another profile
 		// are pushed
 		void CancelCharactersEdit();
 
@@ -125,8 +129,10 @@ namespace EveOPreview.View
 		// the last push, and the profile's global values or a preview's own size may have changed since
 		Action CharactersRefreshRequested { get; set; }
 
-		// (title, alias): the Alias column; an empty alias clears it
-		Action<string, string> CharacterAliasChanged { get; set; }
+		// (title, on): the Show name column
+		Action<string, bool> CharacterShowNameChanged { get; set; }
+		// (title, label): the Label column; an empty label clears it
+		Action<string, string> CharacterLabelChanged { get; set; }
 		// (title, on): the Never auto-minimize column (PriorityClients)
 		Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		// "+ Add character…": a character name typed in; its row is the title "EVE - <name>"

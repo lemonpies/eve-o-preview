@@ -567,7 +567,8 @@ namespace EveOPreview.Configuration
 		// itself. The control names are the grid's column names (the columns aren't controls; the grid is CharactersGrid)
 		private static void RegisterCharactersPageControls()
 		{
-			Register("PerClientAliases", "AliasColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientAliases);
+			Register("PerClientHideName", "ShowNameColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientHideName);
+			Register("PerClientLabels", "LabelColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientLabels);
 			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());
 			Register("DisableThumbnail", "HidePreviewColumn", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 			Register("CycleGroups", "CycleGroupColumns", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups);
@@ -671,6 +672,9 @@ namespace EveOPreview.Configuration
 			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v, labelControlName: "AlertThicknessLabel");
 			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v, labelControlName: "AgressionSecondsLabel");
 			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
+
+			// The per-character label's place (the labels themselves are the Characters page's Label column); shown in the Character label card
+			Register("ClientLabelAnchor", "ClientLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, labelControlName: "ClientLabelPositionLabel", contextControlName: "CharacterLabelGroupBox");
 		}
 
 		// The General page: Switching, Performance, EVE windows and the Advanced card Compatibility and timing

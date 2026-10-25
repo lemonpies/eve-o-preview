@@ -673,6 +673,7 @@ namespace EveOPreview.View
 		private void InitOverlayToolTips()
 		{
 			this._overlayToolTip = FormToolTips.For(this);
+			this.SetClientLabelToolTip(this._overlayToolTip);
 
 			this._overlayToolTip.SetToolTip(this.ShowThumbnailOverlaysCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailOverlaysCheckBox.ToolTip",
