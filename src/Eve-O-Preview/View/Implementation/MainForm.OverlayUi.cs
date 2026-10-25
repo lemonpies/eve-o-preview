@@ -203,7 +203,6 @@ namespace EveOPreview.View
 			this.OverlayLabelColourLabel.AutoSize = true;
 			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 2, 0);
 			this.OverlayLabelColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.OverlayLabelColorButton.BorderStyle = BorderStyle.FixedSingle;
 			this.OverlayLabelColorButton.Cursor = Cursors.Hand;
 			this.OverlayLabelColorButton.AccessibleName = "Label color";
 			this.OverlayLabelColorButton.Margin = new Padding(0, 1, 8, 0);
@@ -211,7 +210,6 @@ namespace EveOPreview.View
 			this.OverlayLabelOutlineColourLabel.AutoSize = true;
 			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 2, 0);
 			this.OverlayLabelOutlineColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.OverlayLabelOutlineColorButton.BorderStyle = BorderStyle.FixedSingle;
 			this.OverlayLabelOutlineColorButton.Cursor = Cursors.Hand;
 			this.OverlayLabelOutlineColorButton.AccessibleName = "Label outline color";
 			this.OverlayLabelOutlineColorButton.Margin = new Padding(0, 1, 2, 0);
@@ -572,7 +570,6 @@ namespace EveOPreview.View
 			this.HighlightColorLabel.AutoSize = true;
 			this.HighlightColorLabel.Margin = new Padding(0, 3, 4, 0);
 			this.ActiveClientHighlightColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.ActiveClientHighlightColorButton.BorderStyle = BorderStyle.FixedSingle;
 			this.ActiveClientHighlightColorButton.Cursor = Cursors.Hand;
 			this.ActiveClientHighlightColorButton.AccessibleName = "Highlight color";
 			this.ActiveClientHighlightColorButton.Margin = new Padding(0, 1, 2, 0);

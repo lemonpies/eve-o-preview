@@ -153,6 +153,7 @@ namespace EveOPreview.View
 					break;
 				case CheckBox box:
 					box.ForeColor = box.Enabled ? pal.BodyText : pal.MutedText;
+					DisabledBoxText.Attach(box);
 					SetV6RowGap(box);
 					break;
 				case WholeRadioButton wholeRadio:
@@ -165,6 +166,7 @@ namespace EveOPreview.View
 					break;
 				case RadioButton radio:
 					radio.ForeColor = radio.Enabled ? pal.BodyText : pal.MutedText;
+					DisabledBoxText.Attach(radio);
 					SetV6RowGap(radio);
 					break;
 				case LinkLabel link:

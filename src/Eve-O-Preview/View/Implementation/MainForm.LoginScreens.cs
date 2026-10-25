@@ -39,7 +39,7 @@ namespace EveOPreview.View
 			dialog.Disposed += (sender, e) => toolTip.Dispose();
 
 			// One struck-out font for every forgotten row, freed once the dialog and its labels are
-			Font strikeoutFont = new Font(dialog.Font, FontStyle.Strikeout);
+			Font strikeoutFont = new Font(MainForm.BodyFont, FontStyle.Strikeout);
 			dialog.Disposed += (sender, e) => strikeoutFont.Dispose();
 
 			Label note = new Label
@@ -116,6 +116,10 @@ namespace EveOPreview.View
 			dialog.AddDialogButtons(352);
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();
+
+			// The look of the other small dialogs (CH4): without it the dialog showed the system colours in the dark window's family
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
 
 			rows = resultRows;
 			return dialog;

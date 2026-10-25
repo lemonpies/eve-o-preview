@@ -217,6 +217,12 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		protected override void OnEnabledChanged(EventArgs e)
+		{
+			base.OnEnabledChanged(e);
+			this.Invalidate();
+		}
+
 		protected override void OnGotFocus(EventArgs e)
 		{
 			base.OnGotFocus(e);
@@ -242,6 +248,16 @@ namespace EveOPreview.View.Controls
 			using (Brush fillBrush = new SolidBrush(this.Value))
 			{
 				e.Graphics.FillRectangle(fillBrush, bounds);
+			}
+
+			if (!this.Enabled)
+			{
+				// Switched off (the highlight colour with the highlight off): the colour washed toward the background
+				Color behind = (this.Parent != null) ? this.Parent.BackColor : SystemColors.Control;
+				using (Brush wash = new SolidBrush(Color.FromArgb(150, behind)))
+				{
+					e.Graphics.FillRectangle(wash, bounds);
+				}
 			}
 
 			int borderWidth = this.LogicalToDeviceUnits(1);

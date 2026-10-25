@@ -739,14 +739,6 @@ namespace EveOPreview.View
 				return true;
 			}
 
-			if (leaf == this.PreventPreviewColorButton ||
-				leaf == this.OverlayLabelOutlineColorButton ||
-				leaf == this.OverlayLabelColorButton ||
-				leaf == this.ActiveClientHighlightColorButton)
-			{
-				return false;
-			}
-
 			if (leaf == this || leaf is UserControl || leaf is Panel || leaf is GroupBox)
 			{
 				return true;
