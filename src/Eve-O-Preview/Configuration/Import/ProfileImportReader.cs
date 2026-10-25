@@ -206,6 +206,13 @@ namespace EveOPreview.Configuration.Import
 			// 1. Retired and unknown keys
 			foreach (JProperty prop in root.Properties().ToList())
 			{
+				// The version stamp of the EVE-O that saved the file is no setting: it is not carried over, and it is not a dropped key either
+				if (prop.Name == AppVersionStamp.KeyName)
+				{
+					prop.Remove();
+					continue;
+				}
+
 				if (ProfileImportSections.IsRetiredKey(prop.Name))
 				{
 					dropped.Add(new ProfileImportEntry(ProfileImportSection.Behaviour, prop.Name, ImportEntryKind.Dropped, prop.Value?.ToString(Formatting.None), null, "retired", "key is retired in EVE-O Preview heavy"));
@@ -534,7 +541,7 @@ namespace EveOPreview.Configuration.Import
 			foreach (JProperty prop in root.Properties())
 			{
 				string key = prop.Name;
-				if (key == "PerClientThumbnailSize" || key == "ClientHotkey" || key == AppVersionStamp.KeyName)
+				if (key == "PerClientThumbnailSize" || key == "ClientHotkey")
 				{
 					continue;
 				}
