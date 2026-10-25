@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.View
@@ -822,7 +823,7 @@ namespace EveOPreview.View
 		internal DialogBase BuildCycleGroupsPickDialog(CharacterRow row, out CheckedListBox list)
 		{
 			this._cycleGroupsPickLoad = this._charactersProfileLoads;
-			DialogBase dialog = this.CreateDialog(string.Format(this.CharactersText("CycleGroupsPickTitle", "Cycle groups of {0}"), row.Label), new Size(360, 330));
+			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.CharactersText("CycleGroupsPickTitle", "Cycle groups of {0}"), "Cycle groups of {0}", row.Label), new Size(360, 330));
 			Label prompt = new Label { Text = this.CharactersText("CycleGroupsPickPrompt", "Tick the cycle groups this client is in:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox groups = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
 			for (int i = 0; i < this._cycleGroupNames.Count; i++)
@@ -893,7 +894,7 @@ namespace EveOPreview.View
 		internal DialogBase BuildAddMembersDialog(string groupName, IReadOnlyList<CharacterRow> candidates, out CheckedListBox list)
 		{
 			this._addMembersPickLoad = this._charactersProfileLoads;
-			DialogBase dialog = this.CreateDialog(string.Format(this.TabText("HotkeysTabPage", "AddMembersTitle", "Add members to {0}"), groupName), new Size(360, 330));
+			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "AddMembersTitle", "Add members to {0}"), "Add members to {0}", groupName), new Size(360, 330));
 			Label prompt = new Label { Text = this.TabText("HotkeysTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox members = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
 			foreach (CharacterRow row in candidates ?? new List<CharacterRow>())

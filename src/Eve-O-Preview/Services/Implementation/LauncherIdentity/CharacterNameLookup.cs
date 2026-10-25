@@ -88,7 +88,12 @@ namespace EveOPreview.Services.Implementation
 					continue;
 				}
 
-				long id = (long)idToken;
+				// An integer too big for a long is a BigInteger, and casting it throws: such an entry is ignored (security pass 4, SC1)
+				if (!(idToken is JValue { Value: long id }))
+				{
+					continue;
+				}
+
 				string name = ((string)nameToken).Trim();
 				if (!string.IsNullOrWhiteSpace(name) && asked.Contains(id) && seen.Add(id))
 				{
@@ -251,6 +256,20 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			try
+			{
+				this.CompleteAnswer(batch, result);
+			}
+			// This runs as a posted action on the UI thread, where an exception that escapes ends EVE-O. A bad answer from ESI (or
+			// anyone answering in its place) costs one backoff and a log line with the exception's type, never the process
+			catch (Exception ex)
+			{
+				this.Fail(this._utcNow(), "the answer could not be read (" + ex.GetType().Name + ")");
+			}
+		}
+
+		private void CompleteAnswer(List<long> batch, CharacterNameLookupResult result)
+		{
 			DateTime now = this._utcNow();
 			this.ApplyLimits(result, now);
 

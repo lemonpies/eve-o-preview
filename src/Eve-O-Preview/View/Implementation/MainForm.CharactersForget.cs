@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
@@ -149,12 +150,12 @@ namespace EveOPreview.View
 		// every profile, and that other profiles keep theirs
 		internal string ForgetCharacterMessage(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
-			return string.Format(this.CharactersText("ForgetPrompt", "Forget {0}?"), label) + this.ForgetDetailsText(removed, importedRows);
+			return LocalizationExtensions.Format(this.CharactersText("ForgetPrompt", "Forget {0}?"), "Forget {0}?", label) + this.ForgetDetailsText(removed, importedRows);
 		}
 
 		internal string ForgetExamplesMessage(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
-			return string.Format(this.CharactersText("ForgetExamplesPrompt", "Forget the example characters ({0})?"), characters) + this.ForgetDetailsText(removed, importedRows);
+			return LocalizationExtensions.Format(this.CharactersText("ForgetExamplesPrompt", "Forget the example characters ({0})?"), "Forget the example characters ({0})?", characters) + this.ForgetDetailsText(removed, importedRows);
 		}
 
 		private string ForgetDetailsText(IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
@@ -163,12 +164,12 @@ namespace EveOPreview.View
 			string goes = string.Join(", ", (removed ?? new List<KeyValuePair<string, int>>()).Select(this.ForgetItemText));
 			if (goes.Length > 0)
 			{
-				text += "\n\n" + string.Format(this.CharactersText("ForgetBody", "Taken out of this profile: {0}."), goes);
+				text += "\n\n" + LocalizationExtensions.Format(this.CharactersText("ForgetBody", "Taken out of this profile: {0}."), "Taken out of this profile: {0}.", goes);
 			}
 
 			if (importedRows > 0)
 			{
-				text += "\n" + string.Format(this.CharactersText("ForgetImported", "Imported rows, removed from every profile: {0}."), importedRows);
+				text += "\n" + LocalizationExtensions.Format(this.CharactersText("ForgetImported", "Imported rows, removed from every profile: {0}."), "Imported rows, removed from every profile: {0}.", importedRows);
 			}
 
 			return text + "\n" + this.CharactersText("ForgetOtherProfiles", "What other profiles have saved for it stays.");
@@ -178,7 +179,7 @@ namespace EveOPreview.View
 		private string ForgetItemText(KeyValuePair<string, int> setting)
 		{
 			string key = (setting.Key == "CycleGroups") ? ((setting.Value == 1) ? "ForgetItem.CycleGroupsOne" : "ForgetItem.CycleGroupsMany") : "ForgetItem." + setting.Key;
-			return string.Format(this.CharactersText(key, setting.Key), setting.Value);
+			return LocalizationExtensions.Format(this.CharactersText(key, setting.Key), setting.Key, setting.Value);
 		}
 	}
 }

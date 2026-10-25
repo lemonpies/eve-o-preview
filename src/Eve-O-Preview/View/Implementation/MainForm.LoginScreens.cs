@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
@@ -35,7 +36,7 @@ namespace EveOPreview.View
 			List<LoginScreenRow> resultRows = new List<LoginScreenRow>();
 			ToolTip toolTip = new ToolTip();
 
-			DialogBase dialog = this.CreateDialog(string.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), profileName), new Size(560, 392));
+			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), "Login screens in profile {0}", profileName), new Size(560, 392));
 			dialog.Disposed += (sender, e) => toolTip.Dispose();
 
 			// One struck-out font for every forgotten row, freed once the dialog and its labels are
@@ -59,10 +60,10 @@ namespace EveOPreview.View
 				int top = index * rowHeight + 2;
 				// The account by its name if the player gave one, else by its named characters (and how many were not seen yet),
 				// else by how many characters it has; never by an id
-				string notSeen = (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNotSeen", " + {0} not seen yet"), account.UnnamedCharacters) : "";
+				string notSeen = (account.UnnamedCharacters > 0) ? LocalizationExtensions.Format(this.LoginScreensText("LoginScreensNotSeen", " + {0} not seen yet"), " + {0} not seen yet", account.UnnamedCharacters) : "";
 				string shown = !string.IsNullOrWhiteSpace(account.AccountName) ? account.AccountName
 					: (account.Characters.Count > 0) ? string.Join(", ", account.Characters) + notSeen
-					: (account.UnnamedCharacters > 0) ? string.Format(this.LoginScreensText("LoginScreensNoneNamed", "Account ({0} characters, none named yet)"), account.UnnamedCharacters)
+					: (account.UnnamedCharacters > 0) ? LocalizationExtensions.Format(this.LoginScreensText("LoginScreensNoneNamed", "Account ({0} characters, none named yet)"), "Account ({0} characters, none named yet)", account.UnnamedCharacters)
 					: this.LoginScreensText("LoginScreensNoCharacters", "(no characters known)");
 
 				LoginScreenRow row = new LoginScreenRow { Account = account };

@@ -343,7 +343,15 @@ namespace EveOPreview.Configuration.Implementation
 					CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"translation of \"{english}\" can't be formatted, English is used: {ex.Message}"));
 				}
 
-				return string.Format(english, args);
+				// The English text is the program's own and formats; this only keeps a mistake in it from ending a click handler
+				try
+				{
+					return string.Format(english, args);
+				}
+				catch (FormatException)
+				{
+					return english;
+				}
 			}
 		}
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
@@ -134,7 +135,7 @@ namespace EveOPreview.View
 
 			this._charactersImportedLabel.Text = (count == 1)
 				? this.CharactersText("ImportedNoticeOne", "1 character added: set its hotkey and groups below")
-				: string.Format(this.CharactersText("ImportedNotice", "{0} characters added: set their hotkeys and groups below"), count);
+				: LocalizationExtensions.Format(this.CharactersText("ImportedNotice", "{0} characters added: set their hotkeys and groups below"), "{0} characters added: set their hotkeys and groups below", count);
 			this._charactersImportedLabel.Visible = true;
 			this.CharactersIntroLabel.Visible = false;
 		}

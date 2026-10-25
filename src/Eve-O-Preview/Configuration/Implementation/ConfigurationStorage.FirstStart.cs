@@ -51,7 +51,8 @@ namespace EveOPreview.Configuration.Implementation
 					{
 						try
 						{
-							if (!AppVersionStamp.IsFirstPublicOrNewer(AppVersionStamp.ReadFrom(File.ReadAllText(file))))
+							// A symbolic link, or a file over the size limit, is not listed
+							if (!IsReparsePoint(file) && TryReadProfileText(file, out string older) && !AppVersionStamp.IsFirstPublicOrNewer(AppVersionStamp.ReadFrom(older)))
 							{
 								result.Add(file);
 							}
@@ -133,7 +134,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			try
 			{
-				return IsValidConfig(File.ReadAllText(path));
+				return TryReadProfileText(path, out string text) && IsValidConfig(text);
 			}
 			// A file that is locked or cannot be read is not brought in
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -148,10 +149,12 @@ namespace EveOPreview.Configuration.Implementation
 			string path = this.GetProfilePath(DEFAULT_PROFILE_NAME);
 			try
 			{
+				string text = null;
 				return (this._firstStartDefaultHash != null)
 					&& string.Equals(this._activeProfileName, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase)
 					&& File.Exists(path)
-					&& (ComputeHash(File.ReadAllText(path)) == this._firstStartDefaultHash)
+					&& TryReadProfileText(path, out text) // a file over the size limit counts as touched
+					&& (ComputeHash(text) == this._firstStartDefaultHash)
 					&& !this.IsDirty();
 			}
 			// An unreadable Default counts as touched: it is kept
@@ -191,7 +194,13 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					try
 					{
-						string stamp = AppVersionStamp.ReadFrom(File.ReadAllText(file));
+						// A symbolic link, or a file over the size limit, is not offered
+						if (IsReparsePoint(file) || !TryReadProfileText(file, out string text))
+						{
+							continue;
+						}
+
+						string stamp = AppVersionStamp.ReadFrom(text);
 						DateTime written = File.GetLastWriteTimeUtc(file);
 						if (AppVersionStamp.IsFirstPublicOrNewer(stamp) && ((newest == null) || (written > newest.LastWritten)))
 						{

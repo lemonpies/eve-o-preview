@@ -158,7 +158,7 @@ namespace EveOPreview.View
 				if (index >= 0)
 				{
 					string groupName = this._cycleGroupsList.Items[index]?.ToString() ?? string.Empty;
-					string prompt = string.Format(this.TabText("HotkeysTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"), groupName);
+					string prompt = LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"), "Remove cycle group \"{0}\"?", groupName);
 					string title = this.TabText("HotkeysTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
 					if (this.ShowConfirmDialog(prompt, title))
 					{

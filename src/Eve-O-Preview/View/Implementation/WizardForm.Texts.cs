@@ -164,12 +164,12 @@ namespace EveOPreview.View
 			// The steps are the way's screens, so there is no count before a way is ticked (nor on the found config offer)
 			bool counted = (this.Way != WizardWay.None) && (this.CurrentScreen != WizardScreenId.Found);
 			this._stepLabel.Text = counted
-				? string.Format(WizardForm.WizardText("StepFormat", "Step {0} of {1}"), this._screen + 1, this._flow.Count)
+				? LocalizationExtensions.Format(WizardForm.WizardText("StepFormat", "Step {0} of {1}"), "Step {0} of {1}", this._screen + 1, this._flow.Count)
 				: string.Empty;
 
 			int count = this._importTitles.Count;
-			this.ImportedLabel.Text = string.Format(WizardForm.WizardText("ImportedLabel", "{0} characters brought in"), count);
-			this.GroupCheckBox.Text = string.Format(WizardForm.WizardText("GroupMembers", "Cycle through the {0} characters brought in, in this order"), count);
+			this.ImportedLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("ImportedLabel", "{0} characters brought in"), "{0} characters brought in", count);
+			this.GroupCheckBox.Text = LocalizationExtensions.Format(WizardForm.WizardText("GroupMembers", "Cycle through the {0} characters brought in, in this order"), "Cycle through the {0} characters brought in, in this order", count);
 		}
 	}
 }

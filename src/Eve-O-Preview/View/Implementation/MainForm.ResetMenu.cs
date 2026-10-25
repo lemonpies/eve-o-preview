@@ -154,8 +154,9 @@ namespace EveOPreview.View
 
 			this._currentResetEntry = entry;
 			string defaultText = entry.GetDefaultValueDisplayText();
-			string template = LocalizationExtensions.GetString("MainForm.ResetToDefaultMenuItem", "Reset to default ({0})");
-			this._resetToDefaultMenuItem.Text = string.Format(template, defaultText);
+			const string english = "Reset to default ({0})";
+			string template = LocalizationExtensions.GetString("MainForm.ResetToDefaultMenuItem", english);
+			this._resetToDefaultMenuItem.Text = LocalizationExtensions.Format(template, english, defaultText);
 		}
 
 		public void PrepareResetMenu(Control control)

@@ -728,7 +728,7 @@ namespace EveOPreview.View
 		{
 			if (this._activeProfileLabel != null)
 			{
-				this._activeProfileLabel.Text = string.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), this._activeProfileName);
+				this._activeProfileLabel.Text = LocalizationExtensions.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), "Active profile: {0}", this._activeProfileName);
 			}
 
 			if (this._activeProfileTopLabel != null)

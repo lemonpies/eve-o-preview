@@ -66,6 +66,10 @@ namespace EveOPreview.View
 		public bool Listed { get; set; }
 		// The folder the listing starts from, for the "nothing found" text
 		public string RootPath { get; set; } = string.Empty;
+		// The folders are being listed (off the UI thread): the Look button waits and the status says so
+		public bool Scanning { get; set; }
+		// The listing stopped at its limits: not every folder was visited
+		public bool ListTruncated { get; set; }
 		public int FileNameCount { get; set; }
 		public int FolderCount { get; set; }
 		public bool LookupOn { get; set; }

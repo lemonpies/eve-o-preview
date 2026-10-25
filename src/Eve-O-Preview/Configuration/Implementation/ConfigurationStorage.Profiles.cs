@@ -160,7 +160,11 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				try
 				{
-					rawData = File.ReadAllText(path);
+					// A file over the size limit is no profile to switch to
+					if (!TryReadProfileText(path, out rawData))
+					{
+						return false;
+					}
 				}
 				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 				{
@@ -309,7 +313,11 @@ namespace EveOPreview.Configuration.Implementation
 					string rawData;
 					lock (_ioSyncRoot)
 					{
-						rawData = File.ReadAllText(this.GetProfilePath(name));
+						// Over the size limit: left out like an unreadable profile
+						if (!TryReadProfileText(this.GetProfilePath(name), out rawData))
+						{
+							continue;
+						}
 					}
 
 					configurations.Add(new KeyValuePair<string, IThumbnailConfiguration>(name, ParseProfile(rawData)));

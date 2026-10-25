@@ -160,9 +160,11 @@ namespace EveOPreview.Configuration.Implementation
 			return PortableResult.CopyFailed;
 		}
 
+		private const int ERROR_FILE_EXISTS = 80;
+
 		// As CopyProfileFiles, but a failure is reported, and the files this call created are listed in copied (a file already
 		// there is never touched, so never listed)
-		private static bool TryCopyProfileFilesForOptOut(string sourceDir, string targetDir, List<string> copied)
+		internal static bool TryCopyProfileFilesForOptOut(string sourceDir, string targetDir, List<string> copied)
 		{
 			if (!Directory.Exists(sourceDir))
 			{
@@ -184,9 +186,26 @@ namespace EveOPreview.Configuration.Implementation
 						continue;
 					}
 
-					// Listed first: a copy that fails half-way can leave a partial file, which is removed with the rest
-					copied.Add(destFile);
-					File.Copy(sourceFile, destFile, false);
+					using (FileStream source = new FileStream(sourceFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+					{
+						FileStream target;
+						try
+						{
+							target = new FileStream(destFile, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+						}
+						// A file that appeared since the check above is somebody else's: skipped, never listed, so the undo can't delete it
+						catch (IOException ex) when (File.Exists(destFile) && ((ex.HResult & 0xFFFF) == ERROR_FILE_EXISTS))
+						{
+							continue;
+						}
+
+						using (target)
+						{
+							// Listed once CreateNew made it (it is ours): a copy that fails half-way leaves a partial file, which is removed with the rest
+							copied.Add(destFile);
+							source.CopyTo(target);
+						}
+					}
 				}
 
 				return true;

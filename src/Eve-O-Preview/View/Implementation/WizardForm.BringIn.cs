@@ -106,7 +106,7 @@ namespace EveOPreview.View
 			this.BringInList.Items.Clear();
 			foreach (DiscoveredConfigFile file in this._bringInFiles)
 			{
-				this.BringInList.Items.Add(string.Format("{0} ({1:yyyy-MM-dd HH:mm})", file.Path, file.LastModified));
+				this.BringInList.Items.Add($"{file.Path} ({file.LastModified:yyyy-MM-dd HH:mm})");
 			}
 
 			this.BringInList.EndUpdate();

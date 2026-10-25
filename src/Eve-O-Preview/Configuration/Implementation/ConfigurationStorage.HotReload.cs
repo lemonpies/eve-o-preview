@@ -80,7 +80,14 @@ namespace EveOPreview.Configuration.Implementation
 						return;
 					}
 
-					rawData = File.ReadAllText(filename);
+					// An edit that leaves the file over the size limit is not applied, and is told like one that can't be read
+					if (!TryReadProfileText(filename, out rawData))
+					{
+						string tooBig = "the file is larger than " + (MaxProfileFileBytes / (1024 * 1024)) + " MB";
+						CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"reload rejected for {Path.GetFileName(filename)}: {tooBig}"));
+						this._dispatcher.BeginInvoke(new Action(() => this.RejectReload(timer, filename, tooBig)));
+						return;
+					}
 				}
 				catch (IOException)
 				{

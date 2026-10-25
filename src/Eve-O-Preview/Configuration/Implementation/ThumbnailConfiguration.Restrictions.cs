@@ -19,6 +19,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.MigrateCycleGroupsIfNeeded();
 			this.ReplaceNullCollections();
 			this.MigrateAliases();
+			this.CapClientLabels();
 			this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
 
 			this.CycleGroups?.RemoveAll(g => g == null);
@@ -167,6 +168,41 @@ namespace EveOPreview.Configuration.Implementation
 			return (source == null)
 				? new List<string>()
 				: source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
+		}
+
+		// The longest per-character label a loaded or imported profile keeps: the Characters grid's own limit. A longer one is cut
+		// (security pass 4, SC2/SS4: a label is painted on every preview). Shorter labels are left as they are
+		public const int MaxClientLabelLength = 64;
+
+		private void CapClientLabels()
+		{
+			foreach (KeyValuePair<string, string> label in this.PerClientLabels.ToList())
+			{
+				string text = (label.Value ?? string.Empty).Trim();
+				if (text.Length > ThumbnailConfiguration.MaxClientLabelLength)
+				{
+					this.PerClientLabels[label.Key] = ThumbnailConfiguration.CapClientLabel(text);
+				}
+			}
+		}
+
+		// The label, trimmed and cut to MaxClientLabelLength
+		public static string CapClientLabel(string label)
+		{
+			string text = (label ?? string.Empty).Trim();
+			if (text.Length <= ThumbnailConfiguration.MaxClientLabelLength)
+			{
+				return text;
+			}
+
+			int length = ThumbnailConfiguration.MaxClientLabelLength;
+			// Not between the two halves of a surrogate pair
+			if (char.IsHighSurrogate(text[length - 1]))
+			{
+				length--;
+			}
+
+			return text.Substring(0, length);
 		}
 
 		// A profile from before the Alias column went: each alias is the character's label and its name is hidden. A label

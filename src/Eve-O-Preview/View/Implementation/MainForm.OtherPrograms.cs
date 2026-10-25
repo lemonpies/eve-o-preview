@@ -1,4 +1,5 @@
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -306,7 +307,7 @@ namespace EveOPreview.View
 
 					string prompt = string.IsNullOrWhiteSpace(entryName)
 						? this.OtherProgramsText("RemoveEntryPromptNoTitle", "Remove this entry? Its settings stay in the profile.")
-						: string.Format(this.OtherProgramsText("RemoveEntryPrompt", "Remove entry \"{0}\"? Its settings stay in the profile."), entryName);
+						: LocalizationExtensions.Format(this.OtherProgramsText("RemoveEntryPrompt", "Remove entry \"{0}\"? Its settings stay in the profile."), "Remove entry \"{0}\"? Its settings stay in the profile.", entryName);
 					string title = this.OtherProgramsText("RemoveEntryTitle", "Remove Entry");
 
 					if (this.ShowConfirmDialog(prompt, title))
@@ -440,7 +441,7 @@ namespace EveOPreview.View
 		private string OtherProgramText(string program)
 		{
 			return string.Equals(program, this._eveProgram, StringComparison.OrdinalIgnoreCase)
-				? string.Format(this.OtherProgramsText("EveProgramItem", "{0} (EVE)"), program)
+				? LocalizationExtensions.Format(this.OtherProgramsText("EveProgramItem", "{0} (EVE)"), "{0} (EVE)", program)
 				: program;
 		}
 

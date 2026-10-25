@@ -190,6 +190,15 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// Puts {0} and {1} into a text that came from the locale file. Not string.Format: a translation with a bad placeholder
+		// can't throw here (security pass 4, SU-1)
+		private static string FillPlaceholders(string format, string first, string second)
+		{
+			// One pass, so a {1} inside the first value stays as it is
+			return System.Text.RegularExpressions.Regex.Replace(format ?? string.Empty, @"\{([01])\}",
+				match => (match.Groups[1].Value == "0") ? (first ?? string.Empty) : (second ?? string.Empty));
+		}
+
 		// The settings window's text for a key other programs' windows can have: "Wanderer (chrome)" for an entry,
 		// "chrome (other windows)" for a program's windows without an entry (every window mode). Other keys (EVE clients,
 		// titles) aren't listed: they show as they are. entryFormat and otherWindowsFormat take {0} name, {1} program
@@ -203,7 +212,7 @@ namespace EveOPreview.Services
 			{
 				if (listed.Contains(program ?? ""))
 				{
-					labels[entry.Name] = string.Format(entryFormat, entry.Name, program);
+					labels[entry.Name] = WindowIdentity.FillPlaceholders(entryFormat, entry.Name, program);
 				}
 			}
 
@@ -212,7 +221,7 @@ namespace EveOPreview.Services
 				string key = WindowIdentity.ProgramKey(record.Executable);
 				if (listed.Contains(record.Executable ?? "") && !labels.ContainsKey(key))
 				{
-					labels[key] = string.Format(otherWindowsFormat, key, record.Executable);
+					labels[key] = WindowIdentity.FillPlaceholders(otherWindowsFormat, key, record.Executable);
 				}
 			}
 
