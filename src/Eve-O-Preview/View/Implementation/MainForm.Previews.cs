@@ -342,14 +342,9 @@ namespace EveOPreview.View
 			this.PreventPreviewsCheckBox.CheckedChanged += (s, e) => this.UpdatePreventPreviewEnabledState();
 			this.UpdatePreventPreviewEnabledState();
 
-			// Lock Location
-			this.LockThumbnailLocationCheckbox.AutoSize = true;
-			this.LockThumbnailLocationCheckbox.Margin = new Padding(2, 1, 2, 1);
-
 			displayFlow.Controls.Add(sizeRow);
 			displayFlow.Controls.Add(opacityRow);
 			displayFlow.Controls.Add(preventRow);
-			displayFlow.Controls.Add(this.LockThumbnailLocationCheckbox);
 			this.DisplayGroupBox.Controls.Add(displayFlow);
 
 			// Group 2: Grid
@@ -760,10 +755,6 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewColorButton.ToolTip",
 				"Solid color shown when preview display is disabled. Default: Purple"));
 
-			this._previewsToolTip.SetToolTip(this.LockThumbnailLocationCheckbox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.LockThumbnailLocationCheckbox.ToolTip",
-				"Lock preview positions so they cannot be moved by dragging. Default: Off"));
-
 			this._previewsToolTip.SetToolTip(this.ThumbnailSnapToGridCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSnapToGridCheckBox.ToolTip",
 				"Snap preview positions to a grid when dragged. Default: On"));
@@ -855,7 +846,6 @@ namespace EveOPreview.View
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(20), this.CardTextMaxWidth);
 
 					this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
-					this.UpdateMultilineCheckBox(this.LockThumbnailLocationCheckbox, contentW);
 					this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
