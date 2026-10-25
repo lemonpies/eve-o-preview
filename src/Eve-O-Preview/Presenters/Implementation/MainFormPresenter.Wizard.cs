@@ -457,7 +457,7 @@ namespace EveOPreview.Presenters
 		{
 			List<string> lines = new List<string>();
 			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
-			lines.Add(MainFormPresenter.WizardText("SummaryLanguage", "Language: {0}", language));
+			lines.Add(MainFormPresenter.WizardText("SummaryLanguage", "Language: {0}", LanguageNames.Of(language)));
 			lines.Add(MainFormPresenter.WizardText("SummaryTheme", "Theme: {0}", this.WizardThemeName(this._configurationStorage.AppSettings.Theme)));
 			if (this._wizardImportedProfile != null)
 			{

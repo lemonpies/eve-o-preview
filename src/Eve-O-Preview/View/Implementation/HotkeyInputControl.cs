@@ -172,12 +172,45 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Capture everything (including Tab/arrows/Enter) while focused so navigation keys
-		// don't get swallowed by the dialog instead of being recorded as part of the combo.
+		/// <summary>
+		/// The one place for the rule of the navigation keys (HP-01): a plain Tab or Shift+Tab moves the focus on, a plain Enter goes to
+		/// the dialog's accept button and a plain Escape leaves the box (it takes a pending prefix back, and goes to the dialog's cancel
+		/// button when nothing is pending). None of the three is recorded. With Ctrl or Alt held (Shift for Enter and Escape) they are
+		/// recorded like any other key.
+		/// </summary>
+		internal static bool IsNavigationKey(Keys keyData, Keys heldModifiers)
+		{
+			Keys keyCode = keyData & Keys.KeyCode;
+			switch (keyCode)
+			{
+				case Keys.Tab:
+					return (heldModifiers & (Keys.Control | Keys.Alt)) == Keys.None;
+				case Keys.Enter:
+				case Keys.Escape:
+					return heldModifiers == Keys.None;
+				default:
+					return false;
+			}
+		}
+
+		// Capture the keys while focused so that arrows and function keys aren't swallowed by the dialog instead of being recorded as part of
+		// the combo; the navigation keys (IsNavigationKey) are the exception, so the keyboard isn't trapped in the box
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
 			if (this.Focused)
 			{
+				if (IsNavigationKey(keyData, HeldModifiers()))
+				{
+					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
+					{
+						// A pending prefix or a refusal on screen: Escape takes it back and stays in the box
+						this.RefreshText();
+						return true;
+					}
+
+					return base.ProcessCmdKey(ref msg, keyData);
+				}
+
 				HandleKey(keyData);
 				return true;
 			}
@@ -187,6 +220,13 @@ namespace EveOPreview.View
 
 		protected override void OnKeyDown(KeyEventArgs e)
 		{
+			if (IsNavigationKey(e.KeyData, HeldModifiers()))
+			{
+				// Not recorded; the focus move, accept or cancel was done by ProcessCmdKey
+				base.OnKeyDown(e);
+				return;
+			}
+
 			HandleKey(e.KeyData);
 			e.SuppressKeyPress = true;
 			e.Handled = true;
