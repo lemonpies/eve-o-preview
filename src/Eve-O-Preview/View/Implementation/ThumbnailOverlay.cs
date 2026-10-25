@@ -562,14 +562,15 @@ namespace EveOPreview.View
 
 			e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-			if (this._showFakeBackground) ShowFakeBackground(e);
-			if (SystemNameLabel.Text != string.Empty) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel);
-			if (ClientLabel.Text != string.Empty) ThumbnailOverlay.PaintDrawText(e, ClientLabel);
-			if (this._showBorder) ShowBorder(e);
-			if (this._showAlert) ShowAlert(e);
-			if (this._showCycleGroupIndicator) ShowCycleGroupIndicator(e);
-			if (this._showAggression) ShowAggression(e);
-			if (this._showOverlayText) ThumbnailOverlay.PaintDrawText(e, OverlayLabel);
+			PaintedParts parts = this.GetPaintedParts();
+			if (parts.HasFlag(PaintedParts.FakeBackground)) ShowFakeBackground(e);
+			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel);
+			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel);
+			if (parts.HasFlag(PaintedParts.Border)) ShowBorder(e);
+			if (parts.HasFlag(PaintedParts.Alert)) ShowAlert(e);
+			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
+			if (parts.HasFlag(PaintedParts.Aggression)) ShowAggression(e);
+			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel);
 		}
 
 		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a

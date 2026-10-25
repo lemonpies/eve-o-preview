@@ -221,7 +221,9 @@ namespace EveOPreview.View
 		private void SetLabel()
 		{
 			string title = this.Title ?? "";
-			bool showName = this._config.IsClientNameShown(title);
+			// A placeholder always shows its name (the Show name box does not apply): it is the only way to tell which entry
+			// it stands for
+			bool showName = this._placeholder || this._config.IsClientNameShown(title);
 			string name;
 			if (this._isLoggedOff)
 			{
@@ -290,6 +292,8 @@ namespace EveOPreview.View
 			}
 
 			this._placeholder = placeholder;
+			// Its name shows whatever Show name says (see SetLabel)
+			this.SetLabel();
 			if (placeholder)
 			{
 				// The window's picture goes, not only covered by the fill: it shows the unrelated page

@@ -169,9 +169,6 @@ namespace EveOPreview.Configuration.Implementation
 				: source.Where(hotkey => !string.IsNullOrWhiteSpace(hotkey)).ToList();
 		}
 
-		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:
-		// null loads without an error, then fails at every use. Properties that are null by default (AlertColors, which
-		// ApplyRestrictions builds) stay null here
 		// A profile from before the Alias column went: each alias is the character's label and its name is hidden. A label
 		// the profile already has for that character stays. Once, then the old key is gone and is not written again
 		private void MigrateAliases()
@@ -191,6 +188,9 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
+		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:
+		// null loads without an error, then fails at every use. Properties that are null by default (AlertColors, which
+		// ApplyRestrictions builds) stay null here
 		private void ReplaceNullCollections()
 		{
 			ThumbnailConfiguration defaults = null;

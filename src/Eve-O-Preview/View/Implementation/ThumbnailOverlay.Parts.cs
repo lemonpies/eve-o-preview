@@ -1,0 +1,63 @@
+﻿using EveOPreview.Configuration;
+using System;
+
+namespace EveOPreview.View
+{
+	// What the overlay paints, worked out in one place so the paint and the tests agree
+	public partial class ThumbnailOverlay
+	{
+		[Flags]
+		public enum PaintedParts
+		{
+			None = 0,
+			FakeBackground = 1,
+			SystemName = 2,
+			ClientLabel = 4,
+			Border = 8,
+			Alert = 16,
+			CycleGroup = 32,
+			Aggression = 64,
+			OverlayLabel = 128
+		}
+
+		// The overlay switch is off but the preview has a label: the overlay window exists only to show that label, so
+		// nothing else it was given (highlight border, alert, aggression, cycle group, system name) is painted
+		private bool _labelOnly;
+
+		public bool IsLabelOnly => this._labelOnly;
+
+		public void SetLabelOnly(bool labelOnly)
+		{
+			if (this._labelOnly == labelOnly)
+			{
+				return;
+			}
+
+			this._labelOnly = labelOnly;
+			this.PaintVersion++;
+		}
+
+		public PaintedParts GetPaintedParts()
+		{
+			PaintedParts parts = PaintedParts.None;
+			if (this.ClientLabel.Text != string.Empty)
+			{
+				parts |= PaintedParts.ClientLabel;
+			}
+
+			if (this._labelOnly)
+			{
+				return parts;
+			}
+
+			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
+			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
+			if (this._showBorder) parts |= PaintedParts.Border;
+			if (this._showAlert) parts |= PaintedParts.Alert;
+			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
+			if (this._showAggression) parts |= PaintedParts.Aggression;
+			if (this._showOverlayText) parts |= PaintedParts.OverlayLabel;
+			return parts;
+		}
+	}
+}

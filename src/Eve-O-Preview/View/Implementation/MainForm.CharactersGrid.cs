@@ -523,7 +523,8 @@ namespace EveOPreview.View
 		}
 
 		// The name cell's tooltip is the title itself (the key every setting uses), which the label may not show in full; the
-		// login marker's says what the dot means
+		// hotkey cell's is the hotkey in full ("Ctrl+Alt+Shift+F12" is wider than the narrow column, which has to leave room for
+		// the Other... column at the default window); the login marker's says what the dot means
 		private void CharactersGrid_CellToolTipTextNeeded(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
 		{
 			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
@@ -536,6 +537,10 @@ namespace EveOPreview.View
 			if (column == MainForm.CharacterNameColumn)
 			{
 				e.ToolTipText = row.Title;
+			}
+			else if ((column == MainForm.CharacterHotkeyColumn) && (row.Hotkey != Keys.None))
+			{
+				e.ToolTipText = HotkeyText.Format(row.Hotkey);
 			}
 			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
 			{
