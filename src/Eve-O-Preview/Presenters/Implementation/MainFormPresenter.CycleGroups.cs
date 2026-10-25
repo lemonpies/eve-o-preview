@@ -10,7 +10,7 @@ namespace EveOPreview.Presenters
 {
 	public partial class MainFormPresenter
 	{
-		// Ids of the cycle-group / minimize-all hotkey boxes on the Hotkeys tab.
+		// Index of the currently selected cycle group on the Hotkeys tab.
 		private int _selectedCycleGroupIndex = 0;
 
 		private List<CycleGroupConfiguration> CycleGroups =>

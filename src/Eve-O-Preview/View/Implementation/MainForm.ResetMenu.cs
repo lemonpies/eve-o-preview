@@ -11,9 +11,9 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// Context menu "Reset to default (<default>)" for settings controls (plan 10.10 G8/SHOULD-9).
-	// Right-clicking a registered setting's control shows this menu item, which restores the default value
-	// through the presenter's normal edit path. JSON-only keys and the Characters grid get no menu.
+	// Context menu "Reset to default (<default>)" for settings controls (10.10 G8/SHOULD-9). Right-clicking a registered
+	// setting's control shows this menu item, which restores the default value through the presenter's normal edit path.
+	// JSON-only keys and the Characters grid get no menu.
 	public partial class MainForm
 	{
 		private ContextMenuStrip _resetContextMenuStrip;

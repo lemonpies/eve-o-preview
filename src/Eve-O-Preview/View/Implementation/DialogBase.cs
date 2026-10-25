@@ -23,6 +23,9 @@ namespace EveOPreview.View
 
 		internal bool CloseRequestedBeforeShown { get; private set; }
 
+		// Hides Form.Close: if Close is called before the handle is created (e.g. MainForm.CloseOpenPopups on a
+		// dialog requested but not yet shown), record the request so OnShown immediately cancels and closes
+		// without racing handle creation or leaving an unclosable window.
 		public new void Close()
 		{
 			if (!this.IsHandleCreated)
@@ -73,6 +76,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// Momentarily toggle TopMost then activate so a dialog opened from a tray-shown window comes cleanly to the front.
 			this.TopMost = true;
 			this.TopMost = false;
 			this.Activate();

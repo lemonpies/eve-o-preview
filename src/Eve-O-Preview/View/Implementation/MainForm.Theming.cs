@@ -87,7 +87,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Adds the Theme dropdown choice to the General tab and a matching tray-menu toggle.
+		// Initializes theme controls and a matching tray-menu toggle.
 		private void InitThemeControls()
 		{
 			if (this._themeComboBox != null)
@@ -207,7 +207,7 @@ namespace EveOPreview.View
 			}
 			catch
 			{
-				// Ignore registry read failures
+				// Ignore registry read failures (SecurityException, UnauthorizedAccessException, IOException if keys are restricted; defaults to non-Wine)
 			}
 			return false;
 		}
@@ -238,7 +238,7 @@ namespace EveOPreview.View
 				}
 				catch
 				{
-					// Ignore registry failures
+					// Ignore registry query failures (SecurityException, UnauthorizedAccessException, IOException if personalization key is inaccessible; falls back to default non-dark)
 				}
 			}
 			return false;

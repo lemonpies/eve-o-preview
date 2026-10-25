@@ -8,8 +8,8 @@ using EveOPreview.UI.Hotkeys;
 namespace EveOPreview.View.Controls
 {
 	// Editor for a list of hotkeys: shows the keys in a list, allows entering one via HotkeyInputControl,
-	// and Add/Replace/Remove buttons writing through HotkeyListEdit. Shows inline refusal reasons (SHOULD-8)
-	// and optional hint text (SHOULD-1).
+	// and Add/Replace/Remove buttons writing through HotkeyListEdit. The refusal reason is shown inline
+	// (SHOULD-8) with an optional hint text displayed beneath it (SHOULD-1).
 	public class HotkeyListEditor : UserControl
 	{
 		private readonly ListBox _listBox;

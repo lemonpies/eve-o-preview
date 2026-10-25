@@ -50,7 +50,7 @@ namespace EveOPreview.View
 						this._appIcon.Applied();
 					}
 				}
-				// Missing or invalid icon resource: fall back to default icon
+				// Missing or invalid icon resource: the previous icon stays and _appIcon.Applied() is skipped
 				catch (Exception)
 				{
 				}

@@ -12,7 +12,8 @@ namespace EveOPreview.Presenters
 			}
 			catch
 			{
-				// In headless tests or environments without thumbnail manager
+				// Protects against an unregistered mediator handler (InvalidOperationException) when the presenter
+				// is instantiated without a thumbnail manager / FlashActiveClientHandler (e.g. in window unit tests).
 			}
 		}
 	}
