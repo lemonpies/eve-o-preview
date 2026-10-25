@@ -134,8 +134,10 @@ namespace EveOPreview.View
 		// Screen 5's list: what is set, read back from the settings
 		Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
 
-		// Shows the wizard, modal, until the player closes it, starting from this state
-		void ShowSetupWizard(WizardState state);
+		// Shows the wizard, modal, until the player closes it, starting from this state. On a shown window it opens on the next
+		// message-loop turn, so this returns before it has opened: closed is called once, when the wizard has closed (or was
+		// never shown), however it ended
+		void ShowSetupWizard(WizardState state, Action closed);
 		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the wizard's
 		// screen 3 offers them as one cycle group). Does nothing while the wizard is not open
 		void SetWizardImported(IReadOnlyList<string> titles);

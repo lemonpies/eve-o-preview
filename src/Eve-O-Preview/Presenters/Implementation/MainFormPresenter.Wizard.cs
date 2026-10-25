@@ -81,7 +81,7 @@ namespace EveOPreview.Presenters
 			this.OpenSetupWizardOn((decision.Action == FirstStartAction.OfferFoundConfig) ? decision.Found : null);
 		}
 
-		// Opens the wizard, modal: returns when it has closed. The Setup page's button calls this once it is enabled
+		// Opens the wizard. The Setup page's button calls this once it is enabled; a second call is refused until the wizard has closed
 		public void OpenSetupWizard()
 		{
 			this.OpenSetupWizardOn(null);
@@ -107,17 +107,37 @@ namespace EveOPreview.Presenters
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
 			WizardState state = this.WizardStateOf();
-			bool finished = false;
+			bool closed = false;
 			try
 			{
-				this.View.ShowSetupWizard(state);
+				// On a shown window the view opens the wizard on the next message-loop turn, so ShowSetupWizard returns before the
+				// wizard has opened: all that follows its closing runs in this continuation, once, when it has closed
+				this.View.ShowSetupWizard(state, () =>
+				{
+					if (!closed)
+					{
+						closed = true;
+						this.OnSetupWizardClosed(state);
+					}
+				});
 			}
-			finally
+			catch
 			{
-				this._wizardOpen = false;
-				finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
-			}
+				// The view failed before it could open the wizard (nothing will call the continuation): the wizard may be opened again
+				if (!closed)
+				{
+					this._wizardOpen = false;
+				}
 
+				throw;
+			}
+		}
+
+		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed)
+		private void OnSetupWizardClosed(WizardState state)
+		{
+			this._wizardOpen = false;
+			bool finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
 			if (finished)
 			{
 				this.ForgetExamplesOnWizardFinish();
@@ -449,9 +469,12 @@ namespace EveOPreview.Presenters
 				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardImportTitles.Count));
 			}
 
-			string switching = this._configuration.MinimizeInactiveClients
-				? MainFormPresenter.WizardText("SummaryMinimize", "minimize inactive clients")
-				: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
+			// Minimize and prepare are two settings; a profile with only one of them (an imported one) is left as it is
+			string switching = (this._configuration.MinimizeInactiveClients != this._configuration.UnminimizeNextInCycle)
+				? MainFormPresenter.WizardText("SummaryMixed", "left as it is: minimize and prepare differ")
+				: this._configuration.MinimizeInactiveClients
+					? MainFormPresenter.WizardText("SummaryMinimize", "minimize inactive clients")
+					: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
 			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: {0}", switching));
 
 			bool groupLine = (this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count) && (this._wizardGroupAdded.Count > 0);

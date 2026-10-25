@@ -87,7 +87,7 @@ namespace EveOPreview.View
 		private WizardForm WizardToOpenOver(Form dialog)
 		{
 			WizardForm wizard = this._wizard;
-			return ((wizard != null) && !wizard.IsDisposed && !ReferenceEquals(wizard, dialog)) ? wizard : null;
+			return ((wizard != null) && !this._wizardAwaitingShow && !wizard.IsDisposed && !ReferenceEquals(wizard, dialog)) ? wizard : null;
 		}
 
 		// Shows a DialogBase modally, tracking it while open so CloseOpenPopups can cancel and close it when the main window closes
@@ -101,6 +101,11 @@ namespace EveOPreview.View
 			if (!this._openPopups.Contains(dialog))
 			{
 				this._openPopups.Add(dialog);
+			}
+
+			if (ReferenceEquals(dialog, this._wizard))
+			{
+				this._wizardAwaitingShow = false;
 			}
 
 			try

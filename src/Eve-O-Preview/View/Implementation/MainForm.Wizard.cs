@@ -14,6 +14,8 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private WizardForm _wizard;
+		// True from ShowSetupWizard until the wizard is on screen: a popup deferred after a click is not shown yet
+		private bool _wizardAwaitingShow;
 
 		public Action SetupWizardRequested { get; set; }
 		public Action<WizardWay> WizardWayChosen { get; set; }
@@ -41,10 +43,16 @@ namespace EveOPreview.View
 		public WizardForm SetupWizard => this._wizard;
 
 		// The wizard, shown by the presenter's request until the player closes it
-		public void ShowSetupWizard(WizardState state)
+		public void ShowSetupWizard(WizardState state, Action closed)
 		{
 			WizardForm wizard = this.BuildSetupWizard(state);
-			wizard.Disposed += (sender, e) => this.EndSetupWizard();
+			// Until the deferred ShowDialog opens it, the wizard is not a dialog owner (ShowModalDialog clears the flag)
+			this._wizardAwaitingShow = true;
+			wizard.Disposed += (sender, e) =>
+			{
+				this.EndSetupWizard();
+				closed?.Invoke();
+			};
 			this.RunPopup(wizard, null, null);
 		}
 
@@ -96,6 +104,7 @@ namespace EveOPreview.View
 			}
 
 			this._wizard = null;
+			this._wizardAwaitingShow = false;
 			this._characterImportPanel = null;
 			this.CharacterImportClosed?.Invoke();
 		}
