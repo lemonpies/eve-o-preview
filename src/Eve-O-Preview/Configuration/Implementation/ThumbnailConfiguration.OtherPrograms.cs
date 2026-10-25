@@ -216,7 +216,7 @@ namespace EveOPreview.Configuration.Implementation
 			// 14. CycleGroups: list of cycle groups, each with a ClientsOrder dictionary.
 			// Difference: Has checks whether any group contains the client in ClientsOrder;
 			// Move iterates all groups and moves the member in each group's ClientsOrder.
-			// Remove takes the member out of every group and numbers each group's other members again (RemoveMember).
+			// Remove takes the member out of every group; the other members keep their positions (RemoveMember).
 			yield return new ClientSettingEntry(
 				nameof(this.CycleGroups),
 				client => this.CycleGroups?.Any(group => group?.ClientsOrder?.ContainsKey(client) ?? false) ?? false,
