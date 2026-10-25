@@ -369,7 +369,8 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// A new member goes last; a member already in the group keeps its place
+		// A new member goes last (CycleGroupPositions.NextFree: the lowest free position when the last is at 999); a member
+		// already in the group keeps its place. false: nothing added (already a member, or positions 1 to 999 are all taken)
 		private static bool AddCycleGroupMember(CycleGroupConfiguration group, string clientTitle)
 		{
 			if (string.IsNullOrEmpty(clientTitle) || group.ClientsOrder.ContainsKey(clientTitle))
@@ -377,7 +378,12 @@ namespace EveOPreview.Presenters
 				return false;
 			}
 
-			int nextOrder = (group.ClientsOrder.Count > 0) ? group.ClientsOrder.Values.Max() + 1 : 1;
+			int nextOrder = CycleGroupPositions.NextFree(group.ClientsOrder);
+			if (nextOrder < 1)
+			{
+				return false;
+			}
+
 			group.ClientsOrder[clientTitle] = nextOrder;
 			return true;
 		}

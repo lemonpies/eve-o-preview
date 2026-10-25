@@ -47,6 +47,33 @@ namespace EveOPreview.Configuration
 			return true;
 		}
 
+		// The position for a new member that was not typed: the highest + 1, as a new member always went last. From the
+		// highest at MaxPosition or more on, the lowest free position from 1 (never above MaxPosition). 0: 1 to MaxPosition
+		// are all taken, so there is no place for another member
+		public static int NextFree(IDictionary<string, int> order)
+		{
+			if ((order == null) || (order.Count == 0))
+			{
+				return 1;
+			}
+
+			int highest = order.Values.Max();
+			if (highest < CycleGroupPositions.MaxPosition)
+			{
+				return highest + 1;
+			}
+
+			for (int position = 1; position <= CycleGroupPositions.MaxPosition; position++)
+			{
+				if (!order.ContainsValue(position))
+				{
+					return position;
+				}
+			}
+
+			return 0;
+		}
+
 		// A typed position (1 to MaxPosition) for the member or a new one. A member that holds it now leaves the group. false:
 		// nothing changed (the member is there already, or the position is out of range)
 		public static bool Place(IDictionary<string, int> order, string title, int position)
