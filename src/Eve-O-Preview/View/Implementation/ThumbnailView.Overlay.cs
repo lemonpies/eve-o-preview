@@ -68,6 +68,7 @@ namespace EveOPreview.View
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
 
 			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
 			{
@@ -126,7 +127,7 @@ namespace EveOPreview.View
 			// only way to tell which entry it stands for
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 
-			if (!this._isOverlayVisible && ((this.IsOverlayEnabled && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title))
+			if (!this._isOverlayVisible && (((this.IsOverlayEnabled || this._hasClientLabel) && this.Visible) || this._preventPreviews.Value || (this._placeholder && this.Visible)) && !_config.IsThumbnailDisabled(this.Title))
 			{
 				// One-time action to show the Overlay before it is set up
 				// Otherwise its position won't be set
@@ -146,6 +147,7 @@ namespace EveOPreview.View
 
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
+			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
 
 			this._overlay.Location = overlayLocation;
 			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh

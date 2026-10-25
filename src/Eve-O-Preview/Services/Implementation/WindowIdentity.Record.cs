@@ -396,20 +396,31 @@ namespace EveOPreview.Services
 				.ToList();
 		}
 
-		// The label of a preview whose window is logged off but goes by its character: "EVE (Pilot)", with the character's
-		// alias in place of the name when one is set
-		public static string LoggedOffLabel(string key, string alias)
+		// The name a preview shows: the key (a character's title), or the window's own title for a program's windows that
+		// share an entry; nothing when the character's Show name is off
+		public static string PreviewName(string key, string windowTitle, bool labelsWindowTitle, bool showName)
 		{
-			string name = !string.IsNullOrEmpty(alias) ? alias : (key ?? "");
-			return "EVE (" + name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + ")";
+			if (!showName)
+			{
+				return string.Empty;
+			}
+
+			string name = (labelsWindowTitle && !string.IsNullOrEmpty(windowTitle)) ? windowTitle : (key ?? "");
+			return name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}
 
-		// The label of a login screen that stands for its account's preset or only character (the launch-line route): "EVE
-		// (a pilot's account)", with the character's alias in place of the name when one is set
-		public static string AccountLabel(string key, string alias)
+		// The name of a preview whose window is logged off but goes by its character: "EVE (Pilot)"; plain "EVE" when the
+		// character's Show name is off
+		public static string LoggedOffLabel(string key, bool showName)
 		{
-			string name = !string.IsNullOrEmpty(alias) ? alias : (key ?? "");
-			return "EVE (" + name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + "'s account)";
+			return showName ? "EVE (" + (key ?? "").Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + ")" : "EVE";
+		}
+
+		// The name of a login screen that stands for its account's preset or only character (the launch-line route): "EVE
+		// (a pilot's account)"; "EVE (account)" when the character's Show name is off
+		public static string AccountLabel(string key, bool showName)
+		{
+			return showName ? "EVE (" + (key ?? "").Replace("EVE - ", "").Replace("EVE Frontier - ", "*") + "'s account)" : "EVE (account)";
 		}
 
 	}

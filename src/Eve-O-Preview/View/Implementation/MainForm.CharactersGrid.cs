@@ -10,7 +10,7 @@ namespace EveOPreview.View
 {
 	// The "Characters" page, part 2: the grid. Virtual mode (settings GUI plan 9.2 rule 4): the rows are the snapshot the
 	// presenter pushed, read by CellValueNeeded and written back by CellValuePushed; no control per cell. The daily columns
-	// (plan 4.2): the name (with what is known about the title), Alias, Hotkey (one shared HotkeyInputControl over the cell,
+	// (plan 4.2): the name (with what is known about the title), Show name, Label, Hotkey (one shared HotkeyInputControl over the cell,
 	// made on the first edit), Hide preview, Never auto-minimize, and one column per cycle group showing "#N", the place in
 	// the group's cycle order (plan 4.3, 10.10 MUST-4); beyond MaxCycleGroupColumns groups one "Groups" column with a
 	// checklist replaces them. A read-only marker column shows a login-screen character (plan 10.11 P16 C), and the "Other…" button of every row
@@ -18,7 +18,8 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private const string CharacterNameColumn = "NameColumn";
-		private const string CharacterAliasColumn = "AliasColumn";
+		private const string CharacterShowNameColumn = "ShowNameColumn";
+		private const string CharacterLabelColumn = "LabelColumn";
 		private const string CharacterHotkeyColumn = "HotkeyColumn";
 		private const string CharacterHidePreviewColumn = "HidePreviewColumn";
 		private const string CharacterNeverAutoMinimizeColumn = "NeverAutoMinimizeColumn";
@@ -88,12 +89,13 @@ namespace EveOPreview.View
 			MainForm.ApplyGridSystemColors(this._charactersGrid);
 
 			// Compact widths (plan 10.10 MUST-4, A9): the fixed columns and two group columns fit the pane at the default
-			// window size and at 150 % bounds without horizontal clipping; AliasColumn takes the slack (Fill)
+			// window size and at 150 % bounds without horizontal clipping; LabelColumn takes the slack (Fill)
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 130, readOnly: true, frozen: true));
-			DataGridViewTextBoxColumn aliasColumn = this.CreateCharacterTextColumn(MainForm.CharacterAliasColumn, 64, readOnly: false, frozen: false);
-			aliasColumn.MinimumWidth = this.LogicalToDeviceUnits(64);
-			aliasColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-			this._charactersGrid.Columns.Add(aliasColumn);
+			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterShowNameColumn, 48));
+			DataGridViewTextBoxColumn labelColumn = this.CreateCharacterTextColumn(MainForm.CharacterLabelColumn, 64, readOnly: false, frozen: false);
+			labelColumn.MinimumWidth = this.LogicalToDeviceUnits(64);
+			labelColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+			this._charactersGrid.Columns.Add(labelColumn);
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 70, readOnly: true, frozen: false));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 48));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 64));
@@ -177,9 +179,12 @@ namespace EveOPreview.View
 
 			DataGridViewColumnCollection columns = this._charactersGrid.Columns;
 			columns[MainForm.CharacterNameColumn].HeaderText = this.CharactersText(MainForm.CharacterNameColumn, "Character");
-			columns[MainForm.CharacterAliasColumn].HeaderText = this.CharactersText(MainForm.CharacterAliasColumn, "Alias");
-			columns[MainForm.CharacterAliasColumn].ToolTipText = this.CharactersText(MainForm.CharacterAliasColumn + ".ToolTip",
-				"The name the preview shows instead of the character's; empty shows the character's name. Default: none");
+			columns[MainForm.CharacterShowNameColumn].HeaderText = this.CharactersText(MainForm.CharacterShowNameColumn, "Show name");
+			columns[MainForm.CharacterShowNameColumn].ToolTipText = this.CharactersText(MainForm.CharacterShowNameColumn + ".ToolTip",
+				"Shows the character's name on its preview; off hides the name (the global Show overlay switch hides all names). Default: On");
+			columns[MainForm.CharacterLabelColumn].HeaderText = this.CharactersText(MainForm.CharacterLabelColumn, "Label");
+			columns[MainForm.CharacterLabelColumn].ToolTipText = this.CharactersText(MainForm.CharacterLabelColumn + ".ToolTip",
+				"A role or any text for this character (\"Scout\", \"Hauler\"), drawn on its preview at the Label position of the Overlay page whenever it is set. Default: none");
 			columns[MainForm.CharacterHotkeyColumn].HeaderText = this.CharactersText(MainForm.CharacterHotkeyColumn, "Hotkey");
 			columns[MainForm.CharacterHotkeyColumn].ToolTipText = this.CharactersText(MainForm.CharacterHotkeyColumn + ".ToolTip",
 				"The key, mouse button or wheel that switches to this client: click the cell, then press it; Backspace clears it. Default: none");
@@ -370,7 +375,7 @@ namespace EveOPreview.View
 			this.HideCharacterHotkeyEditor();
 			if (grid.IsCurrentCellInEditMode)
 			{
-				// A typed alias is taken before the rows change under it
+				// A typed label is taken before the rows change under it
 				grid.EndEdit();
 			}
 			this._shownCharacterRows.Clear();
@@ -434,8 +439,11 @@ namespace EveOPreview.View
 				case MainForm.CharacterNameColumn:
 					e.Value = row.Label + this.CharacterStatusText(row);
 					break;
-				case MainForm.CharacterAliasColumn:
-					e.Value = row.Alias;
+				case MainForm.CharacterShowNameColumn:
+					e.Value = row.ShowName;
+					break;
+				case MainForm.CharacterLabelColumn:
+					e.Value = row.ClientLabel;
 					break;
 				case MainForm.CharacterHotkeyColumn:
 					e.Value = (row.Hotkey == Keys.None) ? string.Empty : HotkeyText.Format(row.Hotkey);
@@ -462,7 +470,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An edit of the Alias column or a tick of Hide preview or Never auto-minimize: the row shows it at once, the presenter
+		// An edit of the Label column or a tick of Show name, Hide preview or Never auto-minimize: the row shows it at once, the presenter
 		// saves it and pushes the rows again
 		private void CharactersGrid_CellValuePushed(object sender, DataGridViewCellValueEventArgs e)
 		{
@@ -477,10 +485,14 @@ namespace EveOPreview.View
 				DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
 				switch (column.Name)
 				{
-					case MainForm.CharacterAliasColumn:
-						string alias = ((e.Value as string) ?? string.Empty).Trim();
-						row.Alias = alias;
-						this.CharacterAliasChanged?.Invoke(row.Title, alias);
+					case MainForm.CharacterShowNameColumn:
+						row.ShowName = !(e.Value is bool shown) || shown;
+						this.CharacterShowNameChanged?.Invoke(row.Title, row.ShowName);
+						break;
+					case MainForm.CharacterLabelColumn:
+						string label = ((e.Value as string) ?? string.Empty).Trim();
+						row.ClientLabel = label;
+						this.CharacterLabelChanged?.Invoke(row.Title, label);
 						break;
 					case MainForm.CharacterHidePreviewColumn:
 						row.HidePreview = (e.Value is bool hidden) && hidden;

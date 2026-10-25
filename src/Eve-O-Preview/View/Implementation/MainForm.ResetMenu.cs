@@ -605,6 +605,10 @@ namespace EveOPreview.View
 					this.ActiveClientHighlightThickness = (int)entry.DefaultValue;
 					this.ActiveClientHighlightThicknessChanged?.Invoke((int)entry.DefaultValue);
 					break;
+				case "ClientLabelAnchor":
+					this.ClientLabelAnchor = (ZoomAnchor)entry.DefaultValue;
+					this.ClientLabelAnchorChanged?.Invoke((ZoomAnchor)entry.DefaultValue);
+					break;
 				case "SystemNameLabelAnchor":
 					this.SystemNameLabelAnchor = (ZoomAnchor)entry.DefaultValue;
 					this.SystemNameLabelAnchorChanged?.Invoke((ZoomAnchor)entry.DefaultValue);

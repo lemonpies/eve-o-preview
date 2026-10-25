@@ -141,7 +141,8 @@ namespace EveOPreview.View
 		public IReadOnlyList<CharacterRow> ShownCharacterRows => this._shownCharacterRows;
 		public IReadOnlyList<string> CharacterCycleGroupNames => this._cycleGroupNames;
 
-		public Action<string, string> CharacterAliasChanged { get; set; }
+		public Action<string, bool> CharacterShowNameChanged { get; set; }
+		public Action<string, string> CharacterLabelChanged { get; set; }
 		// (title, hidden): the Hide preview column (the Active Clients tab's tick before it)
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
@@ -379,7 +380,7 @@ namespace EveOPreview.View
 			if ((this._charactersPage != null) && (this.CurrentPage == this._charactersPage) && (this._charactersGridEventDepth == 0))
 			{
 				// While a cell is being edited the rows wait: changing them would end the edit, and a presenter's push
-				// drops what the edit then reports (UserEdit does nothing during a push), so a typed alias would be lost.
+				// drops what the edit then reports (UserEdit does nothing during a push), so a typed label would be lost.
 				// CellEndEdit shows them (ShowCharactersPushedDuringEdit)
 				this.RefreshCharactersIfDirty();
 			}
@@ -401,14 +402,14 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A text cell (the alias) is open for typing: the grid has an editing control then. A ticked check box cell stays "in
+		// A text cell (the label) is open for typing: the grid has an editing control then. A ticked check box cell stays "in
 		// edit mode" as well, but with no editing control and nothing left to commit, and must not hold the rows back
 		private bool CharactersTextEditIsOpen()
 		{
 			return (this._charactersGrid != null) && this._charactersGrid.IsCurrentCellInEditMode && (this._charactersGrid.EditingControl != null);
 		}
 
-		// The open alias edit ends without its text being reported: the presenter is about to push the rows of another profile
+		// The open label edit ends without its text being reported: the presenter is about to push the rows of another profile
 		// (a profile hotkey, a reloaded profile file), and the text was typed for a row of the old one
 		public void CancelCharactersEdit()
 		{

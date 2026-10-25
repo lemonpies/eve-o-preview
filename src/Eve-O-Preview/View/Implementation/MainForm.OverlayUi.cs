@@ -276,6 +276,7 @@ namespace EveOPreview.View
 			};
 			pickersRow.Controls.Add(posCol);
 			pickersRow.Controls.Add(cycleCol);
+			pickersRow.Controls.Add(this.BuildClientLabelPositionColumn());
 
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
 			charFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);

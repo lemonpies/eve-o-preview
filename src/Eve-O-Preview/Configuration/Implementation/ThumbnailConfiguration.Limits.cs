@@ -66,6 +66,9 @@ namespace EveOPreview.Configuration.Implementation
 		public const ZoomAnchor ThumbnailZoomAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.NE;
+		// The character label's own place: bottom centre, which no other overlay element uses by default (the character label NW, the
+		// system label NE, the cycle group indicator NW, the aggression marker E; the alert frame and corner marks are drawn only while an alert lasts)
+		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.S;
 		public const ZoomAnchor CycleGroupIndicatorAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor AgressionAnchorDefault = ZoomAnchor.E;
 		#endregion

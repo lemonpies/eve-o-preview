@@ -19,7 +19,8 @@ namespace EveOPreview.Presenters
 	//   previews read it at their next refresh (ThumbnailManager.RefreshThumbnails: IsThumbnailDisabled)
 	// - Hotkey: SaveClientHotkey (MainFormPresenter.cs), as the Hotkeys tab's per-client row
 	// - a cycle group: SaveCycleGroupMembership (MainFormPresenter.CycleGroups.cs), as the group editor's tick
-	// - Alias and Never auto-minimize had no control (JSON only): they save as a hand edit of the file is applied
+	// - Show name and Label (PerClientHideName, PerClientLabels) and Never auto-minimize: they save as a hand edit of the file is
+	//   applied (the previews' names and labels are set again through ThumbnailFrameSettingsUpdated)
 	public partial class MainFormPresenter
 	{
 		// Rows added with "+ Add character…" in this session, per profile: titles no setting of that profile holds yet, listed
@@ -42,7 +43,8 @@ namespace EveOPreview.Presenters
 		private void InitCharacters()
 		{
 			this.View.ThumbnailStateChanged = this.UserEdit<string, bool>(this.UpdateThumbnailState);
-			this.View.CharacterAliasChanged = this.UserEdit<string, string>(this.SaveCharacterAlias);
+			this.View.CharacterShowNameChanged = this.UserEdit<string, bool>(this.SaveCharacterShowName);
+			this.View.CharacterLabelChanged = this.UserEdit<string, string>(this.SaveCharacterLabel);
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
@@ -88,12 +90,12 @@ namespace EveOPreview.Presenters
 		private CharacterRow CharacterRowOf(KnownCharacter character, List<CycleGroupConfiguration> groups, bool added)
 		{
 			string title = character.Title;
-			string alias = ((this._configuration.PerClientAliases != null) && this._configuration.PerClientAliases.TryGetValue(title, out string saved)) ? saved : string.Empty;
+			string clientLabel = this._configuration.GetClientLabel(title);
 			int[] positions = groups.Select(group => MainFormPresenter.CyclePositionOf(group, title)).ToArray();
 
 			CharacterRow row = new CharacterRow(title, this.ClientLabelOf(title), character.Kind, character.IsOpen, character.HasSettings, character.IsExample,
-				alias, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions,
-				this.DetailsOf(title, this.CanForgetTitle(title, character.IsOpen, character.HasSettings, added)));
+				clientLabel, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions,
+				this.DetailsOf(title, this.CanForgetTitle(title, character.IsOpen, character.HasSettings, added)), this._configuration.IsClientNameShown(title));
 			// The login-screen preset lists character names; the launcher route compares them as written, in any case
 			// (LauncherIdentityStore.SameName), so a padded name is not a match
 			string name = KnownCharacters.NameOfTitle(title);
@@ -113,25 +115,49 @@ namespace EveOPreview.Presenters
 			return group.ClientsOrder.Values.Count(value => value < order) + 1;
 		}
 
-		// The Alias column. A hand edit of the alias reaches the open previews through the reload of the profile file
-		// (ApplyReloadedConfigurationToUi, UpdatePreviewSettings: ThumbnailFrameSettingsUpdated has ThumbnailManager.
-		// UpdateThumbnailFrames set every preview's label again); an edit here takes the same route
-		private async void SaveCharacterAlias(string title, string alias)
+		// The Show name column (PerClientHideName: an entry of true hides the name, no entry shows it). A hand edit reaches the open
+		// previews through the reload of the profile file (ApplyReloadedConfigurationToUi, UpdatePreviewSettings:
+		// ThumbnailFrameSettingsUpdated has ThumbnailManager.UpdateThumbnailFrames set every preview's label again); an edit
+		// here takes the same route
+		private async void SaveCharacterShowName(string title, bool showName)
 		{
 			if (string.IsNullOrEmpty(title))
 			{
 				return;
 			}
 
-			Dictionary<string, string> aliases = this._configuration.PerClientAliases ??= new Dictionary<string, string>();
-			string trimmed = (alias ?? string.Empty).Trim();
-			if (trimmed.Length == 0)
+			Dictionary<string, bool> hidden = this._configuration.PerClientHideName ??= new Dictionary<string, bool>();
+			if (showName)
 			{
-				aliases.Remove(title);
+				hidden.Remove(title);
 			}
 			else
 			{
-				aliases[title] = trimmed;
+				hidden[title] = true;
+			}
+
+			await this._mediator.Send(new SaveConfiguration());
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+			this.PushCharactersToView();
+		}
+
+		// The Label column (PerClientLabels; empty removes the entry), saved and shown on the previews the same way
+		private async void SaveCharacterLabel(string title, string label)
+		{
+			if (string.IsNullOrEmpty(title))
+			{
+				return;
+			}
+
+			Dictionary<string, string> labels = this._configuration.PerClientLabels ??= new Dictionary<string, string>();
+			string trimmed = (label ?? string.Empty).Trim();
+			if (trimmed.Length == 0)
+			{
+				labels.Remove(title);
+			}
+			else
+			{
+				labels[title] = trimmed;
 			}
 
 			await this._mediator.Send(new SaveConfiguration());

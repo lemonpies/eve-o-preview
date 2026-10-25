@@ -55,6 +55,7 @@ namespace EveOPreview.View
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _systemNameLabelSetup;
+		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _clientLabelSetup;
 
 		public ThumbnailOverlay(Form owner,
 			Action<object, EventArgs> areaMouseEnterAction,
@@ -118,6 +119,18 @@ namespace EveOPreview.View
 
 			this.SystemNameLabel.Text = label;
 			this._systemNameLabelSetup = null;
+			this.PaintVersion++;
+		}
+		// The character's own label (Label column), drawn at its own anchor; empty draws nothing
+		public void SetClientLabel(string label)
+		{
+			if (this.ClientLabel.Text == label)
+			{
+				return;
+			}
+
+			this.ClientLabel.Text = label;
+			this._clientLabelSetup = null;
 			this.PaintVersion++;
 		}
 		public void SetAggression(bool aggression, Color alertColor, int alertSeconds, int size, ZoomAnchor anchor)
@@ -189,6 +202,19 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
+		public void SetPropertiesClientLabel(Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
+		{
+			var setup = (font, foregroundColour, outlineColour, outlineSize, anchor, this.Size);
+			if (this._clientLabelSetup == setup)
+			{
+				return;
+			}
+
+			SetPropertiesLabel(this.ClientLabel, font, foregroundColour, outlineColour, outlineSize, anchor);
+			this._clientLabelSetup = setup;
+			this.PaintVersion++;
+		}
+
 		private void SetPropertiesLabel(BorderLabel label, Font font, System.Drawing.Color foregroundColour, System.Drawing.Color outlineColour, int outlineSize, ZoomAnchor anchor)
 		{
 			if (
@@ -205,58 +231,31 @@ namespace EveOPreview.View
 			label.BorderColor = outlineColour;
 			label.BorderSize = outlineSize;
 
-			int margin = 5;
-
-			switch (anchor)
+			OverlayLayout.LabelSpot? spot = OverlayLayout.LabelPlace(anchor, this.Width, this.Height, label.Width, label.Height, 5);
+			if (spot.HasValue)
 			{
-				case ZoomAnchor.NW:
-					label.Left = margin;
-					label.Top = margin;
-					label.TextAlign = System.Drawing.ContentAlignment.TopLeft;
-					break;
-				case ZoomAnchor.N:
-					label.Left = (this.Width / 2) - (label.Width / 2);
-					label.Top = margin;
-					label.TextAlign = System.Drawing.ContentAlignment.TopCenter;
-					break;
-				case ZoomAnchor.NE:
-					label.Left = this.Width - label.Width - margin;
-					label.Top = margin;
-					label.TextAlign = System.Drawing.ContentAlignment.TopRight;
-					break;
-				case ZoomAnchor.W:
-					label.Left = margin;
-					label.Top = (this.Height / 2) - (label.Height / 2);
-					label.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-					break;
-				case ZoomAnchor.C:
-					label.Left = (this.Width / 2) - (label.Width / 2);
-					label.Top = (this.Height / 2) - (label.Height / 2);
-					label.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-					break;
-				case ZoomAnchor.E:
-					label.Left = this.Width - label.Width - margin;
-					label.Top = (this.Height / 2) - (label.Height / 2);
-					label.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-					break;
-				case ZoomAnchor.SW:
-					label.Left = margin;
-					label.Top = this.Height - label.Height - margin;
-					label.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-					break;
-				case ZoomAnchor.S:
-					label.Left = (this.Width / 2) - (label.Width / 2);
-					label.Top = this.Height - label.Height - margin;
-					label.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
-					break;
-				case ZoomAnchor.SE:
-					label.Left = this.Width - label.Width - margin;
-					label.Top = this.Height - label.Height - margin;
-					label.TextAlign = System.Drawing.ContentAlignment.BottomRight;
-					break;
+				label.Left = spot.Value.Origin.X;
+				label.Top = spot.Value.Origin.Y;
+				label.TextAlign = ThumbnailOverlay.TextAlignOf(spot.Value);
 			}
 			if (label.Top < 0) label.Top = 0;
 			if (label.Left < 0) label.Left = 0;
+		}
+
+		private static System.Drawing.ContentAlignment TextAlignOf(OverlayLayout.LabelSpot spot)
+		{
+			switch (spot.Vertical)
+			{
+				case OverlayLayout.LabelSide.Start:
+					return (spot.Horizontal == OverlayLayout.LabelSide.Start) ? System.Drawing.ContentAlignment.TopLeft
+						: (spot.Horizontal == OverlayLayout.LabelSide.Middle) ? System.Drawing.ContentAlignment.TopCenter : System.Drawing.ContentAlignment.TopRight;
+				case OverlayLayout.LabelSide.Middle:
+					return (spot.Horizontal == OverlayLayout.LabelSide.Start) ? System.Drawing.ContentAlignment.MiddleLeft
+						: (spot.Horizontal == OverlayLayout.LabelSide.Middle) ? System.Drawing.ContentAlignment.MiddleCenter : System.Drawing.ContentAlignment.MiddleRight;
+				default:
+					return (spot.Horizontal == OverlayLayout.LabelSide.Start) ? System.Drawing.ContentAlignment.BottomLeft
+						: (spot.Horizontal == OverlayLayout.LabelSide.Middle) ? System.Drawing.ContentAlignment.BottomCenter : System.Drawing.ContentAlignment.BottomRight;
+			}
 		}
 
 		public void EnableOverlayLabel(bool enable)
@@ -565,6 +564,7 @@ namespace EveOPreview.View
 
 			if (this._showFakeBackground) ShowFakeBackground(e);
 			if (SystemNameLabel.Text != string.Empty) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel);
+			if (ClientLabel.Text != string.Empty) ThumbnailOverlay.PaintDrawText(e, ClientLabel);
 			if (this._showBorder) ShowBorder(e);
 			if (this._showAlert) ShowAlert(e);
 			if (this._showCycleGroupIndicator) ShowCycleGroupIndicator(e);

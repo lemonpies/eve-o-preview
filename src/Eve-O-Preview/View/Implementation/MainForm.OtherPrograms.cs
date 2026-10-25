@@ -399,7 +399,7 @@ namespace EveOPreview.View
 			this.OtherProgramsIntroLabel.Text = this.OtherProgramsText("IntroLabel", "Programs other than EVE that get previews, and how their windows are named.");
 			this._entriesGrid.Columns["EntryNameColumn"].HeaderText = this.OtherProgramsText("EntryNameColumn", "Name");
 			this._entriesGrid.Columns["EntryNameColumn"].ToolTipText = this.OtherProgramsText("EntryNameColumn.ToolTip",
-				"The window's name in EVE-O: its hotkey, hidden preview, cycle groups, preview place, colours and alias are saved under it");
+				"The window's name in EVE-O: its hotkey, hidden preview, cycle groups, preview place, colours, name and label are saved under it");
 			this._entriesGrid.Columns["EntryTitleContainsColumn"].HeaderText = this.OtherProgramsText("EntryTitleContainsColumn", "Title contains");
 			this._entriesGrid.Columns["EntryTitleContainsColumn"].ToolTipText = this.OtherProgramsText("EntryTitleContainsColumn.ToolTip",
 				"Text the window's title contains, in any case; a * stands for any text in between. * alone matches every window");

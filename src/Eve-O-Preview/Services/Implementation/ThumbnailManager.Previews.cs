@@ -284,7 +284,7 @@ namespace EveOPreview.Services
 				entry.Value.SetSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 				ApplyCaptionBar(entry.Value);
 				entry.Value.SetPreventPreviews();
-				// The aliases may have changed too (a profile switch, a reload of the profile file)
+				// The names and labels may have changed too (a profile switch, a reload of the profile file)
 				entry.Value.SetOverlayLabel();
 			}
 

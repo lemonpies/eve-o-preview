@@ -18,7 +18,7 @@ namespace EveOPreview.Presenters
 			// (MainFormPresenter.HotkeysLists.cs)
 			this._configurationLoads++;
 
-			// An alias typed on the Characters page belongs to a row of the profile being left: it is dropped, not saved into
+			// A label typed on the Characters page belongs to a row of the profile being left: it is dropped, not saved into
 			// the profile loaded now
 			this.View.CancelCharactersEdit();
 			this._profileLoads++;

@@ -145,7 +145,7 @@ namespace EveOPreview.View
 				defaultNo: true);
 		}
 
-		// "Forget EVE - Alpha?", what goes ("hotkey, alias, 2 cycle groups, a saved preview place"), the imported rows that leave
+		// "Forget EVE - Alpha?", what goes ("hotkey, label, 2 cycle groups, a saved preview place"), the imported rows that leave
 		// every profile, and that other profiles keep theirs
 		internal string ForgetCharacterMessage(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
