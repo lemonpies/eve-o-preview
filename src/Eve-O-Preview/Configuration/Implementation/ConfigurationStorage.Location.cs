@@ -13,7 +13,10 @@ namespace EveOPreview.Configuration.Implementation
 		// The exe folder's Profiles already holds EVE-O files (profiles, the active-profile pointer, profile hotkeys, client record): nothing was changed
 		ExeFolderHasProfiles,
 		// The exe folder cannot be used or written to: nothing was changed
-		ExeFolderNotWritable
+		ExeFolderNotWritable,
+		// A file could not be copied from the AppData Profiles folder (locked, or an I/O error): the marker and the files this
+		// call copied were removed again, nothing was changed
+		CopyFailed
 	}
 
 	sealed partial class ConfigurationStorage
@@ -104,6 +107,7 @@ namespace EveOPreview.Configuration.Implementation
 		internal static PortableResult TryEnablePortable(string exeDirectory, string appDataProfilesDirectory)
 		{
 			string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
+			bool profilesFolderExisted = Directory.Exists(exeProfilesDir);
 			if (!IsFolderUsable(exeProfilesDir))
 			{
 				return PortableResult.ExeFolderNotWritable;
@@ -117,9 +121,10 @@ namespace EveOPreview.Configuration.Implementation
 				return PortableResult.ExeFolderHasProfiles;
 			}
 
+			string markerPath = Path.Combine(exeDirectory, PORTABLE_MARKER_NAME);
 			try
 			{
-				File.WriteAllText(Path.Combine(exeDirectory, PORTABLE_MARKER_NAME), "EVE-O Preview keeps its profiles in the Profiles folder next to this file.");
+				File.WriteAllText(markerPath, "EVE-O Preview keeps its profiles in the Profiles folder next to this file.");
 			}
 			// The exe folder refused the marker: the opt-out is not made, and the caller says so
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
@@ -127,10 +132,83 @@ namespace EveOPreview.Configuration.Implementation
 				return PortableResult.ExeFolderNotWritable;
 			}
 
-			CopyProfileFiles(appDataProfilesDirectory, exeProfilesDir);
-			return PortableResult.Done;
+			// A copy that stops half-way would leave the running EVE-O without the profiles it did not reach (it switches to the
+			// exe folder at once): it is undone as a whole instead, and the caller says so
+			List<string> copied = new List<string>();
+			if (TryCopyProfileFilesForOptOut(appDataProfilesDirectory, exeProfilesDir, copied))
+			{
+				return PortableResult.Done;
+			}
+
+			foreach (string path in copied.Append(markerPath))
+			{
+				TryDeleteFile(path);
+			}
+
+			if (!profilesFolderExisted)
+			{
+				try
+				{
+					Directory.Delete(exeProfilesDir, false);
+				}
+				// Not empty or not removable: the folder stays, empty of what this call put there
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+				{
+				}
+			}
+
+			return PortableResult.CopyFailed;
 		}
 
+		// As CopyProfileFiles, but a failure is reported, and the files this call created are listed in copied (a file already
+		// there is never touched, so never listed)
+		private static bool TryCopyProfileFilesForOptOut(string sourceDir, string targetDir, List<string> copied)
+		{
+			if (!Directory.Exists(sourceDir))
+			{
+				return true;
+			}
+
+			try
+			{
+				Directory.CreateDirectory(targetDir);
+				IEnumerable<string> files = Directory.GetFiles(sourceDir, "*" + PROFILE_FILE_EXTENSION)
+					.Concat(new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }
+						.Select(name => Path.Combine(sourceDir, name))
+						.Where(File.Exists));
+				foreach (string sourceFile in files)
+				{
+					string destFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));
+					if (File.Exists(destFile))
+					{
+						continue;
+					}
+
+					// Listed first: a copy that fails half-way can leave a partial file, which is removed with the rest
+					copied.Add(destFile);
+					File.Copy(sourceFile, destFile, false);
+				}
+
+				return true;
+			}
+			// The failure the caller undoes and reports: a locked source file, a full disk, an unreadable folder
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				return false;
+			}
+		}
+
+		private static void TryDeleteFile(string path)
+		{
+			try
+			{
+				File.Delete(path);
+			}
+			// The file stays when it can't be removed (the undo is best effort; the exe folder was writable a moment ago)
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+			}
+		}
 		// The wizard's opt-out: the profiles in use (AppData) are copied next to the exe and the marker written, see TryEnablePortable.
 		// On success the running EVE-O switches to the exe folder at once, so nothing it writes afterwards goes to AppData (a copy
 		// that only took effect at the next start would lose every later write). The AppData copy is left as it was and the
@@ -147,6 +225,13 @@ namespace EveOPreview.Configuration.Implementation
 				this.Save(true);
 				this.WriteActiveProfilePointer(this._activeProfileName);
 				this.StartWatching(this.GetProfilePath(this._activeProfileName));
+
+				// An outside edit pending at the switch was copied with the file, and the old timer went with the old watcher: the new
+				// watcher fires only on a change, so without this it is never applied or rejected and every later Save is skipped
+				if (this.HasUnappliedEdit())
+				{
+					ArmDebounce(_debounceTimer);
+				}
 			}
 
 			return result;

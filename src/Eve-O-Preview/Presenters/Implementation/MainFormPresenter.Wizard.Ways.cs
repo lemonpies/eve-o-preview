@@ -116,6 +116,10 @@ namespace EveOPreview.Presenters
 					this.View.ShowMessage(MainFormPresenter.WizardText("PortableHasFiles",
 						"Not changed: the Profiles folder next to EVE-O.exe already holds EVE-O files, and the next start would use those and leave your current settings behind. Move or delete them first. Your settings stay in %APPDATA%\\EVE-O Preview."));
 					break;
+				case PortableResult.CopyFailed:
+					this.View.ShowMessage(MainFormPresenter.WizardText("PortableCopyFailed",
+						"Not changed: a settings file could not be copied next to EVE-O.exe (it may be open in another program). Nothing was left there, and your settings stay in %APPDATA%\\EVE-O Preview."));
+					break;
 				default:
 					this.View.ShowMessage(MainFormPresenter.WizardText("PortableNotWritable",
 						"Not changed: EVE-O cannot write to the folder next to EVE-O.exe (it may be read-only, like Program Files). Your settings stay in %APPDATA%\\EVE-O Preview."));
