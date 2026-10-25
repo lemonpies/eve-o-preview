@@ -31,6 +31,10 @@ namespace EveOPreview.View
 			}
 		}
 
+		// Test seam (a field: LightInject fills settable properties): shows the modeless window in place of the deferred Show, so a unit
+		// test runs the modeless branch without a shown window. It gets the registered window and shows nothing itself by default
+		internal Action<CharacterOtherForm> CharacterOtherShow = null;
+
 		// Makes the row's window and shows it on the next message-loop turn (like the other popups), over the settings window but not
 		// modal. It is disposed when it closes (plan 9.2 rule 1)
 		private void ShowCharacterOtherModeless(CharacterRow row, string focusControl)
@@ -39,6 +43,12 @@ namespace EveOPreview.View
 			this.NoteSearchFocus(dialog, focusControl);
 			this._openPopups.Add(dialog);
 			dialog.Disposed += (sender, e) => this._openPopups.Remove(dialog);
+
+			if (this.CharacterOtherShow != null)
+			{
+				this.CharacterOtherShow(dialog);
+				return;
+			}
 
 			this.BeginInvoke((Action)(() =>
 			{

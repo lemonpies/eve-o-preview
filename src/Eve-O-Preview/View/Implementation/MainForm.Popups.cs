@@ -370,6 +370,8 @@ namespace EveOPreview.View
 
 			MainForm.ClosePopup(this._coresWindow);
 			MainForm.ClosePopup(this._loginScreensWindow);
+			// A modeless window is disposed, not closed, so a number still being typed is taken in first
+			this._characterOther?.TakeTypedSizes();
 			MainForm.ClosePopup(this._characterOther);
 			MainForm.ClosePopup(this._wizard);
 			MainForm.ClosePopup(this._characterImportDialog);

@@ -444,7 +444,7 @@ namespace EveOPreview.View
 		// The texts of the window in the language of the settings window, and the tooltips (each ends in "Default: ...")
 		private void ApplyTexts()
 		{
-			this.Text = LocalizationExtensions.Format(this.T("OtherTitle", "Other settings of {0}"), "Other settings of {0}", this._row.Label);
+			this.UpdateTitle();
 			this._modeLabel.Text = this.T("CharacterPreviewModePanel", "Preview mode");
 			this.PreviewGlobalRadio.Text = this.T("PreviewModeGlobal", "Global");
 			this.PreviewPlainRadio.Text = this.T("PreviewModePlain", "Plain preview");
@@ -484,6 +484,23 @@ namespace EveOPreview.View
 			this.ResetHintLabel.Text = this.T("OtherResetHintLabel", "Close the client first to reset.");
 			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
 			this.UpdateSavedTexts();
+		}
+
+		private void UpdateTitle()
+		{
+			this.Text = LocalizationExtensions.Format(this.T("OtherTitle", "Other settings of {0}"), "Other settings of {0}", this._row?.Label ?? this._characterTitle);
+		}
+
+		// A window shown beside the settings window (not modal) is centred on it; WinForms centres only modal forms on CenterParent.
+		// The screen keeps it on screen
+		protected override void OnLoad(EventArgs e)
+		{
+			if (!this.Modal && (this.Owner != null) && (this.StartPosition == FormStartPosition.CenterParent))
+			{
+				this.CenterToParent();
+			}
+
+			base.OnLoad(e);
 		}
 
 		private string T(string key, string fallback)
