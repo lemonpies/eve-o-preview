@@ -90,13 +90,13 @@ namespace EveOPreview.View
 
 			// Compact widths (plan 10.10 MUST-4, A9): the fixed columns and two group columns fit the pane at the default
 			// window size and at 150 % bounds without horizontal clipping; LabelColumn takes the slack (Fill)
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 130, readOnly: true, frozen: true));
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 96, readOnly: true, frozen: true));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterShowNameColumn, 48));
 			DataGridViewTextBoxColumn labelColumn = this.CreateCharacterTextColumn(MainForm.CharacterLabelColumn, 64, readOnly: false, frozen: false);
 			labelColumn.MinimumWidth = this.LogicalToDeviceUnits(64);
 			labelColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 			this._charactersGrid.Columns.Add(labelColumn);
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 70, readOnly: true, frozen: false));
+			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 62, readOnly: true, frozen: false));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 48));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 64));
 			// The marker of an account's login-screen character, read only

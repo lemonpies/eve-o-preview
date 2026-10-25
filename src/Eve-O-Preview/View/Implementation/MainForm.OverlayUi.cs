@@ -276,7 +276,6 @@ namespace EveOPreview.View
 			};
 			pickersRow.Controls.Add(posCol);
 			pickersRow.Controls.Add(cycleCol);
-			pickersRow.Controls.Add(this.BuildClientLabelPositionColumn());
 
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
 			charFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
@@ -284,6 +283,7 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(colorRow);
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(pickersRow);
+			charFlow.Controls.Add(this.BuildClientLabelPositionRow());
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)

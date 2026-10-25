@@ -40,15 +40,15 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The picker with its caption above it, as the two pickers beside it
-		private Control BuildClientLabelPositionColumn()
+		// The caption with its picker beside it, a row of its own under the character label's and the cycle group indicator's pickers
+		private Control BuildClientLabelPositionRow()
 		{
 			this.ClientLabelPositionLabel = new Label
 			{
 				Name = "ClientLabelPositionLabel",
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelPositionLabel", "Label position"),
 				AutoSize = true,
-				Margin = new Padding(0, 1, 0, 2)
+				Margin = new Padding(0, 3, 6, 0)
 			};
 			this.ClientLabelAnchorPicker = new AnchorPicker
 			{
@@ -65,17 +65,17 @@ namespace EveOPreview.View
 				}
 			};
 
-			FlowLayoutPanel column = new FlowLayoutPanel
+			FlowLayoutPanel row = new FlowLayoutPanel
 			{
-				FlowDirection = FlowDirection.TopDown,
+				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(8, 1, 0, 1)
+				Margin = new Padding(2, 2, 2, 2)
 			};
-			column.Controls.Add(this.ClientLabelPositionLabel);
-			column.Controls.Add(this.ClientLabelAnchorPicker);
-			return column;
+			row.Controls.Add(this.ClientLabelPositionLabel);
+			row.Controls.Add(this.ClientLabelAnchorPicker);
+			return row;
 		}
 
 		private void SetClientLabelToolTip(ToolTip toolTip)
