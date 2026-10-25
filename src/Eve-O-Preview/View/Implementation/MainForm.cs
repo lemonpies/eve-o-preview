@@ -39,6 +39,7 @@ namespace EveOPreview.View
 			this._maximumSize = new Size(20, 20);
 
 			InitializeComponent();
+			this.WireColorSwatches();
 
 			this.InitUnminimizeNextInCycle();
 			this.InitStartPage();

@@ -276,6 +276,13 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		// Greyed when disabled (PO-01): a live-looking grid under a switched-off zoom invited clicks that did nothing
+		protected override void OnEnabledChanged(EventArgs e)
+		{
+			base.OnEnabledChanged(e);
+			this.Invalidate();
+		}
+
 		protected override void OnGotFocus(EventArgs e)
 		{
 			base.OnGotFocus(e);
@@ -305,7 +312,10 @@ namespace EveOPreview.View.Controls
 			int smallDotRadius = this.LogicalToDeviceUnits(2);
 			int focusPad = this.LogicalToDeviceUnits(2);
 
-			using (Pen borderPen = new Pen(SystemColors.ControlDark, borderWidth))
+			bool enabled = this.Enabled;
+			Color lineColor = enabled ? SystemColors.ControlDark : AnchorPicker.Dimmed(SystemColors.ControlDark, this.BackColor);
+			Color dotColor = enabled ? SystemColors.Highlight : AnchorPicker.Dimmed(SystemColors.GrayText, this.BackColor);
+			using (Pen borderPen = new Pen(lineColor, borderWidth))
 			{
 				e.Graphics.DrawRectangle(borderPen, bounds.X, bounds.Y, bounds.Width - borderWidth, bounds.Height - borderWidth);
 
@@ -331,7 +341,7 @@ namespace EveOPreview.View.Controls
 
 					if (isPicked)
 					{
-						using (Brush brush = new SolidBrush(SystemColors.Highlight))
+						using (Brush brush = new SolidBrush(dotColor))
 						{
 							int cx = cellRect.X + (cellRect.Width / 2);
 							int cy = cellRect.Y + (cellRect.Height / 2);
@@ -340,7 +350,7 @@ namespace EveOPreview.View.Controls
 					}
 					else
 					{
-						using (Brush brush = new SolidBrush(SystemColors.ControlDark))
+						using (Brush brush = new SolidBrush(lineColor))
 						{
 							int cx = cellRect.X + (cellRect.Width / 2);
 							int cy = cellRect.Y + (cellRect.Height / 2);
@@ -359,6 +369,13 @@ namespace EveOPreview.View.Controls
 					}
 				}
 			}
+		}
+
+		// The colour half way to the picker's own background: what a switched-off control looks like
+		private static Color Dimmed(Color color, Color back)
+		{
+			Color behind = (back.A == 0) ? SystemColors.Control : back;
+			return Color.FromArgb((color.R + behind.R) / 2, (color.G + behind.G) / 2, (color.B + behind.B) / 2);
 		}
 
 		protected virtual void OnValueChanged(EventArgs e)

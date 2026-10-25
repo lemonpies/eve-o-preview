@@ -71,26 +71,31 @@ namespace EveOPreview.View
 			this.AutoScaleMode = AutoScaleMode.Dpi;
 			this.AutoScaleDimensions = new SizeF(96F, 96F);
 			this.Padding = new Padding(8, 8, 8, 4);
-			this.MinimumSize = new Size(this.LogicalToDeviceUnits(420), this.LogicalToDeviceUnits(300));
+			// No minimum size of its own: the dialog's MinimumSize keeps it large enough, and a panel that insists on more than the dialog
+			// has pushed its bottom row under the dialog's Close row (CH1)
 
 			this._layout = new TableLayoutPanel
 			{
 				Name = "ImportLayout",
 				Dock = DockStyle.Fill,
 				ColumnCount = 1,
-				RowCount = 8,
+				RowCount = 7,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
 			this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-			for (int row = 0; row < 8; row++)
+			for (int row = 0; row < 7; row++)
 			{
 				this._layout.RowStyles.Add((row == 6) ? new RowStyle(SizeType.Percent, 100F) : new RowStyle(SizeType.AutoSize));
 			}
 
 			this.IntroLabel = new Label { Name = "IntroLabel", AutoSize = true, Margin = new Padding(0, 0, 0, 6) };
 
+			// The check box and the Scan button always one under the other (CH6): in a wrapping row the button sat beside the check box
+			// at a wide dialog and under it at a narrow one, and beside it read as a part of the tick
 			this._lookupRow = CharacterImportPanel.CreateRow("LookupRow");
+			this._lookupRow.FlowDirection = FlowDirection.TopDown;
+			this._lookupRow.WrapContents = false;
 			this.LookupCheckBox = new CheckBox { Name = "LookupCheckBox", AutoSize = true, Margin = new Padding(0, 4, 10, 0) };
 			this.LookupCheckBox.CheckedChanged += (sender, e) =>
 			{
@@ -154,8 +159,12 @@ namespace EveOPreview.View
 			this._layout.Controls.Add(this._esiBar, 0, 4);
 			this._layout.Controls.Add(this._filterRow, 0, 5);
 			this._layout.Controls.Add(grid, 0, 6);
-			this._layout.Controls.Add(this._bottomRow, 0, 7);
+			// The progress line and Bring in dock at the bottom of the panel, outside the table: the grid gets what is left, so the row
+			// that does the import is never the part that gives (CH1: at 150 % it was cut to a few pixels under the grid). Fill first,
+			// then the docked row (the last added docks outermost)
+			this._bottomRow.Dock = DockStyle.Bottom;
 			this.Controls.Add(this._layout);
+			this.Controls.Add(this._bottomRow);
 
 			this.RefreshTexts();
 			this.ShowState(this._state);
@@ -199,6 +208,7 @@ namespace EveOPreview.View
 				this.IntroLabel.MaximumSize = new Size(width, 0);
 				this.StatusLabel.MaximumSize = new Size(width, 0);
 				this.HintLabel.MaximumSize = new Size(width, 0);
+				this.LookupCheckBox.MaximumSize = new Size(width, 0);
 				if (this.EsiLookupPrivacyLabel != null)
 				{
 					this.EsiLookupPrivacyLabel.MaximumSize = new Size(width, 0);

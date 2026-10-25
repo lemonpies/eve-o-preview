@@ -332,7 +332,6 @@ namespace EveOPreview.View
 			this.DoNotDisplayPreviewColour.Margin = new Padding(0, 2, 2, 0);
 
 			this.PreventPreviewColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
-			this.PreventPreviewColorButton.BorderStyle = BorderStyle.FixedSingle;
 			this.PreventPreviewColorButton.Cursor = Cursors.Hand;
 			this.PreventPreviewColorButton.AccessibleName = "Preview color";
 			this.PreventPreviewColorButton.Margin = new Padding(0, 1, 2, 0);

@@ -70,7 +70,7 @@ namespace EveOPreview.View
 			EnablePerClientThumbnailsLayoutsCheckBox = new CheckBox();
 			MinimizeToTrayCheckBox = new CheckBox();
 			DoNotDisplayPreviewColour = new Label();
-			PreventPreviewColorButton = new Panel();
+			PreventPreviewColorButton = new ColorSwatch();
 			PreventPreviewsCheckBox = new CheckBox();
 			ThumbnailSnapToGridCheckBox = new CheckBox();
 			ThumbnailSnapToGridSizeYNumericEdit = new NumericUpDown();
@@ -86,7 +86,7 @@ namespace EveOPreview.View
 			ActiveClientOutlineStyleCombo = new ComboBox();
 			OverlayLabelOutlineSizeNumericEdit = new NumericUpDown();
 			OverlayLabelOutlineColourLabel = new Label();
-			OverlayLabelOutlineColorButton = new Panel();
+			OverlayLabelOutlineColorButton = new ColorSwatch();
 			CycleGroupIndicatorPositionLabel = new Label();
 			panel2 = new Panel();
 			CycleGroupIndicatorNWRadioButton = new RadioButton();
@@ -101,7 +101,7 @@ namespace EveOPreview.View
 			btnLabelFont = new FontButton();
 			OverlayPositionLabel = new Label();
 			OverlayLabelColourLabel = new Label();
-			OverlayLabelColorButton = new Panel();
+			OverlayLabelColorButton = new ColorSwatch();
 			panel1 = new Panel();
 			OverlayLabelNWRadioButton = new RadioButton();
 			OverlayLabelNRadioButton = new RadioButton();
@@ -113,7 +113,7 @@ namespace EveOPreview.View
 			OverlayLabelERadioButton = new RadioButton();
 			OverlayLabelSWRadioButton = new RadioButton();
 			HighlightColorLabel = new Label();
-			ActiveClientHighlightColorButton = new Panel();
+			ActiveClientHighlightColorButton = new ColorSwatch();
 			EnableActiveClientHighlightCheckBox = new CheckBox();
 			ShowThumbnailOverlaysCheckBox = new CheckBox();
 			ShowThumbnailFramesCheckBox = new CheckBox();
@@ -415,13 +415,11 @@ namespace EveOPreview.View
 			// 
 			// PreventPreviewColorButton
 			// 
-			PreventPreviewColorButton.BorderStyle = BorderStyle.FixedSingle;
 			PreventPreviewColorButton.Location = new Point(251, 168);
 			PreventPreviewColorButton.Margin = new Padding(4);
 			PreventPreviewColorButton.Name = "PreventPreviewColorButton";
 			PreventPreviewColorButton.Size = new Size(58, 19);
 			PreventPreviewColorButton.TabIndex = 34;
-			PreventPreviewColorButton.Click += PreventPreviewColorButton_Click;
 			// 
 			// PreventPreviewsCheckBox
 			// 
@@ -749,13 +747,11 @@ namespace EveOPreview.View
 			// 
 			// OverlayLabelOutlineColorButton
 			// 
-			OverlayLabelOutlineColorButton.BorderStyle = BorderStyle.FixedSingle;
 			OverlayLabelOutlineColorButton.Location = new Point(91, 247);
 			OverlayLabelOutlineColorButton.Margin = new Padding(6, 7, 6, 7);
 			OverlayLabelOutlineColorButton.Name = "OverlayLabelOutlineColorButton";
 			OverlayLabelOutlineColorButton.Size = new Size(85, 18);
 			OverlayLabelOutlineColorButton.TabIndex = 48;
-			OverlayLabelOutlineColorButton.Click += OverlayLabelOutlineColorButton_Click;
 			// 
 			// CycleGroupIndicatorPositionLabel
 			// 
@@ -925,13 +921,11 @@ namespace EveOPreview.View
 			// 
 			// OverlayLabelColorButton
 			// 
-			OverlayLabelColorButton.BorderStyle = BorderStyle.FixedSingle;
 			OverlayLabelColorButton.Location = new Point(91, 206);
 			OverlayLabelColorButton.Margin = new Padding(6, 7, 6, 7);
 			OverlayLabelColorButton.Name = "OverlayLabelColorButton";
 			OverlayLabelColorButton.Size = new Size(85, 19);
 			OverlayLabelColorButton.TabIndex = 41;
-			OverlayLabelColorButton.Click += OverlayLabelColorButton_Click;
 			// 
 			// panel1
 			// 
@@ -1071,13 +1065,11 @@ namespace EveOPreview.View
 			// 
 			// ActiveClientHighlightColorButton
 			// 
-			ActiveClientHighlightColorButton.BorderStyle = BorderStyle.FixedSingle;
 			ActiveClientHighlightColorButton.Location = new Point(72, 89);
 			ActiveClientHighlightColorButton.Margin = new Padding(4);
 			ActiveClientHighlightColorButton.Name = "ActiveClientHighlightColorButton";
 			ActiveClientHighlightColorButton.Size = new Size(85, 19);
 			ActiveClientHighlightColorButton.TabIndex = 28;
-			ActiveClientHighlightColorButton.Click += ActiveClientHighlightColorButton_Click;
 			// 
 			// EnableActiveClientHighlightCheckBox
 			// 
@@ -1338,7 +1330,7 @@ namespace EveOPreview.View
 		private CheckBox EnableThumbnailZoomCheckBox;
 		private NumericUpDown ThumbnailZoomFactorNumericEdit;
 		private Label HighlightColorLabel;
-		private Panel ActiveClientHighlightColorButton;
+		private ColorSwatch ActiveClientHighlightColorButton;
 		private CheckBox EnableActiveClientHighlightCheckBox;
 		private CheckBox ShowThumbnailOverlaysCheckBox;
 		private CheckBox ShowThumbnailFramesCheckBox;
@@ -1355,7 +1347,7 @@ namespace EveOPreview.View
         private CheckBox ThumbnailSnapToGridCheckBox;
         private Label OverlayPositionLabel;
         private Label OverlayLabelColourLabel;
-        private Panel OverlayLabelColorButton;
+        private ColorSwatch OverlayLabelColorButton;
         private Panel panel1;
         private RadioButton OverlayLabelNWRadioButton;
         private RadioButton OverlayLabelNRadioButton;
@@ -1369,7 +1361,7 @@ namespace EveOPreview.View
 		private FontButton btnLabelFont;
 		private CheckBox PreventPreviewsCheckBox;
 		private Label DoNotDisplayPreviewColour;
-		private Panel PreventPreviewColorButton;
+		private ColorSwatch PreventPreviewColorButton;
 		private Label CycleGroupIndicatorPositionLabel;
 		private Panel panel2;
 		private RadioButton CycleGroupIndicatorNWRadioButton;
@@ -1385,7 +1377,7 @@ namespace EveOPreview.View
 		private ComboBox LanguageCombo;
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;
 		private Label OverlayLabelOutlineColourLabel;
-		private Panel OverlayLabelOutlineColorButton;
+		private ColorSwatch OverlayLabelOutlineColorButton;
 		private CheckBox UseLazyMinimizeCheckBox;
 		private ComboBox ActiveClientOutlineStyleCombo;
 	}

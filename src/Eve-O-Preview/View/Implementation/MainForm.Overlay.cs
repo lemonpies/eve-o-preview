@@ -189,7 +189,7 @@ namespace EveOPreview.View
 				this._OverlayLabelColor = value;
 				if (this.OverlayLabelColorButton != null)
 				{
-					this.OverlayLabelColorButton.BackColor = value;
+					this.SetSwatchFromCode(this.OverlayLabelColorButton, value);
 				}
 			}
 		}
@@ -203,7 +203,7 @@ namespace EveOPreview.View
 				this._OverlayLabelOutlineColor = value;
 				if (this.OverlayLabelOutlineColorButton != null)
 				{
-					this.OverlayLabelOutlineColorButton.BackColor = value;
+					this.SetSwatchFromCode(this.OverlayLabelOutlineColorButton, value);
 				}
 			}
 		}
@@ -576,11 +576,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void OverlayLabelColorButton_Click(object sender, EventArgs e)
-		{
-			this.RunAfterClick(() => this.EditColorOption(this.OverlayLabelColor, color => this.OverlayLabelColor = color, sender, e));
-		}
-
 		private void InitOverlayLabelMap()
 		{
 			InitAnchorMap(this._overlayLabelMap,
@@ -597,11 +592,6 @@ namespace EveOPreview.View
 				this.CycleGroupIndicatorWRadioButton, this.CycleGroupIndicatorCRadioButton, this.CycleGroupIndicatorERadioButton,
 				this.CycleGroupIndicatorSWRadioButton, this.CycleGroupIndicatorSRadioButton, this.CycleGroupIndicatorSERadioButton);
 			this.CycleGroupIndicatorAnchor = this._cachedCycleGroupIndicatorAnchor;
-		}
-
-		private void OverlayLabelOutlineColorButton_Click(object sender, EventArgs e)
-		{
-			this.RunAfterClick(() => this.EditColorOption(this.OverlayLabelOutlineColor, color => this.OverlayLabelOutlineColor = color, sender, e));
 		}
 
 		private void ActiveClientOutlineStyleCombo_DrawItem(object sender, DrawItemEventArgs e)

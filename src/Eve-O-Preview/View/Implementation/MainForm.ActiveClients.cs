@@ -37,7 +37,7 @@ namespace EveOPreview.View
 			set
 			{
 				this._activeClientHighlightColor = value;
-				this.ActiveClientHighlightColorButton.BackColor = value;
+				this.SetSwatchFromCode(this.ActiveClientHighlightColorButton, value);
 			}
 		}
 		private Color _activeClientHighlightColor;
@@ -48,45 +48,9 @@ namespace EveOPreview.View
 			set
 			{
 				this._preventPreviewColor = value;
-				this.PreventPreviewColorButton.BackColor = value;
+				this.SetSwatchFromCode(this.PreventPreviewColorButton, value);
 			}
 		}
 		private Color _preventPreviewColor;
-
-		private void EditColorOption(Color current, Action<Color> setter, object sender, EventArgs e)
-		{
-			using (ColorDialog dialog = new ColorDialog())
-			{
-				dialog.Color = current;
-
-				if (this.ShowCommonDialog(dialog) != DialogResult.OK)
-				{
-					return;
-				}
-
-				setter(dialog.Color);
-			}
-
-			this.OptionChanged_Handler(sender, e);
-		}
-
-		private void ActiveClientHighlightColorButton_Click(object sender, EventArgs e)
-		{
-			if (!this.ActiveClientHighlightColorButton.Enabled)
-			{
-				return;
-			}
-			this.RunAfterClick(() => this.EditColorOption(this.ActiveClientHighlightColor, color => this.ActiveClientHighlightColor = color, sender, e));
-		}
-
-		private void PreventPreviewColorButton_Click(object sender, EventArgs e)
-		{
-			if (!this.PreventPreviewColorButton.Enabled)
-			{
-				return;
-			}
-			this.RunAfterClick(() => this.EditColorOption(this.PreventPreviewColor, color => this.PreventPreviewColor = color, sender, e));
-		}
-
 	}
 }
