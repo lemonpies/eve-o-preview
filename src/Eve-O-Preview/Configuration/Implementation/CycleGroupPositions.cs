@@ -63,9 +63,10 @@ namespace EveOPreview.Configuration
 				return highest + 1;
 			}
 
+			HashSet<int> taken = new HashSet<int>(order.Values);
 			for (int position = 1; position <= CycleGroupPositions.MaxPosition; position++)
 			{
-				if (!order.ContainsValue(position))
+				if (!taken.Contains(position))
 				{
 					return position;
 				}
