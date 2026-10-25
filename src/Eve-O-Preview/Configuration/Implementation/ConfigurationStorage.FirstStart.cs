@@ -130,6 +130,116 @@ namespace EveOPreview.Configuration.Implementation
 			return target;
 		}
 
+		// "Keep them, set up anew" on the offer: copies the found profile files from the source folder into this start's
+		// profiles directory so they stay available in the profile list, leaving Default active (and untouched for the wizard).
+		// The source folder is only read. Returns the kept profile's name; null when it did not work
+		public string KeepFoundConfig(string foundPath)
+		{
+			string profilesDir = this.GetProfilesDirectory();
+			string offered = Path.GetFileNameWithoutExtension(foundPath);
+			string sourceDir = Path.GetDirectoryName(Path.GetFullPath(foundPath));
+			if (!IsValidProfileName(offered) || !File.Exists(foundPath)
+				|| string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+			{
+				return null;
+			}
+
+			if (!IsReadableProfileFile(foundPath))
+			{
+				return null;
+			}
+
+			bool offeredNameTaken = File.Exists(this.GetProfilePath(offered));
+			string foundDefault = Path.Combine(sourceDir, DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION);
+			bool importFoundDefault = !string.Equals(offered, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase)
+				&& File.Exists(foundDefault)
+				&& IsReadableProfileFile(foundDefault);
+
+			CopyProfileFiles(sourceDir, profilesDir);
+			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
+			if (importFoundDefault)
+			{
+				this.ImportProfile(foundDefault);
+			}
+
+			return target;
+		}
+
+		// "Delete them" on the offer: sends the found profile file(s) to the Recycle Bin (never a hard delete; only the found
+		// profile files of 9.x.x.x or newer in that folder, nothing else in the folder). Returns true on success
+		public bool DeleteFoundConfig(string foundPath)
+		{
+			if (string.IsNullOrEmpty(foundPath) || !File.Exists(foundPath))
+			{
+				return false;
+			}
+
+			string sourceDir = Path.GetDirectoryName(Path.GetFullPath(foundPath));
+			string profilesDir = this.GetProfilesDirectory();
+			if (string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+			{
+				return false;
+			}
+
+			List<string> toRecycle = new List<string> { Path.GetFullPath(foundPath) };
+			try
+			{
+				if (Directory.Exists(sourceDir))
+				{
+					foreach (string file in Directory.GetFiles(sourceDir, "*" + PROFILE_FILE_EXTENSION))
+					{
+						string full = Path.GetFullPath(file);
+						if (!toRecycle.Contains(full, StringComparer.OrdinalIgnoreCase)
+							&& !IsReparsePoint(full)
+							&& TryReadProfileText(full, out string text)
+							&& AppVersionStamp.IsFirstPublicOrNewer(AppVersionStamp.ReadFrom(text)))
+						{
+							toRecycle.Add(full);
+						}
+					}
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+			}
+
+			bool allSucceeded = true;
+			foreach (string path in toRecycle)
+			{
+				if (!RecycleBin.SendToRecycleBin(path))
+				{
+					allSucceeded = false;
+				}
+			}
+
+			return allSucceeded;
+		}
+
+		// Cleans up the untouched default profile on first start if the wizard closed without a choice, allowing the offer again
+		public void CleanUpUntouchedFirstStartDefault()
+		{
+			if (this.IsFirstStartDefaultUntouched())
+			{
+				string path = this.GetProfilePath(DEFAULT_PROFILE_NAME);
+				try
+				{
+					if (File.Exists(path))
+					{
+						File.Delete(path);
+					}
+
+					string pointer = Path.Combine(this.GetProfilesDirectory(), ACTIVE_PROFILE_POINTER_NAME);
+					if (File.Exists(pointer))
+					{
+						File.Delete(pointer);
+					}
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+				}
+			}
+		}
+
 		private static bool IsReadableProfileFile(string path)
 		{
 			try

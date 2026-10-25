@@ -23,6 +23,8 @@ namespace EveOPreview.View
 		public Action WizardBringInFolderRequested { get; set; }
 		public Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
 		public Func<bool> WizardFoundUseRequested { get; set; }
+		public Func<bool> WizardFoundKeepRequested { get; set; }
+		public Func<bool> WizardFoundDeleteRequested { get; set; }
 		public Action<bool, bool> WizardLoginChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
@@ -65,6 +67,9 @@ namespace EveOPreview.View
 			wizard.BringInFolderRequested = () => this.WizardBringInFolderRequested?.Invoke();
 			wizard.ImportFilesRequested = () => this.WizardImportFilesRequested?.Invoke() ?? Array.Empty<DiscoveredConfigFile>();
 			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
+			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke();
+			wizard.FoundDeleteRequested = () => this.WizardFoundDeleteRequested?.Invoke();
+			wizard.ConfirmDialogSeam = (msg, title, defNo) => this.ConfirmDialogSeam?.Invoke(msg, title, defNo);
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
 			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);

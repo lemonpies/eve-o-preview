@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
@@ -34,6 +34,13 @@ namespace EveOPreview.Configuration
 		// "Use it" on the offer of a found config: brings in the whole set of the file's folder (never overwriting), makes the
 		// offered profile active, replaces the untouched Default. Returns the active profile's name, or null when it did not work
 		string UseFoundConfig(string foundPath) => null;
+		// "Keep them, set up anew" on the offer: keeps the found profile available in the profile list (not active); returns the
+		// kept profile's name, or null when it did not work
+		string KeepFoundConfig(string foundPath) => null;
+		// "Delete them" on the offer: sends the found profile file(s) to the Recycle Bin (never hard-deleted). Returns true on success
+		bool DeleteFoundConfig(string foundPath) => false;
+		// Cleans up the untouched default profile on first start if the wizard closed without a choice, allowing the offer again
+		void CleanUpUntouchedFirstStartDefault() { }
 		// The wizard's opt-out of the AppData default (profiles next to the exe, "portable"): copies the profiles now in use to the Profiles
 		// folder next to the exe and writes the marker file there; it takes effect at the next start. Refused, with nothing changed, when
 		// that folder already holds EVE-O files or cannot be written. A default member: implementations without the choice refuse

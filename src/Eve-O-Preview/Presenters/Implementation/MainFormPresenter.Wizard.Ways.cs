@@ -58,6 +58,7 @@ namespace EveOPreview.Presenters
 		// work (the player is told, and the ways follow)
 		private bool WizardUseFound()
 		{
+			this._wizardFoundChoiceMade = true;
 			if (this._wizardFound == null)
 			{
 				return false;
@@ -71,10 +72,52 @@ namespace EveOPreview.Presenters
 			}
 
 			this._wizardFoundUsed = true;
+			this._wizardFoundChoiceMade = true;
 			this._configurationStorage.AppSettings.SetupWizardShown = true;
 			this.SaveAppSettingsOrWarn();
 			this.SyncProfileHotkeys();
 			this.RefreshProfilesView();
+			return true;
+		}
+
+		// The found config screen's Keep them, set up anew: the found profile is copied so it stays available in the profile
+		// list without making it active (Default stays active). The wizard goes on to the normal screens
+		private bool WizardKeepFound()
+		{
+			if (this._wizardFound == null)
+			{
+				return false;
+			}
+
+			string name = this._configurationStorage.KeepFoundConfig(this._wizardFound.Path);
+			if (name == null)
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				return false;
+			}
+
+			this._wizardFoundChoiceMade = true;
+			this.SyncProfileHotkeys();
+			this.RefreshProfilesView();
+			return true;
+		}
+
+		// The found config screen's Delete them: sends the found profile file(s) to the Recycle Bin (never a hard delete; only
+		// the found files, nothing else in the folder). The wizard goes on to the normal screens
+		private bool WizardDeleteFound()
+		{
+			if (this._wizardFound == null)
+			{
+				return false;
+			}
+
+			bool success = this._configurationStorage.DeleteFoundConfig(this._wizardFound.Path);
+			if (!success)
+			{
+				return false;
+			}
+
+			this._wizardFoundChoiceMade = true;
 			return true;
 		}
 

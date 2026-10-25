@@ -108,6 +108,10 @@ namespace EveOPreview.View
 		Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
 		// The found config screen: bring the found settings in; true when it worked (the wizard closes)
 		Func<bool> WizardFoundUseRequested { get; set; }
+		// The found config screen: keep the found settings available in the profile list (not active); goes to normal screens
+		Func<bool> WizardFoundKeepRequested { get; set; }
+		// The found config screen: delete the found settings to Recycle Bin; goes to normal screens
+		Func<bool> WizardFoundDeleteRequested { get; set; }
 		// The Login screens screen: (keep the character after log-off, tell login screens apart)
 		Action<bool, bool> WizardLoginChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
