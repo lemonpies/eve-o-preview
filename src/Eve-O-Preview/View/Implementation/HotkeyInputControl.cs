@@ -68,6 +68,17 @@ namespace EveOPreview.View
 			}
 		}
 
+		/// <summary>
+		/// Where the box reads which of Alt, Control and Shift are held. Production reads the keyboard (Control.ModifierKeys); a test replaces it,
+		/// because a test thread on a hidden desktop would otherwise see the real keyboard's modifiers (WinForms also ORs them into a key message).
+		/// </summary>
+		internal static Func<Keys> ModifierKeysSource = () => Control.ModifierKeys;
+
+		private static Keys HeldModifiers()
+		{
+			return ModifierKeysSource() & (Keys.Control | Keys.Shift | Keys.Alt);
+		}
+
 		/// <summary>The ToolTip of the form the box is in, which holds the tooltips of all the form's boxes; null before the box is in a form.</summary>
 		internal ToolTip SharedToolTip => this._inputHint;
 
@@ -241,7 +252,7 @@ namespace EveOPreview.View
 
 			if (button != Keys.None)
 			{
-				this.Record((Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | button);
+				this.Record(HeldModifiers() | button);
 			}
 			else if (e.Button == MouseButtons.Right)
 			{
@@ -294,13 +305,14 @@ namespace EveOPreview.View
 
 		private void HandleWheel(Keys wheel)
 		{
-			this.Record((Control.ModifierKeys & (Keys.Control | Keys.Shift | Keys.Alt)) | wheel);
+			this.Record(HeldModifiers() | wheel);
 		}
 
 		private void HandleKey(Keys keyData)
 		{
 			Keys keyCode = keyData & Keys.KeyCode;     // the "real" key
-			Keys modifiers = keyData & Keys.Modifiers; // Alt / Control / Shift only
+			// Alt / Control / Shift only: from the seam, not from keyData, where WinForms has folded in the real keyboard's modifiers
+			Keys modifiers = HeldModifiers();
 
 			// Backspace or Delete clears the binding.
 			if (keyCode == Keys.Back || keyCode == Keys.Delete)
