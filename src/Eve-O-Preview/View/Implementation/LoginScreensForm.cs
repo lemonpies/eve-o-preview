@@ -315,7 +315,7 @@ namespace EveOPreview.View
 				"Pick the character a login screen goes as for each account EVE-O knows, in the active profile (each profile is a preset), or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE. Default: No character picked"));
 			this._toolTip.SetToolTip(this.LookUpCharacterNamesCheckBox, this.T(
 				"LookUpCharacterNamesCheckBox.ToolTip",
-				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. Until the character import (a later step) exists, names are looked up only while the two settings above (keep character and the launcher log) are on. Default: Off"));
+				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. The character import (Find my characters) uses this setting too, with or without the two settings above. Default: Off"));
 			this._toolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, this.T(
 				"ExcludeLoginScreensTogetherCheckBox.ToolTip",
 				"Hold Shift while clicking a login screen thumbnail to toggle excluding all login screens. Default: Off"));

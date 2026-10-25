@@ -6,11 +6,11 @@ using System.Security;
 
 namespace EveOPreview.Configuration.Implementation
 {
-	// What TryEnablePortable did
-	internal enum PortableResult
+	// What TryEnablePortable did (the wizard's opt-out names the reason to the user)
+	public enum PortableResult
 	{
 		Done,
-		// The exe folder's Profiles already holds profiles: nothing was changed
+		// The exe folder's Profiles already holds EVE-O files (profiles, the active-profile pointer, profile hotkeys, client record): nothing was changed
 		ExeFolderHasProfiles,
 		// The exe folder cannot be used or written to: nothing was changed
 		ExeFolderNotWritable
@@ -109,7 +109,10 @@ namespace EveOPreview.Configuration.Implementation
 				return PortableResult.ExeFolderNotWritable;
 			}
 
-			if (Directory.EnumerateFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION).Any())
+			// Any EVE-O file counts, not only *.json: a stale pointer, profile-hotkeys or client record there would win over the
+			// copy from AppData at the next start (CopyProfileFiles never overwrites)
+			if (Directory.EnumerateFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION).Any()
+				|| new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }.Any(name => File.Exists(Path.Combine(exeProfilesDir, name))))
 			{
 				return PortableResult.ExeFolderHasProfiles;
 			}
@@ -126,6 +129,12 @@ namespace EveOPreview.Configuration.Implementation
 
 			CopyProfileFiles(appDataProfilesDirectory, exeProfilesDir);
 			return PortableResult.Done;
+		}
+
+		// The wizard's opt-out: the profiles in use (AppData) are copied next to the exe and the marker written, see TryEnablePortable
+		public PortableResult EnablePortable()
+		{
+			return TryEnablePortable(GetExeDirectory(), this.GetProfilesDirectory());
 		}
 
 		// The folder exists or can be made, and a file can be written in it and removed again. Creating it is how the

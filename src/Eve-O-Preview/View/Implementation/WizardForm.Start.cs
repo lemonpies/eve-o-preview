@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.View
+{
+	// The first screens of the setup wizard (wizard redesign, step 2): the offer of a config found at the first start, the start
+	// screen (language, theme and the three ways) and the Bring in settings screen
+	public sealed partial class WizardForm
+	{
+		private Label _foundIntroLabel;
+		private Label _foundUseHintLabel;
+		private Label _foundRunHintLabel;
+		private Label _welcomeLabel;
+		private Label _languageLabel;
+		private Label _themeLabel;
+		private Label _waysHeadingLabel;
+		private Label _wayStepHintLabel;
+		private Label _wayBringInHintLabel;
+		private Label _wayCharactersHintLabel;
+		private Label _chooseWayLabel;
+		private Label _bringInIntroLabel;
+		private Label _bringInNextLabel;
+
+		// The found config screen: the offer of a config of EVE-O 9.x.x.x or newer found elsewhere at the first start
+		public Button FoundUseButton { get; private set; }
+		public Button FoundRunButton { get; private set; }
+		// The start screen
+		public ComboBox LanguageCombo { get; private set; }
+		public ComboBox ThemeCombo { get; private set; }
+		public RadioButton WayStepRadio { get; private set; }
+		public RadioButton WayBringInRadio { get; private set; }
+		public RadioButton WayCharactersRadio { get; private set; }
+		// Names the older configs found (FirstStartDecision.OlderConfigs); not shown when there are none
+		public Label OlderConfigsLabel { get; private set; }
+		// The Bring in settings screen
+		public Button BringInButton { get; private set; }
+
+		private string _foundPath;
+		private string _foundVersion;
+		private IReadOnlyList<string> _olderConfigs = Array.Empty<string>();
+
+		// The found config screen (shown first, and only, when a config was found at the first start): use it, or go on to the ways
+		private void BuildFoundScreen(WizardState state)
+		{
+			this._foundPath = state.FoundPath;
+			this._foundVersion = state.FoundAppVersion;
+			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Found, "FoundScreen");
+			this._foundIntroLabel = this.NewWrappingLabel("FoundIntroLabel");
+			this.FoundUseButton = this.NewButton("FoundUseButton");
+			this._foundUseHintLabel = this.NewHint("FoundUseHintLabel");
+			this.FoundRunButton = this.NewButton("FoundRunButton");
+			this._foundRunHintLabel = this.NewHint("FoundRunHintLabel");
+			this.FoundUseButton.Click += (sender, e) =>
+			{
+				// Used: the window has brought the found settings in and the wizard is over. Not used: it said why, and the ways follow
+				if (this.FoundUseRequested?.Invoke() ?? false)
+				{
+					this.DialogResult = DialogResult.OK;
+				}
+				else
+				{
+					this.LeaveFoundScreen();
+				}
+			};
+			this.FoundRunButton.Click += (sender, e) => this.LeaveFoundScreen();
+
+			WizardForm.AddRow(screen, this._foundIntroLabel);
+			WizardForm.AddRow(screen, this.FoundUseButton);
+			WizardForm.AddRow(screen, this._foundUseHintLabel);
+			WizardForm.AddRow(screen, this.FoundRunButton);
+			WizardForm.AddRow(screen, this._foundRunHintLabel);
+			WizardForm.AddRow(screen, WizardForm.NewFill("FoundFill"), true);
+		}
+
+		private void LeaveFoundScreen()
+		{
+			this._flow = WizardFlow.Screens(this.Way);
+			this.ShowScreen(0);
+		}
+
+		// The start screen: the language (applied at once, so the rest is translated), the theme, and how to start. No way is ticked to
+		// start with, and Next waits for one
+		private void BuildStartScreen(WizardState state)
+		{
+			this._olderConfigs = state.OlderConfigs ?? Array.Empty<string>();
+			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Start, "StartScreen");
+			this._welcomeLabel = this.NewWrappingLabel("WelcomeLabel");
+
+			this._languageLabel = new Label { Name = "LanguageLabel", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
+			this.LanguageCombo = new ComboBox { Name = "LanguageCombo", DropDownStyle = ComboBoxStyle.DropDownList, Width = this.LogicalToDeviceUnits(150), Margin = new Padding(0, 2, 0, 0) };
+			LanguageNames.Show(this.LanguageCombo);
+			foreach (string language in LocalizationExtensions.GetLanguages())
+			{
+				this.LanguageCombo.Items.Add(language);
+			}
+
+			this.LanguageCombo.SelectedItem = state.Language;
+			this.LanguageCombo.SelectedIndexChanged += (sender, e) =>
+			{
+				if (!this._suppress && (this.LanguageCombo.SelectedItem != null))
+				{
+					// The window applies the language while it handles this: the texts are read again after it
+					this.LanguageChosen?.Invoke((string)this.LanguageCombo.SelectedItem);
+					this.RefreshTexts();
+				}
+			};
+
+			this._themeLabel = new Label { Name = "ThemeLabel", AutoSize = true, Margin = new Padding(24, 6, 8, 0) };
+			this.ThemeCombo = new ComboBox { Name = "ThemeCombo", DropDownStyle = ComboBoxStyle.DropDownList, Width = this.LogicalToDeviceUnits(150), Margin = new Padding(0, 2, 0, 0) };
+			this.FillThemeItems((int)state.Theme);
+			this.ThemeCombo.SelectedIndexChanged += (sender, e) =>
+			{
+				if (!this._suppress && (this.ThemeCombo.SelectedIndex >= 0))
+				{
+					this.ThemeChosen?.Invoke((AppTheme)this.ThemeCombo.SelectedIndex);
+				}
+			};
+
+			// The language and the theme share a row, to leave the room to the ways
+			FlowLayoutPanel languageRow = this.NewRow("LanguageRow");
+			languageRow.Controls.Add(this._languageLabel);
+			languageRow.Controls.Add(this.LanguageCombo);
+			languageRow.Controls.Add(this._themeLabel);
+			languageRow.Controls.Add(this.ThemeCombo);
+
+			this.OlderConfigsLabel = this.NewWrappingLabel("OlderConfigsLabel");
+			this.OlderConfigsLabel.ForeColor = SystemColors.HotTrack;
+			this.OlderConfigsLabel.Visible = this._olderConfigs.Count > 0;
+
+			this._waysHeadingLabel = this.NewWrappingLabel("WaysHeadingLabel");
+			this._waysHeadingLabel.Font = this._boldFont;
+			this._waysHeadingLabel.Margin = new Padding(0, 4, 0, 4);
+
+			this.WayStepRadio = this.NewRadio("WayStepRadio", true);
+			this._wayStepHintLabel = this.NewHint("WayStepHintLabel");
+			this.WayBringInRadio = this.NewRadio("WayBringInRadio", true);
+			this._wayBringInHintLabel = this.NewHint("WayBringInHintLabel");
+			this.WayCharactersRadio = this.NewRadio("WayCharactersRadio", true);
+			this._wayCharactersHintLabel = this.NewHint("WayCharactersHintLabel");
+			// Nothing is chosen for the player: the three start unticked
+			this.WayStepRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayStepRadio, WizardWay.StepByStep);
+			this.WayBringInRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayBringInRadio, WizardWay.BringIn);
+			this.WayCharactersRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayCharactersRadio, WizardWay.FindCharacters);
+			this._chooseWayLabel = this.NewWrappingLabel("ChooseWayLabel");
+			this._chooseWayLabel.ForeColor = SystemColors.GrayText;
+
+			WizardForm.AddRow(screen, this._welcomeLabel);
+			WizardForm.AddRow(screen, languageRow);
+			WizardForm.AddRow(screen, this.OlderConfigsLabel);
+			WizardForm.AddRow(screen, this._waysHeadingLabel);
+			WizardForm.AddRow(screen, this.WayStepRadio);
+			WizardForm.AddRow(screen, this._wayStepHintLabel);
+			WizardForm.AddRow(screen, this.WayBringInRadio);
+			WizardForm.AddRow(screen, this._wayBringInHintLabel);
+			WizardForm.AddRow(screen, this.WayCharactersRadio);
+			WizardForm.AddRow(screen, this._wayCharactersHintLabel);
+			WizardForm.AddRow(screen, this._chooseWayLabel);
+			WizardForm.AddRow(screen, WizardForm.NewFill("StartFill"), true);
+		}
+
+		private void WayPicked(RadioButton radio, WizardWay way)
+		{
+			if (radio.Checked)
+			{
+				this.SelectWay(way);
+			}
+		}
+
+		// The Bring in settings screen: the existing import dialog opens from here (step 3 brings the found files' list and makes the
+		// imported profile the active one)
+		private void BuildBringInScreen()
+		{
+			TableLayoutPanel screen = this.NewScreen(WizardScreenId.BringIn, "BringInScreen");
+			this._bringInIntroLabel = this.NewWrappingLabel("BringInIntroLabel");
+			this.BringInButton = this.NewButton("BringInButton");
+			this.BringInButton.Click += (sender, e) => this.BringInRequested?.Invoke();
+			this._bringInNextLabel = this.NewWrappingLabel("BringInNextLabel");
+			this._bringInNextLabel.ForeColor = SystemColors.GrayText;
+
+			WizardForm.AddRow(screen, this._bringInIntroLabel);
+			WizardForm.AddRow(screen, this.BringInButton);
+			WizardForm.AddRow(screen, this._bringInNextLabel);
+			WizardForm.AddRow(screen, WizardForm.NewFill("BringInFill"), true);
+		}
+
+		private void FillThemeItems(int selected)
+		{
+			bool previous = this._suppress;
+			this._suppress = true;
+			try
+			{
+				this.ThemeCombo.Items.Clear();
+				this.ThemeCombo.Items.Add(LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
+				this.ThemeCombo.Items.Add(LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
+				this.ThemeCombo.Items.Add(LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
+				this.ThemeCombo.SelectedIndex = Math.Min(Math.Max(selected, 0), this.ThemeCombo.Items.Count - 1);
+			}
+			finally
+			{
+				this._suppress = previous;
+			}
+		}
+	}
+}

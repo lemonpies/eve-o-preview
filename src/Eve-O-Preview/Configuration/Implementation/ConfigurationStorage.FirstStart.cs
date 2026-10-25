@@ -93,6 +93,13 @@ namespace EveOPreview.Configuration.Implementation
 			bool defaultUntouched = this.IsFirstStartDefaultUntouched();
 			string foundDefault = Path.Combine(sourceDir, DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION);
 			bool replaceDefaultByFound = defaultUntouched && File.Exists(foundDefault);
+			// Nothing is copied before the offered file, and a found Default that would replace the untouched one, read as profiles:
+			// a failure at SwitchProfile after the copy would have replaced the user's Default for nothing
+			if (!IsReadableProfileFile(foundPath) || (replaceDefaultByFound && !IsReadableProfileFile(foundDefault)))
+			{
+				return null;
+			}
+
 			bool offeredNameTaken = File.Exists(this.GetProfilePath(offered)) && !(replaceDefaultByFound && string.Equals(offered, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase));
 			try
 			{
@@ -120,6 +127,19 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return target;
+		}
+
+		private static bool IsReadableProfileFile(string path)
+		{
+			try
+			{
+				return IsValidConfig(File.ReadAllText(path));
+			}
+			// A file that is locked or cannot be read is not brought in
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return false;
+			}
 		}
 
 		// The Default this start made from the defaults is still as it was written, in the file and in memory

@@ -15,6 +15,12 @@ namespace EveOPreview.View
 		private WizardForm _wizard;
 
 		public Action SetupWizardRequested { get; set; }
+		public Action<WizardWay> WizardWayChosen { get; set; }
+		public Action WizardBringInRequested { get; set; }
+		public Func<bool> WizardFoundUseRequested { get; set; }
+		public Action<bool, bool> WizardLoginChosen { get; set; }
+		public Action<bool> WizardHideActiveChosen { get; set; }
+		public Action<bool> WizardPortableChosen { get; set; }
 		public Action<string> WizardLanguageChosen { get; set; }
 		public Action<AppTheme> WizardThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
@@ -43,6 +49,12 @@ namespace EveOPreview.View
 		internal WizardForm BuildSetupWizard(WizardState state)
 		{
 			WizardForm wizard = new WizardForm(state);
+			wizard.WayChosen = way => this.WizardWayChosen?.Invoke(way);
+			wizard.BringInRequested = () => this.WizardBringInRequested?.Invoke();
+			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
+			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
+			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
+			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);
 			wizard.LanguageChosen = language => this.WizardLanguageChosen?.Invoke(language);
 			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);
 			wizard.SwitchingChosen = choice => this.WizardSwitchingChosen?.Invoke(choice);
@@ -101,15 +113,6 @@ namespace EveOPreview.View
 			{
 				this.SelectedPageIndex = index;
 			}
-		}
-
-		// First start: Yes uses the config found at the path, No runs the setup wizard (the redesign replaces this question)
-		public bool ConfirmUseFoundConfig(string path, string appVersion)
-		{
-			string english = "A configuration saved by EVE-O Preview {1} was found:\n{0}\n\nYes: use it.\nNo: run the setup wizard instead.";
-			return this.ShowConfirmDialog(
-				LocalizationExtensions.Format(this.TabText("ProfilesTabPage", "FoundConfigPrompt", english), english, path, appVersion),
-				this.TabText("ProfilesTabPage", "FoundConfigTitle", "Found a configuration"));
 		}
 	}
 }

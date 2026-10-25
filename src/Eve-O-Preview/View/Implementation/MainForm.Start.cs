@@ -296,7 +296,7 @@ namespace EveOPreview.View
 			this.SetupWizardButton.Margin = new Padding(2, 2, 2, 0);
 			this.ImportCharactersButton.Margin = new Padding(2, 2, 2, 0);
 			this.SetupWizardDescriptionLabel = this.NewSetupDescription("SetupWizardDescriptionLabel",
-				"A few questions that set the basics: how clients switch, the previews and a first cycle group.");
+				"Set up step by step, bring in settings from another program, or find your characters.");
 			this.ImportCharactersDescriptionLabel = this.NewSetupDescription("ImportCharactersDescriptionLabel",
 				"Brings the characters EVE knows on this PC onto the Characters page.");
 			startedFlow.Controls.Add(this.SetupWizardButton);
