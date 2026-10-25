@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
@@ -228,7 +229,7 @@ namespace EveOPreview.View
 
 		private string IdText(CharacterImportRowView row)
 		{
-			return string.Format(CharacterImportPanel.ImportText("NameUnnamed", "id {0}"), row.Id.ToString(CultureInfo.InvariantCulture));
+			return LocalizationExtensions.Format(CharacterImportPanel.ImportText("NameUnnamed", "id {0}"), "id {0}", row.Id.ToString(CultureInfo.InvariantCulture));
 		}
 
 		private void Grid_CellValueNeeded(object sender, DataGridViewCellValueEventArgs e)
@@ -248,7 +249,7 @@ namespace EveOPreview.View
 						e.Value = CharacterImportPanel.GroupTicked(item);
 						break;
 					case CharacterImportPanel.NameColumn:
-						e.Value = string.Format(CharacterImportPanel.ImportText("GroupHeader", "{0} ({1})"), item.GroupName, item.GroupRows.Count);
+						e.Value = LocalizationExtensions.Format(CharacterImportPanel.ImportText("GroupHeader", "{0} ({1})"), "{0} ({1})", item.GroupName, item.GroupRows.Count);
 						break;
 					default:
 						e.Value = string.Empty;

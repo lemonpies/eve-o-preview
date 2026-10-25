@@ -230,7 +230,7 @@ namespace EveOPreview.Services
 				: (repair == LayerRepair.Topmost) ? "topmost"
 				: (repair == LayerRepair.HideShow) ? "hide-show"
 				: "topmost+hide-show";
-			ThumbnailManager.PreviewLog.Value.Write(string.Join(",", this._clock.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(view.Title),
+			ThumbnailManager.PreviewLog.Value.Write(string.Join(",", this._clock.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(view.Title, CsvLog.MaxNameLength),
 				CsvLog.Quote(reading.Lost), reading.PreviewTopMost ? "1" : "0", reading.OverlayTopMost ? "1" : "0", reading.Visible ? "1" : "0",
 				reading.CloakedValue.ToString(),
 				reading.FrontKnown ? (reading.Covered ? "1" : "0") : "", reading.FrontKnown ? (reading.FrontTopMost ? "1" : "0") : "", done));

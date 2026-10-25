@@ -35,7 +35,8 @@ namespace EveOPreview.Configuration.Import
 			string[] iniFiles;
 			try
 			{
-				iniFiles = Directory.GetFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly);
+				// At most MaxFolderIniFiles are read, so a folder of thousands of files isn't parsed on the window thread
+				iniFiles = Directory.GetFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly).Take(MaxFolderIniFiles).ToArray();
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Directory read or permission failure
 			{
@@ -48,9 +49,13 @@ namespace EveOPreview.Configuration.Import
 			{
 				try
 				{
-					string globalText = File.ReadAllText(globalIniPath);
-					QtIniReader globalReader = QtIniReader.Parse(globalText);
-					defaultProfile = globalReader.GetString("global", "lastUsedProfile", null);
+					// A file over the size limit counts as unreadable (the import of a single file has the same limit)
+					if (new FileInfo(globalIniPath).Length <= MaxFileSizeBytes)
+					{
+						string globalText = File.ReadAllText(globalIniPath);
+						QtIniReader globalReader = QtIniReader.Parse(globalText);
+						defaultProfile = globalReader.GetString("global", "lastUsedProfile", null);
+					}
 				}
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Access failure reading settings.global.ini
 				{
@@ -70,6 +75,12 @@ namespace EveOPreview.Configuration.Import
 
 				try
 				{
+					// A file over the size limit is skipped like an unreadable one
+					if (new FileInfo(file).Length > MaxFileSizeBytes)
+					{
+						continue;
+					}
+
 					string content = File.ReadAllText(file);
 					ProfileImportReport report = ReadEveApm(content, file);
 					if (report.IsValidProfile)
@@ -487,8 +498,9 @@ namespace EveOPreview.Configuration.Import
 				string client = NormalizeClientName(rawName);
 				if (client != null && !string.IsNullOrWhiteSpace(kvp.Value))
 				{
-					aliases[client] = kvp.Value.Trim();
-					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientLabels[{client}]", ImportEntryKind.Kept, null, kvp.Value.Trim(), null, null));
+					string label = ThumbnailConfiguration.CapClientLabel(kvp.Value);
+					aliases[client] = label;
+					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientLabels[{client}]", ImportEntryKind.Kept, null, label, null, null));
 				}
 			}
 			if (aliases.Count > 0)

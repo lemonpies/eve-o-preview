@@ -11,12 +11,17 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		public CharacterImportResult(
 			IReadOnlyList<DiscoveredCharacter> characters,
 			int totalFilesCount,
-			int settingsFoldersCount)
+			int settingsFoldersCount,
+			bool truncated = false)
 		{
 			this._characters = characters ?? Array.Empty<DiscoveredCharacter>();
 			this.TotalFilesCount = totalFilesCount;
 			this.SettingsFoldersCount = settingsFoldersCount;
+			this.Truncated = truncated;
 		}
+
+		// The walk stopped at its limits (CharacterImporter.MaxServerFolders and the like): the list is not the whole tree
+		public bool Truncated { get; }
 
 		public int TotalFilesCount { get; }
 		public int SettingsFoldersCount { get; }

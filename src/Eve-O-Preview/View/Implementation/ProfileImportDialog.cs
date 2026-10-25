@@ -61,7 +61,7 @@ namespace EveOPreview.View
 			{
 				Dock = DockStyle.Top,
 				Height = 22,
-				Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSourceFile", "Source: {0}"), report.SourcePath),
+				Text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSourceFile", "Source: {0}"), "Source: {0}", report.SourcePath),
 				AutoEllipsis = true
 			};
 
@@ -262,9 +262,9 @@ namespace EveOPreview.View
 
 		private void PopulateReportViews(ProfileImportReport rep)
 		{
-			this._keptPage.Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportKeptTab", "Kept ({0})"), rep.KeptCount);
-			this._changedPage.Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportChangedTab", "Changed ({0})"), rep.ChangedCount);
-			this._droppedPage.Text = string.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportDroppedTab", "Dropped ({0})"), rep.DroppedCount);
+			this._keptPage.Text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportKeptTab", "Kept ({0})"), "Kept ({0})", rep.KeptCount);
+			this._changedPage.Text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportChangedTab", "Changed ({0})"), "Changed ({0})", rep.ChangedCount);
+			this._droppedPage.Text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportDroppedTab", "Dropped ({0})"), "Dropped ({0})", rep.DroppedCount);
 
 			PopulateKeptView(this._keptView, rep.Kept);
 			PopulateChangedView(this._changedView, rep.Changed);

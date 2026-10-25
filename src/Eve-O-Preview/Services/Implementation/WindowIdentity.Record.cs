@@ -396,6 +396,14 @@ namespace EveOPreview.Services
 				.ToList();
 		}
 
+		// The longest window title a preview shows as its name (the same limit as a name in the logs, CsvLog.MaxNameLength)
+		internal const int MaxPreviewTitleLength = 100;
+
+		internal static string CutTitle(string title)
+		{
+			return ((title != null) && (title.Length > MaxPreviewTitleLength)) ? title.Substring(0, MaxPreviewTitleLength) : title;
+		}
+
 		// The name a preview shows: the key (a character's title), or the window's own title for a program's windows that
 		// share an entry; nothing when the character's Show name is off
 		public static string PreviewName(string key, string windowTitle, bool labelsWindowTitle, bool showName)
@@ -405,7 +413,8 @@ namespace EveOPreview.Services
 				return string.Empty;
 			}
 
-			string name = (labelsWindowTitle && !string.IsNullOrEmpty(windowTitle)) ? windowTitle : (key ?? "");
+			// Another program's window title is cut: a web page chooses it, and it is painted on every refresh (security pass 4, SP-1)
+			string name = (labelsWindowTitle && !string.IsNullOrEmpty(windowTitle)) ? WindowIdentity.CutTitle(windowTitle) : (key ?? "");
 			return name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}
 

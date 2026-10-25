@@ -23,6 +23,12 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		// The folder the walk starts from (%LOCALAPPDATA%\CCP\EVE, or the override): what the import panel names when nothing is found
 		public string RootDirectory => this._rootOverride ?? GetDefaultRootDirectory();
 
+		// The walk stops at these counts (security pass 4, SC3): a tree of planted folders can't keep it busy for long. The result
+		// then says it was cut short
+		internal const int MaxServerFolders = 200;
+		internal const int MaxSettingsFolders = 500;
+		internal const int MaxMatchingFiles = 10000;
+
 		public CharacterImportResult DiscoverCharacters()
 		{
 			string root = this.RootDirectory;
@@ -36,6 +42,8 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			var characterMap = new Dictionary<(string ServerFolder, long CharacterId), HashSet<string>>();
 			int totalMatchingFiles = 0;
 			var visitedSettingsFolders = new HashSet<string>(StringComparer.Ordinal);
+			int serverFolderCount = 0;
+			bool truncated = false;
 
 			foreach (ListedEntry serverEntry in serverFolderEntries)
 			{
@@ -47,6 +55,12 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 				if ((serverEntry.Attributes & FileAttributes.ReparsePoint) != 0)
 				{
 					continue;
+				}
+
+				if (truncated || (++serverFolderCount > CharacterImporter.MaxServerFolders))
+				{
+					truncated = true;
+					break;
 				}
 
 				string serverFolder = serverEntry.Name;
@@ -75,6 +89,12 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 						continue;
 					}
 
+					if (truncated || (visitedSettingsFolders.Count >= CharacterImporter.MaxSettingsFolders))
+					{
+						truncated = true;
+						break;
+					}
+
 					string settingsFolder = profileEntry.Name;
 					string profileName = settingsFolder.Substring("settings_".Length);
 					string settingsFolderPath = Path.Combine(serverFolderPath, settingsFolder);
@@ -95,6 +115,12 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 
 						if (CharacterIdParser.TryParse(entryItem.Name, out long characterId))
 						{
+							if (totalMatchingFiles >= CharacterImporter.MaxMatchingFiles)
+							{
+								truncated = true;
+								break;
+							}
+
 							totalMatchingFiles++;
 							var key = (serverFolder, characterId);
 							if (!characterMap.TryGetValue(key, out HashSet<string> profiles))
@@ -138,7 +164,7 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 				return a.CharacterId.CompareTo(b.CharacterId);
 			});
 
-			return new CharacterImportResult(rows, totalMatchingFiles, visitedSettingsFolders.Count);
+			return new CharacterImportResult(rows, totalMatchingFiles, visitedSettingsFolders.Count, truncated);
 		}
 
 		private static string GetDefaultRootDirectory()

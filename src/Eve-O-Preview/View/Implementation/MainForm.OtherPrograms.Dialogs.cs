@@ -11,15 +11,15 @@ namespace EveOPreview.View
 		public bool PromptOnlyWindowsWithEntry(string program)
 		{
 			return this.ShowConfirmDialog(
-				string.Format(this.OtherProgramsText("EntryModePrompt", "Show only the windows of {0} that have an entry? Its other windows get no preview."), program),
+				LocalizationExtensions.Format(this.OtherProgramsText("EntryModePrompt", "Show only the windows of {0} that have an entry? Its other windows get no preview."), "Show only the windows of {0} that have an entry? Its other windows get no preview.", program),
 				this.OtherProgramsText("EntryModeTitle", "Only windows with an entry"));
 		}
 
 		public bool PromptRemoveOtherProgram(string program, int entryCount)
 		{
 			string prompt = (entryCount == 1)
-				? string.Format(this.OtherProgramsText("RemoveProgramPromptSingle", "Remove {0} and its 1 entry?"), program)
-				: string.Format(this.OtherProgramsText("RemoveProgramPromptPlural", "Remove {0} and its {1} entries?"), program, entryCount);
+				? LocalizationExtensions.Format(this.OtherProgramsText("RemoveProgramPromptSingle", "Remove {0} and its 1 entry?"), "Remove {0} and its 1 entry?", program)
+				: LocalizationExtensions.Format(this.OtherProgramsText("RemoveProgramPromptPlural", "Remove {0} and its {1} entries?"), "Remove {0} and its {1} entries?", program, entryCount);
 			return this.ShowConfirmDialog(
 				prompt,
 				this.OtherProgramsText("RemoveProgramTitle", "Remove Program"),
@@ -72,7 +72,7 @@ namespace EveOPreview.View
 
 		internal DialogBase BuildNewEntryFromWindowDialog(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem, out ListBox listBox, out TextBox nameBox, out TextBox matchBox, out CheckBox appWindowBox, out CheckBox moveBox)
 		{
-			DialogBase dialog = this.CreateDialog(string.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), program), new Size(460, 440));
+			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), "New entry from a window of {0}", program), new Size(460, 440));
 			Label windowLabel = new Label { Text = this.OtherProgramsText("NewEntryWindowLabel", "Window:"), Location = new Point(9, 10), AutoSize = true };
 			ListBox list = new ListBox { Location = new Point(12, 30), Size = new Size(436, 150), IntegralHeight = false, HorizontalScrollbar = true };
 			foreach (OtherProgramWindow window in windows ?? new List<OtherProgramWindow>())
@@ -103,7 +103,7 @@ namespace EveOPreview.View
 				bool hasAppId = !string.IsNullOrEmpty(window.AppId);
 				appWindow.Enabled = hasAppId;
 				appWindow.Checked = false;
-				appWindow.Text = hasAppId ? string.Format(this.OtherProgramsText("NewEntryAppWindow", "Match by app window (an installed web app): {0}"), window.AppId) : noAppId;
+				appWindow.Text = hasAppId ? LocalizationExtensions.Format(this.OtherProgramsText("NewEntryAppWindow", "Match by app window (an installed web app): {0}"), "Match by app window (an installed web app): {0}", window.AppId) : noAppId;
 				move.Enabled = window.HasSettings;
 				move.Checked = window.HasSettings;
 			};

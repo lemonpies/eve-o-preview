@@ -196,7 +196,7 @@ namespace EveOPreview.View
 			bool leavesOut = allowed < total;
 			if (leavesOut)
 			{
-				this.CoresAllowedLabel.Text = string.Format(this.T("CoresAllowedLabel", "Allows {0} of {1} cores"), allowed, total);
+				this.CoresAllowedLabel.Text = LocalizationExtensions.Format(this.T("CoresAllowedLabel", "Allows {0} of {1} cores"), "Allows {0} of {1} cores", allowed, total);
 			}
 
 			this.CoresAllowedLabel.Visible = leavesOut;

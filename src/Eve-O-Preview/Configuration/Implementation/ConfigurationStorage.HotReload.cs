@@ -80,7 +80,11 @@ namespace EveOPreview.Configuration.Implementation
 						return;
 					}
 
-					rawData = File.ReadAllText(filename);
+					// An edit that leaves the file over the size limit is not applied
+					if (!TryReadProfileText(filename, out rawData))
+					{
+						return;
+					}
 				}
 				catch (IOException)
 				{

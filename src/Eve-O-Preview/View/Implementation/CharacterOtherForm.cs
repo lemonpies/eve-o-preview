@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.View.Controls;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
@@ -434,7 +435,7 @@ namespace EveOPreview.View
 		// The texts of the window in the language of the settings window, and the tooltips (each ends in "Default: ...")
 		private void ApplyTexts()
 		{
-			this.Text = string.Format(this.T("OtherTitle", "Other settings of {0}"), this._row.Label);
+			this.Text = LocalizationExtensions.Format(this.T("OtherTitle", "Other settings of {0}"), "Other settings of {0}", this._row.Label);
 			this._modeLabel.Text = this.T("CharacterPreviewModePanel", "Preview mode");
 			this.PreviewGlobalRadio.Text = this.T("PreviewModeGlobal", "Global");
 			this.PreviewPlainRadio.Text = this.T("PreviewModePlain", "Plain preview");
@@ -506,8 +507,8 @@ namespace EveOPreview.View
 			CharacterDetails details = this._row?.Details ?? new CharacterDetails();
 			string saved = this.T("OtherSaved", "saved");
 			string none = this.T("OtherNotSaved", "none saved");
-			this.PreviewPositionLabel.Text = string.Format(this.T("OtherPreviewPositionLabel", "Preview position: {0}"), details.HasSavedPreviewPosition ? saved : none);
-			this.WindowLayoutLabel.Text = string.Format(this.T("OtherWindowLayoutLabel", "Client window position and size: {0}"), details.HasSavedWindowLayout ? saved : none);
+			this.PreviewPositionLabel.Text = LocalizationExtensions.Format(this.T("OtherPreviewPositionLabel", "Preview position: {0}"), "Preview position: {0}", details.HasSavedPreviewPosition ? saved : none);
+			this.WindowLayoutLabel.Text = LocalizationExtensions.Format(this.T("OtherWindowLayoutLabel", "Client window position and size: {0}"), "Client window position and size: {0}", details.HasSavedWindowLayout ? saved : none);
 		}
 
 		// The saved places card as large as its table and its inner padding and title need; again when the hint shows or goes

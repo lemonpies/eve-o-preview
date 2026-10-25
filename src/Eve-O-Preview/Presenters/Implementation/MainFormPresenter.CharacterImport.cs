@@ -36,6 +36,14 @@ namespace EveOPreview.Presenters
 		internal Func<DateTime> CharacterImportClock { get; set; } = () => DateTime.UtcNow;
 		internal Action<string> CharacterImportLog { get; set; }
 
+		// The folder walk runs off the UI thread (security pass 4, SC3); a test seam, a field: the default
+		// starts the work on the thread pool, a test runs it in place
+		internal Action<Action> CharacterImportScanRunner = work => Task.Run(work);
+
+		// A walk is on its way; its number tells a late answer (the dialog closed, or listed again) from the current one
+		private bool _characterImportScanning;
+		private int _characterImportScan;
+
 		private void InitCharacterImport()
 		{
 			this.View.CharacterImportRequested = this.UserEdit(this.OpenCharacterImport);
@@ -57,9 +65,50 @@ namespace EveOPreview.Presenters
 		// Look: the file names are listed now, once, and the rows loaded; the lookup is asked at once when it is on
 		private void LookForCharacters()
 		{
+			if (this._characterImportScanning)
+			{
+				return;
+			}
+
 			CharacterImporter importer = new CharacterImporter(this.CharacterImportListing);
 			this._characterImportRoot = importer.RootDirectory;
-			this._characterImportFound = importer.DiscoverCharacters();
+			this._characterImportScanning = true;
+			int scan = ++this._characterImportScan;
+			this.View.SetCharacterImport(this.CharacterImportStateOf());
+			this.CharacterImportScanRunner(() =>
+			{
+				CharacterImportResult found;
+				try
+				{
+					found = importer.DiscoverCharacters();
+				}
+				// An exception that escapes a thread-pool thread ends EVE-O: a walk that fails lists nothing, as a folder that can't be listed does
+				catch (Exception)
+				{
+					found = new CharacterImportResult(Array.Empty<DiscoveredCharacter>(), 0, 0);
+				}
+
+				if (this._dispatcher.CheckAccess())
+				{
+					this.FinishLookForCharacters(scan, found);
+				}
+				else
+				{
+					this._dispatcher.BeginInvoke(new Action(() => this.FinishLookForCharacters(scan, found)));
+				}
+			});
+		}
+
+		// The walk's answer, on the UI thread: dropped when the dialog closed since (EndCharacterImport) or the walk is not the current one
+		private void FinishLookForCharacters(int scan, CharacterImportResult found)
+		{
+			if (!this._characterImportScanning || (scan != this._characterImportScan))
+			{
+				return;
+			}
+
+			this._characterImportScanning = false;
+			this._characterImportFound = found;
 
 			this.StopCharacterImportTicks();
 			this._characterImport?.Stop();
@@ -150,7 +199,8 @@ namespace EveOPreview.Presenters
 			CharacterImportState state = new CharacterImportState
 			{
 				LookupOn = app.LookUpCharacterNames,
-				RootPath = this._characterImportRoot
+				RootPath = this._characterImportRoot,
+				Scanning = this._characterImportScanning
 			};
 
 			CharacterImportService service = this._characterImport;
@@ -162,6 +212,7 @@ namespace EveOPreview.Presenters
 			state.Listed = true;
 			state.FileNameCount = this._characterImportFound.TotalFilesCount;
 			state.FolderCount = this._characterImportFound.SettingsFoldersCount;
+			state.ListTruncated = this._characterImportFound.Truncated;
 			state.NamedCount = service.NamedCount;
 			state.TotalCount = service.TotalCount;
 			state.Rows = service.Rows.Select(row => new CharacterImportRowView(row.CharacterId, row.Tenant, row.Name, row.Discovered.SettingsProfiles, this.CharacterImportStatusOf(row), row.IsTicked)).ToList();
@@ -369,6 +420,9 @@ namespace EveOPreview.Presenters
 			this._characterImport?.Stop();
 			this._characterImport = null;
 			this._characterImportFound = null;
+			// A walk still on its way is dropped when it answers
+			this._characterImportScanning = false;
+			this._characterImportScan++;
 		}
 	}
 }

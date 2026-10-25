@@ -112,7 +112,12 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					try
 					{
-						rawData = File.ReadAllText(activePath);
+						// A file over the size limit is unreadable: EVE-O starts from the defaults
+						if (!TryReadProfileText(activePath, out rawData))
+						{
+							break;
+						}
+
 						readSucceeded = true;
 						break;
 					}
@@ -159,8 +164,7 @@ namespace EveOPreview.Configuration.Implementation
 						try
 						{
 							Thread.Sleep(200);
-							string retryData = File.ReadAllText(activePath);
-							if (retryData != null && IsValidConfig(retryData))
+							if (TryReadProfileText(activePath, out string retryData) && retryData != null && IsValidConfig(retryData))
 							{
 								ApplyRawData(retryData);
 								_lastWrittenHash = ComputeHash(retryData);

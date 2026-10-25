@@ -85,7 +85,7 @@ namespace EveOPreview.Services
 			view.Hide();
 			this.EnableViewEvents();
 
-			this.WriteWindowLog("vanished", view.Title + ": main window not found while the process runs; preview hidden, kept for " + VanishGrace.GRACE_SECONDS + " s");
+			this.WriteWindowLog("vanished", CsvLog.Cut(view.Title) + ": main window not found while the process runs; preview hidden, kept for " + VanishGrace.GRACE_SECONDS + " s");
 			return true;
 		}
 
@@ -127,7 +127,7 @@ namespace EveOPreview.Services
 			this.AttachViewEvents(view);
 			this.ReapplyViewSettings(view);
 			this.RegisterClientHotkey(view);
-			this.WriteWindowLog("returned", view.Title + ": the same window is back after " + (int)(this._clock.UtcNow - window.Since).TotalMilliseconds + " ms; nothing forgotten");
+			this.WriteWindowLog("returned", CsvLog.Cut(view.Title) + ": the same window is back after " + (int)(this._clock.UtcNow - window.Since).TotalMilliseconds + " ms; nothing forgotten");
 
 			WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
 			if (process.Title != view.WindowTitle)
@@ -162,7 +162,7 @@ namespace EveOPreview.Services
 			}
 
 			this._vanishedViews.Remove(handle);
-			this.WriteWindowLog("freed", view.Title + ": " + reason + " (" + (int)(this._clock.UtcNow - window.Since).TotalMilliseconds + " ms after it vanished); closed");
+			this.WriteWindowLog("freed", CsvLog.Cut(view.Title) + ": " + reason + " (" + (int)(this._clock.UtcNow - window.Since).TotalMilliseconds + " ms after it vanished); closed");
 			this.RemoveClientView(view, viewsRemoved);
 		}
 

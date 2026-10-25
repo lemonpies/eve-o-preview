@@ -296,7 +296,7 @@ namespace EveOPreview.View
 			}
 
 			bool found = this.Found;
-			this.StatusLabel.Visible = this._state.Listed;
+			this.StatusLabel.Visible = this._state.Listed || this._state.Scanning;
 			this._esiBar.Visible = this.EsiBarShowing;
 			this._filterRow.Visible = found && (this._state.CharacterCount >= CharacterImportPanel.FilterThreshold);
 			this.Grid.Visible = found;
@@ -331,15 +331,17 @@ namespace EveOPreview.View
 		private void ShowStateTexts()
 		{
 			CharacterImportState state = this._state;
-			this.StatusLabel.Text = !state.Listed ? string.Empty
-				: this.Found ? string.Format(CharacterImportPanel.ImportText("StatusFound", "{0} file names in {1} folders: {2} characters"), state.FileNameCount, state.FolderCount, state.CharacterCount)
-				: string.Format(CharacterImportPanel.ImportText("StatusNothing",
-					"No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in."), state.RootPath);
+			string truncated = (state.Listed && state.ListTruncated) ? " " + CharacterImportPanel.ImportText("StatusTruncated", "(The list stopped at its limit of folders and files.)") : string.Empty;
+			this.StatusLabel.Text = state.Scanning ? CharacterImportPanel.ImportText("StatusScanning", "Looking through the EVE settings folders…")
+				: !state.Listed ? string.Empty
+				: this.Found ? LocalizationExtensions.Format(CharacterImportPanel.ImportText("StatusFound", "{0} file names in {1} folders: {2} characters"), "{0} file names in {1} folders: {2} characters", state.FileNameCount, state.FolderCount, state.CharacterCount) + truncated
+				: LocalizationExtensions.Format(CharacterImportPanel.ImportText("StatusNothing",
+					"No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in."), "No EVE profile folders under {0}. EVE is not installed for this Windows user, or keeps its settings elsewhere. Characters appear on the page as they log in.", state.RootPath);
 			string hint = this.HintText();
 			bool showHint = (hint != null) && !this.EsiBarShowing;
 			this.HintLabel.Text = showHint ? hint : string.Empty;
 			this.HintLabel.Visible = showHint;
-			this.ProgressLabel.Text = string.Format(CharacterImportPanel.ImportText("ProgressLabel", "{0} of {1} named"), state.NamedCount, state.TotalCount);
+			this.ProgressLabel.Text = LocalizationExtensions.Format(CharacterImportPanel.ImportText("ProgressLabel", "{0} of {1} named"), "{0} of {1} named", state.NamedCount, state.TotalCount);
 		}
 
 		// Where the names stand (plan 4.8 item 3), or null when there is nothing to say
@@ -354,11 +356,11 @@ namespace EveOPreview.View
 			switch (state.Phase)
 			{
 				case CharacterImportLookupPhase.Asking:
-					return string.Format(CharacterImportPanel.ImportText("HintAsking", "Asking ESI for {0} names…"), state.AskingCount);
+					return LocalizationExtensions.Format(CharacterImportPanel.ImportText("HintAsking", "Asking ESI for {0} names…"), "Asking ESI for {0} names…", state.AskingCount);
 				case CharacterImportLookupPhase.Failed:
 					return CharacterImportPanel.ImportText("HintFailed", "ESI did not answer (no network): type the names or try again later");
 				case CharacterImportLookupPhase.NotKnown:
-					return string.Format(CharacterImportPanel.ImportText("HintNotKnown", "{0} named, {1} not known to ESI: type their names, or leave them unticked"), state.NamedCount, state.NotKnownCount);
+					return LocalizationExtensions.Format(CharacterImportPanel.ImportText("HintNotKnown", "{0} named, {1} not known to ESI: type their names, or leave them unticked"), "{0} named, {1} not known to ESI: type their names, or leave them unticked", state.NamedCount, state.NotKnownCount);
 				case CharacterImportLookupPhase.Done:
 					return null;
 				default:
@@ -374,6 +376,7 @@ namespace EveOPreview.View
 			bool found = this.Found;
 			int tickedNew = rows.Count(row => row.Ticked && row.HasName && !row.IsLocked);
 			int tickedUnnamed = rows.Count(row => row.Ticked && !row.HasName);
+			this.LookButton.Enabled = !this._state.Scanning;
 			this.BringInButton.Enabled = found && (tickedNew > 0) && (tickedUnnamed == 0);
 			bool pending = this.NamesPending;
 			this.ContinueButton.Visible = pending;

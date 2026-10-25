@@ -25,7 +25,7 @@ namespace EveOPreview.View.Controls
 		// The texts of the picker, in the window's language (the Cores… window and the Other… window are made after it is set)
 		private static string AllCoresText => LocalizationExtensions.GetString("MainForm.CoreMaskPicker.AllCores", "All cores");
 
-		private static string CoreText(int index) => string.Format(LocalizationExtensions.GetString("MainForm.CoreMaskPicker.Core", "Core {0}"), index);
+		private static string CoreText(int index) => LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.CoreMaskPicker.Core", "Core {0}"), "Core {0}", index);
 
 		public CoreMaskPicker()
 			: this(Environment.ProcessorCount)

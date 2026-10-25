@@ -24,7 +24,10 @@ namespace EveOPreview.Configuration.Import
 		private static readonly JsonObjectContract Contract =
 			(JsonObjectContract)new DefaultContractResolver().ResolveContract(typeof(ThumbnailConfiguration));
 
-		private const long MaxFileSizeBytes = 16 * 1024 * 1024; // 16 MB limit (Finding 12)
+		internal const long MaxFileSizeBytes = 16 * 1024 * 1024; // 16 MB limit (Finding 12)
+
+		// The most *.ini files of a picked folder that are read (security pass 4, SS2)
+		internal const int MaxFolderIniFiles = 100;
 
 		public static ProfileImportReport Read(string sourcePath)
 		{

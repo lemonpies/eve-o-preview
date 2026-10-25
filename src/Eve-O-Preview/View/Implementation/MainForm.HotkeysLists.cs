@@ -184,12 +184,12 @@ namespace EveOPreview.View
 			string label = this._hotkeysPage.Controls.Find(labelName, true).OfType<Label>().Single().Text.Trim(' ', ':');
 			if ((list != ViewHotkeyList.CycleForward) && (list != ViewHotkeyList.CycleBackward))
 			{
-				return string.Format(this.TabText("HotkeysTabPage", "KeyListTitle", "Keys of {0}"), label);
+				return LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "KeyListTitle", "Keys of {0}"), "Keys of {0}", label);
 			}
 
 			bool groupExists = (groupIndex >= 0) && (groupIndex < this._cycleGroupsList.Items.Count);
 			string group = groupExists ? this._cycleGroupsList.Items[groupIndex].ToString() : string.Empty;
-			return string.Format(this.TabText("HotkeysTabPage", "KeyListGroupTitle", "Keys of cycle group {0}: {1}"), group, label);
+			return LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "KeyListGroupTitle", "Keys of cycle group {0}: {1}"), "Keys of cycle group {0}: {1}", group, label);
 		}
 	}
 }
