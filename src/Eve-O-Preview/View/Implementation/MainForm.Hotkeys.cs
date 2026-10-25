@@ -422,8 +422,8 @@ namespace EveOPreview.View
 			};
 
 			// Hotkeys off outside EVE (ContextualDisable) and while typing in a text box outside EVE (CaretDisable)
-			this._contextualDisableCheckBox = new CheckBox { Name = "ContextualDisableCheckBox", Text = "Hotkeys off unless an EVE client or EVE-O Preview is in front", Location = new Point(6, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
-			this._caretDisableCheckBox = new CheckBox { Name = "CaretDisableCheckBox", Text = "Hotkeys off while typing in a text box outside EVE (EVE's own chat isn't detected)", Location = new Point(6, toggleHotkeysLabel.Bottom + 32), AutoSize = true };
+			this._contextualDisableCheckBox = new CheckBox { Name = "ContextualDisableCheckBox", Text = "Hotkeys are disabled when using other application than Eve and Eve-O-Preview", Location = new Point(6, toggleHotkeysLabel.Bottom + 6), AutoSize = true };
+			this._caretDisableCheckBox = new CheckBox { Name = "CaretDisableCheckBox", Text = "Hotkeys are disabled when typing is detected in supported text editors and browsers.", Location = new Point(6, toggleHotkeysLabel.Bottom + 32), AutoSize = true };
 
 			EventHandler hotkeysOffChanged = (sender, e) =>
 			{
