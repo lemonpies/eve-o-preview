@@ -17,6 +17,8 @@ namespace EveOPreview.View
 		private ListBox _profilesList;
 		private Button _profileNewButton;
 		private Button _profileRenameButton;
+		private Button _profileActivateButton;
+		private Button _profileDeleteButton;
 		private Label _activeProfileLabel;
 		private ToolStripMenuItem _profilesTrayMenuItem;
 		private HotkeyInputControl _profileHotkeyControl;
@@ -181,6 +183,7 @@ namespace EveOPreview.View
 			this._profilesList.DoubleClick += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
 			this._profilesList.SelectedIndexChanged += (sender, e) =>
 			{
+				this.UpdateProfileActionButtons();
 				string selected = this._profilesList.SelectedItem?.ToString();
 				if (!string.IsNullOrEmpty(selected))
 				{
@@ -241,6 +244,7 @@ namespace EveOPreview.View
 			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(activateButton, 90);
 			activateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
+			this._profileActivateButton = activateButton;
 
 			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(newButton, 70);
@@ -260,6 +264,7 @@ namespace EveOPreview.View
 
 			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(deleteButton, 70);
+			this._profileDeleteButton = deleteButton;
 			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				string selected = this._profilesList.SelectedItem?.ToString();
@@ -711,6 +716,7 @@ namespace EveOPreview.View
 			}
 
 			this._activeProfileName = activeName;
+			this.UpdateProfileActionButtons();
 			this.RefreshActiveProfileLabel();
 
 			this.RebuildProfilesTrayMenu(names, activeName);

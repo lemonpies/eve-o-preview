@@ -88,11 +88,39 @@ namespace EveOPreview.Presenters
 		private async void AddCycleGroup(string name)
 		{
 			string groupName = string.IsNullOrWhiteSpace(name) ? "New Group" : name.Trim();
+			if (this.CycleGroupNameInUse(groupName, -1))
+			{
+				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(groupName));
+				return;
+			}
+
 			this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
 			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
+		}
+
+		// (HP-04): two groups never share a name (any case), since the Characters columns, the Keys… dialogs and the refusals
+		// name a group by it. The group at exceptIndex (the one being renamed) doesn't count against itself
+		private bool CycleGroupNameInUse(string name, int exceptIndex)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			for (int index = 0; index < groups.Count; index++)
+			{
+				if ((index != exceptIndex) && string.Equals(groups[index].Name, name, StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static string CycleGroupNameInUseText(string name)
+		{
+			string english = "There is already a cycle group called \"{0}\". Choose another name.";
+			return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.HotkeysTabPage.CycleGroupNameInUse", english), english, name);
 		}
 
 		private async void RemoveCycleGroup(int index)
@@ -119,6 +147,12 @@ namespace EveOPreview.Presenters
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
 			if ((index < 0) || (index >= groups.Count) || string.IsNullOrWhiteSpace(name))
 			{
+				return;
+			}
+
+			if (this.CycleGroupNameInUse(name.Trim(), index))
+			{
+				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(name.Trim()));
 				return;
 			}
 

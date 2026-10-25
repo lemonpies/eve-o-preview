@@ -125,10 +125,16 @@ namespace EveOPreview.Presenters
 		{
 			CycleGroupConfiguration first = (this.CycleGroups.Count > 0) ? this.CycleGroups[0] : null;
 			string none = MainFormPresenter.WizardText("SummaryNone", "none");
-			string forward = (first != null) ? this._configuration.KeyToString(this.FirstHotkey(first.ForwardHotkeys)) : string.Empty;
-			string back = (first != null) ? this._configuration.KeyToString(this.FirstHotkey(first.BackwardHotkeys)) : string.Empty;
-			lines.Add(MainFormPresenter.WizardText("SummaryKeys", "Cycle keys: forward {0}, back {1}",
-				string.IsNullOrEmpty(forward) ? none : forward, string.IsNullOrEmpty(back) ? none : back));
+			// Keys.None is KeysConverter's "(none)", English in every language: a key that isn't set says the translated "none"
+			string forward = this.WizardKeyText(first?.ForwardHotkeys, none);
+			string back = this.WizardKeyText(first?.BackwardHotkeys, none);
+			lines.Add(MainFormPresenter.WizardText("SummaryKeys", "Cycle keys: forward {0}, back {1}", forward, back));
+		}
+
+		private string WizardKeyText(List<string> hotkeys, string none)
+		{
+			Keys key = (hotkeys != null) ? this.FirstHotkey(hotkeys) : Keys.None;
+			return (key == Keys.None) ? none : this._configuration.KeyToString(key);
 		}
 
 		private string WizardOnOff(bool on)

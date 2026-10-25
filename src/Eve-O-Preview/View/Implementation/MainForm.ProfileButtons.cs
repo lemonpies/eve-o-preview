@@ -1,0 +1,36 @@
+﻿using System.Windows.Forms;
+
+namespace EveOPreview.View
+{
+	// (HP-02): Delete and Activate are off for a selection they can't act on, with a tooltip that says why, so the user is never
+	// asked "cannot be undone" before a refusal
+	public partial class MainForm
+	{
+		public Button ProfileActivateButton => this._profileActivateButton;
+		public Button ProfileDeleteButton => this._profileDeleteButton;
+
+		internal void UpdateProfileActionButtons()
+		{
+			if ((this._profileActivateButton == null) || (this._profileDeleteButton == null) || (this._profilesList == null))
+			{
+				return;
+			}
+
+			string selected = this._profilesList.SelectedItem?.ToString();
+			bool hasSelection = !string.IsNullOrEmpty(selected);
+			bool isActive = hasSelection && string.Equals(selected, this._activeProfileName, System.StringComparison.OrdinalIgnoreCase);
+			bool isLast = this._profilesList.Items.Count <= 1;
+
+			ToolTip tip = FormToolTips.For(this);
+			this._profileActivateButton.Enabled = hasSelection && !isActive;
+			tip.SetToolTip(this._profileActivateButton, isActive
+				? this.TabText("ProfilesTabPage", "ActivateDisabledActive", "This profile is already the active one.")
+				: null);
+
+			this._profileDeleteButton.Enabled = hasSelection && !isActive && !isLast;
+			tip.SetToolTip(this._profileDeleteButton, isActive
+				? this.TabText("ProfilesTabPage", "DeleteDisabledActive", "The active profile can't be deleted. Activate another profile first.")
+				: (hasSelection && isLast ? this.TabText("ProfilesTabPage", "DeleteDisabledLast", "The last remaining profile can't be deleted.") : null));
+		}
+	}
+}

@@ -86,7 +86,7 @@ namespace EveOPreview.View
 			TextBox match = new TextBox { Location = new Point(130, 219), Size = new Size(318, 23) };
 			CheckBox appWindow = new CheckBox { Location = new Point(12, 252), Size = new Size(436, 40), Enabled = false };
 			CheckBox move = new CheckBox { Location = new Point(12, 296), Size = new Size(436, 40), Enabled = false,
-				Text = this.OtherProgramsText("NewEntryMove", "Move the settings saved under this window's title to the new entry (cycle groups, hotkey, hidden preview, places, colours, alias)") };
+				Text = this.OtherProgramsText("NewEntryMove", "Move the settings saved under this window's title to the new entry (cycle groups, hotkey, hidden preview, places, colours, name, label)") };
 
 			string noAppId = this.OtherProgramsText("NewEntryNoAppWindow", "Match by app window: this window has no app ID");
 			appWindow.Text = noAppId;

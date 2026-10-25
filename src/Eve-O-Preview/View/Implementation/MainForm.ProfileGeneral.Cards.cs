@@ -82,6 +82,10 @@ namespace EveOPreview.View
 				"PriorityBoostNextInCycleCheckBox",
 				"Also boost the client the cycle key switches to next",
 				value => this.PriorityBoostNextInCycleChanged?.Invoke(value));
+			// (SG-3): the next-client boost depends on the master switch above it: greyed and indented under it while it is off
+			this.PriorityBoostNextInCycleCheckBox.Margin = new Padding(14, 1, 2, 1);
+			this.PriorityBoostEnabledCheckBox.CheckedChanged += (s, e) => this.UpdatePriorityBoostNextInCycleEnabled();
+			this.UpdatePriorityBoostNextInCycleEnabled();
 			this.CycleKeepStackOrderCheckBox = this.CreateGeneralCheckBox(
 				"CycleKeepStackOrderCheckBox",
 				"Keep the clients stacked in cycle order",
@@ -115,6 +119,11 @@ namespace EveOPreview.View
 			performanceFlow.Controls.Add(this.CycleKeepStackOrderHintLabel);
 			performanceFlow.Controls.SetChildIndex(this.CycleKeepStackOrderHintLabel, performanceFlow.Controls.IndexOf(this.CycleKeepStackOrderCheckBox) + 1);
 			column.Controls.Add(this.PerformanceGroupBox);
+		}
+
+		private void UpdatePriorityBoostNextInCycleEnabled()
+		{
+			this.PriorityBoostNextInCycleCheckBox.Enabled = this.PriorityBoostEnabledCheckBox.Checked;
 		}
 
 		private void UpdateKeepStackOrderVisible()
