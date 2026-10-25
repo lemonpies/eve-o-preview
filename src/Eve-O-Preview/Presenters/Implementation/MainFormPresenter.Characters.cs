@@ -104,15 +104,10 @@ namespace EveOPreview.Presenters
 			return row;
 		}
 
-		// The place of a member in the group's cycle order, from 1 (the order is by value, gaps don't count); 0 for a non-member
+		// A member's position in the group's cycle order as typed, gaps kept (CycleGroupPositions.Shown); 0 for a non-member
 		private static int CyclePositionOf(CycleGroupConfiguration group, string title)
 		{
-			if ((group?.ClientsOrder == null) || !group.ClientsOrder.TryGetValue(title, out int order))
-			{
-				return 0;
-			}
-
-			return group.ClientsOrder.Values.Count(value => value < order) + 1;
+			return CycleGroupPositions.Shown(group?.ClientsOrder, title);
 		}
 
 		// The Show name column (PerClientHideName: an entry of true hides the name, no entry shows it). A hand edit reaches the open

@@ -221,7 +221,7 @@ namespace EveOPreview.View
 				{
 					// Names the group: its header may show only the start of a long name
 					string generic = this.CharactersText("CycleGroupColumns.ToolTip",
-						"One column per cycle group: #N is this client's place in the group's cycle order. Type a number to set its place (0 or empty removes it; past the end puts it last). Default: not a member");
+						"One column per cycle group: #N is this client's place in the group's cycle order. Type a number from 1 to 999 to set its place; the cycle keys skip empty places, and a client that had that number leaves the group (0 or empty removes it). Default: not a member");
 					column.ToolTipText = ((groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count)) ? this._cycleGroupNames[groupIndex] + ": " + generic : generic;
 				}
 			}
@@ -622,8 +622,9 @@ namespace EveOPreview.View
 			return (current == null) ? null : this.ShownCharacterAt(current.RowIndex);
 		}
 
-		// An in-cell edit of a cycle group column: typing a number moves the character to that place in the group (the others
-		// shift); 0 or empty removes it; a number past the end puts it last. Invalid or refused entries change nothing
+		// An in-cell edit of a cycle group column: typing a number (1 to CycleGroupPositions.MaxPosition) puts the character at
+		// that position as typed, gaps kept; a character that held it leaves the group. 0 or empty removes it. Invalid or
+		// refused entries change nothing
 		private void ApplyCycleGroupPositionEdit(CharacterRow row, int groupIndex, object rawValue)
 		{
 			string text = (rawValue as string)?.Trim() ?? string.Empty;
@@ -637,7 +638,7 @@ namespace EveOPreview.View
 			{
 				targetPosition = 0;
 			}
-			else if (!int.TryParse(text, out targetPosition) || (targetPosition < 0))
+			else if (!int.TryParse(text, out targetPosition) || (targetPosition < 0) || (targetPosition > CycleGroupPositions.MaxPosition))
 			{
 				int columnIndex = this._charactersGrid.Columns[MainForm.CharacterCycleGroupColumnPrefix + groupIndex]?.Index ?? -1;
 				int rowIndex = this.IndexOfShownCharacter(row.Title);
