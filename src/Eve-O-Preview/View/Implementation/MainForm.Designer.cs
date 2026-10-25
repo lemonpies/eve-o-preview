@@ -20,6 +20,13 @@ namespace EveOPreview.View
 			if (disposing)
 			{
 				this.DisposeChrome();
+				if (this._pages != null)
+				{
+					foreach (UserControl page in this._pages)
+					{
+						page.Dispose();
+					}
+				}
 				if (components != null)
 				{
 					components.Dispose();
