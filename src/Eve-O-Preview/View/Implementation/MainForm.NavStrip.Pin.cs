@@ -20,7 +20,6 @@ namespace EveOPreview.View
 		private NavPinToggle _navPinToggle;
 		private bool _navPinned;
 		private bool _suppressNavPinEvents;
-		private int _navPinMinimumWidth;
 
 		/// <summary>Raised when the player turns "Keep menu open" on or off (the toggle, or Reset to default).</summary>
 		public Action<bool> KeepMenuOpenChanged { get; set; }
@@ -118,11 +117,26 @@ namespace EveOPreview.View
 				this._navExpanded = this._navPointerInside || this._navFocusOpen;
 			}
 
-			this.ApplyNavPinMinimumWidth(keep ? extra : 0);
-			this.ApplyNavMetrics();
-			if (byPlayer)
+			// The order keeps the change exactly the extra at any width: a raised minimum makes WinForms grow a window that is at its
+			// minimum by itself, so turning on widens the window first and raises the minimum after; turning off lowers the minimum first
+			if (keep)
 			{
-				this.ResizeWindowForMenu(keep ? extra : -extra);
+				this.ApplyNavMetrics();
+				if (byPlayer)
+				{
+					this.ResizeWindowForMenu(extra);
+				}
+
+				this.ShiftNavPinMinimumWidth(extra);
+			}
+			else
+			{
+				this.ShiftNavPinMinimumWidth(-extra);
+				this.ApplyNavMetrics();
+				if (byPlayer)
+				{
+					this.ResizeWindowForMenu(-extra);
+				}
 			}
 
 			this.PerformLayout();
@@ -133,16 +147,15 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The window cannot be made narrower than its minimum plus the strip's extra width (the page would scroll)
-		private void ApplyNavPinMinimumWidth(int extra)
+		// The window cannot be made narrower than its minimum plus the strip's extra width (the page would scroll). The change is
+		// applied to the current minimum (not a stored number), so a minimum the DPI change scaled stays right
+		private void ShiftNavPinMinimumWidth(int delta)
 		{
 			Size minimum = this.MinimumSize;
 			if (!minimum.IsEmpty)
 			{
-				this.MinimumSize = new Size(minimum.Width - this._navPinMinimumWidth + extra, minimum.Height);
+				this.MinimumSize = new Size(Math.Max(0, minimum.Width + delta), minimum.Height);
 			}
-
-			this._navPinMinimumWidth = extra;
 		}
 
 		// Makes the window wider (or narrower) by the strip's extra width, so the page keeps its size. A window that would reach past

@@ -284,7 +284,8 @@ namespace EveOPreview.View
 
 		internal string NavToolTipFor(int index)
 		{
-			if (this._navExpanded || index < 0 || index >= this._navList.Items.Count)
+			// A strip still wide in the close grace shows the names already
+			if (this._navExpanded || this._navList.Width > this.NavCollapsedWidth || index < 0 || index >= this._navList.Items.Count)
 			{
 				return string.Empty;
 			}
