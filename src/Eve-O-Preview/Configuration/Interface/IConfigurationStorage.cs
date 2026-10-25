@@ -28,6 +28,9 @@ namespace EveOPreview.Configuration
 		// from the defaults: a first run. An upgrade has profiles, so it is false there (settings GUI plan 3.10, the setup wizard).
 		// A default member: implementations that never start from nothing need not say
 		bool ProfileCreatedFromDefaultsAtStart => false;
+		// What the first start does: run the wizard, offer a config of 9.x.x.x or newer found elsewhere, or nothing (not a first start).
+		// The wizard-shown flag is not part of it (the presenter checks it). A default member, like the one above
+		FirstStartDecision FirstStart => FirstStartDecision.Nothing;
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
 		bool RenameProfile(string oldName, string newName);
@@ -65,4 +68,4 @@ namespace EveOPreview.Configuration
 		string AppSettingsDirectory => string.Empty;
 		StorageLocationSource StorageSource => StorageLocationSource.ApplicationDirectory;
 	}
-}
+}

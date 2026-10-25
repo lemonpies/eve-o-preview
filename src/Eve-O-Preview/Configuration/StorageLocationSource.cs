@@ -4,6 +4,8 @@ namespace EveOPreview.Configuration
 	{
 		ApplicationDirectory,
 		UserAppdata,
-		AutomaticAppDataFallback
+		AutomaticAppDataFallback,
+		// The default of a new install: %APPDATA%\EVE-O Preview, with no command-line argument and no fallback
+		DefaultAppData
 	}
 }

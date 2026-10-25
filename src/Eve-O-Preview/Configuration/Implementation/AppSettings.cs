@@ -31,6 +31,9 @@ namespace EveOPreview.Configuration
 		// What the file holds
 		private sealed class FileData
 		{
+			// The version of EVE-O that wrote the file (AppVersionStamp); not read back, a save writes the running version
+			[JsonProperty(AppVersionStamp.KeyName, Order = -1)]
+			public string AppVersion { get; set; }
 			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
 			public bool ShowAdvancedOptions { get; set; } = true;
@@ -246,6 +249,7 @@ namespace EveOPreview.Configuration
 		{
 			return JsonConvert.SerializeObject(new FileData
 			{
+				AppVersion = AppVersionStamp.Current,
 				Theme = this.Theme,
 				ShowAdvancedOptions = this.ShowAdvancedOptions,
 				KeepMenuOpen = this.KeepMenuOpen,

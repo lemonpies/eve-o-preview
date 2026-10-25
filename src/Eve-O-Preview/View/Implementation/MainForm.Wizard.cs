@@ -101,5 +101,14 @@ namespace EveOPreview.View
 				this.SelectedPageIndex = index;
 			}
 		}
+
+		// First start: Yes uses the config found at the path, No runs the setup wizard (the redesign replaces this question)
+		public bool ConfirmUseFoundConfig(string path, string appVersion)
+		{
+			string english = "A configuration saved by EVE-O Preview {1} was found:\n{0}\n\nYes: use it.\nNo: run the setup wizard instead.";
+			return this.ShowConfirmDialog(
+				LocalizationExtensions.Format(this.TabText("ProfilesTabPage", "FoundConfigPrompt", english), english, path, appVersion),
+				this.TabText("ProfilesTabPage", "FoundConfigTitle", "Found a configuration"));
+		}
 	}
 }

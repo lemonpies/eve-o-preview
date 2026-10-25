@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security;
+
+namespace EveOPreview.Configuration.Implementation
+{
+	sealed partial class ConfigurationStorage
+	{
+		// The opt-out of the AppData default ("portable"): this file next to the exe. It cannot live in the profiles it moves,
+		// and not in the app settings either, which sit in %APPDATA% and so would not travel with a copied EVE-O folder; a
+		// file beside the exe does. Its content is not read, only that it exists
+		internal const string PORTABLE_MARKER_NAME = "EVE-O-Preview.portable";
+
+		/// <summary>
+		/// Decides at start-up where configuration lives, and records it in StorageSource.
+		/// 1. --userappdata: AppData.
+		/// 2. Portable (the marker file next to the exe, or profiles already in Profiles next to the exe, which an
+		///    earlier EVE-O made): next to the exe, as before. If that folder cannot be created or written to, AppData is used
+		///    instead; when the AppData Profiles folder does not exist yet, the *.json profiles next to the exe are copied
+		///    to it once, without moving or deleting anything in the exe folder.
+		/// 3. Otherwise (a new install): AppData, the default. Nothing is created next to the exe. If the AppData folder
+		///    cannot be written but the exe folder can, the exe folder is used so settings are not lost.
+		/// Profiles in both places: next to the exe wins (what an EVE-O without this default did).
+		/// </summary>
+		public static bool DecideUseAppdata(bool userAppdataRequested, string exeDirectory = null, string appDataProfilesDirectory = null)
+		{
+			if (userAppdataRequested)
+			{
+				StorageSource = StorageLocationSource.UserAppdata;
+				return true;
+			}
+
+			string baseDir = exeDirectory ?? GetExeDirectory();
+			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
+			string appDataProfilesDir = appDataProfilesDirectory ?? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
+
+			if (!IsPortable(baseDir))
+			{
+				if (IsFolderUsable(appDataProfilesDir))
+				{
+					StorageSource = StorageLocationSource.DefaultAppData;
+					return true;
+				}
+				// AppData unusable (rare): the exe folder below is the only place left to try
+			}
+
+			if (IsFolderUsable(exeProfilesDir))
+			{
+				StorageSource = StorageLocationSource.ApplicationDirectory;
+				return false;
+			}
+
+			CopyExeProfilesToAppData(exeProfilesDir, appDataProfilesDir);
+			StorageSource = StorageLocationSource.AutomaticAppDataFallback;
+			return true;
+		}
+
+		// An earlier EVE-O (or the user) put profiles next to the exe, or the user opted out with the marker file
+		internal static bool IsPortable(string exeDirectory)
+		{
+			try
+			{
+				if (File.Exists(Path.Combine(exeDirectory, PORTABLE_MARKER_NAME)))
+				{
+					return true;
+				}
+
+				string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
+				return Directory.Exists(exeProfilesDir)
+					&& (Directory.EnumerateFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION).Any()
+						|| File.Exists(Path.Combine(exeProfilesDir, ACTIVE_PROFILE_POINTER_NAME)));
+			}
+			// Unreadable exe folder: it counts as not portable, and the writable check that follows decides where the files go
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				return false;
+			}
+		}
+
+		// Opts out of the AppData default: writes the marker file next to the exe and copies the profiles now in AppData to
+		// the Profiles folder there (never over a file already there, nothing moved or deleted). It takes effect at the next
+		// start. false: the exe folder cannot be written, nothing changed
+		internal static bool TryEnablePortable(string exeDirectory, string appDataProfilesDirectory)
+		{
+			string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
+			if (!IsFolderUsable(exeProfilesDir))
+			{
+				return false;
+			}
+
+			try
+			{
+				File.WriteAllText(Path.Combine(exeDirectory, PORTABLE_MARKER_NAME), "EVE-O Preview keeps its profiles in the Profiles folder next to this file.");
+			}
+			// The exe folder refused the marker: the opt-out is not made, and the caller says so
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				return false;
+			}
+
+			CopyProfileFiles(appDataProfilesDirectory, exeProfilesDir);
+			return true;
+		}
+
+		// The folder exists or can be made, and a file can be written in it and removed again. Creating it is how the
+		// start-up decision has always probed (a file named Profiles where the folder should be cannot be used)
+		private static bool IsFolderUsable(string folder)
+		{
+			try
+			{
+				if (File.Exists(folder))
+				{
+					return false;
+				}
+
+				if (!Directory.Exists(folder))
+				{
+					Directory.CreateDirectory(folder);
+				}
+
+				// Probe write/delete twice with fresh names before concluding unwritable (cheap, no sleep)
+				return Directory.Exists(folder) && (TryProbeFolderWritable(folder) || TryProbeFolderWritable(folder));
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				return false;
+			}
+		}
+
+		// Fallback to AppData: copy the profiles next to the exe if the AppData Profiles folder does not exist yet
+		private static void CopyExeProfilesToAppData(string exeProfilesDir, string appDataProfilesDir)
+		{
+			try
+			{
+				if (Directory.Exists(exeProfilesDir) && !Directory.Exists(appDataProfilesDir))
+				{
+					Directory.CreateDirectory(appDataProfilesDir);
+					CopyProfileFiles(exeProfilesDir, appDataProfilesDir);
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				// Non-fatal: if copying fails, still proceed with AppData
+			}
+		}
+
+		// The *.json profiles and the active-profile pointer, the profile-hotkeys file and the client record, never overwriting
+		private static void CopyProfileFiles(string sourceDir, string targetDir)
+		{
+			if (!Directory.Exists(sourceDir))
+			{
+				return;
+			}
+
+			try
+			{
+				Directory.CreateDirectory(targetDir);
+				IEnumerable<string> files = Directory.GetFiles(sourceDir, "*" + PROFILE_FILE_EXTENSION)
+					.Concat(new[] { ACTIVE_PROFILE_POINTER_NAME, PROFILE_HOTKEYS_NAME, CLIENT_RECORD_NAME }
+						.Select(name => Path.Combine(sourceDir, name))
+						.Where(File.Exists));
+				foreach (string sourceFile in files)
+				{
+					string destFile = Path.Combine(targetDir, Path.GetFileName(sourceFile));
+					if (!File.Exists(destFile))
+					{
+						File.Copy(sourceFile, destFile, false);
+					}
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				// Non-fatal: whatever was copied stays; the rest is missing and the user starts from the defaults for it
+			}
+		}
+	}
+}

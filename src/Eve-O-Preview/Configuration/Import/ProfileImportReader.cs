@@ -534,7 +534,7 @@ namespace EveOPreview.Configuration.Import
 			foreach (JProperty prop in root.Properties())
 			{
 				string key = prop.Name;
-				if (key == "PerClientThumbnailSize" || key == "ClientHotkey")
+				if (key == "PerClientThumbnailSize" || key == "ClientHotkey" || key == AppVersionStamp.KeyName)
 				{
 					continue;
 				}

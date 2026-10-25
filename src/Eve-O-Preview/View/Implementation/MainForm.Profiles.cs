@@ -625,6 +625,10 @@ namespace EveOPreview.View
 						keySuffix = "StorageSourceUserAppdata";
 						defaultText = "Command-line argument (--userappdata)";
 						break;
+					case StorageLocationSource.DefaultAppData:
+						keySuffix = "StorageSourceDefault";
+						defaultText = "Default (AppData)";
+						break;
 					case StorageLocationSource.AutomaticAppDataFallback:
 						keySuffix = "StorageSourceFallback";
 						defaultText = "Automatic AppData fallback";

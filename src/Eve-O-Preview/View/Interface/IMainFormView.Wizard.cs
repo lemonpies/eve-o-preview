@@ -111,6 +111,9 @@ namespace EveOPreview.View
 		void SetWizardImported(IReadOnlyList<string> titles);
 		// The wizard's group boxes: ticked or not, and the first keys of the group, as they are set now
 		void SetWizardCycleGroup(bool on, Keys forward, Keys backward);
+		// First start: a config of 9.x.x.x or newer was found at this path (written by that version). true: use it; false: run the
+		// setup wizard instead. A plain yes/no question; the wizard redesign puts a screen of its own here
+		bool ConfirmUseFoundConfig(string path, string appVersion);
 		// Selects the Characters page
 		void ShowCharactersPage();
 	}

@@ -92,7 +92,7 @@ namespace EveOPreview.Presenters
 		{
 			if (!this._configurationStorage.SaveAppSettings())
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("AppSettingsNotSaved", "The setting could not be saved (the file EVE-O-Preview.app-settings in the Profiles folder is locked or can't be written). It applies until EVE-O closes."));
+				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("AppSettingsNotSaved", "The setting could not be saved (the file EVE-O-Preview.app-settings in the folder %APPDATA%\\EVE-O Preview is locked or can't be written). It applies until EVE-O closes."));
 			}
 		}
 	}

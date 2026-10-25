@@ -9,66 +9,6 @@ namespace EveOPreview.Configuration.Implementation
 	{
 		private const string LEGACY_SPACE_CONFIG_FILE_NAME = "EVE-O Preview.json";
 
-		// One-time lift of a single legacy config into Profiles\Default.json.
-		// Finds both EVE-O-Preview.json (hyphen) and EVE-O Preview.json (space) in config and exe folders.
-		// Hyphen wins when both exist; says so in the log.
-		private void MigrateToProfiles(string profilesDir)
-		{
-			try
-			{
-				if (Directory.GetFiles(profilesDir, "*" + PROFILE_FILE_EXTENSION).Length > 0)
-				{
-					return;
-				}
-			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-			{
-				// Profiles directory unreadable or missing
-				return;
-			}
-
-			string configDir = ConfigurationStorage.GetConfigDirectory();
-			string exeDir = GetExeDirectory();
-
-			string hyphenConfig = Path.Combine(configDir, LEGACY_CONFIG_FILE_NAME);
-			string hyphenExe = Path.Combine(exeDir, LEGACY_CONFIG_FILE_NAME);
-			string spaceConfig = Path.Combine(configDir, LEGACY_SPACE_CONFIG_FILE_NAME);
-			string spaceExe = Path.Combine(exeDir, LEGACY_SPACE_CONFIG_FILE_NAME);
-
-			string bestHyphen = File.Exists(hyphenConfig) ? hyphenConfig : (File.Exists(hyphenExe) ? hyphenExe : null);
-			string bestSpace = File.Exists(spaceConfig) ? spaceConfig : (File.Exists(spaceExe) ? spaceExe : null);
-
-			string chosen = null;
-			if (bestHyphen != null && bestSpace != null)
-			{
-				chosen = bestHyphen;
-				ProfileImportLog.WriteMigration(bestHyphen, DEFAULT_PROFILE_NAME, $"hyphen file chosen over space file {bestSpace}");
-			}
-			else if (bestHyphen != null)
-			{
-				chosen = bestHyphen;
-			}
-			else if (bestSpace != null)
-			{
-				chosen = bestSpace;
-			}
-
-			if (chosen == null)
-			{
-				return;
-			}
-
-			string defaultPath = this.GetProfilePath(DEFAULT_PROFILE_NAME);
-			try
-			{
-				File.Copy(chosen, defaultPath);
-			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-			{
-				// Target already exists, permission denied (read-only target, protected folder), or disk error; Load() will create from defaults
-			}
-		}
-
 		public IReadOnlyList<DiscoveredConfigFile> DiscoverImportableFiles()
 		{
 			List<DiscoveredConfigFile> result = new List<DiscoveredConfigFile>();

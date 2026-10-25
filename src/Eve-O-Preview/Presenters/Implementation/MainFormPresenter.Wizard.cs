@@ -60,7 +60,41 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			FirstStartDecision decision = this._configurationStorage.FirstStart;
+			if (decision.Action == FirstStartAction.OfferFoundConfig)
+			{
+				this.OfferFoundConfigOnFirstRun(decision.Found);
+				return;
+			}
+
 			this.OpenSetupWizard();
+		}
+
+		// A config of EVE-O 9.x.x.x or newer was found elsewhere: the user uses it, or runs the wizard. Using it imports the found
+		// profile as a profile of this start and makes it the active one; if that does not work the wizard runs, so a first start
+		// never ends with neither. Either way the wizard-shown flag is set, so this is asked once
+		private async void OfferFoundConfigOnFirstRun(FoundConfig found)
+		{
+			if (!this.View.ConfirmUseFoundConfig(found.Path, found.AppVersion))
+			{
+				this.OpenSetupWizard();
+				return;
+			}
+
+			string name = this._configurationStorage.ImportProfile(found.Path);
+			if ((name == null) || !this.SaveAndSwitchProfile(name))
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				this.OpenSetupWizard();
+				return;
+			}
+
+			this._configurationStorage.AppSettings.SetupWizardShown = true;
+			this.SaveAppSettingsOrWarn();
+			this.SyncProfileHotkeys();
+			this.RefreshProfilesView();
+			// Applies the profile's settings to the running previews; the first start has nothing else waiting on it
+			await this.ApplyConfigurationToUi();
 		}
 
 		// Opens the wizard, modal: returns when it has closed. The Setup page's button calls this once it is enabled
