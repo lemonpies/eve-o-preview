@@ -44,17 +44,11 @@ namespace EveOPreview.View
 				this.WindowTitleLabel.ForeColor = pal.BodyText;
 			}
 
-			if (this._activeProfileTopLabel != null)
+			if (this._profileIconsRow != null)
 			{
-				this._activeProfileTopLabel.Font = BodyFont;
-				this._activeProfileTopLabel.ForeColor = pal.MutedText;
-			}
-
-			if (this._activeProfileComboBox != null)
-			{
-				this._activeProfileComboBox.Font = BodyFont;
-				this._activeProfileComboBox.BackColor = pal.InputBack;
-				this._activeProfileComboBox.ForeColor = pal.BodyText;
+				this._profileIconsRow.Font = BodyFont;
+				this._profileIconsRow.BackColor = pal.TopBarBack;
+				this._profileIconsRow.Invalidate();
 			}
 
 			StyleChromeButton(this.WindowMinimizeButton);
