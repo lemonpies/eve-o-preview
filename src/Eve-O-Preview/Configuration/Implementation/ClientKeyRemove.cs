@@ -86,9 +86,8 @@ namespace EveOPreview.Configuration
 			return count;
 		}
 
-		// A cycle group's member: the other members are numbered 1 to n again in their order, as the group editor numbers them
-		// (its list is the members by number, MainFormPresenter.PushSelectedCycleGroupDetail, and its up and down buttons
-		// number that list 1 to n, RenumberCycleGroupMembership). The dictionary is changed in place: the cycle keys hold it
+		// A cycle group's member: the other members keep their positions as typed, gaps and all (CycleGroupPositions; they were
+		// numbered 1 to n again before). The dictionary is changed in place: the cycle keys hold it
 		public static int RemoveMember(IDictionary<string, int> clientsOrder, string client, bool apply)
 		{
 			if (ClientKeyRemove.Remove(clientsOrder, client, false) == 0)
@@ -99,11 +98,6 @@ namespace EveOPreview.Configuration
 			if (apply)
 			{
 				clientsOrder.Remove(client);
-				List<string> members = clientsOrder.OrderBy(pair => pair.Value).Select(pair => pair.Key).ToList();
-				for (int i = 0; i < members.Count; i++)
-				{
-					clientsOrder[members[i]] = i + 1;
-				}
 			}
 
 			return 1;

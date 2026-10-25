@@ -203,14 +203,8 @@ namespace EveOPreview.Presenters
 				group.ClientsOrder = new Dictionary<string, int>();
 			}
 
-			for (int i = 0; i < members.Count; i++)
-			{
-				string member = members[i];
-				if (group.ClientsOrder.ContainsKey(member))
-				{
-					group.ClientsOrder[member] = i + 1;
-				}
-			}
+			// The members take the group's positions in the new order, so typed gaps stay (CycleGroupPositions.Reorder)
+			CycleGroupPositions.Reorder(group.ClientsOrder, members);
 
 			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
 			this._configurationStorage.Save();
@@ -218,9 +212,9 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// An in-cell edit of a character's cycle group position. targetPosition <= 0 removes it; > 0 places it at that
-		// 1-based position (shifting others, past the end places it last), reusing the presenter's order change (one save,
-		// one hotkey refresh)
+		// An in-cell edit of a character's cycle group position. targetPosition <= 0 removes it and leaves the others where
+		// they are; 1 to CycleGroupPositions.MaxPosition puts it at that position as typed (gaps stay), and a member that held
+		// it leaves the group (the design rule, CycleGroupPositions.Place). One save, one hotkey refresh
 		private async void SetCycleGroupMemberPosition(int index, string clientTitle, int targetPosition)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
@@ -243,15 +237,6 @@ namespace EveOPreview.Presenters
 				}
 
 				group.ClientsOrder.Remove(clientTitle);
-				List<string> remaining = group.ClientsOrder
-					.OrderBy(kvp => kvp.Value)
-					.Select(kvp => kvp.Key)
-					.ToList();
-				for (int i = 0; i < remaining.Count; i++)
-				{
-					group.ClientsOrder[remaining[i]] = i + 1;
-				}
-
 				this._configurationStorage.Save();
 				await this.RefreshAllHotkeys();
 				this.PushSelectedCycleGroupDetail();
@@ -259,27 +244,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			List<string> members = group.ClientsOrder
-				.Where(kvp => kvp.Key != clientTitle)
-				.OrderBy(kvp => kvp.Value)
-				.Select(kvp => kvp.Key)
-				.ToList();
-
-			int insertIndex = Math.Min(targetPosition - 1, members.Count);
-			members.Insert(insertIndex, clientTitle);
-
-			bool changed = false;
-			for (int i = 0; i < members.Count; i++)
-			{
-				int newPos = i + 1;
-				if (!group.ClientsOrder.TryGetValue(members[i], out int oldPos) || (oldPos != newPos))
-				{
-					changed = true;
-				}
-				group.ClientsOrder[members[i]] = newPos;
-			}
-
-			if (!changed)
+			if (!CycleGroupPositions.Place(group.ClientsOrder, clientTitle, targetPosition))
 			{
 				return;
 			}
