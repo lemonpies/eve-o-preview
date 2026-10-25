@@ -62,7 +62,7 @@ namespace EveOPreview.View
 
 		private HotkeyInputControl NewKeyBox(string name, Keys key, bool isForward)
 		{
-			HotkeyInputControl box = new HotkeyInputControl { Name = name, Width = this.LogicalToDeviceUnits(110), Margin = new Padding(0, 2, 0, 0) };
+			HotkeyInputControl box = new HotkeyInputControl { Name = name, Width = this.LogicalToDeviceUnits(190), Margin = new Padding(0, 2, 0, 0) };
 			box.SetHotkeySilently(key);
 			box.HotkeyChanged += (sender, e) =>
 			{

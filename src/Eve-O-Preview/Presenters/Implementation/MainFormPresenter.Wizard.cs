@@ -289,8 +289,53 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this.SaveCycleGroupHotkey(index, isForward, key);
+			CycleGroupConfiguration group = this.CycleGroups[index];
+			List<string> before = isForward ? group.ForwardHotkeys : group.BackwardHotkeys;
+			List<string> shipped = MainFormPresenter.ShippedCycleList(isForward);
+
+			// An emptied box means "the key EVE-O comes with", as its note says: the shipped first key comes back
+			Keys shippedFirst = this._configuration.StringToKey(shipped[0]);
+			Keys wanted = (key == Keys.None) ? shippedFirst : key;
+
+			// A key of the player's own is then the one key that cycles: the shipped second key (Control+F14), which the screen never
+			// shows, goes, unless the list holds other keys the player added. An emptied box after that brings both shipped keys back
+			List<string> preset = before;
+			if ((wanted != shippedFirst) && (before != null) && (before.Count == shipped.Count)
+				&& before.Skip(1).SequenceEqual(shipped.Skip(1), StringComparer.OrdinalIgnoreCase))
+			{
+				preset = new List<string> { before[0] };
+			}
+			else if ((key == Keys.None) && (before != null) && (before.Count == 1))
+			{
+				preset = new List<string>(shipped);
+			}
+
+			if (!ReferenceEquals(preset, before))
+			{
+				this.SetWizardCycleList(group, isForward, preset);
+			}
+
+			this.SaveCycleGroupHotkey(index, isForward, wanted);
+
+			// Refused (a key something else holds): the save changed nothing, so the list is still the one set above, and goes back
+			if (!ReferenceEquals(preset, before) && ReferenceEquals(isForward ? group.ForwardHotkeys : group.BackwardHotkeys, preset))
+			{
+				this.SetWizardCycleList(group, isForward, before);
+			}
+
 			this.PushWizardCycleGroup(true);
+		}
+
+		private void SetWizardCycleList(CycleGroupConfiguration group, bool isForward, List<string> list)
+		{
+			if (isForward)
+			{
+				group.ForwardHotkeys = list;
+			}
+			else
+			{
+				group.BackwardHotkeys = list;
+			}
 		}
 
 		private int WizardGroupIndexOrNew()
@@ -401,18 +446,26 @@ namespace EveOPreview.Presenters
 				: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
 			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: {0}", switching));
 
-			if ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count) && (this._wizardGroupAdded.Count > 0))
+			bool groupLine = (this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count) && (this._wizardGroupAdded.Count > 0);
+			if (groupLine)
 			{
 				CycleGroupConfiguration group = this.CycleGroups[this._wizardGroupIndex];
 				lines.Add(MainFormPresenter.WizardText("SummaryGroup", "Cycle group: {0} characters, forward {1}, back {2}", group.ClientsOrder.Count,
 					this._configuration.KeyToString(this.FirstHotkey(group.ForwardHotkeys)), this._configuration.KeyToString(this.FirstHotkey(group.BackwardHotkeys))));
 			}
 
-			this.AddWizardKeysSummary(lines);
+			// The group line already names the keys
+			if (!groupLine)
+			{
+				this.AddWizardKeysSummary(lines);
+			}
+
 			if (this._wizardWay == WizardWay.FindCharacters)
 			{
 				lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff), this.WizardOnOff(this._configurationStorage.AppSettings.TellLoginScreensApart)));
+					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+					// Tell apart needs keep character (its box is greyed without), so it is only on when both are
+					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 			}
 
 			Size size = this._configuration.ThumbnailSize;

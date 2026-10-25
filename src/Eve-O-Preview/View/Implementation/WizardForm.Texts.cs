@@ -21,7 +21,7 @@ namespace EveOPreview.View
 			this.PortableCheckBox.Text = WizardForm.WizardText("PortableCheckBox", "Keep my settings next to EVE-O (portable)");
 			this._portableHintLabel.Text = this._portableIsOn
 				? WizardForm.WizardText("PortableHintOn", "EVE-O keeps your settings in a Profiles folder next to EVE-O.exe, so the whole folder can be moved or copied.")
-				: WizardForm.WizardText("PortableHint", "Your settings are in %APPDATA%\\EVE-O Preview, so they survive when the EVE-O folder is replaced or deleted. Ticked, EVE-O copies them into a Profiles folder next to EVE-O.exe when this wizard closes, and uses that from the next start, so the whole folder can be moved or copied. Restart EVE-O after that: later changes are not copied. The folder must be writable.");
+				: WizardForm.WizardText("PortableHint", "Your settings are in %APPDATA%\\EVE-O Preview, so they survive when the EVE-O folder is replaced or deleted. Ticked, EVE-O copies them into a Profiles folder next to EVE-O.exe when this wizard closes and uses that from then on, so the whole folder can be moved or copied. The folder must be writable.");
 
 			this.BackButton.Text = WizardForm.WizardText("BackButton", "Back");
 			this.NextButton.Text = WizardForm.WizardText("NextButton", "Next");
@@ -58,7 +58,7 @@ namespace EveOPreview.View
 			this.FillThemeItems(this.ThemeCombo.SelectedIndex);
 			if (this._olderConfigs.Count > 0)
 			{
-				const string older = "Older settings were found on this PC ({1} files), for example: {0}. They are never taken over by themselves. Choose \"Bring in my settings\" to bring one in.";
+				const string older = "Older settings were found on this PC, for example: {0}. They are never taken over by themselves. Choose \"Bring in my settings\" to bring one in.";
 				this.OlderConfigsLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("OlderFound", older), older, this._olderConfigs[0], this._olderConfigs.Count);
 			}
 
@@ -70,7 +70,7 @@ namespace EveOPreview.View
 				"From an older EVE-O, EveOPlus, EVE-X-Preview, EVE MultiPreview or EVE-APM. You see what comes over before anything is saved.");
 			this.WayCharactersRadio.Text = WizardForm.WizardText("WayCharacters", "Find my characters on this PC");
 			this._wayCharactersHintLabel.Text = WizardForm.WizardText("WayCharactersHint",
-				"EVE-O lists the characters EVE has played here, so you can set their keys and groups. It reads the EVE launcher's log and the file names (not the contents) of EVE's character files, and offers login-screen support.");
+				"EVE-O lists the characters EVE has played here, so you can set their keys and groups. It uses what EVE-O learns from the EVE launcher's log and reads the file names (not the contents) of EVE's character files, and offers login-screen support.");
 			this._chooseWayLabel.Text = WizardForm.WizardText("ChooseWay", "Choose one to go on.");
 
 			this._bringInIntroLabel.Text = WizardForm.WizardText("BringInIntro",
@@ -110,7 +110,7 @@ namespace EveOPreview.View
 			this._keysNoteLabel.Text = WizardForm.WizardText("KeysNote",
 				"A box you leave empty keeps the key EVE-O comes with (F14 forward, F13 back; many keyboards have no such keys, so you may want your own). A group with no characters in it takes you through all open clients, in the order EVE-O found them.");
 			this._groupHintLabel.Text = WizardForm.WizardText("GroupHint",
-				"Ticked: the keys go only through these characters. Unticked: they go through all open clients.");
+				"Ticked: the keys go only through these characters. Unticked: the group keeps the members it has; with none, the keys go through all open clients.");
 			this.ForwardKeyBox.RefreshText();
 			this.BackKeyBox.RefreshText();
 

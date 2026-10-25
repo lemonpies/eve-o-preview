@@ -12,18 +12,23 @@ namespace EveOPreview.Presenters
 	public partial class MainFormPresenter
 	{
 		// The keys the first cycle group has when a profile is made, which the Cycle keys screen shows as an empty box
-		private static readonly Lazy<(string Forward, string Backward)> ShippedCycleKeys = new Lazy<(string, string)>(() =>
+		private static readonly Lazy<(List<string> Forward, List<string> Backward)> ShippedCycleKeys = new Lazy<(List<string>, List<string>)>(() =>
 		{
 			ThumbnailConfiguration shipped = new ThumbnailConfiguration();
-			return (shipped.CycleGroup1ForwardHotkeys[0], shipped.CycleGroup1BackwardHotkeys[0]);
+			return (shipped.CycleGroup1ForwardHotkeys, shipped.CycleGroup1BackwardHotkeys);
 		});
 
 		// The Cycle keys screen starts empty where the group still has the key EVE-O comes with (it stays until a key is pressed)
 		private Keys WizardShownKey(List<string> list, bool isForward)
 		{
 			string first = ((list != null) && (list.Count > 0)) ? list[0] : null;
-			string shipped = isForward ? MainFormPresenter.ShippedCycleKeys.Value.Forward : MainFormPresenter.ShippedCycleKeys.Value.Backward;
+			string shipped = MainFormPresenter.ShippedCycleList(isForward)[0];
 			return string.Equals(first, shipped, StringComparison.OrdinalIgnoreCase) ? Keys.None : this.FirstHotkey(list);
+		}
+
+		private static List<string> ShippedCycleList(bool isForward)
+		{
+			return isForward ? MainFormPresenter.ShippedCycleKeys.Value.Forward : MainFormPresenter.ShippedCycleKeys.Value.Backward;
 		}
 
 		// Bring in my settings: the profile import as the Profiles page has it (the file pick, the preview of what comes over, the new
@@ -99,8 +104,13 @@ namespace EveOPreview.Presenters
 			switch (this._configurationStorage.EnablePortable())
 			{
 				case PortableResult.Done:
+					// EnablePortable has switched the running EVE-O to the exe folder: the Profiles page shows the new place
+					this.View.SetStorageDetails(
+						this._configurationStorage.ProfilesDirectory,
+						this._configurationStorage.AppSettingsDirectory,
+						this._configurationStorage.StorageSource);
 					this.View.ShowMessage(MainFormPresenter.WizardText("PortableDone",
-						"Your settings were copied next to EVE-O.exe. EVE-O uses them from its next start: restart it before you change anything else, because later changes are not copied."));
+						"Your settings were copied next to EVE-O.exe, and EVE-O uses them from now on. The copy in %APPDATA%\\EVE-O Preview is left as it was."));
 					break;
 				case PortableResult.ExeFolderHasProfiles:
 					this.View.ShowMessage(MainFormPresenter.WizardText("PortableHasFiles",

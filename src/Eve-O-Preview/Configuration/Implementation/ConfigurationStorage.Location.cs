@@ -131,10 +131,25 @@ namespace EveOPreview.Configuration.Implementation
 			return PortableResult.Done;
 		}
 
-		// The wizard's opt-out: the profiles in use (AppData) are copied next to the exe and the marker written, see TryEnablePortable
+		// The wizard's opt-out: the profiles in use (AppData) are copied next to the exe and the marker written, see TryEnablePortable.
+		// On success the running EVE-O switches to the exe folder at once, so nothing it writes afterwards goes to AppData (a copy
+		// that only took effect at the next start would lose every later write). The AppData copy is left as it was and the
+		// app-settings file stays in AppData. Every path is built per call from Program.UseAppdata, so the profile files, the
+		// active-profile pointer, the profile hotkeys and the client record all follow. On the window thread
 		public PortableResult EnablePortable()
 		{
-			return TryEnablePortable(GetExeDirectory(), this.GetProfilesDirectory());
+			PortableResult result = TryEnablePortable(GetExeDirectory(), this.GetProfilesDirectory());
+			if (result == PortableResult.Done)
+			{
+				Program.UseAppdata = false;
+				StorageSource = StorageLocationSource.ApplicationDirectory;
+				// The live state goes to the exe copy (it can differ from the AppData file just copied), then the watcher follows
+				this.Save(true);
+				this.WriteActiveProfilePointer(this._activeProfileName);
+				this.StartWatching(this.GetProfilePath(this._activeProfileName));
+			}
+
+			return result;
 		}
 
 		// The folder exists or can be made, and a file can be written in it and removed again. Creating it is how the
