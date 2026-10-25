@@ -29,6 +29,9 @@ namespace EveOPreview.View
 		internal void ReapplyLook()
 		{
 			this.ApplyTexts();
+			// The look rule marks a hint label by the system grey it is made with, which the first pass replaced: set it again so
+			// the header stays muted after a restyle
+			this.OwnValueHeaderLabel.ForeColor = SystemColors.GrayText;
 			this._owner.StyleSettingsPopup(this);
 			this._owner.ThemeSettingsPopup(this);
 			this.SizeCoreMaskPicker();
