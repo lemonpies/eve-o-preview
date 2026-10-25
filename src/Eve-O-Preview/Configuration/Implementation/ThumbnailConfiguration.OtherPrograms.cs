@@ -312,7 +312,17 @@ namespace EveOPreview.Configuration.Implementation
 		// saves the profile and refreshes the hotkeys, as after any cycle group edit
 		public ClientRemoval ForgetClient(string client, bool isOpen)
 		{
-			return isOpen ? new ClientRemoval(client, true, null) : this.RemoveClient(client, true);
+			if (isOpen)
+			{
+				return new ClientRemoval(client, true, null);
+			}
+
+			if (!string.IsNullOrEmpty(client))
+			{
+				this.CharacterOrder?.Remove(client);
+			}
+
+			return this.RemoveClient(client, true);
 		}
 
 		// What ForgetClient would take out, for its confirmation; changes nothing
@@ -364,6 +374,24 @@ namespace EveOPreview.Configuration.Implementation
 			foreach (ClientSettingEntry setting in this.GetClientSettings())
 			{
 				moved |= setting.Move(from, to);
+			}
+
+			if (this.CharacterOrder != null)
+			{
+				int idx = this.CharacterOrder.IndexOf(from);
+				if (idx >= 0)
+				{
+					if (this.CharacterOrder.Contains(to))
+					{
+						this.CharacterOrder.RemoveAt(idx);
+					}
+					else
+					{
+						this.CharacterOrder[idx] = to;
+					}
+
+					moved = true;
+				}
 			}
 
 			return moved;

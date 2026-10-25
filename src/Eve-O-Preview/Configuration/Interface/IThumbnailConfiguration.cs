@@ -26,6 +26,8 @@ namespace EveOPreview.Configuration
 		bool KeepCharacterAfterLogOff { get; set; }
 		// The profile's login-screen preset: names of characters; a login screen goes by the first one that is its account's (never null)
 		List<string> LoginScreenCharacters { get; set; }
+		// The profile's custom character row order (titles of known characters in display order)
+		List<string> CharacterOrder { get; set; }
 
 		bool MinimizeToTray { get; set; }
 		Point MainWindowLocation { get; set; }

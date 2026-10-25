@@ -24,6 +24,8 @@ namespace EveOPreview.View
 		private TextBox _charactersFilterBox;
 		private ComboBox _charactersShowCombo;
 		private Button _addCharacterButton;
+		private Button _characterMoveUpButton;
+		private Button _characterMoveDownButton;
 		private Button _coresButton;
 		private Button _loginScreensWindowButton;
 		private bool _suppressCharacterEvents;
@@ -120,6 +122,24 @@ namespace EveOPreview.View
 			}
 		}
 
+		public Button CharacterMoveUpButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterMoveUpButton;
+			}
+		}
+
+		public Button CharacterMoveDownButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._characterMoveDownButton;
+			}
+		}
+
 		public Button CoresWindowButton
 		{
 			get
@@ -147,6 +167,7 @@ namespace EveOPreview.View
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
+		public Action<string, int> CharacterOrderMoveRequested { get; set; }
 		// The presenter is to push the rows again (OnCharactersPageShown)
 		public Action CharactersRefreshRequested { get; set; }
 		public Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
@@ -284,6 +305,30 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 0, 2, 0)
 			};
 			this._addCharacterButton.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
+
+			this._characterMoveUpButton = new Button
+			{
+				Name = "CharacterMoveUpButton",
+				Text = this.CharactersText("CharacterMoveUpButton", "Move up"),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(23),
+				Margin = new Padding(2, 0, 2, 0),
+				Enabled = false
+			};
+			this._characterMoveUpButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedCharacter(-1));
+
+			this._characterMoveDownButton = new Button
+			{
+				Name = "CharacterMoveDownButton",
+				Text = this.CharactersText("CharacterMoveDownButton", "Move down"),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(23),
+				Margin = new Padding(2, 0, 2, 0),
+				Enabled = false
+			};
+			this._characterMoveDownButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedCharacter(1));
 
 			// The two windows on top of the page: the cores (Enforce Core Affinity and the default mask) and the login screens
 			this._coresButton = this.NewCharactersWindowButton("CoresWindowButton", "Cores…");
@@ -527,6 +572,8 @@ namespace EveOPreview.View
 			this._suppressCharacterEvents = suppress;
 
 			this._charactersGroupColumnsHint.Text = this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
+			this._characterMoveUpButton.Text = this.CharactersText("CharacterMoveUpButton", "Move up");
+			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
 			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
 			this._loginScreensWindowButton.Text = this.CharactersText("LoginScreensWindowButton", "Login screens…");
 			this.RefreshCharactersGridTexts();
@@ -549,6 +596,17 @@ namespace EveOPreview.View
 			};
 		}
 
+		private void MoveSelectedCharacter(int offset)
+		{
+			CharacterRow row = this.SelectedCharacterRow();
+			if (row == null)
+			{
+				return;
+			}
+
+			this.CharacterOrderMoveRequested?.Invoke(row.Title, offset);
+		}
+
 		private void InitCharactersToolTips()
 		{
 			if (this._charactersFilterBox == null)
@@ -563,6 +621,10 @@ namespace EveOPreview.View
 				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
+			this._charactersToolTip.SetToolTip(this._characterMoveUpButton, this.CharactersText("CharacterMoveUpButton.ToolTip",
+				"Moves the selected character up in the character order. Default: alphabetical order"));
+			this._charactersToolTip.SetToolTip(this._characterMoveDownButton, this.CharactersText("CharacterMoveDownButton.ToolTip",
+				"Moves the selected character down in the character order. Default: alphabetical order"));
 			this._charactersToolTip.SetToolTip(this._coresButton, this.CharactersText("CoresWindowButton.ToolTip",
 				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
 			this._charactersToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",

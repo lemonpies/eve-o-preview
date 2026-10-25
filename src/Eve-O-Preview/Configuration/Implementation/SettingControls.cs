@@ -567,6 +567,7 @@ namespace EveOPreview.Configuration
 		// itself. The control names are the grid's column names (the columns aren't controls; the grid is CharactersGrid)
 		private static void RegisterCharactersPageControls()
 		{
+			Register("CharacterOrder", "CharacterMoveUpButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CharacterOrder);
 			Register("PerClientHideName", "ShowNameColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientHideName);
 			Register("PerClientLabels", "LabelColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientLabels);
 			Register("ClientHotkey", "HotkeyColumn", "CharactersTabPage", SettingLevel.Normal, null, c => c.GetClientHotkeys());

@@ -144,6 +144,8 @@ namespace EveOPreview.View
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
 		// The cycle group column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
+		// (title, offset): move the character up (-1) or down (+1) in the custom row order
+		Action<string, int> CharacterOrderMoveRequested { get; set; }
 
 		// The "Other…" window, one edit at a time. An override reports its value when its control changes while it is
 		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching

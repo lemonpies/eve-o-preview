@@ -48,14 +48,14 @@ namespace EveOPreview.Configuration.Implementation
 			return this.CycleGroupExclusions.Count > 0;
 		}
 
-		[JsonProperty(Order = 216, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 217, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 
 		// A client that logs off to character selection keeps its character (its place in cycle groups, own hotkey,
 		// priority, affinity, preview place and colours, name and label) until another character logs in on it or it closes, and its
 		// preview reads "EVE (Name)" (client-identity design, question 2; see WindowIdentity.ResolveEve). On by default;
 		// only written to the profile when off. General tab
-		[JsonProperty(Order = 215, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 216, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool KeepCharacterAfterLogOff { get; set; }
 
 		[JsonProperty("CycleGroup1ForwardHotkeys")]
@@ -105,7 +105,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
 		// for one-time migration of old configs only and are no longer serialized.
-		[JsonProperty("CycleGroups", Order = 205)]
+		[JsonProperty("CycleGroups", Order = 206)]
 		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
 		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
@@ -124,23 +124,28 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeCycleGroup5BackwardHotkeys() => false;
 		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
-		[JsonProperty("PerClientPreventPreviewColor", Order = 208)]
+		// The custom row order of the Characters page: titles of known characters in order. Empty = default order
+		[JsonProperty("CharacterOrder", Order = 201)]
+		public List<string> CharacterOrder { get; set; } = new List<string>();
+		public bool ShouldSerializeCharacterOrder() => (this.CharacterOrder != null) && (this.CharacterOrder.Count > 0);
+
+		[JsonProperty("PerClientPreventPreviewColor", Order = 209)]
 		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
 
-		[JsonProperty("PerClientActiveClientHighlightColor", Order = 209)]
+		[JsonProperty("PerClientActiveClientHighlightColor", Order = 210)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
-		[JsonProperty("PerClientPreventPreviews", Order = 207)]
+		[JsonProperty("PerClientPreventPreviews", Order = 208)]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
-		[JsonProperty("PerClientCoreAffinity", Order = 212)]
+		[JsonProperty("PerClientCoreAffinity", Order = 213)]
 		public Dictionary<string, string> PerClientCoreAffinity { get; set; }
 
 		// Characters whose name the preview does not show (Show name off): a title maps to true. Empty by default = every name
 		// is shown
-		[JsonProperty("PerClientHideName", Order = 201)]
+		[JsonProperty("PerClientHideName", Order = 202)]
 		public Dictionary<string, bool> PerClientHideName { get; set; }
 
 		// A label per character (a role: "Scout"), drawn on the preview at ClientLabelAnchor only when set
-		[JsonProperty("PerClientLabels", Order = 202)]
+		[JsonProperty("PerClientLabels", Order = 203)]
 		public Dictionary<string, string> PerClientLabels { get; set; }
 
 		// The old Alias column (PerClientAliases): read from a profile that still has it and never written (it has no getter).
@@ -154,10 +159,10 @@ namespace EveOPreview.Configuration.Implementation
 			set => this._legacyAliases = (value == null) ? null : new Dictionary<string, string>(value);
 		}
 
-		[JsonProperty("PerClientThumbnailSize", Order = 210)]
+		[JsonProperty("PerClientThumbnailSize", Order = 211)]
 		public Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 
-		[JsonProperty("PerClientZoomAnchor", Order = 211)]
+		[JsonProperty("PerClientZoomAnchor", Order = 212)]
 		public Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
 		[JsonProperty(Order = 802)]
 		public bool MinimizeToTray { get; set; }
@@ -187,7 +192,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		[JsonProperty(Order = 105)]
 		public bool HideActiveClientThumbnail { get; set; }
-		[JsonProperty(Order = 217)]
+		[JsonProperty(Order = 218)]
 		public bool HideLoginClientThumbnail { get; set; }
 		[JsonProperty(Order = 103)]
 		public bool MinimizeInactiveClients { get; set; }
@@ -250,7 +255,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		[JsonProperty(Order = 403)]
 		public bool PreventPreviews { get; set; }
-		[JsonProperty(Order = 214)]
+		[JsonProperty(Order = 215)]
 		public string DefaultCoreAffinity { get; set; }
 		[JsonProperty(Order = 413)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
@@ -341,9 +346,9 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 522)]
 		public int AlertThickness { get; set; }
 
-		[JsonProperty("LoginThumbnailLocation", Order = 219)]
+		[JsonProperty("LoginThumbnailLocation", Order = 220)]
 		public Point LoginThumbnailLocation { get; set; }
-		[JsonProperty("CoreAfffinity", Order = 213)]
+		[JsonProperty("CoreAfffinity", Order = 214)]
 		public bool CoreAffinity { get; set; }
 		[JsonProperty(Order = 906)]
 		private Dictionary<string, Dictionary<string, Point>> PerClientLayout { get; set; }
@@ -351,7 +356,7 @@ namespace EveOPreview.Configuration.Implementation
 		private Dictionary<string, Point> FlatLayout { get; set; }
 		[JsonProperty(Order = 908)]
 		private Dictionary<string, ClientLayout> ClientLayout { get; set; }
-		[JsonProperty(Order = 203)]
+		[JsonProperty(Order = 204)]
 		private Dictionary<string, string> ClientHotkey { get; set; }
 		[JsonProperty(Order = 301)]
 		public List<string> MinimizeAllClientsHotkeys { get; set; }
@@ -367,9 +372,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool CaretDisable { get; set; }
 		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool ContextualDisable { get; set; }
-		[JsonProperty(Order = 204)]
+		[JsonProperty(Order = 205)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
-		[JsonProperty(Order = 206)]
+		[JsonProperty(Order = 207)]
 		private List<string> PriorityClients { get; set; }
 		[JsonProperty(Order = 601)]
 		private List<string> ExecutablesToPreview { get; set; }

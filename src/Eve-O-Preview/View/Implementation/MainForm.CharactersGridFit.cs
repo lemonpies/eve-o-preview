@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -48,6 +49,52 @@ namespace EveOPreview.View
 			this._characterColumnWordWidths[column.Name] = headerTarget;
 		}
 
+		// The settings window widens itself once so the Characters page fits without dragging the edge
+		private bool _charactersFitWidened;
+
+		public bool CharactersFitWidened => this._charactersFitWidened;
+
+		private void EnsureCharactersGridFit(int deficit)
+		{
+			if (deficit <= 0 || this._userResizedWindow || this._charactersFitWidened || this.WindowState != FormWindowState.Normal)
+			{
+				return;
+			}
+
+			DataGridView grid = this._charactersGrid;
+			if (grid == null || !this.IsHandleCreated || !grid.IsHandleCreated || (this.ClientSize.Width < this.LogicalToDeviceUnits(Ui.CompactWindowWidth)))
+			{
+				return;
+			}
+
+			if (grid.ClientSize.Width < this.ClientSize.Width - this.LogicalToDeviceUnits(Ui.NavListWidth + 60))
+			{
+				return;
+			}
+
+			this._charactersFitWidened = true;
+			int targetWidth = this.ClientSize.Width + deficit;
+			Screen screen = Screen.FromControl(this);
+			if (screen != null)
+			{
+				targetWidth = Math.Min(targetWidth, screen.WorkingArea.Width);
+			}
+
+			if (targetWidth > this.ClientSize.Width)
+			{
+				bool previousUpdating = this._updatingAutomaticWindowSize;
+				this._updatingAutomaticWindowSize = true;
+				try
+				{
+					this.ClientSize = new Size(targetWidth, this.ClientSize.Height);
+				}
+				finally
+				{
+					this._updatingAutomaticWindowSize = previousUpdating;
+				}
+			}
+		}
+
 		private void FitCharacterColumnsToGrid()
 		{
 			DataGridView grid = this._charactersGrid;
@@ -68,7 +115,18 @@ namespace EveOPreview.View
 
 			int deficit = fixedWidth + natural.Sum() - available;
 			int[] widths = (int[])natural.Clone();
-			MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+			int remaining = MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+			if (remaining > 0 && !this._userResizedWindow && !this._charactersFitWidened && this.WindowState == FormWindowState.Normal)
+			{
+				this.EnsureCharactersGridFit(remaining);
+				if (this._charactersFitWidened)
+				{
+					available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+					deficit = fixedWidth + natural.Sum() - available;
+					widths = (int[])natural.Clone();
+					MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+				}
+			}
 
 			for (int i = 0; i < flexible.Count; i++)
 			{
