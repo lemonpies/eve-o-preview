@@ -92,15 +92,15 @@ namespace EveOPreview.View
 			// window size and at 150 % bounds without horizontal clipping; LabelColumn takes the slack (Fill)
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterNameColumn, 96, readOnly: true, frozen: true));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterShowNameColumn, 48));
-			DataGridViewTextBoxColumn labelColumn = this.CreateCharacterTextColumn(MainForm.CharacterLabelColumn, 64, readOnly: false, frozen: false);
-			labelColumn.MinimumWidth = this.LogicalToDeviceUnits(64);
+			DataGridViewTextBoxColumn labelColumn = this.CreateCharacterTextColumn(MainForm.CharacterLabelColumn, 48, readOnly: false, frozen: false);
+			labelColumn.MinimumWidth = this.LogicalToDeviceUnits(48);
 			labelColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 			this._charactersGrid.Columns.Add(labelColumn);
 			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 62, readOnly: true, frozen: false));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 48));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 64));
 			// The marker of an account's login-screen character, read only
-			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 40, readOnly: true, frozen: false);
+			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 28, readOnly: true, frozen: false);
 			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			this._charactersGrid.Columns.Add(loginMark);
 			// The "Other…" button of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there)
@@ -137,7 +137,11 @@ namespace EveOPreview.View
 			this._charactersGrid.DataError += (sender, e) => e.ThrowException = false;
 			// The hotkey box sits over its cell: it follows the cell, and goes when the cell scrolls out of sight
 			this._charactersGrid.Scroll += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
-			this._charactersGrid.Resize += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.Resize += (sender, e) =>
+			{
+				this.FitCharacterColumnsToGrid();
+				_ = this.PlaceCharacterHotkeyEditor();
+			};
 			this._charactersGrid.ColumnWidthChanged += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
 
 			return this._charactersGrid;
@@ -240,8 +244,14 @@ namespace EveOPreview.View
 				}
 
 				int longest = column.HeaderText.Split(' ').Max(word => TextRenderer.MeasureText(word, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width);
-				int targetWidth = longest + this.LogicalToDeviceUnits(14);
-				if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
+				// The room around the header word: what the cell's padding takes (12 px, 8 logical px at larger scales)
+				int targetWidth = longest + Math.Max(12, this.LogicalToDeviceUnits(8));
+				if (MainForm.CharacterColumnFloors.ContainsKey(column.Name))
+				{
+					// Its width is set by the grid's budget below
+					this.NoteCharacterColumnNaturalWidth(column, targetWidth);
+				}
+				else if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
 				{
 					column.MinimumWidth = Math.Max(column.MinimumWidth, targetWidth);
 				}
@@ -250,6 +260,8 @@ namespace EveOPreview.View
 					column.Width = Math.Max(column.Width, targetWidth);
 				}
 			}
+
+			this.FitCharacterColumnsToGrid();
 		}
 
 		// One column per cycle group, in the groups' order, or one "Groups" column beyond MaxCycleGroupColumns groups. Built
@@ -522,7 +534,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The name cell's tooltip is the title itself (the key every setting uses), which the label may not show in full; the
+		// The name cell's tooltip is the title itself (the key every setting uses) and the status words after it, which the narrow frozen column may not show in full; the
 		// hotkey cell's is the hotkey in full ("Ctrl+Alt+Shift+F12" is wider than the narrow column, which has to leave room for
 		// the Other... column at the default window); the login marker's says what the dot means
 		private void CharactersGrid_CellToolTipTextNeeded(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
@@ -536,7 +548,7 @@ namespace EveOPreview.View
 			string column = this._charactersGrid.Columns[e.ColumnIndex].Name;
 			if (column == MainForm.CharacterNameColumn)
 			{
-				e.ToolTipText = row.Title;
+				e.ToolTipText = row.Title + this.CharacterStatusText(row);
 			}
 			else if ((column == MainForm.CharacterHotkeyColumn) && (row.Hotkey != Keys.None))
 			{
