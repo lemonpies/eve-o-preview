@@ -24,7 +24,6 @@ namespace EveOPreview.Configuration.Import
 				CsvLog.Quote(detail)));
 		}
 
-
 		public static void WriteRefusal(string sourceFile, string reason)
 		{
 			string time = DateTime.Now.ToString("HH:mm:ss.fff");

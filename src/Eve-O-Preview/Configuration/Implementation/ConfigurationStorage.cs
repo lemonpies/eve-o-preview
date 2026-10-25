@@ -219,10 +219,19 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					this._profileCreatedFromDefaultsAtStart = true;
 					this._firstStart = ConfigurationStorage.DecideFirstStart(profilesDir);
+					// The wizard-shown flag is per PC, but a first start is per profiles folder: this folder has not had its wizard
+					if (this.AppSettings.SetupWizardShown)
+					{
+						this.AppSettings.SetupWizardShown = false;
+					}
 				}
 
 				this._thumbnailConfiguration.ApplyRestrictions();
 				this.Save(true);
+				if (!this._loadedOnce)
+				{
+					this._firstStartDefaultHash = this._lastWrittenHash;
+				}
 			}
 
 			this._loadedOnce = true;

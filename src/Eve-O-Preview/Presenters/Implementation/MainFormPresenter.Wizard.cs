@@ -70,9 +70,10 @@ namespace EveOPreview.Presenters
 			this.OpenSetupWizard();
 		}
 
-		// A config of EVE-O 9.x.x.x or newer was found elsewhere: the user uses it, or runs the wizard. Using it imports the found
-		// profile as a profile of this start and makes it the active one; if that does not work the wizard runs, so a first start
-		// never ends with neither. Either way the wizard-shown flag is set, so this is asked once
+		// A config of EVE-O 9.x.x.x or newer was found elsewhere: the user uses it, or runs the wizard. Using it brings in the
+		// found folder's whole set and makes the offered profile the active one (IConfigurationStorage.UseFoundConfig); if that
+		// does not work the wizard runs, so a first start never ends with neither. Either way the wizard-shown flag is set, so
+		// this is asked once
 		private async void OfferFoundConfigOnFirstRun(FoundConfig found)
 		{
 			if (!this.View.ConfirmUseFoundConfig(found.Path, found.AppVersion))
@@ -81,8 +82,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			string name = this._configurationStorage.ImportProfile(found.Path);
-			if ((name == null) || !this.SaveAndSwitchProfile(name))
+			string name = this._configurationStorage.UseFoundConfig(found.Path);
+			if (name == null)
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
 				this.OpenSetupWizard();

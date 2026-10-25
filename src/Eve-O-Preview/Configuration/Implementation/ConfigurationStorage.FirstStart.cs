@@ -14,7 +14,131 @@ namespace EveOPreview.Configuration.Implementation
 		private static FirstStartDecision DecideFirstStart(string profilesDir)
 		{
 			FoundConfig found = ConfigurationStorage.FindConfigOfNineOrNewer(profilesDir, GetExeDirectory(), GetAppDataDirectory());
-			return (found == null) ? FirstStartDecision.RunWizard : new FirstStartDecision(FirstStartAction.OfferFoundConfig, found);
+			IReadOnlyList<string> older = ConfigurationStorage.FindOlderConfigs(profilesDir, GetExeDirectory(), GetAppDataDirectory());
+			return new FirstStartDecision((found == null) ? FirstStartAction.RunWizard : FirstStartAction.OfferFoundConfig, found, older);
+		}
+
+		// Older configs, listed and never taken over: the legacy EVE-O-Preview.json / "EVE-O Preview.json" next to the exe and in
+		// %APPDATA%\EVE-O Preview, and the profile files of the two Profiles folders (except the one this start uses) that carry no
+		// stamp of 9 or newer. Read only; the same places as FindConfigOfNineOrNewer plus the two legacy names
+		internal static IReadOnlyList<string> FindOlderConfigs(string usedProfilesDir, string exeDirectory, string appDataDirectory)
+		{
+			List<string> result = new List<string>();
+			string appDataConfigDir = Path.Combine(appDataDirectory, CONFIG_FOLDER_NAME);
+			foreach (string folder in new[] { exeDirectory, appDataConfigDir })
+			{
+				foreach (string name in new[] { LEGACY_CONFIG_FILE_NAME, LEGACY_SPACE_CONFIG_FILE_NAME })
+				{
+					string path = Path.Combine(folder, name);
+					if (File.Exists(path) && !result.Contains(path, StringComparer.OrdinalIgnoreCase))
+					{
+						result.Add(path);
+					}
+				}
+			}
+
+			string used = Path.GetFullPath(usedProfilesDir).TrimEnd(Path.DirectorySeparatorChar);
+			foreach (string place in new[] { Path.Combine(exeDirectory, PROFILES_FOLDER_NAME), Path.Combine(appDataConfigDir, PROFILES_FOLDER_NAME) })
+			{
+				if (string.Equals(Path.GetFullPath(place).TrimEnd(Path.DirectorySeparatorChar), used, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				try
+				{
+					foreach (string file in Directory.Exists(place) ? Directory.GetFiles(place, "*" + PROFILE_FILE_EXTENSION) : Array.Empty<string>())
+					{
+						try
+						{
+							if (!AppVersionStamp.IsFirstPublicOrNewer(AppVersionStamp.ReadFrom(File.ReadAllText(file))))
+							{
+								result.Add(file);
+							}
+						}
+						// A file that is locked or cannot be read is not listed
+						catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+						{
+						}
+					}
+				}
+				// A folder that cannot be listed has nothing to list
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+				{
+				}
+			}
+
+			return result;
+		}
+
+		private string _firstStartDefaultHash;
+
+		// "Use it" on the offer: brings in the found config's whole set, the folder of the file offered, without overwriting
+		// anything (profiles, the profile hotkeys, the client record), makes the offered profile the active one, and replaces
+		// the untouched Default that this start made from the defaults. A found Default.json keeps its name and takes the place of
+		// the untouched Default; with a Default the user already changed, the offered profile comes in under a free name
+		// instead. The found folder is only read. Returns the active profile's name; null when it did not work (the caller
+		// runs the wizard)
+		public string UseFoundConfig(string foundPath)
+		{
+			string profilesDir = this.GetProfilesDirectory();
+			string offered = Path.GetFileNameWithoutExtension(foundPath);
+			string sourceDir = Path.GetDirectoryName(Path.GetFullPath(foundPath));
+			if (!IsValidProfileName(offered) || !File.Exists(foundPath)
+				|| string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+			{
+				return null;
+			}
+
+			bool defaultUntouched = this.IsFirstStartDefaultUntouched();
+			string foundDefault = Path.Combine(sourceDir, DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION);
+			bool replaceDefaultByFound = defaultUntouched && File.Exists(foundDefault);
+			bool offeredNameTaken = File.Exists(this.GetProfilePath(offered)) && !(replaceDefaultByFound && string.Equals(offered, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase));
+			try
+			{
+				if (replaceDefaultByFound)
+				{
+					File.Copy(foundDefault, this.GetProfilePath(DEFAULT_PROFILE_NAME), true);
+				}
+			}
+			// The untouched Default could not be replaced: nothing is brought in, the caller runs the wizard
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return null;
+			}
+
+			CopyProfileFiles(sourceDir, profilesDir);
+			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
+			if ((target == null) || !this.SwitchProfile(target))
+			{
+				return null;
+			}
+
+			if (defaultUntouched && !replaceDefaultByFound)
+			{
+				this.DeleteProfile(DEFAULT_PROFILE_NAME);
+			}
+
+			return target;
+		}
+
+		// The Default this start made from the defaults is still as it was written, in the file and in memory
+		private bool IsFirstStartDefaultUntouched()
+		{
+			string path = this.GetProfilePath(DEFAULT_PROFILE_NAME);
+			try
+			{
+				return (this._firstStartDefaultHash != null)
+					&& string.Equals(this._activeProfileName, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase)
+					&& File.Exists(path)
+					&& (ComputeHash(File.ReadAllText(path)) == this._firstStartDefaultHash)
+					&& !this.IsDirty();
+			}
+			// An unreadable Default counts as touched: it is kept
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return false;
+			}
 		}
 
 		// The places looked in, and nowhere else on disk: the Profiles folder next to the exe and the Profiles folder in

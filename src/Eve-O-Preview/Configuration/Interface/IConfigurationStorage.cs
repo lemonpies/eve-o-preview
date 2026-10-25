@@ -30,7 +30,10 @@ namespace EveOPreview.Configuration
 		bool ProfileCreatedFromDefaultsAtStart => false;
 		// What the first start does: run the wizard, offer a config of 9.x.x.x or newer found elsewhere, or nothing (not a first start).
 		// The wizard-shown flag is not part of it (the presenter checks it). A default member, like the one above
-		FirstStartDecision FirstStart => FirstStartDecision.Nothing;
+		FirstStartDecision FirstStart => ProfileCreatedFromDefaultsAtStart ? FirstStartDecision.RunWizard : FirstStartDecision.Nothing;
+		// "Use it" on the offer of a found config: brings in the whole set of the file's folder (never overwriting), makes the
+		// offered profile active, replaces the untouched Default. Returns the active profile's name, or null when it did not work
+		string UseFoundConfig(string foundPath) => null;
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
 		bool RenameProfile(string oldName, string newName);

@@ -6,6 +6,16 @@ using System.Security;
 
 namespace EveOPreview.Configuration.Implementation
 {
+	// What TryEnablePortable did
+	internal enum PortableResult
+	{
+		Done,
+		// The exe folder's Profiles already holds profiles: nothing was changed
+		ExeFolderHasProfiles,
+		// The exe folder cannot be used or written to: nothing was changed
+		ExeFolderNotWritable
+	}
+
 	sealed partial class ConfigurationStorage
 	{
 		// The opt-out of the AppData default ("portable"): this file next to the exe. It cannot live in the profiles it moves,
@@ -57,12 +67,20 @@ namespace EveOPreview.Configuration.Implementation
 			return true;
 		}
 
-		// An earlier EVE-O (or the user) put profiles next to the exe, or the user opted out with the marker file
+		// An earlier EVE-O (or the user) put profiles next to the exe, or a config of upstream EVE-O or of heavy before profiles
+		// (EVE-O-Preview.json / "EVE-O Preview.json") sits there, or the user opted out with the marker file. Such an install
+		// kept its config next to the exe and stays there; the legacy file itself is not taken over (it starts with the defaults
+		// and the wizard, and DiscoverImportableFiles still lists the file)
 		internal static bool IsPortable(string exeDirectory)
 		{
 			try
 			{
 				if (File.Exists(Path.Combine(exeDirectory, PORTABLE_MARKER_NAME)))
+				{
+					return true;
+				}
+
+				if (File.Exists(Path.Combine(exeDirectory, LEGACY_CONFIG_FILE_NAME)) || File.Exists(Path.Combine(exeDirectory, LEGACY_SPACE_CONFIG_FILE_NAME)))
 				{
 					return true;
 				}
@@ -81,13 +99,19 @@ namespace EveOPreview.Configuration.Implementation
 
 		// Opts out of the AppData default: writes the marker file next to the exe and copies the profiles now in AppData to
 		// the Profiles folder there (never over a file already there, nothing moved or deleted). It takes effect at the next
-		// start. false: the exe folder cannot be written, nothing changed
-		internal static bool TryEnablePortable(string exeDirectory, string appDataProfilesDirectory)
+		// start. Refused, with nothing changed, when the exe folder already holds profiles (the next start would load those
+		// and leave the AppData ones behind: the caller asks the user) or cannot be written
+		internal static PortableResult TryEnablePortable(string exeDirectory, string appDataProfilesDirectory)
 		{
 			string exeProfilesDir = Path.Combine(exeDirectory, PROFILES_FOLDER_NAME);
 			if (!IsFolderUsable(exeProfilesDir))
 			{
-				return false;
+				return PortableResult.ExeFolderNotWritable;
+			}
+
+			if (Directory.EnumerateFiles(exeProfilesDir, "*" + PROFILE_FILE_EXTENSION).Any())
+			{
+				return PortableResult.ExeFolderHasProfiles;
 			}
 
 			try
@@ -97,11 +121,11 @@ namespace EveOPreview.Configuration.Implementation
 			// The exe folder refused the marker: the opt-out is not made, and the caller says so
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
-				return false;
+				return PortableResult.ExeFolderNotWritable;
 			}
 
 			CopyProfileFiles(appDataProfilesDirectory, exeProfilesDir);
-			return true;
+			return PortableResult.Done;
 		}
 
 		// The folder exists or can be made, and a file can be written in it and removed again. Creating it is how the

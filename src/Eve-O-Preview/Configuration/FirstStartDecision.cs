@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace EveOPreview.Configuration
 {
@@ -38,15 +39,21 @@ namespace EveOPreview.Configuration
 
 		public static readonly FirstStartDecision RunWizard = new FirstStartDecision(FirstStartAction.RunWizard, null);
 
-		public FirstStartDecision(FirstStartAction action, FoundConfig found)
+		public FirstStartDecision(FirstStartAction action, FoundConfig found, IReadOnlyList<string> olderConfigs = null)
 		{
 			this.Action = action;
 			this.Found = found;
+			this.OlderConfigs = olderConfigs ?? Array.Empty<string>();
 		}
 
 		public FirstStartAction Action { get; }
 
 		// Set for OfferFoundConfig only
 		public FoundConfig Found { get; }
+
+		// Files of an older EVE-O (before 9), or of upstream EVE-O, found in the places looked at: the legacy EVE-O-Preview.json /
+		// "EVE-O Preview.json" next to the exe or in the config folder, and profiles of the other Profiles folder with no stamp
+		// of 9 or newer. Never taken over; the wizard names them so the user can bring one in on purpose. Empty when none
+		public IReadOnlyList<string> OlderConfigs { get; }
 	}
 }
