@@ -8,7 +8,7 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The first screens of the setup wizard (wizard redesign, step 2): the offer of a config found at the first start, the start
-	// screen (language, theme and the three ways) and the Bring in settings screen
+	// screen (language, theme and the three ways); the Bring in settings screen is in WizardForm.BringIn.cs
 	public sealed partial class WizardForm
 	{
 		private Label _foundIntroLabel;
@@ -22,8 +22,6 @@ namespace EveOPreview.View
 		private Label _wayBringInHintLabel;
 		private Label _wayCharactersHintLabel;
 		private Label _chooseWayLabel;
-		private Label _bringInIntroLabel;
-		private Label _bringInNextLabel;
 
 		// The found config screen: the offer of a config of EVE-O 9.x.x.x or newer found elsewhere at the first start
 		public Button FoundUseButton { get; private set; }
@@ -36,8 +34,6 @@ namespace EveOPreview.View
 		public RadioButton WayCharactersRadio { get; private set; }
 		// Names the older configs found (FirstStartDecision.OlderConfigs); not shown when there are none
 		public Label OlderConfigsLabel { get; private set; }
-		// The Bring in settings screen
-		public Button BringInButton { get; private set; }
 
 		private string _foundPath;
 		private string _foundVersion;
@@ -168,23 +164,6 @@ namespace EveOPreview.View
 			{
 				this.SelectWay(way);
 			}
-		}
-
-		// The Bring in settings screen: the existing import dialog opens from here (step 3 brings the found files' list and makes the
-		// imported profile the active one)
-		private void BuildBringInScreen()
-		{
-			TableLayoutPanel screen = this.NewScreen(WizardScreenId.BringIn, "BringInScreen");
-			this._bringInIntroLabel = this.NewWrappingLabel("BringInIntroLabel");
-			this.BringInButton = this.NewButton("BringInButton");
-			this.BringInButton.Click += (sender, e) => this.BringInRequested?.Invoke();
-			this._bringInNextLabel = this.NewWrappingLabel("BringInNextLabel");
-			this._bringInNextLabel.ForeColor = SystemColors.GrayText;
-
-			WizardForm.AddRow(screen, this._bringInIntroLabel);
-			WizardForm.AddRow(screen, this.BringInButton);
-			WizardForm.AddRow(screen, this._bringInNextLabel);
-			WizardForm.AddRow(screen, WizardForm.NewFill("BringInFill"), true);
 		}
 
 		private void FillThemeItems(int selected)

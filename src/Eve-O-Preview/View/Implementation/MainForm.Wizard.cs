@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
@@ -16,7 +17,9 @@ namespace EveOPreview.View
 
 		public Action SetupWizardRequested { get; set; }
 		public Action<WizardWay> WizardWayChosen { get; set; }
-		public Action WizardBringInRequested { get; set; }
+		public Action<string> WizardBringInRequested { get; set; }
+		public Action WizardBringInFolderRequested { get; set; }
+		public Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
 		public Func<bool> WizardFoundUseRequested { get; set; }
 		public Action<bool, bool> WizardLoginChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
@@ -50,7 +53,9 @@ namespace EveOPreview.View
 		{
 			WizardForm wizard = new WizardForm(state);
 			wizard.WayChosen = way => this.WizardWayChosen?.Invoke(way);
-			wizard.BringInRequested = () => this.WizardBringInRequested?.Invoke();
+			wizard.BringInRequested = path => this.WizardBringInRequested?.Invoke(path);
+			wizard.BringInFolderRequested = () => this.WizardBringInFolderRequested?.Invoke();
+			wizard.ImportFilesRequested = () => this.WizardImportFilesRequested?.Invoke() ?? Array.Empty<DiscoveredConfigFile>();
 			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
@@ -93,6 +98,16 @@ namespace EveOPreview.View
 			this._wizard = null;
 			this._characterImportPanel = null;
 			this.CharacterImportClosed?.Invoke();
+		}
+
+		public void SetWizardImportedProfile(WizardState state, string profileName)
+		{
+			this._wizard?.ShowImportedProfile(state, profileName);
+		}
+
+		public void SetWizardBringInStatus(string text)
+		{
+			this._wizard?.ShowBringInStatus(text);
 		}
 
 		public void SetWizardImported(IReadOnlyList<string> titles)

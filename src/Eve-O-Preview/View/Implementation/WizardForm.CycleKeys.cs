@@ -52,6 +52,7 @@ namespace EveOPreview.View
 			};
 
 			WizardForm.AddRow(screen, this._keysIntroLabel);
+			WizardForm.AddRow(screen, this.NewImportedNote("CycleKeysImportedNote"));
 			WizardForm.AddRow(screen, keysRow);
 			WizardForm.AddRow(screen, this.KeysHintLabel);
 			WizardForm.AddRow(screen, this._keysNoteLabel);

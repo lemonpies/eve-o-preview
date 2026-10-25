@@ -1,0 +1,98 @@
+using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
+using EveOPreview.Configuration.Import;
+using EveOPreview.View;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace EveOPreview.Presenters
+{
+	// How far a profile import got (ImportProfilesFrom)
+	internal enum ProfileImportStatus
+	{
+		// The player closed the preview without importing: nothing was changed
+		Cancelled,
+		// The file could not be read as a configuration: nothing was changed
+		Unreadable,
+		// The player confirmed, but the storage saved no profile: nothing was changed
+		NothingSaved,
+		// One profile or more were saved as new profiles (none of them is active)
+		Imported
+	}
+
+	// What ImportProfilesFrom did: the status, and the names of the profiles it created (only for Imported)
+	internal sealed class ProfileImportOutcome
+	{
+		public ProfileImportStatus Status { get; }
+		public List<string> Names { get; }
+
+		public ProfileImportOutcome(ProfileImportStatus status, List<string> names = null)
+		{
+			this.Status = status;
+			this.Names = names ?? new List<string>();
+		}
+	}
+
+	public partial class MainFormPresenter
+	{
+		// The profile import without its messages, for the Profiles page and for the setup wizard: reads the file (it is only read), shows
+		// the preview of what comes over, and after the player's Import saves the chosen profiles as new profiles. Nothing is saved
+		// before that, and no profile is made active here. The callers tell the player what happened
+		private ProfileImportOutcome ImportProfilesFrom(string path)
+		{
+			ProfileImportReport report = ProfileImportReader.Read(path);
+			if (!report.IsValidProfile)
+			{
+				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
+				return new ProfileImportOutcome(ProfileImportStatus.Unreadable);
+			}
+
+			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
+			string candidateName = this.MakeUniqueProfileName(baseName);
+
+			ProfileImportChoice choice = this.View.PromptProfileImportPreview(report, candidateName, name => this._configurationStorage.GetProfileNames().Contains(name, StringComparer.OrdinalIgnoreCase));
+			if (choice == null)
+			{
+				return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
+			}
+
+			List<string> importedNames = new List<string>();
+
+			if (choice.SelectedProfiles != null)
+			{
+				foreach (string sourceProfileName in choice.SelectedProfiles)
+				{
+					ProfileImportReport profileReport = report.GetReportForProfile(sourceProfileName);
+					string targetName = this.MakeUniqueProfileName(sourceProfileName);
+					ThumbnailConfiguration importedConfig = profileReport.CreateConfiguration(choice.EnabledSections);
+					string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
+					if (createdName != null)
+					{
+						importedNames.Add(createdName);
+						ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
+					}
+				}
+			}
+			else
+			{
+				ThumbnailConfiguration importedConfig = report.CreateConfiguration(choice.EnabledSections);
+				string targetName = !string.IsNullOrWhiteSpace(choice.TargetProfileName)
+					? choice.TargetProfileName
+					: candidateName;
+
+				string createdName = this._configurationStorage.ImportProfile(path, importedConfig, targetName);
+				if (createdName != null)
+				{
+					importedNames.Add(createdName);
+					ProfileImportLog.Write(path, createdName, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
+				}
+			}
+
+			return (importedNames.Count > 0)
+				? new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames)
+				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved);
+		}
+	}
+}

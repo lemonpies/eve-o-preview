@@ -45,7 +45,10 @@ namespace EveOPreview.View
 		public Label ImportedLabel { get; }
 
 		public Action<WizardWay> WayChosen { get; set; }
-		public Action BringInRequested { get; set; }
+		// The Bring in settings screen: the picked file of the list (its path), or null for "Other file"; "Other folder"; the files found
+		public Action<string> BringInRequested { get; set; }
+		public Action BringInFolderRequested { get; set; }
+		public Func<IReadOnlyList<EveOPreview.Configuration.Import.DiscoveredConfigFile>> ImportFilesRequested { get; set; }
 		// The found config screen's Use these settings: true when they were brought in (the wizard closes), false when that failed
 		public Func<bool> FoundUseRequested { get; set; }
 		public Action<bool, bool> LoginChosen { get; set; }
@@ -230,6 +233,11 @@ namespace EveOPreview.View
 			if (id == WizardScreenId.LoginScreens)
 			{
 				this.PrimeLoginScreen();
+			}
+
+			if (id == WizardScreenId.BringIn)
+			{
+				this.FillBringInList();
 			}
 
 			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importTitles.Count > 0);

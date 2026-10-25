@@ -45,7 +45,9 @@ namespace EveOPreview.Presenters
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
 			this.View.WizardWayChosen = this.UserEdit<WizardWay>(way => this._wizardWay = way);
-			this.View.WizardBringInRequested = this.UserEdit(this.WizardBringIn);
+			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
+			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
+			this.View.WizardImportFilesRequested = this.WizardImportFiles;
 			this.View.WizardFoundUseRequested = this.WizardUseFound;
 			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
@@ -100,6 +102,7 @@ namespace EveOPreview.Presenters
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
 			this._wizardPortableWanted = false;
+			this._wizardImportedProfile = null;
 			this._wizardImportTitles = new List<string>();
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
@@ -126,7 +129,7 @@ namespace EveOPreview.Presenters
 			this.WizardApplyPortable();
 			if (this._wizardFoundUsed)
 			{
-				this.ApplyUsedFoundConfig();
+				this.ApplyProfileSwitchToUi();
 			}
 
 			if (this._wizardThemeChanged)
@@ -436,6 +439,11 @@ namespace EveOPreview.Presenters
 			string language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US";
 			lines.Add(MainFormPresenter.WizardText("SummaryLanguage", "Language: {0}", language));
 			lines.Add(MainFormPresenter.WizardText("SummaryTheme", "Theme: {0}", this.WizardThemeName(this._configurationStorage.AppSettings.Theme)));
+			if (this._wizardImportedProfile != null)
+			{
+				lines.Add(MainFormPresenter.WizardText("SummaryBroughtIn", "Settings brought in: profile \"{0}\" (active)", this._wizardImportedProfile));
+			}
+
 			if (this._wizardImportTitles.Count > 0)
 			{
 				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardImportTitles.Count));

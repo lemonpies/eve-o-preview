@@ -162,13 +162,15 @@ namespace EveOPreview.View
 			this._switchKeepOpenHintLabel = this.NewHint("SwitchKeepOpenHintLabel");
 			this.SwitchLaterRadio = this.NewRadio("SwitchLaterRadio", true);
 			this._switchLaterHintLabel = this.NewHint("SwitchLaterHintLabel");
-			// Nothing is chosen for the player: Decide later is the one that is ticked, and writes nothing
-			this.SwitchLaterRadio.Checked = true;
+			// Nothing is chosen for the player: Decide later is the one that is ticked, and writes nothing (after a profile was brought in,
+			// the screen shows the settings it came with)
+			this.ShowSwitchingChoice(state.Switching);
 			this.SwitchMinimizeRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchMinimizeRadio, WizardSwitchingChoice.MinimizeAndPrepare);
 			this.SwitchKeepOpenRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchKeepOpenRadio, WizardSwitchingChoice.KeepOpen);
 			this.SwitchLaterRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchLaterRadio, WizardSwitchingChoice.DecideLater);
 
 			WizardForm.AddRow(screen, this._switchingIntroLabel);
+			WizardForm.AddRow(screen, this.NewImportedNote("SwitchingImportedNote"));
 			WizardForm.AddRow(screen, this.SwitchMinimizeRadio);
 			WizardForm.AddRow(screen, this._switchMinimizeHintLabel);
 			WizardForm.AddRow(screen, this.SwitchKeepOpenRadio);
@@ -176,6 +178,23 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.SwitchLaterRadio);
 			WizardForm.AddRow(screen, this._switchLaterHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("SwitchingFill"), true);
+		}
+
+		// Ticks the choice without reporting it (the screen shows settings; it writes only when the player picks)
+		private void ShowSwitchingChoice(WizardSwitchingChoice choice)
+		{
+			bool previous = this._suppress;
+			this._suppress = true;
+			try
+			{
+				this.SwitchMinimizeRadio.Checked = choice == WizardSwitchingChoice.MinimizeAndPrepare;
+				this.SwitchKeepOpenRadio.Checked = choice == WizardSwitchingChoice.KeepOpen;
+				this.SwitchLaterRadio.Checked = choice == WizardSwitchingChoice.DecideLater;
+			}
+			finally
+			{
+				this._suppress = previous;
+			}
 		}
 
 		private void SwitchingPicked(RadioButton radio, WizardSwitchingChoice choice)
@@ -281,6 +300,7 @@ namespace EveOPreview.View
 			this._hideActiveHintLabel = this.NewHint("HideActiveHintLabel");
 
 			WizardForm.AddRow(screen, this._previewsIntroLabel);
+			WizardForm.AddRow(screen, this.NewImportedNote("PreviewsImportedNote"));
 			WizardForm.AddRow(screen, this.SizeSmallRadio);
 			WizardForm.AddRow(screen, this.SizeMediumRadio);
 			WizardForm.AddRow(screen, this.SizeLargeRadio);

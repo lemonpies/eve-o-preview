@@ -31,13 +31,6 @@ namespace EveOPreview.Presenters
 			return isForward ? MainFormPresenter.ShippedCycleKeys.Value.Forward : MainFormPresenter.ShippedCycleKeys.Value.Backward;
 		}
 
-		// Bring in my settings: the profile import as the Profiles page has it (the file pick, the preview of what comes over, the new
-		// profile). The seam for step 3, which opens the import from the wizard, lists the found files, and makes the imported profile active
-		private void WizardBringIn()
-		{
-			this.ImportConfiguration(null);
-		}
-
 		// The Login screens screen: the Login screens window's two settings, written as the Characters page writes them. The ESI name
 		// lookup is not touched here: it is the Characters screen's own box and stays off unless the player ticks it
 		private void WizardChooseLogin(bool keepCharacter, bool tellLoginScreensApart)
@@ -85,8 +78,9 @@ namespace EveOPreview.Presenters
 			return true;
 		}
 
-		// After the wizard has closed on the found config: the profile's settings are applied to the running previews
-		private async void ApplyUsedFoundConfig()
+		// After a profile became the active one (the found config used, or a profile brought in): its settings are applied to the window and
+		// to the running previews, as after Activate on the Profiles page
+		private async void ApplyProfileSwitchToUi()
 		{
 			await this.ApplyConfigurationToUi();
 		}

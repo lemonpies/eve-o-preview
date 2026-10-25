@@ -12,6 +12,7 @@ namespace EveOPreview.View
 			this.Text = WizardForm.WizardText("Title", "Setup wizard");
 			this.RefreshFoundTexts();
 			this.RefreshStartTexts();
+			this.RefreshBringInTexts();
 			this.RefreshLoginAndSwitchingTexts();
 			this.RefreshKeysAndPreviewsTexts();
 
@@ -72,11 +73,6 @@ namespace EveOPreview.View
 			this._wayCharactersHintLabel.Text = WizardForm.WizardText("WayCharactersHint",
 				"EVE-O lists the characters EVE has played here, so you can set their keys and groups. It uses what EVE-O learns from the EVE launcher's log and reads the file names (not the contents) of EVE's character files, and offers login-screen support.");
 			this._chooseWayLabel.Text = WizardForm.WizardText("ChooseWay", "Choose one to go on.");
-
-			this._bringInIntroLabel.Text = WizardForm.WizardText("BringInIntro",
-				"Pick the settings file of your other preview program. EVE-O shows what it can take over and what it can't before anything is saved. Your file is not changed. The settings come in as a new profile.");
-			this.BringInButton.Text = WizardForm.WizardText("BringInButton", "Choose a settings file…");
-			this._bringInNextLabel.Text = WizardForm.WizardText("BringInNext", "The next screens go through the basic settings.");
 		}
 
 		private void RefreshLoginAndSwitchingTexts()

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
@@ -81,6 +82,8 @@ namespace EveOPreview.View
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
+		// The Switching screen's ticked choice: Decide later (nothing changes) unless the settings are known, as after a profile was brought in
+		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.DecideLater;
 		public bool KeepCharacterAfterLogOff { get; set; }
 		public bool TellLoginScreensApart { get; set; }
 		// Where the profiles are kept now (the Done screen offers the opt-out only for the AppData default, and shows it done for next to the exe)
@@ -97,8 +100,12 @@ namespace EveOPreview.View
 		Action SetupWizardRequested { get; set; }
 		// The first screen: how the player starts (the screens that follow are the way's)
 		Action<WizardWay> WizardWayChosen { get; set; }
-		// The Bring in settings screen: open the profile import
-		Action WizardBringInRequested { get; set; }
+		// The Bring in settings screen: the profile import for a file of the list (the path), or for a file the player picks (null)
+		Action<string> WizardBringInRequested { get; set; }
+		// The Bring in settings screen's "Other folder": the profile import for a folder the player picks
+		Action WizardBringInFolderRequested { get; set; }
+		// The Bring in settings screen's list: the settings files found on this PC
+		Func<IReadOnlyList<DiscoveredConfigFile>> WizardImportFilesRequested { get; set; }
 		// The found config screen: bring the found settings in; true when it worked (the wizard closes)
 		Func<bool> WizardFoundUseRequested { get; set; }
 		// The Login screens screen: (keep the character after log-off, tell login screens apart)
@@ -136,5 +143,11 @@ namespace EveOPreview.View
 		void SetWizardCycleGroup(bool on, Keys forward, Keys backward);
 		// Selects the Characters page
 		void ShowCharactersPage();
+		// Asks which of the profiles a file brought in to use (the player's choice, or null when the player leaves it). A dialog over the wizard
+		string PromptWizardProfilePick(IReadOnlyList<string> names);
+		// After a profile was brought in and made active: every screen shows its settings (state), and says whose they are
+		void SetWizardImportedProfile(WizardState state, string profileName);
+		// The line on the Bring in settings screen that says what the last try did (empty: nothing yet)
+		void SetWizardBringInStatus(string text);
 	}
 }
