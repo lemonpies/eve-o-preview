@@ -432,18 +432,6 @@ namespace EveOPreview.View
 			{
 				this.UpdateProfileGeneralLayout();
 			}
-			else if (page == this._hotkeysPage)
-			{
-				this.FitStackedCards(page.ClientSize.Width - page.Padding.Horizontal, this.GlobalHotkeysGroupBox, this.CycleGroupsGroupBox);
-			}
-			else if (page == this._profilesPage)
-			{
-				this.FitStackedCards(page.ClientSize.Width - page.Padding.Horizontal, this.ProfilesGroupBox, this.FilesAndLogsGroupBox);
-			}
-			else if (page == this._otherProgramsPage)
-			{
-				this.FitStackedCards(page.ClientSize.Width - page.Padding.Horizontal, this.OtherProgramsGroupBox, this.OtherProgramEntriesGroupBox);
-			}
 
 			int minW = page.MinimumSize.Width > 0 ? page.MinimumSize.Width : this.LogicalToDeviceUnits(560);
 			int minH = page.MinimumSize.Height > 0 ? page.MinimumSize.Height : this.LogicalToDeviceUnits(380);
@@ -468,6 +456,8 @@ namespace EveOPreview.View
 			int targetH = Math.Max(minH, availH);
 
 			Size targetSize = new Size(targetW, targetH);
+			// the stacked cards are fitted to the width the page is about to get (the page's own width is one layout behind)
+			bool stacked = this.FitStackedPageCards(page, targetW);
 			if (page.Size != targetSize)
 			{
 				bool widthChanged = page.Width != targetSize.Width;
@@ -495,6 +485,10 @@ namespace EveOPreview.View
 						this.UpdateProfileGeneralLayout();
 					}
 				}
+			}
+			else if (stacked)
+			{
+				this.WithoutPageLayout(page.PerformLayout);
 			}
 
 			if (page == this.OverlayTabPage && !fitsWithoutScroll && this._pageHost.HorizontalScroll.Visible && minW <= this._pageHost.ClientSize.Width && page.Width <= this._pageHost.ClientSize.Width)
