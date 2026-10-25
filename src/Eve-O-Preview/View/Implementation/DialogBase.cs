@@ -38,6 +38,17 @@ namespace EveOPreview.View
 		protected override void OnHandleCreated(EventArgs e)
 		{
 			base.OnHandleCreated(e);
+			this.ApplyCaptionTheme();
+		}
+
+		// The dark or light caption of the current theme; again when the theme changes while the window is open
+		internal void ApplyCaptionTheme()
+		{
+			if (!this.IsHandleCreated)
+			{
+				return;
+			}
+
 			// The caption in the settings window's look, for the wizard, the import dialog, the prompts and the popups alike (XC-09): the
 			// main window's own DWM call, on this window's own handle only (Windows 10 before 20H1, Wine and the unit tests' simulated DWM
 			// ignore or refuse it)

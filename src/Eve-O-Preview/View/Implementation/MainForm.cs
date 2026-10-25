@@ -69,6 +69,7 @@ namespace EveOPreview.View
 			this.Language = language;
 			LocalizationExtensions.SetLanguage(language);
 			this.InitializeLanguageControls();
+			this._characterOther?.ReapplyLook();
 		}
 
 		public new void Show()

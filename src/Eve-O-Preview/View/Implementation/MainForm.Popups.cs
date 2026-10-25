@@ -291,24 +291,7 @@ namespace EveOPreview.View
 		// the focus, so the tests read the request, as for a page) and carried out when the window is shown
 		internal void RunPopup(DialogBase popup, Action<DialogBase> seam, string focusControl)
 		{
-			if (focusControl != null)
-			{
-				Control[] found = popup.Controls.Find(focusControl, true);
-				if (found.Length > 0)
-				{
-					Control target = MainForm.SearchFocusTarget(found[0]);
-					this._searchFocusRequest = target;
-					this._searchPopupFocusName = target.Name;
-					popup.Disposed += (sender, e) =>
-					{
-						if (ReferenceEquals(this._searchFocusRequest, target))
-						{
-							this._searchFocusRequest = null;
-						}
-					};
-					popup.Shown += (sender, e) => target.Focus();
-				}
-			}
+			this.NoteSearchFocus(popup, focusControl);
 
 			bool deferred = (seam == null) && this.IsHandleCreated && this.Visible;
 			if (deferred)
@@ -350,6 +333,31 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The search wants a control of the popup focused: the request is noted at once and carried out when the popup is shown
+		internal void NoteSearchFocus(DialogBase popup, string focusControl)
+		{
+			if (focusControl == null)
+			{
+				return;
+			}
+
+			Control[] found = popup.Controls.Find(focusControl, true);
+			if (found.Length > 0)
+			{
+				Control target = MainForm.SearchFocusTarget(found[0]);
+				this._searchFocusRequest = target;
+				this._searchPopupFocusName = target.Name;
+				popup.Disposed += (sender, e) =>
+				{
+					if (ReferenceEquals(this._searchFocusRequest, target))
+					{
+						this._searchFocusRequest = null;
+					}
+				};
+				popup.Shown += (sender, e) => target.Focus();
+			}
+		}
+
 		// Closes or cancels any open or pending popup or prompt of the settings window when the main window itself is closing
 		internal void CloseOpenPopups()
 		{
@@ -362,6 +370,8 @@ namespace EveOPreview.View
 
 			MainForm.ClosePopup(this._coresWindow);
 			MainForm.ClosePopup(this._loginScreensWindow);
+			// A modeless window is disposed, not closed, so a number still being typed is taken in first
+			this._characterOther?.TakeTypedSizes();
 			MainForm.ClosePopup(this._characterOther);
 			MainForm.ClosePopup(this._wizard);
 			MainForm.ClosePopup(this._characterImportDialog);

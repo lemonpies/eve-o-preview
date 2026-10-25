@@ -427,6 +427,15 @@ namespace EveOPreview.View
 				MinimumSize = new Size(this.U(84), this.U(26)),
 				Margin = Padding.Empty
 			};
+			// Shown modally, the button's DialogResult ends the window; shown modeless (the settings window's Characters page, so that
+			// another character's "Other…" button stays usable) a DialogResult does not close it
+			this.CloseButton.Click += (sender, e) =>
+			{
+				if (!this.Modal)
+				{
+					this.Close();
+				}
+			};
 			row.Controls.Add(this.CloseButton);
 			this.CancelButton = this.CloseButton;
 			return row;
@@ -435,7 +444,7 @@ namespace EveOPreview.View
 		// The texts of the window in the language of the settings window, and the tooltips (each ends in "Default: ...")
 		private void ApplyTexts()
 		{
-			this.Text = LocalizationExtensions.Format(this.T("OtherTitle", "Other settings of {0}"), "Other settings of {0}", this._row.Label);
+			this.UpdateTitle();
 			this._modeLabel.Text = this.T("CharacterPreviewModePanel", "Preview mode");
 			this.PreviewGlobalRadio.Text = this.T("PreviewModeGlobal", "Global");
 			this.PreviewPlainRadio.Text = this.T("PreviewModePlain", "Plain preview");
@@ -475,6 +484,23 @@ namespace EveOPreview.View
 			this.ResetHintLabel.Text = this.T("OtherResetHintLabel", "Close the client first to reset.");
 			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
 			this.UpdateSavedTexts();
+		}
+
+		private void UpdateTitle()
+		{
+			this.Text = LocalizationExtensions.Format(this.T("OtherTitle", "Other settings of {0}"), "Other settings of {0}", this._row?.Label ?? this._characterTitle);
+		}
+
+		// A window shown beside the settings window (not modal) is centred on it; WinForms centres only modal forms on CenterParent.
+		// The screen keeps it on screen
+		protected override void OnLoad(EventArgs e)
+		{
+			if (!this.Modal && (this.Owner != null) && (this.StartPosition == FormStartPosition.CenterParent))
+			{
+				this.CenterToParent();
+			}
+
+			base.OnLoad(e);
 		}
 
 		private string T(string key, string fallback)
@@ -544,13 +570,18 @@ namespace EveOPreview.View
 		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
+			this.TakeTypedSizes();
+			base.OnFormClosing(e);
+		}
+
+		// Also run before the window is closed for another character's (MainForm.ShowCharacterOther)
+		internal void TakeTypedSizes()
+		{
 			if (this._row != null)
 			{
 				_ = this.SizeWidthNumeric.Value;
 				_ = this.SizeHeightNumeric.Value;
 			}
-
-			base.OnFormClosing(e);
 		}
 
 		protected override void Dispose(bool disposing)

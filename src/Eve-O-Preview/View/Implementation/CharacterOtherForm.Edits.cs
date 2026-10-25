@@ -16,7 +16,28 @@ namespace EveOPreview.View
 		internal void SetRow(CharacterRow row)
 		{
 			this._row = row;
+			if (row != null)
+			{
+				// The label may have been edited in the grid while the window is open
+				this.UpdateTitle();
+			}
+
 			this.Fill();
+		}
+
+		// The settings window's language or theme changed while this window is open: the texts and the look are applied again
+		internal void ReapplyLook()
+		{
+			this.ApplyTexts();
+			// The look rule marks a hint label by the system grey it is made with, which the first pass replaced: set it again so
+			// the header stays muted after a restyle
+			this.OwnValueHeaderLabel.ForeColor = SystemColors.GrayText;
+			this._owner.StyleSettingsPopup(this);
+			this._owner.ThemeSettingsPopup(this);
+			this.SizeCoreMaskPicker();
+			this.SizeSavedCard();
+			this.ApplyCaptionTheme();
+			this.PerformLayout();
 		}
 
 		// Fills the controls from the row; nothing is reported while it does. A control is set only when it differs, so a number

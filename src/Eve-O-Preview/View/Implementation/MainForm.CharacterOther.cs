@@ -67,8 +67,48 @@ namespace EveOPreview.View
 		// focusControl: the name of the control to focus, or null
 		internal void ShowCharacterOther(CharacterRow row, string focusControl = null)
 		{
-			if ((row == null) || (this._characterOther != null))
+			if (row == null)
 			{
+				return;
+			}
+
+			CharacterOtherForm open = this._characterOther;
+			if (open != null)
+			{
+				if (open.CharacterTitle == row.Title)
+				{
+					// The same character again: its window comes to the front (a window not shown yet is shown by the click's own turn)
+					bool shown = open.IsHandleCreated && open.Visible && !open.Modal;
+					if (shown)
+					{
+						open.Activate();
+					}
+
+					if (focusControl != null)
+					{
+						// A window that is already shown never raises Shown again: the control the search picked is focused directly
+						Control[] found = shown ? open.Controls.Find(focusControl, true) : Array.Empty<Control>();
+						if (found.Length > 0)
+						{
+							MainForm.SearchFocusTarget(found[0]).Focus();
+						}
+						else
+						{
+							this.NoteSearchFocus(open, focusControl);
+						}
+					}
+
+					return;
+				}
+
+				// Another character's: the open window closes as on a normal close (typed numbers taken in; every edit was saved when it
+				// was made) and the new one opens at once
+				this.CloseCharacterOther(open);
+			}
+
+			if (this.CharacterOtherDialogRun == null && ((this.CharacterOtherShow != null) || (this.IsHandleCreated && this.Visible)))
+			{
+				this.ShowCharacterOtherModeless(row, focusControl);
 				return;
 			}
 
