@@ -194,7 +194,9 @@ namespace EveOPreview.Services
 		// can't throw here (security pass 4, SU-1)
 		private static string FillPlaceholders(string format, string first, string second)
 		{
-			return (format ?? string.Empty).Replace("{0}", first ?? string.Empty).Replace("{1}", second ?? string.Empty);
+			// One pass, so a {1} inside the first value stays as it is
+			return System.Text.RegularExpressions.Regex.Replace(format ?? string.Empty, @"\{([01])\}",
+				match => (match.Groups[1].Value == "0") ? (first ?? string.Empty) : (second ?? string.Empty));
 		}
 
 		// The settings window's text for a key other programs' windows can have: "Wanderer (chrome)" for an entry,

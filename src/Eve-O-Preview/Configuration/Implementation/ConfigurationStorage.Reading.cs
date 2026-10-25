@@ -11,17 +11,13 @@ namespace EveOPreview.Configuration.Implementation
 		// The same limit as the import of a file
 		internal const long MaxProfileFileBytes = ProfileImportReader.MaxFileSizeBytes;
 
+		// The most the active-profile pointer file can hold: a profile name
+		internal const long MaxPointerFileBytes = 4096;
+
 		// False when the file is larger than MaxProfileFileBytes (it is not read). IO errors throw as File.ReadAllText's do
 		internal static bool TryReadProfileText(string path, out string text)
 		{
-			text = null;
-			if (new FileInfo(path).Length > MaxProfileFileBytes)
-			{
-				return false;
-			}
-
-			text = File.ReadAllText(path);
-			return true;
+			return ProfileFileReader.TryReadText(path, MaxProfileFileBytes, null, out text);
 		}
 
 		// A reparse point (a symbolic link) is not followed by the scans of the other Profiles folders

@@ -149,10 +149,12 @@ namespace EveOPreview.Configuration.Implementation
 			string path = this.GetProfilePath(DEFAULT_PROFILE_NAME);
 			try
 			{
+				string text = null;
 				return (this._firstStartDefaultHash != null)
 					&& string.Equals(this._activeProfileName, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase)
 					&& File.Exists(path)
-					&& (ComputeHash(File.ReadAllText(path)) == this._firstStartDefaultHash)
+					&& TryReadProfileText(path, out text) // a file over the size limit counts as touched
+					&& (ComputeHash(text) == this._firstStartDefaultHash)
 					&& !this.IsDirty();
 			}
 			// An unreadable Default counts as touched: it is kept

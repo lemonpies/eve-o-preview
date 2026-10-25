@@ -105,7 +105,8 @@ namespace EveOPreview.Configuration
 		{
 			try
 			{
-				return File.Exists(path) ? ClientRecord.Parse(File.ReadAllText(path, Encoding.UTF8)) : new List<ClientRecordEntry>();
+				// A file over the size limit is treated like one that can't be read
+				return (File.Exists(path) && ProfileFileReader.TryReadText(path, ProfileFileReader.MaxFileBytes, Encoding.UTF8, out string text)) ? ClientRecord.Parse(text) : new List<ClientRecordEntry>();
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{

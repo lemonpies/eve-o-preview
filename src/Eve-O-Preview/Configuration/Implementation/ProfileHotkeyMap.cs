@@ -76,7 +76,11 @@ namespace EveOPreview.Configuration.Implementation
 					return true;
 				}
 
-				json = File.ReadAllText(path);
+				// A file over the size limit is treated like one that can't be read
+				if (!ProfileFileReader.TryReadText(path, ProfileFileReader.MaxFileBytes, null, out json))
+				{
+					return false;
+				}
 			}
 			// ProfileHotkeys.json locked, permission denied, or inaccessible during load
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)

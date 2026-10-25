@@ -401,7 +401,14 @@ namespace EveOPreview.Services
 
 		internal static string CutTitle(string title)
 		{
-			return ((title != null) && (title.Length > MaxPreviewTitleLength)) ? title.Substring(0, MaxPreviewTitleLength) : title;
+			if ((title == null) || (title.Length <= MaxPreviewTitleLength))
+			{
+				return title;
+			}
+
+			// Not in the middle of a surrogate pair: a lone half is drawn as a box
+			int length = char.IsHighSurrogate(title[MaxPreviewTitleLength - 1]) ? MaxPreviewTitleLength - 1 : MaxPreviewTitleLength;
+			return title.Substring(0, length);
 		}
 
 		// The name a preview shows: the key (a character's title), or the window's own title for a program's windows that
@@ -414,7 +421,8 @@ namespace EveOPreview.Services
 			}
 
 			// Another program's window title is cut: a web page chooses it, and it is painted on every refresh (security pass 4, SP-1)
-			string name = (labelsWindowTitle && !string.IsNullOrEmpty(windowTitle)) ? WindowIdentity.CutTitle(windowTitle) : (key ?? "");
+			// (also the key of a program's window in the default main-window-only mode, which is the window's title)
+			string name = WindowIdentity.CutTitle((labelsWindowTitle && !string.IsNullOrEmpty(windowTitle)) ? windowTitle : (key ?? ""));
 			return name.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 		}
 

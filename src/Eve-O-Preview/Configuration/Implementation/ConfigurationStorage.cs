@@ -288,7 +288,13 @@ namespace EveOPreview.Configuration.Implementation
 					{
 						if (File.Exists(filename))
 						{
-							string diskContent = File.ReadAllText(filename);
+							// Too big to read counts as the file being as it was (the next save is held by HasUnappliedEdit)
+							if (!TryReadProfileText(filename, out string diskContent))
+							{
+								_lastWrittenHash = previousHash;
+								return;
+							}
+
 							string diskHash = ComputeHash(diskContent);
 							if (!IsValidConfig(diskContent))
 							{
@@ -330,7 +336,13 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				try
 				{
-					return File.Exists(filename) && (ComputeHash(File.ReadAllText(filename)) != _lastWrittenHash);
+					if (!File.Exists(filename))
+					{
+						return false;
+					}
+
+					// A file over the size limit is an edit that is not applied (it is not read)
+					return !TryReadProfileText(filename, out string text) || (ComputeHash(text) != _lastWrittenHash);
 				}
 				catch (IOException)
 				{
@@ -613,7 +625,13 @@ namespace EveOPreview.Configuration.Implementation
 					return null;
 				}
 
-				string name = File.ReadAllText(path).Trim();
+				// A profile name is short: a larger file is not a pointer
+				if (!ProfileFileReader.TryReadText(path, MaxPointerFileBytes, null, out string text))
+				{
+					return null;
+				}
+
+				string name = text.Trim();
 				return IsValidProfileName(name) ? name : null;
 			}
 			// Active profile pointer locked or unreadable: fallback to null (default profile)

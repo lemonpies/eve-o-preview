@@ -36,7 +36,7 @@ namespace EveOPreview.Configuration.Import
 			try
 			{
 				// At most MaxFolderIniFiles are read, so a folder of thousands of files isn't parsed on the window thread
-				iniFiles = Directory.GetFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly).Take(MaxFolderIniFiles).ToArray();
+				iniFiles = Directory.EnumerateFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly).Take(MaxFolderIniFiles).ToArray();
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Directory read or permission failure
 			{
