@@ -218,7 +218,7 @@ namespace EveOPreview.Configuration.Implementation
 				if (!this._loadedOnce)
 				{
 					this._profileCreatedFromDefaultsAtStart = true;
-					this._firstStart = this.DecideFirstStart(profilesDir);
+					this._firstStart = ConfigurationStorage.DecideFirstStart(profilesDir);
 				}
 
 				this._thumbnailConfiguration.ApplyRestrictions();
@@ -730,4 +730,4 @@ namespace EveOPreview.Configuration.Implementation
 			_debounceTimer = null; // a reload still queued for the window thread is dropped
 		}
 	}
-}
+}

@@ -11,7 +11,7 @@ namespace EveOPreview.Configuration.Implementation
 	// DiscoverImportableFiles); otherwise the wizard runs.
 	sealed partial class ConfigurationStorage
 	{
-		private FirstStartDecision DecideFirstStart(string profilesDir)
+		private static FirstStartDecision DecideFirstStart(string profilesDir)
 		{
 			FoundConfig found = ConfigurationStorage.FindConfigOfNineOrNewer(profilesDir, GetExeDirectory(), GetAppDataDirectory());
 			return (found == null) ? FirstStartDecision.RunWizard : new FirstStartDecision(FirstStartAction.OfferFoundConfig, found);
