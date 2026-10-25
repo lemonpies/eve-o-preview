@@ -167,12 +167,12 @@ namespace EveOPreview.Configuration.Implementation
 		public Size MainWindowSize { get; set; }
 		[JsonProperty("MainWindowMinimized", Order = 905)]
 		public bool MainWindowMinimized { get; set; }
-		[JsonProperty(Order = 112)]
-		public int ThumbnailRefreshPeriod { get; set; }
 		[JsonProperty(Order = 113)]
+		public int ThumbnailRefreshPeriod { get; set; }
+		[JsonProperty(Order = 114)]
 		public int ThumbnailResizeTimeoutPeriod { get; set; }
 
-		[JsonProperty("WineCompatibilityMode", Order = 114)]
+		[JsonProperty("WineCompatibilityMode", Order = 115)]
 		public bool EnableWineCompatibilityMode { get; set; }
 
 		[JsonProperty("ThumbnailsOpacity", Order = 401)]
@@ -220,25 +220,25 @@ namespace EveOPreview.Configuration.Implementation
 		// With MinimizeInactiveClients: the client the cycle key will most likely switch to next is restored without
 		// activation, under the client in front, shortly after each switch (see ThumbnailManager.UpdatePrewarm). Only
 		// written to the config file when on
-		[JsonProperty(Order = 109, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 110, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool UnminimizeNextInCycle { get; set; }
 
 		// Keep the stacked clients in cycle order (window z-order only, see ThumbnailManager.KeepStackOrder), so a click
 		// right after the cycle key lands on the next client even while that client is still busy
-		[JsonProperty(Order = 110, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 111, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CycleKeepStackOrder { get; set; }
 
 		// Priority boost (see PriorityBooster): the client in front gets CPU Above Normal and, with PriorityBoostFrontGpu, GPU
 		// Above Normal while its window is on the primary monitor (off by default: on a second monitor the GPU raise froze a
 		// client for seconds); the client the cycle key will switch to next gets CPU Above Normal.
-		[JsonProperty(Order = 106, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
-		public bool PriorityBoostEnabled { get; set; }
-		[JsonProperty(Order = 108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
-		public bool PriorityBoostFrontGpu { get; set; }
 		[JsonProperty(Order = 107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool PriorityBoostEnabled { get; set; }
+		[JsonProperty(Order = 109, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool PriorityBoostFrontGpu { get; set; }
+		[JsonProperty(Order = 108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostNextInCycle { get; set; }
 		// EVE-O itself at High, so its hotkeys and switches are never delayed by a busy CPU
-		[JsonProperty(Order = 111, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 112, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool EveOPriorityHigh { get; set; }
 
 		[JsonProperty(Order = 415)]
@@ -290,7 +290,8 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShowThumbnailOverlays { get; set; }
 		[JsonProperty(Order = 502)]
 		public bool ShowThumbnailFrames { get; set; }
-		[JsonProperty(Order = 405)]
+		// Written after HideActiveClientThumbnail (Order 105), as the General page lists it; the orders that followed (106 to 114) moved up by one
+		[JsonProperty(Order = 106)]
 		public bool LockThumbnailLocation { get; set; }
 		[JsonProperty(Order = 406)]
 		public bool ThumbnailSnapToGrid { get; set; }

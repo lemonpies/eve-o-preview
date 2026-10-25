@@ -57,6 +57,8 @@ namespace EveOPreview.Presenters
 			this.View.UseLazyMinimize = this._configuration.UseLazyMinimize;
 			this.View.PreventPreviews = this._configuration.PreventPreviews;
 			this.View.HideThumbnailsOnLostFocus = this._configuration.HideThumbnailsOnLostFocus;
+			// On the General page (a Designer control, pushed and read whether or not that page is built)
+			this.View.LockThumbnailLocation = this._configuration.LockThumbnailLocation;
 			this.View.EnablePerClientThumbnailLayouts = this._configuration.EnablePerClientThumbnailLayouts;
 
 			this.PushAdvancedOptionsToView();
@@ -149,6 +151,7 @@ namespace EveOPreview.Presenters
 			}
 
 			this._configuration.HideThumbnailsOnLostFocus = this.View.HideThumbnailsOnLostFocus;
+			this._configuration.LockThumbnailLocation = this.View.LockThumbnailLocation;
 			this._configuration.EnablePerClientThumbnailLayouts = this.View.EnablePerClientThumbnailLayouts;
 
 			// --- The Cores… window of the Characters page (the view holds its values whether or not it is open) ---
@@ -186,7 +189,6 @@ namespace EveOPreview.Presenters
 				this._configuration.ThumbnailZoomEnabled = this.View.EnableThumbnailZoom;
 				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 				this._configuration.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this.View.ThumbnailZoomAnchor);
-				this._configuration.LockThumbnailLocation = this.View.LockThumbnailLocation;
 				this._configuration.ThumbnailSnapToGrid = this.View.ThumbnailSnapToGrid;
 				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
 				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;

@@ -184,7 +184,7 @@ namespace EveOPreview.View
 				"CaptionBarStylePanel",
 				this._captionBarRadios,
 				new[] { "CaptionBarDoNothingRadioButton", "CaptionBarForceCaptionRadioButton", "CaptionBarForceNoCaptionRadioButton" },
-				new[] { "Do nothing", "Force caption bar", "Force no caption bar" });
+				new[] { "Windows default", "Show caption bar", "Hide caption bar" });
 			this._captionBarRadios[(int)ViewCaptionBarStyle.DoNothing].Checked = true;
 
 			this.AnimationStyleLabel = new Label
@@ -277,7 +277,7 @@ namespace EveOPreview.View
 		{
 			this._profileGeneralToolTip.SetToolTip(this.CaptionBarStylePanel, this.ProfileGeneralText(
 				"CaptionBarStylePanel.ToolTip",
-				"What EVE-O does with the title bar of the EVE client windows. Default: Do nothing"));
+				"What EVE-O does with the title bar of the EVE client windows. Default: Windows default"));
 			this._profileGeneralToolTip.SetToolTip(this.AnimationStylePanel, this.ProfileGeneralText(
 				"AnimationStylePanel.ToolTip",
 				"Minimize and restore animation of the client windows. Default: No animation (system-wide)"));

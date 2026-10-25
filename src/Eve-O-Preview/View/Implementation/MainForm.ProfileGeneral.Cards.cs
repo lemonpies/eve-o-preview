@@ -67,7 +67,7 @@ namespace EveOPreview.View
 		{
 			this.SwitchingGroupBox = this.BuildCheckBoxCard(
 				"SwitchingGroupBox", "Switching", new Padding(2, 0, 2, 2),
-				this.MinimizeInactiveClientsCheckBox, this.UnminimizeNextInCycleCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox);
+				this.MinimizeInactiveClientsCheckBox, this.UnminimizeNextInCycleCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox, this.LockThumbnailLocationCheckbox);
 			this.UnminimizeNextInCycleCheckBox.Margin = new Padding(14, 1, 2, 1);
 			column.Controls.Add(this.SwitchingGroupBox);
 		}
@@ -150,6 +150,9 @@ namespace EveOPreview.View
 			this._profileGeneralToolTip.SetToolTip(this.HideActiveClientThumbnailCheckBox, this.ProfileGeneralText(
 				"HideActiveClientThumbnailCheckBox.ToolTip",
 				"Hide the preview thumbnail of the currently active EVE client. Default: Off"));
+			this._profileGeneralToolTip.SetToolTip(this.LockThumbnailLocationCheckbox, this.ProfileGeneralText(
+				"LockThumbnailLocationCheckbox.ToolTip",
+				"Lock preview positions so they cannot be moved by dragging. Default: Off"));
 		}
 
 		private void SetPerformanceToolTips()
@@ -181,7 +184,7 @@ namespace EveOPreview.View
 			int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(24), this.CardTextMaxWidth);
 			foreach (CheckBox box in new[]
 			{
-				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox,
+				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox, this.LockThumbnailLocationCheckbox,
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
 				this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox, this.EnableWineCompatibilityModeCheckBox,
 				this.ProfileGeneralShowAdvancedCheckBox
