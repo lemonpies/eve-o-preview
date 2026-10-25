@@ -180,6 +180,7 @@ namespace EveOPreview.View
 			}
 
 			this.CloseSearch();
+			// Navigating to an advanced setting unchecks "Hide advanced options" (Checked = false) so advanced options are shown
 			if (entry.IsAdvanced && !this.ShowAdvancedOptions && (this.ShowAdvancedCheckBox != null))
 			{
 				this.ShowAdvancedCheckBox.Checked = false;

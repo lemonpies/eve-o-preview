@@ -275,6 +275,7 @@ namespace EveOPreview.Configuration.Implementation
 				// Probe write/delete twice with fresh names before concluding unwritable (cheap, no sleep)
 				return Directory.Exists(folder) && (TryProbeFolderWritable(folder) || TryProbeFolderWritable(folder));
 			}
+			// The folder cannot be created or probed (e.g. read-only, access denied): it is not usable, the caller tries the alternate location
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
 				return false;

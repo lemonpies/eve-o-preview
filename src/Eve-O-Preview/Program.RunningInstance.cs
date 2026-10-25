@@ -50,7 +50,7 @@ namespace EveOPreview
 			}
 			catch (Exception)
 			{
-				// Process query failure
+				// Process query failure: GetCurrentProcess may fail in restricted environments or during process shutdown
 			}
 
 			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
@@ -72,6 +72,8 @@ namespace EveOPreview
 				}
 				catch (Exception)
 				{
+					// Protects against ArgumentException/InvalidOperationException if a process exits during enumeration,
+					// or Win32Exception if access is denied (e.g. elevated or different user session).
 				}
 			}
 
@@ -110,6 +112,8 @@ namespace EveOPreview
 				}
 				catch (Exception)
 				{
+					// Protects against ArgumentException/InvalidOperationException if the process exits before opening,
+					// or Win32Exception if access is denied to a process in another session.
 					return true;
 				}
 
@@ -266,6 +270,7 @@ namespace EveOPreview
 			}
 			catch (Exception)
 			{
+				// Protects against unexpected Interop failures if the window handle is destroyed mid-enumeration.
 				return "";
 			}
 		}

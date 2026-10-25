@@ -347,14 +347,9 @@ namespace EveOPreview.View
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{
-				try
+				if (v is ToolStripMenuItem f)
 				{
-					ToolStripMenuItem f = (ToolStripMenuItem)v;
 					f.Text = LocalizationExtensions.GetString($"{this.Name}.{f.Name}", f.Text);
-				}
-				// Skip non-ToolStripMenuItem tray entries such as ToolStripSeparator
-				catch
-				{
 				}
 			}
 		}

@@ -150,7 +150,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			// Group 1: Window
+			// Group 1: Language and look
 			this.LanguageGroupBox = new GroupBox
 			{
 				Name = "LanguageGroupBox",
@@ -205,7 +205,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			// "Show advanced options" as the last line of the Window card (plan 10.11 P10)
+			// "Show advanced options" as the last line of the Language and look card (10.11 P10)
 			this._showAdvancedCheckBox = new CheckBox
 			{
 				Name = "ShowAdvancedCheckBox",

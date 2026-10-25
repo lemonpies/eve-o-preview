@@ -32,8 +32,8 @@ namespace EveOPreview.View
 		public Label HotkeysIntroLabel { get; private set; }
 		public GroupBox CycleGroupsGroupBox { get; private set; }
 		public GroupBox GlobalHotkeysGroupBox { get; private set; }
-		// Builds the "Hotkeys" tab in code so the large generated designer file is left untouched.
-		// The tab control is located by its Name because the designer declares it as a local.
+		// Builds the "Hotkeys" page in code so the large generated designer file is left untouched;
+		// registered with RegisterPage in MainForm.Shell.cs.
 		private void InitHotkeysTab()
 		{
 			UserControl hotkeysPage = new UserControl

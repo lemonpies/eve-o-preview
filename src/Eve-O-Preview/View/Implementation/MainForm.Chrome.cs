@@ -45,7 +45,7 @@ namespace EveOPreview.View
 
 		// Control.Visible returns false whenever the parent Form has not been shown on screen,
 		// so IsSelfVisible reads Control.GetState(STATE_VISIBLE) directly to check the control's
-		// own visibility flag in both unshown unit tests and normal runtime windows.
+		// own visibility flag for FindDeepestVisibleControlAt, Advanced diff checks, and unshown unit tests.
 		private static readonly MethodInfo GetStateMethod =
 			typeof(Control).GetMethod("GetState", BindingFlags.Instance | BindingFlags.NonPublic);
 		private const int STATE_VISIBLE = 0x00000002;
