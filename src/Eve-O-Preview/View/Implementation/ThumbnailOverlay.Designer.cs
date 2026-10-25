@@ -92,9 +92,9 @@ namespace EveOPreview.View
 			SystemNameLabel.MouseLeave += OverlayArea_MouseLeave;
 			SystemNameLabel.MouseMove += OverlayArea_MouseMove;
 			SystemNameLabel.MouseUp += OverlayArea_MouseUp;
-			// 
+			//
 			// ClientLabel
-			// 
+			//
 			ClientLabel.AutoSize = true;
 			ClientLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			ClientLabel.BorderColor = System.Drawing.SystemColors.ControlText;
