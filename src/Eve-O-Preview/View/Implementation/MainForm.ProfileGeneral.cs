@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
@@ -258,20 +259,29 @@ namespace EveOPreview.View
 				this._profileGeneralPanel.SuspendLayout();
 				try
 				{
-					MainForm.SetCardWidth(this.CompatibilityGroupBox, groupW);
-					if (this.CompatibilityGroupBox.MaximumSize.Width != groupW)
-					{
-						this.CompatibilityGroupBox.MaximumSize = new Size(groupW, 0);
-					}
 					this.CompatibilityGroupBox.Visible = this.ShowAdvancedOptions;
 					this.UpdateCardsLayout(groupW);
 
 					// The hint wraps inside the group instead of widening it
-					Size hintMax = new Size(Math.Max(1, groupW - this.LogicalToDeviceUnits(24)), 0);
+					Size hintMax = new Size(Math.Max(1, Math.Min(groupW - this.LogicalToDeviceUnits(24), this.CardTextMaxWidth)), 0);
 					if (this.CompatibilityRestartHintLabel.MaximumSize != hintMax)
 					{
 						this.CompatibilityRestartHintLabel.MaximumSize = hintMax;
 					}
+
+					// The EVE windows card is docked on top of the page: its width is limited to its content, so it stays at the left
+					int windowsW = this.NaturalCardWidth(this.WindowsStyleGroupBox, totalW);
+					this.WindowsStyleGroupBox.MinimumSize = new Size(windowsW, 0);
+					this.WindowsStyleGroupBox.MaximumSize = new Size(windowsW, 0);
+
+					// Narrow cards, each into the shorter column
+					List<Control> shownCards = new List<Control> { this.SwitchingGroupBox, this.PerformanceGroupBox };
+					if (this.ShowAdvancedOptions)
+					{
+						shownCards.Add(this.CompatibilityGroupBox);
+					}
+					shownCards.Add(this.ProfileGeneralShowAdvancedCheckBox);
+					this.FitAndBalanceCards(this._profileGeneralColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.CompatibilityGroupBox);
 				}
 				finally
 				{

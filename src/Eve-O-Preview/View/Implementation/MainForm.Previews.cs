@@ -848,17 +848,12 @@ namespace EveOPreview.View
 				thumbnailPanel.SuspendLayout();
 				try
 				{
-					MainForm.SetCardWidth(this.DisplayGroupBox, groupW);
-					MainForm.SetCardWidth(this.GridGroupBox, groupW);
-					MainForm.SetCardWidth(this.ZoomGroupBox, groupW);
-					MainForm.SetCardWidth(this.PreviewsGroupBox, groupW);
 					if (this.AdvancedGroupBox != null)
 					{
-						MainForm.SetCardWidth(this.AdvancedGroupBox, groupW);
 						this.AdvancedGroupBox.Visible = this.ShowAdvancedOptions;
 					}
 
-					int contentW = groupW - this.LogicalToDeviceUnits(20);
+					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(20), this.CardTextMaxWidth);
 
 					this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.LockThumbnailLocationCheckbox, contentW);
@@ -867,8 +862,19 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
 					if (this.PreviewsGroupBox != null)
 					{
-						this.UpdatePreviewsAndLayoutsCard(groupW, contentW);
+						this.UpdatePreviewsAndLayoutsCard(contentW);
 					}
+
+					// Narrow cards, each into the shorter column The order is the tallest cards first, so
+					// the two columns end close together
+					List<Control> shownCards = new List<Control> { this.DisplayGroupBox, this.ZoomGroupBox };
+					if (this.AdvancedGroupBox != null && this.ShowAdvancedOptions)
+					{
+						shownCards.Add(this.AdvancedGroupBox);
+					}
+					shownCards.Add(this.PreviewsGroupBox);
+					shownCards.Add(this.GridGroupBox);
+					this.FitAndBalanceCards(this._previewsColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.AdvancedGroupBox);
 				}
 				finally
 				{

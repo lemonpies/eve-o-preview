@@ -817,24 +817,31 @@ namespace EveOPreview.View
 				overlayPanel.SuspendLayout();
 				try
 				{
-					MainForm.SetCardWidth(this.CharacterLabelGroupBox, groupW);
-					MainForm.SetCardWidth(this.HighlightGroupBox, groupW);
 					if (this.SystemLabelGroupBox != null)
 					{
-						MainForm.SetCardWidth(this.SystemLabelGroupBox, groupW);
 						this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
 					}
 					if (this.AlertsAndMarkersGroupBox != null)
 					{
-						MainForm.SetCardWidth(this.AlertsAndMarkersGroupBox, groupW);
 						this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
 					}
 
-					int contentW = groupW - this.LogicalToDeviceUnits(16);
+					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
 
 					this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
+
+					// Narrow cards, each into the shorter column The order is the tallest cards first, so
+					// the two columns end close together
+					List<Control> shownCards = new List<Control> { this.CharacterLabelGroupBox };
+					if (this.ShowAdvancedOptions)
+					{
+						shownCards.Add(this.AlertsAndMarkersGroupBox);
+						shownCards.Add(this.SystemLabelGroupBox);
+					}
+					shownCards.Add(this.HighlightGroupBox);
+					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.AlertsAndMarkersGroupBox, this.ShowAdvancedOptions ? null : this.SystemLabelGroupBox);
 				}
 				finally
 				{

@@ -55,10 +55,9 @@ namespace EveOPreview.View
 			};
 		}
 
-		// Sizes the card to its column and wraps its check boxes inside it instead of widening it
-		private void UpdatePreviewsAndLayoutsCard(int groupW, int contentW)
+		// Wraps the card's check boxes inside the card's widest line instead of widening it (the width itself: FitAndBalanceCards)
+		private void UpdatePreviewsAndLayoutsCard(int contentW)
 		{
-			this.PreviewsGroupBox.Width = groupW;
 			foreach (CheckBox box in this.PreviewsAndLayoutsCheckBoxes())
 			{
 				this.UpdateMultilineCheckBox(box, contentW);
