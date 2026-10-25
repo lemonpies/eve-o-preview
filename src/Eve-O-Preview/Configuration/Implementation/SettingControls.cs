@@ -233,9 +233,9 @@ namespace EveOPreview.Configuration
 				};
 				string fallback = cbs switch
 				{
-					CaptionBarStyle.DoNothing => "Do nothing",
-					CaptionBarStyle.ForceCaptionBar => "Force caption bar",
-					CaptionBarStyle.ForceNoCaptionBar => "Force no caption bar",
+					CaptionBarStyle.DoNothing => "Windows default",
+					CaptionBarStyle.ForceCaptionBar => "Show caption bar",
+					CaptionBarStyle.ForceNoCaptionBar => "Hide caption bar",
 					_ => cbs.ToString()
 				};
 				return (key != null) ? LocalizationExtensions.GetString(key, fallback) : fallback;
@@ -615,7 +615,7 @@ namespace EveOPreview.Configuration
 			Register("ThumbnailSize", "ThumbnailsHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = new Size(c.ThumbnailSize.Width, ((Size)v).Height), labelControlName: "HeigthLabel", contextControlName: "DisplayGroupBox");
 			Register("PreventPreviews", "PreventPreviewsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviews, c => c.PreventPreviews, (c, v) => c.PreventPreviews = (bool)v);
 			Register("PreventPreviewColor", "PreventPreviewColorButton", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v, labelControlName: "DoNotDisplayPreviewColour", contextControlName: "PreventPreviewsCheckBox");
-			Register("LockThumbnailLocation", "LockThumbnailLocationCheckbox", "ThumbnailTabPage", SettingLevel.Normal, defaults.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v);
+			Register("LockThumbnailLocation", "LockThumbnailLocationCheckbox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v);
 			Register("ThumbnailSnapToGrid", "ThumbnailSnapToGridCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v);
 			Register("ThumbnailSnapToGridSizeX", "ThumbnailSnapToGridSizeXNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeX, c => c.ThumbnailSnapToGridSizeX, (c, v) => c.ThumbnailSnapToGridSizeX = (int)v, labelControlName: "SnapXLabel", contextControlName: "GridGroupBox");
 			Register("ThumbnailSnapToGridSizeY", "ThumbnailSnapToGridSizeYNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeY, c => c.ThumbnailSnapToGridSizeY, (c, v) => c.ThumbnailSnapToGridSizeY = (int)v, labelControlName: "SnapYLabel", contextControlName: "GridGroupBox");

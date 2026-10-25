@@ -23,7 +23,6 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailMaximumSize = this._configuration.ThumbnailMaximumSize;
 			this.View.EnableThumbnailSnap = this._configuration.EnableThumbnailSnap;
 			this.View.HideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
-			this.View.LockThumbnailLocation = this._configuration.LockThumbnailLocation;
 			this.View.ThumbnailSnapToGrid = this._configuration.ThumbnailSnapToGrid;
 			this.View.ThumbnailSnapToGridSizeX = this._configuration.ThumbnailSnapToGridSizeX;
 			this.View.ThumbnailSnapToGridSizeY = this._configuration.ThumbnailSnapToGridSizeY;
