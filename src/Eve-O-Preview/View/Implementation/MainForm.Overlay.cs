@@ -667,11 +667,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.ShowThumbnailOverlaysCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailOverlaysCheckBox.ToolTip",
-				"Display character and client names on preview thumbnails. Default: On"));
-
-			this._overlayToolTip.SetToolTip(this.ShowThumbnailFramesCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailFramesCheckBox.ToolTip",
-				"Show standard window title bars and borders on thumbnail previews. Default: Off"));
+				"Display character and client names on previews. Default: On"));
 
 			this._overlayToolTip.SetToolTip(this.OverlayLabelAnchorPicker, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelAnchorPicker.ToolTip",
@@ -679,7 +675,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.OverlayLabelColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelColorButton.ToolTip",
-				"Text color for the character name label on thumbnails. Default: Orange"));
+				"Text color for the character name label on previews. Default: Orange"));
 
 			this._overlayToolTip.SetToolTip(this.OverlayLabelOutlineColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelOutlineColorButton.ToolTip",
@@ -699,19 +695,19 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.EnableActiveClientHighlightCheckBox.ToolTip",
-				"Draw a highlighted border around the thumbnail of the currently focused client. Default: Off"));
+				"Draw a highlighted border around the preview of the currently focused client. Default: Off"));
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightColorButton.ToolTip",
-				"Border color for the active client thumbnail highlight. Default: GreenYellow"));
+				"Border color for the active client preview highlight. Default: GreenYellow"));
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientOutlineStyleCombo, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleCombo.ToolTip",
-				"Border line style for the active client thumbnail highlight. Default: DashDotDot"));
+				"Border line style for the active client preview highlight. Default: DashDotDot"));
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightThicknessNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightThicknessNumericEdit.ToolTip",
-				"Border thickness in pixels for the active client thumbnail highlight (1 to 6). Default: 4"));
+				"Border thickness in pixels for the active client preview highlight (1 to 6). Default: 4"));
 
 			this._overlayToolTip.SetToolTip(this.SystemNameLabelAnchorPicker, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelAnchorPicker.ToolTip",
@@ -739,7 +735,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.AgressionColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionColorButton.ToolTip",
-				"Color of the combat aggression indicator mark on thumbnails. Default: Red"));
+				"Color of the combat aggression indicator mark on previews. Default: Red"));
 
 			this._overlayToolTip.SetToolTip(this.AgressionAnchorPicker, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionAnchorPicker.ToolTip",
@@ -747,11 +743,11 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.AlertSecondsNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertSecondsNumericEdit.ToolTip",
-				"Duration in seconds that an alert border remains visible on the thumbnail preview. Default: 20"));
+				"Duration in seconds that an alert border remains visible on the preview. Default: 20"));
 
 			this._overlayToolTip.SetToolTip(this.AlertThicknessNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertThicknessNumericEdit.ToolTip",
-				"Border thickness in pixels for thumbnail preview alerts. Default: 2"));
+				"Border thickness in pixels for preview alerts. Default: 2"));
 
 			this._overlayToolTip.SetToolTip(this.AgressionSecondsNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionSecondsNumericEdit.ToolTip",
@@ -820,7 +816,6 @@ namespace EveOPreview.View
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
 
 					this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
-					this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 
 					// Narrow cards, each into the shorter column The order is the tallest cards first, so

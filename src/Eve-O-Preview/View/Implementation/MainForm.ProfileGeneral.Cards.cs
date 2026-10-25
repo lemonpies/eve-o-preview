@@ -149,7 +149,7 @@ namespace EveOPreview.View
 				"Wait briefly before minimizing inactive clients to reduce window switching overhead. Default: On"));
 			this._profileGeneralToolTip.SetToolTip(this.HideActiveClientThumbnailCheckBox, this.ProfileGeneralText(
 				"HideActiveClientThumbnailCheckBox.ToolTip",
-				"Hide the preview thumbnail of the currently active EVE client. Default: Off"));
+				"Hide the preview of the currently active EVE client. Default: Off"));
 			this._profileGeneralToolTip.SetToolTip(this.LockThumbnailLocationCheckbox, this.ProfileGeneralText(
 				"LockThumbnailLocationCheckbox.ToolTip",
 				"Lock preview positions so they cannot be moved by dragging. Default: Off"));

@@ -22,6 +22,22 @@ namespace EveOPreview.View
 		public FlowLayoutPanel CaptionBarStylePanel { get; private set; }
 		public Label AnimationStyleLabel { get; private set; }
 		public FlowLayoutPanel AnimationStylePanel { get; private set; }
+		public Label AnimationStyleAutoSwitchHintLabel { get; private set; }
+
+		private bool _animationStyleAutoSwitchHintVisible;
+
+		public bool AnimationStyleAutoSwitchHintVisible
+		{
+			get => this._animationStyleAutoSwitchHintVisible;
+			set
+			{
+				this._animationStyleAutoSwitchHintVisible = value;
+				if (this.AnimationStyleAutoSwitchHintLabel != null)
+				{
+					this.AnimationStyleAutoSwitchHintLabel.Visible = value;
+				}
+			}
+		}
 
 		public Label ThumbnailRefreshPeriodLabel { get; private set; }
 		public NumericUpDown ThumbnailRefreshPeriodNumericEdit { get; private set; }
@@ -198,7 +214,7 @@ namespace EveOPreview.View
 				"AnimationStylePanel",
 				this._animationStyleRadios,
 				new[] { "AnimationOriginalRadioButton", "AnimationNoGlobalRadioButton", "AnimationNoEveRadioButton" },
-				new[] { "Original animation", "No animation (system-wide)", "No animation (client windows only)" });
+				new[] { "Original animation", "No animation (all windows)", "No animation (EVE clients only)" });
 			this._animationStyleRadios[(int)ViewAnimationStyle.NoAnimationGlobal].Checked = true;
 
 			TableLayoutPanel windowsGrid = SegmentedChoiceControl.BuildRule11Grid(new List<(Label, FlowLayoutPanel, RadioButton[])>
@@ -207,7 +223,21 @@ namespace EveOPreview.View
 				(this.AnimationStyleLabel, this.AnimationStylePanel, this._animationStyleRadios)
 			}, this.LogicalToDeviceUnits(Ui.RowGap));
 
+			this.AnimationStyleAutoSwitchHintLabel = new Label
+			{
+				Name = "AnimationStyleAutoSwitchHintLabel",
+				Text = this.ProfileGeneralText(
+					"AnimationStyleAutoSwitchHintLabel",
+					"Chosen for you while Minimize inactive EVE clients is on; pick a style to keep it."),
+				Font = MainForm.HintFont,
+				ForeColor = Ui.CurrentPalette.MutedText,
+				AutoSize = true,
+				Visible = false,
+				Margin = new Padding(0, 2, 0, 2)
+			};
+
 			windowsFlow.Controls.Add(windowsGrid);
+			windowsFlow.Controls.Add(this.AnimationStyleAutoSwitchHintLabel);
 			this.WindowsStyleGroupBox.Controls.Add(windowsFlow);
 		}
 
@@ -293,7 +323,7 @@ namespace EveOPreview.View
 				"Resize events are ignored for this many milliseconds after a size change. Default: 500"));
 			this._profileGeneralToolTip.SetToolTip(this.EnableWineCompatibilityModeCheckBox, this.ProfileGeneralText(
 				"EnableWineCompatibilityModeCheckBox.ToolTip",
-				"Draw the previews from copies of the client pictures instead of live thumbnails. Default: Off (On in the Linux build)"));
+				"Draw the previews from copies of the client pictures instead of live previews. Default: Off (On in the Linux build)"));
 		}
 	}
 }
