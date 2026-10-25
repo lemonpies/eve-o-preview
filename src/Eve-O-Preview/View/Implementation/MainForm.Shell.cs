@@ -171,7 +171,8 @@ namespace EveOPreview.View
 			this.Controls.Add(this._topBarPanel);
 			// The strip is not docked: it lies over the page (and over the spacer that keeps its place) and slides out over the page
 			this.Controls.Add(this._navList);
-			this._navList.BringToFront();
+			this.Controls.Add(this._navPinToggle);
+			this.RaiseNavStrip();
 
 			this.InitChrome();
 			this.UpdateTopBarLayout();
@@ -797,6 +798,7 @@ namespace EveOPreview.View
 			}
 			this._navList.EndUpdate();
 			this.ApplyNavMetrics();
+			this.RefreshNavPinText();
 			this._suppressNavEvents = false;
 		}
 

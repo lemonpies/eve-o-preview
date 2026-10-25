@@ -98,6 +98,12 @@ namespace EveOPreview.View
 		public Color NavSelectedBack { get; init; }
 		public Color NavSelectedText { get; init; }
 		public Color NavText { get; init; }
+
+		/// <summary>The soft highlight of the page under the pointer: the selected page's background, a little lighter (nearer the strip's).</summary>
+		public Color NavHoverBack => Color.FromArgb(
+			this.NavBack.R + (this.NavSelectedBack.R - this.NavBack.R) * 3 / 4,
+			this.NavBack.G + (this.NavSelectedBack.G - this.NavBack.G) * 3 / 4,
+			this.NavBack.B + (this.NavSelectedBack.B - this.NavBack.B) * 3 / 4);
 		public Color PageBack { get; init; }
 		public Color CardBack { get; init; }
 		public Color CardBorder { get; init; }
@@ -118,6 +124,7 @@ namespace EveOPreview.View
 		private SolidBrush _pageBackBrush;
 		private SolidBrush _navBackBrush;
 		private SolidBrush _navSelectedBackBrush;
+		private SolidBrush _navHoverBackBrush;
 		private SolidBrush _accentBrush;
 
 		public SolidBrush CardBackBrush => this._cardBackBrush ??= new SolidBrush(this.CardBack);
@@ -125,6 +132,7 @@ namespace EveOPreview.View
 		public SolidBrush PageBackBrush => this._pageBackBrush ??= new SolidBrush(this.PageBack);
 		public SolidBrush NavBackBrush => this._navBackBrush ??= new SolidBrush(this.NavBack);
 		public SolidBrush NavSelectedBackBrush => this._navSelectedBackBrush ??= new SolidBrush(this.NavSelectedBack);
+		public SolidBrush NavHoverBackBrush => this._navHoverBackBrush ??= new SolidBrush(this.NavHoverBack);
 		public SolidBrush AccentBrush => this._accentBrush ??= new SolidBrush(this.Accent);
 	}
 }

@@ -722,7 +722,7 @@ namespace EveOPreview.View
 			if (leaf == this._navList)
 			{
 				// The open strip is all client: the mouse over its empty part must not hand over to the window (the strip would close)
-				if (this._navExpanded)
+				if (this._navExpanded || this._navList.Width > this.NavCollapsedWidth)
 				{
 					return false;
 				}

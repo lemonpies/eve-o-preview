@@ -595,6 +595,8 @@ namespace EveOPreview.Configuration
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
 			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { });
+			// The toggle at the bottom of the page list (a control of the window, not of the page): found by its name on the window
+			Register("KeepMenuOpen", "NavKeepOpenToggle", "GeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { });
 			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel");
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);

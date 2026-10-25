@@ -432,6 +432,13 @@ namespace EveOPreview.View
 
 			g.FillRectangle(pal.NavBackBrush, bounds);
 
+			// The page under the pointer: the soft highlight (the selected page keeps its own look)
+			bool hovered = !selected && e.Index == this.NavStrip.HoverIndex;
+			if (hovered)
+			{
+				g.FillRectangle(pal.NavHoverBackBrush, bounds);
+			}
+
 			if (selected)
 			{
 				g.FillRectangle(pal.NavSelectedBackBrush, bounds);
@@ -478,7 +485,7 @@ namespace EveOPreview.View
 				text,
 				navFont,
 				textRect,
-				selected ? pal.NavSelectedText : pal.NavText,
+				selected || hovered ? pal.NavSelectedText : pal.NavText,
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 		}
 

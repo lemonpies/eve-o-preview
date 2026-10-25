@@ -48,7 +48,6 @@ namespace EveOPreview.Presenters
 
 			this.View.Language = this._configuration.Language;
 			this.View.MinimizeToTray = this._configuration.MinimizeToTray;
-			this.ShowNavigationAnimation();
 
 			this.View.EnableClientLayoutTracking = this._configuration.EnableClientLayoutTracking;
 			this.View.HideActiveClientThumbnail = this._configuration.HideActiveClientThumbnail;
@@ -102,20 +101,12 @@ namespace EveOPreview.Presenters
 			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
 		}
 
-		// The settings window's page list slides out only with "Original animation"; with the other styles it just appears. The window
-		// has the page list from the start, so this is pushed whether or not the General page is built
-		private void ShowNavigationAnimation()
-		{
-			this.View.AnimateNavigation = this._configuration.EffectiveWindowsAnimationStyle == AnimationStyle.OriginalAnimation;
-		}
-
 		// The style in effect changed by itself (the refresh-minimized or minimize-all hotkey was used for the first
 		// time, see EffectiveWindowsAnimationStyle): show it. May be called on any thread.
 		public void UpdateWindowsAnimationStyle()
 		{
 			this._dispatcher.BeginInvoke(new Action(() =>
 			{
-				this.ShowNavigationAnimation();
 				if (!this.View.IsPageBuilt(MainForm.ProfileGeneralTab))
 				{
 					return;
@@ -185,7 +176,6 @@ namespace EveOPreview.Presenters
 					this._shownAnimationStyle = pickedAnimationStyle;
 				}
 				this._configuration.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
-				this.ShowNavigationAnimation();
 			}
 
 			// --- ThumbnailTabPage (Previews) ---
