@@ -223,6 +223,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.LogicalToDeviceUnits(84), this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(6, 0, 0, 0),
 				DialogResult = result
 			};
@@ -474,6 +475,23 @@ namespace EveOPreview.View
 			return (this.ForwardKeyBox != null && (this.ForwardKeyBox.Focused || this.ActiveControl == this.ForwardKeyBox))
 				|| (this.BackKeyBox != null && (this.BackKeyBox.Focused || this.ActiveControl == this.BackKeyBox))
 				|| (this.ActiveControl is HotkeyInputControl);
+		}
+
+		public void SetShowAdvancedOptions(bool showAdvanced)
+		{
+			bool previous = this._suppress;
+			this._suppress = true;
+			try
+			{
+				if (this.ShowAdvancedCheckBox != null && (this.ShowAdvancedCheckBox.Checked != !showAdvanced))
+				{
+					this.ShowAdvancedCheckBox.Checked = !showAdvanced;
+				}
+			}
+			finally
+			{
+				this._suppress = previous;
+			}
 		}
 
 		protected override void Dispose(bool disposing)

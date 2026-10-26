@@ -157,7 +157,9 @@ namespace EveOPreview.View
 				Name = "CharactersImportButton",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(8, 0, 2, 0)
 			};
 			this._charactersImportButton.Click += (sender, e) => this.CharacterImportRequested?.Invoke();

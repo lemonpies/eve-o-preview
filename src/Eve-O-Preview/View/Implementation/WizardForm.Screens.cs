@@ -105,6 +105,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.LogicalToDeviceUnits(84), this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(0, 4, 0, 4)
 			};
 		}
@@ -346,6 +347,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.LogicalToDeviceUnits(84), this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(0, 0, 0, 4),
 				// Closes the wizard as Finish does
 				DialogResult = DialogResult.OK,

@@ -244,22 +244,22 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 32), Margin = new Padding(3) };
+			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(activateButton, 90);
 			activateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
 			this._profileActivateButton = activateButton;
 
-			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 32), Margin = new Padding(3) };
+			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(newButton, 70);
 			newButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
 			this._profileNewButton = newButton;
 
-			Button duplicateButton = new Button { Name = "ProfileDuplicateButton", Text = "Duplicate", Size = new Size(85, 32), Margin = new Padding(3) };
+			Button duplicateButton = new Button { Name = "ProfileDuplicateButton", Text = "Duplicate", Size = new Size(85, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(duplicateButton, 85);
 			duplicateButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
 			this._profileDuplicateButton = duplicateButton;
 
-			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 32), Margin = new Padding(3) };
+			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(renameButton, 70);
 			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
@@ -270,7 +270,7 @@ namespace EveOPreview.View
 			});
 			this._profileRenameButton = renameButton;
 
-			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 32), Margin = new Padding(3) };
+			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(deleteButton, 70);
 			this._profileDeleteButton = deleteButton;
 			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
@@ -290,15 +290,15 @@ namespace EveOPreview.View
 				}
 			});
 
-			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 32), Margin = new Padding(3) };
+			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(importButton, 80);
 			importButton.Click += (sender, e) => this.HandleImportButtonClick(importButton);
 
-			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export Active", Size = new Size(110, 32), Margin = new Padding(3) };
+			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export Active", Size = new Size(110, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(exportButton, 110);
 			exportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
 
-			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset Active to Defaults", Size = new Size(200, 32), Margin = new Padding(3) };
+			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset Active to Defaults", Size = new Size(200, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(resetButton, 200);
 			resetButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
 
@@ -416,7 +416,7 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenFolderButton", "Open folder"),
 				Width = this.LogicalToDeviceUnits(105),
-				Height = this.LogicalToDeviceUnits(28),
+				Height = this.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
 			this.KeepButtonWide(this._openFolderButton, this.LogicalToDeviceUnits(105));
@@ -438,7 +438,7 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenLogFolderButton", "Open log folder"),
 				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(28),
+				Height = this.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
 			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(120));

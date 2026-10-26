@@ -396,7 +396,8 @@ namespace EveOPreview.View
 				Name = name,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				MinimumSize = new Size(this.U(70), this.U(24)),
+				MinimumSize = new Size(this.U(70), this.U(26)),
+				MaximumSize = new Size(0, this.U(26)),
 				Anchor = AnchorStyles.Right,
 				Margin = new Padding(0, this.U(2), 0, this.U(2)),
 				Enabled = false
@@ -425,6 +426,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.U(84), this.U(26)),
+				MaximumSize = new Size(0, this.U(26)),
 				Margin = Padding.Empty
 			};
 			// Shown modally, the button's DialogResult ends the window; shown modeless (the settings window's Characters page, so that

@@ -219,6 +219,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.U(100), this.U(26)),
+				MaximumSize = new Size(0, this.U(26)),
 				Enabled = false,
 				Margin = new Padding(0, this.U(4), 0, this.U(2))
 			};
@@ -271,6 +272,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.U(84), this.U(26)),
+				MaximumSize = new Size(0, this.U(26)),
 				Margin = Padding.Empty
 			};
 			row.Controls.Add(this.CloseButton);
