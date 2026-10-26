@@ -53,6 +53,7 @@ namespace EveOPreview.Configuration.Import
 				{ "DisableThumbnail", ProfileImportSection.PerClient },
 				{ "PriorityClients", ProfileImportSection.PerClient },
 				{ "LoginScreenCharacters", ProfileImportSection.PerClient },
+				{ "CharacterOrder", ProfileImportSection.PerClient },
 
 				// Cycle groups and hotkeys
 				{ "CycleGroups", ProfileImportSection.CycleAndHotkeys },

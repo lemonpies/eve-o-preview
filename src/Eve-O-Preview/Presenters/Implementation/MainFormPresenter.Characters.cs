@@ -50,6 +50,7 @@ namespace EveOPreview.Presenters
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
 			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);
+			this.View.CharacterOrderMoveRequested = this.UserEdit<string, int>(this.MoveCharacterOrder);
 			this.View.CharactersRefreshRequested = this.UserEdit(this.PushCharactersToView);
 			this.InitCharacterDetails();
 		}
@@ -62,7 +63,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The rows: open clients first, then the other titles, the example titles of a new profile last, each part by label
+		// The rows: ordered characters first, then un-ordered (open clients first, other titles, example titles last, by label)
 		private void PushCharactersToView()
 		{
 			using IDisposable push = this.PushingToView();
@@ -79,12 +80,81 @@ namespace EveOPreview.Presenters
 			all.AddRange(added.Select(title => new KnownCharacter(title, false, false)));
 
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
-			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal)))
-				.OrderBy(row => row.IsOpen ? 0 : row.IsExample ? 2 : 1)
-				.ThenBy(row => row.Label, StringComparer.CurrentCultureIgnoreCase)
-				.ToList();
+			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal))).ToList();
+			rows = this.OrderCharacterRows(rows);
 
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
+		}
+
+		private List<string> CurrentCharacterTitlesOrder()
+		{
+			List<string> open = this.OpenClientTitles();
+			IReadOnlyList<KnownCharacter> known = (this._configuration is ThumbnailConfiguration profile)
+				? KnownCharacters.List(profile, this._configurationStorage.AppSettings, open)
+				: KnownCharacters.List(open, null, null, null);
+
+			HashSet<string> listed = new HashSet<string>(known.Select(character => character.Title), StringComparer.Ordinal);
+			List<string> added = this.AddedCharacterTitles();
+			added.RemoveAll(listed.Contains);
+			List<KnownCharacter> all = known.ToList();
+			all.AddRange(added.Select(title => new KnownCharacter(title, false, false)));
+
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			List<CharacterRow> rows = all.Select(character => this.CharacterRowOf(character, groups, added.Contains(character.Title, StringComparer.Ordinal))).ToList();
+
+			return this.OrderCharacterRows(rows).Select(r => r.Title).ToList();
+		}
+
+		private List<CharacterRow> OrderCharacterRows(List<CharacterRow> rows)
+		{
+			Dictionary<string, int> orderMap = new Dictionary<string, int>(StringComparer.Ordinal);
+			if (this._configuration.CharacterOrder != null)
+			{
+				for (int i = 0; i < this._configuration.CharacterOrder.Count; i++)
+				{
+					string title = this._configuration.CharacterOrder[i];
+					if (title != null && !orderMap.ContainsKey(title))
+					{
+						orderMap[title] = i;
+					}
+				}
+			}
+
+			return rows
+				.OrderBy(row => orderMap.TryGetValue(row.Title, out int idx) ? 0 : 1)
+				.ThenBy(row => orderMap.TryGetValue(row.Title, out int idx) ? idx : 0)
+				.ThenBy(row => row.IsOpen ? 0 : row.IsExample ? 2 : 1)
+				.ThenBy(row => row.Label, StringComparer.CurrentCultureIgnoreCase)
+				.ToList();
+		}
+
+		private async void MoveCharacterOrder(string title, int offset)
+		{
+			if (string.IsNullOrEmpty(title) || offset == 0)
+			{
+				return;
+			}
+
+			List<string> currentOrder = this.CurrentCharacterTitlesOrder();
+			int index = currentOrder.IndexOf(title);
+			if (index < 0)
+			{
+				return;
+			}
+
+			int targetIndex = index + offset;
+			if (targetIndex < 0 || targetIndex >= currentOrder.Count)
+			{
+				return;
+			}
+
+			string item = currentOrder[index];
+			currentOrder.RemoveAt(index);
+			currentOrder.Insert(targetIndex, item);
+
+			this._configuration.CharacterOrder = currentOrder;
+			await this._mediator.Send(new SaveConfiguration());
+			this.PushCharactersToView();
 		}
 
 		private CharacterRow CharacterRowOf(KnownCharacter character, List<CycleGroupConfiguration> groups, bool added)

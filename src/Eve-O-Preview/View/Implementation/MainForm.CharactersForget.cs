@@ -55,9 +55,10 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersForgetFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(30),
-				AutoSize = false,
-				WrapContents = false,
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = true,
 				Padding = new Padding(0, 2, 0, 2),
 				Margin = new Padding(0)
 			};
@@ -99,6 +100,8 @@ namespace EveOPreview.View
 				Visible = false
 			};
 
+			bar.Controls.Add(this._characterMoveUpButton);
+			bar.Controls.Add(this._characterMoveDownButton);
 			bar.Controls.Add(this._characterForgetButton);
 			bar.Controls.Add(this._characterForgetExamplesButton);
 			bar.Controls.Add(this._characterForgetHintLabel);
@@ -128,6 +131,19 @@ namespace EveOPreview.View
 			this.CharacterForgetButton.Enabled = (row != null) && row.Details.CanForget;
 			this.CharacterForgetHintLabel.Visible = (row != null) && row.IsOpen;
 			this.CharacterForgetExamplesButton.Enabled = this._characterRows.Any(example => example.IsExample && example.Details.CanForget);
+
+			int rowIndex = this._charactersGrid?.CurrentCell?.RowIndex ?? -1;
+			int rowCount = this._shownCharacterRows.Count;
+			string filter = (this._charactersFilterBox?.Text ?? string.Empty).Trim();
+			bool canReorder = (row != null) && (filter.Length == 0) && (this.ShownKind() == CharactersShown.All);
+			if (this._characterMoveUpButton != null)
+			{
+				this._characterMoveUpButton.Enabled = canReorder && (rowIndex > 0);
+			}
+			if (this._characterMoveDownButton != null)
+			{
+				this._characterMoveDownButton.Enabled = canReorder && (rowIndex >= 0) && (rowIndex < rowCount - 1);
+			}
 		}
 
 		public bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
