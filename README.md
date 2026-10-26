@@ -184,8 +184,9 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Option | Description |
 | --- | --- |
 | Opacity | Determines the inactive EVE thumbnails opacity (from almost invisible 20% to 100% solid), in steps of 1% (stored in profile JSON under **ThumbnailsOpacity**, default 0.5). A preview shows the opacity as set: 90% to 99% no longer show as 100% (before 8.0.2.68 everything from 90% was shown solid). Dragging the bar updates previews immediately and coalesces disk saves to write once after 300 ms quiet |
-| Thumbnail Width (**ThumbnailSize**) | Thumbnails width. Can be set to any value from **192** to **960** points. Spinning number boxes update immediately and coalesce disk saves to write once after 300 ms quiet |
+| Thumbnail Width (**ThumbnailSize**) | Thumbnails width. Can be set to any value from **192** to **960** points. Number boxes are directly typeable, and coalesce disk saves to write once after 300 ms quiet |
 | Thumbnail Height (**ThumbnailSize**) | Thumbnails Height. Can be set to any value from **108** to **540** points |
+| Lock aspect ratio (**LockThumbnailSizeRatio**) | When on, changing width or height proportionally updates the other to preserve the aspect ratio. A scale slider scales preview size between minimum and maximum while keeping the ratio; dragging updates live and coalesces saves |
 | Do not display previews | Prevent previews to show of clients (**PreventPreviews**) - unless overridden by PerClient settings |
 | Do not display previews background color | (**PreventPreviewColor**) Background colour to use for preview windows if not showing preview (and not overridden by PerClient settings). Do NOT select #000001 else you will be clashing with Transparency settings. |
 | Show frames (**ShowThumbnailFrames**) | Determines whether previews should be displayed with window caption and borders |

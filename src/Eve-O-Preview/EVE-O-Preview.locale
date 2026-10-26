@@ -848,7 +848,14 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Show frames",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Show standard window title bars and borders on previews. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.Search": "borders, frames, window frame",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Chosen for you while Minimize inactive EVE clients is on; pick a style to keep it."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Chosen for you while Minimize inactive EVE clients is on; pick a style to keep it.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Scale:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lock aspect ratio",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lock aspect ratio when changing preview size. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Preview scale",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Scale preview size while keeping aspect ratio.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.Search": "ratio, aspect, lock, proportions, scale",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.Search": "scale, resize, size, dimensions, slider"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -1608,7 +1615,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "在窗口左上角、任务栏和托盘中标识当前活动配置文件的颜色。Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "显示边框",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "在预览上显示标准窗口标题栏和边框。Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "在启用“最小化非活动的EVE客户端”时自动选用；选择一种样式以保留。"
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "在启用“最小化非活动的EVE客户端”时自动选用；选择一种样式以保留。",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "缩放：",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "锁定宽高比",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "更改预览大小时锁定宽高比。Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "预览缩放",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "按比例缩放预览大小。"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -2370,7 +2382,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Die Farbe, die in der oberen linken Fensterecke, in der Taskleiste und im Infobereich anzeigt, welches Profil aktiv ist. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Rahmen anzeigen",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Standard-Titelleisten und Rahmen auf Vorschaubildern anzeigen. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gewählt, während „Inaktive EVE Fenster minimieren“ aktiviert ist; wählen Sie einen Stil, um ihn beizubehalten."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gewählt, während „Inaktive EVE Fenster minimieren“ aktiviert ist; wählen Sie einen Stil, um ihn beizubehalten.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skalierung:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Seitenverhältnis sperren",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Seitenverhältnis beim Ändern der Vorschaugröße sperren. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Vorschauskalierung",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Vorschaugröße unter Beibehaltung des Seitenverhältnisses skalieren."
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -3130,7 +3147,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "El color que muestra qué perfil está activo en la esquina superior izquierda de la ventana, la barra de tareas y la bandeja. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Mostrar marcos",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Muestra las barras de título y los bordes estándar de las ventanas en las vistas previas. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Elegido automáticamente mientras «Minimizar clientes EVE inactivos» esté activado; elija un estilo para mantenerlo."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Elegido automáticamente mientras «Minimizar clientes EVE inactivos» esté activado; elija un estilo para mantenerlo.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Escala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Bloquear relación de aspecto",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Bloquear la relación de aspecto al cambiar el tamaño de la vista previa. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Escala de vista previa",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Escala el tamaño de la vista previa manteniendo la relación de aspecto."
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -3890,7 +3912,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "La couleur qui indique quel profil est actif dans le coin supérieur gauche de la fenêtre, la barre des tâches et la zone de notification. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Afficher les cadres",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Affiche les barres de titre et bordures de fenêtre standard sur les aperçus. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Choisi automatiquement tant que « Minimiser les clients EVE inactifs » est activé ; choisissez un style pour le conserver."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Choisi automatiquement tant que « Minimiser les clients EVE inactifs » est activé ; choisissez un style pour le conserver.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Échelle :",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Verrouiller le format d'image",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Verrouiller les proportions lors du redimensionnement de l'aperçu. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Échelle de l'aperçu",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Mettre à l'échelle la taille de l'aperçu en conservant les proportions."
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -4650,7 +4677,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Цвет, показывающий активный профиль в левом верхнем углу окна, на панели задач и в трее. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Показывать рамки",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Показывает обычные заголовки и рамки окон на миниатюрах. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Выбрано автоматически, пока включено «Сворачивать неактивные клиенты EVE»; выберите стиль, чтобы зафиксировать его."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Выбрано автоматически, пока включено «Сворачивать неактивные клиенты EVE»; выберите стиль, чтобы зафиксировать его.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Масштаб:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Сохранять пропорции",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Сохранять пропорции при изменении размера миниатюры. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Масштаб миниатюры",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Масштабирование размера миниатюры с сохранением пропорций."
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -5410,7 +5442,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Kolor pokazujący, który profil jest aktywny, w lewym górnym rogu okna, na pasku zadań i w zasobniku. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Pokaż ramki",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Pokazuje standardowe paski tytułu i ramki okien na podglądach. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Wybrano automatycznie, gdy włączone jest „Minimalizuj nieaktywne klienty EVE”; wybierz styl, aby go zachować."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Wybrano automatycznie, gdy włączone jest „Minimalizuj nieaktywne klienty EVE”; wybierz styl, aby go zachować.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Zablokuj proporcje",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Zablokuj proporcje podczas zmiany rozmiaru podglądu. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Skala podglądu",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaluj rozmiar podglądu z zachowaniem proporcji."
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -6170,7 +6207,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "De kleur die in de linkerbovenhoek van het venster, op de taakbalk en in het systeemvak aangeeft welk profiel actief is. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Randen weergeven",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Toont de standaard titelbalken en randen van vensters op de voorbeelden. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gekozen zolang „Inactieve EVE-clienten minimaliseren” is ingeschakeld; kies een stijl om deze vast te houden."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gekozen zolang „Inactieve EVE-clienten minimaliseren” is ingeschakeld; kies een stijl om deze vast te houden.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Schaal:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Beeldverhouding vergrendelen",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Beeldverhouding vergrendelen bij het wijzigen van de voorbeeldgrootte. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Voorbeeldschaal",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Schaal de voorbeeldgrootte met behoud van de beeldverhouding."
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -6930,7 +6972,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Färgen som visar vilken profil som är aktiv i fönstrets övre vänstra hörn, i aktivitetsfältet och i meddelandefältet. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Visa ramar",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Visar vanliga fönsterrubriker och kanter på förhandsvisningarna. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valt automatiskt medan „Minimera inaktiva EVE-klienter” är aktiverat; välj en stil för att behålla den."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valt automatiskt medan „Minimera inaktiva EVE-klienter” är aktiverat; välj en stil för att behålla den.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås bildförhållande",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås bildförhållandet när förhandsvisningens storlek ändras. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Förhandsvisningsskala",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skala förhandsvisningsstorleken med bibehållet bildförhållande."
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -7690,7 +7737,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Farven, der viser hvilken profil der er aktiv i vinduets øverste venstre hjørne, på proceslinjen og i proceslinjens statusområde. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Vis rammer",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Viser almindelige vinduestitler og kanter på forhåndsvisningerne. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk, mens „Minimer inaktive EVE-klienter” er aktiveret; vælg en stil for at beholde den."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk, mens „Minimer inaktive EVE-klienter” er aktiveret; vælg en stil for at beholde den.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås billedformat",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås billedformatet ved ændring af miniaturestørrelse. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Miniatureskala",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler miniaturestørrelsen med bevarelse af billedformatet."
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -8450,7 +8502,12 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Väri, joka näyttää aktiivisen profiilin ikkunan vasemmassa yläkulmassa, tehtäväpalkissa ja ilmoitusalueella. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Näytä kehykset",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Näyttää tavalliset ikkunoiden otsikkopalkit ja reunat esikatseluissa. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valittu automaattisesti, kun „Pienennä passiiviset EVE-asiakasohjelmat” on käytössä; valitse tyyli pitääksesi sen."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valittu automaattisesti, kun „Pienennä passiiviset EVE-asiakasohjelmat” on käytössä; valitse tyyli pitääksesi sen.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Mittakaava:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lukitse kuvasuhde",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lukitse kuvasuhde, kun esikatselun kokoa muutetaan. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Esikatselun mittakaava",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaalaa esikatselun kokoa säilyttäen kuvasuhde."
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -9210,6 +9267,11 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Fargen som viser hvilken profil som er aktiv i vinduets øvre venstre hjørne, på oppgavelinjen og i systemstatusfeltet. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Vis rammer",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Viser vanlige vindustitler og kanter på forhåndsvisningene. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk mens «Minimer inaktive EVE-klienter» er aktivert; velg en stil for å beholde den."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk mens «Minimer inaktive EVE-klienter» er aktivert; velg en stil for å beholde den.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås størrelsesforhold",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås størrelsesforholdet når forhåndsvisningsstørrelsen endres. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Forhåndsvisningsskala",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler forhåndsvisningsstørrelsen med bevart størrelsesforhold."
     }
 }

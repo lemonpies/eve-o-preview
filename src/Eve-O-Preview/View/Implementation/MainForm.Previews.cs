@@ -285,6 +285,7 @@ namespace EveOPreview.View
 			sizeRow.Controls.Add(this.ThumbnailsWidthNumericEdit);
 			sizeRow.Controls.Add(this.HeigthLabel);
 			sizeRow.Controls.Add(this.ThumbnailsHeightNumericEdit);
+			this.InitSizeControls(sizeRow, displayFlow);
 
 			// Opacity Row
 			FlowLayoutPanel opacityRow = new FlowLayoutPanel
@@ -750,6 +751,20 @@ namespace EveOPreview.View
 			this._previewsToolTip.SetToolTip(this.ThumbnailsHeightNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailsHeightNumericEdit.ToolTip",
 				"Default preview height in pixels. Default: 216"));
+
+			if (this.ThumbnailSizeRatioLockToggle != null)
+			{
+				this._previewsToolTip.SetToolTip(this.ThumbnailSizeRatioLockToggle, LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip",
+					"Lock aspect ratio when changing preview size. Default: Off"));
+			}
+
+			if (this.ThumbnailScaleTrackBar != null)
+			{
+				this._previewsToolTip.SetToolTip(this.ThumbnailScaleTrackBar, LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip",
+					"Scale preview size while keeping aspect ratio."));
+			}
 
 			this._previewsToolTip.SetToolTip(this.PreventPreviewsCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewsCheckBox.ToolTip",

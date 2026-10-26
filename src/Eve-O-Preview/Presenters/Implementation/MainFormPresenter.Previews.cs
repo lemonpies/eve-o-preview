@@ -31,6 +31,7 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailZoomFactor = this._configuration.ThumbnailZoomFactor;
 			this.View.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this._configuration.ThumbnailZoomAnchor);
 			this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
+			this.View.LockThumbnailSizeRatio = this._configuration.LockThumbnailSizeRatio;
 		}
 
 		private void SaveThumbnailMinimumSize(Size size)

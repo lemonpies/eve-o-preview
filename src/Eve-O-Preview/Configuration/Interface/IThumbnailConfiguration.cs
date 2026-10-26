@@ -64,6 +64,7 @@ namespace EveOPreview.Configuration
 		int HideThumbnailsDelay { get; set; }
 
 		Size ThumbnailSize { get; set; }
+		bool LockThumbnailSizeRatio { get; set; }
 		Size ThumbnailMinimumSize { get; set; }
 		Size ThumbnailMaximumSize { get; set; }
 

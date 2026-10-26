@@ -194,7 +194,7 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty("ThumbnailsOpacity", Order = 401)]
 		public double ThumbnailOpacity { get; set; }
 
-		[JsonProperty(Order = 414)]
+		[JsonProperty(Order = 415)]
 		public bool EnableClientLayoutTracking
 		{
 			get => this._enableClientLayoutTracking;
@@ -229,7 +229,7 @@ namespace EveOPreview.Configuration.Implementation
 				? AnimationStyle.NoAnimationEve
 				: this.WindowsAnimationStyle;
 
-		[JsonProperty(Order = 412)]
+		[JsonProperty(Order = 413)]
 		public bool ShowThumbnailsAlwaysOnTop { get; set; }
 		[JsonProperty(Order = 104)]
 		public bool UseLazyMinimize { get; set; }
@@ -257,37 +257,39 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 112, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool EveOPriorityHigh { get; set; }
 
-		[JsonProperty(Order = 415)]
+		[JsonProperty(Order = 416)]
 		public bool EnablePerClientThumbnailLayouts
 		{
 			get => this._enablePerClientThumbnailLayouts;
 			set => this._enablePerClientThumbnailLayouts = value;
 		}
 
-		[JsonProperty(Order = 403)]
+		[JsonProperty(Order = 404)]
 		public bool PreventPreviews { get; set; }
 		[JsonProperty(Order = 215)]
 		public string DefaultCoreAffinity { get; set; }
-		[JsonProperty(Order = 413)]
+		[JsonProperty(Order = 414)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
-		[JsonProperty(Order = 419)]
+		[JsonProperty(Order = 420)]
 		public int HideThumbnailsDelay { get; set; }
 
 		[JsonProperty(Order = 402)]
 		public Size ThumbnailSize { get; set; }
-		[JsonProperty(Order = 417)]
+		[JsonProperty(Order = 403)]
+		public bool LockThumbnailSizeRatio { get; set; }
+		[JsonProperty(Order = 418)]
 		public Size ThumbnailMaximumSize { get; set; }
-		[JsonProperty(Order = 416)]
+		[JsonProperty(Order = 417)]
 		public Size ThumbnailMinimumSize { get; set; }
 
-		[JsonProperty(Order = 418)]
+		[JsonProperty(Order = 419)]
 		public bool EnableThumbnailSnap { get; set; }
 
-		[JsonProperty("EnableThumbnailZoom", Order = 409)]
+		[JsonProperty("EnableThumbnailZoom", Order = 410)]
 		public bool ThumbnailZoomEnabled { get; set; }
-		[JsonProperty(Order = 410)]
-		public int ThumbnailZoomFactor { get; set; }
 		[JsonProperty(Order = 411)]
+		public int ThumbnailZoomFactor { get; set; }
+		[JsonProperty(Order = 412)]
 		public ZoomAnchor ThumbnailZoomAnchor { get; set; }
 		[JsonProperty(Order = 503)]
 		public ZoomAnchor OverlayLabelAnchor { get; set; }
@@ -304,16 +306,16 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor ClientLabelAnchor { get; set; }
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
-		[JsonProperty(Order = 405)]
+		[JsonProperty(Order = 406)]
 		public bool ShowThumbnailFrames { get; set; }
 		// Written after HideActiveClientThumbnail (Order 105), as the General page lists it; the orders that followed (106 to 114) moved up by one
 		[JsonProperty(Order = 106)]
 		public bool LockThumbnailLocation { get; set; }
-		[JsonProperty(Order = 406)]
-		public bool ThumbnailSnapToGrid { get; set; }
 		[JsonProperty(Order = 407)]
-		public int ThumbnailSnapToGridSizeX { get; set; }
+		public bool ThumbnailSnapToGrid { get; set; }
 		[JsonProperty(Order = 408)]
+		public int ThumbnailSnapToGridSizeX { get; set; }
+		[JsonProperty(Order = 409)]
 		public int ThumbnailSnapToGridSizeY { get; set; }
 
 		[JsonProperty(Order = 509)]
@@ -330,7 +332,7 @@ namespace EveOPreview.Configuration.Implementation
 		public Color AgressionColor { get; set; }
 		[JsonProperty(Order = 523)]
 		public int AgressionSeconds { get; set; }
-		[JsonProperty(Order = 404)]
+		[JsonProperty(Order = 405)]
 		public Color PreventPreviewColor { get; set; }
 		[JsonProperty(Order = 504)]
 		public Color OverlayLabelColor { get; set; }
