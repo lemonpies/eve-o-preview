@@ -124,6 +124,10 @@ namespace EveOPreview.View
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.LoginScreensWindow);
 					}
+					else if (string.Equals(parentForm.Name, "CycleGroupsDialog", StringComparison.OrdinalIgnoreCase))
+					{
+						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.CycleGroupsWindow);
+					}
 				}
 			}
 
@@ -333,6 +337,10 @@ namespace EveOPreview.View
 				else if (owned is LoginScreensForm login)
 				{
 					this.AttachResetMenusToWindow(login, SettingControlEntry.LoginScreensWindow);
+				}
+				else if (owned is CycleGroupsDialog cycle)
+				{
+					this.AttachResetMenusToWindow(cycle, SettingControlEntry.CycleGroupsWindow);
 				}
 			}
 

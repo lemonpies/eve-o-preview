@@ -504,10 +504,6 @@ namespace EveOPreview.View
 						g.DrawEllipse(pen, mx - 3, r.Y, 6, 6);
 						g.DrawArc(pen, r.X, r.Y + 5, r.Width, r.Height, 180, 180);
 						break;
-					case "HotkeysTabPage": // key cap
-						g.DrawRectangle(pen, r.X, r.Y + 1, r.Width - 1, r.Height - 3);
-						g.DrawLine(pen, r.X + 3, r.Bottom - 4, r.Right - 3, r.Bottom - 4);
-						break;
 					case "ThumbnailTabPage": // four previews
 						int hw = (r.Width - 2) / 2;
 						int hh = (r.Height - 2) / 2;

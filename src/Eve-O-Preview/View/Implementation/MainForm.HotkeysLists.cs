@@ -13,8 +13,6 @@ namespace EveOPreview.View
 	// (MainFormPresenter.HotkeysLists.cs), and refuses a key another list holds with what holds it
 	public partial class MainForm
 	{
-		private Button _cycleForwardKeysButton;
-		private Button _cycleBackwardKeysButton;
 		private readonly Dictionary<ViewHotkeyList, Button> _hotkeyListButtons = new Dictionary<ViewHotkeyList, Button>();
 		private DialogBase _hotkeyListDialog;
 
@@ -34,14 +32,14 @@ namespace EveOPreview.View
 			Button button = new Button
 			{
 				Name = MainForm.HotkeyListButtonName(list),
-				Text = this.TabText("HotkeysTabPage", "KeysButton", "Keys…"),
+				Text = this.TabText("ProfileGeneralTabPage", "KeysButton", "Keys…"),
 				Location = new Point(box.Right + 4, box.Top),
 				// As wide as the text of the window's language needs (at least 64), as high as the box beside it
 				AutoSize = true,
 				MinimumSize = new Size(64, box.Height),
 				MaximumSize = new Size(0, box.Height)
 			};
-			button.Click += (sender, e) => this.HotkeyListEditRequested?.Invoke(list, cycleList ? this._cycleGroupsList.SelectedIndex : -1);
+			button.Click += (sender, e) => this.HotkeyListEditRequested?.Invoke(list, cycleList ? this._selectedCycleGroupIndex : -1);
 			this._hotkeyListButtons[list] = button;
 			return button;
 		}
@@ -69,17 +67,18 @@ namespace EveOPreview.View
 		// group detail is pushed: a cycle list's accessible name names its group
 		internal void RefreshHotkeyListButtons()
 		{
-			if ((this._hotkeysPage == null) || (this._cycleGroupsList == null))
+			if (this._hotkeyListButtons.Count == 0)
 			{
 				return;
 			}
 
-			string text = this.TabText("HotkeysTabPage", "KeysButton", "Keys…");
+			string text = this.ProfileGeneralText("KeysButton", this.TabText("ProfileGeneralTabPage", "KeysButton", "…"));
 			foreach (KeyValuePair<ViewHotkeyList, Button> entry in this._hotkeyListButtons)
 			{
 				bool cycleList = (entry.Key == ViewHotkeyList.CycleForward) || (entry.Key == ViewHotkeyList.CycleBackward);
 				entry.Value.Text = text;
-				entry.Value.AccessibleName = this.HotkeyListTitle(entry.Key, cycleList ? this._cycleGroupsList.SelectedIndex : -1);
+				int cycleIndex = this._selectedCycleGroupIndex;
+				entry.Value.AccessibleName = this.HotkeyListTitle(entry.Key, cycleList ? cycleIndex : -1);
 			}
 		}
 
@@ -111,22 +110,32 @@ namespace EveOPreview.View
 		// The dialog with the list's editor, its OK button closes it; nothing is saved by OK, every change was saved as it was made
 		internal DialogBase BuildHotkeyListDialog(ViewHotkeyList list, int groupIndex, IReadOnlyList<string> keys, out HotkeyListEditor editor)
 		{
-			this.EnsurePageBuilt("HotkeysTabPage");
+			bool cycleList = (list == ViewHotkeyList.CycleForward) || (list == ViewHotkeyList.CycleBackward);
+			if (cycleList)
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+			}
+			else
+			{
+				this.EnsurePageBuilt(MainForm.ProfileGeneralTab);
+			}
+
 			DialogBase dialog = this.CreateDialog(this.HotkeyListTitle(list, groupIndex), new Size(420, 302));
+			string tab = cycleList ? "CharactersTabPage" : "ProfileGeneralTabPage";
 
 			HotkeyListEditor created = new HotkeyListEditor
 			{
 				Location = new Point(12, 12),
 				// Tall enough for the list to keep some rows when the hint and a refusal wrap to a few lines each
 				Size = new Size(396, 240),
-				HintText = this.TabText("HotkeysTabPage", "KeyListHint", "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key."),
-				EmptyReason = this.TabText("HotkeysTabPage", "KeyListEmpty", "Hotkey cannot be empty."),
-				DuplicateReason = this.TabText("HotkeysTabPage", "KeyListDuplicate", "This key is already in this list."),
+				HintText = this.TabText(tab, "KeyListHint", "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key."),
+				EmptyReason = this.TabText(tab, "KeyListEmpty", "Hotkey cannot be empty."),
+				DuplicateReason = this.TabText(tab, "KeyListDuplicate", "This key is already in this list."),
 				RefusalCallback = key => this.HotkeyListRefusalRequested?.Invoke(list, groupIndex, key)
 			};
-			created.AddButton.Text = this.TabText("HotkeysTabPage", "CycleGroupAddButton", "Add");
-			created.ReplaceButton.Text = this.TabText("HotkeysTabPage", "KeyListReplaceButton", "Replace");
-			created.RemoveButton.Text = this.TabText("HotkeysTabPage", "CycleGroupRemoveButton", "Remove");
+			created.AddButton.Text = this.TabText(tab, "CycleGroupAddButton", "Add");
+			created.ReplaceButton.Text = this.TabText(tab, "KeyListReplaceButton", "Replace");
+			created.RemoveButton.Text = this.TabText(tab, "CycleGroupRemoveButton", "Remove");
 			created.Hotkeys = new List<string>(keys ?? new List<string>());
 			created.HotkeysChanged += (sender, e) => this.HotkeyListChanged?.Invoke(list, groupIndex, created.Hotkeys);
 
@@ -181,15 +190,20 @@ namespace EveOPreview.View
 					break;
 			}
 
-			string label = this._hotkeysPage.Controls.Find(labelName, true).OfType<Label>().Single().Text.Trim(' ', ':');
-			if ((list != ViewHotkeyList.CycleForward) && (list != ViewHotkeyList.CycleBackward))
+			bool cycleList = (list == ViewHotkeyList.CycleForward) || (list == ViewHotkeyList.CycleBackward);
+			string label;
+			if (cycleList)
 			{
-				return LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "KeyListTitle", "Keys of {0}"), "Keys of {0}", label);
+				Control[] found = this._cycleGroupsDialog?.Controls.Find(labelName, true);
+				label = (found != null && found.Length > 0 && found[0] is Label l) ? l.Text.Trim(' ', ':') : this.TabText("CharactersTabPage", labelName, (list == ViewHotkeyList.CycleForward) ? "Forward" : "Back").Trim(' ', ':');
+				bool groupExists = (this._cycleGroupNames != null) && (groupIndex >= 0) && (groupIndex < this._cycleGroupNames.Count);
+				string group = groupExists ? this._cycleGroupNames[groupIndex] : string.Empty;
+				return LocalizationExtensions.Format(this.TabText("CharactersTabPage", "KeyListGroupTitle", "Keys of cycle group {0}: {1}"), "Keys of cycle group {0}: {1}", group, label);
 			}
 
-			bool groupExists = (groupIndex >= 0) && (groupIndex < this._cycleGroupsList.Items.Count);
-			string group = groupExists ? this._cycleGroupsList.Items[groupIndex].ToString() : string.Empty;
-			return LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "KeyListGroupTitle", "Keys of cycle group {0}: {1}"), "Keys of cycle group {0}: {1}", group, label);
+			Control[] foundGen = this._profileGeneralPage?.Controls.Find(labelName, true);
+			label = (foundGen != null && foundGen.Length > 0 && foundGen[0] is Label gl) ? gl.Text.Trim(' ', ':') : this.TabText("ProfileGeneralTabPage", labelName, labelName).Trim(' ', ':');
+			return LocalizationExtensions.Format(this.TabText("ProfileGeneralTabPage", "KeyListTitle", "Keys of {0}"), "Keys of {0}", label);
 		}
 	}
 }

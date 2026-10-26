@@ -178,12 +178,13 @@ namespace EveOPreview.View
 			this.BuildEveWindowsCard();
 			this.BuildSwitchingCard(leftFlow);
 			this.BuildPerformanceCard(rightFlow);
-			this.BuildCompatibilityCard(rightFlow);
+			this.BuildCompatibilityCard(leftFlow);
+			this.BuildGlobalHotkeysCard(rightFlow);
 
 			this.BuildShowAdvancedLine(leftFlow);
 			this._profileGeneralColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._profileGeneralColumnsPanel.Controls.Add(rightFlow, 1, 0);
-			this._profileGeneralColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(Ui.GroupGap), 0, 0);
+			this._profileGeneralColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(4), 0, 0);
 
 			this._profileGeneralPanel.Controls.Add(this._profileGeneralColumnsPanel);
 			this._profileGeneralPanel.Controls.Add(this.WindowsStyleGroupBox);
@@ -215,6 +216,7 @@ namespace EveOPreview.View
 			this.SetEveWindowsToolTips();
 			this.SetCompatibilityToolTips();
 			this.SetPerformanceToolTips();
+			this.SetGlobalHotkeysToolTips();
 			this._profileGeneralToolTip.SetToolTip(this.ProfileGeneralShowAdvancedCheckBox, this.ProfileGeneralText(
 				"ProfileGeneralShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 		}
@@ -280,6 +282,7 @@ namespace EveOPreview.View
 					{
 						shownCards.Add(this.CompatibilityGroupBox);
 					}
+					shownCards.Add(this.GlobalHotkeysGroupBox);
 					shownCards.Add(this.ProfileGeneralShowAdvancedCheckBox);
 					this.FitAndBalanceCards(this._profileGeneralColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.CompatibilityGroupBox);
 				}
@@ -290,14 +293,9 @@ namespace EveOPreview.View
 					this._profileGeneralPanel.PerformLayout();
 				}
 
-				int borderHeight = Math.Max(2, this._profileGeneralPanel.Height - this._profileGeneralPanel.ClientSize.Height);
-				int frameAndPaddingH = this._profileGeneralPage.Padding.Vertical + borderHeight;
-				int innerPad = this.LogicalToDeviceUnits(Ui.PagePadding);
-				int requiredPageHeight = this._profileGeneralColumnsPanel.Bottom + innerPad + frameAndPaddingH;
-
-				Size newMinSize = new Size(
-					this.LogicalToDeviceUnits(495),
-					Math.Max(this.LogicalToDeviceUnits(345), requiredPageHeight));
+				int baseMinW = this.LogicalToDeviceUnits(495);
+				int baseMinH = this.LogicalToDeviceUnits(345);
+				Size newMinSize = new Size(baseMinW, baseMinH);
 				if (this._profileGeneralPage.MinimumSize != newMinSize)
 				{
 					this._profileGeneralPage.MinimumSize = newMinSize;

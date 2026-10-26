@@ -216,7 +216,7 @@ namespace EveOPreview.View
 				{
 					column.HeaderText = this.CharactersText(MainForm.CharacterCycleGroupsColumn, "Groups");
 					column.ToolTipText = this.CharactersText(MainForm.CharacterCycleGroupsColumn + ".ToolTip",
-						"How many of the cycle groups this client is in. Click to pick its groups; the order within a group is set in the group editor on the Hotkeys page. Default: none");
+						"How many of the cycle groups this client is in. Click to pick its groups; the order within a group is set in the group editor on the Characters page. Default: none");
 				}
 				else if (column.Tag is int groupIndex)
 				{
@@ -903,8 +903,8 @@ namespace EveOPreview.View
 		internal DialogBase BuildAddMembersDialog(string groupName, IReadOnlyList<CharacterRow> candidates, out CheckedListBox list)
 		{
 			this._addMembersPickLoad = this._charactersProfileLoads;
-			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.TabText("HotkeysTabPage", "AddMembersTitle", "Add members to {0}"), "Add members to {0}", groupName), new Size(360, 330));
-			Label prompt = new Label { Text = this.TabText("HotkeysTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
+			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.TabText("CharactersTabPage", "AddMembersTitle", "Add members to {0}"), "Add members to {0}", groupName), new Size(360, 330));
+			Label prompt = new Label { Text = this.TabText("CharactersTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			CheckedListBox members = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
 			foreach (CharacterRow row in candidates ?? new List<CharacterRow>())
 			{
