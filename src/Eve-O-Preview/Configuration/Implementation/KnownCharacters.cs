@@ -122,8 +122,9 @@ namespace EveOPreview.Configuration
 			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);
 			List<string> settingTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys()).ToList();
 
-			// (e) Other programs (GUI G7 step 1): a row wherever a preview can bind to a name
-			IEnumerable<string> otherProgramTitles = KnownCharacters.OtherProgramTitles(profile, open.Concat(settingTitles));
+			// (e) Other programs (GUI G7 step 1): their entries, open or not. Their windows without an entry are rows by (a)
+			// and (b) only, by the names the resolver gives them
+			IEnumerable<string> otherProgramTitles = KnownCharacters.OtherProgramTitles(profile);
 
 			IEnumerable<string> exactTitles = settingTitles.Concat(otherProgramTitles);
 			IEnumerable<string> nameTitles = settings.Where(ByName).SelectMany(setting => setting.Keys())
@@ -131,32 +132,27 @@ namespace EveOPreview.Configuration
 			return KnownCharacters.List(open, exactTitles, nameTitles, profile.HasAnyClientSetting);
 		}
 
-		// The rows other programs give (e), named as the resolver names their windows (WindowIdentity.Resolve): every usable
-		// entry (WindowIdentity.UsableEntries) of a listed program, open or not, and the program key of a program on "every
-		// window", which its windows without an entry share ("discord (other windows)"). A program on "main window only" has no
-		// row of its own: its open main window is a row by its title, as every open window is (a). One on "only windows with an
-		// entry" gives its other windows no preview, so there is nothing to bind such a row to. EVE's program gives none: its
-		// windows are EVE clients, by their titles. The resolver keys those windows by the process name Windows gives
-		// (ThumbnailManager.AddOtherProgramWindow), which can differ in case from the profile's spelling of the program (a
-		// typed "discord" for Discord.exe), and every per-client setting keys a name exactly. So a program gets no row of its
-		// own when an open window or a setting already goes by its key in any case: that row is the program's row, and the one
-		// its windows' settings are read by
-		private static List<string> OtherProgramTitles(ThumbnailConfiguration profile, IEnumerable<string> knownTitles)
+		// The rows other programs give (e) of their own: every usable entry (WindowIdentity.UsableEntries) of a listed program,
+		// open or not, under the entry's name, as the resolver names an entry's window (WindowIdentity.Resolve). A program's
+		// windows without an entry have a row only where they bind, by the name the resolver gives them: an open one is a row
+		// (a) (on "every window" the program's name as Windows spells the process, ThumbnailManager.AddOtherProgramWindow; on
+		// "main window only" its title), and a setting under that name keeps the row while the program is closed (b). Never a
+		// row in the profile's spelling of an "every window" program while it is closed: that spelling can differ in case from
+		// the process's (a typed "discord" for Discord.exe), nothing tells which while the program isn't running, and every
+		// per-client setting keys a name exactly, so such a row would hold a hotkey, Hide preview or group place its windows
+		// never read. One on "only windows with an entry" gives its other windows no preview. EVE's program gives none: its
+		// windows are EVE clients, by their titles
+		private static List<string> OtherProgramTitles(ThumbnailConfiguration profile)
 		{
-			HashSet<string> known = new HashSet<string>(knownTitles.Where(title => title != null), StringComparer.OrdinalIgnoreCase);
 			List<string> listed = profile.GetExecutablesToPreview()
 				.Where(program => !string.IsNullOrWhiteSpace(program) && !KnownCharacters.IsEveProgram(program))
 				.ToList();
 			bool IsListed(string program) => listed.Any(name => string.Equals(name.Trim(), (program ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
 
-			IEnumerable<string> entries = WindowIdentity.UsableEntries(profile.OtherPrograms)
+			return WindowIdentity.UsableEntries(profile.OtherPrograms)
 				.Where(usable => IsListed(usable.Program))
-				.Select(usable => usable.Entry.Name);
-			IEnumerable<string> programs = listed
-				.Where(program => profile.GetOtherProgramPreview(program) == OtherProgramPreview.EveryWindow)
-				.Select(program => WindowIdentity.ProgramKey(profile.GetOtherProgram(program).Executable))
-				.Where(key => !known.Contains(key));
-			return entries.Concat(programs).ToList();
+				.Select(usable => usable.Entry.Name)
+				.ToList();
 		}
 
 		// EVE's program (the test client's in a suite build), as ProcessMonitor.IsEveProcessName tells it apart; this file is
