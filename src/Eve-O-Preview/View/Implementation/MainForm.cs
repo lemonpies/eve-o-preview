@@ -21,7 +21,6 @@ namespace EveOPreview.View
 
 		public bool IsPageBuilt(string pageName) => this._builtPages.Contains(pageName);
 		public Action<string> PageShown { get; set; }
-		public Action<string> PageSelected { get; set; }
 
 		public MainForm()
 			: this(new ApplicationContext())

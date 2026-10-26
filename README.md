@@ -77,7 +77,7 @@ CCP Grimmi wrote:
 
 ### Application Options Available Via GUI
 
-The settings window has a **page list** on its left, in this order: **General**, **Characters**, **Previews**, **Overlay**, **Other programs**, **Profiles**, **Setup**, **About**. It is a thin strip of icons next to the page; the pointer on it (after a short delay) or the keyboard focus on it slides it out over the page with the page names, and it closes when the pointer leaves, on Esc and when a page is picked, so the page itself keeps its room. Each page is built the first time it is shown. The window opens on **Setup** on the first run, and afterwards on the page it was left on (**LastPage** in the app settings).
+The settings window has a **page list** on its left, in this order: **General**, **Characters**, **Previews**, **Overlay**, **Other programs**, **Profiles**, **Setup**, **About**. It is a thin strip of icons next to the page; the pointer on it (after a short delay) or the keyboard focus on it slides it out over the page with the page names, and it closes when the pointer leaves, on Esc and when a page is picked, so the page itself keeps its room. Each page is built the first time it is shown. The window opens on **General** on every start (the one exception is right after the setup wizard finishes, where it lands once on **Characters**).
 
 **Advanced options.** The switch **Show advanced options** (on the **Setup** page, app-wide) shows the settings marked _Advanced_ below on every page; with it off, one line says how many advanced settings differ from their defaults. The switch changes no setting.
 
@@ -312,7 +312,7 @@ Everything else in a profile and in the app settings has a control and is descri
 | **LauncherIdentity** | <div style="font-size: small">App settings file. What EVE-O learned from the EVE launcher's log: accounts, their characters and ids, and the names found. Stays on the PC.</div> |
 | **ImportedCharacters** | <div style="font-size: small">App settings file. The characters the character import brought onto the **Characters** page.</div> |
 | **SetupWizardShown** | <div style="font-size: small">App settings file. Set when the setup wizard ran or was left, so it does not open by itself again.</div> |
-| **LastPage** | <div style="font-size: small">App settings file. The page the settings window was left on, such as **CharactersTabPage**; left out of the file until a page is known.</div> |
+| **LastPage** | <div style="font-size: small">App settings file. Legacy option, no longer written: the settings window opens on General on every start. Older files with this key still load without error.</div> |
 | **LastStorageLocation** | <div style="font-size: small">App settings file. The storage location of the previous run; used to detect when a portable `Profiles\` folder next to the executable was deleted and falls back to AppData, to show a notice once at launch.</div> |
 
 <div style="page-break-after: always;"></div>

@@ -20,7 +20,5 @@ namespace EveOPreview.View
 
 		// Selects the page with this key (such as "CharactersTabPage") and says true; false, and nothing changes, for a key no page has
 		bool ShowPage(string pageName);
-		// The player moved to this page (its key)
-		Action<string> PageSelected { get; set; }
 	}
 }

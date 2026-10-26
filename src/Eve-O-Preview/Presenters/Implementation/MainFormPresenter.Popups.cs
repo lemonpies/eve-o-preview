@@ -14,7 +14,6 @@ namespace EveOPreview.Presenters
 			this.View.DefaultCoreAffinityChanged = this.UserEdit<string>(this.SaveDefaultCoreAffinity);
 			this.View.HideLoginClientThumbnailChanged = this.UserEdit<bool>(this.SaveHideLoginClientThumbnail);
 			this.View.LoginThumbnailLocationChanged = this.UserEdit<Point>(this.SaveLoginThumbnailLocation);
-			this.View.PageSelected = this.OnPageSelected;
 		}
 
 		private void PushPopupsToView()
