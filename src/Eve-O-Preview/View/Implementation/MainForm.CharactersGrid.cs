@@ -466,7 +466,7 @@ namespace EveOPreview.View
 					e.Value = row.HidePreview;
 					break;
 				case MainForm.CharacterNeverAutoMinimizeColumn:
-					e.Value = (row.Kind != KnownCharacterKind.OtherProgram) && row.NeverAutoMinimize;
+					e.Value = row.NeverAutoMinimize;
 					break;
 				case MainForm.CharacterLoginMarkColumn:
 					e.Value = row.IsLoginScreenCharacter ? "●" : string.Empty;
@@ -513,11 +513,8 @@ namespace EveOPreview.View
 						this.ThumbnailStateChanged?.Invoke(row.Title, row.HidePreview);
 						break;
 					case MainForm.CharacterNeverAutoMinimizeColumn:
-						if (row.Kind != KnownCharacterKind.OtherProgram)
-						{
-							row.NeverAutoMinimize = (e.Value is bool never) && never;
-							this.CharacterNeverAutoMinimizeChanged?.Invoke(row.Title, row.NeverAutoMinimize);
-						}
+						row.NeverAutoMinimize = (e.Value is bool never) && never;
+						this.CharacterNeverAutoMinimizeChanged?.Invoke(row.Title, row.NeverAutoMinimize);
 						break;
 					default:
 						if (column.Tag is int groupIndex)
@@ -562,10 +559,6 @@ namespace EveOPreview.View
 			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
 			{
 				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set in the Login screens… window).");
-			}
-			else if ((column == MainForm.CharacterNeverAutoMinimizeColumn) && (row.Kind == KnownCharacterKind.OtherProgram))
-			{
-				e.ToolTipText = this.CharactersText("NeverAutoMinimizeOtherProgramToolTip", "Other programs are never automatically minimized when switching EVE clients.");
 			}
 		}
 

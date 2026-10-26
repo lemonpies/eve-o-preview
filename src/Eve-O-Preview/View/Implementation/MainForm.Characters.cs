@@ -24,7 +24,8 @@ namespace EveOPreview.View
 		private TextBox _charactersFilterBox;
 		private ComboBox _charactersShowCombo;
 		private Button _addCharacterButton;
-		private Button _addApplicationButton;
+		// The menu of "+ Add…": Character… and Application… (BuildCharactersAddMenu)
+		private ContextMenuStrip _charactersAddMenu;
 		private Button _characterMoveUpButton;
 		private Button _characterMoveDownButton;
 		private Button _coresButton;
@@ -135,12 +136,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		public Button AddApplicationButton
+		internal ContextMenuStrip CharactersAddMenu
 		{
 			get
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
-				return this._addApplicationButton;
+				return this._charactersAddMenu;
 			}
 		}
 
@@ -308,8 +309,8 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersShowCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(80),
-				Margin = new Padding(2, 1, 4, 0)
+				Width = this.LogicalToDeviceUnits(100),
+				Margin = new Padding(2, 1, 6, 0)
 			};
 			this._charactersShowCombo.SelectedIndexChanged += (s, e) =>
 			{
@@ -322,28 +323,16 @@ namespace EveOPreview.View
 			this._addCharacterButton = new Button
 			{
 				Name = "AddCharacterButton",
-				Text = this.CharactersText("AddCharacterButton", "+ Add character…"),
+				Text = this.CharactersText("AddCharacterButton", "+ Add…"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 1, 0)
+				Margin = new Padding(2, 0, 2, 0)
 			};
-			this._addCharacterButton.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
-
-			this._addApplicationButton = new Button
-			{
-				Name = "AddApplicationButton",
-				Text = this.CharactersText("AddApplicationButton", "+ Add application…"),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(1, 0, 1, 0)
-			};
-			this._addApplicationButton.Click += (s, e) => this.RunAfterClick(this.AddApplication);
+			this._addCharacterButton.Click += (s, e) => this._charactersAddMenu.Show(this._addCharacterButton, new Point(0, this._addCharacterButton.Height));
+			this._charactersAddMenu = this.BuildCharactersAddMenu();
 
 			this._characterMoveUpButton = new Button
 			{
@@ -386,7 +375,6 @@ namespace EveOPreview.View
 			this._charactersToolbar.Controls.Add(this._charactersShowLabel);
 			this._charactersToolbar.Controls.Add(this._charactersShowCombo);
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
-			this._charactersToolbar.Controls.Add(this._addApplicationButton);
 			this._charactersToolbar.Controls.Add(this._coresButton);
 			this._charactersToolbar.Controls.Add(this._loginScreensWindowButton);
 			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
@@ -583,12 +571,23 @@ namespace EveOPreview.View
 			this.RefreshCharactersGrid(rows);
 		}
 
-		private void AddApplication()
+		// "+ Add…" (GUI G7 step 1): Character… (AddCharacterByName) and Application… (the presenter's AddApplication). One button
+		// with a menu, not two buttons: the toolbar has no room for a second one in German at 100 %
+		// (CharactersToolbar_FitsOnSingleRowWithoutWrapping_InEnglishAndGerman_At100And150Pct)
+		private ContextMenuStrip BuildCharactersAddMenu()
 		{
-			this.ApplicationAddRequested?.Invoke();
+			ContextMenuStrip menu = new ContextMenuStrip { Name = "CharactersAddMenu", ShowItemToolTips = true };
+			ToolStripMenuItem character = new ToolStripMenuItem { Name = "AddCharacterMenuItem" };
+			character.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
+			ToolStripMenuItem application = new ToolStripMenuItem { Name = "AddApplicationMenuItem" };
+			application.Click += (s, e) => this.RunAfterClick(() => this.ApplicationAddRequested?.Invoke());
+			menu.Items.Add(character);
+			menu.Items.Add(application);
+			this.Disposed += (s, e) => menu.Dispose();
+			return menu;
 		}
 
-		// "+ Add character…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>
+		// "Character…" of "+ Add…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>
 		private void AddCharacterByName()
 		{
 			int loads = this._charactersProfileLoads;
@@ -624,10 +623,14 @@ namespace EveOPreview.View
 			this._suppressCharacterEvents = suppress;
 
 			this._charactersGroupColumnsHint.Text = this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
-			if (this._addApplicationButton != null)
-			{
-				this._addApplicationButton.Text = this.CharactersText("AddApplicationButton", "+ Add application…");
-			}
+			ToolStripItem addCharacter = this._charactersAddMenu.Items["AddCharacterMenuItem"];
+			addCharacter.Text = this.CharactersText("AddCharacterMenuItem", "Character…");
+			addCharacter.ToolTipText = this.CharactersText("AddCharacterMenuItem.ToolTip",
+				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none");
+			ToolStripItem addApplication = this._charactersAddMenu.Items["AddApplicationMenuItem"];
+			addApplication.Text = this.CharactersText("AddApplicationMenuItem", "Application…");
+			addApplication.ToolTipText = this.CharactersText("AddApplicationMenuItem.ToolTip",
+				"A row for another program's window (a browser, Discord, a map): pick the program, then one of its open windows, or name its entry. Default: none");
 			this._characterMoveUpButton.Text = this.CharactersText("CharacterMoveUpButton", "Move up");
 			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
 			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
@@ -679,12 +682,7 @@ namespace EveOPreview.View
 			this._charactersToolTip.SetToolTip(this._charactersShowCombo, this.CharactersText("CharactersShowCombo.ToolTip",
 				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
-				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
-			if (this._addApplicationButton != null)
-			{
-				this._charactersToolTip.SetToolTip(this._addApplicationButton, this.CharactersText("AddApplicationButton.ToolTip",
-					"Add another program or window (such as a browser, Discord, or maps) to get previews, hotkeys, and cycle group switching."));
-			}
+				"Adds a row: Character… for a character that hasn't logged in yet, Application… for another program's window. Default: none"));
 			this._charactersToolTip.SetToolTip(this._characterMoveUpButton, this.CharactersText("CharacterMoveUpButton.ToolTip",
 				"Moves the selected character up in the character order. Default: alphabetical order"));
 			this._charactersToolTip.SetToolTip(this._characterMoveDownButton, this.CharactersText("CharacterMoveDownButton.ToolTip",

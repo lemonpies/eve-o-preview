@@ -172,7 +172,7 @@ namespace EveOPreview.View
 		void SetOtherPrograms(IReadOnlyList<string> programs, string eveProgram, string selected);
 		// The selected program's Preview setting and entries (copies: the view edits them and hands them back)
 		void SetOtherProgramDetail(string program, bool isEve, OtherProgramPreview preview, IReadOnlyList<OtherProgramEntry> entries);
-		// How the settings window shows a client's name: "Wanderer (chrome)" for an entry, "chrome (other windows)"; names
+		// How the settings window shows a client's name: "Wanderer [chrome]" for an entry, "chrome (other windows)"; names
 		// not in it show as they are
 		void SetClientLabels(IReadOnlyDictionary<string, string> labels);
 		// A program to add: one of these running programs, or a name typed in; null if cancelled

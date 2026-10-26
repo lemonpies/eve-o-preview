@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
-using EveOPreview.Services;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
+using EveOPreview.Services;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -246,84 +246,66 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// "+ Add character…": a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
-		// is kept in this session until a setting holds the title (then the settings list it)
+		// "+ Add application…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go,
+		// through their checks (ProgramNameOrNull, ProgramNameIsEntryName, EntryNameProblemText, AddEntryFromChoice). First the
+		// program, picked from the running ones or typed; then its entry: from one of its open windows (one look at its
+		// windows), or, with none open, by a name and the text its title contains. A program new to the list shows only its
+		// windows with an entry, as "Add program…" adds it. EVE's own program is refused: its clients are the character rows
 		private async void AddApplication()
 		{
-			IReadOnlyList<string> runningPrograms = (this._processMonitor != null)
-				? this._processMonitor.GetProgramsWithWindows()
-				: Array.Empty<string>();
-			List<OtherProgramWindow> openWindows = new List<OtherProgramWindow>();
-			if (this._processMonitor != null)
-			{
-				foreach (string prog in runningPrograms)
-				{
-					foreach ((IntPtr handle, string title, string appId) in this._processMonitor.GetProgramWindows(prog))
-					{
-						if (string.IsNullOrWhiteSpace(title))
-						{
-							continue;
-						}
-
-						bool hasSettings = this.IsPlainWindowTitle(title) && this._configuration.HasClientSettings(title);
-						openWindows.Add(new OtherProgramWindow(title, appId, hasSettings, prog));
-					}
-				}
-			}
-
-			NewEntryChoice choice = this.View.PromptAddApplication(
-				openWindows,
-				runningPrograms,
-				title => this.FreeEntryName(EveOPreview.Services.WindowIdentity.SuggestMatch(title)),
-				(prog, name) => this.EntryNameProblemText(name, null));
-
-			if (choice == null)
+			int loads = this._profileLoads;
+			string typed = this.View.PromptAddApplication(this._processMonitor.GetProgramsWithWindows());
+			if (string.IsNullOrWhiteSpace(typed) || (loads != this._profileLoads))
 			{
 				return;
 			}
 
-			string program = choice.Program?.Trim();
-			if (string.IsNullOrWhiteSpace(program))
+			string program = this.ProgramNameOrNull(typed);
+			if (program == null)
 			{
 				return;
 			}
 
-			this._configuration.AddExecutableToPreview(program);
-			OtherProgramConfiguration record = this.OtherProgramRecord(program);
-
-			string entryName = choice.Name?.Trim();
-			bool hasEntry = !string.IsNullOrWhiteSpace(entryName);
-			bool moved = false;
-
-			if (hasEntry)
+			if (MainFormPresenter.IsEveProgram(program))
 			{
-				OtherProgramEntry entry = new OtherProgramEntry
-				{
-					Name = entryName,
-					TitleContains = choice.TitleContains ?? "",
-					AppWindow = string.IsNullOrWhiteSpace(choice.AppWindow) ? null : choice.AppWindow.Trim(),
-					KeepUntilClosed = true,
-					Background = EntryBackground.Placeholder,
-					RestorePosition = false
-				};
-
-				record.Entries.Add(entry);
-
-				if (choice.MoveSettings && !string.IsNullOrEmpty(choice.WindowTitle))
-				{
-					moved = this._configuration.MoveClientSettings(choice.WindowTitle, entry.Name);
-				}
-
-				this.View.SelectCharacterOnNextPush(entry.Name);
-			}
-			else
-			{
-				this.View.SelectCharacterOnNextPush(WindowIdentity.ProgramKey(program));
+				const string english = "\"{0}\" is EVE's own program: its clients are listed here as characters already.";
+				this.View.ShowMessage(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve", english), english, program));
+				return;
 			}
 
-			await this.SaveOtherPrograms(moved, hasEntry);
+			string listed = this._configuration.GetExecutablesToPreview().FirstOrDefault(name => string.Equals(name, program, StringComparison.OrdinalIgnoreCase));
+			if ((listed == null) && this.ProgramNameIsEntryName(program))
+			{
+				return;
+			}
+
+			// A program new to the list: an entry can't have its name either
+			string newProgram = (listed == null) ? program : null;
+			program = listed ?? program;
+			List<OtherProgramWindow> windows = this.ProgramWindowsForEntry(program);
+			NewEntryChoice choice = (windows.Count > 0)
+				? this.View.PromptNewEntryFromWindow(program, windows,
+					title => this.FreeEntryName(WindowIdentity.SuggestMatch(title), newProgram),
+					name => this.EntryNameProblemText(name, null, newProgram))
+				: this.View.PromptApplicationEntry(program, this.FreeEntryName(null, newProgram), name => this.EntryNameProblemText(name, null, newProgram));
+			if ((choice == null) || (loads != this._profileLoads) || (this.EntryNameProblemText(choice.Name, null, newProgram) != null))
+			{
+				return;
+			}
+
+			if (!this.AddEntryFromChoice(program, newProgram != null, choice, loads, out bool moved))
+			{
+				return;
+			}
+
+			// Both pages show the new entry: the Other programs page its program, this page its row, selected
+			this._selectedOtherProgram = program;
+			this.View.SelectCharacterOnNextPush(choice.Name);
+			await this.SaveOtherPrograms(moved, true);
 		}
 
+		// "+ Add character…": a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
+		// is kept in this session until a setting holds the title (then the settings list it)
 		private void AddCharacterRow(string name)
 		{
 			string trimmed = (name ?? string.Empty).Trim();

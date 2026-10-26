@@ -37,32 +37,13 @@ namespace EveOPreview.Presenters
 			return (args.Length > 0) ? LocalizationExtensions.Format(text, english, args) : text;
 		}
 
-		// How the settings window shows the names other programs' windows can have (see WindowIdentity.Labels)
+		// How the settings window shows the names other programs' windows can have (see WindowIdentity.Labels): an entry as
+		// "Entry name [process]" (GUI G7 step 1)
 		private Dictionary<string, string> ClientLabels()
 		{
-			Dictionary<string, string> labels = WindowIdentity.Labels(this._configuration.OtherPrograms, this._configuration.GetExecutablesToPreview(),
+			return WindowIdentity.Labels(this._configuration.OtherPrograms, this._configuration.GetExecutablesToPreview(),
 				MainFormPresenter.OtherProgramsText("EntryLabel", "{0} [{1}]"),
 				MainFormPresenter.OtherProgramsText("OtherWindowsLabel", "{0} (other windows)"));
-
-			foreach (string exec in this._configuration.GetExecutablesToPreview())
-			{
-				if (string.IsNullOrWhiteSpace(exec) || MainFormPresenter.IsEveProgram(exec))
-				{
-					continue;
-				}
-
-				string key = WindowIdentity.ProgramKey(exec);
-				if (!labels.ContainsKey(key))
-				{
-					labels[key] = $"[{exec}]";
-				}
-				if (!labels.ContainsKey(exec))
-				{
-					labels[exec] = $"[{exec}]";
-				}
-			}
-
-			return labels;
 		}
 
 		private string ClientLabelOf(string key)
@@ -126,21 +107,15 @@ namespace EveOPreview.Presenters
 				.Where(program => !listed.Any(name => string.Equals(name, program, StringComparison.OrdinalIgnoreCase)))
 				.ToList();
 
-			string name = this.View.PromptAddProgram(running);
-			if (string.IsNullOrWhiteSpace(name) || (loads != this._profileLoads))
+			string typed = this.View.PromptAddProgram(running);
+			if (string.IsNullOrWhiteSpace(typed) || (loads != this._profileLoads))
 			{
 				return;
 			}
 
-			name = name.Trim();
-			if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+			string name = this.ProgramNameOrNull(typed);
+			if (name == null)
 			{
-				name = name.Substring(0, name.Length - 4).Trim();
-			}
-
-			if ((name.Length == 0) || (name.IndexOfAny(new[] { '\\', '/', ':', '*', '?', '"', '<', '>', '|' }) >= 0))
-			{
-				this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramNameInvalid", "\"{0}\" isn't a program name.", name));
 				return;
 			}
 
@@ -152,10 +127,8 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// The program's windows without an entry would go by its name, which that entry has
-			if (WindowIdentity.UsableEntries(this._configuration.OtherPrograms).Any(usable => string.Equals(usable.Entry.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+			if (this.ProgramNameIsEntryName(name))
 			{
-				this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramIsEntryName", "An entry is called \"{0}\". Rename that entry first.", name));
 				return;
 			}
 
@@ -166,12 +139,50 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
-				this._configuration.AddExecutableToPreview(name);
-				this.OtherProgramRecord(name).Preview = OtherProgramPreview.WithEntry;
+				this.AddProgramShowingEntriesOnly(name);
 			}
 
 			this._selectedOtherProgram = name;
 			await this.SaveOtherPrograms(false);
+		}
+
+		// A program name as "Add program…" and "+ Add application…" take it, picked or typed: trimmed, without ".exe". Null,
+		// with the reason shown, when it can't be a process name (empty, or a character a file name can't have)
+		private string ProgramNameOrNull(string typed)
+		{
+			string name = (typed ?? "").Trim();
+			if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+			{
+				name = name.Substring(0, name.Length - 4).Trim();
+			}
+
+			if ((name.Length == 0) || (name.IndexOfAny(new[] { '\\', '/', ':', '*', '?', '"', '<', '>', '|' }) >= 0))
+			{
+				this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramNameInvalid", "\"{0}\" isn't a program name.", name));
+				return null;
+			}
+
+			return name;
+		}
+
+		// A program new to the list whose windows without an entry would go by its name, which an entry has: refused, with the
+		// reason shown
+		private bool ProgramNameIsEntryName(string name)
+		{
+			if (!WindowIdentity.UsableEntries(this._configuration.OtherPrograms).Any(usable => string.Equals(usable.Entry.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)))
+			{
+				return false;
+			}
+
+			this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramIsEntryName", "An entry is called \"{0}\". Rename that entry first.", name));
+			return true;
+		}
+
+		// A program added to the list shows only its windows that have an entry (the default for a program added here)
+		private void AddProgramShowingEntriesOnly(string program)
+		{
+			this._configuration.AddExecutableToPreview(program);
+			this.OtherProgramRecord(program).Preview = OtherProgramPreview.WithEntry;
 		}
 
 		// EVE's program stays: it can't be removed here
@@ -299,11 +310,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// Settings are moved only from a plain page title: not a name something else goes by (an EVE client's, a program's,
-			// another entry's, such as a web app window titled exactly like an entry), whose settings aren't this window's
-			List<OtherProgramWindow> windows = this._processMonitor.GetProgramWindows(program)
-				.Select(window => new OtherProgramWindow(window.Title, window.AppId, this.IsPlainWindowTitle(window.Title) && this._configuration.HasClientSettings(window.Title)))
-				.ToList();
+			List<OtherProgramWindow> windows = this.ProgramWindowsForEntry(program);
 			if (windows.Count == 0)
 			{
 				this.View.ShowMessage(MainFormPresenter.OtherProgramsText("NoWindows", "{0} has no open window.", program));
@@ -319,12 +326,41 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (this.AddEntryFromChoice(program, false, choice, loads, out bool moved))
+			{
+				await this.SaveOtherPrograms(moved, true);
+			}
+		}
+
+		// A program's open windows for a new entry, in one look (GetProgramWindows). Settings are moved only from a plain page
+		// title: not a name something else goes by (an EVE client's, a program's, another entry's, such as a web app window
+		// titled exactly like an entry), whose settings aren't this window's
+		private List<OtherProgramWindow> ProgramWindowsForEntry(string program)
+		{
+			return this._processMonitor.GetProgramWindows(program)
+				.Select(window => new OtherProgramWindow(window.Title, window.AppId, this.IsPlainWindowTitle(window.Title) && this._configuration.HasClientSettings(window.Title)))
+				.ToList();
+		}
+
+		// The entry a "New entry from window…" or "+ Add application…" answer makes, once its name passed the checks. At a
+		// listed program's first entry the player is asked whether to show only its windows with an entry
+		// (AskOnlyWindowsWithEntry); a program new to the list (newProgram) is added showing only those, as "Add program…" adds
+		// it. The entry has a new entry's defaults (keep until closed, the placeholder, its position not restored). False: the
+		// profile was loaded meanwhile, and nothing was changed. moved: the settings saved under the window's title went to it
+		private bool AddEntryFromChoice(string program, bool newProgram, NewEntryChoice choice, int loads, out bool moved)
+		{
+			moved = false;
 			// Judged before the new entry exists, against the names things go by now
 			bool move = choice.MoveSettings && this.IsPlainWindowTitle(choice.WindowTitle);
-			bool onlyWithEntry = this.AskOnlyWindowsWithEntry(program);
+			bool onlyWithEntry = !newProgram && this.AskOnlyWindowsWithEntry(program);
 			if (loads != this._profileLoads)
 			{
-				return;
+				return false;
+			}
+
+			if (newProgram)
+			{
+				this.AddProgramShowingEntriesOnly(program);
 			}
 
 			OtherProgramConfiguration record = this.OtherProgramRecord(program);
@@ -339,8 +375,8 @@ namespace EveOPreview.Presenters
 				record.Preview = OtherProgramPreview.WithEntry;
 			}
 
-			bool moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
-			await this.SaveOtherPrograms(moved, true);
+			moved = move && this._configuration.MoveClientSettings(choice.WindowTitle, choice.Name);
+			return true;
 		}
 
 		// The program's record, made if it has none. A program listed before this tab existed keeps "main window only (as
@@ -372,8 +408,9 @@ namespace EveOPreview.Presenters
 			return WindowIdentity.IsPlainTitle(title, this._configuration.OtherPrograms, this._configuration.GetExecutablesToPreview());
 		}
 
-		// "Entry", "Entry 2", …: a name no entry, program or EVE client has
-		private string FreeEntryName(string wanted)
+		// "Entry", "Entry 2", …: a name no entry, program or EVE client has. newProgram: a program about to be added to the
+		// list (+ Add application…), whose name counts as a program's already
+		private string FreeEntryName(string wanted, string newProgram = null)
 		{
 			string name = string.IsNullOrWhiteSpace(wanted) ? MainFormPresenter.OtherProgramsText("NewEntryName", "Entry") : wanted.Trim();
 			if (name.Length > 40)
@@ -387,7 +424,7 @@ namespace EveOPreview.Presenters
 			}
 
 			string candidate = name;
-			for (int number = 2; this.EntryNameProblemText(candidate, null) != null; number++)
+			for (int number = 2; this.EntryNameProblemText(candidate, null, newProgram) != null; number++)
 			{
 				candidate = name + " " + number;
 			}
@@ -395,10 +432,17 @@ namespace EveOPreview.Presenters
 			return candidate;
 		}
 
-		// Why a name can't be an entry's, in the window's language, or null
-		private string EntryNameProblemText(string name, OtherProgramEntry self)
+		// Why a name can't be an entry's, in the window's language, or null. newProgram: a program about to be added to the list
+		// (+ Add application…), whose name an entry can't have either
+		private string EntryNameProblemText(string name, OtherProgramEntry self, string newProgram = null)
 		{
-			switch (WindowIdentity.ProblemWithEntryName(name, this._configuration.OtherPrograms, self, this._configuration.GetExecutablesToPreview()))
+			IEnumerable<string> listed = this._configuration.GetExecutablesToPreview();
+			if (newProgram != null)
+			{
+				listed = listed.Append(newProgram);
+			}
+
+			switch (WindowIdentity.ProblemWithEntryName(name, this._configuration.OtherPrograms, self, listed))
 			{
 				case EntryNameProblem.Empty:
 					return MainFormPresenter.OtherProgramsText("NameEmpty", "An entry needs a name.");
