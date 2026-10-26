@@ -274,6 +274,10 @@ namespace EveOPreview.View
 			{
 				this.ShowLoginScreensWindow(setting.ControlName);
 			}
+			else if (setting.WindowName == SettingControlEntry.CycleGroupsWindow)
+			{
+				this.ShowCycleGroupsWindow(-1, setting.ControlName);
+			}
 		}
 
 		private void UpdateSearchResults()

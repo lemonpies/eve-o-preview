@@ -108,18 +108,6 @@ namespace EveOPreview.View
 				this._clientLabels[label.Key] = label.Value;
 			}
 
-			// The group editor's member list shown already (the Characters rows come with their labels from the presenter)
-			if (this._cycleMembersList != null)
-			{
-				bool suppress = this._suppressCycleEvents;
-				this._suppressCycleEvents = true;
-				for (int i = 0; i < this._cycleMembersList.Items.Count; i++)
-				{
-					string key = MainForm.ClientKeyOf(this._cycleMembersList.Items[i]);
-					this._cycleMembersList.Items[i] = new ClientListItem(key, this.LabelOf(key));
-				}
-				this._suppressCycleEvents = suppress;
-			}
 		}
 
 		// The tab's requests go to the presenter in the order they were made, after the grid's own events: an edit a click

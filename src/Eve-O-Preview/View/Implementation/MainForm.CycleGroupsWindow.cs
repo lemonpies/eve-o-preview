@@ -23,6 +23,11 @@ namespace EveOPreview.View
 
 		public void ShowCycleGroupsWindow(int selectedIndex = -1)
 		{
+			this.ShowCycleGroupsWindow(selectedIndex, null);
+		}
+
+		public void ShowCycleGroupsWindow(int selectedIndex, string focusControl)
+		{
 			if (this._cycleGroupsDialog != null)
 			{
 				if (selectedIndex >= 0)
@@ -49,7 +54,7 @@ namespace EveOPreview.View
 				this.CycleGroupSelected?.Invoke(targetIndex);
 			}
 
-			this.RunPopup(window, this.CycleGroupsDialogRun, null);
+			this.RunPopup(window, this.CycleGroupsDialogRun, focusControl);
 		}
 
 		internal void UpdateCycleGroupsDialog(IReadOnlyList<string> groups, int selectedIndex)
@@ -71,8 +76,8 @@ namespace EveOPreview.View
 				return null;
 			}
 
-			string namePrompt = this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:");
-			string nameTitle = this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group");
+			string namePrompt = this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:");
+			string nameTitle = this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group");
 			string defaultName = this.CharactersText("CycleGroupDefaultName", "Group 1");
 			string input = this.ShowTextInputDialog(namePrompt, nameTitle, defaultName);
 			if (string.IsNullOrWhiteSpace(input))
@@ -104,8 +109,8 @@ namespace EveOPreview.View
 				int loads = this._charactersProfileLoads;
 				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
 				string name = this.ShowTextInputDialog(
-					this.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
-					this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"),
+					this.TabText("CharactersTabPage", "RenameCycleGroupPrompt", "New name:"),
+					this.TabText("CharactersTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"),
 					currentName);
 				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
 				{
@@ -122,10 +127,10 @@ namespace EveOPreview.View
 			{
 				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
 				string prompt = LocalizationExtensions.Format(
-					this.TabText("HotkeysTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
+					this.TabText("CharactersTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
 					"Remove cycle group \"{0}\"?",
 					currentName);
-				string title = this.TabText("HotkeysTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
+				string title = this.TabText("CharactersTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
 				if (this.ShowConfirmDialog(prompt, title))
 				{
 					this.CycleGroupRemoveRequested?.Invoke(groupIndex);
@@ -141,8 +146,8 @@ namespace EveOPreview.View
 			{
 				int loads = this._charactersProfileLoads;
 				string name = this.ShowTextInputDialog(
-					this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-					this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+					this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+					this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
 					"");
 				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
 				{
@@ -192,8 +197,8 @@ namespace EveOPreview.View
 				{
 					int loads = this._charactersProfileLoads;
 					string name = this.ShowTextInputDialog(
-						this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-						this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+						this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+						this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
 						"");
 					if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
 					{

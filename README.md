@@ -77,7 +77,7 @@ CCP Grimmi wrote:
 
 ### Application Options Available Via GUI
 
-The settings window has a **page list** on its left, in this order: **General**, **Characters**, **Hotkeys**, **Previews**, **Overlay**, **Other programs**, **Profiles**, **Setup**, **About**. It is a thin strip of icons next to the page; the pointer on it (after a short delay) or the keyboard focus on it slides it out over the page with the page names, and it closes when the pointer leaves, on Esc and when a page is picked, so the page itself keeps its room. Each page is built the first time it is shown. The window opens on **Setup** on the first run, and afterwards on the page it was left on (**LastPage** in the app settings).
+The settings window has a **page list** on its left, in this order: **General**, **Characters**, **Previews**, **Overlay**, **Other programs**, **Profiles**, **Setup**, **About**. It is a thin strip of icons next to the page; the pointer on it (after a short delay) or the keyboard focus on it slides it out over the page with the page names, and it closes when the pointer leaves, on Esc and when a page is picked, so the page itself keeps its room. Each page is built the first time it is shown. The window opens on **Setup** on the first run, and afterwards on the page it was left on (**LastPage** in the app settings).
 
 **Advanced options.** The switch **Show advanced options** (on the **Setup** page, app-wide) shows the settings marked _Advanced_ below on every page; with it off, one line says how many advanced settings differ from their defaults. The switch changes no setting.
 
@@ -418,11 +418,11 @@ A profile made before the named groups has the entries **CycleGroup1ForwardHotke
 
 #### Keep place (per cycle group)
 
-Normally a cycle group's key goes to the member after the client in front, and when the client in front is not one of the group's members (you were playing with another group) it starts again at the group's first member. With **Keep place: resume after the group's client last in front** ticked for a group (Hotkeys tab, under the group's member list; off by default), the group remembers which of its members was last in front, however it got there (its cycle key, the client's own hotkey, a thumbnail click, Alt+Tab), and coming back from another group its forward key goes on to the member after that one, its backward key to the member before it, skipping members that aren't running. If that client has gone (closed, logged off, renamed), it starts at the first member as before. While a member is in front nothing changes. The place is kept only while EVE-O runs; the setting is saved per group in the profile (`"KeepPlace": true` in the group's entry under `CycleGroups`).
+Normally a cycle group's key goes to the member after the client in front, and when the client in front is not one of the group's members (you were playing with another group) it starts again at the group's first member. With **Keep place: resume after the group's client last in front** ticked for a group (Characters tab, in the Cycle groups… dialog; off by default), the group remembers which of its members was last in front, however it got there (its cycle key, the client's own hotkey, a thumbnail click, Alt+Tab), and coming back from another group its forward key goes on to the member after that one, its backward key to the member before it, skipping members that aren't running. If that client has gone (closed, logged off, renamed), it starts at the first member as before. While a member is in front nothing changes. The place is kept only while EVE-O runs; the setting is saved per group in the profile (`"KeepPlace": true` in the group's entry under `CycleGroups`).
 
 ### Minimize All Clients with Hotkey Setup
 
-It is possible to set a key combination to Minimize all the Eve Windows. Set it in the **Minimize all clients** box on the **Hotkeys** tab: click the box and press the keys, Backspace or Delete clears it. The default is **Control+F22**. Minimize all minimizes every EVE client EVE-O previews, including priority clients, login screens and clients with previews off; other programs' windows are left as they are. If an EVE client is frozen or hung, EVE-O Preview times out after 1 second so other windows and hotkeys remain responsive. In the configuration file (don't forget to make a backup copy of the file before editing it) it is stored as a list:
+It is possible to set a key combination to Minimize all the Eve Windows. Set it in the **Minimize all clients** box under **Global hotkeys** on the **General** tab: click the box and press the keys, Backspace or Delete clears it. The default is **Control+F22**. Minimize all minimizes every EVE client EVE-O previews, including priority clients, login screens and clients with previews off; other programs' windows are left as they are. If an EVE client is frozen or hung, EVE-O Preview times out after 1 second so other windows and hotkeys remain responsive. In the configuration file (don't forget to make a backup copy of the file before editing it) it is stored as a list:
 
     "MinimizeAllClientsHotkeys": [
       "Control+F22"
@@ -432,7 +432,7 @@ The GUI box displays and edits the first key in the list. Additional hotkeys can
 
 ### Refresh all minimized clients with Hotkey Setup
 
-It is possible to set a key combination to refresh all the minimized Eve Windows. It only works with **Minimize inactive EVE clients** on. Other programs' windows previewed under **ExecutablesToPreview** are left as they are: they are neither minimized nor restored by this hotkey. Set it in the **Refresh all clients** box on the **Hotkeys** tab; the default is **Control+F21**. In the configuration file (don't forget to make a backup copy of the file before editing it) it is stored as a list:
+It is possible to set a key combination to refresh all the minimized Eve Windows. It only works with **Minimize inactive EVE clients** on. Other programs' windows previewed under **ExecutablesToPreview** are left as they are: they are neither minimized nor restored by this hotkey. Set it in the **Refresh all clients** box under **Global hotkeys** on the **General** tab; the default is **Control+F21**. In the configuration file (don't forget to make a backup copy of the file before editing it) it is stored as a list:
 
     "RefreshMinimizedClientsHotkeys": [
       "Control+F21"
@@ -442,7 +442,7 @@ As with minimize all, the GUI box shows and edits the first key, while extra key
 
 ### Hide all thumbnails toggle with Hotkey Setup
 
-It is possible to set a key combination to toggle showing or hiding all client thumbnails without affecting the clients themselves. Set it in the **Hide all clients toggle** box on the **Hotkeys** tab (default **Control+F20**). In the configuration file it is stored as a list:
+It is possible to set a key combination to toggle showing or hiding all client thumbnails without affecting the clients themselves. Set it in the **Hide all previews (toggle)** box under **Global hotkeys** on the **General** tab (default **Control+F20**). In the configuration file it is stored as a list:
 
     "ToggleHideAllPreviewsHotkeys": [
       "Control+F20"
@@ -452,7 +452,7 @@ The GUI displays and edits the first key, while extra keys can be added to the l
 
 ### Turning hotkeys off
 
-EVE-O Preview takes the keys of its hotkeys away from every other window. These settings on the Hotkeys tab turn its hotkeys off, so their keys reach the window in front untouched:
+EVE-O Preview takes the keys of its hotkeys away from every other window. These settings under **Global hotkeys** on the **General** tab turn hotkeys off, so their keys reach the window in front untouched:
 
 * **Toggle hotkeys** (**ToggleHotkeysHotkeys**, default Control+F19): this hotkey turns all other hotkeys off, and on again. They are on at launch. Like the other global hotkeys, this is stored as a list in the configuration file (`"ToggleHotkeysHotkeys": [ "Control+F19" ]`); the GUI displays and edits the first key, while extra keys can be added in the file.
 * _Hotkeys are disabled when using other application than Eve and Eve-O-Preview_ (**ContextualDisable**, default on): in any other application (any application EVE-O Preview doesn't preview) all hotkeys are off. After _Minimize all clients_ they stay off until a client or preview is clicked.
@@ -477,7 +477,7 @@ A profile can have a hotkey that switches to it while you play, without opening 
 1. Open the **Profiles** tab and select the profile in the list.
 2. Click the **Profile hotkey** box and press the keys, for example `Control+F10`. Backspace or Delete clears it.
 
-* **One key, one use, in every profile.** A profile hotkey works whichever profile is active. So the Profiles tab refuses a key that switches to another profile, or that any profile uses for a client, a cycle group or one of the Hotkeys tab's keys; and the Hotkeys tab refuses a key that switches to a profile.
+* **One key, one use, in every profile.** A profile hotkey works whichever profile is active. So the Profiles tab refuses a key that switches to another profile, or that any profile uses for a client, a cycle group or one of the global hotkeys on the General page; and the General page refuses a key that switches to a profile.
 * **No dialogs while you play.** The hotkey of the profile already active does nothing. A switch that fails is told by a notice from the tray icon and a quick flash of the active preview's border (since Windows "Do not disturb" / Focus Assist hides tray notices during full-screen games; cycle keys with nowhere to go flash the active border too).
 * **Your clients stay where they are.** A switch doesn't restore, activate or minimize any client. With _Track client locations_ on, the new profile's window positions are applied as they are: a client that is up is moved, and a minimized one comes back at its new place when it's next restored. A client that would have to be maximized or un-maximized gets its new layout the next time you bring it to the front.
 * **Switching saves first,** by hotkey, the top bar profile icon row or in the Profiles tab, without asking. Continuous adjustments such as spinning number boxes or dragging the opacity bar coalesce to save after 300 ms quiet and flush immediately on window close or profile switch. Switching never saves over an edit of the profile file that EVE-O hasn't applied yet (or can't read).

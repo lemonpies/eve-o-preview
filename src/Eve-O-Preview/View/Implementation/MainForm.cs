@@ -324,17 +324,6 @@ namespace EveOPreview.View
 			this._unminimizeNextInCycleToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfileGeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. Each is minimized again when the prediction moves on. Default: Off"));
-			if (this._cycleKeepPlaceCheckBox != null)
-			{
-				this._cycleKeepPlaceToolTip.SetToolTip(this._cycleKeepPlaceCheckBox, LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.HotkeysTabPage.{this._cycleKeepPlaceCheckBox.Name}.ToolTip", MainForm.CycleKeepPlaceToolTipText));
-			}
-			if (this._hotkeysOffToolTip != null)
-			{
-				this._toggleHotkeysControl.HintPrefix = this.TabText("HotkeysTabPage", "ToggleHotkeysInputControl.ToolTip", MainForm.ToggleHotkeysToolTipText);
-				this._hotkeysOffToolTip.SetToolTip(this._contextualDisableCheckBox, this.TabText("HotkeysTabPage", $"{this._contextualDisableCheckBox.Name}.ToolTip", MainForm.ContextualDisableToolTipText));
-				this._hotkeysOffToolTip.SetToolTip(this._caretDisableCheckBox, this.TabText("HotkeysTabPage", $"{this._caretDisableCheckBox.Name}.ToolTip", MainForm.CaretDisableToolTipText));
-			}
 			this.RefreshActiveProfileLabel();
 			if (this.IsPageBuilt("OtherProgramsTabPage"))
 			{
@@ -344,7 +333,7 @@ namespace EveOPreview.View
 			{
 				this.RefreshCharactersTexts();
 			}
-			if (this.IsPageBuilt("HotkeysTabPage"))
+			if (this.IsPageBuilt(ProfileGeneralTab))
 			{
 				this.RefreshHotkeyListButtons();
 			}
