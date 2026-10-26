@@ -68,13 +68,35 @@ namespace EveOPreview.View
 				if (this._recreateAfterPreferences)
 				{
 					this._recreateAfterPreferences = false;
-					if (!this.IsDisposed)
-					{
-						this.RecreateWindow();
-					}
+					this.RecreateAfterPreferencesClosed();
 				}
 			};
 			return window;
+		}
+
+		// The recreation a theme pick left waiting for the window, done on the next turn of the message loop and not inside the window's
+		// disposal: that disposal also happens when the main window itself closes (FormClosing runs CloseOpenPopups, for Exit from the tray
+		// menu with the window open), and a handle recreation then would give a window that is going away a new handle, or throw. A main
+		// window that has been disposed by then is left alone; a window opened again in the meantime defers the recreation again
+		private void RecreateAfterPreferencesClosed()
+		{
+			Action recreate = () =>
+			{
+				if (!this.IsDisposed)
+				{
+					this.RecreateWindow();
+				}
+			};
+
+			if (this.IsHandleCreated)
+			{
+				this.BeginInvoke(recreate);
+			}
+			else
+			{
+				// No handle: no message loop to wait for, and nothing is closing through one
+				recreate();
+			}
 		}
 
 		// True while the window is open: the recreation of the main window (a theme was picked, here or from the tray) is then done when

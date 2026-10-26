@@ -232,8 +232,9 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// The first screen, the language: through the Setup page's language box, as a click on it goes. The box saves the profile
-		// (SaveApplicationSettings) and applies the language to the window (the window's texts follow at once)
+		// The first screen, the language: through the window's Language setting (View.Language), as a pick in the Preferences and look
+		// window goes. It saves the profile (SaveApplicationSettings) and applies the language to the window (the window's texts follow
+		// at once)
 		private void WizardChooseLanguage(string language)
 		{
 			if (!string.IsNullOrEmpty(language))
@@ -242,8 +243,8 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The first screen, the theme: the app setting the Setup page's Theme box writes (ChangeTheme), without the window being
-		// recreated yet: that waits for the wizard to close
+		// The first screen, the theme: the app setting the Preferences and look window's Theme writes (ChangeTheme), without the
+		// window being recreated yet: that waits for the wizard to close
 		private void WizardChooseTheme(AppTheme theme)
 		{
 			this._configurationStorage.AppSettings.Theme = theme;
