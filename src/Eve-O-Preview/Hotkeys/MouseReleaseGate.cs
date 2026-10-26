@@ -109,7 +109,7 @@ namespace EveOPreview.UI.Hotkeys
 				while (!this._disposed)
 				{
 					this.PollOnce();
-					Thread.Sleep(POLL_MS);
+					this._clock.Sleep(POLL_MS);
 				}
 			}
 			finally
