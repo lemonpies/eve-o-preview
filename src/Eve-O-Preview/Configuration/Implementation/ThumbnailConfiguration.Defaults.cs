@@ -9,9 +9,11 @@ namespace EveOPreview.Configuration.Implementation
 	{
 		public ThumbnailConfiguration()
 		{
-			this.ConfigVersion = 1;
+			this.ConfigVersion = 2;
 
 			this.Language = "en-US";
+
+			this.CycleGroups = new List<CycleGroupConfiguration>();
 
 			this.CycleGroup1ForwardHotkeys = new List<string> { "F14", "Control+F14" };
 			this.CycleGroup1BackwardHotkeys = new List<string> { "F13", "Control+F13" };

@@ -649,6 +649,10 @@ namespace EveOPreview.Configuration.Import
 					cycleGroups.Add(group);
 					changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Changed, val, $"{group.ClientsOrder.Count} clients", "converted", "converted to CycleGroup"));
 				}
+				else
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, val, null, "empty cycle group dropped", "empty cycle group dropped"));
+				}
 			}
 			if (cycleGroups.Count > 0)
 			{

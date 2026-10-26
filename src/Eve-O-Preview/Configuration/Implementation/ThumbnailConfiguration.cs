@@ -23,6 +23,17 @@ namespace EveOPreview.Configuration.Implementation
 		// nothing from the file (the setter does nothing), so the live configuration never holds another version's stamp. The file's
 		// own stamp is read from its text when a first start looks for a config of 9.x.x.x or newer. ConfigVersion below stays the
 		// schema number
+		private bool _cycleGroupSetupOffered;
+
+		// Set once cycle group setup was offered on the Characters page or non-empty groups exist
+		[JsonProperty("CycleGroupSetupOffered", Order = 911, DefaultValueHandling = DefaultValueHandling.Ignore)]
+		[System.ComponentModel.DefaultValue(false)]
+		public bool CycleGroupSetupOffered
+		{
+			get => this._cycleGroupSetupOffered || (this.CycleGroups != null && this.CycleGroups.Count > 0);
+			set => this._cycleGroupSetupOffered = value;
+		}
+
 		[JsonProperty(AppVersionStamp.KeyName, Order = 910)]
 		public string AppVersion
 		{

@@ -502,7 +502,9 @@ namespace EveOPreview.Configuration.Import
 							}
 						}
 
-						List<string> fwdKeys = new List<string>();
+						if (clientsOrder.Count > 0)
+						{
+							List<string> fwdKeys = new List<string>();
 						string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
 						if (!string.IsNullOrWhiteSpace(rawFwd))
 						{
@@ -541,6 +543,11 @@ namespace EveOPreview.Configuration.Import
 						});
 
 						kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Kept, null, $"{clientsOrder.Count} clients", null, null));
+						}
+						else
+						{
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, groupName, null, "empty cycle group dropped", "empty cycle group dropped"));
+						}
 					}
 					else
 					{

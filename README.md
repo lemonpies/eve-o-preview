@@ -302,6 +302,7 @@ Everything else in a profile and in the app settings has a control and is descri
 | **FlatLayout** | <div style="font-size: small">The preview places by client; written when a preview is dragged. The **Other…** window of a character resets its entry.</div> |
 | **ClientLayout** | <div style="font-size: small">The client window places (x, y, width, height, maximized), written with **Track client locations** on. The **Other…** window of a character resets its entry.</div> |
 | **CycleGroupExclusions** | <div style="font-size: small">The clients left out of the cycle keys, toggled by a Shift+click on a preview. Written only when not empty.</div> |
+| **CycleGroupSetupOffered** | <div style="font-size: small">Set once cycle group setup was offered on the **Characters** page or when non-empty groups exist; written only when **true**, so the prompt is not offered again.</div> |
 | **LauncherBackfillDone** | <div style="font-size: small">App settings file (`%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). Set once the EVE launcher's older logs were read for what they teach (accounts, characters, ids); never read again after that.</div> |
 | **LauncherIdentity** | <div style="font-size: small">App settings file. What EVE-O learned from the EVE launcher's log: accounts, their characters and ids, and the names found. Stays on the PC.</div> |
 | **ImportedCharacters** | <div style="font-size: small">App settings file. The characters the character import brought onto the **Characters** page.</div> |

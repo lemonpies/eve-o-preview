@@ -156,6 +156,11 @@ namespace EveOPreview.Configuration.Import
 				config.ConfigVersion = Math.Max(config.ConfigVersion, 2);
 				config.ApplyRestrictions();
 
+				if (config.CycleGroups != null && config.CycleGroups.Any(g => g.ClientsOrder != null && g.ClientsOrder.Count > 0))
+				{
+					config.CycleGroupSetupOffered = true;
+				}
+
 				if (enabledSections == null || enabledSections.Contains(ProfileImportSection.PerClient))
 				{
 					ClampPerClientSizes(config, config.ThumbnailMinimumSize, config.ThumbnailMaximumSize, null, null);

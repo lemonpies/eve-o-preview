@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -23,6 +23,11 @@ namespace EveOPreview.Configuration.Implementation
 			this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);
 
 			this.CycleGroups?.RemoveAll(g => g == null);
+			if (this.CycleGroups != null && this.CycleGroups.Count > 0)
+			{
+				this._cycleGroupSetupOffered = true;
+			}
+
 			if (this.CycleGroups != null)
 			{
 				foreach (CycleGroupConfiguration group in this.CycleGroups)
