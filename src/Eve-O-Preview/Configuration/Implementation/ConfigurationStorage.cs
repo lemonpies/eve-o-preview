@@ -103,10 +103,18 @@ namespace EveOPreview.Configuration.Implementation
 					&& (StorageSource == StorageLocationSource.DefaultAppData))
 				{
 					this._portableProfilesGoneAtStart = true;
+					this.AppSettings.LastStorageLocation = StorageSource;
+					this.SaveAppSettings();
 				}
-
-				this.AppSettings.LastStorageLocation = StorageSource;
-				this.SaveAppSettings();
+				else if (File.Exists(GetAppSettingsPath()))
+				{
+					this.AppSettings.LastStorageLocation = StorageSource;
+					this.SaveAppSettings();
+				}
+				else
+				{
+					this.AppSettings.LastStorageLocation = StorageSource;
+				}
 			}
 
 			string active = this.ReadActiveProfilePointer();
@@ -517,6 +525,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			try
 			{
+				this.AppSettings.LastStorageLocation = StorageSource;
 				return this.AppSettings.Save(GetAppSettingsPath());
 			}
 			// The path helper creates the AppData folder and can throw; failed save sets SavePending and returns false
