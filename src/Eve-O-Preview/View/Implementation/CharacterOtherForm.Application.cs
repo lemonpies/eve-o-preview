@@ -18,7 +18,8 @@ namespace EveOPreview.View
 	// window that goes by its title has its program found from the open window, so the action waits until it is open; one of the
 	// program's name ("every window") knows its program. A typed text is reported when it is taken: the box is left, Enter is
 	// pressed, or the window closes (OnFormClosing). A push of the rows leaves a box alone while a text is being typed there, as it
-	// leaves the size numbers
+	// leaves the size numbers. The program's own settings and the removal of the entry or the program (GUI G7 step 3):
+	// CharacterOtherForm.ApplicationProgram.cs
 	internal sealed partial class CharacterOtherForm
 	{
 		private CardControl _applicationCard;
@@ -84,6 +85,7 @@ namespace EveOPreview.View
 			this._applicationContent.Controls.Add(this.ApplicationProgramLabel);
 			this._applicationContent.Controls.Add(this.BuildApplicationEntryTable());
 			this._applicationContent.Controls.Add(this.BuildApplicationNoEntryPanel());
+			this._applicationContent.Controls.Add(this.BuildApplicationProgramPanel());
 			this._applicationCard.Controls.Add(this._applicationContent);
 			this._content.Controls.Add(this._applicationCard);
 		}
@@ -131,6 +133,7 @@ namespace EveOPreview.View
 			this.ApplicationRestoreCheckBox.Margin = new Padding(0, this.U(2), this.U(10), 0);
 			this.ApplicationRestoreCheckBox.CheckedChanged += (sender, e) => this.ReportApplicationEntry();
 			CharacterOtherForm.AddTableRow(table, this.ApplicationRestoreCheckBox, null);
+			CharacterOtherForm.AddTableRow(table, this.BuildApplicationRemoveEntryButton(), null);
 
 			this._applicationEntryTable = table;
 			return table;
@@ -278,6 +281,7 @@ namespace EveOPreview.View
 			this._toolTip.SetToolTip(this.ApplicationCreateEntryButton, this.T("ApplicationCreateEntryButton.ToolTip",
 				"Gives this window an entry: a name of its own that stays whatever its title shows, for its hotkey, cycle groups and preview. Default: no entry"));
 			this.ApplicationCreateHintLabel.Text = this.T("ApplicationCreateEntryHint", "Open this window first: its program is known only while it is open.");
+			this.ApplyApplicationProgramTexts();
 			this.UpdateApplicationTexts(this._row?.Details.Application);
 		}
 
@@ -300,6 +304,7 @@ namespace EveOPreview.View
 				? LocalizationExtensions.Format(this.T("ApplicationNoEntryProgramLabel", "The windows of {0} without an entry share this row and its settings."),
 					"The windows of {0} without an entry share this row and its settings.", program ?? string.Empty)
 				: this.T("ApplicationNoEntryLabel", "This window has no entry: its settings are saved under its title.");
+			this.UpdateApplicationProgramTexts(program);
 		}
 
 		// Fills the card from the row (Fill, while nothing is reported). A row that is gone leaves it as it was, greyed with the rest
@@ -332,6 +337,8 @@ namespace EveOPreview.View
 				this.ApplicationCreateEntryButton.Enabled = canCreate;
 				this.ApplicationCreateHintLabel.Visible = !canCreate;
 			}
+
+			this.FillApplicationProgram(application);
 		}
 
 		// A box is set unless a text is being typed there (it has the focus and differs from what was last filled or reported)
@@ -440,6 +447,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.SizeApplicationPreviewCombo();
 			Rectangle inner = this._applicationCard.DisplayRectangle;
 			this._applicationContent.Location = inner.Location;
 			Size need = this._applicationContent.GetPreferredSize(Size.Empty);

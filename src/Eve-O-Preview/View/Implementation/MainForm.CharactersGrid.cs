@@ -930,5 +930,24 @@ namespace EveOPreview.View
 				return list.CheckedItems.Cast<object>().Select(MainForm.ClientKeyOf).ToList();
 			}
 		}
+
+		// A client in the "Add member…" list: its name (the key the group saves) and how it shows
+		private sealed class ClientListItem
+		{
+			public ClientListItem(string key, string label)
+			{
+				this.Key = key;
+				this.Label = label;
+			}
+
+			public string Key { get; }
+			public string Label { get; }
+			public override string ToString() => this.Label;
+		}
+
+		private static string ClientKeyOf(object item)
+		{
+			return (item is ClientListItem client) ? client.Key : item?.ToString();
+		}
 	}
 }

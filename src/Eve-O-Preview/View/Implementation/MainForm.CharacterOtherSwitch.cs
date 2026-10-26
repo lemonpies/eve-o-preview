@@ -31,6 +31,17 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The presenter closes the open window of a title: its entry or program was removed, or its windows go by another name now
+		// (GUI G7 step 3). As a normal close: typed numbers are taken in, every edit was saved when it was made
+		public void CloseCharacterOther(string title)
+		{
+			CharacterOtherForm open = this._characterOther;
+			if ((open != null) && !string.IsNullOrEmpty(title) && string.Equals(open.CharacterTitle, title, StringComparison.Ordinal))
+			{
+				this.CloseCharacterOther(open);
+			}
+		}
+
 		// Test seam (a field: LightInject fills settable properties): shows the modeless window in place of the deferred Show, so a unit
 		// test runs the modeless branch without a shown window. It gets the registered window and shows nothing itself by default
 		internal Action<CharacterOtherForm> CharacterOtherShow = null;

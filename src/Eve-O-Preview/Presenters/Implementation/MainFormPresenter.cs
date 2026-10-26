@@ -114,7 +114,6 @@ namespace EveOPreview.Presenters
 			this.InitCharacterImport();
 			this.InitWizard();
 			this.InitHotkeyLists();
-			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())
 			{
@@ -136,9 +135,6 @@ namespace EveOPreview.Presenters
 				case MainForm.ProfileGeneralTab:
 				case "HotkeysTabPage":
 					this.PushProfileGeneralToView();
-					break;
-				case MainForm.OtherProgramsTab:
-					this.PushOtherProgramsToView();
 					break;
 				case "ProfilesTabPage":
 					this.View.IconName = this._configuration.IconName;
@@ -337,6 +333,7 @@ namespace EveOPreview.Presenters
 				}
 			}
 
+			this.ForgetWindowPrograms(thumbnailTitles);
 			this.PushCharactersToView();
 			if (this._wizardOpen)
 			{

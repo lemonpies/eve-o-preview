@@ -11,8 +11,9 @@ namespace EveOPreview.Presenters
 	// The "Other…" window of an application row, another program's window (GUI G7 step 2; design note 2.3).
 	// - An entry's row: the window shows the entry, and its edits go through the Other programs page's own edit of an entry
 	//   (ApplyOtherProgramEntryEdit: a new name must be free, the settings go with it) and its save (SaveOtherPrograms: the profile
-	//   saved, OtherProgramsChanged published, so ThumbnailManager.RefreshOtherPrograms names the windows again, and both pages
-	//   pushed). A renamed entry's window follows its row (RetitleCharacterOther).
+	//   saved, OtherProgramsChanged published, so ThumbnailManager.RefreshOtherPrograms names the windows again, and the rows
+	//   pushed). A renamed entry's window follows its row (RetitleCharacterOther). Since step 3 (the page is gone) the window also
+	//   sets the program's Preview and removes the entry or the program: MainFormPresenter.CharactersDetails.ApplicationProgram.cs.
 	// - The row of a program's windows without an entry, where they bind (an "every window" program's name, a "main window only"
 	// window's title, or a setting under such a name): "Create a permanent entry for this window" goes through the same guarded
 	// path as Application… of "+ Add…" (ProgramWindowsForEntry, PromptNewEntryFromWindow or PromptApplicationEntry,
@@ -44,7 +45,8 @@ namespace EveOPreview.Presenters
 
 		// What a row is for its "Other…" window: null for an EVE client's title; an entry's copy for an entry's row; for any other
 		// title, a program's windows without an entry: the program when the title is its name (its windows on "every window", in
-		// any case: the resolver spells it as Windows does), else none (a window by its title)
+		// any case: the resolver spells it as Windows does), else a window by its title, whose program is known only once its open
+		// window was looked at (WindowProgramOf). Preview is the program's Preview setting, when the program is known
 		private ApplicationDetails ApplicationDetailsOf(string title)
 		{
 			if (string.IsNullOrEmpty(title) || (KnownCharacters.KindOf(title) != KnownCharacterKind.OtherProgram))
@@ -55,11 +57,18 @@ namespace EveOPreview.Presenters
 			(string program, OtherProgramEntry entry) = this.ApplicationEntryOf(title);
 			if (entry != null)
 			{
-				return new ApplicationDetails { Program = program, Entry = entry.Clone() };
+				return new ApplicationDetails { Program = program, Entry = entry.Clone(), Preview = this._configuration.GetOtherProgramPreview(program) };
 			}
 
 			string owner = this.ListedOtherPrograms().FirstOrDefault(listed => string.Equals(WindowIdentity.ProgramKey(listed.Trim()), title, StringComparison.OrdinalIgnoreCase));
-			return new ApplicationDetails { Program = owner, IsProgramWindows = owner != null };
+			bool programWindows = owner != null;
+			owner ??= this.WindowProgramOf(title);
+			return new ApplicationDetails
+			{
+				Program = owner,
+				IsProgramWindows = programWindows,
+				Preview = (owner != null) ? this._configuration.GetOtherProgramPreview(owner) : OtherProgramPreview.MainWindowOnly
+			};
 		}
 
 		// An edit of an application row's entry in its "Other…" window, saved as the Other programs page saves an edit of the entry's
@@ -69,7 +78,7 @@ namespace EveOPreview.Presenters
 			OtherProgramEntry entry = this.ApplicationEntryOf(title).Entry;
 			if ((entry == null) || (edited == null))
 			{
-				// The entry went meanwhile (renamed or removed on the Other programs page, another profile loaded)
+				// The entry went meanwhile (renamed or removed, another profile loaded)
 				this.PushCharactersToView();
 				return;
 			}
@@ -136,8 +145,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// The new entry's row takes the place of this one: selected, and the window shows it. Both pages show the entry
-			this._selectedOtherProgram = program;
+			// The new entry's row takes the place of this one: selected, and the window shows it
 			this.View.SelectCharacterOnNextPush(choice.Name);
 			this.View.RetitleCharacterOther(title, choice.Name);
 			await this.SaveOtherPrograms(moved, true);

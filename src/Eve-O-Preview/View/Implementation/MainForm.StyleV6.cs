@@ -520,9 +520,6 @@ namespace EveOPreview.View
 						g.DrawRectangle(pen, r.X, r.Y + 1, r.Width - 1, r.Height - 2);
 						g.DrawLine(pen, r.X, r.Y + 4, r.Right - 1, r.Y + 4);
 						break;
-					case "OtherProgramsTabPage": // diamond
-						g.DrawPolygon(pen, new[] { new Point(mx, r.Y), new Point(r.Right, my), new Point(mx, r.Bottom), new Point(r.X, my) });
-						break;
 					case "ProfilesTabPage": // folder
 						g.DrawRectangle(pen, r.X, r.Y + 3, r.Width - 1, r.Height - 4);
 						g.DrawLine(pen, r.X + 1, r.Y + 1, mx, r.Y + 1);

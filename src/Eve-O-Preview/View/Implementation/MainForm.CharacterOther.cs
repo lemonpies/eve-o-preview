@@ -34,6 +34,10 @@ namespace EveOPreview.View
 		public Action CharacterExamplesForgetRequested { get; set; }
 		public Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
 		public Action<string> ApplicationEntryCreateRequested { get; set; }
+		public Action<string, OtherProgramPreview> ApplicationPreviewChanged { get; set; }
+		public Action<string> ApplicationEntryRemoveRequested { get; set; }
+		public Action<string> ApplicationProgramRemoveRequested { get; set; }
+		public Action<string> ApplicationProgramRequested { get; set; }
 
 		// An application row's entry was renamed or made (GUI G7 step 2): the open window of the old name follows the row to its new
 		// name, so the next push fills it from that row instead of greying it as gone
@@ -74,6 +78,14 @@ namespace EveOPreview.View
 					this._characterOther = null;
 				}
 			};
+
+			// A window by its title doesn't tell its program: the presenter looks at the open window once, now the window is the open
+			// one (its push reaches it), so the card shows the program's settings (GUI G7 step 3)
+			if ((row != null) && row.IsOpen && (row.Details.Application != null) && (row.Details.Application.Entry == null) && (row.Details.Application.Program == null))
+			{
+				this.ApplicationProgramRequested?.Invoke(row.Title);
+			}
+
 			return dialog;
 		}
 

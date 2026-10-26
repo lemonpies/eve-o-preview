@@ -539,7 +539,7 @@ namespace EveOPreview.Configuration
 			RegisterPopupControls();
 			RegisterCharactersPageControls();
 			RegisterHotkeysPageControls();
-			RegisterOtherProgramsPageControls();
+			RegisterOtherProgramsControls();
 		}
 
 		// The Hotkeys page's key lists (settings GUI plan 3.9, step 10): each list's "Keys..." button is the control the search
@@ -563,13 +563,25 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("CycleGroups", "CycleGroupKeepPlaceCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, windowName: SettingControlEntry.CycleGroupsWindow));
 		}
 
-		// The Other programs page: the program list (ExecutablesToPreview) and each program's entries (OtherPrograms). Neither is a single
-		// value, so, as for the Characters page's columns, the entries have no default or setter and the getter answers null (the page edits
-		// them through the presenter); the controls are the lists' own buttons and grid
-		private static void RegisterOtherProgramsPageControls()
+		// Other programs: the program list (ExecutablesToPreview) and each program's entries and Preview setting (OtherPrograms). Since GUI
+		// G7 step 3 they have no page of their own: a program and its first entry are added with Application… of the Characters page's
+		// "+ Add…" button, and every window that goes by a name is a row of that page, with the entry's and the program's settings in
+		// its Other… window. Neither is a single value, so, as for the page's columns, the entries have no default or setter and the
+		// getter answers null (the presenter edits them). The search opens the Characters page with its Show filter on Other programs
+		// (ShowsOtherPrograms) and focuses "+ Add…" (its Application… item names the entry) or the Show filter
+		private static void RegisterOtherProgramsControls()
 		{
-			Register("ExecutablesToPreview", "OtherProgramAddButton", "OtherProgramsTabPage", SettingLevel.Normal, null, c => null);
-			Register("OtherPrograms", "OtherProgramEntriesGrid", "OtherProgramsTabPage", SettingLevel.Normal, null, c => null, labelControlName: "OtherProgramEntriesLabel");
+			Register(new SettingControlEntry("ExecutablesToPreview", "AddCharacterButton", "CharactersTabPage", SettingLevel.Normal, null, c => null,
+				labelControlName: "AddApplicationMenuItem", contextControlName: "AddCharacterButton"));
+			Register(new SettingControlEntry("OtherPrograms", "CharactersShowCombo", "CharactersTabPage", SettingLevel.Normal, null, c => null,
+				labelControlName: "ShowOtherPrograms", contextControlName: "CharactersShowLabel"));
+		}
+
+		// The two settings of other programs, whose search result shows the Characters page's rows of other programs
+		public static bool ShowsOtherPrograms(SettingControlEntry entry)
+		{
+			return (entry != null) && (entry.PageName == "CharactersTabPage")
+				&& ((entry.PropertyName == "ExecutablesToPreview") || (entry.PropertyName == "OtherPrograms"));
 		}
 
 		// The Characters page's daily columns (settings GUI plan 4.2): per-client settings keyed by title, so an entry has no

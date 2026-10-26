@@ -246,11 +246,11 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// Application… of "+ Add…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go,
-		// through their checks (ProgramNameOrNull, ProgramNameIsEntryName, EntryNameProblemText, AddEntryFromChoice). First the
-		// program, picked from the running ones or typed; then its entry: from one of its open windows (one look at its
-		// windows), or, with none open, by a name and the text its title contains. A program new to the list shows only its
-		// windows with an entry, as "Add program…" adds it. EVE's own program is refused: its clients are the character rows
+		// Application… of "+ Add…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go
+		// (the page itself went with step 3), through their checks (ProgramNameOrNull, ProgramNameIsEntryName, EntryNameProblemText,
+		// AddEntryFromChoice). First the program, picked from the running ones or typed; then its entry: from one of its open windows
+		// (one look at its windows), or, with none open, by a name and the text its title contains. A program new to the list shows
+		// only its windows with an entry, as "Add program…" added it. EVE's own program is refused: its clients are the character rows
 		private async void AddApplication()
 		{
 			int loads = this._profileLoads;
@@ -299,8 +299,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			// Both pages show the new entry: the Other programs page its program, this page its row, selected
-			this._selectedOtherProgram = program;
+			// The new entry's row, selected
 			this.View.SelectCharacterOnNextPush(choice.Name);
 			await this.SaveOtherPrograms(moved, true);
 		}

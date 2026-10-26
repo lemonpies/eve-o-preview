@@ -6,8 +6,21 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
+	// The dialogs and questions of other programs, whose windows are rows of the Characters page since GUI G7: Application… of
+	// "+ Add…" and "Create a permanent entry for this window" pick a program and make an entry with them, and an application row's
+	// "Other…" window asks with them before an entry or a program goes. They came from the Other programs page, which step 3 took out;
+	// their texts keep that page's locale keys (OtherProgramsLocaleSection), translated in every language
 	public partial class MainForm
 	{
+		// The locale keys of other programs' dialogs and messages: "MainForm.ContentTabControl.OtherProgramsTabPage.<name>". A key
+		// prefix only: there is no such page any more
+		internal const string OtherProgramsLocaleSection = "OtherProgramsTabPage";
+
+		private string OtherProgramsText(string name, string english)
+		{
+			return this.TabText(MainForm.OtherProgramsLocaleSection, name, english);
+		}
+
 		public bool PromptOnlyWindowsWithEntry(string program)
 		{
 			return this.ShowConfirmDialog(
@@ -26,9 +39,20 @@ namespace EveOPreview.View
 				defaultNo: true);
 		}
 
+		// The Other programs page's question before one of its entries went, asked by the presenter now (so a profile loaded while it
+		// is open cancels the removal)
+		public bool PromptRemoveOtherProgramEntry(string entryName)
+		{
+			string prompt = string.IsNullOrWhiteSpace(entryName)
+				? this.OtherProgramsText("RemoveEntryPromptNoTitle", "Remove this entry? Its settings stay in the profile.")
+				: LocalizationExtensions.Format(this.OtherProgramsText("RemoveEntryPrompt", "Remove entry \"{0}\"? Its settings stay in the profile."), "Remove entry \"{0}\"? Its settings stay in the profile.", entryName);
+			return this.ShowConfirmDialog(prompt, this.OtherProgramsText("RemoveEntryTitle", "Remove Entry"));
+		}
+
+		// The program of Application… of "+ Add…" (BuildAddApplicationDialog): one of the running programs, or a name typed in
 		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
 		{
-			DialogBase dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330));
+			DialogBase dialog = this.CreateDialog(this.CharactersText("AddApplicationTitle", "Add Application"), new Size(360, 330));
 			Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
 			foreach (string program in runningPrograms ?? new List<string>())
@@ -60,14 +84,6 @@ namespace EveOPreview.View
 			nameBox = name;
 			listBox = list;
 			return dialog;
-		}
-
-		public string PromptAddProgram(IReadOnlyList<string> runningPrograms)
-		{
-			using (DialogBase dialog = this.BuildAddProgramDialog(runningPrograms, out TextBox name, out _))
-			{
-				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? name.Text.Trim() : null;
-			}
 		}
 
 		internal DialogBase BuildNewEntryFromWindowDialog(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem, out ListBox listBox, out TextBox nameBox, out TextBox matchBox, out CheckBox appWindowBox, out CheckBox moveBox)
