@@ -175,16 +175,10 @@ namespace EveOPreview.Presenters
 			if (finished)
 			{
 				this.View.ShowCharactersPage();
-				this._configurationStorage.AppSettings.LastPage = "ProfileGeneralTabPage";
-				this._lastPagePending = false;
-				this.SaveAppSettingsOrWarn();
 			}
 			else if (skipped)
 			{
 				this.View.ShowPage("ProfileGeneralTabPage");
-				this._configurationStorage.AppSettings.LastPage = "ProfileGeneralTabPage";
-				this._lastPagePending = false;
-				this.SaveAppSettingsOrWarn();
 			}
 		}
 
