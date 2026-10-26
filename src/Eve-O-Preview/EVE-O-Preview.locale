@@ -879,8 +879,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "A row for another program's window (a browser, Discord, a map): pick the program, then one of its open windows, or name its entry. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "New entry for {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "No window of {0} is open. Name its entry, and type what its window's title contains (* alone: any of its windows).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "\"{0}\" is EVE's own program: its clients are listed here as characters already.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "\"{0}\" isn't running, so it is added as typed. If Windows spells it otherwise (Task Manager, Details tab, without .exe; capitals count), remove it and add it again while it runs: in Every window mode, the settings of its \"(other windows)\" row wouldn't reach its windows."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "\"{0}\" is EVE's own program: its clients are listed here as characters already."
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -1671,8 +1670,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "为其他程序的窗口（浏览器、Discord、地图）添加一行：先选择程序，再选择它的一个打开的窗口，或为其条目命名。 Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "{0} 的新条目",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "{0} 没有打开的窗口。请为其条目命名，并输入其窗口标题包含的文字（单独的 * 表示它的任意窗口）。",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "“{0}”是EVE自己的程序：它的客户端已作为角色列在这里。",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "“{0}”未在运行，因此按输入的名称添加。如果 Windows 的写法不同（任务管理器的“详细信息”选项卡，不含 .exe；区分大小写），请将其删除，并在它运行时重新添加：在“每个窗口”模式下，其“（其他窗口）”行的设置将无法作用于它的窗口。"
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "“{0}”是EVE自己的程序：它的客户端已作为角色列在这里。"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -2465,8 +2463,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Eine Zeile für das Fenster eines anderen Programms (Browser, Discord, Karte): Wählen Sie das Programm, dann eines seiner geöffneten Fenster, oder benennen Sie seinen Eintrag. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Neuer Eintrag für {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Kein Fenster von {0} ist geöffnet. Benennen Sie seinen Eintrag und geben Sie ein, was der Titel seines Fensters enthält (* allein: jedes seiner Fenster).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "»{0}« ist das Programm von EVE selbst: Seine Clients stehen hier bereits als Charaktere.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "»{0}« läuft nicht und wird daher so hinzugefügt, wie es eingegeben wurde. Wenn Windows den Namen anders schreibt (Task-Manager, Registerkarte „Details“, ohne .exe; Groß- und Kleinschreibung zählt), entfernen Sie das Programm und fügen Sie es erneut hinzu, während es läuft: Im Modus „Jedes Fenster“ würden die Einstellungen seiner Zeile „(andere Fenster)“ seine Fenster sonst nicht erreichen."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "»{0}« ist das Programm von EVE selbst: Seine Clients stehen hier bereits als Charaktere."
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -3257,8 +3254,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Una fila para la ventana de otro programa (un navegador, Discord, un mapa): elige el programa y luego una de sus ventanas abiertas, o pon nombre a su entrada. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Nueva entrada para {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "No hay ninguna ventana de {0} abierta. Pon nombre a su entrada y escribe lo que contiene el título de su ventana (* solo: cualquiera de sus ventanas).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "«{0}» es el propio programa de EVE: sus clientes ya aparecen aquí como personajes.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "«{0}» no se está ejecutando, así que se añade tal como se escribió. Si Windows lo escribe de otra forma (Administrador de tareas, pestaña Detalles, sin .exe; las mayúsculas cuentan), quítalo y vuelve a añadirlo mientras se ejecuta: en el modo «Todas las ventanas», los ajustes de su fila «(otras ventanas)» no llegarían a sus ventanas."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "«{0}» es el propio programa de EVE: sus clientes ya aparecen aquí como personajes."
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -4049,8 +4045,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Une ligne pour la fenêtre d'un autre programme (un navigateur, Discord, une carte) : choisissez le programme, puis l'une de ses fenêtres ouvertes, ou nommez son entrée. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Nouvelle entrée pour {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Aucune fenêtre de {0} n'est ouverte. Nommez son entrée et saisissez ce que contient le titre de sa fenêtre (* seul : n'importe laquelle de ses fenêtres).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "« {0} » est le programme d'EVE lui-même : ses clients figurent déjà ici comme personnages.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "« {0} » n'est pas en cours d'exécution : il est donc ajouté tel que saisi. Si Windows l'écrit autrement (Gestionnaire des tâches, onglet Détails, sans .exe ; les majuscules comptent), supprimez-le et ajoutez-le de nouveau pendant qu'il tourne : en mode « Toutes les fenêtres », les réglages de sa ligne « (autres fenêtres) » n'atteindraient pas ses fenêtres."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "« {0} » est le programme d'EVE lui-même : ses clients figurent déjà ici comme personnages."
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -4841,8 +4836,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Строка для окна другой программы (браузер, Discord, карта): выберите программу, затем одно из её открытых окон или назовите её запись. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Новая запись для {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Ни одно окно {0} не открыто. Назовите её запись и введите, что содержит заголовок её окна (* отдельно: любое из её окон).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "«{0}» — собственная программа EVE: её клиенты уже перечислены здесь как персонажи.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "Программа «{0}» сейчас не запущена, поэтому добавлена так, как введено. Если Windows пишет её имя иначе (Диспетчер задач, вкладка «Подробности», без .exe; регистр букв важен), удалите её и добавьте снова, пока она запущена: в режиме «Каждое окно» настройки её строки «(другие окна)» не дойдут до её окон."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "«{0}» — собственная программа EVE: её клиенты уже перечислены здесь как персонажи."
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -5633,8 +5627,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Wiersz dla okna innego programu (przeglądarki, Discorda, mapy): wybierz program, potem jedno z jego otwartych okien, albo nazwij jego wpis. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Nowy wpis dla programu {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Żadne okno programu {0} nie jest otwarte. Nazwij jego wpis i wpisz, co zawiera tytuł jego okna (sama *: dowolne z jego okien).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "„{0}” to program samego EVE: jego klienci są tu już wymienieni jako postacie.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "Program „{0}” nie jest uruchomiony, więc zostaje dodany tak, jak go wpisano. Jeśli Windows zapisuje jego nazwę inaczej (Menedżer zadań, karta Szczegóły, bez .exe; wielkość liter ma znaczenie), usuń go i dodaj ponownie, gdy jest uruchomiony: w trybie „Każde okno” ustawienia jego wiersza „(inne okna)” nie dotrą do jego okien."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "„{0}” to program samego EVE: jego klienci są tu już wymienieni jako postacie."
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -6425,8 +6418,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Een rij voor het venster van een ander programma (een browser, Discord, een kaart): kies het programma en dan een van zijn open vensters, of geef het item een naam. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Nieuw item voor {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Er is geen venster van {0} geopend. Geef het item een naam en typ wat de titel van het venster bevat (* alleen: elk van zijn vensters).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "'{0}' is het eigen programma van EVE: de clients ervan staan hier al als personages.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "'{0}' draait niet, dus het wordt toegevoegd zoals het is getypt. Als Windows het anders schrijft (Taakbeheer, tabblad Details, zonder .exe; hoofdletters tellen mee), verwijder het dan en voeg het opnieuw toe terwijl het draait: in de modus 'Elk venster' bereiken de instellingen van de rij '(andere vensters)' de vensters ervan anders niet."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "'{0}' is het eigen programma van EVE: de clients ervan staan hier al als personages."
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -7217,8 +7209,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "En rad för ett annat programs fönster (en webbläsare, Discord, en karta): välj programmet och sedan ett av dess öppna fönster, eller namnge dess post. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Ny post för {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Inget fönster i {0} är öppet. Namnge posten och skriv vad fönstrets titel innehåller (* ensamt: vilket som helst av dess fönster).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "”{0}” är EVE:s eget program: dess klienter finns redan här som karaktärer.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "”{0}” körs inte, så det läggs till som det skrevs. Om Windows stavar det annorlunda (Aktivitetshanteraren, fliken Information, utan .exe; versaler räknas), ta bort det och lägg till det igen medan det körs: i läget ”Alla fönster” skulle inställningarna på dess rad ”(andra fönster)” annars inte nå dess fönster."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "”{0}” är EVE:s eget program: dess klienter finns redan här som karaktärer."
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -8009,8 +8000,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "En række til et andet programs vindue (en browser, Discord, et kort): vælg programmet og derefter et af dets åbne vinduer, eller navngiv dets post. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Ny post for {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Intet vindue i {0} er åbent. Navngiv posten, og skriv, hvad vinduets titel indeholder (* alene: et hvilket som helst af dets vinduer).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "»{0}« er EVE's eget program: dets klienter står allerede her som karakterer.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "»{0}« kører ikke, så det tilføjes, som det blev skrevet. Hvis Windows staver det anderledes (Jobliste, fanen Detaljer, uden .exe; store og små bogstaver tæller), så fjern det, og tilføj det igen, mens det kører: i tilstanden »Alle vinduer« ville indstillingerne i dets række »(andre vinduer)« ellers ikke nå dets vinduer."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "»{0}« er EVE's eget program: dets klienter står allerede her som karakterer."
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -8801,8 +8791,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "Rivi toisen ohjelman ikkunalle (selain, Discord, kartta): valitse ohjelma ja sitten jokin sen avoimista ikkunoista tai nimeä sen merkintä. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Uusi merkintä ohjelmalle {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Ohjelman {0} ikkunaa ei ole auki. Nimeä sen merkintä ja kirjoita, mitä sen ikkunan otsikko sisältää (pelkkä *: mikä tahansa sen ikkunoista).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "”{0}” on EVEn oma ohjelma: sen asiakasohjelmat ovat jo täällä hahmoina.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "”{0}” ei ole käynnissä, joten se lisätään kirjoitetussa muodossa. Jos Windows kirjoittaa sen toisin (Tehtävienhallinta, Tiedot-välilehti, ilman .exe-päätettä; isot ja pienet kirjaimet ratkaisevat), poista se ja lisää se uudelleen, kun se on käynnissä: tilassa ”Jokainen ikkuna” sen rivin ”(muut ikkunat)” asetukset eivät muuten ulotu sen ikkunoihin."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "”{0}” on EVEn oma ohjelma: sen asiakasohjelmat ovat jo täällä hahmoina."
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -9593,7 +9582,6 @@
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationMenuItem.ToolTip": "En rad for et annet programs vindu (en nettleser, Discord, et kart): velg programmet og deretter ett av vinduene som er åpne, eller gi oppføringen et navn. Default: none",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryTitle": "Ny oppføring for {0}",
         "MainForm.ContentTabControl.CharactersTabPage.AddApplicationEntryPrompt": "Ingen vinduer i {0} er åpne. Gi oppføringen et navn, og skriv hva vindustittelen inneholder (* alene: hvilket som helst av vinduene).",
-        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "«{0}» er EVEs eget program: klientene står allerede her som karakterer.",
-        "MainForm.ContentTabControl.OtherProgramsTabPage.ProgramNotRunning": "«{0}» kjører ikke, så det legges til slik det ble skrevet. Hvis Windows staver det annerledes (Oppgavebehandling, fanen Detaljer, uten .exe; store og små bokstaver teller), fjern det og legg det til på nytt mens det kjører: i modusen «Hvert vindu» ville innstillingene på raden «(andre vinduer)» ellers ikke nå vinduene."
+        "MainForm.ContentTabControl.CharactersTabPage.AddApplicationIsEve": "«{0}» er EVEs eget program: klientene står allerede her som karakterer."
     }
 }

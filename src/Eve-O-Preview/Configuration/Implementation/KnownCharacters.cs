@@ -140,10 +140,7 @@ namespace EveOPreview.Configuration
 		// (ThumbnailManager.AddOtherProgramWindow), which can differ in case from the profile's spelling of the program (a
 		// typed "discord" for Discord.exe), and every per-client setting keys a name exactly. So a program gets no row of its
 		// own when an open window or a setting already goes by its key in any case: that row is the program's row, and the one
-		// its windows' settings are read. The limit: while the program is closed and no setting goes by its key, nothing here
-		// knows how Windows spells it, so its row is the profile's spelling. Spelled otherwise, that row's settings never reach
-		// its windows, and once it runs its open window is a second row; the add paths add a running program as Windows spells
-		// it and say so when the name typed isn't running (MainFormPresenter.NoticeIfNotRunning)
+		// its windows' settings are read by
 		private static List<string> OtherProgramTitles(ThumbnailConfiguration profile, IEnumerable<string> knownTitles)
 		{
 			HashSet<string> known = new HashSet<string>(knownTitles.Where(title => title != null), StringComparer.OrdinalIgnoreCase);
