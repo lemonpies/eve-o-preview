@@ -112,6 +112,22 @@ namespace EveOPreview.View
 		public bool HasSavedWindowLayout { get; set; }
 		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
 		public bool CanForget { get; set; }
+		// What another program's row is (GUI G7 step 2): its entry, or its windows without one; null for an EVE client's row
+		public ApplicationDetails Application { get; set; }
+	}
+
+	// An application row of the Characters page (another program's window, GUI G7 step 2), for its "Other…" window: an entry of a
+	// program of ExecutablesToPreview (the row's title is the entry's name), or a program's windows without an entry (the program's
+	// name, on "every window"), or a window by its title, whose program the title doesn't tell
+	public sealed class ApplicationDetails
+	{
+		// The program as the profile lists it (its process name), or null when the row is a window title (the program is found from
+		// the open window when an entry is made for it)
+		public string Program { get; set; }
+		// A copy of the entry the row is, or null for windows without an entry. The window edits a copy of it and reports it whole
+		public OtherProgramEntry Entry { get; set; }
+		// The row is the program's name, which its windows without an entry share ("every window")
+		public bool IsProgramWindows { get; set; }
 	}
 
 	public partial interface IMainFormView
@@ -170,6 +186,14 @@ namespace EveOPreview.View
 		Action<string, string> CharacterCoreMaskChanged { get; set; }
 		// (title, which): the window's reset of a saved place; only this title's entry goes
 		Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
+		// The "Other…" window of an application row (GUI G7 step 2). (title, the entry as edited): an entry's name, title contains,
+		// app window, keep until closed, background and restore position, saved as the Other programs page saves an entry's row
+		Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
+		// (title): "Create a permanent entry for this window" of a row of a program's windows without an entry
+		Action<string> ApplicationEntryCreateRequested { get; set; }
+		// The row of oldTitle goes by newTitle now (its entry renamed, or an entry made for its window): the open "Other…" window of
+		// oldTitle shows newTitle's row from the next push of the rows on
+		void RetitleCharacterOther(string oldTitle, string newTitle);
 
 		// Forget (plan 4.1): the selected row, and every example row. The presenter asks the view to confirm before it takes
 		// anything out

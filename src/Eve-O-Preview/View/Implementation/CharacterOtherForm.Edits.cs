@@ -35,6 +35,7 @@ namespace EveOPreview.View
 			this._owner.StyleSettingsPopup(this);
 			this._owner.ThemeSettingsPopup(this);
 			this.SizeCoreMaskPicker();
+			this.SizeApplicationCard();
 			this.SizeSavedCard();
 			this.ApplyCaptionTheme();
 			this.PerformLayout();
@@ -89,6 +90,8 @@ namespace EveOPreview.View
 				this.ResetPreviewPositionButton.Enabled = details.HasSavedPreviewPosition && !open;
 				this.ResetWindowLayoutButton.Enabled = details.HasSavedWindowLayout && !open;
 				this.ResetHintLabel.Visible = open;
+				this.FillApplication(row);
+				this.SizeApplicationCard();
 				this.SizeSavedCard();
 			}
 			finally
@@ -182,6 +185,8 @@ namespace EveOPreview.View
 			{
 				this.SizeWidthNumeric.Text = CharacterOtherForm.ClampedToRange(this.SizeWidthNumeric, size.Width).ToString();
 				this.SizeHeightNumeric.Text = CharacterOtherForm.ClampedToRange(this.SizeHeightNumeric, size.Height).ToString();
+				// An application row's entry texts typed but not yet taken go the same way
+				this.ResetApplicationTexts(details.Application);
 			}
 			finally
 			{
@@ -205,7 +210,8 @@ namespace EveOPreview.View
 			return this.IsBoxActive(this.SizeWidthNumeric) || this.IsBoxActive(this.SizeHeightNumeric);
 		}
 
-		private bool IsBoxActive(NumericUpDown box)
+		// A size box, or a text box of an application row's card (CharacterOtherForm.Application.cs)
+		private bool IsBoxActive(Control box)
 		{
 			if (box == null)
 			{
