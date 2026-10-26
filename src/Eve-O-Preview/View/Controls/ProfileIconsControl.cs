@@ -282,7 +282,7 @@ namespace EveOPreview.View.Controls
 			// Theme colors
 			Color activeFill = isDark ? Color.FromArgb(210, 48, 56, 70) : Color.FromArgb(230, 222, 230, 242);
 			Color activeBorder = isDark ? Color.FromArgb(255, 120, 175, 245) : Color.FromArgb(255, 45, 105, 195);
-			Color activePip = activeBorder;
+			Color activeIndicator = activeBorder;
 			Color hoverFill = isDark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(30, 0, 0, 0);
 			Color focusBorder = isDark ? Color.FromArgb(180, 200, 230, 255) : Color.FromArgb(180, 30, 80, 160);
 			Color overflowText = isDark ? Color.FromArgb(220, 225, 230) : Color.FromArgb(40, 45, 55);
@@ -316,11 +316,11 @@ namespace EveOPreview.View.Controls
 					DrawRoundedRectangle(g, null, pen, frameRect, 3);
 
 					// Bottom indicator bar for clear multi-cue accessibility
-					int pipWidth = bounds.Width - 8;
-					int pipX = bounds.X + 4;
-					int pipY = bounds.Bottom - 3;
-					using var pipBrush = new SolidBrush(activePip);
-					g.FillRectangle(pipBrush, pipX, pipY, pipWidth, 2);
+					int indicatorWidth = bounds.Width - 8;
+					int indicatorX = bounds.X + 4;
+					int indicatorY = bounds.Bottom - 3;
+					using var indicatorBrush = new SolidBrush(activeIndicator);
+					g.FillRectangle(indicatorBrush, indicatorX, indicatorY, indicatorWidth, 2);
 				}
 
 				// Focus outline
@@ -340,7 +340,7 @@ namespace EveOPreview.View.Controls
 					int iconY = bounds.Y + (bounds.Height - IconSize) / 2;
 					if (isActive)
 					{
-						// Slightly offset upward to balance bottom pip
+						// Slightly offset upward to balance bottom indicator bar
 						iconY = Math.Max(bounds.Y + 1, iconY - 1);
 					}
 					g.DrawImage(iconImg, new Rectangle(iconX, iconY, IconSize, IconSize));
