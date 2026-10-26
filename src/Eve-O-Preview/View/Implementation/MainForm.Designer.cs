@@ -75,7 +75,6 @@ namespace EveOPreview.View
 			ShowThumbnailsAlwaysOnTopCheckBox = new CheckBox();
 			HideThumbnailsOnLostFocusCheckBox = new CheckBox();
 			EnablePerClientThumbnailsLayoutsCheckBox = new CheckBox();
-			MinimizeToTrayCheckBox = new CheckBox();
 			DoNotDisplayPreviewColour = new Label();
 			PreventPreviewColorButton = new ColorSwatch();
 			PreventPreviewsCheckBox = new CheckBox();
@@ -124,8 +123,6 @@ namespace EveOPreview.View
 			EnableActiveClientHighlightCheckBox = new CheckBox();
 			ShowThumbnailOverlaysCheckBox = new CheckBox();
 			ShowThumbnailFramesCheckBox = new CheckBox();
-			LanguageLabel = new Label();
-			LanguageCombo = new ComboBox();
 			VersionLabel = new Label();
 			DocumentationLink = new LinkLabel();
 			NotifyIcon = new NotifyIcon(components);
@@ -229,7 +226,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Controls.Add(ShowThumbnailsAlwaysOnTopCheckBox);
 			GeneralSettingsPanel.Controls.Add(HideThumbnailsOnLostFocusCheckBox);
 			GeneralSettingsPanel.Controls.Add(EnablePerClientThumbnailsLayoutsCheckBox);
-			GeneralSettingsPanel.Controls.Add(MinimizeToTrayCheckBox);
 			GeneralSettingsPanel.Dock = DockStyle.Fill;
 			GeneralSettingsPanel.Location = new Point(4, 4);
 			GeneralSettingsPanel.Margin = new Padding(4);
@@ -356,18 +352,6 @@ namespace EveOPreview.View
 			EnablePerClientThumbnailsLayoutsCheckBox.Text = "Unique layout for each EVE client";
 			EnablePerClientThumbnailsLayoutsCheckBox.UseVisualStyleBackColor = true;
 			EnablePerClientThumbnailsLayoutsCheckBox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// MinimizeToTrayCheckBox
-			// 
-			MinimizeToTrayCheckBox.AutoSize = true;
-			MinimizeToTrayCheckBox.Location = new Point(9, 8);
-			MinimizeToTrayCheckBox.Margin = new Padding(4);
-			MinimizeToTrayCheckBox.Name = "MinimizeToTrayCheckBox";
-			MinimizeToTrayCheckBox.Size = new Size(155, 19);
-			MinimizeToTrayCheckBox.TabIndex = 18;
-			MinimizeToTrayCheckBox.Text = "Minimize to system tray";
-			MinimizeToTrayCheckBox.UseVisualStyleBackColor = true;
-			MinimizeToTrayCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// ThumbnailTabPage
 			// 
@@ -1122,27 +1106,6 @@ namespace EveOPreview.View
 			ShowThumbnailFramesCheckBox.Text = "Show frames";
 			ShowThumbnailFramesCheckBox.UseVisualStyleBackColor = true;
 			ShowThumbnailFramesCheckBox.CheckedChanged += OptionChanged_Handler;
-			//
-			// LanguageLabel
-			// 
-			LanguageLabel.AutoSize = true;
-			LanguageLabel.Location = new Point(17, 24);
-			LanguageLabel.Margin = new Padding(4, 0, 4, 0);
-			LanguageLabel.Name = "LanguageLabel";
-			LanguageLabel.Size = new Size(59, 15);
-			LanguageLabel.TabIndex = 2;
-			LanguageLabel.Text = "Language";
-			// 
-			// LanguageCombo
-			// 
-			LanguageCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-			LanguageCombo.FormattingEnabled = true;
-			LanguageCombo.Location = new Point(141, 21);
-			LanguageCombo.Margin = new Padding(4);
-			LanguageCombo.Name = "LanguageCombo";
-			LanguageCombo.Size = new Size(177, 23);
-			LanguageCombo.TabIndex = 1;
-			LanguageCombo.SelectedIndexChanged += LanguageCombo_SelectedIndexChanged;
 			// 
 			// AboutTabPage
 			// 
@@ -1330,7 +1293,6 @@ namespace EveOPreview.View
 		private CheckBox ShowThumbnailsAlwaysOnTopCheckBox;
 		private CheckBox HideThumbnailsOnLostFocusCheckBox;
 		private CheckBox EnablePerClientThumbnailsLayoutsCheckBox;
-		private CheckBox MinimizeToTrayCheckBox;
 		private NumericUpDown ThumbnailsWidthNumericEdit;
 		private NumericUpDown ThumbnailsHeightNumericEdit;
 		private TrackBar ThumbnailOpacityTrackBar;
@@ -1380,8 +1342,6 @@ namespace EveOPreview.View
 		private RadioButton CycleGroupIndicatorSRadioButton;
 		private RadioButton CycleGroupIndicatorERadioButton;
 		private RadioButton CycleGroupIndicatorSWRadioButton;
-		private Label LanguageLabel;
-		private ComboBox LanguageCombo;
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;
 		private Label OverlayLabelOutlineColourLabel;
 		private ColorSwatch OverlayLabelOutlineColorButton;

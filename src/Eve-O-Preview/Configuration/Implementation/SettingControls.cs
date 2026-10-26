@@ -38,6 +38,10 @@ namespace EveOPreview.Configuration
 		public const string LoginScreensWindow = "LoginScreens";
 		public const string CycleGroupsWindow = "CycleGroups";
 
+		// The "Preferences and look…" window of the Setup page (Language, Theme, Minimize to tray); its entries stay on the Setup page
+		// (page key GeneralTabPage, whose locale keys they keep)
+		public const string PreferencesWindow = "Preferences";
+
 		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
 
 		public string LocaleKey => this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
@@ -408,8 +412,9 @@ namespace EveOPreview.Configuration
 			}
 		}
 
+		// The settings on the Setup page itself: not the ones in its Preferences and look window
 		public static IReadOnlyList<SettingControlEntry> StartPageControls =>
-			Entries.Where(e => e.PageName == "GeneralTabPage").ToList();
+			Entries.Where(e => e.PageName == "GeneralTabPage" && e.WindowName == null).ToList();
 
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
@@ -429,6 +434,10 @@ namespace EveOPreview.Configuration
 
 		public static IReadOnlyList<SettingControlEntry> CycleGroupsWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.CycleGroupsWindow).ToList();
+
+		// The settings inside the Setup page's "Preferences and look…" window
+		public static IReadOnlyList<SettingControlEntry> PreferencesWindowControls =>
+			Entries.Where(e => e.WindowName == SettingControlEntry.PreferencesWindow).ToList();
 
 		public static bool IsOtherWindowControl(string controlName)
 		{
@@ -591,16 +600,18 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			Register("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel");
+			// Language, Theme and Minimize to tray are in the "Preferences and look…" window the Setup page opens (a PreferencesForm made when
+			// the button is clicked): the search opens the window, a right click in it resets
+			Register(new SettingControlEntry("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel", windowName: SettingControlEntry.PreferencesWindow));
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
 			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
-			Register("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v);
+			Register(new SettingControlEntry("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v, windowName: SettingControlEntry.PreferencesWindow));
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
 			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { });
 			// The toggle at the bottom of the page list (a control of the window, not of the page): found by its name on the window
 			Register("KeepMenuOpen", "NavKeepOpenToggle", "GeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { });
-			Register("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel");
+			Register(new SettingControlEntry("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel", windowName: SettingControlEntry.PreferencesWindow));
 			Register("MinimizeInactiveClients", "MinimizeInactiveClientsCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeInactiveClients, c => c.MinimizeInactiveClients, (c, v) => c.MinimizeInactiveClients = (bool)v);
 			Register("UnminimizeNextInCycle", "UnminimizeNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UnminimizeNextInCycle, c => c.UnminimizeNextInCycle, (c, v) => c.UnminimizeNextInCycle = (bool)v);
 			Register("UseLazyMinimize", "UseLazyMinimizeCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.UseLazyMinimize, c => c.UseLazyMinimize, (c, v) => c.UseLazyMinimize = (bool)v);

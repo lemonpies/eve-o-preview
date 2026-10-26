@@ -466,7 +466,7 @@ namespace EveOPreview.View
 			}
 
 			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
-			bool toTray = (this.MinimizeToTrayCheckBox != null) && this.MinimizeToTrayCheckBox.Checked;
+			bool toTray = this._minimizeToTray;
 			string text = toTray
 				? LocalizationExtensions.GetString("MainForm.WindowMenu.CloseToTray", "Close to the system tray")
 				: LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");

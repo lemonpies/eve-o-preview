@@ -500,7 +500,7 @@ namespace EveOPreview.View
 					generalPanel.PerformLayout();
 
 					int maxBottom = 0;
-					foreach (GroupBox g in new[] { this.LanguageGroupBox, this.GettingStartedGroupBox })
+					foreach (Control g in this.StartPageItems())
 					{
 						if (g != null && g.Visible)
 						{
@@ -842,6 +842,13 @@ namespace EveOPreview.View
 		// Closes and recreates the window on the same page on theme change (T2)
 		public void RecreateWindow()
 		{
+			// The Preferences and look window is owned by this window, and Windows destroys an owned window with its owner's handle: the
+			// recreation waits until the window is closed (the setup wizard does the same for a theme chosen in it)
+			if (this.DeferRecreateWhilePreferencesOpen())
+			{
+				return;
+			}
+
 			int page = this.SelectedPageIndex;
 			Point loc = this.CurrentWindowLocation;
 			Size sz = this.CurrentWindowSize;

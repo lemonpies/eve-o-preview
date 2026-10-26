@@ -189,8 +189,8 @@ namespace EveOPreview.View
 			this.SelectedPageIndex = pageIndex;
 			if (setting.WindowName != null)
 			{
-				// A setting inside one of the small windows of the Characters page: the page is open behind, the window opens on top of it
-				// with the control focused
+				// A setting inside one of the small windows of the Characters page, or the Setup page's Preferences and look window: the
+				// page is open behind, the window opens on top of it with the control focused
 				this.ShowSearchWindow(setting);
 				return;
 			}
@@ -277,6 +277,10 @@ namespace EveOPreview.View
 			else if (setting.WindowName == SettingControlEntry.CycleGroupsWindow)
 			{
 				this.ShowCycleGroupsWindow(-1, setting.ControlName);
+			}
+			else if (setting.WindowName == SettingControlEntry.PreferencesWindow)
+			{
+				this.ShowPreferencesWindow(setting.ControlName);
 			}
 		}
 
