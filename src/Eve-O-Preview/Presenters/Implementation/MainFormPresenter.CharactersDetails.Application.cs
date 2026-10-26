@@ -127,7 +127,7 @@ namespace EveOPreview.Presenters
 
 			if (choice.MoveSettings && !MainFormPresenter.NewEntryTakesItsWindow(choice, windows))
 			{
-				// The window would go on by its title, which would have lost its settings
+				// The window would go on by its title: its settings stay there, where it reads them
 				choice.MoveSettings = false;
 			}
 

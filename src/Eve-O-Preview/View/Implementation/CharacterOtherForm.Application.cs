@@ -169,6 +169,10 @@ namespace EveOPreview.View
 			// After the click's own turn, as the page's buttons that open a dialog (RunAfterClick): the presenter asks for the entry
 			this.ApplicationCreateEntryButton.Click += (sender, e) =>
 				this.Edit(row => this._owner.RunAfterClick(() => this._owner.ApplicationEntryCreateRequested?.Invoke(row.Title)));
+			// The V6 look colours a button's text by whether it is enabled when the window is styled (MainForm.StyleV6Control); this
+			// one is switched as the rows are pushed, so its text follows: muted while greyed, as the saved places' resets are
+			this.ApplicationCreateEntryButton.EnabledChanged += (sender, e) =>
+				this.ApplicationCreateEntryButton.ForeColor = this.ApplicationCreateEntryButton.Enabled ? Ui.CurrentPalette.BodyText : Ui.CurrentPalette.MutedText;
 			// Why the action is greyed (a disabled button shows no tooltip): a window by its title, closed
 			this.ApplicationCreateHintLabel = new Label
 			{
