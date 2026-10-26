@@ -32,6 +32,19 @@ namespace EveOPreview.View
 		public Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
 		public Action<string> CharacterForgetRequested { get; set; }
 		public Action CharacterExamplesForgetRequested { get; set; }
+		public Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
+		public Action<string> ApplicationEntryCreateRequested { get; set; }
+
+		// An application row's entry was renamed or made (GUI G7 step 2): the open window of the old name follows the row to its new
+		// name, so the next push fills it from that row instead of greying it as gone
+		public void RetitleCharacterOther(string oldTitle, string newTitle)
+		{
+			CharacterOtherForm open = this._characterOther;
+			if ((open != null) && !open.IsDisposed && !string.IsNullOrEmpty(newTitle) && string.Equals(open.CharacterTitle, oldTitle, StringComparison.Ordinal))
+			{
+				open.Retitle(newTitle);
+			}
+		}
 
 		// The window in the look of the settings window's pages: the page background, the V6 cards and the button and input colors
 		internal void StyleSettingsPopup(Form dialog)

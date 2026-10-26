@@ -276,9 +276,24 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			OtherProgramEntry entry = record.Entries[index];
+			if (!this.ApplyOtherProgramEntryEdit(record.Entries[index], edited, out bool renamed, out bool moved))
+			{
+				this.PushOtherProgramDetail();
+				return;
+			}
+
+			await this.SaveOtherPrograms(moved, renamed);
+		}
+
+		// An entry's edit as the Other programs page's row and an application row's "Other…" window (GUI G7 step 2) make it: the
+		// name, title contains, app window, keep until closed, background and restore position, taken into the entry. A new name
+		// must be free (see WindowIdentity.ProblemWithEntryName): false, with the reason shown, and nothing changed. The entry's
+		// settings go with a new name, since the name is their key (moved). The caller saves (SaveOtherPrograms)
+		private bool ApplyOtherProgramEntryEdit(OtherProgramEntry entry, OtherProgramEntry edited, out bool renamed, out bool moved)
+		{
 			string oldName = entry.Name;
-			bool renamed = !string.Equals(edited.Name, oldName, StringComparison.Ordinal);
+			renamed = !string.Equals(edited.Name, oldName, StringComparison.Ordinal);
+			moved = false;
 			// The settings go along only from a name that was this entry's own: not one the resolver left out (an EVE
 			// client's, a program's, another entry's, as a hand edit can give), whose settings belong to that one
 			bool oldNameUsable = WindowIdentity.ProblemWithEntryName(oldName, this._configuration.OtherPrograms, entry, this._configuration.GetExecutablesToPreview()) == EntryNameProblem.None;
@@ -288,8 +303,7 @@ namespace EveOPreview.Presenters
 				if (problem != null)
 				{
 					this.View.ShowMessage(problem);
-					this.PushOtherProgramDetail();
-					return;
+					return false;
 				}
 			}
 
@@ -300,8 +314,8 @@ namespace EveOPreview.Presenters
 			entry.Background = edited.Background;
 			entry.RestorePosition = edited.RestorePosition;
 
-			bool moved = renamed && oldNameUsable && this._configuration.MoveClientSettings(oldName, entry.Name);
-			await this.SaveOtherPrograms(moved, renamed);
+			moved = renamed && oldNameUsable && this._configuration.MoveClientSettings(oldName, entry.Name);
+			return true;
 		}
 
 		// "New entry from window…": an entry for one of the program's open windows, and, if the player says so, the settings

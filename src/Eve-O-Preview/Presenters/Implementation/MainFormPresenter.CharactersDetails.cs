@@ -24,6 +24,7 @@ namespace EveOPreview.Presenters
 	// - core mask: read when ApplyCoreAffinity runs (a client appears, a profile switch); like the default mask it is not applied
 	//   to the running clients at once
 	// - saved places (reset): the entries are taken out and the profile saved (MainFormPresenter.CharactersLayouts.cs)
+	// - an application row's entry, and an entry made for its window: MainFormPresenter.CharactersDetails.Application.cs
 	public partial class MainFormPresenter
 	{
 		private void InitCharacterDetails()
@@ -38,6 +39,8 @@ namespace EveOPreview.Presenters
 			this.View.CharacterLayoutResetRequested = this.UserEdit<string, CharacterLayoutKind>(this.ResetCharacterLayout);
 			this.View.CharacterForgetRequested = this.UserEdit<string>(this.ForgetCharacter);
 			this.View.CharacterExamplesForgetRequested = this.UserEdit(this.ForgetExampleCharacters);
+			this.View.ApplicationEntryChanged = this.UserEdit<string, OtherProgramEntry>(this.SaveApplicationEntry);
+			this.View.ApplicationEntryCreateRequested = this.UserEdit<string>(this.CreateApplicationEntry);
 		}
 
 		// The "Other…" window's values of a title, from the profile: the entries, and the global values that apply without one
@@ -65,7 +68,8 @@ namespace EveOPreview.Presenters
 				GlobalCoreMask = profile.DefaultCoreAffinity ?? string.Empty,
 				HasSavedPreviewPosition = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.PreviewPositionSettings, title),
 				HasSavedWindowLayout = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.WindowLayoutSettings, title),
-				CanForget = canForget
+				CanForget = canForget,
+				Application = this.ApplicationDetailsOf(title)
 			};
 		}
 

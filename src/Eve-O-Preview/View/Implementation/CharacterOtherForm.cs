@@ -19,7 +19,8 @@ namespace EveOPreview.View
 	{
 		private readonly MainForm _owner;
 		private readonly ToolTip _toolTip = new ToolTip();
-		private readonly string _characterTitle;
+		// Changes only when the row's entry is renamed or made (Retitle)
+		private string _characterTitle;
 		// The row the window shows (the last push's row of the character), or null when the row is gone
 		private CharacterRow _row;
 		// Above zero while the controls are filled from a row: their events then report nothing
@@ -59,6 +60,8 @@ namespace EveOPreview.View
 				Margin = Padding.Empty
 			};
 
+			// An application row's own card first (GUI G7 step 2); a character's window has none
+			this.AddApplicationCard(row);
 			this._content.Controls.Add(this.BuildModeRow());
 			this._content.Controls.Add(this.BuildOverrides());
 			this._content.Controls.Add(this.BuildSavedGroup());
@@ -81,6 +84,7 @@ namespace EveOPreview.View
 			// The V6 look of the settings window's pages (cards, button and input colors), then the sizes that depend on its font
 			this._owner.StyleSettingsPopup(this);
 			this.SizeCoreMaskPicker();
+			this.SizeApplicationCard();
 			this.SizeSavedCard();
 			this.ResumeLayout(true);
 			this.PerformLayout();
@@ -485,6 +489,7 @@ namespace EveOPreview.View
 				"Removes only this character's saved client window position and size. Default: none saved"));
 			this.ResetHintLabel.Text = this.T("OtherResetHintLabel", "Close the client first to reset.");
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
+			this.ApplyApplicationTexts();
 			this.UpdateSavedTexts();
 		}
 
@@ -547,17 +552,8 @@ namespace EveOPreview.View
 			table.Location = inner.Location;
 			Size need = table.GetPreferredSize(Size.Empty);
 			int pad = inner.Left;
-			// As wide as the window's content, like the other cards (the widest row above it, its margins included), and wider only
-			// when its own table needs it
-			int rowsWidth = 0;
-			foreach (Control row in this._content.Controls)
-			{
-				if (!ReferenceEquals(row, this._savedGroup))
-				{
-					rowsWidth = Math.Max(rowsWidth, Math.Max(row.Width, row.GetPreferredSize(Size.Empty).Width) + row.Margin.Horizontal);
-				}
-			}
-
+			// As wide as the window's content, like the other cards (ContentWidthBeside), and wider only when its own table needs it
+			int rowsWidth = this.ContentWidthBeside(this._savedGroup);
 			this._savedGroup.Size = new Size(Math.Max(need.Width + 2 * pad, rowsWidth), inner.Top + need.Height + pad);
 		}
 
@@ -569,9 +565,11 @@ namespace EveOPreview.View
 		}
 
 		// Typed size numbers are taken whichever way the window closes: Esc and the title bar's X skip the validation that Close
-		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does
+		// causes, and a typed text reaches ValueChanged (and the presenter) only when it is taken in, which reading Value does. So
+		// is an application row's typed entry text (CharacterOtherForm.Application.cs)
 		protected override void OnFormClosing(FormClosingEventArgs e)
 		{
+			this.TakeTypedApplicationTexts();
 			this.TakeTypedSizes();
 			base.OnFormClosing(e);
 		}
