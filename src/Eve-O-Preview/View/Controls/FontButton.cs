@@ -44,11 +44,6 @@ namespace EveOPreview.View.Controls
 					return;
 				}
 
-				if (this._ownsValueFont)
-				{
-					this._value?.Dispose();
-				}
-
 				this._value = value;
 				this._ownsValueFont = false;
 				this.UpdateText();
