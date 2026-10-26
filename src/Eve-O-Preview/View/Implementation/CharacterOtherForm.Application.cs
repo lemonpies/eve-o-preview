@@ -247,7 +247,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._applicationCard.Text = this.T("ApplicationCard", "Application window");
+			this._applicationCard.Text = this.T("ApplicationCard", "Another program's window");
 			this.SetApplicationBoxTexts(this._applicationNameLabel, this.ApplicationNameBox, "AddApplicationEntryName", "Entry name:", "ApplicationNameBox.ToolTip",
 				"The window's name in EVE-O: its hotkey, hidden preview, cycle groups, preview place, colors, name and label are saved under it, and go with it when it is renamed. Default: the name it was made with");
 			this.SetApplicationBoxTexts(this._applicationMatchLabel, this.ApplicationMatchBox, "AddApplicationMatch", "Title contains:", "ApplicationMatchBox.ToolTip",
