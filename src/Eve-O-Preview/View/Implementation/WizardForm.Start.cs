@@ -32,6 +32,7 @@ namespace EveOPreview.View
 		public ComboBox LanguageCombo { get; private set; }
 		public ComboBox ThemeCombo { get; private set; }
 		public RadioButton WayStepRadio { get; private set; }
+		public RadioButton WaySetupByHandRadio => this.WayStepRadio;
 		public RadioButton WayBringInRadio { get; private set; }
 		public RadioButton WayCharactersRadio { get; private set; }
 		// Names the older configs found (FirstStartDecision.OlderConfigs); not shown when there are none
@@ -158,16 +159,16 @@ namespace EveOPreview.View
 			this._waysHeadingLabel.Font = this._boldFont;
 			this._waysHeadingLabel.Margin = new Padding(0, 4, 0, 4);
 
-			this.WayStepRadio = this.NewRadio("WayStepRadio", true);
-			this._wayStepHintLabel = this.NewHint("WayStepHintLabel");
-			this.WayBringInRadio = this.NewRadio("WayBringInRadio", true);
-			this._wayBringInHintLabel = this.NewHint("WayBringInHintLabel");
 			this.WayCharactersRadio = this.NewRadio("WayCharactersRadio", true);
 			this._wayCharactersHintLabel = this.NewHint("WayCharactersHintLabel");
+			this.WayBringInRadio = this.NewRadio("WayBringInRadio", true);
+			this._wayBringInHintLabel = this.NewHint("WayBringInHintLabel");
+			this.WayStepRadio = this.NewRadio("WayStepRadio", true);
+			this._wayStepHintLabel = this.NewHint("WayStepHintLabel");
 			// Nothing is chosen for the player: the three start unticked
-			this.WayStepRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayStepRadio, WizardWay.StepByStep);
-			this.WayBringInRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayBringInRadio, WizardWay.BringIn);
 			this.WayCharactersRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayCharactersRadio, WizardWay.FindCharacters);
+			this.WayBringInRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayBringInRadio, WizardWay.BringIn);
+			this.WayStepRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayStepRadio, WizardWay.SetupByHand);
 			this._chooseWayLabel = this.NewWrappingLabel("ChooseWayLabel");
 			this._chooseWayLabel.ForeColor = SystemColors.GrayText;
 
@@ -175,12 +176,12 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, languageRow);
 			WizardForm.AddRow(screen, this.OlderConfigsLabel);
 			WizardForm.AddRow(screen, this._waysHeadingLabel);
-			WizardForm.AddRow(screen, this.WayStepRadio);
-			WizardForm.AddRow(screen, this._wayStepHintLabel);
-			WizardForm.AddRow(screen, this.WayBringInRadio);
-			WizardForm.AddRow(screen, this._wayBringInHintLabel);
 			WizardForm.AddRow(screen, this.WayCharactersRadio);
 			WizardForm.AddRow(screen, this._wayCharactersHintLabel);
+			WizardForm.AddRow(screen, this.WayBringInRadio);
+			WizardForm.AddRow(screen, this._wayBringInHintLabel);
+			WizardForm.AddRow(screen, this.WayStepRadio);
+			WizardForm.AddRow(screen, this._wayStepHintLabel);
 			WizardForm.AddRow(screen, this._chooseWayLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("StartFill"), true);
 		}

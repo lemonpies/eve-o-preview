@@ -15,6 +15,7 @@ namespace EveOPreview.View
 			this.RefreshBringInTexts();
 			this.RefreshLoginAndSwitchingTexts();
 			this.RefreshKeysAndPreviewsTexts();
+			this.RefreshSetupByHandTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.ShowAdvancedCheckBox.Text = WizardForm.WizardText("ShowAdvancedCheckBox", "Hide advanced options");
@@ -66,9 +67,10 @@ namespace EveOPreview.View
 				this.OlderConfigsLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("OlderFound", older), older, this._olderConfigs[0], this._olderConfigs.Count);
 			}
 
-			this._waysHeadingLabel.Text = WizardForm.WizardText("WaysHeading", "How do you want to start?");
-			this.WayStepRadio.Text = WizardForm.WizardText("WayStep", "Set up step by step");
-			this._wayStepHintLabel.Text = WizardForm.WizardText("WayStepHint", "A few questions about switching, keys and previews. Good if this is your first preview program.");
+			this._waysHeadingLabel.Text = WizardForm.WizardText("WaysHeading", "Bring characters in");
+			this.WayStepRadio.Text = WizardForm.WizardText("WaySetupByHand", "Set up characters by hand");
+			this._wayStepHintLabel.Text = WizardForm.WizardText("WaySetupByHandHint",
+				"Start all your EVE clients now to recognise them by their window title, or type character names and window titles.");
 			this.WayBringInRadio.Text = WizardForm.WizardText("WayBringIn", "Bring in my settings from another program");
 			this._wayBringInHintLabel.Text = WizardForm.WizardText("WayBringInHint",
 				"From an older EVE-O, EveOPlus, EVE-X-Preview, EVE MultiPreview or EVE-APM. You see what comes over before anything is saved.");
@@ -143,6 +145,9 @@ namespace EveOPreview.View
 				case WizardScreenId.Characters:
 					title = WizardForm.WizardText("Screen2.Title", "Find the characters on this PC");
 					break;
+				case WizardScreenId.SetupByHand:
+					title = WizardForm.WizardText("ScreenSetupByHand.Title", "Set up characters by hand");
+					break;
 				case WizardScreenId.LoginScreens:
 					title = WizardForm.WizardText("ScreenLogin.Title", "Login screens");
 					break;
@@ -173,6 +178,22 @@ namespace EveOPreview.View
 			int count = this._importTitles.Count;
 			this.ImportedLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("ImportedLabel", "{0} characters brought in"), "{0} characters brought in", count);
 			this.GroupCheckBox.Text = LocalizationExtensions.Format(WizardForm.WizardText("GroupMembers", "Cycle through the {0} characters brought in, in this order"), "Cycle through the {0} characters brought in, in this order", count);
+		}
+
+		private void RefreshSetupByHandTexts()
+		{
+			if (this._setupByHandIntroLabel == null)
+			{
+				return;
+			}
+
+			this._setupByHandIntroLabel.Text = WizardForm.WizardText("SetupByHandIntro",
+				"Start all your EVE clients now so EVE-O recognises them by their window title, or type character names or window titles below.");
+			this._liveClientsLabel.Text = WizardForm.WizardText("SetupByHandLiveHeading", "Recognised EVE clients:");
+			this._noClientsLabel.Text = WizardForm.WizardText("SetupByHandNoClients", "No EVE clients open yet. Start your clients or type names below.");
+			this._manualTypeLabel.Text = WizardForm.WizardText("SetupByHandTypeHeading", "Type character name or window title (e.g. EVE - Character):");
+			this.ManualAddButton.Text = WizardForm.WizardText("SetupByHandAddButton", "+ Add");
+			this._manualHintLabel.Text = WizardForm.WizardText("SetupByHandHint", "Click + Add or press Enter to add the character to your profile.");
 		}
 	}
 }

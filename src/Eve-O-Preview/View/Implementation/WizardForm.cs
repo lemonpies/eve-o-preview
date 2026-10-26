@@ -45,6 +45,8 @@ namespace EveOPreview.View
 		public Label ImportedLabel { get; }
 
 		public Action<WizardWay> WayChosen { get; set; }
+		public Action<string> ManualCharacterAdded { get; set; }
+		public Func<IReadOnlyList<string>> LiveClientsRequested { get; set; }
 		// The Bring in settings screen: the picked file of the list (its path), or null for "Other file"; "Other folder"; the files found
 		public Action<string> BringInRequested { get; set; }
 		public Action BringInFolderRequested { get; set; }
@@ -173,6 +175,7 @@ namespace EveOPreview.View
 			this.BuildFoundScreen(state);
 			this.BuildStartScreen(state);
 			this.BuildBringInScreen();
+			this.BuildSetupByHandScreen();
 			this.BuildCharactersScreen(state);
 			this.BuildLoginScreen(state);
 			this.BuildSwitchingScreen(state);
@@ -245,6 +248,11 @@ namespace EveOPreview.View
 				this.FillBringInList();
 			}
 
+			if (id == WizardScreenId.SetupByHand)
+			{
+				this.PrimeSetupByHand();
+			}
+
 			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importTitles.Count > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
@@ -308,6 +316,12 @@ namespace EveOPreview.View
 			{
 				if (this.IsKeyBoxFocused())
 				{
+					return true;
+				}
+
+				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null) && this.ManualNameTextBox.Focused)
+				{
+					this.AddManualName();
 					return true;
 				}
 

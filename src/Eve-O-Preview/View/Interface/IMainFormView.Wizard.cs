@@ -137,6 +137,9 @@ namespace EveOPreview.View
 		Action WizardOpenCharactersRequested { get; set; }
 		// Screen 5's list: what is set, read back from the settings
 		Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
+		// The Setup by hand screen: a character name typed, or the open clients requested
+		Action<string> WizardManualCharacterAdded { get; set; }
+		Func<IReadOnlyList<string>> WizardClientWindowsRequested { get; set; }
 
 		// Shows the wizard, modal, until the player closes it, starting from this state. On a shown window it opens on the next
 		// message-loop turn, so this returns before it has opened: closed is called once, when the wizard has closed (or was
@@ -155,5 +158,7 @@ namespace EveOPreview.View
 		void SetWizardImportedProfile(WizardState state, string profileName);
 		// The line on the Bring in settings screen that says what the last try did (empty: nothing yet)
 		void SetWizardBringInStatus(string text);
+		// Pushes the list of recognized EVE client windows to the wizard while open
+		void UpdateWizardClientWindows(IReadOnlyList<string> titles);
 	}
 }

@@ -67,6 +67,8 @@ namespace EveOPreview.Presenters
 			this.View.WizardShowAdvancedChosen = this.UserEdit<bool>(this.WizardChooseShowAdvanced);
 			this.View.WizardOpenCharactersRequested = this.UserEdit(() => this._wizardOpenCharacters = true);
 			this.View.WizardSummaryRequested = this.WizardSummary;
+			this.View.WizardManualCharacterAdded = this.UserEdit<string>(this.WizardAddManualCharacter);
+			this.View.WizardClientWindowsRequested = this.WizardGetOpenEveClients;
 		}
 
 		// The first run only: the storage created the active profile from the defaults (an upgrade has profiles, and the
@@ -107,7 +109,7 @@ namespace EveOPreview.Presenters
 			this._wizardFoundChoiceMade = false;
 			this._wizardPortableWanted = false;
 			this._wizardImportedProfile = null;
-			this._wizardImportTitles = new List<string>();
+			this._wizardImportTitles = new List<string>(this.OpenClientTitles());
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
 			WizardState state = this.WizardStateOf();
@@ -169,9 +171,19 @@ namespace EveOPreview.Presenters
 				this.View.RecreateWindow();
 			}
 
-			if (this._wizardOpenCharacters)
+			if (finished)
 			{
 				this.View.ShowCharactersPage();
+				this._configurationStorage.AppSettings.LastPage = "ProfileGeneralTabPage";
+				this._lastPagePending = false;
+				this.SaveAppSettingsOrWarn();
+			}
+			else
+			{
+				this.View.ShowPage("ProfileGeneralTabPage");
+				this._configurationStorage.AppSettings.LastPage = "ProfileGeneralTabPage";
+				this._lastPagePending = false;
+				this.SaveAppSettingsOrWarn();
 			}
 		}
 
@@ -534,6 +546,27 @@ namespace EveOPreview.Presenters
 		{
 			string text = LocalizationExtensions.GetString("MainForm.Wizard." + key, english);
 			return (arguments.Length == 0) ? text : LocalizationExtensions.Format(text, english, arguments);
+		}
+		private IReadOnlyList<string> WizardGetOpenEveClients()
+		{
+			return this.OpenClientTitles();
+		}
+
+		private void WizardAddManualCharacter(string name)
+		{
+			if (string.IsNullOrWhiteSpace(name))
+			{
+				return;
+			}
+
+			string trimmed = name.Trim();
+			this.AddCharacterRow(trimmed);
+			string title = KnownCharacters.TitleOfName(trimmed);
+			if (!this._wizardImportTitles.Contains(title, StringComparer.Ordinal))
+			{
+				this._wizardImportTitles.Add(title);
+				this.View.SetWizardImported(this._wizardImportTitles);
+			}
 		}
 	}
 }
