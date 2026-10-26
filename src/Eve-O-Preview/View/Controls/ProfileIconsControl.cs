@@ -652,8 +652,7 @@ namespace EveOPreview.View.Controls
 				string profile = this._visibleProfiles[index];
 				if (this.IsActive(profile))
 				{
-					string template = LocalizationExtensions.GetString("MainForm.ProfileIcons.ActiveProfile", "{0} (active)");
-					text = string.Format(template, profile);
+					text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ProfileIcons.ActiveProfile", "{0} (active)"), "{0} (active)", profile);
 				}
 				else
 				{
