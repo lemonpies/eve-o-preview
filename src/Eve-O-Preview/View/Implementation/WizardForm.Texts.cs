@@ -30,6 +30,10 @@ namespace EveOPreview.View
 			this.NextButton.Text = WizardForm.WizardText("NextButton", "Next");
 			this.SkipButton.Text = WizardForm.WizardText("SkipButton", "Skip setup");
 			this.FinishButton.Text = WizardForm.WizardText("FinishButton", "Finish");
+			if (this._standalone)
+			{
+				this.RefreshStandaloneTexts();
+			}
 
 			// The Characters screen's panel has its own texts
 			this.ImportPanel.RefreshTexts();
@@ -165,7 +169,7 @@ namespace EveOPreview.View
 					title = WizardForm.WizardText("Screen5.Title", "Done");
 					break;
 				default:
-					title = WizardForm.WizardText("Screen1.Title", "Welcome");
+					title = this._standalone ? WizardForm.WizardText("StandaloneTitle", "Bring characters in") : WizardForm.WizardText("Screen1.Title", "Welcome");
 					break;
 			}
 

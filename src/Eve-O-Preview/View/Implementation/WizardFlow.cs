@@ -52,6 +52,13 @@ namespace EveOPreview.View
 			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
+		// The standalone "Bring characters in" screen (Setup design note step 3): the first screen's three ways, then the one screen of the
+		// way that brings characters in. The screens after it (login screens, switching, cycle keys, previews, done) are the wizard's own
+		// and are not part of it
+		private static readonly WizardScreenId[] CharactersSetupByHand = { WizardScreenId.Start, WizardScreenId.SetupByHand };
+		private static readonly WizardScreenId[] CharactersBringIn = { WizardScreenId.Start, WizardScreenId.BringIn };
+		private static readonly WizardScreenId[] CharactersFindCharacters = { WizardScreenId.Start, WizardScreenId.Characters };
+
 		public static IReadOnlyList<WizardScreenId> Screens(WizardWay way)
 		{
 			switch (way)
@@ -62,6 +69,22 @@ namespace EveOPreview.View
 					return WizardFlow.BringIn;
 				case WizardWay.FindCharacters:
 					return WizardFlow.FindCharacters;
+				default:
+					return WizardFlow.StartOnly;
+			}
+		}
+
+		// The screens of a way in the standalone "Bring characters in" screen: the same ways as Screens, each ending at its character screen
+		public static IReadOnlyList<WizardScreenId> CharactersOnly(WizardWay way)
+		{
+			switch (way)
+			{
+				case WizardWay.SetupByHand:
+					return WizardFlow.CharactersSetupByHand;
+				case WizardWay.BringIn:
+					return WizardFlow.CharactersBringIn;
+				case WizardWay.FindCharacters:
+					return WizardFlow.CharactersFindCharacters;
 				default:
 					return WizardFlow.StartOnly;
 			}

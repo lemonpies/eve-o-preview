@@ -121,7 +121,15 @@ namespace EveOPreview.View
 			if (!this._manualTitles.Contains(title, StringComparer.Ordinal))
 			{
 				this._manualTitles.Add(title);
-				this.ManualCharacterAdded?.Invoke(cleanName);
+				if (this._standalone)
+				{
+					// The standalone screen puts the name on its list only: Finish adds the names, Cancel adds none
+					this._stagedNames.Add(cleanName);
+				}
+				else
+				{
+					this.ManualCharacterAdded?.Invoke(cleanName);
+				}
 			}
 
 			this.ManualNameTextBox.Text = string.Empty;
@@ -150,7 +158,13 @@ namespace EveOPreview.View
 				this._noClientsLabel.Visible = this.LiveClientsList.Items.Count == 0;
 			}
 
-			this.ShowImported(all);
+			// The wizard offers the names on this list as a cycle group on its Cycle keys screen (and the Characters screen's footer counts
+			// them). The standalone screen has no such screen, and a list made by hand must not make the Characters screen say that characters
+			// were brought in
+			if (!this._standalone)
+			{
+				this.ShowImported(all);
+			}
 		}
 	}
 }

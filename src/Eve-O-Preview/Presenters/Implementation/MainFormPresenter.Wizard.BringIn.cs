@@ -75,13 +75,17 @@ namespace EveOPreview.Presenters
 			ProfileImportOutcome outcome = this.ImportProfilesFrom(path);
 			if (outcome.Status == ProfileImportStatus.Cancelled)
 			{
-				this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInCancelled", "Nothing was brought in. Pick another file, or go on without."));
+				this.View.SetWizardBringInStatus(this._bringCharactersIn
+					? MainFormPresenter.WizardText("StandaloneBringInCancelled", "Nothing was brought in. Pick another file, or cancel.")
+					: MainFormPresenter.WizardText("BringInCancelled", "Nothing was brought in. Pick another file, or go on without."));
 				return;
 			}
 
 			if (outcome.Status != ProfileImportStatus.Imported)
 			{
-				this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or go on without."));
+				this.View.SetWizardBringInStatus(this._bringCharactersIn
+					? MainFormPresenter.WizardText("StandaloneBringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or cancel.")
+					: MainFormPresenter.WizardText("BringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or go on without."));
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
 				return;
 			}
@@ -93,8 +97,7 @@ namespace EveOPreview.Presenters
 			string use = (outcome.Names.Count == 1) ? outcome.Names[0] : this.View.PromptWizardProfilePick(outcome.Names);
 			if ((use == null) || !outcome.Names.Contains(use, StringComparer.OrdinalIgnoreCase))
 			{
-				this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInKept",
-					"Brought in as {0}. None of them is active yet: they are in the Profiles list, and the next screens show the settings you have now.", string.Join(", ", outcome.Names)));
+				this.View.SetWizardBringInStatus(this.BringInKeptText(outcome.Names));
 				return;
 			}
 
@@ -102,12 +105,23 @@ namespace EveOPreview.Presenters
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", use));
 				this.RefreshProfilesView();
-				this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInKept",
-					"Brought in as {0}. None of them is active yet: they are in the Profiles list, and the next screens show the settings you have now.", string.Join(", ", outcome.Names)));
+				this.View.SetWizardBringInStatus(this.BringInKeptText(outcome.Names));
 				return;
 			}
 
 			this.WizardProfileSwitched(use);
+			// The standalone screen has nothing after the import: it ends here, on the Characters page
+			this.CompleteBringCharactersIn();
+		}
+
+		// The line when profiles came in and none is active (the pick was left, or the switch failed). The standalone screen has no next
+		// screens to show the settings of the profile that is active
+		private string BringInKeptText(IReadOnlyList<string> names)
+		{
+			return this._bringCharactersIn
+				? MainFormPresenter.WizardText("StandaloneBringInKept", "Brought in as {0}. None of them is active: they are in the Profiles list.", string.Join(", ", names))
+				: MainFormPresenter.WizardText("BringInKept",
+					"Brought in as {0}. None of them is active yet: they are in the Profiles list, and the next screens show the settings you have now.", string.Join(", ", names));
 		}
 
 		// The imported profile is the active one: the window and the previews take its settings, and the wizard's screens show them
