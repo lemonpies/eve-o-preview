@@ -4,10 +4,16 @@ namespace EveOPreview.View
 	public sealed class OtherProgramWindow
 	{
 		public OtherProgramWindow(string title, string appId, bool hasSettings)
+			: this(title, appId, hasSettings, null)
+		{
+		}
+
+		public OtherProgramWindow(string title, string appId, bool hasSettings, string program)
 		{
 			this.Title = title;
 			this.AppId = appId;
 			this.HasSettings = hasSettings;
+			this.Program = program;
 		}
 
 		public string Title { get; }
@@ -15,11 +21,14 @@ namespace EveOPreview.View
 		public string AppId { get; }
 		// Settings are saved under its title (they can be moved to the new entry)
 		public bool HasSettings { get; }
+		// The executable / process name of the program (without .exe)
+		public string Program { get; }
 	}
 
-	// What "New entry from window…" was answered with
+	// What "New entry from window…" or "+ Add application…" was answered with
 	public sealed class NewEntryChoice
 	{
+		public string Program { get; set; }
 		public string WindowTitle { get; set; }
 		public string Name { get; set; }
 		public string TitleContains { get; set; }

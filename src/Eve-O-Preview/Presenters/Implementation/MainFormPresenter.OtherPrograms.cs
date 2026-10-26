@@ -40,9 +40,29 @@ namespace EveOPreview.Presenters
 		// How the settings window shows the names other programs' windows can have (see WindowIdentity.Labels)
 		private Dictionary<string, string> ClientLabels()
 		{
-			return WindowIdentity.Labels(this._configuration.OtherPrograms, this._configuration.GetExecutablesToPreview(),
-				MainFormPresenter.OtherProgramsText("EntryLabel", "{0} ({1})"),
+			Dictionary<string, string> labels = WindowIdentity.Labels(this._configuration.OtherPrograms, this._configuration.GetExecutablesToPreview(),
+				MainFormPresenter.OtherProgramsText("EntryLabel", "{0} [{1}]"),
 				MainFormPresenter.OtherProgramsText("OtherWindowsLabel", "{0} (other windows)"));
+
+			foreach (string exec in this._configuration.GetExecutablesToPreview())
+			{
+				if (string.IsNullOrWhiteSpace(exec) || MainFormPresenter.IsEveProgram(exec))
+				{
+					continue;
+				}
+
+				string key = WindowIdentity.ProgramKey(exec);
+				if (!labels.ContainsKey(key))
+				{
+					labels[key] = $"[{exec}]";
+				}
+				if (!labels.ContainsKey(exec))
+				{
+					labels[exec] = $"[{exec}]";
+				}
+			}
+
+			return labels;
 		}
 
 		private string ClientLabelOf(string key)

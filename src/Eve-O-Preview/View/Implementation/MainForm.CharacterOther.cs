@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
@@ -145,12 +146,80 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The look of the "Other…" button: the grid's own button is drawn in the system colors, light in the dark look, so it is drawn
-		// here in the palette's button colors (the Previews and Overlay pages' buttons are those)
+		private static void DrawGenericWindowIcon(Graphics g, Rectangle bounds)
+		{
+			try
+			{
+				g.DrawIcon(SystemIcons.Application, bounds);
+			}
+			catch (Exception)
+			{
+				// Protected: fallback to clean vector window glyph if system icon cannot be drawn
+				using (Pen pen = new Pen(SystemColors.WindowFrame))
+				{
+					g.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+				}
+				int titleHeight = Math.Max(3, bounds.Height / 4);
+				using (SolidBrush brush = new SolidBrush(SystemColors.ActiveCaption))
+				{
+					g.FillRectangle(brush, bounds.X + 1, bounds.Y + 1, bounds.Width - 2, titleHeight);
+				}
+			}
+		}
+
+		// The look of the "Other…" button and application rows:
+		// - NameColumn: other program rows show a generic window icon before the text
+		// - NeverAutoMinimizeColumn: other program rows are exempt from auto-minimize (empty/disabled cell)
+		// - OtherColumn: drawn in palette button colors
 		private void CharactersGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
 		{
-			if ((e.RowIndex < 0) || (e.ColumnIndex < 0) || !(this._charactersGrid.Columns[e.ColumnIndex] is DataGridViewButtonColumn column)
-				|| (column.Name != MainForm.CharacterOtherColumn))
+			if ((e.RowIndex < 0) || (e.ColumnIndex < 0) || (this._charactersGrid == null))
+			{
+				return;
+			}
+
+			DataGridViewColumn gridColumn = this._charactersGrid.Columns[e.ColumnIndex];
+			if (gridColumn.Name == MainForm.CharacterNameColumn)
+			{
+				CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+				if (row != null && row.Kind == KnownCharacterKind.OtherProgram)
+				{
+					e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground | DataGridViewPaintParts.Focus);
+
+					int iconSize = Math.Min(this.LogicalToDeviceUnits(16), Math.Max(12, e.CellBounds.Height - this.LogicalToDeviceUnits(6)));
+					int iconX = e.CellBounds.X + this.LogicalToDeviceUnits(4);
+					int iconY = e.CellBounds.Y + (e.CellBounds.Height - iconSize) / 2;
+					Rectangle iconRect = new Rectangle(iconX, iconY, iconSize, iconSize);
+
+					MainForm.DrawGenericWindowIcon(e.Graphics, iconRect);
+
+					int textX = iconX + iconSize + this.LogicalToDeviceUnits(4);
+					Rectangle textRect = new Rectangle(textX, e.CellBounds.Y, Math.Max(0, e.CellBounds.Right - textX - this.LogicalToDeviceUnits(2)), e.CellBounds.Height);
+					bool selected = e.State.HasFlag(DataGridViewElementStates.Selected);
+					Color textColor = !row.IsOpen
+						? SystemColors.GrayText
+						: (selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor);
+
+					TextRenderer.DrawText(e.Graphics, e.FormattedValue?.ToString() ?? string.Empty, e.CellStyle.Font, textRect, textColor,
+						TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+
+					e.Handled = true;
+					return;
+				}
+			}
+
+			if (gridColumn.Name == MainForm.CharacterNeverAutoMinimizeColumn)
+			{
+				CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+				if (row != null && row.Kind == KnownCharacterKind.OtherProgram)
+				{
+					e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground | DataGridViewPaintParts.Focus);
+					e.Handled = true;
+					return;
+				}
+			}
+
+			if (!(gridColumn is DataGridViewButtonColumn column) || (column.Name != MainForm.CharacterOtherColumn))
 			{
 				return;
 			}

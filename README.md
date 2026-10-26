@@ -119,6 +119,7 @@ One row for every title EVE-O knows: the clients that are running (first), and t
 | --- | --- |
 | Filter, Show | The filter box keeps the rows whose name contains the text; **Show** keeps all rows, the EVE characters only, or the windows of other programs only |
 | + Add character… | A row for a character that hasn't logged in yet, under the title **EVE - name**, so its hotkey and cycle groups can be set before it does. It stays listed in this session until a setting holds it |
+| + Add application… | Adds another program or window (such as a browser, Discord, or maps) from an open window or executable name to get previews, hotkeys, and cycle group switching |
 | Move up, Move down | **↑** and **↓** buttons move the selected character row up or down to customize the list order (**CharacterOrder** in the profile JSON). Custom-ordered characters appear first, followed by un-ordered characters in the default order. The window also widens itself once when opened if needed so all columns fit cleanly without horizontal scrolling |
 | Show name | When ticked (the default), the preview shows the character's name; unticked hides the name on that client's preview (**PerClientHideName**, by client name; no entry means shown). The name itself is not editable. The overlay switch **Show character names** on the **Overlay** tab hides all names |
 | Label | A role or any text for the character ("Scout", "Hauler"; **PerClientLabels**, by client name), empty by default. A label is drawn on the preview only when it is set, at its own position (**Label position:** on the **Overlay** tab), whether the name is shown or not and even with **Show character names** off |
@@ -132,7 +133,7 @@ One row for every title EVE-O knows: the clients that are running (first), and t
 | Cycle groups… | Opens the **Cycle groups…** window to manage cycle groups (Add, Remove, Rename), forward and backward switching hotkeys (with Keys… editor), and Keep place. Right-clicking a cycle group column header also opens a context menu to configure hotkeys, rename, remove, or add groups directly |
 | Import characters… | Opens the character import (see above) |
 
-Another program's window bound to an entry (**Other programs** tab) has its row under the entry's name with the program in brackets, e.g. **Wanderer (chrome)**, and a preview hidden here stays hidden whatever page it shows; in **Every window** mode the program's other windows share one row, e.g. **chrome (other windows)**, which hides all of them.
+Another program's window bound to an entry has its row under the entry's name with the program in brackets, e.g. **Wanderer [chrome]**, and a preview hidden here stays hidden whatever page it shows; in **Every window** mode the program's other windows share one row, e.g. **[chrome]** or **chrome (other windows)**, which hides all of them. Other programs are never automatically minimized when switching EVE clients.
 
 #### The **Other…** window (Characters tab)
 Everything that is set for one character, in a window with the character's name. It is made when its button is clicked and closes with **Close** or Esc; every change is saved at once. Each setting is an _override_: unticked, the character follows the global value; ticked, it has its own.

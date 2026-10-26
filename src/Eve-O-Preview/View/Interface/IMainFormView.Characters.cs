@@ -137,6 +137,10 @@ namespace EveOPreview.View
 		Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		// "+ Add character…": a character name typed in; its row is the title "EVE - <name>"
 		Action<string> CharacterAddRequested { get; set; }
+		// "+ Add application…": request to open the combined Add Application dialog
+		Action ApplicationAddRequested { get; set; }
+		void SelectCharacterOnNextPush(string title);
+		NewEntryChoice PromptAddApplication(IReadOnlyList<OtherProgramWindow> openWindows, IReadOnlyList<string> runningPrograms, Func<string, string> suggestName, Func<string, string, string> nameProblem);
 		// The group editor's "Add member…": (groupIndex, the titles picked, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		// The "Groups" checklist (more than MaxCycleGroupColumns groups): (title, the indexes of the groups the client is to be

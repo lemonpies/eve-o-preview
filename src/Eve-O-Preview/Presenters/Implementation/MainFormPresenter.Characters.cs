@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Services;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
@@ -47,6 +48,7 @@ namespace EveOPreview.Presenters
 			this.View.CharacterLabelChanged = this.UserEdit<string, string>(this.SaveCharacterLabel);
 			this.View.CharacterNeverAutoMinimizeChanged = this.UserEdit<string, bool>(this.SaveNeverAutoMinimize);
 			this.View.CharacterAddRequested = this.UserEdit<string>(this.AddCharacterRow);
+			this.View.ApplicationAddRequested = this.UserEdit(this.AddApplication);
 			this.View.CycleGroupMembersAddRequested = this.UserEdit<int, List<string>>(this.AddCycleGroupMembers);
 			this.View.CharacterCycleGroupsSet = this.UserEdit<string, List<int>>(this.SetCharacterCycleGroups);
 			this.View.CharacterCycleGroupPositionChanged = this.UserEdit<int, string, int>(this.SetCycleGroupMemberPosition);
@@ -246,6 +248,82 @@ namespace EveOPreview.Presenters
 
 		// "+ Add character…": a row for an alt that hasn't logged in yet, so its hotkey and groups can be set first. The row
 		// is kept in this session until a setting holds the title (then the settings list it)
+		private async void AddApplication()
+		{
+			IReadOnlyList<string> runningPrograms = (this._processMonitor != null)
+				? this._processMonitor.GetProgramsWithWindows()
+				: Array.Empty<string>();
+			List<OtherProgramWindow> openWindows = new List<OtherProgramWindow>();
+			if (this._processMonitor != null)
+			{
+				foreach (string prog in runningPrograms)
+				{
+					foreach ((IntPtr handle, string title, string appId) in this._processMonitor.GetProgramWindows(prog))
+					{
+						if (string.IsNullOrWhiteSpace(title))
+						{
+							continue;
+						}
+
+						bool hasSettings = this.IsPlainWindowTitle(title) && this._configuration.HasClientSettings(title);
+						openWindows.Add(new OtherProgramWindow(title, appId, hasSettings, prog));
+					}
+				}
+			}
+
+			NewEntryChoice choice = this.View.PromptAddApplication(
+				openWindows,
+				runningPrograms,
+				title => this.FreeEntryName(EveOPreview.Services.WindowIdentity.SuggestMatch(title)),
+				(prog, name) => this.EntryNameProblemText(name, null));
+
+			if (choice == null)
+			{
+				return;
+			}
+
+			string program = choice.Program?.Trim();
+			if (string.IsNullOrWhiteSpace(program))
+			{
+				return;
+			}
+
+			this._configuration.AddExecutableToPreview(program);
+			OtherProgramConfiguration record = this.OtherProgramRecord(program);
+
+			string entryName = choice.Name?.Trim();
+			bool hasEntry = !string.IsNullOrWhiteSpace(entryName);
+			bool moved = false;
+
+			if (hasEntry)
+			{
+				OtherProgramEntry entry = new OtherProgramEntry
+				{
+					Name = entryName,
+					TitleContains = choice.TitleContains ?? "",
+					AppWindow = string.IsNullOrWhiteSpace(choice.AppWindow) ? null : choice.AppWindow.Trim(),
+					KeepUntilClosed = true,
+					Background = EntryBackground.Placeholder,
+					RestorePosition = false
+				};
+
+				record.Entries.Add(entry);
+
+				if (choice.MoveSettings && !string.IsNullOrEmpty(choice.WindowTitle))
+				{
+					moved = this._configuration.MoveClientSettings(choice.WindowTitle, entry.Name);
+				}
+
+				this.View.SelectCharacterOnNextPush(entry.Name);
+			}
+			else
+			{
+				this.View.SelectCharacterOnNextPush(WindowIdentity.ProgramKey(program));
+			}
+
+			await this.SaveOtherPrograms(moved, hasEntry);
+		}
+
 		private void AddCharacterRow(string name)
 		{
 			string trimmed = (name ?? string.Empty).Trim();

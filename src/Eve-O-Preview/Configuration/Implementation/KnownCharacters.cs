@@ -116,10 +116,35 @@ namespace EveOPreview.Configuration
 				? appSettings.ImportedCharacters.Select(entry => appSettings.LauncherIdentity.TryGetCharacterName(entry.Tenant, entry.Id, out string name) ? name : null)
 				: Enumerable.Empty<string>();
 
+			// (e) Other programs' entries and un-entried programs (GUI G7 step 1, design note 2.4)
+			IEnumerable<string> otherProgramEntries = profile.OtherPrograms?
+				.SelectMany(p => p.Entries ?? Enumerable.Empty<OtherProgramEntry>())
+				.Where(e => !string.IsNullOrWhiteSpace(e?.Name))
+				.Select(e => e.Name.Trim()) ?? Enumerable.Empty<string>();
+
+			List<string> unentriedProgramKeys = new List<string>();
+			foreach (string exec in profile.GetExecutablesToPreview())
+			{
+				if (string.IsNullOrWhiteSpace(exec) || EveOPreview.Services.Implementation.ProcessMonitor.IsEveProcessName(exec))
+				{
+					continue;
+				}
+
+				OtherProgramConfiguration record = profile.GetOtherProgram(exec);
+				bool hasEntries = (record?.Entries != null) && record.Entries.Any(e => !string.IsNullOrWhiteSpace(e?.Name));
+				OtherProgramPreview preview = profile.GetOtherProgramPreview(exec);
+				if (!hasEntries || (preview == OtherProgramPreview.EveryWindow))
+				{
+					unentriedProgramKeys.Add(EveOPreview.Services.WindowIdentity.ProgramKey(exec));
+				}
+			}
+
 			// The login-screen preset's keys are names, compared in any case (entry 17); every other setting keys a title exactly
 			List<ThumbnailConfiguration.ClientSettingEntry> settings = profile.GetAllClientSettings().ToList();
 			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);
-			IEnumerable<string> exactTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys());
+			IEnumerable<string> exactTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys())
+				.Concat(otherProgramEntries)
+				.Concat(unentriedProgramKeys);
 			IEnumerable<string> nameTitles = settings.Where(ByName).SelectMany(setting => setting.Keys())
 				.Concat(launcherNames.Concat(importedNames).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => KnownCharacters.TitleOfName(name.Trim())));
 			return KnownCharacters.List(openTitles, exactTitles, nameTitles, profile.HasAnyClientSetting);

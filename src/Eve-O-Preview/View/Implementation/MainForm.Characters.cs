@@ -24,6 +24,7 @@ namespace EveOPreview.View
 		private TextBox _charactersFilterBox;
 		private ComboBox _charactersShowCombo;
 		private Button _addCharacterButton;
+		private Button _addApplicationButton;
 		private Button _characterMoveUpButton;
 		private Button _characterMoveDownButton;
 		private Button _coresButton;
@@ -134,6 +135,15 @@ namespace EveOPreview.View
 			}
 		}
 
+		public Button AddApplicationButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._addApplicationButton;
+			}
+		}
+
 		public Button CharacterMoveUpButton
 		{
 			get
@@ -179,6 +189,8 @@ namespace EveOPreview.View
 		public Action<string, bool> ThumbnailStateChanged { get; set; }
 		public Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		public Action<string> CharacterAddRequested { get; set; }
+		public Action ApplicationAddRequested { get; set; }
+		public void SelectCharacterOnNextPush(string title) => this._characterTitleToSelect = title;
 		public Action<string, int> CharacterOrderMoveRequested { get; set; }
 		// The presenter is to push the rows again (OnCharactersPageShown)
 		public Action CharactersRefreshRequested { get; set; }
@@ -296,8 +308,8 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersShowCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(100),
-				Margin = new Padding(2, 1, 6, 0)
+				Width = this.LogicalToDeviceUnits(80),
+				Margin = new Padding(2, 1, 4, 0)
 			};
 			this._charactersShowCombo.SelectedIndexChanged += (s, e) =>
 			{
@@ -316,9 +328,22 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0)
+				Margin = new Padding(2, 0, 1, 0)
 			};
 			this._addCharacterButton.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
+
+			this._addApplicationButton = new Button
+			{
+				Name = "AddApplicationButton",
+				Text = this.CharactersText("AddApplicationButton", "+ Add application…"),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Margin = new Padding(1, 0, 1, 0)
+			};
+			this._addApplicationButton.Click += (s, e) => this.RunAfterClick(this.AddApplication);
 
 			this._characterMoveUpButton = new Button
 			{
@@ -361,6 +386,7 @@ namespace EveOPreview.View
 			this._charactersToolbar.Controls.Add(this._charactersShowLabel);
 			this._charactersToolbar.Controls.Add(this._charactersShowCombo);
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
+			this._charactersToolbar.Controls.Add(this._addApplicationButton);
 			this._charactersToolbar.Controls.Add(this._coresButton);
 			this._charactersToolbar.Controls.Add(this._loginScreensWindowButton);
 			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
@@ -557,6 +583,11 @@ namespace EveOPreview.View
 			this.RefreshCharactersGrid(rows);
 		}
 
+		private void AddApplication()
+		{
+			this.ApplicationAddRequested?.Invoke();
+		}
+
 		// "+ Add character…" (plan 10.10 SHOULD-3): a row for an alt that hasn't logged in yet, under the title EVE - <name>
 		private void AddCharacterByName()
 		{
@@ -593,6 +624,10 @@ namespace EveOPreview.View
 			this._suppressCharacterEvents = suppress;
 
 			this._charactersGroupColumnsHint.Text = this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
+			if (this._addApplicationButton != null)
+			{
+				this._addApplicationButton.Text = this.CharactersText("AddApplicationButton", "+ Add application…");
+			}
 			this._characterMoveUpButton.Text = this.CharactersText("CharacterMoveUpButton", "Move up");
 			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
 			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
@@ -645,6 +680,11 @@ namespace EveOPreview.View
 				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"A row for a character that hasn't logged in yet, so its hotkey and cycle groups can be set before it does. Its window is titled EVE - <name>. Default: none"));
+			if (this._addApplicationButton != null)
+			{
+				this._charactersToolTip.SetToolTip(this._addApplicationButton, this.CharactersText("AddApplicationButton.ToolTip",
+					"Add another program or window (such as a browser, Discord, or maps) to get previews, hotkeys, and cycle group switching."));
+			}
 			this._charactersToolTip.SetToolTip(this._characterMoveUpButton, this.CharactersText("CharacterMoveUpButton.ToolTip",
 				"Moves the selected character up in the character order. Default: alphabetical order"));
 			this._charactersToolTip.SetToolTip(this._characterMoveDownButton, this.CharactersText("CharacterMoveDownButton.ToolTip",
