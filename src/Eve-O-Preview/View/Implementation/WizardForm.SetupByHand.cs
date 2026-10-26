@@ -121,7 +121,15 @@ namespace EveOPreview.View
 			if (!this._manualTitles.Contains(title, StringComparer.Ordinal))
 			{
 				this._manualTitles.Add(title);
-				this.ManualCharacterAdded?.Invoke(cleanName);
+				if (this._standalone)
+				{
+					// The standalone screen puts the name on its list only: Finish adds the names, Cancel adds none
+					this._stagedNames.Add(cleanName);
+				}
+				else
+				{
+					this.ManualCharacterAdded?.Invoke(cleanName);
+				}
 			}
 
 			this.ManualNameTextBox.Text = string.Empty;

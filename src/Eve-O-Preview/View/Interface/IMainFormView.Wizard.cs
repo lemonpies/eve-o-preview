@@ -93,6 +93,9 @@ namespace EveOPreview.View
 		public string FoundAppVersion { get; set; }
 		// Older configs found and never taken over (FirstStartDecision.OlderConfigs); the first screen names them
 		public IReadOnlyList<string> OlderConfigs { get; set; } = Array.Empty<string>();
+		// The standalone "Bring characters in" screen of the Setup page instead of the whole wizard: the first screen's three ways without
+		// the language and the theme, and the character screen of the way ticked, nothing else
+		public bool BringCharactersInOnly { get; set; }
 	}
 
 	public partial interface IMainFormView
@@ -160,5 +163,10 @@ namespace EveOPreview.View
 		void SetWizardBringInStatus(string text);
 		// Pushes the list of recognized EVE client windows to the wizard while open
 		void UpdateWizardClientWindows(IReadOnlyList<string> titles);
+		// The Setup page's "Bring characters in..." button: the standalone screen (ShowSetupWizard with WizardState.BringCharactersInOnly)
+		Action BringCharactersInRequested { get; set; }
+		// The standalone screen's character screen has done its work (the characters came in, or a profile was brought in and is active):
+		// the screen closes as finished and the window lands on the Characters page. Does nothing while it is not open
+		void CompleteBringCharactersIn();
 	}
 }

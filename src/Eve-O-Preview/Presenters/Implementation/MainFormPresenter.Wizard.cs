@@ -45,6 +45,7 @@ namespace EveOPreview.Presenters
 		private void InitWizard()
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
+			this.View.BringCharactersInRequested = this.UserEdit(this.OpenBringCharactersIn);
 			this.View.WizardWayChosen = this.UserEdit<WizardWay>(way => this._wizardWay = way);
 			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
 			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
@@ -100,6 +101,15 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.BeginWizardSession(found);
+			WizardState state = this.WizardStateOf();
+			this.ShowWizardSession(state, this.OnSetupWizardClosed);
+		}
+
+		// What a wizard form (the wizard, or the standalone "Bring characters in" screen) starts from: it is open, and nothing is chosen or
+		// brought in yet
+		private void BeginWizardSession(FoundConfig found)
+		{
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
 			this._wizardOpenCharacters = false;
@@ -112,7 +122,11 @@ namespace EveOPreview.Presenters
 			this._wizardImportTitles = new List<string>(this.OpenClientTitles());
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
-			WizardState state = this.WizardStateOf();
+		}
+
+		// Shows the wizard form for the state; onClosed runs once, when it has closed, however it ended
+		private void ShowWizardSession(WizardState state, Action<WizardState> onClosed)
+		{
 			bool closed = false;
 			try
 			{
@@ -123,7 +137,7 @@ namespace EveOPreview.Presenters
 					if (!closed)
 					{
 						closed = true;
-						this.OnSetupWizardClosed(state);
+						onClosed(state);
 					}
 				});
 			}
@@ -419,6 +433,8 @@ namespace EveOPreview.Presenters
 		{
 			this._wizardImportTitles = titles ?? new List<string>();
 			this.View.SetWizardImported(this._wizardImportTitles);
+			// The standalone screen has nothing after the import's Bring in
+			this.CompleteBringCharactersIn(this._wizardImportTitles);
 		}
 
 		// The Previews screen. A size goes through the same steps as one typed on the Previews page (the configuration, the page's push when
@@ -565,6 +581,7 @@ namespace EveOPreview.Presenters
 			string trimmed = name.Trim();
 			this.AddCharacterRow(trimmed);
 			string title = KnownCharacters.TitleOfName(trimmed);
+			this.NoteBringCharactersInAdded(title);
 			if (!this._wizardImportTitles.Contains(title, StringComparer.Ordinal))
 			{
 				this._wizardImportTitles.Add(title);
