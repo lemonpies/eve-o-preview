@@ -236,7 +236,6 @@ namespace EveOPreview.Presenters
 		private void Minimize()
 		{
 			this.FlushPendingCoalescedSave();
-			this.SaveLastPage();
 
 			if (!this._configuration.MinimizeToTray)
 			{
@@ -256,7 +255,6 @@ namespace EveOPreview.Presenters
 			if (this._exitApplication || !this.View.MinimizeToTray || (request != null && request.CloseReason == CloseReason.WindowsShutDown))
 			{
 				this._mediator.Send(new StopService()).Wait();
-				this.SaveLastPage();
 
 				// Remember where/how the window was when closed so we can reopen there.
 				// (The live config already reflects any external edits via hot-reload, so this

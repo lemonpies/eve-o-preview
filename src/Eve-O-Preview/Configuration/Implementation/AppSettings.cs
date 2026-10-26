@@ -12,7 +12,8 @@ using Newtonsoft.Json;
 namespace EveOPreview.Configuration
 {
 	// The settings that are for the whole of EVE-O, not for a profile (client-identity design 2.8, 3.9, 3.10): application preferences
-	// (Theme, ShowAdvancedOptions, KeepMenuOpen, SetupWizardShown, LastPage, ImportedCharacters), whether to tell login screens
+	// (Theme, ShowAdvancedOptions, KeepMenuOpen, SetupWizardShown, ImportedCharacters; LastPage is a legacy key, read so old files
+	// load, never written), whether to tell login screens
 	// apart by the EVE launcher's log, and what that route learned (LauncherIdentityStore: which character ids are which names,
 	// which characters belong to which account). One small JSON file in %APPDATA%\EVE-O Preview, with a name that doesn't end in .json
 	// (so it isn't listed as a profile; see ConfigurationStorage). It is not part of a profile because these settings don't change
@@ -44,7 +45,8 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
-			// Legacy key, no longer written; ignored on start
+			// Legacy key (the page the settings window was left on): read so an old file loads, never written; the window opens on
+			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
 			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
@@ -142,8 +144,9 @@ namespace EveOPreview.Configuration
 
 		private bool _lastPageSet;
 
-		// The settings window opens on this page (its key, such as "CharactersTabPage") when it is not the first run: the page the player
-		// left it on. Empty until the player has moved off Setup
+		// Legacy: the page the settings window was left on (its key, such as "CharactersTabPage"), written by older versions. It is read
+		// so an old file loads (kept across a reload of the file), but nothing uses it and it is never written: the window opens on
+		// General at every start
 		public string LastPage
 		{
 			get => field;

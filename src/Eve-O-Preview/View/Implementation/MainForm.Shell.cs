@@ -258,18 +258,11 @@ namespace EveOPreview.View
 			{
 				this.OnCharactersPageShown();
 			}
-
-			this.PageSelected?.Invoke(this._pageLocaleKeys[index]);
 		}
 
 		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
 		public bool ShowPage(string pageName)
 		{
-			if (string.Equals(pageName, "HotkeysTabPage", StringComparison.OrdinalIgnoreCase))
-			{
-				return this.ShowPage(ProfileGeneralTab);
-			}
-
 			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
 			if (index >= 0)
 			{
@@ -723,7 +716,7 @@ namespace EveOPreview.View
 				this.UpdateAboutLayout();
 			}
 
-			// The window starts on Setup, the one page built at start-up (plan 9.2 rule 1); the presenter moves it to the last page used when it is first shown
+			// The window starts on Setup, the one page built at start-up (plan 9.2 rule 1); the presenter moves it to General when it is first shown
 			this.AttachPagesHitTest();
 			this.RefreshNavListTitles();
 			if (this._navList.Items.Count > 0)
