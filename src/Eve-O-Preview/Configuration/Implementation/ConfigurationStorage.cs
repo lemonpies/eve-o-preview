@@ -396,6 +396,10 @@ namespace EveOPreview.Configuration.Implementation
 			};
 
 			ThumbnailConfiguration loaded = new ThumbnailConfiguration();
+			if (IsLegacyUnversionedConfig(rawData))
+			{
+				loaded.ConfigVersion = 0;
+			}
 			JsonConvert.PopulateObject(rawData, loaded, jsonSerializerSettings);
 
 			// Validate data after loading it.
@@ -405,6 +409,25 @@ namespace EveOPreview.Configuration.Implementation
 
 		// Copies every member a profile file can hold, the same members Json.NET reads and writes, so a setting added
 		// later is covered. [JsonIgnore] members are runtime state (e.g. BackgroundMinimizeUsed) and stay as they are.
+		private static bool IsLegacyUnversionedConfig(string rawData)
+		{
+			if (string.IsNullOrEmpty(rawData))
+			{
+				return false;
+			}
+
+			if (rawData.IndexOf("ConfigVersion", StringComparison.OrdinalIgnoreCase) >= 0)
+			{
+				return false;
+			}
+
+			return rawData.IndexOf("CycleGroup1", StringComparison.OrdinalIgnoreCase) >= 0
+				|| rawData.IndexOf("CycleGroup2", StringComparison.OrdinalIgnoreCase) >= 0
+				|| rawData.IndexOf("CycleGroup3", StringComparison.OrdinalIgnoreCase) >= 0
+				|| rawData.IndexOf("CycleGroup4", StringComparison.OrdinalIgnoreCase) >= 0
+				|| rawData.IndexOf("CycleGroup5", StringComparison.OrdinalIgnoreCase) >= 0;
+		}
+
 		internal static void CopyProfileData(ThumbnailConfiguration source, IThumbnailConfiguration target)
 		{
 			JsonObjectContract contract = (JsonObjectContract)ProfileContractResolver.ResolveContract(typeof(ThumbnailConfiguration));

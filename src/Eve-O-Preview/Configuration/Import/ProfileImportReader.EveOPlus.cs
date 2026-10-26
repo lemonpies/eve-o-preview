@@ -234,8 +234,15 @@ namespace EveOPreview.Configuration.Import
 							gObj.Remove("SkipStyle");
 							gObj.Remove("CycleSkipStyle");
 
-							newCycleGroups.Add(gObj);
-							changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, desc, name, "converted", "converted Description to Name and ClientsOrder to title-to-order"));
+							if (gObj["ClientsOrder"] is JObject finalOrder && finalOrder.Count > 0)
+							{
+								newCycleGroups.Add(gObj);
+								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Changed, desc, name, "converted", "converted Description to Name and ClientsOrder to title-to-order"));
+							}
+							else
+							{
+								dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{name}]", ImportEntryKind.Dropped, desc, null, "empty cycle group dropped", "empty cycle group dropped"));
+							}
 						}
 					}
 				}

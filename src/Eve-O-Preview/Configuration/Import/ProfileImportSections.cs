@@ -73,6 +73,7 @@ namespace EveOPreview.Configuration.Import
 				{ "CycleGroup5BackwardHotkeys", ProfileImportSection.CycleAndHotkeys },
 				{ "CycleGroup5ClientsOrder", ProfileImportSection.CycleAndHotkeys },
 				{ "CycleGroupExclusions", ProfileImportSection.CycleAndHotkeys },
+				{ "CycleGroupSetupOffered", ProfileImportSection.CycleAndHotkeys },
 				{ "CycleKeepStackOrder", ProfileImportSection.CycleAndHotkeys },
 				{ "ClientHotkey", ProfileImportSection.CycleAndHotkeys },
 				{ "MinimizeAllClientsHotkeys", ProfileImportSection.CycleAndHotkeys },

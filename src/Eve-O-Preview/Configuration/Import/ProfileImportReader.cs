@@ -387,7 +387,7 @@ namespace EveOPreview.Configuration.Import
 			// 4. CycleGroups array
 			if (root.Property("CycleGroups") != null && root["CycleGroups"] is JArray groupsArr)
 			{
-				foreach (JToken groupTok in groupsArr)
+				foreach (JToken groupTok in groupsArr.ToList())
 				{
 					if (groupTok is JObject groupObj)
 					{
@@ -409,8 +409,17 @@ namespace EveOPreview.Configuration.Import
 							}
 						}
 
-						CleanHotkeyList(groupObj["ForwardHotkeys"] as JArray, ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", kept, changed, dropped);
-						CleanHotkeyList(groupObj["BackwardHotkeys"] as JArray, ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", kept, changed, dropped);
+						bool hasMembers = (groupObj["ClientsOrder"] is JObject remainingOrder) && remainingOrder.Count > 0;
+						if (hasMembers)
+						{
+							CleanHotkeyList(groupObj["ForwardHotkeys"] as JArray, ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", kept, changed, dropped);
+							CleanHotkeyList(groupObj["BackwardHotkeys"] as JArray, ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", kept, changed, dropped);
+						}
+						else
+						{
+							groupObj.Remove();
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, groupName, null, "empty cycle group dropped", "empty cycle group dropped"));
+						}
 					}
 				}
 			}

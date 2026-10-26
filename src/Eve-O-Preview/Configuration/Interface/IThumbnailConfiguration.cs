@@ -11,6 +11,7 @@ namespace EveOPreview.Configuration
 
 		// Unlimited, named cycle groups (replaces the former fixed CycleGroup1..5 properties).
 		List<CycleGroupConfiguration> CycleGroups { get; set; }
+		bool CycleGroupSetupOffered { get; set; }
 
 		Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
 		Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }

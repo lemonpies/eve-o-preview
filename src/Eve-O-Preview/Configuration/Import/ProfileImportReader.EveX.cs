@@ -502,45 +502,52 @@ namespace EveOPreview.Configuration.Import
 							}
 						}
 
-						List<string> fwdKeys = new List<string>();
-						string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
-						if (!string.IsNullOrWhiteSpace(rawFwd))
+						if (clientsOrder.Count > 0)
 						{
-							if (AhkHotkeyReader.TryRead(rawFwd, out _, out string fwdFormatted, out string fwdRefusal))
+							List<string> fwdKeys = new List<string>();
+							string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
+							if (!string.IsNullOrWhiteSpace(rawFwd))
 							{
-								fwdKeys.Add(fwdFormatted);
-								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Changed, rawFwd, fwdFormatted, "converted", "converted hotkey"));
+								if (AhkHotkeyReader.TryRead(rawFwd, out _, out string fwdFormatted, out string fwdRefusal))
+								{
+									fwdKeys.Add(fwdFormatted);
+									changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Changed, rawFwd, fwdFormatted, "converted", "converted hotkey"));
+								}
+								else
+								{
+									dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFwd, null, "refused", fwdRefusal ?? "unparseable"));
+								}
 							}
-							else
+
+							List<string> bwdKeys = new List<string>();
+							string rawBwd = grpObj["BackwardsHotkey"]?.ToString() ?? grpObj["BackwardHotkey"]?.ToString();
+							if (!string.IsNullOrWhiteSpace(rawBwd))
 							{
-								dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFwd, null, "refused", fwdRefusal ?? "unparseable"));
+								if (AhkHotkeyReader.TryRead(rawBwd, out _, out string bwdFormatted, out string bwdRefusal))
+								{
+									bwdKeys.Add(bwdFormatted);
+									changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Changed, rawBwd, bwdFormatted, "converted", "converted hotkey"));
+								}
+								else
+								{
+									dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBwd, null, "refused", bwdRefusal ?? "unparseable"));
+								}
 							}
+
+							cycleGroups.Add(new CycleGroupConfiguration
+							{
+								Name = groupName,
+								ClientsOrder = clientsOrder,
+								ForwardHotkeys = fwdKeys,
+								BackwardHotkeys = bwdKeys
+							});
+
+							kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Kept, null, $"{clientsOrder.Count} clients", null, null));
 						}
-
-						List<string> bwdKeys = new List<string>();
-						string rawBwd = grpObj["BackwardsHotkey"]?.ToString() ?? grpObj["BackwardHotkey"]?.ToString();
-						if (!string.IsNullOrWhiteSpace(rawBwd))
+						else
 						{
-							if (AhkHotkeyReader.TryRead(rawBwd, out _, out string bwdFormatted, out string bwdRefusal))
-							{
-								bwdKeys.Add(bwdFormatted);
-								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Changed, rawBwd, bwdFormatted, "converted", "converted hotkey"));
-							}
-							else
-							{
-								dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBwd, null, "refused", bwdRefusal ?? "unparseable"));
-							}
+							dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Dropped, groupName, null, "empty cycle group dropped", "empty cycle group dropped"));
 						}
-
-						cycleGroups.Add(new CycleGroupConfiguration
-						{
-							Name = groupName,
-							ClientsOrder = clientsOrder,
-							ForwardHotkeys = fwdKeys,
-							BackwardHotkeys = bwdKeys
-						});
-
-						kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Kept, null, $"{clientsOrder.Count} clients", null, null));
 					}
 					else
 					{
