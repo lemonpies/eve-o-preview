@@ -20,11 +20,7 @@ namespace EveOPreview.View
 		private bool FitStackedPageCards(UserControl page, int pageWidth)
 		{
 			int maxWidth = pageWidth - page.Padding.Horizontal;
-			if (page == this._hotkeysPage)
-			{
-				this.FitStackedCards(maxWidth, this.GlobalHotkeysGroupBox, this.CycleGroupsGroupBox);
-			}
-			else if (page == this._profilesPage)
+			if (page == this._profilesPage)
 			{
 				this.FitProfilesCards(maxWidth);
 			}

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -36,6 +36,7 @@ namespace EveOPreview.Configuration
 
 		public const string CoresWindow = "Cores";
 		public const string LoginScreensWindow = "LoginScreens";
+		public const string CycleGroupsWindow = "CycleGroups";
 
 		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
 
@@ -426,6 +427,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> LoginScreensWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.LoginScreensWindow).ToList();
 
+		public static IReadOnlyList<SettingControlEntry> CycleGroupsWindowControls =>
+			Entries.Where(e => e.WindowName == SettingControlEntry.CycleGroupsWindow).ToList();
+
 		public static bool IsOtherWindowControl(string controlName)
 		{
 			return controlName switch
@@ -540,17 +544,17 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			Register("MinimizeAllClientsHotkeys", "MinimizeAllKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, labelControlName: "MinimizeAllLabel");
-			Register("RefreshMinimizedClientsHotkeys", "RefreshAllKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, labelControlName: "RefreshAllLabel");
-			Register("ToggleHideAllPreviewsHotkeys", "HideAllPreviewsKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, labelControlName: "HideAllPreviewsLabel");
-			Register("ToggleHotkeysHotkeys", "ToggleHotkeysKeysButton", "HotkeysTabPage", SettingLevel.Normal, defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, labelControlName: "ToggleHotkeysLabel");
-			Register("CycleGroups", "CycleForwardKeysButton", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupForwardLabel", contextControlName: "CycleGroupsLabel");
-			Register("CycleGroups", "CycleBackwardKeysButton", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupBackLabel", contextControlName: "CycleGroupsLabel");
+			Register("MinimizeAllClientsHotkeys", "MinimizeAllKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.MinimizeAllClientsHotkeys, c => c.MinimizeAllClientsHotkeys, (c, v) => c.MinimizeAllClientsHotkeys = (List<string>)v, labelControlName: "MinimizeAllLabel");
+			Register("RefreshMinimizedClientsHotkeys", "RefreshAllKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.RefreshMinimizedClientsHotkeys, c => c.RefreshMinimizedClientsHotkeys, (c, v) => c.RefreshMinimizedClientsHotkeys = (List<string>)v, labelControlName: "RefreshAllLabel");
+			Register("ToggleHideAllPreviewsHotkeys", "HideAllPreviewsKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ToggleHideAllPreviewsHotkeys, c => c.ToggleHideAllPreviewsHotkeys, (c, v) => c.ToggleHideAllPreviewsHotkeys = (List<string>)v, labelControlName: "HideAllPreviewsLabel");
+			Register("ToggleHotkeysHotkeys", "ToggleHotkeysKeysButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ToggleHotkeysHotkeys, c => c.ToggleHotkeysHotkeys, (c, v) => c.ToggleHotkeysHotkeys = (List<string>)v, labelControlName: "ToggleHotkeysLabel");
+			Register(new SettingControlEntry("CycleGroups", "CycleForwardKeysButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupForwardLabel", contextControlName: "CycleGroupsLabel", windowName: SettingControlEntry.CycleGroupsWindow));
+			Register(new SettingControlEntry("CycleGroups", "CycleBackwardKeysButton", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, labelControlName: "CycleGroupBackLabel", contextControlName: "CycleGroupsLabel", windowName: SettingControlEntry.CycleGroupsWindow));
 
 			// The two switches that hold the hotkeys back (found by the completeness test)
-			Register("ContextualDisable", "ContextualDisableCheckBox", "HotkeysTabPage", SettingLevel.Normal, defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v);
-			Register("CaretDisable", "CaretDisableCheckBox", "HotkeysTabPage", SettingLevel.Normal, defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v);
-			Register("CycleGroups", "CycleGroupKeepPlaceCheckBox", "HotkeysTabPage", SettingLevel.Normal, null, c => c.CycleGroups, contextControlName: "CycleGroupsLabel");
+			Register("ContextualDisable", "ContextualDisableCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ContextualDisable, c => c.ContextualDisable, (c, v) => c.ContextualDisable = (bool)v);
+			Register("CaretDisable", "CaretDisableCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CaretDisable, c => c.CaretDisable, (c, v) => c.CaretDisable = (bool)v);
+			Register(new SettingControlEntry("CycleGroups", "CycleGroupKeepPlaceCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.CycleGroups, windowName: SettingControlEntry.CycleGroupsWindow));
 		}
 
 		// The Other programs page: the program list (ExecutablesToPreview) and each program's entries (OtherPrograms). Neither is a single

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -111,7 +111,7 @@ namespace EveOPreview.View
 			this.MinimizeInactiveClientsCheckBox.CheckedChanged += (s, e) => this.UpdateKeepStackOrderVisible();
 
 			this.PerformanceGroupBox = this.BuildCheckBoxCard(
-				"PerformanceGroupBox", "Performance", new Padding(2, 0, 2, 2),
+				"PerformanceGroupBox", "Performance", new Padding(2, 0, 2, 1),
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
 				this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox);
 			// The hint stands under the check box it explains
@@ -195,6 +195,7 @@ namespace EveOPreview.View
 
 			this.UpdateMultilineCheckBox(this.UnminimizeNextInCycleCheckBox, contentW - this.LogicalToDeviceUnits(14));
 			this.UpdateHintLabel(this.CycleKeepStackOrderHintLabel, contentW - this.LogicalToDeviceUnits(16));
+			this.UpdateGlobalHotkeysCardLayout(contentW);
 		}
 	}
 }

@@ -85,13 +85,12 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				"General" or "ProfileGeneralTabPage" => 1,
 				"Characters" or "CharactersTabPage" => 2,
-				"Hotkeys" or "HotkeysTabPage" => 3,
-				"Previews" or "ThumbnailTabPage" => 4,
-				"Overlay" or "OverlayTabPage" => 5,
-				"Other programs" or "Other Programs" or "OtherProgramsTabPage" => 6,
-				"Profiles" or "ProfilesTabPage" => 7,
-				"Setup" or "Start" or "GeneralTabPage" => 8,
-				"About" or "AboutTabPage" => 9,
+				"Previews" or "ThumbnailTabPage" => 3,
+				"Overlay" or "OverlayTabPage" => 4,
+				"Other programs" or "Other Programs" or "OtherProgramsTabPage" => 5,
+				"Profiles" or "ProfilesTabPage" => 6,
+				"Setup" or "Start" or "GeneralTabPage" => 7,
+				"About" or "AboutTabPage" => 8,
 				_ => 999
 			};
 		}

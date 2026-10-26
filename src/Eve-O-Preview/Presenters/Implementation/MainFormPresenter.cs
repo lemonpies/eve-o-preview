@@ -134,10 +134,8 @@ namespace EveOPreview.Presenters
 					this.PushOverlayToView();
 					break;
 				case MainForm.ProfileGeneralTab:
-					this.PushProfileGeneralToView();
-					break;
 				case "HotkeysTabPage":
-					this.PushCycleGroupsToView();
+					this.PushProfileGeneralToView();
 					break;
 				case MainForm.OtherProgramsTab:
 					this.PushOtherProgramsToView();
@@ -147,6 +145,7 @@ namespace EveOPreview.Presenters
 					this.RefreshProfilesView();
 					break;
 				case "CharactersTabPage":
+					this.PushCycleGroupsToView();
 					this.PushCharactersToView();
 					break;
 			}

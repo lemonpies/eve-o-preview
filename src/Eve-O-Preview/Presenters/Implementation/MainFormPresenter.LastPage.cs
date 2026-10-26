@@ -50,6 +50,10 @@ namespace EveOPreview.Presenters
 			}
 
 			string lastPage = this._configurationStorage.AppSettings.LastPage;
+			if (lastPage == "HotkeysTabPage")
+			{
+				lastPage = "ProfileGeneralTabPage";
+			}
 			if (string.IsNullOrEmpty(lastPage) || !this.View.ShowPage(lastPage))
 			{
 				this.View.ShowPage("ProfileGeneralTabPage");
