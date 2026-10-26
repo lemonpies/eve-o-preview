@@ -76,4 +76,4 @@ namespace EveOPreview.Configuration
 		string AppSettingsDirectory => string.Empty;
 		StorageLocationSource StorageSource => StorageLocationSource.ApplicationDirectory;
 	}
-}
+}
