@@ -280,7 +280,7 @@ namespace EveOPreview.View
 			this._charactersFilterBox = new TextBox
 			{
 				Name = "CharactersFilterBox",
-				Width = this.LogicalToDeviceUnits(140),
+				Width = this.LogicalToDeviceUnits(90),
 				Margin = new Padding(2, 1, 6, 0)
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
@@ -296,7 +296,7 @@ namespace EveOPreview.View
 			{
 				Name = "CharactersShowCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(120),
+				Width = this.LogicalToDeviceUnits(100),
 				Margin = new Padding(2, 1, 6, 0)
 			};
 			this._charactersShowCombo.SelectedIndexChanged += (s, e) =>

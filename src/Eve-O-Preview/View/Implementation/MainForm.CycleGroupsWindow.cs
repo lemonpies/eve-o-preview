@@ -156,7 +156,6 @@ namespace EveOPreview.View
 			menu.Items.Add(new ToolStripSeparator());
 			menu.Items.Add(addItem);
 
-			this.ThemeSettingsPopup(menu);
 			return menu;
 		}
 
@@ -204,7 +203,6 @@ namespace EveOPreview.View
 
 				menu.Items.Add(openItem);
 				menu.Items.Add(addItem);
-				this.ThemeSettingsPopup(menu);
 				Point pt = this._charactersGrid.PointToClient(Cursor.Position);
 				menu.Show(this._charactersGrid, pt);
 			}

@@ -150,7 +150,6 @@ namespace EveOPreview.Presenters
 					this.PushCharactersToView();
 					break;
 			}
-			}
 
 			if (pageName == "CharactersTabPage")
 			{

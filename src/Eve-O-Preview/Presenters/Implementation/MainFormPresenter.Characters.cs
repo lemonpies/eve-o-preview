@@ -277,11 +277,6 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (!string.Equals(this.View.SelectedTab, "CharactersTabPage", StringComparison.OrdinalIgnoreCase))
-			{
-				return;
-			}
-
 			List<string> titles = this.CurrentCharacterTitlesOrder();
 			if (titles == null || titles.Count == 0)
 			{
