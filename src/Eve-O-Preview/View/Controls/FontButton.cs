@@ -10,13 +10,16 @@ namespace EveOPreview.View.Controls
 	public class FontButton : Button
 	{
 		private Font _value;
+		private bool _ownsValueFont;
 
 		public FontButton()
 		{
 			this.Size = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
 			this.AccessibleRole = AccessibleRole.PushButton;
 			this.AccessibleName = "Font";
-			this.Value = new Font(FontFamily.GenericSansSerif, 10f, FontStyle.Bold);
+			this._value = new Font(FontFamily.GenericSansSerif, 10f, FontStyle.Bold);
+			this._ownsValueFont = true;
+			this.UpdateText();
 		}
 
 		public Func<Font, Font> FontDialogSeam { get; set; }
@@ -42,6 +45,7 @@ namespace EveOPreview.View.Controls
 				}
 
 				this._value = value;
+				this._ownsValueFont = false;
 				this.UpdateText();
 				this.OnFontChanged(EventArgs.Empty);
 				this.ValueChanged?.Invoke(this, EventArgs.Empty);
@@ -128,6 +132,19 @@ namespace EveOPreview.View.Controls
 
 			this.Text = $"{this._value.Name}, {this._value.SizeInPoints:0.#} pt{style}";
 			this.AccessibleDescription = this.Text;
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				if (this._ownsValueFont)
+				{
+					this._value?.Dispose();
+					this._value = null;
+				}
+			}
+			base.Dispose(disposing);
 		}
 	}
 }
