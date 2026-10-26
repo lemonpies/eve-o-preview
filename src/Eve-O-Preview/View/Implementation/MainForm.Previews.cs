@@ -23,20 +23,12 @@ namespace EveOPreview.View
 		public Label ZoomFactorLabel { get; private set; }
 		public Label ZoomAnchorLabel { get; private set; }
 
-		public NumericUpDown ThumbnailMinimumWidthNumericEdit { get; private set; }
-		public NumericUpDown ThumbnailMinimumHeightNumericEdit { get; private set; }
-		public Label ThumbnailMinimumWidthLabel { get; private set; }
-		public Label ThumbnailMinimumHeightLabel { get; private set; }
-
-		public NumericUpDown ThumbnailMaximumWidthNumericEdit { get; private set; }
-		public NumericUpDown ThumbnailMaximumHeightNumericEdit { get; private set; }
-		public Label ThumbnailMaximumWidthLabel { get; private set; }
-		public Label ThumbnailMaximumHeightLabel { get; private set; }
-
 		public CheckBox EnableThumbnailSnapCheckBox { get; private set; }
+		public CheckBox HideThumbnailsDelayCheckBox { get; private set; }
 
-		public NumericUpDown HideThumbnailsDelayNumericEdit { get; private set; }
-		public Label HideThumbnailsDelayLabel { get; private set; }
+		private Size _thumbnailMinimumSize = new Size(192, 108);
+		private Size _thumbnailMaximumSize = new Size(960, 540);
+		private int _hideThumbnailsDelay = 2;
 
 		private ToolTip _previewsToolTip;
 		private TableLayoutPanel _previewsColumnsPanel;
@@ -48,39 +40,21 @@ namespace EveOPreview.View
 
 		public Size ThumbnailMinimumSize
 		{
-			get => new Size((int)this.ThumbnailMinimumWidthNumericEdit.Value, (int)this.ThumbnailMinimumHeightNumericEdit.Value);
+			get => this._thumbnailMinimumSize;
 			set
 			{
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.ThumbnailMinimumWidthNumericEdit.Value = Math.Max(this.ThumbnailMinimumWidthNumericEdit.Minimum, Math.Min(this.ThumbnailMinimumWidthNumericEdit.Maximum, value.Width));
-					this.ThumbnailMinimumHeightNumericEdit.Value = Math.Max(this.ThumbnailMinimumHeightNumericEdit.Minimum, Math.Min(this.ThumbnailMinimumHeightNumericEdit.Maximum, value.Height));
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
+				this._thumbnailMinimumSize = value;
+				this.SetThumbnailSizeLimitations(this._thumbnailMinimumSize, this._thumbnailMaximumSize);
 			}
 		}
 
 		public Size ThumbnailMaximumSize
 		{
-			get => new Size((int)this.ThumbnailMaximumWidthNumericEdit.Value, (int)this.ThumbnailMaximumHeightNumericEdit.Value);
+			get => this._thumbnailMaximumSize;
 			set
 			{
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.ThumbnailMaximumWidthNumericEdit.Value = Math.Max(this.ThumbnailMaximumWidthNumericEdit.Minimum, Math.Min(this.ThumbnailMaximumWidthNumericEdit.Maximum, value.Width));
-					this.ThumbnailMaximumHeightNumericEdit.Value = Math.Max(this.ThumbnailMaximumHeightNumericEdit.Minimum, Math.Min(this.ThumbnailMaximumHeightNumericEdit.Maximum, value.Height));
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
+				this._thumbnailMaximumSize = value;
+				this.SetThumbnailSizeLimitations(this._thumbnailMinimumSize, this._thumbnailMaximumSize);
 			}
 		}
 
@@ -109,10 +83,11 @@ namespace EveOPreview.View
 
 		public int HideThumbnailsDelay
 		{
-			get => (int)(this.HideThumbnailsDelayNumericEdit?.Value ?? 2);
+			get => this.HideThumbnailsDelayCheckBox?.Checked == true ? (this._hideThumbnailsDelay > 0 ? this._hideThumbnailsDelay : 2) : 0;
 			set
 			{
-				if (this.HideThumbnailsDelayNumericEdit == null)
+				this._hideThumbnailsDelay = value;
+				if (this.HideThumbnailsDelayCheckBox == null)
 				{
 					return;
 				}
@@ -121,7 +96,7 @@ namespace EveOPreview.View
 				this._suppressEvents = true;
 				try
 				{
-					this.HideThumbnailsDelayNumericEdit.Value = Math.Max(this.HideThumbnailsDelayNumericEdit.Minimum, Math.Min(this.HideThumbnailsDelayNumericEdit.Maximum, value));
+					this.HideThumbnailsDelayCheckBox.Checked = value > 0;
 				}
 				finally
 				{
@@ -489,7 +464,7 @@ namespace EveOPreview.View
 			{
 				Name = "AdvancedGroupBox",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Limits, snapping and delay"),
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Snapping and delay"),
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
@@ -509,120 +484,6 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			// Minimum Size Row
-			FlowLayoutPanel minSizeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-
-			this.ThumbnailMinimumWidthLabel = new Label
-			{
-				Name = "ThumbnailMinimumWidthLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMinimumWidthLabel", "Min W:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 2, 0)
-			};
-
-			this.ThumbnailMinimumWidthNumericEdit = new NumericUpDown
-			{
-				Name = "ThumbnailMinimumWidthNumericEdit",
-				Minimum = ThumbnailLimits.MinThumbnailDimension,
-				Maximum = ThumbnailLimits.MaxThumbnailDimension,
-				Increment = 10,
-				Value = 192,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 8, 0)
-			};
-			this.ThumbnailMinimumWidthNumericEdit.ValueChanged += this.ThumbnailMinimumSize_ValueChanged;
-
-			this.ThumbnailMinimumHeightLabel = new Label
-			{
-				Name = "ThumbnailMinimumHeightLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMinimumHeightLabel", "Min H:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 2, 0)
-			};
-
-			this.ThumbnailMinimumHeightNumericEdit = new NumericUpDown
-			{
-				Name = "ThumbnailMinimumHeightNumericEdit",
-				Minimum = ThumbnailLimits.MinThumbnailDimension,
-				Maximum = ThumbnailLimits.MaxThumbnailDimension,
-				Increment = 10,
-				Value = 108,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 2, 0)
-			};
-			this.ThumbnailMinimumHeightNumericEdit.ValueChanged += this.ThumbnailMinimumSize_ValueChanged;
-
-			minSizeRow.Controls.Add(this.ThumbnailMinimumWidthLabel);
-			minSizeRow.Controls.Add(this.ThumbnailMinimumWidthNumericEdit);
-			minSizeRow.Controls.Add(this.ThumbnailMinimumHeightLabel);
-			minSizeRow.Controls.Add(this.ThumbnailMinimumHeightNumericEdit);
-
-			// Maximum Size Row
-			FlowLayoutPanel maxSizeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-
-			this.ThumbnailMaximumWidthLabel = new Label
-			{
-				Name = "ThumbnailMaximumWidthLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMaximumWidthLabel", "Max W:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 2, 0)
-			};
-
-			this.ThumbnailMaximumWidthNumericEdit = new NumericUpDown
-			{
-				Name = "ThumbnailMaximumWidthNumericEdit",
-				Minimum = ThumbnailLimits.MinThumbnailDimension,
-				Maximum = ThumbnailLimits.MaxThumbnailDimension,
-				Increment = 10,
-				Value = 960,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 8, 0)
-			};
-			this.ThumbnailMaximumWidthNumericEdit.ValueChanged += this.ThumbnailMaximumSize_ValueChanged;
-
-			this.ThumbnailMaximumHeightLabel = new Label
-			{
-				Name = "ThumbnailMaximumHeightLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMaximumHeightLabel", "Max H:"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 2, 0)
-			};
-
-			this.ThumbnailMaximumHeightNumericEdit = new NumericUpDown
-			{
-				Name = "ThumbnailMaximumHeightNumericEdit",
-				Minimum = ThumbnailLimits.MinThumbnailDimension,
-				Maximum = ThumbnailLimits.MaxThumbnailDimension,
-				Increment = 10,
-				Value = 540,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 2, 0)
-			};
-			this.ThumbnailMaximumHeightNumericEdit.ValueChanged += this.ThumbnailMaximumSize_ValueChanged;
-
-			maxSizeRow.Controls.Add(this.ThumbnailMaximumWidthLabel);
-			maxSizeRow.Controls.Add(this.ThumbnailMaximumWidthNumericEdit);
-			maxSizeRow.Controls.Add(this.ThumbnailMaximumHeightLabel);
-			maxSizeRow.Controls.Add(this.ThumbnailMaximumHeightNumericEdit);
-
 			// Enable Thumbnail Snap CheckBox
 			this.EnableThumbnailSnapCheckBox = new CheckBox
 			{
@@ -636,44 +497,21 @@ namespace EveOPreview.View
 			};
 			this.EnableThumbnailSnapCheckBox.CheckedChanged += this.EnableThumbnailSnap_CheckedChanged;
 
-			// Hide Delay Row
-			FlowLayoutPanel delayRow = new FlowLayoutPanel
+			// Hide Thumbnails Delay CheckBox
+			this.HideThumbnailsDelayCheckBox = new CheckBox
 			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
+				Name = "HideThumbnailsDelayCheckBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayCheckBox",
+					"Hide previews when EVE isn't in front"),
+				Checked = true,
 				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(2, 1, 2, 1)
 			};
+			this.HideThumbnailsDelayCheckBox.CheckedChanged += this.HideThumbnailsDelay_CheckedChanged;
 
-			this.HideThumbnailsDelayLabel = new Label
-			{
-				Name = "HideThumbnailsDelayLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayLabel", "Hide delay (× 0.5 s):"),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 4, 0)
-			};
-
-			this.HideThumbnailsDelayNumericEdit = new NumericUpDown
-			{
-				Name = "HideThumbnailsDelayNumericEdit",
-				Minimum = 0,
-				Maximum = 120,
-				Increment = 1,
-				Value = 2,
-				Width = this.LogicalToDeviceUnits(56),
-				Margin = new Padding(0, 0, 2, 0)
-			};
-			this.HideThumbnailsDelayNumericEdit.ValueChanged += this.HideThumbnailsDelay_ValueChanged;
-
-			delayRow.Controls.Add(this.HideThumbnailsDelayLabel);
-			delayRow.Controls.Add(this.HideThumbnailsDelayNumericEdit);
-
-			advFlow.Controls.Add(minSizeRow);
-			advFlow.Controls.Add(maxSizeRow);
 			advFlow.Controls.Add(this.EnableThumbnailSnapCheckBox);
-			advFlow.Controls.Add(delayRow);
+			advFlow.Controls.Add(this.HideThumbnailsDelayCheckBox);
 			this.AdvancedGroupBox.Controls.Add(advFlow);
 
 			rightFlow.Controls.Add(this.ZoomGroupBox);
@@ -700,26 +538,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void ThumbnailMinimumSize_ValueChanged(object sender, EventArgs e)
-		{
-			if (this._suppressEvents)
-			{
-				return;
-			}
-			Size size = new Size((int)this.ThumbnailMinimumWidthNumericEdit.Value, (int)this.ThumbnailMinimumHeightNumericEdit.Value);
-			this.ThumbnailMinimumSizeChanged?.Invoke(size);
-		}
-
-		private void ThumbnailMaximumSize_ValueChanged(object sender, EventArgs e)
-		{
-			if (this._suppressEvents)
-			{
-				return;
-			}
-			Size size = new Size((int)this.ThumbnailMaximumWidthNumericEdit.Value, (int)this.ThumbnailMaximumHeightNumericEdit.Value);
-			this.ThumbnailMaximumSizeChanged?.Invoke(size);
-		}
-
 		private void EnableThumbnailSnap_CheckedChanged(object sender, EventArgs e)
 		{
 			if (this._suppressEvents)
@@ -729,13 +547,15 @@ namespace EveOPreview.View
 			this.EnableThumbnailSnapChanged?.Invoke(this.EnableThumbnailSnapCheckBox.Checked);
 		}
 
-		private void HideThumbnailsDelay_ValueChanged(object sender, EventArgs e)
+		private void HideThumbnailsDelay_CheckedChanged(object sender, EventArgs e)
 		{
 			if (this._suppressEvents)
 			{
 				return;
 			}
-			this.HideThumbnailsDelayChanged?.Invoke((int)this.HideThumbnailsDelayNumericEdit.Value);
+			int delay = this.HideThumbnailsDelayCheckBox.Checked ? (this._hideThumbnailsDelay > 0 ? this._hideThumbnailsDelay : 2) : 0;
+			this._hideThumbnailsDelay = delay;
+			this.HideThumbnailsDelayChanged?.Invoke(delay);
 		}
 
 		private void InitPreviewsToolTips()
@@ -801,29 +621,13 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomAnchorPicker.ToolTip",
 				"Corner or edge from which the zoomed preview expands. Default: NW"));
 
-			this._previewsToolTip.SetToolTip(this.ThumbnailMinimumWidthNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMinimumWidthNumericEdit.ToolTip",
-				"Smallest allowed preview width in pixels. Default: 192"));
-
-			this._previewsToolTip.SetToolTip(this.ThumbnailMinimumHeightNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMinimumHeightNumericEdit.ToolTip",
-				"Smallest allowed preview height in pixels. Default: 108"));
-
-			this._previewsToolTip.SetToolTip(this.ThumbnailMaximumWidthNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMaximumWidthNumericEdit.ToolTip",
-				"Largest allowed preview width in pixels. Default: 960"));
-
-			this._previewsToolTip.SetToolTip(this.ThumbnailMaximumHeightNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailMaximumHeightNumericEdit.ToolTip",
-				"Largest allowed preview height in pixels. Default: 540"));
-
 			this._previewsToolTip.SetToolTip(this.EnableThumbnailSnapCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.EnableThumbnailSnapCheckBox.ToolTip",
 				"Snap previews to screen edges and to other preview windows when moving. Default: On"));
 
-			this._previewsToolTip.SetToolTip(this.HideThumbnailsDelayNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayNumericEdit.ToolTip",
-				"Number of refresh cycles to wait before hiding previews when inactive (each step is 0.5 s). Default: 2"));
+			this._previewsToolTip.SetToolTip(this.HideThumbnailsDelayCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayCheckBox.ToolTip",
+				"Wait 1 second before hiding previews when no EVE client is in front. Default: On"));
 
 			this.SetPreviewsAndLayoutsToolTips();
 		}
@@ -872,6 +676,7 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
+					this.UpdateMultilineCheckBox(this.HideThumbnailsDelayCheckBox, contentW);
 					if (this.PreviewsGroupBox != null)
 					{
 						this.UpdatePreviewsAndLayoutsCard(contentW);

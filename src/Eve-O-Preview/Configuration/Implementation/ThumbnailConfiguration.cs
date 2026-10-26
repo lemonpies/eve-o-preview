@@ -270,19 +270,19 @@ namespace EveOPreview.Configuration.Implementation
 		public string DefaultCoreAffinity { get; set; }
 		[JsonProperty(Order = 414)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
-		[JsonProperty(Order = 420)]
+		[JsonProperty(Order = 418)]
 		public int HideThumbnailsDelay { get; set; }
 
 		[JsonProperty(Order = 402)]
 		public Size ThumbnailSize { get; set; }
 		[JsonProperty(Order = 403)]
 		public bool LockThumbnailSizeRatio { get; set; }
-		[JsonProperty(Order = 418)]
+		[JsonProperty(Order = 913)]
 		public Size ThumbnailMaximumSize { get; set; }
-		[JsonProperty(Order = 417)]
+		[JsonProperty(Order = 912)]
 		public Size ThumbnailMinimumSize { get; set; }
 
-		[JsonProperty(Order = 419)]
+		[JsonProperty(Order = 417)]
 		public bool EnableThumbnailSnap { get; set; }
 
 		[JsonProperty("EnableThumbnailZoom", Order = 410)]

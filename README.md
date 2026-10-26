@@ -201,8 +201,7 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Track client locations (**EnableClientLayoutTracking**) | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
 | Unique layout for each EVE client (**EnablePerClientThumbnailLayouts**) | Determines whether thumbnails positions are different depending on the EVE client being active |
 | Snap previews to screen edges and other previews | Advanced (**EnableThumbnailSnap**, default on): a preview dragged near a screen edge or another preview snaps to it |
-| Min W / Min H, Max W / Max H | Advanced (**ThumbnailMinimumSize**, default 192, 108; **ThumbnailMaximumSize**, default 960, 540): the smallest and largest size a preview can have, set here or by resizing a preview window |
-| Hide delay (ticks) | Advanced (**HideThumbnailsDelay**, default 2, about 1 second): the delay before previews are hidden when **Hide previews when EVE client is not active** is on, in preview refresh periods |
+| Hide previews when EVE isn't in front | Advanced (**HideThumbnailsDelay**, default on): waits 1 second before hiding previews when no EVE client is in front, so a brief switch to another window doesn't hide them immediately |
 
 #### **Overlay** Tab
 What is drawn on a preview. Cards: **Name and label**, **Highlight** and, with **Show advanced options**, **System label** and **Alerts and markers**.
@@ -308,6 +307,8 @@ Everything else in a profile and in the app settings has a control and is descri
 | **ClientLayout** | <div style="font-size: small">The client window places (x, y, width, height, maximized), written with **Track client locations** on. The **Other…** window of a character resets its entry.</div> |
 | **CycleGroupExclusions** | <div style="font-size: small">The clients left out of the cycle keys, toggled by a Shift+click on a preview. Written only when not empty.</div> |
 | **CycleGroupSetupOffered** | <div style="font-size: small">Set once cycle group setup was offered on the **Characters** page or when non-empty groups exist; written only when **true**, so the prompt is not offered again.</div> |
+| **ThumbnailMinimumSize** | <div style="font-size: small">The smallest allowed preview size in pixels, in the form "width, height" (default 192, 108). Clamped between 40 and 1920. Operates automatically as a sensible lower bound when resizing previews or adjusting the scale slider.</div> |
+| **ThumbnailMaximumSize** | <div style="font-size: small">The largest allowed preview size in pixels, in the form "width, height" (default 960, 540). Clamped between 40 and 1920. Operates automatically as a sensible upper bound when resizing previews or adjusting the scale slider.</div> |
 | **LauncherBackfillDone** | <div style="font-size: small">App settings file (`%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). Set once the EVE launcher's older logs were read for what they teach (accounts, characters, ids); never read again after that.</div> |
 | **LauncherIdentity** | <div style="font-size: small">App settings file. What EVE-O learned from the EVE launcher's log: accounts, their characters and ids, and the names found. Stays on the PC.</div> |
 | **ImportedCharacters** | <div style="font-size: small">App settings file. The characters the character import brought onto the **Characters** page.</div> |

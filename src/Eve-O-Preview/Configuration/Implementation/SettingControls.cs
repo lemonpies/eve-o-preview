@@ -485,8 +485,6 @@ namespace EveOPreview.Configuration
 
 			// Check the Advanced settings defined in the plan inventory (a character's own overrides are not among them: the "Other…" window
 			// that holds them is there with the switch off)
-			if (config.ThumbnailMinimumSize != defaults.ThumbnailMinimumSize) count++;
-			if (config.ThumbnailMaximumSize != defaults.ThumbnailMaximumSize) count++;
 			if (config.EnableThumbnailSnap != defaults.EnableThumbnailSnap) count++;
 			if (config.HideThumbnailsDelay != defaults.HideThumbnailsDelay) count++;
 			if (config.ActiveClientHighlightThickness != defaults.ActiveClientHighlightThickness) count++;
@@ -632,13 +630,9 @@ namespace EveOPreview.Configuration
 			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
 			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
 
-			// Advanced (6 keys)
-			Register("ThumbnailMinimumSize", "ThumbnailMinimumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = new Size(((Size)v).Width, c.ThumbnailMinimumSize.Height), labelControlName: "ThumbnailMinimumWidthLabel", contextControlName: "AdvancedGroupBox");
-			Register("ThumbnailMinimumSize", "ThumbnailMinimumHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMinimumSize, c => c.ThumbnailMinimumSize, (c, v) => c.ThumbnailMinimumSize = new Size(c.ThumbnailMinimumSize.Width, ((Size)v).Height), labelControlName: "ThumbnailMinimumHeightLabel", contextControlName: "AdvancedGroupBox");
-			Register("ThumbnailMaximumSize", "ThumbnailMaximumWidthNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = new Size(((Size)v).Width, c.ThumbnailMaximumSize.Height), labelControlName: "ThumbnailMaximumWidthLabel", contextControlName: "AdvancedGroupBox");
-			Register("ThumbnailMaximumSize", "ThumbnailMaximumHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.ThumbnailMaximumSize, c => c.ThumbnailMaximumSize, (c, v) => c.ThumbnailMaximumSize = new Size(c.ThumbnailMaximumSize.Width, ((Size)v).Height), labelControlName: "ThumbnailMaximumHeightLabel", contextControlName: "AdvancedGroupBox");
-			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
-			Register("HideThumbnailsDelay", "HideThumbnailsDelayNumericEdit", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay, c => c.HideThumbnailsDelay, (c, v) => c.HideThumbnailsDelay = (int)v, labelControlName: "HideThumbnailsDelayLabel");
+			// Advanced (2 keys)
+			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v, contextControlName: "AdvancedGroupBox");
+			Register("HideThumbnailsDelay", "HideThumbnailsDelayCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay > 0, c => c.HideThumbnailsDelay > 0, (c, v) => c.HideThumbnailsDelay = (bool)v ? 2 : 0, contextControlName: "AdvancedGroupBox");
 		}
 
 		private static void RegisterOverlayPageControls()
