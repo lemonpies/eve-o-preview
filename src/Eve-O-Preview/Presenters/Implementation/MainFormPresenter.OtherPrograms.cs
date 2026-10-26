@@ -132,6 +132,11 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			if (!MainFormPresenter.IsEveProgram(name) && !this.NoticeIfNotRunning(name, running, loads))
+			{
+				return;
+			}
+
 			if (MainFormPresenter.IsEveProgram(name))
 			{
 				// EVE's program was taken out by a hand edit: back in, as it was (no record, clients by title)
@@ -166,6 +171,25 @@ namespace EveOPreview.Presenters
 			}
 
 			return (running ?? Enumerable.Empty<string>()).FirstOrDefault(program => string.Equals(program, name, StringComparison.OrdinalIgnoreCase)) ?? name;
+		}
+
+		// A program new to the list that isn't running now is added as typed, and the add says so: nothing here can tell how
+		// Windows spells a program that isn't running, and its windows go by that spelling. A program on "every window" spelled
+		// otherwise (a typed "discord" for Discord.exe) gets a row in the profile's spelling while it is closed, whose hotkey,
+		// Hide preview and group place its windows never read, and a second row once it runs (the limit is said, not removed;
+		// keying the windows by the profile's spelling would be the resolver's, WindowIdentity.Resolve). False when a profile
+		// was loaded while the notice showed: the add stops
+		private bool NoticeIfNotRunning(string program, IEnumerable<string> running, int loads)
+		{
+			if ((running ?? Enumerable.Empty<string>()).Any(name => string.Equals(name, program, StringComparison.OrdinalIgnoreCase)))
+			{
+				return true;
+			}
+
+			const string english = "\"{0}\" isn't running, so it is added as typed. If Windows spells it otherwise (Task Manager, Details tab, without .exe; " +
+				"capitals count), remove it and add it again while it runs: in Every window mode, the settings of its \"(other windows)\" row wouldn't reach its windows.";
+			this.View.ShowMessage(MainFormPresenter.OtherProgramsText("ProgramNotRunning", english, program));
+			return loads == this._profileLoads;
 		}
 
 		// A program new to the list whose windows without an entry would go by its name, which an entry has: refused, with the

@@ -247,7 +247,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// Application… of "+ Add…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go,
-		// through their checks (ProgramNameOrNull, ProgramNameIsEntryName, EntryNameProblemText, AddEntryFromChoice). First the
+		// through their checks (ProgramNameOrNull, ProgramNameIsEntryName, NoticeIfNotRunning, EntryNameProblemText, AddEntryFromChoice). First the
 		// program, picked from the running ones or typed; then its entry: from one of its open windows (one look at its
 		// windows), or, with none open, by a name and the text its title contains. A program new to the list shows only its
 		// windows with an entry, as "Add program…" adds it. EVE's own program is refused: its clients are the character rows
@@ -275,7 +275,7 @@ namespace EveOPreview.Presenters
 			}
 
 			string listed = this._configuration.GetExecutablesToPreview().FirstOrDefault(name => string.Equals(name, program, StringComparison.OrdinalIgnoreCase));
-			if ((listed == null) && this.ProgramNameIsEntryName(program))
+			if ((listed == null) && (this.ProgramNameIsEntryName(program) || !this.NoticeIfNotRunning(program, running, loads)))
 			{
 				return;
 			}
