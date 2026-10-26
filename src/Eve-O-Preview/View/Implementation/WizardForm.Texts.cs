@@ -19,6 +19,7 @@ namespace EveOPreview.View
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.ShowAdvancedCheckBox.Text = WizardForm.WizardText("ShowAdvancedCheckBox", "Hide advanced options");
+			FormToolTips.For(this).SetToolTip(this.ShowAdvancedCheckBox, WizardForm.WizardText("ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 			this.OpenCharactersButton.Text = WizardForm.WizardText("OpenCharactersButton", "Open the Characters page");
 			this.PortableCheckBox.Text = WizardForm.WizardText("PortableCheckBox", "Keep my settings next to EVE-O (portable)");
 			this._portableHintLabel.Text = this._portableIsOn

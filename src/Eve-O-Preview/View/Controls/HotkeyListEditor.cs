@@ -75,6 +75,10 @@ namespace EveOPreview.View.Controls
 				AccessibleName = "Add hotkey",
 				AccessibleRole = AccessibleRole.PushButton,
 				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Location = new Point(this._hotkeyInput.Right + this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(2))
 			};
 			this._addButton.Click += this.OnAddButtonClicked;
@@ -87,6 +91,10 @@ namespace EveOPreview.View.Controls
 				AccessibleName = "Replace hotkey",
 				AccessibleRole = AccessibleRole.PushButton,
 				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Enabled = false,
 				Location = new Point(this._addButton.Right + this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(2))
 			};
@@ -100,6 +108,10 @@ namespace EveOPreview.View.Controls
 				AccessibleName = "Remove hotkey",
 				AccessibleRole = AccessibleRole.PushButton,
 				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Enabled = false,
 				Location = new Point(this._replaceButton.Right + this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(2))
 			};

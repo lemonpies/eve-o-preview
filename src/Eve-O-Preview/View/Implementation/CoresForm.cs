@@ -153,6 +153,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(this.U(84), this.U(26)),
+				MaximumSize = new Size(0, this.U(26)),
 				Margin = Padding.Empty
 			};
 			row.Controls.Add(this.CloseButton);

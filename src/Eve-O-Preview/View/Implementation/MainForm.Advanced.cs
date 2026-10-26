@@ -50,6 +50,8 @@ namespace EveOPreview.View
 				{
 					this.ProfileGeneralShowAdvancedCheckBox.Checked = !value;
 				}
+
+				this._wizard?.SetShowAdvancedOptions(value);
 			}
 			finally
 			{

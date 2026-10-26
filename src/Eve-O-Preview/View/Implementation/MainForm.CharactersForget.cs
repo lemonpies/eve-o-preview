@@ -68,7 +68,9 @@ namespace EveOPreview.View
 				Name = "CharacterForgetButton",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 0, 2, 0)
 			};
 			this._characterForgetButton.Click += (s, e) => this.RunAfterClick(() =>
@@ -85,7 +87,9 @@ namespace EveOPreview.View
 				Name = "CharacterForgetExamplesButton",
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 0, 2, 0)
 			};
 			this._characterForgetExamplesButton.Click += (s, e) => this.RunAfterClick(() => this.CharacterExamplesForgetRequested?.Invoke());

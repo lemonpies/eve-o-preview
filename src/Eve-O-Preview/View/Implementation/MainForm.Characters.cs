@@ -301,7 +301,9 @@ namespace EveOPreview.View
 				Text = this.CharactersText("AddCharacterButton", "+ Add character…"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 0, 2, 0)
 			};
 			this._addCharacterButton.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
@@ -312,7 +314,9 @@ namespace EveOPreview.View
 				Text = this.CharactersText("CharacterMoveUpButton", "Move up"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 0, 2, 0),
 				Enabled = false
 			};
@@ -324,7 +328,9 @@ namespace EveOPreview.View
 				Text = this.CharactersText("CharacterMoveDownButton", "Move down"),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 0, 2, 0),
 				Enabled = false
 			};
@@ -591,7 +597,9 @@ namespace EveOPreview.View
 				Text = this.CharactersText(name, defaultText),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(23),
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 0, 2, 0)
 			};
 		}

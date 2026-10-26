@@ -163,10 +163,12 @@ namespace EveOPreview.View
 				}
 			};
 
-			Button addButton = new Button { Name = "OtherProgramAddButton", Text = "Add program…", Location = new Point(214, 20), Size = new Size(160, 30) };
+			Button addButton = new Button { Name = "OtherProgramAddButton", Text = "Add program…", Location = new Point(214, 20), Size = new Size(160, 26) };
+			this.KeepButtonWide(addButton, 160);
 			addButton.Click += (sender, e) => this.RunAfterClick(() => this.OtherProgramAddRequested?.Invoke());
 
-			this._otherProgramRemoveButton = new Button { Name = "OtherProgramRemoveButton", Text = "Remove program", Location = new Point(214, 54), Size = new Size(160, 30) };
+			this._otherProgramRemoveButton = new Button { Name = "OtherProgramRemoveButton", Text = "Remove program", Location = new Point(214, 50), Size = new Size(160, 26) };
+			this.KeepButtonWide(this._otherProgramRemoveButton, 160);
 			this._otherProgramRemoveButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
 				if (!string.IsNullOrEmpty(this._otherProgramShown) && !this._otherProgramShownIsEve)
@@ -279,7 +281,7 @@ namespace EveOPreview.View
 				WrapContents = true
 			};
 
-			this._entryAddButton = new Button { Name = "OtherProgramEntryAddButton", Text = "Add entry", Size = new Size(110, 32), Margin = new Padding(3) };
+			this._entryAddButton = new Button { Name = "OtherProgramEntryAddButton", Text = "Add entry", Size = new Size(110, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(this._entryAddButton, 110);
 			this._entryAddButton.Click += (sender, e) =>
 			{
@@ -292,7 +294,7 @@ namespace EveOPreview.View
 				}
 			};
 
-			this._entryRemoveButton = new Button { Name = "OtherProgramEntryRemoveButton", Text = "Remove entry", Size = new Size(120, 32), Margin = new Padding(3) };
+			this._entryRemoveButton = new Button { Name = "OtherProgramEntryRemoveButton", Text = "Remove entry", Size = new Size(120, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(this._entryRemoveButton, 120);
 			this._entryRemoveButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
@@ -320,7 +322,7 @@ namespace EveOPreview.View
 				}
 			});
 
-			this._entryFromWindowButton = new Button { Name = "OtherProgramEntryFromWindowButton", Text = "New entry from window…", Size = new Size(200, 32), Margin = new Padding(3) };
+			this._entryFromWindowButton = new Button { Name = "OtherProgramEntryFromWindowButton", Text = "New entry from window…", Size = new Size(200, 26), Margin = new Padding(3) };
 			this.KeepButtonWide(this._entryFromWindowButton, 200);
 			this._entryFromWindowButton.Click += (sender, e) =>
 			{

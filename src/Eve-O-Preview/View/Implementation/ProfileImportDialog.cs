@@ -217,7 +217,7 @@ namespace EveOPreview.View
 			{
 				Name = "SaveReportButton",
 				Location = new Point(8, 8),
-				Size = new Size(110, 28),
+				Size = new Size(110, 26),
 				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReport", "Save report...")
 			};
 			this._saveReportButton.Click += (s, e) => this.RunAfterSaveClick(() => this.SaveReportClick(s, e));
@@ -226,7 +226,7 @@ namespace EveOPreview.View
 			{
 				Anchor = AnchorStyles.Top | AnchorStyles.Right,
 				Location = new Point(480, 8),
-				Size = new Size(90, 28),
+				Size = new Size(90, 26),
 				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ProfileImportButton", "Import"),
 				DialogResult = DialogResult.None
 			};
@@ -236,7 +236,7 @@ namespace EveOPreview.View
 			{
 				Anchor = AnchorStyles.Top | AnchorStyles.Right,
 				Location = new Point(578, 8),
-				Size = new Size(90, 28),
+				Size = new Size(90, 26),
 				Text = LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel"),
 				DialogResult = DialogResult.Cancel
 			};

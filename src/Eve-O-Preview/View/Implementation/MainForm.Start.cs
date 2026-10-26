@@ -98,7 +98,10 @@ namespace EveOPreview.View
 					$"{this.Name}.ContentTabControl.GeneralTabPage.SetupWizardButton", "Setup wizard…"),
 				Enabled = true,
 				AutoSize = true,
-				Height = this.LogicalToDeviceUnits(22),
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(4, 1, 4, 0)
 			};
 			this.SetupWizardButton.Click += (s, e) => this.SetupWizardRequested?.Invoke();
@@ -109,7 +112,10 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton", "Import characters…"),
 				AutoSize = true,
-				Height = this.LogicalToDeviceUnits(22),
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(2, 1, 4, 0)
 			};
 			// The import dialog (MainForm.CharacterImport.cs), through the presenter

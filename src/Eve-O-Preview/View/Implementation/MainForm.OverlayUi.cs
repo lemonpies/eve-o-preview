@@ -392,7 +392,7 @@ namespace EveOPreview.View
 			{
 				Name = "SystemNameLabelFontButton",
 				Width = this.LogicalToDeviceUnits(120),
-				Height = this.LogicalToDeviceUnits(24),
+				Height = this.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 2, 0)
 			};
 			// The font's name and size are its text: as wide as they need
