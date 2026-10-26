@@ -51,6 +51,9 @@ namespace EveOPreview.View
 		public Func<IReadOnlyList<EveOPreview.Configuration.Import.DiscoveredConfigFile>> ImportFilesRequested { get; set; }
 		// The found config screen's Use these settings: true when they were brought in (the wizard closes), false when that failed
 		public Func<bool> FoundUseRequested { get; set; }
+		public Action FoundKeepRequested { get; set; }
+		public Action FoundDeleteRequested { get; set; }
+		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
 		public Action<bool, bool> LoginChosen { get; set; }
 		public Action<bool> HideActiveChosen { get; set; }
 		public Action<bool> PortableChosen { get; set; }
@@ -223,8 +226,10 @@ namespace EveOPreview.View
 			this.NextButton.Enabled = (id != WizardScreenId.Start) || (this.Way != WizardWay.None);
 			this.SkipButton.Visible = !done;
 			this.FinishButton.Visible = done;
-			// Esc leaves: it skips the setup, or finishes it on the last screen
-			this.CancelButton = done ? this.FinishButton : this.SkipButton;
+			// Enter is Next (Finish on the last screen); on Found screen, Enter does not advance
+			this.AcceptButton = (id == WizardScreenId.Found) ? null : (done ? this.FinishButton : this.NextButton);
+			// Esc leaves: it skips the setup, or finishes it on the last screen (confirmation past first screen intercepted in ProcessCmdKey)
+			this.CancelButton = done ? (IButtonControl)this.FinishButton : this.SkipButton;
 			if (done)
 			{
 				this.ShowSummary();
@@ -294,6 +299,151 @@ namespace EveOPreview.View
 		{
 			this.ApplyWidths();
 			base.OnLayout(levent);
+		}
+
+		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+		{
+			Keys keyCode = keyData & Keys.KeyCode;
+			if (keyCode == Keys.Enter)
+			{
+				if (this.IsKeyBoxFocused())
+				{
+					return true;
+				}
+
+				if (this.AcceptButton is Button accept && accept.Enabled)
+				{
+					if (accept == this.NextButton)
+					{
+						this.GoNext();
+						return true;
+					}
+					else if (accept == this.FinishButton)
+					{
+						this.MarkFinished();
+						this.DialogResult = DialogResult.OK;
+						this.Close();
+						return true;
+					}
+					else
+					{
+						accept.PerformClick();
+						return true;
+					}
+				}
+			}
+			else if (keyCode == Keys.Escape)
+			{
+				if (this.IsPastFirstScreen())
+				{
+					string message = WizardForm.WizardText("ConfirmLeave", "Leave the setup? What you set stays.");
+					string title = WizardForm.WizardText("ConfirmLeaveTitle", "Leave setup");
+					if (this.AskConfirmation(message, title, defaultNo: false))
+					{
+						this.DialogResult = DialogResult.Cancel;
+						this.Close();
+					}
+
+					return true;
+				}
+				else
+				{
+					this.DialogResult = DialogResult.Cancel;
+					this.Close();
+					return true;
+				}
+			}
+
+			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
+		internal bool AskConfirmation(string message, string title, bool defaultNo = false)
+		{
+			if (this.ConfirmDialogSeam != null)
+			{
+				bool? seamResult = this.ConfirmDialogSeam(message, title, defaultNo);
+				if (seamResult.HasValue)
+				{
+					return seamResult.Value;
+				}
+			}
+
+			using (DialogBase dialog = this.BuildConfirmDialog(message, title, defaultNo))
+			{
+				return dialog.ShowDialog(this) == DialogResult.Yes;
+			}
+		}
+
+		private DialogBase BuildConfirmDialog(string message, string title, bool defaultNo)
+		{
+			string body = message ?? string.Empty;
+			int textHeight = Math.Max(40, TextRenderer.MeasureText(body, this.Font, new Size(this.LogicalToDeviceUnits(356), int.MaxValue), TextFormatFlags.WordBreak).Height + 8);
+			int buttonTop = this.LogicalToDeviceUnits(14) + textHeight + this.LogicalToDeviceUnits(12);
+			int width = this.LogicalToDeviceUnits(380);
+			int height = buttonTop + this.LogicalToDeviceUnits(40);
+
+			DialogBase dialog = new DialogBase
+			{
+				Text = title,
+				ClientSize = new Size(width, height),
+				StartPosition = FormStartPosition.CenterParent
+			};
+
+			Label label = new Label
+			{
+				Name = "PromptMessageLabel",
+				Text = body,
+				Location = new Point(this.LogicalToDeviceUnits(12), this.LogicalToDeviceUnits(14)),
+				Size = new Size(this.LogicalToDeviceUnits(356), textHeight),
+				AutoSize = false
+			};
+			Button yesButton = new Button
+			{
+				Name = "YesButton",
+				Text = LocalizationExtensions.GetString("MainForm.DialogYesButton", "Yes"),
+				DialogResult = DialogResult.Yes,
+				Location = new Point(width - this.LogicalToDeviceUnits(166), buttonTop),
+				Size = new Size(this.LogicalToDeviceUnits(75), this.LogicalToDeviceUnits(26))
+			};
+			Button noButton = new Button
+			{
+				Name = "NoButton",
+				Text = LocalizationExtensions.GetString("MainForm.DialogNoButton", "No"),
+				DialogResult = DialogResult.No,
+				Location = new Point(width - this.LogicalToDeviceUnits(87), buttonTop),
+				Size = new Size(this.LogicalToDeviceUnits(75), this.LogicalToDeviceUnits(26))
+			};
+
+			dialog.Controls.Add(label);
+			dialog.Controls.Add(yesButton);
+			dialog.Controls.Add(noButton);
+			dialog.AcceptButton = defaultNo ? noButton : yesButton;
+			dialog.CancelButton = noButton;
+			if (defaultNo)
+			{
+				dialog.Shown += (s, e) => noButton.Focus();
+			}
+
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+			return dialog;
+		}
+
+		private bool IsPastFirstScreen()
+		{
+			return (this.CurrentScreen != WizardScreenId.Found) && (this.CurrentScreen != WizardScreenId.Start);
+		}
+
+		private bool IsKeyBoxFocused()
+		{
+			if (this.CurrentScreen != WizardScreenId.CycleKeys)
+			{
+				return false;
+			}
+
+			return (this.ForwardKeyBox != null && (this.ForwardKeyBox.Focused || this.ActiveControl == this.ForwardKeyBox))
+				|| (this.BackKeyBox != null && (this.BackKeyBox.Focused || this.ActiveControl == this.BackKeyBox))
+				|| (this.ActiveControl is HotkeyInputControl);
 		}
 
 		protected override void Dispose(bool disposing)

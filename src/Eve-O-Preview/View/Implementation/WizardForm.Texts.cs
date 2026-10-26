@@ -45,9 +45,12 @@ namespace EveOPreview.View
 			this.FoundUseButton.Text = WizardForm.WizardText("FoundUse", "Use these settings");
 			this._foundUseHintLabel.Text = WizardForm.WizardText("FoundUseHint",
 				"Brings in that folder's profiles, profile keys and client record as they are, and makes its newest profile the active one. Nothing there is changed.");
-			this.FoundRunButton.Text = WizardForm.WizardText("FoundRun", "Run the setup wizard instead");
-			this._foundRunHintLabel.Text = WizardForm.WizardText("FoundRunHint",
-				"Starts with the questions. The found settings stay where they are; you can bring them in later from the Profiles page.");
+			this.FoundKeepButton.Text = WizardForm.WizardText("FoundKeep", "Keep them, set up anew");
+			this._foundKeepHintLabel.Text = WizardForm.WizardText("FoundKeepHint",
+				"The found profile stays available in the profile list (not active); the setup wizard continues.");
+			this.FoundDeleteButton.Text = WizardForm.WizardText("FoundDelete", "Delete them");
+			this._foundDeleteHintLabel.Text = WizardForm.WizardText("FoundDeleteHint",
+				"Sends the found profile file(s) to the Recycle Bin, then the setup wizard continues.");
 		}
 
 		private void RefreshStartTexts()

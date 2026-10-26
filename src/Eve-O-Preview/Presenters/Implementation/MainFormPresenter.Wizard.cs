@@ -29,6 +29,7 @@ namespace EveOPreview.Presenters
 		// The config found at the first start that this wizard offers (null: none), and whether the player used it
 		private FoundConfig _wizardFound;
 		private bool _wizardFoundUsed;
+		private bool _wizardFoundChoiceMade;
 		// The Done screen's "keep my settings next to EVE-O" is ticked: done when the wizard closes
 		private bool _wizardPortableWanted;
 		// The characters the import brought in (ticked and named), in the import's order: screen 3's cycle group
@@ -49,6 +50,8 @@ namespace EveOPreview.Presenters
 			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
 			this.View.WizardImportFilesRequested = this.WizardImportFiles;
 			this.View.WizardFoundUseRequested = this.WizardUseFound;
+			this.View.WizardFoundKeepRequested = this.WizardKeepFound;
+			this.View.WizardFoundDeleteRequested = this.WizardDeleteFound;
 			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
@@ -101,6 +104,7 @@ namespace EveOPreview.Presenters
 			this._wizardWay = WizardWay.None;
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
+			this._wizardFoundChoiceMade = false;
 			this._wizardPortableWanted = false;
 			this._wizardImportedProfile = null;
 			this._wizardImportTitles = new List<string>();
@@ -143,9 +147,17 @@ namespace EveOPreview.Presenters
 				this.ForgetExamplesOnWizardFinish();
 			}
 
-			// Closed, any way: it does not open by itself again
-			this._configurationStorage.AppSettings.SetupWizardShown = true;
-			this.SaveAppSettingsOrWarn();
+			// A choice on the Found screen is final; closing without a choice leaves the offer for the next start
+			if (this._wizardFound == null || this._wizardFoundChoiceMade)
+			{
+				this._configurationStorage.AppSettings.SetupWizardShown = true;
+				this.SaveAppSettingsOrWarn();
+			}
+			else
+			{
+				this._configurationStorage.CleanUpUntouchedFirstStartDefault();
+			}
+
 			this.WizardApplyPortable();
 			if (this._wizardFoundUsed)
 			{

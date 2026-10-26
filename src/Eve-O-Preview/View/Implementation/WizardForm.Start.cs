@@ -13,7 +13,8 @@ namespace EveOPreview.View
 	{
 		private Label _foundIntroLabel;
 		private Label _foundUseHintLabel;
-		private Label _foundRunHintLabel;
+		private Label _foundKeepHintLabel;
+		private Label _foundDeleteHintLabel;
 		private Label _welcomeLabel;
 		private Label _languageLabel;
 		private Label _themeLabel;
@@ -25,7 +26,8 @@ namespace EveOPreview.View
 
 		// The found config screen: the offer of a config of EVE-O 9.x.x.x or newer found elsewhere at the first start
 		public Button FoundUseButton { get; private set; }
-		public Button FoundRunButton { get; private set; }
+		public Button FoundKeepButton { get; private set; }
+		public Button FoundDeleteButton { get; private set; }
 		// The start screen
 		public ComboBox LanguageCombo { get; private set; }
 		public ComboBox ThemeCombo { get; private set; }
@@ -39,7 +41,7 @@ namespace EveOPreview.View
 		private string _foundVersion;
 		private IReadOnlyList<string> _olderConfigs = Array.Empty<string>();
 
-		// The found config screen (shown first, and only, when a config was found at the first start): use it, or go on to the ways
+		// The found config screen (shown first, and only, when a config was found at the first start): use it, keep it, or delete it
 		private void BuildFoundScreen(WizardState state)
 		{
 			this._foundPath = state.FoundPath;
@@ -48,8 +50,11 @@ namespace EveOPreview.View
 			this._foundIntroLabel = this.NewWrappingLabel("FoundIntroLabel");
 			this.FoundUseButton = this.NewButton("FoundUseButton");
 			this._foundUseHintLabel = this.NewHint("FoundUseHintLabel");
-			this.FoundRunButton = this.NewButton("FoundRunButton");
-			this._foundRunHintLabel = this.NewHint("FoundRunHintLabel");
+			this.FoundKeepButton = this.NewButton("FoundKeepButton");
+			this._foundKeepHintLabel = this.NewHint("FoundKeepHintLabel");
+			this.FoundDeleteButton = this.NewButton("FoundDeleteButton");
+			this._foundDeleteHintLabel = this.NewHint("FoundDeleteHintLabel");
+
 			this.FoundUseButton.Click += (sender, e) =>
 			{
 				// Used: the window has brought the found settings in and the wizard is over. Not used: it said why, and the ways follow
@@ -62,13 +67,35 @@ namespace EveOPreview.View
 					this.LeaveFoundScreen();
 				}
 			};
-			this.FoundRunButton.Click += (sender, e) => this.LeaveFoundScreen();
+
+			this.FoundKeepButton.Click += (sender, e) =>
+			{
+				this.FoundKeepRequested?.Invoke();
+				this.LeaveFoundScreen();
+			};
+
+			this.FoundDeleteButton.Click += (sender, e) =>
+			{
+				string message = LocalizationExtensions.Format(
+					WizardForm.WizardText("FoundDeleteConfirm", "Delete the settings found at {0}? They go to the Recycle Bin."),
+					"Delete the settings found at {0}? They go to the Recycle Bin.",
+					this._foundPath ?? string.Empty);
+				string title = WizardForm.WizardText("ScreenFound.Title", "Found your settings");
+
+				if (this.AskConfirmation(message, title, defaultNo: true))
+				{
+					this.FoundDeleteRequested?.Invoke();
+					this.LeaveFoundScreen();
+				}
+			};
 
 			WizardForm.AddRow(screen, this._foundIntroLabel);
 			WizardForm.AddRow(screen, this.FoundUseButton);
 			WizardForm.AddRow(screen, this._foundUseHintLabel);
-			WizardForm.AddRow(screen, this.FoundRunButton);
-			WizardForm.AddRow(screen, this._foundRunHintLabel);
+			WizardForm.AddRow(screen, this.FoundKeepButton);
+			WizardForm.AddRow(screen, this._foundKeepHintLabel);
+			WizardForm.AddRow(screen, this.FoundDeleteButton);
+			WizardForm.AddRow(screen, this._foundDeleteHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("FoundFill"), true);
 		}
 
