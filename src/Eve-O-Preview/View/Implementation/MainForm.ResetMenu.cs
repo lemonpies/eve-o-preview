@@ -488,6 +488,10 @@ namespace EveOPreview.View
 					this.PreventPreviewColor = (Color)entry.DefaultValue;
 					this.OptionChanged_Handler(this.PreventPreviewColorButton, EventArgs.Empty);
 					break;
+				case "LockThumbnailSizeRatio":
+					this.LockThumbnailSizeRatio = (bool)entry.DefaultValue;
+					this.OptionChanged_Handler(this.ThumbnailSizeRatioLockToggle, EventArgs.Empty);
+					break;
 				case "LockThumbnailLocation":
 					this.LockThumbnailLocation = (bool)entry.DefaultValue;
 					this.OptionChanged_Handler(this.LockThumbnailLocationCheckbox, EventArgs.Empty);

@@ -97,6 +97,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.HideThumbnailsDelay = 2; // 2 thumbnails refresh cycles (1.0 sec)
 
 			this.ThumbnailSize = new Size(384, 216);
+			this.LockThumbnailSizeRatio = false;
 			this.ThumbnailMinimumSize = new Size(192, 108);
 			this.ThumbnailMaximumSize = new Size(960, 540);
 

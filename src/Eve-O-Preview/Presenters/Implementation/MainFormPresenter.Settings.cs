@@ -158,6 +158,7 @@ namespace EveOPreview.Presenters
 
 			this._configuration.HideThumbnailsOnLostFocus = this.View.HideThumbnailsOnLostFocus;
 			this._configuration.LockThumbnailLocation = this.View.LockThumbnailLocation;
+			this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
 			this._configuration.EnablePerClientThumbnailLayouts = this.View.EnablePerClientThumbnailLayouts;
 
 			// --- The Cores… window of the Characters page (the view holds its values whether or not it is open) ---

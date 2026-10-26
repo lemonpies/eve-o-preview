@@ -859,7 +859,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Add new group…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Set up a cycle group?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cycle Groups",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Group 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Group 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Scale:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lock aspect ratio",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lock aspect ratio when changing preview size. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Preview scale",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Scale preview size while keeping aspect ratio.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lock aspect ratio"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -1630,7 +1636,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "添加新组…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "设置循环组吗？",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "循环组",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "分组 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "分组 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "缩放：",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "锁定宽高比",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "更改预览大小时锁定宽高比。Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "预览缩放",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "按比例缩放预览大小。",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "锁定宽高比"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -2403,7 +2415,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Neue Gruppe hinzufügen…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Möchten Sie eine Zyklusgruppe einrichten?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Zyklusgruppen",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skalierung:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Seitenverhältnis sperren",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Seitenverhältnis beim Ändern der Vorschaugröße sperren. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Vorschauskalierung",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Vorschaugröße unter Beibehaltung des Seitenverhältnisses skalieren.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Seitenverhältnis sperren"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -3174,7 +3192,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Añadir nuevo grupo…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "¿Desea configurar un grupo cíclico?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Grupos cíclicos",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupo 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupo 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Escala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Bloquear relación de aspecto",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Bloquear la relación de aspecto al cambiar el tamaño de la vista previa. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Escala de vista previa",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Escala el tamaño de la vista previa manteniendo la relación de aspecto.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Bloquear relación de aspecto"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -3945,7 +3969,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Ajouter un nouveau groupe…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Configurer un groupe de cycle ?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Groupes de cycle",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Groupe 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Groupe 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Échelle :",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Verrouiller le format d'image",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Verrouiller les proportions lors du redimensionnement de l'aperçu. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Échelle de l'aperçu",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Mettre à l'échelle la taille de l'aperçu en conservant les proportions.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Verrouiller les proportions"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -4716,7 +4746,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Добавить новую группу…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Настроить группу циклов?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Группы циклов",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Группа 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Группа 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Масштаб:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Сохранять пропорции",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Сохранять пропорции при изменении размера миниатюры. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Масштаб миниатюры",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Масштабирование размера миниатюры с сохранением пропорций.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Блокировка соотношения сторон"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -5487,7 +5523,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Dodaj nową grupę…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Czy skonfigurować grupę cyklu?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Grupy cyklu",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupa 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupa 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Zablokuj proporcje",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Zablokuj proporcje podczas zmiany rozmiaru podglądu. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Skala podglądu",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaluj rozmiar podglądu z zachowaniem proporcji.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Zablokuj proporcje"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -6258,7 +6300,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Nieuwe groep toevoegen…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Een cyclusgroep instellen?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cyclusgroepen",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Groep 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Groep 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Schaal:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Beeldverhouding vergrendelen",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Beeldverhouding vergrendelen bij het wijzigen van de voorbeeldgrootte. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Voorbeeldschaal",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Schaal de voorbeeldgrootte met behoud van de beeldverhouding.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Beeldverhouding vergrendelen"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -7029,7 +7077,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Lägg till ny grupp…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Vill du ställa in en cykelgrupp?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cykelgrupper",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupp 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupp 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås bildförhållande",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås bildförhållandet när förhandsvisningens storlek ändras. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Förhandsvisningsskala",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skala förhandsvisningsstorleken med bibehållet bildförhållande.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lås bildförhållande"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -7800,7 +7854,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Tilføj ny gruppe…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Vil du oprette en cyklusgruppe?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cyklusgrupper",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås billedformat",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås billedformatet ved ændring af miniaturestørrelse. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Miniatureskala",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler miniaturestørrelsen med bevarelse af billedformatet.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lås billedformat"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -8571,7 +8631,13 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Lisää uusi ryhmä…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Määritetäänkö sykliryhmä?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Sykliryhmät",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Ryhmä 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Ryhmä 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Mittakaava:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lukitse kuvasuhde",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lukitse kuvasuhde, kun esikatselun kokoa muutetaan. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Esikatselun mittakaava",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaalaa esikatselun kokoa säilyttäen kuvasuhde.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lukitse kuvasuhde"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -9342,6 +9408,12 @@
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Legg til ny gruppe…",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Vil du opprette en syklusgruppe?",
         "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Syklusgrupper",
-        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1"
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ScaleLabel": "Skala:",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås størrelsesforhold",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås størrelsesforholdet når forhåndsvisningsstørrelsen endres. Default: Off",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Forhåndsvisningsskala",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler forhåndsvisningsstørrelsen med bevart størrelsesforhold.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lås størrelsesforhold"
     }
 }
