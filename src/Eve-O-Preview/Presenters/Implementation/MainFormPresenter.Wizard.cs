@@ -171,6 +171,7 @@ namespace EveOPreview.Presenters
 				this.View.RecreateWindow();
 			}
 
+			bool skipped = WizardForm.ConsumeSkipped(state);
 			if (finished)
 			{
 				this.View.ShowCharactersPage();
@@ -178,7 +179,7 @@ namespace EveOPreview.Presenters
 				this._lastPagePending = false;
 				this.SaveAppSettingsOrWarn();
 			}
-			else
+			else if (skipped)
 			{
 				this.View.ShowPage("ProfileGeneralTabPage");
 				this._configurationStorage.AppSettings.LastPage = "ProfileGeneralTabPage";
