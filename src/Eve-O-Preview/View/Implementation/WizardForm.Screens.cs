@@ -348,7 +348,8 @@ namespace EveOPreview.View
 				MinimumSize = new Size(this.LogicalToDeviceUnits(84), this.LogicalToDeviceUnits(26)),
 				Margin = new Padding(0, 0, 0, 4),
 				// Closes the wizard as Finish does
-				DialogResult = DialogResult.OK
+				DialogResult = DialogResult.OK,
+				Visible = false
 			};
 			this.OpenCharactersButton.Click += (sender, e) =>
 			{

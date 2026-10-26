@@ -40,6 +40,8 @@ namespace EveOPreview.View
 		public Action<bool> WizardShowAdvancedChosen { get; set; }
 		public Action WizardOpenCharactersRequested { get; set; }
 		public Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
+		public Action<string> WizardManualCharacterAdded { get; set; }
+		public Func<IReadOnlyList<string>> WizardClientWindowsRequested { get; set; }
 
 		// The open wizard, or null
 		public WizardForm SetupWizard => this._wizard;
@@ -85,6 +87,8 @@ namespace EveOPreview.View
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
 			wizard.OpenCharactersRequested = () => this.WizardOpenCharactersRequested?.Invoke();
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();
+			wizard.ManualCharacterAdded = name => this.WizardManualCharacterAdded?.Invoke(name);
+			wizard.LiveClientsRequested = () => this.WizardClientWindowsRequested?.Invoke() ?? Array.Empty<string>();
 
 			CharacterImportPanel panel = wizard.ImportPanel;
 			panel.LookRequested = () => this.CharacterImportLookRequested?.Invoke();
@@ -135,6 +139,11 @@ namespace EveOPreview.View
 		}
 
 		// Selects the Characters page (the Setup page and the wizard's last screen offer it)
+		public void UpdateWizardClientWindows(IReadOnlyList<string> titles)
+		{
+			this._wizard?.UpdateLiveClients(titles);
+		}
+
 		public void ShowCharactersPage()
 		{
 			int index = this._pages.IndexOf(this._charactersPage);

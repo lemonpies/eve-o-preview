@@ -6,12 +6,14 @@ namespace EveOPreview.View
 	public enum WizardWay
 	{
 		None,
-		// Questions about switching, keys and previews
-		StepByStep,
+		// The character import (the launcher's log, the names of EVE's character files, the optional name lookup) and login screens
+		FindCharacters,
 		// Settings from another program or an older EVE-O come in first (the import dialog), then the same basics
 		BringIn,
-		// The character import (the launcher's log, the names of EVE's character files, the optional name lookup) and login screens
-		FindCharacters
+		// Setting up characters by hand: live list of recognized EVE windows or typing character names / window titles
+		SetupByHand,
+		// Alias for backward compatibility
+		StepByStep = SetupByHand
 	}
 
 	// The screens of the wizard. Found is the first start's offer of a config found elsewhere; it stands before the ways
@@ -22,6 +24,7 @@ namespace EveOPreview.View
 		BringIn,
 		Characters,
 		LoginScreens,
+		SetupByHand,
 		Switching,
 		CycleKeys,
 		Previews,
@@ -33,9 +36,9 @@ namespace EveOPreview.View
 	{
 		private static readonly WizardScreenId[] StartOnly = { WizardScreenId.Start };
 
-		private static readonly WizardScreenId[] StepByStep =
+		private static readonly WizardScreenId[] SetupByHand =
 		{
-			WizardScreenId.Start, WizardScreenId.Switching, WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.SetupByHand, WizardScreenId.Switching, WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] BringIn =
@@ -53,8 +56,8 @@ namespace EveOPreview.View
 		{
 			switch (way)
 			{
-				case WizardWay.StepByStep:
-					return WizardFlow.StepByStep;
+				case WizardWay.SetupByHand:
+					return WizardFlow.SetupByHand;
 				case WizardWay.BringIn:
 					return WizardFlow.BringIn;
 				case WizardWay.FindCharacters:

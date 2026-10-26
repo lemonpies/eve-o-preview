@@ -21,6 +21,7 @@ namespace EveOPreview.View
 		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does)
 		public static readonly Size LogicalClientSize = new Size(620, 520);
 		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
+		private static readonly ConditionalWeakTable<WizardState, object> SkippedStates = new ConditionalWeakTable<WizardState, object>();
 
 		private readonly WizardState _state;
 		private readonly Control[] _screens = new Control[Enum.GetValues(typeof(WizardScreenId)).Length];
@@ -45,6 +46,8 @@ namespace EveOPreview.View
 		public Label ImportedLabel { get; }
 
 		public Action<WizardWay> WayChosen { get; set; }
+		public Action<string> ManualCharacterAdded { get; set; }
+		public Func<IReadOnlyList<string>> LiveClientsRequested { get; set; }
 		// The Bring in settings screen: the picked file of the list (its path), or null for "Other file"; "Other folder"; the files found
 		public Action<string> BringInRequested { get; set; }
 		public Action BringInFolderRequested { get; set; }
@@ -85,6 +88,11 @@ namespace EveOPreview.View
 			return (state != null) && WizardForm.FinishedStates.Remove(state);
 		}
 
+		internal static bool ConsumeSkipped(WizardState state)
+		{
+			return (state != null) && WizardForm.SkippedStates.Remove(state);
+		}
+
 		private void MarkFinished()
 		{
 			this.IsFinished = true;
@@ -92,6 +100,15 @@ namespace EveOPreview.View
 			{
 				WizardForm.FinishedStates.Remove(this._state);
 				WizardForm.FinishedStates.Add(this._state, new object());
+			}
+		}
+
+		private void MarkSkipped()
+		{
+			if (this._state != null)
+			{
+				WizardForm.SkippedStates.Remove(this._state);
+				WizardForm.SkippedStates.Add(this._state, new object());
 			}
 		}
 
@@ -138,6 +155,7 @@ namespace EveOPreview.View
 			this.BackButton.Click += (sender, e) => this.ShowScreen(this._screen - 1);
 			this.NextButton.Click += (sender, e) => this.GoNext();
 			this.FinishButton.Click += (sender, e) => this.MarkFinished();
+			this.SkipButton.Click += (sender, e) => this.MarkSkipped();
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
 			{
@@ -173,6 +191,7 @@ namespace EveOPreview.View
 			this.BuildFoundScreen(state);
 			this.BuildStartScreen(state);
 			this.BuildBringInScreen();
+			this.BuildSetupByHandScreen();
 			this.BuildCharactersScreen(state);
 			this.BuildLoginScreen(state);
 			this.BuildSwitchingScreen(state);
@@ -245,6 +264,11 @@ namespace EveOPreview.View
 				this.FillBringInList();
 			}
 
+			if (id == WizardScreenId.SetupByHand)
+			{
+				this.PrimeSetupByHand();
+			}
+
 			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importTitles.Count > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
@@ -308,6 +332,12 @@ namespace EveOPreview.View
 			{
 				if (this.IsKeyBoxFocused())
 				{
+					return true;
+				}
+
+				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null) && this.ManualNameTextBox.Focused)
+				{
+					this.AddManualName();
 					return true;
 				}
 
