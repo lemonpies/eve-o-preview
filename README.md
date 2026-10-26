@@ -241,7 +241,8 @@ Profiles store separate configuration sets in the `Profiles\` folder. Switching 
 | Profiles list | Lists all available profiles. Selecting a profile displays its name and lets you assign a profile hotkey or perform profile actions |
 | Profile hotkey | The hotkey that switches directly to the selected profile while playing, without opening the EVE-O Preview window (**ProfileHotkeys**). Saved in `Profiles\EVE-O-Preview.profile-hotkeys`. See _Switching profiles with hotkeys_ |
 | Activate | Switches to the selected profile immediately |
-| New | Prompts for a profile name and creates a new profile as a copy of the currently active profile's settings, activating it immediately |
+| New | Prompts for a profile name and creates a new clean profile from default settings (no characters, hotkeys or cycle groups), activating it immediately |
+| Duplicate | Prompts for a profile name and creates a copy of the active profile's settings, activating it immediately |
 | Rename | Prompts for a new profile name and renames the selected profile, updating its file, active pointer, and profile hotkey mapping |
 | Delete | Deletes the selected profile (cannot delete the active profile) |
 | Export | Exports the selected profile to a JSON file |

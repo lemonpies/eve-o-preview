@@ -132,7 +132,7 @@ namespace EveOPreview.View
 				{
 					Location = new Point(0, 5),
 					Size = new Size(90, 20),
-					Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.NewProfilePrompt", "Profile name:"),
+					Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportProfileNamePrompt", "Profile name:"),
 					TextAlign = ContentAlignment.MiddleLeft
 				};
 

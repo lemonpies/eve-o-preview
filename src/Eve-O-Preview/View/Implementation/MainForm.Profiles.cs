@@ -16,6 +16,7 @@ namespace EveOPreview.View
 		// Profiles tab + tray submenu.
 		private ListBox _profilesList;
 		private Button _profileNewButton;
+		private Button _profileDuplicateButton;
 		private Button _profileRenameButton;
 		private Button _profileActivateButton;
 		private Button _profileDeleteButton;
@@ -28,6 +29,7 @@ namespace EveOPreview.View
 
 		public ListBox ProfilesList => this._profilesList;
 		public Button ProfileNewButton => this._profileNewButton;
+		public Button ProfileDuplicateButton => this._profileDuplicateButton;
 		public Button ProfileRenameButton => this._profileRenameButton;
 		public Label ActiveProfileLabel => this._activeProfileLabel;
 		public HotkeyInputControl ProfileHotkeyControl => this._profileHotkeyControl;
@@ -238,7 +240,8 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = true
+				WrapContents = true,
+				Margin = new Padding(0)
 			};
 
 			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 32), Margin = new Padding(3) };
@@ -250,6 +253,11 @@ namespace EveOPreview.View
 			this.KeepButtonWide(newButton, 70);
 			newButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
 			this._profileNewButton = newButton;
+
+			Button duplicateButton = new Button { Name = "ProfileDuplicateButton", Text = "Duplicate", Size = new Size(85, 32), Margin = new Padding(3) };
+			this.KeepButtonWide(duplicateButton, 85);
+			duplicateButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
+			this._profileDuplicateButton = duplicateButton;
 
 			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 32), Margin = new Padding(3) };
 			this.KeepButtonWide(renameButton, 70);
@@ -296,6 +304,7 @@ namespace EveOPreview.View
 
 			buttons.Controls.Add(activateButton);
 			buttons.Controls.Add(newButton);
+			buttons.Controls.Add(duplicateButton);
 			buttons.Controls.Add(renameButton);
 			buttons.Controls.Add(deleteButton);
 			buttons.Controls.Add(importButton);
@@ -754,145 +763,9 @@ namespace EveOPreview.View
 			}
 		}
 
-		public string PromptForProfileName()
-		{
-			return this.ShowTextInputDialog(this.TabText("ProfilesTabPage", "NewProfilePrompt", "Profile name:"),
-				this.TabText("ProfilesTabPage", "NewProfileTitle", "New Profile"), "");
-		}
-
-		public string PromptForProfileRename(string currentName)
-		{
-			return this.ShowTextInputDialog(this.TabText("ProfilesTabPage", "RenameProfilePrompt", "New profile name:"),
-				this.TabText("ProfilesTabPage", "RenameProfileTitle", "Rename Profile"), currentName ?? "");
-		}
-
-		public void SelectProfileInList(string name)
-		{
-			if (this._profilesList != null && !string.IsNullOrEmpty(name))
-			{
-				this._profilesList.SelectedItem = name;
-			}
-		}
-
-		public void SetProfileHotkey(string profileName, Keys hotkey)
-		{
-			if (string.Equals(this._profilesList?.SelectedItem?.ToString(), profileName, StringComparison.OrdinalIgnoreCase))
-			{
-				this._profileHotkeyControl?.SetHotkeySilently(hotkey);
-			}
-		}
-
-		public bool PromptResetToDefaults()
-		{
-			string profileName = this._activeProfileName ?? "current";
-			string prompt = LocalizationExtensions.Format(
-				this.TabText("ProfilesTabPage", "ResetPrompt", "Reset profile \"{0}\" to default settings? This cannot be undone."),
-				"Reset profile \"{0}\" to default settings? This cannot be undone.",
-				profileName);
-			return this.ShowConfirmDialog(
-				prompt,
-				this.TabText("ProfilesTabPage", "ResetTitle", "Reset to Defaults"));
-		}
-
-		public string PromptExportPath()
-		{
-			using (SaveFileDialog dialog = new SaveFileDialog())
-			{
-				dialog.Title = this.TabText("ProfilesTabPage", "ExportTitle", "Export Configuration");
-				dialog.Filter = "EVE-O Preview config (*.json)|*.json|All files (*.*)|*.*";
-				dialog.FileName = "eve-o-preview-config.json";
-				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
-			}
-		}
-
-		public string PromptImportPath()
-		{
-			using (OpenFileDialog dialog = new OpenFileDialog())
-			{
-				dialog.Title = this.TabText("ProfilesTabPage", "ImportTitle", "Import Configuration");
-				dialog.Filter = "EVE-O Preview config (*.json)|*.json|EVE-X-Preview (*.json)|EVE-X-Preview.json|EVE MultiPreview (*.json)|EVE MultiPreview.json|EVE-APM Preview (*.ini)|*.ini|All files (*.*)|*.*";
-				dialog.CheckFileExists = true;
-				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.FileName : null;
-			}
-		}
-
-		public string PromptImportFolder()
-		{
-			using (FolderBrowserDialog dialog = new FolderBrowserDialog())
-			{
-				dialog.Description = this.TabText("ProfilesTabPage", "ImportFolderTitle", "Select a folder containing profiles (such as an EVE-APM profiles folder)");
-				return (this.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.SelectedPath : null;
-			}
-		}
-
-		internal ContextMenuStrip LastImportMenu { get; private set; }
-
-		private void HandleImportButtonClick(Button importButton)
-		{
-			this.LastImportMenu?.Dispose();
-			IReadOnlyList<Configuration.Import.DiscoveredConfigFile> files = this.DiscoveredImportFilesRequested?.Invoke();
-			ContextMenuStrip menu = new ContextMenuStrip();
-			this.LastImportMenu = menu;
-			menu.Closed += (s, e) =>
-			{
-				if (System.Threading.SynchronizationContext.Current != null)
-				{
-					System.Threading.SynchronizationContext.Current.Post(_ => menu.Dispose(), null);
-				}
-				else
-				{
-					menu.Dispose();
-				}
-			};
-			if (files != null && files.Count > 0)
-			{
-				foreach (Configuration.Import.DiscoveredConfigFile file in files)
-				{
-					string capturedPath = file.Path;
-					ToolStripMenuItem item = new ToolStripMenuItem($"{file.Path} ({file.LastModified:yyyy-MM-dd HH:mm})");
-					item.Click += (s, e) => this.RunAfterClick(() => this.ProfileImportRequested?.Invoke(capturedPath));
-					menu.Items.Add(item);
-				}
-				menu.Items.Add(new ToolStripSeparator());
-			}
-
-			ToolStripMenuItem otherItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFile", "Other file..."));
-			otherItem.Click += (s, e) => this.RunAfterClick(() =>
-			{
-				string path = this.PromptImportPath();
-				if (!string.IsNullOrEmpty(path))
-				{
-					this.ProfileImportRequested?.Invoke(path);
-				}
-			});
-			menu.Items.Add(otherItem);
-
-			ToolStripMenuItem folderItem = new ToolStripMenuItem(this.TabText("ProfilesTabPage", "ImportOtherFolder", "Other folder..."));
-			folderItem.Click += (s, e) => this.RunAfterClick(() =>
-			{
-				string folder = this.PromptImportFolder();
-				if (!string.IsNullOrEmpty(folder))
-				{
-					this.ProfileImportRequested?.Invoke(folder);
-				}
-			});
-			menu.Items.Add(folderItem);
-
-			menu.Show(importButton, new Point(0, importButton.Height));
-		}
-
-		public ProfileImportChoice PromptProfileImportPreview(Configuration.Import.ProfileImportReport report, string defaultName, Func<string, bool> isNameTaken)
-		{
-			using (ProfileImportDialog dialog = new ProfileImportDialog(report, defaultName, isNameTaken, this))
-			{
-				this.StyleSettingsPopup(dialog);
-				this.ThemeSettingsPopup(dialog);
-				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? dialog.Choice : null;
-			}
-		}
-
 		public Action<string> ProfileActivateRequested { get; set; }
 		public Action ProfileNewRequested { get; set; }
+		public Action ProfileDuplicateRequested { get; set; }
 		public Action<string> ProfileRenameRequested { get; set; }
 		public Action<string> ProfileDeleteRequested { get; set; }
 		public Action ProfileResetRequested { get; set; }

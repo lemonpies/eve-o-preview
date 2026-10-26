@@ -40,6 +40,7 @@ namespace EveOPreview.Configuration
 		Implementation.PortableResult EnablePortable() => Implementation.PortableResult.ExeFolderNotWritable;
 		IReadOnlyList<string> GetProfileNames();
 		bool CreateProfile(string name);
+		bool DuplicateProfile(string name);
 		bool RenameProfile(string oldName, string newName);
 		bool DeleteProfile(string name);
 		bool SwitchProfile(string name);

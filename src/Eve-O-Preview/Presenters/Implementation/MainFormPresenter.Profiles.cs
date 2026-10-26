@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace EveOPreview.Presenters
@@ -108,6 +109,30 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			await this.FinalizeNewProfileSwitch(name);
+		}
+
+		private async void DuplicateProfile()
+		{
+			int loads = this._profileLoads;
+			string activeName = this._configurationStorage.ActiveProfileName;
+			string name = this.View.PromptForProfileDuplicate(activeName);
+			if (string.IsNullOrWhiteSpace(name) || (loads != this._profileLoads))
+			{
+				return;
+			}
+
+			if (!this._configurationStorage.DuplicateProfile(name))
+			{
+				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("DuplicateFailed", "Could not duplicate profile. The name may be invalid or already in use."));
+				return;
+			}
+
+			await this.FinalizeNewProfileSwitch(name);
+		}
+
+		private async Task FinalizeNewProfileSwitch(string name)
+		{
 			this.SyncProfileHotkeys();
 			if (!this.SaveAndSwitchProfile(name))
 			{
@@ -118,6 +143,7 @@ namespace EveOPreview.Presenters
 
 			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
+			this.View.SetSaveStatus(MainFormPresenter.ProfilesTabText("SwitchedToNewProfile", "Switched to the new profile \"{0}\".", name));
 		}
 
 		private void RenameProfile(string oldName)
