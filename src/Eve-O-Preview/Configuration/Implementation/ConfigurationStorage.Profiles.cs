@@ -28,8 +28,21 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Creates a new profile as a copy of the current live configuration.
+		// Creates a new profile with default settings (no characters, hotkeys, or cycle groups).
 		public bool CreateProfile(string name)
+		{
+			string rawData = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+			return this.CreateProfileInternal(name, rawData);
+		}
+
+		// Creates a new profile as a copy of the current live configuration.
+		public bool DuplicateProfile(string name)
+		{
+			string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
+			return this.CreateProfileInternal(name, rawData);
+		}
+
+		private bool CreateProfileInternal(string name, string rawData)
 		{
 			if (!IsValidProfileName(name))
 			{
@@ -42,7 +55,6 @@ namespace EveOPreview.Configuration.Implementation
 				return false;
 			}
 
-			string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
 			try
 			{
 				ConfigurationStorage.WriteFileAtomic(path, rawData);
