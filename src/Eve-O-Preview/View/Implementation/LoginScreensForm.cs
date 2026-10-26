@@ -302,7 +302,7 @@ namespace EveOPreview.View
 			this.LoginScreensButton.Text = this.T("LoginScreensButton", "Accounts and their characters…");
 			this.LookUpCharacterNamesCheckBox.Text = this.T("LookUpCharacterNamesCheckBox", "Look up character names from CCP's public API");
 			this.LookUpCharacterNamesHintLabel.Text = this.T("LookUpCharacterNamesHintLabel", "Sends only character ids to esi.evetech.net");
-			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
+			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			this._toolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, this.T(
 				"KeepCharacterAfterLogOffCheckBox.ToolTip",

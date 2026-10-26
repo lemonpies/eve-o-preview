@@ -172,7 +172,7 @@ namespace EveOPreview.View
 			this._coresCard.Text = this.T("CoresGroupBox", "Core affinity");
 			this.CoreAffinityCheckBox.Text = this.T("CoreAffinityCheckBox", "Enforce core affinity");
 			this.DefaultCoreAffinityLabel.Text = this.T("DefaultCoreAffinityLabel", "Cores for characters without their own");
-			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
+			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			this._toolTip.SetToolTip(this.CoreAffinityCheckBox, this.T("CoreAffinityCheckBox.ToolTip",
 				"Keeps every client on the default cores chosen below, or on the cores set for that client. Default: Off"));

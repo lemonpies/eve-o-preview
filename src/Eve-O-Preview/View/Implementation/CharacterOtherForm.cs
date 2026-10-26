@@ -482,7 +482,7 @@ namespace EveOPreview.View
 			this._toolTip.SetToolTip(this.ResetWindowLayoutButton, this.T("CharacterResetWindowButton.ToolTip",
 				"Removes only this character's saved client window position and size. Default: none saved"));
 			this.ResetHintLabel.Text = this.T("OtherResetHintLabel", "Close the client first to reset.");
-			this.CloseButton.Text = CharacterImportPanel.ImportText("CloseButton", "Close");
+			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 			this.UpdateSavedTexts();
 		}
 
