@@ -25,6 +25,28 @@ namespace EveOPreview.Configuration.Implementation
 		// and not in the app settings either, which sit in %APPDATA% and so would not travel with a copied EVE-O folder; a
 		// file beside the exe does. Its content is not read, only that it exists
 		internal const string PORTABLE_MARKER_NAME = "EVE-O-Preview.portable";
+		// The opt-out of the Linux portable default to AppData profiles: this file next to the exe
+		internal const string APPDATA_MARKER_NAME = "EVE-O-Preview.appdata";
+
+#if LINUX
+		internal static bool IsLinuxPlatform = true;
+#else
+		internal static bool IsLinuxPlatform = false;
+#endif
+
+		// On Linux, the appdata marker opts out of the portable default to AppData profiles
+		internal static bool IsAppDataRequestedOnLinux(string exeDirectory)
+		{
+			try
+			{
+				return File.Exists(Path.Combine(exeDirectory, APPDATA_MARKER_NAME))
+					&& !File.Exists(Path.Combine(exeDirectory, PORTABLE_MARKER_NAME));
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+			{
+				return false;
+			}
+		}
 
 		/// <summary>
 		/// Decides at start-up where configuration lives, and records it in StorageSource.
@@ -49,14 +71,43 @@ namespace EveOPreview.Configuration.Implementation
 			string exeProfilesDir = Path.Combine(baseDir, PROFILES_FOLDER_NAME);
 			string appDataProfilesDir = appDataProfilesDirectory ?? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME, PROFILES_FOLDER_NAME);
 
-			if (!IsPortable(baseDir))
+			if (IsLinuxPlatform)
 			{
-				if (IsFolderUsable(appDataProfilesDir))
+				// On Linux, portable is the default (Profiles\ next to the exe, not the Wine prefix's AppData).
+				// EVE-O-Preview.appdata next to the exe opts into AppData profiles instead.
+				if (IsAppDataRequestedOnLinux(baseDir))
 				{
-					StorageSource = StorageLocationSource.DefaultAppData;
+					if (IsFolderUsable(appDataProfilesDir))
+					{
+						StorageSource = StorageLocationSource.DefaultAppData;
+						return true;
+					}
+					// AppData unusable: try exe folder below
+				}
+				else
+				{
+					if (IsFolderUsable(exeProfilesDir))
+					{
+						StorageSource = StorageLocationSource.ApplicationDirectory;
+						return false;
+					}
+
+					CopyExeProfilesToAppData(exeProfilesDir, appDataProfilesDir);
+					StorageSource = StorageLocationSource.AutomaticAppDataFallback;
 					return true;
 				}
-				// AppData unusable (rare): the exe folder below is the only place left to try
+			}
+			else
+			{
+				if (!IsPortable(baseDir))
+				{
+					if (IsFolderUsable(appDataProfilesDir))
+					{
+						StorageSource = StorageLocationSource.DefaultAppData;
+						return true;
+					}
+					// AppData unusable (rare): the exe folder below is the only place left to try
+				}
 			}
 
 			if (IsFolderUsable(exeProfilesDir))
@@ -240,6 +291,8 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				Program.UseAppdata = false;
 				StorageSource = StorageLocationSource.ApplicationDirectory;
+				this.AppSettings.LastStorageLocation = StorageLocationSource.ApplicationDirectory;
+				this.SaveAppSettings();
 				// The live state goes to the exe copy (it can differ from the AppData file just copied), then the watcher follows
 				this.Save(true);
 				this.WriteActiveProfilePointer(this._activeProfileName);

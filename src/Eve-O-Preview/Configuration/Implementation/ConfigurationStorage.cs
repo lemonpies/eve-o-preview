@@ -75,6 +75,7 @@ namespace EveOPreview.Configuration.Implementation
 		public string ActiveProfileName => this._activeProfileName;
 		public bool ActiveProfileCorruptedAtStart => this._activeProfileCorruptedAtStart;
 		public bool ActiveProfileUnreadableAtStart => this._activeProfileUnreadableAtStart;
+		public bool PortableProfilesGoneAtStart => this._portableProfilesGoneAtStart;
 		// Set by the first Load only: no profile file existed, so the active profile was written from the defaults (a first run)
 		public bool ProfileCreatedFromDefaultsAtStart => this._profileCreatedFromDefaultsAtStart;
 		// What the first start does (FirstStartDecision); Nothing unless the first Load created the profile from the defaults
@@ -82,6 +83,7 @@ namespace EveOPreview.Configuration.Implementation
 		private FirstStartDecision _firstStart = FirstStartDecision.Nothing;
 		private bool _activeProfileCorruptedAtStart;
 		private bool _activeProfileUnreadableAtStart;
+		private bool _portableProfilesGoneAtStart;
 		private bool _profileCreatedFromDefaultsAtStart;
 		private bool _loadedOnce;
 		private string _currentConfiguration = "";
@@ -90,9 +92,22 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			this._activeProfileCorruptedAtStart = false;
 			this._activeProfileUnreadableAtStart = false;
+			this._portableProfilesGoneAtStart = false;
 			string profilesDir = this.GetProfilesDirectory();
 
 			this.MigrateAppSettings();
+
+			if (!this._loadedOnce)
+			{
+				if ((this.AppSettings.LastStorageLocation == StorageLocationSource.ApplicationDirectory)
+					&& (StorageSource == StorageLocationSource.DefaultAppData))
+				{
+					this._portableProfilesGoneAtStart = true;
+				}
+
+				this.AppSettings.LastStorageLocation = StorageSource;
+				this.SaveAppSettings();
+			}
 
 			string active = this.ReadActiveProfilePointer();
 			if (string.IsNullOrEmpty(active) || !IsValidProfileName(active) || !File.Exists(this.GetProfilePath(active)))

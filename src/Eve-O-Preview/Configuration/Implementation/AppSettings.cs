@@ -47,6 +47,9 @@ namespace EveOPreview.Configuration
 			// Left out of the file when no page is known, so the file never holds "LastPage": null
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
+			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public StorageLocationSource? LastStorageLocation { get; set; }
 		}
 
 		private AppTheme _theme = AppTheme.Dark;
@@ -148,6 +151,20 @@ namespace EveOPreview.Configuration
 			{
 				field = value;
 				this._lastPageSet = true;
+			}
+		}
+
+		private StorageLocationSource? _lastStorageLocation;
+		private bool _lastStorageLocationSet;
+
+		// The storage location used by the previous run (ApplicationDirectory, DefaultAppData, etc.)
+		public StorageLocationSource? LastStorageLocation
+		{
+			get => this._lastStorageLocation;
+			set
+			{
+				this._lastStorageLocation = value;
+				this._lastStorageLocationSet = true;
 			}
 		}
 
@@ -259,7 +276,8 @@ namespace EveOPreview.Configuration
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
-				LastPage = string.IsNullOrEmpty(this.LastPage) ? null : this.LastPage
+				LastPage = string.IsNullOrEmpty(this.LastPage) ? null : this.LastPage,
+				LastStorageLocation = this.LastStorageLocation
 			}, Formatting.Indented);
 		}
 
@@ -293,6 +311,8 @@ namespace EveOPreview.Configuration
 				settings._setupWizardShownSet = false;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
+				settings._lastStorageLocation = data.LastStorageLocation;
+				settings._lastStorageLocationSet = false;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 				if (data.ImportedCharacters != null)
 				{
@@ -394,6 +414,12 @@ namespace EveOPreview.Configuration
 			{
 				this.LastPage = older.LastPage;
 				this._lastPageSet = false;
+			}
+
+			if (!this._lastStorageLocationSet)
+			{
+				this._lastStorageLocation = older._lastStorageLocation;
+				this._lastStorageLocationSet = false;
 			}
 
 			this.LauncherIdentity.MergeUnder(older.LauncherIdentity.ToData());
