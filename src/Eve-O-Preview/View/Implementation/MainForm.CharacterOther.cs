@@ -80,10 +80,12 @@ namespace EveOPreview.View
 			};
 
 			// A window by its title doesn't tell its program: the presenter looks at the open window once, now the window is the open
-			// one (its push reaches it), so the card shows the program's settings (GUI G7 step 3)
+			// one (its push reaches it), so the card shows the program's settings (GUI G7 step 3). After the click's own turn: the push
+			// of the rows that follows waits until the grid is done with the click
 			if ((row != null) && row.IsOpen && (row.Details.Application != null) && (row.Details.Application.Entry == null) && (row.Details.Application.Program == null))
 			{
-				this.ApplicationProgramRequested?.Invoke(row.Title);
+				string title = row.Title;
+				this.RunAfterClick(() => this.ApplicationProgramRequested?.Invoke(title));
 			}
 
 			return dialog;
