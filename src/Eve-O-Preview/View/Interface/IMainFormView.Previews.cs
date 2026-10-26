@@ -5,14 +5,11 @@ namespace EveOPreview.View
 {
 	public partial interface IMainFormView
 	{
-		Size ThumbnailMinimumSize { get; set; }
-		Size ThumbnailMaximumSize { get; set; }
 		bool EnableThumbnailSnap { get; set; }
-		int HideThumbnailsDelay { get; set; }
 
+		// The hidden size limits have no control; the reset of the Edge snapping card raises these to put the defaults back
 		Action<Size> ThumbnailMinimumSizeChanged { get; set; }
 		Action<Size> ThumbnailMaximumSizeChanged { get; set; }
 		Action<bool> EnableThumbnailSnapChanged { get; set; }
-		Action<int> HideThumbnailsDelayChanged { get; set; }
 	}
 }

@@ -72,7 +72,7 @@ namespace EveOPreview.View
 				"Keeps the previews on top of all other windows. Default: On"));
 			this._previewsToolTip.SetToolTip(this.HideThumbnailsOnLostFocusCheckBox, LocalizationExtensions.GetString(
 				prefix + "HideThumbnailsOnLostFocusCheckBox.ToolTip",
-				"Hides all previews while no EVE client is in front. Default: Off"));
+				"Hides all previews while no EVE client is in front, after about 1 second, so a quick switch to another window does not hide them. Default: Off"));
 			this._previewsToolTip.SetToolTip(this.EnableClientLayoutTrackingCheckBox, LocalizationExtensions.GetString(
 				prefix + "EnableClientLayoutTrackingCheckBox.ToolTip",
 				"Remembers where each EVE client's window is, puts it back when the client is activated or started, and tracks it whenever the client comes to the front. Default: Off"));

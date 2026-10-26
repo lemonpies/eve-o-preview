@@ -544,31 +544,13 @@ namespace EveOPreview.View
 					this.EnablePerClientThumbnailLayouts = (bool)entry.DefaultValue;
 					this.OptionChanged_Handler(this.EnablePerClientThumbnailsLayoutsCheckBox, EventArgs.Empty);
 					break;
-				case "ThumbnailMinimumSize":
-					Size defMin = (Size)entry.DefaultValue;
-					Size curMin = this.ThumbnailMinimumSize;
-					Size newMin = entry.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase)
-						? new Size(curMin.Width, defMin.Height)
-						: new Size(defMin.Width, curMin.Height);
-					this.ThumbnailMinimumSize = newMin;
-					this.ThumbnailMinimumSizeChanged?.Invoke(newMin);
-					break;
-				case "ThumbnailMaximumSize":
-					Size defMax = (Size)entry.DefaultValue;
-					Size curMax = this.ThumbnailMaximumSize;
-					Size newMax = entry.ControlName.EndsWith("HeightNumericEdit", StringComparison.OrdinalIgnoreCase)
-						? new Size(curMax.Width, defMax.Height)
-						: new Size(defMax.Width, curMax.Height);
-					this.ThumbnailMaximumSize = newMax;
-					this.ThumbnailMaximumSizeChanged?.Invoke(newMax);
-					break;
 				case "EnableThumbnailSnap":
 					this.EnableThumbnailSnap = (bool)entry.DefaultValue;
 					this.EnableThumbnailSnapChanged?.Invoke((bool)entry.DefaultValue);
-					break;
-				case "HideThumbnailsDelay":
-					this.HideThumbnailsDelay = (int)entry.DefaultValue;
-					this.HideThumbnailsDelayChanged?.Invoke((int)entry.DefaultValue);
+					// The Edge snapping card also held the preview size limits, which have no control now: this reset is the way back from
+					// limits a profile holds (set by hand, or in the settings window of an earlier version), so they go back to their defaults too
+					this.ThumbnailMinimumSizeChanged?.Invoke(ThumbnailLimits.ThumbnailMinimumSizeDefault);
+					this.ThumbnailMaximumSizeChanged?.Invoke(ThumbnailLimits.ThumbnailMaximumSizeDefault);
 					break;
 				case "ShowThumbnailOverlays":
 					this.ShowThumbnailOverlays = (bool)entry.DefaultValue;

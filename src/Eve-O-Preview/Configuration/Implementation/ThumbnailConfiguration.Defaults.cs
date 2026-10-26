@@ -94,12 +94,12 @@ namespace EveOPreview.Configuration.Implementation
 			this.HideThumbnailsOnLostFocus = false;
 			this.PreventPreviews = false;
 			this.DefaultCoreAffinity = ""; // empty = every logical core (it used to be "11001100": cores 0, 1, 4 and 5 only)
-			this.HideThumbnailsDelay = 2; // 2 thumbnails refresh cycles (1.0 sec)
+			this.HideThumbnailsDelay = ThumbnailLimits.HideThumbnailsDelayFixed; // 2 thumbnails refresh cycles (1.0 sec)
 
 			this.ThumbnailSize = new Size(384, 216);
 			this.LockThumbnailSizeRatio = false;
-			this.ThumbnailMinimumSize = new Size(192, 108);
-			this.ThumbnailMaximumSize = new Size(960, 540);
+			this.ThumbnailMinimumSize = ThumbnailLimits.ThumbnailMinimumSizeDefault;
+			this.ThumbnailMaximumSize = ThumbnailLimits.ThumbnailMaximumSizeDefault;
 
 			this.EnableThumbnailSnap = true;
 

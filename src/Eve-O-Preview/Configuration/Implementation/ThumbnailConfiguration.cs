@@ -270,19 +270,21 @@ namespace EveOPreview.Configuration.Implementation
 		public string DefaultCoreAffinity { get; set; }
 		[JsonProperty(Order = 414)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
-		[JsonProperty(Order = 420)]
+		// The delay before the previews are hidden has no control any more: ApplyRestrictions replaces whatever a profile holds with
+		// ThumbnailLimits.HideThumbnailsDelayFixed, so the key keeps loading (0, a hand-edited or a negative value too) and is written with that value
+		[JsonProperty(Order = 914)]
 		public int HideThumbnailsDelay { get; set; }
 
 		[JsonProperty(Order = 402)]
 		public Size ThumbnailSize { get; set; }
 		[JsonProperty(Order = 403)]
 		public bool LockThumbnailSizeRatio { get; set; }
-		[JsonProperty(Order = 418)]
+		[JsonProperty(Order = 913)]
 		public Size ThumbnailMaximumSize { get; set; }
-		[JsonProperty(Order = 417)]
+		[JsonProperty(Order = 912)]
 		public Size ThumbnailMinimumSize { get; set; }
 
-		[JsonProperty(Order = 419)]
+		[JsonProperty(Order = 417)]
 		public bool EnableThumbnailSnap { get; set; }
 
 		[JsonProperty("EnableThumbnailZoom", Order = 410)]

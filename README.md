@@ -180,7 +180,7 @@ Everything about login screens and the launcher. It is made when the button is c
 Each of the keys is written as `modifier+key`, and every change on the tab is saved at once.
 
 #### **Previews** Tab
-What the previews look like and where they go. Cards: **Display**, **Snap to grid**, **Zoom on hover**, **Previews and layouts** and, with **Show advanced options**, **Advanced options**. (This page was the **Thumbnail** tab and, for zoom, the **Zoom** tab.)
+What the previews look like and where they go. Cards: **Display**, **Snap to grid**, **Zoom on hover**, **Previews and layouts** and, with **Show advanced options**, **Edge snapping**. (This page was the **Thumbnail** tab and, for zoom, the **Zoom** tab.)
 
 | Option | Description |
 | --- | --- |
@@ -197,12 +197,10 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Zoom factor (**ThumbnailZoomFactor**) | Thumbnail zoom factor. Can be set to any value from **2** to **10** |
 | Zoom anchor (**ThumbnailZoomAnchor**) | Sets the starting point of the thumbnail zoom |
 | Previews always on top (**ShowThumbnailsAlwaysOnTop**) | Determines whether EVE client thumbnails should stay on top of all other windows |
-| Hide previews when EVE client is not active (**HideThumbnailsOnLostFocus**) | Determines whether all thumbnails should be visible only when an EVE client is active |
+| Hide previews when EVE client is not active (**HideThumbnailsOnLostFocus**) | Determines whether all thumbnails should be visible only when an EVE client is active. The previews are hidden after a fixed delay of 2 refresh periods of the previews (about 1 second at the default refresh period), so a quick switch to another window and back does not hide them and show them again. The **Hide all previews (toggle)** hotkey uses the same delay (its own refresh counts as the first of the 2). The delay is not a setting (**HideThumbnailsDelay**, see **Configuration File-Only Options**) |
 | Track client locations (**EnableClientLayoutTracking**) | Determines whether the client's window position should be restored when it is activated or started, and tracked whenever a client comes to the front (via cycling, Alt+Tab, or click). EVE clients only: windows of other programs in **ExecutablesToPreview** (a browser, for example) are neither recorded nor moved, except an entry's window with **Restore this window's position** on (**Other programs** tab) |
 | Unique layout for each EVE client (**EnablePerClientThumbnailLayouts**) | Determines whether thumbnails positions are different depending on the EVE client being active |
-| Snap previews to screen edges and other previews | Advanced (**EnableThumbnailSnap**, default on): a preview dragged near a screen edge or another preview snaps to it |
-| Min W / Min H, Max W / Max H | Advanced (**ThumbnailMinimumSize**, default 192, 108; **ThumbnailMaximumSize**, default 960, 540): the smallest and largest size a preview can have, set here or by resizing a preview window |
-| Hide delay (ticks) | Advanced (**HideThumbnailsDelay**, default 2, about 1 second): the delay before previews are hidden when **Hide previews when EVE client is not active** is on, in preview refresh periods |
+| Snap previews to screen edges and other previews | Advanced, the **Edge snapping** card (**EnableThumbnailSnap**, default on): a preview dragged near a screen edge or another preview snaps to it. Right-click it and choose **Reset to default (On)** to put the snapping back and also the smallest and largest preview size back to their defaults (**ThumbnailMinimumSize** and **ThumbnailMaximumSize**, see **Configuration File-Only Options**) |
 
 #### **Overlay** Tab
 What is drawn on a preview. Cards: **Name and label**, **Highlight** and, with **Show advanced options**, **System label** and **Alerts and markers**.
@@ -308,6 +306,9 @@ Everything else in a profile and in the app settings has a control and is descri
 | **ClientLayout** | <div style="font-size: small">The client window places (x, y, width, height, maximized), written with **Track client locations** on. The **Other…** window of a character resets its entry.</div> |
 | **CycleGroupExclusions** | <div style="font-size: small">The clients left out of the cycle keys, toggled by a Shift+click on a preview. Written only when not empty.</div> |
 | **CycleGroupSetupOffered** | <div style="font-size: small">Set once cycle group setup was offered on the **Characters** page or when non-empty groups exist; written only when **true**, so the prompt is not offered again.</div> |
+| **ThumbnailMinimumSize** | <div style="font-size: small">The smallest size a preview can have, in pixels, "width, height" (default 192, 108). The settings window has no control for it: it applies as it is in the profile, to the preview windows, to the **Thumbnail Width** and **Thumbnail Height** boxes and to the scale slider. Each side is kept between 1 and 999999. **Reset to default** on **Snap previews to screen edges and other previews** puts it back to the default.</div> |
+| **ThumbnailMaximumSize** | <div style="font-size: small">The largest size a preview can have, in pixels, "width, height" (default 960, 540). The settings window has no control for it, and it applies like **ThumbnailMinimumSize**. Each side is kept between 1 and 999999, and not below the minimum. **Reset to default** on **Snap previews to screen edges and other previews** puts it back to the default.</div> |
+| **HideThumbnailsDelay** | <div style="font-size: small">Not a setting any more: how many refresh periods of the previews they wait before being hidden by **Hide previews when EVE client is not active** and the **Hide all previews (toggle)** hotkey. Whatever a profile holds here (0, 5, 10, an older choice or a hand edit) loads without error and is replaced by the fixed 2 (about 1 second at the default refresh period), and EVE-O writes 2. Before it was fixed, 0 meant no delay.</div> |
 | **LauncherBackfillDone** | <div style="font-size: small">App settings file (`%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). Set once the EVE launcher's older logs were read for what they teach (accounts, characters, ids); never read again after that.</div> |
 | **LauncherIdentity** | <div style="font-size: small">App settings file. What EVE-O learned from the EVE launcher's log: accounts, their characters and ids, and the names found. Stays on the PC.</div> |
 | **ImportedCharacters** | <div style="font-size: small">App settings file. The characters the character import brought onto the **Characters** page.</div> |
