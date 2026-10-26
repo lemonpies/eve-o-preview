@@ -126,7 +126,7 @@ namespace EveOPreview.View
 		// A text of the tabs built in code, in the window's language. The key is the one ApplyLocalization looks up for a
 		// control of that name on that tab page (<form>.ContentTabControl.<tab page>.<name>), so a text with no control of
 		// its own (a tooltip, a dialog) gets a name of its own. english is what shows when EVE-O-Preview.locale has no text
-		private string TabText(string tabPageName, string name, string english)
+		internal string TabText(string tabPageName, string name, string english)
 		{
 			return LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.{tabPageName}.{name}", english);
 		}
@@ -188,10 +188,18 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
+		// Test seam: runs in place of ShowTextInputDialog (null: shown modally). Field seam, never a property.
+		internal Func<string, string, string, string> TextInputDialogSeam = null;
+
 		// Minimal modal text-input dialog (WinForms has no built-in InputBox).
 		// In the window's theme, as every dialog CreateDialog makes
-		private string ShowTextInputDialog(string prompt, string title, string currentValue)
+		internal string ShowTextInputDialog(string prompt, string title, string currentValue)
 		{
+			if (this.TextInputDialogSeam != null)
+			{
+				return this.TextInputDialogSeam(prompt, title, currentValue);
+			}
+
 			using (DialogBase dialog = this.BuildTextInputDialog(prompt, title, currentValue, out TextBox textBox))
 			{
 				// CreateDialog brings the dialog to the front once shown; then the text box gets the focus

@@ -171,5 +171,9 @@ namespace EveOPreview.View
 		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
 		// The confirmation of "Forget the examples": how many example rows, and what goes in all
 		bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
+
+		// First-open prompt for cycle groups on the Characters page
+		string PromptCycleGroupSetup();
+		void ShowCycleGroupsWindow(int selectedIndex = -1);
 	}
 }

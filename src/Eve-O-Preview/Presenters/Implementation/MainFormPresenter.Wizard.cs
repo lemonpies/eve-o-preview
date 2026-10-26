@@ -292,7 +292,7 @@ namespace EveOPreview.Presenters
 		// in it, which name no real client, are taken out through the tick's method
 		private void WizardChooseCycleGroup(bool on)
 		{
-			int index = this.WizardGroupIndexOrNew();
+			int index = this.WizardGroupIndex(createIfMissing: on);
 			if (index < 0)
 			{
 				return;
@@ -331,7 +331,7 @@ namespace EveOPreview.Presenters
 		// in a message, and nothing is written). The boxes show the keys as they are set afterwards
 		private void WizardChooseCycleKey(bool isForward, Keys key)
 		{
-			int index = this.WizardGroupIndexOrNew();
+			int index = this.WizardGroupIndex(createIfMissing: (key != Keys.None));
 			if (index < 0)
 			{
 				return;
@@ -386,7 +386,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		private int WizardGroupIndexOrNew()
+		private int WizardGroupIndex(bool createIfMissing = false)
 		{
 			if ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count))
 			{
@@ -395,7 +395,14 @@ namespace EveOPreview.Presenters
 
 			if (this.CycleGroups.Count == 0)
 			{
+				if (!createIfMissing)
+				{
+					return -1;
+				}
+
 				this.AddCycleGroup("Group 1");
+				this._configuration.CycleGroupSetupOffered = true;
+				this._configurationStorage.Save();
 			}
 
 			this._wizardGroupIndex = (this.CycleGroups.Count > 0) ? 0 : -1;

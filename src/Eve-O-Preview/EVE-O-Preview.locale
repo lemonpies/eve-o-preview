@@ -848,7 +848,18 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Show frames",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Show standard window title bars and borders on previews. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.Search": "borders, frames, window frame",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Chosen for you while Minimize inactive EVE clients is on; pick a style to keep it."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Chosen for you while Minimize inactive EVE clients is on; pick a style to keep it.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Cycle groups…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Opens the cycle groups window to manage groups, keys, and order. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Cycle Groups",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Cycle groups",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Configure hotkeys…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Rename group…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Remove group",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Add new group…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Set up a cycle group?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cycle Groups",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Group 1"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -1608,7 +1619,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "在窗口左上角、任务栏和托盘中标识当前活动配置文件的颜色。Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "显示边框",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "在预览上显示标准窗口标题栏和边框。Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "在启用“最小化非活动的EVE客户端”时自动选用；选择一种样式以保留。"
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "在启用“最小化非活动的EVE客户端”时自动选用；选择一种样式以保留。",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "循环组…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "打开循环组窗口以管理分组、按键和顺序。 Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "循环组",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "循环组",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "配置快捷键…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "重命名组…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "移除组",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "添加新组…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "设置循环组吗？",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "循环组",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "分组 1"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -2370,7 +2392,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Die Farbe, die in der oberen linken Fensterecke, in der Taskleiste und im Infobereich anzeigt, welches Profil aktiv ist. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Rahmen anzeigen",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Standard-Titelleisten und Rahmen auf Vorschaubildern anzeigen. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gewählt, während „Inaktive EVE Fenster minimieren“ aktiviert ist; wählen Sie einen Stil, um ihn beizubehalten."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gewählt, während „Inaktive EVE Fenster minimieren“ aktiviert ist; wählen Sie einen Stil, um ihn beizubehalten.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Zyklusgruppen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Öffnet das Fenster der Zyklusgruppen, um Gruppen, Hotkeys und Weiterschalten zu verwalten. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Zyklusgruppen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Zyklusgruppen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Hotkeys konfigurieren…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Gruppe umbenennen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Gruppe entfernen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Neue Gruppe hinzufügen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Möchten Sie eine Zyklusgruppe einrichten?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Zyklusgruppen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -3130,7 +3163,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "El color que muestra qué perfil está activo en la esquina superior izquierda de la ventana, la barra de tareas y la bandeja. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Mostrar marcos",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Muestra las barras de título y los bordes estándar de las ventanas en las vistas previas. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Elegido automáticamente mientras «Minimizar clientes EVE inactivos» esté activado; elija un estilo para mantenerlo."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Elegido automáticamente mientras «Minimizar clientes EVE inactivos» esté activado; elija un estilo para mantenerlo.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Grupos cíclicos…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Abre la ventana de grupos cíclicos para gestionar grupos, teclas y orden. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Grupos cíclicos",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Grupos cíclicos",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Configurar teclas de acceso rápido…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Renombrar grupo…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Eliminar grupo",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Añadir nuevo grupo…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "¿Desea configurar un grupo cíclico?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Grupos cíclicos",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupo 1"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -3890,7 +3934,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "La couleur qui indique quel profil est actif dans le coin supérieur gauche de la fenêtre, la barre des tâches et la zone de notification. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Afficher les cadres",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Affiche les barres de titre et bordures de fenêtre standard sur les aperçus. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Choisi automatiquement tant que « Minimiser les clients EVE inactifs » est activé ; choisissez un style pour le conserver."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Choisi automatiquement tant que « Minimiser les clients EVE inactifs » est activé ; choisissez un style pour le conserver.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Groupes de cycle…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Ouvre la fenêtre des groupes de cycle pour gérer les groupes, touches et ordre. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Groupes de cycle",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Groupes de cycle",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Configurer les raccourcis…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Renommer le groupe…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Supprimer le groupe",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Ajouter un nouveau groupe…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Configurer un groupe de cycle ?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Groupes de cycle",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Groupe 1"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -4650,7 +4705,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Цвет, показывающий активный профиль в левом верхнем углу окна, на панели задач и в трее. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Показывать рамки",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Показывает обычные заголовки и рамки окон на миниатюрах. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Выбрано автоматически, пока включено «Сворачивать неактивные клиенты EVE»; выберите стиль, чтобы зафиксировать его."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Выбрано автоматически, пока включено «Сворачивать неактивные клиенты EVE»; выберите стиль, чтобы зафиксировать его.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Группы циклов…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Открывает окно групп циклов для настройки групп, горячих клавиш и порядка. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Группы циклов",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Группы циклов",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Настроить горячие клавиши…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Переименовать группу…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Удалить группу",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Добавить новую группу…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Настроить группу циклов?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Группы циклов",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Группа 1"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -5410,7 +5476,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Kolor pokazujący, który profil jest aktywny, w lewym górnym rogu okna, na pasku zadań i w zasobniku. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Pokaż ramki",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Pokazuje standardowe paski tytułu i ramki okien na podglądach. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Wybrano automatycznie, gdy włączone jest „Minimalizuj nieaktywne klienty EVE”; wybierz styl, aby go zachować."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Wybrano automatycznie, gdy włączone jest „Minimalizuj nieaktywne klienty EVE”; wybierz styl, aby go zachować.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Grupy cyklu…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Otwiera okno grup cyklu, aby zarządzać grupami, klawiszami i kolejnością. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Grupy cyklu",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Grupy cyklu",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Skonfiguruj skróty klawiszowe…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Zmień nazwę grupy…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Usuń grupę",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Dodaj nową grupę…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Czy skonfigurować grupę cyklu?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Grupy cyklu",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupa 1"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -6170,7 +6247,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "De kleur die in de linkerbovenhoek van het venster, op de taakbalk en in het systeemvak aangeeft welk profiel actief is. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Randen weergeven",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Toont de standaard titelbalken en randen van vensters op de voorbeelden. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gekozen zolang „Inactieve EVE-clienten minimaliseren” is ingeschakeld; kies een stijl om deze vast te houden."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Automatisch gekozen zolang „Inactieve EVE-clienten minimaliseren” is ingeschakeld; kies een stijl om deze vast te houden.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Cyclusgroepen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Opent het venster met cyclusgroepen om groepen, toetsen en volgorde te beheren. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Cyclusgroepen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Cyclusgroepen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Sneltoetsen configureren…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Groep hernoemen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Groep verwijderen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Nieuwe groep toevoegen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Een cyclusgroep instellen?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cyclusgroepen",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Groep 1"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -6930,7 +7018,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Färgen som visar vilken profil som är aktiv i fönstrets övre vänstra hörn, i aktivitetsfältet och i meddelandefältet. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Visa ramar",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Visar vanliga fönsterrubriker och kanter på förhandsvisningarna. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valt automatiskt medan „Minimera inaktiva EVE-klienter” är aktiverat; välj en stil för att behålla den."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valt automatiskt medan „Minimera inaktiva EVE-klienter” är aktiverat; välj en stil för att behålla den.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Cykelgrupper…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Öppnar fönstret för cykelgrupper för att hantera grupper, tangenter och ordning. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Cykelgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Cykelgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Konfigurera snabbtangenter…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Byt namn på grupp…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Ta bort grupp",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Lägg till ny grupp…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Vill du ställa in en cykelgrupp?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cykelgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Grupp 1"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -7690,7 +7789,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Farven, der viser hvilken profil der er aktiv i vinduets øverste venstre hjørne, på proceslinjen og i proceslinjens statusområde. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Vis rammer",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Viser almindelige vinduestitler og kanter på forhåndsvisningerne. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk, mens „Minimer inaktive EVE-klienter” er aktiveret; vælg en stil for at beholde den."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk, mens „Minimer inaktive EVE-klienter” er aktiveret; vælg en stil for at beholde den.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Cyklusgrupper…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Åbner vinduet med cyklusgrupper til styring af grupper, taster og rækkefølge. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Cyklusgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Cyklusgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Konfigurer genvejstaster…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Omdøb gruppe…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Fjern gruppe",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Tilføj ny gruppe…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Vil du oprette en cyklusgruppe?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Cyklusgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -8450,7 +8560,18 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Väri, joka näyttää aktiivisen profiilin ikkunan vasemmassa yläkulmassa, tehtäväpalkissa ja ilmoitusalueella. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Näytä kehykset",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Näyttää tavalliset ikkunoiden otsikkopalkit ja reunat esikatseluissa. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valittu automaattisesti, kun „Pienennä passiiviset EVE-asiakasohjelmat” on käytössä; valitse tyyli pitääksesi sen."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valittu automaattisesti, kun „Pienennä passiiviset EVE-asiakasohjelmat” on käytössä; valitse tyyli pitääksesi sen.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Sykliryhmät…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Avaa sykliryhmien ikkunan ryhmien, pikanäppäinten ja järjestyksen hallintaan. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Sykliryhmät",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Sykliryhmät",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Määritä pikanäppäimet…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Nimeä ryhmä uudelleen…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Poista ryhmä",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Lisää uusi ryhmä…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Määritetäänkö sykliryhmä?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Sykliryhmät",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Ryhmä 1"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -9210,6 +9331,17 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ProfileIcon.ToolTip": "Fargen som viser hvilken profil som er aktiv i vinduets øvre venstre hjørne, på oppgavelinjen og i systemstatusfeltet. Default: Default",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox": "Vis rammer",
         "MainForm.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip": "Viser vanlige vindustitler og kanter på forhåndsvisningene. Default: Off",
-        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk mens «Minimer inaktive EVE-klienter» er aktivert; velg en stil for å beholde den."
+        "MainForm.ContentTabControl.ProfileGeneralTabPage.AnimationStyleAutoSwitchHintLabel": "Valgt automatisk mens «Minimer inaktive EVE-klienter» er aktivert; velg en stil for å beholde den.",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton": "Syklusgrupper…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsWindowButton.ToolTip": "Åpner vinduet for syklusgrupper for å administrere grupper, taster og rekkefølge. Default: None",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsTitle": "Syklusgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsCard": "Syklusgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuConfigureHotkeys": "Konfigurer hurtigtaster…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRename": "Gi gruppe nytt navn…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuRemove": "Fjern gruppe",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupMenuAddNew": "Legg til ny gruppe…",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupSetupPrompt": "Vil du opprette en syklusgruppe?",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsPromptTitle": "Syklusgrupper",
+        "MainForm.ContentTabControl.CharactersTabPage.CycleGroupDefaultName": "Gruppe 1"
     }
 }
