@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -505,44 +505,44 @@ namespace EveOPreview.Configuration.Import
 						if (clientsOrder.Count > 0)
 						{
 							List<string> fwdKeys = new List<string>();
-						string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
-						if (!string.IsNullOrWhiteSpace(rawFwd))
-						{
-							if (AhkHotkeyReader.TryRead(rawFwd, out _, out string fwdFormatted, out string fwdRefusal))
+							string rawFwd = grpObj["ForwardsHotkey"]?.ToString() ?? grpObj["ForwardHotkey"]?.ToString();
+							if (!string.IsNullOrWhiteSpace(rawFwd))
 							{
-								fwdKeys.Add(fwdFormatted);
-								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Changed, rawFwd, fwdFormatted, "converted", "converted hotkey"));
+								if (AhkHotkeyReader.TryRead(rawFwd, out _, out string fwdFormatted, out string fwdRefusal))
+								{
+									fwdKeys.Add(fwdFormatted);
+									changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Changed, rawFwd, fwdFormatted, "converted", "converted hotkey"));
+								}
+								else
+								{
+									dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFwd, null, "refused", fwdRefusal ?? "unparseable"));
+								}
 							}
-							else
-							{
-								dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ForwardHotkeys", ImportEntryKind.Dropped, rawFwd, null, "refused", fwdRefusal ?? "unparseable"));
-							}
-						}
 
-						List<string> bwdKeys = new List<string>();
-						string rawBwd = grpObj["BackwardsHotkey"]?.ToString() ?? grpObj["BackwardHotkey"]?.ToString();
-						if (!string.IsNullOrWhiteSpace(rawBwd))
-						{
-							if (AhkHotkeyReader.TryRead(rawBwd, out _, out string bwdFormatted, out string bwdRefusal))
+							List<string> bwdKeys = new List<string>();
+							string rawBwd = grpObj["BackwardsHotkey"]?.ToString() ?? grpObj["BackwardHotkey"]?.ToString();
+							if (!string.IsNullOrWhiteSpace(rawBwd))
 							{
-								bwdKeys.Add(bwdFormatted);
-								changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Changed, rawBwd, bwdFormatted, "converted", "converted hotkey"));
+								if (AhkHotkeyReader.TryRead(rawBwd, out _, out string bwdFormatted, out string bwdRefusal))
+								{
+									bwdKeys.Add(bwdFormatted);
+									changed.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Changed, rawBwd, bwdFormatted, "converted", "converted hotkey"));
+								}
+								else
+								{
+									dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBwd, null, "refused", bwdRefusal ?? "unparseable"));
+								}
 							}
-							else
+
+							cycleGroups.Add(new CycleGroupConfiguration
 							{
-								dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.BackwardHotkeys", ImportEntryKind.Dropped, rawBwd, null, "refused", bwdRefusal ?? "unparseable"));
-							}
-						}
+								Name = groupName,
+								ClientsOrder = clientsOrder,
+								ForwardHotkeys = fwdKeys,
+								BackwardHotkeys = bwdKeys
+							});
 
-						cycleGroups.Add(new CycleGroupConfiguration
-						{
-							Name = groupName,
-							ClientsOrder = clientsOrder,
-							ForwardHotkeys = fwdKeys,
-							BackwardHotkeys = bwdKeys
-						});
-
-						kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Kept, null, $"{clientsOrder.Count} clients", null, null));
+							kept.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"CycleGroups[{groupName}]", ImportEntryKind.Kept, null, $"{clientsOrder.Count} clients", null, null));
 						}
 						else
 						{
