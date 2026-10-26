@@ -311,6 +311,7 @@ Everything else in a profile and in the app settings has a control and is descri
 | **ImportedCharacters** | <div style="font-size: small">App settings file. The characters the character import brought onto the **Characters** page.</div> |
 | **SetupWizardShown** | <div style="font-size: small">App settings file. Set when the setup wizard ran or was left, so it does not open by itself again.</div> |
 | **LastPage** | <div style="font-size: small">App settings file. The page the settings window was left on, such as **CharactersTabPage**; left out of the file until a page is known.</div> |
+| **LastStorageLocation** | <div style="font-size: small">App settings file. The storage location of the previous run; used to detect when a portable `Profiles\` folder next to the executable was deleted and falls back to AppData, to show a notice once at launch.</div> |
 
 <div style="page-break-after: always;"></div>
 
