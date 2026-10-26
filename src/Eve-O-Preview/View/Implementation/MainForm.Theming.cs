@@ -10,7 +10,6 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private ComboBox _themeComboBox;
-		private Controls.SegmentedChoiceControl _themeChoiceControl;
 		private ToolStripMenuItem _darkModeTrayItem;
 		private bool _suppressThemeEvents;
 		private AppTheme _currentTheme = AppTheme.Dark;
@@ -46,7 +45,6 @@ namespace EveOPreview.View
 				return this._themeComboBox;
 			}
 		}
-		public Controls.SegmentedChoiceControl ThemeChoiceControl => this._themeChoiceControl;
 		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
 
 		public AppTheme Theme
@@ -60,10 +58,6 @@ namespace EveOPreview.View
 				{
 					this._themeComboBox.SelectedIndex = (int)value;
 				}
-				if (this._themeChoiceControl != null && this._themeChoiceControl.Buttons.Count > (int)value)
-				{
-					this._themeChoiceControl.SelectedIndex = (int)value;
-				}
 				if (this._darkModeTrayItem != null)
 				{
 					this._darkModeTrayItem.Checked = (value == AppTheme.Dark);
@@ -73,6 +67,8 @@ namespace EveOPreview.View
 				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
 				this._characterOther?.ReapplyLook();
+				// The Preferences and look window shows the theme and takes its look from the palette
+				this._preferencesWindow?.ReapplyLook();
 				this.ResetStyledPages();
 				if (this._pages != null)
 				{
@@ -144,23 +140,6 @@ namespace EveOPreview.View
 						this._themeComboBox.SelectedIndex = (int)this._currentTheme;
 					}
 					this._themeComboBox.EndUpdate();
-				}
-
-				if (this._themeChoiceControl != null)
-				{
-					this._themeChoiceControl.SetOptions(new[]
-					{
-						LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"),
-						LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"),
-						LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows")
-					});
-					this._themeChoiceControl.SelectedIndex = (int)this._currentTheme;
-				}
-
-				Control themeLabel = this.Controls.Find("ThemeLabel", true).FirstOrDefault();
-				if (themeLabel != null)
-				{
-					themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
 				}
 			}
 			finally

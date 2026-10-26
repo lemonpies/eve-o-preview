@@ -128,6 +128,10 @@ namespace EveOPreview.View
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.CycleGroupsWindow);
 					}
+					else if (string.Equals(parentForm.Name, "PreferencesForm", StringComparison.OrdinalIgnoreCase))
+					{
+						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreferencesWindow);
+					}
 				}
 			}
 
@@ -328,6 +332,11 @@ namespace EveOPreview.View
 				this.AttachResetMenusToWindow(this._loginScreensWindow, SettingControlEntry.LoginScreensWindow);
 			}
 
+			if (this._preferencesWindow != null)
+			{
+				this.AttachResetMenusToWindow(this._preferencesWindow, SettingControlEntry.PreferencesWindow);
+			}
+
 			foreach (Form owned in this.OwnedForms)
 			{
 				if (owned is CoresForm cores)
@@ -417,12 +426,9 @@ namespace EveOPreview.View
 			switch (entry.PropertyName)
 			{
 				case "Language":
+					// The setter shows the language in the open Preferences and look window and saves it as a pick in the window does
 					this.Language = (string)entry.DefaultValue;
-					if (this.LanguageCombo != null)
-					{
-						this.LanguageCombo.SelectedItem = entry.DefaultValue;
-					}
-					this.OptionChanged_Handler(this.LanguageCombo, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "IconName":
 					if (this.IconCombo != null)
@@ -452,7 +458,7 @@ namespace EveOPreview.View
 					break;
 				case "MinimizeToTray":
 					this.MinimizeToTray = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.MinimizeToTrayCheckBox, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "MinimizeInactiveClients":
 					this.MinimizeInactiveClients = (bool)entry.DefaultValue;

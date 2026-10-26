@@ -2,24 +2,46 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The Setup page (what is app-wide). Its page key and these names are still GeneralTabPage and "General..." from when it was the Start
-	// page: not the General page, which is the profile-level page (MainForm.ProfileGeneral*.cs, key ProfileGeneralTabPage)
+	// The Setup page: a short header and one launcher card for each of the setup wizard, the character import, the configuration import and
+	// the "Preferences and look…" window, each with a line saying what it does and its button, and the "Hide advanced options" box (Setup
+	// design note; the answers, 2026-10-26). The settings that were on the page (Language, Theme, Minimize to system tray) are in the
+	// Preferences window (PreferencesForm). Its page key and these names are still GeneralTabPage and "General..." from when it was the
+	// Start page: not the General page, which is the profile-level page (MainForm.ProfileGeneral*.cs, key ProfileGeneralTabPage)
 	public partial class MainForm
 	{
 		private Button SetupWizardButton;
 		public Button StartSetupWizardButton => this.SetupWizardButton;
 		private Button ImportCharactersButton;
-		private GroupBox LanguageGroupBox;
-		private GroupBox GettingStartedGroupBox;
+		private Button ImportConfigButton;
+		public Button StartImportConfigButton => this.ImportConfigButton;
+		private Button PreferencesButton;
+		public Button StartPreferencesButton => this.PreferencesButton;
+		private GroupBox SetupWizardGroupBox;
+		private GroupBox ImportCharactersGroupBox;
+		private GroupBox ImportConfigGroupBox;
+		private GroupBox PreferencesGroupBox;
 		private Label SetupWizardDescriptionLabel;
 		private Label ImportCharactersDescriptionLabel;
+		private Label ImportConfigDescriptionLabel;
+		private Label PreferencesDescriptionLabel;
+		// "Hide advanced options" and the line that says how many advanced settings differ from their default
+		private FlowLayoutPanel _startAdvancedPanel;
 		private ToolTip _startPageToolTip;
+		public Label StartTitleLabel { get; private set; }
 		public Label StartIntroLabel { get; private set; }
+
+		// What the Setup page lays out in its columns, in design order: the launcher cards, then the advanced box
+		private List<Control> StartPageItems()
+		{
+			return new List<Control>
+			{
+				this.SetupWizardGroupBox, this.ImportCharactersGroupBox, this.ImportConfigGroupBox, this.PreferencesGroupBox, this._startAdvancedPanel
+			};
+		}
 
 		private void InitStartPage()
 		{
@@ -44,174 +66,72 @@ namespace EveOPreview.View
 				this.GeneralTabPage.Controls.Add(generalPanel);
 			}
 
-			Label savedThemeLabel = generalPanel.Controls["ThemeLabel"] as Label;
-
 			generalPanel.SuspendLayout();
 			generalPanel.Controls.Clear();
 
 			this._startPageToolTip = FormToolTips.For(this);
 
+			// --- Header: the title and the line under it ---
 			FlowLayoutPanel topPanel = new FlowLayoutPanel
 			{
 				Name = "StartTopFlowPanel",
 				Dock = DockStyle.Top,
-				Height = this.LogicalToDeviceUnits(26),
-				AutoSize = false,
+				FlowDirection = FlowDirection.TopDown,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				WrapContents = false,
-				Padding = new Padding(2, 2, 2, 0),
+				Padding = new Padding(2, 2, 2, this.LogicalToDeviceUnits(4)),
 				Margin = new Padding(0)
 			};
-
+			this.StartTitleLabel = new Label
+			{
+				Name = "StartTitleLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.GeneralTabPage.StartTitleLabel", "Setup and configuration tools"),
+				Font = MainForm.BodyBoldFont,
+				AutoSize = true,
+				Margin = new Padding(2, 2, 2, 0)
+			};
 			this.StartIntroLabel = new Label
 			{
 				Name = "StartIntroLabel",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.IntroLabel",
-					"Application language, theme, advanced options and getting started."),
+					$"{this.Name}.ContentTabControl.GeneralTabPage.StartIntroLabel",
+					"Launch guided wizards to bring in characters and configure your setup. Day-to-day settings can be adjusted on the General and Previews pages."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};
+			topPanel.Controls.Add(this.StartTitleLabel);
 			topPanel.Controls.Add(this.StartIntroLabel);
 
-			if (this.LanguageLabel == null)
-			{
-				this.LanguageLabel = new Label { Name = "LanguageLabel" };
-			}
-			this.LanguageLabel.Text = LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.LanguageLabel", "Language:");
-			this.LanguageLabel.AutoSize = true;
-			this.LanguageLabel.Margin = new Padding(2, 4, 2, 0);
-
-			if (this.LanguageCombo == null)
-			{
-				this.LanguageCombo = new ComboBox { Name = "LanguageCombo" };
-			}
-			this.LanguageCombo.DropDownStyle = ComboBoxStyle.DropDownList;
-			this.LanguageCombo.Width = this.LogicalToDeviceUnits(120);
-			LanguageNames.Show(this.LanguageCombo);
-			this.LanguageCombo.Margin = new Padding(2, 1, 16, 0);
-
-			this.SetupWizardButton = new Button
-			{
-				Name = "SetupWizardButton",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.SetupWizardButton", "Setup wizard…"),
-				Enabled = true,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(4, 1, 4, 0)
-			};
+			// --- The launcher cards: a card is its title, a line saying what its button does, and the button ---
+			this.SetupWizardButton = this.NewLauncherButton("SetupWizardButton", "Setup wizard…");
 			this.SetupWizardButton.Click += (s, e) => this.SetupWizardRequested?.Invoke();
-
-			this.ImportCharactersButton = new Button
-			{
-				Name = "ImportCharactersButton",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton", "Import characters…"),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 1, 4, 0)
-			};
+			this.ImportCharactersButton = this.NewLauncherButton("ImportCharactersButton", "Import characters…");
 			// The import dialog (MainForm.CharacterImport.cs), through the presenter
 			this.ImportCharactersButton.Click += (s, e) => this.CharacterImportRequested?.Invoke();
+			this.ImportConfigButton = this.NewLauncherButton("ImportConfigButton", "Import configuration…");
+			// The Profiles page's Import: the profile files found on this PC and "Other file…" and "Other folder…" under the button, then the
+			// preview of what comes over (MainForm.Profiles.Dialogs.cs, through the presenter's ImportConfiguration)
+			this.ImportConfigButton.Click += (s, e) => this.HandleImportButtonClick(this.ImportConfigButton);
+			this.PreferencesButton = this.NewLauncherButton("PreferencesButton", "Preferences and look…");
+			this.PreferencesButton.Click += (s, e) => this.ShowPreferencesWindow();
 
+			this.SetupWizardDescriptionLabel = this.NewSetupDescription("SetupWizardDescriptionLabel",
+				"Set up step by step, bring in settings from another program, or find your characters.");
+			this.ImportCharactersDescriptionLabel = this.NewSetupDescription("ImportCharactersDescriptionLabel",
+				"Brings the characters EVE knows on this PC onto the Characters page.");
+			this.ImportConfigDescriptionLabel = this.NewSetupDescription("ImportConfigDescriptionLabel",
+				"Brings in the settings of an EVE-O Preview or EVE-APM profile as a new profile.");
+			this.PreferencesDescriptionLabel = this.NewSetupDescription("PreferencesDescriptionLabel",
+				"Language, theme and minimizing to the system tray.");
 
-			// Tooltips
-			this._startPageToolTip.SetToolTip(this.SetupWizardButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.SetupWizardButton.ToolTip", "Open the setup wizard to configure basic settings"));
-			this._startPageToolTip.SetToolTip(this.ImportCharactersButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.ImportCharactersButton.ToolTip",
-				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto the Characters page. Default: none"));
+			this.SetupWizardGroupBox = this.NewLauncherCard("SetupWizardGroupBox", "Setup wizard", this.SetupWizardDescriptionLabel, this.SetupWizardButton);
+			this.ImportCharactersGroupBox = this.NewLauncherCard("ImportCharactersGroupBox", "Import characters", this.ImportCharactersDescriptionLabel, this.ImportCharactersButton);
+			this.ImportConfigGroupBox = this.NewLauncherCard("ImportConfigGroupBox", "Import configuration", this.ImportConfigDescriptionLabel, this.ImportConfigButton);
+			this.PreferencesGroupBox = this.NewLauncherCard("PreferencesGroupBox", "Preferences and look", this.PreferencesDescriptionLabel, this.PreferencesButton);
 
-			// --- Columns panel: Language and look on the left, Getting started on the right ---
-			TableLayoutPanel columnsPanel = new TableLayoutPanel
-			{
-				Name = "StartColumnsPanel",
-				Dock = DockStyle.Fill,
-				ColumnCount = 2,
-				RowCount = 1,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			columnsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-			// --- Left Column ---
-			FlowLayoutPanel leftFlow = new FlowLayoutPanel
-			{
-				Name = "StartLeftFlowPanel",
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = false,
-				AutoScroll = false,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			// Group 1: Language and look
-			this.LanguageGroupBox = new GroupBox
-			{
-				Name = "LanguageGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.LanguageGroupBox", "Language and look"),
-				Width = this.LogicalToDeviceUnits(245),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 0, 2, 0)
-			};
-
-			FlowLayoutPanel windowFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-
-			this.MinimizeToTrayCheckBox.Margin = new Padding(2, 0, 2, 0);
-			this.MinimizeToTrayCheckBox.CheckedChanged += (s, e) => this.UpdateCloseButtonToolTip();
-			this.MinimizeToTrayCheckBox.AutoSize = true;
-
-			Label themeLabel = savedThemeLabel ?? new Label { Name = "ThemeLabel" };
-			themeLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeLabel", "Theme:");
-			themeLabel.AutoSize = true;
-			themeLabel.Margin = new Padding(2, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0);
-
-
-			this._themeChoiceControl = new Controls.SegmentedChoiceControl(new[]
-			{
-				LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"),
-				LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"),
-				LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows")
-			})
-			{
-				Name = "ThemeSegmentedChoiceControl",
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			this._themeChoiceControl.SelectedIndex = (int)this._currentTheme;
-			this._themeChoiceControl.SelectedIndexChanged += (s, e) =>
-			{
-				if (!this._suppressThemeEvents && this._themeChoiceControl.SelectedIndex >= 0)
-				{
-					AppTheme selected = (AppTheme)this._themeChoiceControl.SelectedIndex;
-					this.Theme = selected;
-					this.ThemeChanged?.Invoke(selected);
-				}
-			};
-
-			// "Show advanced options" as the last line of the Language and look card (10.11 P10)
+			// --- "Hide advanced options": the one setting, with the same text on Setup, General and the wizard's Done screen ---
 			this._showAdvancedCheckBox = new CheckBox
 			{
 				Name = "ShowAdvancedCheckBox",
@@ -231,9 +151,6 @@ namespace EveOPreview.View
 				this.UpdateAdvancedOptionsUi();
 			};
 
-			this._startPageToolTip.SetToolTip(this._showAdvancedCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
-
 			this._advancedSettingsDiffLabel = new Label
 			{
 				Name = "AdvancedSettingsDiffLabel",
@@ -244,77 +161,37 @@ namespace EveOPreview.View
 				Margin = new Padding(16, 2, 2, 2)
 			};
 
-			FlowLayoutPanel languageRow = new FlowLayoutPanel
+			this._startAdvancedPanel = new FlowLayoutPanel
 			{
-				Name = "LanguageRow",
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(4))
-			};
-			languageRow.Controls.Add(this.LanguageLabel);
-			languageRow.Controls.Add(this.LanguageCombo);
-			windowFlow.Controls.Add(languageRow);
-			windowFlow.Controls.Add(this.MinimizeToTrayCheckBox);
-			windowFlow.Controls.Add(themeLabel);
-			windowFlow.Controls.Add(this._themeChoiceControl);
-			windowFlow.Controls.Add(this._showAdvancedCheckBox);
-			windowFlow.Controls.Add(this._advancedSettingsDiffLabel);
-			this.LanguageGroupBox.Controls.Add(windowFlow);
-
-			leftFlow.Controls.Add(this.LanguageGroupBox);
-
-			// --- Right Column: Getting started: the two buttons, each with a line saying what it does ---
-			FlowLayoutPanel rightFlow = new FlowLayoutPanel
-			{
-				Name = "StartRightFlowPanel",
-				Dock = DockStyle.Fill,
-				FlowDirection = FlowDirection.TopDown,
-				WrapContents = false,
-				AutoSize = false,
-				AutoScroll = false,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-			this.GettingStartedGroupBox = new GroupBox
-			{
-				Name = "GettingStartedGroupBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.GeneralTabPage.GettingStartedGroupBox", "Getting started"),
-				Width = this.LogicalToDeviceUnits(245),
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
-				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			FlowLayoutPanel startedFlow = new FlowLayoutPanel
-			{
-				Dock = DockStyle.Fill,
+				Name = "StartAdvancedPanel",
 				FlowDirection = FlowDirection.TopDown,
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(0),
+				Margin = new Padding(this.LogicalToDeviceUnits(Ui.GroupGap / 2))
+			};
+			this._startAdvancedPanel.Controls.Add(this._showAdvancedCheckBox);
+			this._startAdvancedPanel.Controls.Add(this._advancedSettingsDiffLabel);
+
+			this.RefreshStartToolTips();
+
+			// --- Two columns, the cards balanced between them ---
+			TableLayoutPanel columnsPanel = new TableLayoutPanel
+			{
+				Name = "StartColumnsPanel",
+				Dock = DockStyle.Fill,
+				ColumnCount = 2,
+				RowCount = 1,
+				Padding = new Padding(0),
 				Margin = new Padding(0)
 			};
-			this.SetupWizardButton.Margin = new Padding(2, 2, 2, 0);
-			this.ImportCharactersButton.Margin = new Padding(2, 2, 2, 0);
-			this.SetupWizardDescriptionLabel = this.NewSetupDescription("SetupWizardDescriptionLabel",
-				"Set up step by step, bring in settings from another program, or find your characters.");
-			this.ImportCharactersDescriptionLabel = this.NewSetupDescription("ImportCharactersDescriptionLabel",
-				"Brings the characters EVE knows on this PC onto the Characters page.");
-			startedFlow.Controls.Add(this.SetupWizardButton);
-			startedFlow.Controls.Add(this.SetupWizardDescriptionLabel);
-			startedFlow.Controls.Add(this.ImportCharactersButton);
-			startedFlow.Controls.Add(this.ImportCharactersDescriptionLabel);
-			this.GettingStartedGroupBox.Controls.Add(startedFlow);
-			rightFlow.Controls.Add(this.GettingStartedGroupBox);
+			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+			columnsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+			columnsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-
-			columnsPanel.Controls.Add(leftFlow, 0, 0);
-			columnsPanel.Controls.Add(rightFlow, 1, 0);
+			columnsPanel.Controls.Add(this.NewStartColumn("StartLeftFlowPanel"), 0, 0);
+			columnsPanel.Controls.Add(this.NewStartColumn("StartRightFlowPanel"), 1, 0);
 
 			generalPanel.Controls.Add(columnsPanel);
 			generalPanel.Controls.Add(topPanel);
@@ -323,6 +200,91 @@ namespace EveOPreview.View
 
 			this.UpdateStartPageLayout(generalPanel, columnsPanel);
 			generalPanel.ResumeLayout(true);
+		}
+
+		private FlowLayoutPanel NewStartColumn(string name)
+		{
+			return new FlowLayoutPanel
+			{
+				Name = name,
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = false,
+				AutoScroll = false,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+		}
+
+		// A launcher button: 26 px high, as wide as its text needs
+		private Button NewLauncherButton(string name, string english)
+		{
+			return new Button
+			{
+				Name = name,
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.{name}", english),
+				Enabled = true,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Height = this.LogicalToDeviceUnits(26),
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
+				Margin = new Padding(2, 0, 2, 2)
+			};
+		}
+
+		// A card: its title, the line saying what it does and its button, one under the other
+		private GroupBox NewLauncherCard(string name, string english, Label description, Button button)
+		{
+			GroupBox card = new GroupBox
+			{
+				Name = name,
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.{name}", english),
+				Width = this.LogicalToDeviceUnits(245),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowOnly,
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 0, 2, 0)
+			};
+			FlowLayoutPanel content = new FlowLayoutPanel
+			{
+				Dock = DockStyle.Fill,
+				FlowDirection = FlowDirection.TopDown,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+			content.Controls.Add(description);
+			content.Controls.Add(button);
+			card.Controls.Add(content);
+			return card;
+		}
+
+		// The tooltips of the Setup page's buttons and its box; again when the language changes
+		private void RefreshStartToolTips()
+		{
+			if (this._startPageToolTip == null)
+			{
+				return;
+			}
+
+			string page = $"{this.Name}.ContentTabControl.GeneralTabPage";
+			this._startPageToolTip.SetToolTip(this.SetupWizardButton, LocalizationExtensions.GetString(
+				$"{page}.SetupWizardButton.ToolTip", "Open the setup wizard to configure basic settings"));
+			this._startPageToolTip.SetToolTip(this.ImportCharactersButton, LocalizationExtensions.GetString(
+				$"{page}.ImportCharactersButton.ToolTip",
+				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto the Characters page. Default: none"));
+			this._startPageToolTip.SetToolTip(this.ImportConfigButton, LocalizationExtensions.GetString(
+				$"{page}.ImportConfigButton.ToolTip",
+				"Lists the profile files found on this PC, or lets you pick a file or a folder, and shows what comes over before anything is saved. It becomes a new profile; the active one is not changed"));
+			this._startPageToolTip.SetToolTip(this.PreferencesButton, LocalizationExtensions.GetString(
+				$"{page}.PreferencesButton.ToolTip",
+				"Opens a small window with the language, the theme (dark, light or follow Windows) and Minimize to system tray"));
+			this._startPageToolTip.SetToolTip(this._showAdvancedCheckBox, LocalizationExtensions.GetString(
+				$"{page}.ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 		}
 
 		private void UpdateStartPageLayout(Panel generalPanel, Control startCols)
@@ -348,27 +310,27 @@ namespace EveOPreview.View
 
 			int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
 
-			this.UpdateMultilineCheckBox(this.MinimizeToTrayCheckBox, contentW);
+			// The header's line runs the width of the page
+			this.UpdateHintLabel(this.StartIntroLabel, Math.Max(this.LogicalToDeviceUnits(200), availW - this.LogicalToDeviceUnits(12)));
 			this.UpdateMultilineCheckBox(this._showAdvancedCheckBox, contentW);
-			this.UpdateHintLabel(this.SetupWizardDescriptionLabel, contentW - this.LogicalToDeviceUnits(32));
-			this.UpdateHintLabel(this.ImportCharactersDescriptionLabel, contentW - this.LogicalToDeviceUnits(32));
+			foreach (Label description in new[]
+			{
+				this.SetupWizardDescriptionLabel, this.ImportCharactersDescriptionLabel, this.ImportConfigDescriptionLabel, this.PreferencesDescriptionLabel
+			})
+			{
+				this.UpdateHintLabel(description, contentW - this.LogicalToDeviceUnits(8));
+			}
 
 			if (this._advancedSettingsDiffLabel != null)
 			{
 				this.UpdateHintLabel(this._advancedSettingsDiffLabel, contentW);
 			}
 
-			if (this.LanguageLabel != null)
-			{
-				this.LanguageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(120), 0);
-				this.LanguageLabel.AutoSize = true;
-			}
-
 			PerformRecursiveLayout(startCols);
 			// Narrow cards, each into the shorter column
 			if (startCols is TableLayoutPanel startTable)
 			{
-				this.FitAndBalanceCards(startTable, groupW, new List<Control> { this.LanguageGroupBox, this.GettingStartedGroupBox });
+				this.FitAndBalanceCards(startTable, groupW, this.StartPageItems());
 				PerformRecursiveLayout(startCols);
 			}
 			generalPanel.PerformLayout();
@@ -490,7 +452,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The one line under a Setup button saying what it does
+		// The one line in a Setup card saying what its button does
 		private Label NewSetupDescription(string name, string english)
 		{
 			return new Label
@@ -499,7 +461,7 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.{name}", english),
 				AutoSize = true,
 				ForeColor = SystemColors.GrayText,
-				Margin = new Padding(2, 2, 2, this.LogicalToDeviceUnits(8))
+				Margin = new Padding(2, 2, 2, this.LogicalToDeviceUnits(6))
 			};
 		}
 

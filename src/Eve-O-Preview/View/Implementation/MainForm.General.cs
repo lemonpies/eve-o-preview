@@ -13,10 +13,22 @@ namespace EveOPreview.View
 		private readonly AppIcon _appIcon = new AppIcon(name => Properties.Resources.ResourceManager.GetObject(name) != null);
 
 		private ToolTip _unminimizeNextInCycleToolTip;
+		// Kept here and shown by the "Preferences and look…" window while it is open (MainForm.Preferences.cs)
 		public bool MinimizeToTray
 		{
-			get => this.MinimizeToTrayCheckBox.Checked;
-			set => this.MinimizeToTrayCheckBox.Checked = value;
+			get => this._minimizeToTray;
+			set
+			{
+				if (this._minimizeToTray == value)
+				{
+					return;
+				}
+
+				this._minimizeToTray = value;
+				this._preferencesWindow?.ShowValues();
+				this.UpdateCloseButtonToolTip();
+				this.OptionChanged_Handler(this, EventArgs.Empty);
+			}
 		}
 
 		public string IconName

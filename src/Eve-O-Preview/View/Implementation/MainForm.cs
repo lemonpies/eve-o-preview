@@ -49,17 +49,20 @@ namespace EveOPreview.View
 			this._initialized = true;
 		}
 
+		// The locale code of the window's language (the "Preferences and look…" window shows its name, MainForm.Preferences.cs)
 		public string Language
 		{
-			// The items are the locale codes (the combo shows their names), so the code is the selected item, not the shown text
-			get => this.LanguageCombo.SelectedItem as string ?? string.Empty;
+			get => this._language;
 			set
 			{
-				int index = (value == null) ? -1 : this.LanguageCombo.Items.IndexOf(value);
-				if (index >= 0)
+				// A code that is not in the language list is not taken (as before, when the combo kept its selection)
+				if ((value == null) || !LocalizationExtensions.GetLanguages().Contains(value) || (value == this._language))
 				{
-					this.LanguageCombo.SelectedIndex = index;
+					return;
 				}
+
+				this._language = value;
+				this.LanguageChanged();
 			}
 		}
 
@@ -303,19 +306,13 @@ namespace EveOPreview.View
 
 		public void InitializeLanguageControls()
 		{
-			if (LanguageCombo.Items.Count == 0)
-			{
-				foreach (var l in LocalizationExtensions.GetLanguages())
-				{
-					LanguageCombo.Items.Add(l);
-				}
-			}
-
 			LocalizationExtensions.ApplyLocalization(this);
 			this.LocalizePages();
 			this.RefreshNavListTitles();
 			this.RefreshThemeComboBoxItems();
 			this.RefreshChromeLocalization();
+			this.RefreshStartToolTips();
+			this._preferencesWindow?.ReapplyLook();
 			if (this.IsPageBuilt(MainForm.ProfileGeneralTab))
 			{
 				this.InitProfileGeneralToolTips();
@@ -396,17 +393,6 @@ namespace EveOPreview.View
 					yield return inner;
 				}
 			}
-		}
-
-		private void LanguageCombo_SelectedIndexChanged(object sender, EventArgs e)
-		{
-			if (this._suppressEvents)
-			{
-				return;
-			}
-			this.ApplicationSettingsChanged?.Invoke();
-			LocalizationExtensions.SetLanguage(Language);
-			InitializeLanguageControls();
 		}
 	}
 }

@@ -92,6 +92,10 @@ namespace EveOPreview.View
 
 		internal ContextMenuStrip LastImportMenu { get; private set; }
 
+		// Test seam: shows the import menu in place of ContextMenuStrip.Show (null: shown under the button), so a test can open the menu of
+		// the Profiles page's Import button or of the Setup page's Import configuration button and no window is shown
+		internal Action<ContextMenuStrip, Button> ImportMenuShow = null;
+
 		private void HandleImportButtonClick(Button importButton)
 		{
 			this.LastImportMenu?.Dispose();
@@ -142,6 +146,12 @@ namespace EveOPreview.View
 				}
 			});
 			menu.Items.Add(folderItem);
+
+			if (this.ImportMenuShow != null)
+			{
+				this.ImportMenuShow(menu, importButton);
+				return;
+			}
 
 			menu.Show(importButton, new Point(0, importButton.Height));
 		}
