@@ -14,7 +14,9 @@ namespace EveOPreview.View
 	// holds no setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes
 	// it through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c as it is. The screens
 	// are in WizardForm.Start.cs (found config, start, bring in), WizardForm.Screens.cs, WizardForm.Login.cs and
-	// WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase)
+	// WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase). The Setup page's
+	// "Bring characters in..." shows the same form with only the first screen's ways and the character screen of the way ticked
+	// (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
@@ -122,6 +124,7 @@ namespace EveOPreview.View
 			// DialogBase's constructor suspended the layout
 			this._state = state ?? new WizardState();
 			state = this._state;
+			this._standalone = state.BringCharactersInOnly;
 			this.Name = "WizardForm";
 			this.ClientSize = WizardForm.LogicalClientSize;
 			this.Padding = Padding.Empty;
@@ -154,7 +157,12 @@ namespace EveOPreview.View
 			this.FinishButton = this.CreateButton("FinishButton", DialogResult.OK);
 			this.BackButton.Click += (sender, e) => this.ShowScreen(this._screen - 1);
 			this.NextButton.Click += (sender, e) => this.GoNext();
-			this.FinishButton.Click += (sender, e) => this.MarkFinished();
+			this.FinishButton.Click += (sender, e) =>
+			{
+				// On the standalone screen's by hand screen, Finish is what adds the names (nothing was added before)
+				this.FlushStagedNames();
+				this.MarkFinished();
+			};
 			this.SkipButton.Click += (sender, e) => this.MarkSkipped();
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
@@ -198,7 +206,11 @@ namespace EveOPreview.View
 			this.BuildCycleKeysScreen(state);
 			this.BuildPreviewsScreen(state);
 			this.BuildDoneScreen(state);
-			if (!string.IsNullOrEmpty(state.FoundPath))
+			if (this._standalone)
+			{
+				this.ConfigureStandalone();
+			}
+			else if (!string.IsNullOrEmpty(state.FoundPath))
 			{
 				// A config of 9.x.x.x or newer was found at the first start: its offer comes before the ways
 				this._flow = new[] { WizardScreenId.Found };
@@ -250,6 +262,11 @@ namespace EveOPreview.View
 			this.AcceptButton = (id == WizardScreenId.Found) ? null : (done ? this.FinishButton : this.NextButton);
 			// Esc leaves: it skips the setup, or finishes it on the last screen (confirmation past first screen intercepted in ProcessCmdKey)
 			this.CancelButton = done ? (IButtonControl)this.FinishButton : this.SkipButton;
+			if (this._standalone)
+			{
+				this.ApplyStandaloneButtons();
+			}
+
 			if (done)
 			{
 				this.ShowSummary();
@@ -295,7 +312,7 @@ namespace EveOPreview.View
 			}
 
 			this.Way = way;
-			this._flow = WizardFlow.Screens(way);
+			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way);
 			this.ShowScreen(0);
 			this.WayChosen?.Invoke(way);
 		}
@@ -351,6 +368,7 @@ namespace EveOPreview.View
 					}
 					else if (accept == this.FinishButton)
 					{
+						this.FlushStagedNames();
 						this.MarkFinished();
 						this.DialogResult = DialogResult.OK;
 						this.Close();
@@ -365,6 +383,14 @@ namespace EveOPreview.View
 			}
 			else if (keyCode == Keys.Escape)
 			{
+				if (this._standalone)
+				{
+					// Nothing is saved before the player confirms, so leaving needs no question
+					this.DialogResult = DialogResult.Cancel;
+					this.Close();
+					return true;
+				}
+
 				if (this.IsPastFirstScreen())
 				{
 					string message = WizardForm.WizardText("ConfirmLeave", "Leave the setup? What you set stays.");

@@ -7,10 +7,12 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its
-	// screens report. The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the
-	// window builds nothing of it before. Its screen 2 is the CharacterImportPanel of step 12c: the panel's events go to the same
-	// CharacterImport* actions the import dialog's go to, and the window's open panel is the wizard's while it is up
+	// The setup wizard (settings GUI plan 3.10, step 13b): the view methods the presenter drives it with, and the events its screens
+	// report. The wizard form is created when it is opened and disposed when it closes (plan 9.2 rules 1 and 8); the window builds
+	// nothing of it before. Its screen 2 is the CharacterImportPanel of step 12c: the panel's events go to the same CharacterImport*
+	// actions the import dialog's go to, and the window's open panel is the wizard's while it is up. The standalone "Bring
+	// characters in" screen of the Setup page is this wizard form with only its ways and the character screen: the same events, the
+	// same open form
 	public partial class MainForm
 	{
 		private WizardForm _wizard;
@@ -18,6 +20,8 @@ namespace EveOPreview.View
 		private bool _wizardAwaitingShow;
 
 		public Action SetupWizardRequested { get; set; }
+		// The Setup page's "Bring characters in...": the same form as the wizard with only its ways and the character screen
+		public Action BringCharactersInRequested { get; set; }
 		public Action<WizardWay> WizardWayChosen { get; set; }
 		public Action<string> WizardBringInRequested { get; set; }
 		public Action WizardBringInFolderRequested { get; set; }
@@ -116,6 +120,15 @@ namespace EveOPreview.View
 			this._wizardAwaitingShow = false;
 			this._characterImportPanel = null;
 			this.CharacterImportClosed?.Invoke();
+		}
+
+		// The standalone "Bring characters in" screen has done its work: it closes as finished (the wizard is not touched)
+		public void CompleteBringCharactersIn()
+		{
+			if ((this._wizard != null) && this._wizard.IsStandalone)
+			{
+				this._wizard.CompleteStandalone();
+			}
 		}
 
 		public void SetWizardImportedProfile(WizardState state, string profileName)
