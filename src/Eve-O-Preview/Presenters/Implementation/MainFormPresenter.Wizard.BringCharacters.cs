@@ -80,10 +80,12 @@ namespace EveOPreview.Presenters
 			this.CheckFirstOpenCycleGroupSetup();
 		}
 
-		// A character the screen added (typed by hand): counted when the Characters page did not list it already
+		// A character the screen added (typed by hand): counted when the Characters page did not list it already (a client that opened
+		// since the screen did is on the page as well)
 		private void NoteBringCharactersInAdded(string title)
 		{
-			if (this._bringCharactersIn && !this._bringCharactersKnown.Contains(title) && !this._bringCharactersAdded.Contains(title, StringComparer.Ordinal))
+			if (this._bringCharactersIn && !this._bringCharactersKnown.Contains(title) && !this._bringCharactersAdded.Contains(title, StringComparer.Ordinal)
+				&& !this.OpenClientTitles().Contains(title, StringComparer.Ordinal))
 			{
 				this._bringCharactersAdded.Add(title);
 			}
