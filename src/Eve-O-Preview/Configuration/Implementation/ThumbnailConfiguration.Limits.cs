@@ -27,6 +27,19 @@ namespace EveOPreview.Configuration.Implementation
 		#region Size and Dimensions
 		public const int MinThumbnailDimension = 1;
 		public const int MaxThumbnailDimension = 999999;
+
+		// The smallest and largest size a preview can have. The settings window has no control for them: they apply as they are in the
+		// profile (these values for a new or reset one), and the reset of the Edge snapping card puts them back
+		public static readonly Size ThumbnailMinimumSizeDefault = new Size(192, 108);
+		public static readonly Size ThumbnailMaximumSizeDefault = new Size(960, 540);
+		#endregion
+
+		#region Hide Delay
+		// How long the previews wait before they are hidden, for Hide previews when EVE client is not active and the hide-all hotkey,
+		// in preview refresh timer ticks: 2 ticks, 1.0 second at the default refresh period (RefreshPeriodDefault, 500 ms). It is fixed
+		// (the settings window has no control for it, and ApplyRestrictions replaces the HideThumbnailsDelay a profile holds with it), so
+		// that a quick switch to another window and back does not hide the previews and show them again
+		public const int HideThumbnailsDelayFixed = 2;
 		#endregion
 
 		#region Opacity

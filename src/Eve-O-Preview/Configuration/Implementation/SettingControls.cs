@@ -490,7 +490,6 @@ namespace EveOPreview.Configuration
 			// Check the Advanced settings defined in the plan inventory (a character's own overrides are not among them: the "Other…" window
 			// that holds them is there with the switch off)
 			if (config.EnableThumbnailSnap != defaults.EnableThumbnailSnap) count++;
-			if (config.HideThumbnailsDelay != defaults.HideThumbnailsDelay) count++;
 			if (config.ActiveClientHighlightThickness != defaults.ActiveClientHighlightThickness) count++;
 			if (config.SystemNameLabelAnchor != defaults.SystemNameLabelAnchor) count++;
 			if (config.SystemNameLabelColor != defaults.SystemNameLabelColor) count++;
@@ -634,9 +633,9 @@ namespace EveOPreview.Configuration
 			Register("EnableClientLayoutTracking", "EnableClientLayoutTrackingCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnableClientLayoutTracking, c => c.EnableClientLayoutTracking, (c, v) => c.EnableClientLayoutTracking = (bool)v);
 			Register("EnablePerClientThumbnailLayouts", "EnablePerClientThumbnailsLayoutsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.EnablePerClientThumbnailLayouts, c => c.EnablePerClientThumbnailLayouts, (c, v) => c.EnablePerClientThumbnailLayouts = (bool)v);
 
-			// Advanced (2 keys)
-			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v, contextControlName: "AdvancedGroupBox");
-			Register("HideThumbnailsDelay", "HideThumbnailsDelayCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.HideThumbnailsDelay > 0, c => c.HideThumbnailsDelay > 0, (c, v) => c.HideThumbnailsDelay = (bool)v ? 2 : 0, contextControlName: "AdvancedGroupBox");
+			// Advanced (1 key): the card Edge snapping. The size limits and the hide delay that were in it have no control any more
+			// (ThumbnailMinimumSize, ThumbnailMaximumSize and HideThumbnailsDelay are JSON-only keys)
+			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
 		}
 
 		private static void RegisterOverlayPageControls()

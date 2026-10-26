@@ -24,11 +24,6 @@ namespace EveOPreview.View
 		public Label ZoomAnchorLabel { get; private set; }
 
 		public CheckBox EnableThumbnailSnapCheckBox { get; private set; }
-		public CheckBox HideThumbnailsDelayCheckBox { get; private set; }
-
-		private Size _thumbnailMinimumSize = new Size(192, 108);
-		private Size _thumbnailMaximumSize = new Size(960, 540);
-		private int _hideThumbnailsDelay = 2;
 
 		private ToolTip _previewsToolTip;
 		private TableLayoutPanel _previewsColumnsPanel;
@@ -36,27 +31,6 @@ namespace EveOPreview.View
 		public Action<Size> ThumbnailMinimumSizeChanged { get; set; }
 		public Action<Size> ThumbnailMaximumSizeChanged { get; set; }
 		public Action<bool> EnableThumbnailSnapChanged { get; set; }
-		public Action<int> HideThumbnailsDelayChanged { get; set; }
-
-		public Size ThumbnailMinimumSize
-		{
-			get => this._thumbnailMinimumSize;
-			set
-			{
-				this._thumbnailMinimumSize = value;
-				this.SetThumbnailSizeLimitations(this._thumbnailMinimumSize, this._thumbnailMaximumSize);
-			}
-		}
-
-		public Size ThumbnailMaximumSize
-		{
-			get => this._thumbnailMaximumSize;
-			set
-			{
-				this._thumbnailMaximumSize = value;
-				this.SetThumbnailSizeLimitations(this._thumbnailMinimumSize, this._thumbnailMaximumSize);
-			}
-		}
 
 		public bool EnableThumbnailSnap
 		{
@@ -73,30 +47,6 @@ namespace EveOPreview.View
 				try
 				{
 					this.EnableThumbnailSnapCheckBox.Checked = value;
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
-			}
-		}
-
-		public int HideThumbnailsDelay
-		{
-			get => this.HideThumbnailsDelayCheckBox?.Checked == true ? (this._hideThumbnailsDelay > 0 ? this._hideThumbnailsDelay : 2) : 0;
-			set
-			{
-				this._hideThumbnailsDelay = value;
-				if (this.HideThumbnailsDelayCheckBox == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.HideThumbnailsDelayCheckBox.Checked = value > 0;
 				}
 				finally
 				{
@@ -464,7 +414,7 @@ namespace EveOPreview.View
 			{
 				Name = "AdvancedGroupBox",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Snapping and delay"),
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.AdvancedGroupBox", "Edge snapping"),
 				Width = this.LogicalToDeviceUnits(245),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
@@ -497,21 +447,7 @@ namespace EveOPreview.View
 			};
 			this.EnableThumbnailSnapCheckBox.CheckedChanged += this.EnableThumbnailSnap_CheckedChanged;
 
-			// Hide Thumbnails Delay CheckBox
-			this.HideThumbnailsDelayCheckBox = new CheckBox
-			{
-				Name = "HideThumbnailsDelayCheckBox",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayCheckBox",
-					"Hide previews when EVE isn't in front"),
-				Checked = true,
-				AutoSize = true,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-			this.HideThumbnailsDelayCheckBox.CheckedChanged += this.HideThumbnailsDelay_CheckedChanged;
-
 			advFlow.Controls.Add(this.EnableThumbnailSnapCheckBox);
-			advFlow.Controls.Add(this.HideThumbnailsDelayCheckBox);
 			this.AdvancedGroupBox.Controls.Add(advFlow);
 
 			rightFlow.Controls.Add(this.ZoomGroupBox);
@@ -545,17 +481,6 @@ namespace EveOPreview.View
 				return;
 			}
 			this.EnableThumbnailSnapChanged?.Invoke(this.EnableThumbnailSnapCheckBox.Checked);
-		}
-
-		private void HideThumbnailsDelay_CheckedChanged(object sender, EventArgs e)
-		{
-			if (this._suppressEvents)
-			{
-				return;
-			}
-			int delay = this.HideThumbnailsDelayCheckBox.Checked ? (this._hideThumbnailsDelay > 0 ? this._hideThumbnailsDelay : 2) : 0;
-			this._hideThumbnailsDelay = delay;
-			this.HideThumbnailsDelayChanged?.Invoke(delay);
 		}
 
 		private void InitPreviewsToolTips()
@@ -625,10 +550,6 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.EnableThumbnailSnapCheckBox.ToolTip",
 				"Snap previews to screen edges and to other preview windows when moving. Default: On"));
 
-			this._previewsToolTip.SetToolTip(this.HideThumbnailsDelayCheckBox, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.HideThumbnailsDelayCheckBox.ToolTip",
-				"Wait 1 second before hiding previews when no EVE client is in front. Default: On"));
-
 			this.SetPreviewsAndLayoutsToolTips();
 		}
 
@@ -676,7 +597,6 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailSnapCheckBox, contentW);
-					this.UpdateMultilineCheckBox(this.HideThumbnailsDelayCheckBox, contentW);
 					if (this.PreviewsGroupBox != null)
 					{
 						this.UpdatePreviewsAndLayoutsCard(contentW);

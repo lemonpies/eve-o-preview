@@ -547,10 +547,10 @@ namespace EveOPreview.View
 				case "EnableThumbnailSnap":
 					this.EnableThumbnailSnap = (bool)entry.DefaultValue;
 					this.EnableThumbnailSnapChanged?.Invoke((bool)entry.DefaultValue);
-					break;
-				case "HideThumbnailsDelay":
-					this.HideThumbnailsDelay = (entry.DefaultValue is bool isDelayed) ? (isDelayed ? 2 : 0) : (int)entry.DefaultValue;
-					this.HideThumbnailsDelayChanged?.Invoke(this.HideThumbnailsDelay);
+					// The Edge snapping card also held the preview size limits, which have no control now: this reset is the way back from
+					// limits a profile holds (set by hand, or in the settings window of an earlier version), so they go back to their defaults too
+					this.ThumbnailMinimumSizeChanged?.Invoke(ThumbnailLimits.ThumbnailMinimumSizeDefault);
+					this.ThumbnailMaximumSizeChanged?.Invoke(ThumbnailLimits.ThumbnailMaximumSizeDefault);
 					break;
 				case "ShowThumbnailOverlays":
 					this.ShowThumbnailOverlays = (bool)entry.DefaultValue;

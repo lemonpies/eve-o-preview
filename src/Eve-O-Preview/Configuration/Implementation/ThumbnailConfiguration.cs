@@ -270,7 +270,9 @@ namespace EveOPreview.Configuration.Implementation
 		public string DefaultCoreAffinity { get; set; }
 		[JsonProperty(Order = 414)]
 		public bool HideThumbnailsOnLostFocus { get; set; }
-		[JsonProperty(Order = 418)]
+		// The delay before the previews are hidden has no control any more: ApplyRestrictions replaces whatever a profile holds with
+		// ThumbnailLimits.HideThumbnailsDelayFixed, so the key keeps loading (0, a hand-edited or a negative value too) and is written with that value
+		[JsonProperty(Order = 914)]
 		public int HideThumbnailsDelay { get; set; }
 
 		[JsonProperty(Order = 402)]

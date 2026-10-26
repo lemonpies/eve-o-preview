@@ -11,7 +11,6 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailMinimumSizeChanged = this.UserEdit<Size>(this.SaveThumbnailMinimumSize);
 			this.View.ThumbnailMaximumSizeChanged = this.UserEdit<Size>(this.SaveThumbnailMaximumSize);
 			this.View.EnableThumbnailSnapChanged = this.UserEdit<bool>(this.SaveEnableThumbnailSnap);
-			this.View.HideThumbnailsDelayChanged = this.UserEdit<int>(this.SaveHideThumbnailsDelay);
 		}
 
 		private void PushPreviewsToView()
@@ -19,10 +18,7 @@ namespace EveOPreview.Presenters
 			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
 			this.View.ThumbnailSize = this._configuration.ThumbnailSize;
-			this.View.ThumbnailMinimumSize = this._configuration.ThumbnailMinimumSize;
-			this.View.ThumbnailMaximumSize = this._configuration.ThumbnailMaximumSize;
 			this.View.EnableThumbnailSnap = this._configuration.EnableThumbnailSnap;
-			this.View.HideThumbnailsDelay = this._configuration.HideThumbnailsDelay;
 			this.View.ThumbnailSnapToGrid = this._configuration.ThumbnailSnapToGrid;
 			this.View.ThumbnailSnapToGridSizeX = this._configuration.ThumbnailSnapToGridSizeX;
 			this.View.ThumbnailSnapToGridSizeY = this._configuration.ThumbnailSnapToGridSizeY;
@@ -38,7 +34,6 @@ namespace EveOPreview.Presenters
 		{
 			this._configuration.ThumbnailMinimumSize = size;
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
-			this.UpdateAdvancedOptionsDifferenceCount();
 			this.ScheduleCoalescedConfigurationSave();
 		}
 
@@ -46,7 +41,6 @@ namespace EveOPreview.Presenters
 		{
 			this._configuration.ThumbnailMaximumSize = size;
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
-			this.UpdateAdvancedOptionsDifferenceCount();
 			this.ScheduleCoalescedConfigurationSave();
 		}
 
@@ -55,13 +49,6 @@ namespace EveOPreview.Presenters
 			this._configuration.EnableThumbnailSnap = enabled;
 			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private void SaveHideThumbnailsDelay(int delay)
-		{
-			this._configuration.HideThumbnailsDelay = delay;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			this.ScheduleCoalescedConfigurationSave();
 		}
 	}
 }
