@@ -1,0 +1,213 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.View
+{
+	// The "Cycle groups…" window of the Characters page (CycleGroupsDialog), seen from the main window:
+	// creates and manages the dialog, routes group updates, handles column header context menus,
+	// and provides the first-open prompt for cycle groups.
+	public partial class MainForm
+	{
+		private CycleGroupsDialog _cycleGroupsDialog;
+		private int _selectedCycleGroupIndex = -1;
+
+		public int SelectedCycleGroupIndex => this._selectedCycleGroupIndex;
+
+		// Test seam: runs the dialog in place of ShowDialog (null: shown modally). Field seam, never a property.
+		internal Action<DialogBase> CycleGroupsDialogRun = null;
+
+		internal CycleGroupsDialog CycleGroupsDialog => this._cycleGroupsDialog;
+
+		public void ShowCycleGroupsWindow(int selectedIndex = -1)
+		{
+			if (this._cycleGroupsDialog != null)
+			{
+				if (selectedIndex >= 0)
+				{
+					this._cycleGroupsDialog.SelectGroup(selectedIndex);
+				}
+				return;
+			}
+
+			CycleGroupsDialog window = new CycleGroupsDialog(this);
+			this._cycleGroupsDialog = window;
+			window.Disposed += (sender, e) =>
+			{
+				if (ReferenceEquals(this._cycleGroupsDialog, window))
+				{
+					this._cycleGroupsDialog = null;
+				}
+			};
+
+			int targetIndex = selectedIndex >= 0 ? selectedIndex : this._selectedCycleGroupIndex;
+			window.SetGroups(this._cycleGroupNames, targetIndex);
+			if (targetIndex >= 0 && targetIndex < this._cycleGroupNames.Count)
+			{
+				this.CycleGroupSelected?.Invoke(targetIndex);
+			}
+
+			this.RunPopup(window, this.CycleGroupsDialogRun, null);
+		}
+
+		internal void UpdateCycleGroupsDialog(IReadOnlyList<string> groups, int selectedIndex)
+		{
+			this._cycleGroupsDialog?.SetGroups(groups, selectedIndex);
+		}
+
+		internal void UpdateCycleGroupDetailDialog(Keys forward, Keys backward, bool keepPlace)
+		{
+			this._cycleGroupsDialog?.SetGroupDetail(forward, backward, keepPlace);
+		}
+
+		public string PromptCycleGroupSetup()
+		{
+			string prompt = this.CharactersText("CycleGroupSetupPrompt", "Set up a cycle group?");
+			string title = this.CharactersText("CycleGroupsPromptTitle", "Cycle Groups");
+			if (!this.ShowConfirmDialog(prompt, title))
+			{
+				return null;
+			}
+
+			string namePrompt = this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:");
+			string nameTitle = this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group");
+			string defaultName = this.CharactersText("CycleGroupDefaultName", "Group 1");
+			string input = this.ShowTextInputDialog(namePrompt, nameTitle, defaultName);
+			if (string.IsNullOrWhiteSpace(input))
+			{
+				return null;
+			}
+
+			return input.Trim();
+		}
+
+		internal ContextMenuStrip BuildCycleGroupHeaderMenu(int groupIndex)
+		{
+			ContextMenuStrip menu = new ContextMenuStrip { Name = "CycleGroupHeaderContextMenu" };
+
+			ToolStripMenuItem configItem = new ToolStripMenuItem
+			{
+				Name = "ConfigureHotkeysMenuItem",
+				Text = this.CharactersText("CycleGroupMenuConfigureHotkeys", "Configure hotkeys…")
+			};
+			configItem.Click += (s, e) => this.ShowCycleGroupsWindow(groupIndex);
+
+			ToolStripMenuItem renameItem = new ToolStripMenuItem
+			{
+				Name = "RenameGroupMenuItem",
+				Text = this.CharactersText("CycleGroupMenuRename", "Rename group…")
+			};
+			renameItem.Click += (s, e) =>
+			{
+				int loads = this._charactersProfileLoads;
+				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
+				string name = this.ShowTextInputDialog(
+					this.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
+					this.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"),
+					currentName);
+				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
+				{
+					this.CycleGroupRenameRequested?.Invoke(groupIndex, name);
+				}
+			};
+
+			ToolStripMenuItem removeItem = new ToolStripMenuItem
+			{
+				Name = "RemoveGroupMenuItem",
+				Text = this.CharactersText("CycleGroupMenuRemove", "Remove group")
+			};
+			removeItem.Click += (s, e) =>
+			{
+				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
+				string prompt = LocalizationExtensions.Format(
+					this.TabText("HotkeysTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
+					"Remove cycle group \"{0}\"?",
+					currentName);
+				string title = this.TabText("HotkeysTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
+				if (this.ShowConfirmDialog(prompt, title))
+				{
+					this.CycleGroupRemoveRequested?.Invoke(groupIndex);
+				}
+			};
+
+			ToolStripMenuItem addItem = new ToolStripMenuItem
+			{
+				Name = "AddNewGroupMenuItem",
+				Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
+			};
+			addItem.Click += (s, e) =>
+			{
+				int loads = this._charactersProfileLoads;
+				string name = this.ShowTextInputDialog(
+					this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+					this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+					"");
+				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
+				{
+					this.CycleGroupAddRequested?.Invoke(name);
+				}
+			};
+
+			menu.Items.Add(configItem);
+			menu.Items.Add(renameItem);
+			menu.Items.Add(removeItem);
+			menu.Items.Add(new ToolStripSeparator());
+			menu.Items.Add(addItem);
+
+			this.ThemeSettingsPopup(menu);
+			return menu;
+		}
+
+		internal void CharactersGrid_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+		{
+			if (e.Button != MouseButtons.Right || e.ColumnIndex < 0 || this._charactersGrid == null)
+			{
+				return;
+			}
+
+			DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
+			if (column.Tag is int groupIndex && groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count)
+			{
+				ContextMenuStrip menu = this.BuildCycleGroupHeaderMenu(groupIndex);
+				Point pt = this._charactersGrid.PointToClient(Cursor.Position);
+				menu.Show(this._charactersGrid, pt);
+			}
+			else if (column.Name == MainForm.CharacterCycleGroupsColumn || (column.Tag is int tag && tag < 0))
+			{
+				ContextMenuStrip menu = new ContextMenuStrip { Name = "CycleGroupsSummaryHeaderContextMenu" };
+				ToolStripMenuItem openItem = new ToolStripMenuItem
+				{
+					Name = "ConfigureGroupsMenuItem",
+					Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…")
+				};
+				openItem.Click += (s, ev) => this.ShowCycleGroupsWindow();
+
+				ToolStripMenuItem addItem = new ToolStripMenuItem
+				{
+					Name = "AddNewGroupMenuItem",
+					Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
+				};
+				addItem.Click += (s, ev) =>
+				{
+					int loads = this._charactersProfileLoads;
+					string name = this.ShowTextInputDialog(
+						this.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+						this.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+						"");
+					if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
+					{
+						this.CycleGroupAddRequested?.Invoke(name);
+					}
+				};
+
+				menu.Items.Add(openItem);
+				menu.Items.Add(addItem);
+				this.ThemeSettingsPopup(menu);
+				Point pt = this._charactersGrid.PointToClient(Cursor.Position);
+				menu.Show(this._charactersGrid, pt);
+			}
+		}
+	}
+}

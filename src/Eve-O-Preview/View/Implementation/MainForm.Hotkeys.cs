@@ -479,6 +479,9 @@ namespace EveOPreview.View
 
 		public void SetCycleGroups(IReadOnlyList<string> groupNames, int selectedIndex)
 		{
+			this._selectedCycleGroupIndex = selectedIndex;
+			this.UpdateCycleGroupsDialog(groupNames, selectedIndex);
+
 			if (this._cycleGroupsList == null)
 			{
 				return;
@@ -501,6 +504,8 @@ namespace EveOPreview.View
 
 		public void SetCycleGroupDetail(Keys forward, Keys backward, IReadOnlyList<string> memberClients, bool keepPlace)
 		{
+			this.UpdateCycleGroupDetailDialog(forward, backward, keepPlace);
+
 			if (this._cycleForwardControl == null)
 			{
 				return;

@@ -129,6 +129,7 @@ One row for every title EVE-O knows: the clients that are running (first), and t
 | Other… | One button per row: opens the character's **Other…** window (below) |
 | Cores… | Opens a window with **Enforce Core Affinity**, **Cores for characters without their own**. See _The Cores… window_ below |
 | Login screens… | Opens a window with everything about login screens: their previews, the launcher's log and the character names lookup. See _The Login screens… window_ below |
+| Cycle groups… | Opens the **Cycle groups…** window to manage cycle groups (Add, Remove, Rename), forward and backward switching hotkeys (with Keys… editor), and Keep place. Right-clicking a cycle group column header also opens a context menu to configure hotkeys, rename, remove, or add groups directly |
 | Import characters… | Opens the character import (see above) |
 
 Another program's window bound to an entry (**Other programs** tab) has its row under the entry's name with the program in brackets, e.g. **Wanderer (chrome)**, and a preview hidden here stays hidden whatever page it shows; in **Every window** mode the program's other windows share one row, e.g. **chrome (other windows)**, which hides all of them.

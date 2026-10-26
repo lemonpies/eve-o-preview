@@ -144,6 +144,7 @@ namespace EveOPreview.View
 				_ = this.PlaceCharacterHotkeyEditor();
 			};
 			this._charactersGrid.ColumnWidthChanged += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
+			this._charactersGrid.ColumnHeaderMouseClick += this.CharactersGrid_ColumnHeaderMouseClick;
 
 			return this._charactersGrid;
 		}

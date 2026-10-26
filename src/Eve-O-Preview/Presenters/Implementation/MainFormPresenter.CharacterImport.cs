@@ -410,6 +410,7 @@ namespace EveOPreview.Presenters
 			else if (added > 0)
 			{
 				this.View.ShowCharactersImported(added, newTitles.FirstOrDefault());
+				this.CheckFirstOpenCycleGroupSetup();
 			}
 		}
 

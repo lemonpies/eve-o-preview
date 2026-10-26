@@ -51,12 +51,13 @@ namespace EveOPreview.View
 
 		// The settings window widens itself once so the Characters page fits without dragging the edge
 		private bool _charactersFitWidened;
+		private int _lastFittedGroupCount = -1;
 
 		public bool CharactersFitWidened => this._charactersFitWidened;
 
 		private void EnsureCharactersGridFit(int deficit)
 		{
-			if (deficit <= 0 || this._userResizedWindow || this._charactersFitWidened || this.WindowState != FormWindowState.Normal)
+			if (deficit <= 0 || this._userResizedWindow || this.WindowState != FormWindowState.Normal)
 			{
 				return;
 			}
@@ -116,7 +117,11 @@ namespace EveOPreview.View
 			int deficit = fixedWidth + natural.Sum() - available;
 			int[] widths = (int[])natural.Clone();
 			int remaining = MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
-			if (remaining > 0 && !this._userResizedWindow && !this._charactersFitWidened && this.WindowState == FormWindowState.Normal)
+			int groupCount = this._cycleGroupNames.Count;
+			bool groupCountChanged = (this._lastFittedGroupCount >= 0) && (groupCount != this._lastFittedGroupCount);
+			bool allowWidening = !this._userResizedWindow && (!this._charactersFitWidened || groupCountChanged) && (this.WindowState == FormWindowState.Normal);
+
+			if (remaining > 0 && allowWidening)
 			{
 				this.EnsureCharactersGridFit(remaining);
 				if (this._charactersFitWidened)
@@ -127,6 +132,34 @@ namespace EveOPreview.View
 					MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
 				}
 			}
+			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal))
+			{
+				int compactWidth = this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra;
+				if ((this.ClientSize.Width > compactWidth) && (deficit < 0))
+				{
+					int excess = -deficit;
+					int newWidth = Math.Max(compactWidth, this.ClientSize.Width - excess);
+					if (newWidth < this.ClientSize.Width)
+					{
+						bool previousUpdating = this._updatingAutomaticWindowSize;
+						this._updatingAutomaticWindowSize = true;
+						try
+						{
+							this.ClientSize = new Size(newWidth, this.ClientSize.Height);
+							available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+							deficit = fixedWidth + natural.Sum() - available;
+							widths = (int[])natural.Clone();
+							MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+						}
+						finally
+						{
+							this._updatingAutomaticWindowSize = previousUpdating;
+						}
+					}
+				}
+			}
+
+			this._lastFittedGroupCount = groupCount;
 
 			for (int i = 0; i < flexible.Count; i++)
 			{

@@ -28,6 +28,7 @@ namespace EveOPreview.View
 		private Button _characterMoveDownButton;
 		private Button _coresButton;
 		private Button _loginScreensWindowButton;
+		private Button _cycleGroupsButton;
 		private bool _suppressCharacterEvents;
 		// The rows arrived while the page was hidden, or while the grid was in one of its own events: shown at the next chance
 		private bool _charactersDirty;
@@ -102,6 +103,17 @@ namespace EveOPreview.View
 				return this._charactersShowLabel;
 			}
 			private set => this._charactersShowLabel = value;
+		}
+
+		internal int CharactersProfileLoads => this._charactersProfileLoads;
+
+		public Button CycleGroupsButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._cycleGroupsButton;
+			}
 		}
 
 		public ComboBox CharactersShowCombo
@@ -341,6 +353,8 @@ namespace EveOPreview.View
 			this._coresButton.Click += (s, e) => this.ShowCoresWindow();
 			this._loginScreensWindowButton = this.NewCharactersWindowButton("LoginScreensWindowButton", "Login screens…");
 			this._loginScreensWindowButton.Click += (s, e) => this.ShowLoginScreensWindow();
+			this._cycleGroupsButton = this.NewCharactersWindowButton("CycleGroupsWindowButton", "Cycle groups…");
+			this._cycleGroupsButton.Click += (s, e) => this.ShowCycleGroupsWindow();
 
 			this._charactersToolbar.Controls.Add(this._charactersFilterLabel);
 			this._charactersToolbar.Controls.Add(this._charactersFilterBox);
@@ -349,6 +363,7 @@ namespace EveOPreview.View
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
 			this._charactersToolbar.Controls.Add(this._coresButton);
 			this._charactersToolbar.Controls.Add(this._loginScreensWindowButton);
+			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
 
 			// Fill first, then the docked top row (the last added docks outermost)
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
@@ -582,6 +597,7 @@ namespace EveOPreview.View
 			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
 			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
 			this._loginScreensWindowButton.Text = this.CharactersText("LoginScreensWindowButton", "Login screens…");
+			this._cycleGroupsButton.Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…");
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
 			this.RefreshCharacterForgetTexts();
@@ -637,6 +653,8 @@ namespace EveOPreview.View
 				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
 			this._charactersToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",
 				"Opens the window of the login screens: their previews, the EVE launcher's log and the characters of its accounts, and the character names lookup. Default: Login screens are named EVE"));
+			this._charactersToolTip.SetToolTip(this._cycleGroupsButton, this.CharactersText("CycleGroupsWindowButton.ToolTip",
+				"Opens the cycle groups window to manage groups, keys, and order. Default: None"));
 		}
 
 		// The words after a row's name: what is known about the title besides its settings
