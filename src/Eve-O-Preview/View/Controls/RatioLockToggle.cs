@@ -24,6 +24,12 @@ namespace EveOPreview.View.Controls
 			this.UseVisualStyleBackColor = false;
 		}
 
+		public override string Text
+		{
+			get => string.Empty;
+			set { }
+		}
+
 		public bool Checked
 		{
 			get => this._checked;
@@ -41,6 +47,11 @@ namespace EveOPreview.View.Controls
 		}
 
 		public event EventHandler CheckedChanged;
+
+		public new void PerformClick()
+		{
+			this.OnClick(EventArgs.Empty);
+		}
 
 		protected override void OnClick(EventArgs e)
 		{

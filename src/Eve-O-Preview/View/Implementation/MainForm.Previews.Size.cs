@@ -101,6 +101,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 4, 0),
 				TickStyle = TickStyle.None,
 				TabStop = true,
+				AccessibleRole = AccessibleRole.Slider,
 				SmallChange = 5,
 				LargeChange = 50,
 				AccessibleName = LocalizationExtensions.GetString(

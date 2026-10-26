@@ -26,6 +26,7 @@ namespace EveOPreview.Configuration.Import
 				{ "ThumbnailSnapToGridSizeX", ProfileImportSection.Previews },
 				{ "ThumbnailSnapToGridSizeY", ProfileImportSection.Previews },
 				{ "ShowThumbnailFrames", ProfileImportSection.Previews },
+				{ "LockThumbnailSizeRatio", ProfileImportSection.Previews },
 				{ "ShowThumbnailsAlwaysOnTop", ProfileImportSection.Previews },
 				{ "HideThumbnailsOnLostFocus", ProfileImportSection.Previews },
 				{ "HideThumbnailsDelay", ProfileImportSection.Previews },

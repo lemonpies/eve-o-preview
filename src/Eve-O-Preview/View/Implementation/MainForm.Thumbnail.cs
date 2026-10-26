@@ -33,13 +33,10 @@ namespace EveOPreview.View
 			get => new Size((int)this.ThumbnailsWidthNumericEdit.Value, (int)this.ThumbnailsHeightNumericEdit.Value);
 			set
 			{
-				bool before = this._suppressEvents;
-				this._suppressEvents = true;
 				this.ThumbnailsWidthNumericEdit.Value = value.Width;
 				this.ThumbnailsHeightNumericEdit.Value = value.Height;
 				this._lastSize = value;
 				this.UpdateScaleSlider();
-				this._suppressEvents = before;
 			}
 		}
 

@@ -854,8 +854,7 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lock aspect ratio when changing preview size. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Preview scale",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Scale preview size while keeping aspect ratio.",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.Search": "ratio, aspect, lock, proportions, scale",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.Search": "scale, resize, size, dimensions, slider"
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lock aspect ratio"
     },
     "zh-CN": {
         "MainForm": "EVE-O-Preview zh-CN",
@@ -1620,7 +1619,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "锁定宽高比",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "更改预览大小时锁定宽高比。Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "预览缩放",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "按比例缩放预览大小。"
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "按比例缩放预览大小。",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "锁定宽高比"
     },
     "de-DE": {
         "MainForm": "EVE-O-Preview de-DE",
@@ -2387,7 +2387,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Seitenverhältnis sperren",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Seitenverhältnis beim Ändern der Vorschaugröße sperren. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Vorschauskalierung",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Vorschaugröße unter Beibehaltung des Seitenverhältnisses skalieren."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Vorschaugröße unter Beibehaltung des Seitenverhältnisses skalieren.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Seitenverhältnis sperren"
     },
     "es-ES": {
         "MainForm": "EVE-O-Preview es-ES",
@@ -3152,7 +3153,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Bloquear relación de aspecto",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Bloquear la relación de aspecto al cambiar el tamaño de la vista previa. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Escala de vista previa",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Escala el tamaño de la vista previa manteniendo la relación de aspecto."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Escala el tamaño de la vista previa manteniendo la relación de aspecto.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Bloquear relación de aspecto"
     },
     "fr-FR": {
         "MainForm": "EVE-O-Preview fr-FR",
@@ -3917,7 +3919,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Verrouiller le format d'image",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Verrouiller les proportions lors du redimensionnement de l'aperçu. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Échelle de l'aperçu",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Mettre à l'échelle la taille de l'aperçu en conservant les proportions."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Mettre à l'échelle la taille de l'aperçu en conservant les proportions.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Verrouiller les proportions"
     },
     "ru-RU": {
         "MainForm": "EVE-O-Preview ru-RU",
@@ -4682,7 +4685,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Сохранять пропорции",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Сохранять пропорции при изменении размера миниатюры. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Масштаб миниатюры",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Масштабирование размера миниатюры с сохранением пропорций."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Масштабирование размера миниатюры с сохранением пропорций.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Блокировка соотношения сторон"
     },
     "pl-PL": {
         "MainForm": "EVE-O-Preview pl-PL",
@@ -5447,7 +5451,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Zablokuj proporcje",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Zablokuj proporcje podczas zmiany rozmiaru podglądu. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Skala podglądu",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaluj rozmiar podglądu z zachowaniem proporcji."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaluj rozmiar podglądu z zachowaniem proporcji.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Zablokuj proporcje"
     },
     "nl-NL": {
         "MainForm": "EVE-O-Preview nl-NL",
@@ -6212,7 +6217,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Beeldverhouding vergrendelen",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Beeldverhouding vergrendelen bij het wijzigen van de voorbeeldgrootte. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Voorbeeldschaal",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Schaal de voorbeeldgrootte met behoud van de beeldverhouding."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Schaal de voorbeeldgrootte met behoud van de beeldverhouding.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Beeldverhouding vergrendelen"
     },
     "sv-SE": {
         "MainForm": "EVE-O-Preview sv-SE",
@@ -6977,7 +6983,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås bildförhållande",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås bildförhållandet när förhandsvisningens storlek ändras. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Förhandsvisningsskala",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skala förhandsvisningsstorleken med bibehållet bildförhållande."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skala förhandsvisningsstorleken med bibehållet bildförhållande.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lås bildförhållande"
     },
     "da-DK": {
         "MainForm": "EVE-O-Preview da-DK",
@@ -7742,7 +7749,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås billedformat",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås billedformatet ved ændring af miniaturestørrelse. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Miniatureskala",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler miniaturestørrelsen med bevarelse af billedformatet."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler miniaturestørrelsen med bevarelse af billedformatet.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lås billedformat"
     },
     "fi-FI": {
         "MainForm": "EVE-O-Preview fi-FI",
@@ -8507,7 +8515,8 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lukitse kuvasuhde",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lukitse kuvasuhde, kun esikatselun kokoa muutetaan. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Esikatselun mittakaava",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaalaa esikatselun kokoa säilyttäen kuvasuhde."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaalaa esikatselun kokoa säilyttäen kuvasuhde.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lukitse kuvasuhde"
     },
     "nb-NO": {
         "MainForm": "EVE-O-Preview nb-NO",
@@ -9272,6 +9281,7 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName": "Lås størrelsesforhold",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip": "Lås størrelsesforholdet når forhåndsvisningsstørrelsen endres. Default: Off",
         "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName": "Forhåndsvisningsskala",
-        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler forhåndsvisningsstørrelsen med bevart størrelsesforhold."
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip": "Skaler forhåndsvisningsstørrelsen med bevart størrelsesforhold.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle": "Lås størrelsesforhold"
     }
 }
