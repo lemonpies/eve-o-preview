@@ -404,20 +404,19 @@ namespace EveOPreview.View
 				rightLimit = this._minimizeButton.Left - this.ScaleLogical(10);
 			}
 
-			if (this._activeProfileComboBox != null && this._activeProfileTopLabel != null)
+			if (this._profileIconsRow != null)
 			{
-				int comboW = this._activeProfileComboBox.Width;
-				int comboX = Math.Max(0, rightLimit - comboW);
-				int comboY = Math.Max(edge, (topBarH - this._activeProfileComboBox.Height) / 2);
-				this._activeProfileComboBox.Location = new Point(comboX, comboY);
+				int searchNeed = this.ScaleLogical(28) + gap + (this._searchOpen ? this.ScaleLogical(SearchBoxLogicalWidth) + gap : 0);
+				int minLeft = this.ScaleLogical(120) + searchNeed;
+				int maxAvailable = Math.Max(this.ScaleLogical(40), rightLimit - minLeft);
+				int rowW = this._profileIconsRow.CalculatePreferredWidth(maxAvailable);
+				int rowX = Math.Max(0, rightLimit - rowW);
+				int rowH = this._profileIconsRow.Height;
+				int rowY = Math.Max(edge, (topBarH - rowH) / 2);
+				this._profileIconsRow.Bounds = new Rectangle(rowX, rowY, rowW, rowH);
 
-				int labelW = this._activeProfileTopLabel.PreferredWidth;
-				int labelX = Math.Max(0, comboX - this.ScaleLogical(6) - labelW);
-				int labelY = Math.Max(edge, (topBarH - this._activeProfileTopLabel.PreferredHeight) / 2);
-				this._activeProfileTopLabel.Location = new Point(labelX, labelY);
-
-				// The search button and, while open, its box sit left of the label (MainForm.Search.cs); the title hides before them
-				int leftEdge = this.LayoutSearchControls(labelX, topBarH, edge);
+				// The search button and, while open, its box sit left of the profile row (MainForm.Search.cs); the title hides before them
+				int leftEdge = this.LayoutSearchControls(rowX, topBarH, edge);
 				if (this._windowTitleLabel != null)
 				{
 					this._windowTitleLabel.Visible = (this._windowTitleLabel.Right + this.ScaleLogical(8) <= leftEdge);
@@ -478,6 +477,7 @@ namespace EveOPreview.View
 		{
 			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
 			this.RefreshSearchLocalization();
+			this._profileIconsRow?.RefreshLocalization();
 			string minText = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize");
 			string closeText = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close");
 			string moveText = LocalizationExtensions.GetString("MainForm.WindowMenu.Move", "Move");

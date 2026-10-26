@@ -63,6 +63,7 @@ namespace EveOPreview.View
 					this._suppressEvents = suppress;
 				}
 				this.UpdateIconPreview(this._appIcon.Name);
+				this.SetProfileIcon(this._activeProfileName, this._appIcon.Name);
 			}
 		}
 

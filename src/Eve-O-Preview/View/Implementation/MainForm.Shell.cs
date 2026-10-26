@@ -11,8 +11,6 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private Panel _topBarPanel;
-		private Label _activeProfileTopLabel;
-		private ComboBox _activeProfileComboBox;
 		private ListBox _navList;
 		private Panel _pageHost;
 		private Panel _footerPanel;
@@ -22,7 +20,6 @@ namespace EveOPreview.View
 		private readonly List<string> _pageLocaleKeys = new List<string>();
 		private readonly List<string> _pageDefaultTitles = new List<string>();
 		private bool _suppressNavEvents;
-		private bool _suppressProfileComboEvents;
 		private readonly HashSet<string> _buildingPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		private readonly HashSet<UserControl> _styledPages = new HashSet<UserControl>();
 
@@ -61,9 +58,7 @@ namespace EveOPreview.View
 		public Panel PageHost => this._pageHost;
 		public Panel TopBarPanel => this._topBarPanel;
 		public ListBox NavList => this._navList;
-		public ComboBox ActiveProfileComboBox => this._activeProfileComboBox;
 		public IReadOnlyList<UserControl> Pages => this._pages;
-		public Label ActiveProfileTopLabel => this._activeProfileTopLabel;
 		public Label SaveStatusLabel => this._saveStatusLabel;
 		public void SendCtrlTab(bool forward) => this.SelectNextPage(forward);
 
@@ -95,30 +90,7 @@ namespace EveOPreview.View
 				Padding = new Padding(this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4), this.LogicalToDeviceUnits(Ui.Gap), this.LogicalToDeviceUnits(4))
 			};
 
-			this._activeProfileTopLabel = new Label
-			{
-				Name = "ActiveProfileTopLabel",
-				Text = LocalizationExtensions.GetString("MainForm.ActiveProfileLabel", "Active profile:"),
-				AutoSize = true
-			};
-
-			this._activeProfileComboBox = new ComboBox
-			{
-				Name = "ActiveProfileComboBox",
-				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(160)
-			};
-
-			this._activeProfileComboBox.SelectedIndexChanged += (s, e) =>
-			{
-				if (!this._suppressProfileComboEvents && this._activeProfileComboBox.SelectedItem != null)
-				{
-					this.ProfileActivateRequested?.Invoke(this._activeProfileComboBox.SelectedItem.ToString());
-				}
-			};
-
-			this._topBarPanel.Controls.Add(this._activeProfileTopLabel);
-			this._topBarPanel.Controls.Add(this._activeProfileComboBox);
+			this.InitProfileIconsRow();
 			this._topBarPanel.Resize += (s, e) => this.UpdateTopBarLayout();
 			this._topBarPanel.Layout += (s, e) => this.UpdateTopBarLayout();
 
@@ -183,7 +155,7 @@ namespace EveOPreview.View
 
 		public void UpdateTopBarLayout()
 		{
-			if (this._updatingTopBarLayout || this._activeProfileComboBox == null || this._activeProfileTopLabel == null || this._topBarPanel == null)
+			if (this._updatingTopBarLayout || this._profileIconsRow == null || this._topBarPanel == null)
 			{
 				return;
 			}

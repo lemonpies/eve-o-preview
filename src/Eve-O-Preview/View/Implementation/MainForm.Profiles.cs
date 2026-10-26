@@ -689,6 +689,11 @@ namespace EveOPreview.View
 
 		public void SetProfiles(IReadOnlyList<string> names, string activeName)
 		{
+			this.SetProfiles(names, activeName, null);
+		}
+
+		public void SetProfiles(IReadOnlyList<string> names, string activeName, IReadOnlyDictionary<string, string> icons)
+		{
 			if (this._profilesList != null)
 			{
 				this._profilesList.BeginUpdate();
@@ -701,25 +706,14 @@ namespace EveOPreview.View
 				this._profilesList.EndUpdate();
 			}
 
-			if (this._activeProfileComboBox != null)
-			{
-				this._suppressProfileComboEvents = true;
-				this._activeProfileComboBox.BeginUpdate();
-				this._activeProfileComboBox.Items.Clear();
-				foreach (string name in names)
-				{
-					this._activeProfileComboBox.Items.Add(name);
-				}
-				this._activeProfileComboBox.SelectedItem = activeName;
-				this._activeProfileComboBox.EndUpdate();
-				this._suppressProfileComboEvents = false;
-			}
+			this.SetProfileIconsRowProfiles(names, activeName, icons);
 
 			this._activeProfileName = activeName;
 			this.UpdateProfileActionButtons();
 			this.RefreshActiveProfileLabel();
 
 			this.RebuildProfilesTrayMenu(names, activeName);
+			this.UpdateTopBarLayout();
 		}
 
 		// "Active profile: <name>", in the window's language. The label has no name of its own: ApplyLocalization would
@@ -731,11 +725,7 @@ namespace EveOPreview.View
 				this._activeProfileLabel.Text = LocalizationExtensions.Format(this.TabText("ProfilesTabPage", "ActiveProfileText", "Active profile: {0}"), "Active profile: {0}", this._activeProfileName);
 			}
 
-			if (this._activeProfileTopLabel != null)
-			{
-				this._activeProfileTopLabel.Text = LocalizationExtensions.GetString("MainForm.ActiveProfileLabel", "Active profile:");
-				this.UpdateTopBarLayout();
-			}
+			this.UpdateTopBarLayout();
 		}
 
 		private void RebuildProfilesTrayMenu(IReadOnlyList<string> names, string activeName)
