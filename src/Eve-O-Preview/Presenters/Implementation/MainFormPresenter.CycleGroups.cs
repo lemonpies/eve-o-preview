@@ -120,7 +120,7 @@ namespace EveOPreview.Presenters
 		private static string CycleGroupNameInUseText(string name)
 		{
 			string english = "There is already a cycle group called \"{0}\". Choose another name.";
-			return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.HotkeysTabPage.CycleGroupNameInUse", english), english, name);
+			return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.CharactersTabPage.CycleGroupNameInUse", english), english, name);
 		}
 
 		private async void RemoveCycleGroup(int index)

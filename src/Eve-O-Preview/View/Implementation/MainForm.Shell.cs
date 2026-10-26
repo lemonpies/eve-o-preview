@@ -29,7 +29,6 @@ namespace EveOPreview.View
 		}
 
 		// Code-built pages (formerly TabPages)
-		private UserControl _hotkeysPage;
 		private UserControl _otherProgramsPage;
 		private UserControl _profilesPage;
 		public Label AboutIntroLabel { get; private set; }
@@ -249,7 +248,7 @@ namespace EveOPreview.View
 
 			this.UpdatePageHostLayout();
 
-			if (page.Name == "HotkeysTabPage" && this._cycleGroupsList != null)
+			if (page.Name == ProfileGeneralTab)
 			{
 				this.PushSelectedCycleGroupDetailRequested?.Invoke();
 			}
@@ -266,6 +265,11 @@ namespace EveOPreview.View
 		// Selects the page with this key, building it if it is lazy; does nothing for a key no page has
 		public bool ShowPage(string pageName)
 		{
+			if (string.Equals(pageName, "HotkeysTabPage", StringComparison.OrdinalIgnoreCase))
+			{
+				return this.ShowPage(ProfileGeneralTab);
+			}
+
 			int index = this._pageLocaleKeys.FindIndex(k => string.Equals(k, pageName, StringComparison.OrdinalIgnoreCase));
 			if (index >= 0)
 			{
@@ -348,14 +352,10 @@ namespace EveOPreview.View
 						this._pages[index] = this._profileGeneralPage;
 						this.InitProfileGeneralToolTips();
 						this.UpdateProfileGeneralAdvancedOptions();
+						this.RefreshHotkeyListButtons();
 						break;
 					case "AboutTabPage":
 						this.UpdateAboutLayout();
-						break;
-					case "HotkeysTabPage":
-						this.InitHotkeysTab();
-						this._pages[index] = this._hotkeysPage;
-						this.RefreshHotkeyListButtons();
 						break;
 					case MainForm.OtherProgramsTab:
 						this.InitOtherProgramsTab();
@@ -646,11 +646,7 @@ namespace EveOPreview.View
 			// Page 2: Characters
 			this.RegisterCharactersPage();
 
-			// Page 3: Hotkeys
-			this._hotkeysPage ??= new UserControl { Name = "HotkeysTabPage" };
-			this.RegisterPage(this._hotkeysPage, "HotkeysTabPage", "Hotkeys");
-
-			// Page 4: Previews
+			// Page 3: Previews
 			this.RegisterPage(this.ThumbnailTabPage, "ThumbnailTabPage", "Previews");
 			if (this.ThumbnailTabPage != null)
 			{

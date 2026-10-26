@@ -27,6 +27,7 @@ namespace EveOPreview.View
 		private Label _backLabel;
 
 		public ListBox GroupsList { get; private set; }
+		public int SelectedGroupIndex => this.GroupsList?.SelectedIndex ?? -1;
 		public Button AddButton { get; private set; }
 		public Button RemoveButton { get; private set; }
 		public Button RenameButton { get; private set; }
@@ -134,8 +135,8 @@ namespace EveOPreview.View
 			{
 				int loads = this._owner.CharactersProfileLoads;
 				string name = this._owner.ShowTextInputDialog(
-					this._owner.TabText("HotkeysTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-					this._owner.TabText("HotkeysTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+					this._owner.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+					this._owner.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
 					"");
 				if (!string.IsNullOrWhiteSpace(name) && (loads == this._owner.CharactersProfileLoads))
 				{
@@ -151,10 +152,10 @@ namespace EveOPreview.View
 				{
 					string groupName = this.GroupsList.Items[index]?.ToString() ?? string.Empty;
 					string prompt = LocalizationExtensions.Format(
-						this._owner.TabText("HotkeysTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
+						this._owner.TabText("CharactersTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
 						"Remove cycle group \"{0}\"?",
 						groupName);
-					string title = this._owner.TabText("HotkeysTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
+					string title = this._owner.TabText("CharactersTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
 					if (this._owner.ShowConfirmDialog(prompt, title))
 					{
 						this._owner.CycleGroupRemoveRequested?.Invoke(index);
@@ -171,8 +172,8 @@ namespace EveOPreview.View
 					int loads = this._owner.CharactersProfileLoads;
 					string currentName = this.GroupsList.Items[index]?.ToString() ?? string.Empty;
 					string name = this._owner.ShowTextInputDialog(
-						this._owner.TabText("HotkeysTabPage", "RenameCycleGroupPrompt", "New name:"),
-						this._owner.TabText("HotkeysTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"),
+						this._owner.TabText("CharactersTabPage", "RenameCycleGroupPrompt", "New name:"),
+						this._owner.TabText("CharactersTabPage", "RenameCycleGroupTitle", "Rename Cycle Group"),
 						currentName);
 					if (!string.IsNullOrWhiteSpace(name) && (loads == this._owner.CharactersProfileLoads))
 					{
@@ -370,17 +371,35 @@ namespace EveOPreview.View
 		{
 			this.Text = this._owner.CharactersText("CycleGroupsTitle", "Cycle Groups");
 			this._groupsCard.Text = this._owner.CharactersText("CycleGroupsCard", "Cycle groups");
-			this.AddButton.Text = this._owner.TabText("HotkeysTabPage", "CycleGroupAddButton", "Add");
-			this.RemoveButton.Text = this._owner.TabText("HotkeysTabPage", "CycleGroupRemoveButton", "Remove");
-			this.RenameButton.Text = this._owner.TabText("HotkeysTabPage", "CycleGroupRenameButton", "Rename");
-			this._forwardLabel.Text = this._owner.TabText("HotkeysTabPage", "CycleGroupForwardLabel", "Forward:");
-			this._backLabel.Text = this._owner.TabText("HotkeysTabPage", "CycleGroupBackLabel", "Back:");
-			string keysText = this._owner.TabText("HotkeysTabPage", "KeysButton", "Keys…");
+			this.AddButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupAddButton", "Add");
+			this.RemoveButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupRemoveButton", "Remove");
+			this.RenameButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupRenameButton", "Rename");
+			this._forwardLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupForwardLabel", "Forward:");
+			this._backLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupBackLabel", "Back:");
+			string keysText = this._owner.TabText("CharactersTabPage", "KeysButton", "Keys…");
 			this.ForwardKeysButton.Text = keysText;
 			this.BackKeysButton.Text = keysText;
-			this.KeepPlaceCheckBox.Text = this._owner.TabText("HotkeysTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
+			this.KeepPlaceCheckBox.Text = this._owner.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
 			this._toolTip.SetToolTip(this.KeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
+
+			int maxBtnWidth = Math.Max(this.U(50), Math.Max(
+				TextRenderer.MeasureText(this.AddButton.Text, this.AddButton.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + this.U(12),
+				Math.Max(
+					TextRenderer.MeasureText(this.RemoveButton.Text, this.RemoveButton.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + this.U(12),
+					TextRenderer.MeasureText(this.RenameButton.Text, this.RenameButton.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + this.U(12))));
+			this.AddButton.AutoSize = false;
+			this.RemoveButton.AutoSize = false;
+			this.RenameButton.AutoSize = false;
+			this.AddButton.Size = new Size(maxBtnWidth, this.U(26));
+			this.RemoveButton.Size = new Size(maxBtnWidth, this.U(26));
+			this.RenameButton.Size = new Size(maxBtnWidth, this.U(26));
+			this.AddButton.MinimumSize = new Size(maxBtnWidth, this.U(26));
+			this.RemoveButton.MinimumSize = new Size(maxBtnWidth, this.U(26));
+			this.RenameButton.MinimumSize = new Size(maxBtnWidth, this.U(26));
+			this.AddButton.MaximumSize = new Size(maxBtnWidth, this.U(26));
+			this.RemoveButton.MaximumSize = new Size(maxBtnWidth, this.U(26));
+			this.RenameButton.MaximumSize = new Size(maxBtnWidth, this.U(26));
 		}
 
 		public void SetGroups(IReadOnlyList<string> groups, int selectedIndex)

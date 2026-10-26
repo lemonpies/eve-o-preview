@@ -31,6 +31,8 @@ namespace EveOPreview.Presenters
 			this.View.PriorityBoostNextInCycle = this._configuration.PriorityBoostNextInCycle;
 			this.View.EveOPriorityHigh = this._configuration.EveOPriorityHigh;
 			this.View.CycleKeepStackOrder = this._configuration.CycleKeepStackOrder;
+			this.PushFirstHotkeysToView();
+			this.View.SetHotkeysOffSettings(this._configuration.CaretDisable, this._configuration.ContextualDisable);
 		}
 
 		private void SaveThumbnailRefreshPeriod(int period)
