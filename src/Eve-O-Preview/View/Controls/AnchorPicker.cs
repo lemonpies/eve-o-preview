@@ -10,18 +10,7 @@ namespace EveOPreview.View.Controls
 	/// </summary>
 	public class AnchorPicker : Control
 	{
-		private readonly string[] _cellNames = new string[9]
-		{
-			"Top left",
-			"Top",
-			"Top right",
-			"Left",
-			"Center",
-			"Right",
-			"Bottom left",
-			"Bottom",
-			"Bottom right"
-		};
+		private readonly string[] _customCellNames = new string[9];
 
 		private ZoomAnchor _value;
 		private ZoomAnchor _focusedAnchor;
@@ -96,20 +85,20 @@ namespace EveOPreview.View.Controls
 		public string GetCellAccessibleName(ZoomAnchor anchor)
 		{
 			int index = (int)anchor;
-			if (index >= 0 && index < this._cellNames.Length)
+			if (index >= 0 && index < this._customCellNames.Length && this._customCellNames[index] != null)
 			{
-				return this._cellNames[index];
+				return this._customCellNames[index];
 			}
 
-			return string.Empty;
+			return AnchorCellNames.Of(anchor);
 		}
 
 		public void SetCellAccessibleName(ZoomAnchor anchor, string name)
 		{
 			int index = (int)anchor;
-			if (index >= 0 && index < this._cellNames.Length)
+			if (index >= 0 && index < this._customCellNames.Length)
 			{
-				this._cellNames[index] = name ?? string.Empty;
+				this._customCellNames[index] = name;
 			}
 		}
 

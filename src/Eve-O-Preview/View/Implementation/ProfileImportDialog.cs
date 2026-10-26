@@ -187,16 +187,24 @@ namespace EveOPreview.View
 			// Lists TabControl
 			TabControl listsTabControl = new TabControl { Dock = DockStyle.Fill, Padding = new Point(6, 4) };
 
+			string headerSection = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderSection", "Section");
+			string headerKey = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderKey", "Key");
+			string headerValue = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderValue", "Value");
+			string headerOldValue = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderOldValue", "Old Value");
+			string headerNewValue = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderNewValue", "New Value");
+			string headerReason = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderReason", "Reason");
+			string headerDetail = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderDetail", "Detail");
+
 			this._keptPage = new TabPage();
-			this._keptView = CreateListView(new[] { "Section", "Key", "Value" }, new[] { 110, 200, 280 });
+			this._keptView = CreateListView(new[] { headerSection, headerKey, headerValue }, new[] { 110, 200, 280 });
 			this._keptPage.Controls.Add(this._keptView);
 
 			this._changedPage = new TabPage();
-			this._changedView = CreateListView(new[] { "Section", "Key", "Old Value", "New Value", "Reason" }, new[] { 100, 160, 100, 100, 160 });
+			this._changedView = CreateListView(new[] { headerSection, headerKey, headerOldValue, headerNewValue, headerReason }, new[] { 100, 160, 100, 100, 160 });
 			this._changedPage.Controls.Add(this._changedView);
 
 			this._droppedPage = new TabPage();
-			this._droppedView = CreateListView(new[] { "Section", "Key", "Reason", "Detail" }, new[] { 100, 180, 100, 240 });
+			this._droppedView = CreateListView(new[] { headerSection, headerKey, headerReason, headerDetail }, new[] { 100, 180, 100, 240 });
 			this._droppedPage.Controls.Add(this._droppedView);
 
 			listsTabControl.TabPages.Add(this._keptPage);
@@ -390,7 +398,7 @@ namespace EveOPreview.View
 				using (SaveFileDialog sfd = new SaveFileDialog())
 				{
 					sfd.Title = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveReportTitle", "Save Import Report");
-					sfd.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
+					sfd.Filter = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSaveFilter", "Text files (*.txt)|*.txt|All files (*.*)|*.*");
 					sfd.FileName = "profile-import-report.txt";
 					if (this._owner.ShowCommonDialog(sfd, this) == DialogResult.OK)
 					{
