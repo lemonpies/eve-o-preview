@@ -199,7 +199,7 @@ namespace EveOPreview.Services
 				match => (match.Groups[1].Value == "0") ? (first ?? string.Empty) : (second ?? string.Empty));
 		}
 
-		// The settings window's text for a key other programs' windows can have: "Wanderer (chrome)" for an entry,
+		// The settings window's text for a key other programs' windows can have: "Wanderer [chrome]" for an entry,
 		// "chrome (other windows)" for a program's windows without an entry (every window mode). Other keys (EVE clients,
 		// titles) aren't listed: they show as they are. entryFormat and otherWindowsFormat take {0} name, {1} program
 		public static Dictionary<string, string> Labels(IEnumerable<OtherProgramConfiguration> programs, IEnumerable<string> executablesToPreview,

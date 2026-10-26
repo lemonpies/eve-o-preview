@@ -32,7 +32,7 @@ namespace EveOPreview.View
 
 		// The key of every per-client setting: the window's title as EVE-O names it
 		public string Title { get; }
-		// How the window shows it: the title, or "Wanderer (chrome)" for another program's entry
+		// How the window shows it: the title, or "Wanderer [chrome]" for another program's entry
 		public string Label { get; }
 		public KnownCharacterKind Kind { get; }
 		public bool IsOpen { get; }
@@ -137,6 +137,16 @@ namespace EveOPreview.View
 		Action<string, bool> CharacterNeverAutoMinimizeChanged { get; set; }
 		// "+ Add character…": a character name typed in; its row is the title "EVE - <name>"
 		Action<string> CharacterAddRequested { get; set; }
+		// Application… of "+ Add…" (GUI G7 step 1): the presenter asks for the program, then for its entry
+		Action ApplicationAddRequested { get; set; }
+		// The row of this title is selected at the next push of the rows (the row an add made)
+		void SelectCharacterOnNextPush(string title);
+		// Application… of "+ Add…", first: one of these running programs, or a name typed in; null if cancelled
+		string PromptAddApplication(IReadOnlyList<string> runningPrograms);
+		// Application… of "+ Add…" for a program with no window open: the new entry's name and what its window's title contains
+		// (WindowTitle and AppWindow null, MoveSettings false); null if cancelled. nameProblem: why a name can't be an entry's,
+		// or null
+		NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem);
 		// The group editor's "Add member…": (groupIndex, the titles picked, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
 		// The "Groups" checklist (more than MaxCycleGroupColumns groups): (title, the indexes of the groups the client is to be

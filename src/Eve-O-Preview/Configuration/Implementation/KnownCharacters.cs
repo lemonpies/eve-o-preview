@@ -42,9 +42,9 @@ namespace EveOPreview.Configuration
 		public bool IsExample { get; }
 	}
 
-	// Who is known (settings GUI plan 4.1): the union of the open clients, every title a per-client setting holds, and the
-	// characters the launcher identity store has named while the launcher-log route is on. No list of its own is kept: it is
-	// built when asked. Forget is ThumbnailConfiguration.ForgetClient.
+	// Who is known (settings GUI plan 4.1): the union of the open clients, every title a per-client setting holds, the
+	// characters the launcher identity store has named while the launcher-log route is on, and the names other programs'
+	// windows go by (GUI G7 step 1). No list of its own is kept: it is built when asked. Forget is ThumbnailConfiguration.ForgetClient.
 	public static class KnownCharacters
 	{
 		private const string CharacterTitlePrefix = "EVE - ";
@@ -117,12 +117,49 @@ namespace EveOPreview.Configuration
 				: Enumerable.Empty<string>();
 
 			// The login-screen preset's keys are names, compared in any case (entry 17); every other setting keys a title exactly
+			List<string> open = (openTitles ?? Enumerable.Empty<string>()).ToList();
 			List<ThumbnailConfiguration.ClientSettingEntry> settings = profile.GetAllClientSettings().ToList();
 			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);
-			IEnumerable<string> exactTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys());
+			List<string> settingTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys()).ToList();
+
+			// (e) Other programs (GUI G7 step 1): their entries, open or not. Their windows without an entry are rows by (a)
+			// and (b) only, by the names the resolver gives them
+			IEnumerable<string> otherProgramTitles = KnownCharacters.OtherProgramTitles(profile);
+
+			IEnumerable<string> exactTitles = settingTitles.Concat(otherProgramTitles);
 			IEnumerable<string> nameTitles = settings.Where(ByName).SelectMany(setting => setting.Keys())
 				.Concat(launcherNames.Concat(importedNames).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => KnownCharacters.TitleOfName(name.Trim())));
-			return KnownCharacters.List(openTitles, exactTitles, nameTitles, profile.HasAnyClientSetting);
+			return KnownCharacters.List(open, exactTitles, nameTitles, profile.HasAnyClientSetting);
+		}
+
+		// The rows other programs give (e) of their own: every usable entry (WindowIdentity.UsableEntries) of a listed program,
+		// open or not, under the entry's name, as the resolver names an entry's window (WindowIdentity.Resolve). A program's
+		// windows without an entry have a row only where they bind, by the name the resolver gives them: an open one is a row
+		// (a) (on "every window" the program's name as Windows spells the process, ThumbnailManager.AddOtherProgramWindow; on
+		// "main window only" its title), and a setting under that name keeps the row while the program is closed (b). Never a
+		// row in the profile's spelling of an "every window" program while it is closed: that spelling can differ in case from
+		// the process's (a typed "discord" for Discord.exe), nothing tells which while the program isn't running, and every
+		// per-client setting keys a name exactly, so such a row would hold a hotkey, Hide preview or group place its windows
+		// never read. One on "only windows with an entry" gives its other windows no preview. EVE's program gives none: its
+		// windows are EVE clients, by their titles
+		private static List<string> OtherProgramTitles(ThumbnailConfiguration profile)
+		{
+			List<string> listed = profile.GetExecutablesToPreview()
+				.Where(program => !string.IsNullOrWhiteSpace(program) && !KnownCharacters.IsEveProgram(program))
+				.ToList();
+			bool IsListed(string program) => listed.Any(name => string.Equals(name.Trim(), (program ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
+
+			return WindowIdentity.UsableEntries(profile.OtherPrograms)
+				.Where(usable => IsListed(usable.Program))
+				.Select(usable => usable.Entry.Name)
+				.ToList();
+		}
+
+		// EVE's program (the test client's in a suite build), as ProcessMonitor.IsEveProcessName tells it apart; this file is
+		// also compiled into tests that don't have ProcessMonitor
+		private static bool IsEveProgram(string program)
+		{
+			return string.Equals((program ?? "").Trim(), EveOPreview.Services.Implementation.EveProcess.Name, StringComparison.OrdinalIgnoreCase);
 		}
 
 		// The union, in the order found: (a) the open titles, (b) the titles the settings key exactly, (c) the titles made from

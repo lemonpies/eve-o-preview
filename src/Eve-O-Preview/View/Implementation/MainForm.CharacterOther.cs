@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
@@ -145,12 +147,69 @@ namespace EveOPreview.View
 			}
 		}
 
+		// An application row's icon: Windows' own generic program icon, never one taken from a process
+		private static void DrawApplicationIcon(Graphics graphics, Rectangle bounds)
+		{
+			try
+			{
+				graphics.DrawIcon(SystemIcons.Application, bounds);
+			}
+			catch (ExternalException)
+			{
+				// Graphics.DrawIcon draws through the cell's device context (Graphics.GetHdc, then DrawIconEx): GDI+ throws an
+				// ExternalException when it can't hand out the device context, Win32Exception (an ExternalException) when the
+				// draw fails. Not seen; the row then gets a plain window outline in its place rather than a broken grid paint
+				using (Pen pen = new Pen(SystemColors.WindowFrame))
+				{
+					graphics.DrawRectangle(pen, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+				}
+			}
+		}
+
+		// An application row's name cell (GUI G7 step 1): the program icon, then the name as the other cells draw it
+		private bool PaintApplicationNameCell(DataGridViewCellPaintingEventArgs e)
+		{
+			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			if ((row == null) || (row.Kind != KnownCharacterKind.OtherProgram))
+			{
+				return false;
+			}
+
+			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground | DataGridViewPaintParts.Focus);
+
+			int iconSize = Math.Min(this.LogicalToDeviceUnits(16), Math.Max(12, e.CellBounds.Height - this.LogicalToDeviceUnits(6)));
+			int iconX = e.CellBounds.X + this.LogicalToDeviceUnits(4);
+			int iconY = e.CellBounds.Y + ((e.CellBounds.Height - iconSize) / 2);
+			MainForm.DrawApplicationIcon(e.Graphics, new Rectangle(iconX, iconY, iconSize, iconSize));
+
+			// The text in the cell style's colours: CharactersGrid_CellFormatting greys a row that isn't open
+			int textX = iconX + iconSize + this.LogicalToDeviceUnits(4);
+			Rectangle text = new Rectangle(textX, e.CellBounds.Y, Math.Max(0, e.CellBounds.Right - textX - this.LogicalToDeviceUnits(2)), e.CellBounds.Height);
+			bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
+			TextRenderer.DrawText(e.Graphics, e.FormattedValue?.ToString() ?? string.Empty, e.CellStyle.Font, text, selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor,
+				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+
+			e.Handled = true;
+			return true;
+		}
+
 		// The look of the "Other…" button: the grid's own button is drawn in the system colors, light in the dark look, so it is drawn
-		// here in the palette's button colors (the Previews and Overlay pages' buttons are those)
+		// here in the palette's button colors (the Previews and Overlay pages' buttons are those). An application row's name cell
+		// has its icon (PaintApplicationNameCell)
 		private void CharactersGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
 		{
-			if ((e.RowIndex < 0) || (e.ColumnIndex < 0) || !(this._charactersGrid.Columns[e.ColumnIndex] is DataGridViewButtonColumn column)
-				|| (column.Name != MainForm.CharacterOtherColumn))
+			if ((e.RowIndex < 0) || (e.ColumnIndex < 0))
+			{
+				return;
+			}
+
+			DataGridViewColumn gridColumn = this._charactersGrid.Columns[e.ColumnIndex];
+			if ((gridColumn.Name == MainForm.CharacterNameColumn) && this.PaintApplicationNameCell(e))
+			{
+				return;
+			}
+
+			if (!(gridColumn is DataGridViewButtonColumn column) || (column.Name != MainForm.CharacterOtherColumn))
 			{
 				return;
 			}
