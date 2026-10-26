@@ -116,17 +116,19 @@ namespace EveOPreview.Configuration
 				? appSettings.ImportedCharacters.Select(entry => appSettings.LauncherIdentity.TryGetCharacterName(entry.Tenant, entry.Id, out string name) ? name : null)
 				: Enumerable.Empty<string>();
 
-			// (e) Other programs (GUI G7 step 1): a row wherever a preview can bind to a name
-			IEnumerable<string> otherProgramTitles = KnownCharacters.OtherProgramTitles(profile);
-
 			// The login-screen preset's keys are names, compared in any case (entry 17); every other setting keys a title exactly
+			List<string> open = (openTitles ?? Enumerable.Empty<string>()).ToList();
 			List<ThumbnailConfiguration.ClientSettingEntry> settings = profile.GetAllClientSettings().ToList();
 			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);
-			IEnumerable<string> exactTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys())
-				.Concat(otherProgramTitles);
+			List<string> settingTitles = settings.Where(setting => !ByName(setting)).SelectMany(setting => setting.Keys()).ToList();
+
+			// (e) Other programs (GUI G7 step 1): a row wherever a preview can bind to a name
+			IEnumerable<string> otherProgramTitles = KnownCharacters.OtherProgramTitles(profile, open.Concat(settingTitles));
+
+			IEnumerable<string> exactTitles = settingTitles.Concat(otherProgramTitles);
 			IEnumerable<string> nameTitles = settings.Where(ByName).SelectMany(setting => setting.Keys())
 				.Concat(launcherNames.Concat(importedNames).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => KnownCharacters.TitleOfName(name.Trim())));
-			return KnownCharacters.List(openTitles, exactTitles, nameTitles, profile.HasAnyClientSetting);
+			return KnownCharacters.List(open, exactTitles, nameTitles, profile.HasAnyClientSetting);
 		}
 
 		// The rows other programs give (e), named as the resolver names their windows (WindowIdentity.Resolve): every usable
@@ -134,9 +136,14 @@ namespace EveOPreview.Configuration
 		// window", which its windows without an entry share ("discord (other windows)"). A program on "main window only" has no
 		// row of its own: its open main window is a row by its title, as every open window is (a). One on "only windows with an
 		// entry" gives its other windows no preview, so there is nothing to bind such a row to. EVE's program gives none: its
-		// windows are EVE clients, by their titles
-		private static List<string> OtherProgramTitles(ThumbnailConfiguration profile)
+		// windows are EVE clients, by their titles. The resolver keys those windows by the process name Windows gives
+		// (ThumbnailManager.AddOtherProgramWindow), which can differ in case from the profile's spelling of the program (a
+		// typed "discord" for Discord.exe), and every per-client setting keys a name exactly. So a program gets no row of its
+		// own when an open window or a setting already goes by its key in any case: that row is the program's row, and the one
+		// its windows' settings are read by
+		private static List<string> OtherProgramTitles(ThumbnailConfiguration profile, IEnumerable<string> knownTitles)
 		{
+			HashSet<string> known = new HashSet<string>(knownTitles.Where(title => title != null), StringComparer.OrdinalIgnoreCase);
 			List<string> listed = profile.GetExecutablesToPreview()
 				.Where(program => !string.IsNullOrWhiteSpace(program) && !KnownCharacters.IsEveProgram(program))
 				.ToList();
@@ -147,7 +154,8 @@ namespace EveOPreview.Configuration
 				.Select(usable => usable.Entry.Name);
 			IEnumerable<string> programs = listed
 				.Where(program => profile.GetOtherProgramPreview(program) == OtherProgramPreview.EveryWindow)
-				.Select(program => WindowIdentity.ProgramKey(profile.GetOtherProgram(program).Executable));
+				.Select(program => WindowIdentity.ProgramKey(profile.GetOtherProgram(program).Executable))
+				.Where(key => !known.Contains(key));
 			return entries.Concat(programs).ToList();
 		}
 

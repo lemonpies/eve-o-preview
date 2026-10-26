@@ -113,7 +113,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			string name = this.ProgramNameOrNull(typed);
+			string name = this.ProgramNameOrNull(typed, running);
 			if (name == null)
 			{
 				return;
@@ -146,9 +146,12 @@ namespace EveOPreview.Presenters
 			await this.SaveOtherPrograms(false);
 		}
 
-		// A program name as "Add program…" and Application… of "+ Add…" take it, picked or typed: trimmed, without ".exe". Null,
-		// with the reason shown, when it can't be a process name (empty, or a character a file name can't have)
-		private string ProgramNameOrNull(string typed)
+		// A program name as "Add program…" and Application… of "+ Add…" take it, picked or typed: trimmed, without ".exe", and
+		// spelled as the running program of that name in any case is (running: the names the dialog offered, process names as
+		// Windows gives them). The resolver keys the program's windows by that spelling and every setting keys a name exactly,
+		// so a typed "discord" for Discord.exe is added as "Discord". Null, with the reason shown, when it can't be a process
+		// name (empty, or a character a file name can't have)
+		private string ProgramNameOrNull(string typed, IEnumerable<string> running)
 		{
 			string name = (typed ?? "").Trim();
 			if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
@@ -162,7 +165,7 @@ namespace EveOPreview.Presenters
 				return null;
 			}
 
-			return name;
+			return (running ?? Enumerable.Empty<string>()).FirstOrDefault(program => string.Equals(program, name, StringComparison.OrdinalIgnoreCase)) ?? name;
 		}
 
 		// A program new to the list whose windows without an entry would go by its name, which an entry has: refused, with the

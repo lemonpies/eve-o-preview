@@ -254,13 +254,14 @@ namespace EveOPreview.Presenters
 		private async void AddApplication()
 		{
 			int loads = this._profileLoads;
-			string typed = this.View.PromptAddApplication(this._processMonitor.GetProgramsWithWindows());
+			IReadOnlyList<string> running = this._processMonitor.GetProgramsWithWindows();
+			string typed = this.View.PromptAddApplication(running);
 			if (string.IsNullOrWhiteSpace(typed) || (loads != this._profileLoads))
 			{
 				return;
 			}
 
-			string program = this.ProgramNameOrNull(typed);
+			string program = this.ProgramNameOrNull(typed, running);
 			if (program == null)
 			{
 				return;
