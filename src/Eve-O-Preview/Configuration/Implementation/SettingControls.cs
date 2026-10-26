@@ -616,6 +616,7 @@ namespace EveOPreview.Configuration
 			Register("ThumbnailSize", "ThumbnailsHeightNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSize, c => c.ThumbnailSize, (c, v) => c.ThumbnailSize = new Size(c.ThumbnailSize.Width, ((Size)v).Height), labelControlName: "HeigthLabel", contextControlName: "DisplayGroupBox");
 			Register("PreventPreviews", "PreventPreviewsCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviews, c => c.PreventPreviews, (c, v) => c.PreventPreviews = (bool)v);
 			Register("PreventPreviewColor", "PreventPreviewColorButton", "ThumbnailTabPage", SettingLevel.Normal, defaults.PreventPreviewColor, c => c.PreventPreviewColor, (c, v) => c.PreventPreviewColor = (Color)v, labelControlName: "DoNotDisplayPreviewColour", contextControlName: "PreventPreviewsCheckBox");
+			Register("ShowThumbnailFrames", "ShowThumbnailFramesCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v, contextControlName: "DisplayGroupBox");
 			Register("LockThumbnailLocation", "LockThumbnailLocationCheckbox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.LockThumbnailLocation, c => c.LockThumbnailLocation, (c, v) => c.LockThumbnailLocation = (bool)v);
 			Register("ThumbnailSnapToGrid", "ThumbnailSnapToGridCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGrid, c => c.ThumbnailSnapToGrid, (c, v) => c.ThumbnailSnapToGrid = (bool)v);
 			Register("ThumbnailSnapToGridSizeX", "ThumbnailSnapToGridSizeXNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeX, c => c.ThumbnailSnapToGridSizeX, (c, v) => c.ThumbnailSnapToGridSizeX = (int)v, labelControlName: "SnapXLabel", contextControlName: "GridGroupBox");
@@ -643,9 +644,8 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			// Visible (11 keys)
+			// Visible (10 keys)
 			Register("ShowThumbnailOverlays", "ShowThumbnailOverlaysCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v);
-			Register("ShowThumbnailFrames", "ShowThumbnailFramesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailFrames, c => c.ShowThumbnailFrames, (c, v) => c.ShowThumbnailFrames = (bool)v);
 			Register("OverlayLabelAnchor", "OverlayLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, labelControlName: "OverlayPositionLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v, labelControlName: "OverlayLabelColourLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, labelControlName: "OverlayLabelOutlineColourLabel", contextControlName: "CharacterLabelGroupBox");

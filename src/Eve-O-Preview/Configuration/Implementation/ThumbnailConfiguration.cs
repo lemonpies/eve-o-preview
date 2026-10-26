@@ -304,7 +304,7 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor ClientLabelAnchor { get; set; }
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
-		[JsonProperty(Order = 502)]
+		[JsonProperty(Order = 405)]
 		public bool ShowThumbnailFrames { get; set; }
 		// Written after HideActiveClientThumbnail (Order 105), as the General page lists it; the orders that followed (106 to 114) moved up by one
 		[JsonProperty(Order = 106)]

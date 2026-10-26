@@ -306,7 +306,7 @@ namespace EveOPreview.View
 
 			this._toolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, this.T(
 				"KeepCharacterAfterLogOffCheckBox.ToolTip",
-				"A client that logs off to character selection keeps its character's place in cycle groups, its own hotkey, priority, thumbnail place and colours, and shows as \"EVE (Name)\", until another character logs in on it or the client closes. Login screens with no character go in the order they were opened. Default: On"));
+				"A client that logs off to character selection keeps its character's place in cycle groups, its own hotkey, priority, preview place and colours, and shows as \"EVE (Name)\", until another character logs in on it or the client closes. Login screens with no character go in the order they were opened. Default: On"));
 			this._toolTip.SetToolTip(this.TellLoginScreensApartCheckBox, this.T(
 				"TellLoginScreensApartCheckBox.ToolTip",
 				"For clients started by the EVE launcher. EVE-O reads the launcher's log (read only) and each client's start time, to see which account, and which character, a client was started for. It learns which characters belong to which account as you log in, and keeps that on this PC. Start accounts one by one, or with at least 1 second between clients in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. Needs the setting above (clients keep their character) to be on. Default: Off"));
@@ -318,7 +318,7 @@ namespace EveOPreview.View
 				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. The character import (Find my characters) uses this setting too, with or without the two settings above. Default: Off"));
 			this._toolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, this.T(
 				"ExcludeLoginScreensTogetherCheckBox.ToolTip",
-				"Hold Shift while clicking a login screen thumbnail to toggle excluding all login screens. Default: Off"));
+				"Hold Shift while clicking a login screen preview to toggle excluding all login screens. Default: Off"));
 			this._toolTip.SetToolTip(this.HideLoginClientThumbnailCheckBox, this.T(
 				"HideLoginClientThumbnailCheckBox.ToolTip",
 				"Clients that are still at the login screen get no preview. Default: Off"));

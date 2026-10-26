@@ -46,7 +46,7 @@ namespace EveOPreview.View
 			this.ClientLabelPositionLabel = new Label
 			{
 				Name = "ClientLabelPositionLabel",
-				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelPositionLabel", "Label position"),
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelPositionLabel", "Label position:"),
 				AutoSize = true,
 				Margin = new Padding(0, 3, 6, 0)
 			};

@@ -32,7 +32,6 @@ namespace EveOPreview.Presenters
 		private void PushOverlayToView()
 		{
 			this.View.ShowThumbnailOverlays = this._configuration.ShowThumbnailOverlays;
-			this.View.ShowThumbnailFrames = this._configuration.ShowThumbnailFrames;
 			this.View.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this._configuration.OverlayLabelAnchor);
 			this.View.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(this._configuration.CycleGroupIndicatorAnchor);
 			this.View.ClientLabelAnchor = this._configuration.ClientLabelAnchor;

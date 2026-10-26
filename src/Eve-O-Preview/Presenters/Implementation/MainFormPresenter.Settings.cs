@@ -101,6 +101,8 @@ namespace EveOPreview.Presenters
 		{
 			this._shownAnimationStyle = this._configuration.EffectiveWindowsAnimationStyle;
 			this.View.WindowsAnimationStyle = ViewAnimationStyleConverter.Convert(this._shownAnimationStyle);
+			this.View.AnimationStyleAutoSwitchHintVisible = !this._configuration.WindowsAnimationStyleChosen
+				&& this._configuration.EffectiveWindowsAnimationStyle != this._configuration.WindowsAnimationStyle;
 		}
 
 		// The style in effect changed by itself (the refresh-minimized or minimize-all hotkey was used for the first
@@ -177,6 +179,8 @@ namespace EveOPreview.Presenters
 				else
 				{
 					this._shownAnimationStyle = pickedAnimationStyle;
+					this.View.AnimationStyleAutoSwitchHintVisible = !this._configuration.WindowsAnimationStyleChosen
+						&& this._configuration.EffectiveWindowsAnimationStyle != this._configuration.WindowsAnimationStyle;
 				}
 				this._configuration.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
 			}
@@ -192,6 +196,11 @@ namespace EveOPreview.Presenters
 				this._configuration.ThumbnailSnapToGrid = this.View.ThumbnailSnapToGrid;
 				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
 				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
+				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
+				{
+					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
+					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+				}
 			}
 
 			// --- OverlayTabPage ---
@@ -209,11 +218,6 @@ namespace EveOPreview.Presenters
 				}
 
 				this._configuration.ShowThumbnailOverlays = this.View.ShowThumbnailOverlays;
-				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
-				{
-					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
-					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-				}
 
 				bool highlightChanged = (this._configuration.EnableActiveClientHighlight != this.View.EnableActiveClientHighlight) ||
 										(this._configuration.ActiveClientHighlightColor != this.View.ActiveClientHighlightColor);
@@ -299,6 +303,11 @@ namespace EveOPreview.Presenters
 				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
 				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
+				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
+				{
+					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
+					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+				}
 				this.View.RefreshZoomSettings();
 				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 			}

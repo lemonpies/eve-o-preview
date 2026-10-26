@@ -25,6 +25,7 @@ namespace EveOPreview.View
 		bool PriorityBoostFrontGpu { get; set; }
 		ViewCaptionBarStyle CaptionOnClientsStyle { get; set; }
 		ViewAnimationStyle WindowsAnimationStyle { get; set; }
+		bool AnimationStyleAutoSwitchHintVisible { get; set; }
 		ViewOutlineStyle ActiveClientOutlineStyle { get; set; }
 		bool ShowThumbnailsAlwaysOnTop { get; set; }
 		bool UseLazyMinimize { get; set; }

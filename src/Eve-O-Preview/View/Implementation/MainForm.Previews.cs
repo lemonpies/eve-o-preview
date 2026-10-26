@@ -342,9 +342,13 @@ namespace EveOPreview.View
 			this.PreventPreviewsCheckBox.CheckedChanged += (s, e) => this.UpdatePreventPreviewEnabledState();
 			this.UpdatePreventPreviewEnabledState();
 
+			this.ShowThumbnailFramesCheckBox.AutoSize = true;
+			this.ShowThumbnailFramesCheckBox.Margin = new Padding(2, 1, 2, 1);
+
 			displayFlow.Controls.Add(sizeRow);
 			displayFlow.Controls.Add(opacityRow);
 			displayFlow.Controls.Add(preventRow);
+			displayFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
 			this.DisplayGroupBox.Controls.Add(displayFlow);
 
 			// Group 2: Grid
@@ -754,6 +758,9 @@ namespace EveOPreview.View
 			this._previewsToolTip.SetToolTip(this.PreventPreviewColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewColorButton.ToolTip",
 				"Solid color shown when preview display is disabled. Default: Purple"));
+			this._previewsToolTip.SetToolTip(this.ShowThumbnailFramesCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip",
+				"Show standard window title bars and borders on previews. Default: Off"));
 
 			this._previewsToolTip.SetToolTip(this.ThumbnailSnapToGridCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSnapToGridCheckBox.ToolTip",
@@ -845,6 +852,7 @@ namespace EveOPreview.View
 
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(20), this.CardTextMaxWidth);
 
+					this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.EnableThumbnailZoomCheckBox, contentW);

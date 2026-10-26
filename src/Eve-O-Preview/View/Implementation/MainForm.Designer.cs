@@ -391,6 +391,7 @@ namespace EveOPreview.View
 			ThumbnailSettingsPanel.Controls.Add(DoNotDisplayPreviewColour);
 			ThumbnailSettingsPanel.Controls.Add(PreventPreviewColorButton);
 			ThumbnailSettingsPanel.Controls.Add(PreventPreviewsCheckBox);
+			ThumbnailSettingsPanel.Controls.Add(ShowThumbnailFramesCheckBox);
 			ThumbnailSettingsPanel.Controls.Add(ThumbnailSnapToGridCheckBox);
 			ThumbnailSettingsPanel.Controls.Add(ThumbnailSnapToGridSizeYNumericEdit);
 			ThumbnailSettingsPanel.Controls.Add(SnapYLabel);
@@ -690,7 +691,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.Controls.Add(ActiveClientHighlightColorButton);
 			OverlaySettingsPanel.Controls.Add(EnableActiveClientHighlightCheckBox);
 			OverlaySettingsPanel.Controls.Add(ShowThumbnailOverlaysCheckBox);
-			OverlaySettingsPanel.Controls.Add(ShowThumbnailFramesCheckBox);
 			OverlaySettingsPanel.Dock = DockStyle.Fill;
 			OverlaySettingsPanel.Location = new Point(0, 0);
 			OverlaySettingsPanel.Margin = new Padding(4);
@@ -914,7 +914,7 @@ namespace EveOPreview.View
 			OverlayPositionLabel.Name = "OverlayPositionLabel";
 			OverlayPositionLabel.Size = new Size(50, 15);
 			OverlayPositionLabel.TabIndex = 43;
-			OverlayPositionLabel.Text = "Position";
+			OverlayPositionLabel.Text = "Name position:";
 			// 
 			// OverlayLabelColourLabel
 			// 
@@ -1104,7 +1104,7 @@ namespace EveOPreview.View
 			ShowThumbnailOverlaysCheckBox.RightToLeft = RightToLeft.No;
 			ShowThumbnailOverlaysCheckBox.Size = new Size(96, 19);
 			ShowThumbnailOverlaysCheckBox.TabIndex = 25;
-			ShowThumbnailOverlaysCheckBox.Text = "Show overlay";
+			ShowThumbnailOverlaysCheckBox.Text = "Show character names";
 			ShowThumbnailOverlaysCheckBox.UseVisualStyleBackColor = true;
 			ShowThumbnailOverlaysCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 

@@ -95,7 +95,7 @@ namespace EveOPreview.View
 				Name = "OverlayIntroLabel",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.OverlayTabPage.IntroLabel",
-					"Thumbnail overlays, frames, active client highlight and markers."),
+					"Preview overlays, active client highlight and markers."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};
@@ -136,7 +136,7 @@ namespace EveOPreview.View
 			{
 				Name = "CharacterLabelGroupBox",
 				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.OverlayTabPage.CharacterLabelGroupBox", "Character label"),
+					$"{this.Name}.ContentTabControl.OverlayTabPage.CharacterLabelGroupBox", "Name and label"),
 				Width = this.LogicalToDeviceUnits(260),
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
@@ -157,9 +157,6 @@ namespace EveOPreview.View
 
 			this.ShowThumbnailOverlaysCheckBox.AutoSize = true;
 			this.ShowThumbnailOverlaysCheckBox.Margin = new Padding(2, 1, 2, 1);
-
-			this.ShowThumbnailFramesCheckBox.AutoSize = true;
-			this.ShowThumbnailFramesCheckBox.Margin = new Padding(2, 1, 2, 1);
 
 			// Font Row
 			FlowLayoutPanel fontRow = new FlowLayoutPanel
@@ -276,7 +273,6 @@ namespace EveOPreview.View
 			pickersRow.Controls.Add(cycleCol);
 
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
-			charFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
 			charFlow.Controls.Add(fontRow);
 			charFlow.Controls.Add(colorRow);
 			charFlow.Controls.Add(outlineSizeRow);
