@@ -246,7 +246,7 @@ namespace EveOPreview.Presenters
 			this.PushCharactersToView();
 		}
 
-		// "+ Add application…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go,
+		// Application… of "+ Add…" (GUI G7 step 1): the Other programs page's "Add program…" and "New entry from window…" in one go,
 		// through their checks (ProgramNameOrNull, ProgramNameIsEntryName, EntryNameProblemText, AddEntryFromChoice). First the
 		// program, picked from the running ones or typed; then its entry: from one of its open windows (one look at its
 		// windows), or, with none open, by a name and the text its title contains. A program new to the list shows only its

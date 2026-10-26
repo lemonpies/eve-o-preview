@@ -146,7 +146,7 @@ namespace EveOPreview.Presenters
 			await this.SaveOtherPrograms(false);
 		}
 
-		// A program name as "Add program…" and "+ Add application…" take it, picked or typed: trimmed, without ".exe". Null,
+		// A program name as "Add program…" and Application… of "+ Add…" take it, picked or typed: trimmed, without ".exe". Null,
 		// with the reason shown, when it can't be a process name (empty, or a character a file name can't have)
 		private string ProgramNameOrNull(string typed)
 		{
@@ -342,7 +342,7 @@ namespace EveOPreview.Presenters
 				.ToList();
 		}
 
-		// The entry a "New entry from window…" or "+ Add application…" answer makes, once its name passed the checks. At a
+		// The entry a "New entry from window…" or Application… of "+ Add…" answer makes, once its name passed the checks. At a
 		// listed program's first entry the player is asked whether to show only its windows with an entry
 		// (AskOnlyWindowsWithEntry); a program new to the list (newProgram) is added showing only those, as "Add program…" adds
 		// it. The entry has a new entry's defaults (keep until closed, the placeholder, its position not restored). False: the
@@ -409,7 +409,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// "Entry", "Entry 2", …: a name no entry, program or EVE client has. newProgram: a program about to be added to the
-		// list (+ Add application…), whose name counts as a program's already
+		// list (Application… of "+ Add…"), whose name counts as a program's already
 		private string FreeEntryName(string wanted, string newProgram = null)
 		{
 			string name = string.IsNullOrWhiteSpace(wanted) ? MainFormPresenter.OtherProgramsText("NewEntryName", "Entry") : wanted.Trim();
@@ -433,7 +433,7 @@ namespace EveOPreview.Presenters
 		}
 
 		// Why a name can't be an entry's, in the window's language, or null. newProgram: a program about to be added to the list
-		// (+ Add application…), whose name an entry can't have either
+		// (Application… of "+ Add…"), whose name an entry can't have either
 		private string EntryNameProblemText(string name, OtherProgramEntry self, string newProgram = null)
 		{
 			IEnumerable<string> listed = this._configuration.GetExecutablesToPreview();
