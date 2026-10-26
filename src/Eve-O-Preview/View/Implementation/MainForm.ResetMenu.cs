@@ -541,7 +541,7 @@ namespace EveOPreview.View
 					this.EnableThumbnailSnapChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "HideThumbnailsDelay":
-					this.HideThumbnailsDelay = (entry.DefaultValue is bool b) ? (b ? 2 : 0) : (int)entry.DefaultValue;
+					this.HideThumbnailsDelay = (entry.DefaultValue is bool isDelayed) ? (isDelayed ? 2 : 0) : (int)entry.DefaultValue;
 					this.HideThumbnailsDelayChanged?.Invoke(this.HideThumbnailsDelay);
 					break;
 				case "ShowThumbnailOverlays":
