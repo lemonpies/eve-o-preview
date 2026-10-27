@@ -49,6 +49,30 @@ namespace EveOPreview.View
 			return this.ShowConfirmDialog(prompt, this.OtherProgramsText("RemoveEntryTitle", "Remove Entry"));
 		}
 
+		// "Remove this entry…" of the last entry of a program on "only windows with an entry": the program leaves the list with it, so
+		// the question says so and has No as its default, as removing a program has
+		public bool PromptRemoveLastOtherProgramEntry(string entryName, string program)
+		{
+			const string english = "Remove entry \"{0}\"? It is the last entry of {1}, which shows only its windows with an entry, so {1} leaves the list of programs too: without an entry none of its windows would get a preview, and it would have no row here. The settings stay in the profile.";
+			return this.ShowConfirmDialog(
+				LocalizationExtensions.Format(this.CharactersText("ApplicationRemoveLastEntryPrompt", english), english, entryName ?? string.Empty, program),
+				this.OtherProgramsText("RemoveEntryTitle", "Remove Entry"),
+				defaultNo: true);
+		}
+
+		// A Preview pick on the row of a program's windows without an entry takes the row away: asked first, No by default, with what
+		// happens and where the setting is found again. The title is the setting's own label
+		public bool PromptApplicationRowGoes(string program, bool noPreview)
+		{
+			const string noPreviewEnglish = "The windows of {0} without an entry would get no preview, so this row would no longer stand for them and this window would close. Settings saved under its name stay in the profile, and this setting stays in the Other… window of each entry of {0}. Change it?";
+			const string renamedEnglish = "The windows of {0} without an entry would go by another name, so this row would no longer stand for them and this window would close. Settings saved under its name stay in the profile, and this setting is in the Other… window of each row of {0}: each entry's, and its windows' while it runs. Change it?";
+			string prompt = noPreview
+				? LocalizationExtensions.Format(this.CharactersText("ApplicationRowGoesNoPreviewPrompt", noPreviewEnglish), noPreviewEnglish, program)
+				: LocalizationExtensions.Format(this.CharactersText("ApplicationRowGoesRenamedPrompt", renamedEnglish), renamedEnglish, program);
+			string title = this.CharactersText("ApplicationPreviewLabel", "Windows of the program with a preview:").TrimEnd(':', ' ', '：');
+			return this.ShowConfirmDialog(prompt, title, defaultNo: true);
+		}
+
 		// The program of Application… of "+ Add…" (BuildAddApplicationDialog): one of the running programs, or a name typed in
 		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
 		{

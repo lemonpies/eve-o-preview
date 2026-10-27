@@ -9,11 +9,11 @@ namespace EveOPreview.View
 {
 	// The "Other…" window, part 3 (GUI G7 step 2, design note 2.3): the card of an application row, another program's window. A
 	// character's window has none: the card is made only for a row of another program, with the window.
-	// - An entry: what the Other programs page edits per entry, saved to the same entry the same way (the presenter's
-	//   SaveApplicationEntry goes through the page's own edit, ApplyOtherProgramEntryEdit): its name (a rename takes its settings
+	// - An entry: what the former Other programs page edited per entry, saved to the same entry the same way (the presenter's
+	//   SaveApplicationEntry goes through the page's former edit, ApplyOtherProgramEntryEdit): its name (a rename takes its settings
 	//   along and must be free), the text its window's title contains, its app window, keep until closed, what its preview shows
 	//   while another tab is in front, and whether its window's position is restored. Every edit is reported whole
-	//   (ApplicationEntryChanged), as the page reports an entry's row.
+	//   (ApplicationEntryChanged), as the page reported an entry's row.
 	// - A program's windows without an entry: "Create a permanent entry for this window" (ApplicationEntryCreateRequested). A
 	// window that goes by its title has its program found from the open window, so the action waits until it is open; one of the
 	// program's name ("every window") knows its program. A typed text is reported when it is taken: the box is left, Enter is
@@ -396,7 +396,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The entry as the controls show it, reported whole when it differs from the row's (as the Other programs page reports an
+		// The entry as the controls show it, reported whole when it differs from the row's (as the former Other programs page reported an
 		// entry's row: the name and the texts trimmed, an empty app window none)
 		private void ReportApplicationEntry()
 		{

@@ -12,10 +12,11 @@ namespace EveOPreview.View
 	// - The program's Preview setting (which of its windows get a preview: only those with an entry, every window, or the main window
 	//   only), on every row whose program is known: an entry's row, the row of an "every window" program's windows, and a window by its
 	//   title once its program was found from the open window (MainForm.ApplicationProgramRequested). It is the program's, not the
-	//   row's: the line under it says so. On a row of windows without an entry a change names those windows anew, and the presenter
-	//   closes the window and says why.
+	//   row's: the line under it says so. On a row of windows without an entry a change names those windows anew: the presenter asks
+	//   first, then closes the window, or refuses "only windows with an entry" for a program without an entry.
 	// - "Remove this entry…" under an entry's settings, and "Remove the program…" under the Preview setting. The presenter asks first
-	//   (the page's questions) and closes the window when the entry or the program is gone.
+	//   (the page's questions; the last entry of a program on "only windows with an entry" takes the program with it) and closes the
+	//   window when the entry or the program is gone.
 	// Each is reported after the click's or the pick's own turn (MainForm.RunAfterClick, as the create button), since the presenter may
 	// close the window then
 	internal sealed partial class CharacterOtherForm
@@ -100,7 +101,7 @@ namespace EveOPreview.View
 			this.ApplicationPreviewLabel.Text = this.T("ApplicationPreviewLabel", "Windows of the program with a preview:");
 			this.ApplicationPreviewCombo.AccessibleName = this.ApplicationPreviewLabel.Text.TrimEnd(':', ' ', '：');
 			string previewTip = this.T("ApplicationPreviewLabel.ToolTip",
-				"Which windows of the program get a preview: only those with an entry, every window (those without an entry share one row under the program's name), or its main window only, by its title. It applies to every window of the program. On a row of windows without an entry, a change closes this window: the row no longer stands for them. Default: Only windows with an entry");
+				"Which windows of the program get a preview: only those with an entry, every window (those without an entry share one row under the program's name), or its main window only, by its title. It applies to every window of the program. On a row of windows without an entry a change asks first, then closes this window: the row no longer stands for them. Only windows with an entry needs an entry first. Default: Only windows with an entry for a program added with Application…; Main window only (as before) for one listed earlier");
 			this._toolTip.SetToolTip(this.ApplicationPreviewLabel, previewTip);
 			this._toolTip.SetToolTip(this.ApplicationPreviewCombo, previewTip);
 
@@ -122,7 +123,7 @@ namespace EveOPreview.View
 
 			this.ApplicationRemoveEntryButton.Text = this.T("ApplicationRemoveEntryButton", "Remove this entry…");
 			this._toolTip.SetToolTip(this.ApplicationRemoveEntryButton, this.T("ApplicationRemoveEntryButton.ToolTip",
-				"Takes this entry from its program, after a question. The settings saved under its name stay in the profile; its window is then one of the program's windows without an entry. Default: none"));
+				"Takes this entry from its program, after a question. The settings saved under its name stay in the profile; its window is then one of the program's windows without an entry. The last entry of a program that shows only its windows with an entry takes the program off the list with it. Default: none"));
 			this.ApplicationRemoveProgramButton.Text = this.T("ApplicationRemoveProgramButton", "Remove the program…");
 			this._toolTip.SetToolTip(this.ApplicationRemoveProgramButton, this.T("ApplicationRemoveProgramButton.ToolTip",
 				"Takes the program off the list of programs whose windows get a preview, with all its entries, after a question. The settings saved under their names stay in the profile. Default: none"));

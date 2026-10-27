@@ -174,6 +174,12 @@ namespace EveOPreview.View
 		bool PromptRemoveOtherProgram(string program, int entryCount);
 		// Remove this entry of a program? Its settings stay in the profile (Yes/No)
 		bool PromptRemoveOtherProgramEntry(string entryName);
+		// Remove the last entry of a program on "only windows with an entry", and with it the program? Their settings stay in the
+		// profile (Yes/No, No by default)
+		bool PromptRemoveLastOtherProgramEntry(string entryName, string program);
+		// A Preview pick on the row of a program's windows without an entry: change it, so the row goes and its window closes?
+		// noPreview: the windows get no preview (only windows with an entry), else they go by another name (Yes/No, No by default)
+		bool PromptApplicationRowGoes(string program, bool noPreview);
 		// "New entry from window…": the window, the entry's name and match, and whether to move its settings; null if cancelled
 		// suggestName: a free entry name for a window title; nameProblem: why a name can't be used, or null
 		NewEntryChoice PromptNewEntryFromWindow(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem);

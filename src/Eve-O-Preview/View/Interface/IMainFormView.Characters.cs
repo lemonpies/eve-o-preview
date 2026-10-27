@@ -190,7 +190,7 @@ namespace EveOPreview.View
 		// (title, which): the window's reset of a saved place; only this title's entry goes
 		Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
 		// The "Other…" window of an application row (GUI G7 step 2). (title, the entry as edited): an entry's name, title contains,
-		// app window, keep until closed, background and restore position, saved as the Other programs page saves an entry's row
+		// app window, keep until closed, background and restore position, saved as the former Other programs page saved an entry's row
 		Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
 		// (title): "Create a permanent entry for this window" of a row of a program's windows without an entry
 		Action<string> ApplicationEntryCreateRequested { get; set; }

@@ -9,7 +9,7 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// The "Other…" window of an application row, another program's window (GUI G7 step 2; design note 2.3).
-	// - An entry's row: the window shows the entry, and its edits go through the Other programs page's own edit of an entry
+	// - An entry's row: the window shows the entry, and its edits go through the former Other programs page's edit of an entry
 	//   (ApplyOtherProgramEntryEdit: a new name must be free, the settings go with it) and its save (SaveOtherPrograms: the profile
 	//   saved, OtherProgramsChanged published, so ThumbnailManager.RefreshOtherPrograms names the windows again, and the rows
 	//   pushed). A renamed entry's window follows its row (RetitleCharacterOther). Since step 3 (the page is gone) the window also
@@ -71,8 +71,8 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// An edit of an application row's entry in its "Other…" window, saved as the Other programs page saves an edit of the entry's
-		// row. A rename the page would refuse is refused with its message, and the rows are pushed so the window shows the entry as it is
+		// An edit of an application row's entry in its "Other…" window, saved as the former Other programs page saved an edit of the entry's
+		// row. A rename the page refused is refused with its message, and the rows are pushed so the window shows the entry as it is
 		private async void SaveApplicationEntry(string title, OtherProgramEntry edited)
 		{
 			OtherProgramEntry entry = this.ApplicationEntryOf(title).Entry;
