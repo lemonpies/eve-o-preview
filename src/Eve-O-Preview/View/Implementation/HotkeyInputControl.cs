@@ -20,8 +20,8 @@ namespace EveOPreview.View
 	///
 	/// Drop-in: subclass of TextBox, so no .Designer.cs entry is required — add it in code,
 	/// or promote a TextBox to this type in the designer.
-	/// A capture asked for with a click waits <see cref="CaptureTimeLimitMs"/> for its first key, button or wheel, then ends with a
-	/// message (HotkeyInputControl.TimeLimit.cs).
+	/// A capture asked for with a click, Tab or the settings search waits <see cref="CaptureTimeLimitMs"/> for its first key, button or
+	/// wheel, then ends with a message (HotkeyInputControl.TimeLimit.cs).
 	/// </summary>
 	public sealed partial class HotkeyInputControl : TextBox
 	{
@@ -268,7 +268,8 @@ namespace EveOPreview.View
 		}
 
 		// The focus comes to the box from another control (a click, Tab, the search, the Characters grid opening it), which a window
-		// getting the focus back doesn't raise: it captures again, as before the time limit
+		// getting the focus back doesn't raise: it captures again, as before the time limit. Whether it waits with the time limit is up to
+		// what moved the focus (HotkeyInputControl.TimeLimit.cs)
 		protected override void OnEnter(EventArgs e)
 		{
 			this._endedAtTimeLimit = false;
