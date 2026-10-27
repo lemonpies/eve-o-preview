@@ -197,17 +197,11 @@ namespace EveOPreview
 				getString(SecondStart.KeyCloseButton, SecondStart.EnglishCloseButton));
 		}
 
+		// A text of the locale file is formatted only through LocalizationExtensions.Format, which shows the English text when a translation's
+		// placeholders are broken (LocaleFormatSourceScanTests)
 		private static string FormatDetails(string template, RunningInstanceInfo running)
 		{
-			try
-			{
-				return string.Format(CultureInfo.InvariantCulture, template, running.Version, running.Folder);
-			}
-			catch (FormatException)
-			{
-				// A translation whose placeholders are broken: the English text, which is the program's own, shows instead
-				return string.Format(CultureInfo.InvariantCulture, SecondStart.EnglishRunningIn, running.Version, running.Folder);
-			}
+			return LocalizationExtensions.Format(template, SecondStart.EnglishRunningIn, running.Version, running.Folder);
 		}
 	}
 }
