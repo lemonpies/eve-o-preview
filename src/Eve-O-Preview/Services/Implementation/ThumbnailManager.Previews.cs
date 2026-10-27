@@ -31,6 +31,14 @@ namespace EveOPreview.Services
 				this.EndHoverEffect();
 			}
 
+			// The same for a drag of every preview: its dragged preview was hidden or closed, so its end may never arrive, and
+			// until the drag ends the layout's places are not put back (below). The drag is dropped, nothing of it is saved, and
+			// the previews go back to the layout's places
+			if ((this._moveAllDragged != IntPtr.Zero) && !(this._thumbnailViews.TryGetValue(this._moveAllDragged, out IThumbnailView draggedView) && draggedView.IsActive))
+			{
+				this.ClearMoveAll();
+			}
+
 			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
 			// The foreground window can be NULL in certain circumstances, such as when a window is losing activation.
