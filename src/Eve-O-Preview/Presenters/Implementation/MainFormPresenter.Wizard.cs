@@ -37,8 +37,8 @@ namespace EveOPreview.Presenters
 		// The group the wizard writes to, and the titles it put in it (a second click on the box takes only those out again)
 		private int _wizardGroupIndex = -1;
 		private List<string> _wizardGroupAdded = new List<string>();
-		// the wizard made that group in this run (only such a group gets the default pair on Next), the pair it got (null: none),
-		// and whether the Done screen has told the player
+		// the wizard made that group in this run (only such a group gets the default pair, on Next or as the wizard closes), the pair
+		// it got (null: none), and whether the player has been told (the Done screen, or the message as the wizard closes)
 		private bool _wizardGroupMade;
 		private (Keys Forward, Keys Backward)? _wizardDefaultKeys;
 		private bool _wizardDefaultKeysTold;
@@ -205,7 +205,7 @@ namespace EveOPreview.Presenters
 				this.View.ShowPage("ProfileGeneralTabPage");
 			}
 
-			this.TellWizardDefaultKeysOnClose();
+			this.GiveWizardDefaultKeysOnClose();
 		}
 
 		// Plan 10.10 MUST-2: finishing the wizard forgets every example row (the same path as ForgetExampleCharacters,
@@ -364,16 +364,18 @@ namespace EveOPreview.Presenters
 			List<string> shipped = MainFormPresenter.ShippedCycleList(isForward);
 			Keys shippedFirst = this._configuration.StringToKey(shipped[0]);
 
-			// an emptied box is empty: that direction has no key left (no key EVE-O used to come with comes back). A key of the player's
-			// own is the one key that cycles: the second key of an old profile's first group (Control+F14), which the screen never shows,
-			// goes, unless the list holds other keys the player added
+			// the second key of an old profile's first group (Control+F14), which the screen never shows, goes when the box is emptied (that
+			// direction has no key left: no key EVE-O used to come with comes back) or gets a key of the player's own (the one key that
+			// cycles). Other keys the player added (a mouse button set with Keys...) stay: the save below sets or clears only the first key,
+			// as every other box does
+			bool shippedSecondKey = (before != null) && (before.Count == shipped.Count)
+				&& before.Skip(1).SequenceEqual(shipped.Skip(1), StringComparer.OrdinalIgnoreCase);
 			List<string> preset = before;
-			if (key == Keys.None)
+			if (shippedSecondKey && (key == Keys.None))
 			{
 				preset = new List<string>();
 			}
-			else if ((key != shippedFirst) && (before != null) && (before.Count == shipped.Count)
-				&& before.Skip(1).SequenceEqual(shipped.Skip(1), StringComparer.OrdinalIgnoreCase))
+			else if (shippedSecondKey && (key != shippedFirst))
 			{
 				preset = new List<string> { before[0] };
 			}
@@ -420,7 +422,8 @@ namespace EveOPreview.Presenters
 					return -1;
 				}
 
-				// made without keys; Next with both boxes empty gives it the default pair (WizardCycleKeysNext)
+				// made without keys; Next with both boxes empty gives it the default pair (WizardCycleKeysNext), and so does leaving the
+				// wizard while it has none (GiveWizardDefaultKeysOnClose)
 				this.AddCycleGroup("Group 1");
 				this._wizardGroupMade = this.CycleGroups.Count > 0;
 				this._configuration.CycleGroupSetupOffered = true;
