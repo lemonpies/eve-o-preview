@@ -60,6 +60,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardFoundDeleteRequested = this.WizardDeleteFound;
 			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
+			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
 			this.View.WizardLanguageChosen = this.UserEdit<string>(this.WizardChooseLanguage);
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
@@ -243,6 +244,7 @@ namespace EveOPreview.Presenters
 				Import = this.CharacterImportStateOf(),
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
+				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,
 				Storage = this._configurationStorage.StorageSource,

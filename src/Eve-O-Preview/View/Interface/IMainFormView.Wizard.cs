@@ -81,6 +81,8 @@ namespace EveOPreview.View
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
+		// The Previews screen's Highlight active client (EnableActiveClientHighlight, off by default)
+		public bool HighlightActiveClient { get; set; }
 		// The Switching screen's ticked choice: Decide later (nothing changes) unless the settings are known, as after a profile was brought in
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.DecideLater;
 		public bool KeepCharacterAfterLogOff { get; set; }
@@ -118,6 +120,8 @@ namespace EveOPreview.View
 		Action<bool, bool> WizardLoginChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
 		Action<bool> WizardHideActiveChosen { get; set; }
+		// The Previews screen: Highlight active client
+		Action<bool> WizardHighlightActiveChosen { get; set; }
 		// The Done screen: keep the settings next to EVE-O (portable) ticked or not; done when the wizard closes
 		Action<bool> WizardPortableChosen { get; set; }
 		// Screen 1: the language (applied at once, so the rest is translated) and the theme

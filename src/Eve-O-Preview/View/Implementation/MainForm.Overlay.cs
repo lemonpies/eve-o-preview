@@ -703,11 +703,11 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientOutlineStyleCombo, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientOutlineStyleCombo.ToolTip",
-				"Border line style for the active client preview highlight. Default: DashDotDot"));
+				"Border line style for the active client preview highlight. Default: Solid"));
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightThicknessNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightThicknessNumericEdit.ToolTip",
-				"Border thickness in pixels for the active client preview highlight (1 to 6). Default: 4"));
+				"Border thickness in pixels for the active client preview highlight (1 to 10). Default: 4"));
 
 			this._overlayToolTip.SetToolTip(this.SystemNameLabelAnchorPicker, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelAnchorPicker.ToolTip",

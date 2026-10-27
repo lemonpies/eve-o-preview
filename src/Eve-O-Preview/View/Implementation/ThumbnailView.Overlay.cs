@@ -79,13 +79,24 @@ namespace EveOPreview.View
 			return this._overlay.IsAnimated && ((++this._overlayAnimationRefreshes % ThumbnailView.OVERLAY_ANIMATION_REFRESHES) == 0);
 		}
 
-		// The overlay window exists for the overlay switch, for a label (alone, see IsLabelOnlyOverlay), and for a fake preview
+		// The overlay window exists for the overlay switch, for a label and for the highlight (both alone, see
+		// IsLabelOnlyOverlay), and for a fake preview
 		private bool NeedsOverlayWindow(bool visible)
 		{
-			return ((this.IsOverlayEnabled || this._hasClientLabel) && visible) || this._preventPreviews.Value || (this._placeholder && visible);
+			return ((this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight()) && visible) || this._preventPreviews.Value || (this._placeholder && visible);
 		}
 
-		// The overlay switch is off and the preview has a label: its overlay window shows that label and nothing else. Not
+		// "Highlight active client" on gives every preview its overlay window, also with the overlay switch off, so the
+		// border can be painted on the client in front. Every preview, not only the one in front: a switch then only paints a
+		// border on a window that is already there, as with the switch on, and makes no window (the first switch to each
+		// client would otherwise show a new one from the switching path). A preview told to draw its border (the setting just
+		// turned off, before the next refresh clears it) has one too
+		private bool NeedsOverlayForHighlight()
+		{
+			return this._config.EnableActiveClientHighlight || this._isHighlightRequested;
+		}
+
+		// The overlay switch is off: its overlay window shows the preview's label and the highlight border, nothing else. Not
 		// for a fake preview (a placeholder, "do not display previews"): its overlay is there for the fill and its marks
 		private bool IsLabelOnlyOverlay()
 		{

@@ -61,6 +61,7 @@ namespace EveOPreview.View
 		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
 		public Action<bool, bool> LoginChosen { get; set; }
 		public Action<bool> HideActiveChosen { get; set; }
+		public Action<bool> HighlightActiveChosen { get; set; }
 		public Action<bool> PortableChosen { get; set; }
 		public Action<string> LanguageChosen { get; set; }
 		public Action<AppTheme> ThemeChosen { get; set; }

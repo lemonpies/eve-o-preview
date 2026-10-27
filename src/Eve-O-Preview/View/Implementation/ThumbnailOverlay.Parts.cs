@@ -20,8 +20,9 @@ namespace EveOPreview.View
 			OverlayLabel = 128
 		}
 
-		// The overlay switch is off but the preview has a label: the overlay window exists only to show that label, so
-		// nothing else it was given (highlight border, alert, aggression, cycle group, system name) is painted
+		// The overlay switch is off: the overlay window exists only to show the preview's label and the active client's
+		// highlight border ("Highlight active client" works with names off too), so nothing else it was given (alert,
+		// aggression, cycle group, system name) is painted
 		private bool _labelOnly;
 
 		public bool IsLabelOnly => this._labelOnly;
@@ -45,6 +46,11 @@ namespace EveOPreview.View
 				parts |= PaintedParts.ClientLabel;
 			}
 
+			if (this._showBorder)
+			{
+				parts |= PaintedParts.Border;
+			}
+
 			if (this._labelOnly)
 			{
 				return parts;
@@ -52,7 +58,6 @@ namespace EveOPreview.View
 
 			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
-			if (this._showBorder) parts |= PaintedParts.Border;
 			if (this._showAlert) parts |= PaintedParts.Alert;
 			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
 			if (this._showAggression) parts |= PaintedParts.Aggression;

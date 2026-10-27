@@ -31,6 +31,7 @@ namespace EveOPreview.View
 		public Func<bool> WizardFoundDeleteRequested { get; set; }
 		public Action<bool, bool> WizardLoginChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
+		public Action<bool> WizardHighlightActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
 		public Action<string> WizardLanguageChosen { get; set; }
 		public Action<AppTheme> WizardThemeChosen { get; set; }
@@ -80,6 +81,7 @@ namespace EveOPreview.View
 			wizard.ConfirmDialogSeam = (msg, title, defNo) => this.ConfirmDialogSeam?.Invoke(msg, title, defNo);
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
+			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
 			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);
 			wizard.LanguageChosen = language => this.WizardLanguageChosen?.Invoke(language);
 			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);

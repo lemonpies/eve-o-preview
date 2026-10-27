@@ -23,6 +23,7 @@ namespace EveOPreview.View
 		private Label _onTopHintLabel;
 		private Label _snapHintLabel;
 		private Label _hideActiveHintLabel;
+		private Label _highlightActiveHintLabel;
 		private Label _doneIntroLabel;
 		private Label _portableHintLabel;
 		private bool _opacityDragging;
@@ -40,6 +41,8 @@ namespace EveOPreview.View
 		public CheckBox OnTopCheckBox { get; private set; }
 		public CheckBox SnapCheckBox { get; private set; }
 		public CheckBox HideActiveCheckBox { get; private set; }
+		// Highlight active client (the Overlay page's setting), off by default
+		public CheckBox HighlightActiveCheckBox { get; private set; }
 		// The Done screen
 		public ListBox SummaryList { get; private set; }
 		public Label KeysNoticeLabel { get; private set; }
@@ -209,7 +212,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The Previews screen: the size, the opacity, on top, snap to a grid, and hiding the preview of the client in front
+		// The Previews screen: the size, the opacity, on top, snap to a grid, hiding the preview of the client in front, and the
+		// border that marks it
 		private void BuildPreviewsScreen(WizardState state)
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Previews, "PreviewsScreen");
@@ -303,6 +307,17 @@ namespace EveOPreview.View
 			};
 			this._hideActiveHintLabel = this.NewHint("HideActiveHintLabel");
 
+			this.HighlightActiveCheckBox = this.NewCheckBox("HighlightActiveCheckBox");
+			this.HighlightActiveCheckBox.Checked = state.HighlightActiveClient;
+			this.HighlightActiveCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppress)
+				{
+					this.HighlightActiveChosen?.Invoke(this.HighlightActiveCheckBox.Checked);
+				}
+			};
+			this._highlightActiveHintLabel = this.NewHint("HighlightActiveHintLabel");
+
 			WizardForm.AddRow(screen, this._previewsIntroLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("PreviewsImportedNote"));
 			WizardForm.AddRow(screen, this.SizeSmallRadio);
@@ -317,6 +332,8 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._snapHintLabel);
 			WizardForm.AddRow(screen, this.HideActiveCheckBox);
 			WizardForm.AddRow(screen, this._hideActiveHintLabel);
+			WizardForm.AddRow(screen, this.HighlightActiveCheckBox);
+			WizardForm.AddRow(screen, this._highlightActiveHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("PreviewsFill"), true);
 		}
 

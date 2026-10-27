@@ -169,7 +169,7 @@ namespace EveOPreview.Configuration.Import
 			if (TryReadProperty(thumbSettings, "ClientHighligtBorderthickness", ProfileImportSection.ColorsAndOverlay, dropped, out int thVal))
 			{
 				rawThickness = thVal;
-				highlightThickness = Math.Clamp(rawThickness, 1, 6);
+				highlightThickness = Math.Clamp(rawThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 				if (highlightThickness != rawThickness)
 				{
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "ClientHighligtBorderthickness", ImportEntryKind.Changed, rawThickness.ToString(), highlightThickness.ToString(), "clamped", $"clamped from {rawThickness} to {highlightThickness}"));

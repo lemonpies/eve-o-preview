@@ -148,6 +148,7 @@ namespace EveOPreview.View
 				this.OnTopCheckBox.Checked = state.PreviewsOnTop;
 				this.SnapCheckBox.Checked = state.SnapToGrid;
 				this.HideActiveCheckBox.Checked = state.HideActiveClientPreview;
+				this.HighlightActiveCheckBox.Checked = state.HighlightActiveClient;
 				this.ForwardKeyBox.SetHotkeySilently(state.ForwardKey);
 				this.BackKeyBox.SetHotkeySilently(state.BackwardKey);
 				this.GroupCheckBox.Checked = false;
