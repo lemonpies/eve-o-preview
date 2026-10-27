@@ -158,6 +158,11 @@ namespace EveOPreview.Configuration.Import
 				ConvertEveOPlus(root, kept, changed, dropped);
 			}
 
+			// Step 0b: the fixed cycle groups of an older EVE-O (CycleGroup1..5) become CycleGroups, which step 1 then checks.
+			// After EveOPlus's conversion, which reads a CycleGroups list in its own order-to-title shape
+			bool legacyCycleGroupsConverted = ConvertLegacyCycleGroups(root, dropped);
+			RaiseConfigVersion(root);
+
 			// Step 1: Pre-process root for retired/unknown keys, legacy renames, placeholders, and hotkeys
 			PreProcessRoot(root, kept, changed, dropped);
 
@@ -185,14 +190,13 @@ namespace EveOPreview.Configuration.Import
 
 			ThumbnailConfiguration restrictedConfig = new ThumbnailConfiguration();
 			JsonConvert.PopulateObject(root.ToString(Formatting.None), restrictedConfig, SerializerSettings);
-			restrictedConfig.ConfigVersion = Math.Max(restrictedConfig.ConfigVersion, 2);
 			restrictedConfig.ApplyRestrictions();
 
 			// Step 4: Import-only clamp for per-client thumbnail sizes
 			ClampPerClientSizes(restrictedConfig, restrictedConfig.ThumbnailMinimumSize, restrictedConfig.ThumbnailMaximumSize, kept, changed);
 
 			// Step 5: Compare values before and after ApplyRestrictions() to record Kept vs Changed
-			CompareProperties(root, rawConfig, restrictedConfig, kept, changed);
+			CompareProperties(root, rawConfig, restrictedConfig, legacyCycleGroupsConverted, kept, changed);
 
 			// Step 6: Factory lambda for building final configuration based on enabled sections
 			Func<ISet<ProfileImportSection>, ThumbnailConfiguration> factory = ProfileImportHelpers.CreateFilteredConfigFactory(root);
@@ -425,6 +429,143 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
+		// The fixed cycle groups an older EVE-O wrote before the named groups (its single EVE-O-Preview.json, ConfigVersion 1 or
+		// none): three keys for each of five groups, CycleGroup1ForwardHotkeys, CycleGroup1BackwardHotkeys, CycleGroup1ClientsOrder
+		// and so on. ThumbnailConfiguration still reads them for the load path (MigrateCycleGroupsIfNeeded)
+		private const int LegacyCycleGroupCount = 5;
+
+		private static bool HasLegacyCycleGroupKeys(JObject root)
+		{
+			for (int i = 1; i <= LegacyCycleGroupCount; i++)
+			{
+				if (root.Property($"CycleGroup{i}ForwardHotkeys") != null ||
+					root.Property($"CycleGroup{i}BackwardHotkeys") != null ||
+					root.Property($"CycleGroup{i}ClientsOrder") != null)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// A file with the fixed cycle groups and no CycleGroups: they become CycleGroups on the root, named "Group 1" to "Group 5"
+		// as MigrateCycleGroupsIfNeeded names them, without the empty key entries the old defaults held (as AddLegacyCycleGroup).
+		// A group with no member and no key makes no group. PreProcessRoot then checks the members and keys of the others and
+		// drops a group without members, as for every import. The 15 keys leave the root and ConfigVersion is 2, so the groups are
+		// what is saved. A file with CycleGroups as well is left as it is: CycleGroups is what heavy loads from it. Returns whether
+		// the groups were converted
+		private static bool ConvertLegacyCycleGroups(JObject root, List<ProfileImportEntry> dropped)
+		{
+			if (root.Property("CycleGroups") != null || !HasLegacyCycleGroupKeys(root))
+			{
+				return false;
+			}
+
+			JArray groups = new JArray();
+			for (int i = 1; i <= LegacyCycleGroupCount; i++)
+			{
+				string name = $"Group {i}";
+				JArray forward = TakeLegacyHotkeys(root, $"CycleGroup{i}ForwardHotkeys", dropped);
+				JArray backward = TakeLegacyHotkeys(root, $"CycleGroup{i}BackwardHotkeys", dropped);
+				JObject order = TakeLegacyClientsOrder(root, $"CycleGroup{i}ClientsOrder", name, dropped);
+
+				if (forward.Count == 0 && backward.Count == 0 && order.Count == 0)
+				{
+					continue;
+				}
+
+				groups.Add(new JObject
+				{
+					["Name"] = name,
+					["ForwardHotkeys"] = forward,
+					["BackwardHotkeys"] = backward,
+					["ClientsOrder"] = order
+				});
+			}
+
+			root["CycleGroups"] = groups;
+			root["ConfigVersion"] = 2;
+			return true;
+		}
+
+		// One fixed group's key list, taken off the root: its entries without the empty ones. A value that is no list is dropped
+		// as unparseable, as the per-key check (step 2) dropped it before
+		private static JArray TakeLegacyHotkeys(JObject root, string key, List<ProfileImportEntry> dropped)
+		{
+			JArray hotkeys = new JArray();
+			JProperty prop = root.Property(key);
+			if (prop == null)
+			{
+				return hotkeys;
+			}
+
+			prop.Remove();
+			if (prop.Value is JArray list)
+			{
+				foreach (JToken item in list)
+				{
+					string text = item.Type == JTokenType.Null ? null : item.ToString();
+					if (!string.IsNullOrWhiteSpace(text))
+					{
+						hotkeys.Add(item.DeepClone());
+					}
+				}
+			}
+			else if (prop.Value.Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, key, ImportEntryKind.Dropped, prop.Value.ToString(Formatting.None), null, "unparseable", "invalid or unparseable format"));
+			}
+
+			return hotkeys;
+		}
+
+		// One fixed group's members (window title to place in the cycle), taken off the root. A member whose place is no number
+		// is dropped on its own; a value that is no object is dropped as unparseable
+		private static JObject TakeLegacyClientsOrder(JObject root, string key, string groupName, List<ProfileImportEntry> dropped)
+		{
+			JObject order = new JObject();
+			JProperty prop = root.Property(key);
+			if (prop == null)
+			{
+				return order;
+			}
+
+			prop.Remove();
+			if (prop.Value is JObject members)
+			{
+				foreach (JProperty member in members.Properties())
+				{
+					if (TryReadValue(member.Value, out int place))
+					{
+						order[member.Name] = place;
+					}
+					else
+					{
+						dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, $"{groupName}.ClientsOrder[{member.Name}]", ImportEntryKind.Dropped, member.Value?.ToString(Formatting.None), null, "unparseable", "the place in the cycle is not a number"));
+					}
+				}
+			}
+			else if (prop.Value.Type != JTokenType.Null)
+			{
+				dropped.Add(new ProfileImportEntry(ProfileImportSection.CycleAndHotkeys, key, ImportEntryKind.Dropped, prop.Value.ToString(Formatting.None), null, "unparseable", "invalid or unparseable format"));
+			}
+
+			return order;
+		}
+
+		// From here on every root holds its cycle groups as CycleGroups (converted above, its own, or none). A ConfigVersion below
+		// 2 would have ApplyRestrictions replace them with the fixed groups' defaults (MigrateCycleGroupsIfNeeded), so it is raised
+		// to 2 on the root, which every configuration of this import is built from. A value that can't be read is left to the
+		// per-key check, which drops it; the configuration then keeps its own 2
+		private static void RaiseConfigVersion(JObject root)
+		{
+			if (TryReadValue(root["ConfigVersion"], out int version) && version < 2)
+			{
+				root["ConfigVersion"] = 2;
+			}
+		}
+
 		private static void CleanHotkeyList(
 			JArray arr,
 			ProfileImportSection section,
@@ -547,6 +688,7 @@ namespace EveOPreview.Configuration.Import
 			JObject root,
 			ThumbnailConfiguration rawConfig,
 			ThumbnailConfiguration restrictedConfig,
+			bool legacyCycleGroupsConverted,
 			List<ProfileImportEntry> kept,
 			List<ProfileImportEntry> changed)
 		{
@@ -583,7 +725,15 @@ namespace EveOPreview.Configuration.Import
 				if (key == "CycleGroups")
 				{
 					int count = restrictedConfig.CycleGroups?.Count ?? 0;
-					kept.Add(new ProfileImportEntry(section, "CycleGroups", ImportEntryKind.Kept, null, $"{count} groups", null, null));
+					if (legacyCycleGroupsConverted)
+					{
+						// The one entry of the conversion (step 0b), with the groups that are left after step 1 dropped the empty ones
+						changed.Add(new ProfileImportEntry(section, "CycleGroups", ImportEntryKind.Changed, "legacy CycleGroup1..5", $"{count} groups", "converted", "converted legacy cycle groups 1..5 into CycleGroups"));
+					}
+					else
+					{
+						kept.Add(new ProfileImportEntry(section, "CycleGroups", ImportEntryKind.Kept, null, $"{count} groups", null, null));
+					}
 					continue;
 				}
 

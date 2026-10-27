@@ -153,7 +153,6 @@ namespace EveOPreview.Configuration.Import
 				}
 
 				JsonConvert.PopulateObject(filtered.ToString(Formatting.None), config, SerializerSettings);
-				config.ConfigVersion = Math.Max(config.ConfigVersion, 2);
 				config.ApplyRestrictions();
 
 				if (config.CycleGroups != null && config.CycleGroups.Any(g => g.ClientsOrder != null && g.ClientsOrder.Count > 0))
