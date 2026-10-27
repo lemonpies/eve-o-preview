@@ -369,11 +369,6 @@ namespace EveOPreview.Configuration.Import
 				return false;
 			}
 
-			return TryParseColor(str, out color);
-		}
-
-		public static bool TryParseColor(string str, out Color color)
-		{
 			return ProfileImportHelpers.TryParseColor(str, out color);
 		}
 	}
