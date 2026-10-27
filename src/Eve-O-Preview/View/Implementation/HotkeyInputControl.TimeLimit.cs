@@ -10,8 +10,10 @@ namespace EveOPreview.View
 	// grid opening its box for a hotkey cell: StartCaptureTimeLimit) waits CaptureTimeLimitMs for its first key, button or wheel. When
 	// nothing comes, the box stops capturing, keeps the key it had (no HotkeyChanged) and its window shows the message once. Any key,
 	// button or wheel the box gets before that, a refused one too, ends the wait (the capture goes on as before), and so does the focus
-	// leaving the box, without the message. A capture the box gets with the focus alone (Tab, the search, its window getting the focus
-	// back) has no time limit, as before: nobody asked for a key there
+	// leaving the box, without the message; Control, Shift or Alt pressed alone doesn't (it may be held for a button that sends nothing
+	// yet). A capture the box gets with the focus alone (Tab, the search, its window getting the focus back) has no time limit, as
+	// before: nobody asked for a key there. The Characters grid hides and shows its box again when it shows pushed rows, and carries the
+	// time limit across (CaptureTimeLimitState, RestoreCaptureTimeLimit)
 	public sealed partial class HotkeyInputControl
 	{
 		/// <summary>How long a capture asked for at the box waits for its first key, button or wheel.</summary>
@@ -61,14 +63,50 @@ namespace EveOPreview.View
 
 			this._endedAtTimeLimit = false;
 			this.SetCapturing(true);
-			this._captureDeadline = this.CaptureClock() + HotkeyInputControl.CaptureTimeLimitMs;
+			this.WaitForFirstInputUntil(this.CaptureClock() + HotkeyInputControl.CaptureTimeLimitMs);
+		}
+
+		/// <summary>
+		/// The box's time limit as it stands: when the waiting capture's time is up (null while no capture waits), and whether the last capture
+		/// ended at the limit. Read by the Characters grid before it hides its box, and given back with <see cref="RestoreCaptureTimeLimit"/>.
+		/// </summary>
+		internal (long? Deadline, bool EndedAtTimeLimit) CaptureTimeLimitState => (this._captureDeadline, this._endedAtTimeLimit);
+
+		/// <summary>
+		/// The box was hidden and shown and focused again by its window (the Characters grid showing pushed rows, which it does each time the
+		/// settings window is activated, after the message too): hiding moved the focus off the box, which ended its wait, and the focus coming
+		/// back to it anew (OnEnter) started a capture with no time limit. The box gets back what it had: a capture that ended at the limit
+		/// stays ended, and a capture that waited for its first input waits on to the same time, while the box has the focus again.
+		/// </summary>
+		internal void RestoreCaptureTimeLimit((long? Deadline, bool EndedAtTimeLimit) state)
+		{
+			if (state.EndedAtTimeLimit)
+			{
+				this.StopCaptureTimeLimit();
+				this._endedAtTimeLimit = true;
+				this.SetCapturing(false);
+				return;
+			}
+
+			if ((state.Deadline != null) && this._hasFocus)
+			{
+				this.SetCapturing(true);
+				this.WaitForFirstInputUntil(state.Deadline.Value);
+			}
+		}
+
+		// The capture waits for its first key, button or wheel until the clock reaches the deadline
+		private void WaitForFirstInputUntil(long deadline)
+		{
+			this._captureDeadline = deadline;
 			if (this._captureTimer == null)
 			{
 				this._captureTimer = new Timer();
 				this._captureTimer.Tick += (sender, e) => this.CheckCaptureTimeLimit();
 			}
 
-			this.RunCaptureTimer(HotkeyInputControl.CaptureTimeLimitMs);
+			long left = deadline - this.CaptureClock();
+			this.RunCaptureTimer((int)Math.Min(left, int.MaxValue));
 		}
 
 		/// <summary>The timer's tick (and a test's): the waiting capture ends when its time is up.</summary>

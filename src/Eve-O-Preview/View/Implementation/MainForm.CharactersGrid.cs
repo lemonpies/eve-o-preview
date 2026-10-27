@@ -378,6 +378,8 @@ namespace EveOPreview.View
 			string firstTitle = ((first >= 0) && (first < previous.Count)) ? previous[first].Title : null;
 			bool hotkeyBoxShown = this._characterHotkeyRowIndex >= 0;
 			string hotkeyTitle = ((this._characterHotkeyRowIndex >= 0) && (this._characterHotkeyRowIndex < previous.Count)) ? previous[this._characterHotkeyRowIndex].Title : null;
+			// Hiding the box moves the focus off it and showing it again brings the focus back anew: its time limit is carried across
+			(long? Deadline, bool EndedAtTimeLimit) hotkeyTimeLimit = this._characterHotkeyBox?.CaptureTimeLimitState ?? default;
 			if ((this._characterTitleToSelect != null) && rows.Any(row => row.Title == this._characterTitleToSelect))
 			{
 				selectedTitle = this._characterTitleToSelect;
@@ -420,6 +422,7 @@ namespace EveOPreview.View
 			if (hotkeyBoxShown && (hotkeyIndex >= 0))
 			{
 				this.ShowCharacterHotkeyEditor(hotkeyIndex);
+				this._characterHotkeyBox.RestoreCaptureTimeLimit(hotkeyTimeLimit);
 			}
 
 			this.UpdateCharactersSelection();

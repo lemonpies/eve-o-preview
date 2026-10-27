@@ -203,8 +203,13 @@ namespace EveOPreview.View
 			// A box whose capture ended at the time limit records nothing until it is clicked: every key does what it does elsewhere
 			if (this.Focused && !this._endedAtTimeLimit)
 			{
-				// Any key the box gets, a navigation key too, is a key detected: the time limit has done its job
-				this.StopCaptureTimeLimit();
+				// Any key the box gets, a navigation key too, is a key detected: the time limit has done its job. A lone modifier isn't:
+				// it may be held for a mouse button that sends nothing yet, so the wait goes on
+				if (!IsLoneModifier(keyData))
+				{
+					this.StopCaptureTimeLimit();
+				}
+
 				if (IsNavigationKey(keyData, HeldModifiers()))
 				{
 					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
@@ -233,7 +238,12 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.StopCaptureTimeLimit();
+			// As in ProcessCmdKey: a lone modifier leaves the wait running
+			if (!IsLoneModifier(e.KeyData))
+			{
+				this.StopCaptureTimeLimit();
+			}
+
 			if (IsNavigationKey(e.KeyData, HeldModifiers()))
 			{
 				// Not recorded; the focus move, accept or cancel was done by ProcessCmdKey
@@ -422,15 +432,23 @@ namespace EveOPreview.View
 			// A lone modifier isn't a complete combo yet — show it as a pending prefix.
 			// NOTE: the Win key is intentionally not supported here, because the existing
 			// HotkeyHandler only registers Alt/Control/Shift via RegisterHotKey.
-			if (keyCode == Keys.None
-				|| keyCode == Keys.ControlKey || keyCode == Keys.ShiftKey || keyCode == Keys.Menu
-				|| keyCode == Keys.LWin || keyCode == Keys.RWin)
+			if (IsLoneModifier(keyCode))
 			{
 				this.Text = FormatHotkey(modifiers) + " ...";
 				return;
 			}
 
 			this.Record(modifiers | keyCode);
+		}
+
+		// Control, Shift, Alt or a Win key pressed alone (a key message with no key of its own): the start of a combination, not a key to
+		// record, and not a key detected for the time limit
+		private static bool IsLoneModifier(Keys keyData)
+		{
+			Keys keyCode = keyData & Keys.KeyCode;
+			return keyCode == Keys.None
+				|| keyCode == Keys.ControlKey || keyCode == Keys.ShiftKey || keyCode == Keys.Menu
+				|| keyCode == Keys.LWin || keyCode == Keys.RWin;
 		}
 
 		// A recording always ends showing the hotkey, also when it is the one already set (the
