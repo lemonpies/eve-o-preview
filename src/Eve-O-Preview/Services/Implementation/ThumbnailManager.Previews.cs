@@ -565,6 +565,10 @@ namespace EveOPreview.Services
 			}
 
 			this.PlaceMoveAll(finalOffset, true, true);
+			// A login screen's preview dragged with the others lets its spot of the strip go, as a single drag does
+			// (ThumbnailViewMoved, which this drag's moves never reach): it stands where it is dropped, unsaved (review of task
+			// 421, finding 2)
+			this._loginSpots.Remove(id);
 			this.ClearMoveAll();
 			await this._mediator.Send(new SaveConfiguration());
 		}

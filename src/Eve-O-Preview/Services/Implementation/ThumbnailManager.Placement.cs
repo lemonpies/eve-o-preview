@@ -202,12 +202,20 @@ namespace EveOPreview.Services
 		// on the monitor of the login screens' spot: never over another login screen's preview (where it stands, and its spot)
 		// nor under the hovered preview (the pointer rests on it until it leaves), and but for the first spot never over any
 		// other preview, as FindPreviewSpot keeps clear of them. The first spot is LoginThumbnailLocation kept on a monitor, as
-		// before: one login screen's preview stands where it always did
+		// before: one login screen's preview stands where it always did. With "No preview for a client at the login screen" on,
+		// it holds no spot and goes on the first one, hidden, as before: FindPreviewSpot counts hidden previews too, so a strip
+		// of hidden ones would keep new previews off spots nobody sees (review, finding 1)
 		private Point TakeLoginSpot(IThumbnailView view)
 		{
 			Size frame = this.PreviewFrameSize();
 			Size size = this.LoginPreviewSize();
 			Point start = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, size);
+
+			if (this._configuration.HideLoginClientThumbnail)
+			{
+				this._loginSpots.Remove(view.Id);
+				return start;
+			}
 
 			List<Rectangle> strip = this.HeldLoginSpots(view, size + frame);
 			List<Rectangle> others = new List<Rectangle>();
