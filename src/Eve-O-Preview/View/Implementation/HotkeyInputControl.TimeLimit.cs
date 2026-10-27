@@ -43,7 +43,7 @@ namespace EveOPreview.View
 		/// <summary>The message shown when a capture ended at its time limit with nothing detected.</summary>
 		internal static string NoKeyDetectedText
 		{
-			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKeyDetected", "No key was detected. If you pressed a mouse button, bind it to a keyboard key in your mouse's own software, then capture the key again."); }
+			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKeyDetected", "No key was detected. If you pressed a mouse button, bind it to a keyboard key in your mouse's own software, then capture the key again. If you pressed a key, another program may use it as its own hotkey, and Windows then gives this box nothing: choose another key, or change that program's hotkey."); }
 		}
 
 		/// <summary>The window shows the message of the boxes inside it with <paramref name="show"/>, which gets that window.</summary>

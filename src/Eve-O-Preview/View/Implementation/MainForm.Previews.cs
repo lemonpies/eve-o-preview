@@ -334,6 +334,8 @@ namespace EveOPreview.View
 
 			leftFlow.Controls.Add(this.DisplayGroupBox);
 			leftFlow.Controls.Add(this.GridGroupBox);
+			// Group 5: Mouse on previews (MainForm.Previews.Mouse.cs)
+			this.BuildMouseCard(leftFlow);
 
 			// --- Right Column ---
 			FlowLayoutPanel rightFlow = new FlowLayoutPanel
@@ -601,6 +603,10 @@ namespace EveOPreview.View
 					{
 						this.UpdatePreviewsAndLayoutsCard(contentW);
 					}
+					if (this.MouseGroupBox != null)
+					{
+						this.UpdateMouseCard(contentW);
+					}
 
 					// Narrow cards, each into the shorter column The order is the tallest cards first, so
 					// the two columns end close together
@@ -611,6 +617,7 @@ namespace EveOPreview.View
 					}
 					shownCards.Add(this.PreviewsGroupBox);
 					shownCards.Add(this.GridGroupBox);
+					shownCards.Add(this.MouseGroupBox);
 					this.FitAndBalanceCards(this._previewsColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.AdvancedGroupBox);
 				}
 				finally
@@ -621,7 +628,7 @@ namespace EveOPreview.View
 				}
 
 				int maxBottom = 0;
-				foreach (GroupBox g in new[] { this.DisplayGroupBox, this.GridGroupBox, this.ZoomGroupBox, this.PreviewsGroupBox, this.AdvancedGroupBox })
+				foreach (GroupBox g in new[] { this.DisplayGroupBox, this.GridGroupBox, this.ZoomGroupBox, this.PreviewsGroupBox, this.AdvancedGroupBox, this.MouseGroupBox })
 				{
 					if (g != null && g.Visible)
 					{

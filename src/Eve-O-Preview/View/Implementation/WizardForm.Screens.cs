@@ -43,6 +43,8 @@ namespace EveOPreview.View
 		// The Done screen
 		public ListBox SummaryList { get; private set; }
 		public Label KeysNoticeLabel { get; private set; }
+		// the main gestures on a preview, and where the list of every one is
+		public Label MouseNoteLabel { get; private set; }
 		public CheckBox ShowAdvancedCheckBox { get; private set; }
 		public Button OpenCharactersButton { get; private set; }
 		// Keep my settings next to EVE-O (portable): ticked and unavailable once they are; not shown where the choice does not apply
@@ -382,9 +384,14 @@ namespace EveOPreview.View
 			this.KeysNoticeLabel = this.NewWrappingLabel("KeysNoticeLabel");
 			this.KeysNoticeLabel.Visible = false;
 
+			// a click, Shift + click and a right-button drag on a preview, and that the Previews page lists every mouse action (its card Mouse on
+			// previews). The summary list above fills the rest of the screen and gives up the height the line takes
+			this.MouseNoteLabel = this.NewWrappingLabel("MouseNoteLabel");
+
 			WizardForm.AddRow(screen, this._doneIntroLabel);
 			WizardForm.AddRow(screen, this.SummaryList, true);
 			WizardForm.AddRow(screen, this.KeysNoticeLabel);
+			WizardForm.AddRow(screen, this.MouseNoteLabel);
 			WizardForm.AddRow(screen, this.ShowAdvancedCheckBox);
 			WizardForm.AddRow(screen, this.OpenCharactersButton);
 			WizardForm.AddRow(screen, this.PortableCheckBox);

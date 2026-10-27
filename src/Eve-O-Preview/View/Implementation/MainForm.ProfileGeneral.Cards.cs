@@ -140,7 +140,7 @@ namespace EveOPreview.View
 		{
 			this._profileGeneralToolTip.SetToolTip(this.MinimizeInactiveClientsCheckBox, this.ProfileGeneralText(
 				"MinimizeInactiveClientsCheckBox.ToolTip",
-				"Minimize other EVE clients when a client window is brought to front. Default: Off"));
+				"Minimize other EVE clients when a client window is brought to front. Minimized clients use less of your graphics card, but their previews are not live: Never minimize on the Characters page keeps a client up and its preview live, and the Refresh all clients key refreshes the previews of the minimized ones. Default: Off"));
 			this._profileGeneralToolTip.SetToolTip(this.UnminimizeNextInCycleCheckBox, this.ProfileGeneralText(
 				"UnminimizeNextInCycleCheckBox.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. Each is minimized again when the prediction moves on. Default: Off"));
@@ -152,7 +152,7 @@ namespace EveOPreview.View
 				"Hide the preview of the currently active EVE client. Default: Off"));
 			this._profileGeneralToolTip.SetToolTip(this.LockThumbnailLocationCheckbox, this.ProfileGeneralText(
 				"LockThumbnailLocationCheckbox.ToolTip",
-				"Lock preview positions so they cannot be moved by dragging. Default: Off"));
+				"Lock preview positions so they cannot be moved by dragging: a right-button drag moves one preview, Ctrl + right-button drag moves all previews together, and a drag with both buttons resizes one. Every mouse action is listed under Mouse on previews on the Previews page. Default: Off"));
 		}
 
 		private void SetPerformanceToolTips()
