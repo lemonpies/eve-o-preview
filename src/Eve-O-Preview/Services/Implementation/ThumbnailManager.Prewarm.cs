@@ -71,7 +71,6 @@ namespace EveOPreview.Services
 				this._prewarmSteal.ClearPrewarm();
 				this._prewarmFrontHandover.Clear();
 				this.CancelPrewarmAfterHit();
-				this._prewarmRestoreTimer.Stop();
 				// A switch's restore superseded by a later switch is looked after with the setting off too (see
 				// PrewarmStealGuard), and the input watched only while one is armed or a minimize is pending
 				this.LookAfterSupersededRestores();
@@ -81,6 +80,9 @@ namespace EveOPreview.Services
 			}
 
 			this.ObservePrewarmFrontRestore();
+			// Before the looks below that may end this tick and before the PREWARM_CHECK_MS gate, so a restore carried out is
+			// seen at the next tick in any case (see ObservePrewarmRestores)
+			this.ObservePrewarmRestores();
 
 			// Every tick: the foreground handover of the last switch, and a client restored ahead that took the foreground
 			// without a switch (handled here, then nothing else this tick)
@@ -300,30 +302,18 @@ namespace EveOPreview.Services
 		// restored: the prewarm posted the restore; otherwise the client was not minimized and is only kept restored
 		private void SetPrewarmed(IThumbnailView view, bool restored, string detail, DateTime now)
 		{
-			PrewarmEpisode episode = this._prewarm.Begin(view.Id, view.Title, restored, !this._windowManager.IsWindowMinimized(view.Id), detail, now);
+			this._prewarm.Begin(view.Id, view.Title, restored, !this._windowManager.IsWindowMinimized(view.Id), detail, now);
 			view.SetToMinimize(false);
-			if (restored && !episode.SeenRestored)
-			{
-				this.StartPrewarmRestoreTimer();
-			}
 		}
 
-		private void StartPrewarmRestoreTimer()
-		{
-			if (!this._prewarmRestoreTimer.IsEnabled)
-			{
-				this._prewarmRestoreTimer.Start();
-			}
-		}
-
-		// After a prewarm restore is posted: re-checks that client every 25 ms with IsWindowMinimized until it is seen up,
-		// calling SeenUp at once so the first-frame allowance is counted from when the restore actually happened rather
-		// than when the next regular check runs. Bounded by RESTORE_BOUND_MS or when the episode ends.
-		private void PrewarmRestoreTimerTick()
+		// A prewarm restore posted and not seen carried out yet: looked at with IsWindowMinimized at every stack timer tick
+		// (and the after-hit timer's check), and SeenUp called at once when it is up, so the first-frame allowance is
+		// counted from when the restore actually happened rather than when the next regular check (PREWARM_CHECK_MS) runs
+		// (lab: r020's lag of 132 ms, r022's ~31 ms). Up to RESTORE_BOUND_MS after the post: by then a busy client has
+		// carried the restore out (see PrewarmReminimizes); a later one is seen by the regular check (CheckPrewarmedWindows)
+		private void ObservePrewarmRestores()
 		{
 			DateTime now = this._clock.UtcNow;
-			bool pending = false;
-
 			foreach (PrewarmEpisode episode in this._prewarm.All)
 			{
 				if ((episode.How != "restored") || episode.SeenRestored)
@@ -345,15 +335,6 @@ namespace EveOPreview.Services
 				{
 					episode.SeenUp(now);
 				}
-				else
-				{
-					pending = true;
-				}
-			}
-
-			if (!pending)
-			{
-				this._prewarmRestoreTimer.Stop();
 			}
 		}
 

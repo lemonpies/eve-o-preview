@@ -249,9 +249,6 @@ namespace EveOPreview.Services
 		// PrewarmAfterHit)
 		private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
 		private readonly IUiTimer _prewarmAfterHitTimer;
-		// Bounded 25 ms re-check of prewarm restores in flight (see PrewarmRestoreTimerTick)
-		private const int PREWARM_RESTORE_POLL_MS = 25;
-		private readonly IUiTimer _prewarmRestoreTimer;
 		private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
 
 		// Hot-reload support (issue #94)
@@ -333,10 +330,6 @@ namespace EveOPreview.Services
 
 			this._prewarmAfterHitTimer = this._platform.CreateTimer();
 			this._prewarmAfterHitTimer.Tick += (sender, e) => this.PrewarmAfterHitTick();
-
-			this._prewarmRestoreTimer = this._platform.CreateTimer();
-			this._prewarmRestoreTimer.Interval = TimeSpan.FromMilliseconds(ThumbnailManager.PREWARM_RESTORE_POLL_MS);
-			this._prewarmRestoreTimer.Tick += (sender, e) => this.PrewarmRestoreTimerTick();
 
 			this._hideThumbnailsDelay = this.HideThumbnailsDelayTicks();
 
