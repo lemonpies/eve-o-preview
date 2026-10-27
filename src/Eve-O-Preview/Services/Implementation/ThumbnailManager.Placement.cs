@@ -153,9 +153,19 @@ namespace EveOPreview.Services
 
 		// Where the other previews stand (shown or hidden, one of a window in its vanish grace included), but view and those in
 		// leftOut, into taken; placed (if given) gets those with a place of their own. With strip given (the login screens'
-		// strip, TakeLoginSpot), a login screen's preview and the hovered one go there instead of into taken
+		// strip, TakeLoginSpot), a login screen's preview and the hovered one go there instead of into taken. With "No preview
+		// for a client at the login screen" on, a login screen's preview that holds a spot of the strip (it took it while the
+		// setting was off, and stays there, hidden) counts as standing on the login spot, where the hidden ones go
+		// (TakeLoginSpot): new previews keep clear of that one rectangle, as before, not of a strip of spots nobody sees, and
+		// their places are saved where they went before
 		private void CollectOtherPreviews(IThumbnailView view, ICollection<IThumbnailView> leftOut, Size frame, List<Rectangle> taken, List<Rectangle> placed, List<Rectangle> strip)
 		{
+			Point? hiddenLoginSpot = null;
+			if (this._configuration.HideLoginClientThumbnail)
+			{
+				hiddenLoginSpot = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, this.LoginPreviewSize());
+			}
+
 			foreach (IThumbnailView other in this._thumbnailViews.Values.Concat(this._vanishedViews.Values))
 			{
 				if (ReferenceEquals(other, view) || ((leftOut != null) && leftOut.Contains(other)))
@@ -164,6 +174,10 @@ namespace EveOPreview.Services
 				}
 
 				Rectangle rect = new Rectangle(other.ThumbnailLocation, other.ThumbnailSize + frame);
+				if (hiddenLoginSpot.HasValue && (other.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && this._loginSpots.ContainsKey(other.Id))
+				{
+					rect = new Rectangle(hiddenLoginSpot.Value, other.ThumbnailSize + frame);
+				}
 				bool hovered = other.Id == this._hoveredThumbnail;
 				if ((strip != null) && (hovered || (other.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)))
 				{
@@ -243,7 +257,7 @@ namespace EveOPreview.Services
 		}
 
 		// The spots the other login screens' previews hold, as rectangles of this size. One whose window is gone, or whose
-		// preview goes by another name now (it logged in), is let go here
+		// preview goes by another name now, is let go here (a log-in lets it go at once: RenameClientView)
 		private List<Rectangle> HeldLoginSpots(IThumbnailView view, Size size)
 		{
 			List<Rectangle> held = new List<Rectangle>();

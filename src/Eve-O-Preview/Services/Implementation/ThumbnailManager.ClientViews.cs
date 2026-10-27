@@ -116,6 +116,15 @@ namespace EveOPreview.Services
 			viewsAdded.Add(view.Title);
 			this.InvalidatePredictionsCache();
 
+			// A login screen's preview that goes by a name now (a log-) lets its spot of the login screens' strip go at once.
+			// HeldLoginSpots let it go only the next time it ran, and a log-in to a saved place doesn't run it: one that logged
+			// off again with "Clients keep their character after logging off" off before anything else was placed went on
+			// holding the spot from its character's place, and the next login screen skipped the empty login spot
+			if ((oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE))
+			{
+				this._loginSpots.Remove(view.Id);
+			}
+
 			// The window in front changed its title to a name (a login "EVE" to "EVE - Name", a rename, a browser's
 			// tab): the client in front goes by the new title from now on. It kept the old one until the next
 			// switch: a priority client that logged in while in front was minimized once when the player switched
