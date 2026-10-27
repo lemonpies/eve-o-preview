@@ -126,9 +126,10 @@ namespace EveOPreview.Services
 
 			// A client that just logged in goes from the login spot to its own place now, not only on the next
 			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves).
-			// Its own place: its saved one, or with none a free spot next to the others (PlaceNamedPreview). Any other
-			// new name with none saved (a rename, another program's window showing another page) stays where it is
-			bool firstOwnPlace = oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE;
+			// Its own place: its saved one, or with none a free spot next to the others (PlaceNamedPreview); the same for
+			// another program's window that just took an entry (HadNoPlaceOfItsOwn). Any other new name with none saved
+			// (a renamed character, a window named by its title showing another one) stays where it is
+			bool firstOwnPlace = this.HadNoPlaceOfItsOwn(view, oldKey);
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();

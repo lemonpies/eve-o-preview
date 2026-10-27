@@ -27,7 +27,8 @@ namespace EveOPreview.Services
 		private List<string> _placementBatch;
 		private readonly List<(IThumbnailView View, string Title)> _placedInBatch = new List<(IThumbnailView View, string Title)>();
 
-		// The place of a preview that just got a name of its own (a new window, or a login screen's client that logged in):
+		// The place of a preview that just got a name of its own (a new window, a login screen's client that logged in, or
+		// another program's window that took an entry):
 		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved. With no free
 		// spot left (the monitor is full) it goes where it went before (fallback, kept on a monitor) and nothing is saved, so
 		// it is placed again the next time it comes. fromSaved: the place is a saved one
@@ -56,6 +57,15 @@ namespace EveOPreview.Services
 			return spot.Value;
 		}
 
+		// The name a preview had gave it no place of its own: a login screen's ("EVE"), or the name a program's windows
+		// without an entry share (WindowIdentity.ProgramKey); neither is placed nor saved (IsManageableThumbnail). Its new
+		// name is the first it has a place under, as for a new window (RenameClientView)
+		private bool HadNoPlaceOfItsOwn(IThumbnailView view, string oldKey)
+		{
+			return (oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+				|| (this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (oldKey == WindowIdentity.ProgramKey(other.Program)));
+		}
+
 		// A preview at its saved place joined the batch: the previews placed in it so far are placed again, in the order
 		// they came, as if it had come first (the free spots, and the monitor that holds the most previews, may differ)
 		private void PlaceBatchAgain(List<string> batch)
@@ -77,15 +87,23 @@ namespace EveOPreview.Services
 			for (int i = 0; i < placed.Count; i++)
 			{
 				IThumbnailView view = placed[i];
+				// The hovered one (a client that logged in under the pointer) stays under it, at its zoom's size: its new
+				// spot is saved, and the next refresh with none hovered moves it there, as RenameClientView does
+				bool hovered = view.Id == this._hoveredThumbnail;
+				Size size = hovered ? this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize) : view.ThumbnailSize;
 				// The ones not placed again yet are left out, as if they had not come yet
-				Point? spot = this.FindPreviewSpot(view, view.ThumbnailSize, placed.Skip(i + 1).ToList());
-				if (!spot.HasValue || (spot.Value == view.ThumbnailLocation))
+				Point? spot = this.FindPreviewSpot(view, size, placed.Skip(i + 1).ToList());
+				if (!spot.HasValue || (!hovered && (spot.Value == view.ThumbnailLocation)))
 				{
 					// No spot any more (the monitor is full now): it stays where it was placed
 					continue;
 				}
 
 				this.SavePlacedLocation(view.Title, spot.Value);
+				if (hovered)
+				{
+					continue;
+				}
 				// Moved by EVE-O, not dragged: no move event (a drag's edge snap would pull it off the grid)
 				bool ignoring = this._ignoreViewEvents;
 				this.DisableViewEvents();
