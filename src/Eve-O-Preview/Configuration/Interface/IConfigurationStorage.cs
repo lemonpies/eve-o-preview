@@ -44,6 +44,10 @@ namespace EveOPreview.Configuration
 		bool DeleteFoundConfig(string foundPath) => false;
 		// Cleans up the untouched default profile on first start if the wizard closed without a choice, allowing the offer again
 		void CleanUpUntouchedFirstStartDefault() { }
+		// The Default a first start made from the defaults is still as it was written, in the file and in memory, and active: the
+		// offer's "Use it" replaces it, and closing the wizard without a choice removes it. False on any other start. While it
+		// holds, the thumbnail manager saves no placed preview's spot. A default member, like the one above
+		bool IsFirstStartDefaultUntouched() => false;
 		// The wizard's opt-out of the AppData default (profiles next to the exe, "portable"): copies the profiles now in use to the Profiles
 		// folder next to the exe and writes the marker file there; it takes effect at the next start. Refused, with nothing changed, when
 		// that folder already holds EVE-O files or cannot be written. A default member: implementations without the choice refuse

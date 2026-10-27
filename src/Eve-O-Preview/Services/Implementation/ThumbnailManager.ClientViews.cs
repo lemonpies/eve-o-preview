@@ -42,18 +42,23 @@ namespace EveOPreview.Services
 			view.SetTopMost(this._configuration.ShowThumbnailsAlwaysOnTop);
 
 			// A program's windows without an entry (a shared name) start where Windows puts a new window, one apart
-			// from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail)
+			// from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail).
+			// Any other preview goes to its saved place, or with none to a free spot next to the others (PlaceNamedPreview)
+			bool fromSaved = false;
 			if ((other == null) || !other.Name.IsShared)
 			{
-				Point savedLocation = this.IsManageableThumbnail(view)
-											? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
-											: this._configuration.LoginThumbnailLocation;
-				Point clamped = this.GetClampedThumbnailLocation(savedLocation, initialSize);
+				Point clamped = this.IsManageableThumbnail(view)
+											? this.PlaceNamedPreview(view, initialSize, view.ThumbnailLocation, viewsAdded, out fromSaved)
+											: this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, initialSize);
 				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
 				view.ThumbnailLocation = clamped;
 			}
 
 			this._thumbnailViews.Add(view.Id, view);
+			if (fromSaved)
+			{
+				this.PlaceBatchAgain(viewsAdded);
+			}
 			this.InvalidatePredictionsCache();
 			if (!process.IsEveClient)
 			{
@@ -120,20 +125,45 @@ namespace EveOPreview.Services
 			view.SetCycleGroupIndicator(view.IsExcludedFromCycleGroup, this._configuration.CycleGroupIndicatorAnchor);
 
 			// A client that just logged in goes from the login spot to its own place now, not only on the next
-			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves)
+			// refresh with no thumbnail hovered (the hovered one itself stays under the pointer until it leaves).
+			// Its own place: its saved one, or with none a free spot next to the others (PlaceNamedPreview); the same for
+			// another program's window that just took an entry (HadNoPlaceOfItsOwn). Any other new name with none saved
+			// (a renamed character, a window named by its title showing another one) stays where it is
+			bool firstOwnPlace = this.HadNoPlaceOfItsOwn(view, oldKey);
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
 				Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
+				bool fromSaved = false;
 				if (this.IsManageableThumbnail(view))
 				{
-					Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-					Point clamped = this.GetClampedThumbnailLocation(savedLocation, size);
+					Point clamped;
+					if (firstOwnPlace)
+					{
+						clamped = this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out fromSaved);
+					}
+					else
+					{
+						Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+						clamped = this.GetClampedThumbnailLocation(savedLocation, size);
+					}
 					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
 					view.ThumbnailLocation = clamped;
 				}
 				view.ThumbnailSize = size;
 				this.EnableViewEvents();
+				if (fromSaved)
+				{
+					this.PlaceBatchAgain(viewsAdded);
+				}
+			}
+			else if (firstOwnPlace && this.IsManageableThumbnail(view))
+			{
+				// The hovered one: its free spot is chosen and kept now (KeepPlacedLocation), and the next refresh with none
+				// hovered moves it there (a saved place it has already is found by that refresh); a preview placed meanwhile
+				// keeps clear of it (FindPreviewSpot). Its size unzoomed: its own, or everyone's
+				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
+				this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out _);
 			}
 		}
 
