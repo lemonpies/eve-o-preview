@@ -337,9 +337,9 @@ namespace EveOPreview.Services
 				if ((view.Title != oldKey) && (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Id != this._hoveredThumbnail))
 				{
 					// The character's preview is now the other window's, at the character's place: this one goes to the
-					// login screens' place, as any window at the login screen starts
+					// first free spot of the login screens' strip, as any window at the login screen starts (TakeLoginSpot)
 					this.DisableViewEvents();
-					view.ThumbnailLocation = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, view.ThumbnailSize);
+					view.ThumbnailLocation = this.TakeLoginSpot(view);
 					this.EnableViewEvents();
 				}
 				if (view.Id == this._activeClient.Handle)

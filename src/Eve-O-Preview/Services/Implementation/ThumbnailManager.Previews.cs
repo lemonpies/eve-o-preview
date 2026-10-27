@@ -442,7 +442,13 @@ namespace EveOPreview.Services
 			if (this._configuration.LockThumbnailLocation)
 			{
 				string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
-				if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
+				Point clamped;
+				if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+				{
+					// A login screen's: back to its own spot of the login screens' strip (under "EVE" every one went to one spot)
+					clamped = this.LoginSpotOf(view);
+				}
+				else if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out clamped))
 				{
 					Point savedLocation = this.IsManageableThumbnail(view)
 						? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
@@ -458,6 +464,8 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// A login screen's preview dragged off its spot of the strip lets it go: it stands where it is dropped, unsaved
+			this._loginSpots.Remove(view.Id);
 			view.Refresh(false);
 			this.EnqueueLocationChange(view);
 		}
@@ -871,8 +879,8 @@ namespace EveOPreview.Services
 				User32NativeMethods.SWP_NOACTIVATE);
 		}
 		// A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
-		// always goes to LoginThumbnailLocation, so an entry under "EVE" (FlatLayout, or PerClientLayout's for the client
-		// in front) was written with the next save of anything and never read
+		// goes to a spot of the login screens' strip (TakeLoginSpot), so an entry under "EVE" (FlatLayout, or PerClientLayout's
+		// for the client in front) was written with the next save of anything and never read
 		private void SaveThumbnailLocation(IThumbnailView view, string activeClientTitle)
 		{
 			// Nor for a preview under a program's shared name: it stays where it is dragged, unsaved, like a login screen's

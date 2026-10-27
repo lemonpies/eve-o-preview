@@ -43,14 +43,22 @@ namespace EveOPreview.Services
 
 			// A program's windows without an entry (a shared name) start where Windows puts a new window, one apart
 			// from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail).
+			// A login screen's goes to the first free spot of the login screens' strip, its own by window (TakeLoginSpot), not
+			// under "EVE" in the clamp cache, where every one had the same spot.
 			// Any other preview goes to its saved place, or with none to a free spot next to the others (PlaceNamedPreview)
 			bool fromSaved = false;
 			if ((other == null) || !other.Name.IsShared)
 			{
-				Point clamped = this.IsManageableThumbnail(view)
-											? this.PlaceNamedPreview(view, initialSize, view.ThumbnailLocation, viewsAdded, out fromSaved)
-											: this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, initialSize);
-				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+				Point clamped;
+				if (this.IsManageableThumbnail(view))
+				{
+					clamped = this.PlaceNamedPreview(view, initialSize, view.ThumbnailLocation, viewsAdded, out fromSaved);
+					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+				}
+				else
+				{
+					clamped = this.TakeLoginSpot(view);
+				}
 				view.ThumbnailLocation = clamped;
 			}
 
