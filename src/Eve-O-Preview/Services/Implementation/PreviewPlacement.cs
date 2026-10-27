@@ -144,6 +144,79 @@ namespace EveOPreview.Services
 			return null;
 		}
 
+		// The first free spot of the login screens' strip, or start (its first spot) when none is free: the work area is full,
+		// and they pile up there, as every login screen's preview did before. The strip's spots are of this size (a preview's
+		// whole window), the gap apart, in rows from start to the right edge of the work area (start's own column stays in it, a
+		// preview wider than the work area included); a full row gives the next one below, and when the rows below are full, the
+		// rows above start are tried, the nearest first. A spot is free when it overlaps none of the strip's rectangles (where
+		// the other login screens' previews stand, and the hovered preview) and, but for the first spot, none of the others
+		// either (every other preview): the other previews keep clear of the first spot (the login screens' spot), so a login
+		// screen's preview always goes there first, whatever the player put there, as before. Unlike FindSpot's, a spot of the
+		// strip freed in the middle of a row (a login screen that logged) is taken again
+		public static Point FindStripSpot(Size size, Point start, IReadOnlyCollection<Rectangle> strip, IReadOnlyCollection<Rectangle> others, Rectangle workArea, int gap)
+		{
+			if ((size.Width <= 0) || (size.Height <= 0))
+			{
+				return start;
+			}
+
+			strip = strip ?? Array.Empty<Rectangle>();
+			others = others ?? Array.Empty<Rectangle>();
+			gap = Math.Max(0, gap);
+			int stepY = size.Height + gap;
+
+			// The rows below, start's own first; start's own is tried even if it reaches past the work area's bottom
+			for (int y = start.Y; (y == start.Y) || (y + size.Height <= workArea.Bottom); y += stepY)
+			{
+				Point? spot = PreviewPlacement.FreeStripSpotInRow(size, start, y, strip, others, workArea, gap);
+				if (spot.HasValue)
+				{
+					return spot.Value;
+				}
+			}
+
+			for (int y = start.Y - stepY; y >= workArea.Top; y -= stepY)
+			{
+				Point? spot = PreviewPlacement.FreeStripSpotInRow(size, start, y, strip, others, workArea, gap);
+				if (spot.HasValue)
+				{
+					return spot.Value;
+				}
+			}
+
+			return start;
+		}
+
+		// The first free spot of the strip's row at y, from start's column to the right edge of the work area
+		private static Point? FreeStripSpotInRow(Size size, Point start, int y, IReadOnlyCollection<Rectangle> strip, IReadOnlyCollection<Rectangle> others, Rectangle workArea, int gap)
+		{
+			int stepX = size.Width + gap;
+			for (int x = start.X; (x == start.X) || (x + size.Width <= workArea.Right); x += stepX)
+			{
+				Rectangle spot = new Rectangle(x, y, size.Width, size.Height);
+				bool first = (x == start.X) && (y == start.Y);
+				if (!PreviewPlacement.OverlapsAny(spot, strip) && (first || !PreviewPlacement.OverlapsAny(spot, others)))
+				{
+					return spot.Location;
+				}
+			}
+
+			return null;
+		}
+
+		private static bool OverlapsAny(Rectangle spot, IReadOnlyCollection<Rectangle> rects)
+		{
+			foreach (Rectangle rect in rects)
+			{
+				if (rect.IntersectsWith(spot))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
 		// The next grid line at or after value (grid lines at every multiple of cell, as a dropped preview snaps to them);
 		// value itself without a grid
 		public static int AlignUp(int value, int cell)

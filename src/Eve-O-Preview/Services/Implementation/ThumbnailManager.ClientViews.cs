@@ -43,14 +43,22 @@ namespace EveOPreview.Services
 
 			// A program's windows without an entry (a shared name) start where Windows puts a new window, one apart
 			// from the other, and are neither placed nor saved from then on, like the login screens (IsManageableThumbnail).
+			// A login screen's goes to the first free spot of the login screens' strip, its own by window (TakeLoginSpot), not
+			// under "EVE" in the clamp cache, where every one had the same spot.
 			// Any other preview goes to its saved place, or with none to a free spot next to the others (PlaceNamedPreview)
 			bool fromSaved = false;
 			if ((other == null) || !other.Name.IsShared)
 			{
-				Point clamped = this.IsManageableThumbnail(view)
-											? this.PlaceNamedPreview(view, initialSize, view.ThumbnailLocation, viewsAdded, out fromSaved)
-											: this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, initialSize);
-				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+				Point clamped;
+				if (this.IsManageableThumbnail(view))
+				{
+					clamped = this.PlaceNamedPreview(view, initialSize, view.ThumbnailLocation, viewsAdded, out fromSaved);
+					this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = clamped;
+				}
+				else
+				{
+					clamped = this.TakeLoginSpot(view);
+				}
 				view.ThumbnailLocation = clamped;
 			}
 
@@ -107,6 +115,15 @@ namespace EveOPreview.Services
 			view.Title = key;
 			viewsAdded.Add(view.Title);
 			this.InvalidatePredictionsCache();
+
+			// A login screen's preview that goes by a name now (a log-) lets its spot of the login screens' strip go at once.
+			// HeldLoginSpots let it go only the next time it ran, and a log-in to a saved place doesn't run it: one that logged
+			// off again with "Clients keep their character after logging off" off before anything else was placed went on
+			// holding the spot from its character's place, and the next login screen skipped the empty login spot
+			if ((oldKey == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE))
+			{
+				this._loginSpots.Remove(view.Id);
+			}
 
 			// The window in front changed its title to a name (a login "EVE" to "EVE - Name", a rename, a browser's
 			// tab): the client in front goes by the new title from now on. It kept the old one until the next

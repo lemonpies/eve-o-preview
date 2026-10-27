@@ -1,4 +1,5 @@
 using EveOPreview.View;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -120,43 +121,23 @@ namespace EveOPreview.Services
 
 		// The first free spot for a preview of this size (its picture: ThumbnailSize), or null with none: next to the other
 		// previews (but those in leftOut), on the monitor that holds the most previews with a place of their own, never over
-		// another preview (shown or hidden, one of a window in its vanish grace included) nor over the login screens' spot,
-		// where every client starts, while their previews are shown
+		// another preview (shown or hidden, one of a window in its vanish grace included) nor, while the login screens'
+		// previews are shown, over the login screens' strip: its first spot, where every client starts, and every spot of it
+		// a login screen's preview holds
 		private Point? FindPreviewSpot(IThumbnailView view, Size size, ICollection<IThumbnailView> leftOut)
 		{
 			Size frame = this.PreviewFrameSize();
 			List<Rectangle> taken = new List<Rectangle>();
 			List<Rectangle> placed = new List<Rectangle>();
-			foreach (IThumbnailView other in this._thumbnailViews.Values.Concat(this._vanishedViews.Values))
-			{
-				if (ReferenceEquals(other, view) || ((leftOut != null) && leftOut.Contains(other)))
-				{
-					continue;
-				}
-
-				Rectangle rect = new Rectangle(other.ThumbnailLocation, other.ThumbnailSize + frame);
-				taken.Add(rect);
-				if (this.IsManageableThumbnail(other))
-				{
-					// The hovered one stays under the pointer, and the first refresh with none hovered moves it to its own place:
-					// that place is kept clear too, and is where it counts among the others. Else a preview placed meanwhile
-					// could get the spot chosen for a client that logged in under the pointer, and the two would overlap once the
-					// pointer left (review, finding 2)
-					Point? afterHover = (other.Id == this._hoveredThumbnail) ? this.PlaceAfterHover(other) : null;
-					if (afterHover.HasValue)
-					{
-						rect = new Rectangle(afterHover.Value, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize) + frame);
-						taken.Add(rect);
-					}
-					placed.Add(rect);
-				}
-			}
+			this.CollectOtherPreviews(view, leftOut, frame, taken, placed, null);
 
 			if (!this._configuration.HideLoginClientThumbnail)
 			{
-				Size loginSize = this._configuration.GetThumbnailSize(ThumbnailManager.DEFAULT_CLIENT_TITLE, this._configuration.ThumbnailSize);
+				Size loginSize = this.LoginPreviewSize();
 				Point loginPlace = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, loginSize);
 				taken.Add(new Rectangle(loginPlace, loginSize + frame));
+				// Where each stands is taken already; its spot too, where a hovered one goes back to from its zoom
+				taken.AddRange(this.HeldLoginSpots(view, loginSize + frame));
 			}
 
 			List<(Rectangle Bounds, Rectangle WorkArea)> monitors = this._windowManager.GetAllMonitorBounds()
@@ -168,6 +149,140 @@ namespace EveOPreview.Services
 				: Size.Empty;
 
 			return PreviewPlacement.FindSpot(size + frame, placed, taken, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP, grid);
+		}
+
+		// Where the other previews stand (shown or hidden, one of a window in its vanish grace included), but view and those in
+		// leftOut, into taken; placed (if given) gets those with a place of their own. With strip given (the login screens'
+		// strip, TakeLoginSpot), a login screen's preview and the hovered one go there instead of into taken. With "No preview
+		// for a client at the login screen" on, a login screen's preview that holds a spot of the strip (it took it while the
+		// setting was off, and stays there, hidden) counts as standing on the login spot, where the hidden ones go
+		// (TakeLoginSpot): new previews keep clear of that one rectangle, as before, not of a strip of spots nobody sees, and
+		// their places are saved where they went before
+		private void CollectOtherPreviews(IThumbnailView view, ICollection<IThumbnailView> leftOut, Size frame, List<Rectangle> taken, List<Rectangle> placed, List<Rectangle> strip)
+		{
+			Point? hiddenLoginSpot = null;
+			if (this._configuration.HideLoginClientThumbnail)
+			{
+				hiddenLoginSpot = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, this.LoginPreviewSize());
+			}
+
+			foreach (IThumbnailView other in this._thumbnailViews.Values.Concat(this._vanishedViews.Values))
+			{
+				if (ReferenceEquals(other, view) || ((leftOut != null) && leftOut.Contains(other)))
+				{
+					continue;
+				}
+
+				Rectangle rect = new Rectangle(other.ThumbnailLocation, other.ThumbnailSize + frame);
+				if (hiddenLoginSpot.HasValue && (other.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && this._loginSpots.ContainsKey(other.Id))
+				{
+					rect = new Rectangle(hiddenLoginSpot.Value, other.ThumbnailSize + frame);
+				}
+				bool hovered = other.Id == this._hoveredThumbnail;
+				if ((strip != null) && (hovered || (other.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)))
+				{
+					strip.Add(rect);
+				}
+				else
+				{
+					taken.Add(rect);
+				}
+
+				if (this.IsManageableThumbnail(other))
+				{
+					// The hovered one stays under the pointer, and the first refresh with none hovered moves it to its own place:
+					// that place is kept clear too, and is where it counts among the others. Else a preview placed meanwhile
+					// could get the spot chosen for a client that logged in under the pointer, and the two would overlap once the
+					// pointer left (review, finding 2)
+					Point? afterHover = hovered ? this.PlaceAfterHover(other) : null;
+					if (afterHover.HasValue)
+					{
+						rect = new Rectangle(afterHover.Value, this._configuration.GetThumbnailSize(other.Title, this._configuration.ThumbnailSize) + frame);
+						taken.Add(rect);
+					}
+					placed?.Add(rect);
+				}
+			}
+		}
+
+		// The login screens' strip: a login screen's preview ("EVE") has a spot of its own, side by side from
+		// LoginThumbnailLocation, where it goes when it comes and where "Lock preview positions" puts it back. Kept by window for
+		// this run and never saved: under their one name ("EVE", which the cycle groups' entry, the exclusions and the hotkeys
+		// read) every one had the same place in the clamp cache, so they piled up on one spot. A spot is held while its window's
+		// preview goes by "EVE" (HeldLoginSpots): a log-in, the window closing or a drag with the lock off lets it go
+		private readonly Dictionary<IntPtr, Point> _loginSpots = new Dictionary<IntPtr, Point>();
+
+		// A login screen's preview at the login screen takes the first free spot of the strip (PreviewPlacement.FindStripSpot),
+		// on the monitor of the login screens' spot: never over another login screen's preview (where it stands, and its spot)
+		// nor under the hovered preview (the pointer rests on it until it leaves), and but for the first spot never over any
+		// other preview, as FindPreviewSpot keeps clear of them. The first spot is LoginThumbnailLocation kept on a monitor, as
+		// before: one login screen's preview stands where it always did. With "No preview for a client at the login screen" on,
+		// it holds no spot and goes on the first one, hidden, as before: FindPreviewSpot counts hidden previews too, so a strip
+		// of hidden ones would keep new previews off spots nobody sees (review, finding 1)
+		private Point TakeLoginSpot(IThumbnailView view)
+		{
+			Size frame = this.PreviewFrameSize();
+			Size size = this.LoginPreviewSize();
+			Point start = this.GetClampedThumbnailLocation(this._configuration.LoginThumbnailLocation, size);
+
+			if (this._configuration.HideLoginClientThumbnail)
+			{
+				this._loginSpots.Remove(view.Id);
+				return start;
+			}
+
+			List<Rectangle> strip = this.HeldLoginSpots(view, size + frame);
+			List<Rectangle> others = new List<Rectangle>();
+			this.CollectOtherPreviews(view, null, frame, others, null, strip);
+
+			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(start, size));
+			Point spot = PreviewPlacement.FindStripSpot(size + frame, start, strip, others, workArea, ThumbnailManager.PREVIEW_PLACEMENT_GAP);
+			this._loginSpots[view.Id] = spot;
+			return spot;
+		}
+
+		// Where "Lock preview positions" puts a login screen's preview back: its spot of the strip, kept on a monitor (they may
+		// have changed since). One with none (a client logged off where its character's preview stood, or one dragged off its
+		// spot with the lock off) takes the first free spot now, as the lock put every one back on the login screens' spot before
+		private Point LoginSpotOf(IThumbnailView view)
+		{
+			if (!this._loginSpots.TryGetValue(view.Id, out Point spot))
+			{
+				return this.TakeLoginSpot(view);
+			}
+
+			spot = this.GetClampedThumbnailLocation(spot, this.LoginPreviewSize());
+			this._loginSpots[view.Id] = spot;
+			return spot;
+		}
+
+		// The spots the other login screens' previews hold, as rectangles of this size. One whose window is gone, or whose
+		// preview goes by another name now, is let go here (a log-in lets it go at once: RenameClientView)
+		private List<Rectangle> HeldLoginSpots(IThumbnailView view, Size size)
+		{
+			List<Rectangle> held = new List<Rectangle>();
+			foreach (KeyValuePair<IntPtr, Point> entry in this._loginSpots.ToList())
+			{
+				bool known = this._thumbnailViews.TryGetValue(entry.Key, out IThumbnailView holder) || this._vanishedViews.TryGetValue(entry.Key, out holder);
+				if (!known || (holder.Title != ThumbnailManager.DEFAULT_CLIENT_TITLE))
+				{
+					this._loginSpots.Remove(entry.Key);
+					continue;
+				}
+
+				if (entry.Key != view.Id)
+				{
+					held.Add(new Rectangle(entry.Value, size));
+				}
+			}
+
+			return held;
+		}
+
+		// A login screen's preview's size: its own ("EVE" may have one), or everyone's
+		private Size LoginPreviewSize()
+		{
+			return this._configuration.GetThumbnailSize(ThumbnailManager.DEFAULT_CLIENT_TITLE, this._configuration.ThumbnailSize);
 		}
 
 		// With frames on, a preview's window is larger than its picture (ThumbnailSize is its client area, its place the
