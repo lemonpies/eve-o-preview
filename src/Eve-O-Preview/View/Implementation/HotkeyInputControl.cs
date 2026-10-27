@@ -20,8 +20,10 @@ namespace EveOPreview.View
 	///
 	/// Drop-in: subclass of TextBox, so no .Designer.cs entry is required — add it in code,
 	/// or promote a TextBox to this type in the designer.
+	/// A capture asked for with a click waits <see cref="CaptureTimeLimitMs"/> for its first key, button or wheel, then ends with a
+	/// message (HotkeyInputControl.TimeLimit.cs).
 	/// </summary>
-	public sealed class HotkeyInputControl : TextBox
+	public sealed partial class HotkeyInputControl : TextBox
 	{
 		private Keys _hotkey = Keys.None;
 		private bool _suppressChangeEvent;
@@ -137,6 +139,7 @@ namespace EveOPreview.View
 			{
 				// The form's ToolTip outlives the box
 				this._inputHint?.SetToolTip(this, null);
+				this._captureTimer?.Dispose();
 			}
 
 			base.Dispose(disposing);
@@ -197,8 +200,16 @@ namespace EveOPreview.View
 		// the combo; the navigation keys (IsNavigationKey) are the exception, so the keyboard isn't trapped in the box
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
-			if (this.Focused)
+			// A box whose capture ended at the time limit records nothing until it is clicked: every key does what it does elsewhere
+			if (this.Focused && !this._endedAtTimeLimit)
 			{
+				// Any key the box gets, a navigation key too, is a key detected: the time limit has done its job. A lone modifier isn't:
+				// it may be held for a mouse button that sends nothing yet, so the wait goes on
+				if (!IsLoneModifier(keyData))
+				{
+					this.StopCaptureTimeLimit();
+				}
+
 				if (IsNavigationKey(keyData, HeldModifiers()))
 				{
 					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
@@ -220,6 +231,19 @@ namespace EveOPreview.View
 
 		protected override void OnKeyDown(KeyEventArgs e)
 		{
+			if (this._endedAtTimeLimit)
+			{
+				// Not capturing since the time limit: nothing is recorded until the box is clicked again
+				base.OnKeyDown(e);
+				return;
+			}
+
+			// As in ProcessCmdKey: a lone modifier leaves the wait running
+			if (!IsLoneModifier(e.KeyData))
+			{
+				this.StopCaptureTimeLimit();
+			}
+
 			if (IsNavigationKey(e.KeyData, HeldModifiers()))
 			{
 				// Not recorded; the focus move, accept or cancel was done by ProcessCmdKey
@@ -234,14 +258,33 @@ namespace EveOPreview.View
 
 		// While focused the mouse hotkeys let every button through (see MouseHotkeyHook), so a
 		// button that is already bound reaches this control and can be recorded again.
+		// A box whose capture ended at the time limit stays out of capturing when its window gives it the focus back (after the
+		// message, or another program): only a click on it (HandleMouseButton) or the focus coming to it anew (OnEnter) starts one
 		protected override void OnGotFocus(EventArgs e)
 		{
 			base.OnGotFocus(e);
-			this.SetCapturing(true);
+			this._hasFocus = true;
+			this.SetCapturing(!this._endedAtTimeLimit);
+		}
+
+		// The focus comes to the box from another control (a click, Tab, the search, the Characters grid opening it), which a window
+		// getting the focus back doesn't raise: it captures again, as before the time limit
+		protected override void OnEnter(EventArgs e)
+		{
+			this._endedAtTimeLimit = false;
+			if (this._hasFocus)
+			{
+				this.SetCapturing(true);
+			}
+
+			base.OnEnter(e);
 		}
 
 		protected override void OnLostFocus(EventArgs e)
 		{
+			this._hasFocus = false;
+			// Leaving the box ends a capture without the message
+			this.StopCaptureTimeLimit();
 			this.SetCapturing(false);
 			// A lone modifier shown as a pending prefix ("Control ...") or the refused-button text isn't a binding: the box
 			// shows the hotkey again when it loses the focus, so it doesn't look as if the binding was cleared
@@ -252,6 +295,8 @@ namespace EveOPreview.View
 
 		protected override void OnHandleDestroyed(EventArgs e)
 		{
+			this._hasFocus = false;
+			this.StopCaptureTimeLimit();
 			this.SetCapturing(false);
 			base.OnHandleDestroyed(e);
 		}
@@ -285,26 +330,48 @@ namespace EveOPreview.View
 				return;
 			}
 
-			Keys button = e.Button == MouseButtons.Middle ? Keys.MButton
-				: e.Button == MouseButtons.XButton1 ? Keys.XButton1
-				: e.Button == MouseButtons.XButton2 ? Keys.XButton2
+			this.HandleMouseButton(e.Button);
+		}
+
+		// A button pressed on the focused box (a test calls it directly: an unshown box never has the focus)
+		internal void HandleMouseButton(MouseButtons pressed)
+		{
+			if (pressed == MouseButtons.Left)
+			{
+				// The click that asks for a key, also on a box that has the focus already or whose capture ended at the time limit
+				this.StartCaptureTimeLimit();
+				return;
+			}
+
+			if (this._endedAtTimeLimit)
+			{
+				// Not capturing since the time limit: nothing is recorded until the box is clicked again
+				return;
+			}
+
+			// Any other button the box gets, the refused right button too, is detected: the time limit has done its job
+			this.StopCaptureTimeLimit();
+			Keys button = pressed == MouseButtons.Middle ? Keys.MButton
+				: pressed == MouseButtons.XButton1 ? Keys.XButton1
+				: pressed == MouseButtons.XButton2 ? Keys.XButton2
 				: Keys.None;
 
 			if (button != Keys.None)
 			{
 				this.Record(HeldModifiers() | button);
 			}
-			else if (e.Button == MouseButtons.Right)
+			else if (pressed == MouseButtons.Right)
 			{
 				this.Text = MouseRefused;
 			}
 		}
 
 		// Windows hands the wheel to the control that has the focus, wherever the pointer is: it is recorded only
-		// while the pointer is over the box, and anywhere else it scrolls as usual
+		// while the pointer is over the box, and anywhere else it scrolls as usual (also while the box isn't capturing
+		// since the time limit)
 		private bool IsRecordingWheel()
 		{
-			return this.Focused && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
+			return this.Focused && !this._endedAtTimeLimit && this.ClientRectangle.Contains(this.PointToClient(Control.MousePosition));
 		}
 
 		// Any turn or tilt of the wheel may be a hotkey, with or without modifiers. The box doesn't
@@ -345,6 +412,7 @@ namespace EveOPreview.View
 
 		private void HandleWheel(Keys wheel)
 		{
+			this.StopCaptureTimeLimit();
 			this.Record(HeldModifiers() | wheel);
 		}
 
@@ -364,15 +432,23 @@ namespace EveOPreview.View
 			// A lone modifier isn't a complete combo yet — show it as a pending prefix.
 			// NOTE: the Win key is intentionally not supported here, because the existing
 			// HotkeyHandler only registers Alt/Control/Shift via RegisterHotKey.
-			if (keyCode == Keys.None
-				|| keyCode == Keys.ControlKey || keyCode == Keys.ShiftKey || keyCode == Keys.Menu
-				|| keyCode == Keys.LWin || keyCode == Keys.RWin)
+			if (IsLoneModifier(keyCode))
 			{
 				this.Text = FormatHotkey(modifiers) + " ...";
 				return;
 			}
 
 			this.Record(modifiers | keyCode);
+		}
+
+		// Control, Shift, Alt or a Win key pressed alone (a key message with no key of its own): the start of a combination, not a key to
+		// record, and not a key detected for the time limit
+		private static bool IsLoneModifier(Keys keyData)
+		{
+			Keys keyCode = keyData & Keys.KeyCode;
+			return keyCode == Keys.None
+				|| keyCode == Keys.ControlKey || keyCode == Keys.ShiftKey || keyCode == Keys.Menu
+				|| keyCode == Keys.LWin || keyCode == Keys.RWin;
 		}
 
 		// A recording always ends showing the hotkey, also when it is the one already set (the

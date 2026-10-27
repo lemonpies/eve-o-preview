@@ -45,6 +45,8 @@ namespace EveOPreview.View
 			this.InitShell();
 			this.RegisterAllPages();
 			this.InitThemeControls();
+			// A hotkey box's "no key was detected" message
+			HotkeyInputControl.SetNoKeyMessageHost(this, this.ShowHotkeyNoKeyDetected);
 			this._builtPages.Add("GeneralTabPage");
 			this._initialized = true;
 		}
