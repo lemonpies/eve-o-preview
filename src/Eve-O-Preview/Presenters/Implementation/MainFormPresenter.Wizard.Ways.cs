@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -147,6 +148,24 @@ namespace EveOPreview.Presenters
 			}
 
 			this.SaveApplicationSettings();
+		}
+
+		// Highlight active client, as the Overlay page's box writes it. That page's save reads its box only once the page is built, so
+		// the configuration is written here and the box, when it exists, is made to show it first (under a push); then the previews
+		// are told, as the page's own change tells them (ThumbnailFrameSettingsUpdated: the client in front gets its border)
+		private async void WizardChooseHighlightActive(bool highlight)
+		{
+			this._configuration.EnableActiveClientHighlight = highlight;
+			if (this.View.IsPageBuilt("OverlayTabPage"))
+			{
+				using (this.PushingToView())
+				{
+					this.View.EnableActiveClientHighlight = highlight;
+				}
+			}
+
+			this.SaveApplicationSettings();
+			await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 		}
 
 		// The found config screen's Use these settings: the found folder's set comes in and the found profile is active. false: it did not

@@ -327,8 +327,8 @@ namespace EveOPreview.View
 			this.ActiveClientHighlightThicknessNumericEdit = new NumericUpDown
 			{
 				Name = "ActiveClientHighlightThicknessNumericEdit",
-				Minimum = 1,
-				Maximum = 6,
+				Minimum = ThumbnailLimits.ActiveClientHighlightThicknessMin,
+				Maximum = ThumbnailLimits.ActiveClientHighlightThicknessMax,
 				Increment = 1,
 				Value = 4,
 				Width = this.LogicalToDeviceUnits(56),

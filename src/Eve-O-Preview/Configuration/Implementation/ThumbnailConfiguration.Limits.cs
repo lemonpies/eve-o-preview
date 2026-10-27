@@ -61,7 +61,8 @@ namespace EveOPreview.Configuration.Implementation
 		public const int SystemNameLabelOutlineSizeMax = 10;
 
 		public const int ActiveClientHighlightThicknessMin = 1;
-		public const int ActiveClientHighlightThicknessMax = 6;
+		// Up to 10 px (was 6): the settings box, the import clamps and ApplyRestrictions all read it
+		public const int ActiveClientHighlightThicknessMax = 10;
 		#endregion
 
 		#region Snap to Grid
@@ -75,7 +76,8 @@ namespace EveOPreview.Configuration.Implementation
 		#region Enum Fallbacks
 		public const CaptionBarStyle CaptionOnClientsStyleDefault = CaptionBarStyle.DoNothing;
 		public const AnimationStyle WindowsAnimationStyleDefault = AnimationStyle.NoAnimationGlobal;
-		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.DashDotDot;
+		// A solid line by default (was DashDotDot); a saved profile always holds its own style and keeps it
+		public const OutlineStyle ActiveClientHighlightDashStyleDefault = OutlineStyle.Solid;
 		public const ZoomAnchor ThumbnailZoomAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.NE;

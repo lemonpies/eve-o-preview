@@ -135,6 +135,8 @@ namespace EveOPreview.View
 			this._snapHintLabel.Text = WizardForm.WizardText("SnapHint", "When you drag a preview it lines up with the others.");
 			this.HideActiveCheckBox.Text = WizardForm.WizardText("HideActiveCheckBox", "Hide the preview of the client in front");
 			this._hideActiveHintLabel.Text = WizardForm.WizardText("HideActiveHint", "You see that client already, so its preview would only repeat it. The other previews stay.");
+			this.HighlightActiveCheckBox.Text = WizardForm.WizardText("HighlightActiveCheckBox", "Highlight active client");
+			this._highlightActiveHintLabel.Text = WizardForm.WizardText("HighlightActiveHint", "A border marks the preview of the client in front. Its color, line and thickness are on the Overlay page.");
 		}
 
 		// The texts that follow the screen shown and what was brought in

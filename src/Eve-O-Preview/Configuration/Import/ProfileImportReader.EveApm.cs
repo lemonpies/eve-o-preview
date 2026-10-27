@@ -239,7 +239,7 @@ namespace EveOPreview.Configuration.Import
 
 			if (reader.TryGetInt("ui", "highlightBorderWidth", out int hlWidth))
 			{
-				int clampedWidth = Math.Clamp(hlWidth, 1, 6);
+				int clampedWidth = Math.Clamp(hlWidth, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 				heavyRoot["ActiveClientHighlightThickness"] = clampedWidth;
 				if (clampedWidth != hlWidth)
 				{
