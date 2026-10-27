@@ -193,7 +193,7 @@ namespace EveOPreview.Configuration.Import
 			restrictedConfig.ApplyRestrictions();
 
 			// Step 4: Import-only clamp for per-client thumbnail sizes
-			ClampPerClientSizes(restrictedConfig, restrictedConfig.ThumbnailMinimumSize, restrictedConfig.ThumbnailMaximumSize, kept, changed);
+			ProfileImportHelpers.ClampPerClientSizes(restrictedConfig, restrictedConfig.ThumbnailMinimumSize, restrictedConfig.ThumbnailMaximumSize, kept, changed);
 
 			// Step 5: Compare values before and after ApplyRestrictions() to record Kept vs Changed
 			CompareProperties(root, rawConfig, restrictedConfig, legacyCycleGroupsConverted, kept, changed);
@@ -672,16 +672,6 @@ namespace EveOPreview.Configuration.Import
 				size = Size.Empty;
 				return false;
 			}
-		}
-
-		internal static void ClampPerClientSizes(
-			ThumbnailConfiguration config,
-			Size minSize,
-			Size maxSize,
-			List<ProfileImportEntry> kept,
-			List<ProfileImportEntry> changed)
-		{
-			ProfileImportHelpers.ClampPerClientSizes(config, minSize, maxSize, kept, changed);
 		}
 
 		private static void CompareProperties(

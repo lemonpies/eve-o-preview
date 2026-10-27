@@ -153,8 +153,8 @@ namespace EveOPreview.Configuration.Import
 			int th = reader.TryGetInt("thumbnail", "height", out int h) ? h : 0;
 			if (tw > 0 && th > 0)
 			{
-				Size defaultMin = new Size(192, 108);
-				Size defaultMax = new Size(960, 540);
+				Size defaultMin = ThumbnailLimits.ThumbnailMinimumSizeDefault;
+				Size defaultMax = ThumbnailLimits.ThumbnailMaximumSizeDefault;
 				int cw = Math.Clamp(tw, defaultMin.Width, defaultMax.Width);
 				int ch = Math.Clamp(th, defaultMin.Height, defaultMax.Height);
 				heavyRoot["ThumbnailSize"] = JToken.FromObject(new Size(cw, ch));
@@ -171,7 +171,7 @@ namespace EveOPreview.Configuration.Import
 			if (reader.TryGetDouble("thumbnail", "opacity", out double rawOp))
 			{
 				double opVal = rawOp > 1.0 ? rawOp / 100.0 : rawOp;
-				double clamped = Math.Clamp(opVal, 0.2, 1.0);
+				double clamped = Math.Clamp(opVal, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
 				heavyRoot["ThumbnailsOpacity"] = clamped;
 				if (Math.Abs(clamped - opVal) > 0.001)
 				{
@@ -414,7 +414,7 @@ namespace EveOPreview.Configuration.Import
 				ThumbnailConfiguration scratch = new ThumbnailConfiguration();
 				scratch.ApplyRestrictions();
 				scratch.PerClientThumbnailSize = perClientSizes;
-				ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
+				ProfileImportHelpers.ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
 			}
 
 			if (hasLayoutPositions)
@@ -468,7 +468,7 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 				string client = NormalizeClientName(rawName);
-				if (client != null && QtIniReader.TryParseColor(kvp.Value, out Color c))
+				if (client != null && ProfileImportHelpers.TryParseColor(kvp.Value, out Color c))
 				{
 					perClientHighlight[client] = c;
 					kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PerClientActiveClientHighlightColor[{client}]", ImportEntryKind.Kept, null, c.IsNamedColor ? c.Name : $"{c.R},{c.G},{c.B}", null, null));

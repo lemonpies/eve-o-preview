@@ -138,7 +138,7 @@ namespace EveOPreview.Configuration.Import
 			if (TryReadProperty(thumbSettings, "ThumbnailOpacity", ProfileImportSection.Previews, dropped, out int opVal))
 			{
 				rawOpacity = opVal;
-				opacity = Math.Clamp(rawOpacity / 100.0, 0.2, 1.0);
+				opacity = Math.Clamp(rawOpacity / 100.0, ThumbnailLimits.OpacityMin / 100.0, ThumbnailLimits.OpacityMax / 100.0);
 				changed.Add(new ProfileImportEntry(ProfileImportSection.Previews, "ThumbnailOpacity", ImportEntryKind.Changed, $"{rawOpacity}%", $"{opacity:0.##}", "converted", $"opacity converted from percentage and clamped to {opacity:0.##}"));
 			}
 
@@ -459,7 +459,7 @@ namespace EveOPreview.Configuration.Import
 					scratch.ThumbnailMinimumSize = minSize;
 					scratch.ApplyRestrictions();
 					scratch.PerClientThumbnailSize = perClientSizes;
-					ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
+					ProfileImportHelpers.ClampPerClientSizes(scratch, scratch.ThumbnailMinimumSize, scratch.ThumbnailMaximumSize, kept, changed);
 				}
 			}
 			else if (profObj["Thumbnail Positions"] != null && profObj["Thumbnail Positions"].Type != JTokenType.Null)
