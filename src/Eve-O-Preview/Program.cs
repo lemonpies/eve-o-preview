@@ -34,18 +34,18 @@ namespace EveOPreview
 			// during the app lifetime
 			Program._singleInstanceMutex = Program.GetInstanceToken();
 
-			// If it was not possible to acquire the app token then another app instance is already running
-			// Ask that instance to show itself and quit
+			// If it was not possible to acquire the app token then another app instance is already running Tell the
+			// player which copy runs and let them bring it to the front; with --show bring it to the front without
+			// a word. Then quit (SecondStart)
 			if (Program._singleInstanceMutex == null)
 			{
-				uint message = Services.Interop.User32NativeMethods.RegisterWindowMessage(Program.RESTORE_INSTANCE_MESSAGE_NAME);
-				if (message != 0)
-				{
-					Program.NotifyRunningInstance(message);
-				}
+				SecondStart.Run(args);
 
 				return;
 			}
+
+			// Tell a second start which version runs here and in which folder (RunningInstanceBlock)
+			RunningInstanceBlock.PublishThisCopy();
 
 			bool userAppdataRequested = args.Any(a =>
 				string.Equals(a, "--userappdata", StringComparison.OrdinalIgnoreCase));
