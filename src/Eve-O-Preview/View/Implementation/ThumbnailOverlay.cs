@@ -98,6 +98,19 @@ namespace EveOPreview.View
 			this._areaMouseMoveAction(this, e);
 		}
 
+		// The parts the pointer can be over: the picture box that fills the overlay and the labels on it
+		internal Control[] PointerParts => new Control[] { this.OverlayAreaPictureBox, this.OverlayLabel, this.SystemNameLabel, this.ClientLabel };
+
+		// The pointer's shape while the preview is dragged (ThumbnailView.ShowDragCursor); null gives each part its own
+		// again: the picture box's Hand (its designer value), the labels none of their own (the overlay's arrow)
+		internal void SetDragCursor(Cursor cursor)
+		{
+			foreach (Control part in this.PointerParts)
+			{
+				part.Cursor = cursor ?? ((part == this.OverlayAreaPictureBox) ? Cursors.Hand : null);
+			}
+		}
+
 		public void SetOverlayLabel(string label)
 		{
 			if (this.OverlayLabel.Text == label)

@@ -15,25 +15,64 @@ namespace EveOPreview.View
 				? this.WindowManager.GetNearestWorkArea(new Rectangle(this.Location, this.Size))
 				: Screen.FromControl(this).WorkingArea;
 
-			var (newLocation, newSize, _) = MonitorClamping.CalculateZoomedPreview(
+			// Not zoomed when the zoomed preview, shifted into the work area, would not be under the pointer (see
+			// MonitorClamping.CalculateZoomedPreviewUnderPointer): the zoom would start and end in a loop
+			var zoomed = MonitorClamping.CalculateZoomedPreviewUnderPointer(
 				new Rectangle(this.Location, this.Size),
 				this.ClientSize,
 				anchor,
 				zoomFactor,
-				workArea);
+				workArea,
+				this.ReadMousePosition());
+			if (zoomed == null)
+			{
+				return;
+			}
 
 			// First change size, THEN move the window
 			// Otherwise there is a chance to fail in a loop
 			// Zoom required -> Moved the windows 1st -> Focus is lost -> Window is moved back -> Focus is back on -> Zoom required -> ...
 			this.MaximumSize = new Size(0, 0);
-			this.Size = newSize;
-			this.Location = newLocation;
+			this.Size = zoomed.Value.Size;
+			this.Location = zoomed.Value.Location;
+			this._isZoomed = true;
+			this._hasLeftZoomFootprint = false;
 		}
 
 		public void ZoomOut()
 		{
 			this.RestoreWindowSizeAndLocation();
 		}
+
+		#region Zoom footprint
+		// The hover zoom is on: the window is bigger than the preview's own place (_baseZoomLocation, _baseZoomSize), its
+		// footprint. Cleared wherever that place is put back (RestoreWindowSizeAndLocation: the zoom's end, a drag's start)
+		private bool _isZoomed;
+		// The hover was ended because the pointer went off the footprint, and the pointer hasn't come back in since: a click
+		// already on its way to the zoomed window (Windows routes it to the window under the pointer when it comes in, so
+		// before the move that shrinks the window is handled) is not for this preview
+		private bool _hasLeftZoomFootprint;
+
+		// The pointer is off the preview's own place
+		private bool IsOffZoomFootprint()
+		{
+			return !new Rectangle(this._baseZoomLocation, this._baseZoomSize).Contains(this.ReadMousePosition());
+		}
+
+		// A click on what only the hover zoom covered: a neighbour's place, which the zoomed preview hid
+		private bool IsClickOffZoomFootprint()
+		{
+			return (this._isZoomed || this._hasLeftZoomFootprint) && this.IsOffZoomFootprint();
+		}
+
+		// The hover ends as when the pointer leaves the preview: the manager undoes the zoom, and the preview under the
+		// pointer gets the hover with its next move
+		private void EndHoverOffZoomFootprint()
+		{
+			this._hasLeftZoomFootprint = true;
+			this.ThumbnailLostFocus?.Invoke(this.Id);
+		}
+		#endregion
 
 		public bool RegisterHotkey(Keys hotkey)
 		{
@@ -179,6 +218,8 @@ namespace EveOPreview.View
 		{
 			this.ExitCustomMouseMode();
 			this.SaveWindowSizeAndLocation();
+			// The pointer is over the preview again: a click is its own once more
+			this._hasLeftZoomFootprint = false;
 
 			this.ThumbnailFocused?.Invoke(this.Id);
 		}
@@ -198,6 +239,12 @@ namespace EveOPreview.View
 			if (this._isCustomMouseModeActive)
 			{
 				this.ProcessCustomMouseMode(e.Button.HasFlag(MouseButtons.Left), e.Button.HasFlag(MouseButtons.Right));
+			}
+			else if (this._isZoomed && this.IsOffZoomFootprint())
+			{
+				// Zoomed, the preview covers its neighbours: the hover lasts only while the pointer is over the preview's own
+				// place, so a move on to the next preview and a click there reach that preview
+				this.EndHoverOffZoomFootprint();
 			}
 		}
 
@@ -239,6 +286,19 @@ namespace EveOPreview.View
 		// Where the pointer is (Control.MousePosition). Test seam: ThumbnailViewMoveAllTests drags a preview without a mouse
 		internal Func<Point> ReadMousePosition = () => Control.MousePosition;
 
+		// How far the pointer must go from the press point, either way, before a right-button drag moves or resizes anything:
+		// 4 px, the Windows default drag rectangle (SM_CXDRAG, SM_CYDRAG). A constant, as SystemInformation.DragSize is a
+		// per-user setting
+		internal const int DRAG_THRESHOLD = 4;
+		// The pointer has gone past DRAG_THRESHOLD since the press: the drag moves the preview
+		private bool _isDragStarted;
+
+		// The pointer's shape while a drag moves or resizes the preview; null when none does, and each window shows its own:
+		// the overlay's picture box the Hand, the preview form and the overlay's labels the arrow
+		private Cursor _dragCursor;
+		// The drag cursor is set on the overlay's parts as well: its window was shown over the preview when the drag began
+		private bool _isDragCursorOnOverlay;
+
 		// This pair of methods saves/restores certain window properties
 		// Methods are used to remove the 'Zoom' effect (if any) when the
 		// custom resize/move mode is activated
@@ -257,6 +317,7 @@ namespace EveOPreview.View
 			this.Size = this._baseZoomSize;
 			this.MaximumSize = this._baseZoomMaximumSize;
 			this.Location = this._baseZoomLocation;
+			this._isZoomed = false;
 		}
 
 		// moveAll: Ctrl + right button, a drag that moves every preview of the layout with this one (see ThumbnailMoveAll)
@@ -266,6 +327,7 @@ namespace EveOPreview.View
 
 			this._isCustomMouseModeActive = true;
 			this._baseMousePosition = this.ReadMousePosition();
+			this._isDragStarted = false;
 
 			// Measured from where this preview is once the hover zoom is undone; the manager hears of it with the first move
 			this._isMoveAll = moveAll;
@@ -273,15 +335,43 @@ namespace EveOPreview.View
 			this._moveAllStart = this.Location;
 		}
 
+		// The pointer has left the drag rectangle around the press point
+		internal static bool IsPastDragThreshold(Point press, Point pointer)
+		{
+			return (Math.Abs(pointer.X - press.X) > ThumbnailView.DRAG_THRESHOLD) || (Math.Abs(pointer.Y - press.Y) > ThumbnailView.DRAG_THRESHOLD);
+		}
+
 		private void ProcessCustomMouseMode(bool leftButton, bool rightButton)
 		{
 			Point mousePosition = this.ReadMousePosition();
+
+			// Until the pointer has left the drag rectangle around the press point, nothing moves or resizes, the manager hears
+			// nothing and WindowMoved stays false: a slipped right click (Ctrl + right click) snaps, shifts and saves nothing.
+			// The press point stays the base, so the first step carries the whole offset from it
+			if (!this._isDragStarted)
+			{
+				if (!ThumbnailView.IsPastDragThreshold(this._baseMousePosition, mousePosition))
+				{
+					return;
+				}
+
+				this._isDragStarted = true;
+			}
+
 			int offsetX = mousePosition.X - this._baseMousePosition.X;
 			int offsetY = mousePosition.Y - this._baseMousePosition.Y;
 			this._baseMousePosition = mousePosition;
 
-			if (!_config.LockThumbnailLocation)
+			if (_config.LockThumbnailLocation)
 			{
+				// Nothing moves, and the pointer keeps its shape (a lock turned on during the drag gives it back)
+				this.ShowDragCursor(null);
+			}
+			else
+			{
+				// The pointer shows what the drag does, chosen on each move: the buttons held can change during the drag
+				this.ShowDragCursor((leftButton && rightButton) ? Cursors.SizeNWSE : Cursors.SizeAll);
+
 				// Left + Right buttons trigger thumbnail resize
 				// Right button only trigger thumbnail movement
 				if (leftButton && rightButton)
@@ -313,6 +403,7 @@ namespace EveOPreview.View
 			if (this._isCustomMouseModeActive)
 			{
 				this._isCustomMouseModeActive = false;
+				this.ShowDragCursor(null);
 				this.EndMoveAll();
 				if (this._isSizeChanged)
 				{
@@ -339,6 +430,29 @@ namespace EveOPreview.View
 			this._baseZoomLocation = this.Location;
 			this.WindowMoved = false;
 		}
+
+		// The drag cursor (null: each window's own again), on the preview form and, when its window was shown as the drag
+		// began, on the overlay's parts. On the preview form also then: the overlay's see-through pixels (its
+		// TransparencyKey) pass the pointer to the preview form under them
+		private void ShowDragCursor(Cursor cursor)
+		{
+			if (this._dragCursor == cursor)
+			{
+				return;
+			}
+
+			if (this._dragCursor == null)
+			{
+				this._isDragCursorOnOverlay = this._isOverlayVisible;
+			}
+
+			this._dragCursor = cursor;
+			this.Cursor = cursor;
+			if (this._isDragCursorOnOverlay)
+			{
+				this._overlay.SetDragCursor(cursor);
+			}
+		}
 		#endregion
 
 		#region Custom GUI events
@@ -356,6 +470,15 @@ namespace EveOPreview.View
 					this.ThumbnailDeactivated?.Invoke(this.Id, true);
 					break;
 				case MouseButtons.Left:
+					// A click on what only the hover zoom covers (covered, when the click came in before the move off the
+					// preview's own place was handled) is meant for the preview the zoom hid: it ends the zoom and activates
+					// nothing
+					if (this.IsClickOffZoomFootprint())
+					{
+						this.EndHoverOffZoomFootprint();
+						break;
+					}
+
 					var oldWindow = this._thumbnailManager.GetActiveClient();
 					this.ThumbnailActivated?.Invoke(this.Id, "thumbnail");
 					this.SetHighlight();
