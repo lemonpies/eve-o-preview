@@ -32,9 +32,9 @@ namespace EveOPreview.Services
 		// The place of a preview that just got a name of its own (a new window, a login screen's client that logged in, or
 		// another program's window that took an entry):
 		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved (for a window
-		// named by its title, or on a first start before its Default is touched, only kept: KeepPlacedLocation). With no free spot left (the monitor is full) it goes where it went
-		// before (fallback, kept on a monitor) and nothing is saved, so it is placed again the next time it comes. fromSaved:
-		// the place is a saved one
+		// named by its title, or on a first start before its Default is touched, only kept: KeepPlacedLocation). With no free
+		// spot left (the monitor is full) it goes where it went before (fallback, kept on a monitor) and nothing is saved, so
+		// it is placed again the next time it comes. fromSaved: the place is a saved one
 		private Point PlaceNamedPreview(IThumbnailView view, Size size, Point fallback, List<string> batch, out bool fromSaved)
 		{
 			Point saved = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, ThumbnailManager.NO_SAVED_LOCATION);
