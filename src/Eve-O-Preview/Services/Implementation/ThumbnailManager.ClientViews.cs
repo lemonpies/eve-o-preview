@@ -159,8 +159,9 @@ namespace EveOPreview.Services
 			}
 			else if (firstOwnPlace && this.IsManageableThumbnail(view))
 			{
-				// The hovered one: its free spot is chosen and saved now, and the next refresh with none hovered moves it
-				// there (a saved place it has already is found by that refresh). Its size unzoomed: its own, or everyone's
+				// The hovered one: its free spot is chosen and kept now (KeepPlacedLocation), and the next refresh with none
+				// hovered moves it there (a saved place it has already is found by that refresh); a preview placed meanwhile
+				// keeps clear of it (FindPreviewSpot). Its size unzoomed: its own, or everyone's
 				Size size = this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize);
 				this.PlaceNamedPreview(view, size, view.ThumbnailLocation, viewsAdded, out _);
 			}
