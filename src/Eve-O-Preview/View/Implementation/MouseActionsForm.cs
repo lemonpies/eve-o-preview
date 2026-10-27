@@ -9,7 +9,10 @@ namespace EveOPreview.View
 	// It changes nothing. The gestures are those of ThumbnailView.MouseDownEventHandler (the clicks and the start of a drag),
 	// ThumbnailView.ProcessCustomMouseMode (what a drag does; Lock preview positions stops all three) and ThumbnailManager.ThumbnailViewFocused
 	// (the pointer resting on a preview). Made when the button is clicked and disposed when it closes (plan 9.2 rules 1 and 8). The texts are
-	// the Previews page's keys (MainForm.ContentTabControl.ThumbnailTabPage.Mouse...), so the page and the window share one place
+	// the Previews page's keys (MainForm.ContentTabControl.ThumbnailTabPage.Mouse...), so the page and the window share one place. what was
+	// added, briefly: a note under the list on the three drags (ThumbnailView.ProcessCustomMouseMode: nothing moves until the pointer is past
+	// DRAG_THRESHOLD, and ShowDragCursor shows the move cursor, or the resize cursor with both buttons), and in the hover row the zoomed click
+	// rule (MouseDownEventHandler, IsClickOffZoomFootprint: also with Ctrl, Shift or both)
 	internal sealed class MouseActionsForm : SettingsPopup
 	{
 		// The rows, in the window's order: the part of the two labels' names (Mouse<Id>GestureLabel, Mouse<Id>ActionLabel), the gesture
@@ -23,7 +26,7 @@ namespace EveOPreview.View
 			("RightDrag", "Right-button drag", "Moves the preview."),
 			("CtrlRightDrag", "Ctrl + right-button drag", "Moves all previews together."),
 			("BothDrag", "Left + right buttons drag", "Resizes the preview."),
-			("Hover", "Pointer over it", "Shows the preview on top and fully opaque; with Zoom on hover on, bigger.")
+			("Hover", "Pointer over it", "Shows the preview on top and fully opaque; with Zoom on hover on, bigger. A click on the part only the zoom covers (also with Ctrl, Shift or both) just ends the zoom.")
 		};
 
 		private readonly List<Label> _gestureLabels = new List<Label>();
@@ -48,6 +51,16 @@ namespace EveOPreview.View
 				Margin = Padding.Empty
 			};
 			root.Controls.Add(this.BuildTable());
+			// What the three drag rows share, said once: when a drag starts and the pointer's shape while it runs
+			this.DragHintLabel = new Label
+			{
+				Name = "MouseActionsDragHintLabel",
+				AutoSize = true,
+				ForeColor = SystemColors.GrayText,
+				MaximumSize = new Size(this.U(440), 0),
+				Margin = new Padding(0, this.U(2), 0, this.U(2))
+			};
+			root.Controls.Add(this.DragHintLabel);
 			this.LockHintLabel = new Label
 			{
 				Name = "MouseActionsLockHintLabel",
@@ -70,6 +83,7 @@ namespace EveOPreview.View
 		public TableLayoutPanel GesturesTable { get; private set; }
 		public IReadOnlyList<Label> GestureLabels => this._gestureLabels;
 		public IReadOnlyList<Label> ActionLabels => this._actionLabels;
+		public Label DragHintLabel { get; }
 		public Label LockHintLabel { get; }
 		public Button CloseButton { get; private set; }
 
@@ -160,6 +174,8 @@ namespace EveOPreview.View
 				this._actionLabels[row].Text = MouseActionsForm.T(this._actionLabels[row].Name, MouseActionsForm.Rows[row].Action);
 			}
 
+			this.DragHintLabel.Text = MouseActionsForm.T(this.DragHintLabel.Name,
+				"The drags start once the pointer has gone a few pixels, so a slipped right click moves and saves nothing. While one runs, the pointer shows the move cursor, or the resize cursor with both buttons.");
 			this.LockHintLabel.Text = MouseActionsForm.T(this.LockHintLabel.Name, "Lock preview positions on the General page stops the three drags.");
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 		}
