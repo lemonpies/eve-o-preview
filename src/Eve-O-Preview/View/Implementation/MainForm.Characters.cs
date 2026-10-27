@@ -525,6 +525,15 @@ namespace EveOPreview.View
 			this.RefreshShownCharacterRows();
 		}
 
+		// The Show filter on "Other programs": the search's results of other programs' settings show their rows (GUI G7 step 3)
+		internal void ShowOtherProgramRows()
+		{
+			if ((this._charactersShowCombo != null) && (this._charactersShowCombo.Items.Count > (int)CharactersShown.OtherPrograms))
+			{
+				this._charactersShowCombo.SelectedIndex = (int)CharactersShown.OtherPrograms;
+			}
+		}
+
 		private CharactersShown ShownKind()
 		{
 			int index = this._charactersShowCombo?.SelectedIndex ?? 0;

@@ -337,7 +337,7 @@ namespace EveOPreview.View
 			grid.RowHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
 			grid.RowHeadersDefaultCellStyle.SelectionBackColor = SystemColors.Highlight;
 			grid.RowHeadersDefaultCellStyle.SelectionForeColor = SystemColors.HighlightText;
-			if (grid is CharactersGridView || grid.Name == "OtherProgramEntriesGrid")
+			if (grid is CharactersGridView)
 			{
 				// Its columns have fixed widths, so an area right of the last one shows: the cells' colour, not a plate of its own
 				grid.BackgroundColor = SystemColors.Window;
@@ -421,7 +421,7 @@ namespace EveOPreview.View
 					grid.DefaultCellStyle.SelectionForeColor = Color.White;
 					grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
 					grid.ColumnHeadersDefaultCellStyle.ForeColor = fore;
-					if (grid is CharactersGridView || grid.Name == "OtherProgramEntriesGrid")
+					if (grid is CharactersGridView)
 					{
 						// The area right of the last fixed-width column shows the cells' colour, as in the light theme
 						grid.BackgroundColor = inputBack;

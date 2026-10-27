@@ -27,7 +27,7 @@ namespace EveOPreview.Presenters
 		private readonly IMediator _mediator;
 		private readonly IThumbnailConfiguration _configuration;
 		private readonly IConfigurationStorage _configurationStorage;
-		// The Other programs tab's lists of running programs and a program's windows
+		// The running programs and a program's windows, for Application… of "+ Add…" and an application row's Other… window
 		private readonly Services.IProcessMonitor _processMonitor;
 		// The titles of the clients open now (other programs' windows included): the open rows of the Characters page
 		private readonly HashSet<string> _openClients;
@@ -114,7 +114,6 @@ namespace EveOPreview.Presenters
 			this.InitCharacterImport();
 			this.InitWizard();
 			this.InitHotkeyLists();
-			this.WireOtherProgramsTab();
 
 			using (this.PushingToView())
 			{
@@ -136,9 +135,6 @@ namespace EveOPreview.Presenters
 				case MainForm.ProfileGeneralTab:
 				case "HotkeysTabPage":
 					this.PushProfileGeneralToView();
-					break;
-				case MainForm.OtherProgramsTab:
-					this.PushOtherProgramsToView();
 					break;
 				case "ProfilesTabPage":
 					this.View.IconName = this._configuration.IconName;
@@ -337,6 +333,7 @@ namespace EveOPreview.Presenters
 				}
 			}
 
+			this.ForgetWindowPrograms(thumbnailTitles);
 			this.PushCharactersToView();
 			if (this._wizardOpen)
 			{

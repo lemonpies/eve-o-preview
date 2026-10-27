@@ -321,10 +321,6 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ProfileGeneralTabPage.{this.UnminimizeNextInCycleCheckBox.Name}.ToolTip",
 				"With Minimize inactive EVE clients: shortly after each switch, the client the cycle key will most likely switch to next is restored in the background, under the client in front (same screen only), so the next switch to it doesn't wait for EVE's first frame. Each is minimized again when the prediction moves on. Default: Off"));
 			this.RefreshActiveProfileLabel();
-			if (this.IsPageBuilt("OtherProgramsTabPage"))
-			{
-				this.RefreshOtherProgramsTexts();
-			}
 			if (this.IsPageBuilt("CharactersTabPage"))
 			{
 				this.RefreshCharactersTexts();

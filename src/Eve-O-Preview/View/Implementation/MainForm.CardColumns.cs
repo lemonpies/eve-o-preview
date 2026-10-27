@@ -52,28 +52,6 @@ namespace EveOPreview.View
 			return Math.Min(maxWidth, Math.Max(content, title));
 		}
 
-		/// <summary>
-		/// The cards of a page that stacks them in one column (Hotkeys, Profiles, Other programs): all as wide as the widest card needs, not
-		/// stretched over the page
-		/// </summary>
-		private void FitStackedCards(int maxWidth, params GroupBox[] cards)
-		{
-			GroupBox[] present = cards.Where(card => card != null).ToArray();
-			foreach (GroupBox card in present)
-			{
-				card.MinimumSize = Size.Empty;
-				card.MaximumSize = Size.Empty;
-			}
-
-			int width = present.Length == 0 ? 0 : present.Max(card => this.NaturalCardWidth(card, maxWidth));
-			foreach (GroupBox card in present)
-			{
-				// A docked card is as high as the dock makes it: a maximum height of 0 would make it 0 high, so the height is left open
-				card.MinimumSize = new Size(width, 0);
-				card.MaximumSize = new Size(width, short.MaxValue);
-			}
-		}
-
 		private int NaturalCardHeight(GroupBox card, int width)
 		{
 			int frameW = Math.Max(0, card.Width - card.DisplayRectangle.Width);

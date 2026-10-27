@@ -128,6 +128,9 @@ namespace EveOPreview.View
 		public OtherProgramEntry Entry { get; set; }
 		// The row is the program's name, which its windows without an entry share ("every window")
 		public bool IsProgramWindows { get; set; }
+		// The program's Preview setting (which of its windows get a preview), when Program is known; it applies to every window of the
+		// program, not only to this row
+		public OtherProgramPreview Preview { get; set; }
 	}
 
 	public partial interface IMainFormView
@@ -187,10 +190,22 @@ namespace EveOPreview.View
 		// (title, which): the window's reset of a saved place; only this title's entry goes
 		Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
 		// The "Other…" window of an application row (GUI G7 step 2). (title, the entry as edited): an entry's name, title contains,
-		// app window, keep until closed, background and restore position, saved as the Other programs page saves an entry's row
+		// app window, keep until closed, background and restore position, saved as the former Other programs page saved an entry's row
 		Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
 		// (title): "Create a permanent entry for this window" of a row of a program's windows without an entry
 		Action<string> ApplicationEntryCreateRequested { get; set; }
+		// The program's own settings in an application row's window (GUI G7 step 3, the Other programs page's last controls). (title,
+		// preview): the row's program's Preview setting, which applies to every window of the program
+		Action<string, OtherProgramPreview> ApplicationPreviewChanged { get; set; }
+		// (title): "Remove this entry…" of an entry's row; the presenter asks first (PromptRemoveOtherProgramEntry)
+		Action<string> ApplicationEntryRemoveRequested { get; set; }
+		// (title): "Remove the program…" of a row whose program is known; the presenter asks first (PromptRemoveOtherProgram)
+		Action<string> ApplicationProgramRemoveRequested { get; set; }
+		// (title): the window of an open row that goes by its window title was made; the presenter finds the window's program from the
+		// open window (the title doesn't tell it) and pushes the rows, so the window shows the program's settings
+		Action<string> ApplicationProgramRequested { get; set; }
+		// The open "Other…" window of this title closes (its row's entry or program was removed, or its windows go by another name now)
+		void CloseCharacterOther(string title);
 		// The row of oldTitle goes by newTitle now (its entry renamed, or an entry made for its window): the open "Other…" window of
 		// oldTitle shows newTitle's row from the next push of the rows on
 		void RetitleCharacterOther(string oldTitle, string newTitle);

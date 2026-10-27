@@ -85,10 +85,6 @@ namespace EveOPreview.Presenters
 			{
 				this.PushCycleGroupsToView();
 			}
-			if (this.View.IsPageBuilt(MainForm.OtherProgramsTab))
-			{
-				this.PushOtherProgramsToView();
-			}
 			if (this.View.IsPageBuilt("ProfilesTabPage"))
 			{
 				this.View.IconName = this._configuration.IconName;

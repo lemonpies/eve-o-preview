@@ -6,18 +6,16 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// Application… of "+ Add…" of the Characters page (GUI G7 step 1, design note 2.1), with the Other programs page's own add
-	// dialogs. The presenter asks in two steps, so it looks at the windows of one program only: first the program, in the
-	// "Add program" dialog under this page's title; then its entry, in the "New entry from window" dialog when the program
+	// Application… of "+ Add…" of the Characters page (GUI G7 step 1, design note 2.1), with the add dialogs of other programs
+	// (MainForm.OtherPrograms.Dialogs.cs). The presenter asks in two steps, so it looks at the windows of one program only: first the
+	// program, in the "Add program" dialog under this page's title; then its entry, in the "New entry from window" dialog when the program
 	// has a window open, or in the one here, by a name and what its window's title contains, when it has none
 	public partial class MainForm
 	{
 		// The "Add program" dialog: one of the running programs, or a name typed in
 		internal DialogBase BuildAddApplicationDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox)
 		{
-			DialogBase dialog = this.BuildAddProgramDialog(runningPrograms, out nameBox, out _);
-			dialog.Text = this.CharactersText("AddApplicationTitle", "Add Application");
-			return dialog;
+			return this.BuildAddProgramDialog(runningPrograms, out nameBox, out _);
 		}
 
 		public string PromptAddApplication(IReadOnlyList<string> runningPrograms)

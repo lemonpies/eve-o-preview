@@ -5,8 +5,8 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// the pages that stack their cards in one column (Hotkeys, Profiles, Other programs) fit them to the width the page is about to
-	// get, and the Profiles cards are as wide as the profile list needs, not the whole page
+	// the page that stacks its cards in one column (Profiles; the Hotkeys and Other programs pages that did too are gone) fits them to
+	// the width the page is about to get, as wide as the profile list needs, not the whole page
 	public partial class MainForm
 	{
 		// The Profiles list (and so its card) is as wide as the longest profile name needs, but never narrower than the hotkey row
@@ -20,19 +20,12 @@ namespace EveOPreview.View
 		private bool FitStackedPageCards(UserControl page, int pageWidth)
 		{
 			int maxWidth = pageWidth - page.Padding.Horizontal;
-			if (page == this._profilesPage)
-			{
-				this.FitProfilesCards(maxWidth);
-			}
-			else if (page == this._otherProgramsPage)
-			{
-				this.FitStackedCards(maxWidth, this.OtherProgramsGroupBox, this.OtherProgramEntriesGroupBox);
-			}
-			else
+			if (page != this._profilesPage)
 			{
 				return false;
 			}
 
+			this.FitProfilesCards(maxWidth);
 			return true;
 		}
 

@@ -187,6 +187,12 @@ namespace EveOPreview.View
 			}
 
 			this.SelectedPageIndex = pageIndex;
+			if (SettingControls.ShowsOtherPrograms(setting))
+			{
+				// The programs and their entries had a page of their own until GUI G7 step 3: their rows of the Characters page now
+				this.ShowOtherProgramRows();
+			}
+
 			if (setting.WindowName != null)
 			{
 				// A setting inside one of the small windows of the Characters page, or the Setup page's Preferences and look window: the

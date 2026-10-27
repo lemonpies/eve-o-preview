@@ -29,7 +29,6 @@ namespace EveOPreview.View
 		}
 
 		// Code-built pages (formerly TabPages)
-		private UserControl _otherProgramsPage;
 		private UserControl _profilesPage;
 		public Label AboutIntroLabel { get; private set; }
 
@@ -350,11 +349,6 @@ namespace EveOPreview.View
 					case "AboutTabPage":
 						this.UpdateAboutLayout();
 						break;
-					case MainForm.OtherProgramsTab:
-						this.InitOtherProgramsTab();
-						this._pages[index] = this._otherProgramsPage;
-						this.RefreshOtherProgramsTexts();
-						break;
 					case "ProfilesTabPage":
 						this.InitProfilesTab();
 						this._pages[index] = this._profilesPage;
@@ -650,7 +644,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 5: Overlay
+			// Page 4: Overlay
 			this.RegisterPage(this.OverlayTabPage, "OverlayTabPage", "Overlay");
 			if (this.OverlayTabPage != null)
 			{
@@ -661,15 +655,14 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 6: Other programs
-			this._otherProgramsPage ??= new UserControl { Name = MainForm.OtherProgramsTab };
-			this.RegisterPage(this._otherProgramsPage, MainForm.OtherProgramsTab, "Other Programs");
+			// Other programs have no page of their own (GUI G7 step 3): their windows are rows of the Characters page, and an application
+			// row's Other… window holds their settings
 
-			// Page 7: Profiles
+			// Page 5: Profiles
 			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
 			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 
-			// Page 8: Setup (what is app-wide; the page key is still GeneralTabPage)
+			// Page 6: Setup (what is app-wide; the page key is still GeneralTabPage)
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Setup");
 			if (this.GeneralTabPage != null)
 			{
@@ -680,7 +673,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 9: About
+			// Page 7: About
 			if (this.AboutTabPage != null)
 			{
 				FlowLayoutPanel aboutTopPanel = new FlowLayoutPanel

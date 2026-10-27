@@ -6,8 +6,21 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
+	// The dialogs and questions of other programs, whose windows are rows of the Characters page since GUI G7: Application… of
+	// "+ Add…" and "Create a permanent entry for this window" pick a program and make an entry with them, and an application row's
+	// "Other…" window asks with them before an entry or a program goes. They came from the Other programs page, which step 3 took out;
+	// their texts keep that page's locale keys (OtherProgramsLocaleSection), translated in every language
 	public partial class MainForm
 	{
+		// The locale keys of other programs' dialogs and messages: "MainForm.ContentTabControl.OtherProgramsTabPage.<name>". A key
+		// prefix only: there is no such page any more
+		internal const string OtherProgramsLocaleSection = "OtherProgramsTabPage";
+
+		private string OtherProgramsText(string name, string english)
+		{
+			return this.TabText(MainForm.OtherProgramsLocaleSection, name, english);
+		}
+
 		public bool PromptOnlyWindowsWithEntry(string program)
 		{
 			return this.ShowConfirmDialog(
@@ -26,9 +39,44 @@ namespace EveOPreview.View
 				defaultNo: true);
 		}
 
+		// The Other programs page's question before one of its entries went, asked by the presenter now (so a profile loaded while it
+		// is open cancels the removal)
+		public bool PromptRemoveOtherProgramEntry(string entryName)
+		{
+			string prompt = string.IsNullOrWhiteSpace(entryName)
+				? this.OtherProgramsText("RemoveEntryPromptNoTitle", "Remove this entry? Its settings stay in the profile.")
+				: LocalizationExtensions.Format(this.OtherProgramsText("RemoveEntryPrompt", "Remove entry \"{0}\"? Its settings stay in the profile."), "Remove entry \"{0}\"? Its settings stay in the profile.", entryName);
+			return this.ShowConfirmDialog(prompt, this.OtherProgramsText("RemoveEntryTitle", "Remove Entry"));
+		}
+
+		// "Remove this entry…" of the last entry of a program on "only windows with an entry": the program leaves the list with it, so
+		// the question says so and has No as its default, as removing a program has
+		public bool PromptRemoveLastOtherProgramEntry(string entryName, string program)
+		{
+			const string english = "Remove entry \"{0}\"? It is the last entry of {1}, which shows only its windows with an entry, so {1} leaves the list of programs too: without an entry none of its windows would get a preview, and it would have no row here. The settings stay in the profile.";
+			return this.ShowConfirmDialog(
+				LocalizationExtensions.Format(this.CharactersText("ApplicationRemoveLastEntryPrompt", english), english, entryName ?? string.Empty, program),
+				this.OtherProgramsText("RemoveEntryTitle", "Remove Entry"),
+				defaultNo: true);
+		}
+
+		// A Preview pick on the row of a program's windows without an entry takes the row away: asked first, No by default, with what
+		// happens and where the setting is found again. The title is the setting's own label
+		public bool PromptApplicationRowGoes(string program, bool noPreview)
+		{
+			const string noPreviewEnglish = "The windows of {0} without an entry would get no preview, so this row would no longer stand for them and this window would close. Settings saved under its name stay in the profile, and this setting stays in the Other… window of each entry of {0}. Change it?";
+			const string renamedEnglish = "The windows of {0} without an entry would go by another name, so this row would no longer stand for them and this window would close. Settings saved under its name stay in the profile, and this setting is in the Other… window of each row of {0}: each entry's, and its windows' while it runs. Change it?";
+			string prompt = noPreview
+				? LocalizationExtensions.Format(this.CharactersText("ApplicationRowGoesNoPreviewPrompt", noPreviewEnglish), noPreviewEnglish, program)
+				: LocalizationExtensions.Format(this.CharactersText("ApplicationRowGoesRenamedPrompt", renamedEnglish), renamedEnglish, program);
+			string title = this.CharactersText("ApplicationPreviewLabel", "Windows of the program with a preview:").TrimEnd(':', ' ', '：');
+			return this.ShowConfirmDialog(prompt, title, defaultNo: true);
+		}
+
+		// The program of Application… of "+ Add…" (BuildAddApplicationDialog): one of the running programs, or a name typed in
 		internal DialogBase BuildAddProgramDialog(IReadOnlyList<string> runningPrograms, out TextBox nameBox, out ListBox listBox)
 		{
-			DialogBase dialog = this.CreateDialog(this.OtherProgramsText("AddProgramTitle", "Add Program"), new Size(360, 330));
+			DialogBase dialog = this.CreateDialog(this.CharactersText("AddApplicationTitle", "Add Application"), new Size(360, 330));
 			Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
 			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
 			foreach (string program in runningPrograms ?? new List<string>())
@@ -60,14 +108,6 @@ namespace EveOPreview.View
 			nameBox = name;
 			listBox = list;
 			return dialog;
-		}
-
-		public string PromptAddProgram(IReadOnlyList<string> runningPrograms)
-		{
-			using (DialogBase dialog = this.BuildAddProgramDialog(runningPrograms, out TextBox name, out _))
-			{
-				return (this.ShowModalDialog(dialog) == DialogResult.OK) ? name.Text.Trim() : null;
-			}
 		}
 
 		internal DialogBase BuildNewEntryFromWindowDialog(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem, out ListBox listBox, out TextBox nameBox, out TextBox matchBox, out CheckBox appWindowBox, out CheckBox moveBox)
