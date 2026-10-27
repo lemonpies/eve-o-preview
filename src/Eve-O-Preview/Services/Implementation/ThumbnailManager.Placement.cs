@@ -132,7 +132,7 @@ namespace EveOPreview.Services
 			}
 
 			List<(Rectangle Bounds, Rectangle WorkArea)> monitors = this._windowManager.GetAllMonitorBounds()
-				.Select(bounds => (bounds, this._windowManager.GetNearestMonitor(bounds).WorkArea))
+				.Select(bounds => (Bounds: bounds, WorkArea: this._windowManager.GetNearestMonitor(bounds).WorkArea))
 				.ToList();
 			Rectangle workArea = PreviewPlacement.ChooseWorkArea(monitors, placed);
 			Size grid = this._configuration.ThumbnailSnapToGrid
