@@ -210,7 +210,7 @@ What is drawn on a preview. Cards: **Name and label**, **Highlight** and, unless
 
 | Option | Description |
 | --- | --- |
-| Show character names (**ShowThumbnailOverlays**) | Determines whether character and client names should be displayed on previews. With it off, a character's label (**Label** on the **Characters** tab) and the border of **Highlight active client** are still drawn, and nothing else of the overlay |
+| Show character names (**ShowThumbnailOverlays**) | Determines whether character and client names should be displayed on previews. With it off, a character's label (**Label** on the **Characters** tab) and the border of **Highlight active client** are still drawn |
 | Highlight active client (**EnableActiveClientHighlight**) | Determines whether the thumbnail of the active EVE client should be highlighted with a bright border (default off; the setup wizard's **Previews** screen offers it too). The border is drawn whether **Show character names** is on or off |
 | Color (**ActiveClientHighlightColor**) | Color used to highlight the active client's thumbnail in case the corresponding option is set |
 | Outline Style | Dash style of the active client's highlight border (**ActiveClientHighlightDashStyle**): **Solid**, **Dash**, **Dot**, **DashDot**, or **DashDotDot** (default **Solid**; a saved profile keeps the style it holds, so one saved with the earlier default keeps **DashDotDot**) |
