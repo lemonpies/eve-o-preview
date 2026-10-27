@@ -254,8 +254,9 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// The Default this start made from the defaults is still as it was written, in the file and in memory
-		private bool IsFirstStartDefaultUntouched()
+		// The Default this start made from the defaults is still as it was written, in the file and in memory. The thumbnail
+		// manager asks too, before it saves a placed preview's spot (ThumbnailManager.KeepPlacedLocation)
+		public bool IsFirstStartDefaultUntouched()
 		{
 			string path = this.GetProfilePath(DEFAULT_PROFILE_NAME);
 			try

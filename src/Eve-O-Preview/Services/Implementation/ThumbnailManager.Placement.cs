@@ -32,7 +32,7 @@ namespace EveOPreview.Services
 		// The place of a preview that just got a name of its own (a new window, a login screen's client that logged in, or
 		// another program's window that took an entry):
 		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved (for a window
-		// named by its title only kept, KeepPlacedLocation). With no free spot left (the monitor is full) it goes where it went
+		// named by its title, or on a first start before its Default is touched, only kept: KeepPlacedLocation). With no free spot left (the monitor is full) it goes where it went
 		// before (fallback, kept on a monitor) and nothing is saved, so it is placed again the next time it comes. fromSaved:
 		// the place is a saved one
 		private Point PlaceNamedPreview(IThumbnailView view, Size size, Point fallback, List<string> batch, out bool fromSaved)
@@ -202,14 +202,18 @@ namespace EveOPreview.Services
 			return this.GetClampedThumbnailLocation(saved, this._configuration.GetThumbnailSize(view.Title, this._configuration.ThumbnailSize));
 		}
 
-		// A placed preview's place, kept: saved (SavePlacedLocation), but for another program's window named by its title
-		// ("Main window only (as before)", no entry matched) only for this run, in the clamp cache, where the refresh puts it.
-		// Such a window's title changes: a place saved under the title it first showed would stay in the profile, with a row
-		// on the Characters page, for every title it ever starts with (review, finding 1). It is placed again the next time it
-		// comes, as on a full monitor; a drag still saves it, as before
+		// A placed preview's place, kept: saved (SavePlacedLocation), but only for this run, in the clamp cache, where the
+		// refresh puts it, for another program's window named by its title ("Main window only (as before)", no entry matched)
+		// and on a first start while the Default it made is untouched (IsFirstStartDefaultUntouched). Such a window's title
+		// changes: a place saved under the title it first showed would stay in the profile, with a row on the Characters
+		// page, for every title it ever starts with (review, finding 1). A first start's untouched Default is replaced when
+		// the wizard's offer of a found config is answered "Use it", and removed when the wizard is closed without a choice;
+		// a saved spot made it touched, so "Use it" kept it and brought the found one in under a free name, and the offer was
+		// not made again (follow-up). Either is placed again the next time it comes, as on a full monitor; a drag still saves
+		// it, as before
 		private void KeepPlacedLocation(IThumbnailView view, Point location)
 		{
-			if (this.IsNamedByItsTitle(view))
+			if (this.IsNamedByItsTitle(view) || this._configurationStorage.IsFirstStartDefaultUntouched())
 			{
 				this._clampedThumbnailLocations[this.GetLocationKey(view.Title, this._activeClient.Title)] = location;
 				return;
