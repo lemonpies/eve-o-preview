@@ -3,9 +3,9 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The Cycle keys screen (every way): the forward and the back key of the first cycle group. The boxes start empty on a profile that
-	// still has the keys EVE-O comes with, which then stay; a key pressed replaces the group's first key. With characters brought in
-	// the group can be limited to them
+	// The Cycle keys screen (every way): the forward and the back key of the first cycle group, as it has them. A key pressed replaces the
+	// group's first key, and an emptied box leaves that direction without a key; Next with both boxes empty gives a group the wizard made
+	// the default pair. With characters brought in the group can be limited to them
 	public sealed partial class WizardForm
 	{
 		private Label _keysIntroLabel;

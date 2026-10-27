@@ -38,6 +38,8 @@ namespace EveOPreview.View
 		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
 		public Action<bool> WizardCycleGroupChosen { get; set; }
 		public Action<bool, Keys> WizardCycleKeyChosen { get; set; }
+		public Action<bool> WizardCycleKeysNext { get; set; }
+		public Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		public Action<int> WizardOpacityChosen { get; set; }
 		public Action<bool> WizardSnapChosen { get; set; }
@@ -85,6 +87,8 @@ namespace EveOPreview.View
 			wizard.PreviewsOnTopChosen = onTop => this.WizardPreviewsOnTopChosen?.Invoke(onTop);
 			wizard.CycleGroupChosen = on => this.WizardCycleGroupChosen?.Invoke(on);
 			wizard.CycleKeyChosen = (isForward, key) => this.WizardCycleKeyChosen?.Invoke(isForward, key);
+			wizard.CycleKeysNext = on => this.WizardCycleKeysNext?.Invoke(on);
+			wizard.CycleKeysNoticeRequested = () => this.WizardCycleKeysNoticeRequested?.Invoke();
 			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
 			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);
 			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);

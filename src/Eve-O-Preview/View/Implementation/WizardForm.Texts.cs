@@ -114,7 +114,7 @@ namespace EveOPreview.View
 			this._backLabel.Text = WizardForm.WizardText("BackLabel", "Back key:");
 			this.KeysHintLabel.Text = WizardForm.WizardText("KeysHint", "Click a box and press a key. Mouse buttons (not left or right) and the wheel work as keys too.");
 			this._keysNoteLabel.Text = WizardForm.WizardText("KeysNote",
-				"A box you leave empty keeps the key EVE-O comes with (F14 forward, F13 back; many keyboards have no such keys, so you may want your own). A group with no characters in it takes you through all open clients, in the order EVE-O found them.");
+				"With both boxes left empty, Next gives a group the wizard makes the first free pair from F13 to F24 (F13 forward and Ctrl+F13 back, unless something else holds them). Most keyboards have no such keys: put them on mouse buttons in your mouse's own software, or press keys of your own. A group with no characters in it takes you through all open clients, in the order EVE-O found them.");
 			this._groupHintLabel.Text = WizardForm.WizardText("GroupHint",
 				"Ticked: the keys go only through these characters. Unticked: the group keeps the members it has; with none, the keys go through all open clients.");
 			this.ForwardKeyBox.RefreshText();

@@ -77,8 +77,7 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
-		// The keys the Cycle keys screen shows for the first cycle group: None (an empty box) when the group still has the keys EVE-O
-		// comes with, which then stay
+		// The keys the Cycle keys screen shows for the first cycle group: its first keys (None: an empty box)
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
@@ -131,6 +130,11 @@ namespace EveOPreview.View
 		Action<bool> WizardCycleGroupChosen { get; set; }
 		// (isForward, key): a key typed into one of the group's boxes; the presenter refuses a key something else holds
 		Action<bool, Keys> WizardCycleKeyChosen { get; set; }
+		// Next on the Cycle keys screen (the group's box ticked or not): with both boxes empty, the group the wizard made gets the
+		// default keys
+		Action<bool> WizardCycleKeysNext { get; set; }
+		// The Done screen's note on the keys the wizard's group got by itself (null: none were given)
+		Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		// Screen 4
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		Action<int> WizardOpacityChosen { get; set; }

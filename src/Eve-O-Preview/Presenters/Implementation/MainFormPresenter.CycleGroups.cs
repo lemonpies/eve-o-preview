@@ -85,12 +85,13 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
+		// A group with a name and no keys: the setup wizard's (WizardGroupIndex). The Cycle groups window and the Characters page ask the
+		// keys of a group they add (AddCycleGroupAsking)
 		private async void AddCycleGroup(string name)
 		{
-			string groupName = string.IsNullOrWhiteSpace(name) ? "New Group" : name.Trim();
-			if (this.CycleGroupNameInUse(groupName, -1))
+			string groupName = this.NewCycleGroupName(name);
+			if (groupName == null)
 			{
-				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(groupName));
 				return;
 			}
 
@@ -99,6 +100,19 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
+		}
+
+		// The name a new group takes (blank: "New Group"), or null when another group has it: the player is told (HP-04)
+		private string NewCycleGroupName(string name)
+		{
+			string groupName = string.IsNullOrWhiteSpace(name) ? "New Group" : name.Trim();
+			if (this.CycleGroupNameInUse(groupName, -1))
+			{
+				this.View.ShowMessage(MainFormPresenter.CycleGroupNameInUseText(groupName));
+				return null;
+			}
+
+			return groupName;
 		}
 
 		// (HP-04): two groups never share a name (any case), since the Characters columns, the Keys… dialogs and the refusals
