@@ -275,6 +275,7 @@ namespace EveOPreview.View
 
 		public Action<IntPtr, bool> ThumbnailDeactivated { get; set; }
 		public Action<IntPtr> ThumbnailToggleCycleGroup { get; set; }
+		public Action<IntPtr, Point, MoveAllStep> ThumbnailMoveAll { get; set; }
 
 		private bool WindowMoved = false;
 

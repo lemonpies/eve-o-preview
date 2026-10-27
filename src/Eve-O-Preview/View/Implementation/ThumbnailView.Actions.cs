@@ -135,6 +135,16 @@ namespace EveOPreview.View
 		private void Move_Handler(object sender, EventArgs e)
 		{
 			this._isLocationChanged = true;
+
+			// Dragged with every other preview (Ctrl + right button): not saved as a single move, which would save it alone and
+			// dock it to another preview's edge after the drag; the manager saves them all together at the end (EndMoveAll).
+			// Its overlay follows now, as the manager's refresh makes it follow a single drag
+			if (this._isMoveAllRaised)
+			{
+				this.Refresh(false);
+				return;
+			}
+
 			this.ThumbnailMoved?.Invoke(this.Id);
 		}
 
@@ -197,12 +207,11 @@ namespace EveOPreview.View
 			{
 				this.ExitCustomMouseMode();
 
-				// Snap to Grid on release of mouse (if moved)
+				// Snap to Grid on release of mouse (if moved). Not after a drag of every preview: the manager has snapped them
+				// all by the dragged one's snap (EndMoveAll clears WindowMoved)
 				if (_config.ThumbnailSnapToGrid && this.WindowMoved)
 				{
-					var x = (int)Math.Round((double)this.Location.X / (double)_config.ThumbnailSnapToGridSizeX) * _config.ThumbnailSnapToGridSizeX;
-					var y = (int)Math.Round((double)this.Location.Y / (double)_config.ThumbnailSnapToGridSizeY) * _config.ThumbnailSnapToGridSizeY;
-					this.Location = new Point(x, y);
+					this.Location = PreviewMoveAll.SnapToGrid(this.Location, _config.ThumbnailSnapToGridSizeX, _config.ThumbnailSnapToGridSizeY);
 					this._baseZoomLocation = this.Location;
 
 					this.WindowMoved = false;
@@ -221,6 +230,15 @@ namespace EveOPreview.View
 		#endregion
 
 		#region Custom Mouse mode
+		// A drag that moves every preview (Ctrl + right button): asked for when the button went down; the manager told of it
+		// (from the first move to the end); and where this preview was when the drag began
+		private bool _isMoveAll;
+		private bool _isMoveAllRaised;
+		private Point _moveAllStart;
+
+		// Where the pointer is (Control.MousePosition). Test seam: ThumbnailViewMoveAllTests drags a preview without a mouse
+		internal Func<Point> ReadMousePosition = () => Control.MousePosition;
+
 		// This pair of methods saves/restores certain window properties
 		// Methods are used to remove the 'Zoom' effect (if any) when the
 		// custom resize/move mode is activated
@@ -241,17 +259,23 @@ namespace EveOPreview.View
 			this.Location = this._baseZoomLocation;
 		}
 
-		private void EnterCustomMouseMode()
+		// moveAll: Ctrl + right button, a drag that moves every preview of the layout with this one (see ThumbnailMoveAll)
+		private void EnterCustomMouseMode(bool moveAll = false)
 		{
 			this.RestoreWindowSizeAndLocation();
 
 			this._isCustomMouseModeActive = true;
-			this._baseMousePosition = Control.MousePosition;
+			this._baseMousePosition = this.ReadMousePosition();
+
+			// Measured from where this preview is once the hover zoom is undone; the manager hears of it with the first move
+			this._isMoveAll = moveAll;
+			this._isMoveAllRaised = false;
+			this._moveAllStart = this.Location;
 		}
 
 		private void ProcessCustomMouseMode(bool leftButton, bool rightButton)
 		{
-			Point mousePosition = Control.MousePosition;
+			Point mousePosition = this.ReadMousePosition();
 			int offsetX = mousePosition.X - this._baseMousePosition.X;
 			int offsetY = mousePosition.Y - this._baseMousePosition.Y;
 			this._baseMousePosition = mousePosition;
@@ -267,7 +291,17 @@ namespace EveOPreview.View
 				}
 				else
 				{
-					this.Location = new Point(this.Location.X + offsetX, this.Location.Y + offsetY);
+					Point location = new Point(this.Location.X + offsetX, this.Location.Y + offsetY);
+					if (this._isMoveAll && ((offsetX != 0) || (offsetY != 0)))
+					{
+						// Every preview of the layout moves by this one's offset. The manager hears of it before this one moves, so
+						// the drag's first step finds every preview where it began
+						MoveAllStep step = this._isMoveAllRaised ? MoveAllStep.Move : MoveAllStep.Begin;
+						this._isMoveAllRaised = true;
+						this.ThumbnailMoveAll?.Invoke(this.Id, new Point(location.X - this._moveAllStart.X, location.Y - this._moveAllStart.Y), step);
+					}
+
+					this.Location = location;
 					this._baseZoomLocation = this.Location;
 					this.WindowMoved = true;
 				}
@@ -279,12 +313,31 @@ namespace EveOPreview.View
 			if (this._isCustomMouseModeActive)
 			{
 				this._isCustomMouseModeActive = false;
+				this.EndMoveAll();
 				if (this._isSizeChanged)
 				{
 					this._isSizeChanged = false;
 					this.ThumbnailResizeEnded?.Invoke(this.Id);
 				}
 			}
+		}
+
+		// The end of a drag that moved every preview (on release, or when the pointer comes back in after a release this
+		// preview never got): the manager snaps them to the grid by this one's snap, keeps them on a monitor and saves them
+		// all, this one included. So the single drag's snap on release is not done again (WindowMoved)
+		private void EndMoveAll()
+		{
+			bool raised = this._isMoveAllRaised;
+			this._isMoveAll = false;
+			this._isMoveAllRaised = false;
+			if (!raised)
+			{
+				return;
+			}
+
+			this.ThumbnailMoveAll?.Invoke(this.Id, new Point(this.Location.X - this._moveAllStart.X, this.Location.Y - this._moveAllStart.Y), MoveAllStep.End);
+			this._baseZoomLocation = this.Location;
+			this.WindowMoved = false;
 		}
 		#endregion
 
@@ -313,6 +366,11 @@ namespace EveOPreview.View
 					{
 						oldWindow.ClearBorder();
 					}
+					break;
+				// Every preview of the layout moves with this one. Ctrl + right button is free: the mouse-button hotkeys never take
+				// the left or the right button (HotkeyText.RefusalReason), and a right button with Ctrl was a single move before
+				case MouseButtons.Right when modifierKeys == Keys.Control:
+					this.EnterCustomMouseMode(true);
 					break;
 				case MouseButtons.Right:
 				case MouseButtons.Left | MouseButtons.Right:

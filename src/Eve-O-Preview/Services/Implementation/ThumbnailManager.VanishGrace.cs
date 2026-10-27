@@ -216,6 +216,7 @@ namespace EveOPreview.Services
 			view.ThumbnailActivated = this.ThumbnailActivated;
 			view.ThumbnailDeactivated = this.ThumbnailDeactivated;
 			view.ThumbnailToggleCycleGroup = this.ThumbnailToggleCycleGroup;
+			view.ThumbnailMoveAll = this.ThumbnailViewMoveAll;
 		}
 
 		private static void DetachViewEvents(IThumbnailView view)
@@ -228,6 +229,7 @@ namespace EveOPreview.Services
 			view.ThumbnailActivated = null;
 			view.ThumbnailDeactivated = null;
 			view.ThumbnailToggleCycleGroup = null;
+			view.ThumbnailMoveAll = null;
 		}
 	}
 }
