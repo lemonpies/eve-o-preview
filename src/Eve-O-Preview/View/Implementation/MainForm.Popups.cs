@@ -368,7 +368,7 @@ namespace EveOPreview.View
 						this._searchFocusRequest = null;
 					}
 				};
-				popup.Shown += (sender, e) => target.Focus();
+				popup.Shown += (sender, e) => MainForm.FocusForSearch(target);
 			}
 		}
 

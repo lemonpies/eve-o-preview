@@ -515,7 +515,15 @@ namespace EveOPreview.View
 		private void RequestSearchFocus(Control control)
 		{
 			this._searchFocusRequest = control;
+			MainForm.FocusForSearch(control);
+		}
+
+		// The search puts the focus on the control. A hotkey box it puts the focus on waits for its key with the time limit, as after a
+		// click: Focus gives the box nothing to tell the search from EVE-O's other focusing, so the search tells it
+		private static void FocusForSearch(Control control)
+		{
 			control.Focus();
+			(control as HotkeyInputControl)?.StartCaptureTimeLimit();
 		}
 
 		private void InstallSearchOutsideClickFilter()
