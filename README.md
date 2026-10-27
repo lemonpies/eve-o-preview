@@ -194,7 +194,7 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Show frames (**ShowThumbnailFrames**) | Determines whether previews should be displayed with window caption and borders |
 | Snap previews to grid (**ThumbnailSnapToGrid**) | Force Thumbnails to snap to defined grid when moved. Works on borderless previews only (dragging a preview by its window frame when **Show frames** is enabled does not snap to grid) |
 | Snap X / Snap Y | X/Y grid pixels (**ThumbnailSnapToGridSizeX**, **ThumbnailSnapToGridSizeY**) |
-| Enable zoom on hover (**EnableThumbnailZoom**) | Determines whether a thumbnail should be zoomed when the mouse pointer is over it  |
+| Enable zoom on hover (**EnableThumbnailZoom**) | Determines whether a thumbnail should be zoomed when the mouse pointer is over it. The zoom lasts while the pointer is over the preview's own place: moving on to the part only the zoom covers ends it, and a click there activates nothing (it is a neighbour's place, which the zoom hid). A preview that, zoomed, would no longer be under the pointer (one left across the edge of the monitor's work area, over the taskbar say) doesn't zoom |
 | Zoom factor (**ThumbnailZoomFactor**) | Thumbnail zoom factor. Can be set to any value from **2** to **10** |
 | Zoom anchor (**ThumbnailZoomAnchor**) | Sets the starting point of the thumbnail zoom |
 | Previews always on top (**ShowThumbnailsAlwaysOnTop**) | Determines whether EVE client thumbnails should stay on top of all other windows |
@@ -280,14 +280,14 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 
 | Action | Gesture |
 | --- | --- |
-| Activate the EVE Online client and bring it to front  | Click the thumbnail |
+| Activate the EVE Online client and bring it to front  | Click the thumbnail. With **Enable zoom on hover**, a click on the part only the zoom covers activates nothing and ends the zoom |
 | Minimize the EVE Online client; if it was in front, the foreground goes to the priority client behind it | Hold Control key and click the thumbnail |
 | Toggle the client (or login screen) inclusion in cycle groups | Hold Shift key and click the thumbnail. For login screens, excludes only that window for the session, unless **Exclude login screens together** (the **Login screens…** window of the **Characters** tab) is on to exclude all login screens across restarts |
 | Switch to the last used application that is not an EVE Online client | Hold Control + Shift keys and click any thumbnail |
-| Move thumbnail to a new position | Press right mouse button and move the mouse |
-| Move every thumbnail together | Hold Control key, press right mouse button and move the mouse: every preview of the layout moves by the same offset and keeps its arrangement, hidden previews included (a login screen's preview and a preview under a program's shared name stay where they are, as no layout places them). On release, **Snap previews to grid** snaps the dragged preview and the others move by its snapped offset, and a preview that would end on no monitor goes inside the nearest one. Each new place is saved as a single move saves it (with **Unique layout for each EVE client**, in the layout of the client in front). **Lock preview positions** blocks it, as it blocks a single move |
-| Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down (saved to profile on mouse release) |
-| Adjust thumbnail width | Press both left and right mouse buttons and move the mouse left or right (saved to profile on mouse release) |
+| Move thumbnail to a new position | Press right mouse button and move the mouse. The preview moves once the pointer has gone more than 4 pixels from where the button went down, so a right click that slips a pixel or two moves, snaps and saves nothing. While it moves, the pointer shows the move cursor (not with **Lock preview positions**, which moves nothing) |
+| Move every thumbnail together | Hold Control key, press right mouse button and move the mouse (once past 4 pixels, as a single move): every preview of the layout moves by the same offset and keeps its arrangement, hidden previews included (a login screen's preview and a preview under a program's shared name stay where they are, as no layout places them). On release, **Snap previews to grid** snaps the dragged preview and the others move by its snapped offset, and a preview that would end on no monitor goes inside the nearest one. Each new place is saved as a single move saves it (with **Unique layout for each EVE client**, in the layout of the client in front). **Lock preview positions** blocks it, as it blocks a single move |
+| Adjust thumbnail height | Press both left and right mouse buttons and move the mouse up or down (saved to profile on mouse release; once past 4 pixels, with the resize cursor, as a move) |
+| Adjust thumbnail width | Press both left and right mouse buttons and move the mouse left or right (saved to profile on mouse release; once past 4 pixels, with the resize cursor, as a move) |
 
 <div style="page-break-after: always;"></div>
 

@@ -189,6 +189,27 @@ namespace EveOPreview.Services
 			return (new Point(x, y), new Size(newWidth, newHeight), zoomFactor);
 		}
 
+		// The hover zoom of CalculateZoomedPreview, or null when the zoomed preview would not be under the pointer. Shifted
+		// into the work area, the zoomed preview can leave a pointer that is over the preview: one left across the work
+		// area's edge by a drag, or over the taskbar. The pointer would then leave it at once, the zoom end, the pointer be
+		// over the preview again and the zoom start again, a loop; such a preview isn't zoomed
+		public static (Point Location, Size Size, int ZoomFactor)? CalculateZoomedPreviewUnderPointer(
+			Rectangle currentRect,
+			Size clientSize,
+			ViewZoomAnchor anchor,
+			int zoomFactor,
+			Rectangle workArea,
+			Point pointer)
+		{
+			var zoomed = MonitorClamping.CalculateZoomedPreview(currentRect, clientSize, anchor, zoomFactor, workArea);
+			if (!new Rectangle(zoomed.Location, zoomed.Size).Contains(pointer))
+			{
+				return null;
+			}
+
+			return zoomed;
+		}
+
 		// Computes the total visible area of a client rectangle across the specified monitors
 		public static long CalculateVisibleArea(Rectangle clientRect, IEnumerable<Rectangle> monitorBounds)
 		{
