@@ -31,6 +31,14 @@ namespace EveOPreview.Services
 				this.EndHoverEffect();
 			}
 
+			// The same for a drag of every preview: its dragged preview was hidden or closed, so its end may never arrive, and
+			// until the drag ends the layout's places are not put back (below). The drag is dropped, nothing of it is saved, and
+			// the previews go back to the layout's places
+			if ((this._moveAllDragged != IntPtr.Zero) && !(this._thumbnailViews.TryGetValue(this._moveAllDragged, out IThumbnailView draggedView) && draggedView.IsActive))
+			{
+				this.ClearMoveAll();
+			}
+
 			IntPtr foregroundWindowHandle = this._windowManager.GetForegroundWindowHandle();
 
 			// The foreground window can be NULL in certain circumstances, such as when a window is losing activation.
@@ -154,17 +162,12 @@ namespace EveOPreview.Services
 				if (this._hoveredThumbnail == IntPtr.Zero)
 				{
 					Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
-					// Do not even move thumbnails with default caption
-					if (this.IsManageableThumbnail(view))
+					// Do not even move thumbnails with default caption. Nor while a drag moves every preview (ThumbnailViewMoveAll),
+					// even if the hover ended during it: its places are saved only at its end, so the layout's places would put
+					// the drag back
+					if (this.IsManageableThumbnail(view) && (this._moveAllDragged == IntPtr.Zero))
 					{
-						string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
-						if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
-						{
-							Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
-							clamped = this.GetClampedThumbnailLocation(savedLocation, size);
-							this._clampedThumbnailLocations[locationKey] = clamped;
-						}
-						view.ThumbnailLocation = clamped;
+						view.ThumbnailLocation = this.ClampedLayoutLocation(view, size);
 					}
 					view.ThumbnailSize = size;
 
@@ -457,6 +460,179 @@ namespace EveOPreview.Services
 
 			view.Refresh(false);
 			this.EnqueueLocationChange(view);
+		}
+
+		// Where the layout has a preview (with per-client layouts, the layout of the client in front): its saved place, kept on
+		// a monitor, read once and kept until it is saved again or the layout or the monitors change (_clampedThumbnailLocations)
+		private Point ClampedLayoutLocation(IThumbnailView view, Size size)
+		{
+			string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
+			if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out Point clamped))
+			{
+				Point savedLocation = this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation);
+				clamped = this.GetClampedThumbnailLocation(savedLocation, size);
+				this._clampedThumbnailLocations[locationKey] = clamped;
+			}
+
+			return clamped;
+		}
+
+		// A Ctrl + right-button drag on a preview (ThumbnailView.MouseDownEventHandler) moves every preview of the layout by
+		// the dragged one's offset, so they keep their arrangement: the previews the layout places (IsManageableThumbnail),
+		// shown or hidden (a preview hidden for now, such as the client in front's or one with Hide preview, keeps its place in
+		// the layout too), and the dragged one, whatever it is. A login screen's or a shared name's preview that isn't dragged
+		// stays: no layout places it. The preview dragged (Zero: none), where each of them began, when the others last
+		// followed, and the client in front when the drag began (with per-client layouts, the layout the drag moves)
+		private IntPtr _moveAllDragged;
+		private readonly Dictionary<IntPtr, Point> _moveAllStarts = new Dictionary<IntPtr, Point>();
+		private long _moveAllStepMs;
+		private string _moveAllFront;
+
+		private async void ThumbnailViewMoveAll(IntPtr id, Point offset, MoveAllStep step)
+		{
+			if (step == MoveAllStep.Begin)
+			{
+				this.ClearMoveAll();
+
+				// "Lock preview positions" holds every preview where it is, as it holds a single drag (the view moves none
+				// while it is on)
+				if (this._configuration.LockThumbnailLocation || !this._thumbnailViews.ContainsKey(id))
+				{
+					return;
+				}
+
+				this.BeginMoveAll(id);
+
+				// The single move the undone hover zoom queued for the dragged preview goes with the drag from its start: if the
+				// hover ends during the drag, the refresh would take it and dock the dragged preview alone and save it there
+				// mid-drag, a place a drag put back would leave saved (see ClearMoveAll)
+				this.DropLocationChange(id);
+			}
+			else if ((this._moveAllDragged == IntPtr.Zero) || (id != this._moveAllDragged))
+			{
+				return;
+			}
+
+			// The lock turned on during the drag: every preview goes back to where it began, and nothing is saved
+			if (this._configuration.LockThumbnailLocation)
+			{
+				this.PlaceMoveAll(Point.Empty, true, false);
+				this.ClearMoveAll();
+				return;
+			}
+
+			if (step != MoveAllStep.End)
+			{
+				// The others follow in steps, the first one at once (the dragged one follows the pointer by itself)
+				long now = this._clock.Milliseconds;
+				if ((step == MoveAllStep.Move) && ((now - this._moveAllStepMs) < PreviewMoveAll.STEP_MS))
+				{
+					return;
+				}
+
+				this._moveAllStepMs = now;
+				this.PlaceMoveAll(offset, false, false);
+				return;
+			}
+
+			// With a layout for each client in front, another client came to the front during the drag (a client or cycle
+			// hotkey pressed while the button was held): the drag began in the other client's layout and would be saved into
+			// this one's, so every preview goes back to where it began and nothing is saved, as with the lock. The refresh then
+			// places them in the layout of the client in front now. Without per-client layouts every client has the one layout
+			if (this._configuration.EnablePerClientThumbnailLayouts && (this._activeClient.Title != this._moveAllFront))
+			{
+				this.PlaceMoveAll(Point.Empty, true, false);
+				this.ClearMoveAll();
+				return;
+			}
+
+			// The end: the dragged preview's grid snap and clamp make the offset of all of them (PreviewMoveAll.FinalOffset),
+			// and each is saved as a single move saves it, in the layout of the client in front
+			Point finalOffset = offset;
+			if (this._thumbnailViews.TryGetValue(id, out IThumbnailView dragged))
+			{
+				finalOffset = PreviewMoveAll.FinalOffset(new Rectangle(this._moveAllStarts[id], dragged.ThumbnailSize), offset,
+					this._configuration.ThumbnailSnapToGrid, this._configuration.ThumbnailSnapToGridSizeX, this._configuration.ThumbnailSnapToGridSizeY,
+					this._windowManager.GetAllMonitorBounds(), this._windowManager.GetNearestWorkArea);
+			}
+
+			this.PlaceMoveAll(finalOffset, true, true);
+			this.ClearMoveAll();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		// Where each preview of the drag begins: the dragged one where it is, a shown one where it is, and a hidden one where
+		// the layout has it (where the refresh puts it when it is shown again)
+		private void BeginMoveAll(IntPtr id)
+		{
+			this._moveAllDragged = id;
+			this._moveAllFront = this._activeClient.Title;
+			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
+			{
+				IThumbnailView view = entry.Value;
+				if (entry.Key == id)
+				{
+					this._moveAllStarts[entry.Key] = view.ThumbnailLocation;
+				}
+				else if (this.IsManageableThumbnail(view))
+				{
+					this._moveAllStarts[entry.Key] = view.IsActive
+						? view.ThumbnailLocation
+						: this.ClampedLayoutLocation(view, this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize));
+				}
+			}
+		}
+
+		// The drag's previews to where they began plus the offset, without the view events of a single move. The dragged one
+		// only with includeDragged (until the end it follows the pointer by itself), and a hidden one only at the end (final),
+		// when each is also kept on a monitor (PreviewMoveAll.Place) and saved. A preview closed during the drag is left out
+		private void PlaceMoveAll(Point offset, bool includeDragged, bool final)
+		{
+			IReadOnlyList<Rectangle> monitors = final ? this._windowManager.GetAllMonitorBounds() : null;
+			string activeClientTitle = this._activeClient.Title;
+
+			this.DisableViewEvents();
+			foreach (KeyValuePair<IntPtr, Point> start in this._moveAllStarts)
+			{
+				if (!this._thumbnailViews.TryGetValue(start.Key, out IThumbnailView view))
+				{
+					continue;
+				}
+
+				bool isDragged = (start.Key == this._moveAllDragged);
+				if ((isDragged && !includeDragged) || (!final && !view.IsActive))
+				{
+					continue;
+				}
+
+				view.ThumbnailLocation = (final && !isDragged)
+					? PreviewMoveAll.Place(new Rectangle(start.Value, view.ThumbnailSize), offset, monitors, this._windowManager.GetNearestWorkArea)
+					: new Point(start.Value.X + offset.X, start.Value.Y + offset.Y);
+
+				if (view.IsActive)
+				{
+					view.Refresh(false);
+				}
+
+				if (final)
+				{
+					this.SaveThumbnailLocation(view, activeClientTitle);
+				}
+			}
+			this.EnableViewEvents();
+		}
+
+		// The drag is over: at its end, or put back (the lock, another client in front, its preview hidden or closed). The
+		// single move queued for the dragged preview goes with it: the hover zoom undone as the drag began moved it
+		// (ThumbnailView.EnterCustomMouseMode) before the manager heard of the drag, and once the hover ends the refresh would
+		// dock it alone to another preview's edge (SnapThumbnailView) and save it there, out of the block. The end saves it
+		// with the others, and a drag put back saves nothing
+		private void ClearMoveAll()
+		{
+			this.DropLocationChange(this._moveAllDragged);
+			this._moveAllDragged = IntPtr.Zero;
+			this._moveAllStarts.Clear();
+			this._moveAllFront = null;
 		}
 
 		private void ThumbnailZoomIn(IThumbnailView view)
@@ -762,6 +938,18 @@ namespace EveOPreview.Services
 				this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
 
 				return true;
+			}
+		}
+
+		// The single move queued for this preview, if one is, is dropped: no snap and no save of it (see ClearMoveAll)
+		private void DropLocationChange(IntPtr id)
+		{
+			lock (this._locationChangeNotificationSyncRoot)
+			{
+				if ((id != IntPtr.Zero) && (this._enqueuedLocationChangeNotification.Handle == id))
+				{
+					this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
+				}
 			}
 		}
 

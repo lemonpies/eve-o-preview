@@ -70,6 +70,9 @@ namespace EveOPreview.View
 		Action<IntPtr, string> ThumbnailActivated { get; set; }
 		Action<IntPtr, bool> ThumbnailDeactivated { get; set; }
 		Action<IntPtr> ThumbnailToggleCycleGroup { get; set; }
+		// A Ctrl + right-button drag on this preview moves every preview of the layout with it: the drag's whole offset so far,
+		// from where this preview was when the drag began (see PreviewMoveAll, ThumbnailManager.ThumbnailViewMoveAll)
+		Action<IntPtr, Point, MoveAllStep> ThumbnailMoveAll { get; set; }
 
 		IWindowManager WindowManager { get; }
 		void ClearBorder();
