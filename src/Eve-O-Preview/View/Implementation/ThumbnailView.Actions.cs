@@ -328,6 +328,9 @@ namespace EveOPreview.View
 			this._isCustomMouseModeActive = true;
 			this._baseMousePosition = this.ReadMousePosition();
 			this._isDragStarted = false;
+			// Only this drag's moves count at its release: a move an earlier drag left (with grid snap off, or a drag whose
+			// release never came) doesn't snap and save a later click
+			this.WindowMoved = false;
 
 			// Measured from where this preview is once the hover zoom is undone; the manager hears of it with the first move
 			this._isMoveAll = moveAll;
@@ -346,8 +349,9 @@ namespace EveOPreview.View
 			Point mousePosition = this.ReadMousePosition();
 
 			// Until the pointer has left the drag rectangle around the press point, nothing moves or resizes, the manager hears
-			// nothing and WindowMoved stays false: a slipped right click (Ctrl + right click) snaps, shifts and saves nothing.
-			// The press point stays the base, so the first step carries the whole offset from it
+			// nothing and WindowMoved stays false (EnterCustomMouseMode cleared it): a slipped right click (Ctrl + right click)
+			// snaps, shifts and saves nothing. The press point stays the base, so the first step carries the whole offset from
+			// it
 			if (!this._isDragStarted)
 			{
 				if (!ThumbnailView.IsPastDragThreshold(this._baseMousePosition, mousePosition))
