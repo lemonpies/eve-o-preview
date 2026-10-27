@@ -103,6 +103,7 @@ namespace EveOPreview.View
 				this._openPopups.Add(dialog);
 			}
 
+			HotkeyInputControl.SetNoKeyMessageHost(dialog, this.ShowHotkeyNoKeyDetected);
 			if (ReferenceEquals(dialog, this._wizard))
 			{
 				this._wizardAwaitingShow = false;
@@ -216,6 +217,18 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
+		// The message of a hotkey box whose capture ended at its time limit with nothing detected (HotkeyInputControl.TimeLimit.cs): a notice
+		// like ShowMessage's, over the window the box is in, this one or one it runs (the Keys… window, the Cycle groups window, the setup
+		// wizard), which gets the focus back when it closes. This window and each one it runs are registered as the box's host (the
+		// constructor, RunPopup, ShowModalDialog)
+		internal void ShowHotkeyNoKeyDetected(Form window)
+		{
+			using (DialogBase dialog = this.BuildMessageDialog(HotkeyInputControl.NoKeyDetectedText, "EVE-O Preview"))
+			{
+				this.ShowModalDialog(dialog, ReferenceEquals(window, this) ? null : window);
+			}
+		}
+
 		// A modal Yes/No confirmation dialog in the settings window's theme (replaces MessageBox.Show for confirmations)
 		internal DialogBase BuildConfirmDialog(string message, string title, bool defaultNo = false)
 		{
@@ -292,6 +305,7 @@ namespace EveOPreview.View
 		internal void RunPopup(DialogBase popup, Action<DialogBase> seam, string focusControl)
 		{
 			this.NoteSearchFocus(popup, focusControl);
+			HotkeyInputControl.SetNoKeyMessageHost(popup, this.ShowHotkeyNoKeyDetected);
 
 			bool deferred = (seam == null) && this.IsHandleCreated && this.Visible;
 			if (deferred)

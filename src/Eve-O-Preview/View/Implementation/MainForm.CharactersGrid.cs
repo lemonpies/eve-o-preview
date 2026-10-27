@@ -574,6 +574,8 @@ namespace EveOPreview.View
 			if (column.Name == MainForm.CharacterHotkeyColumn)
 			{
 				this.ShowCharacterHotkeyEditor(e.RowIndex);
+				// The cell opened for a key: the box waits for it with the time limit a click on a box has
+				this._characterHotkeyBox?.StartCaptureTimeLimit();
 				return;
 			}
 
@@ -602,6 +604,7 @@ namespace EveOPreview.View
 			if (column == MainForm.CharacterHotkeyColumn)
 			{
 				this.ShowCharacterHotkeyEditor(current.RowIndex);
+				this._characterHotkeyBox?.StartCaptureTimeLimit();
 			}
 			else if (column == MainForm.CharacterOtherColumn)
 			{
