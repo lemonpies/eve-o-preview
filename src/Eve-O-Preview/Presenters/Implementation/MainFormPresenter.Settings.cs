@@ -202,6 +202,14 @@ namespace EveOPreview.Presenters
 					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
 					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 				}
+
+				// The plain-preview color is this page's swatch, filled only by this page's push (PushPreviewsToView). it was read in
+				// the Overlay page's save, which wrote the unfilled swatch over the saved color while this page was never opened
+				if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
+				{
+					this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
+					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+				}
 			}
 
 			// --- OverlayTabPage ---
@@ -227,12 +235,6 @@ namespace EveOPreview.Presenters
 
 				if (highlightChanged)
 				{
-					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-				}
-
-				if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
-				{
-					this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
 					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 				}
 
