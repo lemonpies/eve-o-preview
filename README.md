@@ -304,7 +304,7 @@ Everything else in a profile and in the app settings has a control and is descri
 | Option | Description |
 | --- | --- |
 | **WindowsAnimationStyleChosen** | <div style="font-size: small">Set when an animation style is picked in the **Animation style** choice of **General**; locks the style against the automatic switch to **No animation (EVE clients only)** that **Minimize inactive EVE clients** makes while no style was picked.<br />Written only when **true**.</div> |
-| **ConfigVersion** | <div style="font-size: small">The format marker of a profile: 1 for an old file, 2 after the old cycle groups (**CycleGroup1** to **CycleGroup5**, read once and no longer written) were migrated to **CycleGroups**.</div> |
+| **ConfigVersion** | <div style="font-size: small">The format marker of a profile: 1 for an old file, 2 after the old cycle groups (**CycleGroup1** to **CycleGroup5**, read once and no longer written) were migrated to **CycleGroups**, when such a file is loaded or brought in with the import (see _Cycle Clients with Hotkey Setup_).</div> |
 | **AppVersion** | <div style="font-size: small">The version of EVE-O Preview that saved the profile, and the app settings file (`%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). Written on every save, not read back. A first start uses it to tell a configuration of 9.x.x.x or newer from an older one; a file without it counts as older than 9. **ConfigVersion** stays the format marker.</div> |
 | **MainWindowLocation** | <div style="font-size: small">Where the settings window was when it closed, in the form "x, y". A place off every screen is ignored.</div> |
 | **MainWindowSize** | <div style="font-size: small">How big the settings window was when it closed. Clamped to the screen.</div> |
@@ -424,7 +424,7 @@ The numbers in **ClientsOrder** are used to force the order in which the clients
 
 A group can have more than one key for each direction. The boxes of the **Cycle groups…** window show the first key of **ForwardHotkeys** and of **BackwardHotkeys** only: setting or clearing a box changes that first key and keeps the others, so the second key (**Control+F14** next to **F14**) stays. To add or remove a further key, use **Keys…** next to the box (**Add**, **Replace**, **Remove**), or edit the list in the configuration file.
 
-A profile made before the named groups has the entries **CycleGroup1ForwardHotkeys**, **CycleGroup1BackwardHotkeys**, **CycleGroup1ClientsOrder** and so on up to group 5. They are converted to **CycleGroups** when the profile is first loaded, and are not used afterwards.
+A profile made before the named groups has the entries **CycleGroup1ForwardHotkeys**, **CycleGroup1BackwardHotkeys**, **CycleGroup1ClientsOrder** and so on up to group 5. They are converted to **CycleGroups** when the profile is first loaded, and are not used afterwards. An older EVE-O's `EVE-O-Preview.json` brought in with the import (**Import** on the **Profiles** tab, **Import configuration…** on the **Setup** page, or **Bring in my settings from another program** in the setup wizard) has them converted the same way: each of the five that has characters becomes **Group 1** to **Group 5**, with its characters, their order and its keys (empty key entries left out); one without characters is left out, as for every import, and the preview lists the conversion under Changed. The file itself is only read.
 
 #### Keep place (per cycle group)
 
