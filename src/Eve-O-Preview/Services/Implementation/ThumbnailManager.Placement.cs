@@ -1,4 +1,3 @@
-using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 using System.Collections.Generic;
 using System.Drawing;
@@ -27,8 +26,6 @@ namespace EveOPreview.Services
 		// one changes: those placed before it, not shown yet, are placed again (PlaceBatchAgain)
 		private List<string> _placementBatch;
 		private readonly List<(IThumbnailView View, string Title)> _placedInBatch = new List<(IThumbnailView View, string Title)>();
-		// A save of the profile for the places just given, posted once for all of them (SavePlacedPreviews)
-		private bool _placementSavePending;
 
 		// The place of a preview that just got a name of its own (a new window, or a login screen's client that logged in):
 		// its saved place, kept on a monitor; with none, the first free spot next to the other previews, saved. With no free
@@ -156,23 +153,14 @@ namespace EveOPreview.Services
 		}
 
 		// A placed preview's place, saved as a drag saves it (SaveThumbnailLocation): under the client in front with "Unique
-		// layout for each EVE client" on, in the one layout otherwise; the profile is written once the batch is done
+		// layout for each EVE client" on, in the one layout otherwise, and the profile written at once, as at the end of a drag
+		// (RaiseThumbnailLocationUpdatedNotification). Not posted for later: one more work item on the UI thread moved the
+		// timing of what follows (the L1 Gate)
 		private void SavePlacedLocation(string title, Point location)
 		{
 			this._configuration.SetThumbnailLocation(title, this._activeClient.Title, location);
 			this._clampedThumbnailLocations[this.GetLocationKey(title, this._activeClient.Title)] = location;
-
-			if (!this._placementSavePending)
-			{
-				this._placementSavePending = true;
-				this._platform.Post(this.SavePlacedPreviews);
-			}
-		}
-
-		private async void SavePlacedPreviews()
-		{
-			this._placementSavePending = false;
-			await this._mediator.Send(new SaveConfiguration());
+			this.RaiseThumbnailLocationUpdatedNotification(title);
 		}
 	}
 }
