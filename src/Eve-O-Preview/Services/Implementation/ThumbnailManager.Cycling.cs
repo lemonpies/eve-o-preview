@@ -280,7 +280,6 @@ namespace EveOPreview.Services
 			this._stackTimer.Stop();
 			this.CancelPrewarmAfterHit();
 			this.CancelLazyMinimizeRetry();
-			this._prewarmRestoreTimer.Stop();
 			this._prewarmFrontHandover.Clear();
 			this._hotkeyHold.Stop();
 			this.EndLaunchRoute();
