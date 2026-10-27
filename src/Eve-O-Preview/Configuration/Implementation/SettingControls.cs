@@ -399,6 +399,7 @@ namespace EveOPreview.Configuration
 	public static class SettingControls
 	{
 		private static readonly List<SettingControlEntry> _entries = new List<SettingControlEntry>();
+		private static readonly List<SettingControlEntry> _helpEntries = new List<SettingControlEntry>();
 		private static readonly object _lock = new object();
 
 		public static IReadOnlyList<SettingControlEntry> Entries
@@ -455,6 +456,24 @@ namespace EveOPreview.Configuration
 
 		public static IReadOnlyList<SettingControlEntry> CharactersPageControls =>
 			Entries.Where(e => e.PageName == "CharactersTabPage" && e.WindowName == null).ToList();
+
+		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
+		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
+		// completeness, key order, reset and Advanced count read as the settings. the Previews page's "All mouse actions…" button, which its
+		// .Search words make found by Shift, click, exclude, minimize, move, resize and the like
+		public static IReadOnlyList<SettingControlEntry> HelpEntries
+		{
+			get
+			{
+				lock (_lock)
+				{
+					return _helpEntries.ToList();
+				}
+			}
+		}
+
+		// What the search ranks: the settings, then the help entries
+		public static IReadOnlyList<SettingControlEntry> SearchEntries => Entries.Concat(HelpEntries).ToList();
 
 		public static void Register(SettingControlEntry entry)
 		{
@@ -540,6 +559,17 @@ namespace EveOPreview.Configuration
 			RegisterCharactersPageControls();
 			RegisterHotkeysPageControls();
 			RegisterOtherProgramsControls();
+			RegisterHelpEntries();
+		}
+
+		// The help entries (HelpEntries): the label is the control's own text with its card's title before it ("Mouse on previews: All
+		// mouse actions"), and the synonyms its .Search key
+		private static void RegisterHelpEntries()
+		{
+			lock (_lock)
+			{
+				_helpEntries.Add(new SettingControlEntry(null, "MouseActionsButton", "ThumbnailTabPage", SettingLevel.Normal, null, c => null, contextControlName: "MouseGroupBox"));
+			}
 		}
 
 		// The Hotkeys page's key lists (settings GUI plan 3.9, step 10): each list's "Keys..." button is the control the search

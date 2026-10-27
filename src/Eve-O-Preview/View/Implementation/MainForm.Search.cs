@@ -328,7 +328,8 @@ namespace EveOPreview.View
 
 			this._searchEntries = new List<SettingsSearchEntry>();
 			this._searchControls = new Dictionary<SettingsSearchEntry, SettingControlEntry>(ReferenceEqualityComparer.Instance);
-			foreach (SettingControlEntry setting in SettingControls.Entries)
+			// The settings and the controls that explain something (the Previews page's "All mouse actions…")
+			foreach (SettingControlEntry setting in SettingControls.SearchEntries)
 			{
 				SettingControlEntry source = setting;
 				SettingsSearchEntry entry = new SettingsSearchEntry(

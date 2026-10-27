@@ -18,6 +18,8 @@ namespace EveOPreview.View
 			this.RefreshSetupByHandTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
+			this.MouseNoteLabel.Text = WizardForm.WizardText("MouseNote",
+				"On a preview, a click brings that client to the front, Shift + click leaves it out of cycling (or takes it back in) and a right-button drag moves the preview. The Previews page lists every mouse action under Mouse on previews.");
 			this.ShowAdvancedCheckBox.Text = WizardForm.WizardText("ShowAdvancedCheckBox", "Hide advanced options");
 			FormToolTips.For(this).SetToolTip(this.ShowAdvancedCheckBox, WizardForm.WizardText("ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 			this.OpenCharactersButton.Text = WizardForm.WizardText("OpenCharactersButton", "Open the Characters page");
