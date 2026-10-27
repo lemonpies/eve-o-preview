@@ -617,8 +617,14 @@ namespace EveOPreview.Services
 			this.EnableViewEvents();
 		}
 
+		// The drag is over: at its end, or put back (the lock, another client in front, its preview hidden or closed). The
+		// single move queued for the dragged preview goes with it: the hover zoom undone as the drag began moved it
+		// (ThumbnailView.EnterCustomMouseMode) before the manager heard of the drag, and once the hover ends the refresh would
+		// dock it alone to another preview's edge (SnapThumbnailView) and save it there, out of the block. The end saves it
+		// with the others, and a drag put back saves nothing
 		private void ClearMoveAll()
 		{
+			this.DropLocationChange(this._moveAllDragged);
 			this._moveAllDragged = IntPtr.Zero;
 			this._moveAllStarts.Clear();
 			this._moveAllFront = null;
@@ -927,6 +933,18 @@ namespace EveOPreview.Services
 				this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
 
 				return true;
+			}
+		}
+
+		// The single move queued for this preview, if one is, is dropped: no snap and no save of it (see ClearMoveAll)
+		private void DropLocationChange(IntPtr id)
+		{
+			lock (this._locationChangeNotificationSyncRoot)
+			{
+				if ((id != IntPtr.Zero) && (this._enqueuedLocationChangeNotification.Handle == id))
+				{
+					this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
+				}
 			}
 		}
 
