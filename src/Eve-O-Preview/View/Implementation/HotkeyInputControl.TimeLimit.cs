@@ -27,12 +27,6 @@ namespace EveOPreview.View
 		/// </summary>
 		internal Func<long> CaptureClock = () => Environment.TickCount64;
 
-		/// <summary>
-		/// Whether a window has the focus on one of its controls, read when the keyboard moves the focus to the box. Production asks WinForms
-		/// (Form.ContainsFocus); a test gives its own answer, because a window that is never shown never has the focus.
-		/// </summary>
-		internal Func<Form, bool> WindowHasFocusSource = window => window.ContainsFocus;
-
 		// The windows that show the message of a box inside them: the settings window, for itself and for each window it opens (the Keys…
 		// window, the Cycle groups window, the setup wizard; see MainForm.ShowHotkeyNoKeyDetected). A box in any other window ends its
 		// capture without a message
@@ -76,19 +70,18 @@ namespace EveOPreview.View
 		}
 
 		// WinForms selects the box with directed true when the keyboard moves the focus between the controls of a window (SelectNextControl:
-		// Tab, Shift+Tab, an arrow key, a label's Alt+letter), and gives it the focus within this call while the window has the focus: the
-		// capture waits as after a click. A window that opens selects its first control the same way, but before it has the focus (Form's
-		// activation, which focuses that control after this call): no wait, nobody asked for a key yet. A window getting the focus back focuses
-		// the box it had without selecting it, and EVE-O's own code focuses a box with Focus or Select (directed false): no wait. WinForms also
-		// moves the focus on this way from a focused control that is hidden or disabled; a box it lands on waits as after Tab
+		// Tab, Shift+Tab, an arrow key, a label's Alt+letter). In a window that has the focus, the selection gives the box the focus before it
+		// returns (ContainerControl focuses its new active control at once only then), and the capture waits as after a click. A window that
+		// opens selects its first control the same way, but before it has the focus: Form's activation focuses that control after the
+		// selection returned, so the box has no focus here and gets no wait (nobody asked for a key yet). A window getting the focus back
+		// focuses the box it had without selecting it, and EVE-O's own code focuses a box with Focus or Select (directed false): no wait.
+		// WinForms also moves the focus on this way from a focused control that is hidden or disabled; a box it lands on waits as after Tab
 		protected override void Select(bool directed, bool forward)
 		{
-			Form window = this.FindForm();
-			bool keyboardMove = directed && (window != null) && this.WindowHasFocusSource(window);
 			base.Select(directed, forward);
-			if (keyboardMove)
+			if (directed)
 			{
-				// Nothing when the move left the focus elsewhere (StartCaptureTimeLimit waits only while the box has the focus)
+				// Nothing unless the selection left the box with the focus (StartCaptureTimeLimit waits only while the box has it)
 				this.StartCaptureTimeLimit();
 			}
 		}
