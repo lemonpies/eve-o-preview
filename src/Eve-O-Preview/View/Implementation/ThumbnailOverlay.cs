@@ -85,9 +85,11 @@ namespace EveOPreview.View
 		{
 			this._areaMouseLeaveAction(this, e);
 		}
+		// The part that got the press (the picture box or a label), not the overlay: e.Location is in that part's client
+		// coordinates, which the preview turns into the click's point on the screen (ThumbnailView.MouseDown_Handler)
 		private void OverlayArea_MouseDown(object sender, MouseEventArgs e)
 		{
-			this._areaMouseDownAction(this, e);
+			this._areaMouseDownAction(sender, e);
 		}
 		private void OverlayArea_MouseUp(object sender, MouseEventArgs e)
 		{

@@ -53,16 +53,18 @@ namespace EveOPreview.View
 		// before the move that shrinks the window is handled) is not for this preview
 		private bool _hasLeftZoomFootprint;
 
-		// The pointer is off the preview's own place
-		private bool IsOffZoomFootprint()
+		// A point on the screen (the pointer, or where a click was) is off the preview's own place
+		private bool IsOffZoomFootprint(Point screenPoint)
 		{
-			return !new Rectangle(this._baseZoomLocation, this._baseZoomSize).Contains(this.ReadMousePosition());
+			return !new Rectangle(this._baseZoomLocation, this._baseZoomSize).Contains(screenPoint);
 		}
 
-		// A click on what only the hover zoom covered: a neighbour's place, which the zoomed preview hid
-		private bool IsClickOffZoomFootprint()
+		// A click on what only the hover zoom covered: a neighbour's place, which the zoomed preview hid. Judged by where the
+		// click was, not where the pointer is when it is handled: under a busy UI thread the pointer may have gone on (off the
+		// own place after a click on it, or back on it after a click on the enlarged area)
+		private bool IsClickOffZoomFootprint(Point clickPoint)
 		{
-			return (this._isZoomed || this._hasLeftZoomFootprint) && this.IsOffZoomFootprint();
+			return (this._isZoomed || this._hasLeftZoomFootprint) && this.IsOffZoomFootprint(clickPoint);
 		}
 
 		// The hover ends as when the pointer leaves the preview: the manager undoes the zoom, and the preview under the
@@ -229,9 +231,11 @@ namespace EveOPreview.View
 			this.ThumbnailLostFocus?.Invoke(this.Id);
 		}
 
+		// sender: the window that got the press, the preview form or a part of its overlay (ThumbnailOverlay passes the
+		// part), as e.Location is in its client coordinates; turned into the click's own point on the screen
 		private void MouseDown_Handler(object sender, MouseEventArgs e)
 		{
-			this.MouseDownEventHandler(e.Button, Control.ModifierKeys);
+			this.MouseDownEventHandler(e.Button, Control.ModifierKeys, ((Control)sender).PointToScreen(e.Location));
 		}
 
 		private void MouseMove_Handler(object sender, MouseEventArgs e)
@@ -240,7 +244,7 @@ namespace EveOPreview.View
 			{
 				this.ProcessCustomMouseMode(e.Button.HasFlag(MouseButtons.Left), e.Button.HasFlag(MouseButtons.Right));
 			}
-			else if (this._isZoomed && this.IsOffZoomFootprint())
+			else if (this._isZoomed && this.IsOffZoomFootprint(this.ReadMousePosition()))
 			{
 				// Zoomed, the preview covers its neighbours: the hover lasts only while the pointer is over the preview's own
 				// place, so a move on to the next preview and a click there reach that preview
@@ -460,8 +464,18 @@ namespace EveOPreview.View
 		#endregion
 
 		#region Custom GUI events
-		protected virtual void MouseDownEventHandler(MouseButtons mouseButtons, Keys modifierKeys)
+		// clickPoint: where the press was, on the screen (MouseDown_Handler); the right-button drags read the pointer as before
+		protected virtual void MouseDownEventHandler(MouseButtons mouseButtons, Keys modifierKeys, Point clickPoint)
 		{
+			// A left click on what only the hover zoom covers (covered, when the click came in before the move off the
+			// preview's own place was handled) is meant for the preview the zoom hid: it ends the zoom and does nothing else,
+			// with or without Ctrl or Shift: no activation, no minimize, no cycle group change, no switch-out
+			if ((mouseButtons == MouseButtons.Left) && this.IsClickOffZoomFootprint(clickPoint))
+			{
+				this.EndHoverOffZoomFootprint();
+				return;
+			}
+
 			switch (mouseButtons)
 			{
 				case MouseButtons.Left when modifierKeys == Keys.Control:
@@ -474,15 +488,6 @@ namespace EveOPreview.View
 					this.ThumbnailDeactivated?.Invoke(this.Id, true);
 					break;
 				case MouseButtons.Left:
-					// A click on what only the hover zoom covers (covered, when the click came in before the move off the
-					// preview's own place was handled) is meant for the preview the zoom hid: it ends the zoom and activates
-					// nothing
-					if (this.IsClickOffZoomFootprint())
-					{
-						this.EndHoverOffZoomFootprint();
-						break;
-					}
-
 					var oldWindow = this._thumbnailManager.GetActiveClient();
 					this.ThumbnailActivated?.Invoke(this.Id, "thumbnail");
 					this.SetHighlight();

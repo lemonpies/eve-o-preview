@@ -194,7 +194,7 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Show frames (**ShowThumbnailFrames**) | Determines whether previews should be displayed with window caption and borders |
 | Snap previews to grid (**ThumbnailSnapToGrid**) | Force Thumbnails to snap to defined grid when moved. Works on borderless previews only (dragging a preview by its window frame when **Show frames** is enabled does not snap to grid) |
 | Snap X / Snap Y | X/Y grid pixels (**ThumbnailSnapToGridSizeX**, **ThumbnailSnapToGridSizeY**) |
-| Enable zoom on hover (**EnableThumbnailZoom**) | Determines whether a thumbnail should be zoomed when the mouse pointer is over it. The zoom lasts while the pointer is over the preview's own place: moving on to the part only the zoom covers ends it, and a click there activates nothing (it is a neighbour's place, which the zoom hid). A preview that, zoomed, would no longer be under the pointer (one left across the edge of the monitor's work area, over the taskbar say) doesn't zoom |
+| Enable zoom on hover (**EnableThumbnailZoom**) | Determines whether a thumbnail should be zoomed when the mouse pointer is over it. The zoom lasts while the pointer is over the preview's own place: moving on to the part only the zoom covers ends it, and a click there, with or without Control or Shift, does nothing but end it (it is a neighbour's place, which the zoom hid). A preview that, zoomed, would no longer be under the pointer (one left across the edge of the monitor's work area, over the taskbar say) doesn't zoom |
 | Zoom factor (**ThumbnailZoomFactor**) | Thumbnail zoom factor. Can be set to any value from **2** to **10** |
 | Zoom anchor (**ThumbnailZoomAnchor**) | Sets the starting point of the thumbnail zoom |
 | Previews always on top (**ShowThumbnailsAlwaysOnTop**) | Determines whether EVE client thumbnails should stay on top of all other windows |
@@ -280,7 +280,7 @@ Mouse gestures are applied to the thumbnail window currently being hovered over.
 
 | Action | Gesture |
 | --- | --- |
-| Activate the EVE Online client and bring it to front  | Click the thumbnail. With **Enable zoom on hover**, a click on the part only the zoom covers activates nothing and ends the zoom |
+| Activate the EVE Online client and bring it to front  | Click the thumbnail. With **Enable zoom on hover**, a click on the part only the zoom covers does nothing but end the zoom, also with Control, Shift or both held (no client is minimized, taken out of cycling or switched away from); what counts is where the button went down, not where the pointer is when EVE-O handles the click |
 | Minimize the EVE Online client; if it was in front, the foreground goes to the priority client behind it | Hold Control key and click the thumbnail |
 | Toggle the client (or login screen) inclusion in cycle groups | Hold Shift key and click the thumbnail. For login screens, excludes only that window for the session, unless **Exclude login screens together** (the **Login screens…** window of the **Characters** tab) is on to exclude all login screens across restarts |
 | Switch to the last used application that is not an EVE Online client | Hold Control + Shift keys and click any thumbnail |
