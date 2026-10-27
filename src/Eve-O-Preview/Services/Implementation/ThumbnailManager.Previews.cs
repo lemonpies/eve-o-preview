@@ -154,8 +154,10 @@ namespace EveOPreview.Services
 				if (this._hoveredThumbnail == IntPtr.Zero)
 				{
 					Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
-					// Do not even move thumbnails with default caption
-					if (this.IsManageableThumbnail(view))
+					// Do not even move thumbnails with default caption. Nor while a drag moves every preview (ThumbnailViewMoveAll),
+					// even if the hover ended during it: its places are saved only at its end, so the layout's places would put
+					// the drag back
+					if (this.IsManageableThumbnail(view) && (this._moveAllDragged == IntPtr.Zero))
 					{
 						view.ThumbnailLocation = this.ClampedLayoutLocation(view, size);
 					}
@@ -471,11 +473,12 @@ namespace EveOPreview.Services
 		// the dragged one's offset, so they keep their arrangement: the previews the layout places (IsManageableThumbnail),
 		// shown or hidden (a preview hidden for now, such as the client in front's or one with Hide preview, keeps its place in
 		// the layout too), and the dragged one, whatever it is. A login screen's or a shared name's preview that isn't dragged
-		// stays: no layout places it. The preview dragged (Zero: none), where each of them began, and when the others last
-		// followed
+		// stays: no layout places it. The preview dragged (Zero: none), where each of them began, when the others last
+		// followed, and the client in front when the drag began (with per-client layouts, the layout the drag moves)
 		private IntPtr _moveAllDragged;
 		private readonly Dictionary<IntPtr, Point> _moveAllStarts = new Dictionary<IntPtr, Point>();
 		private long _moveAllStepMs;
+		private string _moveAllFront;
 
 		private async void ThumbnailViewMoveAll(IntPtr id, Point offset, MoveAllStep step)
 		{
@@ -519,6 +522,17 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// With a layout for each client in front, another client came to the front during the drag (a client or cycle
+			// hotkey pressed while the button was held): the drag began in the other client's layout and would be saved into
+			// this one's, so every preview goes back to where it began and nothing is saved, as with the lock. The refresh then
+			// places them in the layout of the client in front now. Without per-client layouts every client has the one layout
+			if (this._configuration.EnablePerClientThumbnailLayouts && (this._activeClient.Title != this._moveAllFront))
+			{
+				this.PlaceMoveAll(Point.Empty, true, false);
+				this.ClearMoveAll();
+				return;
+			}
+
 			// The end: the dragged preview's grid snap and clamp make the offset of all of them (PreviewMoveAll.FinalOffset),
 			// and each is saved as a single move saves it, in the layout of the client in front
 			Point finalOffset = offset;
@@ -539,6 +553,7 @@ namespace EveOPreview.Services
 		private void BeginMoveAll(IntPtr id)
 		{
 			this._moveAllDragged = id;
+			this._moveAllFront = this._activeClient.Title;
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
 			{
 				IThumbnailView view = entry.Value;
@@ -598,6 +613,7 @@ namespace EveOPreview.Services
 		{
 			this._moveAllDragged = IntPtr.Zero;
 			this._moveAllStarts.Clear();
+			this._moveAllFront = null;
 		}
 
 		private void ThumbnailZoomIn(IThumbnailView view)
