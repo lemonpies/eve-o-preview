@@ -224,5 +224,9 @@ namespace EveOPreview.View
 		// First-open prompt for cycle groups on the Characters page
 		string PromptCycleGroupSetup();
 		void ShowCycleGroupsWindow(int selectedIndex = -1);
+		// the keys of a new cycle group, asked right after its name (a forward and a back box, OK and Skip). skipHint says what Skip
+		// gives. refuse is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key
+		// is refused (the presenter has said why) and the box keeps the key it had
+		CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, string skipHint, Func<bool, Keys, Keys, bool> refuse);
 	}
 }

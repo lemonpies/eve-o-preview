@@ -359,6 +359,14 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			// the keys are asked right after the name, as for every group the player adds
+			int loads = this._profileLoads;
+			CycleGroupKeysChoice choice = this.AskNewCycleGroupKeys(name);
+			if (loads != this._profileLoads)
+			{
+				return;
+			}
+
 			CycleGroupConfiguration group = new CycleGroupConfiguration { Name = name };
 			for (int i = 0; i < titles.Count; i++)
 			{
@@ -366,8 +374,10 @@ namespace EveOPreview.Presenters
 			}
 
 			this.CycleGroups.Add(group);
+			(Keys Forward, Keys Backward)? given = this.SetNewCycleGroupKeys(group, choice);
 			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
 			this._configurationStorage.Save();
+			this.TellDefaultCycleKeys(group, given);
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupsToView();
 

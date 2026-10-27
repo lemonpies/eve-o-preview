@@ -42,6 +42,7 @@ namespace EveOPreview.View
 		public CheckBox HideActiveCheckBox { get; private set; }
 		// The Done screen
 		public ListBox SummaryList { get; private set; }
+		public Label KeysNoticeLabel { get; private set; }
 		public CheckBox ShowAdvancedCheckBox { get; private set; }
 		public Button OpenCharactersButton { get; private set; }
 		// Keep my settings next to EVE-O (portable): ticked and unavailable once they are; not shown where the choice does not apply
@@ -377,8 +378,13 @@ namespace EveOPreview.View
 				}
 			};
 
+			// which keys the cycle group got by itself, and that they can go on mouse buttons; shown only when it got them
+			this.KeysNoticeLabel = this.NewWrappingLabel("KeysNoticeLabel");
+			this.KeysNoticeLabel.Visible = false;
+
 			WizardForm.AddRow(screen, this._doneIntroLabel);
 			WizardForm.AddRow(screen, this.SummaryList, true);
+			WizardForm.AddRow(screen, this.KeysNoticeLabel);
 			WizardForm.AddRow(screen, this.ShowAdvancedCheckBox);
 			WizardForm.AddRow(screen, this.OpenCharactersButton);
 			WizardForm.AddRow(screen, this.PortableCheckBox);
@@ -402,6 +408,10 @@ namespace EveOPreview.View
 			}
 
 			this.SummaryList.EndUpdate();
+
+			string notice = this.CycleKeysNoticeRequested?.Invoke();
+			this.KeysNoticeLabel.Text = notice ?? string.Empty;
+			this.KeysNoticeLabel.Visible = !string.IsNullOrEmpty(notice);
 		}
 
 		// After the import panel's Bring in: the characters that came in, which the Cycle keys screen offers as one cycle group

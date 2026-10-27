@@ -68,6 +68,10 @@ namespace EveOPreview.View
 		public Action<bool> PreviewsOnTopChosen { get; set; }
 		public Action<bool> CycleGroupChosen { get; set; }
 		public Action<bool, Keys> CycleKeyChosen { get; set; }
+		// Next on the Cycle keys screen, with the group's box ticked or not (both boxes empty is Skip)
+		public Action<bool> CycleKeysNext { get; set; }
+		// The Done screen's note on the keys the group got by itself (null or empty: none)
+		public Func<string> CycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> PreviewSizeChosen { get; set; }
 		public Action<int> OpacityChosen { get; set; }
 		public Action<bool> SnapChosen { get; set; }
@@ -292,12 +296,18 @@ namespace EveOPreview.View
 			this.ApplyWidths();
 		}
 
-		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that)
+		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
+		// and the Cycle keys screen says it was answered (with both boxes empty that is Skip)
 		private void GoNext()
 		{
 			if (this.CurrentScreen == WizardScreenId.LoginScreens)
 			{
 				this.ReportLogin();
+			}
+
+			if (this.CurrentScreen == WizardScreenId.CycleKeys)
+			{
+				this.CycleKeysNext?.Invoke(this.GroupCheckBox.Checked);
 			}
 
 			this.ShowScreen(this._screen + 1);

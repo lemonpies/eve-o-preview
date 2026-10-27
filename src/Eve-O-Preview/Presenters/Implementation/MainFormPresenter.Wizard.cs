@@ -37,6 +37,11 @@ namespace EveOPreview.Presenters
 		// The group the wizard writes to, and the titles it put in it (a second click on the box takes only those out again)
 		private int _wizardGroupIndex = -1;
 		private List<string> _wizardGroupAdded = new List<string>();
+		// the wizard made that group in this run (only such a group gets the default pair on Next), the pair it got (null: none),
+		// and whether the Done screen has told the player
+		private bool _wizardGroupMade;
+		private (Keys Forward, Keys Backward)? _wizardDefaultKeys;
+		private bool _wizardDefaultKeysTold;
 
 		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is
 		// (IsSettingsWindowShowing). A test never shows a window, so Visible is never true in one
@@ -62,6 +67,8 @@ namespace EveOPreview.Presenters
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
 			this.View.WizardCycleGroupChosen = this.UserEdit<bool>(this.WizardChooseCycleGroup);
 			this.View.WizardCycleKeyChosen = this.UserEdit<bool, Keys>(this.WizardChooseCycleKey);
+			this.View.WizardCycleKeysNext = this.UserEdit<bool>(this.WizardCycleKeysNext);
+			this.View.WizardCycleKeysNoticeRequested = this.WizardCycleKeysNotice;
 			this.View.WizardPreviewSizeChosen = this.UserEdit<WizardPreviewSize>(this.WizardChoosePreviewSize);
 			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
 			this.View.WizardSnapChosen = this.UserEdit<bool>(this.WizardChooseSnap);
@@ -122,6 +129,9 @@ namespace EveOPreview.Presenters
 			this._wizardImportTitles = new List<string>(this.OpenClientTitles());
 			this._wizardGroupIndex = -1;
 			this._wizardGroupAdded = new List<string>();
+			this._wizardGroupMade = false;
+			this._wizardDefaultKeys = null;
+			this._wizardDefaultKeysTold = false;
 		}
 
 		// Shows the wizard form for the state; onClosed runs once, when it has closed, however it ended
@@ -194,6 +204,8 @@ namespace EveOPreview.Presenters
 			{
 				this.View.ShowPage("ProfileGeneralTabPage");
 			}
+
+			this.TellWizardDefaultKeysOnClose();
 		}
 
 		// Plan 10.10 MUST-2: finishing the wizard forgets every example row (the same path as ForgetExampleCharacters,
@@ -241,8 +253,8 @@ namespace EveOPreview.Presenters
 				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
-				ForwardKey = (first != null) ? this.WizardShownKey(first.ForwardHotkeys, true) : Keys.None,
-				BackwardKey = (first != null) ? this.WizardShownKey(first.BackwardHotkeys, false) : Keys.None
+				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
+				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
 			};
 		}
 
@@ -296,8 +308,8 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none, with the keys EVE-O comes
-		// with: WizardGiveShippedKeys). The characters brought in are
+		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none, without keys: Next with both
+		// boxes empty gives it the default pair, WizardCycleKeysNext). The characters brought in are
 		// added to it in the import's order by the Hotkeys page's own method (one save), after the example members the defaults put
 		// in it, which name no real client, are taken out through the tick's method
 		private void WizardChooseCycleGroup(bool on)
@@ -350,22 +362,20 @@ namespace EveOPreview.Presenters
 			CycleGroupConfiguration group = this.CycleGroups[index];
 			List<string> before = isForward ? group.ForwardHotkeys : group.BackwardHotkeys;
 			List<string> shipped = MainFormPresenter.ShippedCycleList(isForward);
-
-			// An emptied box means "the key EVE-O comes with", as its note says: the shipped first key comes back
 			Keys shippedFirst = this._configuration.StringToKey(shipped[0]);
-			Keys wanted = (key == Keys.None) ? shippedFirst : key;
 
-			// A key of the player's own is then the one key that cycles: the shipped second key (Control+F14), which the screen never
-			// shows, goes, unless the list holds other keys the player added. An emptied box after that brings both shipped keys back
+			// an emptied box is empty: that direction has no key left (no key EVE-O used to come with comes back). A key of the player's
+			// own is the one key that cycles: the second key of an old profile's first group (Control+F14), which the screen never shows,
+			// goes, unless the list holds other keys the player added
 			List<string> preset = before;
-			if ((wanted != shippedFirst) && (before != null) && (before.Count == shipped.Count)
+			if (key == Keys.None)
+			{
+				preset = new List<string>();
+			}
+			else if ((key != shippedFirst) && (before != null) && (before.Count == shipped.Count)
 				&& before.Skip(1).SequenceEqual(shipped.Skip(1), StringComparer.OrdinalIgnoreCase))
 			{
 				preset = new List<string> { before[0] };
-			}
-			else if ((key == Keys.None) && (before != null) && (before.Count == 1))
-			{
-				preset = new List<string>(shipped);
 			}
 
 			if (!ReferenceEquals(preset, before))
@@ -373,7 +383,7 @@ namespace EveOPreview.Presenters
 				this.SetWizardCycleList(group, isForward, preset);
 			}
 
-			this.SaveCycleGroupHotkey(index, isForward, wanted);
+			this.SaveCycleGroupHotkey(index, isForward, key);
 
 			// Refused (a key something else holds): the save changed nothing, so the list is still the one set above, and goes back
 			if (!ReferenceEquals(preset, before) && ReferenceEquals(isForward ? group.ForwardHotkeys : group.BackwardHotkeys, preset))
@@ -410,15 +420,11 @@ namespace EveOPreview.Presenters
 					return -1;
 				}
 
+				// made without keys; Next with both boxes empty gives it the default pair (WizardCycleKeysNext)
 				this.AddCycleGroup("Group 1");
-				// the group the wizard makes starts with the keys EVE-O comes with, as the screen's note says
-				bool keysGiven = (this.CycleGroups.Count > 0) && this.WizardGiveShippedKeys(this.CycleGroups[0]);
+				this._wizardGroupMade = this.CycleGroups.Count > 0;
 				this._configuration.CycleGroupSetupOffered = true;
 				this._configurationStorage.Save();
-				if (keysGiven)
-				{
-					this.RefreshWizardGroupKeys();
-				}
 			}
 
 			this._wizardGroupIndex = (this.CycleGroups.Count > 0) ? 0 : -1;
@@ -430,7 +436,7 @@ namespace EveOPreview.Presenters
 			CycleGroupConfiguration group = ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count)) ? this.CycleGroups[this._wizardGroupIndex] : null;
 			using (this.PushingToView())
 			{
-				this.View.SetWizardCycleGroup(on, (group != null) ? this.WizardShownKey(group.ForwardHotkeys, true) : Keys.None, (group != null) ? this.WizardShownKey(group.BackwardHotkeys, false) : Keys.None);
+				this.View.SetWizardCycleGroup(on, (group != null) ? this.FirstHotkey(group.ForwardHotkeys) : Keys.None, (group != null) ? this.FirstHotkey(group.BackwardHotkeys) : Keys.None);
 			}
 		}
 

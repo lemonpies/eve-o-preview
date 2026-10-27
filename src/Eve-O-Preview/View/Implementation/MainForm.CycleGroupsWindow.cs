@@ -8,7 +8,7 @@ namespace EveOPreview.View
 {
 	// The "Cycle groups…" window of the Characters page (CycleGroupsDialog), seen from the main window:
 	// creates and manages the dialog, routes group updates, handles column header context menus,
-	// and provides the first-open prompt for cycle groups.
+	// and provides the first-open prompt for cycle groups and the question of a new group's keys.
 	public partial class MainForm
 	{
 		private CycleGroupsDialog _cycleGroupsDialog;
@@ -86,6 +86,17 @@ namespace EveOPreview.View
 			}
 
 			return input.Trim();
+		}
+
+		// the keys of a new cycle group, asked right after its name (CycleGroupKeysDialog), modal. A test runs the window through
+		// ModalDialogSeam and never shows it. A window that is not shown at all (the settings window is closing) answers Skip
+		public CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, string skipHint, Func<bool, Keys, Keys, bool> refuse)
+		{
+			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, groupName, skipHint, refuse))
+			{
+				this.ThemeSettingsPopup(dialog);
+				return dialog.ChoiceFor(this.ShowModalDialog(dialog));
+			}
 		}
 
 		internal ContextMenuStrip BuildCycleGroupHeaderMenu(int groupIndex)

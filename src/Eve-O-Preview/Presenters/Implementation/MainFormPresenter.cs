@@ -76,7 +76,7 @@ namespace EveOPreview.Presenters
 			this.View.ApplicationExitRequested = this.ExitApplication;
 			this.View.ClientHotkeyChanged = this.UserEdit<string, Keys>(this.SaveClientHotkey);
 			this.View.CycleGroupSelected = this.UserEdit<int>(this.SelectCycleGroup);
-			this.View.CycleGroupAddRequested = this.AddCycleGroup;
+			this.View.CycleGroupAddRequested = this.AddCycleGroupAsking;
 			this.View.CycleGroupRemoveRequested = this.RemoveCycleGroup;
 			this.View.CycleGroupRenameRequested = this.RenameCycleGroup;
 			this.View.CycleGroupHotkeyChanged = this.UserEdit<int, bool, Keys>(this.SaveCycleGroupHotkey);
