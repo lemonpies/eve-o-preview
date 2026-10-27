@@ -296,7 +296,8 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none). The characters brought in are
+		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none, with the keys EVE-O comes
+		// with: WizardGiveShippedKeys). The characters brought in are
 		// added to it in the import's order by the Hotkeys page's own method (one save), after the example members the defaults put
 		// in it, which name no real client, are taken out through the tick's method
 		private void WizardChooseCycleGroup(bool on)
@@ -410,8 +411,14 @@ namespace EveOPreview.Presenters
 				}
 
 				this.AddCycleGroup("Group 1");
+				// the group the wizard makes starts with the keys EVE-O comes with, as the screen's note says
+				bool keysGiven = (this.CycleGroups.Count > 0) && this.WizardGiveShippedKeys(this.CycleGroups[0]);
 				this._configuration.CycleGroupSetupOffered = true;
 				this._configurationStorage.Save();
+				if (keysGiven)
+				{
+					this.RefreshWizardGroupKeys();
+				}
 			}
 
 			this._wizardGroupIndex = (this.CycleGroups.Count > 0) ? 0 : -1;

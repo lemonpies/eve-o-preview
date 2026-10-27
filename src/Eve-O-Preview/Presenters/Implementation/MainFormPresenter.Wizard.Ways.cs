@@ -11,7 +11,8 @@ namespace EveOPreview.Presenters
 	// it closes. Every write goes through what the pages write through
 	public partial class MainFormPresenter
 	{
-		// The keys the first cycle group has when a profile is made, which the Cycle keys screen shows as an empty box
+		// The keys EVE-O comes with (F14 and Control+F14 forward, F13 and Control+F13 back): the first cycle group's in a profile made
+		// earlier, and the group's the wizard makes (WizardGiveShippedKeys). The Cycle keys screen shows them as an empty box
 		private static readonly Lazy<(List<string> Forward, List<string> Backward)> ShippedCycleKeys = new Lazy<(List<string>, List<string>)>(() =>
 		{
 			ThumbnailConfiguration shipped = new ThumbnailConfiguration();
@@ -29,6 +30,47 @@ namespace EveOPreview.Presenters
 		private static List<string> ShippedCycleList(bool isForward)
 		{
 			return isForward ? MainFormPresenter.ShippedCycleKeys.Value.Forward : MainFormPresenter.ShippedCycleKeys.Value.Backward;
+		}
+
+		// the group the wizard has just made (WizardGroupIndex) gets the keys EVE-O comes with, so a box the player leaves empty means
+		// them, as the screen's note says. A direction with a shipped key that something else holds (a global hotkey, a character's
+		// key, a profile's switch key: what the Hotkeys page refuses) gets none, and the player is told what holds it, in the words of
+		// that refusal. A group added on the Characters page or in the Cycle groups window starts without keys. true: a direction got
+		// its keys
+		private bool WizardGiveShippedKeys(CycleGroupConfiguration group)
+		{
+			bool given = false;
+			foreach (bool isForward in new[] { true, false })
+			{
+				List<string> shipped = MainFormPresenter.ShippedCycleList(isForward);
+				string holder = null;
+				foreach (string text in shipped)
+				{
+					holder = this.RefusalOfKey(null, null, this._configuration.StringToKey(text));
+					if (holder != null)
+					{
+						break;
+					}
+				}
+
+				if (holder != null)
+				{
+					this.View.ShowMessage(holder);
+					continue;
+				}
+
+				this.SetWizardCycleList(group, isForward, new List<string>(shipped));
+				given = true;
+			}
+
+			return given;
+		}
+
+		// AddCycleGroup registered the hotkeys and pushed the new group before it had the keys WizardGiveShippedKeys gave it
+		private async void RefreshWizardGroupKeys()
+		{
+			await this.RefreshAllHotkeys();
+			this.PushSelectedCycleGroupDetail();
 		}
 
 		// The Login screens screen: the Login screens window's two settings, written as the Characters page writes them. The ESI name
