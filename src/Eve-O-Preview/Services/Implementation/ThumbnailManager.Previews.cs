@@ -502,6 +502,11 @@ namespace EveOPreview.Services
 				}
 
 				this.BeginMoveAll(id);
+
+				// The single move the undone hover zoom queued for the dragged preview goes with the drag from its start: if the
+				// hover ends during the drag, the refresh would take it and dock the dragged preview alone and save it there
+				// mid-drag, a place a drag put back would leave saved (see ClearMoveAll)
+				this.DropLocationChange(id);
 			}
 			else if ((this._moveAllDragged == IntPtr.Zero) || (id != this._moveAllDragged))
 			{
