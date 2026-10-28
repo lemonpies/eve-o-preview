@@ -19,9 +19,12 @@ dotnet_diagnostic.IDE2003.severity = suggestion
 dotnet_diagnostic.WFO1000.severity = none
 
 [src/Eve-O-Preview/**.cs]
+# Unused private members (IDE0051) and private members written but never read (IDE0052) are warnings, so errors here
+# (TreatWarningsAsErrors): dead code fails the build. A member kept on purpose (a named test seam,
+# reflection, the designer) says why in a comment beside its own narrow suppression.
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
 # Analyzer diagnostics set to suggestion severity so they report in analysis without breaking zero-warning builds
-dotnet_diagnostic.IDE0051.severity = suggestion
-dotnet_diagnostic.IDE0052.severity = suggestion
 dotnet_diagnostic.IDE0059.severity = suggestion
 dotnet_diagnostic.IDE0060.severity = suggestion
 dotnet_diagnostic.IDE0005.severity = suggestion

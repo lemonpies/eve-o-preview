@@ -65,8 +65,8 @@ namespace EveOPreview.Services.Implementation
 			WriteToLog($"[{DateTime.Now}] Error: {command} not found in expected locations.");
 			return null;
 		}
-#endif
 
+		// The Linux build's wmctrl diagnostics only (FindLinuxBinLocation, WineActivateWindow)
 		private void WriteToLog(string message)
 		{
 			try
@@ -79,6 +79,7 @@ namespace EveOPreview.Services.Implementation
 				Console.WriteLine($"Failed to write to log file: {ex.Message}");
 			}
 		}
+#endif
 
 		private int? _currentAnimationSetting = null;
 		private ANIMATIONINFO _animationParam = new ANIMATIONINFO();

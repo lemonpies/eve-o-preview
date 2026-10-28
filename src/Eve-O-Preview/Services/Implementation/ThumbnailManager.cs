@@ -88,10 +88,12 @@ namespace EveOPreview.Services
 		// empty when not refused, REFUSED_* otherwise
 		private string _foregroundRefusal = "";
 		private const string REFUSED = "1";
+#if !LINUX
 		private const string REFUSED_RESTORE = "refused_restore";
 		private const string REFUSED_FALLBACK = "refused_fallback";
 		private const string REFUSED_FALLBACK_FAILED = "refused_fallback_failed";
 		private const string REFUSED_FALLBACK_LATE = "refused_fallback_late";
+#endif
 		// A switch that went on after a refusal (GoOnAfterRefusal): the client in front then (it keeps the foreground until the
 		// restore posted for the client switched to is carried out), the client switched to, and when. Until that client is seen
 		// in front, or REFUSED_FOLLOW_MS pass, the foreground on the client left isn't a switch the user made
@@ -99,13 +101,15 @@ namespace EveOPreview.Services
 		private IntPtr _refusedFront;
 		private IntPtr _refusedTarget;
 		private DateTime _refusedAt;
-#endif
 		private const int REFUSED_FOLLOW_MS = 500;
+#endif
 		// The clients that didn't carry out a minimize EVE-O waited for (in a refused mouse hotkey's switch, or one noted as a
 		// late minimize that a switch has found), and when: a refused mouse hotkey's switch doesn't try a minimize on them for
 		// HUNG_MS (each try holds the UI thread up to the minimize timeout)
 		private readonly Dictionary<IntPtr, DateTime> _seenHung = new Dictionary<IntPtr, DateTime>();
+#if !LINUX
 		private const int HUNG_MS = 5000;
+#endif
 		// The client of the last switch whose activation the client hasn't carried out yet (a busy or hung client): the
 		// foreground on another window meanwhile is not followed as a switch (see ActivationPending)
 		private readonly ActivationPending _activationPending = new ActivationPending();
@@ -139,13 +143,17 @@ namespace EveOPreview.Services
 
 		// Client stack kept in cycle order (see KeepStackOrder)
 		private const int STACK_TIMER_MS = 25;
+#if !LINUX
 		private const int STACK_REPEAT_MS = 250;
+#endif
 		private readonly IUiTimer _stackTimer;
 		// At most this many clients are prepared under the window on top of a stack (see KeepStackOrder): room for a
 		// group's forward and backward client and two fleet commanders' clients
 		private const int STACK_MAX_DEPTH = 4;
 		private readonly List<IntPtr> _stackPendingSinks = new List<IntPtr>();
+#if !LINUX
 		private readonly Dictionary<IntPtr, (IntPtr Under, DateTime At)> _stackLastPrestack = new Dictionary<IntPtr, (IntPtr Under, DateTime At)>();
+#endif
 		private string _lastStackMove = "";
 #if !LINUX
 		// The predictions and the z-order look of the last KeepStackOrder tick that had nothing to move (see there)

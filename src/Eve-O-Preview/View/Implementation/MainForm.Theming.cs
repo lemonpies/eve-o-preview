@@ -101,6 +101,8 @@ namespace EveOPreview.View
 #endif
 		}
 
+#if !LINUX
+		// The Windows build run under Wine (the Linux build always takes the fallback, above)
 		private static bool IsWine()
 		{
 			try
@@ -120,6 +122,7 @@ namespace EveOPreview.View
 			}
 			return false;
 		}
+#endif
 
 		private bool IsEffectiveDarkTheme()
 		{

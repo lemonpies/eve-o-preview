@@ -164,11 +164,13 @@ namespace EveOPreview.Configuration.Implementation
 		// did; it is held until then because the file may list it before or after the new keys
 		private Dictionary<string, string> _legacyAliases;
 
+#pragma warning disable IDE0051 // Kept on purpose: Json.NET sets it by reflection (its JsonProperty), nothing in the code does
 		[JsonProperty("PerClientAliases")]
 		private Dictionary<string, string> LegacyPerClientAliases
 		{
 			set => this._legacyAliases = (value == null) ? null : new Dictionary<string, string>(value);
 		}
+#pragma warning restore IDE0051
 
 		[JsonProperty("PerClientThumbnailSize", Order = 211)]
 		public Dictionary<string, Size> PerClientThumbnailSize { get; set; }

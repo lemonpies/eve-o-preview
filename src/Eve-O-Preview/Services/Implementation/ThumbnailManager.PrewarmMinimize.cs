@@ -124,6 +124,7 @@ namespace EveOPreview.Services
 			return (this._prewarmReminimizes.Count > 0) && this._prewarmReminimizes.IsPending(handle, this._clock.UtcNow);
 		}
 
+#if !LINUX
 		// A switch to a client with a minimize from the prewarm not seen carried out. A restore an ActivateWindow of this
 		// switch posted (it found the window minimized) is queued after that minimize and covers it. Otherwise
 		// ActivateWindow found it not minimized and posted no restore, and the minimize would then land on the client in
@@ -140,6 +141,7 @@ namespace EveOPreview.Services
 			this._windowManager.RestoreWindowAsync(handle);
 			this.WritePrewarmLog(title, "restore", "reminimize pending", "via=" + via);
 		}
+#endif
 
 		private void ObservePrewarmReminimizes()
 		{
@@ -230,6 +232,7 @@ namespace EveOPreview.Services
 			}
 		}
 
+#if !LINUX
 		// Minimize all: the clients with a restore of the prewarm to come (minimized, the restore not seen carried out),
 		// with when it was posted: the prewarmed client or the one in its grace period, and those whose minimize from the
 		// prewarm waits for such a restore (PrewarmReminimizes). None unless the prewarm is on or still has something to
@@ -395,5 +398,6 @@ namespace EveOPreview.Services
 				await this._clock.Delay(PrewarmMinimizeAllWait.POLL_MS);
 			}
 		}
+#endif
 	}
 }

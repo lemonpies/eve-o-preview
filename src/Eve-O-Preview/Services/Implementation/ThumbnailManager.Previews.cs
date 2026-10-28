@@ -769,12 +769,14 @@ namespace EveOPreview.Services
 			return this._otherWindows.TryGetValue(view.Id, out OtherWindow other) && (other.Name.Kind == WindowNameKind.Entry) && other.Name.RestorePosition;
 		}
 
+#if LINUX
 		// The window's own title, for the Linux/Wine activation, which finds a window by its title (wmctrl -a): another
 		// program's window goes by a name that isn't its title
 		private string WindowTitleOf(IntPtr handle, string fallback)
 		{
 			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.WindowTitle : fallback;
 		}
+#endif
 
 		private const uint CaptionMask = InteropConstants.WS_CAPTION | InteropConstants.WS_THICKFRAME;
 		private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();

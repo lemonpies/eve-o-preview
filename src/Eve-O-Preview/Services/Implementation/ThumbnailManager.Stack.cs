@@ -162,6 +162,7 @@ namespace EveOPreview.Services
 #endif
 		}
 
+#if !LINUX
 		private void SinkClient(IntPtr handle)
 		{
 			IntPtr lowest = this._windowManager.GetLowestClientInRunBelow(handle, h => this._thumbnailViews.ContainsKey(h));
@@ -178,6 +179,7 @@ namespace EveOPreview.Services
 				}
 			}
 		}
+#endif
 
 	}
 }
