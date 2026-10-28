@@ -159,12 +159,6 @@ namespace EveOPreview.Services
 					this.ReminimizePrewarm(grace, "grace over", now);
 				}
 			}
-			// More clients up than allowed (PrewarmCaps): the oldest in their grace period minimized again now, not
-			// during a handover
-			if (!handover)
-			{
-				this.EnforcePrewarmCaps(now);
-			}
 
 			// Prewarm, once the switch has settled with the new client in front (true: not settled yet, see PrewarmAfterHit)
 			if (next == null)
@@ -231,11 +225,9 @@ namespace EveOPreview.Services
 					// so there is nothing to keep it from, and it isn't minimized again later as a client kept up is
 					continue;
 				}
-				if (!this.MakeRoomForPrewarm(handover, now))
-				{
-					return false;
-				}
 
+				// No room is made here: with one client ahead, ReleaseUnwantedPrewarm above and ReleasePrewarm keep the
+				// prewarm within its caps (PrewarmCaps), which the L1 Gate checks at every UpdatePrewarm (PrewarmCapsSeam)
 				string detail = "since_switch_ms=" + (int)(now - this._prewarmSwitchAt).TotalMilliseconds
 					+ " settle_ms=" + this._prewarmSettleMs
 					+ " front_was_minimized=" + (this._prewarmFrontWasMinimized ? "1" : "0")

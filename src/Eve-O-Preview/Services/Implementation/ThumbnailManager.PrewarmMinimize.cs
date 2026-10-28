@@ -48,37 +48,6 @@ namespace EveOPreview.Services
 				now.AddMilliseconds(ThumbnailManager.PREWARM_GRACE_MS), now, graceCap);
 		}
 
-		// Clients up because of the prewarm over what is allowed (PrewarmCaps): the oldest in their grace period are
-		// minimized again (replaced). Not called during a switch's foreground handover
-		private void EnforcePrewarmCaps(DateTime now)
-		{
-			// goes with this method: the L1 Gate's look at what it would act on
-			this.PrewarmCapsSeam?.Invoke("EnforcePrewarmCaps", this._prewarm.Restored, this._prewarm.GraceCount);
-			while ((this._prewarm.GraceCount > 0)
-				&& ((this._prewarm.GraceCount > PrewarmCaps.GRACE) || (this._prewarm.Restored > PrewarmCaps.TOTAL)))
-			{
-				this.ReminimizePrewarm(this._prewarm.Grace[0], "replaced", now);
-			}
-		}
-
-		// Room for one more client up because of the prewarm (PrewarmCaps): the oldest in their grace period are minimized
-		// again to make it, but not during a switch's foreground handover. false: no room now
-		private bool MakeRoomForPrewarm(bool handover, DateTime now)
-		{
-			// goes with this method: the L1 Gate's look at the ledger as this prewarm would leave it without making
-			// room
-			this.PrewarmCapsSeam?.Invoke("MakeRoomForPrewarm", this._prewarm.Restored + 1, this._prewarm.GraceCount);
-			while (this._prewarm.Restored + 1 > PrewarmCaps.TOTAL)
-			{
-				if ((this._prewarm.GraceCount == 0) || handover)
-				{
-					return false;
-				}
-				this.ReminimizePrewarm(this._prewarm.Grace[0], "replaced", now);
-			}
-			return true;
-		}
-
 		// Minimizes a client the prewarm restored or kept restored, and ends its episode (wasted, for this reason). true
 		// if a minimize was posted
 		private bool ReminimizePrewarm(PrewarmEpisode episode, string reason, DateTime now)
