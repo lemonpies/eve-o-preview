@@ -466,25 +466,5 @@ namespace EveOPreview.View.Controls
 
 			return grid;
 		}
-
-		public static TableLayoutPanel BuildRule11Grid(List<(Label Label, RadioButton[] Options)> rows, int rowGap = 2)
-		{
-			var withPanels = new List<(Label Label, FlowLayoutPanel Panel, RadioButton[] Options)>();
-			for (int i = 0; i < rows.Count; i++)
-			{
-				FlowLayoutPanel p = new FlowLayoutPanel
-				{
-					Name = $"Rule11RowPanel_{i}",
-					FlowDirection = FlowDirection.LeftToRight,
-					WrapContents = false,
-					AutoSize = true,
-					AutoSizeMode = AutoSizeMode.GrowAndShrink,
-					Margin = new Padding(0),
-					Padding = new Padding(0)
-				};
-				withPanels.Add((rows[i].Label, p, rows[i].Options));
-			}
-			return BuildRule11Grid(withPanels, rowGap);
-		}
 	}
 }

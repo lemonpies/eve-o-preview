@@ -196,19 +196,9 @@ namespace EveOPreview.UI.Hotkeys
 			Log.Write(line);
 		}
 
-		public static string Cut(string s, int maxLength = CsvLog.MaxNameLength)
-		{
-			return CsvLog.Cut(s, maxLength);
-		}
-
 		public static string Quote(string s)
 		{
 			return CsvLog.Quote(s);
-		}
-
-		public static string Quote(string s, int maxLength)
-		{
-			return CsvLog.Quote(s, maxLength);
 		}
 	}
 }

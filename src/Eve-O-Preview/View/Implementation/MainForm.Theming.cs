@@ -9,42 +9,11 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private ComboBox _themeComboBox;
 		private ToolStripMenuItem _darkModeTrayItem;
 		private bool _suppressThemeEvents;
 		private AppTheme _currentTheme = AppTheme.Dark;
 
 		public Action<AppTheme> ThemeChanged { get; set; }
-		public ComboBox ThemeComboBox
-		{
-			get
-			{
-				if (this._themeComboBox == null)
-				{
-					this._themeComboBox = new ComboBox
-					{
-						Name = "ThemeComboBox",
-						DropDownStyle = ComboBoxStyle.DropDownList,
-						Visible = false
-					};
-					this.RefreshThemeComboBoxItems();
-					if (this._themeComboBox.Items.Count > (int)this._currentTheme)
-					{
-						this._themeComboBox.SelectedIndex = (int)this._currentTheme;
-					}
-					this._themeComboBox.SelectedIndexChanged += (s, e) =>
-					{
-						if (!this._suppressThemeEvents && this._themeComboBox.SelectedIndex >= 0)
-						{
-							AppTheme selected = (AppTheme)this._themeComboBox.SelectedIndex;
-							this.Theme = selected;
-							this.ThemeChanged?.Invoke(selected);
-						}
-					};
-				}
-				return this._themeComboBox;
-			}
-		}
 		public ToolStripMenuItem DarkModeTrayItem => this._darkModeTrayItem;
 
 		public AppTheme Theme
@@ -54,10 +23,6 @@ namespace EveOPreview.View
 			{
 				this._currentTheme = value;
 				this._suppressThemeEvents = true;
-				if (this._themeComboBox != null && this._themeComboBox.Items.Count > (int)value)
-				{
-					this._themeComboBox.SelectedIndex = (int)value;
-				}
 				if (this._darkModeTrayItem != null)
 				{
 					this._darkModeTrayItem.Checked = (value == AppTheme.Dark);
@@ -83,14 +48,10 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Initializes theme controls and a matching tray-menu toggle.
+		// Adds the tray menu's dark mode toggle and applies the starting theme to the grids. The theme's own choice is in the
+		// Preferences and look window (PreferencesForm.ThemeChoiceControl)
 		private void InitThemeControls()
 		{
-			if (this._themeComboBox != null)
-			{
-				this.RefreshThemeComboBoxItems();
-			}
-
 			if (this.NotifyIcon?.ContextMenuStrip != null)
 			{
 				this._darkModeTrayItem = new ToolStripMenuItem("Dark Mode") { Name = "DarkModeTrayMenuItem" };
@@ -114,37 +75,6 @@ namespace EveOPreview.View
 			else
 			{
 				this.ApplyAllGridsSystemColors();
-			}
-		}
-
-		public void RefreshThemeComboBoxItems()
-		{
-			bool previousSuppress = this._suppressThemeEvents;
-			this._suppressThemeEvents = true;
-			try
-			{
-				if (this._themeComboBox != null)
-				{
-					int selected = this._themeComboBox.SelectedIndex;
-					this._themeComboBox.BeginUpdate();
-					this._themeComboBox.Items.Clear();
-					this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Dark", "Dark"));
-					this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.Light", "Light"));
-					this._themeComboBox.Items.Add(LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.GeneralTabPage.ThemeComboBox.FollowWindows", "Follow Windows"));
-					if (selected >= 0 && selected < this._themeComboBox.Items.Count)
-					{
-						this._themeComboBox.SelectedIndex = selected;
-					}
-					else
-					{
-						this._themeComboBox.SelectedIndex = (int)this._currentTheme;
-					}
-					this._themeComboBox.EndUpdate();
-				}
-			}
-			finally
-			{
-				this._suppressThemeEvents = previousSuppress;
 			}
 		}
 

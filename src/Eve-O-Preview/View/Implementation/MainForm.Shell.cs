@@ -334,8 +334,6 @@ namespace EveOPreview.View
 						this.UpdatePreviewsAdvancedOptions();
 						break;
 					case "OverlayTabPage":
-						this.InitOverlayLabelMap();
-						this.InitCycleGroupIndicatorMap();
 						this.InitOverlayPage();
 						this.UpdateOverlayAdvancedOptions();
 						break;

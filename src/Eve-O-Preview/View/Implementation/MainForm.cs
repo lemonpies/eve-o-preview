@@ -31,8 +31,6 @@ namespace EveOPreview.View
 		{
 			this._context = context;
 			this.ZoomAnchorPicker.ValueChanged += (sender, e) => this.OptionChanged_Handler(sender, e);
-			this._overlayLabelMap = new Dictionary<ViewZoomAnchor, RadioButton>();
-			this._cycleGroupIndicatorMap = new Dictionary<ViewZoomAnchor, RadioButton>();
 			this._suppressEvents = false;
 			this._minimumSize = new Size(20, 20);
 			this._maximumSize = new Size(20, 20);
@@ -311,7 +309,6 @@ namespace EveOPreview.View
 			LocalizationExtensions.ApplyLocalization(this);
 			this.LocalizePages();
 			this.RefreshNavListTitles();
-			this.RefreshThemeComboBoxItems();
 			this.RefreshChromeLocalization();
 			this.RefreshStartToolTips();
 			this._preferencesWindow?.ReapplyLook();

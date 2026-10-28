@@ -70,11 +70,6 @@ namespace EveOPreview.Services
 		private readonly Dictionary<int, ClientState> _clients = new Dictionary<int, ClientState>();
 		private bool _stopped;
 
-		public PriorityBooster()
-			: this(new PriorityLedger(), null, true)
-		{
-		}
-
 		public PriorityBooster(IProcessControl processControl)
 			: this(new PriorityLedger(), processControl, true)
 		{

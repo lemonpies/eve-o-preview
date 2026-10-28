@@ -25,7 +25,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._characterForgetButton;
 			}
-			private set => this._characterForgetButton = value;
 		}
 
 		public Button CharacterForgetExamplesButton
@@ -35,7 +34,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._characterForgetExamplesButton;
 			}
-			private set => this._characterForgetExamplesButton = value;
 		}
 
 		// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
@@ -46,7 +44,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._characterForgetHintLabel;
 			}
-			private set => this._characterForgetHintLabel = value;
 		}
 
 		private FlowLayoutPanel BuildCharacterForgetBar()

@@ -177,14 +177,12 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is Point p)
 			{
-				if (this.ControlName.EndsWith("XNumericEdit", StringComparison.OrdinalIgnoreCase) ||
-					this.ControlName.Contains("XNumeric", StringComparison.OrdinalIgnoreCase))
+				if (this.ControlName.Contains("XNumeric", StringComparison.OrdinalIgnoreCase))
 				{
 					return p.X.ToString();
 				}
 
-				if (this.ControlName.EndsWith("YNumericEdit", StringComparison.OrdinalIgnoreCase) ||
-					this.ControlName.Contains("YNumeric", StringComparison.OrdinalIgnoreCase))
+				if (this.ControlName.Contains("YNumeric", StringComparison.OrdinalIgnoreCase))
 				{
 					return p.Y.ToString();
 				}
@@ -215,16 +213,6 @@ namespace EveOPreview.Configuration
 				}
 
 				return d.ToString();
-			}
-
-			if (this.DefaultValue is float fl)
-			{
-				if (fl <= 1.0f)
-				{
-					return $"{(int)Math.Round(fl * 100)}%";
-				}
-
-				return fl.ToString();
 			}
 
 			if (this.DefaultValue is CaptionBarStyle cbs)
@@ -450,9 +438,6 @@ namespace EveOPreview.Configuration
 				_ => false
 			};
 		}
-
-		public static IReadOnlyList<SettingControlEntry> OtherWindowControls =>
-			Entries.Where(e => e.IsOtherWindow).ToList();
 
 		public static IReadOnlyList<SettingControlEntry> CharactersPageControls =>
 			Entries.Where(e => e.PageName == "CharactersTabPage" && e.WindowName == null).ToList();

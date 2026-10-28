@@ -801,11 +801,6 @@ namespace EveOPreview.Configuration.Import
 			return true;
 		}
 
-		internal static List<string> NormalizeExecutablesToPreview(IEnumerable<string> rawNames, out List<string> otherNames)
-		{
-			return NormalizeExecutablesToPreview(rawNames, out otherNames, out _);
-		}
-
 		internal static List<string> NormalizeExecutablesToPreview(IEnumerable<string> rawNames, out List<string> otherNames, out List<string> droppedNames)
 		{
 			List<string> normalized = new List<string> { EVE_PROCESS_NAME };

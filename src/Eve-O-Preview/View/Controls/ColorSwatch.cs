@@ -89,12 +89,6 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		public Color Color
-		{
-			get => this.Value;
-			set => this.Value = value;
-		}
-
 		public string ToolTipText
 		{
 			get => this._toolTipText;

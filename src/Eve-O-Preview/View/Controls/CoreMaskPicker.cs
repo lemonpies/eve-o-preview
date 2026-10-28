@@ -131,12 +131,6 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		public string CoreMask
-		{
-			get => this.Value;
-			set => this.Value = value;
-		}
-
 		public bool GetCore(int index)
 		{
 			if ((index >= 0) && (index < this._coreCheckBoxes.Count))

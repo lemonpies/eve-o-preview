@@ -36,7 +36,6 @@ namespace EveOPreview.View.Controls
 		}
 
 		public event EventHandler ValueChanged;
-		public event EventHandler AnchorChanged;
 
 		public ZoomAnchor Value
 		{
@@ -53,7 +52,6 @@ namespace EveOPreview.View.Controls
 				this._focusedAnchor = value;
 				this.Invalidate();
 				this.OnValueChanged(EventArgs.Empty);
-				this.OnAnchorChanged(EventArgs.Empty);
 			}
 		}
 
@@ -370,11 +368,6 @@ namespace EveOPreview.View.Controls
 		protected virtual void OnValueChanged(EventArgs e)
 		{
 			this.ValueChanged?.Invoke(this, e);
-		}
-
-		protected virtual void OnAnchorChanged(EventArgs e)
-		{
-			this.AnchorChanged?.Invoke(this, e);
 		}
 
 		protected override AccessibleObject CreateAccessibilityInstance()

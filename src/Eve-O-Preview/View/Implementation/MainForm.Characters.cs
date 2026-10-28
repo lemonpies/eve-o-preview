@@ -65,7 +65,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._charactersIntroLabel;
 			}
-			private set => this._charactersIntroLabel = value;
 		}
 
 		public GroupBox CharactersGroupBox
@@ -75,7 +74,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._charactersGroupBox;
 			}
-			private set => this._charactersGroupBox = value;
 		}
 
 		public Label CharactersFilterLabel
@@ -85,7 +83,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._charactersFilterLabel;
 			}
-			private set => this._charactersFilterLabel = value;
 		}
 
 		public TextBox CharactersFilterBox
@@ -104,7 +101,6 @@ namespace EveOPreview.View
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._charactersShowLabel;
 			}
-			private set => this._charactersShowLabel = value;
 		}
 
 		internal int CharactersProfileLoads => this._charactersProfileLoads;
