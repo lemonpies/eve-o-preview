@@ -32,6 +32,20 @@ namespace EveOPreview.Services
 		// The prewarm is on, or still has something to finish (a client up because of it, a minimize it posted)
 		private bool PrewarmActive => this.PrewarmEnabled || !this._prewarm.IsEmpty || (this._prewarmReminimizes.Count > 0);
 
+		// Test seam, a field: the L1 Gate's look at the prewarm's caps (PrewarmCaps), with where it
+		// looks, the clients up because of the prewarm (Restored) and the ones in their grace period (GraceCount), at the
+		// start and the end of every UpdatePrewarm (see HistoryRecorder); null in production. Field seam, never a property
+		internal Action<string, int, int> PrewarmCapsSeam = null;
+
+		// The prewarm's tick (UpdatePrewarmTick) between the two looks of PrewarmCapsSeam
+		private bool UpdatePrewarm(bool afterHit = false)
+		{
+			this.PrewarmCapsSeam?.Invoke("start", this._prewarm.Restored, this._prewarm.GraceCount);
+			bool notSettled = this.UpdatePrewarmTick(afterHit);
+			this.PrewarmCapsSeam?.Invoke("end", this._prewarm.Restored, this._prewarm.GraceCount);
+			return notSettled;
+		}
+
 		// Unminimize next in cycle (UnminimizeNextInCycle, with MinimizeInactiveClients), on the stack timer. A switch to a
 		// minimized client pays EVE's first frame after the restore (about half a second, with the client's message queue
 		// blocked), and the stack order (KeepStackOrder, UncoverAtKey) can't help a minimized client. So once a switch has
@@ -48,7 +62,7 @@ namespace EveOPreview.Services
 		// any client. Every step is logged to EVE-O-Preview-prewarm.csv.
 		// The check runs every PREWARM_CHECK_MS; afterHit: run now by the one-shot timer after a hit (see
 		// PrewarmAfterHitTick), the same check with the same gates
-		private bool UpdatePrewarm(bool afterHit = false)
+		private bool UpdatePrewarmTick(bool afterHit)
 		{
 			this.UpdatePrewarmTransitionHolds();
 			this.ObservePrewarmReminimizes();

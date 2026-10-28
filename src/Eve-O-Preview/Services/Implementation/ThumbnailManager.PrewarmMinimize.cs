@@ -52,6 +52,8 @@ namespace EveOPreview.Services
 		// minimized again (replaced). Not called during a switch's foreground handover
 		private void EnforcePrewarmCaps(DateTime now)
 		{
+			// goes with this method: the L1 Gate's look at what it would act on
+			this.PrewarmCapsSeam?.Invoke("EnforcePrewarmCaps", this._prewarm.Restored, this._prewarm.GraceCount);
 			while ((this._prewarm.GraceCount > 0)
 				&& ((this._prewarm.GraceCount > PrewarmCaps.GRACE) || (this._prewarm.Restored > PrewarmCaps.TOTAL)))
 			{
@@ -63,6 +65,9 @@ namespace EveOPreview.Services
 		// again to make it, but not during a switch's foreground handover. false: no room now
 		private bool MakeRoomForPrewarm(bool handover, DateTime now)
 		{
+			// goes with this method: the L1 Gate's look at the ledger as this prewarm would leave it without making
+			// room
+			this.PrewarmCapsSeam?.Invoke("MakeRoomForPrewarm", this._prewarm.Restored + 1, this._prewarm.GraceCount);
 			while (this._prewarm.Restored + 1 > PrewarmCaps.TOTAL)
 			{
 				if ((this._prewarm.GraceCount == 0) || handover)
