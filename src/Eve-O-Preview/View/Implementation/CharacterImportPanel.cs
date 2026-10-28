@@ -33,7 +33,6 @@ namespace EveOPreview.View
 		public Label IntroLabel { get; }
 		public CheckBox LookupCheckBox { get; }
 		public Button LookButton { get; }
-		public Button ScanButton => this.LookButton;
 		public Label StatusLabel { get; }
 		public Label HintLabel { get; }
 		public FlowLayoutPanel EsiBar => this._esiBar;
@@ -48,7 +47,6 @@ namespace EveOPreview.View
 		public Button ContinueButton { get; }
 
 		public Action LookRequested { get; set; }
-		public Action ScanRequested { get => this.LookRequested; set => this.LookRequested = value; }
 		public Action EsiLookupNowRequested { get; set; }
 		public Action<bool> LookupChanged { get; set; }
 		public Action<IReadOnlyList<ImportedCharacterEntry>> TicksChanged { get; set; }

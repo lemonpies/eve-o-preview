@@ -312,10 +312,5 @@ namespace EveOPreview.Services.Implementation
 			int length = (nonBase64 < 0) ? span.Length : nonBase64;
 			return line.Substring(start, length);
 		}
-
-		private static bool IsBase64Character(char character)
-		{
-			return LauncherLogLayout.Base64Characters.Contains(character);
-		}
 	}
 }

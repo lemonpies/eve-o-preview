@@ -92,11 +92,6 @@ namespace EveOPreview.Configuration.Import
 			return this._configFactory != null ? this._configFactory(enabledSections) : new ThumbnailConfiguration();
 		}
 
-		public IThumbnailConfiguration CreateProfileConfiguration(ISet<ProfileImportSection> enabledSections)
-		{
-			return this.CreateConfiguration(enabledSections);
-		}
-
 		public string FormatAsText(string targetProfileName, ISet<ProfileImportSection> enabledSections)
 		{
 			StringBuilder sb = new StringBuilder();

@@ -14,11 +14,7 @@ namespace EveOPreview.View
 		private bool _updatingAutomaticWindowSize;
 		private bool _initialized;
 
-		public bool UserResizedWindow
-		{
-			get => this._userResizedWindow;
-			set => this._userResizedWindow = value;
-		}
+		public bool UserResizedWindow => this._userResizedWindow;
 
 		public bool ShowAdvancedOptions
 		{

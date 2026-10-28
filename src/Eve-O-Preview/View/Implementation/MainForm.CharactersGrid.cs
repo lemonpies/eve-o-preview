@@ -44,7 +44,6 @@ namespace EveOPreview.View
 		// The group names the group columns were last built for
 		private IReadOnlyList<string> _cycleGroupColumnNames = Array.Empty<string>();
 		private int _cycleGroupsPickLoad;
-		private int _addMembersPickLoad;
 
 		public DataGridView CharactersGrid
 		{
@@ -889,71 +888,6 @@ namespace EveOPreview.View
 			{
 				this.InCharactersGridEvent(() => this.CharacterCycleGroupsSet?.Invoke(row.Title, picked));
 			}
-		}
-
-		// The rows that aren't in the group, as the "Add member…" picker lists them (the page's order: open clients first)
-		internal IReadOnlyList<CharacterRow> CycleGroupMemberCandidates(int groupIndex)
-		{
-			return this._characterRows.Where(row => MainForm.CyclePositionOf(row, groupIndex) == 0).ToList();
-		}
-
-		// The group editor's "Add member…" (plan decision 7): a checklist of the characters not in the group; the ticked ones
-		// join the group in the list's order
-		internal DialogBase BuildAddMembersDialog(string groupName, IReadOnlyList<CharacterRow> candidates, out CheckedListBox list)
-		{
-			this._addMembersPickLoad = this._charactersProfileLoads;
-			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.TabText("CharactersTabPage", "AddMembersTitle", "Add members to {0}"), "Add members to {0}", groupName), new Size(360, 330));
-			Label prompt = new Label { Text = this.TabText("CharactersTabPage", "AddMembersPrompt", "Tick the characters to add; they go to the end of the group in this order:"), Location = new Point(9, 10), Size = new Size(340, 20) };
-			CheckedListBox members = new CheckedListBox { Location = new Point(12, 34), Size = new Size(336, 240), IntegralHeight = false, CheckOnClick = true };
-			foreach (CharacterRow row in candidates ?? new List<CharacterRow>())
-			{
-				members.Items.Add(new ClientListItem(row.Title, row.Label));
-			}
-
-			dialog.Controls.Add(prompt);
-			dialog.Controls.Add(members);
-			dialog.AddDialogButtons(290);
-			dialog.ResumeLayout(false);
-			dialog.PerformLayout();
-
-			this.StyleSettingsPopup(dialog);
-			this.ThemeSettingsPopup(dialog);
-
-			list = members;
-			return dialog;
-		}
-
-		// The picked titles in the list's order, or null if cancelled
-		private List<string> PromptAddMembers(string groupName, IReadOnlyList<CharacterRow> candidates)
-		{
-			using (DialogBase dialog = this.BuildAddMembersDialog(groupName, candidates, out CheckedListBox list))
-			{
-				if ((this.ShowModalDialog(dialog) != DialogResult.OK) || (this._addMembersPickLoad != this._charactersProfileLoads))
-				{
-					return null;
-				}
-
-				return list.CheckedItems.Cast<object>().Select(MainForm.ClientKeyOf).ToList();
-			}
-		}
-
-		// A client in the "Add member…" list: its name (the key the group saves) and how it shows
-		private sealed class ClientListItem
-		{
-			public ClientListItem(string key, string label)
-			{
-				this.Key = key;
-				this.Label = label;
-			}
-
-			public string Key { get; }
-			public string Label { get; }
-			public override string ToString() => this.Label;
-		}
-
-		private static string ClientKeyOf(object item)
-		{
-			return (item is ClientListItem client) ? client.Key : item?.ToString();
 		}
 	}
 }

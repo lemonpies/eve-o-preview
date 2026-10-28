@@ -274,8 +274,6 @@ namespace EveOPreview.Services
 				&& (position.Right - position.Left == clientLayout.Width) && (position.Bottom - position.Top == clientLayout.Height);
 		}
 
-		public void UpdateClientLayouts() => this.UpdateClientLayouts(IntPtr.Zero);
-
 		private void UpdateClientLayouts(IntPtr showTarget)
 		{
 			if (!this._configuration.EnableClientLayoutTracking)

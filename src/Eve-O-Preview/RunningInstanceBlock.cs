@@ -113,7 +113,9 @@ namespace EveOPreview
 		internal const int BlockSize = 8192;
 
 		// Held for the life of the process: the block goes with the last handle on it
+#pragma warning disable IDE0052 // Kept on purpose: written and never read, the reference keeps the mapping's handle open
 		private static MemoryMappedFile _published;
+#pragma warning restore IDE0052
 
 		// Publishes this copy. The block is a courtesy to a second start, so a failure leaves it unpublished and EVE-O starts all the same
 		public static void PublishThisCopy()

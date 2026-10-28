@@ -12,11 +12,6 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		private readonly Dictionary<ViewZoomAnchor, RadioButton> _overlayLabelMap;
-		private readonly Dictionary<ViewZoomAnchor, RadioButton> _cycleGroupIndicatorMap;
-		private ViewZoomAnchor _cachedOverlayLabelAnchor;
-		private ViewZoomAnchor _cachedCycleGroupIndicatorAnchor;
-
 		public Label OverlayIntroLabel { get; private set; }
 		public GroupBox CharacterLabelGroupBox { get; private set; }
 		public GroupBox HighlightGroupBox { get; private set; }
@@ -93,20 +88,19 @@ namespace EveOPreview.View
 		public Action<int> AgressionSecondsChanged { get; set; }
 		public Action<int> AgressionSizeChanged { get; set; }
 
+		// The two pickers are the page's only anchor controls (removed the Designer's hidden radio buttons). They exist once the
+		// Overlay page is built: the presenter pushes these values when the page is shown (OnPageShown) and reads them back only
+		// while the page is built (IsPageBuilt), so a picker that does not exist yet has nothing to hold
 		public ViewZoomAnchor OverlayLabelAnchor
 		{
 			get => this.OverlayLabelAnchorPicker != null
 				? ViewZoomAnchorConverter.Convert(this.OverlayLabelAnchorPicker.Value)
-				: (this._overlayLabelMap != null ? GetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor) : ViewZoomAnchor.NW);
+				: ViewZoomAnchor.NW;
 			set
 			{
 				if (this.OverlayLabelAnchorPicker != null)
 				{
 					this.OverlayLabelAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
-				}
-				if (this._overlayLabelMap != null)
-				{
-					SetAnchor(this._overlayLabelMap, ref this._cachedOverlayLabelAnchor, value);
 				}
 			}
 		}
@@ -115,70 +109,14 @@ namespace EveOPreview.View
 		{
 			get => this.CycleGroupIndicatorAnchorPicker != null
 				? ViewZoomAnchorConverter.Convert(this.CycleGroupIndicatorAnchorPicker.Value)
-				: (this._cycleGroupIndicatorMap != null ? GetAnchor(this._cycleGroupIndicatorMap, ref this._cachedCycleGroupIndicatorAnchor) : ViewZoomAnchor.NW);
+				: ViewZoomAnchor.NW;
 			set
 			{
 				if (this.CycleGroupIndicatorAnchorPicker != null)
 				{
 					this.CycleGroupIndicatorAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
 				}
-				if (this._cycleGroupIndicatorMap != null)
-				{
-					SetAnchor(this._cycleGroupIndicatorMap, ref this._cachedCycleGroupIndicatorAnchor, value);
-				}
 			}
-		}
-
-		private static ViewZoomAnchor GetAnchor(Dictionary<ViewZoomAnchor, RadioButton> map, ref ViewZoomAnchor cached)
-		{
-			if (map == null || map.Count == 0)
-			{
-				return cached;
-			}
-
-			if (map.TryGetValue(cached, out RadioButton current) && current.Checked)
-			{
-				return cached;
-			}
-
-			foreach (KeyValuePair<ViewZoomAnchor, RadioButton> valuePair in map)
-			{
-				if (!valuePair.Value.Checked)
-				{
-					continue;
-				}
-
-				cached = valuePair.Key;
-				return cached;
-			}
-
-			// Default Value
-			return cached;
-		}
-
-		private static void SetAnchor(Dictionary<ViewZoomAnchor, RadioButton> map, ref ViewZoomAnchor cached, ViewZoomAnchor value)
-		{
-			cached = value;
-			if (map != null && map.TryGetValue(cached, out RadioButton radio))
-			{
-				radio.Checked = true;
-			}
-		}
-
-		private static void InitAnchorMap(Dictionary<ViewZoomAnchor, RadioButton> map,
-			RadioButton nw, RadioButton n, RadioButton ne,
-			RadioButton w, RadioButton c, RadioButton e,
-			RadioButton sw, RadioButton s, RadioButton se)
-		{
-			map[ViewZoomAnchor.NW] = nw;
-			map[ViewZoomAnchor.N] = n;
-			map[ViewZoomAnchor.NE] = ne;
-			map[ViewZoomAnchor.W] = w;
-			map[ViewZoomAnchor.C] = c;
-			map[ViewZoomAnchor.E] = e;
-			map[ViewZoomAnchor.SW] = sw;
-			map[ViewZoomAnchor.S] = s;
-			map[ViewZoomAnchor.SE] = se;
 		}
 
 		public Color OverlayLabelColor
@@ -574,24 +512,6 @@ namespace EveOPreview.View
 					this._suppressEvents = suppress;
 				}
 			}
-		}
-
-		private void InitOverlayLabelMap()
-		{
-			InitAnchorMap(this._overlayLabelMap,
-				this.OverlayLabelNWRadioButton, this.OverlayLabelNRadioButton, this.OverlayLabelNERadioButton,
-				this.OverlayLabelWRadioButton, this.OverlayLabelCRadioButton, this.OverlayLabelERadioButton,
-				this.OverlayLabelSWRadioButton, this.OverlayLabelSRadioButton, this.OverlayLabelSERadioButton);
-			this.OverlayLabelAnchor = this._cachedOverlayLabelAnchor;
-		}
-
-		private void InitCycleGroupIndicatorMap()
-		{
-			InitAnchorMap(this._cycleGroupIndicatorMap,
-				this.CycleGroupIndicatorNWRadioButton, this.CycleGroupIndicatorNRadioButton, this.CycleGroupIndicatorNERadioButton,
-				this.CycleGroupIndicatorWRadioButton, this.CycleGroupIndicatorCRadioButton, this.CycleGroupIndicatorERadioButton,
-				this.CycleGroupIndicatorSWRadioButton, this.CycleGroupIndicatorSRadioButton, this.CycleGroupIndicatorSERadioButton);
-			this.CycleGroupIndicatorAnchor = this._cachedCycleGroupIndicatorAnchor;
 		}
 
 		private void ActiveClientOutlineStyleCombo_DrawItem(object sender, DrawItemEventArgs e)

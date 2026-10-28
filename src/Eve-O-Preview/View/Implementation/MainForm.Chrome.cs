@@ -29,9 +29,7 @@ namespace EveOPreview.View
 		public const int HTBOTTOMRIGHT = 17;
 		public const int SC_SIZE = 0xF000;
 		public const int SC_MOVE = 0xF010;
-		public const int SC_MINIMIZE = 0xF020;
 		public const int SC_MAXIMIZE = 0xF030;
-		public const int SC_CLOSE = 0xF060;
 		public const int SC_KEYMENU = 0xF100;
 		public const int GWL_STYLE = -16;
 		public const int WS_MAXIMIZEBOX = 0x00010000;

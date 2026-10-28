@@ -423,6 +423,8 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// Every setting with a setter has its own case, which resets it through its own path; there is no default branch
+			// (SettingsWindowTests.EveryRegisteredEntryWithSetter_HasItsOwnCaseInResetEntryToDefault fails for a setting without one)
 			switch (entry.PropertyName)
 			{
 				case "Language":
@@ -788,21 +790,6 @@ namespace EveOPreview.View
 					if (this._loginScreensWindow != null)
 					{
 						this._loginScreensWindow.LookUpCharacterNamesCheckBox.Checked = (bool)entry.DefaultValue;
-					}
-					break;
-				default:
-					foreach (Control ctrl in this.FindControlsByName(entry.ControlName))
-					{
-						if (ctrl is CheckBox cb && entry.DefaultValue is bool b)
-						{
-							cb.Checked = b;
-							this.OptionChanged_Handler(cb, EventArgs.Empty);
-						}
-						else if (ctrl is NumericUpDown nud)
-						{
-							nud.Value = Convert.ToDecimal(entry.DefaultValue);
-							this.OptionChanged_Handler(nud, EventArgs.Empty);
-						}
 					}
 					break;
 			}

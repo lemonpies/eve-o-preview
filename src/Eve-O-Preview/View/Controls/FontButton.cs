@@ -52,12 +52,6 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		public Font SelectedFont
-		{
-			get => this.Value;
-			set => this.Value = value;
-		}
-
 		protected override Size DefaultSize => new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
 
 		public void PromptFont()

@@ -13,7 +13,6 @@ namespace EveOPreview.Services
 		void UpdateThumbnailFrames();
 		void ApplyAllClientLayouts();
 		void ApplyAllCoreAffinities();
-		void UpdateClientLayouts();
 		void ReclampAllThumbnailLocations();
 
 		// The previews may be blank (power resume, display change, DWM composition change, session unlock): the next

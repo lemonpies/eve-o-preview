@@ -94,30 +94,10 @@ namespace EveOPreview.View
 			OverlayLabelOutlineColourLabel = new Label();
 			OverlayLabelOutlineColorButton = new ColorSwatch();
 			CycleGroupIndicatorPositionLabel = new Label();
-			panel2 = new Panel();
-			CycleGroupIndicatorNWRadioButton = new RadioButton();
-			CycleGroupIndicatorNRadioButton = new RadioButton();
-			CycleGroupIndicatorNERadioButton = new RadioButton();
-			CycleGroupIndicatorWRadioButton = new RadioButton();
-			CycleGroupIndicatorSERadioButton = new RadioButton();
-			CycleGroupIndicatorCRadioButton = new RadioButton();
-			CycleGroupIndicatorSRadioButton = new RadioButton();
-			CycleGroupIndicatorERadioButton = new RadioButton();
-			CycleGroupIndicatorSWRadioButton = new RadioButton();
 			btnLabelFont = new FontButton();
 			OverlayPositionLabel = new Label();
 			OverlayLabelColourLabel = new Label();
 			OverlayLabelColorButton = new ColorSwatch();
-			panel1 = new Panel();
-			OverlayLabelNWRadioButton = new RadioButton();
-			OverlayLabelNRadioButton = new RadioButton();
-			OverlayLabelNERadioButton = new RadioButton();
-			OverlayLabelWRadioButton = new RadioButton();
-			OverlayLabelSERadioButton = new RadioButton();
-			OverlayLabelCRadioButton = new RadioButton();
-			OverlayLabelSRadioButton = new RadioButton();
-			OverlayLabelERadioButton = new RadioButton();
-			OverlayLabelSWRadioButton = new RadioButton();
 			HighlightColorLabel = new Label();
 			ActiveClientHighlightColorButton = new ColorSwatch();
 			EnableActiveClientHighlightCheckBox = new CheckBox();
@@ -166,8 +146,6 @@ namespace EveOPreview.View
 			OverlayTabPage.SuspendLayout();
 			OverlaySettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).BeginInit();
-			panel2.SuspendLayout();
-			panel1.SuspendLayout();
 			AboutTabPage.SuspendLayout();
 			AboutPanel.SuspendLayout();
 			TrayMenu.SuspendLayout();
@@ -665,12 +643,10 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.Controls.Add(OverlayLabelOutlineColourLabel);
 			OverlaySettingsPanel.Controls.Add(OverlayLabelOutlineColorButton);
 			OverlaySettingsPanel.Controls.Add(CycleGroupIndicatorPositionLabel);
-			OverlaySettingsPanel.Controls.Add(panel2);
 			OverlaySettingsPanel.Controls.Add(btnLabelFont);
 			OverlaySettingsPanel.Controls.Add(OverlayPositionLabel);
 			OverlaySettingsPanel.Controls.Add(OverlayLabelColourLabel);
 			OverlaySettingsPanel.Controls.Add(OverlayLabelColorButton);
-			OverlaySettingsPanel.Controls.Add(panel1);
 			OverlaySettingsPanel.Controls.Add(HighlightColorLabel);
 			OverlaySettingsPanel.Controls.Add(ActiveClientHighlightColorButton);
 			OverlaySettingsPanel.Controls.Add(EnableActiveClientHighlightCheckBox);
@@ -755,132 +731,6 @@ namespace EveOPreview.View
 			CycleGroupIndicatorPositionLabel.Text = "Cycle group indicator position:";
 			CycleGroupIndicatorPositionLabel.TextAlign = ContentAlignment.MiddleRight;
 			// 
-			// panel2
-			// 
-			panel2.BorderStyle = BorderStyle.FixedSingle;
-			panel2.Controls.Add(CycleGroupIndicatorNWRadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorNRadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorNERadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorWRadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorSERadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorCRadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorSRadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorERadioButton);
-			panel2.Controls.Add(CycleGroupIndicatorSWRadioButton);
-			panel2.Location = new Point(214, 50);
-			panel2.Margin = new Padding(4);
-			panel2.Name = "panel2";
-			panel2.Size = new Size(73, 66);
-			panel2.TabIndex = 46;
-			// 
-			// CycleGroupIndicatorNWRadioButton
-			// 
-			CycleGroupIndicatorNWRadioButton.AutoSize = true;
-			CycleGroupIndicatorNWRadioButton.Location = new Point(4, 4);
-			CycleGroupIndicatorNWRadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorNWRadioButton.Name = "CycleGroupIndicatorNWRadioButton";
-			CycleGroupIndicatorNWRadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorNWRadioButton.TabIndex = 0;
-			CycleGroupIndicatorNWRadioButton.TabStop = true;
-			CycleGroupIndicatorNWRadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorNWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorNRadioButton
-			// 
-			CycleGroupIndicatorNRadioButton.AutoSize = true;
-			CycleGroupIndicatorNRadioButton.Location = new Point(27, 4);
-			CycleGroupIndicatorNRadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorNRadioButton.Name = "CycleGroupIndicatorNRadioButton";
-			CycleGroupIndicatorNRadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorNRadioButton.TabIndex = 1;
-			CycleGroupIndicatorNRadioButton.TabStop = true;
-			CycleGroupIndicatorNRadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorNRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorNERadioButton
-			// 
-			CycleGroupIndicatorNERadioButton.AutoSize = true;
-			CycleGroupIndicatorNERadioButton.Location = new Point(50, 4);
-			CycleGroupIndicatorNERadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorNERadioButton.Name = "CycleGroupIndicatorNERadioButton";
-			CycleGroupIndicatorNERadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorNERadioButton.TabIndex = 2;
-			CycleGroupIndicatorNERadioButton.TabStop = true;
-			CycleGroupIndicatorNERadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorNERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorWRadioButton
-			// 
-			CycleGroupIndicatorWRadioButton.AutoSize = true;
-			CycleGroupIndicatorWRadioButton.Location = new Point(4, 25);
-			CycleGroupIndicatorWRadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorWRadioButton.Name = "CycleGroupIndicatorWRadioButton";
-			CycleGroupIndicatorWRadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorWRadioButton.TabIndex = 3;
-			CycleGroupIndicatorWRadioButton.TabStop = true;
-			CycleGroupIndicatorWRadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorSERadioButton
-			// 
-			CycleGroupIndicatorSERadioButton.AutoSize = true;
-			CycleGroupIndicatorSERadioButton.Location = new Point(50, 46);
-			CycleGroupIndicatorSERadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorSERadioButton.Name = "CycleGroupIndicatorSERadioButton";
-			CycleGroupIndicatorSERadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorSERadioButton.TabIndex = 8;
-			CycleGroupIndicatorSERadioButton.TabStop = true;
-			CycleGroupIndicatorSERadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorSERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorCRadioButton
-			// 
-			CycleGroupIndicatorCRadioButton.AutoSize = true;
-			CycleGroupIndicatorCRadioButton.Location = new Point(27, 25);
-			CycleGroupIndicatorCRadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorCRadioButton.Name = "CycleGroupIndicatorCRadioButton";
-			CycleGroupIndicatorCRadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorCRadioButton.TabIndex = 4;
-			CycleGroupIndicatorCRadioButton.TabStop = true;
-			CycleGroupIndicatorCRadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorCRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorSRadioButton
-			// 
-			CycleGroupIndicatorSRadioButton.AutoSize = true;
-			CycleGroupIndicatorSRadioButton.Location = new Point(27, 46);
-			CycleGroupIndicatorSRadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorSRadioButton.Name = "CycleGroupIndicatorSRadioButton";
-			CycleGroupIndicatorSRadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorSRadioButton.TabIndex = 7;
-			CycleGroupIndicatorSRadioButton.TabStop = true;
-			CycleGroupIndicatorSRadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorSRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorERadioButton
-			// 
-			CycleGroupIndicatorERadioButton.AutoSize = true;
-			CycleGroupIndicatorERadioButton.Location = new Point(50, 25);
-			CycleGroupIndicatorERadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorERadioButton.Name = "CycleGroupIndicatorERadioButton";
-			CycleGroupIndicatorERadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorERadioButton.TabIndex = 5;
-			CycleGroupIndicatorERadioButton.TabStop = true;
-			CycleGroupIndicatorERadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// CycleGroupIndicatorSWRadioButton
-			// 
-			CycleGroupIndicatorSWRadioButton.AutoSize = true;
-			CycleGroupIndicatorSWRadioButton.Location = new Point(4, 46);
-			CycleGroupIndicatorSWRadioButton.Margin = new Padding(4);
-			CycleGroupIndicatorSWRadioButton.Name = "CycleGroupIndicatorSWRadioButton";
-			CycleGroupIndicatorSWRadioButton.Size = new Size(14, 13);
-			CycleGroupIndicatorSWRadioButton.TabIndex = 6;
-			CycleGroupIndicatorSWRadioButton.TabStop = true;
-			CycleGroupIndicatorSWRadioButton.UseVisualStyleBackColor = true;
-			CycleGroupIndicatorSWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
 			// btnLabelFont
 			// 
 			btnLabelFont.Location = new Point(6, 114);
@@ -917,132 +767,6 @@ namespace EveOPreview.View
 			OverlayLabelColorButton.Name = "OverlayLabelColorButton";
 			OverlayLabelColorButton.Size = new Size(85, 19);
 			OverlayLabelColorButton.TabIndex = 41;
-			// 
-			// panel1
-			// 
-			panel1.BorderStyle = BorderStyle.FixedSingle;
-			panel1.Controls.Add(OverlayLabelNWRadioButton);
-			panel1.Controls.Add(OverlayLabelNRadioButton);
-			panel1.Controls.Add(OverlayLabelNERadioButton);
-			panel1.Controls.Add(OverlayLabelWRadioButton);
-			panel1.Controls.Add(OverlayLabelSERadioButton);
-			panel1.Controls.Add(OverlayLabelCRadioButton);
-			panel1.Controls.Add(OverlayLabelSRadioButton);
-			panel1.Controls.Add(OverlayLabelERadioButton);
-			panel1.Controls.Add(OverlayLabelSWRadioButton);
-			panel1.Location = new Point(216, 159);
-			panel1.Margin = new Padding(4);
-			panel1.Name = "panel1";
-			panel1.Size = new Size(73, 66);
-			panel1.TabIndex = 39;
-			// 
-			// OverlayLabelNWRadioButton
-			// 
-			OverlayLabelNWRadioButton.AutoSize = true;
-			OverlayLabelNWRadioButton.Location = new Point(4, 4);
-			OverlayLabelNWRadioButton.Margin = new Padding(4);
-			OverlayLabelNWRadioButton.Name = "OverlayLabelNWRadioButton";
-			OverlayLabelNWRadioButton.Size = new Size(14, 13);
-			OverlayLabelNWRadioButton.TabIndex = 0;
-			OverlayLabelNWRadioButton.TabStop = true;
-			OverlayLabelNWRadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelNWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelNRadioButton
-			// 
-			OverlayLabelNRadioButton.AutoSize = true;
-			OverlayLabelNRadioButton.Location = new Point(27, 4);
-			OverlayLabelNRadioButton.Margin = new Padding(4);
-			OverlayLabelNRadioButton.Name = "OverlayLabelNRadioButton";
-			OverlayLabelNRadioButton.Size = new Size(14, 13);
-			OverlayLabelNRadioButton.TabIndex = 1;
-			OverlayLabelNRadioButton.TabStop = true;
-			OverlayLabelNRadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelNRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelNERadioButton
-			// 
-			OverlayLabelNERadioButton.AutoSize = true;
-			OverlayLabelNERadioButton.Location = new Point(50, 4);
-			OverlayLabelNERadioButton.Margin = new Padding(4);
-			OverlayLabelNERadioButton.Name = "OverlayLabelNERadioButton";
-			OverlayLabelNERadioButton.Size = new Size(14, 13);
-			OverlayLabelNERadioButton.TabIndex = 2;
-			OverlayLabelNERadioButton.TabStop = true;
-			OverlayLabelNERadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelNERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelWRadioButton
-			// 
-			OverlayLabelWRadioButton.AutoSize = true;
-			OverlayLabelWRadioButton.Location = new Point(4, 25);
-			OverlayLabelWRadioButton.Margin = new Padding(4);
-			OverlayLabelWRadioButton.Name = "OverlayLabelWRadioButton";
-			OverlayLabelWRadioButton.Size = new Size(14, 13);
-			OverlayLabelWRadioButton.TabIndex = 3;
-			OverlayLabelWRadioButton.TabStop = true;
-			OverlayLabelWRadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelWRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelSERadioButton
-			// 
-			OverlayLabelSERadioButton.AutoSize = true;
-			OverlayLabelSERadioButton.Location = new Point(50, 46);
-			OverlayLabelSERadioButton.Margin = new Padding(4);
-			OverlayLabelSERadioButton.Name = "OverlayLabelSERadioButton";
-			OverlayLabelSERadioButton.Size = new Size(14, 13);
-			OverlayLabelSERadioButton.TabIndex = 8;
-			OverlayLabelSERadioButton.TabStop = true;
-			OverlayLabelSERadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelSERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelCRadioButton
-			// 
-			OverlayLabelCRadioButton.AutoSize = true;
-			OverlayLabelCRadioButton.Location = new Point(27, 25);
-			OverlayLabelCRadioButton.Margin = new Padding(4);
-			OverlayLabelCRadioButton.Name = "OverlayLabelCRadioButton";
-			OverlayLabelCRadioButton.Size = new Size(14, 13);
-			OverlayLabelCRadioButton.TabIndex = 4;
-			OverlayLabelCRadioButton.TabStop = true;
-			OverlayLabelCRadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelCRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelSRadioButton
-			// 
-			OverlayLabelSRadioButton.AutoSize = true;
-			OverlayLabelSRadioButton.Location = new Point(27, 46);
-			OverlayLabelSRadioButton.Margin = new Padding(4);
-			OverlayLabelSRadioButton.Name = "OverlayLabelSRadioButton";
-			OverlayLabelSRadioButton.Size = new Size(14, 13);
-			OverlayLabelSRadioButton.TabIndex = 7;
-			OverlayLabelSRadioButton.TabStop = true;
-			OverlayLabelSRadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelSRadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelERadioButton
-			// 
-			OverlayLabelERadioButton.AutoSize = true;
-			OverlayLabelERadioButton.Location = new Point(50, 25);
-			OverlayLabelERadioButton.Margin = new Padding(4);
-			OverlayLabelERadioButton.Name = "OverlayLabelERadioButton";
-			OverlayLabelERadioButton.Size = new Size(14, 13);
-			OverlayLabelERadioButton.TabIndex = 5;
-			OverlayLabelERadioButton.TabStop = true;
-			OverlayLabelERadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelERadioButton.CheckedChanged += OptionChanged_Handler;
-			// 
-			// OverlayLabelSWRadioButton
-			// 
-			OverlayLabelSWRadioButton.AutoSize = true;
-			OverlayLabelSWRadioButton.Location = new Point(4, 46);
-			OverlayLabelSWRadioButton.Margin = new Padding(4);
-			OverlayLabelSWRadioButton.Name = "OverlayLabelSWRadioButton";
-			OverlayLabelSWRadioButton.Size = new Size(14, 13);
-			OverlayLabelSWRadioButton.TabIndex = 6;
-			OverlayLabelSWRadioButton.TabStop = true;
-			OverlayLabelSWRadioButton.UseVisualStyleBackColor = true;
-			OverlayLabelSWRadioButton.CheckedChanged += OptionChanged_Handler;
 			// 
 			// HighlightColorLabel
 			// 
@@ -1269,10 +993,6 @@ namespace EveOPreview.View
 			OverlaySettingsPanel.ResumeLayout(false);
 			OverlaySettingsPanel.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)OverlayLabelOutlineSizeNumericEdit).EndInit();
-			panel2.ResumeLayout(false);
-			panel2.PerformLayout();
-			panel1.ResumeLayout(false);
-			panel1.PerformLayout();
 			AboutTabPage.ResumeLayout(false);
 			AboutPanel.ResumeLayout(false);
 			AboutPanel.PerformLayout();
@@ -1317,31 +1037,11 @@ namespace EveOPreview.View
         private Label OverlayPositionLabel;
         private Label OverlayLabelColourLabel;
         private ColorSwatch OverlayLabelColorButton;
-        private Panel panel1;
-        private RadioButton OverlayLabelNWRadioButton;
-        private RadioButton OverlayLabelNRadioButton;
-        private RadioButton OverlayLabelNERadioButton;
-        private RadioButton OverlayLabelWRadioButton;
-        private RadioButton OverlayLabelSERadioButton;
-        private RadioButton OverlayLabelCRadioButton;
-        private RadioButton OverlayLabelSRadioButton;
-        private RadioButton OverlayLabelERadioButton;
-        private RadioButton OverlayLabelSWRadioButton;
 		private FontButton btnLabelFont;
 		private CheckBox PreventPreviewsCheckBox;
 		private Label DoNotDisplayPreviewColour;
 		private ColorSwatch PreventPreviewColorButton;
 		private Label CycleGroupIndicatorPositionLabel;
-		private Panel panel2;
-		private RadioButton CycleGroupIndicatorNWRadioButton;
-		private RadioButton CycleGroupIndicatorNRadioButton;
-		private RadioButton CycleGroupIndicatorNERadioButton;
-		private RadioButton CycleGroupIndicatorWRadioButton;
-		private RadioButton CycleGroupIndicatorSERadioButton;
-		private RadioButton CycleGroupIndicatorCRadioButton;
-		private RadioButton CycleGroupIndicatorSRadioButton;
-		private RadioButton CycleGroupIndicatorERadioButton;
-		private RadioButton CycleGroupIndicatorSWRadioButton;
 		private NumericUpDown OverlayLabelOutlineSizeNumericEdit;
 		private Label OverlayLabelOutlineColourLabel;
 		private ColorSwatch OverlayLabelOutlineColorButton;

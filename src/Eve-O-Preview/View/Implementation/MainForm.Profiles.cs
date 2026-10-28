@@ -67,7 +67,6 @@ namespace EveOPreview.View
 		public Label LogFilesListLabel => this._logFilesListLabel;
 		public ToolTip FilesToolTip => this._filesToolTip;
 
-		public Action<string> FolderOpener { get; set; }
 		public Action OpenProfilesFolderRequested { get; set; }
 		public Action OpenLogFolderRequested { get; set; }
 
@@ -420,17 +419,8 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 6, 0)
 			};
 			this.KeepButtonWide(this._openFolderButton, this.LogicalToDeviceUnits(105));
-			this._openFolderButton.Click += (sender, e) =>
-			{
-				if (this.OpenProfilesFolderRequested != null)
-				{
-					this.OpenProfilesFolderRequested();
-				}
-				else
-				{
-					this.OpenFolder(this._profilesDirectory);
-				}
-			};
+			// The presenter opens the folder (MainFormPresenter.OpenProfilesFolder, through OpenFolder); it always sets both actions
+			this._openFolderButton.Click += (sender, e) => this.OpenProfilesFolderRequested?.Invoke();
 
 			this._openLogFolderButton = new Button
 			{
@@ -442,17 +432,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 6, 0)
 			};
 			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(120));
-			this._openLogFolderButton.Click += (sender, e) =>
-			{
-				if (this.OpenLogFolderRequested != null)
-				{
-					this.OpenLogFolderRequested();
-				}
-				else
-				{
-					this.OpenFolder(AppContext.BaseDirectory);
-				}
-			};
+			this._openLogFolderButton.Click += (sender, e) => this.OpenLogFolderRequested?.Invoke();
 
 			buttonRow.Controls.Add(this._openFolderButton);
 			buttonRow.Controls.Add(this._openLogFolderButton);
@@ -658,14 +638,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		public virtual void OpenFolder(string path)
+		public void OpenFolder(string path)
 		{
-			if (this.FolderOpener != null)
-			{
-				this.FolderOpener(path);
-				return;
-			}
-
 			if (string.IsNullOrEmpty(path))
 			{
 				return;
