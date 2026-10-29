@@ -117,6 +117,9 @@ namespace EveOPreview.View
 				"With both boxes left empty, Next gives a group the wizard makes the first free pair from F13 to F24 (F13 forward and Ctrl+F13 back, unless something else holds them). Most keyboards have no such keys: put them on mouse buttons in your mouse's own software, or press keys of your own. A group with no characters in it takes you through all open clients, in the order EVE-O found them.");
 			this._groupHintLabel.Text = WizardForm.WizardText("GroupHint",
 				"Ticked: the keys go only through these characters. Unticked: the group keeps the members it has; with none, the keys go through all open clients.");
+			this.OutsideCheckBox.Text = WizardForm.WizardText("OutsideCheck", "Keys act only while EVE or EVE-O is in front");
+			this._outsideHintLabel.Text = WizardForm.WizardText("OutsideCheckHint",
+				"Ticked: the keys do nothing while another program (a browser or chat, say) is in front, so you can type there. The desktop and taskbar don't count as another program. Unticked: the keys always cycle your clients, whatever is in front.");
 			this.ForwardKeyBox.RefreshText();
 			this.BackKeyBox.RefreshText();
 
