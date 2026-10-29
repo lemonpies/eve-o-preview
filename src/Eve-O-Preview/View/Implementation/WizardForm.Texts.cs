@@ -105,8 +105,6 @@ namespace EveOPreview.View
 			this.SwitchKeepOpenRadio.Text = WizardForm.WizardText("SwitchKeepOpen", "Keep clients open (a few clients, several monitors)");
 			this._switchKeepOpenHintLabel.Text = WizardForm.WizardText("SwitchKeepOpenHint",
 				"Every client stays open and keeps drawing, so every preview stays live. It uses more of your graphics card and processor.");
-			this.SwitchLaterRadio.Text = WizardForm.WizardText("SwitchLater", "Decide later");
-			this._switchLaterHintLabel.Text = WizardForm.WizardText("SwitchLaterHint", "Changes nothing now: what is set stays.");
 		}
 
 		private void RefreshKeysAndPreviewsTexts()
