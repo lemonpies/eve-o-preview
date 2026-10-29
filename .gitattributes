@@ -1,0 +1,9 @@
+# Line endings: git stores every text file with LF and checks it out with the platform's line endings
+# (core.autocrlf), so an edit can never change a file's line endings in the repository.
+* text=auto
+
+# Visual Studio solution: CRLF on every platform
+*.sln text eol=crlf
+
+# Byte-exact fixtures: never converted (this launcher log sample mixes line endings on purpose)
+tests/unit/LauncherIdentity.Tests/Fixtures/launcher-1.17.1-sample.txt -text
