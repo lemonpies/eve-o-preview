@@ -53,12 +53,13 @@ namespace EveOPreview.Presenters
 					return;
 				}
 
-				await this.ApplyConfigurationToUi();
 				if (this.IsSettingsWindowShowing)
 				{
 					this.RefreshProfilesView();
 				}
-				else
+
+				await this.ApplyConfigurationToUi();
+				if (!this.IsSettingsWindowShowing)
 				{
 					this._uiSettingsStale = true;
 				}
@@ -80,8 +81,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
+
+			await this.ApplyConfigurationToUi();
 		}
 
 		// Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved

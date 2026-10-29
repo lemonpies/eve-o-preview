@@ -86,6 +86,16 @@ namespace EveOPreview.View.Controls
 				return AppIcon.DEFAULT_NAME;
 			}
 
+			if (this.IsActive(profileName) && this.IconNameResolver != null)
+			{
+				string resolved = this.IconNameResolver(profileName);
+				if (!string.IsNullOrEmpty(resolved))
+				{
+					this._profileIcons[profileName] = resolved;
+					return resolved;
+				}
+			}
+
 			if (this._profileIcons.TryGetValue(profileName, out string icon) && !string.IsNullOrEmpty(icon))
 			{
 				return icon;

@@ -102,11 +102,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (!string.IsNullOrEmpty(activeName) && !string.IsNullOrEmpty(this.IconName))
-			{
-				this._profileIcons[activeName] = this.IconName;
-			}
-
 			this._profileIconsRow?.SetProfiles(names, activeName, this._profileIcons);
 		}
 	}

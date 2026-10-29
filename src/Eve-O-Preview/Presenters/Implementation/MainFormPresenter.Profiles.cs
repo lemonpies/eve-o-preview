@@ -17,6 +17,7 @@ namespace EveOPreview.Presenters
 		private void RefreshProfilesView()
 		{
 			this.View.SetProfiles(this._configurationStorage.GetProfileNames(), this._configurationStorage.ActiveProfileName);
+			this.View.IconName = this._configuration.IconName;
 			this.SelectProfile(this._configurationStorage.ActiveProfileName);
 			this.View.SetStorageDetails(
 				this._configurationStorage.ProfilesDirectory,
@@ -141,8 +142,13 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			await this.ApplyConfigurationToUi();
 			this.RefreshProfilesView();
+
+			await this.ApplyConfigurationToUi();
+			if (string.Equals(name, this._configurationStorage.ActiveProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				this.RefreshProfilesView();
+			}
 			this.View.SetSaveStatus(MainFormPresenter.ProfilesTabText("SwitchedToNewProfile", "Switched to the new profile \"{0}\".", name));
 		}
 
