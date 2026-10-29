@@ -689,9 +689,8 @@ namespace EveOPreview.View
 				this._profilesList.EndUpdate();
 			}
 
-			this.SetProfileIconsRowProfiles(names, activeName, icons);
-
 			this._activeProfileName = activeName;
+			this.SetProfileIconsRowProfiles(names, activeName, icons);
 			this.UpdateProfileActionButtons();
 			this.RefreshActiveProfileLabel();
 
