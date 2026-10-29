@@ -251,6 +251,7 @@ namespace EveOPreview.Presenters
 				FoundPath = this._wizardFound?.Path,
 				FoundAppVersion = this._wizardFound?.AppVersion,
 				OlderConfigs = this._configurationStorage.FirstStart.OlderConfigs,
+				Switching = this.WizardSwitchingOf(),
 				PreviewSize = WizardPreviewSizes.Of(this._configuration.ThumbnailSize),
 				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
@@ -285,8 +286,9 @@ namespace EveOPreview.Presenters
 		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
 		private void WizardChooseSwitching(WizardSwitchingChoice choice)
 		{
-			if (choice == WizardSwitchingChoice.DecideLater)
+			if (choice == WizardSwitchingChoice.Mixed)
 			{
+				// Never picked by the player: the screen ticks neither radio for a mix
 				return;
 			}
 
@@ -298,6 +300,14 @@ namespace EveOPreview.Presenters
 			}
 
 			this.SaveApplicationSettings();
+		}
+
+		// What the two settings are now: both on is Minimize, both off is Keep open, a mix is no choice of the screen's
+		private WizardSwitchingChoice WizardSwitchingOf()
+		{
+			bool minimize = this._configuration.MinimizeInactiveClients;
+			bool prepare = this._configuration.UnminimizeNextInCycle;
+			return (minimize && prepare) ? WizardSwitchingChoice.MinimizeAndPrepare : (!minimize && !prepare) ? WizardSwitchingChoice.KeepOpen : WizardSwitchingChoice.Mixed;
 		}
 
 		private void WizardChoosePreviewsOnTop(bool onTop)

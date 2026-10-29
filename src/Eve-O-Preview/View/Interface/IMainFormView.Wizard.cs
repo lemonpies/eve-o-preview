@@ -7,12 +7,12 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	// How inactive clients are handled (setup wizard screen 3, settings GUI plan 3.10). DecideLater changes nothing
+	// How inactive clients are handled (setup wizard screen 3, settings GUI plan 3.10). Mixed is the two settings differing, as an imported profile can have them: neither is ticked
 	public enum WizardSwitchingChoice
 	{
 		MinimizeAndPrepare,
 		KeepOpen,
-		DecideLater
+		Mixed
 	}
 
 	// The preview sizes screen 4 offers. Custom is a size that is none of the three (it is shown with no choice ticked)
@@ -83,8 +83,8 @@ namespace EveOPreview.View
 		public bool HideActiveClientPreview { get; set; }
 		// The Previews screen's Highlight active client (EnableActiveClientHighlight, off by default)
 		public bool HighlightActiveClient { get; set; }
-		// The Switching screen's ticked choice: Decide later (nothing changes) unless the settings are known, as after a profile was brought in
-		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.DecideLater;
+		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)
+		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }
 		public bool TellLoginScreensApart { get; set; }
 		// Where the profiles are kept now (the Done screen offers the opt-out only for the AppData default, and shows it done for next to the exe)

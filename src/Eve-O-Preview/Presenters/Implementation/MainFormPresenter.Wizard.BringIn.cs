@@ -190,10 +190,6 @@ namespace EveOPreview.Presenters
 			this.RefreshProfilesView();
 
 			WizardState state = this.WizardStateOf();
-			bool minimize = this._configuration.MinimizeInactiveClients;
-			bool prepare = this._configuration.UnminimizeNextInCycle;
-			// Switching shows what the profile has; a mix of the two is no choice of the screen's, so it ticks Decide later (Next writes nothing)
-			state.Switching = (minimize && prepare) ? WizardSwitchingChoice.MinimizeAndPrepare : (!minimize && !prepare) ? WizardSwitchingChoice.KeepOpen : WizardSwitchingChoice.DecideLater;
 			this.View.SetWizardImportedProfile(state, name);
 			this.View.SetWizardBringInStatus(MainFormPresenter.WizardText("BringInDone",
 				"Brought in as the profile \"{0}\", which is now the active profile. The next screens show its settings.", name));

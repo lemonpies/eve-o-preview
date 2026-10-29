@@ -15,7 +15,6 @@ namespace EveOPreview.View
 		private Label _switchingIntroLabel;
 		private Label _switchMinimizeHintLabel;
 		private Label _switchKeepOpenHintLabel;
-		private Label _switchLaterHintLabel;
 		private Label _previewsIntroLabel;
 		private Label _sizeHintLabel;
 		private Label _opacityLabel;
@@ -31,7 +30,6 @@ namespace EveOPreview.View
 		// The Switching screen
 		public RadioButton SwitchMinimizeRadio { get; private set; }
 		public RadioButton SwitchKeepOpenRadio { get; private set; }
-		public RadioButton SwitchLaterRadio { get; private set; }
 		// The Previews screen
 		public RadioButton SizeSmallRadio { get; private set; }
 		public RadioButton SizeMediumRadio { get; private set; }
@@ -167,14 +165,11 @@ namespace EveOPreview.View
 			this._switchMinimizeHintLabel = this.NewHint("SwitchMinimizeHintLabel");
 			this.SwitchKeepOpenRadio = this.NewRadio("SwitchKeepOpenRadio", true);
 			this._switchKeepOpenHintLabel = this.NewHint("SwitchKeepOpenHintLabel");
-			this.SwitchLaterRadio = this.NewRadio("SwitchLaterRadio", true);
-			this._switchLaterHintLabel = this.NewHint("SwitchLaterHintLabel");
-			// Nothing is chosen for the player: Decide later is the one that is ticked, and writes nothing (after a profile was brought in,
-			// the screen shows the settings it came with)
+			// The screen shows the settings as they are (Keep clients open on a fresh profile), so it writes nothing until the player picks;
+			// a mix of the two settings leaves both unticked
 			this.ShowSwitchingChoice(state.Switching);
 			this.SwitchMinimizeRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchMinimizeRadio, WizardSwitchingChoice.MinimizeAndPrepare);
 			this.SwitchKeepOpenRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchKeepOpenRadio, WizardSwitchingChoice.KeepOpen);
-			this.SwitchLaterRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchLaterRadio, WizardSwitchingChoice.DecideLater);
 
 			WizardForm.AddRow(screen, this._switchingIntroLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("SwitchingImportedNote"));
@@ -182,8 +177,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._switchMinimizeHintLabel);
 			WizardForm.AddRow(screen, this.SwitchKeepOpenRadio);
 			WizardForm.AddRow(screen, this._switchKeepOpenHintLabel);
-			WizardForm.AddRow(screen, this.SwitchLaterRadio);
-			WizardForm.AddRow(screen, this._switchLaterHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("SwitchingFill"), true);
 		}
 
@@ -196,7 +189,6 @@ namespace EveOPreview.View
 			{
 				this.SwitchMinimizeRadio.Checked = choice == WizardSwitchingChoice.MinimizeAndPrepare;
 				this.SwitchKeepOpenRadio.Checked = choice == WizardSwitchingChoice.KeepOpen;
-				this.SwitchLaterRadio.Checked = choice == WizardSwitchingChoice.DecideLater;
 			}
 			finally
 			{
