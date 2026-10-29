@@ -280,13 +280,15 @@ namespace EveOPreview.Services
 		// (PrewarmFrontMinimize): after a switch or an activation EVE-O started, the rest is not minimized. Nothing is
 		// prewarmed until the next switch; a foreground on one of these clients meanwhile or later is not a switch
 		// (PrewarmStealGuard)
-		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome)
+		// pendingActivation: the client of a switch EVE-O made and the client hasn't carried out at the press (see
+		// OwnSwitchMayBeQueued), as MinimizeAllClients took it
+		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, IntPtr pendingActivation)
 		{
 			List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
 			var budget = new MinimizeBudget();
 			foreach (IntPtr handle in prewarmed.Where(h => !toCome.Contains(h)))
 			{
-				this.MinimizeWaiting(handle, false, "minimize_all", budget);
+				this.MinimizeWaiting(handle, false, "minimize_all", budget, behindOwnSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
 			}
 			this.PrewarmAfterMinimizeAll();
 
@@ -348,7 +350,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
+				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, this.OwnSwitchMayBeQueued(x.Value.Id, pendingActivation));
 			}
 		}
 
