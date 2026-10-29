@@ -65,7 +65,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The rows: ordered characters first, then un-ordered (open clients first, other titles, example titles last, by label)
+		// The rows: ordered characters first, then un-ordered (open clients first, other titles, by label)
 		private void PushCharactersToView()
 		{
 			using IDisposable push = this.PushingToView();
@@ -125,7 +125,7 @@ namespace EveOPreview.Presenters
 			return rows
 				.OrderBy(row => orderMap.TryGetValue(row.Title, out int idx) ? 0 : 1)
 				.ThenBy(row => orderMap.TryGetValue(row.Title, out int idx) ? idx : 0)
-				.ThenBy(row => row.IsOpen ? 0 : row.IsExample ? 2 : 1)
+				.ThenBy(row => row.IsOpen ? 0 : 1)
 				.ThenBy(row => row.Label, StringComparer.CurrentCultureIgnoreCase)
 				.ToList();
 		}
@@ -165,7 +165,7 @@ namespace EveOPreview.Presenters
 			string clientLabel = this._configuration.GetClientLabel(title);
 			int[] positions = groups.Select(group => MainFormPresenter.CyclePositionOf(group, title)).ToArray();
 
-			CharacterRow row = new CharacterRow(title, this.ClientLabelOf(title), character.Kind, character.IsOpen, character.HasSettings, character.IsExample,
+			CharacterRow row = new CharacterRow(title, this.ClientLabelOf(title), character.Kind, character.IsOpen, character.HasSettings,
 				clientLabel, this._configuration.GetClientHotkey(title), this._configuration.IsThumbnailDisabled(title), this._configuration.IsPriorityClient(title), positions,
 				this.DetailsOf(title, this.CanForgetTitle(title, character.IsOpen, character.HasSettings, added)), this._configuration.IsClientNameShown(title));
 			// The login-screen preset lists character names; the launcher route compares them as written, in any case

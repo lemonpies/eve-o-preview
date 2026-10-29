@@ -8,8 +8,8 @@ namespace EveOPreview.View
 {
 	// The "Characters" page, part 3: the "Other…" button of a row and the window it opens (CharacterOtherForm), and the actions
 	// that window reports its edits through (settings GUI plan 10.11 P13, P14, P16). The window is made when the button is
-	// clicked and disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed. Forget and
-	// Forget the examples are above the grid, not in the window: MainForm.CharactersForget.cs.
+	// clicked and disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed. Forget is above
+	// the grid, not in the window: MainForm.CharactersForget.cs.
 	public partial class MainForm
 	{
 		// The open "Other…" window, or null
@@ -31,7 +31,6 @@ namespace EveOPreview.View
 		public Action<string, string> CharacterCoreMaskChanged { get; set; }
 		public Action<string, CharacterLayoutKind> CharacterLayoutResetRequested { get; set; }
 		public Action<string> CharacterForgetRequested { get; set; }
-		public Action CharacterExamplesForgetRequested { get; set; }
 		public Action<string, OtherProgramEntry> ApplicationEntryChanged { get; set; }
 		public Action<string> ApplicationEntryCreateRequested { get; set; }
 		public Action<string, OtherProgramPreview> ApplicationPreviewChanged { get; set; }

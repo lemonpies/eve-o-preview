@@ -378,6 +378,7 @@ namespace EveOPreview.View
 			// Fill first, then the docked top row (the last added docks outermost)
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGroupColumnsHint());
+			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
 			this._charactersGroupBox.Controls.Add(this.BuildCharacterForgetBar());
 			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 
@@ -644,6 +645,7 @@ namespace EveOPreview.View
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
 			this.RefreshCharacterForgetTexts();
+			this.RefreshCharactersPlaceholderTexts();
 			this.RefreshCharacterImportTexts();
 			this._charactersGrid?.Invalidate();
 		}
@@ -715,11 +717,6 @@ namespace EveOPreview.View
 				case KnownCharacterKind.OtherProgram:
 					words.Add(this.CharactersText("StatusOtherProgram", "other program"));
 					break;
-			}
-
-			if (row.IsExample)
-			{
-				words.Add(this.CharactersText("StatusExample", "example"));
 			}
 
 			if (!row.IsOpen)

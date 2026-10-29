@@ -15,7 +15,8 @@ namespace EveOPreview.View
 	{
 		private const int WM_PAINT = 0x000F;
 		private const int ProgressTickMs = 100;
-		private const int BarHeight = 3;
+		private const int BaseBarHeight = 3;
+		private const int BaseBorderWidth = 2;
 
 		// The capturing state is on screen: set while the box captures and no key, button or wheel was taken since
 		private bool _captureShown;
@@ -92,29 +93,32 @@ namespace EveOPreview.View
 			{
 				using (Graphics graphics = Graphics.FromHwnd(this.Handle))
 				{
-					this.PaintCaptureState(graphics, this.ClientSize, Ui.CurrentPalette, SystemInformation.HighContrast);
+					this.PaintCaptureState(graphics, this.ClientSize, Ui.CurrentPalette, SystemInformation.HighContrast, this.DeviceDpi);
 				}
 			}
 		}
 
 		/// <summary>
-		/// Paints the capturing state over a box of <paramref name="size"/>: the background, the prompt (or pending prefix), the border and the bar.
-		/// With high contrast on, the system's colours replace the palette's. Public to the tests, which paint it on a bitmap of each palette.
+		/// Paints the capturing state over a box of <paramref name="size"/>: the background, the prompt (pending prefix), the border and the bar.
+		/// With high contrast on, the system's colours replace the palette's. The border (2 px) and the bar (3 px) are those pixels at 96 DPI and
+		/// scale with <paramref name="dpi"/>, rounded and at least 1 px. Public to the tests, which paint it on a bitmap of each palette.
 		/// </summary>
-		internal void PaintCaptureState(Graphics graphics, Size size, UiPalette palette, bool highContrast)
+		internal void PaintCaptureState(Graphics graphics, Size size, UiPalette palette, bool highContrast, int dpi = 96)
 		{
 			Color back = highContrast ? SystemColors.Highlight : palette.AccentSoft;
 			Color fore = highContrast ? SystemColors.HighlightText : palette.BodyText;
 			Color border = highContrast ? SystemColors.WindowText : palette.Accent;
 			Color bar = highContrast ? SystemColors.HighlightText : palette.Accent;
-			int borderWidth = 2;
+			double scale = (dpi > 0 ? dpi : 96) / 96.0;
+			int borderWidth = Math.Max(1, (int)Math.Round(HotkeyInputControl.BaseBorderWidth * scale));
+			int barHeight = Math.Max(1, (int)Math.Round(HotkeyInputControl.BaseBarHeight * scale));
 
 			using (SolidBrush backBrush = new SolidBrush(back))
 			{
 				graphics.FillRectangle(backBrush, 0, 0, size.Width, size.Height);
 			}
 
-			Rectangle textArea = new Rectangle(borderWidth + 2, borderWidth, Math.Max(1, size.Width - 2 * (borderWidth + 2)), Math.Max(1, size.Height - 2 * borderWidth - HotkeyInputControl.BarHeight));
+			Rectangle textArea = new Rectangle(borderWidth + 2, borderWidth, Math.Max(1, size.Width - 2 * (borderWidth + 2)), Math.Max(1, size.Height - 2 * borderWidth - barHeight));
 			TextRenderer.DrawText(graphics, this.CaptureDisplayText, this.Font, textArea, fore,
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
@@ -124,13 +128,17 @@ namespace EveOPreview.View
 				int width = (int)Math.Round((size.Width - 2 * borderWidth) * fraction.Value);
 				using (SolidBrush barBrush = new SolidBrush(bar))
 				{
-					graphics.FillRectangle(barBrush, borderWidth, size.Height - borderWidth - HotkeyInputControl.BarHeight, width, HotkeyInputControl.BarHeight);
+					graphics.FillRectangle(barBrush, borderWidth, size.Height - borderWidth - barHeight, width, barHeight);
 				}
 			}
 
-			using (Pen pen = new Pen(border, borderWidth))
+			// Four filled strips, so an odd width at some DPI is as exact as an even one (a pen is centred on its line)
+			using (SolidBrush borderBrush = new SolidBrush(border))
 			{
-				graphics.DrawRectangle(pen, borderWidth / 2, borderWidth / 2, size.Width - borderWidth, size.Height - borderWidth);
+				graphics.FillRectangle(borderBrush, 0, 0, size.Width, borderWidth);
+				graphics.FillRectangle(borderBrush, 0, size.Height - borderWidth, size.Width, borderWidth);
+				graphics.FillRectangle(borderBrush, 0, 0, borderWidth, size.Height);
+				graphics.FillRectangle(borderBrush, size.Width - borderWidth, 0, borderWidth, size.Height);
 			}
 		}
 	}
