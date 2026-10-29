@@ -1,0 +1,23 @@
+using System.Windows.Forms;
+
+namespace EveOPreview.View
+{
+	// The settings window first appears drawn (FirstShowGate): invisible until its controls are laid out and painted
+	public partial class MainForm
+	{
+		private FirstShowGate _firstShow;
+
+		// The gate of the window's first show; a test reads and sets its fields
+		internal FirstShowGate FirstShow => this._firstShow ??= new FirstShowGate(this);
+
+		protected override void SetVisibleCore(bool value)
+		{
+			if (value)
+			{
+				this.FirstShow.Begin();
+			}
+
+			base.SetVisibleCore(value);
+		}
+	}
+}
