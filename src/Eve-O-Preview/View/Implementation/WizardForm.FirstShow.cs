@@ -12,12 +12,7 @@ namespace EveOPreview.View
 
 		protected override void SetVisibleCore(bool value)
 		{
-			if (value)
-			{
-				this.FirstShow.Begin();
-			}
-
-			base.SetVisibleCore(value);
+			this.FirstShow.OnSetVisible(value, base.SetVisibleCore);
 		}
 	}
 }

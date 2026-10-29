@@ -32,6 +32,41 @@ namespace EveOPreview.View
 		/// <summary>True once the window was given back its opacity (by the idle, the cap or a test).</summary>
 		internal bool Revealed { get; private set; }
 
+		/// <summary>Set by a test: told every value a form's SetVisibleCore passes to <see cref="OnSetVisible"/>, so the forms' wiring can be tested without showing one.</summary>
+		internal Action<bool> VisibleSeen = null;
+
+		/// <summary>
+		/// What a form's SetVisibleCore does: the first time the window becomes visible it goes invisible, its handle is created and it is laid out,
+		/// and only then is the base call made (<paramref name="setVisibleBase"/>), which creates the controls' handles and shows the window.
+		/// </summary>
+		internal void OnSetVisible(bool value, Action<bool> setVisibleBase)
+		{
+			this.VisibleSeen?.Invoke(value);
+			if (value)
+			{
+				this.Begin();
+				this.Prepare();
+			}
+
+			setVisibleBase(value);
+		}
+
+		// The window has its handle and its layout before it is shown, with its opacity at 0: all of this work stays out of sight
+		private void Prepare()
+		{
+			if (this._form.IsDisposed)
+			{
+				return;
+			}
+
+			if (!this._form.IsHandleCreated)
+			{
+				_ = this._form.Handle;
+			}
+
+			this._form.PerformLayout();
+		}
+
 		/// <summary>The window becomes visible for the first time: it goes invisible until it is drawn. Does nothing after the first call.</summary>
 		internal void Begin()
 		{
