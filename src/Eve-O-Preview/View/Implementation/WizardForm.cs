@@ -21,7 +21,7 @@ namespace EveOPreview.View
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
 		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does)
-		public static readonly Size LogicalClientSize = new Size(620, 520);
+		public static readonly Size LogicalClientSize = new Size(720, 520);
 		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
 		private static readonly ConditionalWeakTable<WizardState, object> SkippedStates = new ConditionalWeakTable<WizardState, object>();
 

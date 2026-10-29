@@ -309,7 +309,7 @@ namespace EveOPreview.View
 			if (this._state.Listed)
 			{
 				// When hosted in a standalone DialogBase (which starts small), expand the window once items are listed
-				// and set BringInButton as AcceptButton; WizardForm (620x520) is already larger than 440 and unaffected.
+				// and set BringInButton as AcceptButton; WizardForm (720x520) is already larger than 440 and unaffected.
 				Form form = this.FindForm();
 				if (form is DialogBase dialog && dialog.ClientSize.Height < this.LogicalToDeviceUnits(440))
 				{
