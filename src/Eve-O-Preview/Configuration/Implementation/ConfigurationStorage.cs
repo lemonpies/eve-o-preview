@@ -388,6 +388,10 @@ namespace EveOPreview.Configuration.Implementation
 			// Build the profile on a fresh configuration first. If the JSON can't be read, the live one stays as it was.
 			ThumbnailConfiguration loaded = ParseProfile(rawData);
 
+			// Older profiles were seeded with example characters; they are taken out once here, and a save writes the profile
+			// without them (the "dirty" text below is taken after, so the removal alone does not trigger a save)
+			loaded.RemoveExampleCharacters();
+
 			// The live object is shared with the other services, so it can't be replaced: copy the profile into it.
 			CopyProfileData(loaded, this._thumbnailConfiguration);
 

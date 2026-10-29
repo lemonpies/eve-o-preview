@@ -39,7 +39,6 @@ namespace EveOPreview.Presenters
 			this.View.CharacterCoreMaskChanged = this.UserEdit<string, string>(this.SaveCharacterCoreMask);
 			this.View.CharacterLayoutResetRequested = this.UserEdit<string, CharacterLayoutKind>(this.ResetCharacterLayout);
 			this.View.CharacterForgetRequested = this.UserEdit<string>(this.ForgetCharacter);
-			this.View.CharacterExamplesForgetRequested = this.UserEdit(this.ForgetExampleCharacters);
 			this.View.ApplicationEntryChanged = this.UserEdit<string, OtherProgramEntry>(this.SaveApplicationEntry);
 			this.View.ApplicationEntryCreateRequested = this.UserEdit<string>(this.CreateApplicationEntry);
 			this.InitApplicationProgram();
