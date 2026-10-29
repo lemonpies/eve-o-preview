@@ -125,11 +125,6 @@ namespace EveOPreview.View
 				this._captureTimer.Tick += (sender, e) => this.CheckCaptureTimeLimit();
 			}
 
-			if (this._captureShown)
-			{
-				this.RunProgressTimer();
-			}
-
 			long left = deadline - this.CaptureClock();
 			this.RunCaptureTimer((int)Math.Min(left, int.MaxValue));
 		}
@@ -171,8 +166,6 @@ namespace EveOPreview.View
 		{
 			this._captureDeadline = null;
 			this._captureTimer?.Stop();
-			this._progressTimer?.Stop();
-			this.Invalidate();
 		}
 
 		private void ShowNoKeyMessage()

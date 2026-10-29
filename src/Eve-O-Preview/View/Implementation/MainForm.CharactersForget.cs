@@ -7,15 +7,14 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 5: Forget and "Forget the examples" (settings GUI plan 4.1, 4.8 item 7) and their
-	// confirmations. The two buttons sit in a row of their own under the filter row, above the grid and with the switch on or
-	// off (plan 10.11 P12): a fresh profile's example rows can be cleared without Advanced. Forget acts on the grid's current
-	// row. The presenter takes the settings out; the view asks first, and says what goes: the settings of the character in this
-	// profile by name and number, and the imported rows, which leave every profile.
+	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation. The button sits
+	// in a row of its own under the filter row, above the grid and with the switch on or off (plan 10.11 P12). Forget
+	// acts on the grid's current row. The presenter takes the settings out; the view asks first, and says what goes:
+	// the settings of the character in this profile by name and number, and the imported rows, which leave every
+	// profile.
 	public partial class MainForm
 	{
 		private Button _characterForgetButton;
-		private Button _characterForgetExamplesButton;
 		private Label _characterForgetHintLabel;
 
 		public Button CharacterForgetButton
@@ -24,15 +23,6 @@ namespace EveOPreview.View
 			{
 				this.EnsurePageBuilt("CharactersTabPage");
 				return this._characterForgetButton;
-			}
-		}
-
-		public Button CharacterForgetExamplesButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._characterForgetExamplesButton;
 			}
 		}
 
@@ -79,18 +69,6 @@ namespace EveOPreview.View
 				}
 			});
 
-			this._characterForgetExamplesButton = new Button
-			{
-				Name = "CharacterForgetExamplesButton",
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			this._characterForgetExamplesButton.Click += (s, e) => this.RunAfterClick(() => this.CharacterExamplesForgetRequested?.Invoke());
-
 			// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
 			this._characterForgetHintLabel = new Label
 			{
@@ -104,7 +82,6 @@ namespace EveOPreview.View
 			bar.Controls.Add(this._characterMoveUpButton);
 			bar.Controls.Add(this._characterMoveDownButton);
 			bar.Controls.Add(this._characterForgetButton);
-			bar.Controls.Add(this._characterForgetExamplesButton);
 			bar.Controls.Add(this._characterForgetHintLabel);
 			// "Import characters…" (settings GUI step 12c, MainForm.CharacterImport.cs): here rather than in the filter row, which has no
 			// room for a sixth control at the default window width
@@ -115,23 +92,19 @@ namespace EveOPreview.View
 		private void RefreshCharacterForgetTexts()
 		{
 			this._characterForgetButton.Text = this.CharactersText("CharacterForgetButton", "Forget…");
-			this._characterForgetExamplesButton.Text = this.CharactersText("CharacterForgetExamplesButton", "Forget the examples…");
 			this._characterForgetHintLabel.Text = this.CharactersText("CharacterForgetHintLabel", "Close the client first to forget it.");
 			this._charactersToolTip.SetToolTip(this._characterForgetButton, this.CharactersText("CharacterForgetButton.ToolTip",
 				"Takes this character's settings out of this profile, after asking. Not available while its client is open. Default: none"));
-			this._charactersToolTip.SetToolTip(this._characterForgetExamplesButton, this.CharactersText("CharacterForgetExamplesButton.ToolTip",
-				"Takes the settings of the example characters a new profile starts with out of this profile, after asking. Default: none"));
 		}
 
 		// The grid's current row changed, or the rows were replaced: Forget is
-		// offered for the row when its client is not open and something of it is saved; the examples' button when some example
-		// row can be forgotten
+		// offered for the row when its client is not open and something of it is saved; the placeholder row is shown with no rows
 		private void UpdateCharactersSelection()
 		{
 			CharacterRow row = this.SelectedCharacterRow();
 			this.CharacterForgetButton.Enabled = (row != null) && row.Details.CanForget;
 			this.CharacterForgetHintLabel.Visible = (row != null) && row.IsOpen;
-			this.CharacterForgetExamplesButton.Enabled = this._characterRows.Any(example => example.IsExample && example.Details.CanForget);
+			this.UpdateCharactersPlaceholder();
 
 			int rowIndex = this._charactersGrid?.CurrentCell?.RowIndex ?? -1;
 			int rowCount = this._shownCharacterRows.Count;
@@ -155,24 +128,11 @@ namespace EveOPreview.View
 				defaultNo: true);
 		}
 
-		public bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
-		{
-			return this.ShowConfirmDialog(
-				this.ForgetExamplesMessage(characters, removed, importedRows),
-				this.CharactersText("ForgetExamplesTitle", "Forget the examples"),
-				defaultNo: true);
-		}
-
 		// "Forget EVE - Alpha?", what goes ("hotkey, label, 2 cycle groups, a saved preview place"), the imported rows that leave
 		// every profile, and that other profiles keep theirs
 		internal string ForgetCharacterMessage(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
 		{
 			return LocalizationExtensions.Format(this.CharactersText("ForgetPrompt", "Forget {0}?"), "Forget {0}?", label) + this.ForgetDetailsText(removed, importedRows);
-		}
-
-		internal string ForgetExamplesMessage(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
-		{
-			return LocalizationExtensions.Format(this.CharactersText("ForgetExamplesPrompt", "Forget the example characters ({0})?"), "Forget the example characters ({0})?", characters) + this.ForgetDetailsText(removed, importedRows);
 		}
 
 		private string ForgetDetailsText(IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)

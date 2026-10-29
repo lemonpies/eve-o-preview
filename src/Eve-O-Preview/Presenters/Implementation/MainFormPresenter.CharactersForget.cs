@@ -6,7 +6,7 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Presenters
 {
-	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row, or every example row, leaves all 17
+	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 17
 	// per-client settings of the active profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…",
 	// and the imported rows of the app-wide list (those leave every profile). Settings the title has in other profiles stay;
 	// the launcher identity store is not touched. Refused for an open client, whose settings would be written again as it is
@@ -83,41 +83,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this.FinishForget(new[] { title });
-		}
-
-		private void ForgetExampleCharacters()
-		{
-			if (!(this._configuration is ThumbnailConfiguration profile))
-			{
-				return;
-			}
-
-			List<string> open = this.OpenClientTitles();
-			List<string> titles = profile.GetClientSettingTitles().Concat(this.AddedCharacterTitles())
-				.Where(title => KnownCharacters.IsExample(title) && !open.Contains(title, StringComparer.Ordinal))
-				.Distinct(StringComparer.Ordinal).ToList();
-			if (titles.Count == 0)
-			{
-				return;
-			}
-
-			// What goes, by setting, over all of them (in the table's order, as the first title found has it)
-			List<KeyValuePair<string, int>> totals = titles.Select(profile.CountClientSettings).SelectMany(counted => counted.Removed)
-				.GroupBy(setting => setting.Key).Select(group => new KeyValuePair<string, int>(group.Key, group.Sum(setting => setting.Value))).ToList();
-
-			int importedRows = titles.Sum(title => this.ImportedEntriesOf(title).Count);
-			int loads = this._profileLoads;
-			if (!this.View.PromptForgetExamples(titles.Count, totals, importedRows)
-				|| (loads != this._profileLoads))
-			{
-				// No, or a profile was loaded while the box was up: see ForgetCharacter
-				return;
-			}
-
-			// A client that opened while the question was open is refused by ForgetExamples and keeps its settings
-			profile.ForgetExamples(this.OpenClientTitles());
-			List<string> stillOpen = this.OpenClientTitles();
-			this.FinishForget(titles.Where(title => !stillOpen.Contains(title, StringComparer.Ordinal)).ToList());
 		}
 
 		// The rest of a Forget, after the profile's settings are out: the imported rows and the added rows of the titles, the

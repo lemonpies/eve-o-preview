@@ -11,7 +11,7 @@ namespace EveOPreview.View
 	// whole (SetCharacters); the view shows them in a grid in virtual mode and hands every edit back one at a time
 	public sealed class CharacterRow
 	{
-		public CharacterRow(string title, string label, KnownCharacterKind kind, bool isOpen, bool hasSettings, bool isExample,
+		public CharacterRow(string title, string label, KnownCharacterKind kind, bool isOpen, bool hasSettings,
 			string clientLabel, Keys hotkey, bool hidePreview, bool neverAutoMinimize, IReadOnlyList<int> cycleGroupPositions,
 			CharacterDetails details = null, bool showName = true)
 		{
@@ -20,7 +20,6 @@ namespace EveOPreview.View
 			this.Kind = kind;
 			this.IsOpen = isOpen;
 			this.HasSettings = hasSettings;
-			this.IsExample = isExample;
 			this.ClientLabel = clientLabel ?? string.Empty;
 			this.ShowName = showName;
 			this.Hotkey = hotkey;
@@ -37,7 +36,6 @@ namespace EveOPreview.View
 		public KnownCharacterKind Kind { get; }
 		public bool IsOpen { get; }
 		public bool HasSettings { get; }
-		public bool IsExample { get; }
 		// The character is an account's login-screen character (LoginScreenCharacters): a read-only marker in the row. It is set on
 		// the Login screens… window
 		public bool IsLoginScreenCharacter { get; set; }
@@ -210,16 +208,13 @@ namespace EveOPreview.View
 		// oldTitle shows newTitle's row from the next push of the rows on
 		void RetitleCharacterOther(string oldTitle, string newTitle);
 
-		// Forget (plan 4.1): the selected row, and every example row. The presenter asks the view to confirm before it takes
+		// Forget (plan 4.1): the selected row. The presenter asks the view to confirm before it takes
 		// anything out
 		Action<string> CharacterForgetRequested { get; set; }
-		Action CharacterExamplesForgetRequested { get; set; }
 
 		// The confirmation of Forget: names the character and counts what goes (the settings of the profile, by the name of the
 		// per-client setting and the places it holds; importedRows is the app-wide imported rows, which leave every profile)
 		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
-		// The confirmation of "Forget the examples": how many example rows, and what goes in all
-		bool PromptForgetExamples(int characters, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
 
 		// First-open prompt for cycle groups on the Characters page
 		string PromptCycleGroupSetup();

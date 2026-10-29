@@ -140,7 +140,6 @@ namespace EveOPreview.View
 				// The form's ToolTip outlives the box
 				this._inputHint?.SetToolTip(this, null);
 				this._captureTimer?.Dispose();
-				this._progressTimer?.Dispose();
 			}
 
 			base.Dispose(disposing);
@@ -213,8 +212,6 @@ namespace EveOPreview.View
 
 				if (IsNavigationKey(keyData, HeldModifiers()))
 				{
-					// Escape, Enter or Tab: the capture is cancelled or leaves, so the capturing state ends
-					this.ShowCaptureState(false);
 					if (((keyData & Keys.KeyCode) == Keys.Escape) && (this.Text != FormatHotkey(this._hotkey)))
 					{
 						// A pending prefix or a refusal on screen: Escape takes it back and stays in the box
@@ -250,7 +247,6 @@ namespace EveOPreview.View
 			if (IsNavigationKey(e.KeyData, HeldModifiers()))
 			{
 				// Not recorded; the focus move, accept or cancel was done by ProcessCmdKey
-				this.ShowCaptureState(false);
 				base.OnKeyDown(e);
 				return;
 			}
@@ -308,8 +304,6 @@ namespace EveOPreview.View
 
 		private void SetCapturing(bool capturing)
 		{
-			// The look of the capturing state (HotkeyInputControl.CaptureState.cs) follows the capture, also when the hook's state is unchanged
-			this.ShowCaptureState(capturing);
 			if (this._capturing == capturing)
 			{
 				return;
@@ -370,7 +364,6 @@ namespace EveOPreview.View
 			else if (pressed == MouseButtons.Right)
 			{
 				this.Text = MouseRefused;
-				this.ShowCaptureState(false);
 			}
 		}
 
@@ -416,7 +409,6 @@ namespace EveOPreview.View
 			}
 
 			base.WndProc(ref m);
-			this.PaintCaptureStateOver(ref m);
 		}
 
 		private void HandleWheel(Keys wheel)
@@ -464,8 +456,6 @@ namespace EveOPreview.View
 		// setter then changes nothing) and a refusal or a pending modifier was on screen
 		private void Record(Keys hotkey)
 		{
-			// A key, button or wheel taken: the capturing state ends at once
-			this.ShowCaptureState(false);
 			this.Hotkey = hotkey;
 			this.Text = FormatHotkey(this._hotkey);
 		}

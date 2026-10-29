@@ -11,8 +11,7 @@ namespace EveOPreview.Presenters
 	// names typed by hand); what differs is when it ends. It ends as finished when the characters came in (the panel's Bring), a profile
 	// was brought in and made active (the preview's Import), or Finish added the names typed by hand (which the form held back until then):
 	// the window lands on the Characters page. Any other end (Cancel, Esc, the close box) leaves the profile and the app settings as they
-	// were. It does not set SetupWizardShown, forget the example rows, or touch the login screens, switching, cycle keys or previews: those
-	// are the wizard's
+	// were. It does not set SetupWizardShown or touch the login screens, switching, cycle keys or previews: those are the wizard's
 	public partial class MainFormPresenter
 	{
 		// The standalone screen is the open wizard form (_wizardOpen is set as well: a second wizard form is refused, and the live list of

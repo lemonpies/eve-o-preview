@@ -29,7 +29,6 @@ namespace EveOPreview.Configuration
 			this.Kind = KnownCharacters.KindOf(title);
 			this.IsOpen = isOpen;
 			this.HasSettings = hasSettings;
-			this.IsExample = KnownCharacters.IsExample(title);
 		}
 
 		public string Title { get; }
@@ -38,8 +37,6 @@ namespace EveOPreview.Configuration
 		public bool IsOpen { get; }
 		// One of the 17 per-client settings of the profile holds the title (ThumbnailConfiguration.HasAnyClientSetting)
 		public bool HasSettings { get; }
-		// One of the titles a new profile is seeded with (ThumbnailConfiguration.Defaults)
-		public bool IsExample { get; }
 	}
 
 	// Who is known (settings GUI plan 4.1): the union of the open clients, every title a per-client setting holds, the
@@ -50,7 +47,7 @@ namespace EveOPreview.Configuration
 		private const string CharacterTitlePrefix = "EVE - ";
 		private const string FrontierTitlePrefix = "EVE Frontier - ";
 		private const string ExampleTitlePrefix = "EVE - Example ";
-		// The legacy groups 3 to 5 of a new profile hold these as their only member
+		// The legacy groups 3 to 5 of an older profile hold these as their only member
 		private static readonly FrozenSet<string> ExampleGroupTitles = new[] { "EVE - cycle group 3", "EVE - cycle group 4", "EVE - cycle group 5" }.ToFrozenSet(StringComparer.Ordinal);
 
 		// The kind of a title, by the test WindowIdentity.LooksLikeEve uses (trimmed, any case)
@@ -70,7 +67,7 @@ namespace EveOPreview.Configuration
 			return trimmed.StartsWith(KnownCharacters.CharacterTitlePrefix, StringComparison.OrdinalIgnoreCase) ? KnownCharacterKind.Character : KnownCharacterKind.OtherProgram;
 		}
 
-		// A title a new profile is seeded with: "EVE - Example ...", or the only member of a legacy group 3 to 5
+		// A title older profiles were seeded with (taken out when a profile loads, ThumbnailConfiguration.RemoveExampleCharacters): "EVE - Example ...", or the only member of a legacy group 3 to 5
 		public static bool IsExample(string title)
 		{
 			return (title != null)

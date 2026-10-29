@@ -169,11 +169,6 @@ namespace EveOPreview.Presenters
 		{
 			this._wizardOpen = false;
 			bool finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
-			if (finished)
-			{
-				this.ForgetExamplesOnWizardFinish();
-			}
-
 			// A choice on the Found screen is final; closing without a choice leaves the offer for the next start
 			if (this._wizardFound == null || this._wizardFoundChoiceMade)
 			{
@@ -207,28 +202,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this.GiveWizardDefaultKeysOnClose();
-		}
-
-		// Plan 10.10 MUST-2: finishing the wizard forgets every example row (the same path as ForgetExampleCharacters,
-		// without its confirmation dialog). Open example clients are refused by ForgetExamples, as in the button's path
-		private void ForgetExamplesOnWizardFinish()
-		{
-			if (!(this._configuration is ThumbnailConfiguration profile))
-			{
-				return;
-			}
-
-			List<string> open = this.OpenClientTitles();
-			List<string> titles = profile.GetClientSettingTitles().Concat(this.AddedCharacterTitles())
-				.Where(title => KnownCharacters.IsExample(title) && !open.Contains(title, StringComparer.Ordinal))
-				.Distinct(StringComparer.Ordinal).ToList();
-			if (titles.Count == 0)
-			{
-				return;
-			}
-
-			profile.ForgetExamples(open);
-			this.FinishForget(titles);
 		}
 
 		private WizardState WizardStateOf()
@@ -322,8 +295,7 @@ namespace EveOPreview.Presenters
 
 		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none, without keys: Next with both
 		// boxes empty gives it the default pair, WizardCycleKeysNext). The characters brought in are
-		// added to it in the import's order by the Hotkeys page's own method (one save), after the example members the defaults put
-		// in it, which name no real client, are taken out through the tick's method
+		// added to it in the import's order by the Hotkeys page's own method (one save)
 		private void WizardChooseCycleGroup(bool on)
 		{
 			int index = this.WizardGroupIndex(createIfMissing: on);
@@ -340,11 +312,6 @@ namespace EveOPreview.Presenters
 
 			if (on)
 			{
-				foreach (string example in group.ClientsOrder.Keys.Where(KnownCharacters.IsExample).ToList())
-				{
-					this.SaveCycleGroupMembership(index, example, false);
-				}
-
 				this._wizardGroupAdded = this._wizardImportTitles.Where(title => !group.ClientsOrder.ContainsKey(title)).ToList();
 				this.AddCycleGroupMembers(index, this._wizardGroupAdded);
 			}

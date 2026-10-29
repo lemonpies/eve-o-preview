@@ -331,14 +331,18 @@ namespace EveOPreview.Configuration.Implementation
 			return this.RemoveClient(client, false);
 		}
 
-		// "Forget the examples": ForgetClient for every example title the settings hold (KnownCharacters.IsExample), open ones
-		// refused, in the table's order
-		public IReadOnlyList<ClientRemoval> ForgetExamples(IEnumerable<string> openTitles)
+		// The example characters older profiles were seeded with (KnownCharacters.IsExample) leave all 17 settings, as ForgetClient
+		// takes one title out. Run when a profile is loaded (ConfigurationStorage.ApplyRawData): nothing records examples any more.
+		// Returns how many titles it took out; the caller saves
+		public int RemoveExampleCharacters()
 		{
-			HashSet<string> open = new HashSet<string>(openTitles ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
-			return this.GetClientSettingTitles().Where(KnownCharacters.IsExample)
-				.Select(title => this.ForgetClient(title, open.Contains(title)))
-				.ToList();
+			List<string> examples = this.GetClientSettingTitles().Concat(this.CharacterOrder ?? new List<string>()).Where(KnownCharacters.IsExample).Distinct(StringComparer.Ordinal).ToList();
+			foreach (string title in examples)
+			{
+				this.ForgetClient(title, false);
+			}
+
+			return examples.Count;
 		}
 
 		private ClientRemoval RemoveClient(string client, bool apply)
