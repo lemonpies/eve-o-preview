@@ -168,6 +168,10 @@ namespace EveOPreview.View
 					link.ActiveLinkColor = pal.Accent;
 					link.VisitedLinkColor = pal.Accent;
 					break;
+				case Label label when label.Name == "CharactersPlaceholderRowLabel":
+					// The sample row stays muted in the body font, through every theme change
+					label.ForeColor = pal.MutedText;
+					break;
 				case Label label:
 					bool hint = label.Name.EndsWith("IntroLabel", StringComparison.Ordinal)
 						|| label.Name.Contains("Hint")

@@ -46,9 +46,15 @@ namespace EveOPreview.Configuration
 	{
 		private const string CharacterTitlePrefix = "EVE - ";
 		private const string FrontierTitlePrefix = "EVE Frontier - ";
-		private const string ExampleTitlePrefix = "EVE - Example ";
-		// The legacy groups 3 to 5 of an older profile hold these as their only member
-		private static readonly FrozenSet<string> ExampleGroupTitles = new[] { "EVE - cycle group 3", "EVE - cycle group 4", "EVE - cycle group 5" }.ToFrozenSet(StringComparer.Ordinal);
+		// The exact titles EVE-O used to seed a new profile with (ThumbnailConfiguration.Defaults.cs previously): two sets of example
+		// characters and the only member of each legacy group 3 to 5. Exact, so a real character called "Example ..." is none
+		private static readonly FrozenSet<string> ExampleTitles = new[]
+		{
+			"EVE - Example DPS Toon 1", "EVE - Example DPS Toon 2", "EVE - Example DPS Toon 3",
+			"EVE - Example Logi Toon 1", "EVE - Example Scout Toon 2", "EVE - Example Tackle Toon 3",
+			"EVE - Example Toon 1", "EVE - Example Toon 2",
+			"EVE - cycle group 3", "EVE - cycle group 4", "EVE - cycle group 5"
+		}.ToFrozenSet(StringComparer.Ordinal);
 
 		// The kind of a title, by the test WindowIdentity.LooksLikeEve uses (trimmed, any case)
 		public static KnownCharacterKind KindOf(string title)
@@ -67,11 +73,10 @@ namespace EveOPreview.Configuration
 			return trimmed.StartsWith(KnownCharacters.CharacterTitlePrefix, StringComparison.OrdinalIgnoreCase) ? KnownCharacterKind.Character : KnownCharacterKind.OtherProgram;
 		}
 
-		// A title older profiles were seeded with (taken out when a profile loads, ThumbnailConfiguration.RemoveExampleCharacters): "EVE - Example ...", or the only member of a legacy group 3 to 5
+		// A title older profiles were seeded with (taken out when a profile loads, ThumbnailConfiguration.RemoveExampleCharacters): one of the 11 exact titles
 		public static bool IsExample(string title)
 		{
-			return (title != null)
-				&& (title.StartsWith(KnownCharacters.ExampleTitlePrefix, StringComparison.Ordinal) || KnownCharacters.ExampleGroupTitles.Contains(title));
+			return (title != null) && KnownCharacters.ExampleTitles.Contains(title);
 		}
 
 		// The character name of a title "EVE - Name", or null for the login screen's title and any other. As the launcher route

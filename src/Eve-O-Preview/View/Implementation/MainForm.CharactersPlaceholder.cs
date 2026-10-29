@@ -50,8 +50,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(24),
 				TextAlign = ContentAlignment.MiddleLeft,
 				Padding = new Padding(4, 0, 0, 0),
-				ForeColor = SystemColors.GrayText,
-				Font = new Font(this.Font, FontStyle.Italic)
+				ForeColor = Ui.CurrentPalette.MutedText
 			};
 			this._charactersPlaceholderHintLabel = new Label
 			{
@@ -61,7 +60,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(40),
 				TextAlign = ContentAlignment.TopLeft,
 				Padding = new Padding(4, 2, 0, 0),
-				ForeColor = SystemColors.GrayText
+				ForeColor = Ui.CurrentPalette.MutedText
 			};
 			this._charactersPlaceholderPanel = new Panel
 			{
