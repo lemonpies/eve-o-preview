@@ -51,7 +51,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ToggleHideAllPreviewsHotkeys = new List<string> { "Control+F20" };
 			this.ToggleHotkeysHotkeys = new List<string> { "Control+F19" };
 			this.CaretDisable = true;
-			this.ContextualDisable = true;
+			this.ContextualDisable = false;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
 			this.ExcludeLoginScreensTogether = false;

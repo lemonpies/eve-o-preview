@@ -3,13 +3,16 @@ using EveOPreview.Services.Interop;
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace EveOPreview.UI.Hotkeys
 {
 	// Turns EVE-O's hotkeys off while one of these modes is in force:
 	//  - GlobalDisable: the toggle-hotkeys hotkey turned the other hotkeys off (off at launch; that hotkey stays on)
 	//  - CaretDisable: a text caret shows in the window in front (a text box has the focus); a setting
-	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself; a setting
+	//  - ContextualDisable: the window in front belongs to neither a client nor EVE-O itself; a setting, off by default. The
+	//    desktop and the taskbar (the explorer shell's windows, by class name) count as no window in front: the state stays as
+	//    it was, so a hotkey after Minimize all, which leaves the desktop in front, acts as before it
 	// RegisterHotKey takes a hotkey's key away from the window in front, so a hotkey that is off is unregistered
 	// beforehand (held back, see HotkeyHandler.Hold) and its key reaches that window untouched; it is registered again
 	// once it may act (a mouse-button hotkey stays with MouseHotkeyHook, which lets its button through meanwhile). The
@@ -23,6 +26,7 @@ namespace EveOPreview.UI.Hotkeys
 		private const int CHECK_MS = 25;
 		private const int CLASH_RETRY_TICKS = 2000 / HotkeyHold.CHECK_MS;
 		private const uint GUI_CARETBLINKING = 0x1;
+		private const int CLASS_NAME_CHARS = 64;
 		private const HotkeyDisableMode WINDOW_MODES = HotkeyDisableMode.CaretDisable | HotkeyDisableMode.ContextualDisable;
 
 
@@ -112,6 +116,28 @@ namespace EveOPreview.UI.Hotkeys
 			this._on = on ? (this._on | mode) : (this._on & ~mode);
 		}
 
+		// The class names of the explorer shell's windows: the desktop (Progman, or the WorkerW it hands the wallpaper to) and the
+		// taskbar of the main and of every other monitor. Read from the window in front when it is neither EVE-O's nor a client's
+		private static bool IsShellWindow(IntPtr window)
+		{
+			StringBuilder name = new StringBuilder(HotkeyHold.CLASS_NAME_CHARS);
+			if (User32NativeMethods.GetClassName(window, name, name.Capacity) == 0)
+			{
+				return false;
+			}
+
+			switch (name.ToString())
+			{
+				case "Progman":
+				case "WorkerW":
+				case "Shell_TrayWnd":
+				case "Shell_SecondaryTrayWnd":
+					return true;
+				default:
+					return false;
+			}
+		}
+
 		private void Update()
 		{
 			HotkeyDisableMode held = this._on & HotkeyDisableMode.GlobalDisable;
@@ -130,19 +156,25 @@ namespace EveOPreview.UI.Hotkeys
 					uint thread = User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
 					string client = ((int)processId == this._processId) ? "EVE-O" : this._clientTitle((int)processId);
 
-					if (this._on.HasFlag(HotkeyDisableMode.ContextualDisable) && (client == null))
+					// Neither EVE-O nor a client (so never an EVE window): the shell's desktop and taskbar leave the state as it is
+					bool shell = this._on.HasFlag(HotkeyDisableMode.ContextualDisable) && (client == null) && HotkeyHold.IsShellWindow(window);
+					if (shell)
+					{
+						held |= this._held & this._on & HotkeyHold.WINDOW_MODES;
+					}
+					else if (this._on.HasFlag(HotkeyDisableMode.ContextualDisable) && (client == null))
 					{
 						held |= HotkeyDisableMode.ContextualDisable;
 					}
 
 					User32NativeMethods.GUITHREADINFO info = new User32NativeMethods.GUITHREADINFO { cbSize = Marshal.SizeOf<User32NativeMethods.GUITHREADINFO>() };
-					if (this._on.HasFlag(HotkeyDisableMode.CaretDisable) && User32NativeMethods.GetGUIThreadInfo(thread, ref info)
+					if (!shell && this._on.HasFlag(HotkeyDisableMode.CaretDisable) && User32NativeMethods.GetGUIThreadInfo(thread, ref info)
 						&& ((info.flags & HotkeyHold.GUI_CARETBLINKING) != 0) && (info.hwndCaret != IntPtr.Zero))
 					{
 						held |= HotkeyDisableMode.CaretDisable;
 					}
 
-					inFront = client ?? "another application";
+					inFront = client ?? (shell ? "desktop" : "another application");
 				}
 			}
 

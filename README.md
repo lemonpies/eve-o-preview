@@ -465,12 +465,12 @@ The GUI box displays and edits the first key, while extra keys can be added with
 EVE-O Preview takes the keys of its hotkeys away from every other window. These settings under **Global hotkeys** on the **General** tab turn hotkeys off, so their keys reach the window in front untouched:
 
 * **Toggle hotkeys** (**ToggleHotkeysHotkeys**, default Control+F19): this hotkey turns all other hotkeys off, and on again. They are on at launch. Like the other global hotkeys, this is stored as a list in the configuration file (`"ToggleHotkeysHotkeys": [ "Control+F19" ]`); the GUI box displays and edits the first key, while extra keys can be added with **Keys…** next to it or in the file.
-* _Hotkeys are disabled when using other application than Eve and Eve-O-Preview_ (**ContextualDisable**, default on): in any other application (any application EVE-O Preview doesn't preview) all hotkeys are off. After _Minimize all clients_ they stay off until a client or preview is clicked.
+* _Hotkeys are disabled when using other application than Eve and Eve-O-Preview_ (**ContextualDisable**, default off since task 454; the setup wizard offers it on its Cycle keys screen): when on, all hotkeys are off in any other application (any application EVE-O Preview doesn't preview). The desktop and the taskbar count as nothing in front, so hotkeys keep their last state there and still work after _Minimize all clients_.
 * _Hotkeys are disabled when typing is detected in supported text editors and browsers._ (**CaretDisable**, default on): all hotkeys are off while a text box with a blinking cursor (the Windows caret) has the focus, in another application or in EVE-O Preview's settings. EVE draws its own text cursor, so EVE's chat and other in-game text boxes can't be detected: for those, use the toggle hotkey, or hotkeys on keys you don't type.
 
 For example
 
-    "ContextualDisable": true,
+    "ContextualDisable": false,
     "CaretDisable": false,
 
 The window in front is checked every 25 ms and again when a hotkey is pressed; a key pressed within those 25 ms of a text box getting the focus or of another application coming to the front is still taken by EVE-O Preview, but does nothing.

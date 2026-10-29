@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -13,8 +14,13 @@ namespace EveOPreview.View
 		private Label _backLabel;
 		private Label _keysNoteLabel;
 		private Label _groupHintLabel;
+		private Label _outsideHintLabel;
+
+		// The player ticked or unticked "Keys act only while EVE or EVE-O is in front" (the profile's ContextualDisable)
+		public Action<bool> OutsideCheckChosen { get; set; }
 
 		public CheckBox GroupCheckBox { get; private set; }
+		public CheckBox OutsideCheckBox { get; private set; }
 		public HotkeyInputControl ForwardKeyBox { get; private set; }
 		public HotkeyInputControl BackKeyBox { get; private set; }
 		public Label KeysHintLabel { get; private set; }
@@ -51,6 +57,18 @@ namespace EveOPreview.View
 				}
 			};
 
+			// whether the keys stand back while another program is in front; unticked by default
+			this.OutsideCheckBox = this.NewCheckBox("OutsideCheckBox");
+			this.OutsideCheckBox.Checked = state.OutsideCheck;
+			this._outsideHintLabel = this.NewHint("OutsideHintLabel");
+			this.OutsideCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppress)
+				{
+					this.OutsideCheckChosen?.Invoke(this.OutsideCheckBox.Checked);
+				}
+			};
+
 			WizardForm.AddRow(screen, this._keysIntroLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("CycleKeysImportedNote"));
 			WizardForm.AddRow(screen, keysRow);
@@ -58,6 +76,8 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._keysNoteLabel);
 			WizardForm.AddRow(screen, this.GroupCheckBox);
 			WizardForm.AddRow(screen, this._groupHintLabel);
+			WizardForm.AddRow(screen, this.OutsideCheckBox);
+			WizardForm.AddRow(screen, this._outsideHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("CycleKeysFill"), true);
 		}
 

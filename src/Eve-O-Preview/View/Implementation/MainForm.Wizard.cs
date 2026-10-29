@@ -91,6 +91,7 @@ namespace EveOPreview.View
 			wizard.CycleKeyChosen = (isForward, key) => this.WizardCycleKeyChosen?.Invoke(isForward, key);
 			wizard.CycleKeysNext = on => this.WizardCycleKeysNext?.Invoke(on);
 			wizard.CycleKeysNoticeRequested = () => this.WizardCycleKeysNoticeRequested?.Invoke();
+			wizard.OutsideCheckChosen = on => this.WizardOutsideCheckChosen?.Invoke(on);
 			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
 			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);
 			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);

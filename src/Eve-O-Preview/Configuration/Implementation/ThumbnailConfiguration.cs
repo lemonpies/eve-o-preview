@@ -383,11 +383,11 @@ namespace EveOPreview.Configuration.Implementation
 		public List<string> ToggleHideAllPreviewsHotkeys { get; set; }
 		[JsonProperty(Order = 304)]
 		public List<string> ToggleHotkeysHotkeys { get; set; }
-		// Hotkeys off while typing in a text box outside EVE (CaretDisable), and while neither a client nor EVE-O is in
-		// front (ContextualDisable); see HotkeyHold
+		// Hotkeys off while typing in a text box outside EVE (CaretDisable), and while neither a client nor EVE-O is in front
+		// (ContextualDisable, off by default by design: a profile that does not set it has the keys act everywhere); see HotkeyHold
 		[JsonProperty(Order = 306, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CaretDisable { get; set; }
-		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ContextualDisable { get; set; }
 		[JsonProperty(Order = 205)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }

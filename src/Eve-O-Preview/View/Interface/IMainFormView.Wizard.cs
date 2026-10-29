@@ -81,6 +81,8 @@ namespace EveOPreview.View
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
+		// The Cycle keys screen's "Keys act only while EVE or EVE-O is in front" (ContextualDisable, off by default)
+		public bool OutsideCheck { get; set; }
 		// The Previews screen's Highlight active client (EnableActiveClientHighlight, off by default)
 		public bool HighlightActiveClient { get; set; }
 		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)

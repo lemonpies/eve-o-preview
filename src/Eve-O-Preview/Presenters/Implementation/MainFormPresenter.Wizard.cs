@@ -70,6 +70,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardCycleKeyChosen = this.UserEdit<bool, Keys>(this.WizardChooseCycleKey);
 			this.View.WizardCycleKeysNext = this.UserEdit<bool>(this.WizardCycleKeysNext);
 			this.View.WizardCycleKeysNoticeRequested = this.WizardCycleKeysNotice;
+			this.View.WizardOutsideCheckChosen = this.UserEdit<bool>(this.WizardChooseOutsideCheck);
 			this.View.WizardPreviewSizeChosen = this.UserEdit<WizardPreviewSize>(this.WizardChoosePreviewSize);
 			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
 			this.View.WizardSnapChosen = this.UserEdit<bool>(this.WizardChooseSnap);
@@ -218,6 +219,7 @@ namespace EveOPreview.Presenters
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
+				OutsideCheck = this._configuration.ContextualDisable,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,
 				Storage = this._configurationStorage.StorageSource,
