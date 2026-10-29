@@ -85,7 +85,6 @@ namespace EveOPreview.Presenters
 			{
 				this.PushCycleGroupsToView();
 			}
-			this.View.IconName = this._configuration.IconName;
 			if (this.View.IsPageBuilt("ProfilesTabPage"))
 			{
 				this.RefreshProfilesView();
