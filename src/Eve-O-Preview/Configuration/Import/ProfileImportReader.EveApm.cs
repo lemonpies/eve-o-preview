@@ -698,8 +698,7 @@ namespace EveOPreview.Configuration.Import
 				heavyRoot["ToggleHotkeysHotkeys"] = JArray.FromObject(suspendHotkeys);
 			}
 
-			// 9. Dropped unread / unsupported features per Research 4.4 and § 1 Chat / Game logs (paths
-			// never read)
+			// 9. Dropped unread / unsupported features for safety Chat / Game logs (paths never read)
 			if (reader.HasSection("gamelog") || reader.HasSection("chat") || reader.HasSection("log") ||
 				reader.GetSections().Any(s => s.IndexOf("log", StringComparison.OrdinalIgnoreCase) >= 0 || s.IndexOf("chat", StringComparison.OrdinalIgnoreCase) >= 0))
 			{

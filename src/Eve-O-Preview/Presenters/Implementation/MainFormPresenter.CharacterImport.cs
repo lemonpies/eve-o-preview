@@ -13,11 +13,11 @@ namespace EveOPreview.Presenters
 {
 	// Character import (settings GUI plan 4.7, 4.8, step 12c). The dialog opens empty; nothing is listed until the user clicks
 	// Look (only when the user starts it, file names only). Look runs the CharacterImporter (the listing seam, never a file
-	// opened) and loads the rows into a CharacterImportService on the identity store, which names them from what the store
-	// knows and, while the app-wide ESI setting is on, from CCP's ESI through its own scheduler (2 s pacing; ids only). The
-	// ticked, named rows go to AppSettings.ImportedCharacters (ids and tenants; the names are the store's), the app settings
-	// file is saved, and the Characters page shows them (KnownCharacters.List). Ids never reach a log: the service logs counts
-	// only, and the presenter logs nothing of its own.
+	// opened) and loads the rows into a CharacterImportService on the identity store, which names them from what the store knows
+	// and, while the app-wide ESI setting is on, from CCP's ESI through its own scheduler (2 s pacing; ids only). The ticked,
+	// named rows go to AppSettings.ImportedCharacters (ids and tenants; the names are the store's), the app settings file is
+	// saved, and the Characters page shows them (KnownCharacters.List). Ids never reach a log: the service logs counts only, and
+	// the presenter logs nothing of its own.
 	public partial class MainFormPresenter
 	{
 		// How often the lookup is asked while the dialog is open and names are missing (the scheduler paces the requests itself)
