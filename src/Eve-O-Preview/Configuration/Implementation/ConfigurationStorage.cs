@@ -302,6 +302,7 @@ namespace EveOPreview.Configuration.Implementation
 					_currentConfiguration = rawData;
 					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaved?.Invoke()));
 				}
+				// The profile file is locked by another process or this user can't write it: the stored state goes back and the disk file is inspected below
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					_currentConfiguration = previousConfiguration;
@@ -573,6 +574,7 @@ namespace EveOPreview.Configuration.Implementation
 				File.Delete(testFile);
 				return true;
 			}
+			// A folder this user can't write to, or a file locked meanwhile: the folder counts as not writable
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
 				return false;

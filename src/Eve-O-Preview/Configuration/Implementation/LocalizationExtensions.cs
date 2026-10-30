@@ -78,6 +78,7 @@ namespace EveOPreview.Configuration.Implementation
 
 				JsonConvert.PopulateObject(rawData, localizations, jsonSerializerSettings);
 			}
+			// A locale file that is locked or malformed (edited by the user): English is used and the failure is logged
 			catch (Exception ex)
 			{
 				localizations.Clear();
@@ -112,6 +113,7 @@ namespace EveOPreview.Configuration.Implementation
 					}
 				}
 			}
+			// A locale file that is locked or malformed: the language list is shorter and the failure is logged
 			catch (Exception ex)
 			{
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale file not read: {ex.Message}"));
@@ -142,6 +144,7 @@ namespace EveOPreview.Configuration.Implementation
 					}
 				}
 			}
+			// A locale file that is locked or malformed: this language gives null and the failure is logged
 			catch (Exception ex)
 			{
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"locale language '{language}' not read: {ex.Message}"));
@@ -330,6 +333,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				return string.Format(text, args);
 			}
+			// A translation with a bad format string (a mistake in the text): English is used, logged once per text
 			catch (FormatException ex)
 			{
 				bool first;
@@ -348,6 +352,7 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					return string.Format(english, args);
 				}
+				// The English text itself can't be formatted: show it unformatted rather than end the click handler
 				catch (FormatException)
 				{
 					return english;

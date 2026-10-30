@@ -235,6 +235,7 @@ namespace EveOPreview.Configuration.Implementation
 						File.Delete(pointer);
 					}
 				}
+				// A file locked by another process or a user without delete rights: the untouched default stays, and the wizard offers again later
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 				}

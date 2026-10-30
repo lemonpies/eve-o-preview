@@ -59,6 +59,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				timer.Change(DEBOUNCE_MS, Timeout.Infinite);
 			}
+			// The timer was disposed meanwhile (another profile activated, or EVE-O closing): nothing left to arm
 			catch (ObjectDisposedException)
 			{
 			}

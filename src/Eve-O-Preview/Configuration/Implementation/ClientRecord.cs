@@ -108,6 +108,7 @@ namespace EveOPreview.Configuration
 				// A file over the size limit is treated like one that can't be read
 				return (File.Exists(path) && ProfileFileReader.TryReadText(path, ProfileFileReader.MaxFileBytes, Encoding.UTF8, out string text)) ? ClientRecord.Parse(text) : new List<ClientRecordEntry>();
 			}
+			// The file is locked by another process or this user can't read it: no record yet, the next save writes a new one
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return new List<ClientRecordEntry>();
@@ -123,6 +124,7 @@ namespace EveOPreview.Configuration
 				AtomicFile.WriteAllText(path, ClientRecord.Format(entries), new UTF8Encoding(false));
 				return true;
 			}
+			// The file is locked by another process or this user can't write it: the record isn't kept this time
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return false;

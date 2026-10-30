@@ -160,6 +160,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				return LauncherIdentityStore.FromData(string.IsNullOrWhiteSpace(json) ? null : JsonConvert.DeserializeObject<LauncherIdentityData>(json), log);
 			}
+			// A file the user edited into malformed JSON: an empty store
 			catch (JsonException)
 			{
 				return new LauncherIdentityStore(log);
@@ -173,6 +174,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				return File.Exists(path) ? LauncherIdentityStore.FromJson(File.ReadAllText(path, Encoding.UTF8), log) : new LauncherIdentityStore(log);
 			}
+			// The file is locked by another process or this user can't read it: an empty store
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return new LauncherIdentityStore(log);

@@ -297,6 +297,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				return File.GetLastWriteTimeUtc(Path.Combine(this._folder, name));
 			}
+			// The log file is gone or locked by the launcher meanwhile: its write time is unknown (null)
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return null;
