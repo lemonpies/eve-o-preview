@@ -40,3 +40,10 @@ dotnet_code_quality.CA1502.cyclomatic_complexity_threshold = 25
 # MediatR message and notification handlers are instantiated dynamically via MediatR assembly scanning
 [src/Eve-O-Preview/Mediator/Handlers/**.cs]
 dotnet_diagnostic.CA1812.severity = none
+
+# Disposal analyzers (CA2000 not disposed before out of scope, CA2213 disposable field not disposed, CA1001 type owns a
+# disposable field but is not disposable) report in the views only
+[src/Eve-O-Preview/View/**.cs]
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_diagnostic.CA2213.severity = suggestion
+dotnet_diagnostic.CA1001.severity = suggestion
