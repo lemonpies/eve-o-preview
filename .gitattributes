@@ -1,0 +1,6 @@
+# Line endings: git stores every text file with LF and checks it out with the platform's line endings
+# (core.eol, native by default: CRLF on Windows), so an edit can never change a file's line endings in the repository.
+* text=auto
+
+# Visual Studio solution: CRLF on every platform
+*.sln text eol=crlf
