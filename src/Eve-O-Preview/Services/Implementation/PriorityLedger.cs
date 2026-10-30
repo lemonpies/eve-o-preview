@@ -103,6 +103,15 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// Whether a pid has a record, whatever its start time: PriorityBooster opens a client when first seen only then
+		public bool Contains(int pid)
+		{
+			lock (this._sync)
+			{
+				return this._entries.ContainsKey(pid);
+			}
+		}
+
 		public void Record(int pid, long startTime, bool cpu, bool gpu)
 		{
 			lock (this._sync)
