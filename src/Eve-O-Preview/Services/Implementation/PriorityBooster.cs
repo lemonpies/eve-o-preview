@@ -19,7 +19,9 @@ namespace EveOPreview.Services
 	// Each row of the priority log carries the time the change began and how long the CPU and GPU calls took ("cpu 0.1 ms;
 	// gpu 0.2 ms" in the note), so a slow or blocking call shows in the log.
 	// OS scheduling only: a client is opened with PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION (the rights
-	// EVE-O uses for core affinity) only when its class must change, or when first seen if the ledger lists its pid.
+	// EVE-O uses for core affinity) only when its class must change, or when first seen if the ledger lists its pid. A class
+	// found raised (not at Normal) by someone else when EVE-O wanted to raise it is left alone and not opened again until the
+	// wanted role or state changes, the client leaves, or the setting goes off.
 	// Nothing inside any client is read or written, and no input is sent.
 	// A persistent ledger (EVE-O-Preview-priority.ledger) records the pid and process creation time (via GetProcessTimes)
 	// of clients EVE-O raised itself. Leftovers from a crashed EVE-O run are adopted and restored when no longer wanted;
@@ -54,6 +56,10 @@ namespace EveOPreview.Services
 			public bool OpenDenied;
 			public bool Cpu; // raised by us
 			public bool Gpu; // raised by us
+			// The role for which the CPU / GPU class was found not at Normal (raised by someone else) when a raise was wanted:
+			// Set doesn't open the client again for that class while the same role and wanted state hold
+			public Role? CpuElsewhereFor;
+			public Role? GpuElsewhereFor;
 		}
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,gpu,note", "PriorityLog");
@@ -308,7 +314,19 @@ namespace EveOPreview.Services
 
 		private void Set(int pid, ClientState client, Role role, bool wantCpu, bool wantGpu)
 		{
-			if (client.Cpu == wantCpu && client.Gpu == wantGpu)
+			// A mark holds only for the role and wanted state it was made for; a change lets the next want check the class once more
+			if (client.CpuElsewhereFor != null && (!wantCpu || client.CpuElsewhereFor != role))
+			{
+				client.CpuElsewhereFor = null;
+			}
+			if (client.GpuElsewhereFor != null && (!wantGpu || client.GpuElsewhereFor != role))
+			{
+				client.GpuElsewhereFor = null;
+			}
+
+			bool checkCpu = client.Cpu != wantCpu && client.CpuElsewhereFor == null;
+			bool checkGpu = client.Gpu != wantGpu && client.GpuElsewhereFor == null;
+			if (!checkCpu && !checkGpu)
 			{
 				return;
 			}
@@ -343,7 +361,7 @@ namespace EveOPreview.Services
 
 			try
 			{
-				if (client.Cpu != wantCpu)
+				if (checkCpu)
 				{
 					uint from = wantCpu ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS;
 					uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
@@ -355,6 +373,7 @@ namespace EveOPreview.Services
 						client.Cpu = false;
 						if (wantCpu)
 						{
+							client.CpuElsewhereFor = role;
 							note += "cpu left at " + ClassName(current) + "; ";
 						}
 					}
@@ -370,7 +389,7 @@ namespace EveOPreview.Services
 					timing += "cpu " + Elapsed(watch) + "; ";
 				}
 
-				if (client.Gpu != wantGpu)
+				if (checkGpu)
 				{
 					int from = wantGpu ? GPU_NORMAL : GPU_ABOVE_NORMAL;
 					int to = wantGpu ? GPU_ABOVE_NORMAL : GPU_NORMAL;
@@ -386,6 +405,7 @@ namespace EveOPreview.Services
 						client.Gpu = false;
 						if (wantGpu)
 						{
+							client.GpuElsewhereFor = role;
 							note += "gpu left at " + current + "; ";
 						}
 					}
