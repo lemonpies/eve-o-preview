@@ -18,8 +18,9 @@ namespace EveOPreview.Services
 	// on the primary monitor, see UpdatePriorityBoost), GPU scheduling priority class Above Normal.
 	// Each row of the priority log carries the time the change began and how long the CPU and GPU calls took ("cpu 0.1 ms;
 	// gpu 0.2 ms" in the note), so a slow or blocking call shows in the log.
-	// OS scheduling only: each client is opened with PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION
-	// (the rights EVE-O uses for core affinity). Nothing inside any client is read or written, and no input is sent.
+	// OS scheduling only: a client is opened with PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION (the rights
+	// EVE-O uses for core affinity) only when its class must change, or when first seen if the ledger lists its pid.
+	// Nothing inside any client is read or written, and no input is sent.
 	// A persistent ledger (EVE-O-Preview-priority.ledger) records the pid and process creation time (via GetProcessTimes)
 	// of clients EVE-O raised itself. Leftovers from a crashed EVE-O run are adopted and restored when no longer wanted;
 	// clients raised by hand or by other tools are left alone. The UI thread only posts the wanted state; one background
@@ -223,7 +224,9 @@ namespace EveOPreview.Services
 				{
 					client = new ClientState { Title = entry.Value.Title, IsEve = IsEveClient(pid) };
 					this._clients[pid] = client;
-					if (client.IsEve)
+					// Opened when first seen only when the ledger lists its pid: a client it doesn't list is opened by Set,
+					// and only when its class must change
+					if (client.IsEve && this._ledger.Contains(pid))
 					{
 						this.Adopt(pid, client);
 					}
@@ -249,8 +252,9 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// A client already raised when first seen was left behind by an earlier EVE-O run (or raised by another tool):
-		// take it over only if it was recorded in our ledger, so it goes back to Normal when it is not wanted.
+		// Runs only for a client whose pid the ledger lists. A client already raised when first seen was left behind by an
+		// earlier EVE-O run (or, when the start time doesn't match, is a new process on a reused pid raised by another tool):
+		// take it over only if the ledger records that pid with that start time, so it goes back to Normal when it is not wanted.
 		private void Adopt(int pid, ClientState client)
 		{
 			IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
