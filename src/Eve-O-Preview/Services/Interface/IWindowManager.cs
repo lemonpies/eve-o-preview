@@ -48,7 +48,6 @@ namespace EveOPreview.Services
 
 		// How long EVE-O waits for a client to carry out the minimize message it sends, by default (see WindowManager.SendMinimize)
 		public const uint MINIMIZE_TIMEOUT_MS = 1000;
-		void MoveWindow(IntPtr handle, int left, int top, int width, int height);
 		// Moved and sized without activation or a z-order change, posted: EVE-O never waits for a busy client
 		void MoveWindowNoActivateAsync(IntPtr handle, int left, int top, int width, int height);
 		// A minimized window's place for its next restore, without restoring or activating it
