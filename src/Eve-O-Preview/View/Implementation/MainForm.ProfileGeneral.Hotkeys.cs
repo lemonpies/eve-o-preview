@@ -47,11 +47,6 @@ namespace EveOPreview.View
 				return row;
 			}
 
-			void HookHotkeyLabel(Label label)
-			{
-				label.TextChanged += (s, e) => this.UpdateGlobalHotkeyLabelWidth(label);
-			}
-
 			this._minimizeAllLabel = new Label
 			{
 				Name = "MinimizeAllLabel",
@@ -59,7 +54,6 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Margin = new Padding(0, 4, 4, 0)
 			};
-			HookHotkeyLabel(this._minimizeAllLabel);
 
 			this._minimizeAllControl = new HotkeyInputControl { Name = "MinimizeAllControl", Margin = new Padding(0, 0, 4, 0) };
 			this._minimizeAllControl.HotkeyChanged += (s, e) =>
@@ -80,7 +74,6 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Margin = new Padding(0, 4, 4, 0)
 			};
-			HookHotkeyLabel(this._refreshAllLabel);
 
 			this._refreshAllControl = new HotkeyInputControl { Name = "RefreshAllControl", Margin = new Padding(0, 0, 4, 0) };
 			this._refreshAllControl.HotkeyChanged += (s, e) =>
@@ -101,7 +94,6 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Margin = new Padding(0, 4, 4, 0)
 			};
-			HookHotkeyLabel(this._hideAllPreviewsLabel);
 
 			this._hideAllPreviewsControl = new HotkeyInputControl { Name = "HideAllPreviewsControl", Margin = new Padding(0, 0, 4, 0) };
 			this._hideAllPreviewsControl.HotkeyChanged += (s, e) =>
@@ -122,7 +114,6 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Margin = new Padding(0, 4, 4, 0)
 			};
-			HookHotkeyLabel(this._toggleHotkeysLabel);
 
 			this._toggleHotkeysControl = new HotkeyInputControl
 			{
@@ -181,21 +172,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void UpdateGlobalHotkeyLabelWidth(Label label)
-		{
-			if (label == null)
-			{
-				return;
-			}
-
-			Size text = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-			int needed = text.Width + this.LogicalToDeviceUnits(6);
-			// The width the text needs, never the widest it has had: a longer text of another language would otherwise leave the label
-			// (the row that wraps around it) wide after the change back
-			label.AutoSize = false;
-			label.Size = new Size(needed, text.Height + this.LogicalToDeviceUnits(2));
-		}
-
 		private void UpdateGlobalHotkeysCardLayout(int contentW)
 		{
 			if (this.GlobalHotkeysGroupBox == null || this._globalHotkeysFlow == null)
@@ -228,11 +204,6 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Each time, so the labels' size is the text's and the font's of now, whatever the window showed before (a language change)
-			this.UpdateGlobalHotkeyLabelWidth(this._minimizeAllLabel);
-			this.UpdateGlobalHotkeyLabelWidth(this._refreshAllLabel);
-			this.UpdateGlobalHotkeyLabelWidth(this._hideAllPreviewsLabel);
-			this.UpdateGlobalHotkeyLabelWidth(this._toggleHotkeysLabel);
 			LayoutRow(this._minimizeRow, this._minimizeAllControl, ViewHotkeyList.MinimizeAll);
 			LayoutRow(this._refreshRow, this._refreshAllControl, ViewHotkeyList.RefreshAll);
 			LayoutRow(this._hideRow, this._hideAllPreviewsControl, ViewHotkeyList.HideAllPreviews);
