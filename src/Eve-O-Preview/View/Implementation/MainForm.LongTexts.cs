@@ -26,8 +26,9 @@ namespace EveOPreview.View
 			SegmentedChoiceControl.FitRule11Grid(this._windowsChoiceGrid, totalWidth - frame - this._windowsChoiceGrid.Margin.Horizontal);
 		}
 
-		// The labels of the Overlay page's two pickers (name position, cycle group indicator position) side by side: each may take half of
-		// the row's width and wraps to a second line past it, so the row stays inside its card
+		// The Overlay page's two pickers (name position, cycle group indicator position) side by side: the second picker's label takes the
+		// width the first one leaves in the row and wraps to a second line past it, so the row stays inside its card. The first label keeps
+		// its own width, since it is short and a long word of it could not wrap
 		private void FitPickerLabels(int rowWidth)
 		{
 			if (this._pickersRow == null)
@@ -36,9 +37,8 @@ namespace EveOPreview.View
 			}
 
 			int margins = this._pickersRow.Margin.Horizontal + this._pickersRow.Controls.Cast<Control>().Sum(column => column.Margin.Horizontal);
-			int each = Math.Max(1, (rowWidth - margins) / 2);
-			this.OverlayPositionLabel.MaximumSize = new Size(each, 0);
-			this.CycleGroupIndicatorPositionLabel.MaximumSize = new Size(each, 0);
+			int first = this._pickersRow.Controls[0].GetPreferredSize(Size.Empty).Width;
+			this.CycleGroupIndicatorPositionLabel.MaximumSize = new Size(Math.Max(1, rowWidth - margins - first), 0);
 		}
 	}
 }

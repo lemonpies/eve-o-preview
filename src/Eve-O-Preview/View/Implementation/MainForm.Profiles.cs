@@ -139,6 +139,7 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 3, 4, 3)
 			};
 			this.IconCombo.Items.AddRange(this.BuildIconChoices());
+			this.FitIconComboWidth();
 			this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
 			this.IconCombo.SelectedIndexChanged += this.IconCombo_SelectedIndexChanged;
 

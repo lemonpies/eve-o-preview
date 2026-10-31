@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
@@ -104,6 +104,10 @@ namespace EveOPreview.View
 					box.Items.Add(new OutlineStyleChoice(style, this.TabText(OverlayPage, "ActiveClientOutlineStyleCombo." + style, english)));
 				}
 
+				// The list is as wide as its longest word, also when that is wider than the box
+				int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
+					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
+				box.DropDownWidth = Math.Max(this.LogicalToDeviceUnits(110), widest + this.LogicalToDeviceUnits(8));
 				box.SelectedIndex = selected;
 			}
 			finally
@@ -121,6 +125,15 @@ namespace EveOPreview.View
 				.ToArray();
 		}
 
+		// The icon box as wide as its longest name needs (at least 110), with room for the drop-down arrow
+		private void FitIconComboWidth()
+		{
+			int widest = this.IconCombo.Items.Cast<object>()
+				.Max(item => TextRenderer.MeasureText(item.ToString(), this.IconCombo.Font, new Size(int.MaxValue, int.MaxValue),
+					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
+			this.IconCombo.Width = Math.Max(this.LogicalToDeviceUnits(110), widest + this.LogicalToDeviceUnits(30));
+		}
+
 		// The icon box's choices again, in the window's language, with the same icon selected and no change event (the icon did not change)
 		private void RefreshIconChoices()
 		{
@@ -136,6 +149,7 @@ namespace EveOPreview.View
 			{
 				this.IconCombo.Items.Clear();
 				this.IconCombo.Items.AddRange(this.BuildIconChoices());
+				this.FitIconComboWidth();
 				this.IconCombo.SelectedItem = selectedId ?? this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
 			}
 			finally
