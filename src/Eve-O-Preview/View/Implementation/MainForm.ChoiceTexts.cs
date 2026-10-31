@@ -46,14 +46,15 @@ namespace EveOPreview.View
 			(OutlineStyle.DashDotDot, "Dash-dot-dot")
 		};
 
-		// The English name of each profile icon: the key is IconCombo.<the id without its Icon prefix>
+		// The English name of each profile icon: the key is IconCombo.<the id without its Icon prefix>. The Dal icon is named after a nation of
+		// EVE, whose name is the one argument of every icon text ({0}) and is not translated
 		private static readonly (string Id, string English)[] IconNames =
 		{
 			("IconDefault", "Default"),
 			("IconAmber", "Amber"),
 			("IconBlue", "Blue"),
 			("IconCherry", "Cherry"),
-			("IconDal", "Teal (Dal)"),
+			("IconDal", "Teal ({0})"),
 			("IconDark", "Dark"),
 			("IconMint", "Mint"),
 			("IconPurple", "Purple"),
@@ -115,7 +116,8 @@ namespace EveOPreview.View
 		private IconChoiceItem[] BuildIconChoices()
 		{
 			return IconNames
-				.Select(icon => new IconChoiceItem(icon.Id, this.TabText(ProfilesPage, "IconCombo." + icon.Id.Substring("Icon".Length), icon.English)))
+				.Select(icon => new IconChoiceItem(icon.Id, LocalizationExtensions.Format(
+					this.TabText(ProfilesPage, "IconCombo." + icon.Id.Substring("Icon".Length), icon.English), icon.English, "Dal")))
 				.ToArray();
 		}
 
