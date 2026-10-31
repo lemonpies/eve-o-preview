@@ -191,7 +191,7 @@ namespace EveOPreview.View
 			GeneralTabPage.Padding = new Padding(4);
 			GeneralTabPage.Size = new Size(515, 345);
 			GeneralTabPage.TabIndex = 0;
-			GeneralTabPage.Text = "General";
+			GeneralTabPage.Text = "Setup";
 			// 
 			// GeneralSettingsPanel
 			// 
@@ -411,7 +411,7 @@ namespace EveOPreview.View
 			ThumbnailSnapToGridCheckBox.Name = "ThumbnailSnapToGridCheckBox";
 			ThumbnailSnapToGridCheckBox.Size = new Size(152, 19);
 			ThumbnailSnapToGridCheckBox.TabIndex = 32;
-			ThumbnailSnapToGridCheckBox.Text = "Thumbnail Snap to Grid";
+			ThumbnailSnapToGridCheckBox.Text = "Snap previews to grid";
 			ThumbnailSnapToGridCheckBox.UseVisualStyleBackColor = true;
 			ThumbnailSnapToGridCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
@@ -439,7 +439,7 @@ namespace EveOPreview.View
 			SnapYLabel.Name = "SnapYLabel";
 			SnapYLabel.Size = new Size(14, 15);
 			SnapYLabel.TabIndex = 30;
-			SnapYLabel.Text = "Y";
+			SnapYLabel.Text = "Y:";
 			// 
 			// ThumbnailSnapToGridSizeXNumericEdit
 			// 
@@ -465,7 +465,7 @@ namespace EveOPreview.View
 			SnapXLabel.Name = "SnapXLabel";
 			SnapXLabel.Size = new Size(43, 15);
 			SnapXLabel.TabIndex = 28;
-			SnapXLabel.Text = "Snap X";
+			SnapXLabel.Text = "X:";
 			// 
 			// LockThumbnailLocationCheckbox
 			// 
@@ -475,7 +475,7 @@ namespace EveOPreview.View
 			LockThumbnailLocationCheckbox.Name = "LockThumbnailLocationCheckbox";
 			LockThumbnailLocationCheckbox.Size = new Size(161, 19);
 			LockThumbnailLocationCheckbox.TabIndex = 26;
-			LockThumbnailLocationCheckbox.Text = "Lock Thumbnail Location";
+			LockThumbnailLocationCheckbox.Text = "Lock preview positions";
 			LockThumbnailLocationCheckbox.UseVisualStyleBackColor = true;
 			LockThumbnailLocationCheckbox.CheckedChanged += OptionChanged_Handler;
 			// 
@@ -487,7 +487,7 @@ namespace EveOPreview.View
 			HeigthLabel.Name = "HeigthLabel";
 			HeigthLabel.Size = new Size(104, 15);
 			HeigthLabel.TabIndex = 24;
-			HeigthLabel.Text = "Thumbnail Height";
+			HeigthLabel.Text = "Height:";
 			// 
 			// WidthLabel
 			// 
@@ -497,7 +497,7 @@ namespace EveOPreview.View
 			WidthLabel.Name = "WidthLabel";
 			WidthLabel.Size = new Size(100, 15);
 			WidthLabel.TabIndex = 23;
-			WidthLabel.Text = "Thumbnail Width";
+			WidthLabel.Text = "Width:";
 			// 
 			// ThumbnailsWidthNumericEdit
 			// 
@@ -552,7 +552,7 @@ namespace EveOPreview.View
 			OpacityLabel.Name = "OpacityLabel";
 			OpacityLabel.Size = new Size(48, 15);
 			OpacityLabel.TabIndex = 19;
-			OpacityLabel.Text = "Opacity";
+			OpacityLabel.Text = "Opacity:";
 			// 
 			// ZoomSettingsPanel
 			// 
@@ -576,7 +576,7 @@ namespace EveOPreview.View
 			ZoomFactorLabel.Name = "ZoomFactorLabel";
 			ZoomFactorLabel.Size = new Size(75, 15);
 			ZoomFactorLabel.TabIndex = 39;
-			ZoomFactorLabel.Text = "Zoom Factor";
+			ZoomFactorLabel.Text = "Factor:";
 			// 
 			// ZoomAnchorLabel
 			// 
@@ -586,7 +586,7 @@ namespace EveOPreview.View
 			ZoomAnchorLabel.Name = "ZoomAnchorLabel";
 			ZoomAnchorLabel.Size = new Size(46, 15);
 			ZoomAnchorLabel.TabIndex = 40;
-			ZoomAnchorLabel.Text = "Anchor";
+			ZoomAnchorLabel.Text = "Anchor:";
 			// 
 			// EnableThumbnailZoomCheckBox
 			// 
@@ -599,7 +599,7 @@ namespace EveOPreview.View
 			EnableThumbnailZoomCheckBox.RightToLeft = RightToLeft.No;
 			EnableThumbnailZoomCheckBox.Size = new Size(108, 19);
 			EnableThumbnailZoomCheckBox.TabIndex = 36;
-			EnableThumbnailZoomCheckBox.Text = "Zoom on hover";
+			EnableThumbnailZoomCheckBox.Text = "Enable zoom on hover";
 			EnableThumbnailZoomCheckBox.UseVisualStyleBackColor = true;
 			EnableThumbnailZoomCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
