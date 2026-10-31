@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -16,7 +17,10 @@ namespace EveOPreview.View
 	// JSON-only keys and the Characters grid get no menu.
 	public partial class MainForm
 	{
+		// CA2213 cannot follow the form's Disposed handler (EnsureResetMenuInitialized), which disposes the menu and its item
+		[SuppressMessage("Microsoft.Design", "CA2213:Disposable fields should be disposed", Justification = "Task 566: disposed in the form's Disposed handler")]
 		private ContextMenuStrip _resetContextMenuStrip;
+		[SuppressMessage("Microsoft.Design", "CA2213:Disposable fields should be disposed", Justification = "Task 566: disposed with its menu in the form's Disposed handler")]
 		private ToolStripMenuItem _resetToDefaultMenuItem;
 		private SettingControlEntry _currentResetEntry;
 		private readonly Dictionary<Control, SettingControlEntry> _controlToSettingEntry = new Dictionary<Control, SettingControlEntry>();

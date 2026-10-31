@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
@@ -175,6 +176,8 @@ namespace EveOPreview.View
 			return menu;
 		}
 
+		// CA2000 cannot follow the Closed and Click handlers ShowHeaderMenu adds, which dispose each header menu built here
+		[SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Task 566: ShowHeaderMenu disposes the menu once it has been used (its Closed event, or after the clicked item's Click)")]
 		internal void CharactersGrid_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
 		{
 			if (e.Button != MouseButtons.Right || e.ColumnIndex < 0 || this._charactersGrid == null)
