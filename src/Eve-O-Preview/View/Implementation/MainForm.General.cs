@@ -31,11 +31,18 @@ namespace EveOPreview.View
 			}
 		}
 
+		// What the profile stored or the user picked, as handed in last: "" stays "" until an icon is picked, so a save of the
+		// settings doesn't turn the profile's empty IconName into the default icon's name
+		private string _iconNameHandedIn = "";
+
 		public string IconName
 		{
-			get => this._appIcon.Name;
+			// The icon in effect, except that a name handed in empty (a profile that never picked one) reads back empty
+			get => string.IsNullOrEmpty(this._iconNameHandedIn) ? "" : this._appIcon.Name;
 			set
 			{
+				this._iconNameHandedIn = value;
+
 				// The same icon as shown: nothing is loaded or applied (every profile switch sets it)
 				if (!this._appIcon.Set(value))
 				{
