@@ -18,6 +18,9 @@ namespace EveOPreview.View
 			return this.TabText("GeneralTabPage", name, english);
 		}
 
+		// The width in logical pixels the Forget button has in English (FitForgetButtons widens it for longer words)
+		private const int LoginScreensForgetButtonWidth = 70;
+
 		// One account's row
 		internal sealed class LoginScreenRow
 		{
@@ -78,7 +81,7 @@ namespace EveOPreview.View
 
 				int picked = string.IsNullOrEmpty(account.LoginScreenAs) ? -1 : account.Characters.ToList().FindIndex(character => string.Equals(character, account.LoginScreenAs, StringComparison.OrdinalIgnoreCase));
 				row.GoesAs.SelectedIndex = picked + 1;
-				row.ForgetButton = new Button { Text = forgetText, Location = new Point(442, top + 1), Size = new Size(70, 26) };
+				row.ForgetButton = new Button { Text = forgetText, Location = new Point(442, top + 1), Size = new Size(MainForm.LoginScreensForgetButtonWidth, 26) };
 				row.ForgetButton.Click += (sender, e) =>
 				{
 					row.Forget = !row.Forget;
@@ -122,8 +125,42 @@ namespace EveOPreview.View
 			this.StyleSettingsPopup(dialog);
 			this.ThemeSettingsPopup(dialog);
 
+			MainForm.FitForgetButtons(dialog, resultRows, forgetText, undoText);
+
 			rows = resultRows;
 			return dialog;
+		}
+
+		// Each row's button is as wide as the longer of its two words (Forget, Undo) needs in the window's language, and never narrower than
+		// the width it has in English. It grows to the left, so its right edge stays where it was, and the box beside it gives up the width.
+		// The text is measured in the dialog's pixels, and the dialog may or may not have scaled its controls yet: the button's own width
+		// against the 70 logical pixels it was made with says how many pixels one logical pixel is now
+		private static void FitForgetButtons(Control dialog, IReadOnlyList<LoginScreenRow> rows, string forgetText, string undoText)
+		{
+			if (rows.Count == 0)
+			{
+				return;
+			}
+
+			Button sample = rows[0].ForgetButton;
+			double pixelsPerLogical = sample.Width / (double)LoginScreensForgetButtonWidth;
+			TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+			int textWidth = Math.Max(TextRenderer.MeasureText(forgetText, sample.Font, Size.Empty, flags).Width, TextRenderer.MeasureText(undoText, sample.Font, Size.Empty, flags).Width);
+			int textInUnits = (int)Math.Ceiling(textWidth * pixelsPerLogical * 96.0 / dialog.DeviceDpi);
+			int width = Math.Max(sample.Width, textInUnits + (int)Math.Round(16 * pixelsPerLogical));
+			if (width == sample.Width)
+			{
+				return;
+			}
+
+			int gap = (int)Math.Round(8 * pixelsPerLogical);
+			foreach (LoginScreenRow row in rows)
+			{
+				int right = row.ForgetButton.Right;
+				row.ForgetButton.Width = width;
+				row.ForgetButton.Left = right - width;
+				row.GoesAs.Width = row.ForgetButton.Left - gap - row.GoesAs.Left;
+			}
 		}
 
 		public IReadOnlyList<LoginScreenChoice> PromptLoginScreens(string profileName, IReadOnlyList<LoginScreenAccount> accounts)
