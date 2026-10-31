@@ -128,9 +128,7 @@ namespace EveOPreview.View
 			this.PreviewsIntroLabel = new Label
 			{
 				Name = "PreviewsIntroLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.IntroLabel",
-					"Preview size, opacity, grid snapping and zoom on hover."),
+				Text = this.PreviewsIntroText(),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};

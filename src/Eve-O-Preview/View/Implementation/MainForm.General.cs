@@ -133,8 +133,8 @@ namespace EveOPreview.View
 
 		public ViewOutlineStyle ActiveClientOutlineStyle
 		{
-			get => (this.ActiveClientOutlineStyleCombo.SelectedItem != null)
-				? (ViewOutlineStyle)this.ActiveClientOutlineStyleCombo.SelectedItem
+			get => (this.ActiveClientOutlineStyleCombo.SelectedItem is OutlineStyleChoice choice)
+				? (ViewOutlineStyle)(int)choice.Style
 				: this._cachedActiveClientOutlineStyle;
 			set
 			{

@@ -135,9 +135,9 @@ namespace EveOPreview.View
 				DuplicateReason = this.TabText(tab, "KeyListDuplicate", "This key is already in this list."),
 				RefusalCallback = key => this.HotkeyListRefusalRequested?.Invoke(list, groupIndex, key)
 			};
-			created.AddButton.Text = this.TabText(tab, "CycleGroupAddButton", "Add");
+			created.AddButton.Text = this.TabText(tab, "KeyListAddButton", "Add");
 			created.ReplaceButton.Text = this.TabText(tab, "KeyListReplaceButton", "Replace");
-			created.RemoveButton.Text = this.TabText(tab, "CycleGroupRemoveButton", "Remove");
+			created.RemoveButton.Text = this.TabText(tab, "KeyListRemoveButton", "Remove");
 			created.Hotkeys = new List<string>(keys ?? new List<string>());
 			created.HotkeysChanged += (sender, e) => this.HotkeyListChanged?.Invoke(list, groupIndex, created.Hotkeys);
 

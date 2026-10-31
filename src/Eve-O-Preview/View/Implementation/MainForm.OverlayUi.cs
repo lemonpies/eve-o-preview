@@ -66,7 +66,7 @@ namespace EveOPreview.View
 			this.ActiveClientOutlineStyleCombo.ItemHeight = this.LogicalToDeviceUnits(17);
 			this.ActiveClientOutlineStyleCombo.DrawItem -= this.ActiveClientOutlineStyleCombo_DrawItem;
 			this.ActiveClientOutlineStyleCombo.DrawItem += this.ActiveClientOutlineStyleCombo_DrawItem;
-			this.ActiveClientOutlineStyleCombo.DataSource = Enum.GetValues(typeof(OutlineStyle));
+			this.FillOutlineStyleChoices();
 
 			this.OverlayLabelOutlineSizeLabel = overlayPanel.Controls["label1"] as Label ?? new Label { Name = "OverlayLabelOutlineSizeLabel" };
 			this.ActiveClientOutlineStyleLabel = overlayPanel.Controls["label2"] as Label ?? new Label();
@@ -93,9 +93,7 @@ namespace EveOPreview.View
 			this.OverlayIntroLabel = new Label
 			{
 				Name = "OverlayIntroLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.OverlayTabPage.IntroLabel",
-					"Preview overlays, active client highlight and markers."),
+				Text = this.OverlayIntroText(),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};
@@ -271,6 +269,7 @@ namespace EveOPreview.View
 			};
 			pickersRow.Controls.Add(posCol);
 			pickersRow.Controls.Add(cycleCol);
+			this._pickersRow = pickersRow;
 
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
 			charFlow.Controls.Add(fontRow);

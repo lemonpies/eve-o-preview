@@ -688,9 +688,7 @@ namespace EveOPreview.View
 				this.AboutIntroLabel = new Label
 				{
 					Name = "AboutIntroLabel",
-					Text = LocalizationExtensions.GetString(
-						$"{this.Name}.ContentTabControl.AboutTabPage.IntroLabel",
-						"Version, contributors, and documentation for EVE-O Preview."),
+					Text = this.AboutIntroText(),
 					AutoSize = true,
 					Margin = new Padding(2, 2, 2, 0)
 				};
