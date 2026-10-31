@@ -45,6 +45,13 @@ namespace EveOPreview.Configuration.Implementation
 		#region Opacity
 		public const int OpacityMin = 20;
 		public const int OpacityMax = 100;
+
+		// The percent a stored opacity (0.65) stands for: rounded, because a fraction is not exact in binary (0.65 as a float is
+		// 0.64999998) and a cut would lose a step on every save and reload. The one rule for the track bar, the wizard and ApplyRestrictions
+		public static int OpacityPercentOf(double opacity)
+		{
+			return (int)System.Math.Round(opacity * OpacityMax);
+		}
 		#endregion
 
 		#region Zoom

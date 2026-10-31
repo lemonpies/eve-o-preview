@@ -161,15 +161,27 @@ namespace EveOPreview.View
 
 			this._lastFittedGroupCount = groupCount;
 
-			for (int i = 0; i < flexible.Count; i++)
+			// The columns that get narrower first: the grid is laid out after each column, and with the wider ones set first the widths in
+			// between can pass the grid's width, which shows its horizontal scroll bar for a moment (and leaves it placed there)
+			for (int pass = 0; pass < 2; pass++)
 			{
-				if (flexible[i].AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
+				for (int i = 0; i < flexible.Count; i++)
 				{
-					flexible[i].MinimumWidth = widths[i];
-				}
-				else
-				{
-					flexible[i].Width = widths[i];
+					bool fill = flexible[i].AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill;
+					bool narrower = widths[i] < (fill ? flexible[i].MinimumWidth : flexible[i].Width);
+					if (narrower != (pass == 0))
+					{
+						continue;
+					}
+
+					if (fill)
+					{
+						flexible[i].MinimumWidth = widths[i];
+					}
+					else
+					{
+						flexible[i].Width = widths[i];
+					}
 				}
 			}
 

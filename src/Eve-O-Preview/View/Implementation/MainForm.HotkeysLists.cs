@@ -36,6 +36,8 @@ namespace EveOPreview.View
 				Location = new Point(box.Right + 4, box.Top),
 				// As wide as the text of the window's language needs (at least 64), as high as the box beside it
 				AutoSize = true,
+				// Shrinks with the text too: a width it had in a longer language would stay after the change back
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				MinimumSize = new Size(64, box.Height),
 				MaximumSize = new Size(0, box.Height)
 			};
