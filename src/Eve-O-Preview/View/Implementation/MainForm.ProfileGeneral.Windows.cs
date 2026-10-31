@@ -310,7 +310,7 @@ namespace EveOPreview.View
 				"What EVE-O does with the title bar of the EVE client windows. Default: Windows default"));
 			this._profileGeneralToolTip.SetToolTip(this.AnimationStylePanel, this.ProfileGeneralText(
 				"AnimationStylePanel.ToolTip",
-				"Minimize and restore animation of the client windows. Default: No animation (system-wide)"));
+				"Minimize and restore animation of the client windows. Default: No animation (all windows)"));
 		}
 
 		private void SetCompatibilityToolTips()

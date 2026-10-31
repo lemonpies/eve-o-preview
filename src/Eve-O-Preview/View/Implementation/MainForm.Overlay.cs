@@ -607,7 +607,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.btnLabelFont, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.btnLabelFont.ToolTip",
-				"Font used for displaying character and client names on preview overlays. Default: GenericSansSerif, 10pt, Bold"));
+				$"Font used for displaying character and client names on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
 
 			this._overlayToolTip.SetToolTip(this.CycleGroupIndicatorAnchorPicker, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.CycleGroupIndicatorAnchorPicker.ToolTip",
@@ -647,7 +647,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.SystemNameLabelFontButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelFontButton.ToolTip",
-				"Font used for displaying the solar system name on preview overlays. Default: GenericSansSerif, 10pt, Bold"));
+				$"Font used for displaying the solar system name on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
 
 			this._overlayToolTip.SetToolTip(this.AlertColorsPanel, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertColorsPanel.ToolTip",
