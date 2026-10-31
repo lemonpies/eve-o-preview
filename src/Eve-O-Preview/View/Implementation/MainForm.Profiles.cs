@@ -99,19 +99,6 @@ namespace EveOPreview.View
 			public override int GetHashCode() => this.Id != null ? StringComparer.OrdinalIgnoreCase.GetHashCode(this.Id) : 0;
 		}
 
-		private static readonly IconChoiceItem[] KnownIcons = new IconChoiceItem[]
-		{
-			new IconChoiceItem("IconDefault", "Default"),
-			new IconChoiceItem("IconAmber", "Amber"),
-			new IconChoiceItem("IconBlue", "Blue"),
-			new IconChoiceItem("IconCherry", "Cherry"),
-			new IconChoiceItem("IconDal", "Teal (Dal)"),
-			new IconChoiceItem("IconDark", "Dark"),
-			new IconChoiceItem("IconMint", "Mint"),
-			new IconChoiceItem("IconPurple", "Purple"),
-			new IconChoiceItem("IconUrns", "Urns")
-		};
-
 		// --- Profiles tab + tray submenu ---
 		private void InitProfilesTab()
 		{
@@ -151,7 +138,8 @@ namespace EveOPreview.View
 				Width = this.LogicalToDeviceUnits(110),
 				Margin = new Padding(2, 3, 4, 3)
 			};
-			this.IconCombo.Items.AddRange(KnownIcons);
+			this.IconCombo.Items.AddRange(this.BuildIconChoices());
+			this.FitIconComboWidth();
 			this.IconCombo.SelectedItem = this._appIcon.Name ?? AppIcon.DEFAULT_NAME;
 			this.IconCombo.SelectedIndexChanged += this.IconCombo_SelectedIndexChanged;
 
@@ -462,8 +450,7 @@ namespace EveOPreview.View
 			this._logFilesListLabel = new Label
 			{
 				Name = "LogFilesSummaryLabel",
-				Text = LocalizationExtensions.Format(
-					this.TabText("ProfilesTabPage", "LogFilesSummary", LogFilesListEnglish), LogFilesListEnglish, DiagnosticLogFileNames.Length),
+				Text = this.LogFilesSummaryText(),
 				AutoEllipsis = true,
 				AutoSize = true,
 				Margin = new Padding(0, 3, 0, 3),
@@ -540,9 +527,7 @@ namespace EveOPreview.View
 			this.ProfilesIntroLabel = new Label
 			{
 				Name = "ProfilesIntroLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ProfilesTabPage.IntroLabel",
-					"Manage profiles, assign hotkeys and icons, and view configuration files and logs."),
+				Text = this.ProfilesIntroText(),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 0)
 			};

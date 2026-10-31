@@ -120,7 +120,7 @@ namespace EveOPreview.View
 			HotkeyInputControl box = new HotkeyInputControl
 			{
 				Name = name,
-				Width = this.U(190),
+				Width = this.U(HotkeyInputControl.DialogBoxWidth),
 				Height = this.U(23),
 				Margin = new Padding(0, 0, 0, this.U(6))
 			};
@@ -214,6 +214,8 @@ namespace EveOPreview.View
 			this.SkipHintLabel.Visible = !string.IsNullOrEmpty(skipHint);
 			this.OkButton.Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK");
 			this.SkipButton.Text = this._owner.CharactersText("NewGroupKeysSkipButton", "Skip");
+			this.ForwardKeyBox.FitToEmptyText(this.U(HotkeyInputControl.DialogBoxWidth));
+			this.BackKeyBox.FitToEmptyText(this.U(HotkeyInputControl.DialogBoxWidth));
 		}
 	}
 }

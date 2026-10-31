@@ -86,8 +86,7 @@ namespace EveOPreview.View
 			this.ThumbnailScaleLabel = new Label
 			{
 				Name = "ThumbnailScaleLabel",
-				Text = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ScaleLabel", "Scale:"),
+				Text = this.ThumbnailScaleText(),
 				AutoSize = true,
 				Margin = new Padding(0, 3, 2, 0)
 			};

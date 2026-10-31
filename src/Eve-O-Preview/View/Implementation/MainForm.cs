@@ -308,6 +308,7 @@ namespace EveOPreview.View
 		{
 			LocalizationExtensions.ApplyLocalization(this);
 			this.LocalizePages();
+			this.RefreshBuiltPageTexts();
 			this.RefreshNavListTitles();
 			this.RefreshChromeLocalization();
 			this.RefreshStartToolTips();

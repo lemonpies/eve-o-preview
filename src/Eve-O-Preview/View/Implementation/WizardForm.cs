@@ -336,7 +336,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			int width = Math.Max(this.LogicalToDeviceUnits(240), this._host.ClientSize.Width - this._host.Padding.Horizontal - this.LogicalToDeviceUnits(10));
+			int width = Math.Max(this.LogicalToDeviceUnits(240), this.ClientSize.Width - this._host.Padding.Horizontal - this.LogicalToDeviceUnits(10));
 			foreach (Control control in this._wrapping)
 			{
 				control.MaximumSize = new Size(width, 0);
@@ -345,6 +345,57 @@ namespace EveOPreview.View
 			foreach (Control hint in this._hints)
 			{
 				hint.MaximumSize = new Size(width - hint.Margin.Left, 0);
+			}
+
+			this.GrowToScreen();
+		}
+
+		// The window grows taller by what the screen shown lacks when its texts wrap to more lines than the 520 logical pixels hold (the
+		// notes of a brought-in profile, a language with longer words): the rows that take the height they need would otherwise run past the
+		// bottom of the window. The height the screen has is worked out from the window's own size (not from the screen, whose size is only
+		// right after a layout), so the window is not grown on a stale measure; once it is shown only. It never grows past the work area, and
+		// a screen that fits leaves the window as it is
+		private void GrowToScreen()
+		{
+			if (!this.IsHandleCreated || !(this._screens[(int)this.CurrentScreen] is TableLayoutPanel screen))
+			{
+				return;
+			}
+
+			int available = this.ClientSize.Height - this._host.Padding.Vertical;
+			foreach (Control docked in this.Controls)
+			{
+				if ((docked.Dock == DockStyle.Top) || (docked.Dock == DockStyle.Bottom))
+				{
+					available -= docked.Height;
+				}
+			}
+
+			screen.PerformLayout();
+			int[] heights = screen.GetRowHeights();
+			int needed = 0;
+			for (int row = 0; (row < heights.Length) && (row < screen.RowStyles.Count); row++)
+			{
+				if (screen.RowStyles[row].SizeType == SizeType.AutoSize)
+				{
+					needed += heights[row];
+				}
+			}
+
+			int missing = needed - available;
+			Rectangle workArea = System.Windows.Forms.Screen.FromControl(this).WorkingArea;
+			if (workArea.Height > 0)
+			{
+				missing = Math.Min(missing, workArea.Height - this.Height);
+			}
+
+			if (missing > 0)
+			{
+				this.ClientSize = new Size(this.ClientSize.Width, this.ClientSize.Height + missing);
+				if ((workArea.Height > 0) && (this.Bottom > workArea.Bottom))
+				{
+					this.Top = Math.Max(workArea.Top, workArea.Bottom - this.Height);
+				}
 			}
 		}
 

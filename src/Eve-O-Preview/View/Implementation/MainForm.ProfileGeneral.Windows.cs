@@ -199,8 +199,8 @@ namespace EveOPreview.View
 			this.CaptionBarStylePanel = this.CreateRadioGroup(
 				"CaptionBarStylePanel",
 				this._captionBarRadios,
-				new[] { "CaptionBarDoNothingRadioButton", "CaptionBarForceCaptionRadioButton", "CaptionBarForceNoCaptionRadioButton" },
-				new[] { "Windows default", "Show caption bar", "Hide caption bar" });
+				CaptionBarChoiceNames,
+				CaptionBarChoiceEnglish);
 			this._captionBarRadios[(int)ViewCaptionBarStyle.DoNothing].Checked = true;
 
 			this.AnimationStyleLabel = new Label
@@ -213,11 +213,11 @@ namespace EveOPreview.View
 			this.AnimationStylePanel = this.CreateRadioGroup(
 				"AnimationStylePanel",
 				this._animationStyleRadios,
-				new[] { "AnimationOriginalRadioButton", "AnimationNoGlobalRadioButton", "AnimationNoEveRadioButton" },
-				new[] { "Original animation", "No animation (all windows)", "No animation (EVE clients only)" });
+				AnimationChoiceNames,
+				AnimationChoiceEnglish);
 			this._animationStyleRadios[(int)ViewAnimationStyle.NoAnimationGlobal].Checked = true;
 
-			TableLayoutPanel windowsGrid = SegmentedChoiceControl.BuildRule11Grid(new List<(Label, FlowLayoutPanel, RadioButton[])>
+			this._windowsChoiceGrid = SegmentedChoiceControl.BuildRule11Grid(new List<(Label, FlowLayoutPanel, RadioButton[])>
 			{
 				(this.CaptionBarStyleLabel, this.CaptionBarStylePanel, this._captionBarRadios),
 				(this.AnimationStyleLabel, this.AnimationStylePanel, this._animationStyleRadios)
@@ -236,7 +236,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 2, 0, 2)
 			};
 
-			windowsFlow.Controls.Add(windowsGrid);
+			windowsFlow.Controls.Add(this._windowsChoiceGrid);
 			windowsFlow.Controls.Add(this.AnimationStyleAutoSwitchHintLabel);
 			this.WindowsStyleGroupBox.Controls.Add(windowsFlow);
 		}

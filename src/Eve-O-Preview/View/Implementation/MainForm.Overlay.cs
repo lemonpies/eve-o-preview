@@ -736,6 +736,7 @@ namespace EveOPreview.View
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
 
 					this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
+					this.FitPickerLabels(contentW);
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 
 					// Narrow cards, each into the shorter column The order is the tallest cards first, so

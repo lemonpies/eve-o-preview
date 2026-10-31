@@ -222,7 +222,7 @@ namespace EveOPreview.View
 			this.ForwardKeyBox = new HotkeyInputControl
 			{
 				Name = "CycleForwardControl",
-				Width = this.U(190),
+				Width = this.U(HotkeyInputControl.DialogBoxWidth),
 				Height = this.U(23),
 				Margin = new Padding(0, 0, this.U(4), 0)
 			};
@@ -267,7 +267,7 @@ namespace EveOPreview.View
 			this.BackKeyBox = new HotkeyInputControl
 			{
 				Name = "CycleBackwardControl",
-				Width = this.U(190),
+				Width = this.U(HotkeyInputControl.DialogBoxWidth),
 				Height = this.U(23),
 				Margin = new Padding(0, 0, this.U(4), 0)
 			};
@@ -382,6 +382,8 @@ namespace EveOPreview.View
 			this.KeepPlaceCheckBox.Text = this._owner.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
 			this._toolTip.SetToolTip(this.KeepPlaceCheckBox, this._owner.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox.ToolTip", MainForm.CycleKeepPlaceToolTipText));
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
+			this.ForwardKeyBox.FitToEmptyText(this.U(HotkeyInputControl.DialogBoxWidth));
+			this.BackKeyBox.FitToEmptyText(this.U(HotkeyInputControl.DialogBoxWidth));
 
 			int maxBtnWidth = Math.Max(this.U(50), Math.Max(
 				TextRenderer.MeasureText(this.AddButton.Text, this.AddButton.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + this.U(12),

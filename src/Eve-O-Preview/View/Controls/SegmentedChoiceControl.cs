@@ -390,6 +390,93 @@ namespace EveOPreview.View.Controls
 		}
 
 		/// <summary>
+		/// Rule 11: the choice at one place is as wide in every row as the widest text there. A width an option had (a text of another
+		/// language) is let go first, so the call also fits the options again after their texts changed.
+		/// </summary>
+		public static void FitRule11Options(IEnumerable<RadioButton[]> rows)
+		{
+			List<RadioButton[]> all = rows.ToList();
+			foreach (RadioButton radio in all.SelectMany(options => options))
+			{
+				radio.MinimumSize = Size.Empty;
+				radio.MaximumSize = Size.Empty;
+			}
+
+			int maxOptions = all.Max(options => options.Length);
+			for (int i = 0; i < maxOptions; i++)
+			{
+				int maxW = all.Where(options => i < options.Length).Max(options => options[i].GetPreferredSize(Size.Empty).Width);
+				foreach (RadioButton[] options in all.Where(options => i < options.Length))
+				{
+					RadioButton radio = options[i];
+					radio.MinimumSize = new Size(maxW, radio.Height);
+					radio.MaximumSize = new Size(maxW, radio.Height);
+					radio.Size = new Size(maxW, radio.Height);
+				}
+			}
+		}
+
+		/// <summary>
+		/// A rule 11 grid in the width it has: each label beside its choices when the label column and the choices fit, else each label
+		/// above its choices (the choices then take the whole width). Called again whenever the width or the texts change.
+		/// </summary>
+		public static void FitRule11Grid(TableLayoutPanel grid, int availableWidth)
+		{
+			List<(Label Label, FlowLayoutPanel Panel)> rows = new List<(Label, FlowLayoutPanel)>();
+			for (int i = 0; i + 1 < grid.Controls.Count; i += 2)
+			{
+				rows.Add(((Label)grid.Controls[i], (FlowLayoutPanel)grid.Controls[i + 1]));
+			}
+
+			if (rows.Count == 0)
+			{
+				return;
+			}
+
+			int labelColumn = rows.Max(row => row.Label.GetPreferredSize(Size.Empty).Width + row.Label.Margin.Horizontal);
+			int choiceColumn = rows.Max(row => row.Panel.GetPreferredSize(Size.Empty).Width + row.Panel.Margin.Horizontal);
+			bool stacked = labelColumn + choiceColumn > availableWidth;
+			if (stacked == (grid.GetColumnSpan(rows[0].Label) == 2))
+			{
+				return;
+			}
+
+			int gap = grid.Margin.Top;
+			grid.SuspendLayout();
+			grid.Controls.Clear();
+			grid.RowStyles.Clear();
+			grid.RowCount = stacked ? rows.Count * 2 : rows.Count;
+			for (int i = 0; i < grid.RowCount; i++)
+			{
+				grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+			}
+
+			for (int r = 0; r < rows.Count; r++)
+			{
+				Label label = rows[r].Label;
+				FlowLayoutPanel panel = rows[r].Panel;
+				if (stacked)
+				{
+					label.Margin = new Padding(0, gap, label.Margin.Right, 0);
+					grid.Controls.Add(label, 0, r * 2);
+					grid.SetColumnSpan(label, 2);
+					grid.Controls.Add(panel, 0, (r * 2) + 1);
+					grid.SetColumnSpan(panel, 2);
+				}
+				else
+				{
+					label.Margin = new Padding(0, gap + 5, label.Margin.Right, gap);
+					grid.Controls.Add(label, 0, r);
+					grid.SetColumnSpan(label, 1);
+					grid.Controls.Add(panel, 1, r);
+					grid.SetColumnSpan(panel, 1);
+				}
+			}
+
+			grid.ResumeLayout(true);
+		}
+
+		/// <summary>
 		/// Rule 11: one grid per group, the label column as wide as its longest label, choices aligned across rows.
 		/// </summary>
 		public static TableLayoutPanel BuildRule11Grid(List<(Label Label, FlowLayoutPanel Panel, RadioButton[] Options)> rows, int rowGap = 2)
@@ -413,21 +500,7 @@ namespace EveOPreview.View.Controls
 				grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			}
 
-			int maxOptions = rows.Max(row => row.Options.Length);
-			int[] maxColWidths = new int[maxOptions];
-			for (int i = 0; i < maxOptions; i++)
-			{
-				int maxW = 0;
-				foreach (var row in rows)
-				{
-					if (i < row.Options.Length)
-					{
-						int w = row.Options[i].GetPreferredSize(Size.Empty).Width;
-						if (w > maxW) maxW = w;
-					}
-				}
-				maxColWidths[i] = maxW;
-			}
+			SegmentedChoiceControl.FitRule11Options(rows.Select(row => row.Options));
 
 			for (int r = 0; r < rows.Count; r++)
 			{
@@ -452,9 +525,6 @@ namespace EveOPreview.View.Controls
 				{
 					RadioButton radio = options[i];
 					radio.Margin = new Padding(0);
-					radio.MinimumSize = new Size(maxColWidths[i], radio.Height);
-					radio.MaximumSize = new Size(maxColWidths[i], radio.Height);
-					radio.Size = new Size(maxColWidths[i], radio.Height);
 					if (!panel.Controls.Contains(radio))
 					{
 						panel.Controls.Add(radio);

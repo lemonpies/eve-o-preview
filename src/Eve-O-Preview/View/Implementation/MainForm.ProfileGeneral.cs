@@ -271,7 +271,9 @@ namespace EveOPreview.View
 						this.CompatibilityRestartHintLabel.MaximumSize = hintMax;
 					}
 
-					// The EVE windows card is docked on top of the page: its width is limited to its content, so it stays at the left
+					// The EVE windows card is docked on top of the page: its width is limited to its content, so it stays at the left. Its
+					// two rows of choices stand beside their labels, or under them when the texts are too long for the page's width
+					this.FitWindowsChoiceGrid(totalW);
 					int windowsW = this.NaturalCardWidth(this.WindowsStyleGroupBox, totalW);
 					this.WindowsStyleGroupBox.MinimumSize = new Size(windowsW, 0);
 					this.WindowsStyleGroupBox.MaximumSize = new Size(windowsW, 0);
