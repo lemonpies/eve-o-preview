@@ -210,7 +210,7 @@ namespace EveOPreview.Presenters
 			AppSettings app = this._configurationStorage.AppSettings;
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
 			CycleGroupConfiguration first = (groups.Count > 0) ? groups[0] : null;
-			int percent = (int)Math.Round(this._configuration.ThumbnailOpacity * ThumbnailLimits.OpacityMax);
+			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			return new WizardState
 			{
 				Language = !string.IsNullOrEmpty(this._configuration.Language) ? this._configuration.Language : "en-US",
@@ -540,7 +540,7 @@ namespace EveOPreview.Presenters
 			}
 
 			Size size = this._configuration.ThumbnailSize;
-			int percent = (int)Math.Round(this._configuration.ThumbnailOpacity * ThumbnailLimits.OpacityMax);
+			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			lines.Add(MainFormPresenter.WizardText("SummaryPreviews", "Previews: {0} x {1}, opacity {2}%", size.Width, size.Height, percent));
 			return lines;
 		}

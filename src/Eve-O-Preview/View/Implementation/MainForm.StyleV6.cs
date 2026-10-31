@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -65,6 +66,13 @@ namespace EveOPreview.View
 			{
 				this._saveStatusLabel.Font = HintFont;
 				this._saveStatusLabel.ForeColor = pal.MutedText;
+			}
+
+			if (this._searchBox != null)
+			{
+				// Set, not left to the system's colour: the system's colour after a switch to the dark theme and back is not the first one
+				this._searchBox.BackColor = pal.InputBack;
+				this._searchBox.ForeColor = pal.BodyText;
 			}
 
 			if (this._navList != null)
@@ -146,7 +154,7 @@ namespace EveOPreview.View
 					StyleV6GroupBox(group);
 					break;
 				case CheckBox box:
-					box.ForeColor = box.Enabled ? pal.BodyText : pal.MutedText;
+					FollowEnabledText(box);
 					DisabledBoxText.Attach(box);
 					SetV6RowGap(box);
 					break;
@@ -159,7 +167,7 @@ namespace EveOPreview.View
 					segButton.AdjustSize();
 					break;
 				case RadioButton radio:
-					radio.ForeColor = radio.Enabled ? pal.BodyText : pal.MutedText;
+					FollowEnabledText(radio);
 					DisabledBoxText.Attach(radio);
 					SetV6RowGap(radio);
 					break;
@@ -175,6 +183,7 @@ namespace EveOPreview.View
 				case Label label:
 					bool hint = label.Name.EndsWith("IntroLabel", StringComparison.Ordinal)
 						|| label.Name.Contains("Hint")
+						|| (label.Name == "CharactersImportedLabel")
 						|| label.ForeColor == SystemColors.GrayText
 						|| label.ForeColor == SystemColors.HotTrack;
 					if (hint)
@@ -192,7 +201,7 @@ namespace EveOPreview.View
 					{
 						button.UseVisualStyleBackColor = false;
 						button.BackColor = pal.ButtonBack;
-						button.ForeColor = button.Enabled ? pal.BodyText : pal.MutedText;
+						FollowEnabledText(button);
 						button.FlatStyle = FlatStyle.Flat;
 						button.FlatAppearance.BorderSize = 1;
 						button.FlatAppearance.BorderColor = pal.ButtonBorder;
@@ -216,6 +225,27 @@ namespace EveOPreview.View
 					StyleV6Grid(grid);
 					break;
 			}
+		}
+
+		private static readonly ConditionalWeakTable<ButtonBase, object> EnabledTextFollowers = new ConditionalWeakTable<ButtonBase, object>();
+
+		// A styled button, check box or radio button takes the body text colour while it is enabled and the muted one while it is not,
+		// now and each time it is enabled or disabled later (a colour set once at styling stayed wrong for a control that changed
+		// afterwards, and a theme change then moved it)
+		private static void FollowEnabledText(ButtonBase control)
+		{
+			SetEnabledText(control);
+			if (!EnabledTextFollowers.TryGetValue(control, out _))
+			{
+				EnabledTextFollowers.Add(control, new object());
+				control.EnabledChanged += (sender, e) => SetEnabledText((ButtonBase)sender);
+			}
+		}
+
+		private static void SetEnabledText(ButtonBase control)
+		{
+			UiPalette pal = Ui.CurrentPalette;
+			control.ForeColor = control.Enabled ? pal.BodyText : pal.MutedText;
 		}
 
 		private static void SetV6RowGap(Control control)
