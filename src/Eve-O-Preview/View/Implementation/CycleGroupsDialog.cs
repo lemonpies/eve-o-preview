@@ -380,7 +380,7 @@ namespace EveOPreview.View
 			this.ForwardKeysButton.Text = keysText;
 			this.BackKeysButton.Text = keysText;
 			this.KeepPlaceCheckBox.Text = this._owner.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off");
-			this._toolTip.SetToolTip(this.KeepPlaceCheckBox, MainForm.CycleKeepPlaceToolTipText);
+			this._toolTip.SetToolTip(this.KeepPlaceCheckBox, this._owner.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox.ToolTip", MainForm.CycleKeepPlaceToolTipText));
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			int maxBtnWidth = Math.Max(this.U(50), Math.Max(

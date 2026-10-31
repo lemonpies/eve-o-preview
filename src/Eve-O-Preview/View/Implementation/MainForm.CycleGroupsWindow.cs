@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
@@ -175,6 +176,8 @@ namespace EveOPreview.View
 			return menu;
 		}
 
+		// CA2000 cannot follow the Closed and Click handlers ShowHeaderMenu adds, which dispose each header menu built here
+		[SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Task 566: ShowHeaderMenu disposes the menu once it has been used (its Closed event, or after the clicked item's Click)")]
 		internal void CharactersGrid_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
 		{
 			if (e.Button != MouseButtons.Right || e.ColumnIndex < 0 || this._charactersGrid == null)
@@ -185,9 +188,7 @@ namespace EveOPreview.View
 			DataGridViewColumn column = this._charactersGrid.Columns[e.ColumnIndex];
 			if (column.Tag is int groupIndex && groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count)
 			{
-				ContextMenuStrip menu = this.BuildCycleGroupHeaderMenu(groupIndex);
-				Point pt = this._charactersGrid.PointToClient(Cursor.Position);
-				menu.Show(this._charactersGrid, pt);
+				this.ShowHeaderMenu(this.BuildCycleGroupHeaderMenu(groupIndex));
 			}
 			else if (column.Name == MainForm.CharacterCycleGroupsColumn || (column.Tag is int tag && tag < 0))
 			{
@@ -219,8 +220,58 @@ namespace EveOPreview.View
 
 				menu.Items.Add(openItem);
 				menu.Items.Add(addItem);
-				Point pt = this._charactersGrid.PointToClient(Cursor.Position);
+				this.ShowHeaderMenu(menu);
+			}
+		}
+
+		// test seam in the place of Show, with the menu, the grid and the point it was to open at, so a test
+		// never shows a menu. null: the menu is shown
+		internal Action<ContextMenuStrip, Control, Point> HeaderMenuShowSeam = null;
+
+		// A header menu is built for one right click and shown here. It is disposed once it has been used: when it closed without a
+		// click (Escape, a click elsewhere), or when the clicked item's handlers have run. It is never disposed while a handler of
+		// its item may still run: the menu closes before the item's Click is raised, and a handler may open a dialog and run a
+		// message loop of its own
+		private void ShowHeaderMenu(ContextMenuStrip menu)
+		{
+			menu.Closed += (s, e) =>
+			{
+				if (e.CloseReason != ToolStripDropDownCloseReason.ItemClicked)
+				{
+					this.DisposeMenuLater(menu);
+				}
+			};
+			foreach (ToolStripItem item in menu.Items)
+			{
+				if (item is ToolStripMenuItem)
+				{
+					// Subscribed after the handler the item was built with, so it runs after it
+					item.Click += (s, e) => this.DisposeMenuLater(menu);
+				}
+			}
+
+			Point pt = this._charactersGrid.PointToClient(Cursor.Position);
+			if (this.HeaderMenuShowSeam != null)
+			{
+				this.HeaderMenuShowSeam(menu, this._charactersGrid, pt);
+			}
+			else
+			{
 				menu.Show(this._charactersGrid, pt);
+			}
+		}
+
+		// Disposed in a message of its own, so the click that closed the menu has finished with it. Without a window handle there is
+		// no message loop to wait for
+		private void DisposeMenuLater(ContextMenuStrip menu)
+		{
+			if (this.IsHandleCreated && !this.IsDisposed)
+			{
+				this.BeginInvoke((Action)menu.Dispose);
+			}
+			else
+			{
+				menu.Dispose();
 			}
 		}
 	}

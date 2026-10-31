@@ -38,8 +38,10 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.ApplicationSettingsChanged?.Invoke();
+			// The language switches before the save: the save sets the footer's "Saved <time>" text, and in the old language it would
+			// stay behind in it
 			LocalizationExtensions.SetLanguage(this._language);
+			this.ApplicationSettingsChanged?.Invoke();
 			this.InitializeLanguageControls();
 		}
 

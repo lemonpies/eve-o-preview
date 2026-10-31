@@ -14,7 +14,7 @@ namespace EveOPreview.View
 			get => Math.Min(this.ThumbnailOpacityTrackBar.Value / (double)ThumbnailLimits.OpacityMax, 1.00);
 			set
 			{
-				int barValue = (int)(ThumbnailLimits.OpacityMax * value);
+				int barValue = ThumbnailLimits.OpacityPercentOf(value);
 				if (barValue > ThumbnailLimits.OpacityMax)
 				{
 					barValue = ThumbnailLimits.OpacityMax;

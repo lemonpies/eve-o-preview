@@ -332,6 +332,11 @@ namespace EveOPreview.View
 			{
 				hotkeyBox.RefreshText();
 			}
+			if (this.IsPageBuilt(ProfileGeneralTab))
+			{
+				// The texts of the cards changed their size: the hotkey rows and the cards are laid out again for the new language
+				this.UpdateProfileGeneralLayout();
+			}
 			this.NotifyIcon.Text = LocalizationExtensions.GetString($"{this.Name}.NotifyIcon", this.NotifyIcon.Text);
 			foreach (var v in this.TrayMenu.Items)
 			{
