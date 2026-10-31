@@ -34,6 +34,10 @@ namespace EveOPreview.Configuration
 		// null: the control is on the page). The page is then the Characters page and the locale keys are its own
 		public string WindowName { get; }
 
+		// True when the check box shows the opposite of the setting ("Hide advanced options" for ShowAdvancedOptions: ticked = off), so the
+		// default it names (the tooltip and the Reset menu) is the box's state, not the setting's
+		public bool ShownInverted { get; }
+
 		public const string CoresWindow = "Cores";
 		public const string LoginScreensWindow = "LoginScreens";
 		public const string CycleGroupsWindow = "CycleGroups";
@@ -58,7 +62,8 @@ namespace EveOPreview.Configuration
 			Action<IThumbnailConfiguration, object> setter = null,
 			string labelControlName = null,
 			string contextControlName = null,
-			string windowName = null)
+			string windowName = null,
+			bool shownInverted = false)
 		{
 			this.PropertyName = propertyName;
 			this.ControlName = controlName;
@@ -70,6 +75,7 @@ namespace EveOPreview.Configuration
 			this.LabelControlName = labelControlName;
 			this.ContextControlName = contextControlName;
 			this.WindowName = windowName;
+			this.ShownInverted = shownInverted;
 		}
 
 		private string LocaleKeyOf(string controlName)
@@ -155,7 +161,8 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is bool b)
 			{
-				return LocalizationExtensions.GetString(b ? "MainForm.ResetDefault.On" : "MainForm.ResetDefault.Off", b ? "On" : "Off");
+				bool shown = this.ShownInverted ? !b : b;
+				return LocalizationExtensions.GetString(shown ? "MainForm.ResetDefault.On" : "MainForm.ResetDefault.Off", shown ? "On" : "Off");
 			}
 
 			if (this.DefaultValue is Size s)
@@ -245,7 +252,7 @@ namespace EveOPreview.Configuration
 				};
 				string fallback = ans switch
 				{
-					AnimationStyle.NoAnimationGlobal => "No animation (global)",
+					AnimationStyle.NoAnimationGlobal => "No animation (all windows)",
 					AnimationStyle.NoAnimationEve => "No animation (EVE)",
 					AnimationStyle.OriginalAnimation => "Original animation",
 					_ => ans.ToString()
@@ -635,7 +642,8 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v, windowName: SettingControlEntry.PreferencesWindow));
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default
-			Register("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { });
+			// The box says "Hide advanced options" (ticked = hidden), so its default state is Off while the setting's default is true
+			Register(new SettingControlEntry("ShowAdvancedOptions", "ShowAdvancedCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, shownInverted: true));
 			// The toggle at the bottom of the page list (a control of the window, not of the page): found by its name on the window
 			Register("KeepMenuOpen", "NavKeepOpenToggle", "GeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { });
 			Register(new SettingControlEntry("DarkMode", "SegmentOption_0", "GeneralTabPage", SettingLevel.Normal, AppTheme.Dark, c => AppTheme.Dark, (c, v) => { }, labelControlName: "ThemeLabel", windowName: SettingControlEntry.PreferencesWindow));
