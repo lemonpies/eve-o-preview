@@ -99,6 +99,9 @@ namespace EveOPreview.View
 			this._resetToDefaultMenuItem.Click += this.ResetToDefaultMenuItem_Click;
 			this._resetContextMenuStrip.Items.Add(this._resetToDefaultMenuItem);
 			this._resetContextMenuStrip.Opening += this.ResetContextMenuStrip_Opening;
+			// A control does not dispose its menu: the form does, with the item in it, like the add menu of the Characters page
+			ContextMenuStrip resetMenu = this._resetContextMenuStrip;
+			this.Disposed += (sender, e) => resetMenu.Dispose();
 
 			this.HookResetMenusToPageHost();
 			this.AttachResetMenusToAllPages();
