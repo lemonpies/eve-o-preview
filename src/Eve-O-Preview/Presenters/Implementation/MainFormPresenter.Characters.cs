@@ -89,6 +89,7 @@ namespace EveOPreview.Presenters
 
 			// The view the player chose last goes first: SetCharacters shows the rows in it
 			this.View.CharactersGroupsView = this._configurationStorage.AppSettings.CharactersGroupsView;
+			this.PushCycleGroupHeadersToView();
 			this.View.SetCharacters(rows, groups.Select(group => group.Name).ToList());
 		}
 

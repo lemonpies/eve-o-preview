@@ -610,10 +610,13 @@ namespace EveOPreview.View
 			else if (!int.TryParse(text, out targetPosition) || (targetPosition < 0) || (targetPosition > CycleGroupPositions.MaxPosition))
 			{
 				int columnIndex = this._charactersGrid.Columns[columnName]?.Index ?? -1;
-				int rowIndex = this.IndexOfShownCharacter(row.Title);
-				if ((columnIndex >= 0) && (rowIndex >= 0))
+				// A character in two groups has a row in each section: the cell typed in may be in either
+				foreach (int rowIndex in this.CharactersGridRowsOf(row.Title))
 				{
-					this._charactersGrid.InvalidateCell(columnIndex, rowIndex);
+					if (columnIndex >= 0)
+					{
+						this._charactersGrid.InvalidateCell(columnIndex, rowIndex);
+					}
 				}
 				return;
 			}

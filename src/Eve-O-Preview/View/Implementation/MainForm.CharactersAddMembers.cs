@@ -126,7 +126,7 @@ namespace EveOPreview.View
 		}
 
 		// The menu of a group's gear (and of a right click on its header): Add member…, the group's keys, Rename, Move group up and down,
-		// Remove, and Add new group… (the menu of the group's column header in the List view, with the group's own entries added)
+		// Resume where it left off, Remove, and Add new group… (the menu of the group's column header in the List view, with the group's own entries added)
 		internal ContextMenuStrip BuildGroupSectionMenu(int groupIndex)
 		{
 			ContextMenuStrip menu = this.BuildCycleGroupHeaderMenu(groupIndex);
@@ -155,11 +155,24 @@ namespace EveOPreview.View
 			};
 			moveDown.Click += (s, e) => this.CycleGroupMoveRequested?.Invoke(groupIndex, 1);
 
-			// The menu holds Configure hotkeys…, Rename, Remove, a separator and Add new group…: Add member… goes first, the moves
-			// after Rename
+			// The group's choice to go on where it left off (the Cycle groups window's check box), shown as it was last pushed
+			bool keepsPlace = this.GroupKeepsPlace(groupIndex);
+			ToolStripMenuItem resume = new ToolStripMenuItem
+			{
+				Name = "ResumeGroupMenuItem",
+				Text = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox", "Resume where this group left off"),
+				ToolTipText = this.TabText("CharactersTabPage", "CycleGroupKeepPlaceCheckBox.ToolTip", MainForm.CycleKeepPlaceToolTipText),
+				Checked = keepsPlace,
+				CheckOnClick = false
+			};
+			resume.Click += (s, e) => this.CycleGroupKeepPlaceChanged?.Invoke(groupIndex, !keepsPlace);
+
+			// The menu holds Configure hotkeys…, Rename, Remove, a separator and Add new group…: Add member… goes first, the resume
+			// choice after the keys, the moves after Rename
 			menu.Items.Insert(0, addMember);
-			menu.Items.Insert(3, moveUp);
-			menu.Items.Insert(4, moveDown);
+			menu.Items.Insert(2, resume);
+			menu.Items.Insert(4, moveUp);
+			menu.Items.Insert(5, moveDown);
 			return menu;
 		}
 

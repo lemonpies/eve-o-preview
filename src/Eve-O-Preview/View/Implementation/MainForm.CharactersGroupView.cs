@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.View
 {
@@ -98,6 +99,37 @@ namespace EveOPreview.View
 		{
 			get => this._charactersGroupsChoice;
 			set => this._charactersGroupsChoice = value;
+		}
+
+		private IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> _cycleGroupHeaders = Array.Empty<(Keys, Keys, bool)>();
+
+		// The keys and the resume choice of each group, pushed by the presenter; the section headers show the keys, the gear menu the choice
+		public IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders
+		{
+			get => this._cycleGroupHeaders;
+			set
+			{
+				this._cycleGroupHeaders = value ?? Array.Empty<(Keys, Keys, bool)>();
+				this._charactersGrid?.Invalidate();
+			}
+		}
+
+		// The group's keys as its header shows them: "F13 / Ctrl+F13" (forward / backward), one alone when only one is set, empty for none
+		internal string GroupKeysText(int groupIndex)
+		{
+			if ((groupIndex < 0) || (groupIndex >= this._cycleGroupHeaders.Count))
+			{
+				return string.Empty;
+			}
+
+			(Keys forward, Keys backward, bool _) = this._cycleGroupHeaders[groupIndex];
+			return string.Join(" / ", new[] { forward, backward }.Where(key => key != Keys.None).Select(HotkeyText.Format));
+		}
+
+		// Whether the group resumes where it left off, as last pushed
+		internal bool GroupKeepsPlace(int groupIndex)
+		{
+			return (groupIndex >= 0) && (groupIndex < this._cycleGroupHeaders.Count) && this._cycleGroupHeaders[groupIndex].KeepPlace;
 		}
 
 		// The view the page shows now: the player's choice, else Groups while the profile has a cycle group and List while it has none
@@ -720,10 +752,17 @@ namespace EveOPreview.View
 			return (new Rectangle(gear.X - addWidth, band.Y, addWidth, band.Height), gear);
 		}
 
+		// The width of a header's band: the grid's client area without the vertical scroll bar, which the grid shows over its right edge
+		// when the rows need one (the gear would lie half under it)
+		internal int GroupHeaderBandWidth()
+		{
+			return this.CharacterScrollingArea().Right;
+		}
+
 		private Rectangle GroupHeaderBand(int rowIndex)
 		{
 			Rectangle row = this.CharacterCellBounds(MainForm.CharacterNameColumn, rowIndex);
-			return row.IsEmpty ? Rectangle.Empty : new Rectangle(0, row.Y, this._charactersGrid.ClientSize.Width, row.Height);
+			return row.IsEmpty ? Rectangle.Empty : new Rectangle(0, row.Y, this.GroupHeaderBandWidth(), row.Height);
 		}
 
 		// Which part of a group's header a point of the grid (its client coordinates) is on
@@ -771,7 +810,7 @@ namespace EveOPreview.View
 
 			DataGridView grid = this._charactersGrid;
 			UiPalette palette = Ui.CurrentPalette;
-			Rectangle band = new Rectangle(0, e.RowBounds.Y, grid.ClientSize.Width, e.RowBounds.Height);
+			Rectangle band = new Rectangle(0, e.RowBounds.Y, this.GroupHeaderBandWidth(), e.RowBounds.Height);
 			bool current = (grid.CurrentCell != null) && (grid.CurrentCell.RowIndex == e.RowIndex);
 			using (SolidBrush back = new SolidBrush((current && grid.Focused) ? palette.GridSelectionBack : palette.GridHeaderBack))
 			{
@@ -787,7 +826,17 @@ namespace EveOPreview.View
 			int right = (item.GroupIndex >= 0) ? add.X : band.Right;
 			Rectangle text = new Rectangle(band.X + this.LogicalToDeviceUnits(6), band.Y, Math.Max(0, right - band.X - this.LogicalToDeviceUnits(10)), band.Height);
 			TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
-			TextRenderer.DrawText(e.Graphics, this.GroupHeaderName(item) + "  (" + item.MemberCount + ")", MainForm.BodyBoldFont, text, palette.BodyText, flags);
+			string title = this.GroupHeaderName(item) + "  (" + item.MemberCount + ")";
+			TextRenderer.DrawText(e.Graphics, title, MainForm.BodyBoldFont, text, palette.BodyText, flags);
+			string keys = this.GroupKeysText(item.GroupIndex);
+			if (keys.Length > 0)
+			{
+				// The keys follow the name in the muted color, in what room the name leaves
+				int keysX = text.X + TextRenderer.MeasureText(e.Graphics, title, MainForm.BodyBoldFont, text.Size, flags).Width + this.LogicalToDeviceUnits(12);
+				Rectangle keysBox = new Rectangle(keysX, text.Y, Math.Max(0, text.Right - keysX), text.Height);
+				TextRenderer.DrawText(e.Graphics, keys, MainForm.BodyFont, keysBox, palette.MutedText, flags);
+			}
+
 			if (item.GroupIndex >= 0)
 			{
 				TextRenderer.DrawText(e.Graphics, this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont, add, palette.Accent,

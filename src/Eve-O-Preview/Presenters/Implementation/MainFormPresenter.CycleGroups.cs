@@ -62,6 +62,14 @@ namespace EveOPreview.Presenters
 			this.View.SetCycleGroupDetail(this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), members, group.KeepPlace);
 		}
 
+		// The Characters page's section headers show each group's keys, and its gear menu whether it resumes where it left off
+		private void PushCycleGroupHeadersToView()
+		{
+			this.View.CycleGroupHeaders = this.CycleGroups
+				.Select(group => (this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys), group.KeepPlace))
+				.ToList();
+		}
+
 		private Keys FirstHotkey(List<string> list)
 		{
 			return ((list != null) && (list.Count > 0))
@@ -201,6 +209,7 @@ namespace EveOPreview.Presenters
 
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushCycleGroupHeadersToView();
 		}
 
 		// The Characters page's group menu: the group moves one place earlier (-1) or later (+1) in the groups' order, which is the order
@@ -312,6 +321,7 @@ namespace EveOPreview.Presenters
 			groups[index].KeepPlace = keepPlace;
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushCycleGroupHeadersToView();
 		}
 
 		// A tick of a group column on the Characters page, or the group editor's "Remove from group". The member list of the

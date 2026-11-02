@@ -180,6 +180,10 @@ namespace EveOPreview.View
 		Action<bool> CharactersGroupsViewChanged { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
 		Action<int, int> CycleGroupMoveRequested { get; set; }
+		// What each cycle group's section header and gear menu show, in the order of the names given to SetCharacters: its first forward and
+		// backward key (Keys.None: none) and whether it resumes where it left off. Pushed with the rows and again when a key or the choice
+		// changes; the choice is made with CycleGroupKeepPlaceChanged
+		IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders { get; set; }
 
 		// The "Other…" window, one edit at a time. An override reports its value when its control changes while it is
 		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching
