@@ -5,10 +5,11 @@ namespace EveOPreview.Services
 	// When the next prewarm may start after a switch. A switch that had to restore the new client (it was minimized when
 	// the switch began: every miss) is followed by EVE's first frame after the restore, about 486 ms with the client's
 	// message queue blocked. EVE-O can't see that frame, so a fixed allowance is waited out before the settle time; a
-	// restore of the next client meanwhile would compete with it.
-	// A switch that landed on a client already up and past its first frame (a hit) has nothing to compete with: the new
-	// client was drawing already. The next prewarm starts AFTER_HIT_MS after it. A client restored ahead whose restore was
-	// seen carried out less than FIRST_FRAME_MS before is still in its first frame: then not before that allowance is over.
+	// restore of the next client meanwhile would compete with it. A switch that landed on a client already up (a hit): the
+	// next prewarm starts AFTER_HIT_MS after it. A client restored ahead and still in its first frame can't take the
+	// foreground (its queue is blocked), and the prewarm starts only once the new client is in front, so the next restore
+	// never overlaps that first frame; no further wait is added for it (the 500 ms first-frame wait after a hit made fast
+	// cycling slower press by press).
 	static class PrewarmTiming
 	{
 		// Settle time after a miss (cut from 400 ms to 100 ms / review P3-01 to allow hits during dense cycling)
@@ -27,17 +28,12 @@ namespace EveOPreview.Services
 			return frontWasMinimized ? PrewarmTiming.SETTLE_MS : PrewarmTiming.AFTER_HIT_MS;
 		}
 
-		// frontFirstFrameDue (a hit only): when the new client's own first frame after the prewarm's restore is over, if that
-		// restore was seen carried out; null if not restored by the prewarm.
-		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized, DateTime? frontFirstFrameDue = null)
+		// unusedFrontFirstFrameDue: no longer read. Kept only because ThumbnailManager.PrewarmLooks.cs, outside that
+		// task's paths, still passes null for it; a follow-up drops it there and here.
+		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized, DateTime? unusedFrontFirstFrameDue = null)
 		{
 			int settle = PrewarmTiming.SettleMs(frontWasMinimized);
-			DateTime earliest = switchAt.AddMilliseconds(PrewarmTiming.FirstFrameAllowanceMs(frontWasMinimized) + settle);
-			if (!frontWasMinimized && frontFirstFrameDue.HasValue && (frontFirstFrameDue.Value > earliest))
-			{
-				earliest = frontFirstFrameDue.Value;
-			}
-			return earliest;
+			return switchAt.AddMilliseconds(PrewarmTiming.FirstFrameAllowanceMs(frontWasMinimized) + settle);
 		}
 	}
 }

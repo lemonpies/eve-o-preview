@@ -29,11 +29,6 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// When the first frame after the prewarm's restore is over, if that restore was seen carried out; null otherwise (kept
-		// restored, or not seen)
-		public DateTime? FirstFrameDue => ((this.How == "restored") && this.SeenRestoredAt.HasValue)
-			? this.SeenRestoredAt.Value.AddMilliseconds(PrewarmTiming.FIRST_FRAME_MS) : (DateTime?)null;
-
 		// Lag from when the prewarm restore was posted to when it was first seen carried out; null if not seen or kept restored
 		public int? SeenLagMs => ((this.How == "restored") && this.SeenRestoredAt.HasValue)
 			? (int?)Math.Max(0, (int)(this.SeenRestoredAt.Value - this.At).TotalMilliseconds) : null;

@@ -118,9 +118,9 @@ namespace EveOPreview.Services
 
 		// A switch has happened (the active client is the new one): landed on a prewarmed client, or on one in its grace
 		// period; the client left is kept restored if PrewarmKeepsLeftClient said so. The next prewarm waits for the switch
-		// to settle: after a hit PREWARM_AFTER_HIT_MS (and the rest of the new client's first frame, if the prewarm's
-		// restore of it was seen carried out less than that ago), after a switch that had to restore the new client its
-		// first frame and PrewarmTiming.SETTLE_MS
+		// to settle: after a hit PREWARM_AFTER_HIT_MS (a client still in its first frame can't take the foreground, and the
+		// prewarm waits for the new client in front), after a switch that had to restore the new client its first frame and
+		// PrewarmTiming.SETTLE_MS
 		private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
 		{
 			DateTime now = this._clock.UtcNow;
@@ -131,11 +131,11 @@ namespace EveOPreview.Services
 			this._prewarmSteal.Switched();
 
 			PrewarmEpisode landed = this._prewarm.Find(this._activeClient.Handle);
-			DateTime? frontFirstFrameDue = sw.WasMinimized ? null : landed?.FirstFrameDue;
 			this._prewarmSwitchAt = now;
 			this._prewarmFrontWasMinimized = sw.WasMinimized;
-			this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized, frontFirstFrameDue);
+			this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized);
 			this._prewarmSettleMs = PrewarmTiming.SettleMs(sw.WasMinimized);
+			// 0 by design: after a hit the earliest prewarm is PREWARM_AFTER_HIT_MS, no longer the new client's first frame
 			this._prewarmFrontStallMs = sw.WasMinimized ? 0 : Math.Max(0, (int)(this._prewarmNotBefore - now).TotalMilliseconds - ThumbnailManager.PREWARM_AFTER_HIT_MS);
 			// After a hit the prewarm may start sooner than the next regular check
 			if (this._prewarmNotBefore < this._prewarmNextCheck)
