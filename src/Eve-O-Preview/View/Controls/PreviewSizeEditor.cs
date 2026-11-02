@@ -516,6 +516,12 @@ namespace EveOPreview.View.Controls
 				this._suppress = before;
 			}
 
+			// A drag whose button-up the slider never saw (the window lost the mouse) must not hold the report back for good
+			if (this._dragging && (Control.MouseButtons == MouseButtons.None))
+			{
+				this._dragging = false;
+			}
+
 			if (!this._dragging)
 			{
 				this.RaiseChosen();
