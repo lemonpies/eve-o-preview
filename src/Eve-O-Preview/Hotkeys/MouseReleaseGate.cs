@@ -23,18 +23,24 @@ namespace EveOPreview.UI.Hotkeys
 		private const int VK_LBUTTON = 0x01;
 		private const int VK_RBUTTON = 0x02;
 		// How often the poller looks at the buttons. At 16 ms, idle wakeups drop from ~250/s to ~62/s.
-		// A release is noticed up to 16 ms late (the switch waits a little longer, never shorter),
-		// and a whole click shorter than 16 ms can fall between two polls.
+		// A whole click shorter than 16 ms can fall between two polls. A release the poller sees is timed at its look, up to
+		// 16 ms late (the switch waits a little longer, never shorter); a key's own look and a wait's looks time it sooner
+		// (LookAtButtons)
 		private const int POLL_MS = 16;
-		// How often a wait for the release looks again
+		// How often a wait for the release looks again: a release during a wait is timed to about 1 ms
 		private const int WAIT_POLL_MS = 1;
 
 		private readonly IClock _clock;
 		private volatile bool _disposed;
 		private int _periodBegun;
-		private bool _wasDown;
+		// The looks at the buttons come from the poller thread and the UI thread (a key's check, a wait): each look reads the
+		// buttons and the clock and updates the two fields below under this lock, so the looks are ordered and a look read
+		// before a later one never lands after it
+		private readonly object _buttonsLock = new object();
+		// The last look saw the left or the right button down
+		private bool _seenDown;
+		// When the first look that saw the buttons up after one saw a button down took place
 		private long _lastReleaseMs = -100_000;
-		private volatile bool _pollerSeesDown;
 
 		// Unminimize next in cycle's steal guard (PrewarmStealGuard): when a mouse button or the Alt or Windows key was last
 		// seen down, and when one of them last went down (a press), so a change of the foreground the user made (a click,
@@ -90,14 +96,26 @@ namespace EveOPreview.UI.Hotkeys
 
 		internal void PollOnce()
 		{
-			bool down = IsClickButtonDown();
-			if (this._wasDown && !down)
+			lock (this._buttonsLock)
 			{
-				Interlocked.Exchange(ref this._lastReleaseMs, this._clock.Milliseconds);
+				this.LookAtButtons();
 			}
-			this._pollerSeesDown = down;
-			this._wasDown = down;
 			this.PollActivationInput();
+		}
+
+		// One look at the buttons, by the poller, a key's check or a wait; the caller holds _buttonsLock. The first look that
+		// sees them up after one saw a button down times the release, so whichever looks first, the 16 ms poll or a 1 ms look
+		// of a wait, sets it, and a later look doesn't move it. Returns whether a button is down and the time of the look
+		private (bool Down, long NowMs) LookAtButtons()
+		{
+			bool down = IsClickButtonDown();
+			long nowMs = this._clock.Milliseconds;
+			if (this._seenDown && !down)
+			{
+				this._lastReleaseMs = nowMs;
+			}
+			this._seenDown = down;
+			return (down, nowMs);
 		}
 
 		// Remembers when the button last came up, so a key press shortly after a release can wait out the rest.
@@ -105,7 +123,6 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			try
 			{
-				this._wasDown = IsClickButtonDown();
 				while (!this._disposed)
 				{
 					this.PollOnce();
@@ -172,14 +189,22 @@ namespace EveOPreview.UI.Hotkeys
 			return (ticks == 0) ? (DateTime?)null : new DateTime(ticks, DateTimeKind.Utc);
 		}
 
-		// 0 while the button is (or, per the poller, was just) down; otherwise ms since the last release.
+		// 0 while a button is down; otherwise ms since the last release. Each call is a look of its own (LookAtButtons): a wait calls it every 1 ms, so a
+		// release during the wait is timed to about 1 ms. A release no look has seen yet (the poller's last look saw the button down, this one sees it
+		// up) happened between that look and this one, one poll (16 ms, more on a busy PC) ago at most; it is timed at this look, the bound that never
+		// makes a wait shorter than the settle time after the real release. So a key in that gap waits the settle time from the key, not until the next
+		// poll plus the settle time
 		public long MsSinceRelease()
 		{
-			if (this._pollerSeesDown || IsClickButtonDown())
+			lock (this._buttonsLock)
 			{
-				return 0;
+				var look = this.LookAtButtons();
+				if (look.Down)
+				{
+					return 0;
+				}
+				return look.NowMs - this._lastReleaseMs;
 			}
-			return this._clock.Milliseconds - Interlocked.Read(ref this._lastReleaseMs);
 		}
 
 		public bool IsSafeToSwitch(int settleMs)
