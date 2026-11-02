@@ -17,17 +17,67 @@ namespace EveOPreview.Services
 		private IntPtr _handle;
 		private DateTime _at;
 		private bool _heldLogged;
+		private IntPtr _behindMinimize;
+		private DateTime _behindMinimizeAt;
 
 		public bool IsPending => this._handle != IntPtr.Zero;
 
 		public IntPtr Handle => this._handle;
 
-		// The switch to this client was made, and the foreground is not on it yet
+		// The switch to this client was made, and the foreground is not on it yet. Its activation is judged by this note
+		// from now, not by QueuedBehindMinimize's
 		public void Started(IntPtr handle, DateTime now)
 		{
 			this._handle = handle;
 			this._at = now;
 			this._heldLogged = false;
+			if (handle == this._behindMinimize)
+			{
+				this._behindMinimize = IntPtr.Zero;
+			}
+		}
+
+		// A switch to this client whose restore EVE-O queued behind its own minimize the client hadn't carried out
+		// (ThumbnailManager.RestoreBehindPendingMinimize: the client is up, so it hasn't read its queue since that minimize),
+		// before the activation. When the activation is then not noted as pending (Started) the foreground was named the
+		// client's at once: a client busy since it lost the foreground is still its thread's active window, so Windows names
+		// it in front as soon as SetForegroundWindow makes its thread the foreground one, before it carries out the
+		// activation (the lab, r187 sent-minimize-queued-switch case 1: T3 in front 100 ms into its 600 ms freeze, its
+		// foreground event only at the thaw). Or Windows refused the switch. Either way the restore, and the activation if
+		// any, wait in the client's queue behind that minimize. The latest such switch only: a later one leaves this client,
+		// and EVE-O minimizes or keeps it up as for any client left
+		public void QueuedBehindMinimize(IntPtr handle, DateTime now)
+		{
+			this._behindMinimize = handle;
+			this._behindMinimizeAt = now;
+		}
+
+		// Is that switch to this client still queued? While the client is up (the minimize ahead not carried out yet) and
+		// MAX_MS have not passed, as for a pending activation. Seen minimized, the client is reading its queue (the restore and
+		// the activation come with that read): forgotten, as after MAX_MS
+		public bool IsQueuedBehindMinimize(IntPtr handle, bool clientIsUp, DateTime now)
+		{
+			if ((handle == IntPtr.Zero) || (handle != this._behindMinimize))
+			{
+				return false;
+			}
+
+			if (!clientIsUp || ((now - this._behindMinimizeAt).TotalMilliseconds >= ActivationPending.MAX_MS))
+			{
+				this._behindMinimize = IntPtr.Zero;
+				return false;
+			}
+
+			return true;
+		}
+
+		// A minimize EVE-O posted behind that switch undoes it
+		public void ForgetQueuedBehindMinimize(IntPtr handle)
+		{
+			if (handle == this._behindMinimize)
+			{
+				this._behindMinimize = IntPtr.Zero;
+			}
 		}
 
 		public void Clear()

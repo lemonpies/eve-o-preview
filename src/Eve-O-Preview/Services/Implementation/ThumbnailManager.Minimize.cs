@@ -154,6 +154,7 @@ namespace EveOPreview.Services
 				{
 					this._activationPending.Clear();
 				}
+				this._activationPending.ForgetQueuedBehindMinimize(handle);
 			}
 			else if (spent)
 			{
@@ -186,12 +187,24 @@ namespace EveOPreview.Services
 		// the client is the one of ActivationPending (pendingActivation, taken before Minimize all clears the note) and the
 		// foreground is not on it. A restore EVE-O posted for that switch (an activation's own, or
 		// RestoreBehindPendingMinimize's, posted before the activation: see NotePrewarmActivation) is queued ahead of the
-		// activation, so it is covered too, and carried out once the activation is. Then a minimize EVE-O waits for is posted
-		// instead of sent (see MinimizeWaiting); with nothing of EVE-O's queued, it is sent as before, so a hung client can't
-		// block EVE-O
+		// activation, so it is covered too, and carried out once the activation is. Or the switch's restore was queued behind
+		// EVE-O's own minimize the client, still up, hasn't carried out, while Windows named the client in front at once
+		// (ActivationPending.QueuedBehindMinimize: the lab, r187, where the foreground alone showed nothing queued). Then a
+		// minimize EVE-O waits for is posted instead of sent (see MinimizeWaiting); with nothing of EVE-O's queued, it is sent
+		// as before, so a hung client can't block EVE-O
 		private bool OwnSwitchMayBeQueued(IntPtr handle, IntPtr pendingActivation)
 		{
-			return (handle != IntPtr.Zero) && (handle == pendingActivation) && (this._windowManager.GetForegroundWindowHandle() != handle);
+			if (handle == IntPtr.Zero)
+			{
+				return false;
+			}
+
+			if ((handle == pendingActivation) && (this._windowManager.GetForegroundWindowHandle() != handle))
+			{
+				return true;
+			}
+
+			return this._activationPending.IsQueuedBehindMinimize(handle, !this._windowManager.IsWindowMinimized(handle), this._clock.UtcNow);
 		}
 
 		private bool OwnSwitchMayBeQueued(IntPtr handle)
@@ -225,6 +238,8 @@ namespace EveOPreview.Services
 			}
 
 			this._windowManager.RestoreWindowAsync(handle);
+			// Queued behind that minimize, and the activation after it (see OwnSwitchMayBeQueued)
+			this._activationPending.QueuedBehindMinimize(handle, now);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "restore", late ? "minimize late" : "minimize pending", "via=" + via);
 		}
 
