@@ -241,7 +241,12 @@ namespace EveOPreview.View
 			DataGridViewColumn column = null;
 			if (controlName == "CycleGroupColumns")
 			{
-				if (this._charactersGrid.Columns.Contains(MainForm.CharacterCycleGroupsColumn))
+				if (this._charactersGrid.Columns[MainForm.CharacterPlaceColumn].Visible)
+				{
+					// The Groups view: its Place column stands for the group columns, which are hidden
+					column = this._charactersGrid.Columns[MainForm.CharacterPlaceColumn];
+				}
+				else if (this._charactersGrid.Columns.Contains(MainForm.CharacterCycleGroupsColumn))
 				{
 					column = this._charactersGrid.Columns[MainForm.CharacterCycleGroupsColumn];
 				}
@@ -261,6 +266,12 @@ namespace EveOPreview.View
 			}
 
 			int rowIndex = Math.Max(0, this._charactersGrid.CurrentCell?.RowIndex ?? 0);
+			if (this.GridItemAt(rowIndex)?.IsHeader ?? false)
+			{
+				// A section header of the Groups view holds no setting: the first character's row does
+				rowIndex = this.FirstCharacterRowIndex();
+			}
+
 			if ((rowIndex >= 0) && (rowIndex < this._charactersGrid.RowCount))
 			{
 				this._charactersGrid.CurrentCell = this._charactersGrid[column.Index, rowIndex];

@@ -3,18 +3,20 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
 	// The Characters page, the grid's width budget (UX CH2). Each fixed column wants its natural width (its first width, or the
 	// longest word of its header in the window's language plus room around it); when those, the cycle group columns and the
 	// vertical scroll bar are wider than the grid, the columns give width back, in proportion to their slack, never below what
-	// their header's longest word needs (a column built wider than that). A language whose headers do not fit even so needs
-	// shorter header texts in the locale. So the Other... column stays whole and no horizontal scroll bar shows
+	// their header's longest word needs (a column built wider than that). A language whose headers do not fit even so needs shorter
+	// header texts in the locale. So the Other... column stays whole and no horizontal scroll bar shows. The name column wants the
+	// width of the longest name shown, up to a cap, and gives its width back last: the other columns narrow to their floors first
 	public partial class MainForm
 	{
 		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, a check box column
-		// 40, the login dot 28, the Other... button 60). Columns not listed (the cycle group columns) are not shrunk
+		// 40, the login dot 28, the Place column 40, the Other... button 60). Columns not listed (the cycle group columns) are not shrunk
 		private static readonly Dictionary<string, int> CharacterColumnFloors = new Dictionary<string, int>
 		{
 			[MainForm.CharacterNameColumn] = 72,
@@ -24,6 +26,7 @@ namespace EveOPreview.View
 			[MainForm.CharacterHidePreviewColumn] = 40,
 			[MainForm.CharacterNeverAutoMinimizeColumn] = 40,
 			[MainForm.CharacterLoginMarkColumn] = 28,
+			[MainForm.CharacterPlaceColumn] = 40,
 			[MainForm.CharacterOtherColumn] = 60
 		};
 
@@ -32,6 +35,12 @@ namespace EveOPreview.View
 
 		// The width a column wants in the current language, before the grid's budget takes from it
 		private readonly Dictionary<string, int> _characterColumnNaturalWidths = new Dictionary<string, int>();
+
+		// The widest the name column grows for the names shown, in logical pixels
+		private const int MaxCharacterNameColumnWidth = 260;
+
+		// The width the longest name shown needs (capped), 0 before any row is shown
+		private int _characterNameWantedWidth;
 
 		// The width its header's longest word needs in the current language
 		private readonly Dictionary<string, int> _characterColumnWordWidths = new Dictionary<string, int>();
@@ -45,8 +54,43 @@ namespace EveOPreview.View
 				this._characterColumnBaseWidths[column.Name] = baseWidth;
 			}
 
-			this._characterColumnNaturalWidths[column.Name] = Math.Max(baseWidth, headerTarget);
+			this._characterColumnNaturalWidths[column.Name] = Math.Max(Math.Max(baseWidth, headerTarget), (column.Name == MainForm.CharacterNameColumn) ? this._characterNameWantedWidth : 0);
 			this._characterColumnWordWidths[column.Name] = headerTarget;
+		}
+
+		// The name column is as wide as the longest name shown (name, status words and the "also in" marker, in the cell's font, with the
+		// room around it and an application row's icon), up to MaxCharacterNameColumnWidth. Called when the rows are shown
+		private void FitCharacterNameColumn()
+		{
+			if (this._charactersGrid == null)
+			{
+				return;
+			}
+
+			this.MeasureCharacterNameWidth();
+			if (this._characterColumnBaseWidths.TryGetValue(MainForm.CharacterNameColumn, out int baseWidth)
+				&& this._characterColumnWordWidths.TryGetValue(MainForm.CharacterNameColumn, out int wordWidth))
+			{
+				this._characterColumnNaturalWidths[MainForm.CharacterNameColumn] = Math.Max(Math.Max(baseWidth, wordWidth), this._characterNameWantedWidth);
+				this.FitCharacterColumnsToGrid();
+			}
+		}
+
+		// The width the names shown need in the window's language now (the status words and the marker are words of it)
+		private void MeasureCharacterNameWidth()
+		{
+			DataGridView grid = this._charactersGrid;
+			Font font = grid.DefaultCellStyle.Font ?? grid.Font;
+			int longest = 0;
+			foreach (CharacterGridItem item in this._characterGridItems.Where(item => !item.IsHeader))
+			{
+				int width = TextRenderer.MeasureText(this.CharacterNameCellText(item), font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width;
+				// The program icon of an application row, and the room around the text
+				width += (item.Row.Kind == KnownCharacterKind.OtherProgram) ? this.LogicalToDeviceUnits(24) : 0;
+				longest = Math.Max(longest, width);
+			}
+
+			this._characterNameWantedWidth = Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCharacterNameColumnWidth), (longest == 0) ? 0 : longest + Math.Max(12, this.LogicalToDeviceUnits(8)));
 		}
 
 		// The settings window widens itself once so the Characters page fits without dragging the edge
@@ -108,15 +152,15 @@ namespace EveOPreview.View
 			// grid showed a horizontal scroll bar for a total only 2 px under its width (Polish, 100 %)
 			int available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
 			List<DataGridViewColumn> flexible = grid.Columns.Cast<DataGridViewColumn>()
-				.Where(column => this._characterColumnNaturalWidths.ContainsKey(column.Name) && MainForm.CharacterColumnFloors.ContainsKey(column.Name)).ToList();
-			int fixedWidth = grid.Columns.Cast<DataGridViewColumn>().Except(flexible).Sum(column => column.Width);
+				.Where(column => column.Visible && this._characterColumnNaturalWidths.ContainsKey(column.Name) && MainForm.CharacterColumnFloors.ContainsKey(column.Name)).ToList();
+			int fixedWidth = grid.Columns.Cast<DataGridViewColumn>().Where(column => column.Visible).Except(flexible).Sum(column => column.Width);
 			int[] natural = flexible.Select(column => this._characterColumnNaturalWidths[column.Name]).ToArray();
 			int[] hardFloor = flexible.Select((column, i) => Math.Min(natural[i], this.LogicalToDeviceUnits(MainForm.CharacterColumnFloors[column.Name]))).ToArray();
 			int[] wordFloor = flexible.Select((column, i) => Math.Max(hardFloor[i], Math.Min(natural[i], this._characterColumnWordWidths[column.Name]))).ToArray();
 
 			int deficit = fixedWidth + natural.Sum() - available;
 			int[] widths = (int[])natural.Clone();
-			int remaining = MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+			int remaining = MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
 			int groupCount = this._cycleGroupNames.Count;
 			bool groupCountChanged = (this._lastFittedGroupCount >= 0) && (groupCount != this._lastFittedGroupCount);
 			bool allowWidening = !this._userResizedWindow && (!this._charactersFitWidened || groupCountChanged) && (this.WindowState == FormWindowState.Normal);
@@ -129,7 +173,7 @@ namespace EveOPreview.View
 					available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
 					deficit = fixedWidth + natural.Sum() - available;
 					widths = (int[])natural.Clone();
-					MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+					MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
 				}
 			}
 			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal))
@@ -149,7 +193,7 @@ namespace EveOPreview.View
 							available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
 							deficit = fixedWidth + natural.Sum() - available;
 							widths = (int[])natural.Clone();
-							MainForm.TakeCharacterColumnWidth(widths, wordFloor, deficit);
+							MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
 						}
 						finally
 						{
@@ -187,6 +231,21 @@ namespace EveOPreview.View
 
 			// The fill column and the scroll bars follow the new widths now, not at the next paint
 			grid.PerformLayout();
+		}
+
+		// Takes the deficit from the columns other than the name column first, down to their floors; what is left comes from the name
+		// column, down to its floor. Returns what could not be taken
+		private static int TakeCharacterColumnWidths(List<DataGridViewColumn> columns, int[] widths, int[] floors, int deficit)
+		{
+			int nameIndex = columns.FindIndex(column => column.Name == MainForm.CharacterNameColumn);
+			int[] firstFloors = (int[])floors.Clone();
+			if (nameIndex >= 0)
+			{
+				firstFloors[nameIndex] = widths[nameIndex];
+			}
+
+			int remaining = MainForm.TakeCharacterColumnWidth(widths, firstFloors, deficit);
+			return ((remaining > 0) && (nameIndex >= 0)) ? MainForm.TakeCharacterColumnWidth(widths, floors, remaining) : remaining;
 		}
 
 		// Takes the deficit from the widths above their floors, in proportion to the slack; returns what could not be taken
