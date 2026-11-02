@@ -242,10 +242,10 @@ namespace EveOPreview.Presenters
 			this.RemoveCycleGroup(index);
 		}
 
-		// The Cycle keys rows: one per group of the profile, at most WizardFlow.MaxGroups
+		// The Cycle keys rows: one per group of the profile. The screen has WizardFlow.MaxGroups rows and says so when the profile has more
 		private IReadOnlyList<WizardGroupKeys> WizardCycleKeysRows()
 		{
-			return this.CycleGroups.Take(WizardFlow.MaxGroups)
+			return this.CycleGroups
 				.Select(group => new WizardGroupKeys(group.Name, this.FirstHotkey(group.ForwardHotkeys), this.FirstHotkey(group.BackwardHotkeys))).ToList();
 		}
 
