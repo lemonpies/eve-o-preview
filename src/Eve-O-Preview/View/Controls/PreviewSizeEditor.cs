@@ -411,6 +411,8 @@ namespace EveOPreview.View.Controls
 				widest = Math.Max(widest, TextRenderer.MeasureText(item.ToString(), this.ShapeComboBox.Font).Width);
 			}
 
+			// The box is as wide as its longest entry (a language's words for "Like my main monitor (2560 x 1440)" differ a lot), the arrow included
+			this.ShapeComboBox.Width = Math.Max(this.LogicalToDeviceUnits(240), widest + this.LogicalToDeviceUnits(40));
 			this.ShapeComboBox.DropDownWidth = Math.Max(this.ShapeComboBox.Width, widest + SystemInformation.VerticalScrollBarWidth + 8);
 		}
 
