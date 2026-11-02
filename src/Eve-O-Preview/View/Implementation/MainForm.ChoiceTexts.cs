@@ -61,6 +61,23 @@ namespace EveOPreview.View
 			("IconUrns", "Urns")
 		};
 
+		// The word of an outline style in the window's language: the text of the style box's choice, and the default the style tooltip and the
+		// Reset menu name (SettingControlEntry.GetDefaultValueDisplayText)
+		internal static string OutlineStyleText(OutlineStyle style)
+		{
+			string english = OutlineStyleWords.First(word => word.Style == style).English;
+			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{OverlayPage}.ActiveClientOutlineStyleCombo.{style}", english);
+		}
+
+		// The name of a profile icon (its id, "IconDefault") in the window's language: the text of the icon box's choice, and the default
+		// the icon tooltip and the Reset menu name
+		internal static string IconNameText(string id)
+		{
+			string english = IconNames.First(icon => icon.Id == id).English;
+			return LocalizationExtensions.Format(
+				LocalizationExtensions.GetString($"MainForm.ContentTabControl.{ProfilesPage}.IconCombo.{id.Substring("Icon".Length)}", english), english, "Dal");
+		}
+
 		private static readonly string[] CaptionBarChoiceNames = { "CaptionBarDoNothingRadioButton", "CaptionBarForceCaptionRadioButton", "CaptionBarForceNoCaptionRadioButton" };
 		private static readonly string[] CaptionBarChoiceEnglish = { "Windows default", "Show caption bar", "Hide caption bar" };
 		private static readonly string[] AnimationChoiceNames = { "AnimationOriginalRadioButton", "AnimationNoGlobalRadioButton", "AnimationNoEveRadioButton" };
@@ -99,9 +116,9 @@ namespace EveOPreview.View
 			try
 			{
 				box.Items.Clear();
-				foreach ((OutlineStyle style, string english) in OutlineStyleWords)
+				foreach ((OutlineStyle style, _) in OutlineStyleWords)
 				{
-					box.Items.Add(new OutlineStyleChoice(style, this.TabText(OverlayPage, "ActiveClientOutlineStyleCombo." + style, english)));
+					box.Items.Add(new OutlineStyleChoice(style, OutlineStyleText(style)));
 				}
 
 				// The list is as wide as its longest word, also when that is wider than the box
@@ -120,8 +137,7 @@ namespace EveOPreview.View
 		private IconChoiceItem[] BuildIconChoices()
 		{
 			return IconNames
-				.Select(icon => new IconChoiceItem(icon.Id, LocalizationExtensions.Format(
-					this.TabText(ProfilesPage, "IconCombo." + icon.Id.Substring("Icon".Length), icon.English), icon.English, "Dal")))
+				.Select(icon => new IconChoiceItem(icon.Id, IconNameText(icon.Id)))
 				.ToArray();
 		}
 
