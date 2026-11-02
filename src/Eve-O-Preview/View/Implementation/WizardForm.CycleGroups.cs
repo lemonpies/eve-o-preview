@@ -106,10 +106,15 @@ namespace EveOPreview.View
 			this.GroupMoveToButton.Click += (sender, e) =>
 			{
 				ContextMenuStrip menu = this.BuildGroupMoveMenu();
-				if (menu.Items.Count > 0)
+				if (menu.Items.Count == 0)
 				{
-					menu.Show(this.GroupMoveToButton, new Point(0, this.GroupMoveToButton.Height));
+					menu.Dispose();
+					return;
 				}
+
+				// Disposed once the click on its item has been handled, not inside the Closed event that comes with it
+				menu.Closed += (menuSender, closed) => this.BeginInvoke((Action)menu.Dispose);
+				menu.Show(this.GroupMoveToButton, new Point(0, this.GroupMoveToButton.Height));
 			};
 			this.GroupLeaveOutButton.Click += (sender, e) => this.EditSelected(WizardGroupAction.LeaveOut);
 			this.GroupNewButton.Click += (sender, e) => this.AddGroup();
