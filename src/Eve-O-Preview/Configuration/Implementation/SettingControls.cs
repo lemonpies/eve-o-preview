@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.View;
 
 namespace EveOPreview.Configuration
 {
@@ -286,7 +287,7 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is OutlineStyle os)
 			{
-				return os.ToString();
+				return MainForm.OutlineStyleText(os);
 			}
 
 			if (this.DefaultValue is IEnumerable<string> list)
@@ -297,7 +298,7 @@ namespace EveOPreview.Configuration
 
 			if (this.PropertyName == "IconName")
 			{
-				return "Default";
+				return MainForm.IconNameText("IconDefault");
 			}
 
 			if (this.DefaultValue is string str)
