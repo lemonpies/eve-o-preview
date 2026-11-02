@@ -342,7 +342,7 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 0, 2, 0),
 				Enabled = false
 			};
-			this._characterMoveUpButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedCharacter(-1));
+			this._characterMoveUpButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(-1));
 
 			this._characterMoveDownButton = new Button
 			{
@@ -356,7 +356,7 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 0, 2, 0),
 				Enabled = false
 			};
-			this._characterMoveDownButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedCharacter(1));
+			this._characterMoveDownButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(1));
 
 			// The two windows on top of the page: the cores (Enforce Core Affinity and the default mask) and the login screens
 			this._coresButton = this.NewCharactersWindowButton("CoresWindowButton", "Cores…");
@@ -628,7 +628,6 @@ namespace EveOPreview.View
 			this._charactersShowCombo.SelectedIndex = shown;
 			this._suppressCharacterEvents = suppress;
 
-			this._charactersGroupColumnsHint.Text = this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
 			ToolStripItem addCharacter = this._charactersAddMenu.Items["AddCharacterMenuItem"];
 			addCharacter.Text = this.CharactersText("AddCharacterMenuItem", "Character…");
 			addCharacter.ToolTipText = this.CharactersText("AddCharacterMenuItem.ToolTip",
@@ -665,17 +664,6 @@ namespace EveOPreview.View
 			};
 		}
 
-		private void MoveSelectedCharacter(int offset)
-		{
-			CharacterRow row = this.SelectedCharacterRow();
-			if (row == null)
-			{
-				return;
-			}
-
-			this.CharacterOrderMoveRequested?.Invoke(row.Title, offset);
-		}
-
 		private void InitCharactersToolTips()
 		{
 			if (this._charactersFilterBox == null)
@@ -690,16 +678,14 @@ namespace EveOPreview.View
 				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"Adds a row: Character… for a character that hasn't logged in yet, Application… for another program's window. Default: none"));
-			this._charactersToolTip.SetToolTip(this._characterMoveUpButton, this.CharactersText("CharacterMoveUpButton.ToolTip",
-				"Moves the selected character up in the character order. Default: alphabetical order"));
-			this._charactersToolTip.SetToolTip(this._characterMoveDownButton, this.CharactersText("CharacterMoveDownButton.ToolTip",
-				"Moves the selected character down in the character order. Default: alphabetical order"));
 			this._charactersToolTip.SetToolTip(this._coresButton, this.CharactersText("CoresWindowButton.ToolTip",
 				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
 			this._charactersToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",
 				"Opens the window of the login screens: their previews, the EVE launcher's log and the characters of its accounts, and the character names lookup. Default: Login screens are named EVE"));
 			this._charactersToolTip.SetToolTip(this._cycleGroupsButton, this.CharactersText("CycleGroupsWindowButton.ToolTip",
 				"Opens the cycle groups window to manage groups, keys, and order. Default: None"));
+			// The hint under the grid and the tooltips of Move up, Move down and the View box say what they do in the view the page is in
+			this.RefreshCharactersViewHints();
 		}
 
 		// The words after a row's name: what is known about the title besides its settings

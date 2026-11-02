@@ -45,6 +45,9 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
+			// The Characters page's view the player chose last (true: Groups, false: List); left out while they chose none
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public bool? CharactersGroupsView { get; set; }
 			// Legacy key (the page the settings window was left on): read so an old file loads, never written; the window opens on
 			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -139,6 +142,21 @@ namespace EveOPreview.Configuration
 			{
 				field = value;
 				this._setupWizardShownSet = true;
+			}
+		}
+
+		private bool? _charactersGroupsView;
+		private bool _charactersGroupsViewSet;
+
+		// The Characters page's view the player chose last: true Groups, false List, null none yet (the page then shows Groups
+		// while the profile has a cycle group, List while it has none). Left out of the file while null
+		public bool? CharactersGroupsView
+		{
+			get => this._charactersGroupsView;
+			set
+			{
+				this._charactersGroupsView = value;
+				this._charactersGroupsViewSet = true;
 			}
 		}
 
@@ -279,6 +297,7 @@ namespace EveOPreview.Configuration
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
+				CharactersGroupsView = this.CharactersGroupsView,
 				LastStorageLocation = this.LastStorageLocation
 			}, Formatting.Indented);
 		}
@@ -311,6 +330,7 @@ namespace EveOPreview.Configuration
 				settings._lookUpSet = false;
 				settings.SetupWizardShown = data.SetupWizardShown;
 				settings._setupWizardShownSet = false;
+				settings._charactersGroupsView = data.CharactersGroupsView;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
 				settings._lastStorageLocation = data.LastStorageLocation;
@@ -410,6 +430,11 @@ namespace EveOPreview.Configuration
 			{
 				this.SetupWizardShown = older.SetupWizardShown;
 				this._setupWizardShownSet = false;
+			}
+
+			if (!this._charactersGroupsViewSet)
+			{
+				this._charactersGroupsView = older._charactersGroupsView;
 			}
 
 			if (!this._lastPageSet)

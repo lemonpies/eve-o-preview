@@ -203,6 +203,34 @@ namespace EveOPreview.Presenters
 			await this.RefreshAllHotkeys();
 		}
 
+		// The Characters page's group menu: the group moves one place earlier (-1) or later (+1) in the groups' order, which is the order
+		// of the sections and of the group columns. The group editor's selection stays on the same group
+		private async void MoveCycleGroup(int index, int offset)
+		{
+			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			int target = index + offset;
+			if ((index < 0) || (index >= groups.Count) || (target < 0) || (target >= groups.Count) || (offset == 0))
+			{
+				return;
+			}
+
+			CycleGroupConfiguration group = groups[index];
+			groups.RemoveAt(index);
+			groups.Insert(target, group);
+			if (this._selectedCycleGroupIndex == index)
+			{
+				this._selectedCycleGroupIndex = target;
+			}
+			else if (this._selectedCycleGroupIndex == target)
+			{
+				this._selectedCycleGroupIndex = index;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushCycleGroupsToView();
+		}
+
 		private async void RenumberCycleGroupMembership(int index, List<string> members)
 		{
 			List<CycleGroupConfiguration> groups = this.CycleGroups;

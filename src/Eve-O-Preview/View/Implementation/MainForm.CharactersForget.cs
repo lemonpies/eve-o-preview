@@ -79,8 +79,11 @@ namespace EveOPreview.View
 				Visible = false
 			};
 
+			// The View box (Groups or List), then the buttons that move the selected character in the view
+			bar.Controls.Add(this.BuildCharactersViewCombo());
 			bar.Controls.Add(this._characterMoveUpButton);
 			bar.Controls.Add(this._characterMoveDownButton);
+			bar.Controls.Add(this.BuildCharactersMoveToGroupButton());
 			bar.Controls.Add(this._characterForgetButton);
 			bar.Controls.Add(this._characterForgetHintLabel);
 			// "Import characters…" (settings GUI step 12c, MainForm.CharacterImport.cs): here rather than in the filter row, which has no
@@ -105,19 +108,7 @@ namespace EveOPreview.View
 			this.CharacterForgetButton.Enabled = (row != null) && row.Details.CanForget;
 			this.CharacterForgetHintLabel.Visible = (row != null) && row.IsOpen;
 			this.UpdateCharactersPlaceholder();
-
-			int rowIndex = this._charactersGrid?.CurrentCell?.RowIndex ?? -1;
-			int rowCount = this._shownCharacterRows.Count;
-			string filter = (this._charactersFilterBox?.Text ?? string.Empty).Trim();
-			bool canReorder = (row != null) && (filter.Length == 0) && (this.ShownKind() == CharactersShown.All);
-			if (this._characterMoveUpButton != null)
-			{
-				this._characterMoveUpButton.Enabled = canReorder && (rowIndex > 0);
-			}
-			if (this._characterMoveDownButton != null)
-			{
-				this._characterMoveDownButton.Enabled = canReorder && (rowIndex >= 0) && (rowIndex < rowCount - 1);
-			}
+			this.UpdateCharactersMoveButtons();
 		}
 
 		public bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)

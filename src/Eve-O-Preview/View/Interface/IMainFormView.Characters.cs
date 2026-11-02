@@ -173,6 +173,13 @@ namespace EveOPreview.View
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 		// (title, offset): move the character up (-1) or down (+1) in the custom row order
 		Action<string, int> CharacterOrderMoveRequested { get; set; }
+		// The view the player chose last (true: Groups, false: List), or null when they chose none. The presenter pushes the saved choice;
+		// the page shows Groups while the profile has a cycle group and List while it has none, until a choice is made
+		bool? CharactersGroupsView { get; set; }
+		// The player picked a view (true: Groups): the presenter saves it with the app settings
+		Action<bool> CharactersGroupsViewChanged { get; set; }
+		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
+		Action<int, int> CycleGroupMoveRequested { get; set; }
 
 		// The "Other…" window, one edit at a time. An override reports its value when its control changes while it is
 		// on, and null when it is switched off (the entry is removed); the core mask's "All cores" is the empty text. Switching

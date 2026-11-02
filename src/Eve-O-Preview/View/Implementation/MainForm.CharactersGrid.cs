@@ -15,7 +15,9 @@ namespace EveOPreview.View
 	// made on the first edit), Hide preview, Never auto-minimize, and one column per cycle group showing "#N", the place in
 	// the group's cycle order (plan 4.3, 10.10 MUST-4); beyond MaxCycleGroupColumns groups one "Groups" column with a
 	// checklist replaces them. A read-only marker column shows a login-screen character (plan 10.11 P16 C), and the "Other…" button of every row
-	// follows the Hotkey column (P16 A). Every edit goes to the presenter one at a time, to the path the old control used.
+	// follows the Hotkey column (P16 A). Every edit goes to the presenter one at a time, to the path the old control used. The rows are
+	// the grid items of MainForm.CharactersGroupView.cs: a character's row, or a section header in the Groups view, where the Place
+	// column stands for the group columns
 	public partial class MainForm
 	{
 		private const string CharacterNameColumn = "NameColumn";
@@ -103,6 +105,11 @@ namespace EveOPreview.View
 			DataGridViewTextBoxColumn loginMark = this.CreateCharacterTextColumn(MainForm.CharacterLoginMarkColumn, 28, readOnly: true, frozen: false);
 			loginMark.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			this._charactersGrid.Columns.Add(loginMark);
+			// The Groups view's one Place column stands for the group columns (hidden in the List view, and while there is no group)
+			DataGridViewTextBoxColumn placeColumn = this.CreateCharacterTextColumn(MainForm.CharacterPlaceColumn, 52, readOnly: false, frozen: false);
+			placeColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+			placeColumn.Visible = false;
+			this._charactersGrid.Columns.Add(placeColumn);
 			// The "Other…" button of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there)
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
 			{
@@ -144,6 +151,7 @@ namespace EveOPreview.View
 			};
 			this._charactersGrid.ColumnWidthChanged += (sender, e) => _ = this.PlaceCharacterHotkeyEditor();
 			this._charactersGrid.ColumnHeaderMouseClick += this.CharactersGrid_ColumnHeaderMouseClick;
+			this.WireCharactersGroupView(this._charactersGrid);
 
 			return this._charactersGrid;
 		}
@@ -226,6 +234,7 @@ namespace EveOPreview.View
 				}
 			}
 
+			this.RefreshCharactersGroupViewTexts();
 			this.FitCharacterColumnHeaders();
 		}
 
@@ -306,6 +315,7 @@ namespace EveOPreview.View
 			// A column that was removed and added again keeps the display place it had, which put it before the group columns on screen
 			other.DisplayIndex = this._charactersGrid.Columns.Count - 1;
 			this._cycleGroupColumnNames = this._cycleGroupNames.ToList();
+			this.ApplyCharactersViewColumns();
 			this.RefreshCharactersGridTexts();
 		}
 
@@ -333,11 +343,13 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The character of a grid row; null for a section header and for a row that isn't there
 		private CharacterRow ShownCharacterAt(int rowIndex)
 		{
-			return ((rowIndex >= 0) && (rowIndex < this._shownCharacterRows.Count)) ? this._shownCharacterRows[rowIndex] : null;
+			return this.GridItemAt(rowIndex)?.Row;
 		}
 
+		// The grid row of the first row of this character (a character in two groups has two), or -1
 		private int IndexOfShownCharacter(string title)
 		{
 			if (title == null)
@@ -345,9 +357,9 @@ namespace EveOPreview.View
 				return -1;
 			}
 
-			for (int i = 0; i < this._shownCharacterRows.Count; i++)
+			for (int i = 0; i < this._characterGridItems.Count; i++)
 			{
-				if (this._shownCharacterRows[i].Title == title)
+				if (!this._characterGridItems[i].IsHeader && (this._characterGridItems[i].Row.Title == title))
 				{
 					return i;
 				}
@@ -359,72 +371,6 @@ namespace EveOPreview.View
 		private static int CyclePositionOf(CharacterRow row, int groupIndex)
 		{
 			return ((groupIndex >= 0) && (groupIndex < row.CycleGroupPositions.Count)) ? row.CycleGroupPositions[groupIndex] : 0;
-		}
-
-		// Shows the rows given, keeping the selected cell, the first row shown and the hotkey box on their titles (plan 4.6)
-		private void RefreshCharactersGrid(List<CharacterRow> rows)
-		{
-			DataGridView grid = this._charactersGrid;
-			if (grid == null)
-			{
-				return;
-			}
-
-			List<CharacterRow> previous = this._shownCharacterRows.ToList();
-			string selectedTitle = (grid.CurrentCell != null) && (grid.CurrentCell.RowIndex >= 0) && (grid.CurrentCell.RowIndex < previous.Count) ? previous[grid.CurrentCell.RowIndex].Title : null;
-			int selectedColumn = grid.CurrentCell?.ColumnIndex ?? 0;
-			int first = grid.FirstDisplayedScrollingRowIndex;
-			string firstTitle = ((first >= 0) && (first < previous.Count)) ? previous[first].Title : null;
-			bool hotkeyBoxShown = this._characterHotkeyRowIndex >= 0;
-			string hotkeyTitle = ((this._characterHotkeyRowIndex >= 0) && (this._characterHotkeyRowIndex < previous.Count)) ? previous[this._characterHotkeyRowIndex].Title : null;
-			// Hiding the box moves the focus off it and showing it again brings the focus back anew: its time limit is carried across
-			(long? Deadline, bool EndedAtTimeLimit) hotkeyTimeLimit = this._characterHotkeyBox?.CaptureTimeLimitState ?? default;
-			if ((this._characterTitleToSelect != null) && rows.Any(row => row.Title == this._characterTitleToSelect))
-			{
-				selectedTitle = this._characterTitleToSelect;
-			}
-
-			// Asked for once: a row the filter or the Show choice hides isn't selected by a later refresh
-			this._characterTitleToSelect = null;
-
-			this.HideCharacterHotkeyEditor();
-			if (grid.IsCurrentCellInEditMode)
-			{
-				// A typed label is taken before the rows change under it
-				grid.EndEdit();
-			}
-			this._shownCharacterRows.Clear();
-			this._shownCharacterRows.AddRange(rows);
-			if (grid.RowCount != this._shownCharacterRows.Count)
-			{
-				grid.RowCount = this._shownCharacterRows.Count;
-			}
-			grid.Invalidate();
-
-			int selectedIndex = this.IndexOfShownCharacter(selectedTitle);
-			if ((selectedIndex >= 0) && (selectedColumn >= 0) && (selectedColumn < grid.ColumnCount))
-			{
-				DataGridViewCell cell = grid.Rows[selectedIndex].Cells[selectedColumn];
-				if (grid.CurrentCell != cell)
-				{
-					grid.CurrentCell = cell;
-				}
-			}
-
-			int firstIndex = this.IndexOfShownCharacter(firstTitle);
-			if ((firstIndex >= 0) && (firstIndex < grid.RowCount) && grid.IsHandleCreated && (grid.FirstDisplayedScrollingRowIndex != firstIndex))
-			{
-				grid.FirstDisplayedScrollingRowIndex = firstIndex;
-			}
-
-			int hotkeyIndex = this.IndexOfShownCharacter(hotkeyTitle);
-			if (hotkeyBoxShown && (hotkeyIndex >= 0))
-			{
-				this.ShowCharacterHotkeyEditor(hotkeyIndex);
-				this._characterHotkeyBox.RestoreCaptureTimeLimit(hotkeyTimeLimit);
-			}
-
-			this.UpdateCharactersSelection();
 		}
 
 		// Runs a handler of the grid's own events: a push of the rows meanwhile waits for the event to end
@@ -443,7 +389,8 @@ namespace EveOPreview.View
 
 		private void CharactersGrid_CellValueNeeded(object sender, DataGridViewCellValueEventArgs e)
 		{
-			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			CharacterGridItem item = this.GridItemAt(e.RowIndex);
+			CharacterRow row = item?.Row;
 			if ((row == null) || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
 			{
 				return;
@@ -453,7 +400,7 @@ namespace EveOPreview.View
 			switch (column.Name)
 			{
 				case MainForm.CharacterNameColumn:
-					e.Value = row.Label + this.CharacterStatusText(row);
+					e.Value = this.CharacterNameCellText(item);
 					break;
 				case MainForm.CharacterShowNameColumn:
 					e.Value = row.ShowName;
@@ -476,6 +423,10 @@ namespace EveOPreview.View
 				case MainForm.CharacterCycleGroupsColumn:
 					e.Value = row.CycleGroupPositions.Count(position => position > 0) + " / " + this._cycleGroupNames.Count;
 					break;
+				case MainForm.CharacterPlaceColumn:
+					int place = MainForm.CyclePositionOf(row, item.GroupIndex);
+					e.Value = (place > 0) ? "#" + place : string.Empty;
+					break;
 				default:
 					if (column.Tag is int groupIndex)
 					{
@@ -490,7 +441,8 @@ namespace EveOPreview.View
 		// saves it and pushes the rows again
 		private void CharactersGrid_CellValuePushed(object sender, DataGridViewCellValueEventArgs e)
 		{
-			CharacterRow row = this.ShownCharacterAt(e.RowIndex);
+			CharacterGridItem item = this.GridItemAt(e.RowIndex);
+			CharacterRow row = item?.Row;
 			if ((row == null) || this._suppressCharacterEvents || (e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
 			{
 				return;
@@ -518,10 +470,14 @@ namespace EveOPreview.View
 						row.NeverAutoMinimize = (e.Value is bool never) && never;
 						this.CharacterNeverAutoMinimizeChanged?.Invoke(row.Title, row.NeverAutoMinimize);
 						break;
+					case MainForm.CharacterPlaceColumn:
+						// The Place column edits the place in the group of the section the row is in
+						this.ApplyCycleGroupPositionEdit(row, item.GroupIndex, e.Value, MainForm.CharacterPlaceColumn);
+						break;
 					default:
 						if (column.Tag is int groupIndex)
 						{
-							this.ApplyCycleGroupPositionEdit(row, groupIndex, e.Value);
+							this.ApplyCycleGroupPositionEdit(row, groupIndex, e.Value, MainForm.CharacterCycleGroupColumnPrefix + groupIndex);
 						}
 						break;
 				}
@@ -597,7 +553,7 @@ namespace EveOPreview.View
 		private void CharactersGrid_KeyDown(object sender, KeyEventArgs e)
 		{
 			DataGridViewCell current = this._charactersGrid.CurrentCell;
-			if ((current == null) || ((e.KeyCode != Keys.F2) && (e.KeyCode != Keys.Enter)))
+			if ((current == null) || this.HandleCharactersGroupKey(e) || ((e.KeyCode != Keys.F2) && (e.KeyCode != Keys.Enter)))
 			{
 				return;
 			}
@@ -630,8 +586,8 @@ namespace EveOPreview.View
 
 		// An in-cell edit of a cycle group column: typing a number (1 to CycleGroupPositions.MaxPosition) puts the character at
 		// that position as typed, gaps kept; a character that held it leaves the group. 0 or empty removes it. Invalid or
-		// refused entries change nothing
-		private void ApplyCycleGroupPositionEdit(CharacterRow row, int groupIndex, object rawValue)
+		// refused entries change nothing. The cell of the column named is shown again after an invalid entry
+		private void ApplyCycleGroupPositionEdit(CharacterRow row, int groupIndex, object rawValue, string columnName)
 		{
 			string text = (rawValue as string)?.Trim() ?? string.Empty;
 			if (text.StartsWith("#", StringComparison.Ordinal))
@@ -646,7 +602,7 @@ namespace EveOPreview.View
 			}
 			else if (!int.TryParse(text, out targetPosition) || (targetPosition < 0) || (targetPosition > CycleGroupPositions.MaxPosition))
 			{
-				int columnIndex = this._charactersGrid.Columns[MainForm.CharacterCycleGroupColumnPrefix + groupIndex]?.Index ?? -1;
+				int columnIndex = this._charactersGrid.Columns[columnName]?.Index ?? -1;
 				int rowIndex = this.IndexOfShownCharacter(row.Title);
 				if ((columnIndex >= 0) && (rowIndex >= 0))
 				{
@@ -811,20 +767,23 @@ namespace EveOPreview.View
 				}
 			}
 
-			int index = this.IndexOfShownCharacter(title);
-			if ((index < 0) || (this._charactersGrid == null))
+			if (this._charactersGrid == null)
 			{
 				return;
 			}
 
-			this._charactersGrid.InvalidateCell(this._charactersGrid.Columns[MainForm.CharacterHotkeyColumn].Index, index);
-			if ((this._characterHotkeyRowIndex == index) && (this._characterHotkeyBox != null))
+			// A character in two groups has two rows
+			foreach (int index in this.CharactersGridRowsOf(title))
 			{
-				this._characterHotkeyBox.SetHotkeySilently(hotkey);
+				this._charactersGrid.InvalidateCell(this._charactersGrid.Columns[MainForm.CharacterHotkeyColumn].Index, index);
+				if ((this._characterHotkeyRowIndex == index) && (this._characterHotkeyBox != null))
+				{
+					this._characterHotkeyBox.SetHotkeySilently(hotkey);
+				}
 			}
 		}
 
-		// --- The "Groups" checklist (more than MaxCycleGroupColumns groups) and the group editor's "Add member…" picker ---
+		// --- The "Groups" checklist (more than MaxCycleGroupColumns groups). The "Add member…" picker of a group is in MainForm.CharactersAddMembers.cs ---
 
 		// The checklist of a client's cycle groups, ticked where it is a member
 		internal DialogBase BuildCycleGroupsPickDialog(CharacterRow row, out CheckedListBox list)
