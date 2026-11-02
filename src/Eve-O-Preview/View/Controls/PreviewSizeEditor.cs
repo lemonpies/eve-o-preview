@@ -21,8 +21,6 @@ namespace EveOPreview.View.Controls
 		private readonly TableLayoutPanel _layout;
 		private readonly Label _shapeLabel;
 		private readonly Label _sizeLabel;
-		private readonly Label _widthLabel;
-		private readonly Label _heightLabel;
 		private readonly Label _timesLabel;
 		private readonly TickStrip _ticks;
 		private readonly ExampleBox _example;
@@ -49,16 +47,14 @@ namespace EveOPreview.View.Controls
 
 			this._shapeLabel = new Label { Name = "PreviewShapeLabel", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
 			this._sizeLabel = new Label { Name = "PreviewSizeLabel", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
-			this._widthLabel = new Label { Name = "PreviewWidthLabel", AutoSize = true, Margin = new Padding(0, 6, 4, 0) };
-			this._heightLabel = new Label { Name = "PreviewHeightLabel", AutoSize = true, Margin = new Padding(8, 6, 4, 0) };
-			this._timesLabel = new Label { Name = "PreviewTimesLabel", AutoSize = true, Margin = new Padding(0, 6, 0, 0), Text = "×" };
+			this._timesLabel = new Label { Name = "PreviewTimesLabel", AutoSize = true, Margin = new Padding(6, 6, 6, 0), Text = "×" };
 
 			this.ShapeComboBox = new ComboBox
 			{
 				Name = "PreviewShapeComboBox",
 				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(270),
-				Margin = new Padding(0, 2, 0, 2)
+				Width = this.LogicalToDeviceUnits(280),
+				Margin = new Padding(0, 1, 0, 1)
 			};
 			this.ShapeComboBox.SelectedIndexChanged += (sender, e) => this.ShapePicked();
 
@@ -66,8 +62,8 @@ namespace EveOPreview.View.Controls
 			{
 				Name = "PreviewSizeTrackBar",
 				AutoSize = false,
-				Width = this.LogicalToDeviceUnits(270),
-				Height = this.LogicalToDeviceUnits(26),
+				Width = this.LogicalToDeviceUnits(200),
+				Height = this.LogicalToDeviceUnits(24),
 				Margin = new Padding(0),
 				TickStyle = TickStyle.None,
 				TabStop = true,
@@ -84,7 +80,7 @@ namespace EveOPreview.View.Controls
 				}
 			};
 			this.SizeTrackBar.ValueChanged += (sender, e) => this.SliderMoved();
-			this._ticks = new TickStrip { Name = "PreviewSizeTicks", Width = this.SizeTrackBar.Width, Height = this.LogicalToDeviceUnits(8), Margin = new Padding(0, 0, 0, 2) };
+			this._ticks = new TickStrip { Name = "PreviewSizeTicks", Width = this.SizeTrackBar.Width, Height = this.LogicalToDeviceUnits(7), Margin = new Padding(0) };
 
 			this.WidthBox = this.NewBox("PreviewWidthBox");
 			this.HeightBox = this.NewBox("PreviewHeightBox");
@@ -109,10 +105,8 @@ namespace EveOPreview.View.Controls
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(0)
 			};
-			this._timesLabel.Margin = new Padding(8, 6, 0, 0);
 			boxes.Controls.Add(this.WidthBox);
 			boxes.Controls.Add(this._timesLabel);
-			boxes.Controls.Add(this._heightLabel);
 			boxes.Controls.Add(this.HeightBox);
 			boxes.Controls.Add(this.LockToggle);
 
@@ -128,29 +122,32 @@ namespace EveOPreview.View.Controls
 			track.Controls.Add(this.SizeTrackBar);
 			track.Controls.Add(this._ticks);
 
-			this.ClientHintLabel = new Label { Name = "PreviewClientHintLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 0, 0, 0) };
+			this.ClientHintLabel = new Label { Name = "PreviewClientHintLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 2, 0, 0) };
 			this._example = new ExampleBox
 			{
 				Name = "PreviewExampleBox",
-				Size = new Size(this.LogicalToDeviceUnits(220), this.LogicalToDeviceUnits(96)),
-				Margin = new Padding(16, 2, 0, 2)
+				Size = new Size(this.LogicalToDeviceUnits(200), this.LogicalToDeviceUnits(80)),
+				Margin = new Padding(16, 1, 0, 1)
 			};
-			this.CoverageLabel = new Label { Name = "PreviewCoverageLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(16, 0, 0, 0) };
-			this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(260), 0);
+			this.CoverageLabel = new Label { Name = "PreviewCoverageLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
+			this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
 
-			// Left: the shape, the slider and the boxes (labels in the first column); right: the example box and what it says
+			// Left: the shape, then the slider with the two boxes and the lock; right: the example box, as high as those rows; under both: what
+			// the example says (the previews' share of the monitor, and the note the host adds)
 			this._layout = new TableLayoutPanel
 			{
 				Name = "PreviewSizeLayout",
-				ColumnCount = 3,
+				ColumnCount = 4,
 				RowCount = 4,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(0)
 			};
-			this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-			this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-			this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			for (int column = 0; column < 4; column++)
+			{
+				this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			}
+
 			for (int row = 0; row < 4; row++)
 			{
 				this._layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -158,15 +155,16 @@ namespace EveOPreview.View.Controls
 
 			this._layout.Controls.Add(this._shapeLabel, 0, 0);
 			this._layout.Controls.Add(this.ShapeComboBox, 1, 0);
+			this._layout.SetColumnSpan(this.ShapeComboBox, 2);
 			this._layout.Controls.Add(this._sizeLabel, 0, 1);
 			this._layout.Controls.Add(track, 1, 1);
-			this._layout.Controls.Add(this._widthLabel, 0, 2);
-			this._layout.Controls.Add(boxes, 1, 2);
-			this._layout.Controls.Add(this.ClientHintLabel, 0, 3);
-			this._layout.SetColumnSpan(this.ClientHintLabel, 2);
-			this._layout.Controls.Add(this._example, 2, 0);
+			this._layout.Controls.Add(boxes, 2, 1);
+			this._layout.Controls.Add(this.ClientHintLabel, 0, 2);
+			this._layout.SetColumnSpan(this.ClientHintLabel, 3);
+			this._layout.Controls.Add(this._example, 3, 0);
 			this._layout.SetRowSpan(this._example, 3);
-			this._layout.Controls.Add(this.CoverageLabel, 2, 3);
+			this._layout.Controls.Add(this.CoverageLabel, 0, 3);
+			this._layout.SetColumnSpan(this.CoverageLabel, 4);
 			this.Controls.Add(this._layout);
 
 			this.ApplyTexts();
@@ -179,6 +177,9 @@ namespace EveOPreview.View.Controls
 		public NumericUpDown HeightBox { get; }
 		public RatioLockToggle LockToggle { get; }
 		public Label CoverageLabel { get; }
+		// A sentence the host adds after what the example says (the wizard's "Each character can have its own size later."); set before
+		// ApplyTexts
+		public string Note { get; set; }
 		// "Start your EVE clients to match their window shape.": shown while no client's shape is known
 		public Label ClientHintLabel { get; }
 
@@ -237,8 +238,8 @@ namespace EveOPreview.View.Controls
 		{
 			this._shapeLabel.Text = this.Phrase("ShapeLabel", "Shape:");
 			this._sizeLabel.Text = this.Phrase("SizeLabel", "Size:");
-			this._widthLabel.Text = this.Phrase("WidthLabel", "Width:");
-			this._heightLabel.Text = this.Phrase("HeightLabel", "Height:");
+			this.WidthBox.AccessibleName = this.Phrase("WidthLabel", "Width:");
+			this.HeightBox.AccessibleName = this.Phrase("HeightLabel", "Height:");
 			this.ClientHintLabel.Text = this.Phrase("ClientHint", "Start your EVE clients to match their window shape.");
 			this.SizeTrackBar.AccessibleName = LocalizationExtensions.GetString("MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName", "Preview scale");
 			this.LockToggle.AccessibleName = LocalizationExtensions.GetString("MainForm.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName", "Lock aspect ratio");
@@ -277,8 +278,8 @@ namespace EveOPreview.View.Controls
 				Name = name,
 				Minimum = 1,
 				Maximum = 99999,
-				Width = this.LogicalToDeviceUnits(64),
-				Margin = new Padding(0, 2, 0, 2),
+				Width = this.LogicalToDeviceUnits(56),
+				Margin = new Padding(0, 1, 0, 1),
 				TextAlign = HorizontalAlignment.Right
 			};
 			PreviewSizeEditor.RemoveSpinButtons(box);
@@ -442,7 +443,8 @@ namespace EveOPreview.View.Controls
 		{
 			Size monitor = this._monitor ?? new Size(1920, 1080);
 			int percent = PreviewShapes.CoveragePercent(this._previews, this._size, monitor);
-			this.CoverageLabel.Text = this.Phrase("Coverage", "Your previews would cover about {0}% of this monitor.", percent);
+			string coverage = this.Phrase("Coverage", "Your previews would cover about {0}% of this monitor.", percent);
+			this.CoverageLabel.Text = string.IsNullOrEmpty(this.Note) ? coverage : coverage + " " + this.Note;
 		}
 
 		private void RaiseChosen()

@@ -16,7 +16,6 @@ namespace EveOPreview.View
 		private Label _switchMinimizeHintLabel;
 		private Label _switchKeepOpenHintLabel;
 		private Label _previewsIntroLabel;
-		private Label _sizeHintLabel;
 		private Label _opacityLabel;
 		private Label _opacityHintLabel;
 		private Label _onTopHintLabel;
@@ -210,8 +209,6 @@ namespace EveOPreview.View
 			this._previewsIntroLabel.Margin = new Padding(0, 0, 0, 4);
 
 			this.BuildPreviewSizeEditor();
-			this._sizeHintLabel = this.NewHint("SizeHintLabel");
-			this._sizeHintLabel.Margin = new Padding(0, 2, 0, 6);
 
 			this._opacityLabel = new Label { Name = "OpacityLabel", AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
 			this.OpacityTrackBar = new TrackBar
@@ -302,7 +299,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._previewsIntroLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("PreviewsImportedNote"));
 			WizardForm.AddRow(screen, this.SizeEditor);
-			WizardForm.AddRow(screen, this._sizeHintLabel);
 			WizardForm.AddRow(screen, opacityRow);
 			WizardForm.AddRow(screen, this._opacityHintLabel);
 			WizardForm.AddRow(screen, this.OnTopCheckBox);

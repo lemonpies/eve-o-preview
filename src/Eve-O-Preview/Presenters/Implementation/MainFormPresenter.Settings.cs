@@ -153,7 +153,6 @@ namespace EveOPreview.Presenters
 
 			this._configuration.HideThumbnailsOnLostFocus = this.View.HideThumbnailsOnLostFocus;
 			this._configuration.LockThumbnailLocation = this.View.LockThumbnailLocation;
-			this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
 			this._configuration.EnablePerClientThumbnailLayouts = this.View.EnablePerClientThumbnailLayouts;
 
 			// --- The Cores… window of the Characters page (the view holds its values whether or not it is open) ---
@@ -190,6 +189,9 @@ namespace EveOPreview.Presenters
 			{
 				this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 				this._configuration.ThumbnailSize = this.View.ThumbnailSize;
+				// The lock is the Previews page's own toggle: read only once the page exists. A page not built yet holds none, and reading it
+				// would write "off" over the profile's lock at every other save (the wizard writes the lock before the page is built)
+				this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;
 				this._configuration.ThumbnailZoomEnabled = this.View.EnableThumbnailZoom;
 				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 				this._configuration.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(this.View.ThumbnailZoomAnchor);
