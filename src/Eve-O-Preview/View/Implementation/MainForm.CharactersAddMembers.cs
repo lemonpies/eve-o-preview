@@ -46,9 +46,9 @@ namespace EveOPreview.View
 			{
 				Text = this.CharactersText("AddMembersPrompt", "Tick the characters to add; they go to the end of the group in the order you tick them:"),
 				Location = new Point(9, 10),
-				Size = new Size(340, 32)
+				Size = new Size(340, 48)
 			};
-			CheckedListBox members = new CheckedListBox { Location = new Point(12, 46), Size = new Size(336, 228), IntegralHeight = false, CheckOnClick = true };
+			CheckedListBox members = new CheckedListBox { Location = new Point(12, 62), Size = new Size(336, 212), IntegralHeight = false, CheckOnClick = true };
 			foreach (CharacterRow row in candidates ?? Array.Empty<CharacterRow>())
 			{
 				members.Items.Add(new AddMemberListItem(row.Title, row.Label));

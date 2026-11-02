@@ -164,6 +164,8 @@ namespace EveOPreview.View
 			grid.RowPrePaint += this.CharactersGrid_RowPrePaint;
 			grid.MouseClick += this.CharactersGrid_MouseClick;
 			grid.CellBeginEdit += this.CharactersGrid_CellBeginEdit;
+			// The names are measured in the grid's font, which the page's styling sets after the first rows are shown
+			grid.FontChanged += (sender, e) => this.FitCharacterNameColumn();
 		}
 
 		// The Place column and the group columns: the Groups view shows Place (while there is a group), the List view the group columns
@@ -309,6 +311,13 @@ namespace EveOPreview.View
 			}
 
 			return text;
+		}
+
+		// The grid row of the first character shown (a section header is none), or 0 when there is none
+		private int FirstCharacterRowIndex()
+		{
+			int index = this._characterGridItems.FindIndex(item => !item.IsHeader);
+			return (index < 0) ? 0 : index;
 		}
 
 		// The grid row of the first row for this title, or -1

@@ -166,7 +166,7 @@ namespace EveOPreview.View
 		// character (or the first character) with the control focused
 		internal void ShowOtherWindow(string focusControl = null)
 		{
-			CharacterRow row = this.SelectedCharacterRow() ?? this.ShownCharacterAt(0);
+			CharacterRow row = this.SelectedCharacterRow() ?? this.ShownCharacterAt(this.FirstCharacterRowIndex());
 			if (row != null)
 			{
 				this.ShowCharacterOther(row, focusControl);

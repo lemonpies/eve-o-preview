@@ -244,6 +244,8 @@ namespace EveOPreview.View
 		private void FitCharacterColumnHeaders()
 		{
 			DataGridView grid = this._charactersGrid;
+			// The names are measured in the window's language (the name column's natural width counts the longest)
+			this.MeasureCharacterNameWidth();
 			// The headers are drawn in the V6 bold body font (StyleV6Grid)
 			Font font = grid.ColumnHeadersDefaultCellStyle.Font ?? MainForm.BodyBoldFont;
 			foreach (DataGridViewColumn column in grid.Columns)

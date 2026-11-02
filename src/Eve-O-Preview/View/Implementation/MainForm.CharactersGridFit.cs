@@ -16,7 +16,7 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, a check box column
-		// 40, the login dot 28, the Other... button 60). Columns not listed (the cycle group columns) are not shrunk
+		// 40, the login dot 28, the Place column 40, the Other... button 60). Columns not listed (the cycle group columns) are not shrunk
 		private static readonly Dictionary<string, int> CharacterColumnFloors = new Dictionary<string, int>
 		{
 			[MainForm.CharacterNameColumn] = 72,
@@ -26,6 +26,7 @@ namespace EveOPreview.View
 			[MainForm.CharacterHidePreviewColumn] = 40,
 			[MainForm.CharacterNeverAutoMinimizeColumn] = 40,
 			[MainForm.CharacterLoginMarkColumn] = 28,
+			[MainForm.CharacterPlaceColumn] = 40,
 			[MainForm.CharacterOtherColumn] = 60
 		};
 
@@ -61,12 +62,24 @@ namespace EveOPreview.View
 		// room around it and an application row's icon), up to MaxCharacterNameColumnWidth. Called when the rows are shown
 		private void FitCharacterNameColumn()
 		{
-			DataGridView grid = this._charactersGrid;
-			if (grid == null)
+			if (this._charactersGrid == null)
 			{
 				return;
 			}
 
+			this.MeasureCharacterNameWidth();
+			if (this._characterColumnBaseWidths.TryGetValue(MainForm.CharacterNameColumn, out int baseWidth)
+				&& this._characterColumnWordWidths.TryGetValue(MainForm.CharacterNameColumn, out int wordWidth))
+			{
+				this._characterColumnNaturalWidths[MainForm.CharacterNameColumn] = Math.Max(Math.Max(baseWidth, wordWidth), this._characterNameWantedWidth);
+				this.FitCharacterColumnsToGrid();
+			}
+		}
+
+		// The width the names shown need in the window's language now (the status words and the marker are words of it)
+		private void MeasureCharacterNameWidth()
+		{
+			DataGridView grid = this._charactersGrid;
 			Font font = grid.DefaultCellStyle.Font ?? grid.Font;
 			int longest = 0;
 			foreach (CharacterGridItem item in this._characterGridItems.Where(item => !item.IsHeader))
@@ -78,12 +91,6 @@ namespace EveOPreview.View
 			}
 
 			this._characterNameWantedWidth = Math.Min(this.LogicalToDeviceUnits(MainForm.MaxCharacterNameColumnWidth), (longest == 0) ? 0 : longest + Math.Max(12, this.LogicalToDeviceUnits(8)));
-			if (this._characterColumnBaseWidths.TryGetValue(MainForm.CharacterNameColumn, out int baseWidth)
-				&& this._characterColumnWordWidths.TryGetValue(MainForm.CharacterNameColumn, out int wordWidth))
-			{
-				this._characterColumnNaturalWidths[MainForm.CharacterNameColumn] = Math.Max(Math.Max(baseWidth, wordWidth), this._characterNameWantedWidth);
-				this.FitCharacterColumnsToGrid();
-			}
 		}
 
 		// The settings window widens itself once so the Characters page fits without dragging the edge
@@ -145,7 +152,7 @@ namespace EveOPreview.View
 			// grid showed a horizontal scroll bar for a total only 2 px under its width (Polish, 100 %)
 			int available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
 			List<DataGridViewColumn> flexible = grid.Columns.Cast<DataGridViewColumn>()
-				.Where(column => this._characterColumnNaturalWidths.ContainsKey(column.Name) && MainForm.CharacterColumnFloors.ContainsKey(column.Name)).ToList();
+				.Where(column => column.Visible && this._characterColumnNaturalWidths.ContainsKey(column.Name) && MainForm.CharacterColumnFloors.ContainsKey(column.Name)).ToList();
 			int fixedWidth = grid.Columns.Cast<DataGridViewColumn>().Where(column => column.Visible).Except(flexible).Sum(column => column.Width);
 			int[] natural = flexible.Select(column => this._characterColumnNaturalWidths[column.Name]).ToArray();
 			int[] hardFloor = flexible.Select((column, i) => Math.Min(natural[i], this.LogicalToDeviceUnits(MainForm.CharacterColumnFloors[column.Name]))).ToArray();
