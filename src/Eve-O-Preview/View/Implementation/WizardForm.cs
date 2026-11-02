@@ -282,6 +282,11 @@ namespace EveOPreview.View
 				this.PrimeLoginScreen();
 			}
 
+			if (id == WizardScreenId.Previews)
+			{
+				this.PrimePreviewSize();
+			}
+
 			if (id == WizardScreenId.BringIn)
 			{
 				this.FillBringInList();
@@ -298,7 +303,8 @@ namespace EveOPreview.View
 		}
 
 		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
-		// and the Cycle keys screen says it was answered (with both boxes empty that is Skip)
+		// the Cycle keys screen says it was answered (with both boxes empty that is Skip), and the Previews screen of a fresh profile
+		// writes the size it showed
 		private void GoNext()
 		{
 			if (this.CurrentScreen == WizardScreenId.LoginScreens)
@@ -309,6 +315,11 @@ namespace EveOPreview.View
 			if (this.CurrentScreen == WizardScreenId.CycleKeys)
 			{
 				this.CycleKeysNext?.Invoke(this.GroupCheckBox.Checked);
+			}
+
+			if (this.CurrentScreen == WizardScreenId.Previews)
+			{
+				this.PreviewSizeNext();
 			}
 
 			this.ShowScreen(this._screen + 1);

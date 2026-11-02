@@ -29,5 +29,9 @@ namespace EveOPreview.Services
 		IThumbnailView GetClientByTitle(string title);
 		IThumbnailView GetClientByPointer(System.IntPtr ptr);
 		IThumbnailView GetActiveClient();
+
+		// The client-area sizes of the EVE client windows that are up and not minimized (read only; another program's windows and a minimized
+		// client, whose rectangle is its icon's, are left out): the setup wizard takes the shape of the previews from them
+		System.Collections.Generic.IReadOnlyList<System.Drawing.Size> GetClientAreaSizes();
 	}
 }

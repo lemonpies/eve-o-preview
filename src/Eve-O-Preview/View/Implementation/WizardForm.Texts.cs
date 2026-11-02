@@ -124,10 +124,8 @@ namespace EveOPreview.View
 			this.BackKeyBox.RefreshText();
 
 			this._previewsIntroLabel.Text = WizardForm.WizardText("Screen4.Intro", "How big should the previews be?");
-			this.SizeSmallRadio.Text = WizardForm.WizardText("SizeSmall", "Small (192 × 108)");
-			this.SizeMediumRadio.Text = WizardForm.WizardText("SizeMedium", "Medium (384 × 216)");
-			this.SizeLargeRadio.Text = WizardForm.WizardText("SizeLarge", "Large (576 × 324)");
-			this._sizeHintLabel.Text = WizardForm.WizardText("SizeHint", "Bigger previews are easier to read and cover more of your screen. Each character can have its own size later.");
+			this.SizeEditor.Note = WizardForm.WizardText("SizeHint", "Each character can have its own size later.");
+			this.SizeEditor.ApplyTexts();
 			this._opacityLabel.Text = WizardForm.WizardText("OpacityLabel", "Opacity:");
 			this._opacityHintLabel.Text = WizardForm.WizardText("OpacityHint", "Lower is more see-through: a preview hides less of what is behind it.");
 			this.OnTopCheckBox.Text = WizardForm.WizardText("OnTopCheckBox", "Previews stay on top");
