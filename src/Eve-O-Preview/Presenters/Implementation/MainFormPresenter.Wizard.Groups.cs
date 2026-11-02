@@ -23,6 +23,9 @@ namespace EveOPreview.Presenters
 		// is not in it is new: it goes to the end of the first group
 		private readonly HashSet<string> _wizardGroupsOffered = new HashSet<string>(StringComparer.Ordinal);
 
+		// The characters the profile's groups held when the screen was shown or an edit took one out, in the order they were first seen
+		private readonly List<string> _wizardGroupMemberTitles = new List<string>();
+
 		private void InitWizardGroups()
 		{
 			this.View.WizardGroupEdited = this.UserEdit<WizardGroupEdit>(this.WizardEditGroups);
@@ -37,6 +40,7 @@ namespace EveOPreview.Presenters
 			this._wizardGroupsMade.Clear();
 			this._wizardGivenKeys.Clear();
 			this._wizardGroupsOffered.Clear();
+			this._wizardGroupMemberTitles.Clear();
 			this._wizardDefaultKeysTold = false;
 		}
 
@@ -63,9 +67,34 @@ namespace EveOPreview.Presenters
 			this.WizardOfferNewCharacters();
 			List<string> characters = this.WizardCharacterTitles().ToList();
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			this.WizardRememberMembers(groups);
+			foreach (string title in this._wizardGroupMemberTitles)
+			{
+				if (!characters.Contains(title, StringComparer.Ordinal))
+				{
+					characters.Add(title);
+				}
+			}
+
 			List<WizardGroupModel> models = groups.Select(group => new WizardGroupModel(group.Name, this.WizardGroupHasKeys(group), MainFormPresenter.WizardMembersOf(group))).ToList();
 			HashSet<string> placed = new HashSet<string>(models.SelectMany(model => model.Members), StringComparer.Ordinal);
 			return new WizardGroupsModel(models, characters.Where(title => !placed.Contains(title)).ToList());
+		}
+
+		// The members of the profile's groups are characters of the screen even when they are not open and were not brought in: one that is
+		// left out, or whose group goes, still shows under Left out
+		private void WizardRememberMembers(IEnumerable<CycleGroupConfiguration> groups)
+		{
+			foreach (CycleGroupConfiguration group in groups)
+			{
+				foreach (string title in MainFormPresenter.WizardMembersOf(group))
+				{
+					if (!this._wizardGroupMemberTitles.Contains(title, StringComparer.Ordinal))
+					{
+						this._wizardGroupMemberTitles.Add(title);
+					}
+				}
+			}
 		}
 
 		private bool WizardGroupHasKeys(CycleGroupConfiguration group)
@@ -200,6 +229,7 @@ namespace EveOPreview.Presenters
 			}
 
 			this._wizardGroupsOffered.Add(title);
+			this.WizardRememberMembers(this.CycleGroups);
 			for (int index = 0; index < this.CycleGroups.Count; index++)
 			{
 				CycleGroupConfiguration group = this.CycleGroups[index];
@@ -238,6 +268,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.WizardRememberMembers(this.CycleGroups);
 			this._wizardGroupsMade.Remove(this.CycleGroups[index]);
 			this.RemoveCycleGroup(index);
 		}
