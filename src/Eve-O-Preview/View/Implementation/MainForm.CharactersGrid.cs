@@ -260,8 +260,13 @@ namespace EveOPreview.View
 				int targetWidth = longest + Math.Max(12, this.LogicalToDeviceUnits(8));
 				if (MainForm.CharacterColumnFloors.ContainsKey(column.Name))
 				{
-					// Its width is set by the grid's budget below
+					// Its width is set by the grid's budget below, which leaves a hidden column (the Place column in the List view) as it
+					// is: that one is made wide enough for its header now
 					this.NoteCharacterColumnNaturalWidth(column, targetWidth);
+					if (!column.Visible)
+					{
+						column.Width = Math.Max(column.Width, targetWidth);
+					}
 				}
 				else if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
 				{
