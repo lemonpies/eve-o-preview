@@ -557,6 +557,8 @@ namespace EveOPreview.View
 
 			this._characterMoveUpButton.Enabled = up;
 			this._characterMoveDownButton.Enabled = down;
+			// Move to group… is a Groups view button: the List view's row has no room to spare for it
+			this._characterMoveToGroupButton.Visible = this._characterGridGroupsLayout;
 			this._characterMoveToGroupButton.Enabled = moveToGroup;
 		}
 
@@ -790,7 +792,7 @@ namespace EveOPreview.View
 			{
 				TextRenderer.DrawText(e.Graphics, this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont, add, palette.Accent,
 					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-				using (Font symbols = new Font("Segoe UI Symbol", MainForm.BodyFont.Size))
+				using (Font symbols = new Font("Segoe UI Symbol", MainForm.BodyFont.Size + 3f))
 				{
 					TextRenderer.DrawText(e.Graphics, MainForm.GroupGearGlyph, symbols, gear, palette.BodyText,
 						TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
