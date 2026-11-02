@@ -56,6 +56,16 @@ namespace EveOPreview.Services.Implementation
 			return User32NativeMethods.IsIconic(handle);
 		}
 
+		public Size GetClientAreaSize(IntPtr handle)
+		{
+			if (!User32NativeMethods.GetClientRect(handle, out RECT clientRectangle))
+			{
+				return Size.Empty;
+			}
+
+			return new Size(clientRectangle.Right - clientRectangle.Left, clientRectangle.Bottom - clientRectangle.Top);
+		}
+
 		public bool IsOnMonitorOf(IntPtr handle, Rectangle place)
 		{
 			IntPtr hMonitorWindow = User32NativeMethods.MonitorFromWindow(handle, User32NativeMethods.MONITOR_DEFAULTTONEAREST);

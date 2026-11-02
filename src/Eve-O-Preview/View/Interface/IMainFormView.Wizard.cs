@@ -15,52 +15,33 @@ namespace EveOPreview.View
 		Mixed
 	}
 
-	// The preview sizes screen 4 offers. Custom is a size that is none of the three (it is shown with no choice ticked)
-	public enum WizardPreviewSize
+	// What the Previews screen's size editor reports when the player changes something: the size now shown and whether the ratio is locked
+	public readonly struct WizardPreviewSize
 	{
-		Small,
-		Medium,
-		Large,
-		Custom
+		public WizardPreviewSize(Size size, bool locked)
+		{
+			this.Size = size;
+			this.Locked = locked;
+		}
+
+		public Size Size { get; }
+		public bool Locked { get; }
 	}
 
-	// The three sizes of screen 4 (plan 3.10): small 192 x 108, medium 384 x 216, large 576 x 324
-	public static class WizardPreviewSizes
+	// What the Previews screen's size editor opens with, read from the presenter whenever the screen is shown: the settings as they are
+	// now, except on a fresh profile, where it is the suggested shape at the width 384 (WriteOnNext: Next writes it, as the screen shows
+	// it). ClientArea is the most common client-area size of the running EVE clients, Monitor the main monitor's size (the shapes "Like my
+	// EVE window" and "Like my main monitor"); either is null when unknown. Characters is how many previews the example box draws
+	public sealed class WizardPreviewSizeSource
 	{
-		public static readonly Size Small = new Size(192, 108);
-		public static readonly Size Medium = new Size(384, 216);
-		public static readonly Size Large = new Size(576, 324);
-
-		// The size of a choice; null for Custom, which is no size to write
-		public static Size? SizeOf(WizardPreviewSize choice)
-		{
-			switch (choice)
-			{
-				case WizardPreviewSize.Small:
-					return WizardPreviewSizes.Small;
-				case WizardPreviewSize.Medium:
-					return WizardPreviewSizes.Medium;
-				case WizardPreviewSize.Large:
-					return WizardPreviewSizes.Large;
-				default:
-					return null;
-			}
-		}
-
-		public static WizardPreviewSize Of(Size size)
-		{
-			if (size == WizardPreviewSizes.Small)
-			{
-				return WizardPreviewSize.Small;
-			}
-
-			if (size == WizardPreviewSizes.Medium)
-			{
-				return WizardPreviewSize.Medium;
-			}
-
-			return (size == WizardPreviewSizes.Large) ? WizardPreviewSize.Large : WizardPreviewSize.Custom;
-		}
+		public Size Size { get; set; } = new Size(384, 216);
+		public bool Locked { get; set; }
+		public Size Minimum { get; set; } = new Size(192, 108);
+		public Size Maximum { get; set; } = new Size(960, 540);
+		public Size? ClientArea { get; set; }
+		public Size? Monitor { get; set; }
+		public int Characters { get; set; } = 1;
+		public bool WriteOnNext { get; set; }
 	}
 
 	// What the wizard shows when it opens, pushed whole by the presenter: the settings as they are now (every screen starts from
@@ -72,7 +53,9 @@ namespace EveOPreview.View
 		// The import panel of screen 2, nothing listed (the player clicks Look)
 		public CharacterImportState Import { get; set; } = new CharacterImportState();
 		public bool PreviewsOnTop { get; set; }
-		public WizardPreviewSize PreviewSize { get; set; } = WizardPreviewSize.Custom;
+		// The Previews screen's size editor asks for what it opens with whenever the screen is shown (null: the defaults of
+		// WizardPreviewSizeSource, as a test builds a bare state)
+		public Func<WizardPreviewSizeSource> PreviewSizeRequested { get; set; }
 		// The opacity of the previews in percent (the track bar's own unit)
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
@@ -141,7 +124,7 @@ namespace EveOPreview.View
 		Action<bool> WizardCycleKeysNext { get; set; }
 		// The Done screen's note on the keys the wizard's group got by itself (null: none were given)
 		Func<string> WizardCycleKeysNoticeRequested { get; set; }
-		// Screen 4
+		// Screen 4: the size editor's size and lock
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		Action<int> WizardOpacityChosen { get; set; }
 		Action<bool> WizardSnapChosen { get; set; }

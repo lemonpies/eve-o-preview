@@ -30,10 +30,7 @@ namespace EveOPreview.View
 		// The Switching screen
 		public RadioButton SwitchMinimizeRadio { get; private set; }
 		public RadioButton SwitchKeepOpenRadio { get; private set; }
-		// The Previews screen
-		public RadioButton SizeSmallRadio { get; private set; }
-		public RadioButton SizeMediumRadio { get; private set; }
-		public RadioButton SizeLargeRadio { get; private set; }
+		// The Previews screen (its size editor: WizardForm.PreviewSize.cs)
 		public TrackBar OpacityTrackBar { get; private set; }
 		public Label OpacityValueLabel { get; private set; }
 		public CheckBox OnTopCheckBox { get; private set; }
@@ -204,7 +201,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The Previews screen: the size, the opacity, on top, snap to a grid, hiding the preview of the client in front, and the
+		// The Previews screen: the size editor, the opacity, on top, snap to a grid, hiding the preview of the client in front, and the
 		// border that marks it
 		private void BuildPreviewsScreen(WizardState state)
 		{
@@ -212,15 +209,7 @@ namespace EveOPreview.View
 			this._previewsIntroLabel = this.NewWrappingLabel("PreviewsIntroLabel");
 			this._previewsIntroLabel.Margin = new Padding(0, 0, 0, 4);
 
-			this.SizeSmallRadio = this.NewRadio("SizeSmallRadio", false);
-			this.SizeMediumRadio = this.NewRadio("SizeMediumRadio", false);
-			this.SizeLargeRadio = this.NewRadio("SizeLargeRadio", false);
-			this.SizeSmallRadio.Checked = state.PreviewSize == WizardPreviewSize.Small;
-			this.SizeMediumRadio.Checked = state.PreviewSize == WizardPreviewSize.Medium;
-			this.SizeLargeRadio.Checked = state.PreviewSize == WizardPreviewSize.Large;
-			this.SizeSmallRadio.CheckedChanged += (sender, e) => this.SizePicked(this.SizeSmallRadio, WizardPreviewSize.Small);
-			this.SizeMediumRadio.CheckedChanged += (sender, e) => this.SizePicked(this.SizeMediumRadio, WizardPreviewSize.Medium);
-			this.SizeLargeRadio.CheckedChanged += (sender, e) => this.SizePicked(this.SizeLargeRadio, WizardPreviewSize.Large);
+			this.BuildPreviewSizeEditor();
 			this._sizeHintLabel = this.NewHint("SizeHintLabel");
 			this._sizeHintLabel.Margin = new Padding(0, 2, 0, 6);
 
@@ -312,9 +301,7 @@ namespace EveOPreview.View
 
 			WizardForm.AddRow(screen, this._previewsIntroLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("PreviewsImportedNote"));
-			WizardForm.AddRow(screen, this.SizeSmallRadio);
-			WizardForm.AddRow(screen, this.SizeMediumRadio);
-			WizardForm.AddRow(screen, this.SizeLargeRadio);
+			WizardForm.AddRow(screen, this.SizeEditor);
 			WizardForm.AddRow(screen, this._sizeHintLabel);
 			WizardForm.AddRow(screen, opacityRow);
 			WizardForm.AddRow(screen, this._opacityHintLabel);
@@ -327,14 +314,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.HighlightActiveCheckBox);
 			WizardForm.AddRow(screen, this._highlightActiveHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("PreviewsFill"), true);
-		}
-
-		private void SizePicked(RadioButton radio, WizardPreviewSize size)
-		{
-			if (radio.Checked && !this._suppress)
-			{
-				this.PreviewSizeChosen?.Invoke(size);
-			}
 		}
 
 		// The Done screen: what is set, as a list, Show advanced options, the way to the Characters page, and the choice of keeping the

@@ -134,6 +134,7 @@ namespace EveOPreview.Presenters
 			this._wizardGroupMade = false;
 			this._wizardDefaultKeys = null;
 			this._wizardDefaultKeysTold = false;
+			this._wizardPreviewSizeTouched = false;
 		}
 
 		// Shows the wizard form for the state; onClosed runs once, when it has closed, however it ended
@@ -227,7 +228,7 @@ namespace EveOPreview.Presenters
 				FoundAppVersion = this._wizardFound?.AppVersion,
 				OlderConfigs = this._configurationStorage.FirstStart.OlderConfigs,
 				Switching = this.WizardSwitchingOf(),
-				PreviewSize = WizardPreviewSizes.Of(this._configuration.ThumbnailSize),
+				PreviewSizeRequested = this.WizardPreviewSizeNow,
 				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
@@ -432,25 +433,6 @@ namespace EveOPreview.Presenters
 			this.View.SetWizardImported(this._wizardImportTitles);
 			// The standalone screen has nothing after the import's Bring in
 			this.CompleteBringCharactersIn(this._wizardImportTitles);
-		}
-
-		// The Previews screen. A size goes through the same steps as one typed on the Previews page (the configuration, the page's push when
-		// it exists, the page's save, and the previews told of the new size)
-		private async void WizardChoosePreviewSize(WizardPreviewSize choice)
-		{
-			Size? size = WizardPreviewSizes.SizeOf(choice);
-			if (!size.HasValue || (this._configuration.ThumbnailSize == size.Value))
-			{
-				return;
-			}
-
-			Size min = this._configuration.ThumbnailMinimumSize;
-			Size max = this._configuration.ThumbnailMaximumSize;
-			Size clamped = new Size(Math.Min(Math.Max(size.Value.Width, min.Width), max.Width), Math.Min(Math.Max(size.Value.Height, min.Height), max.Height));
-			this._configuration.ThumbnailSize = clamped;
-			this._lastConfiguredThumbnailSize = clamped;
-			this.WizardSavePreviews();
-			await this._mediator.Publish(new ThumbnailConfiguredSizeUpdated());
 		}
 
 		private void WizardChooseOpacity(int percent)

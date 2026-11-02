@@ -58,6 +58,8 @@ namespace EveOPreview.Services
 		bool GetWindowPlacement(IntPtr handle, out (int Left, int Top, int Right, int Bottom) position, out bool isMaximized);
 		bool IsWindowMaximized(IntPtr handle);
 		bool IsWindowMinimized(IntPtr handle);
+		// The size of a window's client area (GetClientRect, read only): what a preview of it shows, so its shape. Size.Empty when the call fails
+		Size GetClientAreaSize(IntPtr handle);
 		bool IsOnMonitorOf(IntPtr handle, Rectangle place);
 		Rectangle GetNearestWorkArea(Rectangle rect);
 		(Rectangle MonitorBounds, Rectangle WorkArea) GetNearestMonitor(Rectangle rect);

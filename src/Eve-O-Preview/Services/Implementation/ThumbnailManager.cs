@@ -362,6 +362,26 @@ namespace EveOPreview.Services
 			return GetClientByPointer(this._activeClient.Handle);
 		}
 
+		public IReadOnlyList<Size> GetClientAreaSizes()
+		{
+			List<Size> sizes = new List<Size>();
+			foreach (IThumbnailView view in this._thumbnailViews.Values)
+			{
+				if (this.IsOtherProgramWindow(view) || this._windowManager.IsWindowMinimized(view.Id))
+				{
+					continue;
+				}
+
+				Size size = this._windowManager.GetClientAreaSize(view.Id);
+				if ((size.Width > 0) && (size.Height > 0))
+				{
+					sizes.Add(size);
+				}
+			}
+
+			return sizes;
+		}
+
 		// The hide-previews delay in refresh timer ticks, as loaded; a negative one (a hand-edited profile) counts as none
 		private int HideThumbnailsDelayTicks()
 		{

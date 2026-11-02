@@ -141,9 +141,6 @@ namespace EveOPreview.View
 			{
 				this.LanguageCombo.SelectedItem = state.Language;
 				this.ShowSwitchingChoice(state.Switching);
-				this.SizeSmallRadio.Checked = state.PreviewSize == WizardPreviewSize.Small;
-				this.SizeMediumRadio.Checked = state.PreviewSize == WizardPreviewSize.Medium;
-				this.SizeLargeRadio.Checked = state.PreviewSize == WizardPreviewSize.Large;
 				this.OpacityTrackBar.Value = Math.Min(Math.Max(state.OpacityPercent, this.OpacityTrackBar.Minimum), this.OpacityTrackBar.Maximum);
 				this.OnTopCheckBox.Checked = state.PreviewsOnTop;
 				this.SnapCheckBox.Checked = state.SnapToGrid;
