@@ -238,6 +238,9 @@ namespace EveOPreview.View
 
 			windowsFlow.Controls.Add(this._windowsChoiceGrid);
 			windowsFlow.Controls.Add(this.AnimationStyleAutoSwitchHintLabel);
+			// "Login screens…": the previews of the EVE login screens, the launcher's log and the names lookup, in a window of their own
+			this._loginScreensWindowButton = this.NewGeneralWindowButton("LoginScreensWindowButton", "Login screens…", () => this.ShowLoginScreensWindow());
+			windowsFlow.Controls.Add(this._loginScreensWindowButton);
 			this.WindowsStyleGroupBox.Controls.Add(windowsFlow);
 		}
 

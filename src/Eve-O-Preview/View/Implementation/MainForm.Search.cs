@@ -11,7 +11,7 @@ namespace EveOPreview.View
 	// Settings search (settings GUI plan 3.9 and 10.11 P5, step 13a part 2). A magnifier button in the top bar, left of the Active profile
 	// picker, opens a text box beside it with the cursor in it. Each keystroke ranks the SettingControls registry with SettingsSearch and lists
 	// the best results (page › label) under the box. Enter or a click opens the page, scrolls to the control and focuses it (for a setting inside
-	// the Cores… or Login screens… window of the Characters page, opens that window on top of the page and focuses the control in it); an
+	// the CPU cores… or Login screens… window of the General page, opens that window on top of the page and focuses the control in it); an
 	// Advanced result turns the Advanced switch on. No keyboard shortcut: wants Ctrl+F left for other uses.
 	public partial class MainForm
 	{

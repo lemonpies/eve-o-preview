@@ -17,6 +17,28 @@ namespace EveOPreview.View
 		public CheckBox CycleKeepStackOrderCheckBox { get; private set; }
 		public CheckBox EveOPriorityHighCheckBox { get; private set; }
 		public Label CycleKeepStackOrderHintLabel { get; private set; }
+		private Button _coresWindowButton;
+		private Button _loginScreensWindowButton;
+
+		// The two buttons that open the windows of the Cores and Login screens settings (they were on the Characters page). Their
+		// texts are keys of the Characters page's block of the locale
+		public Button CoresWindowButton
+		{
+			get
+			{
+				this.EnsurePageBuilt(MainForm.ProfileGeneralTab);
+				return this._coresWindowButton;
+			}
+		}
+
+		public Button LoginScreensWindowButton
+		{
+			get
+			{
+				this.EnsurePageBuilt(MainForm.ProfileGeneralTab);
+				return this._loginScreensWindowButton;
+			}
+		}
 
 		public Action<bool> PriorityBoostEnabledChanged { get; set; }
 		public Action<bool> PriorityBoostNextInCycleChanged { get; set; }
@@ -118,7 +140,30 @@ namespace EveOPreview.View
 			FlowLayoutPanel performanceFlow = (FlowLayoutPanel)this.PerformanceGroupBox.Controls[0];
 			performanceFlow.Controls.Add(this.CycleKeepStackOrderHintLabel);
 			performanceFlow.Controls.SetChildIndex(this.CycleKeepStackOrderHintLabel, performanceFlow.Controls.IndexOf(this.CycleKeepStackOrderCheckBox) + 1);
+			// "CPU cores…": Enforce Core Affinity and the default mask, in a window of their own
+			this._coresWindowButton = this.NewGeneralWindowButton("CoresWindowButton", "CPU cores…", () => this.ShowCoresWindow());
+			performanceFlow.Controls.Add(this._coresWindowButton);
 			column.Controls.Add(this.PerformanceGroupBox);
+		}
+
+		// A button of a card that opens one of the windows of the Characters page's settings
+		private Button NewGeneralWindowButton(string name, string defaultText, Action open)
+		{
+			Button button = this.NewCharactersWindowButton(name, defaultText);
+			button.Margin = new Padding(2, 4, 2, 2);
+			button.Click += (s, e) => open();
+			return button;
+		}
+
+		// The texts of the two buttons, in the window's language (the cards' other texts are the controls' own)
+		private void SetGeneralWindowButtonTexts()
+		{
+			this._coresWindowButton.Text = this.CharactersText("CoresWindowButton", "CPU cores…");
+			this._loginScreensWindowButton.Text = this.CharactersText("LoginScreensWindowButton", "Login screens…");
+			this._profileGeneralToolTip.SetToolTip(this._coresWindowButton, this.CharactersText("CoresWindowButton.ToolTip",
+				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
+			this._profileGeneralToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",
+				"Opens the window of the login screens: their previews, the EVE launcher's log and the characters of its accounts, and the character names lookup. Default: Login screens are named EVE"));
 		}
 
 		private void UpdatePriorityBoostNextInCycleEnabled()

@@ -7,7 +7,7 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The Login screens dialog (opened from Characters page "Login screens…", with GeneralTabPage locale prefix kept): one row for each
+	// The Login screens dialog (opened from the General page's "Login screens…", with GeneralTabPage locale prefix kept): one row for each
 	// account the launcher route knows, shown by its name if the player gave it one, else by its known characters; a
 	// "Login screen goes as" list (not set, or one of its characters) and a Forget button. Plain WinForms, built in code. The
 	// dialog changes nothing itself: it hands the answers back, and the presenter applies them (see EditLoginScreens).

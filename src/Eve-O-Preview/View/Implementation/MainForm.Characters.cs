@@ -7,11 +7,12 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line, the group "Known
-	// characters" with the filter box, the Show filter, "+ Add character…" and the grid, which takes the page's height), the
-	// rows the presenter pushes and the filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs;
-	// each row's "Other…" button opens the character's own window (MainForm.CharacterOther.cs). It replaces the Active Clients
-	// tab (its Hide preview ticks), the Hotkeys page's per-client rows and the ticks of the group member list
+	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line, the group "Known characters" with the
+	// filter box, the Show filter, "+ Add character…" and the grid, which takes the page's height), the rows the presenter pushes and the
+	// filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
+	// (MainForm.CharactersGear.cs), whose first item opens the character's own window (MainForm.CharacterOther.cs); the Cores and Login
+	// screens windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client
+	// rows and the ticks of the group member list
 	public partial class MainForm
 	{
 		private const string CharactersKeyPrefix = ".ContentTabControl.CharactersTabPage.";
@@ -24,12 +25,10 @@ namespace EveOPreview.View
 		private TextBox _charactersFilterBox;
 		private ComboBox _charactersShowCombo;
 		private Button _addCharacterButton;
-		// The menu of "+ Add…": Character… and Application… (BuildCharactersAddMenu)
+		// The menu of "+ Add…": Character…, Application… and Characters on this PC… (BuildCharactersAddMenu)
 		private ContextMenuStrip _charactersAddMenu;
 		private Button _characterMoveUpButton;
 		private Button _characterMoveDownButton;
-		private Button _coresButton;
-		private Button _loginScreensWindowButton;
 		private Button _cycleGroupsButton;
 		private bool _suppressCharacterEvents;
 		// The rows arrived while the page was hidden, or while the grid was in one of its own events: shown at the next chance
@@ -159,23 +158,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		public Button CoresWindowButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._coresButton;
-			}
-		}
-
-		public Button LoginScreensWindowButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._loginScreensWindowButton;
-			}
-		}
 		public IReadOnlyList<CharacterRow> CharacterRows => this._characterRows;
 		public IReadOnlyList<CharacterRow> ShownCharacterRows => this._shownCharacterRows;
 		public IReadOnlyList<string> CharacterCycleGroupNames => this._cycleGroupNames;
@@ -358,11 +340,8 @@ namespace EveOPreview.View
 			};
 			this._characterMoveDownButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(1));
 
-			// The two windows on top of the page: the cores (Enforce Core Affinity and the default mask) and the login screens
-			this._coresButton = this.NewCharactersWindowButton("CoresWindowButton", "Cores…");
-			this._coresButton.Click += (s, e) => this.ShowCoresWindow();
-			this._loginScreensWindowButton = this.NewCharactersWindowButton("LoginScreensWindowButton", "Login screens…");
-			this._loginScreensWindowButton.Click += (s, e) => this.ShowLoginScreensWindow();
+			// The cycle groups window stays a button of the page: a profile with no cycle group has no section header and no gear to add
+			// the first group from
 			this._cycleGroupsButton = this.NewCharactersWindowButton("CycleGroupsWindowButton", "Cycle groups…");
 			this._cycleGroupsButton.Click += (s, e) => this.ShowCycleGroupsWindow();
 
@@ -371,15 +350,13 @@ namespace EveOPreview.View
 			this._charactersToolbar.Controls.Add(this._charactersShowLabel);
 			this._charactersToolbar.Controls.Add(this._charactersShowCombo);
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
-			this._charactersToolbar.Controls.Add(this._coresButton);
-			this._charactersToolbar.Controls.Add(this._loginScreensWindowButton);
 			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
 
 			// Fill first, then the docked top row (the last added docks outermost)
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGroupColumnsHint());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
-			this._charactersGroupBox.Controls.Add(this.BuildCharacterForgetBar());
+			this._charactersGroupBox.Controls.Add(this.BuildCharactersViewBar());
 			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 
 			this._charactersPanel.Controls.Add(this._charactersGroupBox);
@@ -577,8 +554,9 @@ namespace EveOPreview.View
 			this.RefreshCharactersGrid(rows);
 		}
 
-		// "+ Add…" (GUI G7 step 1): Character… (AddCharacterByName) and Application… (the presenter's AddApplication). One button
-		// with a menu, not two buttons: the toolbar has no room for a second one in German at 100 %
+		// "+ Add…" (GUI G7 step 1): Character… (AddCharacterByName), Application… (the presenter's AddApplication) and Characters on
+		// this PC… (the import dialog, which had a button of its own). One button with a menu, not three buttons: the toolbar has no
+		// room for a second one in German at 100 %
 		// (CharactersToolbar_FitsOnSingleRowWithoutWrapping_InEnglishAndGerman_At100And150Pct)
 		private ContextMenuStrip BuildCharactersAddMenu()
 		{
@@ -587,8 +565,12 @@ namespace EveOPreview.View
 			character.Click += (s, e) => this.RunAfterClick(this.AddCharacterByName);
 			ToolStripMenuItem application = new ToolStripMenuItem { Name = "AddApplicationMenuItem" };
 			application.Click += (s, e) => this.RunAfterClick(() => this.ApplicationAddRequested?.Invoke());
+			// "Characters on this PC…": the import dialog (MainForm.CharacterImport.cs), the third way to add rows
+			ToolStripMenuItem import = new ToolStripMenuItem { Name = "ImportCharactersMenuItem" };
+			import.Click += (s, e) => this.CharacterImportRequested?.Invoke();
 			menu.Items.Add(character);
 			menu.Items.Add(application);
+			menu.Items.Add(import);
 			this.Disposed += (s, e) => menu.Dispose();
 			return menu;
 		}
@@ -638,12 +620,9 @@ namespace EveOPreview.View
 				"A row for another program's window (a browser, Discord, a map): pick the program, then one of its open windows, or name its entry. Default: none");
 			this._characterMoveUpButton.Text = this.CharactersText("CharacterMoveUpButton", "Move up");
 			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
-			this._coresButton.Text = this.CharactersText("CoresWindowButton", "Cores…");
-			this._loginScreensWindowButton.Text = this.CharactersText("LoginScreensWindowButton", "Login screens…");
 			this._cycleGroupsButton.Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…");
 			this.RefreshCharactersGridTexts();
 			this.InitCharactersToolTips();
-			this.RefreshCharacterForgetTexts();
 			this.RefreshCharactersPlaceholderTexts();
 			this.RefreshCharacterImportTexts();
 			this._charactersGrid?.Invalidate();
@@ -678,10 +657,6 @@ namespace EveOPreview.View
 				"All rows, the EVE characters only, or the windows of other programs only. Default: All"));
 			this._charactersToolTip.SetToolTip(this._addCharacterButton, this.CharactersText("AddCharacterButton.ToolTip",
 				"Adds a row: Character… for a character that hasn't logged in yet, Application… for another program's window. Default: none"));
-			this._charactersToolTip.SetToolTip(this._coresButton, this.CharactersText("CoresWindowButton.ToolTip",
-				"Opens the window of the CPU cores: Enforce Core Affinity and the cores for characters without their own. Default: Enforce Core Affinity off"));
-			this._charactersToolTip.SetToolTip(this._loginScreensWindowButton, this.CharactersText("LoginScreensWindowButton.ToolTip",
-				"Opens the window of the login screens: their previews, the EVE launcher's log and the characters of its accounts, and the character names lookup. Default: Login screens are named EVE"));
 			this._charactersToolTip.SetToolTip(this._cycleGroupsButton, this.CharactersText("CycleGroupsWindowButton.ToolTip",
 				"Opens the cycle groups window to manage groups, keys, and order. Default: None"));
 			// The hint under the grid and the tooltips of Move up, Move down and the View box say what they do in the view the page is in

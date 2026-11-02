@@ -27,7 +27,7 @@ namespace EveOPreview.View
 		private const string CharacterHidePreviewColumn = "HidePreviewColumn";
 		private const string CharacterNeverAutoMinimizeColumn = "NeverAutoMinimizeColumn";
 		private const string CharacterLoginMarkColumn = "LoginMarkColumn";
-		private const string CharacterOtherColumn = "OtherColumn";
+		private const string CharacterGearColumn = "GearColumn";
 		private const string CharacterCycleGroupColumnPrefix = "CycleGroupColumn";
 		private const string CharacterCycleGroupsColumn = "CycleGroupsColumn";
 		// Beyond this many cycle groups the grid shows one "Groups" column with a checklist instead of a column per group
@@ -110,12 +110,15 @@ namespace EveOPreview.View
 			placeColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			placeColumn.Visible = false;
 			this._charactersGrid.Columns.Add(placeColumn);
-			// The "Other…" button of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there)
+			// The gear of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there): narrow,
+			// with no header text (CharactersGrid_CellPainting draws the glyph; its click opens the row's menu, MainForm.CharactersGear.cs)
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
 			{
-				Name = MainForm.CharacterOtherColumn,
-				Width = this.LogicalToDeviceUnits(66),
+				Name = MainForm.CharacterGearColumn,
+				HeaderText = string.Empty,
+				Width = this.LogicalToDeviceUnits(32),
 				SortMode = DataGridViewColumnSortMode.NotSortable,
+				Text = MainForm.GroupGearGlyph,
 				UseColumnTextForButtonValue = true,
 				FlatStyle = FlatStyle.Standard
 			});
@@ -126,7 +129,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
 			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
-			// Forget follows the selected row
+			// The move buttons follow the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
 			this._charactersGrid.CellEndEdit += (sender, e) => this.ShowCharactersPushedDuringEdit();
@@ -210,12 +213,10 @@ namespace EveOPreview.View
 
 			columns[MainForm.CharacterLoginMarkColumn].HeaderText = this.CharactersText(MainForm.CharacterLoginMarkColumn, "Login");
 			columns[MainForm.CharacterLoginMarkColumn].ToolTipText = this.CharactersText(MainForm.CharacterLoginMarkColumn + ".ToolTip",
-				"A dot marks a character listed as a login-screen character. It is set in the Login screens… window of this page. Default: none");
-			DataGridViewButtonColumn other = (DataGridViewButtonColumn)columns[MainForm.CharacterOtherColumn];
-			other.HeaderText = this.CharactersText(MainForm.CharacterOtherColumn, "Other");
-			other.Text = this.CharactersText("OtherButton", "Other…");
-			other.ToolTipText = this.CharactersText(MainForm.CharacterOtherColumn + ".ToolTip",
-				"Opens a small window with this character's other settings: preview mode, colors, preview size, zoom anchor, core mask and saved places. Default: no overrides");
+				"A dot marks a character listed as a login-screen character. It is set in the Login screens… window on the General page. Default: none");
+			// The gear column has no header text; its tooltip, on the header and on the cells, says what the menu holds
+			columns[MainForm.CharacterGearColumn].ToolTipText = this.CharactersText(MainForm.CharacterGearColumn + ".ToolTip",
+				"Opens this character's menu: its settings window (preview mode, colors, preview size, zoom anchor, core mask, saved places), its cycle groups and Forget. Default: no overrides");
 
 			foreach (DataGridViewColumn column in columns)
 			{
@@ -296,8 +297,8 @@ namespace EveOPreview.View
 				this._charactersGrid.Columns.Remove(column);
 			}
 
-			// The button column leaves while the group columns are added, and comes back last
-			DataGridViewColumn other = this._charactersGrid.Columns[MainForm.CharacterOtherColumn];
+			// The gear column leaves while the group columns are added, and comes back last
+			DataGridViewColumn other = this._charactersGrid.Columns[MainForm.CharacterGearColumn];
 			this._charactersGrid.Columns.Remove(other);
 
 			if (this._cycleGroupNames.Count > MainForm.MaxCycleGroupColumns)
@@ -523,7 +524,11 @@ namespace EveOPreview.View
 			}
 			else if ((column == MainForm.CharacterLoginMarkColumn) && row.IsLoginScreenCharacter)
 			{
-				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set in the Login screens… window).");
+				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set in the Login screens… window on the General page).");
+			}
+			else if (column == MainForm.CharacterGearColumn)
+			{
+				e.ToolTipText = this._charactersGrid.Columns[MainForm.CharacterGearColumn].ToolTipText;
 			}
 		}
 
@@ -549,13 +554,13 @@ namespace EveOPreview.View
 			{
 				this.RunAfterClick(() => this.PromptCharacterCycleGroups(row));
 			}
-			else if (column.Name == MainForm.CharacterOtherColumn)
+			else if (column.Name == MainForm.CharacterGearColumn)
 			{
-				this.ShowCharacterOther(row);
+				this.ShowCharacterGearMenu(this.GridItemAt(e.RowIndex));
 			}
 		}
 
-		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on an "Other…" cell they open its window (Space
+		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on a gear cell they open its menu (Space
 		// does, as the cell is a button)
 		private void CharactersGrid_KeyDown(object sender, KeyEventArgs e)
 		{
@@ -571,9 +576,9 @@ namespace EveOPreview.View
 				this.ShowCharacterHotkeyEditor(current.RowIndex);
 				this._characterHotkeyBox?.StartCaptureTimeLimit();
 			}
-			else if (column == MainForm.CharacterOtherColumn)
+			else if (column == MainForm.CharacterGearColumn)
 			{
-				this.ShowCharacterOther(this.ShownCharacterAt(current.RowIndex));
+				this.ShowCharacterGearMenu(this.GridItemAt(current.RowIndex));
 			}
 			else
 			{
