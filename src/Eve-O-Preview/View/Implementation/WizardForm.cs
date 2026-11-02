@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
@@ -13,8 +14,8 @@ namespace EveOPreview.View
 	// decides which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it
 	// holds no setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes
 	// it through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c as it is. The screens
-	// are in WizardForm.Start.cs (found config, start, bring in), WizardForm.Screens.cs, WizardForm.Login.cs and
-	// WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase). The Setup page's
+	// are in WizardForm.Start.cs (found config, start, bring in), WizardForm.Screens.cs, WizardForm.Login.cs,
+	// WizardForm.CycleGroups.cs and WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase). The Setup page's
 	// "Bring characters in..." shows the same form with only the first screen's ways and the character screen of the way ticked
 	// (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
 	public sealed partial class WizardForm : DialogBase
@@ -67,11 +68,11 @@ namespace EveOPreview.View
 		public Action<AppTheme> ThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> SwitchingChosen { get; set; }
 		public Action<bool> PreviewsOnTopChosen { get; set; }
-		public Action<bool> CycleGroupChosen { get; set; }
-		public Action<bool, Keys> CycleKeyChosen { get; set; }
-		// Next on the Cycle keys screen, with the group's box ticked or not (both boxes empty is Skip)
-		public Action<bool> CycleKeysNext { get; set; }
-		// The Done screen's note on the keys the group got by itself (null or empty: none)
+		// (row, isForward, key): a key into a Cycle keys row's box; the row is the group's place in the profile's groups
+		public Action<int, bool, Keys> CycleKeyChosen { get; set; }
+		// Next on the Cycle keys screen (a group the wizard made with both boxes empty is Skip)
+		public Action CycleKeysNext { get; set; }
+		// The Done screen's note on the keys the groups got by themselves (null or empty: none)
 		public Func<string> CycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> PreviewSizeChosen { get; set; }
 		public Action<int> OpacityChosen { get; set; }
@@ -160,7 +161,12 @@ namespace EveOPreview.View
 			this.BackButton = this.CreateButton("BackButton", DialogResult.None);
 			this.NextButton = this.CreateButton("NextButton", DialogResult.None);
 			this.FinishButton = this.CreateButton("FinishButton", DialogResult.OK);
-			this.BackButton.Click += (sender, e) => this.ShowScreen(this._screen - 1);
+			this.BackButton.Click += (sender, e) =>
+			{
+				// The place before the screen shown, whether or not the screen shown is still in the steps
+				this.RefreshFlow();
+				this.ShowScreen(this._screen - 1);
+			};
 			this.NextButton.Click += (sender, e) => this.GoNext();
 			this.FinishButton.Click += (sender, e) =>
 			{
@@ -207,6 +213,7 @@ namespace EveOPreview.View
 			this.BuildSetupByHandScreen();
 			this.BuildCharactersScreen(state);
 			this.BuildLoginScreen(state);
+			this.BuildCycleGroupsScreen();
 			this.BuildSwitchingScreen(state);
 			this.BuildCycleKeysScreen(state);
 			this.BuildPreviewsScreen(state);
@@ -287,6 +294,16 @@ namespace EveOPreview.View
 				this.PrimePreviewSize();
 			}
 
+			if (id == WizardScreenId.CycleGroups)
+			{
+				this.PrimeCycleGroups();
+			}
+
+			if (id == WizardScreenId.CycleKeys)
+			{
+				this.PrimeCycleKeys();
+			}
+
 			if (id == WizardScreenId.BringIn)
 			{
 				this.FillBringInList();
@@ -303,26 +320,63 @@ namespace EveOPreview.View
 		}
 
 		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
-		// the Cycle keys screen says it was answered (with both boxes empty that is Skip), and the Previews screen of a fresh profile
-		// writes the size it showed
+		// the Cycle keys screen says it was answered (a group the wizard made with both boxes empty is Skip), and the Previews screen of
+		// a fresh profile writes the size it showed
 		private void GoNext()
 		{
-			if (this.CurrentScreen == WizardScreenId.LoginScreens)
+			WizardScreenId leaving = this.CurrentScreen;
+			if (leaving == WizardScreenId.LoginScreens)
 			{
 				this.ReportLogin();
 			}
 
-			if (this.CurrentScreen == WizardScreenId.CycleKeys)
+			if (leaving == WizardScreenId.CycleKeys)
 			{
-				this.CycleKeysNext?.Invoke(this.GroupCheckBox.Checked);
+				this.CycleKeysNext?.Invoke();
 			}
 
-			if (this.CurrentScreen == WizardScreenId.Previews)
+			if (leaving == WizardScreenId.Previews)
 			{
 				this.PreviewSizeNext();
 			}
 
-			this.ShowScreen(this._screen + 1);
+			bool stays = this.RefreshFlow();
+			this.ShowScreen(stays ? this._screen + 1 : this._screen);
+		}
+
+		// Whether a character was brought in, typed or is open: the Cycle groups screen is in the steps from then on
+		private bool CharactersExist()
+		{
+			return (this._importTitles.Count > 0) || ((this.CharactersRequested?.Invoke()?.Count ?? 0) > 0);
+		}
+
+		// The screens of the way as they are now: the Cycle groups screen comes and goes with the characters. The screen shown stays the
+		// one shown (its place in the steps changes). false: it is not in the steps any more (the characters went while it was shown), and
+		// the place now holds the screen that followed it
+		private bool RefreshFlow()
+		{
+			if (this._standalone || (this.Way == WizardWay.None))
+			{
+				return true;
+			}
+
+			IReadOnlyList<WizardScreenId> flow = WizardFlow.Screens(this.Way, this.CharactersExist());
+			if (flow.SequenceEqual(this._flow))
+			{
+				return true;
+			}
+
+			WizardScreenId current = this.CurrentScreen;
+			this._flow = flow;
+			int at = flow.ToList().IndexOf(current);
+			if (at < 0)
+			{
+				this._screen = Math.Min(this._screen, flow.Count - 1);
+				return false;
+			}
+
+			this._screen = at;
+			return true;
 		}
 
 		// A way ticked on the first screen: the screens after it are the way's
@@ -334,7 +388,7 @@ namespace EveOPreview.View
 			}
 
 			this.Way = way;
-			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way);
+			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way, this.CharactersExist());
 			this.ShowScreen(0);
 			this.WayChosen?.Invoke(way);
 		}
@@ -429,6 +483,17 @@ namespace EveOPreview.View
 				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null) && this.ManualNameTextBox.Focused)
 				{
 					this.AddManualName();
+					return true;
+				}
+
+				// Enter in the group name box renames the group, as the manual name box adds its name
+				if ((this.CurrentScreen == WizardScreenId.CycleGroups) && this.GroupNameBox.Focused)
+				{
+					if (this.GroupRenameButton.Enabled)
+					{
+						this.GroupRenameButton.PerformClick();
+					}
+
 					return true;
 				}
 
@@ -562,18 +627,6 @@ namespace EveOPreview.View
 		private bool IsPastFirstScreen()
 		{
 			return (this.CurrentScreen != WizardScreenId.Found) && (this.CurrentScreen != WizardScreenId.Start);
-		}
-
-		private bool IsKeyBoxFocused()
-		{
-			if (this.CurrentScreen != WizardScreenId.CycleKeys)
-			{
-				return false;
-			}
-
-			return (this.ForwardKeyBox != null && (this.ForwardKeyBox.Focused || this.ActiveControl == this.ForwardKeyBox))
-				|| (this.BackKeyBox != null && (this.BackKeyBox.Focused || this.ActiveControl == this.BackKeyBox))
-				|| (this.ActiveControl is HotkeyInputControl);
 		}
 
 		public void SetShowAdvancedOptions(bool showAdvanced)

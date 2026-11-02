@@ -405,14 +405,14 @@ namespace EveOPreview.View
 			this.KeysNoticeLabel.Visible = !string.IsNullOrEmpty(notice);
 		}
 
-		// After the import panel's Bring in: the characters that came in, which the Cycle keys screen offers as one cycle group
+		// After the import panel's Bring in: the characters that came in, which the Cycle groups screen puts in a group (it joins the steps
+		// of the way from now on)
 		public void ShowImported(IReadOnlyList<string> titles)
 		{
 			this._importTitles = (titles != null) ? titles.ToList() : new List<string>();
 			bool any = this._importTitles.Count > 0;
-			this.GroupCheckBox.Visible = any;
-			this._groupHintLabel.Visible = any;
 			this.ImportedLabel.Visible = (this.CurrentScreen == WizardScreenId.Characters) && any;
+			this.RefreshFlow();
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
 		}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace EveOPreview.View
 {
@@ -25,31 +26,40 @@ namespace EveOPreview.View
 		Characters,
 		LoginScreens,
 		SetupByHand,
+		// which cycle groups the characters are in and in which order; shown only when a character was brought in, typed or is open
+		CycleGroups,
 		Switching,
 		CycleKeys,
 		Previews,
 		Done
 	}
 
-	// Which screens a way shows, in order (the step label counts them). Pure, so a test can read each way's list
+	// Which screens a way shows, in order (the step label counts them). Pure, so a test can read each way's list. Each way's list has the
+	// Cycle groups screen after its character screen; the form shows it only when a character was brought in, typed or is open
+	// (Screens(way, charactersExist))
 	public static class WizardFlow
 	{
+		// The most cycle groups the wizard makes (its New group refuses a fourth) and the Cycle keys screen has rows for
+		public const int MaxGroups = 3;
+
 		private static readonly WizardScreenId[] StartOnly = { WizardScreenId.Start };
 
 		private static readonly WizardScreenId[] SetupByHand =
 		{
-			WizardScreenId.Start, WizardScreenId.SetupByHand, WizardScreenId.Switching, WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.SetupByHand, WizardScreenId.CycleGroups, WizardScreenId.Switching, WizardScreenId.CycleKeys,
+			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] BringIn =
 		{
-			WizardScreenId.Start, WizardScreenId.BringIn, WizardScreenId.Switching, WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.BringIn, WizardScreenId.CycleGroups, WizardScreenId.Switching, WizardScreenId.CycleKeys,
+			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] FindCharacters =
 		{
-			WizardScreenId.Start, WizardScreenId.Characters, WizardScreenId.LoginScreens, WizardScreenId.Switching, WizardScreenId.CycleKeys,
-			WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.Characters, WizardScreenId.CycleGroups, WizardScreenId.LoginScreens, WizardScreenId.Switching,
+			WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		// The standalone "Bring characters in" screen (Setup design note step 3): the first screen's three ways, then the one screen of the
@@ -72,6 +82,13 @@ namespace EveOPreview.View
 				default:
 					return WizardFlow.StartOnly;
 			}
+		}
+
+		// The screens the form walks: the way's list, without the Cycle groups screen while no character was brought in, typed or is open
+		public static IReadOnlyList<WizardScreenId> Screens(WizardWay way, bool charactersExist)
+		{
+			IReadOnlyList<WizardScreenId> all = WizardFlow.Screens(way);
+			return charactersExist ? all : all.Where(id => id != WizardScreenId.CycleGroups).ToList();
 		}
 
 		// The screens of a way in the standalone "Bring characters in" screen: the same ways as Screens, each ending at its character screen

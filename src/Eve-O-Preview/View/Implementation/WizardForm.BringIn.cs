@@ -148,7 +148,6 @@ namespace EveOPreview.View
 				this.HighlightActiveCheckBox.Checked = state.HighlightActiveClient;
 				this.ForwardKeyBox.SetHotkeySilently(state.ForwardKey);
 				this.BackKeyBox.SetHotkeySilently(state.BackwardKey);
-				this.GroupCheckBox.Checked = false;
 				this.OutsideCheckBox.Checked = state.OutsideCheck;
 			}
 			finally

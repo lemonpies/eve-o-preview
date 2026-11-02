@@ -15,6 +15,7 @@ namespace EveOPreview.View
 			this.RefreshBringInTexts();
 			this.RefreshLoginAndSwitchingTexts();
 			this.RefreshKeysAndPreviewsTexts();
+			this.RefreshCycleGroupsTexts();
 			this.RefreshSetupByHandTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
@@ -110,18 +111,13 @@ namespace EveOPreview.View
 		private void RefreshKeysAndPreviewsTexts()
 		{
 			this._keysIntroLabel.Text = WizardForm.WizardText("KeysIntro", "Two keys take you from client to client: one goes forward, one goes back.");
-			this._forwardLabel.Text = WizardForm.WizardText("ForwardLabel", "Forward key:");
-			this._backLabel.Text = WizardForm.WizardText("BackLabel", "Back key:");
+			this.RefreshCycleKeysRowTexts();
 			this.KeysHintLabel.Text = WizardForm.WizardText("KeysHint", "Click a box and press a key. Mouse buttons (not left or right) and the wheel work as keys too.");
 			this._keysNoteLabel.Text = WizardForm.WizardText("KeysNote",
 				"With both boxes left empty, Next gives a group the wizard makes the first free pair from F13 to F24 (F13 forward and Ctrl+F13 back, unless something else holds them). Most keyboards have no such keys: put them on mouse buttons in your mouse's own software, or press keys of your own. A group with no characters in it takes you through all open clients, in the order EVE-O found them.");
-			this._groupHintLabel.Text = WizardForm.WizardText("GroupHint",
-				"Ticked: the keys go only through these characters. Unticked: the group keeps the members it has; with none, the keys go through all open clients.");
 			this.OutsideCheckBox.Text = WizardForm.WizardText("OutsideCheck", "Keys act only while EVE or EVE-O is in front");
 			this._outsideHintLabel.Text = WizardForm.WizardText("OutsideCheckHint",
 				"Ticked: the keys do nothing while another program (a browser or chat, say) is in front, so you can type there. The desktop and taskbar don't count as another program. Unticked: the keys always cycle your clients, whatever is in front.");
-			this.ForwardKeyBox.RefreshText();
-			this.BackKeyBox.RefreshText();
 
 			this._previewsIntroLabel.Text = WizardForm.WizardText("Screen4.Intro", "How big should the previews be?");
 			this.SizeEditor.Note = WizardForm.WizardText("SizeHint", "Each character can have its own size later.");
@@ -165,6 +161,9 @@ namespace EveOPreview.View
 				case WizardScreenId.CycleKeys:
 					title = WizardForm.WizardText("ScreenKeys.Title", "Cycle keys");
 					break;
+				case WizardScreenId.CycleGroups:
+					title = WizardForm.WizardText("ScreenGroups.Title", "Cycle groups");
+					break;
 				case WizardScreenId.Previews:
 					title = WizardForm.WizardText("Screen4.Title", "Previews");
 					break;
@@ -185,7 +184,6 @@ namespace EveOPreview.View
 
 			int count = this._importTitles.Count;
 			this.ImportedLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("ImportedLabel", "{0} characters brought in"), "{0} characters brought in", count);
-			this.GroupCheckBox.Text = LocalizationExtensions.Format(WizardForm.WizardText("GroupMembers", "Cycle through the {0} characters brought in, in this order"), "Cycle through the {0} characters brought in, in this order", count);
 		}
 
 		private void RefreshSetupByHandTexts()

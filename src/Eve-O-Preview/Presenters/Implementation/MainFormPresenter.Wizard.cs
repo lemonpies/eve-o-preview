@@ -32,15 +32,11 @@ namespace EveOPreview.Presenters
 		private bool _wizardFoundChoiceMade;
 		// The Done screen's "keep my settings next to EVE-O" is ticked: done when the wizard closes
 		private bool _wizardPortableWanted;
-		// The characters the import brought in (ticked and named), in the import's order: screen 3's cycle group
+		// The characters the import brought in (ticked and named), in the import's order, the names typed and the clients open when the wizard
+		// opened or since: the Cycle groups screen's characters (MainFormPresenter.Wizard.Groups.cs, which holds the state of the groups)
 		private List<string> _wizardImportTitles = new List<string>();
-		// The group the wizard writes to, and the titles it put in it (a second click on the box takes only those out again)
-		private int _wizardGroupIndex = -1;
-		private List<string> _wizardGroupAdded = new List<string>();
-		// the wizard made that group in this run (only such a group gets the default pair, on Next or as the wizard closes), the pair
-		// it got (null: none), and whether the player has been told (the Done screen, or the message as the wizard closes)
-		private bool _wizardGroupMade;
-		private (Keys Forward, Keys Backward)? _wizardDefaultKeys;
+		// whether the player has been told which keys the groups the wizard made got by themselves (the Done screen, or the message
+		// as the wizard closes)
 		private bool _wizardDefaultKeysTold;
 
 		// Test seam: whether the settings window is on screen as far as the wizard is concerned. null: it is
@@ -66,9 +62,9 @@ namespace EveOPreview.Presenters
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
-			this.View.WizardCycleGroupChosen = this.UserEdit<bool>(this.WizardChooseCycleGroup);
-			this.View.WizardCycleKeyChosen = this.UserEdit<bool, Keys>(this.WizardChooseCycleKey);
-			this.View.WizardCycleKeysNext = this.UserEdit<bool>(this.WizardCycleKeysNext);
+			this.View.WizardCycleKeyChosen = this.UserEdit<int, bool, Keys>(this.WizardChooseCycleKey);
+			this.View.WizardCycleKeysNext = this.UserEdit(this.WizardCycleKeysNext);
+			this.InitWizardGroups();
 			this.View.WizardCycleKeysNoticeRequested = this.WizardCycleKeysNotice;
 			this.View.WizardOutsideCheckChosen = this.UserEdit<bool>(this.WizardChooseOutsideCheck);
 			this.View.WizardPreviewSizeChosen = this.UserEdit<WizardPreviewSize>(this.WizardChoosePreviewSize);
@@ -129,11 +125,7 @@ namespace EveOPreview.Presenters
 			this._wizardPortableWanted = false;
 			this._wizardImportedProfile = null;
 			this._wizardImportTitles = new List<string>(this.OpenClientTitles());
-			this._wizardGroupIndex = -1;
-			this._wizardGroupAdded = new List<string>();
-			this._wizardGroupMade = false;
-			this._wizardDefaultKeys = null;
-			this._wizardDefaultKeysTold = false;
+			this.ResetWizardGroups();
 			this._wizardPreviewSizeTouched = false;
 		}
 
@@ -296,46 +288,11 @@ namespace EveOPreview.Presenters
 			this.SaveApplicationSettings();
 		}
 
-		// The group of the Cycle keys screen: the first one of the profile (made when the profile has none, without keys: Next with both
-		// boxes empty gives it the default pair, WizardCycleKeysNext). The characters brought in are
-		// added to it in the import's order by the Hotkeys page's own method (one save)
-		private void WizardChooseCycleGroup(bool on)
+		// A key of a group's boxes (the row is the group's place in the profile's groups): the Hotkeys page's save, with its refusal (a key
+		// something else holds is refused by name in a message, and nothing is written). The rows show the keys as they are set afterwards
+		private void WizardChooseCycleKey(int row, bool isForward, Keys key)
 		{
-			int index = this.WizardGroupIndex(createIfMissing: on);
-			if (index < 0)
-			{
-				return;
-			}
-
-			CycleGroupConfiguration group = this.CycleGroups[index];
-			if (group.ClientsOrder == null)
-			{
-				group.ClientsOrder = new Dictionary<string, int>();
-			}
-
-			if (on)
-			{
-				this._wizardGroupAdded = this._wizardImportTitles.Where(title => !group.ClientsOrder.ContainsKey(title)).ToList();
-				this.AddCycleGroupMembers(index, this._wizardGroupAdded);
-			}
-			else
-			{
-				foreach (string title in this._wizardGroupAdded)
-				{
-					this.SaveCycleGroupMembership(index, title, false);
-				}
-
-				this._wizardGroupAdded = new List<string>();
-			}
-
-			this.PushWizardCycleGroup(on);
-		}
-
-		// A key of the group's boxes: the Hotkeys page's save, with its refusal (a key something else holds is refused by name
-		// in a message, and nothing is written). The boxes show the keys as they are set afterwards
-		private void WizardChooseCycleKey(bool isForward, Keys key)
-		{
-			int index = this.WizardGroupIndex(createIfMissing: (key != Keys.None));
+			int index = this.WizardKeysGroupIndex(row, createIfMissing: (key != Keys.None));
 			if (index < 0)
 			{
 				return;
@@ -375,7 +332,7 @@ namespace EveOPreview.Presenters
 				this.SetWizardCycleList(group, isForward, before);
 			}
 
-			this.PushWizardCycleGroup(true);
+			this.PushWizardCycleKeys();
 		}
 
 		private void SetWizardCycleList(CycleGroupConfiguration group, bool isForward, List<string> list)
@@ -387,41 +344,6 @@ namespace EveOPreview.Presenters
 			else
 			{
 				group.BackwardHotkeys = list;
-			}
-		}
-
-		private int WizardGroupIndex(bool createIfMissing = false)
-		{
-			if ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count))
-			{
-				return this._wizardGroupIndex;
-			}
-
-			if (this.CycleGroups.Count == 0)
-			{
-				if (!createIfMissing)
-				{
-					return -1;
-				}
-
-				// made without keys; Next with both boxes empty gives it the default pair (WizardCycleKeysNext), and so does leaving the
-				// wizard while it has none (GiveWizardDefaultKeysOnClose)
-				this.AddCycleGroup("Group 1");
-				this._wizardGroupMade = this.CycleGroups.Count > 0;
-				this._configuration.CycleGroupSetupOffered = true;
-				this._configurationStorage.Save();
-			}
-
-			this._wizardGroupIndex = (this.CycleGroups.Count > 0) ? 0 : -1;
-			return this._wizardGroupIndex;
-		}
-
-		private void PushWizardCycleGroup(bool on)
-		{
-			CycleGroupConfiguration group = ((this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count)) ? this.CycleGroups[this._wizardGroupIndex] : null;
-			using (this.PushingToView())
-			{
-				this.View.SetWizardCycleGroup(on, (group != null) ? this.FirstHotkey(group.ForwardHotkeys) : Keys.None, (group != null) ? this.FirstHotkey(group.BackwardHotkeys) : Keys.None);
 			}
 		}
 
@@ -499,16 +421,8 @@ namespace EveOPreview.Presenters
 					: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
 			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: {0}", switching));
 
-			bool groupLine = (this._wizardGroupIndex >= 0) && (this._wizardGroupIndex < this.CycleGroups.Count) && (this._wizardGroupAdded.Count > 0);
-			if (groupLine)
-			{
-				CycleGroupConfiguration group = this.CycleGroups[this._wizardGroupIndex];
-				lines.Add(MainFormPresenter.WizardText("SummaryGroup", "Cycle group: {0} characters, forward {1}, back {2}", group.ClientsOrder.Count,
-					this._configuration.KeyToString(this.FirstHotkey(group.ForwardHotkeys)), this._configuration.KeyToString(this.FirstHotkey(group.BackwardHotkeys))));
-			}
-
-			// The group line already names the keys
-			if (!groupLine)
+			// The group lines already name the keys
+			if (!this.AddWizardGroupsSummary(lines))
 			{
 				this.AddWizardKeysSummary(lines);
 			}

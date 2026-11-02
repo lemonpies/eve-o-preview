@@ -104,10 +104,10 @@ namespace EveOPreview.Presenters
 
 			// the group the wizard made in the profile that is left gets its keys there first (WizardLeaveProfile); a failed switch puts the
 			// group back as it was
-			(string Notice, CycleGroupConfiguration Given, List<string> Forward, List<string> Backward) leaving = this.WizardLeaveProfile();
+			(string Notice, List<(CycleGroupConfiguration Group, List<string> Forward, List<string> Backward)> Given) leaving = this.WizardLeaveProfile();
 			if (!this.SaveAndSwitchProfile(use))
 			{
-				this.WizardStayInProfile(leaving.Given, leaving.Forward, leaving.Backward);
+				this.WizardStayInProfile(leaving.Given);
 				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", use));
 				this.RefreshProfilesView();
 				this.View.SetWizardBringInStatus(this.BringInKeptText(outcome.Names));
@@ -130,44 +130,47 @@ namespace EveOPreview.Presenters
 		}
 
 		// the active profile is about to be left for the one brought in, and every screen after the switch works on the new profile's groups.
-		// Leaving it is Skip for the group the wizard made in this run, as closing the wizard is (GiveWizardDefaultKeysOnClose): while that
+		// Leaving it is Skip for the groups the wizard made in this run, as closing the wizard is (GiveWizardDefaultKeysOnClose): while such a
 		// group has no key, it gets the default pair now, saved in this profile while it is still the active one. Notice: what the player is
 		// told once the switch has worked, naming this profile (null: nothing to tell: no group made, a key of the player's own, no pair free,
-		// or the Done screen told it already). Given, with the lists it had: the group when the pair was given here, for a failed switch to
-		// put back (WizardStayInProfile)
-		private (string Notice, CycleGroupConfiguration Given, List<string> Forward, List<string> Backward) WizardLeaveProfile()
+		// or the Done screen told it already). Given, with the lists each had: the groups that got a pair here, for a failed switch to put
+		// back (WizardStayInProfile)
+		private (string Notice, List<(CycleGroupConfiguration Group, List<string> Forward, List<string> Backward)> Given) WizardLeaveProfile()
 		{
-			int index = this._wizardGroupIndex;
-			CycleGroupConfiguration made = (this._wizardGroupMade && (index >= 0) && (index < this.CycleGroups.Count)) ? this.CycleGroups[index] : null;
-			List<string> forward = made?.ForwardHotkeys;
-			List<string> backward = made?.BackwardHotkeys;
-			CycleGroupConfiguration given = this.GiveWizardGroupDefaultKeys() ? made : null;
+			List<(CycleGroupConfiguration Group, List<string> Forward, List<string> Backward)> before = this.CycleGroups
+				.Where(this._wizardGroupsMade.Contains).Select(group => (group, group.ForwardHotkeys, group.BackwardHotkeys)).ToList();
+			List<CycleGroupConfiguration> gave = this.GiveWizardGroupsDefaultKeys();
+			List<(CycleGroupConfiguration Group, List<string> Forward, List<string> Backward)> given = before.Where(entry => gave.Contains(entry.Group)).ToList();
 
-			CycleGroupConfiguration group = this.WizardGroupWithDefaultKeys();
-			if ((group == null) || this._wizardDefaultKeysTold)
+			List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> kept = this.WizardGroupsWithDefaultKeys();
+			if ((kept.Count == 0) || this._wizardDefaultKeysTold)
 			{
-				return (null, given, forward, backward);
+				return (null, given);
 			}
 
-			(Keys Forward, Keys Backward) keys = this._wizardDefaultKeys.Value;
-			string notice = MainFormPresenter.WizardText("KeysNoticeLeftProfile",
+			string profile = this._configurationStorage.ActiveProfileName;
+			string notice = string.Join("\n", kept.Select(entry => MainFormPresenter.WizardText("KeysNoticeLeftProfile",
 				"Cycle group \"{0}\", which the wizard made in the profile \"{3}\", got {1} forward and {2} back. Most keyboards have no F13 to F24 keys: in your mouse's own software you can put these keys on mouse buttons, which then take you through the group.",
-				group.Name, this._configuration.KeyToString(keys.Forward), this._configuration.KeyToString(keys.Backward), this._configurationStorage.ActiveProfileName);
-			return (notice, given, forward, backward);
+				entry.Group.Name, this._configuration.KeyToString(entry.Forward), this._configuration.KeyToString(entry.Backward), profile)));
+			return (notice, given);
 		}
 
-		// The switch failed, so this profile stays the active one: the pair WizardLeaveProfile gave goes again and the group is as it was
-		// (Next with both boxes empty, or closing the wizard, gives it the pair then, saved and registered)
-		private void WizardStayInProfile(CycleGroupConfiguration given, List<string> forward, List<string> backward)
+		// The switch failed, so this profile stays the active one: the pairs WizardLeaveProfile gave go again and the groups are as they were
+		// (Next with both boxes empty, or closing the wizard, gives them the pairs then, saved and registered)
+		private void WizardStayInProfile(List<(CycleGroupConfiguration Group, List<string> Forward, List<string> Backward)> given)
 		{
-			if (given == null)
+			if (given.Count == 0)
 			{
 				return;
 			}
 
-			given.ForwardHotkeys = forward;
-			given.BackwardHotkeys = backward;
-			this._wizardDefaultKeys = null;
+			foreach ((CycleGroupConfiguration Group, List<string> Forward, List<string> Backward) entry in given)
+			{
+				entry.Group.ForwardHotkeys = entry.Forward;
+				entry.Group.BackwardHotkeys = entry.Backward;
+				this._wizardGivenKeys.RemoveAll(keys => ReferenceEquals(keys.Group, entry.Group));
+			}
+
 			this._configurationStorage.Save();
 		}
 
@@ -176,14 +179,10 @@ namespace EveOPreview.Presenters
 		private void WizardProfileSwitched(string name, string leftNotice)
 		{
 			this._wizardImportedProfile = name;
-			// The cycle group the Cycle keys screen worked on belonged to the profile that was left
-			this._wizardGroupIndex = -1;
-			this._wizardGroupAdded = new List<string>();
-			// so did the group the wizard made and the keys it got (they stay in that profile): a group of this profile was there before
-			// the wizard, and keeps what it has, unless the Cycle keys screen makes one here
-			this._wizardGroupMade = false;
-			this._wizardDefaultKeys = null;
-			this._wizardDefaultKeysTold = false;
+			// The cycle groups the Cycle groups and Cycle keys screens worked on belonged to the profile that was left. so did the groups
+			// the wizard made and the keys they got (they stay in that profile): a group of this profile was there before the wizard, and
+			// keeps what it has, unless the Cycle groups or Cycle keys screen makes one here
+			this.ResetWizardGroups();
 
 			// Runs up to its first wait here, so the window's pages show the new profile before the wizard writes anything
 			this.ApplyProfileSwitchToUi();

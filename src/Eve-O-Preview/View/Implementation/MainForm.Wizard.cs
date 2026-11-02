@@ -37,9 +37,8 @@ namespace EveOPreview.View
 		public Action<AppTheme> WizardThemeChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
-		public Action<bool> WizardCycleGroupChosen { get; set; }
-		public Action<bool, Keys> WizardCycleKeyChosen { get; set; }
-		public Action<bool> WizardCycleKeysNext { get; set; }
+		public Action<int, bool, Keys> WizardCycleKeyChosen { get; set; }
+		public Action WizardCycleKeysNext { get; set; }
 		public Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		public Action<int> WizardOpacityChosen { get; set; }
@@ -87,9 +86,9 @@ namespace EveOPreview.View
 			wizard.ThemeChosen = theme => this.WizardThemeChosen?.Invoke(theme);
 			wizard.SwitchingChosen = choice => this.WizardSwitchingChosen?.Invoke(choice);
 			wizard.PreviewsOnTopChosen = onTop => this.WizardPreviewsOnTopChosen?.Invoke(onTop);
-			wizard.CycleGroupChosen = on => this.WizardCycleGroupChosen?.Invoke(on);
-			wizard.CycleKeyChosen = (isForward, key) => this.WizardCycleKeyChosen?.Invoke(isForward, key);
-			wizard.CycleKeysNext = on => this.WizardCycleKeysNext?.Invoke(on);
+			wizard.CycleKeyChosen = (row, isForward, key) => this.WizardCycleKeyChosen?.Invoke(row, isForward, key);
+			wizard.CycleKeysNext = () => this.WizardCycleKeysNext?.Invoke();
+			this.WireWizardGroups(wizard);
 			wizard.CycleKeysNoticeRequested = () => this.WizardCycleKeysNoticeRequested?.Invoke();
 			wizard.OutsideCheckChosen = on => this.WizardOutsideCheckChosen?.Invoke(on);
 			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
@@ -151,11 +150,6 @@ namespace EveOPreview.View
 		public void SetWizardImported(IReadOnlyList<string> titles)
 		{
 			this._wizard?.ShowImported(titles);
-		}
-
-		public void SetWizardCycleGroup(bool on, Keys forward, Keys backward)
-		{
-			this._wizard?.ShowCycleGroup(on, forward, backward);
 		}
 
 		// Selects the Characters page (the Setup page and the wizard's last screen offer it)

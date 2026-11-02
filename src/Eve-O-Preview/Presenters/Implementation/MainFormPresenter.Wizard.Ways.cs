@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -26,27 +27,27 @@ namespace EveOPreview.Presenters
 			return isForward ? MainFormPresenter.ShippedCycleKeys.Value.Forward : MainFormPresenter.ShippedCycleKeys.Value.Backward;
 		}
 
-		// Next on the Cycle keys screen with both boxes empty is Skip. The group the wizard made in this run gets the default pair
-		// (GiveDefaultCycleKeys: F13 and Ctrl+F13 on a new profile), saved and registered, and the Done screen says so
-		// (WizardCycleKeysNotice). A group that was there before the wizard keeps what it has, and no group is made here
-		private async void WizardCycleKeysNext(bool on)
+		// Next on the Cycle keys screen with both boxes of a group empty is Skip for that group. Each group the wizard made in this run gets
+		// the lowest free default pair (GiveDefaultCycleKeys: F13 and Ctrl+F13 on a new profile), saved and registered, and the Done screen
+		// says so (WizardCycleKeysNotice). A group that was there before the wizard keeps what it has, and no group is made here
+		private async void WizardCycleKeysNext()
 		{
-			if (!this.GiveWizardGroupDefaultKeys())
+			if (this.GiveWizardGroupsDefaultKeys().Count == 0)
 			{
 				return;
 			}
 
-			this.PushWizardCycleGroup(on);
+			this.PushWizardCycleKeys();
 			await this.RefreshAllHotkeys();
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// The wizard closed (Skip setup, Esc or the close box) while the group it made in this run still has no key: leaving without an
-		// answer is Skip too, as Next with both boxes empty is, so the group gets the default pair, saved and registered, and the message
-		// says which keys (TellWizardDefaultKeysOnClose). Without it the group the tick made would cycle nothing, and nobody would say so
+		// The wizard closed (Skip setup, Esc or the close box) while a group it made in this run still has no key: leaving without an answer
+		// is Skip too, as Next with both boxes empty is, so the group gets the default pair, saved and registered, and the message says
+		// which keys (TellWizardDefaultKeysOnClose). Without it the group would cycle nothing, and nobody would say so
 		private async void GiveWizardDefaultKeysOnClose()
 		{
-			bool given = this.GiveWizardGroupDefaultKeys();
+			bool given = this.GiveWizardGroupsDefaultKeys().Count > 0;
 			this.TellWizardDefaultKeysOnClose();
 			if (!given)
 			{
@@ -57,74 +58,74 @@ namespace EveOPreview.Presenters
 			this.PushSelectedCycleGroupDetail();
 		}
 
-		// The group the wizard made in this run, while it has no key either way, gets the default pair (GiveDefaultCycleKeys), saved; the
-		// caller registers it. A group that was there before the wizard keeps what it has. true: the pair was given
-		private bool GiveWizardGroupDefaultKeys()
+		// Each group the wizard made in this run, while it has no key either way, gets the next free default pair (GiveDefaultCycleKeys), in
+		// the profile's order, saved once; the caller registers them. A group that was there before the wizard keeps what it has. Returns the
+		// groups that got a pair
+		private List<CycleGroupConfiguration> GiveWizardGroupsDefaultKeys()
 		{
-			int index = this._wizardGroupIndex;
-			if (!this._wizardGroupMade || (index < 0) || (index >= this.CycleGroups.Count))
+			List<CycleGroupConfiguration> given = new List<CycleGroupConfiguration>();
+			foreach (CycleGroupConfiguration group in this.CycleGroups.Where(this._wizardGroupsMade.Contains).ToList())
 			{
-				return false;
+				if ((this.FirstHotkey(group.ForwardHotkeys) != Keys.None) || (this.FirstHotkey(group.BackwardHotkeys) != Keys.None))
+				{
+					continue;
+				}
+
+				(Keys Forward, Keys Backward)? pair = this.GiveDefaultCycleKeys(group);
+				if (!pair.HasValue)
+				{
+					continue;
+				}
+
+				this._wizardGivenKeys.RemoveAll(entry => ReferenceEquals(entry.Group, group));
+				this._wizardGivenKeys.Add((group, pair.Value.Forward, pair.Value.Backward));
+				given.Add(group);
 			}
 
-			CycleGroupConfiguration group = this.CycleGroups[index];
-			if ((this.FirstHotkey(group.ForwardHotkeys) != Keys.None) || (this.FirstHotkey(group.BackwardHotkeys) != Keys.None))
+			if (given.Count > 0)
 			{
-				return false;
+				this._wizardDefaultKeysTold = false;
+				this._configurationStorage.Save();
 			}
 
-			(Keys Forward, Keys Backward)? given = this.GiveDefaultCycleKeys(group);
-			if (!given.HasValue)
-			{
-				return false;
-			}
-
-			this._wizardDefaultKeys = given;
-			this._wizardDefaultKeysTold = false;
-			this._configurationStorage.Save();
-			return true;
+			return given;
 		}
 
-		// The Done screen's note (null: none): while the wizard's group has the pair it got on Next, which keys and that they can go on
-		// mouse buttons. Asked when the Done screen is shown, so the player has been told
+		// The Done screen's note (null: none): while the wizard's groups have the pairs they got on Next, which keys and that they can go on
+		// mouse buttons, a line for each group. Asked when the Done screen is shown, so the player has been told
 		private string WizardCycleKeysNotice()
 		{
-			CycleGroupConfiguration group = this.WizardGroupWithDefaultKeys();
-			if (group == null)
+			List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> kept = this.WizardGroupsWithDefaultKeys();
+			if (kept.Count == 0)
 			{
 				return null;
 			}
 
 			this._wizardDefaultKeysTold = true;
-			return this.DefaultCycleKeysNotice(group.Name, this._wizardDefaultKeys.Value);
+			return string.Join("\n", kept.Select(entry => this.DefaultCycleKeysNotice(entry.Group.Name, (entry.Forward, entry.Backward))));
 		}
 
 		// The wizard closed before its Done screen said it (Skip setup, Esc or the close box after the Cycle keys screen): a message says it
 		private void TellWizardDefaultKeysOnClose()
 		{
-			CycleGroupConfiguration group = this.WizardGroupWithDefaultKeys();
-			if ((group == null) || this._wizardDefaultKeysTold)
+			List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> kept = this.WizardGroupsWithDefaultKeys();
+			if ((kept.Count == 0) || this._wizardDefaultKeysTold)
 			{
 				return;
 			}
 
 			this._wizardDefaultKeysTold = true;
-			this.View.ShowMessage(this.DefaultCycleKeysNotice(group.Name, this._wizardDefaultKeys.Value));
+			this.View.ShowMessage(string.Join("\n", kept.Select(entry => this.DefaultCycleKeysNotice(entry.Group.Name, (entry.Forward, entry.Backward)))));
 		}
 
-		// The wizard's group while its first keys are still the pair it got on Next, else null
-		private CycleGroupConfiguration WizardGroupWithDefaultKeys()
+		// The wizard's groups whose first keys are still the pair they got on Next, in the profile's order
+		private List<(CycleGroupConfiguration Group, Keys Forward, Keys Backward)> WizardGroupsWithDefaultKeys()
 		{
-			int index = this._wizardGroupIndex;
-			if (!this._wizardDefaultKeys.HasValue || (index < 0) || (index >= this.CycleGroups.Count))
-			{
-				return null;
-			}
-
-			CycleGroupConfiguration group = this.CycleGroups[index];
-			bool kept = (this.FirstHotkey(group.ForwardHotkeys) == this._wizardDefaultKeys.Value.Forward)
-				&& (this.FirstHotkey(group.BackwardHotkeys) == this._wizardDefaultKeys.Value.Backward);
-			return kept ? group : null;
+			return this.CycleGroups
+				.Select(group => this._wizardGivenKeys.FirstOrDefault(entry => ReferenceEquals(entry.Group, group)))
+				.Where(entry => (entry.Group != null)
+					&& (this.FirstHotkey(entry.Group.ForwardHotkeys) == entry.Forward) && (this.FirstHotkey(entry.Group.BackwardHotkeys) == entry.Backward))
+				.ToList();
 		}
 
 		// The Login screens screen: the Login screens window's two settings, written as the Characters page writes them. The ESI name

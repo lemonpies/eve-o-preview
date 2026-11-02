@@ -112,17 +112,15 @@ namespace EveOPreview.View
 		// Screen 1: the language (applied at once, so the rest is translated) and the theme
 		Action<string> WizardLanguageChosen { get; set; }
 		Action<AppTheme> WizardThemeChosen { get; set; }
-		// Screen 3: how inactive clients are handled, the previews' place, and the one cycle group of the characters brought in
+		// Screen 3: how inactive clients are handled, and the previews' place
 		Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		Action<bool> WizardPreviewsOnTopChosen { get; set; }
-		// The group's box ticked or unticked: the characters brought in join the group, or leave it again
-		Action<bool> WizardCycleGroupChosen { get; set; }
-		// (isForward, key): a key typed into one of the group's boxes; the presenter refuses a key something else holds
-		Action<bool, Keys> WizardCycleKeyChosen { get; set; }
-		// Next on the Cycle keys screen (the group's box ticked or not): with both boxes empty, the group the wizard made gets the
-		// default keys
-		Action<bool> WizardCycleKeysNext { get; set; }
-		// The Done screen's note on the keys the wizard's group got by itself (null: none were given)
+		// (row, isForward, key): a key typed into one of a Cycle keys row's boxes (the row is the group's place in the profile's groups); the
+		// presenter refuses a key something else holds
+		Action<int, bool, Keys> WizardCycleKeyChosen { get; set; }
+		// Next on the Cycle keys screen: for each group the wizard made, with both boxes empty, it gets the default keys
+		Action WizardCycleKeysNext { get; set; }
+		// The Done screen's note on the keys the groups the wizard made got by themselves (null: none were given)
 		Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		// Screen 4: the size editor's size and lock
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
@@ -141,11 +139,9 @@ namespace EveOPreview.View
 		// message-loop turn, so this returns before it has opened: closed is called once, when the wizard has closed (or was
 		// never shown), however it ended
 		void ShowSetupWizard(WizardState state, Action closed);
-		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the wizard's
-		// screen 3 offers them as one cycle group). Does nothing while the wizard is not open
+		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the Cycle groups screen puts
+		// them in a group). Does nothing while the wizard is not open
 		void SetWizardImported(IReadOnlyList<string> titles);
-		// The wizard's group boxes: ticked or not, and the first keys of the group, as they are set now
-		void SetWizardCycleGroup(bool on, Keys forward, Keys backward);
 		// Selects the Characters page
 		void ShowCharactersPage();
 		// Asks which of the profiles a file brought in to use (the player's choice, or null when the player leaves it). A dialog over the wizard
