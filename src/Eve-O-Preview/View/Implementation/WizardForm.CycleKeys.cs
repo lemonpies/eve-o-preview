@@ -36,13 +36,11 @@ namespace EveOPreview.View
 		// The first row's boxes (the only row of a profile with one group)
 		public HotkeyInputControl ForwardKeyBox => this._keyRows[0].ForwardBox;
 		public HotkeyInputControl BackKeyBox => this._keyRows[0].BackBox;
-		// Every row's boxes and name label, shown or not (the rows shown: KeyRowsShown)
+		// Every row's boxes and name label, shown or not
 		public IReadOnlyList<HotkeyInputControl> ForwardKeyBoxes => this._keyRows.Select(row => row.ForwardBox).ToList();
 		public IReadOnlyList<HotkeyInputControl> BackKeyBoxes => this._keyRows.Select(row => row.BackBox).ToList();
 		public IReadOnlyList<Label> KeyRowNameLabels => this._keyRows.Select(row => row.NameLabel).ToList();
 		public Label KeysHintLabel { get; private set; }
-		// How many rows the screen shows now
-		public int KeyRowsShown => this._keyRows.Count(row => row.Panel.Visible);
 
 		private void BuildCycleKeysScreen(WizardState state)
 		{

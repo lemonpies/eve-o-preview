@@ -126,16 +126,20 @@ namespace EveOPreview.View
 			moveRow.Controls.Add(this.GroupDownButton);
 			moveRow.Controls.Add(this.GroupMoveToButton);
 			moveRow.Controls.Add(this.GroupLeaveOutButton);
+			// The group buttons are two rows: a row does not wrap inside the screen, so one row of the name box and all three buttons would run
+			// past the window's edge in a language with longer words
+			FlowLayoutPanel nameRow = this.NewRow("GroupsNameRow");
+			nameRow.Controls.Add(this._groupNameLabel);
+			nameRow.Controls.Add(this.GroupNameBox);
+			nameRow.Controls.Add(this.GroupRenameButton);
 			FlowLayoutPanel groupRow = this.NewRow("GroupsGroupRow");
-			groupRow.Controls.Add(this._groupNameLabel);
-			groupRow.Controls.Add(this.GroupNameBox);
-			groupRow.Controls.Add(this.GroupRenameButton);
 			groupRow.Controls.Add(this.GroupNewButton);
 			groupRow.Controls.Add(this.GroupRemoveButton);
 
 			WizardForm.AddRow(screen, this._groupsIntroLabel);
 			WizardForm.AddRow(screen, this.GroupsList, true);
 			WizardForm.AddRow(screen, moveRow);
+			WizardForm.AddRow(screen, nameRow);
 			WizardForm.AddRow(screen, groupRow);
 			this.UpdateGroupButtons();
 		}
