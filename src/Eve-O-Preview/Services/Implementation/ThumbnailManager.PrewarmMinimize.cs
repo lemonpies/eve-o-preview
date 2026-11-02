@@ -280,20 +280,32 @@ namespace EveOPreview.Services
 		// (PrewarmFrontMinimize): after a switch or an activation EVE-O started, the rest is not minimized. Nothing is
 		// prewarmed until the next switch; a foreground on one of these clients meanwhile or later is not a switch
 		// (PrewarmStealGuard)
-		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome)
+		// pendingActivation: the client of a switch EVE-O made and the client hasn't carried out at the press (see
+		// OwnSwitchMayBeQueued), as MinimizeAllClients took it. Forgotten once that client has been seen in front during the
+		// waits below (its switch carried out; at each look, every PrewarmMinimizeAllWait.POLL_MS): it may have lost the front
+		// again since (the hand-on of a minimize posted earlier), and its minimize is then sent, not posted with nothing of
+		// EVE-O's queued
+		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, IntPtr pendingActivation)
 		{
 			List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
 			var budget = new MinimizeBudget();
 			foreach (IntPtr handle in prewarmed.Where(h => !toCome.Contains(h)))
 			{
-				this.MinimizeWaiting(handle, false, "minimize_all", budget);
+				this.MinimizeWaiting(handle, false, "minimize_all", budget, behindOwnSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
 			}
 			this.PrewarmAfterMinimizeAll();
 
 			var press = this._prewarmFrontMinimize.Note(false);
 			DateTime pressAt = this._clock.UtcNow;
 			var wait = new PrewarmMinimizeAllWait(restoresToCome, pressAt);
-			await this.WaitUntilRestoredAndMinimized(wait);
+			void LookForOwnSwitch()
+			{
+				if ((pendingActivation != IntPtr.Zero) && (this._windowManager.GetForegroundWindowHandle() == pendingActivation))
+				{
+					pendingActivation = IntPtr.Zero;
+				}
+			}
+			await this.WaitUntilRestoredAndMinimized(wait, LookForOwnSwitch);
 			DateTime now = this._clock.UtcNow;
 			int waitedMs = (int)(now - pressAt).TotalMilliseconds;
 
@@ -339,7 +351,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				if (!await this.WaitForPrewarmClientsUpLate(restoresToCome, pressAt, press))
+				if (!await this.WaitForPrewarmClientsUpLate(restoresToCome, pressAt, press, LookForOwnSwitch))
 				{
 					return;
 				}
@@ -348,15 +360,16 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
+				LookForOwnSwitch();
+				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, this.OwnSwitchMayBeQueued(x.Value.Id, pendingActivation));
 			}
 		}
 
 		// Minimize all, before a client that is up is minimized: the clients with the prewarm's restore to come that are up
 		// now wait until they are minimized again (PrewarmMinimizeAllWait.MAX_MS after the press at most), logged as waited,
 		// minimize all late. false if the user switched or EVE-O started an activation meanwhile: then the rest is not
-		// minimized (skip, minimize all undone)
-		private async Task<bool> WaitForPrewarmClientsUpLate(List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, DateTime pressAt, (int Switches, int Activations, bool WasForeground) press)
+		// minimized (skip, minimize all undone). eachLook: run at every look of the wait (see WaitUntilRestoredAndMinimized)
+		private async Task<bool> WaitForPrewarmClientsUpLate(List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, DateTime pressAt, (int Switches, int Activations, bool WasForeground) press, Action eachLook)
 		{
 			var up = restoresToCome.Where(c => this._thumbnailViews.ContainsKey(c.Handle) && !this._windowManager.IsWindowMinimized(c.Handle)).ToList();
 			if (up.Count == 0)
@@ -366,7 +379,7 @@ namespace EveOPreview.Services
 
 			DateTime from = this._clock.UtcNow;
 			var wait = new PrewarmMinimizeAllWait(up, pressAt);
-			await this.WaitUntilRestoredAndMinimized(wait);
+			await this.WaitUntilRestoredAndMinimized(wait, eachLook);
 			DateTime now = this._clock.UtcNow;
 			string undone = this._prewarmFrontMinimize.Undone(press, false);
 			if (undone != null)
@@ -390,11 +403,17 @@ namespace EveOPreview.Services
 			return true;
 		}
 
-		// Looks at the clients every PrewarmMinimizeAllWait.POLL_MS until the wait is over (see PrewarmMinimizeAllWait)
-		private async Task WaitUntilRestoredAndMinimized(PrewarmMinimizeAllWait wait)
+		// Looks at the clients every PrewarmMinimizeAllWait.POLL_MS until the wait is over (see PrewarmMinimizeAllWait);
+		// eachLook, if any, at every look too (MinimizeAllAfterPrewarmRestores: is the pending activation's client in front)
+		private async Task WaitUntilRestoredAndMinimized(PrewarmMinimizeAllWait wait, Action eachLook)
 		{
-			while (wait.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), this._clock.UtcNow))
+			while (true)
 			{
+				eachLook?.Invoke();
+				if (!wait.Observe(h => !this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), this._clock.UtcNow))
+				{
+					break;
+				}
 				await this._clock.Delay(PrewarmMinimizeAllWait.POLL_MS);
 			}
 		}

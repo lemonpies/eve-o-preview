@@ -127,16 +127,35 @@ namespace EveOPreview.Services
 		// switch back to it queues a restore behind that posted minimize (see LateMinimizes). The clients of one Minimize all
 		// share a budget (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the
 		// posted minimize (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients
-		// hold EVE-O up for about 1 s, not 4
-		// ownBound: the client in front of a Minimize all, always sent the message with the normal bound
-		// (MINIMIZE_TIMEOUT_MS) and never posted without waiting first: its wait still counts against the budget, so the rest
-		// of the clients are posted sooner after it
-		private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false)
+		// hold EVE-O up for about 1 s, not 4 ownBound: the client in front of a Minimize all, always sent the message with the
+		// normal bound (MINIMIZE_TIMEOUT_MS) and never posted without waiting first: its wait still counts against the budget,
+		// so the rest of the clients are posted sooner after it behindOwnSwitch: EVE-O's own switch to the client may still be
+		// queued behind a busy spell (OwnSwitchMayBeQueued): the minimize is posted (MinimizeWindowAsync) without waiting, so
+		// the client carries it out after that switch, not ahead of it as it would the message, and is recorded as late the
+		// same way (behind_switch=1)
+		private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false, bool behindOwnSwitch = false)
 		{
 			DateTime start = this._clock.UtcNow;
 			this._mouseReleaseGate.WatchActivationInput = true;
-			bool posted = (budget != null) && !ownBound && budget.IsSpent;
-			if (posted)
+			bool spent = (budget != null) && !ownBound && budget.IsSpent;
+			bool posted = spent || behindOwnSwitch;
+			bool wasMinimized = false;
+			if (behindOwnSwitch)
+			{
+				// Windows carries out a sent message at the client's next read, ahead of the activation and the ShowWindowAsync
+				// events queued for it earlier (the lab, r132 ctrl-click-busy), so they would land after the minimize: the
+				// client up again, or minimized and in front. A posted ShowWindowAsync is carried out in order behind them (r136),
+				// and SW_MINIMIZE, as the message, hands the foreground on when the client has it by then. The activation it goes
+				// behind is EVE-O's own and is undone by this minimize: no longer held as pending (ActivationHoldsForeground),
+				// so the window Windows hands the foreground to is followed
+				wasMinimized = this._windowManager.IsWindowMinimized(handle);
+				this._windowManager.MinimizeWindowAsync(handle);
+				if (this._activationPending.Handle == handle)
+				{
+					this._activationPending.Clear();
+				}
+			}
+			else if (spent)
 			{
 				this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
 			}
@@ -157,10 +176,27 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			this._lateMinimizes.Sent(handle, now, askedAt: start);
+			this._lateMinimizes.Sent(handle, now, wasMinimized, askedAt: start);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
-				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (posted ? " budget=1" : ""));
+				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (spent ? " budget=1" : "") + (behindOwnSwitch ? " behind_switch=1" : ""));
 			return false;
+		}
+
+		// May EVE-O's own switch to this client still be queued behind a busy spell ? Its activation is not carried out yet:
+		// the client is the one of ActivationPending (pendingActivation, taken before Minimize all clears the note) and the
+		// foreground is not on it. A restore EVE-O posted for that switch (an activation's own, or
+		// RestoreBehindPendingMinimize's, posted before the activation: see NotePrewarmActivation) is queued ahead of the
+		// activation, so it is covered too, and carried out once the activation is. Then a minimize EVE-O waits for is posted
+		// instead of sent (see MinimizeWaiting); with nothing of EVE-O's queued, it is sent as before, so a hung client can't
+		// block EVE-O
+		private bool OwnSwitchMayBeQueued(IntPtr handle, IntPtr pendingActivation)
+		{
+			return (handle != IntPtr.Zero) && (handle == pendingActivation) && (this._windowManager.GetForegroundWindowHandle() != handle);
+		}
+
+		private bool OwnSwitchMayBeQueued(IntPtr handle)
+		{
+			return this.OwnSwitchMayBeQueued(handle, this._activationPending.IsPending ? this._activationPending.Handle : IntPtr.Zero);
 		}
 
 		// Before EVE-O activates a client (or follows a switch to it): a minimize of it EVE-O stopped waiting for and posted
