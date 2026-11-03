@@ -50,8 +50,6 @@ namespace EveOPreview.View
 			ToolStripSeparator SeparatorMenuItem;
 			Panel GeneralSettingsPanel;
 			Panel ThumbnailSettingsPanel;
-			Label HeigthLabel;
-			Label WidthLabel;
 			Label OpacityLabel;
 			Panel ZoomSettingsPanel;
 			Label ZoomFactorLabel;
@@ -84,8 +82,6 @@ namespace EveOPreview.View
 			ThumbnailSnapToGridSizeXNumericEdit = new NumericUpDown();
 			SnapXLabel = new Label();
 			LockThumbnailLocationCheckbox = new CheckBox();
-			ThumbnailsWidthNumericEdit = new NumericUpDown();
-			ThumbnailsHeightNumericEdit = new NumericUpDown();
 			ThumbnailOpacityTrackBar = new TrackBar();
 			EnableThumbnailZoomCheckBox = new CheckBox();
 			ThumbnailZoomFactorNumericEdit = new NumericUpDown();
@@ -115,8 +111,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel = new Panel();
 			ThumbnailTabPage = new UserControl();
 			ThumbnailSettingsPanel = new Panel();
-			HeigthLabel = new Label();
-			WidthLabel = new Label();
 			OpacityLabel = new Label();
 			ZoomSettingsPanel = new Panel();
 			ZoomFactorLabel = new Label();
@@ -138,8 +132,6 @@ namespace EveOPreview.View
 			ThumbnailSettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeYNumericEdit).BeginInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeXNumericEdit).BeginInit();
-			((System.ComponentModel.ISupportInitialize)ThumbnailsWidthNumericEdit).BeginInit();
-			((System.ComponentModel.ISupportInitialize)ThumbnailsHeightNumericEdit).BeginInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).BeginInit();
 			ZoomSettingsPanel.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailZoomFactorNumericEdit).BeginInit();
@@ -360,10 +352,6 @@ namespace EveOPreview.View
 			ThumbnailSettingsPanel.Controls.Add(ThumbnailSnapToGridSizeXNumericEdit);
 			ThumbnailSettingsPanel.Controls.Add(SnapXLabel);
 			ThumbnailSettingsPanel.Controls.Add(LockThumbnailLocationCheckbox);
-			ThumbnailSettingsPanel.Controls.Add(HeigthLabel);
-			ThumbnailSettingsPanel.Controls.Add(WidthLabel);
-			ThumbnailSettingsPanel.Controls.Add(ThumbnailsWidthNumericEdit);
-			ThumbnailSettingsPanel.Controls.Add(ThumbnailsHeightNumericEdit);
 			ThumbnailSettingsPanel.Controls.Add(ThumbnailOpacityTrackBar);
 			ThumbnailSettingsPanel.Controls.Add(OpacityLabel);
 			ThumbnailSettingsPanel.Dock = DockStyle.Fill;
@@ -478,56 +466,6 @@ namespace EveOPreview.View
 			LockThumbnailLocationCheckbox.Text = "Lock preview positions";
 			LockThumbnailLocationCheckbox.UseVisualStyleBackColor = true;
 			LockThumbnailLocationCheckbox.CheckedChanged += OptionChanged_Handler;
-			// 
-			// HeigthLabel
-			// 
-			HeigthLabel.AutoSize = true;
-			HeigthLabel.Location = new Point(9, 66);
-			HeigthLabel.Margin = new Padding(4, 0, 4, 0);
-			HeigthLabel.Name = "HeigthLabel";
-			HeigthLabel.Size = new Size(104, 15);
-			HeigthLabel.TabIndex = 24;
-			HeigthLabel.Text = "Height:";
-			// 
-			// WidthLabel
-			// 
-			WidthLabel.AutoSize = true;
-			WidthLabel.Location = new Point(9, 38);
-			WidthLabel.Margin = new Padding(4, 0, 4, 0);
-			WidthLabel.Name = "WidthLabel";
-			WidthLabel.Size = new Size(100, 15);
-			WidthLabel.TabIndex = 23;
-			WidthLabel.Text = "Width:";
-			// 
-			// ThumbnailsWidthNumericEdit
-			// 
-			ThumbnailsWidthNumericEdit.BackColor = SystemColors.Window;
-			ThumbnailsWidthNumericEdit.BorderStyle = BorderStyle.FixedSingle;
-			ThumbnailsWidthNumericEdit.CausesValidation = false;
-			ThumbnailsWidthNumericEdit.Increment = new decimal(new int[] { 10, 0, 0, 0 });
-			ThumbnailsWidthNumericEdit.Location = new Point(138, 36);
-			ThumbnailsWidthNumericEdit.Margin = new Padding(4);
-			ThumbnailsWidthNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
-			ThumbnailsWidthNumericEdit.Name = "ThumbnailsWidthNumericEdit";
-			ThumbnailsWidthNumericEdit.Size = new Size(56, 23);
-			ThumbnailsWidthNumericEdit.TabIndex = 21;
-			ThumbnailsWidthNumericEdit.Value = new decimal(new int[] { 100, 0, 0, 0 });
-			ThumbnailsWidthNumericEdit.ValueChanged += ThumbnailSizeChanged_Handler;
-			// 
-			// ThumbnailsHeightNumericEdit
-			// 
-			ThumbnailsHeightNumericEdit.BackColor = SystemColors.Window;
-			ThumbnailsHeightNumericEdit.BorderStyle = BorderStyle.FixedSingle;
-			ThumbnailsHeightNumericEdit.CausesValidation = false;
-			ThumbnailsHeightNumericEdit.Increment = new decimal(new int[] { 10, 0, 0, 0 });
-			ThumbnailsHeightNumericEdit.Location = new Point(138, 64);
-			ThumbnailsHeightNumericEdit.Margin = new Padding(4);
-			ThumbnailsHeightNumericEdit.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
-			ThumbnailsHeightNumericEdit.Name = "ThumbnailsHeightNumericEdit";
-			ThumbnailsHeightNumericEdit.Size = new Size(56, 23);
-			ThumbnailsHeightNumericEdit.TabIndex = 22;
-			ThumbnailsHeightNumericEdit.Value = new decimal(new int[] { 70, 0, 0, 0 });
-			ThumbnailsHeightNumericEdit.ValueChanged += ThumbnailSizeChanged_Handler;
 			// 
 			// ThumbnailOpacityTrackBar
 			// 
@@ -983,8 +921,6 @@ namespace EveOPreview.View
 			ThumbnailSettingsPanel.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeYNumericEdit).EndInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailSnapToGridSizeXNumericEdit).EndInit();
-			((System.ComponentModel.ISupportInitialize)ThumbnailsWidthNumericEdit).EndInit();
-			((System.ComponentModel.ISupportInitialize)ThumbnailsHeightNumericEdit).EndInit();
 			((System.ComponentModel.ISupportInitialize)ThumbnailOpacityTrackBar).EndInit();
 			ZoomSettingsPanel.ResumeLayout(false);
 			ZoomSettingsPanel.PerformLayout();
@@ -1013,8 +949,6 @@ namespace EveOPreview.View
 		private CheckBox ShowThumbnailsAlwaysOnTopCheckBox;
 		private CheckBox HideThumbnailsOnLostFocusCheckBox;
 		private CheckBox EnablePerClientThumbnailsLayoutsCheckBox;
-		private NumericUpDown ThumbnailsWidthNumericEdit;
-		private NumericUpDown ThumbnailsHeightNumericEdit;
 		private TrackBar ThumbnailOpacityTrackBar;
 		private CheckBox EnableThumbnailZoomCheckBox;
 		private NumericUpDown ThumbnailZoomFactorNumericEdit;

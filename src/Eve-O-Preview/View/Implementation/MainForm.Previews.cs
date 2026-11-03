@@ -17,8 +17,6 @@ namespace EveOPreview.View
 		public GroupBox AdvancedGroupBox { get; private set; }
 
 		public Label OpacityValueLabel { get; private set; }
-		public Label WidthLabel { get; private set; }
-		public Label HeigthLabel { get; private set; }
 		public Label OpacityLabel { get; private set; }
 		public Label ZoomFactorLabel { get; private set; }
 		public Label ZoomAnchorLabel { get; private set; }
@@ -87,8 +85,6 @@ namespace EveOPreview.View
 				this.ThumbnailTabPage.Controls.Add(thumbnailPanel);
 			}
 
-			this.WidthLabel = thumbnailPanel.Controls["WidthLabel"] as Label ?? new Label { Name = "WidthLabel" };
-			this.HeigthLabel = thumbnailPanel.Controls["HeigthLabel"] as Label ?? new Label { Name = "HeigthLabel" };
 			this.OpacityLabel = thumbnailPanel.Controls["OpacityLabel"] as Label ?? new Label { Name = "OpacityLabel" };
 
 			Control zoomSettingsPanel = this.ThumbnailTabPage.Controls.Find("ZoomSettingsPanel", true).FirstOrDefault()
@@ -96,14 +92,10 @@ namespace EveOPreview.View
 			this.ZoomFactorLabel = zoomSettingsPanel?.Controls["ZoomFactorLabel"] as Label ?? new Label { Name = "ZoomFactorLabel" };
 			this.ZoomAnchorLabel = zoomSettingsPanel?.Controls["ZoomAnchorLabel"] as Label ?? new Label { Name = "ZoomAnchorLabel" };
 
-			this.WidthLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.WidthLabel", "Width:");
-			this.HeigthLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.HeigthLabel", "Height:");
 			this.OpacityLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.OpacityLabel", "Opacity:");
 			this.ZoomFactorLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomFactorLabel", "Factor:");
 			this.ZoomAnchorLabel.Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomAnchorLabel", "Anchor:");
 
-			this.WidthLabel.AutoSize = true;
-			this.HeigthLabel.AutoSize = true;
 			this.OpacityLabel.AutoSize = true;
 			this.ZoomFactorLabel.AutoSize = true;
 			this.ZoomAnchorLabel.AutoSize = true;
@@ -185,30 +177,8 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			// Size Row
-			FlowLayoutPanel sizeRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-
-			this.WidthLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailsWidthNumericEdit.Width = this.LogicalToDeviceUnits(56);
-			this.ThumbnailsWidthNumericEdit.Margin = new Padding(0, 0, 8, 0);
-
-			this.HeigthLabel.Margin = new Padding(0, 3, 2, 0);
-			this.ThumbnailsHeightNumericEdit.Width = this.LogicalToDeviceUnits(56);
-			this.ThumbnailsHeightNumericEdit.Maximum = ThumbnailLimits.MaxThumbnailDimension;
-			this.ThumbnailsHeightNumericEdit.Margin = new Padding(0, 0, 2, 0);
-
-			sizeRow.Controls.Add(this.WidthLabel);
-			sizeRow.Controls.Add(this.ThumbnailsWidthNumericEdit);
-			sizeRow.Controls.Add(this.HeigthLabel);
-			sizeRow.Controls.Add(this.ThumbnailsHeightNumericEdit);
-			this.InitSizeControls(sizeRow, displayFlow);
+			// Size: the same editor as the setup wizard's Previews screen, in its compact form
+			this.InitSizeControls(displayFlow);
 
 			// Opacity Row
 			FlowLayoutPanel opacityRow = new FlowLayoutPanel
@@ -269,7 +239,6 @@ namespace EveOPreview.View
 			this.ShowThumbnailFramesCheckBox.AutoSize = true;
 			this.ShowThumbnailFramesCheckBox.Margin = new Padding(2, 1, 2, 1);
 
-			displayFlow.Controls.Add(sizeRow);
 			displayFlow.Controls.Add(opacityRow);
 			displayFlow.Controls.Add(preventRow);
 			displayFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
@@ -489,24 +458,21 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailOpacityTrackBar.ToolTip",
 				"Preview window opacity (20% to 100%). Default: 50%"));
 
-			this._previewsToolTip.SetToolTip(this.ThumbnailsWidthNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailsWidthNumericEdit.ToolTip",
-				"Default preview width in pixels. Default: 384"));
-
-			this._previewsToolTip.SetToolTip(this.ThumbnailsHeightNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailsHeightNumericEdit.ToolTip",
-				"Default preview height in pixels. Default: 216"));
-
-			if (this.ThumbnailSizeRatioLockToggle != null)
+			if (this.ThumbnailSizeEditor != null)
 			{
-				this._previewsToolTip.SetToolTip(this.ThumbnailSizeRatioLockToggle, LocalizationExtensions.GetString(
+				this._previewsToolTip.SetToolTip(this.ThumbnailSizeEditor.WidthBox, LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailsWidthNumericEdit.ToolTip",
+					"Default preview width in pixels. Default: 384"));
+
+				this._previewsToolTip.SetToolTip(this.ThumbnailSizeEditor.HeightBox, LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailsHeightNumericEdit.ToolTip",
+					"Default preview height in pixels. Default: 216"));
+
+				this._previewsToolTip.SetToolTip(this.ThumbnailSizeEditor.LockToggle, LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.ToolTip",
 					"Lock aspect ratio when changing preview size. Default: Off"));
-			}
 
-			if (this.ThumbnailScaleTrackBar != null)
-			{
-				this._previewsToolTip.SetToolTip(this.ThumbnailScaleTrackBar, LocalizationExtensions.GetString(
+				this._previewsToolTip.SetToolTip(this.ThumbnailSizeEditor.SizeTrackBar, LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.ToolTip",
 					"Scale preview size while keeping aspect ratio."));
 			}

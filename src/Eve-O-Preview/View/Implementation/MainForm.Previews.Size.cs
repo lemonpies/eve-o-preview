@@ -1,206 +1,80 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
+	// The Previews page's size: the same PreviewSizeEditor as the setup wizard's Previews screen, in its compact form. The page keeps the
+	// view's size surface (ThumbnailSize, LockThumbnailSizeRatio, SetThumbnailSizeLimitations, ThumbnailsSizeChanged), so the presenter
+	// writes the size as before
 	public partial class MainForm
 	{
-		private Size _lastSize = new Size(384, 216);
+		// The size and the lock the presenter last pushed or the editor last reported: what a choice is compared with
+		private Size _seenThumbnailSize = new Size(384, 216);
+		private bool _seenThumbnailLock;
 
-		public RatioLockToggle ThumbnailSizeRatioLockToggle { get; private set; }
-		public TrackBar ThumbnailScaleTrackBar { get; private set; }
-		public Label ThumbnailScaleLabel { get; private set; }
-		public Label ThumbnailScaleValueLabel { get; private set; }
+		public PreviewSizeEditor ThumbnailSizeEditor { get; private set; }
 
 		public bool LockThumbnailSizeRatio
 		{
-			get => this.ThumbnailSizeRatioLockToggle != null && this.ThumbnailSizeRatioLockToggle.Checked;
-			set
-			{
-				if (this.ThumbnailSizeRatioLockToggle != null)
-				{
-					this.ThumbnailSizeRatioLockToggle.Checked = value;
-				}
-			}
+			get => this.ThumbnailSizeEditor != null && this.ThumbnailSizeEditor.RatioLocked;
+			set => this.PushSizeEditor(this.ThumbnailSize, value);
 		}
 
-		private static void RemoveSpinButtons(NumericUpDown numeric)
+		private void InitSizeControls(FlowLayoutPanel displayFlow)
 		{
-			void Adjust()
+			this.ThumbnailSizeEditor = new PreviewSizeEditor
 			{
-				if (numeric.Controls.Count > 0)
-				{
-					numeric.Controls[0].Visible = false;
-					numeric.Controls[0].Enabled = false;
-					if (numeric.Controls.Count > 1)
-					{
-						numeric.Controls[1].Width = numeric.ClientSize.Width - numeric.Controls[1].Left;
-					}
-				}
-			}
-
-			Adjust();
-			numeric.HandleCreated += (s, e) => Adjust();
-			numeric.Resize += (s, e) => Adjust();
-			numeric.Layout += (s, e) => Adjust();
-		}
-
-		private void InitSizeControls(FlowLayoutPanel sizeRow, FlowLayoutPanel displayFlow)
-		{
-			RemoveSpinButtons(this.ThumbnailsWidthNumericEdit);
-			RemoveSpinButtons(this.ThumbnailsHeightNumericEdit);
-
-			this.ThumbnailSizeRatioLockToggle = new RatioLockToggle
-			{
-				Name = "ThumbnailSizeRatioLockToggle",
-				Size = new Size(this.LogicalToDeviceUnits(26), this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 0, 0),
-				AccessibleName = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailSizeRatioLockToggle.AccessibleName",
-					"Lock aspect ratio")
-			};
-			this.ThumbnailSizeRatioLockToggle.CheckedChanged += (s, e) =>
-			{
-				if (!this._suppressEvents)
-				{
-					this._lastSize = this.ThumbnailSize;
-					this.OptionChanged_Handler(this.ThumbnailSizeRatioLockToggle, EventArgs.Empty);
-				}
-			};
-			sizeRow.Controls.Add(this.ThumbnailSizeRatioLockToggle);
-
-			// Scale Row
-			FlowLayoutPanel scaleRow = new FlowLayoutPanel
-			{
-				Name = "ThumbnailScaleRow",
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Name = "ThumbnailSizeEditor",
+				Compact = true,
 				Margin = new Padding(2, 1, 2, 1)
 			};
 
-			this.ThumbnailScaleLabel = new Label
-			{
-				Name = "ThumbnailScaleLabel",
-				Text = this.ThumbnailScaleText(),
-				AutoSize = true,
-				Margin = new Padding(0, 3, 2, 0)
-			};
-
-			this.ThumbnailScaleTrackBar = new TrackBar
-			{
-				Name = "ThumbnailScaleTrackBar",
-				AutoSize = false,
-				Width = this.LogicalToDeviceUnits(130),
-				Height = this.LogicalToDeviceUnits(30),
-				Margin = new Padding(0, 0, 4, 0),
-				TickStyle = TickStyle.None,
-				TabStop = true,
-				AccessibleRole = AccessibleRole.Slider,
-				SmallChange = 5,
-				LargeChange = 50,
-				AccessibleName = LocalizationExtensions.GetString(
-					$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailScaleTrackBar.AccessibleName",
-					"Preview scale")
-			};
-
-			this.ThumbnailScaleTrackBar.Scroll += this.ThumbnailScaleTrackBar_Scroll;
-			this.ThumbnailScaleTrackBar.ValueChanged += this.ThumbnailScaleTrackBar_ValueChanged;
-
-			this.ThumbnailScaleValueLabel = new Label
-			{
-				Name = "ThumbnailScaleValueLabel",
-				Text = $"{this.ThumbnailSize.Width}x{this.ThumbnailSize.Height}",
-				AutoSize = true,
-				Margin = new Padding(0, 3, 2, 0)
-			};
-
-			scaleRow.Controls.Add(this.ThumbnailScaleLabel);
-			scaleRow.Controls.Add(this.ThumbnailScaleTrackBar);
-			scaleRow.Controls.Add(this.ThumbnailScaleValueLabel);
-
-			displayFlow.Controls.Add(scaleRow);
-
-			this.UpdateScaleSlider();
+			// The names the search, the reset menu and the texts of the settings know (SettingControls)
+			this.ThumbnailSizeEditor.WidthBox.Name = "ThumbnailsWidthNumericEdit";
+			this.ThumbnailSizeEditor.HeightBox.Name = "ThumbnailsHeightNumericEdit";
+			this.ThumbnailSizeEditor.LockToggle.Name = "ThumbnailSizeRatioLockToggle";
+			this.ThumbnailSizeEditor.Chosen += this.ThumbnailSizeEditor_Chosen;
+			displayFlow.Controls.Add(this.ThumbnailSizeEditor);
+			this.PushSizeEditor(this._seenThumbnailSize, this._seenThumbnailLock);
 		}
 
-		private void UpdateScaleSlider()
+		// The editor takes the size, the lock and the limits as they are now. Raises nothing
+		private void PushSizeEditor(Size size, bool locked)
 		{
-			if (this.ThumbnailScaleTrackBar == null)
+			this._seenThumbnailSize = size;
+			this._seenThumbnailLock = locked;
+			if (this.ThumbnailSizeEditor == null)
 			{
 				return;
 			}
 
-			int w = this.ThumbnailSize.Width;
-			int h = this.ThumbnailSize.Height;
-			if (w <= 0 || h <= 0)
-			{
-				return;
-			}
-
-			double ratio = (double)w / h;
-			int minW = Math.Max(this._minimumSize.Width, (int)Math.Ceiling(this._minimumSize.Height * ratio));
-			int maxW = Math.Min(this._maximumSize.Width, (int)Math.Floor(this._maximumSize.Height * ratio));
-			if (maxW < minW)
-			{
-				maxW = minW;
-			}
-
-			bool before = this._suppressEvents;
-			this._suppressEvents = true;
-			this.ThumbnailScaleTrackBar.Minimum = minW;
-			this.ThumbnailScaleTrackBar.Maximum = maxW;
-			this.ThumbnailScaleTrackBar.Value = Math.Min(Math.Max(w, minW), maxW);
-			this.UpdateScaleLabel();
-			this._suppressEvents = before;
+			this.ThumbnailSizeEditor.SetState(size, locked, this._minimumSize, this._maximumSize, null, Screen.PrimaryScreen?.Bounds.Size, 1);
 		}
 
-		private void UpdateScaleLabel()
-		{
-			if (this.ThumbnailScaleValueLabel != null)
-			{
-				this.ThumbnailScaleValueLabel.Text = $"{this.ThumbnailSize.Width}x{this.ThumbnailSize.Height}";
-			}
-		}
-
-		private void ThumbnailScaleTrackBar_Scroll(object sender, EventArgs e)
-		{
-			this.ApplyScaleSliderChange();
-		}
-
-		private void ThumbnailScaleTrackBar_ValueChanged(object sender, EventArgs e)
-		{
-			this.ApplyScaleSliderChange();
-		}
-
-		private void ApplyScaleSliderChange()
+		// The player chose a shape, moved the slider, typed a size or turned the lock: the lock is saved with the page's settings and the size
+		// goes to the presenter, which writes it and tells the previews
+		private void ThumbnailSizeEditor_Chosen(object sender, EventArgs e)
 		{
 			if (this._suppressEvents)
 			{
 				return;
 			}
 
-			int newWidth = this.ThumbnailScaleTrackBar.Value;
-			double ratio = (this._lastSize.Height > 0)
-				? (double)this._lastSize.Width / this._lastSize.Height
-				: (16.0 / 9.0);
-			int newHeight = (int)Math.Round(newWidth / ratio);
+			bool lockChanged = this._seenThumbnailLock != this.ThumbnailSizeEditor.RatioLocked;
+			bool sizeChanged = this._seenThumbnailSize != this.ThumbnailSizeEditor.PreviewSize;
+			this._seenThumbnailLock = this.ThumbnailSizeEditor.RatioLocked;
+			this._seenThumbnailSize = this.ThumbnailSizeEditor.PreviewSize;
+			if (lockChanged)
+			{
+				this.OptionChanged_Handler(this.ThumbnailSizeEditor.LockToggle, EventArgs.Empty);
+			}
 
-			newWidth = Math.Min(Math.Max(newWidth, this._minimumSize.Width), this._maximumSize.Width);
-			newHeight = Math.Min(Math.Max(newHeight, this._minimumSize.Height), this._maximumSize.Height);
-
-			this._suppressEvents = true;
-			this.ThumbnailsWidthNumericEdit.Value = newWidth;
-			this.ThumbnailsHeightNumericEdit.Value = newHeight;
-			this._lastSize = new Size(newWidth, newHeight);
-			this.UpdateScaleLabel();
-			this._suppressEvents = false;
-
-			this.ThumbnailsSizeChanged?.Invoke();
+			if (sizeChanged)
+			{
+				this.ThumbnailsSizeChanged?.Invoke();
+			}
 		}
 	}
 }

@@ -24,6 +24,9 @@ namespace EveOPreview.View.Controls
 		private readonly Label _timesLabel;
 		private readonly TickStrip _ticks;
 		private readonly ExampleBox _example;
+		private readonly FlowLayoutPanel _boxes;
+		private readonly FlowLayoutPanel _track;
+		private bool _compact;
 
 		private Size _size = new Size(384, 216);
 		private Size _minimum = new Size(192, 108);
@@ -67,6 +70,7 @@ namespace EveOPreview.View.Controls
 				Margin = new Padding(0),
 				TickStyle = TickStyle.None,
 				TabStop = true,
+				AccessibleRole = AccessibleRole.Slider,
 				SmallChange = 4,
 				LargeChange = 48
 			};
@@ -96,7 +100,7 @@ namespace EveOPreview.View.Controls
 			};
 			this.LockToggle.CheckedChanged += (sender, e) => this.LockToggled();
 
-			FlowLayoutPanel boxes = new FlowLayoutPanel
+			this._boxes = new FlowLayoutPanel
 			{
 				Name = "PreviewSizeBoxes",
 				FlowDirection = FlowDirection.LeftToRight,
@@ -105,12 +109,12 @@ namespace EveOPreview.View.Controls
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(0)
 			};
-			boxes.Controls.Add(this.WidthBox);
-			boxes.Controls.Add(this._timesLabel);
-			boxes.Controls.Add(this.HeightBox);
-			boxes.Controls.Add(this.LockToggle);
+			this._boxes.Controls.Add(this.WidthBox);
+			this._boxes.Controls.Add(this._timesLabel);
+			this._boxes.Controls.Add(this.HeightBox);
+			this._boxes.Controls.Add(this.LockToggle);
 
-			FlowLayoutPanel track = new FlowLayoutPanel
+			this._track = new FlowLayoutPanel
 			{
 				Name = "PreviewSizeSlider",
 				FlowDirection = FlowDirection.TopDown,
@@ -119,8 +123,8 @@ namespace EveOPreview.View.Controls
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(0)
 			};
-			track.Controls.Add(this.SizeTrackBar);
-			track.Controls.Add(this._ticks);
+			this._track.Controls.Add(this.SizeTrackBar);
+			this._track.Controls.Add(this._ticks);
 
 			this.ClientHintLabel = new Label { Name = "PreviewClientHintLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 2, 0, 0) };
 			this._example = new ExampleBox
@@ -132,18 +136,48 @@ namespace EveOPreview.View.Controls
 			this.CoverageLabel = new Label { Name = "PreviewCoverageLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
 			this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
 
-			// Left: the shape, then the slider with the two boxes and the lock; right: the example box, as high as those rows; under both: what
-			// the example says (the previews' share of the monitor, and the note the host adds)
 			this._layout = new TableLayoutPanel
 			{
 				Name = "PreviewSizeLayout",
-				ColumnCount = 4,
-				RowCount = 4,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(0)
 			};
-			for (int column = 0; column < 4; column++)
+			this.Arrange();
+			this.Controls.Add(this._layout);
+
+			this.ApplyTexts();
+			this.ShowState();
+		}
+
+		// The narrow form the Previews page uses: the shape, the slider and the boxes one under the other, in a column about as wide as the
+		// page's other cards, and no example box, no note on the clients' shape and no coverage line. Set once, before the editor is shown
+		public bool Compact
+		{
+			get => this._compact;
+			set
+			{
+				if (this._compact == value)
+				{
+					return;
+				}
+
+				this._compact = value;
+				this.Arrange();
+				this.ShowState();
+			}
+		}
+
+		// The cells of the layout, for the wide form or the compact one
+		private void Arrange()
+		{
+			this._layout.SuspendLayout();
+			this._layout.Controls.Clear();
+			this._layout.ColumnStyles.Clear();
+			this._layout.RowStyles.Clear();
+			this._layout.ColumnCount = this._compact ? 2 : 4;
+			this._layout.RowCount = 4;
+			for (int column = 0; column < this._layout.ColumnCount; column++)
 			{
 				this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			}
@@ -153,22 +187,34 @@ namespace EveOPreview.View.Controls
 				this._layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			}
 
+			// Left: the shape, then the slider with the two boxes and the lock; right: the example box, as high as those rows; under both: what
+			// the example says (the previews' share of the monitor, and the note the host adds)
 			this._layout.Controls.Add(this._shapeLabel, 0, 0);
 			this._layout.Controls.Add(this.ShapeComboBox, 1, 0);
-			this._layout.SetColumnSpan(this.ShapeComboBox, 2);
 			this._layout.Controls.Add(this._sizeLabel, 0, 1);
-			this._layout.Controls.Add(track, 1, 1);
-			this._layout.Controls.Add(boxes, 2, 1);
-			this._layout.Controls.Add(this.ClientHintLabel, 0, 2);
-			this._layout.SetColumnSpan(this.ClientHintLabel, 3);
-			this._layout.Controls.Add(this._example, 3, 0);
-			this._layout.SetRowSpan(this._example, 3);
-			this._layout.Controls.Add(this.CoverageLabel, 0, 3);
-			this._layout.SetColumnSpan(this.CoverageLabel, 4);
-			this.Controls.Add(this._layout);
+			this._layout.Controls.Add(this._track, 1, 1);
+			if (this._compact)
+			{
+				this._layout.SetColumnSpan(this.ShapeComboBox, 1);
+				this._layout.Controls.Add(this._boxes, 1, 2);
+			}
+			else
+			{
+				this._layout.SetColumnSpan(this.ShapeComboBox, 2);
+				this._layout.Controls.Add(this._boxes, 2, 1);
+				this._layout.Controls.Add(this.ClientHintLabel, 0, 2);
+				this._layout.SetColumnSpan(this.ClientHintLabel, 3);
+				this._layout.Controls.Add(this._example, 3, 0);
+				this._layout.SetRowSpan(this._example, 3);
+				this._layout.Controls.Add(this.CoverageLabel, 0, 3);
+				this._layout.SetColumnSpan(this.CoverageLabel, 4);
+			}
 
-			this.ApplyTexts();
-			this.ShowState();
+			this._example.Visible = !this._compact;
+			this.CoverageLabel.Visible = !this._compact;
+			this.SizeTrackBar.Width = this.LogicalToDeviceUnits(this._compact ? 140 : 200);
+			this._ticks.Width = this.SizeTrackBar.Width;
+			this._layout.ResumeLayout(true);
 		}
 
 		public ComboBox ShapeComboBox { get; }
@@ -412,7 +458,9 @@ namespace EveOPreview.View.Controls
 			}
 
 			// The box is as wide as its longest entry (a language's words for "Like my main monitor (2560 x 1440)" differ a lot), the arrow included
-			this.ShapeComboBox.Width = Math.Max(this.LogicalToDeviceUnits(240), widest + this.LogicalToDeviceUnits(40));
+			// (the compact form keeps it narrow: the drop-down list is as wide as the longest entry anyway)
+			int wanted = Math.Max(this.LogicalToDeviceUnits(240), widest + this.LogicalToDeviceUnits(40));
+			this.ShapeComboBox.Width = this._compact ? this.LogicalToDeviceUnits(170) : wanted;
 			this.ShapeComboBox.DropDownWidth = Math.Max(this.ShapeComboBox.Width, widest + SystemInformation.VerticalScrollBarWidth + 8);
 		}
 

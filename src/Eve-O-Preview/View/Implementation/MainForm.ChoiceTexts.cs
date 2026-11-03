@@ -92,8 +92,6 @@ namespace EveOPreview.View
 
 		private string AboutIntroText() => this.TabText(AboutPage, "IntroLabel", "Version, contributors, and documentation for EVE-O Preview.");
 
-		private string ThumbnailScaleText() => this.TabText(PreviewsPage, "ScaleLabel", "Scale:");
-
 		// "<n> logs" line of the Profiles page, with the count of the log files
 		private string LogFilesSummaryText()
 		{
@@ -217,10 +215,7 @@ namespace EveOPreview.View
 				this.PreviewsIntroLabel.Text = this.PreviewsIntroText();
 			}
 
-			if (this.ThumbnailScaleLabel != null)
-			{
-				this.ThumbnailScaleLabel.Text = this.ThumbnailScaleText();
-			}
+			this.ThumbnailSizeEditor?.ApplyTexts();
 
 			if (this.ProfilesIntroLabel != null)
 			{

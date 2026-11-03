@@ -495,13 +495,14 @@ namespace EveOPreview.View
 					if (isThumbHeight)
 					{
 						this.ThumbnailSize = new Size(this.ThumbnailSize.Width, defThumbSize.Height);
-						this.OptionChanged_Handler(this.ThumbnailsHeightNumericEdit, EventArgs.Empty);
 					}
 					else
 					{
 						this.ThumbnailSize = new Size(defThumbSize.Width, this.ThumbnailSize.Height);
-						this.OptionChanged_Handler(this.ThumbnailsWidthNumericEdit, EventArgs.Empty);
 					}
+
+					// The presenter writes the reset size as it does a typed or chosen one
+					this.ThumbnailsSizeChanged?.Invoke();
 					break;
 				case "PreventPreviews":
 					this.PreventPreviews = (bool)entry.DefaultValue;
@@ -513,7 +514,7 @@ namespace EveOPreview.View
 					break;
 				case "LockThumbnailSizeRatio":
 					this.LockThumbnailSizeRatio = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.ThumbnailSizeRatioLockToggle, EventArgs.Empty);
+					this.OptionChanged_Handler(this.ThumbnailSizeEditor.LockToggle, EventArgs.Empty);
 					break;
 				case "LockThumbnailLocation":
 					this.LockThumbnailLocation = (bool)entry.DefaultValue;
