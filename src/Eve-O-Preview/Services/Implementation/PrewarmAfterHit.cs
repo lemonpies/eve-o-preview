@@ -3,8 +3,8 @@ using System;
 namespace EveOPreview.Services
 {
 	// After a hit (a cycle-key switch that landed on a client the prewarm had up), the next prewarm comes on a one-shot
-	// timer of its own at the earliest prewarm (PrewarmTiming.EarliestPrewarm: AFTER_HIT_MS after the switch, later only
-	// if the client switched to is still in its first frame), rather than at the next regular check. Those come every
+	// timer of its own at the earliest prewarm (PrewarmTiming.EarliestPrewarm: AFTER_HIT_MS after the switch), rather
+	// than at the next regular check. Those come every
 	// ThumbnailManager.PREWARM_CHECK_MS, and a check that ran between the switch and the earliest prewarm, or one that
 	// found the switch not settled yet, put the next one that much later (read from the code; the lab measured a median
 	// of 129-137 ms after the hit instead of 50, r018). The timer only decides when the check runs; the check itself,

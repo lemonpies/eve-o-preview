@@ -194,7 +194,7 @@ namespace EveOPreview.Services
 
 		// Unminimize next in cycle (see UpdatePrewarm): with MinimizeInactiveClients, the client the cycle key will most
 		// likely switch to next is restored without activation under the client in front, PREWARM_AFTER_HIT_MS after a
-		// switch that landed on a client up and past its first frame, or PrewarmTiming.FIRST_FRAME_MS + PrewarmTiming.SETTLE_MS
+		// switch that landed on a client already up (a hit), or PrewarmTiming.FIRST_FRAME_MS + PrewarmTiming.SETTLE_MS
 		// after a switch that had to restore the new client, so it takes EVE's first-frame-after-restore stall in the
 		// background. One client ahead; one that stops being wanted ahead is minimized again after PREWARM_GRACE_MS
 		private const int PREWARM_AFTER_HIT_MS = PrewarmTiming.AFTER_HIT_MS;
@@ -213,8 +213,8 @@ namespace EveOPreview.Services
 		private DateTime _prewarmSwitchAt;
 		private DateTime _prewarmNotBefore;
 		private bool _prewarmFrontWasMinimized;
-		// A hit on a client restored ahead still in its first frame: how much later than PREWARM_AFTER_HIT_MS the next
-		// prewarm may start (see PrewarmTiming.EarliestPrewarm)
+		// How much later than PREWARM_AFTER_HIT_MS the next prewarm may start: 0 after every switch by design (see
+		// PrewarmSwitch.cs), kept for the prewarm log
 		private int _prewarmFrontStallMs;
 		// The settle time the next prewarm waits (after the first-frame allowance, if any), for the log
 		private int _prewarmSettleMs = PrewarmTiming.SETTLE_MS;

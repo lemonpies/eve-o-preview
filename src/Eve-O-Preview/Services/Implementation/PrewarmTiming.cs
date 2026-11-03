@@ -28,9 +28,7 @@ namespace EveOPreview.Services
 			return frontWasMinimized ? PrewarmTiming.SETTLE_MS : PrewarmTiming.AFTER_HIT_MS;
 		}
 
-		// unusedFrontFirstFrameDue: no longer read. Kept only because ThumbnailManager.PrewarmLooks.cs, outside that
-		// task's paths, still passes null for it; a follow-up drops it there and here.
-		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized, DateTime? unusedFrontFirstFrameDue = null)
+		public static DateTime EarliestPrewarm(DateTime switchAt, bool frontWasMinimized)
 		{
 			int settle = PrewarmTiming.SettleMs(frontWasMinimized);
 			return switchAt.AddMilliseconds(PrewarmTiming.FirstFrameAllowanceMs(frontWasMinimized) + settle);
