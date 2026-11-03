@@ -29,7 +29,8 @@ namespace EveOPreview.Services
 			// Nor while no window is in front: the last switch's foreground is still on its way (a busy client takes its
 			// activation late), and a client minimized now can be activated by Windows for a moment as it goes (r028: the
 			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round:
-			// with Use Lazy Minimize on, a retry shortly after (see LazyMinimizeRetry), else the next refresh
+			// with Use Lazy Minimize on, or off with the prewarm on, a retry shortly after (see LazyMinimizeRetry), else the
+			// next refresh
 			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow))
 				|| (foregroundWindowHandle == IntPtr.Zero);
 			if (this._prewarmLazyMinimizeDeferred)
@@ -55,7 +56,11 @@ namespace EveOPreview.Services
 				this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized, buttonsUpAtAsk: ThumbnailManager.ClickButtonsUp());
 				this._mouseReleaseGate.WatchActivationInput = true;
 				view.SetToMinimize(false);
-				if (retry)
+				if (this.MinimizesAfterHandover)
+				{
+					this.WritePrewarmLog(view.Title, "minimize", "after handover", "since_switch_ms=" + (int)(this._clock.UtcNow - this._prewarmSwitchAt).TotalMilliseconds);
+				}
+				else if (retry)
 				{
 					DateTime now = this._clock.UtcNow;
 					this.WritePrewarmLog(view.Title, "minimize", "lazy retry",
@@ -64,17 +69,36 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// Use Lazy Minimize off with the prewarm on: the client a switch leaves is minimized by these rounds, not at once. Posted
+		// during the foreground handover, its minimize often left it its thread's active window, which the prewarm skips (see
+		// PrewarmStealGuard): the lab's prewarm-press-nolazy-on, hits per switch 0.889 down to about 0.57
+		private bool MinimizesAfterHandover => !this._configuration.UseLazyMinimize && this.PrewarmEnabled;
+
+		// The client left, with MinimizesAfterHandover: marked as for the lazy minimize, so a switch back to it or the prewarm
+		// keeping it clears the mark. The first round runs RETRY_MS after the switch, without waiting for a refresh, and nothing
+		// here waits for the client
+		private void MinimizeAfterHandover(IThumbnailView view)
+		{
+			view.SetToMinimize(true);
+			this.RetryLazyMinimize(false);
+		}
+
 		// A lazy minimize round waited (retry: the retry's own round): run again RETRY_MS later while a client is marked,
-		// with Use Lazy Minimize on (see LazyMinimizeRetry). With it off, the next refresh as before
+		// with Use Lazy Minimize on, or off with the prewarm on (see LazyMinimizeRetry). With it off and the prewarm off, the
+		// next refresh as before. MinimizesAfterHandover: past RETRY_FOR_MS the retries start over until the handover is over
+		// for certain (PrewarmHandover.MAX_MS), so a client left for one in its first frame waits for no refresh after it
 		private void RetryLazyMinimize(bool retry)
 		{
-			if (!this._configuration.UseLazyMinimize || !this._thumbnailViews.Values.Any(view => (view != null) && view.IsMinimizeIfRequired()))
+			bool afterHandover = this.MinimizesAfterHandover;
+			if ((!this._configuration.UseLazyMinimize && !afterHandover) || !this._thumbnailViews.Values.Any(view => (view != null) && view.IsMinimizeIfRequired()))
 			{
 				this.CancelLazyMinimizeRetry();
 				return;
 			}
 
-			if (this._lazyMinimizeRetry.Waited(this._clock.UtcNow, retry).HasValue)
+			DateTime now = this._clock.UtcNow;
+			if (this._lazyMinimizeRetry.Waited(now, retry).HasValue
+				|| (afterHandover && ((now - this._prewarmSwitchAt).TotalMilliseconds < PrewarmHandover.MAX_MS) && this._lazyMinimizeRetry.Waited(now, false).HasValue))
 			{
 				this.StartLazyMinimizeRetryTimer();
 			}
