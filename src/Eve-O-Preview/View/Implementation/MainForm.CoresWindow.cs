@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The "Cores…" window of the Characters page (CoresForm), seen from the main window: the values of its three settings, which the
+	// The "CPU cores…" window of the General page (CoresForm), seen from the main window: the values of its three settings, which the
 	// window shows while it is open and the presenter reads whether or not it is, and the actions it reports its edits through. The
 	// settings were on the Windows and CPU page; they keep their keys, their presenter methods (SaveApplicationSettings for Enforce Core
 	// Affinity, an action of its own for the other two) and their save timing. The window is made when the button is clicked and
@@ -78,7 +78,7 @@ namespace EveOPreview.View
 			return window;
 		}
 
-		// The "Cores…" button was clicked (or the search chose a setting inside the window): the window, until it is closed.
+		// The "CPU cores…" button was clicked (or the search chose a setting inside the window): the window, until it is closed.
 		// focusControl: the name of the control to focus, or null
 		internal void ShowCoresWindow(string focusControl = null)
 		{

@@ -8,13 +8,12 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// Character import (settings GUI plan 4.7, 4.8, step 12c): the "Import characters…" dialog around the CharacterImportPanel,
-	// opened from the Setup page's button and the Characters page's button, the page's "N characters added" line, and the view
+	// opened from the Setup page's button and the "Characters on this PC…" item of the Characters page's "+ Add…" menu, the page's "N characters added" line, and the view
 	// methods the presenter drives it with. The dialog is created when opened and disposed when closed (plan 9.2 rule 8)
 	public partial class MainForm
 	{
 		private DialogBase _characterImportDialog;
 		private CharacterImportPanel _characterImportPanel;
-		private Button _charactersImportButton;
 		private Label _charactersImportedLabel;
 
 		// Test seam: runs the import dialog in place of ShowDialog (null: shown modally). A test acts on the dialog while it is
@@ -23,9 +22,17 @@ namespace EveOPreview.View
 
 		// The panel of the open dialog, or null
 		public CharacterImportPanel CharacterImportPanel => this._characterImportPanel;
-		// The two "Import characters…" buttons: the Setup page's (MainForm.Start.cs) and the Characters page's
+		// The Setup page's "Import characters…" button (MainForm.Start.cs), and the "Characters on this PC…" item of the Characters
+		// page's "+ Add…" menu
 		public Button StartImportCharactersButton => this.ImportCharactersButton;
-		public Button CharactersImportButton => this._charactersImportButton;
+		internal ToolStripItem CharactersImportMenuItem
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersAddMenu.Items["ImportCharactersMenuItem"];
+			}
+		}
 		public Label CharactersImportedLabel => this._charactersImportedLabel;
 
 		public Action CharacterImportRequested { get; set; }
@@ -149,23 +156,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The page's "Import characters…" button, in the Forget row (the filter row has no room for it at the default width)
-		private Button BuildCharactersImportButton()
-		{
-			this._charactersImportButton = new Button
-			{
-				Name = "CharactersImportButton",
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(8, 0, 2, 0)
-			};
-			this._charactersImportButton.Click += (sender, e) => this.CharacterImportRequested?.Invoke();
-			return this._charactersImportButton;
-		}
-
 		// The "N characters added" line, shown in place of the intro after Bring in; hidden again when the page is left
 		private Label BuildCharactersImportedLabel()
 		{
@@ -189,14 +179,11 @@ namespace EveOPreview.View
 
 		private void RefreshCharacterImportTexts()
 		{
-			if (this._charactersImportButton == null)
-			{
-				return;
-			}
-
-			this._charactersImportButton.Text = this.CharactersText("ImportCharactersButton", "Import characters…");
-			this._charactersToolTip.SetToolTip(this._charactersImportButton, this.CharactersText("ImportCharactersButton.ToolTip",
-				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto this page. Default: none"));
+			// The key is the Import characters… button's, which the item replaced (LocaleFileTests lists it)
+			ToolStripItem import = this._charactersAddMenu.Items["ImportCharactersMenuItem"];
+			import.Text = this.CharactersText("ImportCharactersButton", "Characters on this PC…");
+			import.ToolTipText = this.CharactersText("ImportCharactersButton.ToolTip",
+				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto this page. Default: none");
 		}
 	}
 }

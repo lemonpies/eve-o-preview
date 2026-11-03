@@ -11,12 +11,12 @@ namespace EveOPreview.View
 	// longest word of its header in the window's language plus room around it); when those, the cycle group columns and the
 	// vertical scroll bar are wider than the grid, the columns give width back, in proportion to their slack, never below what
 	// their header's longest word needs (a column built wider than that). A language whose headers do not fit even so needs shorter
-	// header texts in the locale. So the Other... column stays whole and no horizontal scroll bar shows. The name column wants the
+	// header texts in the locale. So the gear column stays whole and no horizontal scroll bar shows. The name column wants the
 	// width of the longest name shown, up to a cap, and gives its width back last: the other columns narrow to their floors first
 	public partial class MainForm
 	{
 		// Logical hard floors: below these a column stops being usable (the frozen Character column keeps 72, a check box column
-		// 40, the login dot 28, the Place column 40, the Other... button 60). Columns not listed (the cycle group columns) are not shrunk
+		// 40, the login dot 28, the Place column 40). Columns not listed (the cycle group columns, the gear column) are not shrunk
 		private static readonly Dictionary<string, int> CharacterColumnFloors = new Dictionary<string, int>
 		{
 			[MainForm.CharacterNameColumn] = 72,
@@ -26,8 +26,7 @@ namespace EveOPreview.View
 			[MainForm.CharacterHidePreviewColumn] = 40,
 			[MainForm.CharacterNeverAutoMinimizeColumn] = 40,
 			[MainForm.CharacterLoginMarkColumn] = 28,
-			[MainForm.CharacterPlaceColumn] = 40,
-			[MainForm.CharacterOtherColumn] = 60
+			[MainForm.CharacterPlaceColumn] = 40
 		};
 
 		// The width a column was built with: the least its natural width is

@@ -31,9 +31,14 @@ namespace EveOPreview.Configuration
 		// Outline size:, X:); a group box or a check box (null: the label stands alone)
 		public string ContextControlName { get; }
 
-		// The window the control is in, when it is in one of the small windows of the Characters page (the Cores… and Login screens… windows;
-		// null: the control is on the page). The page is then the Characters page and the locale keys are its own
+		// The window the control is in, when it is in one of the small windows (the CPU cores… and Login screens… windows of the General page,
+		// the Cycle groups window of the Characters page, the Preferences window of the Setup page; null: the control is on the page). The
+		// page is then the one whose button opens the window
 		public string WindowName { get; }
+
+		// The page whose block of the locale holds the control's texts, when that is not PageName (null: PageName). The texts of the CPU
+		// cores… and Login screens… windows stayed in the Characters page's block when their buttons moved to the General page
+		public string LocalePageName { get; }
 
 		// True when the check box shows the opposite of the setting ("Hide advanced options" for ShowAdvancedOptions: ticked = off), so the
 		// default it names (the tooltip and the Reset menu) is the box's state, not the setting's
@@ -64,8 +69,10 @@ namespace EveOPreview.Configuration
 			string labelControlName = null,
 			string contextControlName = null,
 			string windowName = null,
-			bool shownInverted = false)
+			bool shownInverted = false,
+			string localePageName = null)
 		{
+			this.LocalePageName = localePageName;
 			this.PropertyName = propertyName;
 			this.ControlName = controlName;
 			this.PageName = pageName;
@@ -81,7 +88,7 @@ namespace EveOPreview.Configuration
 
 		private string LocaleKeyOf(string controlName)
 		{
-			return $"MainForm.ContentTabControl.{this.PageName}.{controlName}";
+			return $"MainForm.ContentTabControl.{this.LocalePageName ?? this.PageName}.{controlName}";
 		}
 
 		// The text the search shows and matches for this setting, from the locale: the label, with the context before it when
@@ -420,9 +427,9 @@ namespace EveOPreview.Configuration
 			Entries.Where(e => e.PageName == "OverlayTabPage").ToList();
 
 		public static IReadOnlyList<SettingControlEntry> ProfileGeneralPageControls =>
-			Entries.Where(e => e.PageName == "ProfileGeneralTabPage").ToList();
+			Entries.Where(e => e.PageName == "ProfileGeneralTabPage" && e.WindowName == null).ToList();
 
-		// The settings inside the Cores… and Login screens… windows of the Characters page
+		// The settings inside the CPU cores… and Login screens… windows of the General page
 		public static IReadOnlyList<SettingControlEntry> CoresWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.CoresWindow).ToList();
 
@@ -753,21 +760,21 @@ namespace EveOPreview.Configuration
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
 			// "Cores…": Enforce Core Affinity and the default mask
-			Register(new SettingControlEntry("CoreAffinity", "CoreAffinityCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.CoreAffinity, c => c.CoreAffinity, (c, v) => c.CoreAffinity = (bool)v, windowName: SettingControlEntry.CoresWindow));
-			Register(new SettingControlEntry("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "CharactersTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v, labelControlName: "DefaultCoreAffinityLabel", windowName: SettingControlEntry.CoresWindow));
+			Register(new SettingControlEntry("CoreAffinity", "CoreAffinityCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CoreAffinity, c => c.CoreAffinity, (c, v) => c.CoreAffinity = (bool)v, windowName: SettingControlEntry.CoresWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("DefaultCoreAffinity", "DefaultCoreAffinityPicker", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.DefaultCoreAffinity, c => c.DefaultCoreAffinity, (c, v) => c.DefaultCoreAffinity = (string)v, labelControlName: "DefaultCoreAffinityLabel", windowName: SettingControlEntry.CoresWindow, localePageName: "CharactersTabPage"));
 
 			// "Login screens…": 4 profile keys visible and 1 Advanced, and the two app-wide settings
-			Register(new SettingControlEntry("KeepCharacterAfterLogOff", "KeepCharacterAfterLogOffCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "CharactersTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("LoginScreenCharacters", "LoginScreensButton", "CharactersTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "CharactersTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(((Point)v).X, c.LoginThumbnailLocation.Y), labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationYNumericEdit", "CharactersTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(c.LoginThumbnailLocation.X, ((Point)v).Y), labelControlName: "LoginThumbnailLocationYLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow));
+			Register(new SettingControlEntry("KeepCharacterAfterLogOff", "KeepCharacterAfterLogOffCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.KeepCharacterAfterLogOff, c => c.KeepCharacterAfterLogOff, (c, v) => c.KeepCharacterAfterLogOff = (bool)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("ExcludeLoginScreensTogether", "ExcludeLoginScreensTogetherCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.ExcludeLoginScreensTogether, c => c.ExcludeLoginScreensTogether, (c, v) => c.ExcludeLoginScreensTogether = (bool)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("HideLoginClientThumbnail", "HideLoginClientThumbnailCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.HideLoginClientThumbnail, c => c.HideLoginClientThumbnail, (c, v) => c.HideLoginClientThumbnail = (bool)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("LoginScreenCharacters", "LoginScreensButton", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.LoginScreenCharacters, c => c.LoginScreenCharacters, (c, v) => c.LoginScreenCharacters = (List<string>)v, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationXNumericEdit", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(((Point)v).X, c.LoginThumbnailLocation.Y), labelControlName: "LoginThumbnailLocationXLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("LoginThumbnailLocation", "LoginThumbnailLocationYNumericEdit", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.LoginThumbnailLocation, c => c.LoginThumbnailLocation, (c, v) => c.LoginThumbnailLocation = new Point(c.LoginThumbnailLocation.X, ((Point)v).Y), labelControlName: "LoginThumbnailLocationYLabel", contextControlName: "LoginPreviewsGroupBox", windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
 
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
 			// getter answers the default
-			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "CharactersTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow));
-			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "CharactersTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow));
+			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
 		}
 	}
 }

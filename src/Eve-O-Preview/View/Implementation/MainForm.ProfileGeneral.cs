@@ -12,7 +12,8 @@ namespace EveOPreview.View
 	// what is per profile and was spread over Start, Windows and CPU and Login screens before: the cards Switching and Performance
 	// (MainForm.ProfileGeneral.Cards.cs), EVE windows (caption bar style, animation style) and, Advanced, Compatibility and timing
 	// (MainForm.ProfileGeneral.Windows.cs). "Previews and layouts" is on the Previews page. The app-wide settings stay on Start; the
-	// settings of the cores and of the login screens are in the two windows of the Characters page. Built when the page is first shown
+	// settings of the cores and of the login screens are in two windows, opened by a button of the Performance card ("CPU cores…") and
+	// of the EVE windows card ("Login screens…"). Built when the page is first shown
 	// (plan 9.2 rule 1)
 	public partial class MainForm
 	{
@@ -217,6 +218,7 @@ namespace EveOPreview.View
 			this.SetCompatibilityToolTips();
 			this.SetPerformanceToolTips();
 			this.SetGlobalHotkeysToolTips();
+			this.SetGeneralWindowButtonTexts();
 			this._profileGeneralToolTip.SetToolTip(this.ProfileGeneralShowAdvancedCheckBox, this.ProfileGeneralText(
 				"ProfileGeneralShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 		}

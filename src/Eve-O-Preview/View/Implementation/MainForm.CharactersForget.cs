@@ -7,40 +7,18 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation. The button sits
-	// in a row of its own under the filter row, above the grid and with the switch on or off (plan 10.11 P12). Forget
-	// acts on the grid's current row. The presenter takes the settings out; the view asks first, and says what goes:
-	// the settings of the character in this profile by name and number, and the imported rows, which leave every
-	// profile.
+	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation, and the row above the grid that
+	// holds the View box and the buttons that move the selected character. Forget is an item of the row's gear menu
+	// (MainForm.CharactersGear.cs), offered with the switch on or off (plan 10.11 P12); it acts on the row whose gear was clicked.
+	// The presenter takes the settings out; the view asks first, and says what goes: the settings of the character in this profile by
+	// name and number, and the imported rows, which leave every profile.
 	public partial class MainForm
 	{
-		private Button _characterForgetButton;
-		private Label _characterForgetHintLabel;
-
-		public Button CharacterForgetButton
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._characterForgetButton;
-			}
-		}
-
-		// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
-		public Label CharacterForgetHintLabel
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._characterForgetHintLabel;
-			}
-		}
-
-		private FlowLayoutPanel BuildCharacterForgetBar()
+		private FlowLayoutPanel BuildCharactersViewBar()
 		{
 			FlowLayoutPanel bar = new FlowLayoutPanel
 			{
-				Name = "CharactersForgetFlowPanel",
+				Name = "CharactersViewFlowPanel",
 				Dock = DockStyle.Top,
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
 				AutoSize = true,
@@ -50,63 +28,17 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			this._characterForgetButton = new Button
-			{
-				Name = "CharacterForgetButton",
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Height = this.LogicalToDeviceUnits(26),
-				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0)
-			};
-			this._characterForgetButton.Click += (s, e) => this.RunAfterClick(() =>
-			{
-				CharacterRow row = this.SelectedCharacterRow();
-				if (row != null)
-				{
-					this.CharacterForgetRequested?.Invoke(row.Title);
-				}
-			});
-
-			// Why Forget is greyed (plan 3.11 rule 4): a disabled control shows no tooltip
-			this._characterForgetHintLabel = new Label
-			{
-				Name = "CharacterForgetHintLabel",
-				AutoSize = true,
-				Margin = new Padding(6, 5, 2, 0),
-				ForeColor = SystemColors.GrayText,
-				Visible = false
-			};
-
 			// The View box (Groups or List), then the buttons that move the selected character in the view
 			bar.Controls.Add(this.BuildCharactersViewCombo());
 			bar.Controls.Add(this._characterMoveUpButton);
 			bar.Controls.Add(this._characterMoveDownButton);
 			bar.Controls.Add(this.BuildCharactersMoveToGroupButton());
-			bar.Controls.Add(this._characterForgetButton);
-			bar.Controls.Add(this._characterForgetHintLabel);
-			// "Import characters…" (settings GUI step 12c, MainForm.CharacterImport.cs): here rather than in the filter row, which has no
-			// room for a sixth control at the default window width
-			bar.Controls.Add(this.BuildCharactersImportButton());
 			return bar;
 		}
 
-		private void RefreshCharacterForgetTexts()
-		{
-			this._characterForgetButton.Text = this.CharactersText("CharacterForgetButton", "Forget…");
-			this._characterForgetHintLabel.Text = this.CharactersText("CharacterForgetHintLabel", "Close the client first to forget it.");
-			this._charactersToolTip.SetToolTip(this._characterForgetButton, this.CharactersText("CharacterForgetButton.ToolTip",
-				"Takes this character's settings out of this profile, after asking. Not available while its client is open. Default: none"));
-		}
-
-		// The grid's current row changed, or the rows were replaced: Forget is
-		// offered for the row when its client is not open and something of it is saved; the placeholder row is shown with no rows
+		// The grid's current row changed, or the rows were replaced: the placeholder row is shown with no rows, and the move buttons follow the row
 		private void UpdateCharactersSelection()
 		{
-			CharacterRow row = this.SelectedCharacterRow();
-			this.CharacterForgetButton.Enabled = (row != null) && row.Details.CanForget;
-			this.CharacterForgetHintLabel.Visible = (row != null) && row.IsOpen;
 			this.UpdateCharactersPlaceholder();
 			this.UpdateCharactersMoveButtons();
 		}

@@ -6,10 +6,10 @@ using EveOPreview.Configuration;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 3: the "Other…" button of a row and the window it opens (CharacterOtherForm), and the actions
-	// that window reports its edits through (settings GUI plan 10.11 P13, P14, P16). The window is made when the button is
-	// clicked and disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed. Forget is above
-	// the grid, not in the window: MainForm.CharactersForget.cs.
+	// The "Characters" page, part 3: the "Settings of …" item of a row's gear menu and the window it opens (CharacterOtherForm), and the
+	// actions that window reports its edits through (settings GUI plan 10.11 P13, P14, P16). The window is made when the item is
+	// clicked and disposed when it closes (plan 9.2 rule 1): nothing of it exists at start-up or while it is closed. Forget is in the
+	// gear menu, not in the window: MainForm.CharactersGear.cs.
 	public partial class MainForm
 	{
 		// The open "Other…" window, or null
@@ -90,7 +90,7 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
-		// The "Other…" button of a row was clicked (or Enter or F2 on its cell): the window of that character, until it is closed.
+		// The "Settings of …" item of a row's gear menu was clicked: the window of that character, until it is closed.
 		// Run as one of the grid's own events, so the page's rows wait for it (SetCharacters) and are shown when it is closed.
 		// focusControl: the name of the control to focus, or null
 		internal void ShowCharacterOther(CharacterRow row, string focusControl = null)
@@ -219,9 +219,9 @@ namespace EveOPreview.View
 			return true;
 		}
 
-		// The look of the "Other…" button: the grid's own button is drawn in the system colors, light in the dark look, so it is drawn
-		// here in the palette's button colors (the Previews and Overlay pages' buttons are those). An application row's name cell
-		// has its icon (PaintApplicationNameCell)
+		// The look of the gear cell: the grid's own button is drawn in the system colors, light in the dark look, so the glyph is drawn
+		// here in the palette's body text color, like the gear of a group's header. An application row's name cell has its icon
+		// (PaintApplicationNameCell)
 		private void CharactersGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
 		{
 			if ((e.RowIndex < 0) || (e.ColumnIndex < 0))
@@ -235,29 +235,22 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (!(gridColumn is DataGridViewButtonColumn column) || (column.Name != MainForm.CharacterOtherColumn))
+			if (!(gridColumn is DataGridViewButtonColumn column) || (column.Name != MainForm.CharacterGearColumn))
 			{
 				return;
 			}
 
-			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border);
-			UiPalette palette = Ui.CurrentPalette;
-			Rectangle button = Rectangle.Inflate(e.CellBounds, -this.LogicalToDeviceUnits(3), -this.LogicalToDeviceUnits(2));
-			using (SolidBrush back = new SolidBrush(palette.ButtonBack))
+			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground);
+			// The glyph is in the symbol font, as the group header's gear is: the grid's font may lack it
+			using (Font symbols = new Font("Segoe UI Symbol", MainForm.BodyFont.Size + 2f))
 			{
-				e.Graphics.FillRectangle(back, button);
+				TextRenderer.DrawText(e.Graphics, column.Text, symbols, e.CellBounds, Ui.CurrentPalette.BodyText,
+					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 			}
 
-			using (Pen border = new Pen(palette.ButtonBorder))
-			{
-				e.Graphics.DrawRectangle(border, button.X, button.Y, button.Width - 1, button.Height - 1);
-			}
-
-			TextRenderer.DrawText(e.Graphics, column.Text, e.CellStyle.Font, button, palette.BodyText,
-				TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
 			if (this._charactersGrid.Focused && ReferenceEquals(this._charactersGrid.CurrentCell, this._charactersGrid[e.ColumnIndex, e.RowIndex]))
 			{
-				ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(button, -2, -2));
+				ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(e.CellBounds, -2, -2));
 			}
 
 			e.Handled = true;
