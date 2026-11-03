@@ -74,7 +74,7 @@ namespace EveOPreview.Configuration.Import
 		public IEnumerable<IGrouping<string, ProfileImportSummaryItem>> Characters =>
 			this.Items.Where(i => i.Role == ProfileImportSummaryRole.CharacterSetting).GroupBy(i => i.Owner);
 
-		public static ProfileImportReportSummary Build(ProfileImportReport report, ISet<ProfileImportSection> enabledSections)
+		public static ProfileImportReportSummary Build(ProfileImportReport report, ISet<ProfileImportSection> enabledSections, Func<string, string> settingName = null)
 		{
 			// The cycle groups come from the configuration the import would create, the same for every dialect; the entries
 			// only stand in for them when that configuration holds none
@@ -102,7 +102,7 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				ProfileImportSummaryItem item = Classify(entry);
+				ProfileImportSummaryItem item = Classify(entry, settingName);
 				if (item == null || (groupsFromConfig && item.Role >= ProfileImportSummaryRole.CycleGroup && item.Role <= ProfileImportSummaryRole.CycleGroupOption))
 				{
 					continue;
@@ -172,13 +172,20 @@ namespace EveOPreview.Configuration.Import
 			return string.Equals(defaultValue, entry.NewValue, StringComparison.OrdinalIgnoreCase);
 		}
 
+		// The name a setting is shown under: the resolver's (the settings page's label, given by the dialog), else the key in words
+		private static string SettingName(string key, Func<string, string> settingName)
+		{
+			string name = settingName?.Invoke(key);
+			return string.IsNullOrWhiteSpace(name) ? Humanize(key) : name;
+		}
+
 		// A key in words: "ThumbnailsOpacity" reads "Thumbnails Opacity"
 		private static string Humanize(string key)
 		{
 			return WordBreak.Replace(key, " ").Trim();
 		}
 
-		private static ProfileImportSummaryItem Classify(ProfileImportEntry entry)
+		private static ProfileImportSummaryItem Classify(ProfileImportEntry entry, Func<string, string> settingName)
 		{
 			string key = entry.Key ?? "";
 			string oldValue = entry.Kind == ImportEntryKind.Changed ? entry.OldValue : null;
@@ -213,10 +220,10 @@ namespace EveOPreview.Configuration.Import
 			if (m.Success && !m.Groups["setting"].Value.EndsWith("Hotkeys", StringComparison.Ordinal))
 			{
 				string setting = m.Groups["setting"].Value;
-				return IsLeftOut(entry, setting) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.CharacterSetting, entry.Section, m.Groups["client"].Value, Humanize(setting), oldValue, entry.NewValue);
+				return IsLeftOut(entry, setting) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.CharacterSetting, entry.Section, m.Groups["client"].Value, SettingName(setting, settingName), oldValue, entry.NewValue);
 			}
 
-			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), Humanize(key), oldValue, entry.NewValue);
+			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(key, settingName), oldValue, entry.NewValue);
 		}
 	}
 }

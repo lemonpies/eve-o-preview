@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 
@@ -43,7 +44,7 @@ namespace EveOPreview.View
 			}
 
 			ISet<ProfileImportSection> enabled = this.GetEnabledSections();
-			ProfileImportReportSummary summary = ProfileImportReportSummary.Build(this._shownReport, enabled);
+			ProfileImportReportSummary summary = ProfileImportReportSummary.Build(this._shownReport, enabled, SettingPageLabel);
 			ListView lv = this._summaryView;
 			lv.BeginUpdate();
 			lv.Items.Clear();
@@ -93,6 +94,20 @@ namespace EveOPreview.View
 			lv.EndUpdate();
 			FitColumns(lv);
 			this._summaryFooter.Text = BuildSummaryFooter(summary);
+		}
+
+		// The label the settings window shows for a setting, in the window's language; null for a key with no registration, and for a
+		// key with several controls (a size or a position has one box per axis, so no single label names it)
+		internal static string SettingPageLabel(string key)
+		{
+			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key).ToList();
+			if (entries.Count != 1)
+			{
+				return null;
+			}
+
+			string label = entries[0].GetSearchLabel(LocalizationExtensions.GetString);
+			return string.IsNullOrWhiteSpace(label) || label == key ? null : label;
 		}
 
 		private static string BuildSummaryFooter(ProfileImportReportSummary summary)
