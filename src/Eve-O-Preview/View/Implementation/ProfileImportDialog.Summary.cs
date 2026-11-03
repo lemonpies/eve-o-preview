@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
