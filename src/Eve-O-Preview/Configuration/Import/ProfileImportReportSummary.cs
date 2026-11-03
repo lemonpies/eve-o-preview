@@ -20,7 +20,7 @@ namespace EveOPreview.Configuration.Import
 	}
 
 	// One imported value in the readable summary. Owner is the settings section name (Setting), the cycle group's name or
-	// the character's name; Label is the setting's key (Setting, CharacterSetting, CycleGroupOption) or the member's name
+	// the character's name; Label is the setting's shown name (Setting, CharacterSetting), the option's key (CycleGroupOption) or the member's name
 	public sealed class ProfileImportSummaryItem
 	{
 		public ProfileImportSummaryItem(ProfileImportSummaryRole role, ProfileImportSection section, string owner, string label, string oldValue, string newValue)
@@ -52,6 +52,8 @@ namespace EveOPreview.Configuration.Import
 		private static readonly Regex GroupKey = new Regex(@"^CycleGroups\[(?<group>.+)\]$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex CharacterKey = new Regex(@"^(?<setting>[^\[\]]+)\[(?<client>[^\]]+)\]", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex WordBreak = new Regex(@"(?<=[a-z0-9])(?=[A-Z])|[_/.]+", RegexOptions.Compiled, RegexTimeout);
+		// Settings whose page control (the Characters grid's "Show name" column) shows the opposite of the stored value
+		private static readonly HashSet<string> InvertedSettings = new HashSet<string>(StringComparer.Ordinal) { "PerClientHideName" };
 		private static readonly ThumbnailConfiguration Defaults = new ThumbnailConfiguration();
 
 		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount, IReadOnlyList<ProfileImportSection> switchedOff)
@@ -220,10 +222,29 @@ namespace EveOPreview.Configuration.Import
 			if (m.Success && !m.Groups["setting"].Value.EndsWith("Hotkeys", StringComparison.Ordinal))
 			{
 				string setting = m.Groups["setting"].Value;
-				return IsLeftOut(entry, setting) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.CharacterSetting, entry.Section, m.Groups["client"].Value, SettingName(setting, settingName), oldValue, entry.NewValue);
+				if (IsLeftOut(entry, setting))
+				{
+					return null;
+				}
+
+				bool inverted = InvertedSettings.Contains(setting);
+				return new ProfileImportSummaryItem(ProfileImportSummaryRole.CharacterSetting, entry.Section, m.Groups["client"].Value, SettingName(setting, settingName), Shown(oldValue, inverted), Shown(entry.NewValue, inverted));
 			}
 
-			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(key, settingName), oldValue, entry.NewValue);
+			// A hotkey list entry ("MinimizeAllClientsHotkeys[F1]") is named by its list; the bracket holds the key
+			string nameKey = m.Success ? m.Groups["setting"].Value : key;
+			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), SettingName(nameKey, settingName), oldValue, entry.NewValue);
+		}
+
+		// A true/false value as the settings page shows it: the opposite for a setting whose page control is the opposite
+		private static string Shown(string value, bool inverted)
+		{
+			if (!inverted || !bool.TryParse(value, out bool flag))
+			{
+				return value;
+			}
+
+			return flag ? "False" : "True";
 		}
 	}
 }

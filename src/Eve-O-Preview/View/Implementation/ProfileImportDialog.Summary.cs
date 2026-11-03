@@ -96,17 +96,45 @@ namespace EveOPreview.View
 			this._summaryFooter.Text = BuildSummaryFooter(summary);
 		}
 
-		// The label the settings window shows for a setting, in the window's language; null for a key with no registration, and for a
-		// key with several controls (a size or a position has one box per axis, so no single label names it)
+		// The JSON name of a setting whose registration has another name (the historic spelling of CoreAffinity)
+		private static readonly Dictionary<string, string> RegisteredNames = new Dictionary<string, string>(StringComparer.Ordinal)
+		{
+			{ "CoreAfffinity", "CoreAffinity" }
+		};
+
+		// The text that names a setting with one box per axis or several controls, so no single control's label does: the locale key
+		// of the size check box, the group box of the login screen previews and the cycle groups label
+		private static readonly Dictionary<string, string> WholeSettingTexts = new Dictionary<string, string>(StringComparer.Ordinal)
+		{
+			{ "ThumbnailSize", "MainForm.ContentTabControl.CharactersTabPage.CharacterSizeCheckBox" },
+			{ "LoginThumbnailLocation", "MainForm.ContentTabControl.CharactersTabPage.LoginPreviewsGroupBox" },
+			{ "CycleGroups", "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsLabel" }
+		};
+
+		// The label the settings window shows for a setting, in the window's language; null for a key with no registration
 		internal static string SettingPageLabel(string key)
 		{
+			if (RegisteredNames.TryGetValue(key, out string registered))
+			{
+				key = registered;
+			}
+
 			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key).ToList();
-			if (entries.Count != 1)
+			if (entries.Count == 0)
 			{
 				return null;
 			}
 
-			string label = entries[0].GetSearchLabel(LocalizationExtensions.GetString);
+			string label;
+			if (entries.Count > 1)
+			{
+				label = WholeSettingTexts.TryGetValue(key, out string textKey) ? LocalizationExtensions.GetString(textKey, key) : null;
+			}
+			else
+			{
+				label = entries[0].GetSearchLabel(LocalizationExtensions.GetString);
+			}
+
 			return string.IsNullOrWhiteSpace(label) || label == key ? null : label;
 		}
 
