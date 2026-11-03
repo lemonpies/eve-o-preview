@@ -4000,7 +4000,7 @@
         "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryGroupRow": "Groupe",
         "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryForwardKeys": "Touches suivant",
         "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryBackwardKeys": "Touches précédent",
-        "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryPosition": "Position {0}",
+        "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryPosition": "Rang {0}",
         "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryFooter": "Tout ce qui n'est pas listé ici reste comme dans un nouveau profil.",
         "MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryDropped": "{0} entrées ne peuvent pas être importées (voir Abandonnés).",
         "MainForm.ContentTabControl.ProfilesTabPage.ImportSummarySwitchedOff": "Sections désactivées : {0}.",
