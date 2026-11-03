@@ -147,6 +147,9 @@ namespace EveOPreview.Services
 				}
 			}
 
+			// The client of that switch, when it is up: its minimize below is posted while the switch may still be queued
+			// (OwnSwitchMayBeQueued; taken before the note is cleared)
+			IntPtr pendingActivation = this._activationPending.IsPending ? this._activationPending.Handle : IntPtr.Zero;
 			DateTime now = this._clock.UtcNow;
 			foreach (IntPtr handle in pendingToMinimize)
 			{
@@ -164,14 +167,14 @@ namespace EveOPreview.Services
 			List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome = this.PrewarmRestoresToCome();
 			if (restoresToCome.Count > 0)
 			{
-				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome);
+				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome, pendingActivation);
 				return;
 			}
 #endif
 			var budget = new MinimizeBudget();
 			foreach (IntPtr handle in prewarmed)
 			{
-				this.MinimizeWaiting(handle, false, "minimize_all", budget);
+				this.MinimizeWaiting(handle, false, "minimize_all", budget, ownSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
 			}
 			// The client in front goes first of the rest, and with the message's own bound, not what is left of the budget: a
 			// minimize posted instead is carried out later, and the focus would not be handed on at this point. The prewarm's
@@ -194,7 +197,7 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front);
+				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, this.OwnSwitchMayBeQueued(x.Value.Id, pendingActivation));
 			}
 			this.PrewarmAfterMinimizeAll();
 		}

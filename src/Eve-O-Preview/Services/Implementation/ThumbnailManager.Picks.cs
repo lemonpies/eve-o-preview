@@ -247,7 +247,9 @@ namespace EveOPreview.Services
 				}
 
 				var next = (frontHadForeground && !this._windowManager.IsWindowMinimized(view.Id)) ? this.PrewarmHandoverTarget(view.Id) : (IntPtr.Zero, null);
-				bool minimized = this.MinimizeWaiting(view.Id, true, "ctrl_click");
+				// Posted (or sent and posted once more) when EVE-O's own switch to the client may still be queued: the click's
+				// minimize then comes after it
+				bool minimized = this.MinimizeWaiting(view.Id, true, "ctrl_click", ownSwitch: this.OwnSwitchMayBeQueued(view.Id));
 				if (this.PrewarmEnabled && (view.Id == this._activeClient.Handle))
 				{
 					if (!minimized)
