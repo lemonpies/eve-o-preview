@@ -17,6 +17,10 @@ namespace EveOPreview.Services
 		// For the minimizes EVE-O posted without waiting: a client can be busy for long, and a note left on a client that is up
 		// does no harm (the restore a switch then queues changes nothing for it)
 		public const int POSTED_PENDING_MS = 60_000;
+		// At a key (HoldsAtKey): how long a minimize posted to a window that was minimized already still holds the follow off.
+		// The client up in front after that is the user's (a click, Alt+Tab), not one carrying out a restore queued ahead of
+		// the minimize (row 4)
+		public const int KEY_HOLD_MINIMIZED_MS = 700;
 
 		private struct Entry
 		{
@@ -27,6 +31,10 @@ namespace EveOPreview.Services
 			// the window has been seen up and then minimized again
 			public bool NeedsUp;
 			public bool SeenUp;
+			// The left and the right button were up when the minimize was asked, so a release later is of a click made after
+			// it, not of the click that asked for it (a preview's click acts on the press). When one was down, a release counts
+			// only after a press seen since the ask (HoldsAtKey)
+			public bool ButtonsUpAtAsk;
 		}
 
 		private readonly Dictionary<IntPtr, Entry> _sent = new Dictionary<IntPtr, Entry>();
@@ -40,10 +48,11 @@ namespace EveOPreview.Services
 		public int Count => this._sent.Count;
 
 		// wasMinimized: the window was minimized when the minimize was posted; askedAt: when the minimize was asked, if
-		// waited for before being recorded as late (defaults to now)
-		public void Sent(IntPtr handle, DateTime now, bool wasMinimized = false, DateTime? askedAt = null)
+		// waited for before being recorded as late (defaults to now); buttonsUpAtAsk: the left and the right button were up
+		// then (false: down, or not looked at: a click ends the hold at a key only after a press since the ask, see HoldsAtKey)
+		public void Sent(IntPtr handle, DateTime now, bool wasMinimized = false, DateTime? askedAt = null, bool buttonsUpAtAsk = false)
 		{
-			this._sent[handle] = new Entry { At = now, AskedAt = askedAt ?? now, NeedsUp = wasMinimized, SeenUp = false };
+			this._sent[handle] = new Entry { At = now, AskedAt = askedAt ?? now, NeedsUp = wasMinimized, SeenUp = false, ButtonsUpAtAsk = buttonsUpAtAsk };
 		}
 
 		public void Observe(Func<IntPtr, bool> isGone, Func<IntPtr, bool> isMinimized, DateTime now)
@@ -88,6 +97,41 @@ namespace EveOPreview.Services
 			return (handle != IntPtr.Zero) && this._sent.TryGetValue(handle, out Entry entry)
 				&& ((now - entry.At).TotalMilliseconds < this._pendingMs)
 				&& !(lastPress.HasValue && (lastPress.Value > entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)));
+		}
+
+		// At a key (ThumbnailManager.FollowForegroundAtKey): whether a minimize of this client still holds the follow off, so
+		// the key goes on from EVE-O's active client. As IsPending without the press (the key's own is one: a mouse button,
+		// Alt), and shorter: a minimize posted to a window that was minimized already holds for KEY_HOLD_MINIMIZED_MS, and none
+		// holds once the user clicked: lastRelease (when the left or the right button last came up; null: down now, or never)
+		// later than PRESS_MARGIN_MS after the minimize was asked. With a button down at the ask (a preview's click, which acts
+		// on the press), the next release is that click's own, so a release counts only once lastPress (as for IsPending;
+		// watched while a record is kept) shows a press later than that margin and not later than the release: the user's click
+		// since, pressed then released. A press after the last release (the key's own Alt or mouse button, or an earlier such
+		// key) is no click, so the hold stays; a click followed by an Alt key is held too, until the refresh's follow. The
+		// record stays either way, so a switch to the client still queues its restore behind the minimize (TakePending)
+		public bool HoldsAtKey(IntPtr handle, DateTime now, DateTime? lastRelease, DateTime? lastPress = null)
+		{
+			if ((handle == IntPtr.Zero) || !this._sent.TryGetValue(handle, out Entry entry))
+			{
+				return false;
+			}
+
+			double ageMs = (now - entry.At).TotalMilliseconds;
+			if ((ageMs >= this._pendingMs) || (entry.NeedsUp && (ageMs >= LateMinimizes.KEY_HOLD_MINIMIZED_MS)))
+			{
+				return false;
+			}
+
+			DateTime clickAfter = entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
+			if (!lastRelease.HasValue || (lastRelease.Value <= clickAfter))
+			{
+				return true;
+			}
+			// The press timed no later than the release: a click, pressed then released (one timed at the same instant as its
+			// press, a click between two looks, counts too)
+			bool clickSinceAsk = entry.ButtonsUpAtAsk
+				|| (lastPress.HasValue && (lastPress.Value > clickAfter) && (lastPress.Value <= lastRelease.Value));
+			return !clickSinceAsk;
 		}
 	}
 }

@@ -52,7 +52,7 @@ namespace EveOPreview.Services
 				}
 				bool wasMinimized = this._windowManager.IsWindowMinimized(view.Id);
 				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
-				this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized);
+				this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized, buttonsUpAtAsk: ThumbnailManager.ClickButtonsUp());
 				this._mouseReleaseGate.WatchActivationInput = true;
 				view.SetToMinimize(false);
 				if (retry)
@@ -137,6 +137,8 @@ namespace EveOPreview.Services
 		private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false, OwnSwitchQueued ownSwitch = OwnSwitchQueued.No)
 		{
 			DateTime start = this._clock.UtcNow;
+			// Looked at when the minimize is asked: the wait below can outlast a click (see LateMinimizes.HoldsAtKey)
+			bool buttonsUp = ThumbnailManager.ClickButtonsUp();
 			this._mouseReleaseGate.WatchActivationInput = true;
 			bool spent = (budget != null) && !ownBound && budget.IsSpent;
 			// BehindMinimize: a restore of EVE-O's may still be queued ahead of the minimize: recorded as for a minimized window
@@ -189,7 +191,7 @@ namespace EveOPreview.Services
 					if (ownSwitch == OwnSwitchQueued.BehindMinimize)
 					{
 						DateTime postedAt = this._clock.UtcNow;
-						this._postedMinimizes.Sent(handle, postedAt, wasMinimized);
+						this._postedMinimizes.Sent(handle, postedAt, wasMinimized, buttonsUpAtAsk: buttonsUp);
 						this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView postedView) ? postedView.Title : "", "minimize", "behind switch",
 							"via=" + via + " waited_ms=" + (int)(postedAt - start).TotalMilliseconds + " behind_switch=1");
 					}
@@ -202,7 +204,7 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			this._lateMinimizes.Sent(handle, now, wasMinimized, askedAt: start);
+			this._lateMinimizes.Sent(handle, now, wasMinimized, askedAt: start, buttonsUpAtAsk: buttonsUp);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
 				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (spent ? " budget=1" : "") + ((ownSwitch != OwnSwitchQueued.No) ? " behind_switch=1" : ""));
 			return false;

@@ -151,10 +151,11 @@ namespace EveOPreview.Services
 			// (OwnSwitchMayBeQueued; taken before the note is cleared)
 			IntPtr pendingActivation = this._activationPending.IsPending ? this._activationPending.Handle : IntPtr.Zero;
 			DateTime now = this._clock.UtcNow;
+			bool buttonsUp = ThumbnailManager.ClickButtonsUp();
 			foreach (IntPtr handle in pendingToMinimize)
 			{
 				this._windowManager.MinimizeWindowAsync(handle);
-				this._postedMinimizes.Sent(handle, now, wasMinimized: true);
+				this._postedMinimizes.Sent(handle, now, wasMinimized: true, buttonsUpAtAsk: buttonsUp);
 				this._mouseReleaseGate.WatchActivationInput = true;
 			}
 
@@ -247,7 +248,8 @@ namespace EveOPreview.Services
 
 		}
 
-		private bool MinimizePendingFor(IntPtr handle, bool allowPress = true)
+		// At a key, MinimizeHoldsAtKey instead
+		private bool MinimizePendingFor(IntPtr handle)
 		{
 			if (handle == IntPtr.Zero)
 			{
@@ -255,7 +257,7 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			DateTime? lastPress = allowPress ? this._mouseReleaseGate.ActivationInput.LastPress : null;
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
 			return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now, lastPress))
 				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now, lastPress));
 		}
@@ -363,7 +365,7 @@ namespace EveOPreview.Services
 					{
 						bool wasMinimized = this._windowManager.IsWindowMinimized(this._activeClient.Handle);
 						this._windowManager.MinimizeWindowNoActivate(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle);
-						this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized);
+						this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized, buttonsUpAtAsk: ThumbnailManager.ClickButtonsUp());
 						this._mouseReleaseGate.WatchActivationInput = true;
 					}
 				}
