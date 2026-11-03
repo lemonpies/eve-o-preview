@@ -170,13 +170,18 @@ namespace EveOPreview.View
 			{
 				Dock = DockStyle.Top,
 				Height = 65,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(6),
 				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSectionsToImport", "Sections to import:")
 			};
 
+			// Longer texts wrap the switches onto a second row, so the box grows with them
 			FlowLayoutPanel switchesLayout = new FlowLayoutPanel
 			{
-				Dock = DockStyle.Fill,
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = true
 			};
