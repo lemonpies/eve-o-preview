@@ -206,7 +206,8 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (model.LeftOut.Count > 0)
+			// An empty heading while a character is dragged, so a drop can take it out of every group
+			if ((model.LeftOut.Count > 0) || this._dragOffersLeftOut)
 			{
 				rows.Add(new WizardGroupRow(WizardGroupRowKind.LeftOutHeading, -1, null, WizardForm.WizardText("GroupsLeftOut", "Left out (in no group)")));
 				foreach (string title in model.LeftOut)

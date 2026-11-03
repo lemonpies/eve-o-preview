@@ -25,6 +25,8 @@ namespace EveOPreview.View
 		// The row being dragged, and where the left button went down (null while no button is down on a character's row)
 		private CharacterGridItem _characterDragItem;
 		private Point _characterDragOrigin;
+		// True for the length of a drag: the grid then has a "Not in a group" header even with no loose character (BuildCharacterGridItems)
+		private bool _characterDragOffersOut;
 		// The row that shows the drop line, -1 for none, and whether the line is under it
 		private int _characterDropRow = -1;
 		private bool _characterDropBelow;
@@ -77,6 +79,8 @@ namespace EveOPreview.View
 			}
 
 			this._characterDragItem = null;
+			// "Not in a group" is a target for the length of the drag, even when every character is in a group: its header is added at the end
+			this.OfferCharacterDropOut(true);
 			try
 			{
 				this._charactersGrid.DoDragDrop(item, DragDropEffects.Move | DragDropEffects.Copy);
@@ -84,7 +88,20 @@ namespace EveOPreview.View
 			finally
 			{
 				this.ShowCharacterDropMarker(-1, false);
+				this.OfferCharacterDropOut(false);
 			}
+		}
+
+		// Shows or hides the empty "Not in a group" header that takes a drop when no character is loose. Internal so the tests can run the drag's start and end
+		internal void OfferCharacterDropOut(bool offer)
+		{
+			if (this._characterDragOffersOut == offer)
+			{
+				return;
+			}
+
+			this._characterDragOffersOut = offer;
+			this.RefreshShownCharacterRows();
 		}
 
 		private void CharactersGrid_DragOver(object sender, DragEventArgs e)
@@ -192,13 +209,14 @@ namespace EveOPreview.View
 			{
 				at = 0;
 			}
-			else if (!string.Equals(target.Row.Title, title, StringComparison.Ordinal))
+			else if (string.Equals(target.Row.Title, title, StringComparison.Ordinal))
+			{
+				// The character's own row, in whichever group: nothing to change
+				return null;
+			}
+			else
 			{
 				at = others.IndexOf(target.Row.Title) + (below ? 1 : 0);
-			}
-			else if (from == to)
-			{
-				return null;
 			}
 
 			List<string> order = new List<string>(others);
@@ -237,18 +255,25 @@ namespace EveOPreview.View
 		// The drop line: along the lower edge of the row it falls under, or the upper edge. A header takes it below, as a drop on it goes first
 		private void CharactersGrid_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
 		{
-			if (e.RowIndex != this._characterDropRow)
+			this.PaintCharacterDropLine(e.Graphics, e.RowIndex, e.RowBounds);
+		}
+
+		// Paints the line on the row if it is the one that shows it. A header row is painted whole by CharactersGrid_RowPrePaint, which handles
+		// the row, so it calls this itself
+		private void PaintCharacterDropLine(Graphics graphics, int rowIndex, Rectangle rowBounds)
+		{
+			if (rowIndex != this._characterDropRow)
 			{
 				return;
 			}
 
-			CharacterGridItem item = this.GridItemAt(e.RowIndex);
+			CharacterGridItem item = this.GridItemAt(rowIndex);
 			bool atBottom = this._characterDropBelow || ((item != null) && item.IsHeader);
 			int thickness = Math.Max(2, this.LogicalToDeviceUnits(2));
-			int y = atBottom ? e.RowBounds.Bottom - thickness : e.RowBounds.Top;
+			int y = atBottom ? rowBounds.Bottom - thickness : rowBounds.Top;
 			using (SolidBrush brush = new SolidBrush(Ui.CurrentPalette.Accent))
 			{
-				e.Graphics.FillRectangle(brush, new Rectangle(e.RowBounds.Left, y, e.RowBounds.Width, thickness));
+				graphics.FillRectangle(brush, new Rectangle(rowBounds.Left, y, rowBounds.Width, thickness));
 			}
 		}
 	}

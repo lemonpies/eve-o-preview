@@ -20,6 +20,8 @@ namespace EveOPreview.View
 		// Where the line stands now: the row it is at and whether it is under that row; -1 for hidden
 		private int _dropLineRow = -1;
 		private bool _dropLineBelow;
+		// True for the length of a drag: the list then has a Left out heading even with no character left out (GroupRowsOf)
+		private bool _dragOffersLeftOut;
 
 		// The row the drop line is at, or -1
 		internal int DropLineRow => this._dropLineRow;
@@ -71,6 +73,8 @@ namespace EveOPreview.View
 			}
 
 			this._dragRow = null;
+			// Left out is a target for the length of the drag, even when no character is left out: its heading is added at the end
+			this.OfferLeftOutDrop(true);
 			try
 			{
 				this.GroupsList.DoDragDrop(row, DragDropEffects.Move | DragDropEffects.Copy);
@@ -78,13 +82,54 @@ namespace EveOPreview.View
 			finally
 			{
 				this.ShowDropLine(-1, false);
+				this.OfferLeftOutDrop(false);
 			}
+		}
+
+		// Shows or hides the empty Left out heading that takes a drop when no character is left out. Internal so the tests can run the drag's start and end
+		internal void OfferLeftOutDrop(bool offer)
+		{
+			if (this._dragOffersLeftOut == offer)
+			{
+				return;
+			}
+
+			this._dragOffersLeftOut = offer;
+			if (this._groupsModel != null)
+			{
+				this.ShowGroups(this._groupsModel);
+			}
+		}
+
+		// The drag near the top or bottom edge of the list scrolls it a line at a time
+		internal void ScrollGroupsWhileDragging(Point point)
+		{
+			int edge = this.LogicalToDeviceUnits(16);
+			int top = this.GroupsList.TopIndex;
+			if ((point.Y < edge) && (top > 0))
+			{
+				this.GroupsList.TopIndex = top - 1;
+			}
+			else if ((point.Y > this.GroupsList.ClientSize.Height - edge) && (top < this.GroupsList.Items.Count - 1))
+			{
+				this.GroupsList.TopIndex = top + 1;
+			}
+			else
+			{
+				return;
+			}
+
+			// The line stands where the last pass put it: after a scroll it is hidden, and the pass that follows puts it again
+			this._dropLineRow = -1;
+			this._dropLine.Visible = false;
 		}
 
 		private void GroupsList_DragOver(object sender, DragEventArgs e)
 		{
 			WizardGroupRow row = e.Data?.GetData(typeof(WizardGroupRow)) as WizardGroupRow;
-			(int target, bool below) = this.DropTargetAt(this.GroupsList.PointToClient(new Point(e.X, e.Y)));
+			Point point = this.GroupsList.PointToClient(new Point(e.X, e.Y));
+			this.ScrollGroupsWhileDragging(point);
+			(int target, bool below) = this.DropTargetAt(point);
 			bool copy = (e.KeyState & 8) != 0;
 			WizardGroupEdit? edit = this.DropEditOf(row, target, below, copy);
 			e.Effect = (edit == null) ? DragDropEffects.None : (edit.Value.Keep ? DragDropEffects.Copy : DragDropEffects.Move);

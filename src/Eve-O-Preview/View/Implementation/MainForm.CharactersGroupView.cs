@@ -407,7 +407,8 @@ namespace EveOPreview.View
 			}
 
 			List<CharacterRow> loose = shown.Where(row => !this.GroupIndexesOf(row).Any()).ToList();
-			if (loose.Count > 0)
+			// An empty one while a character is dragged, so a drop can take it out of its group
+			if ((loose.Count > 0) || this._characterDragOffersOut)
 			{
 				items.Add(CharacterGridItem.Header(-1, loose.Count));
 				items.AddRange(loose.Select(row => CharacterGridItem.Member(row, -1, null)));
@@ -854,6 +855,7 @@ namespace EveOPreview.View
 				ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(band, -1, -1));
 			}
 
+			this.PaintCharacterDropLine(e.Graphics, e.RowIndex, e.RowBounds);
 			e.Handled = true;
 		}
 	}
