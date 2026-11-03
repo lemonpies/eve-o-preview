@@ -103,12 +103,12 @@ namespace EveOPreview.Services
 		// the key goes on from EVE-O's active client. As IsPending without the press (the key's own is one: a mouse button,
 		// Alt), and shorter: a minimize posted to a window that was minimized already holds for KEY_HOLD_MINIMIZED_MS, and none
 		// holds once the user clicked: lastRelease (when the left or the right button last came up; null: down now, or never)
-		// later than PRESS_MARGIN_MS after the minimize was asked. With a button down at the ask (a preview's click, which
-		// acts on the press), the next release is that click's own, so a release counts only once lastPress (as for
-		// IsPending; watched while a record is kept) shows a press later than that margin too: the user's click since. That
-		// press may be the key's own (Alt, a mouse button), so the click's own release then ends the hold: the client in
-		// front is followed, as with a click. The record stays either way, so a switch to the client still queues its restore
-		// behind the minimize (TakePending)
+		// later than PRESS_MARGIN_MS after the minimize was asked. With a button down at the ask (a preview's click, which acts
+		// on the press), the next release is that click's own, so a release counts only once lastPress (as for IsPending;
+		// watched while a record is kept) shows a press later than that margin and not later than the release: the user's click
+		// since, pressed then released. A press after the last release (the key's own Alt or mouse button, or an earlier such
+		// key) is no click, so the hold stays; a click followed by an Alt key is held too, until the refresh's follow. The
+		// record stays either way, so a switch to the client still queues its restore behind the minimize (TakePending)
 		public bool HoldsAtKey(IntPtr handle, DateTime now, DateTime? lastRelease, DateTime? lastPress = null)
 		{
 			if ((handle == IntPtr.Zero) || !this._sent.TryGetValue(handle, out Entry entry))
@@ -123,8 +123,15 @@ namespace EveOPreview.Services
 			}
 
 			DateTime clickAfter = entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
-			bool pressedSinceAsk = entry.ButtonsUpAtAsk || (lastPress.HasValue && (lastPress.Value > clickAfter));
-			return !(pressedSinceAsk && lastRelease.HasValue && (lastRelease.Value > clickAfter));
+			if (!lastRelease.HasValue || (lastRelease.Value <= clickAfter))
+			{
+				return true;
+			}
+			// The press timed no later than the release: a click, pressed then released (one timed at the same instant as its
+			// press, a click between two looks, counts too)
+			bool clickSinceAsk = entry.ButtonsUpAtAsk
+				|| (lastPress.HasValue && (lastPress.Value > clickAfter) && (lastPress.Value <= lastRelease.Value));
+			return !clickSinceAsk;
 		}
 	}
 }
