@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Configuration.Import
 {
@@ -45,9 +48,11 @@ namespace EveOPreview.Configuration.Import
 	{
 		private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
 		private static readonly Regex GroupMemberKey = new Regex(@"^(?<group>.+)\.ClientsOrder\[(?<client>.+)\]$", RegexOptions.Compiled, RegexTimeout);
-		private static readonly Regex GroupPartKey = new Regex(@"^(?<group>.+)\.(?<part>ForwardHotkeys|BackwardHotkeys|includeNotLoggedIn|noLoop)$", RegexOptions.Compiled, RegexTimeout);
+		private static readonly Regex GroupPartKey = new Regex(@"^(?<group>.+)\.(?<part>ForwardHotkeys|BackwardHotkeys|includeNotLoggedIn|noLoop)(\[(?<raw>.+)\])?$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex GroupKey = new Regex(@"^CycleGroups\[(?<group>.+)\]$", RegexOptions.Compiled, RegexTimeout);
 		private static readonly Regex CharacterKey = new Regex(@"^(?<setting>[^\[\]]+)\[(?<client>[^\]]+)\]", RegexOptions.Compiled, RegexTimeout);
+		private static readonly Regex WordBreak = new Regex(@"(?<=[a-z0-9])(?=[A-Z])|[_/.]+", RegexOptions.Compiled, RegexTimeout);
+		private static readonly ThumbnailConfiguration Defaults = new ThumbnailConfiguration();
 
 		private ProfileImportReportSummary(IReadOnlyList<ProfileImportSummaryItem> items, int droppedCount, IReadOnlyList<ProfileImportSection> switchedOff)
 		{
@@ -71,6 +76,24 @@ namespace EveOPreview.Configuration.Import
 
 		public static ProfileImportReportSummary Build(ProfileImportReport report, ISet<ProfileImportSection> enabledSections)
 		{
+			// The cycle groups come from the configuration the import would create, the same for every dialect; the entries
+			// only stand in for them when that configuration holds none
+			List<ProfileImportSummaryItem> groupItems = new List<ProfileImportSummaryItem>();
+			bool groupsFromConfig = false;
+			ISet<ProfileImportSection> sections = enabledSections ?? new HashSet<ProfileImportSection>(Enum.GetValues(typeof(ProfileImportSection)).Cast<ProfileImportSection>());
+			if (sections.Contains(ProfileImportSection.CycleAndHotkeys))
+			{
+				List<CycleGroupConfiguration> groups = report.CreateConfiguration(sections).CycleGroups;
+				if (groups != null && groups.Count > 0)
+				{
+					groupsFromConfig = true;
+					foreach (CycleGroupConfiguration group in groups.Where(g => !string.IsNullOrEmpty(g.Name)))
+					{
+						groupItems.AddRange(GroupItems(group));
+					}
+				}
+			}
+
 			List<ProfileImportSummaryItem> items = new List<ProfileImportSummaryItem>();
 			foreach (ProfileImportEntry entry in report.Changed.Concat(report.Kept))
 			{
@@ -79,13 +102,80 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				items.Add(Classify(entry));
+				ProfileImportSummaryItem item = Classify(entry);
+				if (item == null || (groupsFromConfig && item.Role >= ProfileImportSummaryRole.CycleGroup && item.Role <= ProfileImportSummaryRole.CycleGroupOption))
+				{
+					continue;
+				}
+
+				items.Add(item);
 			}
 
+			items.AddRange(groupItems);
 			List<ProfileImportSection> switchedOff = enabledSections == null
 				? new List<ProfileImportSection>()
 				: Enum.GetValues(typeof(ProfileImportSection)).Cast<ProfileImportSection>().Where(s => !enabledSections.Contains(s)).ToList();
 			return new ProfileImportReportSummary(items, report.DroppedCount, switchedOff);
+		}
+
+		private static IEnumerable<ProfileImportSummaryItem> GroupItems(CycleGroupConfiguration group)
+		{
+			ProfileImportSection section = ProfileImportSection.CycleAndHotkeys;
+			int rows = 0;
+			if (group.ClientsOrder != null)
+			{
+				foreach (KeyValuePair<string, int> member in group.ClientsOrder.OrderBy(m => m.Value))
+				{
+					rows++;
+					yield return new ProfileImportSummaryItem(ProfileImportSummaryRole.CycleGroupMember, section, group.Name, member.Key, null, member.Value.ToString(CultureInfo.InvariantCulture));
+				}
+			}
+
+			if (group.ForwardHotkeys != null && group.ForwardHotkeys.Count > 0)
+			{
+				rows++;
+				yield return new ProfileImportSummaryItem(ProfileImportSummaryRole.CycleGroupForwardKeys, section, group.Name, "ForwardHotkeys", null, string.Join(", ", group.ForwardHotkeys));
+			}
+
+			if (group.BackwardHotkeys != null && group.BackwardHotkeys.Count > 0)
+			{
+				rows++;
+				yield return new ProfileImportSummaryItem(ProfileImportSummaryRole.CycleGroupBackwardKeys, section, group.Name, "BackwardHotkeys", null, string.Join(", ", group.BackwardHotkeys));
+			}
+
+			if (rows == 0)
+			{
+				yield return new ProfileImportSummaryItem(ProfileImportSummaryRole.CycleGroup, section, group.Name, group.Name, null, "");
+			}
+		}
+
+		// Bookkeeping keys and values equal to a new profile's are left out: the summary's footer says the rest stays as it is
+		private static bool IsLeftOut(ProfileImportEntry entry, string settingKey)
+		{
+			if (string.Equals(settingKey, "ConfigVersion", StringComparison.Ordinal))
+			{
+				return true;
+			}
+
+			if (entry.Kind != ImportEntryKind.Kept)
+			{
+				return false;
+			}
+
+			PropertyInfo property = typeof(ThumbnailConfiguration).GetProperty(settingKey, BindingFlags.Public | BindingFlags.Instance);
+			if (property == null || !(property.PropertyType.IsPrimitive || property.PropertyType.IsEnum || property.PropertyType == typeof(string)))
+			{
+				return false;
+			}
+
+			string defaultValue = Convert.ToString(property.GetValue(Defaults), CultureInfo.InvariantCulture);
+			return string.Equals(defaultValue, entry.NewValue, StringComparison.OrdinalIgnoreCase);
+		}
+
+		// A key in words: "ThumbnailsOpacity" reads "Thumbnails Opacity"
+		private static string Humanize(string key)
+		{
+			return WordBreak.Replace(key, " ").Trim();
 		}
 
 		private static ProfileImportSummaryItem Classify(ProfileImportEntry entry)
@@ -108,6 +198,11 @@ namespace EveOPreview.Configuration.Import
 			if (m.Success)
 			{
 				string part = m.Groups["part"].Value;
+				if (m.Groups["raw"].Success && entry.Kind == ImportEntryKind.Changed)
+				{
+					oldValue = m.Groups["raw"].Value;
+				}
+
 				ProfileImportSummaryRole role = part == "ForwardHotkeys" ? ProfileImportSummaryRole.CycleGroupForwardKeys
 					: part == "BackwardHotkeys" ? ProfileImportSummaryRole.CycleGroupBackwardKeys
 					: ProfileImportSummaryRole.CycleGroupOption;
@@ -115,12 +210,13 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			m = CharacterKey.Match(key);
-			if (m.Success)
+			if (m.Success && !m.Groups["setting"].Value.EndsWith("Hotkeys", StringComparison.Ordinal))
 			{
-				return new ProfileImportSummaryItem(ProfileImportSummaryRole.CharacterSetting, entry.Section, m.Groups["client"].Value, m.Groups["setting"].Value, oldValue, entry.NewValue);
+				string setting = m.Groups["setting"].Value;
+				return IsLeftOut(entry, setting) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.CharacterSetting, entry.Section, m.Groups["client"].Value, Humanize(setting), oldValue, entry.NewValue);
 			}
 
-			return new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), key, oldValue, entry.NewValue);
+			return IsLeftOut(entry, key) ? null : new ProfileImportSummaryItem(ProfileImportSummaryRole.Setting, entry.Section, entry.Section.ToString(), Humanize(key), oldValue, entry.NewValue);
 		}
 	}
 }
