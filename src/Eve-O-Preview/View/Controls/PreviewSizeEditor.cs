@@ -168,6 +168,10 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		// Report every step of a slider drag, not only the button-up: the Previews page's live previews follow the drag, and the presenter
+		// coalesces the save. Off in the wizard
+		public bool LiveDrag { get; set; }
+
 		// The cells of the layout, for the wide form or the compact one
 		private void Arrange()
 		{
@@ -572,7 +576,7 @@ namespace EveOPreview.View.Controls
 				this._dragging = false;
 			}
 
-			if (!this._dragging)
+			if (!this._dragging || this.LiveDrag)
 			{
 				this.RaiseChosen();
 			}

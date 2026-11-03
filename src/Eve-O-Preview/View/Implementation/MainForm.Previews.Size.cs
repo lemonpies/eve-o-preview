@@ -28,6 +28,7 @@ namespace EveOPreview.View
 			{
 				Name = "ThumbnailSizeEditor",
 				Compact = true,
+				LiveDrag = true,
 				Margin = new Padding(2, 1, 2, 1)
 			};
 
