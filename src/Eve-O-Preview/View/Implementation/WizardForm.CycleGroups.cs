@@ -46,7 +46,7 @@ namespace EveOPreview.View
 	// One group holds the characters brought in to start. The buttons below the list move the character picked up or down, to another group,
 	// or out of every group, and add, rename and remove a group (at most WizardFlow.MaxGroups in the wizard). Each edit is reported
 	// (GroupEdited) and written at once by the presenter, then the list is asked for again (GroupsRequested). A character in two groups (a
-	// profile from before) shows "also in <group>" on its rows. Drag-and-drop is not here
+	// profile from before) shows "also in <group>" on its rows. Dragging a character is in WizardForm.CycleGroupsDrag.cs
 	public sealed partial class WizardForm
 	{
 		private const string CharactersKeyPrefix = "MainForm.ContentTabControl.CharactersTabPage.";
@@ -90,6 +90,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 0, 6)
 			};
 			this.GroupsList.SelectedIndexChanged += (sender, e) => this.OnGroupRowPicked();
+			this.WireGroupsDrag();
 
 			this.GroupUpButton = this.NewGroupsButton("GroupUpButton");
 			this.GroupDownButton = this.NewGroupsButton("GroupDownButton");

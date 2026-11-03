@@ -196,6 +196,7 @@ namespace EveOPreview.View
 			grid.RowPrePaint += this.CharactersGrid_RowPrePaint;
 			grid.MouseClick += this.CharactersGrid_MouseClick;
 			grid.CellBeginEdit += this.CharactersGrid_CellBeginEdit;
+			this.WireCharactersDrag(grid);
 			// The names are measured in the grid's font, which the page's styling sets after the first rows are shown
 			grid.FontChanged += (sender, e) => this.FitCharacterNameColumn();
 		}
