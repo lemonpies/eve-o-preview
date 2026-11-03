@@ -45,6 +45,13 @@ namespace EveOPreview.Services
 				IThumbnailView view = entry.Value;
 				if (view == null) continue;
 				if (!view.IsMinimizeIfRequired()) continue;
+				if (!this._configuration.MinimizeInactiveClients)
+				{
+					// Marked before the setting went off (a profile switch while its minimize waited): left up, as a client kept
+					// by the prewarm then is (see DropPrewarm)
+					view.SetToMinimize(false);
+					continue;
+				}
 				if (this.IsKeptByPrewarm(view.Id))
 				{
 					// Prewarmed, or in its grace period: minimized again by the prewarm itself, if at all
