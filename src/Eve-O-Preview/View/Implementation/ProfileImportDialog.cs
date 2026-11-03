@@ -10,10 +10,15 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	sealed class ProfileImportDialog : DialogBase
+	sealed partial class ProfileImportDialog : DialogBase
 	{
 		private readonly MainForm _owner;
 		private readonly ProfileImportReport _report;
+		private ProfileImportReport _shownReport;
+		private readonly TabControl _listsTabControl;
+		private readonly TabPage _summaryPage;
+		private readonly ListView _summaryView;
+		private readonly Label _summaryFooter;
 		private readonly Func<string, bool> _isNameTaken;
 		private readonly bool _isMultiProfile;
 		private readonly TextBox _nameTextBox;
@@ -185,7 +190,25 @@ namespace EveOPreview.View
 			sectionsGroup.Controls.Add(switchesLayout);
 
 			// Lists TabControl
-			TabControl listsTabControl = new TabControl { Dock = DockStyle.Fill, Padding = new Point(6, 4) };
+			TabControl listsTabControl = new TabControl { Name = "ImportListsTabControl", Dock = DockStyle.Fill, Padding = new Point(6, 4) };
+			this._listsTabControl = listsTabControl;
+
+			// The readable summary is the first tab and so the one shown; the raw lists follow it
+			this._summaryPage = new TabPage
+			{
+				Name = "ImportSummaryPage",
+				Text = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSummaryTab", "Summary")
+			};
+			this._summaryView = CreateSummaryView();
+			this._summaryFooter = new Label
+			{
+				Name = "ImportSummaryFooter",
+				Dock = DockStyle.Bottom,
+				Height = 64,
+				Padding = new Padding(4, 4, 4, 0)
+			};
+			this._summaryPage.Controls.Add(this._summaryView);
+			this._summaryPage.Controls.Add(this._summaryFooter);
 
 			string headerSection = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderSection", "Section");
 			string headerKey = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportHeaderKey", "Key");
@@ -207,6 +230,7 @@ namespace EveOPreview.View
 			this._droppedView = CreateListView(new[] { headerSection, headerKey, headerReason, headerDetail }, new[] { 100, 180, 100, 240 });
 			this._droppedPage.Controls.Add(this._droppedView);
 
+			listsTabControl.TabPages.Add(this._summaryPage);
 			listsTabControl.TabPages.Add(this._keptPage);
 			listsTabControl.TabPages.Add(this._changedPage);
 			listsTabControl.TabPages.Add(this._droppedPage);
@@ -277,17 +301,22 @@ namespace EveOPreview.View
 			PopulateKeptView(this._keptView, rep.Kept);
 			PopulateChangedView(this._changedView, rep.Changed);
 			PopulateDroppedView(this._droppedView, rep.Dropped);
+
+			this._shownReport = rep;
+			this.RefreshSummary();
 		}
 
 		private void AddSectionSwitch(Control parent, ProfileImportSection section, string label)
 		{
 			CheckBox cb = new CheckBox
 			{
+				Name = "ImportSection" + section,
 				Text = label,
 				Checked = true,
 				AutoSize = true,
 				Margin = new Padding(4, 3, 12, 3)
 			};
+			cb.CheckedChanged += (s, e) => this.RefreshSummary();
 			this._sectionCheckBoxes[section] = cb;
 			parent.Controls.Add(cb);
 		}
@@ -485,6 +514,7 @@ namespace EveOPreview.View
 				lv.Items.Add(item);
 			}
 			lv.EndUpdate();
+			FitColumns(lv);
 		}
 
 		private static void PopulateChangedView(ListView lv, IReadOnlyList<ProfileImportEntry> entries)
@@ -501,6 +531,7 @@ namespace EveOPreview.View
 				lv.Items.Add(item);
 			}
 			lv.EndUpdate();
+			FitColumns(lv);
 		}
 
 		private static void PopulateDroppedView(ListView lv, IReadOnlyList<ProfileImportEntry> entries)
@@ -516,6 +547,7 @@ namespace EveOPreview.View
 				lv.Items.Add(item);
 			}
 			lv.EndUpdate();
+			FitColumns(lv);
 		}
 	}
 }
