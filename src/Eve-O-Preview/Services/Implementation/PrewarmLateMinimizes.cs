@@ -32,7 +32,8 @@ namespace EveOPreview.Services
 			public bool NeedsUp;
 			public bool SeenUp;
 			// The left and the right button were up when the minimize was asked, so a release later is of a click made after
-			// it, not of the click that asked for it (a preview's click acts on the press)
+			// it, not of the click that asked for it (a preview's click acts on the press). When one was down, a release counts
+			// only after a press seen since the ask (HoldsAtKey)
 			public bool ButtonsUpAtAsk;
 		}
 
@@ -48,7 +49,7 @@ namespace EveOPreview.Services
 
 		// wasMinimized: the window was minimized when the minimize was posted; askedAt: when the minimize was asked, if
 		// waited for before being recorded as late (defaults to now); buttonsUpAtAsk: the left and the right button were up
-		// then (false: down, or not looked at: a click doesn't end the hold at a key, see HoldsAtKey)
+		// then (false: down, or not looked at: a click ends the hold at a key only after a press since the ask, see HoldsAtKey)
 		public void Sent(IntPtr handle, DateTime now, bool wasMinimized = false, DateTime? askedAt = null, bool buttonsUpAtAsk = false)
 		{
 			this._sent[handle] = new Entry { At = now, AskedAt = askedAt ?? now, NeedsUp = wasMinimized, SeenUp = false, ButtonsUpAtAsk = buttonsUpAtAsk };
@@ -102,9 +103,13 @@ namespace EveOPreview.Services
 		// the key goes on from EVE-O's active client. As IsPending without the press (the key's own is one: a mouse button,
 		// Alt), and shorter: a minimize posted to a window that was minimized already holds for KEY_HOLD_MINIMIZED_MS, and none
 		// holds once the user clicked: lastRelease (when the left or the right button last came up; null: down now, or never)
-		// later than PRESS_MARGIN_MS after the minimize was asked with both buttons up. The record stays either way, so a
-		// switch to the client still queues its restore behind the minimize (TakePending)
-		public bool HoldsAtKey(IntPtr handle, DateTime now, DateTime? lastRelease)
+		// later than PRESS_MARGIN_MS after the minimize was asked. With a button down at the ask (a preview's click, which
+		// acts on the press), the next release is that click's own, so a release counts only once lastPress (as for
+		// IsPending; watched while a record is kept) shows a press later than that margin too: the user's click since. That
+		// press may be the key's own (Alt, a mouse button), so the click's own release then ends the hold: the client in
+		// front is followed, as with a click. The record stays either way, so a switch to the client still queues its restore
+		// behind the minimize (TakePending)
+		public bool HoldsAtKey(IntPtr handle, DateTime now, DateTime? lastRelease, DateTime? lastPress = null)
 		{
 			if ((handle == IntPtr.Zero) || !this._sent.TryGetValue(handle, out Entry entry))
 			{
@@ -117,7 +122,9 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			return !(entry.ButtonsUpAtAsk && lastRelease.HasValue && (lastRelease.Value > entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)));
+			DateTime clickAfter = entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
+			bool pressedSinceAsk = entry.ButtonsUpAtAsk || (lastPress.HasValue && (lastPress.Value > clickAfter));
+			return !(pressedSinceAsk && lastRelease.HasValue && (lastRelease.Value > clickAfter));
 		}
 	}
 }

@@ -96,7 +96,7 @@ namespace EveOPreview.Services
 			}
 
 			// A client whose minimize EVE-O still has pending: the key goes on from EVE-O's active client (a cycle key on a
-			// mouse button or with Alt is itself a watched press, so lastPress is not consulted here; a key that targets this
+			// mouse button or with Alt is itself a watched press, so lastPress alone doesn't end it here; a key that targets this
 			// client restores it via NotePrewarmActivation -> RestoreBehindPendingMinimize). For a shorter time than the
 			// refresh's follow, and not after the user's click (MinimizeHoldsAtKey)
 			if (this.MinimizeHoldsAtKey(foreground, via))

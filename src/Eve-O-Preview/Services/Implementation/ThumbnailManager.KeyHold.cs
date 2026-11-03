@@ -20,8 +20,9 @@ namespace EveOPreview.Services
 
 			DateTime now = this._clock.UtcNow;
 			DateTime? lastRelease = this.LastClickRelease(now);
-			string minimize = ((this._postedMinimizes.Count > 0) && this._postedMinimizes.HoldsAtKey(foreground, now, lastRelease)) ? "posted"
-				: ((this._lateMinimizes.Count > 0) && this._lateMinimizes.HoldsAtKey(foreground, now, lastRelease)) ? "late" : null;
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			string minimize = ((this._postedMinimizes.Count > 0) && this._postedMinimizes.HoldsAtKey(foreground, now, lastRelease, lastPress)) ? "posted"
+				: ((this._lateMinimizes.Count > 0) && this._lateMinimizes.HoldsAtKey(foreground, now, lastRelease, lastPress)) ? "late" : null;
 			if (minimize == null)
 			{
 				return false;
@@ -42,8 +43,8 @@ namespace EveOPreview.Services
 			return now.AddMilliseconds(-this._mouseReleaseGate.MsSinceRelease());
 		}
 
-		// At a minimize EVE-O records as pending: both click buttons up, so a release after it ends the hold at a key
-		// (LateMinimizes.Sent's buttonsUpAtAsk)
+		// At a minimize EVE-O records as pending: both click buttons up, so a release after it ends the hold at a key; with
+		// one down, only a release after a press since (LateMinimizes.Sent's buttonsUpAtAsk)
 		private static bool ClickButtonsUp()
 		{
 			return !MouseReleaseGate.IsClickButtonDown();
