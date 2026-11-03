@@ -52,9 +52,11 @@ namespace EveOPreview.Services
 			this._behindMinimizeAt = now;
 		}
 
-		// Is that switch to this client still queued? While the client is up (the minimize ahead not carried out yet) and
-		// MAX_MS have not passed, as for a pending activation. Seen minimized, the client is reading its queue (the restore and
-		// the activation come with that read): forgotten, as after MAX_MS
+		// May that switch to this client still be queued? While the client is up and MAX_MS have not passed, as for a pending
+		// activation. Up, the client has not carried out the minimize ahead yet, or has carried out the restore and the
+		// activation behind it as well (one read; neither the foreground nor the window state tells which): the minimize EVE-O
+		// waits for is sent and posted once more (ThumbnailManager.MinimizeWaiting), right in both. Seen minimized, the client
+		// is reading its queue (the restore and the activation come with that read): forgotten, as after MAX_MS
 		public bool IsQueuedBehindMinimize(IntPtr handle, bool clientIsUp, DateTime now)
 		{
 			if ((handle == IntPtr.Zero) || (handle != this._behindMinimize))

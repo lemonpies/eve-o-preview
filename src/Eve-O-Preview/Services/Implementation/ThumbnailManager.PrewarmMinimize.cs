@@ -291,7 +291,7 @@ namespace EveOPreview.Services
 			var budget = new MinimizeBudget();
 			foreach (IntPtr handle in prewarmed.Where(h => !toCome.Contains(h)))
 			{
-				this.MinimizeWaiting(handle, false, "minimize_all", budget, behindOwnSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
+				this.MinimizeWaiting(handle, false, "minimize_all", budget, ownSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
 			}
 			this.PrewarmAfterMinimizeAll();
 

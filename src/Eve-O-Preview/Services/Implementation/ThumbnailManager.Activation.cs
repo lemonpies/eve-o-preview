@@ -174,7 +174,7 @@ namespace EveOPreview.Services
 			var budget = new MinimizeBudget();
 			foreach (IntPtr handle in prewarmed)
 			{
-				this.MinimizeWaiting(handle, false, "minimize_all", budget, behindOwnSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
+				this.MinimizeWaiting(handle, false, "minimize_all", budget, ownSwitch: this.OwnSwitchMayBeQueued(handle, pendingActivation));
 			}
 			// The client in front goes first of the rest, and with the message's own bound, not what is left of the budget: a
 			// minimize posted instead is carried out later, and the focus would not be handed on at this point. The prewarm's
