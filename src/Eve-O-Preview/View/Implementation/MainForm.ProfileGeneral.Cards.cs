@@ -135,14 +135,10 @@ namespace EveOPreview.View
 			this.PerformanceGroupBox = this.BuildCheckBoxCard(
 				"PerformanceGroupBox", "Performance", new Padding(2, 0, 2, 1),
 				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
-				this.CycleKeepStackOrderCheckBox);
-			// The hint comes last among the check boxes, in the order the flow keeps once the Advanced check box has made its neighbour
-			// above it (EVE-O at High priority) visible: a control that gets its window handle moves behind the nearest sibling that has one,
-			// so an order set here for the two hidden controls would differ between a window built with the page in front and one built before
+				this.EveOPriorityHighCheckBox, this.CycleKeepStackOrderCheckBox);
+			// The hint follows its own check box directly in every state; the hidden EVE-O priority box sits before that pair, so no hidden
+			// sibling lies between them and the order is the same in a window built with the page in front and one built before
 			FlowLayoutPanel performanceFlow = (FlowLayoutPanel)this.PerformanceGroupBox.Controls[0];
-			this.EveOPriorityHighCheckBox.AutoSize = true;
-			this.EveOPriorityHighCheckBox.Margin = new Padding(2, 1, 2, 1);
-			performanceFlow.Controls.Add(this.EveOPriorityHighCheckBox);
 			performanceFlow.Controls.Add(this.CycleKeepStackOrderHintLabel);
 			// "CPU cores…": Enforce Core Affinity and the default mask, in a window of their own
 			this._coresWindowButton = this.NewGeneralWindowButton("CoresWindowButton", "CPU cores…", () => this.ShowCoresWindow());
