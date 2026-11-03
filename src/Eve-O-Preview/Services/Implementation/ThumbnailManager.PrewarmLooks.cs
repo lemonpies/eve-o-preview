@@ -16,7 +16,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true, null);
+			DateTime notBefore = PrewarmTiming.EarliestPrewarm(this._clock.UtcNow, true);
 			if (notBefore > this._prewarmNotBefore)
 			{
 				this._prewarmNotBefore = notBefore;

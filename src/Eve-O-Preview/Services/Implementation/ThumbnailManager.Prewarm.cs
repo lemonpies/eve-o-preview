@@ -49,9 +49,10 @@ namespace EveOPreview.Services
 		// Unminimize next in cycle (UnminimizeNextInCycle, with MinimizeInactiveClients), on the stack timer. A switch to a
 		// minimized client pays EVE's first frame after the restore (about half a second, with the client's message queue
 		// blocked), and the stack order (KeepStackOrder, UncoverAtKey) can't help a minimized client. So once a switch has
-		// settled with the new client in front (PREWARM_AFTER_HIT_MS after a switch that landed on a client up and past its
-		// first frame; after a switch that had to restore the new client, PrewarmTiming.FIRST_FRAME_MS for that client's
-		// own first frame, then PrewarmTiming.SETTLE_MS), the client the cycle key will most likely switch to next (the first
+		// settled with the new client in front (PREWARM_AFTER_HIT_MS after a switch that landed on a client the prewarm had
+		// up, the foreground gate below holding it while that client's first frame is on; after a switch that had to restore
+		// the new client, PrewarmTiming.FIRST_FRAME_MS for that client's own first frame, then PrewarmTiming.SETTLE_MS), the
+		// client the cycle key will most likely switch to next (the first
 		// cycle-key prediction of PredictNextClients) is restored without activation, directly under the client in front,
 		// if it lands on that client's stack. It takes the stall in the background;
 		// at the key the client is only raised, as without minimizing. Minimize inactive clients and lazy minimize leave

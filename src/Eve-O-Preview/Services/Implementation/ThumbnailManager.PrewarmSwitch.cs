@@ -135,7 +135,8 @@ namespace EveOPreview.Services
 			this._prewarmFrontWasMinimized = sw.WasMinimized;
 			this._prewarmNotBefore = PrewarmTiming.EarliestPrewarm(now, sw.WasMinimized);
 			this._prewarmSettleMs = PrewarmTiming.SettleMs(sw.WasMinimized);
-			// 0 by design: after a hit the earliest prewarm is PREWARM_AFTER_HIT_MS, no longer the new client's first frame
+			// Always 0 by design: after a hit the earliest prewarm is PREWARM_AFTER_HIT_MS after the switch, with no wait for the new
+			// client's first frame, so the formula below gives 0. Kept for the prewarm log (front_stall_ms, which the lab reads)
 			this._prewarmFrontStallMs = sw.WasMinimized ? 0 : Math.Max(0, (int)(this._prewarmNotBefore - now).TotalMilliseconds - ThumbnailManager.PREWARM_AFTER_HIT_MS);
 			// After a hit the prewarm may start sooner than the next regular check
 			if (this._prewarmNotBefore < this._prewarmNextCheck)
