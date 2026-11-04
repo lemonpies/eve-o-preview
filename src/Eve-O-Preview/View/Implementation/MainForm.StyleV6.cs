@@ -106,6 +106,15 @@ namespace EveOPreview.View
 			button.FlatAppearance.BorderSize = 0;
 		}
 
+		// The padding of a page. The Profiles page docks its cards on the page, where the cards of the other pages have a margin: the same
+		// room, as padding (by its name, as the page is styled while it is built, before the field holds it)
+		private Padding PagePaddingOf(UserControl page)
+		{
+			int pad = this.LogicalToDeviceUnits(Ui.PagePadding);
+			int inset = page.Name == "ProfilesTabPage" ? this.LogicalToDeviceUnits(Ui.PageContentInset) : 0;
+			return new Padding(pad + inset, pad, pad + inset, pad);
+		}
+
 		public void ApplyV6PageStyle(UserControl page)
 		{
 			if (page == null)
@@ -121,7 +130,7 @@ namespace EveOPreview.View
 				page.BackColor = pal.PageBack;
 				page.ForeColor = pal.BodyText;
 				page.Font = BodyFont;
-				page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
+				page.Padding = this.PagePaddingOf(page);
 
 				foreach (Control control in GetAllControls(page))
 				{
@@ -251,7 +260,8 @@ namespace EveOPreview.View
 		private static void SetV6RowGap(Control control)
 		{
 			Padding m = control.Margin;
-			control.Margin = new Padding(m.Left, Ui.RowGap, m.Right, Ui.RowGap);
+			// Half of the gap above and half below: two stacked rows are Ui.RowGap apart (check boxes had Ui.RowGap each)
+			control.Margin = new Padding(m.Left, Ui.RowGap / 2, m.Right, Ui.RowGap / 2);
 		}
 
 		internal static Font GetNavItemFont(string text, bool bold, int availableWidth, int availableHeight)
@@ -580,7 +590,7 @@ namespace EveOPreview.View
 
 			UiPalette pal = Ui.CurrentPalette;
 			page.Font = BodyFont;
-			page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
+			page.Padding = this.PagePaddingOf(page);
 
 			bool needsFallback = MainForm.NeedsDarkThemeFallback();
 			bool darkFallback = needsFallback && this.IsEffectiveDarkTheme();

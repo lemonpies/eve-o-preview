@@ -196,23 +196,32 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 1, 2, 1)
 			};
 			this.OverlayLabelColourLabel.AutoSize = true;
-			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 2, 0);
+			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 4, 0);
 			this.OverlayLabelColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.OverlayLabelColorButton.Cursor = Cursors.Hand;
 			this.OverlayLabelColorButton.AccessibleName = "Label color";
-			this.OverlayLabelColorButton.Margin = new Padding(0, 1, 8, 0);
+			this.OverlayLabelColorButton.Margin = new Padding(0, 1, 2, 0);
 
 			this.OverlayLabelOutlineColourLabel.AutoSize = true;
-			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 2, 0);
+			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 4, 0);
 			this.OverlayLabelOutlineColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.OverlayLabelOutlineColorButton.Cursor = Cursors.Hand;
 			this.OverlayLabelOutlineColorButton.AccessibleName = "Label outline color";
 			this.OverlayLabelOutlineColorButton.Margin = new Padding(0, 1, 2, 0);
 
+			// the outline color is a row of its own, so every row of the card is a label and its input and the inputs stand in one column
+			FlowLayoutPanel outlineColorRow = new FlowLayoutPanel
+			{
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(2, 1, 2, 1)
+			};
 			colorRow.Controls.Add(this.OverlayLabelColourLabel);
 			colorRow.Controls.Add(this.OverlayLabelColorButton);
-			colorRow.Controls.Add(this.OverlayLabelOutlineColourLabel);
-			colorRow.Controls.Add(this.OverlayLabelOutlineColorButton);
+			outlineColorRow.Controls.Add(this.OverlayLabelOutlineColourLabel);
+			outlineColorRow.Controls.Add(this.OverlayLabelOutlineColorButton);
 
 			// Outline size Row
 			FlowLayoutPanel outlineSizeRow = new FlowLayoutPanel
@@ -274,6 +283,7 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(this.ShowThumbnailOverlaysCheckBox);
 			charFlow.Controls.Add(fontRow);
 			charFlow.Controls.Add(colorRow);
+			charFlow.Controls.Add(outlineColorRow);
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(pickersRow);
 			charFlow.Controls.Add(this.BuildClientLabelPositionRow());

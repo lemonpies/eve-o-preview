@@ -89,6 +89,8 @@ namespace EveOPreview.View
 				{
 					card.MinimumSize = Size.Empty;
 					card.MaximumSize = new Size(maxCardWidth, 0);
+					// the label column first, so the width measured below is the card with its inputs in one column
+					this.AlignLabelColumn(card, maxCardWidth, 0);
 					widths[i] = this.NaturalCardWidth(card, maxCardWidth);
 					heights[i] = this.NaturalCardHeight(card, widths[i]);
 				}
@@ -107,6 +109,25 @@ namespace EveOPreview.View
 				int target = columnHeight[1] < columnHeight[0] ? 1 : 0;
 				members[target].Add(i);
 				columnHeight[target] += heights[i];
+			}
+
+			// the cards of one column share one label column, so their inputs stand at one x
+			for (int c = 0; c < 2; c++)
+			{
+				int shared = members[c].Select(i => shown[i] as GroupBox).Where(card => card != null).Select(this.LabelColumnNeed).DefaultIfEmpty(0).Max();
+				if (shared == 0)
+				{
+					continue;
+				}
+
+				foreach (int i in members[c])
+				{
+					if (shown[i] is GroupBox card)
+					{
+						this.AlignLabelColumn(card, maxCardWidth, shared);
+						widths[i] = this.NaturalCardWidth(card, maxCardWidth);
+					}
+				}
 			}
 
 			foreach (Control item in hidden.Where(item => item != null))

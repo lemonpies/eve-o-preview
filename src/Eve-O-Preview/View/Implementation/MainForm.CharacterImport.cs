@@ -165,7 +165,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				Visible = false,
 				ForeColor = SystemColors.HotTrack,
-				Margin = new Padding(2, 2, 2, 0)
+				Margin = new Padding(0, 2, 2, 0)
 			};
 			this._charactersPage.ParentChanged += (sender, e) =>
 			{

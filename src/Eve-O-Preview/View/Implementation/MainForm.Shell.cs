@@ -560,6 +560,18 @@ namespace EveOPreview.View
 					Math.Max(this.LogicalToDeviceUnits(100), aboutPanel.ClientSize.Width - padRight));
 				int gap = this.LogicalToDeviceUnits(4);
 
+				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
+				int left = this.LogicalToDeviceUnits(Ui.PageContentInset);
+				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel" })
+				{
+					Control aligned = aboutPanel.Controls[leftName];
+					// The text starts at the control's left plus its padding: the lines under the name carry a 9 px left padding
+					if (aligned != null && aligned.Left != left - aligned.Padding.Left)
+					{
+						aligned.Left = left - aligned.Padding.Left;
+					}
+				}
+
 				Control nameLabel = aboutPanel.Controls["NameLabel"];
 				Control versionLabel = aboutPanel.Controls["VersionLabel"];
 				if (nameLabel is Label nl)

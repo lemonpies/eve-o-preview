@@ -22,6 +22,7 @@ namespace EveOPreview.View
 
 		private UserControl _profileGeneralPage;
 		private Panel _profileGeneralPanel;
+		private Panel _windowsStyleHost;
 		private FlowLayoutPanel _profileGeneralTopPanel;
 		private TableLayoutPanel _profileGeneralColumnsPanel;
 		private ToolTip _profileGeneralToolTip;
@@ -187,12 +188,25 @@ namespace EveOPreview.View
 			this._profileGeneralColumnsPanel.Controls.Add(rightFlow, 1, 0);
 			this._profileGeneralColumnsPanel.Padding = new Padding(0, this.LogicalToDeviceUnits(4), 0, 0);
 
+			// a docked card ignores its margin, so the EVE windows card lies in a host that keeps it where the cards of the columns are
+			// (their margin from the page's edge, Ui.PageContentInset)
+			this._windowsStyleHost = new Panel
+			{
+				Name = "WindowsStyleHost",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(this.LogicalToDeviceUnits(Ui.PageContentInset), 0, 0, 0),
+				Margin = new Padding(0)
+			};
+			this._windowsStyleHost.Controls.Add(this.WindowsStyleGroupBox);
+
 			this._profileGeneralPanel.Controls.Add(this._profileGeneralColumnsPanel);
-			this._profileGeneralPanel.Controls.Add(this.WindowsStyleGroupBox);
+			this._profileGeneralPanel.Controls.Add(this._windowsStyleHost);
 			this._profileGeneralPanel.Controls.Add(this._profileGeneralTopPanel);
 			// Top panel docks first (SendToBack), then the full-width EVE windows card, then the columns panel below it
 			this._profileGeneralTopPanel.SendToBack();
-			this.WindowsStyleGroupBox.BringToFront();
+			this._windowsStyleHost.BringToFront();
 			this._profileGeneralColumnsPanel.BringToFront();
 
 			this.InitProfileGeneralToolTips();
@@ -275,8 +289,9 @@ namespace EveOPreview.View
 
 					// The EVE windows card is docked on top of the page: its width is limited to its content, so it stays at the left. Its
 					// two rows of choices stand beside their labels, or under them when the texts are too long for the page's width
-					this.FitWindowsChoiceGrid(totalW);
-					int windowsW = this.NaturalCardWidth(this.WindowsStyleGroupBox, totalW);
+					int windowsRoom = totalW - this._windowsStyleHost.Padding.Horizontal;
+					this.FitWindowsChoiceGrid(windowsRoom);
+					int windowsW = this.NaturalCardWidth(this.WindowsStyleGroupBox, windowsRoom);
 					this.WindowsStyleGroupBox.MinimumSize = new Size(windowsW, 0);
 					this.WindowsStyleGroupBox.MaximumSize = new Size(windowsW, 0);
 

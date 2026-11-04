@@ -233,8 +233,10 @@ namespace EveOPreview.View
 				ForeColor = Ui.CurrentPalette.MutedText,
 				AutoSize = true,
 				Visible = false,
-				Margin = new Padding(0, 2, 0, 2)
+				Margin = new Padding(2, 2, 0, 2)
 			};
+			// the rows of every card start 2 px in from its flow (the margin of its check boxes and buttons); the grid does too
+			this._windowsChoiceGrid.Margin = new Padding(2, this._windowsChoiceGrid.Margin.Top, 0, this._windowsChoiceGrid.Margin.Bottom);
 
 			windowsFlow.Controls.Add(this._windowsChoiceGrid);
 			windowsFlow.Controls.Add(this.AnimationStyleAutoSwitchHintLabel);

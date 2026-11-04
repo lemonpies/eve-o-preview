@@ -224,7 +224,9 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				AutoSize = false,
 				WrapContents = false,
-				Padding = new Padding(2, 2, 2, 0),
+				// this page's panel already has the cards' margin as padding, so the intro line has none of its own at the left and starts
+				// where the card under it does
+				Padding = new Padding(0, 2, 2, 0),
 				Margin = new Padding(0)
 			};
 			this._charactersIntroLabel = new Label
@@ -232,7 +234,7 @@ namespace EveOPreview.View
 				Name = "IntroLabel",
 				Text = this.CharactersText("IntroLabel", "The characters and windows EVE-O knows, with their daily settings in one place."),
 				AutoSize = true,
-				Margin = new Padding(2, 2, 2, 0)
+				Margin = new Padding(0, 2, 2, 0)
 			};
 			this._charactersTopPanel.Controls.Add(this._charactersIntroLabel);
 			// "N characters added" after an import, in the intro's place (MainForm.CharacterImport.cs)
@@ -266,13 +268,15 @@ namespace EveOPreview.View
 				Name = "CharactersFilterLabel",
 				Text = this.CharactersText("CharactersFilterLabel", "Filter:"),
 				AutoSize = true,
-				Margin = new Padding(2, 5, 2, 0)
+				// the controls of the toolbars have no margin at the left, so the first of every row (a toolbar wraps) starts where the
+				// grid under it does; the gap between two controls is the same as before
+				Margin = new Padding(0, 5, 4, 0)
 			};
 			this._charactersFilterBox = new TextBox
 			{
 				Name = "CharactersFilterBox",
 				Width = this.LogicalToDeviceUnits(90),
-				Margin = new Padding(2, 1, 6, 0)
+				Margin = new Padding(0, 1, 8, 0)
 			};
 			this._charactersFilterBox.TextChanged += (s, e) => this.RefreshShownCharacterRows();
 
@@ -281,14 +285,14 @@ namespace EveOPreview.View
 				Name = "CharactersShowLabel",
 				Text = this.CharactersText("CharactersShowLabel", "Show:"),
 				AutoSize = true,
-				Margin = new Padding(2, 5, 2, 0)
+				Margin = new Padding(0, 5, 4, 0)
 			};
 			this._charactersShowCombo = new ComboBox
 			{
 				Name = "CharactersShowCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
 				Width = this.LogicalToDeviceUnits(100),
-				Margin = new Padding(2, 1, 6, 0)
+				Margin = new Padding(0, 1, 8, 0)
 			};
 			this._charactersShowCombo.SelectedIndexChanged += (s, e) =>
 			{
@@ -307,7 +311,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0)
+				Margin = new Padding(0, 0, 4, 0)
 			};
 			this._addCharacterButton.Click += (s, e) => this._charactersAddMenu.Show(this._addCharacterButton, new Point(0, this._addCharacterButton.Height));
 			this._charactersAddMenu = this.BuildCharactersAddMenu();
@@ -321,7 +325,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0),
+				Margin = new Padding(0, 0, 4, 0),
 				Enabled = false
 			};
 			this._characterMoveUpButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(-1));
@@ -335,7 +339,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0),
+				Margin = new Padding(0, 0, 4, 0),
 				Enabled = false
 			};
 			this._characterMoveDownButton.Click += (s, e) => this.RunAfterClick(() => this.MoveSelectedInView(1));
@@ -639,7 +643,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0)
+				Margin = new Padding(0, 0, 4, 0)
 			};
 		}
 
