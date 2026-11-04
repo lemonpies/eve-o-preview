@@ -160,6 +160,9 @@ namespace EveOPreview.View
 				note.Visible = true;
 			}
 
+			// The Done screen's tray line follows the profile that came in, not the one the wizard opened with
+			this._state.MinimizeToTray = state.MinimizeToTray;
+
 			// The texts follow the language of the profile that came in
 			this.RefreshTexts();
 			this.ApplyWidths();

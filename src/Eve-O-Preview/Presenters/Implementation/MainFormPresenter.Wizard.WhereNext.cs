@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 
@@ -11,8 +10,9 @@ namespace EveOPreview.Presenters
 		private const string WizardCharactersPageKey = "CharactersTabPage";
 		private const string WizardGeneralPageKey = "ProfileGeneralTabPage";
 
-		// Characters when the profile has characters or cycle groups with members, otherwise General (what a player with no characters
-		// can still set up). The open clients don't count: a login screen alone says nothing about the player's characters
+		// Characters when the profile has characters or cycle groups (a group the Cycle keys screen made with keys counts), otherwise
+		// General (what a player with no characters can still set up). The open clients don't count: a login screen alone says nothing
+		// about the player's characters
 		private string WizardRecommendedPage()
 		{
 			bool characters = this.AddedCharacterTitles().Count > 0;
@@ -24,8 +24,7 @@ namespace EveOPreview.Presenters
 				characters = known.Count > 0;
 			}
 
-			bool groups = this.CycleGroups.Any(group => (group.ClientsOrder != null) && (group.ClientsOrder.Count > 0));
-			return (characters || groups) ? MainFormPresenter.WizardCharactersPageKey : MainFormPresenter.WizardGeneralPageKey;
+			return (characters || (this.CycleGroups.Count > 0)) ? MainFormPresenter.WizardCharactersPageKey : MainFormPresenter.WizardGeneralPageKey;
 		}
 	}
 }
