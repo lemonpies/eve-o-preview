@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -73,12 +74,17 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// The widest row with the common label width, summed from the controls themselves: a row's own preferred width is capped by its
+			// maximum size (the hotkey rows), so it would not tell that the column no longer fits
 			int column = labels.Max(this.LabelNeed);
-			this.SetLabelColumn(labels, column);
-			if (this.NaturalCardWidth(card, short.MaxValue) > maxCardWidth)
+			int frame = Math.Max(0, card.Width - card.DisplayRectangle.Width);
+			int widest = labels.Max(label =>
 			{
-				this.SetLabelColumn(labels, 0);
-			}
+				Control row = label.Parent;
+				return column + label.Margin.Horizontal + row.Margin.Horizontal + row.Padding.Horizontal
+					+ row.Controls.Cast<Control>().Skip(1).Sum(input => (input.AutoSize ? input.GetPreferredSize(Size.Empty).Width : input.Width) + input.Margin.Horizontal);
+			});
+			this.SetLabelColumn(labels, widest + frame > maxCardWidth ? 0 : column);
 		}
 
 		// width 0: every label is as wide as its own text

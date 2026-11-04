@@ -224,7 +224,9 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				AutoSize = false,
 				WrapContents = false,
-				Padding = new Padding(2, 2, 2, 0),
+				// this page's panel already has the cards' margin as padding, so the intro line has none of its own at the left and starts
+				// where the card under it does
+				Padding = new Padding(0, 2, 2, 0),
 				Margin = new Padding(0)
 			};
 			this._charactersIntroLabel = new Label
@@ -232,7 +234,7 @@ namespace EveOPreview.View
 				Name = "IntroLabel",
 				Text = this.CharactersText("IntroLabel", "The characters and windows EVE-O knows, with their daily settings in one place."),
 				AutoSize = true,
-				Margin = new Padding(2, 2, 2, 0)
+				Margin = new Padding(0, 2, 2, 0)
 			};
 			this._charactersTopPanel.Controls.Add(this._charactersIntroLabel);
 			// "N characters added" after an import, in the intro's place (MainForm.CharacterImport.cs)
