@@ -361,6 +361,10 @@ namespace EveOPreview.Services
 					{
 						view?.SetToMinimize(true);
 					}
+					else if ((view != null) && this.PrewarmEnabled)
+					{
+						this.MinimizeAfterHandover(view);
+					}
 					else
 					{
 						bool wasMinimized = this._windowManager.IsWindowMinimized(this._activeClient.Handle);
