@@ -60,6 +60,8 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
+		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
+		public bool MinimizeToTray { get; set; }
 		// The keys the Cycle keys screen shows for the first cycle group: its first keys (None: an empty box)
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
@@ -126,9 +128,12 @@ namespace EveOPreview.View
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		Action<int> WizardOpacityChosen { get; set; }
 		Action<bool> WizardSnapChosen { get; set; }
-		// Screen 5: Show advanced options, and the button that closes the wizard and opens the Characters page
+		// Screen 5: Show advanced options, and the "Where next?" choice that closes the wizard as finished and opens that page (the
+		// page's key, e.g. "CharactersTabPage")
 		Action<bool> WizardShowAdvancedChosen { get; set; }
-		Action WizardOpenCharactersRequested { get; set; }
+		Action<string> WizardOpenPageRequested { get; set; }
+		// Screen 5: the key of the page Finish goes to, which the list marks as recommended (read whenever the screen is shown)
+		Func<string> WizardRecommendedPageRequested { get; set; }
 		// Screen 5's list: what is set, read back from the settings
 		Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
 		// The Setup by hand screen: a character name typed, or the open clients requested
@@ -142,7 +147,7 @@ namespace EveOPreview.View
 		// After the import panel's Bring in: the titles of the characters it brought in, in the import's order (the Cycle groups screen puts
 		// them in a group). Does nothing while the wizard is not open
 		void SetWizardImported(IReadOnlyList<string> titles);
-		// Selects the Characters page
+		// Selects the Characters page (the standalone Bring characters in screen lands there; the wizard goes through ShowPage)
 		void ShowCharactersPage();
 		// Asks which of the profiles a file brought in to use (the player's choice, or null when the player leaves it). A dialog over the wizard
 		string PromptWizardProfilePick(IReadOnlyList<string> names);

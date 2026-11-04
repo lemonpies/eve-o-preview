@@ -23,7 +23,8 @@ namespace EveOPreview.Presenters
 		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog
 		// can't have its owner's window handle recreated under it)
 		private bool _wizardThemeChanged;
-		private bool _wizardOpenCharacters;
+		// The page the player chose in the Done screen's "Where next?" list (its key; null: none, Finish goes to the recommended one)
+		private string _wizardNextPage;
 		// The way ticked on the first screen
 		private WizardWay _wizardWay;
 		// The config found at the first start that this wizard offers (null: none), and whether the player used it
@@ -71,7 +72,8 @@ namespace EveOPreview.Presenters
 			this.View.WizardOpacityChosen = this.UserEdit<int>(this.WizardChooseOpacity);
 			this.View.WizardSnapChosen = this.UserEdit<bool>(this.WizardChooseSnap);
 			this.View.WizardShowAdvancedChosen = this.UserEdit<bool>(this.WizardChooseShowAdvanced);
-			this.View.WizardOpenCharactersRequested = this.UserEdit(() => this._wizardOpenCharacters = true);
+			this.View.WizardOpenPageRequested = this.UserEdit<string>(page => this._wizardNextPage = page);
+			this.View.WizardRecommendedPageRequested = this.WizardRecommendedPage;
 			this.View.WizardSummaryRequested = this.WizardSummary;
 			this.View.WizardManualCharacterAdded = this.UserEdit<string>(this.WizardAddManualCharacter);
 			this.View.WizardClientWindowsRequested = this.WizardGetOpenEveClients;
@@ -117,7 +119,7 @@ namespace EveOPreview.Presenters
 		{
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
-			this._wizardOpenCharacters = false;
+			this._wizardNextPage = null;
 			this._wizardWay = WizardWay.None;
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
@@ -162,7 +164,7 @@ namespace EveOPreview.Presenters
 		private void OnSetupWizardClosed(WizardState state)
 		{
 			this._wizardOpen = false;
-			bool finished = WizardForm.ConsumeFinished(state) || this._wizardOpenCharacters;
+			bool finished = WizardForm.ConsumeFinished(state);
 			// A choice on the Found screen is final; closing without a choice leaves the offer for the next start
 			if (this._wizardFound == null || this._wizardFoundChoiceMade)
 			{
@@ -185,14 +187,10 @@ namespace EveOPreview.Presenters
 				this.View.RecreateWindow();
 			}
 
-			bool skipped = WizardForm.ConsumeSkipped(state);
+			// Finished lands on the page chosen in the Done screen, or on the recommended one; Skip, Esc and the close box change no page
 			if (finished)
 			{
-				this.View.ShowCharactersPage();
-			}
-			else if (skipped)
-			{
-				this.View.ShowPage("ProfileGeneralTabPage");
+				this.View.ShowPage(this._wizardNextPage ?? this.WizardRecommendedPage());
 			}
 
 			this.GiveWizardDefaultKeysOnClose();
@@ -224,6 +222,7 @@ namespace EveOPreview.Presenters
 				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
+				MinimizeToTray = this._configuration.MinimizeToTray,
 				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
 				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
 			};

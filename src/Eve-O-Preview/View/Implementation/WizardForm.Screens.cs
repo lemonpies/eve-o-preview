@@ -43,7 +43,6 @@ namespace EveOPreview.View
 		// the main gestures on a preview, and where the list of every one is
 		public Label MouseNoteLabel { get; private set; }
 		public CheckBox ShowAdvancedCheckBox { get; private set; }
-		public Button OpenCharactersButton { get; private set; }
 		// Keep my settings next to EVE-O (portable): ticked and unavailable once they are; not shown where the choice does not apply
 		public CheckBox PortableCheckBox { get; private set; }
 
@@ -312,13 +311,15 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, WizardForm.NewFill("PreviewsFill"), true);
 		}
 
-		// The Done screen: what is set, as a list, Show advanced options, the way to the Characters page, and the choice of keeping the
-		// settings next to EVE-O
+		// The Done screen: what is set, as a list, Show advanced options, the "Where next?" list of pages, a line on window mode, and the
+		// choice of keeping the settings next to EVE-O
 		private void BuildDoneScreen(WizardState state)
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Done, "DoneScreen");
 			this._doneIntroLabel = this.NewWrappingLabel("DoneIntroLabel");
-			this.SummaryList = new ListBox { Name = "SummaryList", Dock = DockStyle.Fill, IntegralHeight = false, Margin = new Padding(0, 0, 0, 8), HorizontalScrollbar = true };
+			// the list takes the height its lines need (ShowSummary), with its own scroll bar past that
+			this.SummaryList = new ListBox { Name = "SummaryList", Dock = DockStyle.Top, IntegralHeight = false, Margin = new Padding(0, 0, 0, 8), HorizontalScrollbar = true };
+			this.BuildWhereNext();
 			this.ShowAdvancedCheckBox = this.NewCheckBox("ShowAdvancedCheckBox");
 			this.ShowAdvancedCheckBox.Checked = !state.ShowAdvancedOptions;
 			this.ShowAdvancedCheckBox.CheckedChanged += (sender, e) =>
@@ -327,23 +328,10 @@ namespace EveOPreview.View
 				{
 					this.ShowAdvancedChosen?.Invoke(!this.ShowAdvancedCheckBox.Checked);
 				}
-			};
-			this.OpenCharactersButton = new Button
-			{
-				Name = "OpenCharactersButton",
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				MinimumSize = new Size(this.LogicalToDeviceUnits(84), this.LogicalToDeviceUnits(26)),
-				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(0, 0, 0, 4),
-				// Closes the wizard as Finish does
-				DialogResult = DialogResult.OK,
-				Visible = false
-			};
-			this.OpenCharactersButton.Click += (sender, e) =>
-			{
-				this.MarkFinished();
-				this.OpenCharactersRequested?.Invoke();
+
+				// The list follows the box, whoever ticked it (the window's boxes set this one too)
+				this.RefreshWhereNextTexts();
+				this.ApplyWidths();
 			};
 
 			// The opt-out of the AppData default: asked for here, done when the wizard closes (so it copies the settings as they end up)
@@ -369,20 +357,24 @@ namespace EveOPreview.View
 			this.KeysNoticeLabel.Visible = false;
 
 			// a click, Shift + click and a right-button drag on a preview, and that the Previews page lists every mouse action (its card Mouse on
-			// previews). The summary list above fills the rest of the screen and gives up the height the line takes
+			// previews)
 			this.MouseNoteLabel = this.NewWrappingLabel("MouseNoteLabel");
 
 			WizardForm.AddRow(screen, this._doneIntroLabel);
-			WizardForm.AddRow(screen, this.SummaryList, true);
+			WizardForm.AddRow(screen, this.SummaryList);
 			WizardForm.AddRow(screen, this.KeysNoticeLabel);
 			WizardForm.AddRow(screen, this.MouseNoteLabel);
 			WizardForm.AddRow(screen, this.ShowAdvancedCheckBox);
-			WizardForm.AddRow(screen, this.OpenCharactersButton);
+			WizardForm.AddRow(screen, this._whereNextHeadingLabel);
+			WizardForm.AddRow(screen, this.WhereNextList);
+			WizardForm.AddRow(screen, this.StartNoteLabel);
 			WizardForm.AddRow(screen, this.PortableCheckBox);
 			WizardForm.AddRow(screen, this._portableHintLabel);
 		}
 
 		private bool _portableIsOn;
+		private const int SummaryMinLines = 3;
+		private const int SummaryMaxLines = 6;
 
 		// The Done screen's list, as the presenter reads it back from the settings
 		private void ShowSummary()
@@ -399,6 +391,13 @@ namespace EveOPreview.View
 			}
 
 			this.SummaryList.EndUpdate();
+
+			// the list is as high as its lines (at least three, at most SummaryMaxLines, then it scrolls), plus its border and the bar
+			// that shows when a line is wider than the list
+			int shown = Math.Min(Math.Max(this.SummaryList.Items.Count, WizardForm.SummaryMinLines), WizardForm.SummaryMaxLines);
+			int height = (shown * this.SummaryList.ItemHeight) + (2 * SystemInformation.Border3DSize.Height) + SystemInformation.HorizontalScrollBarHeight;
+			this.SummaryList.MinimumSize = new Size(0, height);
+			this.SummaryList.MaximumSize = new Size(0, height);
 
 			string notice = this.CycleKeysNoticeRequested?.Invoke();
 			this.KeysNoticeLabel.Text = notice ?? string.Empty;

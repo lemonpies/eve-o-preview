@@ -24,7 +24,6 @@ namespace EveOPreview.View
 		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does)
 		public static readonly Size LogicalClientSize = new Size(720, 520);
 		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
-		private static readonly ConditionalWeakTable<WizardState, object> SkippedStates = new ConditionalWeakTable<WizardState, object>();
 
 		private readonly WizardState _state;
 		private readonly Control[] _screens = new Control[Enum.GetValues(typeof(WizardScreenId)).Length];
@@ -78,7 +77,10 @@ namespace EveOPreview.View
 		public Action<int> OpacityChosen { get; set; }
 		public Action<bool> SnapChosen { get; set; }
 		public Action<bool> ShowAdvancedChosen { get; set; }
-		public Action OpenCharactersRequested { get; set; }
+		// A choice of the Done screen's "Where next?" list: the key of its page (the wizard closes as finished)
+		public Action<string> OpenPageRequested { get; set; }
+		// The key of the page Finish goes to, which the list marks as recommended
+		public Func<string> RecommendedPageRequested { get; set; }
 		public Func<IReadOnlyList<string>> SummaryRequested { get; set; }
 
 		// The place of the screen shown in the screens of the way (0 for the first), and which screen it is
@@ -96,11 +98,6 @@ namespace EveOPreview.View
 			return (state != null) && WizardForm.FinishedStates.Remove(state);
 		}
 
-		internal static bool ConsumeSkipped(WizardState state)
-		{
-			return (state != null) && WizardForm.SkippedStates.Remove(state);
-		}
-
 		private void MarkFinished()
 		{
 			this.IsFinished = true;
@@ -108,15 +105,6 @@ namespace EveOPreview.View
 			{
 				WizardForm.FinishedStates.Remove(this._state);
 				WizardForm.FinishedStates.Add(this._state, new object());
-			}
-		}
-
-		private void MarkSkipped()
-		{
-			if (this._state != null)
-			{
-				WizardForm.SkippedStates.Remove(this._state);
-				WizardForm.SkippedStates.Add(this._state, new object());
 			}
 		}
 
@@ -174,7 +162,6 @@ namespace EveOPreview.View
 				this.FlushStagedNames();
 				this.MarkFinished();
 			};
-			this.SkipButton.Click += (sender, e) => this.MarkSkipped();
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
 			{
@@ -282,6 +269,8 @@ namespace EveOPreview.View
 			if (done)
 			{
 				this.ShowSummary();
+				// The recommended page is read again each time the screen is shown (the characters may have changed)
+				this.RefreshWhereNextTexts();
 			}
 
 			if (id == WizardScreenId.LoginScreens)
@@ -412,6 +401,8 @@ namespace EveOPreview.View
 				hint.MaximumSize = new Size(width - hint.Margin.Left, 0);
 			}
 
+			this.ApplyWhereNextWidths(width);
+
 			this.GrowToScreen();
 		}
 
@@ -494,6 +485,13 @@ namespace EveOPreview.View
 						this.GroupRenameButton.PerformClick();
 					}
 
+					return true;
+				}
+
+				// Enter on a focused choice of the Done screen's list is that choice, not Finish
+				if (this.ActiveControl is Button focused && this.IsWhereNextChoice(focused))
+				{
+					focused.PerformClick();
 					return true;
 				}
 

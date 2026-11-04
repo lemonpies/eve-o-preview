@@ -23,7 +23,7 @@ namespace EveOPreview.View
 				"On a preview, a click brings that client to the front, Shift + click leaves it out of cycling (or takes it back in) and a right-button drag moves the preview. The Previews page lists every mouse action under Mouse on previews.");
 			this.ShowAdvancedCheckBox.Text = WizardForm.WizardText("ShowAdvancedCheckBox", "Hide advanced options");
 			FormToolTips.For(this).SetToolTip(this.ShowAdvancedCheckBox, WizardForm.WizardText("ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
-			this.OpenCharactersButton.Text = WizardForm.WizardText("OpenCharactersButton", "Open the Characters page");
+			this.RefreshWhereNextTexts();
 			this.PortableCheckBox.Text = WizardForm.WizardText("PortableCheckBox", "Keep my settings next to EVE-O (portable)");
 			this._portableHintLabel.Text = this._portableIsOn
 				? WizardForm.WizardText("PortableHintOn", "EVE-O keeps your settings in a Profiles folder next to EVE-O.exe, so the whole folder can be moved or copied.")

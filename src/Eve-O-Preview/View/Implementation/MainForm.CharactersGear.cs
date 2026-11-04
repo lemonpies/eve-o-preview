@@ -82,7 +82,7 @@ namespace EveOPreview.View
 			return (text ?? string.Empty).Replace("&", "&&");
 		}
 
-		// The gear of a row was clicked (or Enter or F2 on its cell): its menu opens under the gear
+		// The gear of a row was clicked (or Enter, F2 or Space on its cell): its menu opens under the gear
 		private void ShowCharacterGearMenu(CharacterGridItem item)
 		{
 			if ((item == null) || item.IsHeader)

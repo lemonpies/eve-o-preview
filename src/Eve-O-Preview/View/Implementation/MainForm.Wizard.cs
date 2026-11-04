@@ -44,7 +44,8 @@ namespace EveOPreview.View
 		public Action<int> WizardOpacityChosen { get; set; }
 		public Action<bool> WizardSnapChosen { get; set; }
 		public Action<bool> WizardShowAdvancedChosen { get; set; }
-		public Action WizardOpenCharactersRequested { get; set; }
+		public Action<string> WizardOpenPageRequested { get; set; }
+		public Func<string> WizardRecommendedPageRequested { get; set; }
 		public Func<IReadOnlyList<string>> WizardSummaryRequested { get; set; }
 		public Action<string> WizardManualCharacterAdded { get; set; }
 		public Func<IReadOnlyList<string>> WizardClientWindowsRequested { get; set; }
@@ -95,7 +96,8 @@ namespace EveOPreview.View
 			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);
 			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
-			wizard.OpenCharactersRequested = () => this.WizardOpenCharactersRequested?.Invoke();
+			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
+			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();
 			wizard.ManualCharacterAdded = name => this.WizardManualCharacterAdded?.Invoke(name);
 			wizard.LiveClientsRequested = () => this.WizardClientWindowsRequested?.Invoke() ?? Array.Empty<string>();
@@ -152,12 +154,12 @@ namespace EveOPreview.View
 			this._wizard?.ShowImported(titles);
 		}
 
-		// Selects the Characters page (the Setup page and the wizard's last screen offer it)
 		public void UpdateWizardClientWindows(IReadOnlyList<string> titles)
 		{
 			this._wizard?.UpdateLiveClients(titles);
 		}
 
+		// Selects the Characters page (the standalone Bring characters in screen lands there)
 		public void ShowCharactersPage()
 		{
 			int index = this._pages.IndexOf(this._charactersPage);
