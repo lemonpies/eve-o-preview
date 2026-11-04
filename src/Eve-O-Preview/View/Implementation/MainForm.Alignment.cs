@@ -6,16 +6,16 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// the alignment rule of the settings pages. Three parts, so that a control stands where its neighbours above and below stand:
+	// the alignment rule of the settings pages. Four parts, so that a control stands where its neighbours above and below stand:
 	//  1. The cards of a page share one left edge (Ui.PageContentInset from the page's padding, the intro line and loose controls too)
 	//  2. Everything that starts a row inside a card starts at the same left edge (the card's frame plus the card's padding and 2 px)
 	//  3. The rows of a card that are a label and its input share one label column: all the labels are as wide as the widest label of
 	//     the cards stacked in the same page column (FitAndBalanceCards), so the inputs of the cards above and below each other stand
 	//     at one x whatever the label texts of the language are. A card that would not fit its column with the wider labels keeps its
-	//     own widest label's width, and failing that the width of the texts. The global hotkeys' rows do the same with their own
-	//     fixed-width labels (MainForm.ProfileGeneral.Hotkeys.cs) and are left out of the shared column
-	//  4. Vertical spacing, each set in one place: stacked cards are Ui.GroupGap apart (the card margin, StyleV6GroupBox) and the check
-	//     boxes and radio buttons of a card's rows Ui.RowGap apart (SetV6RowGap)
+	//     own widest label's width, and failing that the width of the texts. The global hotkeys' labels, which have a width of their
+	//     own (UpdateGlobalHotkeyLabelWidth), take part: SetLabelColumn sets their width
+	//  4. Vertical spacing, each set in one place: stacked cards are Ui.GroupGap apart (the card margin, StyleV6GroupBox) and the
+	//     rows of a card (check boxes, radio buttons and label rows) 2 * Ui.RowGap apart (SetV6RowGap; AlignLabelColumn applies it to the label rows)
 	public partial class MainForm
 	{
 		// The room a label column keeps beyond the widest text (the measure of a text is not the width the control gets)
@@ -65,16 +65,10 @@ namespace EveOPreview.View
 				+ this.LogicalToDeviceUnits(LabelColumnSlack);
 		}
 
-		// The labels with a width of their own (the global hotkeys') are set with their card's rows, UpdateGlobalHotkeysCardLayout
-		private static List<Label> SizedLabelColumnOf(GroupBox card)
-		{
-			return MainForm.LabelColumnOf(card).Where(label => label.AutoSize).ToList();
-		}
-
 		/// <summary>The width the widest label text of a card's label rows needs (0 for a card without any)</summary>
 		private int LabelColumnNeed(GroupBox card)
 		{
-			List<Label> labels = MainForm.SizedLabelColumnOf(card);
+			List<Label> labels = MainForm.LabelColumnOf(card);
 			return labels.Count == 0 ? 0 : labels.Max(this.LabelNeed);
 		}
 
@@ -86,7 +80,13 @@ namespace EveOPreview.View
 		/// </summary>
 		private void AlignLabelColumn(GroupBox card, int maxCardWidth, int sharedColumn)
 		{
-			List<Label> labels = MainForm.SizedLabelColumnOf(card);
+			List<Label> labels = MainForm.LabelColumnOf(card);
+			// The label rows have the row gap of the check boxes and radio buttons (part 4)
+			foreach (Label label in labels)
+			{
+				MainForm.SetV6RowGap(label.Parent);
+			}
+
 			if (labels.Count == 0 || (labels.Count < 2 && sharedColumn == 0))
 			{
 				this.SetLabelColumn(labels, 0);
@@ -110,20 +110,35 @@ namespace EveOPreview.View
 		private bool LabelColumnFits(GroupBox card, List<Label> labels, int column, int maxCardWidth)
 		{
 			int frame = Math.Max(0, card.Width - card.DisplayRectangle.Width);
+			bool fits = true;
 			int widest = labels.Max(label =>
 			{
 				Control row = label.Parent;
-				return column + label.Margin.Horizontal + row.Margin.Horizontal + row.Padding.Horizontal
+				int rowWidth = column + label.Margin.Horizontal + row.Margin.Horizontal + row.Padding.Horizontal
 					+ row.Controls.Cast<Control>().Skip(1).Sum(input => (input.AutoSize ? input.GetPreferredSize(Size.Empty).Width : input.Width) + input.Margin.Horizontal);
+				// A row that wraps at its maximum size (the hotkey rows) must not wrap with the column
+				fits &= row.MaximumSize.Width == 0 || rowWidth - row.Margin.Horizontal <= row.MaximumSize.Width;
+				return rowWidth;
 			});
-			return widest + frame <= maxCardWidth;
+			return fits && widest + frame <= maxCardWidth;
 		}
 
-		// width 0: every label is as wide as its own text
+		// width 0: every label is as wide as its own text. The labels with a width of their own (the global hotkeys') get it as their width
 		private void SetLabelColumn(List<Label> labels, int width)
 		{
 			foreach (Label label in labels)
 			{
+				if (!label.AutoSize)
+				{
+					this.UpdateGlobalHotkeyLabelWidth(label);
+					if (width > 0)
+					{
+						label.Width = width;
+					}
+
+					continue;
+				}
+
 				Size minimum = new Size(width, 0);
 				if (label.MinimumSize != minimum)
 				{
