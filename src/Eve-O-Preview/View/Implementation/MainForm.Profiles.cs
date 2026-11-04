@@ -233,22 +233,23 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 
-			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 26), Margin = new Padding(3) };
+			// The margins of the buttons: the first of each row starts at the card's content edge, and the gap between two buttons is 6 px
+			Button activateButton = new Button { Name = "ProfileActivateButton", Text = "Activate", Size = new Size(90, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(activateButton, 90);
 			activateButton.Click += (sender, e) => this.RunAfterClick(this.RaiseActivateSelected);
 			this._profileActivateButton = activateButton;
 
-			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 26), Margin = new Padding(3) };
+			Button newButton = new Button { Name = "ProfileNewButton", Text = "New", Size = new Size(70, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(newButton, 70);
 			newButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileNewRequested?.Invoke());
 			this._profileNewButton = newButton;
 
-			Button duplicateButton = new Button { Name = "ProfileDuplicateButton", Text = "Duplicate", Size = new Size(85, 26), Margin = new Padding(3) };
+			Button duplicateButton = new Button { Name = "ProfileDuplicateButton", Text = "Duplicate", Size = new Size(85, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(duplicateButton, 85);
 			duplicateButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileDuplicateRequested?.Invoke());
 			this._profileDuplicateButton = duplicateButton;
 
-			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 26), Margin = new Padding(3) };
+			Button renameButton = new Button { Name = "ProfileRenameButton", Text = "Rename", Size = new Size(70, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(renameButton, 70);
 			renameButton.Click += (sender, e) => this.RunAfterClick(() =>
 			{
@@ -259,7 +260,7 @@ namespace EveOPreview.View
 			});
 			this._profileRenameButton = renameButton;
 
-			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 26), Margin = new Padding(3) };
+			Button deleteButton = new Button { Name = "ProfileDeleteButton", Text = "Delete", Size = new Size(70, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(deleteButton, 70);
 			this._profileDeleteButton = deleteButton;
 			deleteButton.Click += (sender, e) => this.RunAfterClick(() =>
@@ -279,15 +280,15 @@ namespace EveOPreview.View
 				}
 			});
 
-			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 26), Margin = new Padding(3) };
+			Button importButton = new Button { Name = "ProfileImportButton", Text = "Import", Size = new Size(80, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(importButton, 80);
 			importButton.Click += (sender, e) => this.HandleImportButtonClick(importButton);
 
-			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export Active", Size = new Size(110, 26), Margin = new Padding(3) };
+			Button exportButton = new Button { Name = "ProfileExportButton", Text = "Export Active", Size = new Size(110, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(exportButton, 110);
 			exportButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileExportRequested?.Invoke());
 
-			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset Active to Defaults", Size = new Size(200, 26), Margin = new Padding(3) };
+			Button resetButton = new Button { Name = "ProfileResetButton", Text = "Reset Active to Defaults", Size = new Size(200, 26), Margin = new Padding(0, 3, 6, 3) };
 			this.KeepButtonWide(resetButton, 200);
 			resetButton.Click += (sender, e) => this.RunAfterClick(() => this.ProfileResetRequested?.Invoke());
 
@@ -300,12 +301,6 @@ namespace EveOPreview.View
 			buttons.SetFlowBreak(importButton, true);
 			buttons.Controls.Add(exportButton);
 			buttons.Controls.Add(resetButton);
-			// The first button of each row starts at the card's content edge; the gap between two buttons stays 6 px
-			foreach (Control button in buttons.Controls)
-			{
-				button.Margin = new Padding(0, 3, 6, 3);
-			}
-
 			this._filesAndLogsGroup = new GroupBox
 			{
 				Name = "FilesAndLogsGroupBox",
@@ -570,9 +565,13 @@ namespace EveOPreview.View
 			profilesPage.Padding = new Padding(6);
 
 			profilesPage.Controls.Add(profilesGroup);
+			// Docked cards ignore their margins, so the gap every other page has between its stacked cards (Ui.GroupGap) is a docked strip here
+			Panel cardGap = new Panel { Name = "ProfilesCardGap", Dock = DockStyle.Bottom, Height = this.LogicalToDeviceUnits(Ui.GroupGap), BackColor = Color.Transparent };
+			profilesPage.Controls.Add(cardGap);
 			profilesPage.Controls.Add(this._filesAndLogsGroup);
 			profilesPage.Controls.Add(topPanel);
 			topPanel.SendToBack();
+			cardGap.SendToBack();
 			this._filesAndLogsGroup.SendToBack();
 			profilesGroup.BringToFront();
 
