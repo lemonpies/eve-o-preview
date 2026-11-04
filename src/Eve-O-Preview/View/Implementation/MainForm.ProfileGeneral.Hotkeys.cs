@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.View.Controls;
@@ -239,6 +240,23 @@ namespace EveOPreview.View
 			LayoutRow(this._refreshRow, this._refreshAllControl, ViewHotkeyList.RefreshAll);
 			LayoutRow(this._hideRow, this._hideAllPreviewsControl, ViewHotkeyList.HideAllPreviews);
 			LayoutRow(this._toggleRow, this._toggleHotkeysControl, ViewHotkeyList.ToggleHotkeys);
+
+			// the four labels are as wide as the widest, so the key boxes and the Keys… buttons stand in two columns; when the widest
+			// row would then be wider than the card's text, each label keeps the width of its text
+			Label[] labels = { this._minimizeAllLabel, this._refreshAllLabel, this._hideAllPreviewsLabel, this._toggleHotkeysLabel };
+			FlowLayoutPanel[] rows = { this._minimizeRow, this._refreshRow, this._hideRow, this._toggleRow };
+			if (labels.All(label => label != null) && rows.All(row => row != null))
+			{
+				int common = labels.Max(label => label.Width);
+				int widest = rows.Max(row => common - row.Controls[0].Width + row.Controls.Cast<Control>().Sum(child => child.Width + child.Margin.Horizontal));
+				if (widest <= contentW + this.LogicalToDeviceUnits(6))
+				{
+					foreach (Label label in labels)
+					{
+						label.Width = common;
+					}
+				}
+			}
 
 			this.UpdateMultilineCheckBox(this._contextualDisableCheckBox, contentW);
 			this.UpdateMultilineCheckBox(this._caretDisableCheckBox, contentW);

@@ -11,7 +11,8 @@ namespace EveOPreview.View
 	//  2. Everything that starts a row inside a card starts at the same left edge (the card's frame plus the card's padding and 2 px)
 	//  3. The rows of a card that are a label and its input share one label column: all the labels are as wide as the card's widest
 	//     label, so the inputs stand in one column whatever the label texts of the language are. A card that would not fit its column
-	//     with the wider labels keeps the labels at the width of their texts
+	//     with the wider labels keeps the labels at the width of their texts. The global hotkeys' rows do the same with their own
+	//     fixed-width labels (MainForm.ProfileGeneral.Hotkeys.cs)
 	public partial class MainForm
 	{
 		// The room a label column keeps beyond the widest text (the measure of a text is not the width the control gets)
@@ -67,7 +68,8 @@ namespace EveOPreview.View
 		/// </summary>
 		private void AlignLabelColumn(GroupBox card, int maxCardWidth)
 		{
-			List<Label> labels = MainForm.LabelColumnOf(card);
+			// The labels with a width of their own (the global hotkeys') are set with their card's rows, UpdateGlobalHotkeysCardLayout
+			List<Label> labels = MainForm.LabelColumnOf(card).Where(label => label.AutoSize).ToList();
 			if (labels.Count < 2)
 			{
 				this.SetLabelColumn(labels, 0);
@@ -96,16 +98,6 @@ namespace EveOPreview.View
 				if (label.MinimumSize != minimum)
 				{
 					label.MinimumSize = minimum;
-				}
-
-				// A label with a fixed width (the global hotkeys' labels) takes the column's width itself, wider or narrower than it was
-				if (!label.AutoSize)
-				{
-					int target = width > 0 ? width : this.LabelNeed(label);
-					if (label.Width != target)
-					{
-						label.Width = target;
-					}
 				}
 			}
 		}
