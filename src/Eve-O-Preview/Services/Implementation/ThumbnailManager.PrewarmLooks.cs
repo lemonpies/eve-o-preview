@@ -80,8 +80,8 @@ namespace EveOPreview.Services
 		}
 
 		// The clients whose minimize waited for their superseded restore (PrewarmStealGuard.MinimizeWhenUp), up now and not
-		// in the foreground: minimized as the client left by a switch is, by the lazy minimize, or else at once (without
-		// activation, as the lazy minimize does)
+		// in the foreground: minimized as the client left by a switch is: by the lazy minimize's rounds with Use Lazy Minimize
+		// on, or off with the prewarm on (MinimizesAfterHandover), or else at once (without activation, as those rounds do)
 		private void MinimizeSupersededUp(IntPtr foreground, DateTime now)
 		{
 			foreach (IntPtr handle in this._prewarmSteal.TakeMinimizeDue(foreground, this._activeClient.Handle, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now))
@@ -95,6 +95,10 @@ namespace EveOPreview.Services
 				if (this._configuration.UseLazyMinimize)
 				{
 					view.SetToMinimize(true);
+				}
+				else if (this.MinimizesAfterHandover)
+				{
+					this.MinimizeAfterHandover(view);
 				}
 				else
 				{

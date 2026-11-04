@@ -393,8 +393,9 @@ namespace EveOPreview.Services
 			this.UpdateThumbnailsList();
 			this.UpdateClientTransitions();
 			this.RefreshThumbnails(timerTick: true);
-			// The marked clients, whatever UseLazyMinimize says: with it off only the refresh-minimized hotkey marks clients
-			// (a switch minimizes the client it leaves at once), and they are minimized again here as with it on
+			// The marked clients, whatever UseLazyMinimize says: with it on, or off with the prewarm on, a switch marks the
+			// client it leaves; with it off and the prewarm off only the refresh-minimized hotkey marks clients (a switch
+			// minimizes the client it leaves at once), and they are minimized again here all the same
 			this.MinimizeRequiredClients();
 			this.EndPrewarmRefresh();
 		}

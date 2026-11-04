@@ -11,9 +11,9 @@ namespace EveOPreview.Services
 	// The retry is the same round, with every check: one that waits again runs again RETRY_MS later, while that is within
 	// RETRY_FOR_MS of the round that waited first; after that the refreshes alone, as before. A refresh that waits starts
 	// over, unless a retry is on its way already.
-	// Only with Use Lazy Minimize on, and only while a client is marked. Cancelled when a round runs (at a refresh or a
-	// retry), at a profile switch, and when EVE-O stops. A timer that fires early (the system timer's granularity) is
-	// waited out again: never before the due time.
+	// Only with Use Lazy Minimize on, or off with the prewarm on, and only while a client is marked. Cancelled when a round
+	// runs (at a refresh or a retry), at a profile switch, and when EVE-O stops. A timer that fires early (the system
+	// timer's granularity) is waited out again: never before the due time.
 	sealed class LazyMinimizeRetry
 	{
 		public const int RETRY_MS = 50;
