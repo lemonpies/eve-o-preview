@@ -97,7 +97,9 @@ namespace EveOPreview.View
 		private static ListViewItem AddHeading(ListView lv, string name, string text)
 		{
 			ListViewItem item = new ListViewItem(text) { Name = name, Tag = HeadingTag };
-			item.Font = new Font(lv.Font, FontStyle.Bold);
+			// The shared bold body font, the one the dialog's body text is in (StyleSettingsPopup), so the heading follows the
+			// dialog's font from the first show and is never allocated per heading
+			item.Font = MainForm.BodyBoldFont;
 			item.SubItems.Add("");
 			lv.Items.Add(item);
 			return item;
@@ -315,7 +317,8 @@ namespace EveOPreview.View
 				bool clipped = false;
 				for (int c = 0; c < widths.Length && c < item.SubItems.Count; c++)
 				{
-					int needed = TextRenderer.MeasureText(item.SubItems[c].Text, lv.Font).Width + padding;
+					// Measured in the font the cell is drawn in: a heading row is bold
+					int needed = TextRenderer.MeasureText(item.SubItems[c].Text, item.SubItems[c].Font).Width + padding;
 					widths[c] = Math.Max(widths[c], needed);
 					clipped |= needed > max;
 				}
