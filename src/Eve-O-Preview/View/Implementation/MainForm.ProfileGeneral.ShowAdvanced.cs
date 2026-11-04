@@ -19,7 +19,8 @@ namespace EveOPreview.View
 				Text = this.ProfileGeneralText("ProfileGeneralShowAdvancedCheckBox", "Hide advanced options"),
 				AutoSize = true,
 				Checked = !this.ShowAdvancedOptions,
-				Margin = new System.Windows.Forms.Padding(6, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
+				// as far from the column's edge as the cards (their margin), so its left edge is the cards'
+				Margin = new System.Windows.Forms.Padding(this.LogicalToDeviceUnits(Ui.PageContentInset), this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
 			};
 			this.ProfileGeneralShowAdvancedCheckBox.CheckedChanged += (s, e) =>
 			{

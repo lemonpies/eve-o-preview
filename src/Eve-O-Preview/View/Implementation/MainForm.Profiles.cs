@@ -110,7 +110,9 @@ namespace EveOPreview.View
 				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = false,
-				Padding = new Padding(2),
+				// this row, the list, the hotkey row, the buttons and the files card all start at the card's content edge (no
+				// padding or margin at the left)
+				Padding = new Padding(0, 2, 2, 2),
 				Margin = new Padding(0)
 			};
 
@@ -119,7 +121,7 @@ namespace EveOPreview.View
 				Name = "ActiveProfileLabel",
 				Text = "Active profile:",
 				AutoSize = true,
-				Margin = new Padding(3, 7, 12, 3)
+				Margin = new Padding(0, 7, 12, 3)
 			};
 
 			this.IconLabel = new Label
@@ -197,7 +199,7 @@ namespace EveOPreview.View
 			{
 				Name = "ProfileHotkeyLabel",
 				Text = "Profile hotkey:",
-				Location = new Point(3, 7),
+				Location = new Point(0, 7),
 				Size = new Size(150, 20),
 				TextAlign = ContentAlignment.MiddleLeft
 			};
@@ -298,6 +300,11 @@ namespace EveOPreview.View
 			buttons.SetFlowBreak(importButton, true);
 			buttons.Controls.Add(exportButton);
 			buttons.Controls.Add(resetButton);
+			// The first button of each row starts at the card's content edge; the gap between two buttons stays 6 px
+			foreach (Control button in buttons.Controls)
+			{
+				button.Margin = new Padding(0, 3, 6, 3);
+			}
 
 			this._filesAndLogsGroup = new GroupBox
 			{
@@ -520,7 +527,8 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(20),
 				AutoSize = false,
 				WrapContents = false,
-				Padding = new Padding(2, 2, 2, 0),
+				// The page's padding carries Ui.PageContentInset on this page (ApplyV6PageStyle), where the other pages' intro lines carry it
+				Padding = new Padding(0, 2, 2, 0),
 				Margin = new Padding(0)
 			};
 
@@ -529,7 +537,7 @@ namespace EveOPreview.View
 				Name = "ProfilesIntroLabel",
 				Text = this.ProfilesIntroText(),
 				AutoSize = true,
-				Margin = new Padding(2, 2, 2, 0)
+				Margin = new Padding(0, 2, 2, 0)
 			};
 			topPanel.Controls.Add(this.ProfilesIntroLabel);
 

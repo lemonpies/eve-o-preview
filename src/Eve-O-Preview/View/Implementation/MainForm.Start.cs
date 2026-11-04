@@ -149,7 +149,8 @@ namespace EveOPreview.View
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.GeneralTabPage.ShowAdvancedCheckBox", "Hide advanced options"),
 				AutoSize = true,
-				Margin = new Padding(2, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
+				// the panel has the cards' margin, so with none of its own the box starts at the cards' left edge
+				Margin = new Padding(0, this.LogicalToDeviceUnits(Ui.RowGap + 2), 2, 0)
 			};
 			this._showAdvancedCheckBox.CheckedChanged += (s, e) =>
 			{

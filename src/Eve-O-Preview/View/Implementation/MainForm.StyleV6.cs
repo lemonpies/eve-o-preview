@@ -121,7 +121,9 @@ namespace EveOPreview.View
 				page.BackColor = pal.PageBack;
 				page.ForeColor = pal.BodyText;
 				page.Font = BodyFont;
-				page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
+				// The Profiles page docks its cards on the page, where the cards of the other pages have a margin: the same room, as padding
+				int inset = page == this._profilesPage ? this.LogicalToDeviceUnits(Ui.PageContentInset) : 0;
+				page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding) + inset, this.LogicalToDeviceUnits(Ui.PagePadding), this.LogicalToDeviceUnits(Ui.PagePadding) + inset, this.LogicalToDeviceUnits(Ui.PagePadding));
 
 				foreach (Control control in GetAllControls(page))
 				{

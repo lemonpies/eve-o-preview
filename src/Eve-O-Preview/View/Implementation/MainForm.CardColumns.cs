@@ -89,6 +89,8 @@ namespace EveOPreview.View
 				{
 					card.MinimumSize = Size.Empty;
 					card.MaximumSize = new Size(maxCardWidth, 0);
+					// the label column first, so the width measured below is the card with its inputs in one column
+					this.AlignLabelColumn(card, maxCardWidth);
 					widths[i] = this.NaturalCardWidth(card, maxCardWidth);
 					heights[i] = this.NaturalCardHeight(card, widths[i]);
 				}

@@ -145,7 +145,7 @@ namespace EveOPreview.View
 				Name = "CharactersViewCombo",
 				DropDownStyle = ComboBoxStyle.DropDownList,
 				Width = this.LogicalToDeviceUnits(120),
-				Margin = new Padding(2, 1, 6, 0)
+				Margin = new Padding(0, 1, 8, 0)
 			};
 			this._charactersViewCombo.SelectedIndexChanged += (s, e) =>
 			{
@@ -168,7 +168,7 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 0, 2, 0),
+				Margin = new Padding(0, 0, 4, 0),
 				Enabled = false
 			};
 			this._characterMoveToGroupButton.Click += (s, e) => this.RunAfterClick(() =>
