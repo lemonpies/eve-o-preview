@@ -168,6 +168,9 @@ namespace EveOPreview.Presenters
 				case WizardGroupAction.MoveToGroup:
 					this.WizardMoveToGroup(edit.Group, edit.ToGroup, edit.Title);
 					break;
+				case WizardGroupAction.Drop:
+					this.WizardDrop(edit);
+					break;
 				case WizardGroupAction.LeaveOut:
 					this.WizardLeaveOut(edit.Title);
 					break;
@@ -218,6 +221,37 @@ namespace EveOPreview.Presenters
 			}
 
 			this.SaveCycleGroupMembership(to, title, true);
+		}
+
+		// A drag: the character joins the target group at the place given (leaving its own group unless Keep), and the members take the group's
+		// places in that order (CycleGroupPositions.Reorder, through RenumberCycleGroupMembership), so typed gaps stay
+		private void WizardDrop(WizardGroupEdit edit)
+		{
+			int count = this.CycleGroups.Count;
+			if ((edit.ToGroup < 0) || (edit.ToGroup >= count) || string.IsNullOrEmpty(edit.Title))
+			{
+				return;
+			}
+
+			if (!edit.Keep && (edit.Group >= 0) && (edit.Group < count) && (edit.Group != edit.ToGroup))
+			{
+				this.SaveCycleGroupMembership(edit.Group, edit.Title, false);
+			}
+
+			CycleGroupConfiguration target = this.CycleGroups[edit.ToGroup];
+			if ((target.ClientsOrder == null) || !target.ClientsOrder.ContainsKey(edit.Title))
+			{
+				this.SaveCycleGroupMembership(edit.ToGroup, edit.Title, true);
+			}
+
+			List<string> members = MainFormPresenter.WizardMembersOf(target);
+			if (!members.Remove(edit.Title))
+			{
+				return;
+			}
+
+			members.Insert(Math.Min(Math.Max(edit.Index, 0), members.Count), edit.Title);
+			this.RenumberCycleGroupMembership(edit.ToGroup, members);
 		}
 
 		// The character is in no group any more: it leaves every group it is in, and stays out when the screen is shown again
