@@ -23,7 +23,10 @@ namespace EveOPreview.View
 		internal ListView SummaryView => this._summaryView;
 		internal Label SummaryFooter => this._summaryFooter;
 
-		private static ListView CreateSummaryView()
+		// The bold font of the heading rows, made from the list's own font so it follows the dialog to a monitor with another scale
+		private Font _headingFont;
+
+		private ListView CreateSummaryView()
 		{
 			ListView lv = CreateListView(
 				new[]
@@ -38,6 +41,13 @@ namespace EveOPreview.View
 			// the app's theme can't change and which is dark blue on the dark list
 			lv.BackColorChanged += (s, e) => RestyleHeadings(lv);
 			lv.ForeColorChanged += (s, e) => RestyleHeadings(lv);
+			this._headingFont = new Font(lv.Font, FontStyle.Bold);
+			lv.FontChanged += (s, e) => RenewHeadingFont(lv);
+			lv.Disposed += (s, e) =>
+			{
+				this._headingFont.Dispose();
+				this._headingFont = null;
+			};
 			return lv;
 		}
 
@@ -82,7 +92,7 @@ namespace EveOPreview.View
 			return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
 		}
 
-		private static void RestyleHeadings(ListView lv)
+		private void RestyleHeadings(ListView lv)
 		{
 			Color color = HeadingColor(lv.BackColor, lv.ForeColor, SystemInformation.HighContrast);
 			foreach (ListViewItem item in lv.Items)
@@ -90,16 +100,26 @@ namespace EveOPreview.View
 				if (IsSummaryHeading(item))
 				{
 					item.ForeColor = color;
+					item.Font = this._headingFont;
 				}
 			}
 		}
 
-		private static ListViewItem AddHeading(ListView lv, string name, string text)
+		// The new font goes on the headings before the old one is disposed
+		private void RenewHeadingFont(ListView lv)
+		{
+			Font old = this._headingFont;
+			this._headingFont = new Font(lv.Font, FontStyle.Bold);
+			RestyleHeadings(lv);
+			old.Dispose();
+			FitColumns(lv);
+		}
+
+		private ListViewItem AddHeading(ListView lv, string name, string text)
 		{
 			ListViewItem item = new ListViewItem(text) { Name = name, Tag = HeadingTag };
-			// The shared bold body font, the one the dialog's body text is in (StyleSettingsPopup), so the heading follows the
-			// dialog's font from the first show and is never allocated per heading
-			item.Font = MainForm.BodyBoldFont;
+			// The list's own bold font, so the heading follows the dialog's font and scale like the other rows
+			item.Font = this._headingFont;
 			item.SubItems.Add("");
 			lv.Items.Add(item);
 			return item;
@@ -165,10 +185,12 @@ namespace EveOPreview.View
 			this._summaryFooter.Text = BuildSummaryFooter(summary);
 		}
 
-		// The JSON name of a setting whose registration has another name (the historic spelling of CoreAffinity)
+		// The JSON name of a setting whose registration has another name (the historic spelling of CoreAffinity, and the program
+		// list of an EVE-O Plus import)
 		private static readonly Dictionary<string, string> RegisteredNames = new Dictionary<string, string>(StringComparer.Ordinal)
 		{
-			{ "CoreAfffinity", "CoreAffinity" }
+			{ "CoreAfffinity", "CoreAffinity" },
+			{ "PreviewApplications", "ExecutablesToPreview" }
 		};
 
 		// The text that names a setting with one box per axis or several controls, so no single control's label does, or whose
