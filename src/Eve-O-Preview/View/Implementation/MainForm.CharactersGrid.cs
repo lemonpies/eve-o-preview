@@ -557,8 +557,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The gear is a button cell: a click on the button and Space on the focused cell both raise this event (not CellClick, which
-		// only the mouse raises), so the menu opens for the keyboard and for accessibility tools too, once per click
+		// The gear is a button cell: a click on the button and Space on the focused cell both raise this event, and so does the cell's
+		// accessible default action (Gear_AccessibleDefaultAction_OpensTheMenuOnce), so the menu opens once per click
 		private void CharactersGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
 		{
 			if ((e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount)
