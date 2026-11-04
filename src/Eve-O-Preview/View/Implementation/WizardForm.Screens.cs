@@ -392,10 +392,9 @@ namespace EveOPreview.View
 
 			this.SummaryList.EndUpdate();
 
-			// the list is as high as its lines (at least three, at most SummaryMaxLines, then it scrolls), plus its border and the bar
-			// that shows when a line is wider than the list
+			// the list is as high as its lines (at least three, at most SummaryMaxLines, then it scrolls), plus its border
 			int shown = Math.Min(Math.Max(this.SummaryList.Items.Count, WizardForm.SummaryMinLines), WizardForm.SummaryMaxLines);
-			int height = (shown * this.SummaryList.ItemHeight) + (2 * SystemInformation.Border3DSize.Height) + SystemInformation.HorizontalScrollBarHeight;
+			int height = (shown * this.SummaryList.ItemHeight) + (2 * SystemInformation.Border3DSize.Height);
 			this.SummaryList.MinimumSize = new Size(0, height);
 			this.SummaryList.MaximumSize = new Size(0, height);
 
