@@ -128,6 +128,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellFormatting += this.CharactersGrid_CellFormatting;
 			this._charactersGrid.CellToolTipTextNeeded += this.CharactersGrid_CellToolTipTextNeeded;
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
+			this._charactersGrid.CellContentClick += this.CharactersGrid_CellContentClick;
 			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
 			// The move buttons follow the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
@@ -554,10 +555,20 @@ namespace EveOPreview.View
 			{
 				this.RunAfterClick(() => this.PromptCharacterCycleGroups(row));
 			}
-			else if (column.Name == MainForm.CharacterGearColumn)
+		}
+
+		// The gear is a button cell: a click on the button and Space on the focused cell both raise this event (not CellClick, which
+		// only the mouse raises), so the menu opens for the keyboard and for accessibility tools too, once per click
+		private void CharactersGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
+		{
+			if ((e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount)
+				|| (this._charactersGrid.Columns[e.ColumnIndex].Name != MainForm.CharacterGearColumn))
 			{
-				this.ShowCharacterGearMenu(this.GridItemAt(e.RowIndex));
+				return;
 			}
+
+			this.HideCharacterHotkeyEditor();
+			this.ShowCharacterGearMenu(this.GridItemAt(e.RowIndex));
 		}
 
 		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on a gear cell they open its menu (Space
