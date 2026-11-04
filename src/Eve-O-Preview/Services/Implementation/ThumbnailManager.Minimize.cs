@@ -76,14 +76,16 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Use Lazy Minimize off with the prewarm on: the client a switch leaves is minimized by these rounds, not at once. Posted
-		// during the foreground handover, its minimize often left it its thread's active window, which the prewarm skips (see
-		// PrewarmStealGuard): the lab's prewarm-press-nolazy-on, hits per switch 0.889 down to about 0.57
+		// Use Lazy Minimize off with the prewarm on: the client a switch leaves, and a client whose minimize waited until it was
+		// up (see MinimizeSupersededUp), are minimized by these rounds, not at once. Posted during the foreground handover, the
+		// minimize often left such a client its thread's active window, which the prewarm skips (see PrewarmStealGuard): the
+		// lab's prewarm-press-nolazy-on, hits per switch 0.889 down to about 0.57
 		private bool MinimizesAfterHandover => !this._configuration.UseLazyMinimize && this.PrewarmEnabled;
 
-		// The client left, with MinimizesAfterHandover: marked as for the lazy minimize, so a switch back to it or the prewarm
-		// keeping it clears the mark. The first round runs RETRY_MS after the switch, without waiting for a refresh, and nothing
-		// here waits for the client
+		// The client left, or a superseded client seen up, with MinimizesAfterHandover: marked as for the lazy minimize, so a
+		// switch back to it or the prewarm keeping it clears the mark. The first round runs at most RETRY_MS after this call (at
+		// the switch for the client left, at the look that saw it up for a superseded client), without waiting for a refresh,
+		// and nothing here waits for the client
 		private void MinimizeAfterHandover(IThumbnailView view)
 		{
 			view.SetToMinimize(true);
