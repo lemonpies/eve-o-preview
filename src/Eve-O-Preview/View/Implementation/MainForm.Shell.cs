@@ -565,9 +565,10 @@ namespace EveOPreview.View
 				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel" })
 				{
 					Control aligned = aboutPanel.Controls[leftName];
-					if (aligned != null && aligned.Left != left)
+					// The text starts at the control's left plus its padding: the lines under the name carry a 9 px left padding
+					if (aligned != null && aligned.Left != left - aligned.Padding.Left)
 					{
-						aligned.Left = left;
+						aligned.Left = left - aligned.Padding.Left;
 					}
 				}
 
