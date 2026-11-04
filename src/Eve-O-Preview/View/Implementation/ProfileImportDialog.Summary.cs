@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -32,8 +33,76 @@ namespace EveOPreview.View
 				},
 				new[] { 200, 300 });
 			lv.Name = "ImportSummaryView";
-			lv.ShowGroups = true;
+			lv.ShowGroups = false;
+			// The group headings are rows drawn in the list's own colours: native group headings take Windows' colour, which
+			// the app's theme can't change and which is dark blue on the dark list
+			lv.BackColorChanged += (s, e) => RestyleHeadings(lv);
+			lv.ForeColorChanged += (s, e) => RestyleHeadings(lv);
 			return lv;
+		}
+
+		// A heading row has this Tag; the rows under it have its name (the group's) as Tag
+		private static readonly object HeadingTag = new object();
+		private const double MinHeadingContrast = 4.5;
+
+		internal static bool IsSummaryHeading(ListViewItem item)
+		{
+			return ReferenceEquals(item.Tag, HeadingTag);
+		}
+
+		// The colour of a heading on a list: the theme's accent when it reads on the list's background, else the list's text colour
+		// (always the case in high contrast, where the system sets both)
+		internal static Color HeadingColor(Color back, Color fore, bool highContrast)
+		{
+			if (highContrast)
+			{
+				return fore;
+			}
+
+			Color accent = Luminance(back) < 0.18 ? Ui.DarkPalette.Accent : Ui.LightPalette.Accent;
+			return ContrastRatio(accent, back) >= MinHeadingContrast ? accent : fore;
+		}
+
+		internal static double ContrastRatio(Color a, Color b)
+		{
+			double la = Luminance(a);
+			double lb = Luminance(b);
+			return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+		}
+
+		// The relative luminance of WCAG 2: 0 black, 1 white
+		private static double Luminance(Color color)
+		{
+			double Channel(byte value)
+			{
+				double c = value / 255.0;
+				return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+			}
+
+			return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
+		}
+
+		private static void RestyleHeadings(ListView lv)
+		{
+			Color color = HeadingColor(lv.BackColor, lv.ForeColor, SystemInformation.HighContrast);
+			foreach (ListViewItem item in lv.Items)
+			{
+				if (IsSummaryHeading(item))
+				{
+					item.ForeColor = color;
+				}
+			}
+		}
+
+		private static ListViewItem AddHeading(ListView lv, string name, string text)
+		{
+			ListViewItem item = new ListViewItem(text) { Name = name, Tag = HeadingTag };
+			// The shared bold body font, the one the dialog's body text is in (StyleSettingsPopup), so the heading follows the
+			// dialog's font from the first show and is never allocated per heading
+			item.Font = MainForm.BodyBoldFont;
+			item.SubItems.Add("");
+			lv.Items.Add(item);
+			return item;
 		}
 
 		private void RefreshSummary()
@@ -48,7 +117,6 @@ namespace EveOPreview.View
 			ListView lv = this._summaryView;
 			lv.BeginUpdate();
 			lv.Items.Clear();
-			lv.Groups.Clear();
 
 			foreach (ProfileImportSection section in Enum.GetValues(typeof(ProfileImportSection)))
 			{
@@ -59,8 +127,8 @@ namespace EveOPreview.View
 				}
 
 				string heading = FormatText("ImportSummarySettingsGroup", "Settings: {0} ({1})", SectionLabel(section), rows.Count);
-				ListViewGroup group = new ListViewGroup("settings-" + section, heading);
-				lv.Groups.Add(group);
+				string group = "settings-" + section;
+				AddHeading(lv, group, heading);
 				foreach (ProfileImportSummaryItem row in rows)
 				{
 					AddSummaryRow(lv, group, row.Label, FormatChange(row));
@@ -71,8 +139,8 @@ namespace EveOPreview.View
 			{
 				List<ProfileImportSummaryItem> rows = cycleGroup.OrderBy(i => i.Role).ToList();
 				string heading = FormatText("ImportSummaryCycleGroup", "Cycle group: {0} ({1})", cycleGroup.Key, rows.Count);
-				ListViewGroup group = new ListViewGroup("cycle-" + cycleGroup.Key, heading);
-				lv.Groups.Add(group);
+				string group = "cycle-" + cycleGroup.Key;
+				AddHeading(lv, group, heading);
 				foreach (ProfileImportSummaryItem row in rows)
 				{
 					AddSummaryRow(lv, group, CycleRowName(row), CycleRowChange(row));
@@ -82,8 +150,8 @@ namespace EveOPreview.View
 			List<IGrouping<string, ProfileImportSummaryItem>> characters = summary.Characters.ToList();
 			if (characters.Count > 0)
 			{
-				ListViewGroup group = new ListViewGroup("characters", FormatText("ImportSummaryCharactersGroup", "Characters ({0})", characters.Count));
-				lv.Groups.Add(group);
+				const string group = "characters";
+				AddHeading(lv, group, FormatText("ImportSummaryCharactersGroup", "Characters ({0})", characters.Count));
 				foreach (IGrouping<string, ProfileImportSummaryItem> character in characters)
 				{
 					string change = string.Join("; ", character.Select(i => i.Label + ": " + FormatChange(i)));
@@ -91,6 +159,7 @@ namespace EveOPreview.View
 				}
 			}
 
+			RestyleHeadings(lv);
 			lv.EndUpdate();
 			FitColumns(lv);
 			this._summaryFooter.Text = BuildSummaryFooter(summary);
@@ -102,13 +171,17 @@ namespace EveOPreview.View
 			{ "CoreAfffinity", "CoreAffinity" }
 		};
 
-		// The text that names a setting with one box per axis or several controls, so no single control's label does: the locale key
-		// of the size check box, the group box of the login screen previews and the cycle groups label
+		// The text that names a setting with one box per axis or several controls, so no single control's label does, or whose
+		// only control is a button: the locale key of the size check box, the group box of the login screen previews, the cycle
+		// groups label, the "Other programs" choice of the characters list (the programs that get previews) and the text of the
+		// order of the characters
 		private static readonly Dictionary<string, string> WholeSettingTexts = new Dictionary<string, string>(StringComparer.Ordinal)
 		{
 			{ "ThumbnailSize", "MainForm.ContentTabControl.CharactersTabPage.CharacterSizeCheckBox" },
 			{ "LoginThumbnailLocation", "MainForm.ContentTabControl.CharactersTabPage.LoginPreviewsGroupBox" },
-			{ "CycleGroups", "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsLabel" }
+			{ "CycleGroups", "MainForm.ContentTabControl.CharactersTabPage.CycleGroupsLabel" },
+			{ "ExecutablesToPreview", "MainForm.ContentTabControl.CharactersTabPage.ShowOtherPrograms" },
+			{ "CharacterOrder", TextKeyPrefix + "ImportSummaryCharacterOrder" }
 		};
 
 		// The label the settings window shows for a setting, in the window's language; null for a key with no registration
@@ -126,9 +199,13 @@ namespace EveOPreview.View
 			}
 
 			string label;
-			if (entries.Count > 1)
+			if (WholeSettingTexts.TryGetValue(key, out string textKey))
 			{
-				label = WholeSettingTexts.TryGetValue(key, out string textKey) ? LocalizationExtensions.GetString(textKey, key) : null;
+				label = LocalizationExtensions.GetString(textKey, key);
+			}
+			else if (entries.Count > 1)
+			{
+				label = null;
 			}
 			else
 			{
@@ -149,7 +226,7 @@ namespace EveOPreview.View
 			lines.Add(LocalizationExtensions.GetString(TextKeyPrefix + "ImportSummaryFooter", "Everything not listed here stays as it is in a new profile."));
 			if (summary.DroppedCount > 0)
 			{
-				lines.Add(FormatText("ImportSummaryDropped", "{0} entries cannot be imported (see Dropped).", summary.DroppedCount));
+				lines.Add(FormatText("ImportSummaryDropped", "Entries that cannot be imported: {0} (see Dropped).", summary.DroppedCount));
 			}
 
 			if (summary.SwitchedOffSections.Count > 0)
@@ -214,9 +291,9 @@ namespace EveOPreview.View
 			return FormatChange(row);
 		}
 
-		private static void AddSummaryRow(ListView lv, ListViewGroup group, string name, string change)
+		private static void AddSummaryRow(ListView lv, string group, string name, string change)
 		{
-			ListViewItem item = new ListViewItem(name ?? "") { Group = group };
+			ListViewItem item = new ListViewItem(name ?? "") { Tag = group };
 			item.SubItems.Add(change ?? "");
 			lv.Items.Add(item);
 		}
@@ -240,7 +317,8 @@ namespace EveOPreview.View
 				bool clipped = false;
 				for (int c = 0; c < widths.Length && c < item.SubItems.Count; c++)
 				{
-					int needed = TextRenderer.MeasureText(item.SubItems[c].Text, lv.Font).Width + padding;
+					// Measured in the font the cell is drawn in: a heading row is bold
+					int needed = TextRenderer.MeasureText(item.SubItems[c].Text, item.SubItems[c].Font).Width + padding;
 					widths[c] = Math.Max(widths[c], needed);
 					clipped |= needed > max;
 				}

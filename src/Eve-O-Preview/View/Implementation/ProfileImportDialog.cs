@@ -66,6 +66,8 @@ namespace EveOPreview.View
 			{
 				Dock = DockStyle.Top,
 				Height = 22,
+				// A file path may hold an "&"
+				UseMnemonic = false,
 				Text = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSourceFile", "Source: {0}"), "Source: {0}", report.SourcePath),
 				AutoEllipsis = true
 			};
@@ -208,6 +210,8 @@ namespace EveOPreview.View
 			this._summaryFooter = new Label
 			{
 				Name = "ImportSummaryFooter",
+				// The footer names sections ("Cycle & Hotkeys") and shows no mnemonic
+				UseMnemonic = false,
 				Dock = DockStyle.Bottom,
 				Height = 64,
 				Padding = new Padding(4, 4, 4, 0)
@@ -317,6 +321,8 @@ namespace EveOPreview.View
 			{
 				Name = "ImportSection" + section,
 				Text = label,
+				// "Cycle & Hotkeys" is shown whole: no mnemonic takes the "&"
+				UseMnemonic = false,
 				Checked = true,
 				AutoSize = true,
 				Margin = new Padding(4, 3, 12, 3)
