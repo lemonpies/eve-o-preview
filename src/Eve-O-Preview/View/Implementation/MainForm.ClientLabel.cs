@@ -48,7 +48,8 @@ namespace EveOPreview.View
 				Name = "ClientLabelPositionLabel",
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelPositionLabel", "Label position:"),
 				AutoSize = true,
-				Margin = new Padding(0, 3, 6, 0)
+				// 4 px to its input, as every label of a label row has
+				Margin = new Padding(0, 3, 4, 0)
 			};
 			this.ClientLabelAnchorPicker = new AnchorPicker
 			{

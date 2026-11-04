@@ -106,6 +106,15 @@ namespace EveOPreview.View
 			button.FlatAppearance.BorderSize = 0;
 		}
 
+		// The padding of a page. The Profiles page docks its cards on the page, where the cards of the other pages have a margin: the same
+		// room, as padding (by its name, as the page is styled while it is built, before the field holds it)
+		private Padding PagePaddingOf(UserControl page)
+		{
+			int pad = this.LogicalToDeviceUnits(Ui.PagePadding);
+			int inset = page.Name == "ProfilesTabPage" ? this.LogicalToDeviceUnits(Ui.PageContentInset) : 0;
+			return new Padding(pad + inset, pad, pad + inset, pad);
+		}
+
 		public void ApplyV6PageStyle(UserControl page)
 		{
 			if (page == null)
@@ -121,10 +130,7 @@ namespace EveOPreview.View
 				page.BackColor = pal.PageBack;
 				page.ForeColor = pal.BodyText;
 				page.Font = BodyFont;
-				// The Profiles page docks its cards on the page, where the cards of the other pages have a margin: the same room, as padding
-				// (by its name: the page is styled once while it is built, before the field holds it)
-				int inset = page.Name == "ProfilesTabPage" ?this.LogicalToDeviceUnits(Ui.PageContentInset) : 0;
-				page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding) + inset, this.LogicalToDeviceUnits(Ui.PagePadding), this.LogicalToDeviceUnits(Ui.PagePadding) + inset, this.LogicalToDeviceUnits(Ui.PagePadding));
+				page.Padding = this.PagePaddingOf(page);
 
 				foreach (Control control in GetAllControls(page))
 				{
@@ -583,7 +589,7 @@ namespace EveOPreview.View
 
 			UiPalette pal = Ui.CurrentPalette;
 			page.Font = BodyFont;
-			page.Padding = new Padding(this.LogicalToDeviceUnits(Ui.PagePadding));
+			page.Padding = this.PagePaddingOf(page);
 
 			bool needsFallback = MainForm.NeedsDarkThemeFallback();
 			bool darkFallback = needsFallback && this.IsEffectiveDarkTheme();

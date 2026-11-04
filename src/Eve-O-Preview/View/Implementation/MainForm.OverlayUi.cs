@@ -196,14 +196,14 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 1, 2, 1)
 			};
 			this.OverlayLabelColourLabel.AutoSize = true;
-			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 2, 0);
+			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 4, 0);
 			this.OverlayLabelColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.OverlayLabelColorButton.Cursor = Cursors.Hand;
 			this.OverlayLabelColorButton.AccessibleName = "Label color";
 			this.OverlayLabelColorButton.Margin = new Padding(0, 1, 2, 0);
 
 			this.OverlayLabelOutlineColourLabel.AutoSize = true;
-			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 2, 0);
+			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 4, 0);
 			this.OverlayLabelOutlineColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.OverlayLabelOutlineColorButton.Cursor = Cursors.Hand;
 			this.OverlayLabelOutlineColorButton.AccessibleName = "Label outline color";
