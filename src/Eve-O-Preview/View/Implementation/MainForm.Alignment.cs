@@ -15,7 +15,7 @@ namespace EveOPreview.View
 	//     own widest label's width, and failing that the width of the texts. The global hotkeys' labels, which have a width of their
 	//     own (UpdateGlobalHotkeyLabelWidth), take part: SetLabelColumn sets their width
 	//  4. Vertical spacing, each set in one place: stacked cards are Ui.GroupGap apart (the card margin, StyleV6GroupBox) and the
-	//     rows of a card (check boxes, radio buttons and label rows) 2 * Ui.RowGap apart (SetV6RowGap; AlignLabelColumn applies it to the label rows)
+	//     rows of a card (check boxes, radio buttons and label rows) Ui.RowGap apart (SetV6RowGap; AlignLabelColumn applies it to the label rows)
 	public partial class MainForm
 	{
 		// The room a label column keeps beyond the widest text (the measure of a text is not the width the control gets)

@@ -260,7 +260,8 @@ namespace EveOPreview.View
 		private static void SetV6RowGap(Control control)
 		{
 			Padding m = control.Margin;
-			control.Margin = new Padding(m.Left, Ui.RowGap, m.Right, Ui.RowGap);
+			// Half of the gap above and half below: two stacked rows are Ui.RowGap apart (check boxes had Ui.RowGap each)
+			control.Margin = new Padding(m.Left, Ui.RowGap / 2, m.Right, Ui.RowGap / 2);
 		}
 
 		internal static Font GetNavItemFont(string text, bool bold, int availableWidth, int availableHeight)
