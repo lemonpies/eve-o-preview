@@ -110,7 +110,7 @@ namespace EveOPreview.View
 			this._gameLogHintLabel.Text = WizardForm.WizardText("GameLogHint",
 				"Ticked: previews show the system name and markers from the game log. Unticked: they show none of them, and the reader never starts. The events are chosen in \"Which events…\" on the Overlay page.");
 			this._gameLogFolderHeadingLabel.Text = WizardForm.WizardText("GameLogFolderHeading", "Where are the logs?");
-			this.GameLogDefaultFolderRadio.Text = WizardForm.WizardText("GameLogDefaultFolder", "The default folder (EVE\\logs under Documents)");
+			this.GameLogDefaultFolderRadio.Text = WizardForm.WizardText("GameLogDefaultFolder", "The default folder (EVE\\logs in your documents)");
 			this.GameLogCustomFolderRadio.Text = WizardForm.WizardText("GameLogCustomFolder", "A folder of my own:");
 			this._gameLogCustomHintLabel.Text = WizardForm.WizardText("GameLogCustomHint",
 				"The folder that holds Gamelogs and Chatlogs. Only needed when EVE runs under Wine or Proton in another prefix than EVE-O.");

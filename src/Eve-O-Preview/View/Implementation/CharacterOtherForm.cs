@@ -309,7 +309,7 @@ namespace EveOPreview.View
 			};
 			this.AddOverrideRow(this.CoreMaskCheckBox, coreColumn);
 
-			// The game log's opt out: no value of its own, so the box has the row to itself. An EVE character's only (Fill hides it)
+			// The game log's opt out: no value of its own, so the box has the row to itself. An EVE character's only (Fill hides it otherwise)
 			this.GameLogOptOutCheckBox = this.NewCheckBox("CharacterGameLogOptOutCheckBox");
 			this.GameLogOptOutCheckBox.CheckedChanged += (sender, e) => this.Edit(row =>
 			{

@@ -84,8 +84,8 @@ namespace EveOPreview.View
 					this.CoreMaskPicker.Enabled = false;
 				}
 
-				// The game log knows characters: another program's window has no log
-				this.GameLogOptOutCheckBox.Visible = coreMaskApplies;
+				// The game log knows characters by name: another program's window and a login screen have no log of their own
+				this.GameLogOptOutCheckBox.Visible = (row != null) && (KnownCharacters.NameOfTitle(row.Title) != null);
 				if (this.GameLogOptOutCheckBox.Checked != details.GameLogOptedOut)
 				{
 					this.GameLogOptOutCheckBox.Checked = details.GameLogOptedOut;

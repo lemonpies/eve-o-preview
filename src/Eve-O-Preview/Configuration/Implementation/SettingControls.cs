@@ -428,8 +428,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
 
+		// The settings on the Overlay page itself: not the ones in the game log's "Which events…" window
 		public static IReadOnlyList<SettingControlEntry> OverlayPageControls =>
-			Entries.Where(e => e.PageName == "OverlayTabPage").ToList();
+			Entries.Where(e => e.PageName == "OverlayTabPage" && e.WindowName == null).ToList();
 
 		public static IReadOnlyList<SettingControlEntry> ProfileGeneralPageControls =>
 			Entries.Where(e => e.PageName == "ProfileGeneralTabPage" && e.WindowName == null).ToList();

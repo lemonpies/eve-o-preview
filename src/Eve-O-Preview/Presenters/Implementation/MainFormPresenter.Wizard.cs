@@ -439,6 +439,7 @@ namespace EveOPreview.Presenters
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			lines.Add(MainFormPresenter.WizardText("SummaryPreviews", "Previews: {0} x {1}, opacity {2}%", size.Width, size.Height, percent));
+			lines.Add(MainFormPresenter.WizardText("SummaryGameLog", "Game log: {0}", this.WizardOnOff(this._configuration.GameLogEnabled)));
 			return lines;
 		}
 

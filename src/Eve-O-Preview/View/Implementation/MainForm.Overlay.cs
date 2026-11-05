@@ -740,7 +740,6 @@ namespace EveOPreview.View
 					this.FitPickerLabels(contentW);
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
-					this.UpdateHintLabel(this.GameLogNoteLabel, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
 
 					// Narrow cards, each into the shorter column The order is the tallest cards first, so

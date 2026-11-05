@@ -10,9 +10,9 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The "Which events…" window of the game log (game-log design 4.1), which the Overlay page's card and the Setup page open: one tick
-	// box per feature with what the reader matched for it, the icon row's corner and size, the counts that show a wrong folder or a
-	// client in another language, and the folder override. The window is made when a button is clicked and disposed when it closes (plan
+	// The "Which events…" window of the game log (game-log design 4.1), which the Overlay page's card and the Setup page open: the language
+	// note, one tick box per feature with what the reader matched for it, the icon row's corner and size, the counts that show a wrong folder
+	// or a client in another language, and the folder override. The window is made when a button is clicked and disposed when it closes (plan
 	// 9.2 rule 1), so it holds no state: the main window keeps the values (MainForm.GameLog.cs) and the window shows them
 	internal sealed class GameLogEventsForm : SettingsPopup
 	{
@@ -68,6 +68,15 @@ namespace EveOPreview.View
 				Padding = Padding.Empty,
 				Margin = Padding.Empty
 			};
+			this.NoteLabel = new Label
+			{
+				Name = "GameLogNoteLabel",
+				AutoSize = true,
+				ForeColor = SystemColors.GrayText,
+				MaximumSize = new Size(this.U(340), 0),
+				Margin = new Padding(0, 0, 0, this.U(10))
+			};
+			root.Controls.Add(this.NoteLabel);
 			root.Controls.Add(this.BuildFeatures());
 			root.Controls.Add(this.BuildIconRow());
 			root.Controls.Add(this.BuildCounts());
@@ -85,6 +94,7 @@ namespace EveOPreview.View
 			this.ShowReport();
 		}
 
+		public Label NoteLabel { get; private set; }
 		public Label FeaturesHeaderLabel { get; private set; }
 		public Label MatchedHeaderLabel { get; private set; }
 		public Label IconAnchorLabel { get; private set; }
@@ -330,6 +340,7 @@ namespace EveOPreview.View
 		private void ApplyTexts()
 		{
 			this.Text = GameLogEventsForm.T("GameLogEventsWindowTitle", "Game log events");
+			this.NoteLabel.Text = GameLogEventsForm.T("GameLogNoteLabel", "Game log markers read EVE's English log text. In another language of the game client some or all markers may not show.");
 			this.FeaturesHeaderLabel.Text = GameLogEventsForm.T("GameLogFeaturesHeaderLabel", "Show on the previews");
 			this.MatchedHeaderLabel.Text = GameLogEventsForm.T("GameLogMatchedHeaderLabel", "Lines matched");
 			foreach (FeatureRow row in this._features)
@@ -376,6 +387,9 @@ namespace EveOPreview.View
 		internal void ReapplyLook()
 		{
 			this.ApplyTexts();
+			// The look rule marks a hint label by the system grey it is made with, which the first pass replaced: set again, so they stay muted
+			this.NoteLabel.ForeColor = SystemColors.GrayText;
+			this.FolderHintLabel.ForeColor = SystemColors.GrayText;
 			this._owner.StyleSettingsPopup(this);
 			this._owner.ThemeSettingsPopup(this);
 			this.ApplyCaptionTheme();

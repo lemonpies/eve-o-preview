@@ -7,8 +7,9 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// The game log's settings (game-log design 4.1): the card of the Overlay page (the main switch, the language note, the status line and
-	// the "Which events…" button) and that window (GameLogEventsForm), which the Setup page opens too. The window is made when a button is
+	// The game log's settings (game-log design 4.1): the card of the Overlay page (the main switch, the status line and the "Which events…"
+	// button; with Advanced on the page has no room for the language note, which is in the window) and that window (GameLogEventsForm),
+	// which the Setup page opens too. The window is made when a button is
 	// clicked and disposed when it closes (plan 9.2 rule 1): the main window keeps the values and what the reader reported last, and the
 	// card and the window show them
 	public partial class MainForm
@@ -20,7 +21,6 @@ namespace EveOPreview.View
 
 		public GroupBox GameLogGroupBox { get; private set; }
 		public CheckBox GameLogEnabledCheckBox { get; private set; }
-		public Label GameLogNoteLabel { get; private set; }
 		public Label GameLogStatusLabel { get; private set; }
 		public Button GameLogEventsButton { get; private set; }
 
@@ -150,14 +150,6 @@ namespace EveOPreview.View
 				}
 			};
 
-			this.GameLogNoteLabel = new Label
-			{
-				Name = "GameLogNoteLabel",
-				Text = MainForm.GameLogText("GameLogNoteLabel", "Game log markers read EVE's English log text. In another language of the game client some or all markers may not show."),
-				AutoSize = true,
-				ForeColor = SystemColors.GrayText,
-				Margin = new Padding(2, 2, 2, 2)
-			};
 			this.GameLogStatusLabel = new Label { Name = "GameLogStatusLabel", AutoSize = true, Margin = new Padding(2, 2, 2, 2) };
 			this.RefreshGameLogStatus();
 
@@ -165,7 +157,6 @@ namespace EveOPreview.View
 			this.GameLogEventsButton.Text = MainForm.GameLogText("GameLogEventsButton", "Which events…");
 
 			flow.Controls.Add(this.GameLogEnabledCheckBox);
-			flow.Controls.Add(this.GameLogNoteLabel);
 			flow.Controls.Add(this.GameLogStatusLabel);
 			flow.Controls.Add(this.GameLogEventsButton);
 			this.GameLogGroupBox.Controls.Add(flow);

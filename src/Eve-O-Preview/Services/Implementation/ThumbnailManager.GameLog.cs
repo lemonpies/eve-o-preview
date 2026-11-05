@@ -20,6 +20,9 @@ namespace EveOPreview.Services
 		private GameLogRunner _gameLog;
 		// The start times of the clients, by process: asked once for each while the reader runs
 		private readonly Dictionary<int, DateTime> _gameLogStarts = new Dictionary<int, DateTime>();
+		// The folder setting as of the last refresh and the logs folder it names: worked out when the setting changes, not at every refresh
+		private string _gameLogFolderSetting;
+		private string _gameLogLogsFolder;
 
 		// Test seam: what reads a logs folder. null: GameLogReader on the real platform, and nothing on the simulated desktop, whose tests
 		// must never read the files of the PC they run on
@@ -34,8 +37,14 @@ namespace EveOPreview.Services
 
 			this._gameLog ??= new GameLogRunner(this.GameLogSourceFor ?? (folder => new GameLogReader(folder)), this._clock, work => this._platform.Run(work),
 				action => this._platform.Post(action), report => this._mediator.Publish(new GameLogReportUpdated(report)));
+			if ((this._gameLogLogsFolder == null) || (this._configuration.GameLogFolder != this._gameLogFolderSetting))
+			{
+				this._gameLogFolderSetting = this._configuration.GameLogFolder;
+				this._gameLogLogsFolder = GameLogReader.LogsFolder(this._gameLogFolderSetting);
+			}
+
 			GameLogHubSettings settings = ThumbnailManager.GameLogSettingsOf(this._configuration, this._configurationStorage.AppSettings);
-			this._gameLog.Tick(settings, GameLogReader.LogsFolder(this._configuration.GameLogFolder), this.GameLogClients);
+			this._gameLog.Tick(settings, this._gameLogLogsFolder, this.GameLogClients);
 			if (!this._gameLog.IsReading)
 			{
 				this._gameLogStarts.Clear();
