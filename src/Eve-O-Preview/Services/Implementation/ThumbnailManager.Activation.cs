@@ -129,18 +129,20 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
-			// When a switch is pending to a minimized EVE client (not another program's window), post
-			// MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore.
+			// When a switch is pending to a minimized EVE client (not another program's window), post MinimizeWindowAsync
+			// (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore. Not a "Never minimize" client, left up as
+			// below: its restore comes, and a steal of it that EVE-O follows would queue one more behind this minimize (seed
+			// 0x3720f0a0e)
 			var pendingToMinimize = new List<IntPtr>();
 			if (this._activationPending.IsPending && !this._otherProgramWindows.Contains(this._activationPending.Handle)
-				&& this._windowManager.IsWindowMinimized(this._activationPending.Handle))
+				&& !this.IsNeverMinimized(this._activationPending.Handle) && this._windowManager.IsWindowMinimized(this._activationPending.Handle))
 			{
 				pendingToMinimize.Add(this._activationPending.Handle);
 			}
 
 			foreach (IntPtr handle in this._thumbnailViews.Keys)
 			{
-				if (!this._otherProgramWindows.Contains(handle) && !pendingToMinimize.Contains(handle)
+				if (!this._otherProgramWindows.Contains(handle) && !pendingToMinimize.Contains(handle) && !this.IsNeverMinimized(handle)
 					&& this._windowManager.IsWindowMinimized(handle) && this._prewarmSteal.AwaitsOwnRestore(handle))
 				{
 					pendingToMinimize.Add(handle);
@@ -207,6 +209,12 @@ namespace EveOPreview.Services
 			}
 			this.PrewarmAfterMinimizeAll();
 		}
+
+		private bool IsNeverMinimized(IntPtr handle)
+		{
+			return this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) && this._configuration.IsPriorityClient(view.Title);
+		}
+
 		public void ToggleHideAllPreviews()
 		{
 			_hideAllPreviews = !_hideAllPreviews;
@@ -236,11 +244,13 @@ namespace EveOPreview.Services
 				// The client of EVE-O's own switch, its activation still pending, is left alone: its restore and activation are
 				// queued already, and marked here, the next round would post its minimize behind them, so the client just switched
 				// to ends minimized in front. Unmarked, nothing stays behind: if it turns out not to be the front, the switch away
-				// from it minimizes it as any client left
+				// from it minimizes it as any client left. The same for the client of a refused switch, which has no such note: its
+				// restore is queued all the same, and brings it to the front (PrewarmStealGuard.IsRestoring, which outlasts
+				// _refusedTarget: that goes after REFUSED_FOLLOW_MS, and a busy client's restore can land later)
 				IntPtr pendingActivation = this._activationPending.IsPending ? this._activationPending.Handle : IntPtr.Zero;
 
 				// Not another program's window (a browser): left as it is
-				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && o.Value.Id != pendingActivation && !o.Value.IsPreventPreviews() && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
+				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && o.Value.Id != pendingActivation && !this._prewarmSteal.IsRestoring(o.Value.Id) && !o.Value.IsPreventPreviews() && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
 					&& _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
 				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
 				// minimized, with the prewarm off too

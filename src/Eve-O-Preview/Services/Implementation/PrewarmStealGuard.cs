@@ -226,6 +226,13 @@ namespace EveOPreview.Services
 				this._armed[superseded] = new Arming { Kind = Kind.Superseded, ArmedAt = now, WasUp = wasUp };
 			}
 
+			// Before the activation below ends what is known of the restores to come (see IsRestoreBehindRestore)
+			if (minimized && (handle != IntPtr.Zero) && this.RestoreToCome(handle))
+			{
+				this._restoreBehindRestore = handle;
+				this._restoreBehindRestoreAt = now;
+			}
+
 			// Counts for every arming, the new one too: this activation is for another window
 			this.Activated(handle, now);
 			if (handle != IntPtr.Zero)
