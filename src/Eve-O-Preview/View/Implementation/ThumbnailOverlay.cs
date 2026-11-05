@@ -598,7 +598,8 @@ namespace EveOPreview.View
 			get
 			{
 				var Params = base.CreateParams;
-				Params.ExStyle |= (int)InteropConstants.WS_EX_TOOLWINDOW;
+				// NOACTIVATE: see ThumbnailView.CreateParams
+				Params.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE);
 				if (this.IsTopMost)
 				{
 					Params.ExStyle |= (int)InteropConstants.WS_EX_TOPMOST;
