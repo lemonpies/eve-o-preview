@@ -154,6 +154,7 @@ namespace EveOPreview.Services
 		// steal guard's note of a click, due the tick after its arming
 		private void ObserveRefusedTarget()
 		{
+			this._prewarmSteal.NoteCtrlClick(this._lastCtrlClick);
 			this.NoteClickBack(this._clock.UtcNow);
 			if ((this._refusedTarget != IntPtr.Zero) && ((this._windowManager.GetForegroundWindowHandle() == this._refusedTarget)
 				|| !this._thumbnailViews.ContainsKey(this._refusedTarget) || this.RefusedFollowOver()))

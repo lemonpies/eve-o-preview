@@ -5,6 +5,7 @@ using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO.Pipes;
@@ -259,6 +260,25 @@ namespace EveOPreview.Services
 		private bool LeftByItsCtrlClick(IntPtr handle)
 		{
 			return (handle != IntPtr.Zero) && (handle == this._minimizedByCtrlClick) && this._windowManager.IsWindowMinimized(handle);
+		}
+
+		// The clients a Minimize all minimized, carried out, with nothing of EVE-O's queued for them (until the next switch)
+		private readonly HashSet<IntPtr> _minimizedByMinimizeAll = new HashSet<IntPtr>();
+
+		// Minimize all carried out this client's minimize, with nothing of EVE-O's queued for it: as after its Ctrl+click nothing
+		// is left to minimize. Before, a lazy minimize marked earlier was posted to the client minimized already, and its note held
+		// the follow of that client: brought back by another program, it was not followed, and the client left stayed up (seed
+		// 0x37210d26f, the class of 0x37210cffa)
+		private void MinimizedByMinimizeAll(IThumbnailView view)
+		{
+			view.SetToMinimize(false);
+			this._minimizedByMinimizeAll.Add(view.Id);
+		}
+
+		// The client a switch leaves is one Minimize all has minimized: as LeftByItsCtrlClick
+		private bool LeftByMinimizeAll(IntPtr handle)
+		{
+			return this._minimizedByMinimizeAll.Contains(handle) && this._windowManager.IsWindowMinimized(handle);
 		}
 
 		// What OwnSwitchMayBeQueued found for a client (see MinimizeWaiting)

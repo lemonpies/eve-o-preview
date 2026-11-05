@@ -206,6 +206,7 @@ namespace EveOPreview.Services
 				if (this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch) && (ownSwitch == OwnSwitchQueued.No))
 				{
 					this._prewarmSteal.RestoreOver(x.Value.Id);
+					this.MinimizedByMinimizeAll(x.Value);
 				}
 			}
 			this.PrewarmAfterMinimizeAll();
@@ -392,7 +393,7 @@ namespace EveOPreview.Services
 					// target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
 					this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
 				}
-				else if (!this.LeftByItsCtrlClick(this._activeClient.Handle))
+				else if (!this.LeftByItsCtrlClick(this._activeClient.Handle) && !this.LeftByMinimizeAll(this._activeClient.Handle))
 				{
 					if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
 						&& this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
@@ -425,6 +426,7 @@ namespace EveOPreview.Services
 			}
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
 			this._minimizedByCtrlClick = IntPtr.Zero;
+			this._minimizedByMinimizeAll.Clear();
 			this.InvalidatePredictionsCache();
 			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back
 			// before the lazy minimize's round) would minimize it under the next window that comes to the front. Not cleared

@@ -61,6 +61,8 @@ namespace EveOPreview.Services
 				title = foregroundView.Title;
 			}
 
+			// A refresh can come before the stack timer's next look
+			this._prewarmSteal.NoteCtrlClick(this._lastCtrlClick);
 			if (!string.IsNullOrEmpty(title) && !this.PrewarmForegroundStolen(foreground))
 			{
 				this.SwitchActiveClient(foreground, title);
