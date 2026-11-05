@@ -54,6 +54,12 @@ namespace EveOPreview.Services.Implementation
 			this.PreviewOf(window)?.ShowMarkers(markers);
 		}
 
+		// The window's ISK counter text, on the UI thread; nothing when it has no preview any more
+		public void ShowIsk(IntPtr window, string text)
+		{
+			this.PreviewOf(window)?.ShowIsk(text);
+		}
+
 		private IGameLogPreview PreviewOf(IntPtr window)
 		{
 			return this.All().FirstOrDefault(preview => preview.Id == window);

@@ -629,6 +629,7 @@ namespace EveOPreview.View
 			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
 			if (parts.HasFlag(PaintedParts.Aggression)) ShowAggression(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
+			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);
 			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel);
 		}
 

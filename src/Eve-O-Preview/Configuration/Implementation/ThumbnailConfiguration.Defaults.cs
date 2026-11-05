@@ -155,6 +155,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogAggression = true;
 			this.GameLogUnderFire = true;
 			this.GameLogBountyTicks = false;
+			this.GameLogIskCounter = false;
+			this.GameLogRattingIdle = false;
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
 			this.GameLogFolder = "";

@@ -36,6 +36,8 @@ namespace EveOPreview.Presenters
 				Aggression = profile.GameLogAggression,
 				UnderFire = profile.GameLogUnderFire,
 				BountyTicks = profile.GameLogBountyTicks,
+				IskCounter = profile.GameLogIskCounter,
+				RattingIdle = profile.GameLogRattingIdle,
 				IconAnchor = profile.GameLogIconAnchor,
 				IconSizePercent = profile.GameLogIconSizePercent,
 				Folder = profile.GameLogFolder
@@ -55,6 +57,8 @@ namespace EveOPreview.Presenters
 			profile.GameLogAggression = choices.Aggression;
 			profile.GameLogUnderFire = choices.UnderFire;
 			profile.GameLogBountyTicks = choices.BountyTicks;
+			profile.GameLogIskCounter = choices.IskCounter;
+			profile.GameLogRattingIdle = choices.RattingIdle;
 			profile.GameLogIconAnchor = choices.IconAnchor;
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
 			profile.GameLogFolder = choices.Folder;

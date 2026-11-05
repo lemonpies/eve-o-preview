@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace EveOPreview.Services.Implementation
 {
 	// Turns what the game log source gives into what each client should show (game-log design, section 4): several markers at once,
-	// most urgent first, and the system name. GameLogRunner drives it and takes the system name to the previews; nothing reads its
-	// markers yet (design 8, step 7 on).
+	// most urgent first, the system name, and the ISK counter's total. GameLogRunner drives it and takes the system name, the markers
+	// (MarkersOf) and the total (IskOf) to the previews.
+	//
+	// Two opt-ins come from the bounty tick lines and keep a little state per client: the ISK counter adds the amounts up, and Ratting
+	// idle shows once a client that had ticks has none for RattingIdleAfter. Both end with the client's character, and with their tick box.
 	//
 	// Own path: markers don't go through the pipe's preview methods, and the hub keeps no pipe alert, so no log line can clear an
 	// alert a pipe message set, or the other way round. Only the border is shared: BorderOf says which marker asks for it, and
@@ -32,6 +36,12 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
 		public static readonly TimeSpan InviteLife = TimeSpan.FromSeconds(60);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
+
+		// How long a client that had bounty ticks goes without one before Ratting idle shows. A kill of a site's last rats and the warp to
+		// the next belt take minutes, so the "some time" is set at 3 minutes: shorter would show it between two kills. It stays until the
+		// next tick, which GameLogHub hands over as a marker that renews itself every RattingIdleLife
+		public static readonly TimeSpan RattingIdleAfter = TimeSpan.FromMinutes(3);
+		public static readonly TimeSpan RattingIdleLife = TimeSpan.FromHours(1);
 
 		// A stale marker after a jump would be wrong (design 4). Out of ammo, Bounty ticks and the invites stay
 		private static readonly GameLogMarkerKind[] EndedByNewSystem =
@@ -68,6 +78,13 @@ namespace EveOPreview.Services.Implementation
 			public DateTime LogSystemLineTime;
 			public string PipeSystem;
 			public long PipeSystemMs;
+
+			// The ISK counter: the amounts of the bounty ticks read since the client was bound, and whether any was read
+			public decimal IskTotal;
+			public bool HasIsk;
+
+			// Ratting idle: when the last bounty tick was read (IClock's Milliseconds); null until one is
+			public long? LastBountyMs;
 
 			public string Name => this.Reader.Name;
 		}
@@ -106,6 +123,17 @@ namespace EveOPreview.Services.Implementation
 				foreach (GameLogMarkerKind off in client.Markers.Keys.Where(kind => !settings.IsOn(GameLogHub.FeatureOf(kind), client.Name)).ToList())
 				{
 					client.Markers.Remove(off);
+				}
+
+				if (!settings.IsOn(GameLogFeature.IskCounter, client.Name))
+				{
+					client.IskTotal = 0;
+					client.HasIsk = false;
+				}
+
+				if (!settings.IsOn(GameLogFeature.RattingIdle, client.Name))
+				{
+					client.LastBountyMs = null;
 				}
 
 				if (!this.IsRead(client))
@@ -190,12 +218,46 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			long nowMs = this._clock.Milliseconds;
-			return client.Markers
+			List<GameLogMarker> markers = client.Markers
 				.Select(marker => new GameLogMarker(marker.Key, marker.Value.Life, marker.Value.Life - TimeSpan.FromMilliseconds(nowMs - marker.Value.ReadAtMs)))
 				.Where(marker => marker.Remaining > TimeSpan.Zero)
+				.ToList();
+			GameLogMarker? idle = GameLogHub.RattingIdleOf(client, nowMs);
+			if (idle.HasValue)
+			{
+				markers.Add(idle.Value);
+			}
+
+			return markers
 				.OrderBy(marker => GameLogRanking.OfMarker(marker.Kind))
 				.ThenBy(marker => marker.Kind)
 				.ToList();
+		}
+
+		// What the client's bounty ticks added up to, null while the tick box is off or none was read (design 2)
+		public decimal? IskOf(IntPtr window)
+		{
+			ClientState client = this.ClientAt(window);
+			return ((client != null) && client.HasIsk) ? client.IskTotal : (decimal?)null;
+		}
+
+		// Ratting idle has no end of its own: it stays until the next tick. The overlay ends an icon at its time, so the marker is handed
+		// with an end that is the same at every read and comes round again after RattingIdleLife (the next read hands it anew)
+		private static GameLogMarker? RattingIdleOf(ClientState client, long nowMs)
+		{
+			if (!client.LastBountyMs.HasValue)
+			{
+				return null;
+			}
+
+			long idleMs = nowMs - client.LastBountyMs.Value - (long)GameLogHub.RattingIdleAfter.TotalMilliseconds;
+			if (idleMs < 0)
+			{
+				return null;
+			}
+
+			long lifeMs = (long)GameLogHub.RattingIdleLife.TotalMilliseconds;
+			return new GameLogMarker(GameLogMarkerKind.RattingIdle, GameLogHub.RattingIdleLife, TimeSpan.FromMilliseconds(lifeMs - (idleMs % lifeMs)));
 		}
 
 		// The marker that asks for the client's border, if any: the most urgent that wants one
@@ -247,19 +309,30 @@ namespace EveOPreview.Services.Implementation
 				}
 				else if (!old)
 				{
-					this.TakeTimed(client, line.Kind);
+					this.TakeTimed(client, line);
 				}
 			}
 		}
 
+		// A bounty tick line counts for the three tick boxes that are made from it
 		private void CountMatch(GameLogEventKind kind)
 		{
 			GameLogFeature? feature = GameLogHub.FeatureOf(kind);
 			if (feature.HasValue)
 			{
-				this._matched.TryGetValue(feature.Value, out long count);
-				this._matched[feature.Value] = count + 1;
+				this.Count(feature.Value);
+				if (kind == GameLogEventKind.BountyTick)
+				{
+					this.Count(GameLogFeature.IskCounter);
+					this.Count(GameLogFeature.RattingIdle);
+				}
 			}
+		}
+
+		private void Count(GameLogFeature feature)
+		{
+			this._matched.TryGetValue(feature, out long count);
+			this._matched[feature] = count + 1;
 		}
 
 		// The tick box of an event; the kinds with none (a fleet join, a Loading line) are no feature of their own
@@ -318,9 +391,9 @@ namespace EveOPreview.Services.Implementation
 			client.LogSystemMs = ms;
 		}
 
-		private void TakeTimed(ClientState client, GameLogEventKind kind)
+		private void TakeTimed(ClientState client, GameLogEvent line)
 		{
-			switch (kind)
+			switch (line.Kind)
 			{
 				case GameLogEventKind.Disconnected:
 					this.Show(client, GameLogMarkerKind.Disconnected);
@@ -345,6 +418,7 @@ namespace EveOPreview.Services.Implementation
 					break;
 				case GameLogEventKind.BountyTick:
 					this.Show(client, GameLogMarkerKind.BountyTicks);
+					this.TakeBounty(client, line.Detail);
 					break;
 				case GameLogEventKind.Aggression:
 					this.Show(client, GameLogMarkerKind.Aggression);
@@ -352,6 +426,23 @@ namespace EveOPreview.Services.Implementation
 				case GameLogEventKind.FleetJoined:
 					client.Markers.Remove(GameLogMarkerKind.InviteFleet);
 					break;
+			}
+		}
+
+		// The opt-ins made from a bounty tick: the amount is added to the counter, and the tick restarts the wait of Ratting idle. An amount
+		// that does not read as a number ("1.234.567" of a client in another language) is left out of the total
+		private void TakeBounty(ClientState client, string amount)
+		{
+			if (this._settings.IsOn(GameLogFeature.IskCounter, client.Name)
+				&& decimal.TryParse(amount, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal isk))
+			{
+				client.IskTotal += isk;
+				client.HasIsk = true;
+			}
+
+			if (this._settings.IsOn(GameLogFeature.RattingIdle, client.Name))
+			{
+				client.LastBountyMs = this._clock.Milliseconds;
 			}
 		}
 
@@ -405,6 +496,8 @@ namespace EveOPreview.Services.Implementation
 					return GameLogFeature.Invites;
 				case GameLogMarkerKind.AutopilotArrived:
 					return GameLogFeature.AutopilotArrived;
+				case GameLogMarkerKind.RattingIdle:
+					return GameLogFeature.RattingIdle;
 				default:
 					return GameLogFeature.BountyTicks;
 			}

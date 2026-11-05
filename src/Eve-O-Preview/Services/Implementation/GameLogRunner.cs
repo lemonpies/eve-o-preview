@@ -16,24 +16,13 @@ namespace EveOPreview.Services.Implementation
 	// This is also the wiring to the previews, kept out of the thumbnail manager so that it needs no window to test: which windows are
 	// clients, their start times, and the system names, which go both ways (GameLogSystemLabels). The hub's markers go one way, to the
 	// previews, on the markers' own path (design 4): every read hands each client's list over, and a client that had markers and has
-	// none now gets an empty list, which takes them off. Under fire, Aggression and Bounty ticks come with step 8: the hub has them,
-	// and the runner leaves them off the previews until then (OnPreviews).
+	// none now gets an empty list, which takes them off. The ISK counter's text goes the same way: the total as text, and an empty
+	// text to take it off.
 	public sealed class GameLogRunner
 	{
 		// The bound files, and the folder listing and binding of new files (design 1.5)
 		public static readonly TimeSpan PollEvery = TimeSpan.FromSeconds(1);
 		public static readonly TimeSpan ListEvery = TimeSpan.FromSeconds(10);
-
-		// The markers of step 7 (design 8); the combat ones follow in step 8
-		private static readonly HashSet<GameLogMarkerKind> OnPreviews = new HashSet<GameLogMarkerKind>
-		{
-			GameLogMarkerKind.Disconnected,
-			GameLogMarkerKind.Decloak,
-			GameLogMarkerKind.AutopilotArrived,
-			GameLogMarkerKind.OutOfAmmo,
-			GameLogMarkerKind.InviteFleet,
-			GameLogMarkerKind.InviteConversation
-		};
 
 		private readonly Func<string, IGameLogSource> _sourceFor;
 		private readonly IClock _clock;
@@ -44,8 +33,10 @@ namespace EveOPreview.Services.Implementation
 		private readonly ProcessStartTimes _starts;
 		private readonly GameLogSystemLabels _labels;
 		private readonly Action<IntPtr, IReadOnlyList<GameLogMarker>> _showMarkers;
-		// The windows whose preview was last handed markers: only they need an empty list to take them off
+		private readonly Action<IntPtr, string> _showIsk;
+		// The windows whose preview was last handed markers, or an ISK text: only they need an empty one to take it off
 		private readonly HashSet<IntPtr> _withMarkers = new HashSet<IntPtr>();
+		private readonly HashSet<IntPtr> _withIsk = new HashSet<IntPtr>();
 		// The hub of the folder it reads; null while nothing is read
 		private GameLogHub _hub;
 		private string _folder;
@@ -57,9 +48,10 @@ namespace EveOPreview.Services.Implementation
 		private GameLogReport _reported = GameLogReport.NotReading;
 
 		public GameLogRunner(Func<string, IGameLogSource> sourceFor, IClock clock, Action<Action> runInBackground, Action<Action> postToUi, Action<GameLogReport> report,
-			IProcessStartTimeSource startTimes, Func<IntPtr, string, bool> showSystem, Action<IntPtr, IReadOnlyList<GameLogMarker>> showMarkers)
+			IProcessStartTimeSource startTimes, Func<IntPtr, string, bool> showSystem, Action<IntPtr, IReadOnlyList<GameLogMarker>> showMarkers, Action<IntPtr, string> showIsk)
 		{
 			this._showMarkers = showMarkers;
+			this._showIsk = showIsk;
 			this._sourceFor = sourceFor;
 			this._clock = clock;
 			this._runInBackground = runInBackground;
@@ -81,6 +73,7 @@ namespace EveOPreview.Services.Implementation
 				this.Report(GameLogReport.NotReading);
 				this._labels.ShowPipeNames();
 				this.HandMarkers(new Dictionary<IntPtr, IReadOnlyList<GameLogMarker>>());
+				this.HandIsk(new Dictionary<IntPtr, string>());
 			}
 
 			if (!settings.AnyOn)
@@ -139,6 +132,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			this._labels.Forget(window);
 			this._withMarkers.Remove(window);
+			this._withIsk.Remove(window);
 		}
 
 		// The EVE clients among the windows. A window that has no character yet has an empty name: its start still counts for which files
@@ -164,6 +158,7 @@ namespace EveOPreview.Services.Implementation
 			GameLogReport report = null;
 			Dictionary<IntPtr, string> systems = null;
 			Dictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers = null;
+			Dictionary<IntPtr, string> isk = null;
 			try
 			{
 				hub.Apply(settings);
@@ -181,13 +176,13 @@ namespace EveOPreview.Services.Implementation
 				hub.Poll();
 				report = new GameLogReport(hub.Status, hub.LinesRead, hub.Matched);
 				systems = clients.ToDictionary(client => client.Window, client => hub.SystemOf(client.Window));
-				markers = clients.ToDictionary(client => client.Window, client => (IReadOnlyList<GameLogMarker>)hub.MarkersOf(client.Window)
-					.Where(marker => GameLogRunner.OnPreviews.Contains(marker.Kind)).ToList());
+				markers = clients.ToDictionary(client => client.Window, client => hub.MarkersOf(client.Window));
+				isk = clients.ToDictionary(client => client.Window, client => GameLogIskText.Format(hub.IskOf(client.Window)));
 			}
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, askedMs));
+				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, isk, askedMs));
 			}
 		}
 
@@ -216,7 +211,32 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers, long askedMs)
+		// On the UI thread: each client's ISK text goes to its preview while there is one; a client that had one and has none now, or is
+		// no client any more, gets an empty text
+		private void HandIsk(IReadOnlyDictionary<IntPtr, string> texts)
+		{
+			foreach (KeyValuePair<IntPtr, string> client in texts)
+			{
+				if (client.Value.Length > 0)
+				{
+					this._withIsk.Add(client.Key);
+					this._showIsk(client.Key, client.Value);
+				}
+				else if (this._withIsk.Remove(client.Key))
+				{
+					this._showIsk(client.Key, string.Empty);
+				}
+			}
+
+			foreach (IntPtr window in this._withIsk.Where(window => !texts.ContainsKey(window)).ToList())
+			{
+				this._withIsk.Remove(window);
+				this._showIsk(window, string.Empty);
+			}
+		}
+
+		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers,
+			IReadOnlyDictionary<IntPtr, string> isk, long askedMs)
 		{
 			if (generation != this._generation)
 			{
@@ -237,6 +257,11 @@ namespace EveOPreview.Services.Implementation
 			if (markers != null)
 			{
 				this.HandMarkers(markers);
+			}
+
+			if (isk != null)
+			{
+				this.HandIsk(isk);
 			}
 		}
 

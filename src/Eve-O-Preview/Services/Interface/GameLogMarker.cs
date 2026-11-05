@@ -6,7 +6,7 @@ namespace EveOPreview.Services
 {
 	// What a client's preview can show from the game log (game-log design, section 4). Most urgent first: GameLogRanking has the
 	// order. The two invites are one place in that order and one tick box, but only the fleet join line ends the fleet's. Ratting
-	// idle has its place and nothing makes it yet: how long it waits is the to set (step 8).
+	// idle is no line of the log: the hub makes it when a client that had bounty ticks has none for GameLogHub.RattingIdleAfter.
 	public enum GameLogMarkerKind
 	{
 		Disconnected,
@@ -21,7 +21,8 @@ namespace EveOPreview.Services
 		BountyTicks
 	}
 
-	// The tick boxes of design 4.1 that have a marker or the system name. The ISK counter and Ratting idle come with their numbers in step 8.
+	// The tick boxes of design 4.1. The ISK counter has text and no marker, Ratting idle a marker that is no line of the log; both are
+	// made from the bounty tick lines and are off by default
 	public enum GameLogFeature
 	{
 		SystemName,
@@ -32,7 +33,9 @@ namespace EveOPreview.Services
 		Invites,
 		Aggression,
 		UnderFire,
-		BountyTicks
+		BountyTicks,
+		IskCounter,
+		RattingIdle
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.

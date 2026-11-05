@@ -224,6 +224,12 @@ namespace EveOPreview.View
 			this._overlay.SetMarkers(markers, new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness));
 		}
 
+		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
+		public void SetIskCounter(string text)
+		{
+			this._overlay.SetIskText(text, this._config.GameLogIconSizePercent);
+		}
+
 		// The game log's calls (IGameLogPreview): the system name goes on the label the pipe's name uses
 		void IGameLogPreview.ShowSystem(string systemName)
 		{
@@ -233,6 +239,11 @@ namespace EveOPreview.View
 		void IGameLogPreview.ShowMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			this.SetMarkers(markers);
+		}
+
+		void IGameLogPreview.ShowIsk(string text)
+		{
+			this.SetIskCounter(text);
 		}
 	}
 }

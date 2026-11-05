@@ -839,6 +839,12 @@ namespace EveOPreview.View
 				case "GameLogBountyTicks":
 					this.GameLogChoicesEdited(choices => choices.BountyTicks = (bool)entry.DefaultValue);
 					break;
+				case "GameLogIskCounter":
+					this.GameLogChoicesEdited(choices => choices.IskCounter = (bool)entry.DefaultValue);
+					break;
+				case "GameLogRattingIdle":
+					this.GameLogChoicesEdited(choices => choices.RattingIdle = (bool)entry.DefaultValue);
+					break;
 				case "GameLogIconAnchor":
 					this.GameLogChoicesEdited(choices => choices.IconAnchor = (ZoomAnchor)entry.DefaultValue);
 					break;

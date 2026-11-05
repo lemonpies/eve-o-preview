@@ -191,16 +191,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Ends a marker's border at once (a jump says nothing about a decloak before it). A border a pipe message set keeps running
-		public void ClearMarkerBorder()
-		{
-			if (this._markerBorderOn)
-			{
-				this._markerBorderOn = false;
-				this.PaintVersion++;
-			}
-		}
-
 		private static bool SameMarkers(MarkerSlot[] old, List<MarkerSlot> slots)
 		{
 			if (old.Length != slots.Count)
@@ -260,10 +250,24 @@ namespace EveOPreview.View
 		}
 
 		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
-		// aggression dot and the cycle group X, which a row in their corner would paint over
+		// aggression dot, the cycle group X and the ISK counter's text, which a row in their corner would paint over
 		public OverlayLayout.IconRowPlan GetMarkerRow()
 		{
 			PaintedParts parts = this.GetPaintedParts();
+			List<Rectangle> labels = this.LabelRectangles(parts);
+			Rectangle isk = this.GetIskTextBox();
+			if (isk.Width > 0)
+			{
+				labels.Add(isk);
+			}
+
+			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._markerSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+				this._showBorderWidth, this._markerStyle.SizePercent, labels);
+		}
+
+		// What the labels, the aggression dot and the cycle group X cover as they are painted: what the icon row and the ISK text keep off
+		private List<Rectangle> LabelRectangles(PaintedParts parts)
+		{
 			List<Rectangle> labels = new List<Rectangle>();
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel);
@@ -280,8 +284,7 @@ namespace EveOPreview.View
 				labels.Add(new Rectangle(indicator.X, indicator.Y, ThumbnailOverlay.CycleGroupIndicatorSize, ThumbnailOverlay.CycleGroupIndicatorSize));
 			}
 
-			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._markerSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
-				this._showBorderWidth, this._markerStyle.SizePercent, labels);
+			return labels;
 		}
 
 		// What a label covers, with the outline round its text

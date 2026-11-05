@@ -18,6 +18,8 @@ namespace EveOPreview.View
 		public bool Aggression { get; set; }
 		public bool UnderFire { get; set; }
 		public bool BountyTicks { get; set; }
+		public bool IskCounter { get; set; }
+		public bool RattingIdle { get; set; }
 		public ZoomAnchor IconAnchor { get; set; }
 		public int IconSizePercent { get; set; }
 		// Empty: EVE\logs under Documents
