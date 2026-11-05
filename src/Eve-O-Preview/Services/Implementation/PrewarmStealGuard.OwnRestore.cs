@@ -72,6 +72,14 @@ namespace EveOPreview.Services
 		// A press later than PRESS_MARGIN_MS after the last activation EVE-O started: not that activation's key or click
 		public bool IsPastLastActivation(DateTime press) => press > this._lastActivatedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
 
+		// A press that can have brought the foreground to the client that landed: no activation's own, and no older than the last
+		// look before the foreground left a window (less INPUT_MARGIN_MS), as in InputFrom: a click on a busy client empties the
+		// foreground at its press. An older press, such as a click in the client in front, was over before the foreground moved
+		public bool IsPressBehindLanding(DateTime press)
+		{
+			return this.IsPastLastActivation(press) && (press.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._leftFrom);
+		}
+
 		// A restore of this client still to come when an activation posts one more: the prewarm's, or an earlier activation's.
 		// Not one of a client up at its switch (WasUp), which has none, nor after Minimize all, whose minimize is queued behind it
 		private bool RestoreToCome(IntPtr handle)

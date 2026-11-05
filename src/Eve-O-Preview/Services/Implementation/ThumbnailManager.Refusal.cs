@@ -125,9 +125,9 @@ namespace EveOPreview.Services
 		// behind the client switched to. The key came after that click, so the client goes the way of the client the switch
 		// leaves: the window the switch is taken from from now (front), minimized once up and not in front. Not after a press of
 		// the player's during the wait (past PRESS_MARGIN_MS, for the key's own): a choice later than the key. A hand-back
-		// (handBack) has no key: a press later than the last activation EVE-O started, before the wait or in it, is the player's
-		// latest input, and the client that landed theirs (playersClick). With no such press the landing is no choice of the
-		// player's, and goes as above
+		// (handBack) has no key: a press that can have brought the foreground there, before the wait or in it
+		// (IsPressBehindLanding), is taken for the click that landed, and that client for the player's (playersClick). With only
+		// an older press, or none, nothing ties the landing to the player, and it goes as above
 		private bool MinimizeForRefusal(IntPtr handle, ref IntPtr front, bool handBack, out bool playersClick)
 		{
 			playersClick = false;
@@ -137,7 +137,7 @@ namespace EveOPreview.Services
 			if ((landed != IntPtr.Zero) && (landed != front) && (landed != handle) && (landed != this._activeClient.Handle) && this._thumbnailViews.ContainsKey(landed))
 			{
 				DateTime? press = this._mouseReleaseGate.ActivationInput.LastPress;
-				if (handBack && press.HasValue && this._prewarmSteal.IsPastLastActivation(press.Value))
+				if (handBack && press.HasValue && this._prewarmSteal.IsPressBehindLanding(press.Value))
 				{
 					playersClick = true;
 				}
