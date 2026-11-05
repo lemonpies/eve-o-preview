@@ -7,10 +7,10 @@ using System.Text;
 namespace EveOPreview.Services.Implementation
 {
 	// Reads EVE's game logs and the Local chat logs (game-log design, section 1), read only, and gives what the parser makes of
-	// their new lines to the caller. Nothing calls it yet.
+	// their new lines to the caller, GameLogHub.
 	//
 	// The files: <logs>\Gamelogs\*.txt and <logs>\Chatlogs\Local_<date>_<time>[_<id>].txt, and no other channel's log. <logs> is the
-	// player's override, or EVE\logs under Documents (LogsFolder).
+	// player's override, or EVE\logs under Documents (LogsFolder). A suite build reads its own suite-documents and nothing else.
 	//
 	// Binding (design 1.3): a file is tied to a client by the Listener in its header, the newest session of that character per
 	// folder. A file is never dropped for good on one look: see FileState. A file that lost its binding is taken up again with a
@@ -27,6 +27,10 @@ namespace EveOPreview.Services.Implementation
 	{
 		public const string GamelogFolderName = "Gamelogs";
 		public const string ChatlogFolderName = "Chatlogs";
+
+		// A suite build's Documents, next to its EVE-O-Preview.exe (see SuiteLogsFolder)
+		public const string SuiteDocumentsFolderName = "suite-documents";
+
 		public const long MaxFileBytes = 64L * 1024 * 1024;
 
 		// Per poll and file, and of a tail: a burst can't stall the thread, and the rest stays in the file for the next poll (design 1.5)
@@ -146,8 +150,29 @@ namespace EveOPreview.Services.Implementation
 		{
 			return GameLogReader.LogsFolder(
 				overrideFolder,
+				EveProcess.Name,
+				AppContext.BaseDirectory,
 				Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
 				Environment.GetEnvironmentVariable("USERPROFILE"));
+		}
+
+		// A suite build reads only its own suite-documents, whatever the profile says: with the reader on by default a lab run would
+		// otherwise read real game logs. It is told by EVE's process name, which that build has replaced by the test client's
+		public static string LogsFolder(string overrideFolder, string eveProcessName, string baseDirectory, string documents, string userProfile)
+		{
+			return GameLogReader.IsSuiteBuild(eveProcessName)
+				? GameLogReader.SuiteLogsFolder(baseDirectory)
+				: GameLogReader.LogsFolder(overrideFolder, documents, userProfile);
+		}
+
+		public static bool IsSuiteBuild(string eveProcessName)
+		{
+			return (eveProcessName ?? string.Empty).Contains("dummy", StringComparison.OrdinalIgnoreCase);
+		}
+
+		public static string SuiteLogsFolder(string baseDirectory)
+		{
+			return Path.Combine(baseDirectory, GameLogReader.SuiteDocumentsFolderName, "EVE", "logs");
 		}
 
 		// Empty when there is nothing to go by: the reader then finds no folder and stays quiet
@@ -247,9 +272,10 @@ namespace EveOPreview.Services.Implementation
 
 				folder.Listed = true;
 			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
 			{
-				// The folder is locked, gone or denied just now: what is known of it stays, and the next listing tries again
+				// The folder is locked, gone or denied just now, or the path the player typed is no path (ArgumentException, a null
+				// character in a hand-edited profile): what is known of it stays, and the next listing tries again
 				status.Unreadable++;
 				return;
 			}
@@ -450,6 +476,7 @@ namespace EveOPreview.Services.Implementation
 		private GameLogStatus Count(GameLogStatus status, DateTime limit)
 		{
 			status.FolderFound = this._folderFound;
+			status.BoundCharacters = this._files.Values.Where(file => file.State == FileState.Bound).Select(file => file.Character).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 			foreach (LogFile file in this._files.Values)
 			{
 				status.RecentFiles += this.IsRecent(file, limit) ? 1 : 0;

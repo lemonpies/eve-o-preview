@@ -52,6 +52,10 @@ namespace EveOPreview.Configuration
 		// (page key GeneralTabPage, whose locale keys they keep)
 		public const string PreferencesWindow = "Preferences";
 
+		// The "Which events…" window of the game log (GameLogEventsForm), which the Overlay page's card and the Setup page open; its entries
+		// are on the Overlay page
+		public const string GameLogEventsWindow = "GameLogEvents";
+
 		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
 
 		public string LocaleKey => this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
@@ -289,7 +293,8 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is ZoomAnchor za)
 			{
-				return za.ToString();
+				// The icon row's box lists its corners by name; the other anchors are 3 x 3 grids
+				return (this.PropertyName == "GameLogIconAnchor") ? EveOPreview.View.Controls.AnchorCellNames.Of(za) : za.ToString();
 			}
 
 			if (this.DefaultValue is OutlineStyle os)
@@ -423,8 +428,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreviewsPageControls =>
 			Entries.Where(e => e.PageName == "ThumbnailTabPage").ToList();
 
+		// The settings on the Overlay page itself: not the ones in the game log's "Which events…" window
 		public static IReadOnlyList<SettingControlEntry> OverlayPageControls =>
-			Entries.Where(e => e.PageName == "OverlayTabPage").ToList();
+			Entries.Where(e => e.PageName == "OverlayTabPage" && e.WindowName == null).ToList();
 
 		public static IReadOnlyList<SettingControlEntry> ProfileGeneralPageControls =>
 			Entries.Where(e => e.PageName == "ProfileGeneralTabPage" && e.WindowName == null).ToList();
@@ -443,13 +449,18 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreferencesWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.PreferencesWindow).ToList();
 
+		// The settings inside the game log's "Which events…" window
+		public static IReadOnlyList<SettingControlEntry> GameLogEventsWindowControls =>
+			Entries.Where(e => e.WindowName == SettingControlEntry.GameLogEventsWindow).ToList();
+
 		public static bool IsOtherWindowControl(string controlName)
 		{
 			return controlName switch
 			{
 				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or
 				"CharacterHighlightColorCheckBox" or "CharacterSizeCheckBox" or
-				"CharacterZoomAnchorCheckBox" or "CharacterCoreMaskCheckBox" => true,
+				"CharacterZoomAnchorCheckBox" or "CharacterCoreMaskCheckBox" or
+				"CharacterGameLogOptOutCheckBox" => true,
 				_ => false
 			};
 		}
@@ -636,6 +647,8 @@ namespace EveOPreview.Configuration
 			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientThumbnailSize);
 			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientZoomAnchor);
 			Register("PerClientCoreAffinity", "CharacterCoreMaskCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientCoreAffinity);
+			// App-wide (the app settings file), one character at a time: no single default or setter, as the entries above
+			Register("GameLogOptedOutCharacters", "CharacterGameLogOptOutCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => null);
 		}
 
 		private static void RegisterStartPageControls()
@@ -728,6 +741,27 @@ namespace EveOPreview.Configuration
 
 			// The per-character label's place (the labels themselves are the Characters page's Label column); shown in the Character label card
 			Register("ClientLabelAnchor", "ClientLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, labelControlName: "ClientLabelPositionLabel", contextControlName: "CharacterLabelGroupBox");
+
+			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
+			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
+			RegisterGameLogEventsWindow(defaults);
+		}
+
+		private static void RegisterGameLogEventsWindow(ThumbnailConfiguration defaults)
+		{
+			const string window = SettingControlEntry.GameLogEventsWindow;
+			Register(new SettingControlEntry("GameLogSystemName", "GameLogSystemNameCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogDisconnected", "GameLogDisconnectedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDisconnected, c => c.GameLogDisconnected, (c, v) => c.GameLogDisconnected = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogDecloak", "GameLogDecloakCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloak, c => c.GameLogDecloak, (c, v) => c.GameLogDecloak = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogAutopilotArrived", "GameLogAutopilotArrivedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogAutopilotArrived, c => c.GameLogAutopilotArrived, (c, v) => c.GameLogAutopilotArrived = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogOutOfAmmo", "GameLogOutOfAmmoCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogOutOfAmmo, c => c.GameLogOutOfAmmo, (c, v) => c.GameLogOutOfAmmo = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogInvites", "GameLogInvitesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogInvites, c => c.GameLogInvites, (c, v) => c.GameLogInvites = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogAggression", "GameLogAggressionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogAggression, c => c.GameLogAggression, (c, v) => c.GameLogAggression = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogUnderFire", "GameLogUnderFireCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogUnderFire, c => c.GameLogUnderFire, (c, v) => c.GameLogUnderFire = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogBountyTicks", "GameLogBountyTicksCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogBountyTicks, c => c.GameLogBountyTicks, (c, v) => c.GameLogBountyTicks = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogIconAnchor", "GameLogIconAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, labelControlName: "GameLogIconAnchorLabel", windowName: window));
+			Register(new SettingControlEntry("GameLogIconSizePercent", "GameLogIconSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, labelControlName: "GameLogIconSizeLabel", windowName: window));
+			Register(new SettingControlEntry("GameLogFolder", "GameLogFolderTextBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, labelControlName: "GameLogFolderLabel", windowName: window));
 		}
 
 		// The General page: Switching, Performance, EVE windows and the Advanced card Compatibility and timing

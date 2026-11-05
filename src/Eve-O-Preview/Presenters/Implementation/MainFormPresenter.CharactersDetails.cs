@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.View;
 
@@ -70,6 +71,7 @@ namespace EveOPreview.Presenters
 				HasSavedPreviewPosition = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.PreviewPositionSettings, title),
 				HasSavedWindowLayout = MainFormPresenter.HoldsClientSetting(profile, MainFormPresenter.WindowLayoutSettings, title),
 				CanForget = canForget,
+				GameLogOptedOut = this._configurationStorage.AppSettings.IsGameLogOptedOut(KnownCharacters.NameOfTitle(title)),
 				Application = this.ApplicationDetailsOf(title)
 			};
 		}

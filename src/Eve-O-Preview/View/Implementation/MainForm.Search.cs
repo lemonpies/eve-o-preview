@@ -299,6 +299,10 @@ namespace EveOPreview.View
 			{
 				this.ShowPreferencesWindow(setting.ControlName);
 			}
+			else if (setting.WindowName == SettingControlEntry.GameLogEventsWindow)
+			{
+				this.ShowGameLogEventsWindow(setting.ControlName);
+			}
 		}
 
 		private void UpdateSearchResults()

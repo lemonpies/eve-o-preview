@@ -70,6 +70,9 @@ namespace EveOPreview.View
 		public bool OutsideCheck { get; set; }
 		// The Previews screen's Highlight active client (EnableActiveClientHighlight, off by default)
 		public bool HighlightActiveClient { get; set; }
+		// The Game log screen: the main switch and the folder (empty: the default one)
+		public bool GameLogEnabled { get; set; } = true;
+		public string GameLogFolder { get; set; } = string.Empty;
 		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }

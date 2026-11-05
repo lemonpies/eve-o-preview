@@ -34,6 +34,7 @@ namespace EveOPreview.View
 				this._characterOther?.ReapplyLook();
 				// The Preferences and look window shows the theme and takes its look from the palette
 				this._preferencesWindow?.ReapplyLook();
+				this._gameLogEventsWindow?.ReapplyLook();
 				this.ResetStyledPages();
 				if (this._pages != null)
 				{

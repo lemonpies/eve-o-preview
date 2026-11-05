@@ -45,6 +45,8 @@ namespace EveOPreview.Configuration
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
+			// The characters whose game log is not read (game-log design 4.1)
+			public List<string> GameLogOptedOutCharacters { get; set; }
 			// The Characters page's view the player chose last (true: Groups, false: List); left out while they chose none
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public bool? CharactersGroupsView { get; set; }
@@ -250,6 +252,41 @@ namespace EveOPreview.Configuration
 			return removed > 0;
 		}
 
+		private readonly List<string> _gameLogOptedOut = new List<string>();
+		private bool _gameLogOptedOutSet;
+
+		// The characters whose game log is not read (game-log design 4.1), by name, as the log's Listener says it. App-wide, not in a
+		// profile: a character the player left out is not read again because another profile was switched to. Never null
+		public IReadOnlyList<string> GameLogOptedOutCharacters => this._gameLogOptedOut;
+
+		public bool IsGameLogOptedOut(string name)
+		{
+			string wanted = (name ?? string.Empty).Trim();
+			return this._gameLogOptedOut.Any(known => string.Equals(known, wanted, StringComparison.OrdinalIgnoreCase));
+		}
+
+		// Names compare trimmed and in any case, as a Listener does (game-log design 1.3). false: nothing changed
+		public bool SetGameLogOptedOut(string name, bool optedOut)
+		{
+			string wanted = (name ?? string.Empty).Trim();
+			if ((wanted.Length == 0) || (this.IsGameLogOptedOut(wanted) == optedOut))
+			{
+				return false;
+			}
+
+			this._gameLogOptedOutSet = true;
+			if (optedOut)
+			{
+				this._gameLogOptedOut.Add(wanted);
+			}
+			else
+			{
+				this._gameLogOptedOut.RemoveAll(known => string.Equals(known, wanted, StringComparison.OrdinalIgnoreCase));
+			}
+
+			return true;
+		}
+
 		// The file could not be read as settings, or was not read at all (locked, no access): a copy of it is kept before it is
 		// written over, and nothing is written when the copy can't be made (see Save)
 		private bool _unreadable;
@@ -297,6 +334,7 @@ namespace EveOPreview.Configuration
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
+				GameLogOptedOutCharacters = this._gameLogOptedOut,
 				CharactersGroupsView = this.CharactersGroupsView,
 				LastStorageLocation = this.LastStorageLocation
 			}, Formatting.Indented);
@@ -330,6 +368,12 @@ namespace EveOPreview.Configuration
 				settings._lookUpSet = false;
 				settings.SetupWizardShown = data.SetupWizardShown;
 				settings._setupWizardShownSet = false;
+				foreach (string name in data.GameLogOptedOutCharacters ?? new List<string>())
+				{
+					settings.SetGameLogOptedOut(name, true);
+				}
+
+				settings._gameLogOptedOutSet = false;
 				settings._charactersGroupsView = data.CharactersGroupsView;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
@@ -430,6 +474,11 @@ namespace EveOPreview.Configuration
 			{
 				this.SetupWizardShown = older.SetupWizardShown;
 				this._setupWizardShownSet = false;
+			}
+
+			if (!this._gameLogOptedOutSet)
+			{
+				this._gameLogOptedOut.AddRange(older._gameLogOptedOut);
 			}
 
 			if (!this._charactersGroupsViewSet)

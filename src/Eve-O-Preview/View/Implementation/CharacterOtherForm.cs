@@ -113,6 +113,7 @@ namespace EveOPreview.View
 		public CheckBox CoreMaskCheckBox { get; private set; }
 		public CoreMaskPicker CoreMaskPicker { get; private set; }
 		public Label CoreMaskHintLabel { get; private set; }
+		public CheckBox GameLogOptOutCheckBox { get; private set; }
 		public Label OwnValueHeaderLabel { get; private set; }
 		public Label PreviewPositionLabel { get; private set; }
 		public Button ResetPreviewPositionButton { get; private set; }
@@ -307,6 +308,18 @@ namespace EveOPreview.View
 				this.ReportCoreMask();
 			};
 			this.AddOverrideRow(this.CoreMaskCheckBox, coreColumn);
+
+			// The game log's opt out: no value of its own, so the box has the row to itself. An EVE character's only (Fill hides it otherwise)
+			this.GameLogOptOutCheckBox = this.NewCheckBox("CharacterGameLogOptOutCheckBox");
+			this.GameLogOptOutCheckBox.CheckedChanged += (sender, e) => this.Edit(row =>
+			{
+				row.Details.GameLogOptedOut = this.GameLogOptOutCheckBox.Checked;
+				this._owner.CharacterGameLogOptOutChanged?.Invoke(row.Title, this.GameLogOptOutCheckBox.Checked);
+			});
+			int optOutRow = this._overrides.RowCount++;
+			this._overrides.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+			this._overrides.Controls.Add(this.GameLogOptOutCheckBox, 0, optOutRow);
+			this._overrides.SetColumnSpan(this.GameLogOptOutCheckBox, 2);
 			return this._overrides;
 		}
 
@@ -478,6 +491,8 @@ namespace EveOPreview.View
 			this.SetOverrideTexts(this.CoreMaskCheckBox, "Core mask",
 				"Tick to give this character's client its own CPU cores (needs Enforce Core Affinity on); unticked it uses the default mask. It is applied when the client opens or a profile is switched to. Default: no override", this.CoreMaskPicker);
 			this.CoreMaskHintLabel.Text = this.T("CharacterCoreMaskHintLabel", "Applies to EVE clients only.");
+			this.SetOverrideTexts(this.GameLogOptOutCheckBox, "Don't read this character's game log",
+				"Tick to leave this character out of the game log, in every profile: its log files are not read, and its preview shows no marker and no system name from the log. Default: Off");
 			this.OwnValueHeaderLabel.Text = this.T("OtherOwnValueHeader", "Own value");
 
 			this._savedGroup.Text = this.T("OtherSavedGroup", "Saved places");

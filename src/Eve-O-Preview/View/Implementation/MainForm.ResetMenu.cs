@@ -139,6 +139,10 @@ namespace EveOPreview.View
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreferencesWindow);
 					}
+					else if (string.Equals(parentForm.Name, "GameLogEventsForm", StringComparison.OrdinalIgnoreCase))
+					{
+						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.GameLogEventsWindow);
+					}
 				}
 			}
 
@@ -342,6 +346,11 @@ namespace EveOPreview.View
 			if (this._preferencesWindow != null)
 			{
 				this.AttachResetMenusToWindow(this._preferencesWindow, SettingControlEntry.PreferencesWindow);
+			}
+
+			if (this._gameLogEventsWindow != null)
+			{
+				this.AttachResetMenusToWindow(this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow);
 			}
 
 			foreach (Form owned in this.OwnedForms)
@@ -799,6 +808,45 @@ namespace EveOPreview.View
 					{
 						this._loginScreensWindow.LookUpCharacterNamesCheckBox.Checked = (bool)entry.DefaultValue;
 					}
+					break;
+				case "GameLogEnabled":
+					this.GameLogChoicesEdited(choices => choices.Enabled = (bool)entry.DefaultValue);
+					break;
+				case "GameLogSystemName":
+					this.GameLogChoicesEdited(choices => choices.SystemName = (bool)entry.DefaultValue);
+					break;
+				case "GameLogDisconnected":
+					this.GameLogChoicesEdited(choices => choices.Disconnected = (bool)entry.DefaultValue);
+					break;
+				case "GameLogDecloak":
+					this.GameLogChoicesEdited(choices => choices.Decloak = (bool)entry.DefaultValue);
+					break;
+				case "GameLogAutopilotArrived":
+					this.GameLogChoicesEdited(choices => choices.AutopilotArrived = (bool)entry.DefaultValue);
+					break;
+				case "GameLogOutOfAmmo":
+					this.GameLogChoicesEdited(choices => choices.OutOfAmmo = (bool)entry.DefaultValue);
+					break;
+				case "GameLogInvites":
+					this.GameLogChoicesEdited(choices => choices.Invites = (bool)entry.DefaultValue);
+					break;
+				case "GameLogAggression":
+					this.GameLogChoicesEdited(choices => choices.Aggression = (bool)entry.DefaultValue);
+					break;
+				case "GameLogUnderFire":
+					this.GameLogChoicesEdited(choices => choices.UnderFire = (bool)entry.DefaultValue);
+					break;
+				case "GameLogBountyTicks":
+					this.GameLogChoicesEdited(choices => choices.BountyTicks = (bool)entry.DefaultValue);
+					break;
+				case "GameLogIconAnchor":
+					this.GameLogChoicesEdited(choices => choices.IconAnchor = (ZoomAnchor)entry.DefaultValue);
+					break;
+				case "GameLogIconSizePercent":
+					this.GameLogChoicesEdited(choices => choices.IconSizePercent = (int)entry.DefaultValue);
+					break;
+				case "GameLogFolder":
+					this.GameLogChoicesEdited(choices => choices.Folder = (string)entry.DefaultValue);
 					break;
 			}
 		}

@@ -120,6 +120,10 @@ namespace EveOPreview.Configuration.Implementation
 			this.ClientLabelAnchor = ThumbnailConfiguration.DefinedOr(this.ClientLabelAnchor, ThumbnailLimits.ClientLabelAnchorDefault);
 			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
 			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ThumbnailLimits.AgressionAnchorDefault);
+			this.GameLogIconAnchor = ThumbnailConfiguration.DefinedOr(this.GameLogIconAnchor, ThumbnailLimits.GameLogIconAnchorDefault);
+			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
+			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
+			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();
 
 			if (this.AlertColors == null || this.AlertColors.Length != ThumbnailLimits.AlertColorsCount)
 			{

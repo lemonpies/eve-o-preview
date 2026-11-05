@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
@@ -12,17 +13,17 @@ namespace EveOPreview.View
 		// An eighth of the preview's height, kept between these, times the size percentage
 		public const int IconMinHeight = 16;
 		public const int IconMaxHeight = 32;
-		public const int MinSizePercent = 50;
-		public const int MaxSizePercent = 200;
-		public const int DefaultSizePercent = 100;
+		public const int MinSizePercent = ThumbnailLimits.GameLogIconSizePercentMin;
+		public const int MaxSizePercent = ThumbnailLimits.GameLogIconSizePercentMax;
+		public const int DefaultSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
 
 		// Below this an icon is a plain coloured dot
 		public const int DotBelow = 12;
 
 		public const int IconGap = 3;
 
-		// The row sits at the bottom right until the anchor setting (step 5) says otherwise
-		public const ZoomAnchor DefaultIconAnchor = ZoomAnchor.SE;
+		// The row sits at the bottom right unless the anchor setting (GameLogIconAnchor) says otherwise
+		public const ZoomAnchor DefaultIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 
 		// Where the row ended up and what it holds. Icons[0] is the most urgent, nearest the corner; More is the "+N" cell behind the
 		// last icon, only when Hidden markers had no room and there was room for the cell
@@ -67,14 +68,14 @@ namespace EveOPreview.View
 			return borderWidth + 5;
 		}
 
-		// The row for count markers (most urgent first) in an overlay width by height. labels are the rectangles the labels cover.
-		// Only the four corners are rows' places: another anchor is read as the corner on its right and bottom side (E as SE, N as NE)
+		// The row for count markers (most urgent first) in an overlay width by height. labels are the rectangles the row keeps off: the
+		// labels', and the aggression dot's and the cycle group X's while they are painted. Only the four corners are rows' places: another anchor is read as the corner on its right and bottom side (E as SE, N as NE)
 		public static IconRowPlan IconRow(ZoomAnchor anchor, int count, int width, int height, int borderWidth, int sizePercent, IReadOnlyList<Rectangle> labels)
 		{
 			int size = IconSize(height, sizePercent);
 			int margin = IconMargin(borderWidth);
-			bool right = (anchor != ZoomAnchor.NW) && (anchor != ZoomAnchor.W) && (anchor != ZoomAnchor.SW);
-			bool bottom = (anchor != ZoomAnchor.NW) && (anchor != ZoomAnchor.N) && (anchor != ZoomAnchor.NE);
+			bool right = OverlayLayout.IsRightSide(anchor);
+			bool bottom = OverlayLayout.IsBottomSide(anchor);
 			ZoomAnchor firstCorner = OverlayLayout.CornerOf(right, bottom);
 			if (count <= 0)
 			{
@@ -102,6 +103,22 @@ namespace EveOPreview.View
 
 			// No corner has room for the "+N" cell: the most urgent icon alone, where it fits
 			return crowded ?? new IconRowPlan(new Rectangle[0], false, Rectangle.Empty, count, size, firstCorner);
+		}
+
+		// The corner an anchor stands for
+		public static ZoomAnchor IconCorner(ZoomAnchor anchor)
+		{
+			return OverlayLayout.CornerOf(OverlayLayout.IsRightSide(anchor), OverlayLayout.IsBottomSide(anchor));
+		}
+
+		private static bool IsRightSide(ZoomAnchor anchor)
+		{
+			return (anchor != ZoomAnchor.NW) && (anchor != ZoomAnchor.W) && (anchor != ZoomAnchor.SW);
+		}
+
+		private static bool IsBottomSide(ZoomAnchor anchor)
+		{
+			return (anchor != ZoomAnchor.NW) && (anchor != ZoomAnchor.N) && (anchor != ZoomAnchor.NE);
 		}
 
 		private static ZoomAnchor CornerOf(bool right, bool bottom)

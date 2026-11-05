@@ -9,8 +9,8 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// What the preview needs of the settings to paint the markers: the row's anchor and size (steps 5 and later set them), the
-	// border's colours and width
+	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent),
+	// the border's colours and width
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
 		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth)
@@ -49,7 +49,7 @@ namespace EveOPreview.View
 	public partial class ThumbnailOverlay
 	{
 		// Which source's border is painted now. The border is one at a time: the more urgent wins, a marker of the same place wins
-		// over a pipe alert (GameLogRanking.MarkerWinsBorder)
+		// over a pipe alert (GameLogRanking.MarkerRankWinsBorder)
 		public enum BorderOwner
 		{
 			None,
@@ -74,6 +74,9 @@ namespace EveOPreview.View
 		// A restart of a marker's timer moves its end by more than this; less is the hub's list arriving again
 		private static readonly TimeSpan MarkerEndTolerance = TimeSpan.FromSeconds(1);
 
+		// The cycle group X as it is painted (ShowCycleGroupIndicator)
+		private const int CycleGroupIndicatorSize = 40;
+
 		private MarkerSlot[] _markerSlots = new MarkerSlot[0];
 		private MarkerStyle _markerStyle;
 		private bool _markerBorderOn;
@@ -85,8 +88,8 @@ namespace EveOPreview.View
 		// The rank of the pipe alert shown (GameLogRanking.OfPipeAlert); the pipe's own call sets it
 		private int _alertRank = GameLogRanking.Unranked;
 
-		// The time the markers' timers and the alert border run by. DateTime.Now unless a test sets its own: the hub keeps a marker's
-		// age and passes the time left, so the overlay never decides how old a marker is
+		// The one clock of the overlay: what its marks fade and end by, the markers', the alert border's and the aggression dot's.
+		// DateTime.Now unless a test sets its own. A marker's age is the hub's, which passes the time left: this only paces it from there
 		public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
 
 		public BorderOwner ActiveBorder
@@ -95,7 +98,7 @@ namespace EveOPreview.View
 			{
 				if (this._markerBorderOn && this._showAlert)
 				{
-					return (this._markerBorderRank <= this._alertRank) ? BorderOwner.Marker : BorderOwner.Pipe;
+					return GameLogRanking.MarkerRankWinsBorder(this._markerBorderRank, this._alertRank) ? BorderOwner.Marker : BorderOwner.Pipe;
 				}
 
 				if (this._markerBorderOn)
@@ -177,6 +180,17 @@ namespace EveOPreview.View
 			}
 		}
 
+		// An icon past its end goes by itself, without waiting for the hub's next list: the view asks at every refresh, a paint does too
+		public void DropEndedMarkers()
+		{
+			DateTime now = this.Clock();
+			if (Array.Exists(this._markerSlots, slot => slot.End <= now))
+			{
+				this._markerSlots = Array.FindAll(this._markerSlots, slot => slot.End > now);
+				this.PaintVersion++;
+			}
+		}
+
 		// Ends a marker's border at once (a jump says nothing about a decloak before it). A border a pipe message set keeps running
 		public void ClearMarkerBorder()
 		{
@@ -245,7 +259,8 @@ namespace EveOPreview.View
 			return different;
 		}
 
-		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted
+		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
+		// aggression dot and the cycle group X, which a row in their corner would paint over
 		public OverlayLayout.IconRowPlan GetMarkerRow()
 		{
 			PaintedParts parts = this.GetPaintedParts();
@@ -253,6 +268,18 @@ namespace EveOPreview.View
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel);
+			if (parts.HasFlag(PaintedParts.Aggression))
+			{
+				Point dot = OverlayLayout.AggressionDot(this._showAggressionAnchor, this._showAggressionSize, this._showAggressionBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
+				labels.Add(new Rectangle(dot.X - (this._showAggressionSize / 2), dot.Y, this._showAggressionSize, this._showAggressionSize));
+			}
+
+			if (parts.HasFlag(PaintedParts.CycleGroup))
+			{
+				Point indicator = OverlayLayout.CycleGroupIndicator(this._showCycleGroupAnchor, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
+				labels.Add(new Rectangle(indicator.X, indicator.Y, ThumbnailOverlay.CycleGroupIndicatorSize, ThumbnailOverlay.CycleGroupIndicatorSize));
+			}
+
 			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._markerSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
 				this._showBorderWidth, this._markerStyle.SizePercent, labels);
 		}
@@ -272,6 +299,7 @@ namespace EveOPreview.View
 
 		private void ShowMarkers(PaintEventArgs e)
 		{
+			this.DropEndedMarkers();
 			OverlayLayout.IconRowPlan row = this.GetMarkerRow();
 			DateTime now = this.Clock();
 			for (int i = 0; i < row.Icons.Count; i++)

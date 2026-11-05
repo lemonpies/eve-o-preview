@@ -108,6 +108,21 @@ namespace EveOPreview.Configuration
 		int SystemNameLabelOutlineSize { get; set; }
 		Font SystemNameLabelFont { get; set; }
 
+		// The game log (game-log design 4.1): the main switch, one tick box per feature, the icon row and the folder override
+		bool GameLogEnabled { get; set; }
+		bool GameLogSystemName { get; set; }
+		bool GameLogDisconnected { get; set; }
+		bool GameLogDecloak { get; set; }
+		bool GameLogAutopilotArrived { get; set; }
+		bool GameLogOutOfAmmo { get; set; }
+		bool GameLogInvites { get; set; }
+		bool GameLogAggression { get; set; }
+		bool GameLogUnderFire { get; set; }
+		bool GameLogBountyTicks { get; set; }
+		ZoomAnchor GameLogIconAnchor { get; set; }
+		int GameLogIconSizePercent { get; set; }
+		string GameLogFolder { get; set; }
+
 		string IconName { get; set; }
 		List<string> MinimizeAllClientsHotkeys { get; set; }
 		List<string> RefreshMinimizedClientsHotkeys { get; set; }

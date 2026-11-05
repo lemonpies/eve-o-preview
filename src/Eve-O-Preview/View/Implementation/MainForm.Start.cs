@@ -22,16 +22,21 @@ namespace EveOPreview.View
 		public Button StartImportConfigButton => this.ImportConfigButton;
 		private Button PreferencesButton;
 		public Button StartPreferencesButton => this.PreferencesButton;
+		// The game log's "Which events…" window (MainForm.GameLog.cs), which the Overlay page's card opens too
+		private Button GameLogSetupButton;
+		public Button StartGameLogButton => this.GameLogSetupButton;
 		private GroupBox SetupWizardGroupBox;
 		private GroupBox BringCharactersInGroupBox;
 		private GroupBox ImportCharactersGroupBox;
 		private GroupBox ImportConfigGroupBox;
 		private GroupBox PreferencesGroupBox;
+		private GroupBox GameLogSetupGroupBox;
 		private Label SetupWizardDescriptionLabel;
 		private Label BringCharactersInDescriptionLabel;
 		private Label ImportCharactersDescriptionLabel;
 		private Label ImportConfigDescriptionLabel;
 		private Label PreferencesDescriptionLabel;
+		private Label GameLogSetupDescriptionLabel;
 		// "Hide advanced options" and the line that says how many advanced settings differ from their default
 		private FlowLayoutPanel _startAdvancedPanel;
 		private ToolTip _startPageToolTip;
@@ -44,7 +49,7 @@ namespace EveOPreview.View
 			return new List<Control>
 			{
 				this.SetupWizardGroupBox, this.BringCharactersInGroupBox, this.ImportCharactersGroupBox, this.ImportConfigGroupBox, this.PreferencesGroupBox,
-				this._startAdvancedPanel
+				this.GameLogSetupGroupBox, this._startAdvancedPanel
 			};
 		}
 
@@ -124,6 +129,8 @@ namespace EveOPreview.View
 			this.ImportConfigButton.Click += (s, e) => this.HandleImportButtonClick(this.ImportConfigButton);
 			this.PreferencesButton = this.NewLauncherButton("PreferencesButton", "Preferences and look…");
 			this.PreferencesButton.Click += (s, e) => this.ShowPreferencesWindow();
+			this.GameLogSetupButton = this.NewLauncherButton("GameLogSetupButton", "Which events…");
+			this.GameLogSetupButton.Click += (s, e) => this.ShowGameLogEventsWindow();
 
 			this.SetupWizardDescriptionLabel = this.NewSetupDescription("SetupWizardDescriptionLabel",
 				"Set up step by step, bring in settings from another program, or find your characters.");
@@ -135,12 +142,15 @@ namespace EveOPreview.View
 				"Brings in the settings of an EVE-O Preview or EVE-APM profile as a new profile.");
 			this.PreferencesDescriptionLabel = this.NewSetupDescription("PreferencesDescriptionLabel",
 				"Language, theme and minimizing to the system tray.");
+			this.GameLogSetupDescriptionLabel = this.NewSetupDescription("GameLogSetupDescriptionLabel",
+				"Which events of EVE's game log show on the previews, and where the logs are.");
 
 			this.SetupWizardGroupBox = this.NewLauncherCard("SetupWizardGroupBox", "Setup wizard", this.SetupWizardDescriptionLabel, this.SetupWizardButton);
 			this.BringCharactersInGroupBox = this.NewLauncherCard("BringCharactersInGroupBox", "Bring characters in", this.BringCharactersInDescriptionLabel, this.BringCharactersInButton);
 			this.ImportCharactersGroupBox = this.NewLauncherCard("ImportCharactersGroupBox", "Import characters", this.ImportCharactersDescriptionLabel, this.ImportCharactersButton);
 			this.ImportConfigGroupBox = this.NewLauncherCard("ImportConfigGroupBox", "Import configuration", this.ImportConfigDescriptionLabel, this.ImportConfigButton);
 			this.PreferencesGroupBox = this.NewLauncherCard("PreferencesGroupBox", "Preferences and look", this.PreferencesDescriptionLabel, this.PreferencesButton);
+			this.GameLogSetupGroupBox = this.NewLauncherCard("GameLogSetupGroupBox", "Game log", this.GameLogSetupDescriptionLabel, this.GameLogSetupButton);
 
 			// --- "Hide advanced options": the one setting, with the same text on Setup, General and the wizard's Done screen ---
 			this._showAdvancedCheckBox = new CheckBox
@@ -298,6 +308,9 @@ namespace EveOPreview.View
 			this._startPageToolTip.SetToolTip(this.PreferencesButton, LocalizationExtensions.GetString(
 				$"{page}.PreferencesButton.ToolTip",
 				"Opens a small window with the language, the theme (dark, light or follow Windows) and Minimize to system tray"));
+			this._startPageToolTip.SetToolTip(this.GameLogSetupButton, LocalizationExtensions.GetString(
+				$"{page}.GameLogSetupButton.ToolTip",
+				"Opens a small window with one tick box per event, the icon row, the counts and the log folder. Default: none"));
 			this._startPageToolTip.SetToolTip(this._showAdvancedCheckBox, LocalizationExtensions.GetString(
 				$"{page}.ShowAdvancedCheckBox.ToolTip", "Hide advanced settings across all pages"));
 		}
@@ -331,7 +344,7 @@ namespace EveOPreview.View
 			foreach (Label description in new[]
 			{
 				this.SetupWizardDescriptionLabel, this.BringCharactersInDescriptionLabel, this.ImportCharactersDescriptionLabel, this.ImportConfigDescriptionLabel,
-				this.PreferencesDescriptionLabel
+				this.PreferencesDescriptionLabel, this.GameLogSetupDescriptionLabel
 			})
 			{
 				this.UpdateHintLabel(description, contentW - this.LogicalToDeviceUnits(8));

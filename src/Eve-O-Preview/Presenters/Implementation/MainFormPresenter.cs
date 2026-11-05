@@ -110,6 +110,7 @@ namespace EveOPreview.Presenters
 			this.InitOverlay();
 			this.InitProfileGeneral();
 			this.InitPopups();
+			this.InitGameLog();
 			this.InitCharacters();
 			this.InitCharacterImport();
 			this.InitWizard();

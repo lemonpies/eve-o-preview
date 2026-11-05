@@ -149,6 +149,7 @@ namespace EveOPreview.View
 				this.ForwardKeyBox.SetHotkeySilently(state.ForwardKey);
 				this.BackKeyBox.SetHotkeySilently(state.BackwardKey);
 				this.OutsideCheckBox.Checked = state.OutsideCheck;
+				this.ShowGameLogSettings(state);
 			}
 			finally
 			{

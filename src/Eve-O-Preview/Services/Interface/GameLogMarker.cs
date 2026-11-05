@@ -69,8 +69,8 @@ namespace EveOPreview.Services
 		public GameLogClient Client { get; }
 	}
 
-	// The switches and the times the hub works by, as plain input: the settings come in step 5. The opt out is of a whole character,
-	// and names compare trimmed and in any case, as a Listener does (design 1.3).
+	// The switches and the times the hub works by, as plain input (ThumbnailManager.GameLog.cs reads them from the settings). The opt
+	// out is of a whole character, and names compare trimmed and in any case, as a Listener does (design 1.3).
 	public sealed class GameLogHubSettings
 	{
 		private readonly HashSet<GameLogFeature> _features;

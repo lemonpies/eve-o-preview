@@ -308,6 +308,37 @@ namespace EveOPreview.Configuration.Implementation
 		// Where the per-character label (PerClientLabels) is drawn on every preview
 		[JsonProperty(Order = 525)]
 		public ZoomAnchor ClientLabelAnchor { get; set; }
+
+		// The game log (game-log design 4.1). Written only when they differ from the default: a profile that never touched them follows
+		// a later change of a default, as the reader's own may change after the cost measure (design 1.5)
+		[JsonProperty(Order = 526, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogEnabled { get; set; }
+		[JsonProperty(Order = 527, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogSystemName { get; set; }
+		[JsonProperty(Order = 528, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogDisconnected { get; set; }
+		[JsonProperty(Order = 529, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogDecloak { get; set; }
+		[JsonProperty(Order = 530, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogAutopilotArrived { get; set; }
+		[JsonProperty(Order = 531, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogOutOfAmmo { get; set; }
+		[JsonProperty(Order = 532, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogInvites { get; set; }
+		[JsonProperty(Order = 533, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogAggression { get; set; }
+		[JsonProperty(Order = 534, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogUnderFire { get; set; }
+		[JsonProperty(Order = 535, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogBountyTicks { get; set; }
+		[JsonProperty(Order = 536, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
+		public ZoomAnchor GameLogIconAnchor { get; set; }
+		[JsonProperty(Order = 537, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
+		public int GameLogIconSizePercent { get; set; }
+		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
+		[JsonProperty(Order = 538, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		public string GameLogFolder { get; set; }
+
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
 		[JsonProperty(Order = 406)]

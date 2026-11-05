@@ -84,6 +84,13 @@ namespace EveOPreview.View
 					this.CoreMaskPicker.Enabled = false;
 				}
 
+				// The game log knows characters by name: another program's window and a login screen have no log of their own
+				this.GameLogOptOutCheckBox.Visible = (row != null) && (KnownCharacters.NameOfTitle(row.Title) != null);
+				if (this.GameLogOptOutCheckBox.Checked != details.GameLogOptedOut)
+				{
+					this.GameLogOptOutCheckBox.Checked = details.GameLogOptedOut;
+				}
+
 				this.UpdateSavedTexts();
 				// Not while the client is open, as Forget: it writes its places again as it is used
 				bool open = (row != null) && row.IsOpen;

@@ -283,6 +283,7 @@ namespace EveOPreview.Services
 			this._prewarmFrontHandover.Clear();
 			this._hotkeyHold.Stop();
 			this.EndLaunchRoute();
+			this.EndGameLog();
 
 			try
 			{
