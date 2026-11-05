@@ -33,6 +33,29 @@ namespace EveOPreview.Services.Implementation
 
 		public const string LocalSpeaker = "EVE System";
 
+		public const string GamelogFilePattern = "*.txt";
+		public const string LocalFilePattern = "Local_*.txt";
+
+		// Local_<date>_<time>[_<id>].txt. LocalFilePattern alone would also take a player channel named "Local_something", and no
+		// other channel's log is opened.
+		public static readonly Regex LocalFileName = new Regex(
+			@"^Local_\d{8}_\d{6}(?:_\d{1,20})?\.txt$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
+
+		// The header of a log file (design 1.3): a rule of dashes, the lines below, a rule of dashes. Chat logs pad the value and
+		// write "Session started", Gamelogs "Session Started".
+		public static readonly Regex HeaderRule = new Regex(
+			@"^\s*-{10,}\s*$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
+
+		public static readonly Regex HeaderListener = new Regex(
+			@"^\s*Listener:(?<name>[^\r\n]{0,100})$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
+
+		public static readonly Regex HeaderSession = new Regex(
+			@"^\s*Session Started:\s*(?<time>\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2})\s*$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout);
+
 		// A byte order mark in front is allowed (the first line of a file); white space in front is not.
 		public static readonly Regex Markup = new Regex(@"<[^<>]*>", RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
@@ -81,6 +104,12 @@ namespace EveOPreview.Services.Implementation
 
 		public static readonly Regex OutOfCharges = new Regex(
 			@"^(?<module>" + Name + @") has run out of charges\.?$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
+
+		// "Loading the <charge> into the <module>...": the test of 2026-11-05 saw it beside a normal reload (design question 11). Only
+		// the opening words are relied on: GameLogReloadFilter looks for the module's name anywhere in the rest.
+		public static readonly Regex ModuleLoading = new Regex(
+			@"^Loading the (?<what>[^\r\n]{1,200})$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// The invite patterns are anchored at both ends. The name is matched but never read out (design 2 and question 4).

@@ -1,0 +1,612 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace EveOPreview.Services.Implementation
+{
+	// Reads EVE's game logs and the Local chat logs (game-log design, section 1), read only, and gives what the parser makes of
+	// their new lines to the caller. Nothing calls it yet.
+	//
+	// The files: <logs>\Gamelogs\*.txt and <logs>\Chatlogs\Local_<date>_<time>[_<id>].txt, and no other channel's log. <logs> is the
+	// player's override, or EVE\logs under Documents (LogsFolder).
+	//
+	// Binding (design 1.3): a file is tied to a client by the Listener in its header, the newest session of that character per
+	// folder. A file is never dropped for good on one look: see FileState. A file that lost its binding is taken up again with a
+	// tail read, so the lines in between are not replayed.
+	// Reading (design 1.4): each file is opened for reading only, shared with EVE's writing, rotating and deleting
+	// (FileShare.ReadWrite | FileShare.Delete), and closed again in the same call: EVE is never blocked and no handle stays open. Per
+	// file the byte offset read up to is kept; an I/O error leaves it as it was. A file that got shorter is another file with the
+	// same name and starts over. A line counts only when its line break has arrived. A file that was there at the first listing, or
+	// whose binding was lost, gets a tail read: only its latest system line, no alert, and the offset goes to the end. A file that
+	// came later is read from the start.
+	//
+	// The caller decides when, on one thread of its own: this class is not thread-safe, and it starts nothing.
+	public sealed class GameLogReader : IGameLogSource
+	{
+		public const string GamelogFolderName = "Gamelogs";
+		public const string ChatlogFolderName = "Chatlogs";
+		public const long MaxFileBytes = 64L * 1024 * 1024;
+
+		// Per poll and file, and of a tail: a burst can't stall the thread, and the rest stays in the file for the next poll (design 1.5)
+		public const int MaxReadBytes = 64 * 1024;
+
+		public const int MaxHeaderBytes = 4 * 1024;
+
+		// A file last written before the oldest client's start less this can't be a file of an open client (design 1.4)
+		public static readonly TimeSpan LastWriteMargin = TimeSpan.FromMinutes(5);
+
+		// Session Started is EVE's UTC time, the process start time the PC's clock (design 1.3)
+		public static readonly TimeSpan SessionMargin = TimeSpan.FromMinutes(2);
+
+		// Offline, and FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, which .NET has no name for: reading such a file would download it
+		private const FileAttributes CloudOnlyAttributes = FileAttributes.Offline | (FileAttributes)0x400000;
+
+		private static readonly Encoding Utf8 = new UTF8Encoding(false, false);
+		private static readonly Encoding Utf16 = new UnicodeEncoding(false, false, false);
+
+		// What is known of a file (design 1.3)
+		private enum FileState
+		{
+			// Not looked at yet
+			Unread,
+			// Shorter than its header: looked at again at the next listing, if it grew
+			HeaderIncomplete,
+			// The header is complete, and no open client has that name (yet)
+			NoClientYet,
+			// The header is complete and has no Listener: never guessed from the time or the file order, its lines are dropped
+			NoListener,
+			// Tied to one client: only these files are read
+			Bound,
+			// Outside the window, or replaced by a newer file of that client
+			Old
+		}
+
+		private sealed class LogFolder
+		{
+			public string Path;
+			public string Pattern;
+			public bool IsLocal;
+			// Listed at least once: a file that turns up after that is new
+			public bool Listed;
+		}
+
+		private sealed class LogFile
+		{
+			public LogFile(string path, bool isLocal, bool fromStart)
+			{
+				this.Path = path;
+				this.IsLocal = isLocal;
+				this.FromStart = fromStart;
+				this.Encoding = isLocal ? GameLogReader.Utf16 : GameLogReader.Utf8;
+			}
+
+			public readonly string Path;
+			public readonly bool IsLocal;
+			public FileState State;
+			public int Listing;
+
+			// From the listing. For a file EVE still has open these can lag behind the file: they only say which files to look at
+			public DateTime LastWrite;
+			public long Length;
+			public bool CloudOnly;
+
+			public GameLogHeader Header;
+			public long HeaderLength = -1;
+			public Encoding Encoding;
+			public int BomLength;
+
+			public string Character;
+			public bool FromStart;
+			public bool TailPending;
+			public long Offset;
+			public Decoder Decoder;
+			public bool Discarding;
+			public readonly StringBuilder Line = new StringBuilder();
+			public GameLogReloadFilter Filter;
+
+			public void ResetText()
+			{
+				this.Decoder = this.Encoding.GetDecoder();
+				this.Line.Clear();
+				this.Discarding = false;
+				this.Filter = new GameLogReloadFilter();
+			}
+		}
+
+		private readonly long _maxFileBytes;
+		private readonly LogFolder[] _folders;
+		private readonly Dictionary<string, LogFile> _files = new Dictionary<string, LogFile>(StringComparer.OrdinalIgnoreCase);
+		private readonly byte[] _bytes = new byte[GameLogReader.MaxReadBytes];
+		private readonly char[] _chars = new char[Encoding.UTF8.GetMaxCharCount(GameLogReader.MaxReadBytes)];
+		private int _listing;
+		private bool _folderFound;
+
+		public GameLogReader(string logsFolder)
+			: this(logsFolder, GameLogReader.MaxFileBytes)
+		{
+		}
+
+		public GameLogReader(string logsFolder, long maxFileBytes)
+		{
+			this._maxFileBytes = maxFileBytes;
+			this._folders = string.IsNullOrEmpty(logsFolder)
+				? new LogFolder[0]
+				: new[]
+				{
+					new LogFolder { Path = Path.Combine(logsFolder, GameLogReader.GamelogFolderName), Pattern = GameLogLayout.GamelogFilePattern, IsLocal = false },
+					new LogFolder { Path = Path.Combine(logsFolder, GameLogReader.ChatlogFolderName), Pattern = GameLogLayout.LocalFilePattern, IsLocal = true }
+				};
+		}
+
+		// The logs folder: the player's override, or EVE\logs under Documents as this process sees it. Environment.GetFolderPath
+		// follows a redirected Documents (OneDrive, another drive) and is a .NET call, so no new native import (design 1.2).
+		public static string LogsFolder(string overrideFolder)
+		{
+			return GameLogReader.LogsFolder(
+				overrideFolder,
+				Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+				Environment.GetEnvironmentVariable("USERPROFILE"));
+		}
+
+		// Empty when there is nothing to go by: the reader then finds no folder and stays quiet
+		public static string LogsFolder(string overrideFolder, string documents, string userProfile)
+		{
+			if (!string.IsNullOrWhiteSpace(overrideFolder))
+			{
+				return overrideFolder.Trim();
+			}
+
+			if (!string.IsNullOrEmpty(documents))
+			{
+				return Path.Combine(documents, "EVE", "logs");
+			}
+
+			return string.IsNullOrEmpty(userProfile) ? string.Empty : Path.Combine(userProfile, "Documents", "EVE", "logs");
+		}
+
+		public GameLogStatus List(IReadOnlyCollection<GameLogClient> clients)
+		{
+			GameLogStatus status = new GameLogStatus();
+			this._listing++;
+			this._folderFound = false;
+			foreach (LogFolder folder in this._folders)
+			{
+				this.ListFolder(folder, status);
+			}
+
+			DateTime limit = GameLogReader.WindowStart(clients);
+			foreach (LogFile file in this._files.Values)
+			{
+				if (this.IsRecent(file, limit) && !file.Header.Complete)
+				{
+					this.ReadHeader(file, status);
+				}
+			}
+
+			this.Bind(clients);
+			return this.Count(status, limit);
+		}
+
+		public GameLogStatus Rebind(IReadOnlyCollection<GameLogClient> clients)
+		{
+			this.Bind(clients);
+			return this.Count(new GameLogStatus(), GameLogReader.WindowStart(clients));
+		}
+
+		public List<GameLogRead> Poll(DateTime nowUtc)
+		{
+			List<GameLogRead> reads = new List<GameLogRead>();
+			foreach (LogFile file in this._files.Values.Where(file => file.State == FileState.Bound))
+			{
+				GameLogRead read = new GameLogRead(file.Character);
+				this.ReadFile(file, read, nowUtc);
+				file.Filter.Release(nowUtc, read.Events);
+				if ((read.NewLines > 0) || (read.Events.Count > 0))
+				{
+					reads.Add(read);
+				}
+			}
+
+			return reads;
+		}
+
+		// Files last written before this are not looked at; with no client that is every file
+		private static DateTime WindowStart(IReadOnlyCollection<GameLogClient> clients)
+		{
+			return clients.Count == 0 ? DateTime.MaxValue : clients.Min(client => client.StartUtc) - GameLogReader.LastWriteMargin;
+		}
+
+		private bool IsRecent(LogFile file, DateTime limit)
+		{
+			return !file.CloudOnly && (file.Length <= this._maxFileBytes) && (file.LastWrite >= limit);
+		}
+
+		// DirectoryInfo.EnumerateFiles: last write, length and attributes come with the listing, no extra call per file (design 1.4)
+		private void ListFolder(LogFolder folder, GameLogStatus status)
+		{
+			try
+			{
+				DirectoryInfo directory = new DirectoryInfo(folder.Path);
+				if (directory.Exists)
+				{
+					this._folderFound = true;
+					foreach (FileInfo info in directory.EnumerateFiles(folder.Pattern))
+					{
+						if (!folder.IsLocal || GameLogParser.IsLocalFileName(info.Name))
+						{
+							this.Note(info, folder);
+						}
+					}
+
+					folder.Listed = true;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				// The folder is locked, gone or denied just now: what is known of it stays, and the next listing tries again
+				status.Unreadable++;
+				return;
+			}
+
+			// A file EVE deleted is forgotten
+			foreach (LogFile gone in this._files.Values.Where(file => (file.IsLocal == folder.IsLocal) && (file.Listing != this._listing)).ToList())
+			{
+				this._files.Remove(gone.Path);
+			}
+		}
+
+		private void Note(FileInfo info, LogFolder folder)
+		{
+			if (!this._files.TryGetValue(info.FullName, out LogFile file))
+			{
+				file = new LogFile(info.FullName, folder.IsLocal, folder.Listed);
+				this._files[info.FullName] = file;
+			}
+			else if (info.Length < file.Length)
+			{
+				GameLogReader.StartOver(file);
+			}
+
+			file.Listing = this._listing;
+			file.LastWrite = info.LastWriteTimeUtc;
+			file.Length = info.Length;
+			file.CloudOnly = (info.Attributes & GameLogReader.CloudOnlyAttributes) != 0;
+		}
+
+		private void ReadHeader(LogFile file, GameLogStatus status)
+		{
+			try
+			{
+				using (FileStream stream = GameLogReader.Open(file))
+				{
+					// The listing's length can lag behind a file EVE has open, so "it grew" is asked of the open file
+					long length = stream.Length;
+					if (length == file.HeaderLength)
+					{
+						return;
+					}
+
+					int read = this.ReadBytes(stream, GameLogReader.MaxHeaderBytes);
+					GameLogReader.ChooseEncoding(file, this._bytes, read);
+					string text = file.Encoding.GetString(this._bytes, file.BomLength, read - file.BomLength);
+					file.Header = GameLogHeader.Parse(text, read >= GameLogReader.MaxHeaderBytes);
+					file.HeaderLength = length;
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				// Deleted, locked or not readable just now: nothing is decided about the file, and the next listing looks again
+				status.Unreadable++;
+			}
+		}
+
+		// The decoder doesn't strip a BOM, so the reader skips it itself; with none, Local files are UTF-16 and Gamelogs UTF-8 (design 1.4)
+		private static void ChooseEncoding(LogFile file, byte[] bytes, int count)
+		{
+			if ((count >= 3) && (bytes[0] == 0xEF) && (bytes[1] == 0xBB) && (bytes[2] == 0xBF))
+			{
+				file.Encoding = GameLogReader.Utf8;
+				file.BomLength = 3;
+			}
+			else if ((count >= 2) && (bytes[0] == 0xFF) && (bytes[1] == 0xFE))
+			{
+				file.Encoding = GameLogReader.Utf16;
+				file.BomLength = 2;
+			}
+			else
+			{
+				file.Encoding = file.IsLocal ? GameLogReader.Utf16 : GameLogReader.Utf8;
+				file.BomLength = 0;
+			}
+		}
+
+		// Sets every file's state from what is known of it now, so a client's new or lost name needs nothing else
+		private void Bind(IReadOnlyCollection<GameLogClient> clients)
+		{
+			DateTime limit = GameLogReader.WindowStart(clients);
+			Dictionary<string, GameLogClient> byName = new Dictionary<string, GameLogClient>(StringComparer.OrdinalIgnoreCase);
+			foreach (GameLogClient client in clients)
+			{
+				string name = client.Name.Trim();
+				if (name.Length > 0)
+				{
+					byName.TryAdd(name, client);
+				}
+			}
+
+			Dictionary<string, LogFile> newestGamelog = new Dictionary<string, LogFile>(StringComparer.OrdinalIgnoreCase);
+			Dictionary<string, LogFile> newestLocal = new Dictionary<string, LogFile>(StringComparer.OrdinalIgnoreCase);
+			foreach (LogFile file in this._files.Values)
+			{
+				FileState state = this.StateBeforeBinding(file, limit, byName);
+				if (state != FileState.Bound)
+				{
+					GameLogReader.SetState(file, state);
+					continue;
+				}
+
+				Dictionary<string, LogFile> newest = file.IsLocal ? newestLocal : newestGamelog;
+				if (!newest.TryGetValue(file.Header.Listener, out LogFile other))
+				{
+					newest[file.Header.Listener] = file;
+				}
+				else if (GameLogReader.IsNewer(file, other))
+				{
+					GameLogReader.SetState(other, FileState.Old);
+					newest[file.Header.Listener] = file;
+				}
+				else
+				{
+					GameLogReader.SetState(file, FileState.Old);
+				}
+			}
+
+			foreach (LogFile file in newestGamelog.Values.Concat(newestLocal.Values))
+			{
+				GameLogReader.BindTo(file, byName[file.Header.Listener]);
+			}
+		}
+
+		// Bound here means: this file may be bound, if it is the newest of its client
+		private FileState StateBeforeBinding(LogFile file, DateTime limit, Dictionary<string, GameLogClient> byName)
+		{
+			if (!this.IsRecent(file, limit))
+			{
+				return FileState.Old;
+			}
+
+			if (!file.Header.Complete)
+			{
+				return file.HeaderLength < 0 ? FileState.Unread : FileState.HeaderIncomplete;
+			}
+
+			if (!file.Header.CanBind)
+			{
+				return FileState.NoListener;
+			}
+
+			if (!byName.TryGetValue(file.Header.Listener, out GameLogClient client))
+			{
+				return FileState.NoClientYet;
+			}
+
+			return file.Header.SessionStarted.Value < client.StartUtc - GameLogReader.SessionMargin ? FileState.Old : FileState.Bound;
+		}
+
+		private static bool IsNewer(LogFile file, LogFile other)
+		{
+			int order = file.Header.SessionStarted.Value.CompareTo(other.Header.SessionStarted.Value);
+			return order != 0 ? order > 0 : string.CompareOrdinal(file.Path, other.Path) > 0;
+		}
+
+		private static void BindTo(LogFile file, GameLogClient client)
+		{
+			if ((file.State == FileState.Bound) && (file.Character == client.Name))
+			{
+				return;
+			}
+
+			GameLogReader.SetState(file, FileState.Bound);
+			file.Character = client.Name;
+			file.ResetText();
+			if (file.FromStart)
+			{
+				file.FromStart = false;
+				file.Offset = file.BomLength;
+			}
+			else
+			{
+				file.TailPending = true;
+			}
+		}
+
+		private static void SetState(LogFile file, FileState state)
+		{
+			if (file.State == FileState.Bound)
+			{
+				file.Character = null;
+				file.TailPending = false;
+			}
+
+			file.State = state;
+		}
+
+		// Another file with the same name: nothing known of the old one holds, its header and its binding included
+		private static void StartOver(LogFile file)
+		{
+			GameLogReader.SetState(file, FileState.Unread);
+			file.Header = default;
+			file.HeaderLength = -1;
+			file.Offset = 0;
+			file.FromStart = true;
+		}
+
+		private GameLogStatus Count(GameLogStatus status, DateTime limit)
+		{
+			status.FolderFound = this._folderFound;
+			foreach (LogFile file in this._files.Values)
+			{
+				status.RecentFiles += this.IsRecent(file, limit) ? 1 : 0;
+				status.Bound += file.State == FileState.Bound ? 1 : 0;
+				status.HeaderIncomplete += file.State == FileState.HeaderIncomplete ? 1 : 0;
+				status.NoClientYet += file.State == FileState.NoClientYet ? 1 : 0;
+				status.NoListener += file.State == FileState.NoListener ? 1 : 0;
+				status.Old += file.State == FileState.Old ? 1 : 0;
+			}
+
+			return status;
+		}
+
+		private void ReadFile(LogFile file, GameLogRead read, DateTime nowUtc)
+		{
+			try
+			{
+				// The one call a quiet file costs per poll (design 1.5); only a file that grew is opened
+				long length = new FileInfo(file.Path).Length;
+				if (length > this._maxFileBytes)
+				{
+					return;
+				}
+
+				if (length < file.Offset)
+				{
+					// The next listing reads its header, which decides whose it is
+					GameLogReader.StartOver(file);
+					return;
+				}
+
+				if (file.TailPending)
+				{
+					this.ReadTail(file, read);
+				}
+				else if (length > file.Offset)
+				{
+					this.ReadNew(file, read, nowUtc);
+				}
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				// Deleted, locked or not readable just now: tried again at the next poll, from the same offset
+				return;
+			}
+		}
+
+		private void ReadNew(LogFile file, GameLogRead read, DateTime nowUtc)
+		{
+			int count;
+			using (FileStream stream = GameLogReader.Open(file))
+			{
+				stream.Seek(file.Offset, SeekOrigin.Begin);
+				count = this.ReadBytes(stream, GameLogReader.MaxReadBytes);
+			}
+
+			file.Offset += count;
+			this.Feed(file, count, line =>
+			{
+				if (GameLogReader.MayUse(file, line))
+				{
+					read.NewLines++;
+					if (GameLogParser.TryParse(line, out GameLogEvent result))
+					{
+						file.Filter.Add(result, nowUtc, read.Events);
+					}
+				}
+			});
+		}
+
+		// First bind: the latest system line of the last bytes, nothing else, and the offset goes to the end (design 1.4). A half
+		// line at the end stays in the line buffer and is finished at the next read: that line is new.
+		private void ReadTail(LogFile file, GameLogRead read)
+		{
+			long start;
+			int count;
+			using (FileStream stream = GameLogReader.Open(file))
+			{
+				start = Math.Max(file.BomLength, stream.Length - GameLogReader.MaxReadBytes);
+				if (file.Encoding == GameLogReader.Utf16)
+				{
+					start -= start % 2;
+				}
+
+				stream.Seek(start, SeekOrigin.Begin);
+				count = this.ReadBytes(stream, GameLogReader.MaxReadBytes);
+			}
+
+			// A read into the middle of the file starts in a line: all up to the next line end is dropped
+			file.Discarding = start > file.BomLength;
+			file.Offset = start + count;
+			file.TailPending = false;
+			GameLogEvent? latest = null;
+			this.Feed(file, count, line =>
+			{
+				if (GameLogReader.MayUse(file, line) && GameLogParser.TryParse(line, out GameLogEvent result)
+					&& (result.Kind == GameLogEventKind.SystemChanged))
+				{
+					latest = result;
+				}
+			});
+			if (latest.HasValue)
+			{
+				read.Events.Add(latest.Value);
+			}
+		}
+
+		// Design 1.6: of a Local file only EVE System's lines go on. Any other line ends here, and is held no longer than this call
+		private static bool MayUse(LogFile file, string line)
+		{
+			return !file.IsLocal || GameLogParser.IsLocalSystemLine(line);
+		}
+
+		// Decodes the bytes in the buffer and cuts whole lines. A line over the length cap is dropped up to its line end, so the
+		// rest of it can never be taken for a line of its own (design 1.5). Room is left for its carriage return.
+		private void Feed(LogFile file, int count, Action<string> take)
+		{
+			int chars = file.Decoder.GetChars(this._bytes, 0, count, this._chars, 0);
+			for (int i = 0; i < chars; i++)
+			{
+				char c = this._chars[i];
+				if (c == '\n')
+				{
+					if (!file.Discarding)
+					{
+						take(file.Line.ToString().TrimEnd('\r'));
+					}
+
+					file.Line.Clear();
+					file.Discarding = false;
+				}
+				else if (!file.Discarding)
+				{
+					if (file.Line.Length > GameLogLayout.MaxLineLength)
+					{
+						file.Line.Clear();
+						file.Discarding = true;
+					}
+					else
+					{
+						file.Line.Append(c);
+					}
+				}
+			}
+		}
+
+		private int ReadBytes(FileStream stream, int limit)
+		{
+			int total = 0;
+			int read;
+			while ((total < limit) && ((read = stream.Read(this._bytes, total, limit - total)) > 0))
+			{
+				total += read;
+			}
+
+			return total;
+		}
+
+		private static FileStream Open(LogFile file)
+		{
+			return new FileStream(file.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+		}
+	}
+}
