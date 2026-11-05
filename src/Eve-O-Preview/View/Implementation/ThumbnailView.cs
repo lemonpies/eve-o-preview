@@ -10,7 +10,7 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	public abstract partial class ThumbnailView : Form, IThumbnailView
+	public abstract partial class ThumbnailView : Form, IThumbnailView, IGameLogPreview
 	{
 		#region Private constants
 		#endregion

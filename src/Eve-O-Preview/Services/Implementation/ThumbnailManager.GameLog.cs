@@ -12,12 +12,14 @@ namespace EveOPreview.Services
 	// GameLogRunner, which starts the reader, stops it or reads off the UI thread. A change of the settings is taken up here, once per
 	// refresh, as SyncLaunchRoute does for its own.
 	//
-	// Of what the hub knows only the system name reaches a preview, on the label the pipe's name uses (design 5); its markers reach no
-	// view yet (design 8, step 7 on). The counts reach the settings window.
+	// Of what the hub knows the system name reaches a preview on the label the pipe's name uses (design 5), and its markers on the
+	// markers' own path (design 4); the combat markers wait for step 8. The counts reach the settings window.
 	sealed partial class ThumbnailManager
 	{
 		// Made at the first refresh that may read; it reads only while the settings say so
 		private GameLogRunner _gameLog;
+		// Which previews are clients and the calls that reach them (vanished windows included): GameLogViews, tested without this class
+		private GameLogViews _gameLogViews;
 		// The folder setting as of the last refresh and the logs folder it names: worked out when the setting changes, not at every refresh
 		private string _gameLogFolderSetting;
 		private string _gameLogLogsFolder;
@@ -30,9 +32,11 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			this._gameLogViews ??= new GameLogViews(() => this._thumbnailViews.Values.OfType<IGameLogPreview>(), () => this._vanishedViews.Values.OfType<IGameLogPreview>(),
+				preview => (preview is IThumbnailView view) && this.IsOtherProgramWindow(view), ThumbnailManager.CharacterOfTitle);
 			this._gameLog ??= new GameLogRunner(folder => new GameLogReader(folder), this._clock, work => this._platform.Run(work),
 				action => this._platform.Post(action), report => this._mediator.Publish(new GameLogReportUpdated(report)),
-				this._platform.ProcessStartTimes, this.ShowGameLogSystem);
+				this._platform.ProcessStartTimes, this._gameLogViews.ShowSystem, this._gameLogViews.ShowMarkers);
 			if ((this._gameLogLogsFolder == null) || (this._configuration.GameLogFolder != this._gameLogFolderSetting))
 			{
 				this._gameLogFolderSetting = this._configuration.GameLogFolder;
@@ -40,7 +44,7 @@ namespace EveOPreview.Services
 			}
 
 			GameLogHubSettings settings = ThumbnailManager.GameLogSettingsOf(this._configuration, this._configurationStorage.AppSettings);
-			this._gameLog.Tick(settings, this._gameLogLogsFolder, this.GameLogWindows);
+			this._gameLog.Tick(settings, this._gameLogLogsFolder, this._gameLogViews.Windows);
 		}
 
 		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'
@@ -71,23 +75,6 @@ namespace EveOPreview.Services
 		private void EndGameLog()
 		{
 			this._gameLog?.End();
-		}
-
-		// The windows as they are now; GameLogRunner picks the clients
-		private IReadOnlyCollection<GameLogWindow> GameLogWindows()
-		{
-			return this._thumbnailViews.Values
-				.Select(view => new GameLogWindow(view.Id, view.ProcessId, ThumbnailManager.CharacterOfTitle(view.WindowTitle), this.IsOtherProgramWindow(view)))
-				.ToList();
-		}
-
-		// A system name for the window's preview, on the UI thread. The window may have gone since the read began
-		private void ShowGameLogSystem(IntPtr window, string systemName)
-		{
-			if (this._thumbnailViews.TryGetValue(window, out IThumbnailView view))
-			{
-				view.PipeSystemUpdate(systemName);
-			}
 		}
 	}
 }

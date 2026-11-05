@@ -208,8 +208,8 @@ namespace EveOPreview.View
 		}
 
 		// The game log markers of this client, most urgent first (the hub's list): their icons, and the border of Under fire and
-		// Decloak. The call is the markers' own path: the pipe's alert and aggression dot are not touched. Not in IThumbnailView
-		// yet: the L1 fake view is not part of this step
+		// Decloak. The call is the markers' own path: the pipe's alert and aggression dot are not touched. The game log reaches it
+		// through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			// PipeAlertClient is also this class's method: the message class by its full name
@@ -224,5 +224,15 @@ namespace EveOPreview.View
 			this._overlay.SetMarkers(markers, new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness));
 		}
 
+		// The game log's calls (IGameLogPreview): the system name goes on the label the pipe's name uses
+		void IGameLogPreview.ShowSystem(string systemName)
+		{
+			this.PipeSystemUpdate(systemName);
+		}
+
+		void IGameLogPreview.ShowMarkers(IReadOnlyList<GameLogMarker> markers)
+		{
+			this.SetMarkers(markers);
+		}
 	}
 }
