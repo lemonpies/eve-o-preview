@@ -1,0 +1,162 @@
+using System;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace EveOPreview.Services.Implementation
+{
+	// One line of text to one event (game-log design, sections 2 and 3). A pure function: no file, no clock, no window, no process,
+	// no state. A line that is no known event gives false and nothing else: no error, no log, no guess. The names of players,
+	// corps and ships in a line are matched and never kept, and the text of a Local line other than EVE System's is never read.
+	// The line shapes are in GameLogLayout.
+	public static class GameLogParser
+	{
+		public static bool TryParse(string line, out GameLogEvent result)
+		{
+			result = default;
+			if (string.IsNullOrEmpty(line) || line.Length > GameLogLayout.MaxLineLength)
+			{
+				return false;
+			}
+
+			try
+			{
+				Match head = GameLogLayout.GameLogLine.Match(line);
+				if (head.Success)
+				{
+					return TryParseGameLog(head, out result);
+				}
+
+				return TryParseLocal(line, out result);
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				// A line that makes a pattern run past its timeout is dropped like any other line that is no event.
+				result = default;
+				return false;
+			}
+		}
+
+		private static bool TryParseGameLog(Match head, out GameLogEvent result)
+		{
+			result = default;
+			if (!TryParseTime(head.Groups["time"].Value, out DateTime time))
+			{
+				return false;
+			}
+
+			string text = RemoveMarkup(head.Groups["text"].Value);
+			switch (head.Groups["tag"].Value)
+			{
+				case GameLogLayout.TagNone:
+					return TryNone(text, time, out result);
+				case GameLogLayout.TagInfo:
+					return Make(GameLogLayout.Disconnect, text, GameLogEventKind.Disconnected, time, out result);
+				case GameLogLayout.TagNotify:
+					return TryNotify(text, time, out result);
+				case GameLogLayout.TagQuestion:
+					return Make(GameLogLayout.FleetInvite, text, GameLogEventKind.InviteFleet, time, out result);
+				case GameLogLayout.TagCombat:
+					return Make(GameLogLayout.IncomingPlayerHit, text, GameLogEventKind.UnderFire, time, out result);
+				case GameLogLayout.TagBounty:
+					Match bounty = GameLogLayout.Bounty.Match(text);
+					if (!bounty.Success)
+					{
+						return false;
+					}
+
+					result = new GameLogEvent(GameLogEventKind.BountyTick, time, bounty.Groups["isk"].Value);
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		private static bool TryNone(string text, DateTime time, out GameLogEvent result)
+		{
+			Match jump = GameLogLayout.Jump.Match(text);
+			if (jump.Success)
+			{
+				result = new GameLogEvent(GameLogEventKind.SystemChanged, time, jump.Groups["to"].Value.Trim());
+				return true;
+			}
+
+			return Make(GameLogLayout.ConversationInvite, text, GameLogEventKind.InviteConversation, time, out result);
+		}
+
+		private static bool TryNotify(string text, DateTime time, out GameLogEvent result)
+		{
+			if (Make(GameLogLayout.Decloak, text, GameLogEventKind.Decloaked, time, out result)
+				|| Make(GameLogLayout.Autopilot, text, GameLogEventKind.AutopilotArrived, time, out result)
+				|| Make(GameLogLayout.StargateDenied, text, GameLogEventKind.Aggression, time, out result))
+			{
+				return true;
+			}
+
+			Match ammo = GameLogLayout.OutOfCharges.Match(text);
+			if (ammo.Success)
+			{
+				result = new GameLogEvent(GameLogEventKind.OutOfAmmo, time, ammo.Groups["module"].Value.Trim());
+				return true;
+			}
+
+			return false;
+		}
+
+		// Local: the speaker is read first, and the text of any speaker but EVE System is not looked at (design 1.6)
+		private static bool TryParseLocal(string line, out GameLogEvent result)
+		{
+			result = default;
+			Match head = GameLogLayout.LocalLine.Match(line);
+			if (!head.Success || head.Groups["speaker"].Value.Trim() != GameLogLayout.LocalSpeaker)
+			{
+				return false;
+			}
+
+			if (!TryParseTime(head.Groups["time"].Value, out DateTime time))
+			{
+				return false;
+			}
+
+			Match channel = GameLogLayout.LocalChannel.Match(RemoveMarkup(line.Substring(head.Length)).Trim());
+			if (!channel.Success)
+			{
+				return false;
+			}
+
+			result = new GameLogEvent(GameLogEventKind.SystemChanged, time, channel.Groups["system"].Value.Trim());
+			return true;
+		}
+
+		private static bool Make(Regex pattern, string text, GameLogEventKind kind, DateTime time, out GameLogEvent result)
+		{
+			if (pattern.IsMatch(text))
+			{
+				result = new GameLogEvent(kind, time, string.Empty);
+				return true;
+			}
+
+			result = default;
+			return false;
+		}
+
+		private static string RemoveMarkup(string text)
+		{
+			if (text.IndexOf('<') >= 0)
+			{
+				text = GameLogLayout.Markup.Replace(text, string.Empty);
+			}
+
+			return text.Trim();
+		}
+
+		private static bool TryParseTime(string text, out DateTime time)
+		{
+			return DateTime.TryParseExact(
+				text,
+				GameLogLayout.TimeFormat,
+				CultureInfo.InvariantCulture,
+				DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+				out time);
+		}
+	}
+}
