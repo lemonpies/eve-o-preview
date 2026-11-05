@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.Services
+{
+	// What a client's preview can show from the game log (game-log design, section 4). Most urgent first: GameLogRanking has the
+	// order. The two invites are one place in that order and one tick box, but only the fleet join line ends the fleet's. Ratting
+	// idle has its place and nothing makes it yet: how long it waits is the to set (step 8).
+	public enum GameLogMarkerKind
+	{
+		Disconnected,
+		UnderFire,
+		Decloak,
+		Aggression,
+		OutOfAmmo,
+		InviteFleet,
+		InviteConversation,
+		AutopilotArrived,
+		RattingIdle,
+		BountyTicks
+	}
+
+	// The tick boxes of design 4.1 that have a marker or the system name. The ISK counter and Ratting idle come with their numbers in step 8.
+	public enum GameLogFeature
+	{
+		SystemName,
+		Disconnected,
+		Decloak,
+		AutopilotArrived,
+		OutOfAmmo,
+		Invites,
+		Aggression,
+		UnderFire,
+		BountyTicks
+	}
+
+	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.
+	// WantsBorder: Under fire and Decloak also ask for the alert border (design 4).
+	public readonly struct GameLogMarker
+	{
+		public GameLogMarker(GameLogMarkerKind kind, TimeSpan life, TimeSpan remaining)
+		{
+			this.Kind = kind;
+			this.Life = life;
+			this.Remaining = remaining;
+		}
+
+		public GameLogMarkerKind Kind { get; }
+
+		public TimeSpan Life { get; }
+
+		public TimeSpan Remaining { get; }
+
+		public bool WantsBorder => (this.Kind == GameLogMarkerKind.UnderFire) || (this.Kind == GameLogMarkerKind.Decloak);
+	}
+
+	// One open client as the hub knows it: its window, and what the reader needs of it
+	public sealed class GameLogHubClient
+	{
+		public GameLogHubClient(IntPtr window, string name, DateTime startUtc)
+		{
+			this.Window = window;
+			this.Client = new GameLogClient(name, startUtc);
+		}
+
+		public IntPtr Window { get; }
+
+		public GameLogClient Client { get; }
+	}
+
+	// The switches and the times the hub works by, as plain input: the settings come in step 5. The opt out is of a whole character,
+	// and names compare trimmed and in any case, as a Listener does (design 1.3).
+	public sealed class GameLogHubSettings
+	{
+		private readonly HashSet<GameLogFeature> _features;
+		private readonly HashSet<string> _optedOut;
+
+		public GameLogHubSettings(bool mainSwitch, IEnumerable<GameLogFeature> features, IEnumerable<string> optedOutCharacters, int alertSeconds, int aggressionSeconds)
+		{
+			this.MainSwitch = mainSwitch;
+			this._features = new HashSet<GameLogFeature>(features);
+			this._optedOut = new HashSet<string>(optedOutCharacters.Select(name => name.Trim()), StringComparer.OrdinalIgnoreCase);
+			this.AlertSeconds = alertSeconds;
+			this.AggressionSeconds = aggressionSeconds;
+		}
+
+		public bool MainSwitch { get; }
+
+		// Main switch off, or all tick boxes off: nothing is read (design 1.5)
+		public bool AnyOn => this.MainSwitch && (this._features.Count > 0);
+
+		public int AlertSeconds { get; }
+
+		public int AggressionSeconds { get; }
+
+		public bool IsOptedOut(string character)
+		{
+			return this._optedOut.Contains(character.Trim());
+		}
+
+		public bool IsOn(GameLogFeature feature, string character)
+		{
+			return this.MainSwitch && this._features.Contains(feature) && !this.IsOptedOut(character);
+		}
+	}
+}

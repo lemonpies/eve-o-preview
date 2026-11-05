@@ -11,10 +11,10 @@ namespace EveOPreview.Services.Implementation
 	// Line shape: "[ yyyy.MM.dd HH:mm:ss ] (tag) text", the text with markup tags (<b>, <color=...>, <localized ...>) that the
 	// parser removes before it matches. The Local chat log has "[ yyyy.MM.dd HH:mm:ss ] Speaker > text" and only the speaker
 	// "EVE System" is read (design 1.6).
-	// Not verified: that the tags (None, info, notify, question, combat, bounty) don't follow the client's language, and that
-	// every NPC combat line lacks a "[corp]" and every player hit line has one (design question 13). The shapes come from the
-	// lines the logs showed the coordinator, one sample each; the tests use made-up names. No WinForms and no Windows, so
-	// unit tests can cover it.
+	// Not verified: that the tags (None, info, notify, question, combat, bounty) don't follow the client's language. The test of
+	// 2026-11-05 confirmed that "[corp](ship)" tells a player from an NPC (design question 13). The shapes come from the lines
+	// the logs showed the coordinator, one sample each; the tests use made-up names. No WinForms and no Windows, so unit tests
+	// can cover it.
 	public static class GameLogLayout
 	{
 		// The reader discards the rest of a line past this length (design 1.5); the parser gives no event for such a line.
