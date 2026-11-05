@@ -1,5 +1,6 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
 using EveOPreview.View.Implementation;
 using System;
 using System.Drawing;
@@ -49,8 +50,9 @@ namespace EveOPreview.View
 		// bump it (a mark that ran out), which the next refresh then paints
 		public int PaintVersion { get; private set; }
 
-		// A mark that fades with time (an alert, the aggression dot) is painted again as it fades
-		public bool IsAnimated => this._showAlert || this._showAggression;
+		// A mark that fades with time (an alert, the aggression dot, a marker's border, the ring of the Aggression icon) is painted
+		// again as it fades
+		public bool IsAnimated => this._showAlert || this._showAggression || (!this._labelOnly && (this._markerBorderOn || this.HasMarkerRing));
 
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
@@ -162,14 +164,28 @@ namespace EveOPreview.View
 			this.PaintVersion++;
 		}
 
-		public void SetAlertClient(Color alertColor, int alertBorderWidth, int alertSeconds)
+		// rank: the alert's place in the border order (GameLogRanking.OfPipeAlert), for a marker's border to be weighed against
+		public void SetAlertClient(Color alertColor, int alertBorderWidth, int alertSeconds, int rank = GameLogRanking.Unranked)
 		{
-			this._alertTime = DateTime.Now;
+			if (alertSeconds <= 0)
+			{
+				// No time to show it (and ShowAlert divides by the seconds)
+				if (this._showAlert)
+				{
+					this._showAlert = false;
+					this.PaintVersion++;
+				}
+
+				return;
+			}
+
+			this._alertTime = this.Clock();
 			this._showAlert = true;
 
 			this._showAlertColour = alertColor;
 			this._showAlertWidth = alertBorderWidth;
 			this._showAlertSeconds = alertSeconds;
+			this._alertRank = rank;
 			this.PaintVersion++;
 		}
 		public void SetBorder(bool showBorder, Color borderColor, int borderWidth, OutlineStyle ds)
@@ -375,23 +391,57 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The border of the more urgent source (ActiveBorder), then the end of what has run out. A source that lost to the other one
+		// runs on unseen and shows when the other ends, if it has time left
 		private void ShowAlert(PaintEventArgs e)
 		{
-			double elapsed = (DateTime.Now - _alertTime).TotalSeconds;
-			double t = Math.Min(elapsed / _showAlertSeconds, 1.0);
+			DateTime now = this.Clock();
+			BorderOwner owner = this.ActiveBorder;
+			if (owner == BorderOwner.Marker)
+			{
+				this.PaintAlert(e, this._markerBorderColour, this._markerBorderWidth, this._markerBorderStart, (this._markerBorderEnd - this._markerBorderStart).TotalSeconds, now);
+			}
+			else if (owner == BorderOwner.Pipe)
+			{
+				this.PaintAlert(e, this._showAlertColour, this._showAlertWidth, this._alertTime, this._showAlertSeconds, now);
+			}
+
+			if (this._showAlert && ((now - _alertTime).TotalSeconds > _showAlertSeconds))
+			{
+				this._showAlert = false;
+				// The view paints once more without it
+				this.PaintVersion++;
+			}
+
+			if (this._markerBorderOn && (now > this._markerBorderEnd))
+			{
+				this._markerBorderOn = false;
+				this.PaintVersion++;
+			}
+		}
+
+		private void PaintAlert(PaintEventArgs e, Color colour, int width, DateTime start, double seconds, DateTime now)
+		{
+			if (seconds <= 0)
+			{
+				return;
+			}
+
+			double elapsed = (now - start).TotalSeconds;
+			double t = Math.Min(elapsed / seconds, 1.0);
 			int insetMore = _showBorderWidth + 1;
 
 			// Fade 50% -> 10%
 			int alertAlpha = (int)(255 * (0.5 - (0.4 * t)));
 
-			int left = _showAlertWidth + insetMore;
-			int top = _showAlertWidth + insetMore;
+			int left = width + insetMore;
+			int top = width + insetMore;
 
-			int right = ClientSize.Width - _showAlertWidth - insetMore;
-			int bottom = ClientSize.Height - _showAlertWidth - insetMore;
+			int right = ClientSize.Width - width - insetMore;
+			int bottom = ClientSize.Height - width - insetMore;
 
-			int width = right - left;
-			int height = bottom - top;
+			int rectWidth = right - left;
+			int rectHeight = bottom - top;
 
 			// Hold full rectangle for first 20% of lifetime
 			double meltT;
@@ -408,8 +458,8 @@ namespace EveOPreview.View
 			}
 
 			// Edge lengths retract toward corners
-			int hLen = (int)(width * (1.0 - meltT));
-			int vLen = (int)(height * (1.0 - meltT));
+			int hLen = (int)(rectWidth * (1.0 - meltT));
+			int vLen = (int)(rectHeight * (1.0 - meltT));
 
 			// Leave visible corner brackets
 			hLen = Math.Max(hLen, 30);
@@ -419,8 +469,8 @@ namespace EveOPreview.View
 			for (int i = 5; i >= 1; i--)
 			{
 				using (Pen glowPen = new Pen(
-					Color.FromArgb(alertAlpha / (i * 3), _showAlertColour),
-					_showAlertWidth + (i * 2)))
+					Color.FromArgb(alertAlpha / (i * 3), colour),
+					width + (i * 2)))
 				{
 					DrawCornerLines(e.Graphics, glowPen, left, top, right, bottom, hLen, vLen);
 				}
@@ -428,16 +478,9 @@ namespace EveOPreview.View
 
 			// Main border
 			using (Pen pp = new Pen(
-				Color.FromArgb(alertAlpha, _showAlertColour), _showAlertWidth))
+				Color.FromArgb(alertAlpha, colour), width))
 			{
 				DrawCornerLines(e.Graphics, pp, left, top, right, bottom, hLen, vLen);
-			}
-
-			if ((DateTime.Now - _alertTime).TotalSeconds > _showAlertSeconds)
-			{
-				this._showAlert = false;
-				// The view paints once more without it
-				this.PaintVersion++;
 			}
 		}
 
@@ -585,6 +628,7 @@ namespace EveOPreview.View
 			if (parts.HasFlag(PaintedParts.Alert)) ShowAlert(e);
 			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
 			if (parts.HasFlag(PaintedParts.Aggression)) ShowAggression(e);
+			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel);
 		}
 

@@ -1,0 +1,298 @@
+using EveOPreview.Configuration;
+using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
+using EveOPreview.View.Implementation;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View
+{
+	// What the preview needs of the settings to paint the markers: the row's anchor and size (steps 5 and later set them), the
+	// border's colours and width
+	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
+	{
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth)
+		{
+			this.Anchor = anchor;
+			this.SizePercent = sizePercent;
+			this.DecloakColour = decloakColour;
+			this.AggressionColour = aggressionColour;
+			this.BorderWidth = borderWidth;
+		}
+
+		public ZoomAnchor Anchor { get; }
+		public int SizePercent { get; }
+		public Color DecloakColour { get; }
+		public Color AggressionColour { get; }
+		public int BorderWidth { get; }
+
+		public bool Equals(MarkerStyle other)
+		{
+			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && (this.DecloakColour == other.DecloakColour)
+				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth);
+		}
+
+		public override bool Equals(object obj)
+		{
+			return (obj is MarkerStyle other) && this.Equals(other);
+		}
+
+		public override int GetHashCode()
+		{
+			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth);
+		}
+	}
+
+	// The game log markers on the overlay (game-log design, section 4): the icon row and the border of Under fire and Decloak
+	public partial class ThumbnailOverlay
+	{
+		// Which source's border is painted now. The border is one at a time: the more urgent wins, a marker of the same place wins
+		// over a pipe alert (GameLogRanking.MarkerWinsBorder)
+		public enum BorderOwner
+		{
+			None,
+			Pipe,
+			Marker
+		}
+
+		private readonly struct MarkerSlot
+		{
+			public MarkerSlot(GameLogMarkerKind kind, TimeSpan life, DateTime end)
+			{
+				this.Kind = kind;
+				this.Life = life;
+				this.End = end;
+			}
+
+			public GameLogMarkerKind Kind { get; }
+			public TimeSpan Life { get; }
+			public DateTime End { get; }
+		}
+
+		// A restart of a marker's timer moves its end by more than this; less is the hub's list arriving again
+		private static readonly TimeSpan MarkerEndTolerance = TimeSpan.FromSeconds(1);
+
+		private MarkerSlot[] _markerSlots = new MarkerSlot[0];
+		private MarkerStyle _markerStyle;
+		private bool _markerBorderOn;
+		private Color _markerBorderColour = Color.White;
+		private int _markerBorderWidth = 6;
+		private DateTime _markerBorderStart;
+		private DateTime _markerBorderEnd;
+		private int _markerBorderRank = GameLogRanking.Unranked;
+		// The rank of the pipe alert shown (GameLogRanking.OfPipeAlert); the pipe's own call sets it
+		private int _alertRank = GameLogRanking.Unranked;
+
+		// The time the markers' timers and the alert border run by. DateTime.Now unless a test sets its own: the hub keeps a marker's
+		// age and passes the time left, so the overlay never decides how old a marker is
+		public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
+
+		public BorderOwner ActiveBorder
+		{
+			get
+			{
+				if (this._markerBorderOn && this._showAlert)
+				{
+					return (this._markerBorderRank <= this._alertRank) ? BorderOwner.Marker : BorderOwner.Pipe;
+				}
+
+				if (this._markerBorderOn)
+				{
+					return BorderOwner.Marker;
+				}
+
+				return this._showAlert ? BorderOwner.Pipe : BorderOwner.None;
+			}
+		}
+
+		public Color ActiveBorderColour => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderColour : this._showAlertColour;
+
+		// The kinds that have an icon on the row now, most urgent first
+		public IReadOnlyList<GameLogMarkerKind> PaintedMarkers
+		{
+			get
+			{
+				List<GameLogMarkerKind> kinds = new List<GameLogMarkerKind>();
+				if (this._labelOnly)
+				{
+					return kinds;
+				}
+
+				int shown = this.GetMarkerRow().Icons.Count;
+				for (int i = 0; i < shown; i++)
+				{
+					kinds.Add(this._markerSlots[i].Kind);
+				}
+
+				return kinds;
+			}
+		}
+
+		private bool HasMarkerRing
+		{
+			get
+			{
+				foreach (MarkerSlot slot in this._markerSlots)
+				{
+					if (slot.Kind == GameLogMarkerKind.Aggression)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		// The hub's list, most urgent first. A marker with no time left is not shown; the call paints again only when the list
+		// changed (a kind came or went, a timer was restarted, or the style differs)
+		public void SetMarkers(IReadOnlyList<GameLogMarker> markers, MarkerStyle style)
+		{
+			DateTime now = this.Clock();
+			List<MarkerSlot> slots = new List<MarkerSlot>();
+			if (markers != null)
+			{
+				foreach (GameLogMarker marker in markers)
+				{
+					if (marker.Remaining > TimeSpan.Zero)
+					{
+						slots.Add(new MarkerSlot(marker.Kind, marker.Life, now + marker.Remaining));
+					}
+				}
+			}
+
+			bool changed = !ThumbnailOverlay.SameMarkers(this._markerSlots, slots) || ((slots.Count > 0) && !style.Equals(this._markerStyle));
+			this._markerSlots = slots.ToArray();
+			this._markerStyle = style;
+			if (this.UpdateMarkerBorder(markers, style, now))
+			{
+				changed = true;
+			}
+
+			if (changed)
+			{
+				this.PaintVersion++;
+			}
+		}
+
+		// Ends a marker's border at once (a jump says nothing about a decloak before it). A border a pipe message set keeps running
+		public void ClearMarkerBorder()
+		{
+			if (this._markerBorderOn)
+			{
+				this._markerBorderOn = false;
+				this.PaintVersion++;
+			}
+		}
+
+		private static bool SameMarkers(MarkerSlot[] old, List<MarkerSlot> slots)
+		{
+			if (old.Length != slots.Count)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < old.Length; i++)
+			{
+				TimeSpan moved = (slots[i].End - old[i].End).Duration();
+				if ((old[i].Kind != slots[i].Kind) || (old[i].Life != slots[i].Life) || (moved > MarkerEndTolerance))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// The most urgent marker that asks for the border sets it; true when what is painted changed
+		private bool UpdateMarkerBorder(IReadOnlyList<GameLogMarker> markers, MarkerStyle style, DateTime now)
+		{
+			bool found = false;
+			GameLogMarker best = default(GameLogMarker);
+			if (markers != null)
+			{
+				foreach (GameLogMarker marker in markers)
+				{
+					if (marker.WantsBorder && (marker.Remaining > TimeSpan.Zero) && (!found || (GameLogRanking.OfMarker(marker.Kind) < GameLogRanking.OfMarker(best.Kind))))
+					{
+						found = true;
+						best = marker;
+					}
+				}
+			}
+
+			if (!found)
+			{
+				bool was = this._markerBorderOn;
+				this._markerBorderOn = false;
+				return was;
+			}
+
+			Color colour = (best.Kind == GameLogMarkerKind.UnderFire) ? style.AggressionColour : style.DecloakColour;
+			DateTime end = now + best.Remaining;
+			TimeSpan life = (best.Life > best.Remaining) ? best.Life : best.Remaining;
+			int rank = GameLogRanking.OfMarker(best.Kind);
+			bool different = !this._markerBorderOn || (this._markerBorderColour != colour) || (this._markerBorderWidth != style.BorderWidth)
+				|| (this._markerBorderRank != rank) || ((end - this._markerBorderEnd).Duration() > MarkerEndTolerance);
+			this._markerBorderOn = true;
+			this._markerBorderColour = colour;
+			this._markerBorderWidth = style.BorderWidth;
+			this._markerBorderRank = rank;
+			this._markerBorderEnd = end;
+			this._markerBorderStart = end - life;
+			return different;
+		}
+
+		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted
+		public OverlayLayout.IconRowPlan GetMarkerRow()
+		{
+			PaintedParts parts = this.GetPaintedParts();
+			List<Rectangle> labels = new List<Rectangle>();
+			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel);
+			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel);
+			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel);
+			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._markerSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+				this._showBorderWidth, this._markerStyle.SizePercent, labels);
+		}
+
+		// What a label covers, with the outline round its text
+		private static void AddLabelRectangle(List<Rectangle> labels, bool painted, BorderLabel label)
+		{
+			if (!painted || (label.Text == string.Empty))
+			{
+				return;
+			}
+
+			Rectangle covered = new Rectangle(label.Left, label.Top, label.Width, label.Height);
+			covered.Inflate(label.BorderSize, label.BorderSize);
+			labels.Add(covered);
+		}
+
+		private void ShowMarkers(PaintEventArgs e)
+		{
+			OverlayLayout.IconRowPlan row = this.GetMarkerRow();
+			DateTime now = this.Clock();
+			for (int i = 0; i < row.Icons.Count; i++)
+			{
+				MarkerSlot slot = this._markerSlots[i];
+				Color colour = MarkerIcon.ColourOf(slot.Kind, this._markerStyle.DecloakColour, this._markerStyle.AggressionColour);
+				if (row.AsDots)
+				{
+					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], colour);
+				}
+				else
+				{
+					double ring = (slot.Life > TimeSpan.Zero) ? (slot.End - now).TotalSeconds / slot.Life.TotalSeconds : 0.0;
+					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], colour, ring);
+				}
+			}
+
+			if (row.HasMore)
+			{
+				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden);
+			}
+		}
+	}
+}
