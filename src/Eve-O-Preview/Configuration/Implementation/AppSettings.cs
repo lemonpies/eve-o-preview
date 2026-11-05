@@ -253,7 +253,8 @@ namespace EveOPreview.Configuration
 		}
 
 		private readonly List<string> _gameLogOptedOut = new List<string>();
-		private bool _gameLogOptedOutSet;
+		// The names set this session (trimmed, any case): a locked file taken in later is merged under them, name by name
+		private readonly HashSet<string> _gameLogOptedOutSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 		// The characters whose game log is not read (game-log design 4.1), by name, as the log's Listener says it. App-wide, not in a
 		// profile: a character the player left out is not read again because another profile was switched to. Never null
@@ -274,7 +275,7 @@ namespace EveOPreview.Configuration
 				return false;
 			}
 
-			this._gameLogOptedOutSet = true;
+			this._gameLogOptedOutSet.Add(wanted);
 			if (optedOut)
 			{
 				this._gameLogOptedOut.Add(wanted);
@@ -373,7 +374,7 @@ namespace EveOPreview.Configuration
 					settings.SetGameLogOptedOut(name, true);
 				}
 
-				settings._gameLogOptedOutSet = false;
+				settings._gameLogOptedOutSet.Clear();
 				settings._charactersGroupsView = data.CharactersGroupsView;
 				settings.LastPage = data.LastPage;
 				settings._lastPageSet = false;
@@ -476,9 +477,13 @@ namespace EveOPreview.Configuration
 				this._setupWizardShownSet = false;
 			}
 
-			if (!this._gameLogOptedOutSet)
+			foreach (string name in older._gameLogOptedOut)
 			{
-				this._gameLogOptedOut.AddRange(older._gameLogOptedOut);
+				// A name changed this session keeps what was set; every other name is as the file has it
+				if (!this._gameLogOptedOutSet.Contains(name) && !this.IsGameLogOptedOut(name))
+				{
+					this._gameLogOptedOut.Add(name);
+				}
 			}
 
 			if (!this._charactersGroupsViewSet)
