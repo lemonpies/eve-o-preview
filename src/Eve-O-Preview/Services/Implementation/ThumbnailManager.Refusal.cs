@@ -97,6 +97,13 @@ namespace EveOPreview.Services
 					this._refusedFront = front;
 					this._refusedTarget = handle;
 					this._refusedAt = now;
+					// With the prewarm off the input is watched only while the guard has a client armed, and only a press ends the
+					// hold past REFUSED_FOLLOW_MS (RefusedFollowOver). Armed, too, the restore that lands after that press is handed
+					// back as a steal, not followed. With the prewarm on the input is always watched
+					if (!this.PrewarmEnabled)
+					{
+						this._prewarmSteal.RestoreOvertakenBy(front);
+					}
 				}
 			}
 
