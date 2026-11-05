@@ -251,16 +251,18 @@ namespace EveOPreview.Services
 			BehindMinimize
 		}
 
-		// May EVE-O's own switch to this client still be queued behind a busy spell ? Pending: its activation is not carried
-		// out yet: the client is the one of ActivationPending (pendingActivation, taken before Minimize all clears the note)
-		// and the foreground is not on it. A restore EVE-O posted for that switch (an activation's own, or
-		// RestoreBehindPendingMinimize's, posted before the activation: see NotePrewarmActivation) is queued ahead of the
-		// activation, so it is covered too, and carried out once the activation is. A minimize EVE-O waits for is then posted
-		// instead of sent. BehindMinimize: the switch's restore was queued behind EVE-O's own minimize the client, still up,
-		// hadn't carried out, while Windows named the client in front at once (ActivationPending.QueuedBehindMinimize: the
-		// lab, r187, where the foreground alone showed nothing queued); the client may have caught up since, which EVE-O can't
-		// see, so the minimize is sent as before and posted once more behind the switch. With nothing of EVE-O's queued, it is
-		// sent as before, so a hung client can't block EVE-O
+		// May EVE-O's own switch to this client still be queued behind a busy spell ? Pending: its activation is not carried out yet:
+		// the client is the one of ActivationPending (pendingActivation, taken before Minimize all clears the note) and the foreground
+		// is not on it. A restore EVE-O posted for that switch (an activation's own, or RestoreBehindPendingMinimize's, posted before
+		// the activation: see NotePrewarmActivation) is queued ahead of the activation, so it is covered too, and carried out once the
+		// activation is. Pending too: the switch's restore went behind an earlier restore of the client
+		// (PrewarmStealGuard.IsRestoreBehindRestore), so with that one carried out the client up, and in front once it took its
+		// activation, says nothing of the switch's: sent, the minimize comes ahead of it and that restore brings the client up again, in
+		// front (seed 0x3720eeba6). A minimize EVE-O waits for is then posted instead of sent. BehindMinimize: the switch's restore was
+		// queued behind EVE-O's own minimize the client, still up, hadn't carried out, while Windows named the client in front at once
+		// (ActivationPending.QueuedBehindMinimize: the lab, r187, where the foreground alone showed nothing queued); the client may have
+		// caught up since, which EVE-O can't see, so the minimize is sent as before and posted once more behind the switch. With nothing
+		// of EVE-O's queued, it is sent as before, so a hung client can't block EVE-O
 		private OwnSwitchQueued OwnSwitchMayBeQueued(IntPtr handle, IntPtr pendingActivation)
 		{
 			if (handle == IntPtr.Zero)
@@ -268,7 +270,8 @@ namespace EveOPreview.Services
 				return OwnSwitchQueued.No;
 			}
 
-			if ((handle == pendingActivation) && (this._windowManager.GetForegroundWindowHandle() != handle))
+			if (((handle == pendingActivation) && (this._windowManager.GetForegroundWindowHandle() != handle))
+				|| this._prewarmSteal.IsRestoreBehindRestore(handle, this._clock.UtcNow))
 			{
 				return OwnSwitchQueued.Pending;
 			}
