@@ -30,12 +30,13 @@ namespace EveOPreview.Services.Implementation
 	// they came, and with the reader stopped they are what the labels go back to.
 	public sealed class GameLogSystemLabels
 	{
-		private readonly Action<IntPtr, string> _show;
+		// Puts a name on a window's label; false when the window has no preview any more
+		private readonly Func<IntPtr, string, bool> _show;
 		private readonly Dictionary<IntPtr, GameLogPipeName> _pipeNames = new Dictionary<IntPtr, GameLogPipeName>();
 		// What is on the labels; a window not in here has an empty one
 		private readonly Dictionary<IntPtr, string> _onLabel = new Dictionary<IntPtr, string>();
 
-		public GameLogSystemLabels(Action<IntPtr, string> show)
+		public GameLogSystemLabels(Func<IntPtr, string, bool> show)
 		{
 			this._show = show;
 		}
@@ -87,10 +88,10 @@ namespace EveOPreview.Services.Implementation
 		private void Paint(IntPtr window, string name)
 		{
 			this._onLabel.TryGetValue(window, out string shown);
-			if ((shown ?? string.Empty) != name)
+			if (((shown ?? string.Empty) != name) && this._show(window, name))
 			{
+				// Only a name a preview took is on a label: a window that went meanwhile is painted again when it comes back
 				this._onLabel[window] = name;
-				this._show(window, name);
 			}
 		}
 	}

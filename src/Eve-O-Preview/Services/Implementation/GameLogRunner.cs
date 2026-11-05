@@ -14,13 +14,26 @@ namespace EveOPreview.Services.Implementation
 	// source's first listing gives every file a tail read, so the lines in between are not replayed (design 1.4).
 	//
 	// This is also the wiring to the previews, kept out of the thumbnail manager so that it needs no window to test: which windows are
-	// clients, their start times, and the system names, which go both ways (GameLogSystemLabels). No other marker reaches a preview yet
-	// (design 8, step 7 on).
+	// clients, their start times, and the system names, which go both ways (GameLogSystemLabels). The hub's markers go one way, to the
+	// previews, on the markers' own path (design 4): every read hands each client's list over, and a client that had markers and has
+	// none now gets an empty list, which takes them off. Under fire, Aggression and Bounty ticks come with step 8: the hub has them,
+	// and the runner leaves them off the previews until then (OnPreviews).
 	public sealed class GameLogRunner
 	{
 		// The bound files, and the folder listing and binding of new files (design 1.5)
 		public static readonly TimeSpan PollEvery = TimeSpan.FromSeconds(1);
 		public static readonly TimeSpan ListEvery = TimeSpan.FromSeconds(10);
+
+		// The markers of step 7 (design 8); the combat ones follow in step 8
+		private static readonly HashSet<GameLogMarkerKind> OnPreviews = new HashSet<GameLogMarkerKind>
+		{
+			GameLogMarkerKind.Disconnected,
+			GameLogMarkerKind.Decloak,
+			GameLogMarkerKind.AutopilotArrived,
+			GameLogMarkerKind.OutOfAmmo,
+			GameLogMarkerKind.InviteFleet,
+			GameLogMarkerKind.InviteConversation
+		};
 
 		private readonly Func<string, IGameLogSource> _sourceFor;
 		private readonly IClock _clock;
@@ -30,6 +43,9 @@ namespace EveOPreview.Services.Implementation
 		// The start times of the clients, by process: asked once for each while the reader runs
 		private readonly ProcessStartTimes _starts;
 		private readonly GameLogSystemLabels _labels;
+		private readonly Action<IntPtr, IReadOnlyList<GameLogMarker>> _showMarkers;
+		// The windows whose preview was last handed markers: only they need an empty list to take them off
+		private readonly HashSet<IntPtr> _withMarkers = new HashSet<IntPtr>();
 		// The hub of the folder it reads; null while nothing is read
 		private GameLogHub _hub;
 		private string _folder;
@@ -41,8 +57,9 @@ namespace EveOPreview.Services.Implementation
 		private GameLogReport _reported = GameLogReport.NotReading;
 
 		public GameLogRunner(Func<string, IGameLogSource> sourceFor, IClock clock, Action<Action> runInBackground, Action<Action> postToUi, Action<GameLogReport> report,
-			IProcessStartTimeSource startTimes, Action<IntPtr, string> showSystem)
+			IProcessStartTimeSource startTimes, Func<IntPtr, string, bool> showSystem, Action<IntPtr, IReadOnlyList<GameLogMarker>> showMarkers)
 		{
+			this._showMarkers = showMarkers;
 			this._sourceFor = sourceFor;
 			this._clock = clock;
 			this._runInBackground = runInBackground;
@@ -63,6 +80,7 @@ namespace EveOPreview.Services.Implementation
 				this.End();
 				this.Report(GameLogReport.NotReading);
 				this._labels.ShowPipeNames();
+				this.HandMarkers(new Dictionary<IntPtr, IReadOnlyList<GameLogMarker>>());
 			}
 
 			if (!settings.AnyOn)
@@ -120,6 +138,7 @@ namespace EveOPreview.Services.Implementation
 		public void WindowGone(IntPtr window)
 		{
 			this._labels.Forget(window);
+			this._withMarkers.Remove(window);
 		}
 
 		// The EVE clients among the windows. A window that has no character yet has an empty name: its start still counts for which files
@@ -144,6 +163,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			GameLogReport report = null;
 			Dictionary<IntPtr, string> systems = null;
+			Dictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers = null;
 			try
 			{
 				hub.Apply(settings);
@@ -161,15 +181,42 @@ namespace EveOPreview.Services.Implementation
 				hub.Poll();
 				report = new GameLogReport(hub.Status, hub.LinesRead, hub.Matched);
 				systems = clients.ToDictionary(client => client.Window, client => hub.SystemOf(client.Window));
+				markers = clients.ToDictionary(client => client.Window, client => (IReadOnlyList<GameLogMarker>)hub.MarkersOf(client.Window)
+					.Where(marker => GameLogRunner.OnPreviews.Contains(marker.Kind)).ToList());
 			}
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(generation, report, systems, askedMs));
+				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, askedMs));
 			}
 		}
 
-		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, long askedMs)
+		// On the UI thread: each client's markers go to its preview. A client that had markers and has none now, or is no client any
+		// more, gets an empty list. The preview ends an icon by itself when its time is up, so a list is handed over only while there
+		// is something to show or to take off
+		private void HandMarkers(IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers)
+		{
+			foreach (KeyValuePair<IntPtr, IReadOnlyList<GameLogMarker>> client in markers)
+			{
+				if (client.Value.Count > 0)
+				{
+					this._withMarkers.Add(client.Key);
+					this._showMarkers(client.Key, client.Value);
+				}
+				else if (this._withMarkers.Remove(client.Key))
+				{
+					this._showMarkers(client.Key, client.Value);
+				}
+			}
+
+			foreach (IntPtr window in this._withMarkers.Where(window => !markers.ContainsKey(window)).ToList())
+			{
+				this._withMarkers.Remove(window);
+				this._showMarkers(window, new GameLogMarker[0]);
+			}
+		}
+
+		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers, long askedMs)
 		{
 			if (generation != this._generation)
 			{
@@ -185,6 +232,11 @@ namespace EveOPreview.Services.Implementation
 			if (systems != null)
 			{
 				this._labels.Show(systems, askedMs);
+			}
+
+			if (markers != null)
+			{
+				this.HandMarkers(markers);
 			}
 		}
 

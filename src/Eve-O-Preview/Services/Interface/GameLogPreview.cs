@@ -1,0 +1,23 @@
+using System;
+using System.Collections.Generic;
+
+namespace EveOPreview.Services
+{
+	// What the game log needs of a client's preview (game-log design 6): its window and title, and the two calls that put the log's
+	// system name and markers on it. ThumbnailView is the one production implementation; GameLogViews holds the rest of the wiring, so
+	// it is tested with a fake in GameLog.Tests without the thumbnail manager or a form.
+	public interface IGameLogPreview
+	{
+		IntPtr Id { get; }
+
+		int ProcessId { get; }
+
+		string WindowTitle { get; }
+
+		// The label the pipe's system name uses (design 5)
+		void ShowSystem(string systemName);
+
+		// The hub's list, most urgent first; an empty list takes everything off (design 4)
+		void ShowMarkers(IReadOnlyList<GameLogMarker> markers);
+	}
+}
