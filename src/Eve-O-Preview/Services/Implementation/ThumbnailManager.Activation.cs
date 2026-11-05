@@ -228,8 +228,14 @@ namespace EveOPreview.Services
 				// prewarmed already is not minimized, so the refresh leaves it alone
 				this._prewarmRefreshRunning = true;
 
+				// The client of EVE-O's own switch, its activation still pending, is left alone: its restore and activation are
+				// queued already, and marked here, the next round would post its minimize behind them, so the client just switched
+				// to ends minimized in front. Unmarked, nothing stays behind: if it turns out not to be the front, the switch away
+				// from it minimizes it as any client left
+				IntPtr pendingActivation = this._activationPending.IsPending ? this._activationPending.Handle : IntPtr.Zero;
+
 				// Not another program's window (a browser): left as it is
-				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !o.Value.IsPreventPreviews() && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
+				var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && o.Value.Id != pendingActivation && !o.Value.IsPreventPreviews() && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key)
 					&& _windowManager.IsWindowMinimized(o.Value.Id)).ToList();
 				// A client still its thread's active window would take the foreground when restored (see PrewarmStealGuard): left
 				// minimized, with the prewarm off too
