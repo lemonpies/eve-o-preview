@@ -640,7 +640,7 @@ A profile that already has a mask keeps it, for example `"11001100"` allows core
 EVE-O Preview automatically manages and updates several properties in the profile JSON:
 
 * **MainWindowLocation** (`"x, y"`): Screen coordinates where EVE-O Preview's settings window was last placed, saved when closed or minimized.
-* **MainWindowSize** (`"w, h"`): Dimensions of EVE-O Preview's settings window, saved when closed or minimized (default 780 x 520 compact / 800 x 560 with Advanced options, minimum 660 x 420).
+* **MainWindowSize** (`"w, h"`): Dimensions of EVE-O Preview's settings window, saved when closed or minimized (default 780 x 520 compact / 800 x 660 with Advanced options, minimum 660 x 420).
 * **MainWindowMinimized** (`true`/`false`): Saved when **Minimize to System Tray** is enabled and the settings window is minimized.
 * **WindowsAnimationStyleChosen** (`true`/`false`): Tracks whether the animation style was explicitly chosen by the user in the GUI. When `false` (the default) and **WindowsAnimationStyle** is `NoAnimationGlobal` (1), EVE-O automatically switches to `NoAnimationEve` (2) as soon as inactive clients are minimized or a background-minimize hotkey is pressed. Setting or choosing an animation style in the GUI sets this to `true`, locking the style against automatic switching. If you hand-edit `"WindowsAnimationStyle": 1` in the profile JSON, set `"WindowsAnimationStyleChosen": true` to prevent the automatic switch to style 2.
 * **FlatLayout**: Dictionary mapping client titles to preview coordinates (`{"EVE - Character": "x, y"}`) used when **Unique layout for each EVE client** is off.
