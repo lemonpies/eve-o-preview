@@ -277,7 +277,6 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 2, 2, 2)
 			};
 			pickersRow.Controls.Add(posCol);
-			pickersRow.Controls.Add(this.BuildClientLabelPositionColumn());
 			pickersRow.Controls.Add(cycleCol);
 			this._pickersRow = pickersRow;
 
@@ -287,6 +286,7 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(outlineColorRow);
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(pickersRow);
+			charFlow.Controls.Add(this.BuildClientLabelPositionRow());
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)

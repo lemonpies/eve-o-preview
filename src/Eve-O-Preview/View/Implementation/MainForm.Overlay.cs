@@ -750,8 +750,8 @@ namespace EveOPreview.View
 						shownCards.Add(this.AlertsAndMarkersGroupBox);
 						shownCards.Add(this.SystemLabelGroupBox);
 					}
-					shownCards.Add(this.GameLogGroupBox);
 					shownCards.Add(this.HighlightGroupBox);
+					shownCards.Add(this.GameLogGroupBox);
 					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.AlertsAndMarkersGroupBox, this.ShowAdvancedOptions ? null : this.SystemLabelGroupBox);
 				}
 				finally

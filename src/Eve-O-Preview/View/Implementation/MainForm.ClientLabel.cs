@@ -40,16 +40,16 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The caption with its picker under it, between the character label's and the cycle group indicator's pickers: on a row of its own
-		// the card was too tall for the page to hold the game log's card without a scroll bar
-		private Control BuildClientLabelPositionColumn()
+		// The caption with its picker beside it, a row of its own under the character label's and the cycle group indicator's pickers
+		private Control BuildClientLabelPositionRow()
 		{
 			this.ClientLabelPositionLabel = new Label
 			{
 				Name = "ClientLabelPositionLabel",
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.OverlayTabPage.ClientLabelPositionLabel", "Label position:"),
 				AutoSize = true,
-				Margin = new Padding(0, 1, 0, 2)
+				// 4 px to its input, as every label of a label row has
+				Margin = new Padding(0, 3, 4, 0)
 			};
 			this.ClientLabelAnchorPicker = new AnchorPicker
 			{
@@ -66,17 +66,17 @@ namespace EveOPreview.View
 				}
 			};
 
-			FlowLayoutPanel column = new FlowLayoutPanel
+			FlowLayoutPanel row = new FlowLayoutPanel
 			{
-				FlowDirection = FlowDirection.TopDown,
+				FlowDirection = FlowDirection.LeftToRight,
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(0, 1, 8, 1)
+				Margin = new Padding(2, 2, 2, 2)
 			};
-			column.Controls.Add(this.ClientLabelPositionLabel);
-			column.Controls.Add(this.ClientLabelAnchorPicker);
-			return column;
+			row.Controls.Add(this.ClientLabelPositionLabel);
+			row.Controls.Add(this.ClientLabelAnchorPicker);
+			return row;
 		}
 
 		private void SetClientLabelToolTip(ToolTip toolTip)

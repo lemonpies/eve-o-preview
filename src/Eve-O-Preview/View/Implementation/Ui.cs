@@ -17,7 +17,8 @@ namespace EveOPreview.View
 		public const int CompactWindowWidth = 780;
 		public const int CompactWindowHeight = 520;
 		public const int AdvancedWindowWidth = 800;
-		public const int AdvancedWindowHeight = 560;
+		// As high as the largest page needs without a scroll bar: the Overlay page with its Advanced cards and the game log's card
+		public const int AdvancedWindowHeight = 660;
 		public const int DefaultWindowWidth = CompactWindowWidth;
 		public const int DefaultWindowHeight = CompactWindowHeight;
 
