@@ -17,6 +17,12 @@ namespace EveOPreview.Services.Implementation
 
 		public bool IsTopMost(IntPtr handle)
 		{
+			return WindowManager.ReadTopMost(handle);
+		}
+
+		// Static for the view's read-back of its own windows (ThumbnailView.ReadTopMost), which is behind a static test seam
+		internal static bool ReadTopMost(IntPtr handle)
+		{
 			return (User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_EXSTYLE) & InteropConstants.WS_EX_TOPMOST) != 0;
 		}
 

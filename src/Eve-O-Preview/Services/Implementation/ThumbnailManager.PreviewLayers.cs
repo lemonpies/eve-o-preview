@@ -18,7 +18,8 @@ namespace EveOPreview.Services
 	// `time,event,client,lost,preview_topmost,overlay_topmost,shown,cloaked,client_above,client_topmost,repair`, with event `tick`
 	// or `switch`, or `switch-after-outside` for the first switch after a window of another program was in front (one row, for the
 	// preview of the client now in front, whatever its state, as read before that re-apply). cloaked is the raw DWMWA_CLOAKED
-	// value; client_above and client_topmost are 1 or 0 (empty: no EVE client in front).
+	// value; client_above and client_topmost are 1 or 0 (empty: no EVE client in front). Event `topmost-retry` is
+	// ThumbnailView.SetTopMost's own retry (see WriteTopMostRetry).
 	sealed partial class ThumbnailManager
 	{
 		private static readonly Lazy<CsvLog> PreviewLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-previews.csv", "time,event,client,lost,preview_topmost,overlay_topmost,shown,cloaked,client_above,client_topmost,repair", "PreviewLog"));
@@ -234,6 +235,15 @@ namespace EveOPreview.Services
 				CsvLog.Quote(reading.Lost), reading.PreviewTopMost ? "1" : "0", reading.OverlayTopMost ? "1" : "0", reading.Visible ? "1" : "0",
 				reading.CloakedValue.ToString(),
 				reading.FrontKnown ? (reading.Covered ? "1" : "0") : "", reading.FrontKnown ? (reading.FrontTopMost ? "1" : "0") : "", done));
+		}
+
+		// The row of ThumbnailView.RetryTopMost, with the bits as read after the retry. The view has no look at the stack, so
+		// cloaked and the client's columns stay empty, and no manager (IThumbnailManager has no log), so the time is the system's
+		internal static void WriteTopMostRetry(string title, bool previewTopMost, bool overlayTopMost, bool shown)
+		{
+			ThumbnailManager.PreviewLog.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), "topmost-retry", CsvLog.Quote(title, CsvLog.MaxNameLength),
+				CsvLog.Quote("preview-topmost"), previewTopMost ? "1" : "0", overlayTopMost ? "1" : "0", shown ? "1" : "0",
+				"", "", "", previewTopMost ? "retry-worked" : "retry-failed"));
 		}
 	}
 }
