@@ -17,7 +17,8 @@ namespace EveOPreview.View
 			Alert = 16,
 			CycleGroup = 32,
 			Aggression = 64,
-			OverlayLabel = 128
+			OverlayLabel = 128,
+			Markers = 256
 		}
 
 		// The overlay switch is off: the overlay window exists only to show the preview's label and the active client's
@@ -58,7 +59,8 @@ namespace EveOPreview.View
 
 			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
-			if (this._showAlert) parts |= PaintedParts.Alert;
+			if (this._showAlert || this._markerBorderOn) parts |= PaintedParts.Alert;
+			if (this._markerSlots.Length > 0) parts |= PaintedParts.Markers;
 			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
 			if (this._showAggression) parts |= PaintedParts.Aggression;
 			if (this._showOverlayText) parts |= PaintedParts.OverlayLabel;

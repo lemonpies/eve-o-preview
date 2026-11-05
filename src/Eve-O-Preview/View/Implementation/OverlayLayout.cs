@@ -5,7 +5,7 @@ namespace EveOPreview.View
 {
 	// Where the overlay's marks (the aggression dot, the cycle group's X) sit for an overlay of a given size, without
 	// WinForms. The overlay works them out each time it paints, so a preview that was resized keeps them at their anchor
-	public static class OverlayLayout
+	public static partial class OverlayLayout
 	{
 		// The aggression dot's anchor point: x and y as the dot is drawn from (the dot's own size and the glow around it
 		// are added by the painter)

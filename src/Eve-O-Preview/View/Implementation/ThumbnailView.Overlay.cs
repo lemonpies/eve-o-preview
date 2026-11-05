@@ -1,7 +1,10 @@
 using EveOPreview.Configuration;
 using EveOPreview.NamedPipe.Messages;
+using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace EveOPreview.View
@@ -199,8 +202,25 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._overlay.SetAlertClient(_config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds);
+			this._overlay.SetAlertClient(_config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds, GameLogRanking.OfPipeAlert(alertClient.AlertType));
 			this._isLocationChanged = true;
+		}
+
+		// The game log markers of this client, most urgent first (the hub's list): their icons, and the border of Under fire and
+		// Decloak. The call is the markers' own path: the pipe's alert and aggression dot are not touched. Not in IThumbnailView
+		// yet: the L1 fake view is not part of this step
+		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
+		{
+			// PipeAlertClient is also this class's method: the message class by its full name
+			const int decloakType = EveOPreview.NamedPipe.Messages.PipeAlertClient.AlertTypeDecloak;
+			Color decloak = EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertColorDecloakDefault;
+			Color[] alertColors = this._config.AlertColors;
+			if ((alertColors != null) && (alertColors.Length > decloakType))
+			{
+				decloak = alertColors[decloakType];
+			}
+
+			this._overlay.SetMarkers(markers, new MarkerStyle(OverlayLayout.DefaultIconAnchor, OverlayLayout.DefaultSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness));
 		}
 
 	}
