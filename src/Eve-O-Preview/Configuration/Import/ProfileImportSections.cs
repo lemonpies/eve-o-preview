@@ -120,6 +120,8 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogAggression", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogUnderFire", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogBountyTicks", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogIskCounter", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogRattingIdle", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogFolder", ProfileImportSection.ColorsAndOverlay },

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace EveOPreview.Services
 {
-	// What the game log needs of a client's preview (game-log design 6): its window and title, and the two calls that put the log's
-	// system name and markers on it. ThumbnailView is the one production implementation; GameLogViews holds the rest of the wiring, so
+	// What the game log needs of a client's preview (game-log design 6): its window and title, and the three calls that put the log's
+	// system name, markers and ISK text on it. ThumbnailView is the one production implementation; GameLogViews holds the rest of the wiring, so
 	// it is tested with a fake in GameLog.Tests without the thumbnail manager or a form.
 	public interface IGameLogPreview
 	{
@@ -19,5 +19,8 @@ namespace EveOPreview.Services
 
 		// The hub's list, most urgent first; an empty list takes everything off (design 4)
 		void ShowMarkers(IReadOnlyList<GameLogMarker> markers);
+
+		// The ISK counter's text (bottom left, moved if a label is there); empty takes it off
+		void ShowIsk(string text);
 	}
 }

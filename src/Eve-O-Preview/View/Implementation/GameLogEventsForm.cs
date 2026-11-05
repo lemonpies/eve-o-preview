@@ -144,7 +144,11 @@ namespace EveOPreview.View
 				new FeatureRow(GameLogFeature.UnderFire, "GameLogUnderFireCheckBox", "Under fire (players only)", "A marker and the alert border when another player hits the client; NPC fire gives none. Default: On",
 					c => c.UnderFire, (c, on) => c.UnderFire = on),
 				new FeatureRow(GameLogFeature.BountyTicks, "GameLogBountyTicksCheckBox", "Bounty ticks", "A marker for a few seconds after each bounty payout line. Default: Off",
-					c => c.BountyTicks, (c, on) => c.BountyTicks = on)
+					c => c.BountyTicks, (c, on) => c.BountyTicks = on),
+				new FeatureRow(GameLogFeature.IskCounter, "GameLogIskCounterCheckBox", "ISK counter", "The ISK of the bounty payout lines added up, as text at the bottom left of the preview. It starts again when the character changes. Default: Off",
+					c => c.IskCounter, (c, on) => c.IskCounter = on),
+				new FeatureRow(GameLogFeature.RattingIdle, "GameLogRattingIdleCheckBox", "Ratting idle", "An hourglass when a client that was getting bounty payout lines has had none for 3 minutes; the next one ends it. Default: Off",
+					c => c.RattingIdle, (c, on) => c.RattingIdle = on)
 			};
 		}
 

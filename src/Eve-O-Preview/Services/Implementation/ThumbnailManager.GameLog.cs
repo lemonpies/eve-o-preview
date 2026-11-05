@@ -13,7 +13,7 @@ namespace EveOPreview.Services
 	// refresh, as SyncLaunchRoute does for its own.
 	//
 	// Of what the hub knows the system name reaches a preview on the label the pipe's name uses (design 5), and its markers on the
-	// markers' own path (design 4); the combat markers wait for step 8. The counts reach the settings window.
+	// markers' own path (design 4), and the ISK counter's text beside them. The counts reach the settings window.
 	sealed partial class ThumbnailManager
 	{
 		// Made at the first refresh that may read; it reads only while the settings say so
@@ -36,7 +36,7 @@ namespace EveOPreview.Services
 				preview => (preview is IThumbnailView view) && this.IsOtherProgramWindow(view), ThumbnailManager.CharacterOfTitle);
 			this._gameLog ??= new GameLogRunner(folder => new GameLogReader(folder), this._clock, work => this._platform.Run(work),
 				action => this._platform.Post(action), report => this._mediator.Publish(new GameLogReportUpdated(report)),
-				this._platform.ProcessStartTimes, this._gameLogViews.ShowSystem, this._gameLogViews.ShowMarkers);
+				this._platform.ProcessStartTimes, this._gameLogViews.ShowSystem, this._gameLogViews.ShowMarkers, this._gameLogViews.ShowIsk);
 			if ((this._gameLogLogsFolder == null) || (this._configuration.GameLogFolder != this._gameLogFolderSetting))
 			{
 				this._gameLogFolderSetting = this._configuration.GameLogFolder;
@@ -60,6 +60,8 @@ namespace EveOPreview.Services
 			ThumbnailManager.AddFeature(features, configuration.GameLogAggression, GameLogFeature.Aggression);
 			ThumbnailManager.AddFeature(features, configuration.GameLogUnderFire, GameLogFeature.UnderFire);
 			ThumbnailManager.AddFeature(features, configuration.GameLogBountyTicks, GameLogFeature.BountyTicks);
+			ThumbnailManager.AddFeature(features, configuration.GameLogIskCounter, GameLogFeature.IskCounter);
+			ThumbnailManager.AddFeature(features, configuration.GameLogRattingIdle, GameLogFeature.RattingIdle);
 			return new GameLogHubSettings(configuration.GameLogEnabled, features, app.GameLogOptedOutCharacters, configuration.AlertSeconds, configuration.AgressionSeconds);
 		}
 

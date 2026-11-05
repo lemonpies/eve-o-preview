@@ -119,6 +119,8 @@ namespace EveOPreview.Configuration
 		bool GameLogAggression { get; set; }
 		bool GameLogUnderFire { get; set; }
 		bool GameLogBountyTicks { get; set; }
+		bool GameLogIskCounter { get; set; }
+		bool GameLogRattingIdle { get; set; }
 		ZoomAnchor GameLogIconAnchor { get; set; }
 		int GameLogIconSizePercent { get; set; }
 		string GameLogFolder { get; set; }

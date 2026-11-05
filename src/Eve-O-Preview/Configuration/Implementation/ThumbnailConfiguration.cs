@@ -331,12 +331,18 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogUnderFire { get; set; }
 		[JsonProperty(Order = 535, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogBountyTicks { get; set; }
-		[JsonProperty(Order = 536, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
+		// The two opt-ins of step 8, off by default: the ISK of the bounty ticks added up, and the hourglass for a client that stopped getting
+		// ticks. They follow the tick boxes in the window's order, so the icon row's and the folder's orders moved up by two
+		[JsonProperty(Order = 536, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogIskCounter { get; set; }
+		[JsonProperty(Order = 537, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogRattingIdle { get; set; }
+		[JsonProperty(Order = 538, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
 		public ZoomAnchor GameLogIconAnchor { get; set; }
-		[JsonProperty(Order = 537, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
+		[JsonProperty(Order = 539, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
 		public int GameLogIconSizePercent { get; set; }
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
-		[JsonProperty(Order = 538, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
 
 		[JsonProperty(Order = 501)]
