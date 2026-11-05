@@ -21,27 +21,30 @@ namespace EveOPreview.Services
 	//   with the prewarm off too (IsWatching). A look must see it: a client minimized since the last look, at the next
 	//   activation, is taken for a Ctrl+click on it, which leaves nothing to come. A Ctrl+click a look saw looks the same: the
 	//   arming then outlives it, as in PrewarmStealGuard.cs, and the user's input stays a switch.
-	// - Overtaken by no activation of EVE-O's (Alt+Tab or a click on another client, seed 0x3720ef7d5): the foreground comes to another
-	// client with the restore still to come, so the client is armed at that look, the foreground's client being the window activated, over
-	// the prewarm's arming, if any: the activation overtaken made that one a switch. While EVE-O still has the client in front the
-	// foreground on it stays its switch (Judge), and so does a foreground that came to another client without a press later than
-	// PRESS_MARGIN_MS after the activation: Windows handing it on, followed once ActivationPending gave up, is no choice of the user's. A
-	// click that brought the foreground back to the client the activation left is the design rule: the key wins
-	// (ThumbnailManager.ClickedBackBeforeKeyedClient). That is noted right after the arming (NoteClickBack), so a click on that client
-	// later, after Alt+Tab, changes nothing A client up at its activation can stay busy past LATE_ACTIVATION_MS (seed 0x3720f11f0: 1,214 ms
-	// at the next key). While the looks since its activation found no window in front at all, that activation hasn't been carried out, so
-	// the next activation arms it however old it is, up to ActivationPending.MAX_MS (UpActivationAwaited). Before, nothing held its
-	// minimize back, and it was carried out right behind the activation, the client minimized in front A superseded restore with Minimize
-	// all's minimize queued behind it (MinimizeQueuedBehind, seed 0x37210b741) takes the foreground only until the client reads that
-	// minimize, and the key the player pressed last asked for exactly that. So it is judged a steal as ever, but nothing is handed back:
-	// the client in front has its own minimize queued, and the hand-back's fallback held the UI thread for the client's first frame, with a
-	// minimize of its own ahead of the one the key asked for. An activation after Minimize all ends this: the foreground goes back to that
-	// client as for any steal So does a client in front Minimize all left up, a "Never minimize" client (seed 0x3720f5b7b): it has no
+	// - Overtaken by no activation of EVE-O's (Alt+Tab or a click on another client, seed 0x3720ef7d5): the foreground comes to
+	// another client with the restore still to come, so the client is armed at that look, the foreground's client being the window
+	// activated, over the prewarm's arming, if any: the activation overtaken made that one a switch. While EVE-O still has the
+	// client in front the foreground on it stays its switch (Judge), and so does a foreground that came to another client without a
+	// press later than PRESS_MARGIN_MS after the activation: Windows handing it on, followed once ActivationPending gave up, is no
+	// choice of the user's. A click that brought the foreground back to the client the activation left is the design rule: the key
+	// wins (ThumbnailManager.ClickedBackBeforeKeyedClient). That is noted right after the arming (NoteClickBack), so a click on
+	// that client later, after Alt+Tab, changes nothing A client up at its activation can stay busy past LATE_ACTIVATION_MS (seed
+	// 0x3720f11f0: 1,214 ms at the next key). While the looks since its activation found no window in front at all, that activation
+	// hasn't been carried out, so the next activation arms it however old it is, up to ActivationPending.MAX_MS
+	// (UpActivationAwaited). Before, nothing held its minimize back, and it was carried out right behind the activation, the client
+	// minimized in front A superseded restore with Minimize all's minimize queued behind it (MinimizeQueuedBehind, seed
+	// 0x37210b741) takes the foreground only until the client reads that minimize, and the key the player pressed last asked for
+	// exactly that. So it is judged a steal as ever, but nothing is handed back: the client in front has its own minimize queued,
+	// and the hand-back's fallback held the UI thread for the client's first frame, with a minimize of its own ahead of the one the
+	// key asked for. An activation after Minimize all ends this: the foreground goes back to that client as for any steal So does a
+	// client in front Minimize all left up, a "Never minimize" client (seed 0x3720f5b7b) or another program's window: it has no
 	// minimize queued, and the client that landed held the foreground from it for 2.4 s, until it read its own
-	// (ThumbnailManager.HandlePrewarmSteal) The stale landing of an overtaken switch, three ways the guard lost the restore that landed:
+	// (ThumbnailManager.HandlePrewarmSteal) The stale landing of an overtaken switch, three ways the guard lost the restore that
+	// landed:
 	// - A second restore behind the one that landed (a key to a client with the prewarm's restore to come, seeds 0x3720f3169 and
 	//   f4b31): the hand-back refused, the stolen client was minimized and disarmed, and that restore brought it up once more,
-	//   in front, with no arming left. Armed for it (ArmRestoreBehind), and handed back like the first
+	//   in front, with no arming left. Armed for it (ArmRestoreBehind), for as long as that restore can be queued
+	//   (RestoreBehindOver), and handed back like the first
 	// - A restore of the prewarm's still queued when the prewarm goes off (a profile switch, seed 0x37210d192): the arming goes, and
 	//   with it what IsRestoreBehindRestore knew. A key to that client then put its restore behind that one, unseen, and Minimize
 	//   all's minimize, sent ahead of it, was undone: the client up and in front after the key that took it down
@@ -126,14 +129,31 @@ namespace EveOPreview.Services
 		}
 
 		// A refused hand-back's minimize of this client was carried out: sent, it came ahead of a restore still queued behind the one
-		// that landed, and that restore takes the foreground once more. Armed for it, once for each such restore
+		// that landed, and that restore takes the foreground once more. Armed for it, once for each such restore. The refusal ended
+		// the arming of the landing, so this one takes over the later activation, if that is another client's: its key's modifier
+		// or button, still down, says nothing of this landing either (InputForOther)
 		public void ArmRestoreBehind(IntPtr handle, DateTime now)
 		{
 			if (this.IsRestoreBehindRestore(handle, now) && !this._restoreBehindArmed)
 			{
 				this._restoreBehindArmed = true;
-				this._armed[handle] = new Arming { Kind = Kind.Superseded, ArmedAt = now };
+				bool otherActivation = (this._lastActivated != IntPtr.Zero) && (this._lastActivated != handle);
+				this._armed[handle] = new Arming
+				{
+					Kind = Kind.Superseded,
+					ArmedAt = now,
+					RestoreBehind = true,
+					OtherActivationFor = otherActivation ? this._lastActivated : IntPtr.Zero,
+					OtherActivationAt = otherActivation ? this._lastActivatedAt : (DateTime?)null,
+				};
 			}
+		}
+
+		// That restore can't be queued any more and wasn't seen carried out: a client not busy carried out both before the look, and
+		// nothing is left to wait for. Held to TIMEOUT_MS, a foreground another program brought to the client would pass for a steal
+		private bool RestoreBehindOver(IntPtr handle, Arming arming, DateTime now)
+		{
+			return arming.RestoreBehind && !arming.RestoredSeenAt.HasValue && !this.IsRestoreBehindRestore(handle, now);
 		}
 
 		// When a preview last took a Ctrl+click, every look: EVE-O handles that click at its press

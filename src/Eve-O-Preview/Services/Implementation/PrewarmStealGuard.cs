@@ -118,6 +118,8 @@ namespace EveOPreview.Services
 			public bool BehindMinimize;
 			// Minimize all posted its minimize behind the restore, and no activation came since (see OwnRestore)
 			public bool MinimizeBehind;
+			// Armed for a restore behind the one that landed (see ArmRestoreBehind)
+			public bool RestoreBehind;
 			// Armed at a look for a foreground that came to another client: when the restore overtaken was asked for (see OwnRestore)
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
@@ -167,7 +169,7 @@ namespace EveOPreview.Services
 		public bool IsArmed => this._armed.Count > 0;
 
 		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post, the
-		// activation of a client up then, which may yet show a restore to come
+		// activation of a client up then, which may yet show a restore to come, a restore the prewarm left queued
 		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0) || this.UpActivationOpen
 			|| (this._prewarmRestoresLeft.Count > 0);
 
@@ -478,7 +480,8 @@ namespace EveOPreview.Services
 
 				if ((arming.Kind != Kind.MinimizeAll) && (foreground != entry.Key)
 					&& ((arming.RestoredSeenAt.HasValue && ((now - arming.RestoredSeenAt.Value).TotalMilliseconds >= PrewarmStealGuard.WINDOW_MS))
-						|| ((now - arming.ArmedAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)))
+						|| ((now - arming.ArmedAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)
+						|| this.RestoreBehindOver(entry.Key, arming, now)))
 				{
 					this._armed.Remove(entry.Key);
 				}

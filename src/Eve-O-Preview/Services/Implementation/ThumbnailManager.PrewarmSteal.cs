@@ -107,12 +107,12 @@ namespace EveOPreview.Services
 			return true;
 		}
 
-		// The client in front is a "Never minimize" client, left up by Minimize all: it has no minimize queued, so a stale landing
+		// The client in front is a window Minimize all left up, a "Never minimize" client or another program's: it has no minimize queued, so a stale landing
 		// behind Minimize all's minimize is handed back to it as any other steal
 		private bool FrontLeftUpByMinimizeAll()
 		{
 			IntPtr active = this._activeClient.Handle;
-			return this.IsNeverMinimized(active) && !this._windowManager.IsWindowMinimized(active);
+			return (this.IsNeverMinimized(active) || this._otherProgramWindows.Contains(active)) && !this._windowManager.IsWindowMinimized(active);
 		}
 
 		// The stolen client minimized after a refused hand-back: Windows activates the next window down, and that need not be the

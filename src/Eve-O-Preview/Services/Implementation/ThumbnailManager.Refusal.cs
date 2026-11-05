@@ -151,7 +151,7 @@ namespace EveOPreview.Services
 		}
 
 		// Every stack timer tick: the client of a refused switch has the foreground, or is gone, or too long has passed. And the
-		// steal guard's note of a click, due the tick after its arming
+		// steal guard's notes: of the last Ctrl+click on a preview, and of a click, due the tick after its arming
 		private void ObserveRefusedTarget()
 		{
 			this._prewarmSteal.NoteCtrlClick(this._lastCtrlClick);
