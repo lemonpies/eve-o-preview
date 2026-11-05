@@ -207,8 +207,6 @@ namespace EveOPreview.Services
 			this._lastActivatedUp = false;
 			this._lastActivationOver = false;
 			this._noForegroundSinceActivation = null;
-			this._minimizedAllSinceActivation = false;
-			this._restoringRefused = false;
 			this._restoring = IntPtr.Zero;
 			this._restoringBehindMinimize = false;
 			this._overtakenBy = IntPtr.Zero;
@@ -256,7 +254,7 @@ namespace EveOPreview.Services
 			{
 				this._restoreBehindRestore = handle;
 				this._restoreBehindRestoreAt = now;
-				this.RestoreBehindNoted(handle);
+				this._restoreBehindArmed = false;
 			}
 
 			// Counts for every arming, the new one too: this activation is for another window
@@ -295,7 +293,6 @@ namespace EveOPreview.Services
 				this._noForegroundSinceActivation = null;
 				this._restoring = handle;
 				this._restoringAt = now;
-				this._restoringRefused = true;
 				this._restoringBehindMinimize = behindMinimize;
 				this._restoringNamedInFront = namedInFront;
 				this._overtakenBy = IntPtr.Zero;
@@ -563,13 +560,12 @@ namespace EveOPreview.Services
 		// A steal of the stolen client just judged: the window the foreground goes back to, IntPtr.Zero if none (not handled,
 		// as a switch EVE-O didn't start). The window EVE-O activated (judgement.ActivatedFor), whichever client had the
 		// foreground before; otherwise the client in front (active), if the foreground was on it or on none before. Only a
-		// client (isClient: one EVE-O previews, so not one gone) that is up, or minimized with the restore of its own switch still
-		// to come (restoreToCome; see OwnRestore), and never the stolen client itself
-		public static IntPtr HandBackTo(Judgement judgement, IntPtr stolen, IntPtr active, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> restoreToCome = null)
+		// client (isClient: one EVE-O previews, so not one gone) that is up, and never the stolen client itself
+		public static IntPtr HandBackTo(Judgement judgement, IntPtr stolen, IntPtr active, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isMinimized)
 		{
 			bool activated = (judgement.ActivatedFor != IntPtr.Zero) && isClient(judgement.ActivatedFor);
 			IntPtr front = activated ? judgement.ActivatedFor : active;
-			if ((front == IntPtr.Zero) || (front == stolen) || !isClient(front) || (isMinimized(front) && !(restoreToCome?.Invoke(front) ?? false))
+			if ((front == IntPtr.Zero) || (front == stolen) || !isClient(front) || isMinimized(front)
 				|| ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && isClient(judgement.Before))))
 			{
 				return IntPtr.Zero;

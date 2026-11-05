@@ -38,12 +38,7 @@ namespace EveOPreview.Services
 	// minimize of its own ahead of the one the key asked for. An activation after Minimize all ends this: the foreground goes back to that
 	// client as for any steal So does a client in front Minimize all left up, a "Never minimize" client (seed 0x3720f5b7b): it has no
 	// minimize queued, and the client that landed held the foreground from it for 2.4 s, until it read its own
-	// (ThumbnailManager.HandlePrewarmSteal) The stale landing of an overtaken switch, four ways the guard lost the restore that landed:
-	// - The client handed back to is still minimized with the restore of its own switch to come (seed 0x37210c77d: a client busy for
-	//   1.1 s when an older restore landed): nothing was handed back, and EVE-O followed the stale landing away from the key's
-	//   client. The hand-back's activation still moves the foreground off the stale client (HandBackTo: restoreToCome). It posts
-	//   one more restore behind that client's own, noted as one (HandBackRestored). Not once Minimize all or a Ctrl+click came
-	//   since that client's activation (IsOnItsWay): the player's later input stays stronger than what is queued
+	// (ThumbnailManager.HandlePrewarmSteal) The stale landing of an overtaken switch, three ways the guard lost the restore that landed:
 	// - A second restore behind the one that landed (a key to a client with the prewarm's restore to come, seeds 0x3720f3169 and
 	//   f4b31): the hand-back refused, the stolen client was minimized and disarmed, and that restore brought it up once more,
 	//   in front, with no arming left. Armed for it (ArmRestoreBehind), and handed back like the first
@@ -59,18 +54,12 @@ namespace EveOPreview.Services
 		private readonly Dictionary<IntPtr, DateTime> _prewarmRestoresLeft = new Dictionary<IntPtr, DateTime>();
 		// When a preview last took a Ctrl+click (null: none yet)
 		private DateTime? _ctrlClickAt;
-		// Since the last activation EVE-O started: a Minimize all
-		private bool _minimizedAllSinceActivation;
 
 		// The client of the last activation that posted its restore behind another restore of it still to come, and when
 		private IntPtr _restoreBehindRestore;
 		private DateTime _restoreBehindRestoreAt;
-		// The clients a hand-back's activation posted one more restore for, and when
-		private readonly Dictionary<IntPtr, DateTime> _handBackRestores = new Dictionary<IntPtr, DateTime>();
-		// The client last armed for such a restore (see ArmRestoreBehind)
-		private IntPtr _armedForRestoreBehind;
-		// The restore of _restoring is a refused switch's (RestorePosted)
-		private bool _restoringRefused;
+		// That client is armed for that restore already (see ArmRestoreBehind)
+		private bool _restoreBehindArmed;
 		// The restore of _restoring waits behind a minimize the client hasn't carried out
 		private bool _restoringBehindMinimize;
 		// Windows named that client in front at its activation, and no look has seen the foreground leave it since
@@ -134,58 +123,17 @@ namespace EveOPreview.Services
 					this._prewarmRestoresLeft.Remove(handle);
 				}
 			}
-
-			foreach (var entry in this._handBackRestores.ToList())
-			{
-				if ((now - entry.Value).TotalMilliseconds >= ActivationPending.MAX_MS)
-				{
-					this._handBackRestores.Remove(entry.Key);
-				}
-			}
-		}
-
-		// A hand-back's activation posted one more restore of this client, behind the one of its own switch (see above). A note for
-		// each client: the keys and hand-backs that follow go on to other clients (seed 0x3720f3d9c)
-		public void HandBackRestored(IntPtr handle, DateTime now)
-		{
-			this._handBackRestores[handle] = now;
-			this.RestoreBehindNoted(handle);
-		}
-
-		// A new restore behind a restore of this client: it can take the foreground as the last one did
-		private void RestoreBehindNoted(IntPtr handle)
-		{
-			if (this._armedForRestoreBehind == handle)
-			{
-				this._armedForRestoreBehind = IntPtr.Zero;
-			}
 		}
 
 		// A refused hand-back's minimize of this client was carried out: sent, it came ahead of a restore still queued behind the one
 		// that landed, and that restore takes the foreground once more. Armed for it, once for each such restore
 		public void ArmRestoreBehind(IntPtr handle, DateTime now)
 		{
-			if (this.IsRestoreBehindRestore(handle, now) && (this._armedForRestoreBehind != handle))
+			if (this.IsRestoreBehindRestore(handle, now) && !this._restoreBehindArmed)
 			{
-				this._armedForRestoreBehind = handle;
+				this._restoreBehindArmed = true;
 				this._armed[handle] = new Arming { Kind = Kind.Superseded, ArmedAt = now };
 			}
-		}
-
-		// Minimize all took the clients down, the client of the last activation too: no later switch stands
-		public void MinimizedAll()
-		{
-			this._minimizedAllSinceActivation = true;
-		}
-
-		// The client of the last activation is on its way: minimized with the restore of an activation Windows allowed to come, and
-		// nothing since has taken it down (Minimize all, or a Ctrl+click: a hand-back would undo the player's later input, which
-		// stays stronger). A restore noted as to come can have landed between two looks: minimized again by Minimize all, nothing is
-		// on its way. Not a refused switch's client (RestorePosted): one more call for it is refused as its own was, and the fallback
-		// that minimized it has its restore queued already
-		public bool IsOnItsWay(IntPtr handle)
-		{
-			return this.IsRestoring(handle) && !this._restoringRefused && !this._minimizedAllSinceActivation && !(this._ctrlClickAt > this._restoringAt);
 		}
 
 		// When a preview last took a Ctrl+click, every look: EVE-O handles that click at its press
@@ -208,9 +156,8 @@ namespace EveOPreview.Services
 		// activation only
 		public bool IsRestoreBehindRestore(IntPtr handle, DateTime now)
 		{
-			return (handle != IntPtr.Zero)
-				&& (((handle == this._restoreBehindRestore) && ((now - this._restoreBehindRestoreAt).TotalMilliseconds < ActivationPending.MAX_MS))
-					|| (this._handBackRestores.TryGetValue(handle, out DateTime postedAt) && ((now - postedAt).TotalMilliseconds < ActivationPending.MAX_MS)));
+			return (handle != IntPtr.Zero) && (handle == this._restoreBehindRestore)
+				&& ((now - this._restoreBehindRestoreAt).TotalMilliseconds < ActivationPending.MAX_MS);
 		}
 
 		// Minimize all saw this client up and minimized it, with nothing of EVE-O's queued behind that: the restore from its

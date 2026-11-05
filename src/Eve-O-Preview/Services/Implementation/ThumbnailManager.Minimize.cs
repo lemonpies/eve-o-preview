@@ -259,7 +259,7 @@ namespace EveOPreview.Services
 		// program 2.8 s later, it was not followed, and the client left stayed up beside it (seed 0x37210cffa)
 		private bool LeftByItsCtrlClick(IntPtr handle)
 		{
-			return (handle != IntPtr.Zero) && ((handle == this._minimizedByCtrlClick) || this._minimizedByMinimizeAll.Contains(handle)) && this._windowManager.IsWindowMinimized(handle);
+			return (handle != IntPtr.Zero) && (handle == this._minimizedByCtrlClick) && this._windowManager.IsWindowMinimized(handle);
 		}
 
 		// The clients a Minimize all minimized, carried out, with nothing of EVE-O's queued for them (until the next switch)
@@ -273,6 +273,12 @@ namespace EveOPreview.Services
 		{
 			view.SetToMinimize(false);
 			this._minimizedByMinimizeAll.Add(view.Id);
+		}
+
+		// The client a switch leaves is one Minimize all has minimized: as LeftByItsCtrlClick
+		private bool LeftByMinimizeAll(IntPtr handle)
+		{
+			return this._minimizedByMinimizeAll.Contains(handle) && this._windowManager.IsWindowMinimized(handle);
 		}
 
 		// What OwnSwitchMayBeQueued found for a client (see MinimizeWaiting)

@@ -129,7 +129,6 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
-			this._prewarmSteal.MinimizedAll();
 			// When a switch is pending to a minimized EVE client (not another program's window), post MinimizeWindowAsync
 			// (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore. Not a "Never minimize" client, left up as
 			// below: its restore comes, and a steal of it that EVE-O follows would queue one more behind this minimize (seed
@@ -394,7 +393,7 @@ namespace EveOPreview.Services
 					// target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
 					this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
 				}
-				else if (!this.LeftByItsCtrlClick(this._activeClient.Handle))
+				else if (!this.LeftByItsCtrlClick(this._activeClient.Handle) && !this.LeftByMinimizeAll(this._activeClient.Handle))
 				{
 					if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
 						&& this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
