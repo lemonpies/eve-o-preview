@@ -85,7 +85,7 @@ namespace EveOPreview.View
 			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.OverlayTabPage.{key}", fallback);
 		}
 
-		// "Log folder found: yes; clients bound: 3", or that nothing is read
+		// "Log folder found: Yes; clients bound: 3", or that nothing is read
 		private void RefreshGameLogStatus()
 		{
 			if (this.GameLogStatusLabel == null)
@@ -106,7 +106,7 @@ namespace EveOPreview.View
 
 		internal static string GameLogYesNo(bool value)
 		{
-			return value ? MainForm.GameLogText("GameLogYes", "yes") : MainForm.GameLogText("GameLogNo", "no");
+			return value ? MainForm.GameLogText("GameLogYes", "Yes") : MainForm.GameLogText("GameLogNo", "No");
 		}
 
 		// The card, built with the Overlay page
