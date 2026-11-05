@@ -62,9 +62,8 @@ namespace EveOPreview.Services
 		public bool IsRestoring(IntPtr handle) => (handle != IntPtr.Zero) && (this._restoring == handle);
 
 		// The switch of RestorePosted was refused and this window keeps the foreground. A look that saw it there before sees no
-		// change, so this stands for one: the next look arms the client as overtaken, the prewarm on or off (see
-		// ThumbnailManager.GoOnAfterRefusal). With it off, whose looks run only while something is to look after, the arming is
-		// also what keeps the input watched
+		// change, so this stands for one: the next look arms the client as overtaken, the prewarm on or off. With it off, looks run
+		// only while something is to look after (see ThumbnailManager.GoOnAfterRefusal): the arming is what keeps the input watched
 		public void RestoreOvertakenBy(IntPtr window)
 		{
 			this._overtakenBy = window;
