@@ -36,10 +36,11 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || ((judgement.Kind == PrewarmStealGuard.Kind.Restore) && this._prewarmAfterMinimizeAll) || judgement.MinimizeBehind)
+			bool minimizeBehind = judgement.MinimizeBehind && !this.FrontLeftUpByMinimizeAll();
+			if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || ((judgement.Kind == PrewarmStealGuard.Kind.Restore) && this._prewarmAfterMinimizeAll) || minimizeBehind)
 			{
 				bool posted = false;
-				if (!judgement.MinimizeBehind && !this._windowManager.IsWindowMinimized(stolen) && !this._prewarmReminimizes.IsPending(stolen, now))
+				if (!minimizeBehind && !this._windowManager.IsWindowMinimized(stolen) && !this._prewarmReminimizes.IsPending(stolen, now))
 				{
 					posted = this.PostPrewarmMinimize(view, false, now, out bool _, true);
 				}
@@ -47,7 +48,7 @@ namespace EveOPreview.Services
 				return true;
 			}
 
-			IntPtr front = PrewarmStealGuard.HandBackTo(judgement, stolen, this._activeClient.Handle, h => this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h));
+			IntPtr front = PrewarmStealGuard.HandBackTo(judgement, stolen, this._activeClient.Handle, h => this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h), h => this._prewarmSteal.IsOnItsWay(h));
 			if ((front == IntPtr.Zero) || this.ClickedBackBeforeKeyedClient(stolen, now) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
 			{
 				this._prewarmSteal.Disarm(stolen);
@@ -58,9 +59,15 @@ namespace EveOPreview.Services
 			this._windowManager.ActivateWindow(front, this._configuration.EffectiveWindowsAnimationStyle, true);
 			bool refused = this._windowManager.LastForegroundRefused;
 			this._prewarmSteal.HandedBack(stolen, !refused);
+			bool frontOnItsWay = this._windowManager.LastActivateRestored;
+			if (frontOnItsWay)
+			{
+				this._prewarmSteal.HandBackRestored(front, now);
+			}
 			if (!refused)
 			{
-				string placed = this.PlaceStolenBack(stolen, front);
+				// A client still minimized lies under every window: placed under it, the stolen client would be too
+				string placed = frontOnItsWay ? "none" : this.PlaceStolenBack(stolen, front);
 				this.WritePrewarmLog(view.Title, "stolen", (judgement.Kind != PrewarmStealGuard.Kind.Superseded) ? "handed back" : judgement.WasUp ? "superseded activation" : "superseded restore",
 					ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=0 placed=" + placed + " front=" + frontView.Title);
 				return true;
@@ -76,6 +83,10 @@ namespace EveOPreview.Services
 			{
 				this.DeclinePrewarm(stolen);
 				bool minimized = this.MinimizeWaiting(stolen, false, "refused");
+				if (minimized)
+				{
+					this._prewarmSteal.ArmRestoreBehind(stolen, this._clock.UtcNow);
+				}
 				PrewarmEpisode episode = this._prewarm.Find(stolen);
 				if (episode != null)
 				{
@@ -98,6 +109,14 @@ namespace EveOPreview.Services
 			this.WritePrewarmLog(view.Title, "stolen", "not handed back, fallback failed", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
 			this.AcceptPrewarmSteal(stolen, view.Title);
 			return true;
+		}
+
+		// The client in front is a "Never minimize" client, left up by Minimize all: it has no minimize queued, so a stale landing
+		// behind Minimize all's minimize is handed back to it as any other steal
+		private bool FrontLeftUpByMinimizeAll()
+		{
+			IntPtr active = this._activeClient.Handle;
+			return this.IsNeverMinimized(active) && !this._windowManager.IsWindowMinimized(active);
 		}
 
 		// The stolen client minimized after a refused hand-back: Windows activates the next window down, and that need not be the

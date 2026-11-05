@@ -168,7 +168,8 @@ namespace EveOPreview.Services
 
 		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post, the
 		// activation of a client up then, which may yet show a restore to come
-		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0) || this.UpActivationOpen;
+		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0) || this.UpActivationOpen
+			|| (this._prewarmRestoresLeft.Count > 0);
 
 		public int Activations => this._activations;
 
@@ -206,6 +207,8 @@ namespace EveOPreview.Services
 			this._lastActivatedUp = false;
 			this._lastActivationOver = false;
 			this._noForegroundSinceActivation = null;
+			this._minimizedAllSinceActivation = false;
+			this._restoringRefused = false;
 			this._restoring = IntPtr.Zero;
 			this._restoringBehindMinimize = false;
 			this._overtakenBy = IntPtr.Zero;
@@ -249,10 +252,11 @@ namespace EveOPreview.Services
 			}
 
 			// Before the activation below ends what is known of the restores to come (see IsRestoreBehindRestore)
-			if (minimized && (handle != IntPtr.Zero) && this.RestoreToCome(handle))
+			if (minimized && (handle != IntPtr.Zero) && this.RestoreToCome(handle, now))
 			{
 				this._restoreBehindRestore = handle;
 				this._restoreBehindRestoreAt = now;
+				this.RestoreBehindNoted(handle);
 			}
 
 			// Counts for every arming, the new one too: this activation is for another window
@@ -291,6 +295,7 @@ namespace EveOPreview.Services
 				this._noForegroundSinceActivation = null;
 				this._restoring = handle;
 				this._restoringAt = now;
+				this._restoringRefused = true;
 				this._restoringBehindMinimize = behindMinimize;
 				this._restoringNamedInFront = namedInFront;
 				this._overtakenBy = IntPtr.Zero;
@@ -390,7 +395,8 @@ namespace EveOPreview.Services
 			this._armed.Remove(handle);
 		}
 
-		// The prewarm off: its own armings go; a switch's restore superseded by a later switch is still looked after
+		// The prewarm off: its own armings go; a switch's restore superseded by a later switch is still looked after. A restore
+		// of the prewarm's not seen carried out is still queued all the same (see _prewarmRestoresLeft)
 		public void ClearPrewarm()
 		{
 			if (this._armed.Count == 0)
@@ -400,6 +406,10 @@ namespace EveOPreview.Services
 
 			foreach (var entry in this._armed.Where(e => e.Value.Kind != Kind.Superseded).ToList())
 			{
+				if ((entry.Value.Kind == Kind.Restore) && !entry.Value.RestoredSeenAt.HasValue)
+				{
+					this._prewarmRestoresLeft[entry.Key] = entry.Value.ArmedAt;
+				}
 				this._armed.Remove(entry.Key);
 			}
 		}
@@ -422,6 +432,7 @@ namespace EveOPreview.Services
 		{
 			this.Track(foreground, now);
 			this.ObserveRestoring(foreground, isMinimized, isGone, now);
+			this.ObservePrewarmRestoresLeft(isMinimized, isGone, now);
 
 			foreach (var entry in this._armed.ToList())
 			{
@@ -514,7 +525,8 @@ namespace EveOPreview.Services
 			if (arming.StolenAt.HasValue)
 			{
 				// Handled already. The user's input or an activation EVE-O started for it since makes it theirs: a switch
-				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
+				if (arming.Activated || (lastInput.HasValue && (lastInput.Value > arming.StolenAt.Value) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)
+					&& !this.IsPressOfCtrlClick(lastPress ?? lastInput.Value)))
 				{
 					this._armed.Remove(foreground);
 					judgement.Verdict = Verdict.Switch;
@@ -527,7 +539,8 @@ namespace EveOPreview.Services
 			}
 
 			if (arming.Activated
-				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming, lastPress ?? lastInput.Value)) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
+				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming, lastPress ?? lastInput.Value)) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)
+					&& !this.IsPressOfCtrlClick(lastPress ?? lastInput.Value)))
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
@@ -550,12 +563,13 @@ namespace EveOPreview.Services
 		// A steal of the stolen client just judged: the window the foreground goes back to, IntPtr.Zero if none (not handled,
 		// as a switch EVE-O didn't start). The window EVE-O activated (judgement.ActivatedFor), whichever client had the
 		// foreground before; otherwise the client in front (active), if the foreground was on it or on none before. Only a
-		// client (isClient: one EVE-O previews, so not one gone) that is up, and never the stolen client itself
-		public static IntPtr HandBackTo(Judgement judgement, IntPtr stolen, IntPtr active, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isMinimized)
+		// client (isClient: one EVE-O previews, so not one gone) that is up, or minimized with the restore of its own switch still
+		// to come (restoreToCome; see OwnRestore), and never the stolen client itself
+		public static IntPtr HandBackTo(Judgement judgement, IntPtr stolen, IntPtr active, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> restoreToCome = null)
 		{
 			bool activated = (judgement.ActivatedFor != IntPtr.Zero) && isClient(judgement.ActivatedFor);
 			IntPtr front = activated ? judgement.ActivatedFor : active;
-			if ((front == IntPtr.Zero) || (front == stolen) || !isClient(front) || isMinimized(front)
+			if ((front == IntPtr.Zero) || (front == stolen) || !isClient(front) || (isMinimized(front) && !(restoreToCome?.Invoke(front) ?? false))
 				|| ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && isClient(judgement.Before))))
 			{
 				return IntPtr.Zero;

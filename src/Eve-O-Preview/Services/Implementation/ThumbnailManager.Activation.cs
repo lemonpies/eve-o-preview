@@ -129,6 +129,7 @@ namespace EveOPreview.Services
 		public void MinimizeAllClients()
 		{
 			this.MarkBackgroundMinimizeUsed();
+			this._prewarmSteal.MinimizedAll();
 			// When a switch is pending to a minimized EVE client (not another program's window), post MinimizeWindowAsync
 			// (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore. Not a "Never minimize" client, left up as
 			// below: its restore comes, and a steal of it that EVE-O follows would queue one more behind this minimize (seed
@@ -206,6 +207,7 @@ namespace EveOPreview.Services
 				if (this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch) && (ownSwitch == OwnSwitchQueued.No))
 				{
 					this._prewarmSteal.RestoreOver(x.Value.Id);
+					this.MinimizedByMinimizeAll(x.Value);
 				}
 			}
 			this.PrewarmAfterMinimizeAll();
@@ -425,6 +427,7 @@ namespace EveOPreview.Services
 			}
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
 			this._minimizedByCtrlClick = IntPtr.Zero;
+			this._minimizedByMinimizeAll.Clear();
 			this.InvalidatePredictionsCache();
 			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back
 			// before the lazy minimize's round) would minimize it under the next window that comes to the front. Not cleared

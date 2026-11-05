@@ -376,6 +376,7 @@ namespace EveOPreview.Services
 				if (this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch) && (ownSwitch == OwnSwitchQueued.No))
 				{
 					this._prewarmSteal.RestoreOver(x.Value.Id);
+					this.MinimizedByMinimizeAll(x.Value);
 				}
 			}
 		}
