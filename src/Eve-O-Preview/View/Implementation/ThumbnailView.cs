@@ -511,7 +511,28 @@ namespace EveOPreview.View
 			this._overlay.IsTopMost = enableTopmost;
 			ThumbnailView.SetTopMostAction(this._overlay, enableTopmost);
 
+			// Read after both calls, not after the preview's alone: which of the two leaves the preview without the bit isn't known
+			if (enableTopmost && !ThumbnailView.ReadTopMostAction(this))
+			{
+				this.RetryTopMost();
+			}
+
 			this._isTopMost = enableTopmost;
+		}
+
+		// The suite's preview-topmost-toggle, since r94: with always on top back on, one preview stayed without WS_EX_TOPMOST
+		// while the overlay it owns had it, and HWND_TOPMOST again and Hide() and Show() (see PreviewLayerWatch) didn't help.
+		// Windows allows a topmost window under an owner that isn't, so both leave the band and come back together: the
+		// overlay out first, so the preview goes up with nothing it owns already above it, and up last, to stay above the
+		// preview. Once: a preview that still misses it stays with the layer watch. Only EVE-O's own two windows, no activation
+		private void RetryTopMost()
+		{
+			ThumbnailView.SetTopMostAction(this._overlay, false);
+			ThumbnailView.SetTopMostAction(this, false);
+			ThumbnailView.SetTopMostAction(this, true);
+			ThumbnailView.SetTopMostAction(this._overlay, true);
+
+			ThumbnailManager.WriteTopMostRetry(this.Title, ThumbnailView.ReadTopMostAction(this), ThumbnailView.ReadTopMostAction(this._overlay), this.Visible);
 		}
 
 		public IntPtr WindowHandle => this.IsHandleCreated ? this.Handle : IntPtr.Zero;
@@ -523,6 +544,9 @@ namespace EveOPreview.View
 		// Test seam: used by ThumbnailViewTopMostTests to observe topmost window state changes
 		internal static Action<Form, bool> SetTopMostAction = ThumbnailView.SetTopMostWithoutActivation;
 
+		// Test seam: used by ThumbnailViewTopMostTests to fake what Windows reports (the simulated desktop never refuses the bit)
+		internal static Func<Form, bool> ReadTopMostAction = ThumbnailView.ReadTopMost;
+
 		internal static void SetTopMostWithoutActivation(Form form, bool topMost)
 		{
 			if (form.IsHandleCreated)
@@ -530,6 +554,12 @@ namespace EveOPreview.View
 				User32NativeMethods.SetWindowPos(form.Handle, topMost ? User32NativeMethods.HWND_TOPMOST : User32NativeMethods.HWND_NOTOPMOST,
 					0, 0, 0, 0, User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE);
 			}
+		}
+
+		// A window not created yet has nothing to miss: CreateParams gives it the bit
+		private static bool ReadTopMost(Form form)
+		{
+			return !form.IsHandleCreated || Services.Implementation.WindowManager.ReadTopMost(form.Handle);
 		}
 
 		private void SuppressResizeEvent()
