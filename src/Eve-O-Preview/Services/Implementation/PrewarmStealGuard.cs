@@ -269,13 +269,14 @@ namespace EveOPreview.Services
 		}
 
 		// A restore of this client was posted after its activation was refused (a mouse hotkey's switch, see
-		// ThumbnailManager.GoOnAfterRefusal), or behind a minimize of the prewarm (ResolvePendingReminimize), with the client up
-		// at the activation: from now it is the client whose restore is still to come, so a later activation EVE-O starts arms
-		// it as superseded, as for a client minimized at its activation. And the client last activated, up, as an activation of
-		// it would leave it: its activation may still be to come once it is up. (seed 17): a restore queued earlier put the
-		// client up while the activation the fallback asked for (FallbackRefusedFront) waited behind its first frame, about 500
-		// ms; the next activation EVE-O started found it neither minimized nor the foreground, and only LateActivationPending
-		// arms such a client. behindMinimize: the restore waits behind a minimize the client hasn't carried out (see OwnRestore)
+		// ThumbnailManager.GoOnAfterRefusal), with the client up at the activation: from now it is the client whose restore is
+		// still to come, so a later activation EVE-O starts arms it as superseded, as for a client minimized at its activation.
+		// And the client last activated, up, as an activation of it would leave it: its activation may still be to come once it is
+		// up. (seed 17): a restore queued earlier put the client up while the activation the fallback asked for
+		// (FallbackRefusedFront) waited behind its first frame, about 500 ms; the next activation EVE-O started found it neither
+		// minimized nor the foreground, and only LateActivationPending arms such a client. behindMinimize: the restore waits
+		// behind a minimize the client hasn't carried out (see OwnRestore), as for a key to a client with a minimize of the
+		// prewarm pending (ResolvePendingReminimize)
 		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false)
 		{
 			if (handle != IntPtr.Zero)
