@@ -18,6 +18,7 @@ namespace EveOPreview.Services
 		public const UInt32 WS_EX_TOPMOST = 0x0008;
 		public const UInt32 WS_EX_TOOLWINDOW = 0x0080;
 		public const UInt32 WS_EX_APPWINDOW = 0x40000;
+		public const UInt32 WS_EX_NOACTIVATE = 0x08000000;
 
 		public const int WM_SIZE = 5;
 		public const int WM_SYSCOMMAND = 0x0112;

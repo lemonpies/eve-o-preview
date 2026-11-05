@@ -126,7 +126,9 @@ namespace EveOPreview.View
 			get
 			{
 				var Params = base.CreateParams;
-				Params.ExStyle |= (int)InteropConstants.WS_EX_TOOLWINDOW;
+				// NOACTIVATE: a click or a drag on the preview never makes it the active window, so EVE-O's UI thread
+				// doesn't take the foreground from the client in front at the button down
+				Params.ExStyle |= (int)(InteropConstants.WS_EX_TOOLWINDOW | InteropConstants.WS_EX_NOACTIVATE);
 				if (this._windowTopMost)
 				{
 					Params.ExStyle |= (int)InteropConstants.WS_EX_TOPMOST;
