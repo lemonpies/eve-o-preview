@@ -313,6 +313,8 @@ namespace EveOPreview.View
 			this.RefreshChromeLocalization();
 			this.RefreshStartToolTips();
 			this._preferencesWindow?.ReapplyLook();
+			this._gameLogEventsWindow?.ReapplyLook();
+			this.RefreshGameLogStatus();
 			if (this.IsPageBuilt(MainForm.ProfileGeneralTab))
 			{
 				this.InitProfileGeneralToolTips();

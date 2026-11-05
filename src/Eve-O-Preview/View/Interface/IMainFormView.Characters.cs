@@ -110,6 +110,8 @@ namespace EveOPreview.View
 		public bool HasSavedWindowLayout { get; set; }
 		// Forget is offered: the client is not open and something of the title is saved (or listed) to forget
 		public bool CanForget { get; set; }
+		// The character's game log is not read (the app-wide opt out, game-log design 4.1)
+		public bool GameLogOptedOut { get; set; }
 		// What another program's row is (GUI G7 step 2): its entry, or its windows without one; null for an EVE client's row
 		public ApplicationDetails Application { get; set; }
 	}

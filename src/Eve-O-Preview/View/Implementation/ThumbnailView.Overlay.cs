@@ -73,6 +73,7 @@ namespace EveOPreview.View
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
 			this._overlay.SetPropertiesSystemNameLabel(_config.SystemNameLabelFont, _config.SystemNameLabelColor, _config.SystemNameLabelOutlineColor, _config.SystemNameLabelOutlineSize, _config.SystemNameLabelAnchor);
 			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
+			this._overlay.DropEndedMarkers();
 
 			if (this._overlay.PaintVersion != this._overlayPaintedVersion)
 			{
@@ -220,7 +221,7 @@ namespace EveOPreview.View
 				decloak = alertColors[decloakType];
 			}
 
-			this._overlay.SetMarkers(markers, new MarkerStyle(OverlayLayout.DefaultIconAnchor, OverlayLayout.DefaultSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness));
+			this._overlay.SetMarkers(markers, new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness));
 		}
 
 	}

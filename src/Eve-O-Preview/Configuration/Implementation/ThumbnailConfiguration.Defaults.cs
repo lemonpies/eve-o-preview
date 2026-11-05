@@ -145,6 +145,20 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelOutlineSize = 1;
 			this.SystemNameLabelFont = ThumbnailLimits.CreateDefaultFont();
 
+			this.GameLogEnabled = true;
+			this.GameLogSystemName = true;
+			this.GameLogDisconnected = true;
+			this.GameLogDecloak = true;
+			this.GameLogAutopilotArrived = true;
+			this.GameLogOutOfAmmo = true;
+			this.GameLogInvites = true;
+			this.GameLogAggression = true;
+			this.GameLogUnderFire = true;
+			this.GameLogBountyTicks = false;
+			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
+			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
+			this.GameLogFolder = "";
+
 			this.IconName = "";
 
 			this.CoreAffinity = false;

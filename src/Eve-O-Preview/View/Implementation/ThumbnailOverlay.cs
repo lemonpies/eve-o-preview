@@ -153,7 +153,7 @@ namespace EveOPreview.View
 		public void SetAggression(bool aggression, Color alertColor, int alertSeconds, int size, ZoomAnchor anchor)
 		{
 			this._showAggression = aggression;
-			this._aggressionTime = DateTime.Now;
+			this._aggressionTime = this.Clock();
 			this._showAggressionColour = alertColor;
 			this._showAggressionSeconds = alertSeconds;
 			this._showAggressionSize = size;
@@ -511,7 +511,7 @@ namespace EveOPreview.View
 			int halfFullSize = (int)Math.Round((double)(_showAggressionSize / 2), 0);
 			System.Drawing.Point dot = OverlayLayout.AggressionDot(this._showAggressionAnchor, this._showAggressionSize, this._showAggressionBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 
-			double elapsed = (DateTime.Now - _aggressionTime).TotalSeconds;
+			double elapsed = (this.Clock() - _aggressionTime).TotalSeconds;
 			double t = Math.Min(elapsed / _showAggressionSeconds, 1.0);
 			double sizePercent = 1.0 - (0.7 * t);
 			int aggressionSize = (int)(_showAggressionSize * sizePercent);
@@ -540,7 +540,7 @@ namespace EveOPreview.View
 			using (Brush bb = new SolidBrush(Color.FromArgb(aggressionAlpha, _showAggressionColour)))
 				e.Graphics.FillEllipse(bb, dot.X - halfSize, dot.Y - halfSize + halfFullSize, aggressionSize, aggressionSize);
 
-			if ((DateTime.Now - _aggressionTime).TotalSeconds > _showAggressionSeconds)
+			if ((this.Clock() - _aggressionTime).TotalSeconds > _showAggressionSeconds)
 			{
 				this._showAggression = false;
 				this.PaintVersion++;
@@ -553,7 +553,7 @@ namespace EveOPreview.View
 
 			g.SmoothingMode = SmoothingMode.AntiAlias;
 
-			const int size = 40;
+			const int size = ThumbnailOverlay.CycleGroupIndicatorSize;
 
 			System.Drawing.Point location = OverlayLayout.CycleGroupIndicator(this._showCycleGroupAnchor, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 			Rectangle rect = new Rectangle(

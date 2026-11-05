@@ -43,6 +43,8 @@ namespace EveOPreview.View
 		public Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
 		public Action<int> WizardOpacityChosen { get; set; }
 		public Action<bool> WizardSnapChosen { get; set; }
+		public Action<bool> WizardGameLogChosen { get; set; }
+		public Action<string> WizardGameLogFolderChosen { get; set; }
 		public Action<bool> WizardShowAdvancedChosen { get; set; }
 		public Action<string> WizardOpenPageRequested { get; set; }
 		public Func<string> WizardRecommendedPageRequested { get; set; }
@@ -95,6 +97,8 @@ namespace EveOPreview.View
 			wizard.PreviewSizeChosen = size => this.WizardPreviewSizeChosen?.Invoke(size);
 			wizard.OpacityChosen = percent => this.WizardOpacityChosen?.Invoke(percent);
 			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);
+			wizard.GameLogChosen = on => this.WizardGameLogChosen?.Invoke(on);
+			wizard.GameLogFolderChosen = folder => this.WizardGameLogFolderChosen?.Invoke(folder);
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
 			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
 			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();

@@ -81,6 +81,7 @@ namespace EveOPreview.Presenters
 			}
 			// The windows of the Characters page hold no state of their own: their values are pushed whether or not one is open
 			this.PushPopupsToView();
+			this.PushGameLogToView();
 			if (this.View.IsPageBuilt("CharactersTabPage"))
 			{
 				this.PushCycleGroupsToView();

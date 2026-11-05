@@ -93,6 +93,14 @@ namespace EveOPreview.Configuration.Implementation
 		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.S;
 		public const ZoomAnchor CycleGroupIndicatorAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor AgressionAnchorDefault = ZoomAnchor.E;
+		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.SE;
+		#endregion
+
+		#region Game log
+		// The size of the icon row, in percent of the size that follows the preview (OverlayLayout.IconSize)
+		public const int GameLogIconSizePercentMin = 50;
+		public const int GameLogIconSizePercentMax = 200;
+		public const int GameLogIconSizePercentDefault = 100;
 		#endregion
 
 		#region Alert Colors

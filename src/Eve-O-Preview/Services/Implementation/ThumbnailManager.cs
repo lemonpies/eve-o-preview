@@ -391,6 +391,7 @@ namespace EveOPreview.Services
 		private void ThumbnailUpdateTimerTick(object sender, EventArgs e)
 		{
 			this.UpdateThumbnailsList();
+			this.TickGameLog();
 			this.UpdateClientTransitions();
 			this.RefreshThumbnails(timerTick: true);
 			// The marked clients, whatever UseLazyMinimize says: with it on, or off with the prewarm on, a switch marks the

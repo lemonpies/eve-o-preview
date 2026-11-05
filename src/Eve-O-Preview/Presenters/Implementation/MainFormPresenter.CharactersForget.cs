@@ -90,20 +90,21 @@ namespace EveOPreview.Presenters
 		private async void FinishForget(IReadOnlyList<string> titles)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;
-			bool importedRemoved = false;
+			bool appChanged = false;
 			foreach (string title in titles)
 			{
 				foreach (ImportedCharacterEntry entry in this.ImportedEntriesOf(title))
 				{
-					importedRemoved |= app.RemoveImportedCharacter(entry.Id, entry.Tenant);
+					appChanged |= app.RemoveImportedCharacter(entry.Id, entry.Tenant);
 				}
 
+				appChanged |= app.SetGameLogOptedOut(KnownCharacters.NameOfTitle(title), false);
 				this.AddedCharacterTitles().RemoveAll(added => string.Equals(added, title, StringComparison.Ordinal));
 			}
 
-			if (importedRemoved)
+			if (appChanged)
 			{
-				// The imported rows are app-wide: one save of the app settings file for all
+				// The imported rows and the game log's opt out are app-wide: one save of the app settings file for all
 				this.SaveAppSettingsOrWarn();
 			}
 

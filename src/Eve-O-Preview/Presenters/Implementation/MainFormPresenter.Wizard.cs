@@ -210,6 +210,8 @@ namespace EveOPreview.Presenters
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
+				GameLogEnabled = this._configuration.GameLogEnabled,
+				GameLogFolder = this._configuration.GameLogFolder,
 				OutsideCheck = this._configuration.ContextualDisable,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,

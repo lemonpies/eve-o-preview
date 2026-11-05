@@ -5,7 +5,7 @@ using System.Linq;
 namespace EveOPreview.Services.Implementation
 {
 	// Turns what the game log source gives into what each client should show (game-log design, section 4): several markers at once,
-	// most urgent first, and the system name. Nothing calls it yet.
+	// most urgent first, and the system name. GameLogRunner drives it; nothing reads its markers yet (design 8, step 6 on).
 	//
 	// Own path: markers don't go through the pipe's preview methods, and the hub keeps no pipe alert, so no log line can clear an
 	// alert a pipe message set, or the other way round. Only the border is shared: BorderOf says which marker asks for it, and
@@ -77,6 +77,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly Dictionary<string, ClientState> _byName = new Dictionary<string, ClientState>(StringComparer.OrdinalIgnoreCase);
 		private GameLogHubSettings _settings;
 		private GameLogClient[] _readerClients = new GameLogClient[0];
+		private readonly Dictionary<GameLogFeature, long> _matched = new Dictionary<GameLogFeature, long>();
 
 		public GameLogHub(IGameLogSource source, IClock clock, GameLogHubSettings settings)
 		{
@@ -87,6 +88,12 @@ namespace EveOPreview.Services.Implementation
 
 		// The counts of the latest listing or binding (design 4.1)
 		public GameLogStatus Status { get; private set; } = new GameLogStatus();
+
+		// The diagnostic counts of design 3, numbers only: so a player whose client writes another language can see lines read and none
+		// matched. Per tick box, whether it is on or not
+		public long LinesRead { get; private set; }
+
+		public IReadOnlyDictionary<GameLogFeature, long> Matched => this._matched;
 
 		// Takes the switches as they are now. What was switched off goes at once. An opted out character's files are not read at all,
 		// and neither is anything with all off: such a file lost its binding, so the lines in between are not replayed (design 1.3).
@@ -221,13 +228,16 @@ namespace EveOPreview.Services.Implementation
 		{
 			// Any new line says the client writes again, and a new file's first lines are new lines too. A Disconnected in these reads
 			// sets its marker below: the lines beside it say nothing, and the next new line ends it.
-			if (reads.Sum(read => read.NewLines) > 0)
+			int newLines = reads.Sum(read => read.NewLines);
+			this.LinesRead += newLines;
+			if (newLines > 0)
 			{
 				client.Markers.Remove(GameLogMarkerKind.Disconnected);
 			}
 
 			foreach (GameLogEvent line in reads.SelectMany(read => read.Events).OrderBy(taken => taken.Time))
 			{
+				this.CountMatch(line.Kind);
 				bool old = (nowUtc - line.Time) > GameLogHub.MaxLineAge;
 				if (line.Kind == GameLogEventKind.SystemChanged)
 				{
@@ -237,6 +247,45 @@ namespace EveOPreview.Services.Implementation
 				{
 					this.TakeTimed(client, line.Kind);
 				}
+			}
+		}
+
+		private void CountMatch(GameLogEventKind kind)
+		{
+			GameLogFeature? feature = GameLogHub.FeatureOf(kind);
+			if (feature.HasValue)
+			{
+				this._matched.TryGetValue(feature.Value, out long count);
+				this._matched[feature.Value] = count + 1;
+			}
+		}
+
+		// The tick box of an event; the kinds with none (a fleet join, a Loading line) are no feature of their own
+		private static GameLogFeature? FeatureOf(GameLogEventKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogEventKind.SystemChanged:
+					return GameLogFeature.SystemName;
+				case GameLogEventKind.Disconnected:
+					return GameLogFeature.Disconnected;
+				case GameLogEventKind.Decloaked:
+					return GameLogFeature.Decloak;
+				case GameLogEventKind.AutopilotArrived:
+					return GameLogFeature.AutopilotArrived;
+				case GameLogEventKind.OutOfAmmo:
+					return GameLogFeature.OutOfAmmo;
+				case GameLogEventKind.InviteFleet:
+				case GameLogEventKind.InviteConversation:
+					return GameLogFeature.Invites;
+				case GameLogEventKind.UnderFire:
+					return GameLogFeature.UnderFire;
+				case GameLogEventKind.BountyTick:
+					return GameLogFeature.BountyTicks;
+				case GameLogEventKind.Aggression:
+					return GameLogFeature.Aggression;
+				default:
+					return null;
 			}
 		}
 

@@ -17,6 +17,7 @@ namespace EveOPreview.View
 			this.RefreshKeysAndPreviewsTexts();
 			this.RefreshCycleGroupsTexts();
 			this.RefreshSetupByHandTexts();
+			this.RefreshGameLogTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.MouseNoteLabel.Text = WizardForm.WizardText("MouseNote",
@@ -166,6 +167,9 @@ namespace EveOPreview.View
 					break;
 				case WizardScreenId.Previews:
 					title = WizardForm.WizardText("Screen4.Title", "Previews");
+					break;
+				case WizardScreenId.GameLog:
+					title = WizardForm.WizardText("ScreenGameLog.Title", "Game log");
 					break;
 				case WizardScreenId.Done:
 					title = WizardForm.WizardText("Screen5.Title", "Done");

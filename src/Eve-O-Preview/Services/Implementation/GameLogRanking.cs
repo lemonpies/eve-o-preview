@@ -60,7 +60,13 @@ namespace EveOPreview.Services.Implementation
 		// The border is one at a time: the more urgent wins. A marker and a pipe alert of the same place look the same, the marker stays.
 		public static bool MarkerWinsBorder(GameLogMarkerKind marker, int pipeAlertType)
 		{
-			return GameLogRanking.OfMarker(marker) <= GameLogRanking.OfPipeAlert(pipeAlertType);
+			return GameLogRanking.MarkerRankWinsBorder(GameLogRanking.OfMarker(marker), GameLogRanking.OfPipeAlert(pipeAlertType));
+		}
+
+		// The same rule for what holds only the two places, as the overlay does
+		public static bool MarkerRankWinsBorder(int markerRank, int pipeAlertRank)
+		{
+			return markerRank <= pipeAlertRank;
 		}
 	}
 }

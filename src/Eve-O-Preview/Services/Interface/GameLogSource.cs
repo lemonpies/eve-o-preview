@@ -54,6 +54,8 @@ namespace EveOPreview.Services
 		// Files inside the window of design 1.4
 		public int RecentFiles { get; set; }
 		public int Bound { get; set; }
+		// The characters those bound files belong to: a client with a Gamelog and a Local file counts once
+		public int BoundCharacters { get; set; }
 		public int HeaderIncomplete { get; set; }
 		public int NoClientYet { get; set; }
 		public int NoListener { get; set; }
