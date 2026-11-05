@@ -20,7 +20,11 @@ namespace EveOPreview.Services
 	// client without a press later than PRESS_MARGIN_MS after the activation: Windows handing it on, followed once
 	// ActivationPending gave up, is no choice of the user's. A click that brought the foreground back to the client the
 	// activation left is the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient). That is noted right
-	// after the arming (NoteClickBack), so a click on that client later, after Alt+Tab, changes nothing
+	// after the arming (NoteClickBack), so a click on that client later, after Alt+Tab, changes nothing A client up at its
+	// activation can stay busy past LATE_ACTIVATION_MS (seed 0x3720f11f0: 1,214 ms at the next key). While the looks since its
+	// activation found no window in front at all, that activation hasn't been carried out, so the next activation arms it
+	// however old it is, up to ActivationPending.MAX_MS (UpActivationAwaited). Before, nothing held its minimize back, and it
+	// was carried out right behind the activation, the client minimized in front
 	sealed partial class PrewarmStealGuard
 	{
 		// The client of the last activation that posted its restore behind another restore of it still to come, and when
@@ -34,6 +38,8 @@ namespace EveOPreview.Services
 		private bool _lastActivationOver;
 		// The foreground at the last activation EVE-O started
 		private IntPtr _leftAtActivation;
+		// The looks since the activation of a client up then found no window in front at all (null: no look yet)
+		private bool? _noForegroundSinceActivation;
 
 		// Its restore from its own activation is still to come: not minimized while still minimized
 		public bool AwaitsOwnRestore(IntPtr handle) => (handle != IntPtr.Zero) && ((this._restoring == handle) || this.AwaitsRestore(handle));
@@ -41,6 +47,9 @@ namespace EveOPreview.Services
 		// The client of the last activation EVE-O started, or of a refused switch that went on (RestorePosted), its restore not
 		// seen carried out
 		public bool IsRestoring(IntPtr handle) => (handle != IntPtr.Zero) && (this._restoring == handle);
+
+		// A press later than PRESS_MARGIN_MS after the last activation EVE-O started: not that activation's key or click
+		public bool IsPastLastActivation(DateTime press) => press > this._lastActivatedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
 
 		// A restore of this client still to come when an activation posts one more: the prewarm's, or an earlier activation's.
 		// Not one of a client up at its switch (WasUp), which has none, nor after Minimize all, whose minimize is queued behind it
@@ -82,7 +91,7 @@ namespace EveOPreview.Services
 		// Each look, before the armings: what it shows of the restore of the last activation
 		private void ObserveRestoring(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
-			this.ObserveUpActivation(isMinimized, now);
+			this.ObserveUpActivation(foreground, isMinimized, now);
 			if (this._restoring == IntPtr.Zero)
 			{
 				return;
@@ -125,14 +134,23 @@ namespace EveOPreview.Services
 		// The activation of a client up then isn't over: a minimize queued ahead of it may still show a restore to come
 		private bool UpActivationOpen => (this._lastActivated != IntPtr.Zero) && this._lastActivatedUp && !this._lastActivationOver;
 
+		// The activation of a client up then, at an activation of another client (handle) now: looks saw no window in front
+		// since it, and there is none now, so it is still to come. As LateActivationPending, older than LATE_ACTIVATION_MS too
+		private bool UpActivationAwaited(IntPtr handle, IntPtr foreground, Func<IntPtr, bool> isMinimized)
+		{
+			return (this._lastActivated != handle) && this.UpActivationOpen && (foreground == IntPtr.Zero)
+				&& (this._noForegroundSinceActivation == true) && !isMinimized(this._lastActivated);
+		}
+
 		// At each look: up at its activation and minimized now, with that activation not over, its restore is still to come
-		private void ObserveUpActivation(Func<IntPtr, bool> isMinimized, DateTime now)
+		private void ObserveUpActivation(IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now)
 		{
 			if (!this.UpActivationOpen)
 			{
 				return;
 			}
 
+			this._noForegroundSinceActivation = (foreground == IntPtr.Zero) && (this._noForegroundSinceActivation != false);
 			if ((now - this._lastActivatedAt).TotalMilliseconds >= ActivationPending.MAX_MS)
 			{
 				this._lastActivationOver = true;

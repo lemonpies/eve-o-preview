@@ -279,8 +279,27 @@ namespace EveOPreview.Services
 
 			DateTime now = this._clock.UtcNow;
 			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
-			return ((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now, lastPress))
-				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now, lastPress));
+			// A click button down or let go since that press may have been down at the ask, the press only its first look
+			if (lastPress >= this.LastClickRelease(now))
+			{
+				lastPress = this.PressAgainstMinimize(lastPress);
+			}
+			return (((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now, lastPress))
+				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now, lastPress)))
+				&& this.MinimizeHoldsPastCtrlClick(handle);
+		}
+
+		// A press as LateMinimizes.IsPending is to read it. That counts a press only past PRESS_MARGIN_MS after the minimize was
+		// asked, for the key whose switch asked it, its press seen a little late. Later than that margin after the last
+		// activation it is no key's own: any press after the ask counts, moved on by the margin for IsPending. Before, Alt+Tab
+		// to a client within the margin of its lazy minimize (seed 0x3720f1c6e: carried out between two looks, so the note
+		// stayed on the client up in front) was not followed for as long as that note lasts, and the next key went on from the
+		// client before. A Ctrl+click in the margin handed the foreground to a client whose minimize then stood (0x37210c7ea).
+		// Alt held since before the watch came on reads as such a press at its first look: the client is then followed and
+		// restored behind its minimize, as after a press past the margin
+		private DateTime? PressAgainstMinimize(DateTime? press)
+		{
+			return (press.HasValue && this._prewarmSteal.IsPastLastActivation(press.Value)) ? press.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS) : press;
 		}
 
 		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path, LINUX path only now) posted a restore already.

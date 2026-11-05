@@ -14,7 +14,8 @@ namespace EveOPreview.Services
 		//   foreground goes back to it through the switch's own activation (ActivateWindow), and the stolen client back
 		//   under it, still restored ahead. Windows may refuse that (foreground lock, LastForegroundRefused): then EVE-O
 		//   minimizes the stolen client with the bounded minimize message and marks the prewarm declined, so Windows
-		//   activates the next window down (the client in front) and the user's client stays active
+		//   activates the next window down (the client in front) and the user's client stays active. Another client there
+		//   instead is not followed: back to the client in front (BackFromTheWindowHandedOnTo)
 		// - the same with an activation EVE-O started for another client (judgement.ActivatedFor: another group's key, a
 		//   thumbnail, a client's own hotkey; while that client is still in front or being switched to): back to that
 		//   client while it is up, whichever client had the foreground before
@@ -80,6 +81,10 @@ namespace EveOPreview.Services
 					this._prewarm.End(episode, false, "refused steal", ThumbnailManager.ReminimizeDetail(minimized, false), now);
 				}
 				this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 reminimized=" + (minimized ? "1" : "0") + " front=" + frontView.Title);
+				if (minimized)
+				{
+					this.BackFromTheWindowHandedOnTo(stolen, front, frontView.Title, now);
+				}
 				return true;
 			}
 
@@ -92,6 +97,26 @@ namespace EveOPreview.Services
 			this.WritePrewarmLog(view.Title, "stolen", "not handed back, fallback failed", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
 			this.AcceptPrewarmSteal(stolen, view.Title);
 			return true;
+		}
+
+		// The stolen client minimized after a refused hand-back: Windows activates the next window down, and that need not be the
+		// client in front. A move of another client queued earlier and carried out after the steal can have put that client
+		// between the two (seed 0x3720f2996), and another program's previewed window can lie there (0x3720f0a81): followed as a
+		// switch, it was the player's new client, one they never chose, and the client in front was minimized as one left. So a
+		// client handed on to past the client in front goes the way of a refused hand-back (FallbackRefusedFront): the minimize
+		// and the restore bring the client in front back, whatever Windows refused. Not for a window EVE-O doesn't follow, nor
+		// after a press since the steal: the foreground is then the player's own
+		private void BackFromTheWindowHandedOnTo(IntPtr stolen, IntPtr front, string frontTitle, DateTime stolenAt)
+		{
+			IntPtr handedOn = this._windowManager.GetForegroundWindowHandle();
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			if ((handedOn == front) || (handedOn == stolen) || !this._thumbnailViews.TryGetValue(handedOn, out IThumbnailView view) || (lastPress > stolenAt))
+			{
+				return;
+			}
+
+			bool wentOn = this.FallbackRefusedFront(front, frontTitle, handedOn);
+			this.WritePrewarmLog(view.Title, "stolen", "handed on past the client in front", "fallback=" + (wentOn ? "1" : "0") + " front=" + frontTitle);
 		}
 
 		// The design rule: the key wins. The foreground came back to the client the key left by a click on it, before the keyed
