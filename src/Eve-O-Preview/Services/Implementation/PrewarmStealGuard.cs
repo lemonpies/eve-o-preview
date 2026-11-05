@@ -118,8 +118,10 @@ namespace EveOPreview.Services
 			public bool BehindMinimize;
 			// Minimize all posted its minimize behind the restore, and no activation came since (see OwnRestore)
 			public bool MinimizeBehind;
-			// Armed for a restore behind the one that landed (see ArmRestoreBehind)
+			// Armed for a restore behind the one that landed (see ArmRestoreBehind), and when the key that asked for that restore was
+			// pressed: its bound counts from there, not from the latest such key of any client (see RestoreBehindOver)
 			public bool RestoreBehind;
+			public DateTime RestoreBehindAt;
 			// Armed at a look for a foreground that came to another client: when the restore overtaken was asked for (see OwnRestore)
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
@@ -257,6 +259,11 @@ namespace EveOPreview.Services
 				this._restoreBehindRestore = handle;
 				this._restoreBehindRestoreAt = now;
 				this._restoreBehindArmed = false;
+				// A key to a client already armed for a restore behind one of its own: that restore counts from this key too
+				if (this._armed.TryGetValue(handle, out Arming behind) && behind.RestoreBehind)
+				{
+					behind.RestoreBehindAt = now;
+				}
 			}
 
 			// Counts for every arming, the new one too: this activation is for another window
@@ -481,7 +488,7 @@ namespace EveOPreview.Services
 				if ((arming.Kind != Kind.MinimizeAll) && (foreground != entry.Key)
 					&& ((arming.RestoredSeenAt.HasValue && ((now - arming.RestoredSeenAt.Value).TotalMilliseconds >= PrewarmStealGuard.WINDOW_MS))
 						|| ((now - arming.ArmedAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)
-						|| this.RestoreBehindOver(entry.Key, arming, now)))
+						|| RestoreBehindOver(arming, now)))
 				{
 					this._armed.Remove(entry.Key);
 				}

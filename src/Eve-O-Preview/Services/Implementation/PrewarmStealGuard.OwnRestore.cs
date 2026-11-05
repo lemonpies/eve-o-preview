@@ -140,6 +140,7 @@ namespace EveOPreview.Services
 					Kind = Kind.Superseded,
 					ArmedAt = now,
 					RestoreBehind = true,
+					RestoreBehindAt = this._restoreBehindRestoreAt,
 					OtherActivationFor = otherActivation ? this._lastActivated : IntPtr.Zero,
 					OtherActivationAt = otherActivation ? this._lastActivatedAt : (DateTime?)null,
 				};
@@ -147,10 +148,13 @@ namespace EveOPreview.Services
 		}
 
 		// That restore can't be queued any more and wasn't seen carried out: a client not busy carried out both before the look, and
-		// nothing is left to wait for. Held to TIMEOUT_MS, a foreground another program brought to the client would pass for a steal
-		private bool RestoreBehindOver(IntPtr handle, Arming arming, DateTime now)
+		// nothing is left to wait for. Its bound counts from the key that asked for it (RestoreBehindAt), so a key to another client
+		// after it, which takes the latest such key, doesn't end it early. Held to TIMEOUT_MS, a foreground another program brought
+		// to the client would pass for a steal
+		private static bool RestoreBehindOver(Arming arming, DateTime now)
 		{
-			return arming.RestoreBehind && !arming.RestoredSeenAt.HasValue && !this.IsRestoreBehindRestore(handle, now);
+			return arming.RestoreBehind && !arming.RestoredSeenAt.HasValue
+				&& ((now - arming.RestoreBehindAt).TotalMilliseconds >= ActivationPending.MAX_MS);
 		}
 
 		// When a preview last took a Ctrl+click, every look: EVE-O handles that click at its press
