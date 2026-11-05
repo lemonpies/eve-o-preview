@@ -198,7 +198,12 @@ namespace EveOPreview.Services
 				{
 					continue;
 				}
-				this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, this.OwnSwitchMayBeQueued(x.Value.Id, pendingActivation));
+				OwnSwitchQueued ownSwitch = this.OwnSwitchMayBeQueued(x.Value.Id, pendingActivation);
+				// Seen up just above and minimized, nothing of EVE-O's queued behind that: no restore of its own is to come
+				if (this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch) && (ownSwitch == OwnSwitchQueued.No))
+				{
+					this._prewarmSteal.RestoreOver(x.Value.Id);
+				}
 			}
 			this.PrewarmAfterMinimizeAll();
 		}

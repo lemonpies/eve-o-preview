@@ -35,15 +35,22 @@ namespace EveOPreview.Services
 	// input. A steal handed back while the client is still minimized leaves it armed: its restore, carried out after that,
 	// can take the foreground once more. Such a client, left by that later switch or never switched to, is minimized only
 	// once seen up and not in the foreground (MinimizeWhenUp): a minimize queued behind its restore would be carried out
-	// right after it, with the client perhaps in the foreground. The same for a client that was up when EVE-O activated it
-	// (Minimize inactive clients off, a priority client, the client restored ahead, one on another monitor): stalled at its
-	// switch, it takes its activation only when it next reads its queue, after EVE-O has switched on (seen in the
-	// calibration recording, SW-10: 4 of 306 switches on the busy grid, 150 to 600 ms late, once holding the front for 418
-	// ms; EVE-O then followed it, and with Minimize inactive clients minimized the newer target). An up client shows no
-	// restore to wait for, so it is armed only while its activation is younger than LATE_ACTIVATION_MS, still up and not the
-	// foreground (that activation not carried out yet) at the next activation EVE-O starts; then as above, except that its
-	// minimize waits for that arming to end (up already, it shows nothing of the activation still queued). A client a
-	// refused switch goes on to (RestorePosted) counts as activated then, up.
+	// right after it, with the client perhaps in the foreground. This arming can outlive its restore: a restore carried out
+	// and minimized again between two looks (the UI thread waiting inside Minimize all, seed 0x3720f22b7) shows nothing
+	// here. Minimize all ends it where it can tell: a client it saw up and minimized, with nothing of EVE-O's queued behind
+	// that (RestoreOver). Otherwise the client is armed at the next activation, up to TIMEOUT_MS. So a user's click must not
+	// pass for the restore: on a busy client it empties the foreground at its press, and the input counts from the last look
+	// before that (InputFrom). Except a click pressed while a later activation for another window may have left the
+	// foreground on none: such a press proves nothing, and the last look before the change counts, so the click can be
+	// judged a steal. The same for a client that was up when EVE-O activated it (Minimize inactive clients off, a priority
+	// client, the client restored ahead, one on another monitor): stalled at its switch, it takes its activation only when
+	// it next reads its queue, after EVE-O has switched on (seen in the calibration recording, SW-10: 4 of 306 switches on
+	// the busy grid, 150 to 600 ms late, once holding the front for 418 ms; EVE-O then followed it, and with Minimize
+	// inactive clients minimized the newer target). An up client shows no restore to wait for, so it is armed only while its
+	// activation is younger than LATE_ACTIVATION_MS, still up and not the foreground (that activation not carried out yet)
+	// at the next activation EVE-O starts; then as above, except that its minimize waits for that arming to end (up already,
+	// it shows nothing of the activation still queued). A client a refused switch goes on to (RestorePosted) counts as
+	// activated then, up.
 	sealed partial class PrewarmStealGuard
 	{
 		public const int WINDOW_MS = 1000;
@@ -129,6 +136,8 @@ namespace EveOPreview.Services
 		private IntPtr _before;
 		private DateTime _changeFrom = DateTime.MinValue;
 		private DateTime _lastLook = DateTime.MinValue;
+		// The last look before the foreground last left a window: _changeFrom, or earlier for a foreground coming from none
+		private DateTime _leftFrom = DateTime.MinValue;
 		// The client of the last activation EVE-O started, while its restore from that activation hasn't been seen carried
 		// out (IntPtr.Zero: none, or it wasn't minimized), and when
 		private IntPtr _restoring;
@@ -464,7 +473,7 @@ namespace EveOPreview.Services
 			}
 
 			if (arming.Activated
-				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._changeFrom) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
+				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming)) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
@@ -500,11 +509,25 @@ namespace EveOPreview.Services
 			return front;
 		}
 
+		// The look input counts from for the foreground on this client (less INPUT_MARGIN_MS): the last look before the change.
+		// For a superseded client, the last look before the foreground left a window: a click on a busy client empties the
+		// foreground at its press, and the client takes it only when it next reads its queue, the button up long before. Not
+		// when an activation EVE-O started for another window can have emptied it: then a press in between proves nothing
+		private DateTime InputFrom(Arming arming)
+		{
+			bool emptiedByActivation = arming.OtherActivationAt.HasValue && (arming.OtherActivationAt.Value >= this._leftFrom);
+			return ((arming.Kind == Kind.Superseded) && !emptiedByActivation) ? this._leftFrom : this._changeFrom;
+		}
+
 		// Follows the foreground from look to look: when it changes, the change happened after the last look
 		private void Track(IntPtr foreground, DateTime now)
 		{
 			if (foreground != this._foreground)
 			{
+				if (this._foreground != IntPtr.Zero)
+				{
+					this._leftFrom = this._lastLook;
+				}
 				this._before = this._foreground;
 				this._foreground = foreground;
 				this._changeFrom = this._lastLook;
