@@ -51,6 +51,11 @@ namespace EveOPreview.Services.Implementation
 		// the phrase in it cannot be taken for a log line.
 		private const string Name = @"[\p{L}\p{N}'\-\. ]{1,64}";
 
+		// The inviter's name: at most three words, each without a space. A line with more words in front of the phrase
+		// ("Hostile Pilot said Hostile Pilot wants you to join their fleet") gives no invite. A prefix of three words or
+		// fewer still matches, because a real name can have spaces: that is the one case the pattern cannot tell apart.
+		private const string PilotName = @"[\p{L}\p{N}'\-\.]{1,24}(?: [\p{L}\p{N}'\-\.]{1,24}){0,2}";
+
 		// (None) "Jumping from A to B": the event's detail is B
 		public static readonly Regex Jump = new Regex(
 			@"^Jumping from (?<from>" + Name + @"?) to (?<to>" + Name + @")$",
@@ -80,11 +85,11 @@ namespace EveOPreview.Services.Implementation
 
 		// The invite patterns are anchored at both ends. The name is matched but never read out (design 2 and question 4).
 		public static readonly Regex FleetInvite = new Regex(
-			@"^" + Name + @" wants you to join their fleet(?:, [^\r\n]{0,200})?$",
+			@"^" + PilotName + @" wants you to join their fleet(?:, [^\r\n]{0,200})?$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		public static readonly Regex ConversationInvite = new Regex(
-			@"^" + Name + @" is inviting you to a conversation\.?$",
+			@"^" + PilotName + @" is inviting you to a conversation\.?$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// An incoming hit: "<n> from <pilot>[corp](ship) - weapon - Hits". The [corp] tag must be there and not empty: that is what
