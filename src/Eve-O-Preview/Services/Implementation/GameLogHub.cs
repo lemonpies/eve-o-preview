@@ -1,0 +1,401 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.Services.Implementation
+{
+	// Turns what the game log source gives into what each client should show (game-log design, section 4): several markers at once,
+	// most urgent first, and the system name. Nothing calls it yet.
+	//
+	// Own path: markers don't go through the pipe's preview methods, and the hub keeps no pipe alert, so no log line can clear an
+	// alert a pipe message set, or the other way round. Only the border is shared: BorderOf says which marker asks for it, and
+	// GameLogRanking says who wins against a pipe alert. The one thing of the pipe the hub is told is its system name, as the
+	// newest name wins whichever source gave it (design 5).
+	//
+	// Binding (design 1.3): a client is its window and its character. When the name changes or goes, or the window goes, all it had
+	// here goes too. A name that differs only in case or a trailing space is the same character.
+	//
+	// Time: a marker's age counts from when the line was read, by IClock's Milliseconds, which no change of the PC's clock moves. The
+	// line's own time is EVE's UTC and is good for the order of lines. It also tells a line over MaxLineAge old, which gives no
+	// marker and clears none (a PC clock that fast shows no markers at all: the safe side). Such a line still gives its system
+	// name, as that is what a tail read is for.
+	//
+	// The caller decides when, on one thread of its own: this class is not thread-safe, and it starts nothing.
+	public sealed class GameLogHub
+	{
+		// Older than this when read: no marker (design 4)
+		public static readonly TimeSpan MaxLineAge = TimeSpan.FromSeconds(60);
+
+		// The lives of design 4 that are no setting
+		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
+		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
+		public static readonly TimeSpan InviteLife = TimeSpan.FromSeconds(60);
+		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
+
+		// A stale marker after a jump would be wrong (design 4). Out of ammo, Bounty ticks and the invites stay
+		private static readonly GameLogMarkerKind[] EndedByNewSystem =
+		{
+			GameLogMarkerKind.AutopilotArrived,
+			GameLogMarkerKind.Aggression,
+			GameLogMarkerKind.UnderFire,
+			GameLogMarkerKind.Decloak
+		};
+
+		private sealed class ActiveMarker
+		{
+			public long ReadAtMs;
+			public TimeSpan Life;
+		}
+
+		private sealed class ClientState
+		{
+			public ClientState(GameLogHubClient client)
+			{
+				this.Window = client.Window;
+				this.Reader = client.Client;
+			}
+
+			public readonly IntPtr Window;
+
+			// What the reader knows it by. Name and start stay the same character, the spelling of the name may not
+			public GameLogClient Reader;
+			public readonly Dictionary<GameLogMarkerKind, ActiveMarker> Markers = new Dictionary<GameLogMarkerKind, ActiveMarker>();
+
+			// The newest system of each source, and when it counts from
+			public string LogSystem;
+			public DateTime LogSystemTime;
+			public string PipeSystem;
+			public DateTime PipeSystemTime;
+
+			public string Name => this.Reader.Name;
+		}
+
+		private readonly IGameLogSource _source;
+		private readonly IClock _clock;
+		private readonly List<ClientState> _clients = new List<ClientState>();
+		private readonly Dictionary<string, ClientState> _byName = new Dictionary<string, ClientState>(StringComparer.OrdinalIgnoreCase);
+		private GameLogHubSettings _settings;
+		private GameLogClient[] _readerClients = new GameLogClient[0];
+
+		public GameLogHub(IGameLogSource source, IClock clock, GameLogHubSettings settings)
+		{
+			this._source = source;
+			this._clock = clock;
+			this._settings = settings;
+		}
+
+		// The counts of the latest listing or binding (design 4.1)
+		public GameLogStatus Status { get; private set; } = new GameLogStatus();
+
+		// Takes the switches as they are now. What was switched off goes at once. An opted out character's files are not read at all,
+		// and neither is anything with all off: such a file lost its binding, so the lines in between are not replayed (design 1.3).
+		public void Apply(GameLogHubSettings settings)
+		{
+			this._settings = settings;
+			foreach (ClientState client in this._clients)
+			{
+				foreach (GameLogMarkerKind off in client.Markers.Keys.Where(kind => !settings.IsOn(GameLogHub.FeatureOf(kind), client.Name)).ToList())
+				{
+					client.Markers.Remove(off);
+				}
+
+				if (!this.IsRead(client))
+				{
+					client.LogSystem = null;
+				}
+			}
+
+			this.UpdateReaderClients();
+		}
+
+		// Takes the open clients as they are now, in the order the caller holds them
+		public void SetClients(IReadOnlyCollection<GameLogHubClient> clients)
+		{
+			List<ClientState> next = new List<ClientState>();
+			foreach (GameLogHubClient client in clients)
+			{
+				ClientState known = this.ClientAt(client.Window);
+				if ((known != null) && GameLogHub.IsSameCharacter(known.Reader, client.Client))
+				{
+					known.Reader = client.Client;
+					next.Add(known);
+				}
+				else
+				{
+					next.Add(new ClientState(client));
+				}
+			}
+
+			this._clients.Clear();
+			this._clients.AddRange(next);
+			this.UpdateReaderClients();
+		}
+
+		// Every 10 seconds (design 1.5)
+		public void List()
+		{
+			if (this._settings.AnyOn)
+			{
+				this.Status = this._source.List(this._readerClients);
+			}
+		}
+
+		// Every second (design 1.5). The reads of one client are taken together, in the order of their lines: the Gamelog and the
+		// Local file of a client each have a read
+		public void Poll()
+		{
+			if (!this._settings.AnyOn)
+			{
+				return;
+			}
+
+			DateTime nowUtc = this._clock.UtcNow;
+			foreach (IGrouping<ClientState, GameLogRead> reads in this._source.Poll(nowUtc).GroupBy(read => this.ClientNamed(read.Character)))
+			{
+				if (reads.Key != null)
+				{
+					this.Take(reads.Key, reads, nowUtc);
+				}
+			}
+		}
+
+		// A system name a pipe message gave for this client
+		public void PipeSystem(IntPtr window, string systemName)
+		{
+			ClientState client = this.ClientAt(window);
+			if (client != null)
+			{
+				client.PipeSystem = systemName ?? string.Empty;
+				client.PipeSystemTime = this._clock.UtcNow;
+			}
+		}
+
+		// The client's active markers, most urgent first
+		public IReadOnlyList<GameLogMarker> MarkersOf(IntPtr window)
+		{
+			ClientState client = this.ClientAt(window);
+			if (client == null)
+			{
+				return new GameLogMarker[0];
+			}
+
+			long nowMs = this._clock.Milliseconds;
+			return client.Markers
+				.Select(marker => new GameLogMarker(marker.Key, marker.Value.Life, marker.Value.Life - TimeSpan.FromMilliseconds(nowMs - marker.Value.ReadAtMs)))
+				.Where(marker => marker.Remaining > TimeSpan.Zero)
+				.OrderBy(marker => GameLogRanking.OfMarker(marker.Kind))
+				.ThenBy(marker => marker.Kind)
+				.ToList();
+		}
+
+		// The marker that asks for the client's border, if any: the most urgent that wants one
+		public GameLogMarker? BorderOf(IntPtr window)
+		{
+			foreach (GameLogMarker marker in this.MarkersOf(window))
+			{
+				if (marker.WantsBorder)
+				{
+					return marker;
+				}
+			}
+
+			return null;
+		}
+
+		// The newest system name of the client whichever source gave it (design 5), null when there is none. With the feature off, or
+		// the character opted out, only the pipe's counts: that is today's label.
+		public string SystemOf(IntPtr window)
+		{
+			ClientState client = this.ClientAt(window);
+			if (client == null)
+			{
+				return null;
+			}
+
+			bool useLog = (client.LogSystem != null) && this._settings.IsOn(GameLogFeature.SystemName, client.Name);
+			return useLog && ((client.PipeSystem == null) || (client.LogSystemTime >= client.PipeSystemTime)) ? client.LogSystem : client.PipeSystem;
+		}
+
+		private void Take(ClientState client, IEnumerable<GameLogRead> reads, DateTime nowUtc)
+		{
+			// Any new line says the client writes again, and a new file's first lines are new lines too. A Disconnected in these reads
+			// sets its marker below: the lines beside it say nothing, and the next new line ends it.
+			if (reads.Sum(read => read.NewLines) > 0)
+			{
+				client.Markers.Remove(GameLogMarkerKind.Disconnected);
+			}
+
+			foreach (GameLogEvent line in reads.SelectMany(read => read.Events).OrderBy(taken => taken.Time))
+			{
+				bool old = (nowUtc - line.Time) > GameLogHub.MaxLineAge;
+				if (line.Kind == GameLogEventKind.SystemChanged)
+				{
+					GameLogHub.TakeSystem(client, line, old, nowUtc);
+				}
+				else if (!old)
+				{
+					this.TakeTimed(client, line.Kind);
+				}
+			}
+		}
+
+		// A line read now counts from now, so it is newer than any pipe message so far. An old line counts from its own time: it can't
+		// beat what came after it. Only a new system clears: the Gamelog and Local both tell of one jump, and the later of the two must
+		// not end a marker of the new system.
+		private static void TakeSystem(ClientState client, GameLogEvent line, bool old, DateTime nowUtc)
+		{
+			DateTime time = old ? line.Time : nowUtc;
+			if ((client.LogSystem != null) && (time < client.LogSystemTime))
+			{
+				return;
+			}
+
+			if (!old && (line.Detail != client.LogSystem))
+			{
+				foreach (GameLogMarkerKind kind in GameLogHub.EndedByNewSystem)
+				{
+					client.Markers.Remove(kind);
+				}
+			}
+
+			client.LogSystem = line.Detail;
+			client.LogSystemTime = time;
+		}
+
+		private void TakeTimed(ClientState client, GameLogEventKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogEventKind.Disconnected:
+					this.Show(client, GameLogMarkerKind.Disconnected);
+					break;
+				case GameLogEventKind.Decloaked:
+					this.Show(client, GameLogMarkerKind.Decloak);
+					break;
+				case GameLogEventKind.AutopilotArrived:
+					this.Show(client, GameLogMarkerKind.AutopilotArrived);
+					break;
+				case GameLogEventKind.OutOfAmmo:
+					this.Show(client, GameLogMarkerKind.OutOfAmmo);
+					break;
+				case GameLogEventKind.InviteFleet:
+					this.Show(client, GameLogMarkerKind.InviteFleet);
+					break;
+				case GameLogEventKind.InviteConversation:
+					this.Show(client, GameLogMarkerKind.InviteConversation);
+					break;
+				case GameLogEventKind.UnderFire:
+					this.Show(client, GameLogMarkerKind.UnderFire);
+					break;
+				case GameLogEventKind.BountyTick:
+					this.Show(client, GameLogMarkerKind.BountyTicks);
+					break;
+				case GameLogEventKind.Aggression:
+					this.Show(client, GameLogMarkerKind.Aggression);
+					break;
+				case GameLogEventKind.FleetJoined:
+					client.Markers.Remove(GameLogMarkerKind.InviteFleet);
+					break;
+			}
+		}
+
+		// The same kind starts its timer again. A marker with no time to live is not shown (design 4.0)
+		private void Show(ClientState client, GameLogMarkerKind kind)
+		{
+			TimeSpan life = this.LifeOf(kind);
+			if (this._settings.IsOn(GameLogHub.FeatureOf(kind), client.Name) && (life > TimeSpan.Zero))
+			{
+				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = life };
+			}
+		}
+
+		private TimeSpan LifeOf(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.Disconnected:
+					return GameLogHub.DisconnectedLife;
+				case GameLogMarkerKind.OutOfAmmo:
+					return GameLogHub.OutOfAmmoLife;
+				case GameLogMarkerKind.InviteFleet:
+				case GameLogMarkerKind.InviteConversation:
+					return GameLogHub.InviteLife;
+				case GameLogMarkerKind.BountyTicks:
+					return GameLogHub.BountyTicksLife;
+				case GameLogMarkerKind.UnderFire:
+				case GameLogMarkerKind.Aggression:
+					return TimeSpan.FromSeconds(this._settings.AggressionSeconds);
+				default:
+					return TimeSpan.FromSeconds(this._settings.AlertSeconds);
+			}
+		}
+
+		private static GameLogFeature FeatureOf(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.Disconnected:
+					return GameLogFeature.Disconnected;
+				case GameLogMarkerKind.UnderFire:
+					return GameLogFeature.UnderFire;
+				case GameLogMarkerKind.Decloak:
+					return GameLogFeature.Decloak;
+				case GameLogMarkerKind.Aggression:
+					return GameLogFeature.Aggression;
+				case GameLogMarkerKind.OutOfAmmo:
+					return GameLogFeature.OutOfAmmo;
+				case GameLogMarkerKind.InviteFleet:
+				case GameLogMarkerKind.InviteConversation:
+					return GameLogFeature.Invites;
+				case GameLogMarkerKind.AutopilotArrived:
+					return GameLogFeature.AutopilotArrived;
+				default:
+					return GameLogFeature.BountyTicks;
+			}
+		}
+
+		private bool IsRead(ClientState client)
+		{
+			return this._settings.AnyOn && !this._settings.IsOptedOut(client.Name);
+		}
+
+		// What the reader binds to. When that changed it binds again at once, without a listing: until then it would read for a
+		// character the client no longer has (design 1.3). The names go by the first client of a name, as the reader's do.
+		private void UpdateReaderClients()
+		{
+			this._byName.Clear();
+			List<GameLogClient> readerClients = new List<GameLogClient>();
+			foreach (ClientState client in this._clients.Where(this.IsRead))
+			{
+				readerClients.Add(client.Reader);
+				string name = client.Name.Trim();
+				if (name.Length > 0)
+				{
+					this._byName.TryAdd(name, client);
+				}
+			}
+
+			bool changed = !readerClients.Select(client => (client.Name, client.StartUtc)).SequenceEqual(this._readerClients.Select(client => (client.Name, client.StartUtc)));
+			this._readerClients = readerClients.ToArray();
+			if (changed)
+			{
+				this.Status = this._source.Rebind(this._readerClients);
+			}
+		}
+
+		private static bool IsSameCharacter(GameLogClient known, GameLogClient client)
+		{
+			return (known.StartUtc == client.StartUtc) && string.Equals(known.Name.Trim(), client.Name.Trim(), StringComparison.OrdinalIgnoreCase);
+		}
+
+		private ClientState ClientAt(IntPtr window)
+		{
+			return this._clients.Find(client => client.Window == window);
+		}
+
+		private ClientState ClientNamed(string character)
+		{
+			return this._byName.TryGetValue(character.Trim(), out ClientState client) ? client : null;
+		}
+	}
+}

@@ -229,19 +229,23 @@ namespace EveOPreview.Services.Implementation
 			try
 			{
 				DirectoryInfo directory = new DirectoryInfo(folder.Path);
-				if (directory.Exists)
+				if (!directory.Exists)
 				{
-					this._folderFound = true;
-					foreach (FileInfo info in directory.EnumerateFiles(folder.Pattern))
-					{
-						if (!folder.IsLocal || GameLogParser.IsLocalFileName(info.Name))
-						{
-							this.Note(info, folder);
-						}
-					}
-
-					folder.Listed = true;
+					// Exists is false on any error too, not only for a folder that is gone (a drive that drops for one listing, a denied
+					// access): what is known of it stays, or its files would come back as new and be read from their start
+					return;
 				}
+
+				this._folderFound = true;
+				foreach (FileInfo info in directory.EnumerateFiles(folder.Pattern))
+				{
+					if (!folder.IsLocal || GameLogParser.IsLocalFileName(info.Name))
+					{
+						this.Note(info, folder);
+					}
+				}
+
+				folder.Listed = true;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{

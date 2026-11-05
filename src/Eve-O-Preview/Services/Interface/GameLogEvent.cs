@@ -13,6 +13,8 @@ namespace EveOPreview.Services
 		OutOfAmmo,
 		InviteFleet,
 		InviteConversation,
+		// Ends a fleet invite (design 4). The parser has no pattern for it yet: the note has no sample of the line (question 14)
+		FleetJoined,
 		UnderFire,
 		BountyTick,
 		Aggression,
