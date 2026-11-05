@@ -329,6 +329,8 @@ namespace EveOPreview.Services
 #if !LINUX
 			// Before the pending minimize below is dealt with: a client that didn't carry out a minimize lately is hung or busy
 			bool seenHung = this.SeenHungRecently(foregroundClientHandle);
+			// Before the activation: Windows can name a busy client in front at once (see ResolvePendingReminimize)
+			bool alreadyInFront = reminimizePending && (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle);
 #endif
 			// A switch EVE-O didn't start (EVE-O's own ones did this at their activation, see NotePrewarmActivation)
 			this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
@@ -361,7 +363,7 @@ namespace EveOPreview.Services
 #if !LINUX
 			if (reminimizePending)
 			{
-				this.ResolvePendingReminimize(foregroundClientHandle, foregroundClientTitle, restorePosted || this._windowManager.LastActivateRestored, prewarmSwitch.Via);
+				this.ResolvePendingReminimize(foregroundClientHandle, foregroundClientTitle, restorePosted || this._windowManager.LastActivateRestored, prewarmSwitch.Via, alreadyInFront);
 				// Either way the client goes through that minimize and a restore: a new first frame
 				prewarmSwitch.WasMinimized = true;
 			}

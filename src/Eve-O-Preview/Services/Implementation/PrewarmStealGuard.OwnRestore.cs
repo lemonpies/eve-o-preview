@@ -5,11 +5,14 @@ namespace EveOPreview.Services
 	// A restore EVE-O posted for a switch that has been overtaken, in the ways the window state at the next activation doesn't
 	// show:
 	// - Behind a minimize the client hasn't carried out (GoOnAfterRefusal, seed 359): the client stays up until it reads its
-	// queue, and then carries out both in one read, so being up shows nothing of the restore. It counts as still to come until
-	// the client is seen minimized or in the foreground, up to TIMEOUT_MS. The same for a key to a client with a minimize of the
-	// prewarm pending (ResolvePendingReminimize, seed 0x37210dc6d): armed only for the activation of a client up, the arming
-	// ended WINDOW_MS after the first look, and the client, busy for about 2.4 s, landed later, took the foreground from the
-	// client in front and carried out its lazy minimize there, minimized in front.
+	// queue, and then carries out both in one read, so being up shows nothing of the restore. It counts as still to come until the
+	// client is seen minimized or in the foreground, up to TIMEOUT_MS. The same for a key to a client with a minimize of the
+	// prewarm pending (ResolvePendingReminimize, seed 0x37210dc6d): armed only for the activation of a client up, the arming ended
+	// WINDOW_MS after the first look, and the client, busy for about 2.4 s, landed later, took the foreground from the client in
+	// front and carried out its lazy minimize there, minimized in front. A client Windows named in front at that activation hasn't
+	// shown that it read its queue: busy since it lost the foreground, it is named at once (rule W2b, lab run r187, see
+	// ActivationPending), so the foreground on it counts only once it has left it, and up to ActivationPending.MAX_MS
+	// (NamedInFront).
 	// - Up at its activation, with a minimize queued ahead of it (the prewarm's or the lazy minimize's, seed 0x3720f1a93): a
 	//   restore waits behind that minimize. A client seen minimized before its activation was seen carried out has one to come,
 	//   for as long as a pending activation can last (ActivationPending.MAX_MS), so such an activation is watched that long
@@ -40,6 +43,8 @@ namespace EveOPreview.Services
 		private DateTime _restoreBehindRestoreAt;
 		// The restore of _restoring waits behind a minimize the client hasn't carried out
 		private bool _restoringBehindMinimize;
+		// Windows named that client in front at its activation, and no look has seen the foreground leave it since
+		private bool _restoringNamedInFront;
 		// Since the activation of _restoring, the client the foreground last came to, if another one (IntPtr.Zero: none)
 		private IntPtr _overtakenBy;
 		// The client of the last activation has been seen in the foreground since, or ActivationPending.MAX_MS have passed
@@ -57,7 +62,7 @@ namespace EveOPreview.Services
 		public bool IsRestoring(IntPtr handle) => (handle != IntPtr.Zero) && (this._restoring == handle);
 
 		// The switch of RestorePosted was refused and this window keeps the foreground. A look that saw it there before sees no
-		// change, so this stands for one: the next look arms the client as overtaken. Only with the prewarm off, whose looks run
+		// change, so this stands for one: the next look arms the client as overtaken, the prewarm on or off. With it off, looks run
 		// only while something is to look after (see ThumbnailManager.GoOnAfterRefusal): the arming is what keeps the input watched
 		public void RestoreOvertakenBy(IntPtr window)
 		{
@@ -66,6 +71,14 @@ namespace EveOPreview.Services
 
 		// A press later than PRESS_MARGIN_MS after the last activation EVE-O started: not that activation's key or click
 		public bool IsPastLastActivation(DateTime press) => press > this._lastActivatedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
+
+		// A press that can have brought the foreground to the client that landed: no activation's own, and no older than the last
+		// look before the foreground left a window (less INPUT_MARGIN_MS), as in InputFrom: a click on a busy client empties the
+		// foreground at its press. An older press, such as a click in the client in front, was over before the foreground moved
+		public bool IsPressBehindLanding(DateTime press)
+		{
+			return this.IsPastLastActivation(press) && (press.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._leftFrom);
+		}
 
 		// A restore of this client still to come when an activation posts one more: the prewarm's, or an earlier activation's.
 		// Not one of a client up at its switch (WasUp), which has none, nor after Minimize all, whose minimize is queued behind it
@@ -122,9 +135,13 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (this._restoringBehindMinimize && (isMinimized(this._restoring) || (foreground == this._restoring)))
+			if (this._restoringBehindMinimize && (isMinimized(this._restoring) || ((foreground == this._restoring) && !this.NamedInFront(now))))
 			{
 				this._restoringBehindMinimize = false;
+			}
+			else if (foreground != this._restoring)
+			{
+				this._restoringNamedInFront = false;
 			}
 
 			if (isGone(this._restoring) || (!this._restoringBehindMinimize && !isMinimized(this._restoring))
@@ -154,6 +171,13 @@ namespace EveOPreview.Services
 					OtherActivationAt = now,
 				};
 			}
+		}
+
+		// The foreground on the client of _restoring says nothing of its queue: named there at its activation, for as long as a
+		// pending activation can last
+		private bool NamedInFront(DateTime now)
+		{
+			return this._restoringNamedInFront && ((now - this._restoringAt).TotalMilliseconds < ActivationPending.MAX_MS);
 		}
 
 		// The activation of a client up then isn't over: a minimize queued ahead of it may still show a restore to come

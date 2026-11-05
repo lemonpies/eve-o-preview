@@ -131,9 +131,11 @@ namespace EveOPreview.Services
 		// front: a restore is queued after it. Not when a restore was posted already: the minimize may have been carried
 		// out and that restore too, and a second SW_RESTORE would take a maximized client out of maximized. The steal guard
 		// looks after that restore: up all the while, the client shows nothing of it (see PrewarmStealGuard.OwnRestore). Not for
-		// a client in the foreground, followed there: it has read its queue, and nothing of it is behind a minimize any more. Noted
-		// all the same, the next key armed it until TIMEOUT_MS, and its minimize as a client left waited that long (seed 0x3721101f7)
-		private void ResolvePendingReminimize(IntPtr handle, string title, bool restorePosted, string via)
+		// a client already in the foreground before this activation (alreadyInFront), followed there: it has read its queue, and
+		// nothing of it is behind a minimize any more. Noted all the same, the next key armed it until TIMEOUT_MS, and its minimize
+		// as a client left waited that long (seed 0x3721101f7). One in front only after the activation proves nothing: Windows
+		// names a client busy since it lost the foreground in front at once, before it reads its queue (rule W2b, lab run r187)
+		private void ResolvePendingReminimize(IntPtr handle, string title, bool restorePosted, string via, bool alreadyInFront)
 		{
 			this._prewarmReminimizes.Forget(handle);
 			if (restorePosted)
@@ -142,9 +144,9 @@ namespace EveOPreview.Services
 			}
 
 			this._windowManager.RestoreWindowAsync(handle);
-			if (this._windowManager.GetForegroundWindowHandle() != handle)
+			if (!alreadyInFront)
 			{
-				this._prewarmSteal.RestorePosted(handle, this._clock.UtcNow, behindMinimize: true);
+				this._prewarmSteal.RestorePosted(handle, this._clock.UtcNow, behindMinimize: true, namedInFront: this._windowManager.GetForegroundWindowHandle() == handle);
 			}
 			this.WritePrewarmLog(title, "restore", "reminimize pending", "via=" + via);
 		}
