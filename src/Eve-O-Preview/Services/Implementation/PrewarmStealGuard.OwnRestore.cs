@@ -10,9 +10,9 @@ namespace EveOPreview.Services
 	// - Up at its activation, with a minimize queued ahead of it (the prewarm's or the lazy minimize's, seed 0x3720f1a93): a
 	//   restore waits behind that minimize. A client seen minimized before its activation was seen carried out has one to come,
 	//   for as long as a pending activation can last (ActivationPending.MAX_MS), so such an activation is watched that long
-	//   with the prewarm off too (IsWatching), and the next activation looks once more, as no look need have seen the minimize.
-	//   A Ctrl+click on such a client looks the same, with no restore to come: the arming then outlives it, as in
-	//   PrewarmStealGuard.cs, and the user's input stays a switch.
+	//   with the prewarm off too (IsWatching). A look must see it: a client minimized since the last look, at the next
+	//   activation, is taken for a Ctrl+click on it, which leaves nothing to come. A Ctrl+click a look saw looks the same: the
+	//   arming then outlives it, as in PrewarmStealGuard.cs, and the user's input stays a switch.
 	// - Overtaken by no activation of EVE-O's (Alt+Tab or a click on another client, seed 0x3720ef7d5): the foreground comes to
 	// another client with the restore still to come, so the client is armed at that look, the foreground's client being the
 	// window activated, over the prewarm's arming, if any: the activation overtaken made that one a switch. While EVE-O still
@@ -123,8 +123,7 @@ namespace EveOPreview.Services
 		// The activation of a client up then isn't over: a minimize queued ahead of it may still show a restore to come
 		private bool UpActivationOpen => (this._lastActivated != IntPtr.Zero) && this._lastActivatedUp && !this._lastActivationOver;
 
-		// At each look and each activation: up at its activation and minimized now, with that activation not over, its
-		// restore is still to come
+		// At each look: up at its activation and minimized now, with that activation not over, its restore is still to come
 		private void ObserveUpActivation(Func<IntPtr, bool> isMinimized, DateTime now)
 		{
 			if (!this.UpActivationOpen)

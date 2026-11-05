@@ -219,8 +219,6 @@ namespace EveOPreview.Services
 		// ago, and is still up and not the foreground (its activation not carried out yet). That client; IntPtr.Zero if none
 		public IntPtr Activating(IntPtr handle, bool minimized, IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now)
 		{
-			// No look need have seen it minimized since the last one
-			this.ObserveUpActivation(isMinimized, now);
 			IntPtr superseded = IntPtr.Zero;
 			bool wasUp = false;
 			bool behindMinimize = false;
