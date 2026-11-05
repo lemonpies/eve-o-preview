@@ -104,7 +104,9 @@ namespace EveOPreview.Services
 
 			IntPtr overtakenBy = this._overtakenBy;
 			this._overtakenBy = IntPtr.Zero;
-			bool arms = !this._armed.TryGetValue(this._restoring, out Arming armed) || (armed.Kind == Kind.Restore);
+			// A superseded arming whose key was seen again (Activated) is the key overtaken, as a Kind.Restore arming is
+			bool arms = !this._armed.TryGetValue(this._restoring, out Arming armed) || (armed.Kind == Kind.Restore)
+				|| ((armed.Kind == Kind.Superseded) && armed.Activated);
 			if ((overtakenBy != IntPtr.Zero) && !isGone(overtakenBy) && arms)
 			{
 				this._armed[this._restoring] = new Arming
