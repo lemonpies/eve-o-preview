@@ -815,8 +815,9 @@ namespace EveOPreview.View
 			// Restore size if valid, clamped to minimums and screen bounds
 			if (size.Width > 0 && size.Height > 0)
 			{
-				int targetWidth = Math.Max(this.MinimumSize.Width, size.Width);
-				int targetHeight = Math.Max(this.MinimumSize.Height, size.Height);
+				Size wanted = this.WithoutOldAutomaticSize(size);
+				int targetWidth = Math.Max(this.MinimumSize.Width, wanted.Width);
+				int targetHeight = Math.Max(this.MinimumSize.Height, wanted.Height);
 
 				Screen currentScreen = Screen.FromPoint(location);
 				if (currentScreen != null)

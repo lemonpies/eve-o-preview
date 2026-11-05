@@ -62,9 +62,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			System.Drawing.Size target = advanced
-				? new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight))
-				: new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+			System.Drawing.Size target = this.AutomaticWindowSize(advanced);
 
 			this._updatingAutomaticWindowSize = true;
 			try
@@ -75,6 +73,22 @@ namespace EveOPreview.View
 			{
 				this._updatingAutomaticWindowSize = false;
 			}
+		}
+
+		private System.Drawing.Size AutomaticWindowSize(bool advanced)
+		{
+			return advanced
+				? new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.AdvancedWindowHeight))
+				: new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.CompactWindowHeight));
+		}
+
+		// A player who never resized the window has the old automatic size in the profile, as the window saves its size on close. Kept as it
+		// is, that size would match neither automatic size and count as the player's own, and automatic sizing would stop at every start, so
+		// it opens at today's automatic size. A size set by hand in this session stays: a theme change restores it through here too
+		private System.Drawing.Size WithoutOldAutomaticSize(System.Drawing.Size size)
+		{
+			System.Drawing.Size oldAdvanced = new System.Drawing.Size(this.LogicalToDeviceUnits(Ui.AdvancedWindowWidth) + this.NavPinExtra, this.LogicalToDeviceUnits(Ui.OldAdvancedWindowHeight));
+			return (size == oldAdvanced && !this._userResizedWindow) ? this.AutomaticWindowSize(this.ShowAdvancedOptions) : size;
 		}
 
 		protected override void OnClientSizeChanged(EventArgs e)
