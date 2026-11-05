@@ -260,9 +260,10 @@ namespace EveOPreview.Services
 		// activation, says nothing of the switch's: sent, the minimize comes ahead of it and that restore brings the client up again, in
 		// front (seed 0x3720eeba6). A minimize EVE-O waits for is then posted instead of sent. BehindMinimize: the switch's restore was
 		// queued behind EVE-O's own minimize the client, still up, hadn't carried out, while Windows named the client in front at once
-		// (ActivationPending.QueuedBehindMinimize: the lab, r187, where the foreground alone showed nothing queued); the client may have
-		// caught up since, which EVE-O can't see, so the minimize is sent as before and posted once more behind the switch. With nothing
-		// of EVE-O's queued, it is sent as before, so a hung client can't block EVE-O
+		// (ActivationPending.QueuedBehindMinimize: the lab, r187, where the foreground alone showed nothing queued), or a refused
+		// switch's was, which has no pending note (GoOnAfterRefusal); the client may have caught up since, which EVE-O can't see, so the
+		// minimize is sent as before and posted once more behind the switch. With nothing of EVE-O's queued, it is sent as before, so a
+		// hung client can't block EVE-O
 		private OwnSwitchQueued OwnSwitchMayBeQueued(IntPtr handle, IntPtr pendingActivation)
 		{
 			if (handle == IntPtr.Zero)

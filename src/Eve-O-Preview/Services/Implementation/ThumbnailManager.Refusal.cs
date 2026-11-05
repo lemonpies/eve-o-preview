@@ -54,10 +54,12 @@ namespace EveOPreview.Services
 			{
 				// MinimizeWaiting posted MinimizeWindowAsync when the wait timed out, which would be carried out later with the
 				// switch dropped: a restore behind it, so the client ends restored, the switch going on (the restore, carried out
-				// then, brings it to the front). The note of the late minimize is forgotten: the restore covers it
+				// then, brings it to the front). The note of the late minimize is forgotten: the restore covers it. A minimize
+				// sent while the client is still up would come ahead of both, and that restore undo it: noted (OwnSwitchMayBeQueued)
 				DateTime late = this._clock.UtcNow;
 				this._seenHung[handle] = late;
 				this._windowManager.RestoreWindowAsync(handle);
+				this._activationPending.QueuedBehindMinimize(handle, late);
 				this._lateMinimizes.TakePending(handle, late);
 				restorePosted = true;
 				behindMinimize = true;
