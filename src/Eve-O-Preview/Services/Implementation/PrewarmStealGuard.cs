@@ -101,6 +101,8 @@ namespace EveOPreview.Services
 			public IntPtr ActivatedFor;
 			// Kind.Superseded: armed for the activation of a client up at its switch, not for a restore (for the log)
 			public bool WasUp;
+			// Minimize all's minimize waits behind the restore that took the foreground: nothing to hand back (see OwnRestore)
+			public bool MinimizeBehind;
 		}
 
 		private sealed class Arming
@@ -112,6 +114,8 @@ namespace EveOPreview.Services
 			public bool WasUp;
 			// Its restore waits behind a minimize the client hasn't carried out: being up shows nothing of it (see OwnRestore)
 			public bool BehindMinimize;
+			// Minimize all posted its minimize behind the restore, and no activation came since (see OwnRestore)
+			public bool MinimizeBehind;
 			// Armed at a look for a foreground that came to another client: when the restore overtaken was asked for (see OwnRestore)
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
@@ -182,6 +186,7 @@ namespace EveOPreview.Services
 		{
 			foreach (var entry in this._armed)
 			{
+				entry.Value.MinimizeBehind = false;
 				if ((handle == IntPtr.Zero) || (handle == entry.Key))
 				{
 					entry.Value.Activated = true;
@@ -264,13 +269,13 @@ namespace EveOPreview.Services
 		}
 
 		// A restore of this client was posted after its activation was refused (a mouse hotkey's switch, see
-		// ThumbnailManager.GoOnAfterRefusal), with the client up at the activation: from now it is the client whose restore is
-		// still to come, so a later activation EVE-O starts arms it as superseded, as for a client minimized at its activation.
-		// And the client last activated, up, as an activation of it would leave it: its activation may still be to come once it
-		// is up. (seed 17): a restore queued earlier put the client up while the activation the fallback asked for
-		// (FallbackRefusedFront) waited behind its first frame, about 500 ms; the next activation EVE-O started found it
-		// neither minimized nor the foreground, and only LateActivationPending arms such a client. behindMinimize: the restore
-		// waits behind a minimize the client hasn't carried out (see OwnRestore)
+		// ThumbnailManager.GoOnAfterRefusal), or behind a minimize of the prewarm (ResolvePendingReminimize), with the client up
+		// at the activation: from now it is the client whose restore is still to come, so a later activation EVE-O starts arms
+		// it as superseded, as for a client minimized at its activation. And the client last activated, up, as an activation of
+		// it would leave it: its activation may still be to come once it is up. (seed 17): a restore queued earlier put the
+		// client up while the activation the fallback asked for (FallbackRefusedFront) waited behind its first frame, about 500
+		// ms; the next activation EVE-O started found it neither minimized nor the foreground, and only LateActivationPending
+		// arms such a client. behindMinimize: the restore waits behind a minimize the client hasn't carried out (see OwnRestore)
 		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false)
 		{
 			if (handle != IntPtr.Zero)
@@ -484,6 +489,7 @@ namespace EveOPreview.Services
 			judgement.ArmedAt = arming.ArmedAt;
 			judgement.RestoredSeenAt = arming.RestoredSeenAt;
 			judgement.WasUp = arming.WasUp;
+			judgement.MinimizeBehind = arming.MinimizeBehind;
 			// In the foreground, it has read its queue
 			arming.BehindMinimize = false;
 			if (foreground == active)
@@ -516,7 +522,7 @@ namespace EveOPreview.Services
 			}
 
 			if (arming.Activated
-				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming)) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
+				|| (lastInput.HasValue && (lastInput.Value.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this.InputFrom(arming, lastPress ?? lastInput.Value)) && !arming.InputForOther(lastInput.Value, lastPress ?? lastInput.Value)))
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
@@ -552,14 +558,17 @@ namespace EveOPreview.Services
 			return front;
 		}
 
-		// The look input counts from for the foreground on this client (less INPUT_MARGIN_MS): the last look before the change.
-		// For a superseded client, the last look before the foreground left a window: a click on a busy client empties the
-		// foreground at its press, and the client takes it only when it next reads its queue, the button up long before. Not
-		// when an activation EVE-O started for another window can have emptied it: then a press in between proves nothing
-		private DateTime InputFrom(Arming arming)
+		// The look input counts from for the foreground on this client (less INPUT_MARGIN_MS): the last look before the change. For
+		// a superseded client, or with a press since the arming, the last look before the foreground left a window: a click on a
+		// busy client empties the foreground at its press, and the client takes it only when it next reads its queue, the button up
+		// long before. A click into a client the prewarm restored, 494 ms before it landed (seed 0x3720f16b7), or into one armed by
+		// Minimize all, 383 ms before (0x3721101cb), was taken for a steal: handed back, or minimized in front. Older input proves
+		// nothing there: a mouse button's Minimize all empties the foreground itself. Nor when an activation EVE-O started for
+		// another window can have emptied it: then a press in between proves nothing
+		private DateTime InputFrom(Arming arming, DateTime press)
 		{
 			bool emptiedByActivation = arming.OtherActivationAt.HasValue && (arming.OtherActivationAt.Value >= this._leftFrom);
-			return ((arming.Kind == Kind.Superseded) && !emptiedByActivation) ? this._leftFrom : this._changeFrom;
+			return (((arming.Kind == Kind.Superseded) || (press > arming.ArmedAt)) && !emptiedByActivation) ? this._leftFrom : this._changeFrom;
 		}
 
 		// Follows the foreground from look to look: when it changes, the change happened after the last look

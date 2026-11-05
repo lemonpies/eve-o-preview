@@ -221,6 +221,10 @@ namespace EveOPreview.Services
 				}
 				if (carriedOut)
 				{
+					if ((via == "ctrl_click") && (ownSwitch == OwnSwitchQueued.No))
+					{
+						this._minimizedByCtrlClick = handle;
+					}
 					if (ownSwitch == OwnSwitchQueued.BehindMinimize)
 					{
 						DateTime postedAt = this._clock.UtcNow;
@@ -241,6 +245,20 @@ namespace EveOPreview.Services
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
 				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (spent ? " budget=1" : "") + ((ownSwitch != OwnSwitchQueued.No) ? " behind_switch=1" : ""));
 			return false;
+		}
+
+		// The client a Ctrl+click on its preview minimized, carried out, with nothing of EVE-O's queued for it (IntPtr.Zero: none;
+		// until the next switch)
+		private IntPtr _minimizedByCtrlClick;
+
+		// The client a switch leaves is the one a Ctrl+click has just minimized: there is nothing left to minimize. Before, the
+		// follow of the client Windows handed the foreground to marked it all the same, and the lazy round posted a minimize to a
+		// window minimized already. That minimize leaves a note until the client is seen up and minimized again (LateMinimizes: a
+		// restore may be queued ahead of it), which held the follow of that client for POSTED_PENDING_MS: brought back by another
+		// program 2.8 s later, it was not followed, and the client left stayed up beside it (seed 0x37210cffa)
+		private bool LeftByItsCtrlClick(IntPtr handle)
+		{
+			return (handle != IntPtr.Zero) && (handle == this._minimizedByCtrlClick) && this._windowManager.IsWindowMinimized(handle);
 		}
 
 		// What OwnSwitchMayBeQueued found for a client (see MinimizeWaiting)

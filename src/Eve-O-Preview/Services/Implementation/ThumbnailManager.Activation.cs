@@ -159,6 +159,7 @@ namespace EveOPreview.Services
 				this._windowManager.MinimizeWindowAsync(handle);
 				this._postedMinimizes.Sent(handle, now, wasMinimized: true, buttonsUpAtAsk: buttonsUp);
 				this._mouseReleaseGate.WatchActivationInput = true;
+				this._prewarmSteal.MinimizeQueuedBehind(handle);
 			}
 
 			this._activationPending.Clear();
@@ -246,7 +247,7 @@ namespace EveOPreview.Services
 				// to ends minimized in front. Unmarked, nothing stays behind: if it turns out not to be the front, the switch away
 				// from it minimizes it as any client left. The same for the client of a refused switch, which has no such note: its
 				// restore is queued all the same, and brings it to the front (PrewarmStealGuard.IsRestoring, which outlasts
-				// _refusedTarget: that goes after REFUSED_FOLLOW_MS, and a busy client's restore can land later)
+				// _refusedTarget: a press ends that one, and a busy client's restore can land later)
 				IntPtr pendingActivation = this._activationPending.IsPending ? this._activationPending.Handle : IntPtr.Zero;
 
 				// Not another program's window (a browser): left as it is
@@ -389,7 +390,7 @@ namespace EveOPreview.Services
 					// target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
 					this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
 				}
-				else
+				else if (!this.LeftByItsCtrlClick(this._activeClient.Handle))
 				{
 					if ((this._activeClient.Handle != IntPtr.Zero) && (foregroundClientHandle != IntPtr.Zero)
 						&& this._windowManager.Overlaps(this._activeClient.Handle, foregroundClientHandle))
@@ -421,6 +422,7 @@ namespace EveOPreview.Services
 				this._stackPendingSinks.Add(this._activeClient.Handle);
 			}
 			this._activeClient = (foregroundClientHandle, foregroundClientTitle);
+			this._minimizedByCtrlClick = IntPtr.Zero;
 			this.InvalidatePredictionsCache();
 			// The client in front now is never one to minimize lazily: a flag left from a switch away from it (switched back
 			// before the lazy minimize's round) would minimize it under the next window that comes to the front. Not cleared

@@ -9,7 +9,8 @@ namespace EveOPreview.Services
 #if !LINUX
 		// A steal, just seen:
 		// - after Minimize all (until the next switch): not a switch, so the client is neither restored nor kept up; its
-		//   minimize from the prewarm is queued already, or one is posted now
+		//   minimize from the prewarm is queued already, or one is posted now. The same for a superseded restore with Minimize
+		//   all's minimize queued behind it (judgement.MinimizeBehind): nothing to post, and nothing to hand back
 		// - otherwise, from the client in front while it is up (the foreground was on it, or on none, before): the
 		//   foreground goes back to it through the switch's own activation (ActivateWindow), and the stolen client back
 		//   under it, still restored ahead. Windows may refuse that (foreground lock, LastForegroundRefused): then EVE-O
@@ -35,10 +36,10 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || ((judgement.Kind == PrewarmStealGuard.Kind.Restore) && this._prewarmAfterMinimizeAll))
+			if ((judgement.Kind == PrewarmStealGuard.Kind.MinimizeAll) || ((judgement.Kind == PrewarmStealGuard.Kind.Restore) && this._prewarmAfterMinimizeAll) || judgement.MinimizeBehind)
 			{
 				bool posted = false;
-				if (!this._windowManager.IsWindowMinimized(stolen) && !this._prewarmReminimizes.IsPending(stolen, now))
+				if (!judgement.MinimizeBehind && !this._windowManager.IsWindowMinimized(stolen) && !this._prewarmReminimizes.IsPending(stolen, now))
 				{
 					posted = this.PostPrewarmMinimize(view, false, now, out bool _, true);
 				}

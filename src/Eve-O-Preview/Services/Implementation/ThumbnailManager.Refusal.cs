@@ -20,8 +20,9 @@ namespace EveOPreview.Services
 		//   would be left minimized by it once it reads its queue: a restore is posted behind it and the switch goes on, so the
 		//   client ends restored
 		// The client left keeps the foreground until the restore is carried out: that is noted (_refusedFront), so the follow of
-		// the foreground doesn't take it for the user's switch back, and the steal guard looks after the restore as for any
-		// switch's. If the refusal cannot go on or is refused too, the switch is dropped and the client left is raised again.
+		// the foreground doesn't take it for the user's switch back (for as long as RefusedFollowOver says), and the steal guard
+		// looks after the restore as for any switch's. If the refusal cannot go on or is refused too, the switch is dropped and
+		// the client left is raised again.
 		// The outcome is in _foregroundRefusal for the cycle log and, for a mouse hotkey, in the mouse hotkey log
 		private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch, bool byMouse = false)
 		{
@@ -50,7 +51,7 @@ namespace EveOPreview.Services
 			{
 				how = "dropped (the client didn't carry out a minimize lately)";
 			}
-			else if (!this.MinimizeWaiting(handle, false, "refused"))
+			else if (!this.MinimizeForRefusal(handle, ref front))
 			{
 				// MinimizeWaiting posted MinimizeWindowAsync when the wait timed out, which would be carried out later with the
 				// switch dropped: a restore behind it, so the client ends restored, the switch going on (the restore, carried out
@@ -106,16 +107,47 @@ namespace EveOPreview.Services
 			return goOn;
 		}
 
+		// The refused switch's minimize of a client up, waited for. The foreground can land meanwhile: a click on a busy client,
+		// made before the key, took it 273 ms into a 513 ms wait in seed 0x3720f09e6, and that client, never followed, stayed up
+		// behind the client switched to. The key came after that click, so the client goes the way of the client the switch
+		// leaves: the window the switch is taken from from now (front), minimized once up and not in front. Not after a press of
+		// the player's during the wait (past PRESS_MARGIN_MS, for the key's own): a choice later than the key
+		private bool MinimizeForRefusal(IntPtr handle, ref IntPtr front)
+		{
+			DateTime askedAt = this._clock.UtcNow;
+			bool carriedOut = this.MinimizeWaiting(handle, false, "refused");
+			IntPtr landed = this._windowManager.GetForegroundWindowHandle();
+			if ((landed != IntPtr.Zero) && (landed != front) && (landed != handle) && (landed != this._activeClient.Handle) && this._thumbnailViews.ContainsKey(landed)
+				&& !(this._mouseReleaseGate.ActivationInput.LastPress > askedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
+			{
+				front = landed;
+				this._prewarmSteal.MinimizeWhenUp(landed, this._clock.UtcNow);
+			}
+			return carriedOut;
+		}
+
 		// Every stack timer tick: the client of a refused switch has the foreground, or is gone, or too long has passed. And the
 		// steal guard's note of a click, due the tick after its arming
 		private void ObserveRefusedTarget()
 		{
 			this.NoteClickBack(this._clock.UtcNow);
 			if ((this._refusedTarget != IntPtr.Zero) && ((this._windowManager.GetForegroundWindowHandle() == this._refusedTarget)
-				|| !this._thumbnailViews.ContainsKey(this._refusedTarget) || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS)))
+				|| !this._thumbnailViews.ContainsKey(this._refusedTarget) || this.RefusedFollowOver()))
 			{
 				this._refusedTarget = this._refusedFront = IntPtr.Zero;
 			}
+		}
+
+		// REFUSED_FOLLOW_MS have passed, and the restore of the client switched to isn't known to be still queued. That restore can
+		// be behind the client's hitch: in seed 0x37210cb74 the follow went back to the client left after 500 ms, the client
+		// switched to, still up with its restore queued, took the lazy minimize of a client left, and its restore landed 1,137 ms
+		// after the refusal with that minimize right behind it: minimized in front. The steal guard knows when the restore has
+		// landed, and bounds it (TIMEOUT_MS). A press since is the player's own, stronger than anything queued
+		private bool RefusedFollowOver()
+		{
+			DateTime now = this._clock.UtcNow;
+			return ((now - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS)
+				&& (!this._prewarmSteal.IsRestoring(this._refusedTarget) || (this._mouseReleaseGate.ActivationInput.LastPress > this._refusedAt));
 		}
 
 		// A client that didn't carry out a minimize EVE-O waited for lately (_seenHung)
@@ -133,8 +165,7 @@ namespace EveOPreview.Services
 				return false;
 			}
 
-			if ((foreground == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget)
-				|| ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS))
+			if ((foreground == this._refusedTarget) || !this._thumbnailViews.ContainsKey(this._refusedTarget) || this.RefusedFollowOver())
 			{
 				this._refusedTarget = this._refusedFront = IntPtr.Zero;
 				return false;
