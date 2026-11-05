@@ -39,13 +39,14 @@ namespace EveOPreview.Services
 
 		// A switch to this client whose restore EVE-O queued behind its own minimize the client hadn't carried out
 		// (ThumbnailManager.RestoreBehindPendingMinimize: the client is up, so it hasn't read its queue since that minimize),
-		// before the activation. When the activation is then not noted as pending (Started) the foreground was named the
-		// client's at once: a client busy since it lost the foreground is still its thread's active window, so Windows names
-		// it in front as soon as SetForegroundWindow makes its thread the foreground one, before it carries out the
-		// activation (the lab, r187 sent-minimize-queued-switch case 1: T3 in front 100 ms into its 600 ms freeze, its
-		// foreground event only at the thaw). Or Windows refused the switch. Either way the restore, and the activation if
-		// any, wait in the client's queue behind that minimize. The latest such switch only: a later one leaves this client,
-		// and EVE-O minimizes or keeps it up as for any client left
+		// before the activation, or after a refused activation (ThumbnailManager.GoOnAfterRefusal, its own minimize timed
+		// out). When the activation is then not noted as pending (Started) the foreground was named the client's at once: a
+		// client busy since it lost the foreground is still its thread's active window, so Windows names it in front as soon
+		// as SetForegroundWindow makes its thread the foreground one, before it carries out the activation (the lab, r187
+		// sent-minimize-queued-switch case 1: T3 in front 100 ms into its 600 ms freeze, its foreground event only at the
+		// thaw). Or Windows refused the switch. Either way the restore, and the activation if any, wait in the client's queue
+		// behind that minimize. The latest such switch only: a later one leaves this client, and EVE-O minimizes or keeps it
+		// up as for any client left
 		public void QueuedBehindMinimize(IntPtr handle, DateTime now)
 		{
 			this._behindMinimize = handle;
