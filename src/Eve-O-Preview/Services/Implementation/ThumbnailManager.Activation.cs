@@ -278,7 +278,12 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
-			DateTime? lastPress = this.PressAgainstMinimize(this._mouseReleaseGate.ActivationInput.LastPress);
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			// A click button down or let go since that press may have been down at the ask, the press only its first look
+			if (lastPress >= this.LastClickRelease(now))
+			{
+				lastPress = this.PressAgainstMinimize(lastPress);
+			}
 			return (((this._postedMinimizes.Count > 0) && this._postedMinimizes.IsPending(handle, now, lastPress))
 				|| ((this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, now, lastPress)))
 				&& this.MinimizeHoldsPastCtrlClick(handle);
@@ -289,8 +294,8 @@ namespace EveOPreview.Services
 		// activation it is no key's own: any press after the ask counts, moved on by the margin for IsPending. Before, Alt+Tab
 		// to a client within the margin of its lazy minimize (seed 0x3720f1c6e: carried out between two looks, so the note
 		// stayed on the client up in front) was not followed for as long as that note lasts, and the next key went on from the
-		// client before. A Ctrl+click in the margin handed the foreground to a client whose minimize then stood (0x37210c7ea). A
-		// modifier held since before the watch came on reads as such a press at its first look: the client is then followed and
+		// client before. A Ctrl+click in the margin handed the foreground to a client whose minimize then stood (0x37210c7ea).
+		// Alt held since before the watch came on reads as such a press at its first look: the client is then followed and
 		// restored behind its minimize, as after a press past the margin
 		private DateTime? PressAgainstMinimize(DateTime? press)
 		{
