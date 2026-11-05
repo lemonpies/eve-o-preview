@@ -36,6 +36,45 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The reader's gate for a Local file (design 1.6): only a line that passes reaches TryParse, and of any other line only the
+		// speaker was read
+		public static bool IsLocalSystemLine(string line)
+		{
+			if (string.IsNullOrEmpty(line) || line.Length > GameLogLayout.MaxLineLength)
+			{
+				return false;
+			}
+
+			try
+			{
+				return IsSystemSpeaker(GameLogLayout.LocalLine.Match(line));
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				// A line that makes the pattern run past its timeout is not known to be EVE System's, so it is dropped
+				return false;
+			}
+		}
+
+		// Only the Local files themselves are opened: a player channel named "Local_something" has a name of another shape
+		public static bool IsLocalFileName(string fileName)
+		{
+			try
+			{
+				return GameLogLayout.LocalFileName.IsMatch(fileName);
+			}
+			catch (RegexMatchTimeoutException)
+			{
+				// A name that makes the pattern run past its timeout is not known to be a Local file, so it is not opened
+				return false;
+			}
+		}
+
+		private static bool IsSystemSpeaker(Match head)
+		{
+			return head.Success && (head.Groups["speaker"].Value.Trim() == GameLogLayout.LocalSpeaker);
+		}
+
 		private static bool TryParseGameLog(Match head, out GameLogEvent result)
 		{
 			result = default;
@@ -45,6 +84,15 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			string text = RemoveMarkup(head.Groups["text"].Value);
+
+			// Whatever its tag: the test gave the phrase and not the tag, and a Loading line missed brings a reload's marker back
+			Match loading = GameLogLayout.ModuleLoading.Match(text);
+			if (loading.Success)
+			{
+				result = new GameLogEvent(GameLogEventKind.ModuleLoading, time, loading.Groups["what"].Value.Trim());
+				return true;
+			}
+
 			switch (head.Groups["tag"].Value)
 			{
 				case GameLogLayout.TagNone:
@@ -107,7 +155,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			result = default;
 			Match head = GameLogLayout.LocalLine.Match(line);
-			if (!head.Success || head.Groups["speaker"].Value.Trim() != GameLogLayout.LocalSpeaker)
+			if (!IsSystemSpeaker(head))
 			{
 				return false;
 			}
@@ -149,7 +197,7 @@ namespace EveOPreview.Services.Implementation
 			return text.Trim();
 		}
 
-		private static bool TryParseTime(string text, out DateTime time)
+		internal static bool TryParseTime(string text, out DateTime time)
 		{
 			return DateTime.TryParseExact(
 				text,

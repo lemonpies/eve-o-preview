@@ -15,7 +15,9 @@ namespace EveOPreview.Services
 		InviteConversation,
 		UnderFire,
 		BountyTick,
-		Aggression
+		Aggression,
+		// "Loading the ...": no marker of its own. GameLogReloadFilter uses it and it goes no further; Detail is the text behind "Loading the"
+		ModuleLoading
 	}
 
 	// Time is the line's own time (EVE's UTC), good for ordering only. Detail is a short text only where a feature shows one: the
