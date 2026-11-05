@@ -23,8 +23,9 @@ namespace EveOPreview.Services
 		// the foreground doesn't take it for the user's switch back (for as long as RefusedFollowOver says), and the steal guard
 		// looks after the restore as for any switch's. If the refusal cannot go on or is refused too, the switch is dropped and
 		// the client left is raised again.
-		// The outcome is in _foregroundRefusal for the cycle log and, for a mouse hotkey, in the mouse hotkey log
-		private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch, bool byMouse = false)
+		// The outcome is in _foregroundRefusal for the cycle log and, for a mouse hotkey, in the mouse hotkey log.
+		// handBack: the fallback of a refused hand-back (FallbackRefusedFront), which no key of the player's started
+		private bool GoOnAfterRefusal(IntPtr handle, string title, bool seenHung, ref bool restorePosted, ref (bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch, bool byMouse = false, bool handBack = false)
 		{
 			this._foregroundRefusal = ThumbnailManager.REFUSED;
 
@@ -51,7 +52,7 @@ namespace EveOPreview.Services
 			{
 				how = "dropped (the client didn't carry out a minimize lately)";
 			}
-			else if (!this.MinimizeForRefusal(handle, ref front))
+			else if (!this.MinimizeForRefusal(handle, ref front, handBack, out bool playersClick) && !playersClick)
 			{
 				// MinimizeWaiting posted MinimizeWindowAsync when the wait timed out, which would be carried out later with the
 				// switch dropped: a restore behind it, so the client ends restored, the switch going on (the restore, carried out
@@ -68,6 +69,14 @@ namespace EveOPreview.Services
 				how = "minimize not carried out in time, restore queued behind it";
 				prewarmSwitch.WasMinimized = true;
 				goOn = true;
+			}
+			else if (playersClick)
+			{
+				// The hand-back is over: no restore, which would take the foreground from the client the player chose. That client
+				// is followed at the next look, and the client this minimize was for is a client left. Handled all the same: not
+				// a steal to accept
+				this._windowManager.LastForegroundRefused = false;
+				return true;
 			}
 			else
 			{
@@ -97,13 +106,10 @@ namespace EveOPreview.Services
 					this._refusedFront = front;
 					this._refusedTarget = handle;
 					this._refusedAt = now;
-					// With the prewarm off the input is watched only while the guard has a client armed, and only a press ends the
-					// hold past REFUSED_FOLLOW_MS (RefusedFollowOver). Armed, too, the restore that lands after that press is handed
-					// back as a steal, not followed. With the prewarm on the input is always watched
-					if (!this.PrewarmEnabled)
-					{
-						this._prewarmSteal.RestoreOvertakenBy(front);
-					}
+					// Armed, the restore that lands after a press on the client left is handed back as a steal, not followed, the
+					// prewarm on or off: only a press ends the hold past REFUSED_FOLLOW_MS (RefusedFollowOver), and the player's press
+					// beats what is queued. With the prewarm off the arming is also what keeps the input watched
+					this._prewarmSteal.RestoreOvertakenBy(front);
 				}
 			}
 
@@ -118,17 +124,28 @@ namespace EveOPreview.Services
 		// made before the key, took it 273 ms into a 513 ms wait in seed 0x3720f09e6, and that client, never followed, stayed up
 		// behind the client switched to. The key came after that click, so the client goes the way of the client the switch
 		// leaves: the window the switch is taken from from now (front), minimized once up and not in front. Not after a press of
-		// the player's during the wait (past PRESS_MARGIN_MS, for the key's own): a choice later than the key
-		private bool MinimizeForRefusal(IntPtr handle, ref IntPtr front)
+		// the player's during the wait (past PRESS_MARGIN_MS, for the key's own): a choice later than the key. A hand-back
+		// (handBack) has no key: a press later than the last activation EVE-O started, before the wait or in it, is the player's
+		// latest input, and the client that landed theirs (playersClick). With no such press the landing is no choice of the
+		// player's, and goes as above
+		private bool MinimizeForRefusal(IntPtr handle, ref IntPtr front, bool handBack, out bool playersClick)
 		{
+			playersClick = false;
 			DateTime askedAt = this._clock.UtcNow;
 			bool carriedOut = this.MinimizeWaiting(handle, false, "refused");
 			IntPtr landed = this._windowManager.GetForegroundWindowHandle();
-			if ((landed != IntPtr.Zero) && (landed != front) && (landed != handle) && (landed != this._activeClient.Handle) && this._thumbnailViews.ContainsKey(landed)
-				&& !(this._mouseReleaseGate.ActivationInput.LastPress > askedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
+			if ((landed != IntPtr.Zero) && (landed != front) && (landed != handle) && (landed != this._activeClient.Handle) && this._thumbnailViews.ContainsKey(landed))
 			{
-				front = landed;
-				this._prewarmSteal.MinimizeWhenUp(landed, this._clock.UtcNow);
+				DateTime? press = this._mouseReleaseGate.ActivationInput.LastPress;
+				if (handBack && press.HasValue && this._prewarmSteal.IsPastLastActivation(press.Value))
+				{
+					playersClick = true;
+				}
+				else if (!(press > askedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
+				{
+					front = landed;
+					this._prewarmSteal.MinimizeWhenUp(landed, this._clock.UtcNow);
+				}
 			}
 			return carriedOut;
 		}
@@ -195,7 +212,7 @@ namespace EveOPreview.Services
 
 			bool restorePosted = this._windowManager.IsWindowMinimized(front);
 			(bool WasMinimized, string Via, bool LeftMinimized) prewarmSwitch = default;
-			return this.GoOnAfterRefusal(front, title, this.SeenHungRecently(front), ref restorePosted, ref prewarmSwitch);
+			return this.GoOnAfterRefusal(front, title, this.SeenHungRecently(front), ref restorePosted, ref prewarmSwitch, handBack: true);
 		}
 	}
 }
