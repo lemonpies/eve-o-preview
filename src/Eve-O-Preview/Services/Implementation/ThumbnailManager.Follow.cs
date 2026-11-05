@@ -45,7 +45,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (this.MinimizePendingFor(foreground))
+			if (this.MinimizePendingFor(foreground) && this.MinimizeHoldsPastCtrlClick(foreground))
 			{
 				return;
 			}
@@ -65,6 +65,16 @@ namespace EveOPreview.Services
 			{
 				this.SwitchActiveClient(foreground, title);
 			}
+		}
+
+		// A minimize MinimizePendingFor found pending, with the last Ctrl+click on a preview as the press (LateMinimizes.IsPending).
+		// EVE-O got that click itself, so it counts even when the input watch missed it (a click between two of its looks,
+		// MouseReleaseGate.POLL_MS): before, the client Windows handed the foreground to was not followed, no restore went behind
+		// its minimize, and it ended minimized
+		private bool MinimizeHoldsPastCtrlClick(IntPtr handle)
+		{
+			DateTime now = this._clock.UtcNow;
+			return this._postedMinimizes.IsPending(handle, now, this._lastCtrlClick) || this._lateMinimizes.IsPending(handle, now, this._lastCtrlClick);
 		}
 
 		// A key (a cycle key, or a client's own hotkey or thumbnail: via), before EVE-O works out where it goes: the

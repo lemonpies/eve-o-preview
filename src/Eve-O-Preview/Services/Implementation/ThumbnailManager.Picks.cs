@@ -201,6 +201,9 @@ namespace EveOPreview.Services
         }
 #endif
 
+		// When a preview last took a Ctrl+click (see MinimizeHoldsPastCtrlClick)
+		private DateTime? _lastCtrlClick;
+
 		private async void ThumbnailDeactivated(IntPtr id, bool switchOut)
 		{
 			if (switchOut)
@@ -217,6 +220,8 @@ namespace EveOPreview.Services
 				{
 					return;
 				}
+
+				this._lastCtrlClick = this._clock.UtcNow;
 
 				// The client in front had the foreground until this click, which gave it to the thumbnail (see
 				// PrewarmFrontHandover; a look during the click's own change of the foreground doesn't count, see Seen)
