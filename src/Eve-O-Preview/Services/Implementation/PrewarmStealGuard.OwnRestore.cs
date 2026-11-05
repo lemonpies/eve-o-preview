@@ -2,11 +2,34 @@ using System;
 
 namespace EveOPreview.Services
 {
+	// A restore EVE-O posted for a switch that has been overtaken, in the ways the window state at the next activation doesn't
+	// show:
+	// - Behind a minimize the client hasn't carried out (GoOnAfterRefusal, seed 359): the client stays up until it reads its
+	// queue, and then carries out both in one read, so being up shows nothing of the restore. It counts as still to come until
+	// the client is seen minimized or in the foreground, up to TIMEOUT_MS.
+	// - Up at its activation, with a minimize queued ahead of it (the prewarm's or the lazy minimize's, seed 0x3720f1a93): a
+	//   restore waits behind that minimize. A client seen minimized before its activation was seen carried out has one to come,
+	//   for as long as a pending activation can last (ActivationPending.MAX_MS). A Ctrl+click on such a client looks the same,
+	//   with no restore to come: the arming then outlives it, as in PrewarmStealGuard.cs, and the user's input stays a switch.
+	// - Overtaken by no activation of EVE-O's (Alt+Tab or a click on another client, seed 0x3720ef7d5): the foreground comes to
+	// another client with the restore still to come, so the client is armed at that look, the foreground's client being the
+	// window activated. While EVE-O still has the client in front the foreground on it stays its switch (Judge), and so does a
+	// foreground that came to another client without a press later than PRESS_MARGIN_MS after the activation: Windows handing
+	// it on, followed once ActivationPending gave up, is no choice of the user's. A click on the client the activation left is
+	// the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient)
 	sealed partial class PrewarmStealGuard
 	{
 		// The client of the last activation that posted its restore behind another restore of it still to come, and when
 		private IntPtr _restoreBehindRestore;
 		private DateTime _restoreBehindRestoreAt;
+		// The restore of _restoring waits behind a minimize the client hasn't carried out
+		private bool _restoringBehindMinimize;
+		// Since the activation of _restoring, the client the foreground last came to, if another one (IntPtr.Zero: none)
+		private IntPtr _overtakenBy;
+		// The client of the last activation has been seen in the foreground since
+		private bool _lastActivationSeen;
+		// The foreground at the last activation EVE-O started
+		private IntPtr _leftAtActivation;
 
 		// Its restore from its own activation is still to come: not minimized while still minimized
 		public bool AwaitsOwnRestore(IntPtr handle) => (handle != IntPtr.Zero) && ((this._restoring == handle) || this.AwaitsRestore(handle));
@@ -37,18 +60,79 @@ namespace EveOPreview.Services
 		// Minimize all saw this client up and minimized it, with nothing of EVE-O's queued behind that: the restore from its
 		// own activation has landed, and none is to come. No look need have seen it up: the UI thread waits inside Minimize
 		// all (seed 0x3720f22b7). Not an arming for the activation of a client up at its switch (WasUp): being up shows
-		// nothing of that activation, and a minimize waited for is carried out ahead of it
+		// nothing of that activation, and a minimize waited for is carried out ahead of it. Nor a restore behind a minimize
+		// the client hadn't carried out: it comes after the minimize waited for, for the same reason
 		public void RestoreOver(IntPtr handle)
 		{
-			if (this._restoring == handle)
+			if ((this._restoring == handle) && !this._restoringBehindMinimize)
 			{
 				this._restoring = IntPtr.Zero;
 			}
 
-			if (this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded) && !arming.WasUp)
+			if (this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded) && !arming.WasUp && !arming.BehindMinimize)
 			{
 				this._armed.Remove(handle);
 			}
+		}
+
+		// Each look, before the armings: what it shows of the restore of the last activation
+		private void ObserveRestoring(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
+		{
+			if ((this._restoring == IntPtr.Zero) && this.MinimizedBeforeItsActivation(isMinimized, isGone, now))
+			{
+				this._restoring = this._lastActivated;
+				this._restoringAt = this._lastActivatedAt;
+			}
+
+			if (this._restoring == IntPtr.Zero)
+			{
+				return;
+			}
+
+			if (this._restoringBehindMinimize && (isMinimized(this._restoring) || (foreground == this._restoring)))
+			{
+				this._restoringBehindMinimize = false;
+			}
+
+			if (isGone(this._restoring) || (!this._restoringBehindMinimize && !isMinimized(this._restoring))
+				|| ((now - this._restoringAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS))
+			{
+				this._restoring = IntPtr.Zero;
+				this._restoringBehindMinimize = false;
+				this._overtakenBy = IntPtr.Zero;
+				return;
+			}
+
+			IntPtr overtakenBy = this._overtakenBy;
+			this._overtakenBy = IntPtr.Zero;
+			if ((overtakenBy != IntPtr.Zero) && !isGone(overtakenBy) && !this._armed.ContainsKey(this._restoring))
+			{
+				this._armed[this._restoring] = new Arming
+				{
+					Kind = Kind.Superseded,
+					ArmedAt = now,
+					BehindMinimize = this._restoringBehindMinimize,
+					OvertakenAfter = this._restoringAt,
+					BackOnClientLeft = overtakenBy == this._leftAtActivation,
+					OtherActivationFor = overtakenBy,
+					OtherActivationAt = now,
+				};
+			}
+		}
+
+		// Up at its activation and minimized now, with that activation not seen carried out
+		private bool MinimizedBeforeItsActivation(Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
+		{
+			return (this._lastActivated != IntPtr.Zero) && this._lastActivatedUp && !this._lastActivationSeen
+				&& ((now - this._lastActivatedAt).TotalMilliseconds < ActivationPending.MAX_MS)
+				&& !isGone(this._lastActivated) && isMinimized(this._lastActivated);
+		}
+
+		// Armed at a look for a foreground that came to another client, with no press of the user's since the activation
+		private static bool OvertakenByNoInput(Arming arming, DateTime? lastInput, DateTime? lastPress)
+		{
+			return arming.OvertakenAfter.HasValue && !arming.StolenAt.HasValue
+				&& !((lastPress ?? lastInput) > arming.OvertakenAfter.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
 		}
 	}
 }

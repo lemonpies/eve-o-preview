@@ -102,6 +102,9 @@ namespace EveOPreview.Services
 			public IntPtr ActivatedFor;
 			// Kind.Superseded: armed for the activation of a client up at its switch, not for a restore (for the log)
 			public bool WasUp;
+			// Armed at a look for a foreground that came back to the client the activation left: a click after this is the
+			// player's on that client, and the key wins (see ThumbnailManager.ClickedBackBeforeKeyedClient). Otherwise null
+			public DateTime? BackOnClientLeftAfter;
 		}
 
 		private sealed class Arming
@@ -111,6 +114,12 @@ namespace EveOPreview.Services
 			public DateTime? RestoredSeenAt;
 			// Kind.Superseded for the activation of a client up at its switch (see LateActivationPending)
 			public bool WasUp;
+			// Its restore waits behind a minimize the client hasn't carried out: being up shows nothing of it (see OwnRestore)
+			public bool BehindMinimize;
+			// Armed at a look for a foreground that came to another client: when the restore overtaken was asked for (see OwnRestore)
+			public DateTime? OvertakenAfter;
+			// That client is the one the activation left
+			public bool BackOnClientLeft;
 			// Since the arming: an activation of this client, or one not attributed to a window
 			public bool Activated;
 			// Since the arming: the last activation EVE-O started for another window, and when
@@ -189,7 +198,10 @@ namespace EveOPreview.Services
 			this._lastActivated = handle;
 			this._lastActivatedAt = now;
 			this._lastActivatedUp = false;
+			this._lastActivationSeen = false;
 			this._restoring = IntPtr.Zero;
+			this._restoringBehindMinimize = false;
+			this._overtakenBy = IntPtr.Zero;
 			if (handle == IntPtr.Zero)
 			{
 				this._minimizeWhenUp.Clear();
@@ -209,9 +221,11 @@ namespace EveOPreview.Services
 		{
 			IntPtr superseded = IntPtr.Zero;
 			bool wasUp = false;
-			if ((handle != IntPtr.Zero) && (this._restoring != IntPtr.Zero) && (this._restoring != handle) && isMinimized(this._restoring))
+			bool behindMinimize = false;
+			if ((handle != IntPtr.Zero) && (this._restoring != IntPtr.Zero) && (this._restoring != handle) && (this._restoringBehindMinimize || isMinimized(this._restoring)))
 			{
 				superseded = this._restoring;
+				behindMinimize = this._restoringBehindMinimize;
 			}
 			else if ((handle != IntPtr.Zero) && PrewarmStealGuard.LateActivationPending(this._lastActivated, this._lastActivatedUp, this._lastActivatedAt, handle, foreground, isMinimized, now))
 			{
@@ -223,7 +237,7 @@ namespace EveOPreview.Services
 			{
 				// A look: the foreground's next change is judged from here on
 				this.Track(foreground, now);
-				this._armed[superseded] = new Arming { Kind = Kind.Superseded, ArmedAt = now, WasUp = wasUp };
+				this._armed[superseded] = new Arming { Kind = Kind.Superseded, ArmedAt = now, WasUp = wasUp, BehindMinimize = behindMinimize };
 			}
 
 			// Before the activation below ends what is known of the restores to come (see IsRestoreBehindRestore)
@@ -235,6 +249,7 @@ namespace EveOPreview.Services
 
 			// Counts for every arming, the new one too: this activation is for another window
 			this.Activated(handle, now);
+			this._leftAtActivation = foreground;
 			if (handle != IntPtr.Zero)
 			{
 				this._lastActivatedUp = !minimized;
@@ -253,16 +268,20 @@ namespace EveOPreview.Services
 		// And the client last activated, up, as an activation of it would leave it: its activation may still be to come once it
 		// is up. (seed 17): a restore queued earlier put the client up while the activation the fallback asked for
 		// (FallbackRefusedFront) waited behind its first frame, about 500 ms; the next activation EVE-O started found it
-		// neither minimized nor the foreground, and only LateActivationPending arms such a client
-		public void RestorePosted(IntPtr handle, DateTime now)
+		// neither minimized nor the foreground, and only LateActivationPending arms such a client. behindMinimize: the restore
+		// waits behind a minimize the client hasn't carried out (see OwnRestore)
+		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false)
 		{
 			if (handle != IntPtr.Zero)
 			{
 				this._lastActivated = handle;
 				this._lastActivatedAt = now;
 				this._lastActivatedUp = true;
+				this._lastActivationSeen = false;
 				this._restoring = handle;
 				this._restoringAt = now;
+				this._restoringBehindMinimize = behindMinimize;
+				this._overtakenBy = IntPtr.Zero;
 			}
 		}
 
@@ -298,9 +317,10 @@ namespace EveOPreview.Services
 		// The clients whose minimize may be posted now: up, neither the foreground (a steal is handed back first) nor the client
 		// in front, with a window in front (see PrewarmHandover). Not while it is armed for the activation of a client up at its
 		// switch (WasUp): up already, it shows nothing of that activation, which may still be queued; a minimize posted now
-		// would be carried out right after it, the client minimized in front (rule W5b, r101; seed 17). Due once that arming is
-		// over: its steal handled, or WINDOW_MS after it was seen up. Each is returned once. One gone, in front (EVE-O switched
-		// to it) or not seen up within TIMEOUT_MS is dropped
+		// would be carried out right after it, the client minimized in front (rule W5b, r101; seed 17). The same while its
+		// restore waits behind a minimize (BehindMinimize). Due once that arming is over: its steal handled, or WINDOW_MS after
+		// it was seen up. Each is returned once. One gone, in front (EVE-O switched to it) or not due within TIMEOUT_MS is
+		// dropped
 		public IReadOnlyList<IntPtr> TakeMinimizeDue(IntPtr foreground, IntPtr active, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
 			if (this._minimizeWhenUp.Count == 0)
@@ -311,15 +331,19 @@ namespace EveOPreview.Services
 			var due = new List<IntPtr>();
 			foreach (var entry in this._minimizeWhenUp.ToList())
 			{
-				if (isGone(entry.Key) || (entry.Key == active) || ((now - entry.Value).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS))
+				if (isGone(entry.Key) || (entry.Key == active))
 				{
 					this._minimizeWhenUp.Remove(entry.Key);
 				}
 				else if ((foreground != IntPtr.Zero) && (foreground != entry.Key) && !isMinimized(entry.Key)
-					&& !(this._armed.TryGetValue(entry.Key, out Arming arming) && (arming.StolenAt.HasValue || arming.WasUp)))
+					&& !(this._armed.TryGetValue(entry.Key, out Arming arming) && (arming.StolenAt.HasValue || arming.WasUp || arming.BehindMinimize)))
 				{
 					this._minimizeWhenUp.Remove(entry.Key);
 					due.Add(entry.Key);
+				}
+				else if ((now - entry.Value).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)
+				{
+					this._minimizeWhenUp.Remove(entry.Key);
 				}
 			}
 			return due;
@@ -385,11 +409,7 @@ namespace EveOPreview.Services
 		public void Observe(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
 			this.Track(foreground, now);
-			if ((this._restoring != IntPtr.Zero)
-				&& (isGone(this._restoring) || !isMinimized(this._restoring) || ((now - this._restoringAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)))
-			{
-				this._restoring = IntPtr.Zero;
-			}
+			this.ObserveRestoring(foreground, isMinimized, isGone, now);
 
 			foreach (var entry in this._armed.ToList())
 			{
@@ -400,7 +420,12 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				if (!arming.RestoredSeenAt.HasValue && !isMinimized(entry.Key))
+				if (arming.BehindMinimize && (isMinimized(entry.Key) || (foreground == entry.Key)))
+				{
+					arming.BehindMinimize = false;
+				}
+
+				if (!arming.RestoredSeenAt.HasValue && !arming.BehindMinimize && !isMinimized(entry.Key))
 				{
 					arming.RestoredSeenAt = now;
 					if ((arming.Kind == Kind.Superseded) && arming.HandedBack)
@@ -457,10 +482,20 @@ namespace EveOPreview.Services
 			judgement.ArmedAt = arming.ArmedAt;
 			judgement.RestoredSeenAt = arming.RestoredSeenAt;
 			judgement.WasUp = arming.WasUp;
+			judgement.BackOnClientLeftAfter = arming.BackOnClientLeft ? arming.OvertakenAfter?.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS) : null;
+			// In the foreground, it has read its queue
+			arming.BehindMinimize = false;
 			if (foreground == active)
 			{
 				// EVE-O has switched to it already
 				this._armed.Remove(foreground);
+				return judgement;
+			}
+
+			if (PrewarmStealGuard.OvertakenByNoInput(arming, lastInput, lastPress))
+			{
+				this._armed.Remove(foreground);
+				judgement.Verdict = Verdict.Switch;
 				return judgement;
 			}
 
@@ -538,6 +573,14 @@ namespace EveOPreview.Services
 				this._before = this._foreground;
 				this._foreground = foreground;
 				this._changeFrom = this._lastLook;
+				if ((this._restoring != IntPtr.Zero) && (foreground != IntPtr.Zero) && (foreground != this._restoring))
+				{
+					this._overtakenBy = foreground;
+				}
+			}
+			if (foreground == this._lastActivated)
+			{
+				this._lastActivationSeen = true;
 			}
 			this._lastLook = now;
 		}

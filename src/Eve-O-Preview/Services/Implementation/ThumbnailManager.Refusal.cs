@@ -30,6 +30,7 @@ namespace EveOPreview.Services
 			IntPtr front = this._windowManager.GetForegroundWindowHandle();
 			string how;
 			bool goOn = false;
+			bool behindMinimize = false;
 			IThumbnailView view = this.GetClientByPointer(handle);
 			if (restorePosted || this._windowManager.LastActivateRestored)
 			{
@@ -59,6 +60,7 @@ namespace EveOPreview.Services
 				this._windowManager.RestoreWindowAsync(handle);
 				this._lateMinimizes.TakePending(handle, late);
 				restorePosted = true;
+				behindMinimize = true;
 				this._foregroundRefusal = ThumbnailManager.REFUSED_FALLBACK_LATE;
 				how = "minimize not carried out in time, restore queued behind it";
 				prewarmSwitch.WasMinimized = true;
@@ -86,7 +88,7 @@ namespace EveOPreview.Services
 				this._windowManager.LastForegroundRefused = false;
 				// Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
 				// followed back to until it has been
-				this._prewarmSteal.RestorePosted(handle, now);
+				this._prewarmSteal.RestorePosted(handle, now, behindMinimize);
 				if ((front != IntPtr.Zero) && (front != handle))
 				{
 					this._refusedFront = front;
