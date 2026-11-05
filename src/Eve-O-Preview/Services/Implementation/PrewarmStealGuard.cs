@@ -37,9 +37,12 @@ namespace EveOPreview.Services
 	// once seen up and not in the foreground (MinimizeWhenUp): a minimize queued behind its restore would be carried out
 	// right after it, with the client perhaps in the foreground. This arming can outlive its restore: a restore carried out
 	// and minimized again between two looks (the UI thread waiting inside Minimize all, seed 0x3720f22b7) shows nothing
-	// here, and the client is armed at the next activation, up to TIMEOUT_MS. So a user's click must never pass for the
-	// restore: on a busy client it empties the foreground at its press, and the input counts from the last look before that
-	// (InputFrom). The same for a client that was up when EVE-O activated it (Minimize inactive clients off, a priority
+	// here. Minimize all ends it where it can tell: a client it saw up and minimized, with nothing of EVE-O's queued behind
+	// that (RestoreOver). Otherwise the client is armed at the next activation, up to TIMEOUT_MS. So a user's click must not
+	// pass for the restore: on a busy client it empties the foreground at its press, and the input counts from the last look
+	// before that (InputFrom). Except a click pressed while a later activation for another window may have left the
+	// foreground on none: such a press proves nothing, and the last look before the change counts, so the click can be
+	// judged a steal. The same for a client that was up when EVE-O activated it (Minimize inactive clients off, a priority
 	// client, the client restored ahead, one on another monitor): stalled at its switch, it takes its activation only when
 	// it next reads its queue, after EVE-O has switched on (seen in the calibration recording, SW-10: 4 of 306 switches on
 	// the busy grid, 150 to 600 ms late, once holding the front for 418 ms; EVE-O then followed it, and with Minimize
