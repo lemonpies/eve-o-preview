@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -42,6 +43,9 @@ namespace EveOPreview.Services.Implementation
 		// GameLogHub hands over as a marker that renews itself every RattingIdleLife
 		public static readonly TimeSpan RattingIdleAfter = TimeSpan.FromMinutes(3);
 		public static readonly TimeSpan RattingIdleLife = TimeSpan.FromHours(1);
+
+		// The hourglass is renewed this long before its end, so the overlay never reaches the end of the marker it holds and drops the icon
+		public static readonly TimeSpan RattingIdleRenewBefore = TimeSpan.FromMinutes(1);
 
 		// A stale marker after a jump would be wrong (design 4). Out of ammo, Bounty ticks and the invites stay
 		private static readonly GameLogMarkerKind[] EndedByNewSystem =
@@ -242,7 +246,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// Ratting idle has no end of its own: it stays until the next tick. The overlay ends an icon at its time, so the marker is handed
-		// with an end that is the same at every read and comes round again after RattingIdleLife (the next read hands it anew)
+		// with an end that is the same at every read and comes round again every RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end
 		private static GameLogMarker? RattingIdleOf(ClientState client, long nowMs)
 		{
 			if (!client.LastBountyMs.HasValue)
@@ -257,7 +261,8 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			long lifeMs = (long)GameLogHub.RattingIdleLife.TotalMilliseconds;
-			return new GameLogMarker(GameLogMarkerKind.RattingIdle, GameLogHub.RattingIdleLife, TimeSpan.FromMilliseconds(lifeMs - (idleMs % lifeMs)));
+			long cycleMs = lifeMs - (long)GameLogHub.RattingIdleRenewBefore.TotalMilliseconds;
+			return new GameLogMarker(GameLogMarkerKind.RattingIdle, GameLogHub.RattingIdleLife, TimeSpan.FromMilliseconds(lifeMs - (idleMs % cycleMs)));
 		}
 
 		// The marker that asks for the client's border, if any: the most urgent that wants one
@@ -429,11 +434,15 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The one shape of an amount the parser knows: digits, groups of three after commas, and up to two decimals after a dot
+		private static readonly Regex IskShape = new Regex(@"^(\d{1,3}(,\d{3})*|\d+)(\.\d{1,2})?$", RegexOptions.CultureInvariant);
+
 		// The opt-ins made from a bounty tick: the amount is added to the counter, and the tick restarts the wait of Ratting idle. An amount
-		// that does not read as a number ("1.234.567" of a client in another language) is left out of the total
+		// of another shape ("123.456" or "1.234.567" of a client in another language) is left out of the total, not added wrong
 		private void TakeBounty(ClientState client, string amount)
 		{
 			if (this._settings.IsOn(GameLogFeature.IskCounter, client.Name)
+				&& GameLogHub.IskShape.IsMatch(amount)
 				&& decimal.TryParse(amount, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal isk))
 			{
 				client.IskTotal += isk;

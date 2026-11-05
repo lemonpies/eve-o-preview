@@ -5,7 +5,7 @@ using System.Linq;
 namespace EveOPreview.Services.Implementation
 {
 	// The thumbnail manager's side of the game log wiring, kept out of the manager so that it is tested without it (design 6): which
-	// previews are clients, and the calls that put a system name or markers on one.
+	// previews are clients, and the calls that put a system name, markers or the ISK text on one.
 	//
 	// A window in its vanish grace (ThumbnailManager.VanishGrace) stays a client and keeps its preview: dropping it for those seconds
 	// would end its state in the hub, and a long quiet stay in one system would then have no name until the next jump. The manager's
