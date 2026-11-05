@@ -1,16 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace EveOPreview.Services.Implementation
 {
 	// Starts the game log hub and its source when the settings say so and stops them when they go off (game-log design 1.5 and 6). With
 	// the main switch or all tick boxes off nothing exists: no source, no listing. No timer of its own: Tick comes with the thumbnail
-	// manager's refresh, and it asks for the clients only when a read is due.
+	// manager's refresh, and it asks for the windows only when a read is due.
 	//
 	// One read at a time, off the UI thread: the hub and the source are not thread-safe, so a read starts only when the one before it
 	// has handed back its report, and only the read touches them. What a read found comes back on the UI thread. A stop leaves the
 	// hub to the read on its way, which ends by itself: a start makes a new hub and source, so nothing is shared with it, and the new
 	// source's first listing gives every file a tail read, so the lines in between are not replayed (design 1.4).
+	//
+	// This is also the wiring to the previews, kept out of the thumbnail manager so that it needs no window to test: which windows are
+	// clients, their start times, and the system names, which go both ways (GameLogSystemLabels). No other marker reaches a preview yet
+	// (design 8, step 7 on).
 	public sealed class GameLogRunner
 	{
 		// The bound files, and the folder listing and binding of new files (design 1.5)
@@ -22,6 +27,9 @@ namespace EveOPreview.Services.Implementation
 		private readonly Action<Action> _runInBackground;
 		private readonly Action<Action> _postToUi;
 		private readonly Action<GameLogReport> _report;
+		// The start times of the clients, by process: asked once for each while the reader runs
+		private readonly ProcessStartTimes _starts;
+		private readonly GameLogSystemLabels _labels;
 		// The hub of the folder it reads; null while nothing is read
 		private GameLogHub _hub;
 		private string _folder;
@@ -32,25 +40,29 @@ namespace EveOPreview.Services.Implementation
 		private long _nextListMs;
 		private GameLogReport _reported = GameLogReport.NotReading;
 
-		public GameLogRunner(Func<string, IGameLogSource> sourceFor, IClock clock, Action<Action> runInBackground, Action<Action> postToUi, Action<GameLogReport> report)
+		public GameLogRunner(Func<string, IGameLogSource> sourceFor, IClock clock, Action<Action> runInBackground, Action<Action> postToUi, Action<GameLogReport> report,
+			IProcessStartTimeSource startTimes, Action<IntPtr, string> showSystem)
 		{
 			this._sourceFor = sourceFor;
 			this._clock = clock;
 			this._runInBackground = runInBackground;
 			this._postToUi = postToUi;
 			this._report = report;
+			this._starts = new ProcessStartTimes(startTimes);
+			this._labels = new GameLogSystemLabels(showSystem);
 		}
 
 		public bool IsReading => this._hub != null;
 
-		// On the UI thread, at every refresh: the settings as they are now, and the logs folder they name. clients is asked on this thread,
+		// On the UI thread, at every refresh: the settings as they are now, and the logs folder they name. windows is asked on this thread,
 		// and only when a read starts
-		public void Tick(GameLogHubSettings settings, string folder, Func<IReadOnlyCollection<GameLogHubClient>> clients)
+		public void Tick(GameLogHubSettings settings, string folder, Func<IReadOnlyCollection<GameLogWindow>> windows)
 		{
 			if (this.IsReading && (!settings.AnyOn || (folder != this._folder)))
 			{
 				this.End();
 				this.Report(GameLogReport.NotReading);
+				this._labels.ShowPipeNames();
 			}
 
 			if (!settings.AnyOn)
@@ -82,8 +94,9 @@ namespace EveOPreview.Services.Implementation
 			this._reading = true;
 			GameLogHub hub = this._hub;
 			int generation = this._generation;
-			IReadOnlyCollection<GameLogHubClient> now = clients();
-			this._runInBackground(() => this.Read(hub, generation, settings, now, list));
+			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(windows());
+			IReadOnlyList<GameLogPipeName> pipeNames = this._labels.PipeNames();
+			this._runInBackground(() => this.Read(hub, generation, settings, clients, pipeNames, list, nowMs));
 		}
 
 		// On the UI thread: nothing is read from here on, and a read on its way is not reported. The next Tick that finds the settings on
@@ -94,15 +107,52 @@ namespace EveOPreview.Services.Implementation
 			this._folder = null;
 			this._reading = false;
 			this._generation++;
+			this._starts.Retain(Array.Empty<int>());
 		}
 
-		private void Read(GameLogHub hub, int generation, GameLogHubSettings settings, IReadOnlyCollection<GameLogHubClient> clients, bool list)
+		// On the UI thread: a pipe message put this name on the window's label. The hub hears of it at the next read, by the time it came
+		public void PipeSystem(IntPtr window, string systemName)
+		{
+			this._labels.Pipe(window, systemName, this._clock.Milliseconds);
+		}
+
+		// On the UI thread: the window's preview is gone
+		public void WindowGone(IntPtr window)
+		{
+			this._labels.Forget(window);
+		}
+
+		// The EVE clients among the windows. A window that has no character yet has an empty name: its start still counts for which files
+		// are recent. One whose start can't be read is left out: no file is bound by guess
+		private List<GameLogHubClient> ClientsOf(IReadOnlyCollection<GameLogWindow> windows)
+		{
+			List<GameLogWindow> eveWindows = windows.Where(window => !window.IsOtherProgram).ToList();
+			List<GameLogHubClient> clients = new List<GameLogHubClient>();
+			foreach (GameLogWindow window in eveWindows)
+			{
+				if (this._starts.TryGet(window.ProcessId, out DateTime startUtc))
+				{
+					clients.Add(new GameLogHubClient(window.Window, window.Character, startUtc));
+				}
+			}
+
+			this._starts.Retain(eveWindows.Select(window => window.ProcessId));
+			return clients;
+		}
+
+		private void Read(GameLogHub hub, int generation, GameLogHubSettings settings, IReadOnlyCollection<GameLogHubClient> clients, IReadOnlyList<GameLogPipeName> pipeNames, bool list, long askedMs)
 		{
 			GameLogReport report = null;
+			Dictionary<IntPtr, string> systems = null;
 			try
 			{
 				hub.Apply(settings);
 				hub.SetClients(clients);
+				foreach (GameLogPipeName pipeName in pipeNames)
+				{
+					hub.PipeSystem(pipeName.Window, pipeName.Name, pipeName.ReceivedMs);
+				}
+
 				if (list)
 				{
 					hub.List();
@@ -110,15 +160,16 @@ namespace EveOPreview.Services.Implementation
 
 				hub.Poll();
 				report = new GameLogReport(hub.Status, hub.LinesRead, hub.Matched);
+				systems = clients.ToDictionary(client => client.Window, client => hub.SystemOf(client.Window));
 			}
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(generation, report));
+				this._postToUi(() => this.ReadEnded(generation, report, systems, askedMs));
 			}
 		}
 
-		private void ReadEnded(int generation, GameLogReport report)
+		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, long askedMs)
 		{
 			if (generation != this._generation)
 			{
@@ -129,6 +180,11 @@ namespace EveOPreview.Services.Implementation
 			if (report != null)
 			{
 				this.Report(report);
+			}
+
+			if (systems != null)
+			{
+				this._labels.Show(systems, askedMs);
 			}
 		}
 

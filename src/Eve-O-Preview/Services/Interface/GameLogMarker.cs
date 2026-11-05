@@ -69,6 +69,27 @@ namespace EveOPreview.Services
 		public GameLogClient Client { get; }
 	}
 
+	// One preview's window as the thumbnail manager sees it, which GameLogRunner makes the hub's clients of. Character is null while the
+	// window has none yet (the login screen)
+	public sealed class GameLogWindow
+	{
+		public GameLogWindow(IntPtr window, int processId, string character, bool isOtherProgram)
+		{
+			this.Window = window;
+			this.ProcessId = processId;
+			this.Character = character;
+			this.IsOtherProgram = isOtherProgram;
+		}
+
+		public IntPtr Window { get; }
+
+		public int ProcessId { get; }
+
+		public string Character { get; }
+
+		public bool IsOtherProgram { get; }
+	}
+
 	// The switches and the times the hub works by, as plain input (ThumbnailManager.GameLog.cs reads them from the settings). The opt
 	// out is of a whole character, and names compare trimmed and in any case, as a Listener does (design 1.3).
 	public sealed class GameLogHubSettings

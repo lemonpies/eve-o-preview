@@ -134,6 +134,8 @@ namespace EveOPreview.Services
 					if (viewSystem != null)
 					{
 						viewSystem.PipeSystemUpdate(payloadSystemUpdate.SystemName);
+						// The newest name wins, whichever source gave it (game-log design 5)
+						this._gameLog?.PipeSystem(viewSystem.Id, payloadSystemUpdate.SystemName);
 					}
 					else
 					{

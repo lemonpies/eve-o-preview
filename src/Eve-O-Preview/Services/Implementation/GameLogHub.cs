@@ -5,7 +5,8 @@ using System.Linq;
 namespace EveOPreview.Services.Implementation
 {
 	// Turns what the game log source gives into what each client should show (game-log design, section 4): several markers at once,
-	// most urgent first, and the system name. GameLogRunner drives it; nothing reads its markers yet (design 8, step 6 on).
+	// most urgent first, and the system name. GameLogRunner drives it and takes the system name to the previews; nothing reads its
+	// markers yet (design 8, step 7 on).
 	//
 	// Own path: markers don't go through the pipe's preview methods, and the hub keeps no pipe alert, so no log line can clear an
 	// alert a pipe message set, or the other way round. Only the border is shared: BorderOf says which marker asks for it, and
@@ -167,14 +168,15 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// A system name a pipe message gave for this client
-		public void PipeSystem(IntPtr window, string systemName)
+		// A system name a pipe message gave for this client, and when it came (IClock's Milliseconds): the message comes on the UI thread,
+		// and the hub hears of it at the next read
+		public void PipeSystem(IntPtr window, string systemName, long receivedMs)
 		{
 			ClientState client = this.ClientAt(window);
 			if (client != null)
 			{
 				client.PipeSystem = systemName ?? string.Empty;
-				client.PipeSystemMs = this._clock.Milliseconds;
+				client.PipeSystemMs = receivedMs;
 			}
 		}
 

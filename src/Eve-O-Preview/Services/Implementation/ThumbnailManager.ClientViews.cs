@@ -193,6 +193,7 @@ namespace EveOPreview.Services
 				this.CancelPrewarmAfterHit();
 			}
 			this._thumbnailViews.Remove(view.Id);
+			this._gameLog?.WindowGone(view.Id);
 			this.InvalidatePredictionsCache();
 			this._otherProgramWindows.Remove(view.Id);
 			// A layout kept pending for it goes too, unless another window has the title (a new one is placed anyway)
