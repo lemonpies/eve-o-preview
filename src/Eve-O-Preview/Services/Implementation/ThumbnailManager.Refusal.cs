@@ -104,9 +104,11 @@ namespace EveOPreview.Services
 			return goOn;
 		}
 
-		// Every stack timer tick: the client of a refused switch has the foreground, or is gone, or too long has passed
+		// Every stack timer tick: the client of a refused switch has the foreground, or is gone, or too long has passed. And the
+		// steal guard's note of a click, due the tick after its arming
 		private void ObserveRefusedTarget()
 		{
+			this.NoteClickBack(this._clock.UtcNow);
 			if ((this._refusedTarget != IntPtr.Zero) && ((this._windowManager.GetForegroundWindowHandle() == this._refusedTarget)
 				|| !this._thumbnailViews.ContainsKey(this._refusedTarget) || ((this._clock.UtcNow - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS)))
 			{

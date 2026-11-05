@@ -102,9 +102,6 @@ namespace EveOPreview.Services
 			public IntPtr ActivatedFor;
 			// Kind.Superseded: armed for the activation of a client up at its switch, not for a restore (for the log)
 			public bool WasUp;
-			// Armed at a look for a foreground that came back to the client the activation left: a click after this is the
-			// player's on that client, and the key wins (see ThumbnailManager.ClickedBackBeforeKeyedClient). Otherwise null
-			public DateTime? BackOnClientLeftAfter;
 		}
 
 		private sealed class Arming
@@ -120,6 +117,8 @@ namespace EveOPreview.Services
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
 			public bool BackOnClientLeft;
+			// That came by a click (see NoteClickBack; null: not noted yet)
+			public bool? ClickedBack;
 			// Since the arming: an activation of this client, or one not attributed to a window
 			public bool Activated;
 			// Since the arming: the last activation EVE-O started for another window, and when
@@ -162,8 +161,9 @@ namespace EveOPreview.Services
 
 		public bool IsArmed => this._armed.Count > 0;
 
-		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post
-		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0);
+		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post, the
+		// activation of a client up then, which may yet show a restore to come
+		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0) || this.UpActivationOpen;
 
 		public int Activations => this._activations;
 
@@ -198,7 +198,7 @@ namespace EveOPreview.Services
 			this._lastActivated = handle;
 			this._lastActivatedAt = now;
 			this._lastActivatedUp = false;
-			this._lastActivationSeen = false;
+			this._lastActivationOver = false;
 			this._restoring = IntPtr.Zero;
 			this._restoringBehindMinimize = false;
 			this._overtakenBy = IntPtr.Zero;
@@ -219,6 +219,8 @@ namespace EveOPreview.Services
 		// ago, and is still up and not the foreground (its activation not carried out yet). That client; IntPtr.Zero if none
 		public IntPtr Activating(IntPtr handle, bool minimized, IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now)
 		{
+			// No look need have seen it minimized since the last one
+			this.ObserveUpActivation(isMinimized, now);
 			IntPtr superseded = IntPtr.Zero;
 			bool wasUp = false;
 			bool behindMinimize = false;
@@ -277,7 +279,7 @@ namespace EveOPreview.Services
 				this._lastActivated = handle;
 				this._lastActivatedAt = now;
 				this._lastActivatedUp = true;
-				this._lastActivationSeen = false;
+				this._lastActivationOver = false;
 				this._restoring = handle;
 				this._restoringAt = now;
 				this._restoringBehindMinimize = behindMinimize;
@@ -482,7 +484,6 @@ namespace EveOPreview.Services
 			judgement.ArmedAt = arming.ArmedAt;
 			judgement.RestoredSeenAt = arming.RestoredSeenAt;
 			judgement.WasUp = arming.WasUp;
-			judgement.BackOnClientLeftAfter = arming.BackOnClientLeft ? arming.OvertakenAfter?.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS) : null;
 			// In the foreground, it has read its queue
 			arming.BehindMinimize = false;
 			if (foreground == active)
@@ -580,7 +581,7 @@ namespace EveOPreview.Services
 			}
 			if (foreground == this._lastActivated)
 			{
-				this._lastActivationSeen = true;
+				this._lastActivationOver = true;
 			}
 			this._lastLook = now;
 		}

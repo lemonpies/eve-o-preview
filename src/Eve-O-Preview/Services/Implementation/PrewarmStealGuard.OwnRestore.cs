@@ -9,14 +9,18 @@ namespace EveOPreview.Services
 	// the client is seen minimized or in the foreground, up to TIMEOUT_MS.
 	// - Up at its activation, with a minimize queued ahead of it (the prewarm's or the lazy minimize's, seed 0x3720f1a93): a
 	//   restore waits behind that minimize. A client seen minimized before its activation was seen carried out has one to come,
-	//   for as long as a pending activation can last (ActivationPending.MAX_MS). A Ctrl+click on such a client looks the same,
-	//   with no restore to come: the arming then outlives it, as in PrewarmStealGuard.cs, and the user's input stays a switch.
+	//   for as long as a pending activation can last (ActivationPending.MAX_MS), so such an activation is watched that long
+	//   with the prewarm off too (IsWatching), and the next activation looks once more, as no look need have seen the minimize.
+	//   A Ctrl+click on such a client looks the same, with no restore to come: the arming then outlives it, as in
+	//   PrewarmStealGuard.cs, and the user's input stays a switch.
 	// - Overtaken by no activation of EVE-O's (Alt+Tab or a click on another client, seed 0x3720ef7d5): the foreground comes to
 	// another client with the restore still to come, so the client is armed at that look, the foreground's client being the
-	// window activated. While EVE-O still has the client in front the foreground on it stays its switch (Judge), and so does a
-	// foreground that came to another client without a press later than PRESS_MARGIN_MS after the activation: Windows handing
-	// it on, followed once ActivationPending gave up, is no choice of the user's. A click on the client the activation left is
-	// the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient)
+	// window activated, over the prewarm's arming, if any: the activation overtaken made that one a switch. While EVE-O still
+	// has the client in front the foreground on it stays its switch (Judge), and so does a foreground that came to another
+	// client without a press later than PRESS_MARGIN_MS after the activation: Windows handing it on, followed once
+	// ActivationPending gave up, is no choice of the user's. A click that brought the foreground back to the client the
+	// activation left is the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient). That is noted right
+	// after the arming (NoteClickBack), so a click on that client later, after Alt+Tab, changes nothing
 	sealed partial class PrewarmStealGuard
 	{
 		// The client of the last activation that posted its restore behind another restore of it still to come, and when
@@ -26,8 +30,8 @@ namespace EveOPreview.Services
 		private bool _restoringBehindMinimize;
 		// Since the activation of _restoring, the client the foreground last came to, if another one (IntPtr.Zero: none)
 		private IntPtr _overtakenBy;
-		// The client of the last activation has been seen in the foreground since
-		private bool _lastActivationSeen;
+		// The client of the last activation has been seen in the foreground since, or ActivationPending.MAX_MS have passed
+		private bool _lastActivationOver;
 		// The foreground at the last activation EVE-O started
 		private IntPtr _leftAtActivation;
 
@@ -78,12 +82,7 @@ namespace EveOPreview.Services
 		// Each look, before the armings: what it shows of the restore of the last activation
 		private void ObserveRestoring(IntPtr foreground, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
-			if ((this._restoring == IntPtr.Zero) && this.MinimizedBeforeItsActivation(isMinimized, isGone, now))
-			{
-				this._restoring = this._lastActivated;
-				this._restoringAt = this._lastActivatedAt;
-			}
-
+			this.ObserveUpActivation(isMinimized, now);
 			if (this._restoring == IntPtr.Zero)
 			{
 				return;
@@ -105,7 +104,8 @@ namespace EveOPreview.Services
 
 			IntPtr overtakenBy = this._overtakenBy;
 			this._overtakenBy = IntPtr.Zero;
-			if ((overtakenBy != IntPtr.Zero) && !isGone(overtakenBy) && !this._armed.ContainsKey(this._restoring))
+			bool arms = !this._armed.TryGetValue(this._restoring, out Arming armed) || (armed.Kind == Kind.Restore);
+			if ((overtakenBy != IntPtr.Zero) && !isGone(overtakenBy) && arms)
 			{
 				this._armed[this._restoring] = new Arming
 				{
@@ -120,12 +120,49 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Up at its activation and minimized now, with that activation not seen carried out
-		private bool MinimizedBeforeItsActivation(Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
+		// The activation of a client up then isn't over: a minimize queued ahead of it may still show a restore to come
+		private bool UpActivationOpen => (this._lastActivated != IntPtr.Zero) && this._lastActivatedUp && !this._lastActivationOver;
+
+		// At each look and each activation: up at its activation and minimized now, with that activation not over, its
+		// restore is still to come
+		private void ObserveUpActivation(Func<IntPtr, bool> isMinimized, DateTime now)
 		{
-			return (this._lastActivated != IntPtr.Zero) && this._lastActivatedUp && !this._lastActivationSeen
-				&& ((now - this._lastActivatedAt).TotalMilliseconds < ActivationPending.MAX_MS)
-				&& !isGone(this._lastActivated) && isMinimized(this._lastActivated);
+			if (!this.UpActivationOpen)
+			{
+				return;
+			}
+
+			if ((now - this._lastActivatedAt).TotalMilliseconds >= ActivationPending.MAX_MS)
+			{
+				this._lastActivationOver = true;
+			}
+			else if ((this._restoring == IntPtr.Zero) && isMinimized(this._lastActivated))
+			{
+				this._restoring = this._lastActivated;
+				this._restoringAt = this._lastActivatedAt;
+			}
+		}
+
+		// Every stack timer tick, and at a steal: how the foreground came back to the client the activation left, once for each
+		// such arming, the first time after it. lastRelease: when the left or the right button last came up (null: one is
+		// down). Released later than PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click
+		// right behind it, which can't be told from one. Each later click is the player's on the client already in front
+		public void NoteClickBack(Func<DateTime?> lastRelease)
+		{
+			foreach (Arming arming in this._armed.Values)
+			{
+				if (arming.BackOnClientLeft && !arming.ClickedBack.HasValue)
+				{
+					DateTime? release = lastRelease();
+					arming.ClickedBack = !release.HasValue || (release.Value > arming.OvertakenAfter.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
+				}
+			}
+		}
+
+		// Armed for a foreground that a click brought back to the client the activation left (see NoteClickBack)
+		public bool ClickedBack(IntPtr handle)
+		{
+			return this._armed.TryGetValue(handle, out Arming arming) && (arming.ClickedBack == true);
 		}
 
 		// Armed at a look for a foreground that came to another client, with no press of the user's since the activation

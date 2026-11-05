@@ -46,7 +46,7 @@ namespace EveOPreview.Services
 			}
 
 			IntPtr front = PrewarmStealGuard.HandBackTo(judgement, stolen, this._activeClient.Handle, h => this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h));
-			if ((front == IntPtr.Zero) || this.ClickedBackBeforeKeyedClient(judgement, now) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
+			if ((front == IntPtr.Zero) || this.ClickedBackBeforeKeyedClient(stolen, now) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
 			{
 				this._prewarmSteal.Disarm(stolen);
 				return false;
@@ -96,16 +96,19 @@ namespace EveOPreview.Services
 
 		// The design rule: the key wins. The foreground came back to the client the key left by a click on it, before the keyed
 		// client was up: the keyed client restores to the front and stays up, and EVE-O follows it, keeping picture, keyboard
-		// and EVE-O aligned. A button still down counts as that click
-		private bool ClickedBackBeforeKeyedClient(PrewarmStealGuard.Judgement judgement, DateTime now)
+		// and EVE-O aligned. A button still down counts as that click. Only that click: after Alt+Tab back, a later click on the
+		// client changes nothing (see NoteClickBack). A steal can come before the tick that notes it
+		private bool ClickedBackBeforeKeyedClient(IntPtr stolen, DateTime now)
 		{
-			if (!judgement.BackOnClientLeftAfter.HasValue)
-			{
-				return false;
-			}
+			this.NoteClickBack(now);
+			return this._prewarmSteal.ClickedBack(stolen);
+		}
 
-			DateTime? release = this.LastClickRelease(now);
-			return !release.HasValue || (release.Value > judgement.BackOnClientLeftAfter.Value);
+		// The buttons right after an arming tell how the foreground came back (PrewarmStealGuard.NoteClickBack): a later click
+		// overwrites the last release, which is all a look at the steal would find
+		private void NoteClickBack(DateTime now)
+		{
+			this._prewarmSteal.NoteClickBack(() => this.LastClickRelease(now));
 		}
 
 		// After a hand-back: the stolen client back under the window on top of its own stack, as KeepStackOrder anchors.
