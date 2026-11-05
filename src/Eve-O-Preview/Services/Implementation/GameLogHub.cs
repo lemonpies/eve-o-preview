@@ -37,9 +37,9 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan InviteLife = TimeSpan.FromSeconds(60);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
-		// How long a client that had bounty ticks goes without one before Ratting idle shows. A kill of a site's last rats and the warp to
-		// the next belt take minutes, so the "some time" is set at 3 minutes: shorter would show it between two kills. It stays until the
-		// next tick, which GameLogHub hands over as a marker that renews itself every RattingIdleLife
+		// How long a client that had bounty ticks goes without one before Ratting idle shows. A kill of a site's last rats and the warp to the next
+		// belt take minutes, so 3 minutes is the builder's choice: shorter would show it between two kills. It stays until the next tick, which
+		// GameLogHub hands over as a marker that renews itself every RattingIdleLife
 		public static readonly TimeSpan RattingIdleAfter = TimeSpan.FromMinutes(3);
 		public static readonly TimeSpan RattingIdleLife = TimeSpan.FromHours(1);
 
