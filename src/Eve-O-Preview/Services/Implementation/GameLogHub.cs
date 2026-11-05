@@ -61,11 +61,12 @@ namespace EveOPreview.Services.Implementation
 			public GameLogClient Reader;
 			public readonly Dictionary<GameLogMarkerKind, ActiveMarker> Markers = new Dictionary<GameLogMarkerKind, ActiveMarker>();
 
-			// The newest system of each source, and when it counts from
+			// The newest system of each source, and when it counts from (IClock's Milliseconds). The log's also keeps the newest line's own time
 			public string LogSystem;
-			public DateTime LogSystemTime;
+			public long LogSystemMs;
+			public DateTime LogSystemLineTime;
 			public string PipeSystem;
-			public DateTime PipeSystemTime;
+			public long PipeSystemMs;
 
 			public string Name => this.Reader.Name;
 		}
@@ -166,7 +167,7 @@ namespace EveOPreview.Services.Implementation
 			if (client != null)
 			{
 				client.PipeSystem = systemName ?? string.Empty;
-				client.PipeSystemTime = this._clock.UtcNow;
+				client.PipeSystemMs = this._clock.Milliseconds;
 			}
 		}
 
@@ -213,7 +214,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			bool useLog = (client.LogSystem != null) && this._settings.IsOn(GameLogFeature.SystemName, client.Name);
-			return useLog && ((client.PipeSystem == null) || (client.LogSystemTime >= client.PipeSystemTime)) ? client.LogSystem : client.PipeSystem;
+			return useLog && ((client.PipeSystem == null) || (client.LogSystemMs >= client.PipeSystemMs)) ? client.LogSystem : client.PipeSystem;
 		}
 
 		private void Take(ClientState client, IEnumerable<GameLogRead> reads, DateTime nowUtc)
@@ -230,7 +231,7 @@ namespace EveOPreview.Services.Implementation
 				bool old = (nowUtc - line.Time) > GameLogHub.MaxLineAge;
 				if (line.Kind == GameLogEventKind.SystemChanged)
 				{
-					GameLogHub.TakeSystem(client, line, old, nowUtc);
+					this.TakeSystem(client, line, old, nowUtc);
 				}
 				else if (!old)
 				{
@@ -239,16 +240,19 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// A line read now counts from now, so it is newer than any pipe message so far. An old line counts from its own time: it can't
-		// beat what came after it. Only a new system clears: the Gamelog and Local both tell of one jump, and the later of the two must
-		// not end a marker of the new system.
-		private static void TakeSystem(ClientState client, GameLogEvent line, bool old, DateTime nowUtc)
+		// A line read now counts from now, so it is newer than any pipe message so far. An old line counts from now minus its age: it
+		// can't beat what came after it. Both go by IClock's Milliseconds, which no change of the PC's clock moves. A line older than
+		// the newest one read is dropped whole: it clears nothing and gives no name. Only a new system clears: the Gamelog and Local
+		// both tell of one jump, and the later of the two must not end a marker of the new system.
+		private void TakeSystem(ClientState client, GameLogEvent line, bool old, DateTime nowUtc)
 		{
-			DateTime time = old ? line.Time : nowUtc;
-			if ((client.LogSystem != null) && (time < client.LogSystemTime))
+			if ((client.LogSystem != null) && (line.Time < client.LogSystemLineTime))
 			{
 				return;
 			}
+
+			long nowMs = this._clock.Milliseconds;
+			long ms = old ? nowMs - (long)(nowUtc - line.Time).TotalMilliseconds : nowMs;
 
 			if (!old && (line.Detail != client.LogSystem))
 			{
@@ -259,7 +263,8 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			client.LogSystem = line.Detail;
-			client.LogSystemTime = time;
+			client.LogSystemLineTime = line.Time;
+			client.LogSystemMs = ms;
 		}
 
 		private void TakeTimed(ClientState client, GameLogEventKind kind)
