@@ -376,10 +376,15 @@ namespace EveOPreview.Services
 			return due;
 		}
 
-		// The prewarm posted a restore of this client
+		// The prewarm posted a restore of this client. An arming for a superseded switch's restore, not seen carried out, stays: that restore
+		// lands ahead of this one, and the arming knows the later activation it goes back to (seed 0x3721bac12: replaced here, the landing had
+		// no window to go back to and was followed, the client of the player's last key left behind it)
 		public void ArmRestore(IntPtr handle, DateTime now)
 		{
-			this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now };
+			if (!this.AwaitsRestore(handle))
+			{
+				this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now };
+			}
 		}
 
 		// Minimize all: the prewarm's clients, until the next switch
