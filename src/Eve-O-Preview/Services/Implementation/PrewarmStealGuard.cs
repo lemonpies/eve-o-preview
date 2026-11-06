@@ -212,6 +212,8 @@ namespace EveOPreview.Services
 				{
 					entry.Value.OtherActivationFor = handle;
 					entry.Value.OtherActivationAt = now;
+					// That key is no longer the latest switch, and nothing wins over this one (see NoteClickBack)
+					entry.Value.ClickedBack = false;
 				}
 			}
 

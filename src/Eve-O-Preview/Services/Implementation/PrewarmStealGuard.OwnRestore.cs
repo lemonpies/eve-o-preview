@@ -26,11 +26,11 @@ namespace EveOPreview.Services
 	// any: the activation overtaken made that one a switch. While EVE-O still has the client in front the foreground on it stays its switch (Judge),
 	// and so does a foreground that came to another client without a press later than PRESS_MARGIN_MS after the activation: Windows handing it on,
 	// followed once ActivationPending gave up, is no choice of the user's. A click that brought the foreground back to the client the activation left
-	// is the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient). So does a click on any other client up to CLICK_AFTER_KEY_MS
-	// after the activation. That is noted right after the arming (NoteClickBack), so a click on that client later, after Alt+Tab, changes nothing. A
-	// foreground that moves on to another client before the landing is noted anew: the last click is the one that counts A client up at its activation
-	// can stay busy past LATE_ACTIVATION_MS (seed 0x3720f11f0: 1,214 ms at the next key). While the looks since its activation found no window in front
-	// at all, that activation hasn't been carried out, so the next activation arms it however old it is, up to ActivationPending.MAX_MS
+	// is the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient). That is noted right after the arming (NoteClickBack), so a
+	// click on that client later, after Alt+Tab, changes nothing. The same for a click on any other client up to CLICK_AFTER_KEY_MS after the
+	// activation. A foreground that moves on to another client before the landing is noted anew: the last click is the one that counts A client up at
+	// its activation can stay busy past LATE_ACTIVATION_MS (seed 0x3720f11f0: 1,214 ms at the next key). While the looks since its activation found no
+	// window in front at all, that activation hasn't been carried out, so the next activation arms it however old it is, up to ActivationPending.MAX_MS
 	// (UpActivationAwaited). Before, nothing held its minimize back, and it was carried out right behind the activation, the client minimized in front
 	// A superseded restore with Minimize all's minimize queued behind it (MinimizeQueuedBehind, seed 0x37210b741) takes the foreground only until the
 	// client reads that minimize, and the key the player pressed last asked for exactly that. So it is judged a steal as ever, but nothing is handed
