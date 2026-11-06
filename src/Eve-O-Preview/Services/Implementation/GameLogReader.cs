@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -15,12 +16,12 @@ namespace EveOPreview.Services.Implementation
 	// Binding (design 1.3): a file is tied to a client by the Listener in its header, the newest session of that character per
 	// folder. A file is never dropped for good on one look: see FileState. A file that lost its binding is taken up again with a
 	// tail read, so the lines in between are not replayed.
-	// Reading (design 1.4): each file is opened for reading only, shared with EVE's writing, rotating and deleting
-	// (FileShare.ReadWrite | FileShare.Delete), and closed again in the same call: EVE is never blocked and no handle stays open. Per
-	// file the byte offset read up to is kept; an I/O error leaves it as it was. A file that got shorter is another file with the
-	// same name and starts over. A line counts only when its line break has arrived. A file that was there at the first listing, or
-	// whose binding was lost, gets a tail read: only its latest system line, no alert, and the offset goes to the end. A file that
-	// came later is read from the start.
+	// Reading (design 1.4): each file is opened for reading only, shared with EVE's writing, rotating and deleting (FileShare.ReadWrite | FileShare.Delete), and closed
+	// again in the same call: EVE is never blocked and no handle stays open. A poll asks a bound file for its length once (a stat); only a file that grew is opened, and
+	// what the stat said is read in one read at the file's offset, so a poll of a growing file is a stat, an open and a read, and a quiet one is the stat alone (design
+	// 1.5). Io counts all of it. Per file the byte offset read up to is kept; an I/O error leaves it as it was. A file that got shorter is another file with the same
+	// name and starts over. A line counts only when its line break has arrived. A file that was there at the first listing, or whose binding was lost, gets a tail read:
+	// only its latest system line, no alert, and the offset goes to the end. A file that came later is read from the start.
 	//
 	// The caller decides when, on one thread of its own: this class is not thread-safe, and it starts nothing.
 	public sealed class GameLogReader : IGameLogSource
@@ -37,6 +38,11 @@ namespace EveOPreview.Services.Implementation
 		public const int MaxReadBytes = 64 * 1024;
 
 		public const int MaxHeaderBytes = 4 * 1024;
+
+		// A Local file is looked at every this many polls, not every one: it tells a system name the Gamelog's jump line tells a poll
+		// sooner (a login has no jump line, and a name two seconds late is not seen), and in a busy Local the players' lines make it grow
+		// all the time, so a read every second would only read them to drop them (design 1.5)
+		public const int LocalEveryPolls = 2;
 
 		// A file last written before the oldest client's start less this can't be a file of an open client (design 1.4)
 		public static readonly TimeSpan LastWriteMargin = TimeSpan.FromMinutes(5);
@@ -105,6 +111,8 @@ namespace EveOPreview.Services.Implementation
 			public bool FromStart;
 			public bool TailPending;
 			public long Offset;
+			// The poll (GameLogReader._pollNumber) from which a Local file is looked at again
+			public long NextPoll;
 			public Decoder Decoder;
 			public bool Discarding;
 			public readonly StringBuilder Line = new StringBuilder();
@@ -124,7 +132,9 @@ namespace EveOPreview.Services.Implementation
 		private readonly Dictionary<string, LogFile> _files = new Dictionary<string, LogFile>(StringComparer.OrdinalIgnoreCase);
 		private readonly byte[] _bytes = new byte[GameLogReader.MaxReadBytes];
 		private readonly char[] _chars = new char[Encoding.UTF8.GetMaxCharCount(GameLogReader.MaxReadBytes)];
+		private readonly int _localEveryPolls;
 		private int _listing;
+		private long _pollNumber;
 		private bool _folderFound;
 
 		public GameLogReader(string logsFolder)
@@ -133,8 +143,14 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		public GameLogReader(string logsFolder, long maxFileBytes)
+			: this(logsFolder, maxFileBytes, GameLogReader.LocalEveryPolls)
+		{
+		}
+
+		public GameLogReader(string logsFolder, long maxFileBytes, int localEveryPolls)
 		{
 			this._maxFileBytes = maxFileBytes;
+			this._localEveryPolls = Math.Max(1, localEveryPolls);
 			this._folders = string.IsNullOrEmpty(logsFolder)
 				? new LogFolder[0]
 				: new[]
@@ -143,6 +159,9 @@ namespace EveOPreview.Services.Implementation
 					new LogFolder { Path = Path.Combine(logsFolder, GameLogReader.ChatlogFolderName), Pattern = GameLogLayout.LocalFilePattern, IsLocal = true }
 				};
 		}
+
+		// What this reader asked of the file system so far (the test seam of the cost, design 1.5)
+		public GameLogIoCounts Io { get; } = new GameLogIoCounts();
 
 		// The logs folder: the player's override, or EVE\logs under Documents as this process sees it. Environment.GetFolderPath
 		// follows a redirected Documents (OneDrive, another drive) and is a .NET call, so no new native import (design 1.2).
@@ -223,8 +242,15 @@ namespace EveOPreview.Services.Implementation
 		public List<GameLogRead> Poll(DateTime nowUtc)
 		{
 			List<GameLogRead> reads = new List<GameLogRead>();
-			foreach (LogFile file in this._files.Values.Where(file => file.State == FileState.Bound))
+			this._pollNumber++;
+			foreach (LogFile file in this._files.Values)
 			{
+				if ((file.State != FileState.Bound) || (file.IsLocal && !file.TailPending && (this._pollNumber < file.NextPoll)))
+				{
+					continue;
+				}
+
+				file.NextPoll = this._pollNumber + this._localEveryPolls;
 				GameLogRead read = new GameLogRead(file.Character);
 				this.ReadFile(file, read, nowUtc);
 				file.Filter.Release(nowUtc, read.Events);
@@ -254,6 +280,7 @@ namespace EveOPreview.Services.Implementation
 			try
 			{
 				DirectoryInfo directory = new DirectoryInfo(folder.Path);
+				this.Io.FolderChecks++;
 				if (!directory.Exists)
 				{
 					// Exists is false on any error too, not only for a folder that is gone (a drive that drops for one listing, a denied
@@ -262,6 +289,7 @@ namespace EveOPreview.Services.Implementation
 				}
 
 				this._folderFound = true;
+				this.Io.Listings++;
 				foreach (FileInfo info in directory.EnumerateFiles(folder.Pattern))
 				{
 					if (!folder.IsLocal || GameLogParser.IsLocalFileName(info.Name))
@@ -309,16 +337,17 @@ namespace EveOPreview.Services.Implementation
 		{
 			try
 			{
-				using (FileStream stream = GameLogReader.Open(file))
+				using (SafeFileHandle handle = this.Open(file))
 				{
 					// The listing's length can lag behind a file EVE has open, so "it grew" is asked of the open file
-					long length = stream.Length;
+					this.Io.Stats++;
+					long length = RandomAccess.GetLength(handle);
 					if (length == file.HeaderLength)
 					{
 						return;
 					}
 
-					int read = this.ReadBytes(stream, GameLogReader.MaxHeaderBytes);
+					int read = this.ReadBytes(handle, 0, (int)Math.Min(GameLogReader.MaxHeaderBytes, length));
 					GameLogReader.ChooseEncoding(file, this._bytes, read);
 					string text = file.Encoding.GetString(this._bytes, file.BomLength, read - file.BomLength);
 					file.Header = GameLogHeader.Parse(text, read >= GameLogReader.MaxHeaderBytes);
@@ -495,6 +524,7 @@ namespace EveOPreview.Services.Implementation
 			try
 			{
 				// The one call a quiet file costs per poll (design 1.5); only a file that grew is opened
+				this.Io.Stats++;
 				long length = new FileInfo(file.Path).Length;
 				if (length > this._maxFileBytes)
 				{
@@ -510,11 +540,11 @@ namespace EveOPreview.Services.Implementation
 
 				if (file.TailPending)
 				{
-					this.ReadTail(file, read);
+					this.ReadTail(file, read, length);
 				}
 				else if (length > file.Offset)
 				{
-					this.ReadNew(file, read, nowUtc);
+					this.ReadNew(file, read, nowUtc, length);
 				}
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
@@ -524,13 +554,13 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private void ReadNew(LogFile file, GameLogRead read, DateTime nowUtc)
+		// length is what the stat just said: the read asks for that much and no more, so it needs no read to find the end
+		private void ReadNew(LogFile file, GameLogRead read, DateTime nowUtc, long length)
 		{
 			int count;
-			using (FileStream stream = GameLogReader.Open(file))
+			using (SafeFileHandle handle = this.Open(file))
 			{
-				stream.Seek(file.Offset, SeekOrigin.Begin);
-				count = this.ReadBytes(stream, GameLogReader.MaxReadBytes);
+				count = this.ReadBytes(handle, file.Offset, (int)Math.Min(GameLogReader.MaxReadBytes, length - file.Offset));
 			}
 
 			file.Offset += count;
@@ -549,20 +579,21 @@ namespace EveOPreview.Services.Implementation
 
 		// First bind: the latest system line of the last bytes, nothing else, and the offset goes to the end (design 1.4). A half
 		// line at the end stays in the line buffer and is finished at the next read: that line is new.
-		private void ReadTail(LogFile file, GameLogRead read)
+		private void ReadTail(LogFile file, GameLogRead read, long length)
 		{
-			long start;
-			int count;
-			using (FileStream stream = GameLogReader.Open(file))
+			long start = Math.Max(file.BomLength, length - GameLogReader.MaxReadBytes);
+			if (file.Encoding == GameLogReader.Utf16)
 			{
-				start = Math.Max(file.BomLength, stream.Length - GameLogReader.MaxReadBytes);
-				if (file.Encoding == GameLogReader.Utf16)
-				{
-					start -= start % 2;
-				}
+				start -= start % 2;
+			}
 
-				stream.Seek(start, SeekOrigin.Begin);
-				count = this.ReadBytes(stream, GameLogReader.MaxReadBytes);
+			int count = 0;
+			if (length > start)
+			{
+				using (SafeFileHandle handle = this.Open(file))
+				{
+					count = this.ReadBytes(handle, start, (int)Math.Min(GameLogReader.MaxReadBytes, length - start));
+				}
 			}
 
 			// A read into the middle of the file starts in a line: all up to the next line end is dropped
@@ -623,21 +654,30 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private int ReadBytes(FileStream stream, int limit)
+		// Reads up to limit bytes at the offset into the buffer: a read at an offset, no seek, and no read past the limit to find the end
+		private int ReadBytes(SafeFileHandle handle, long offset, int limit)
 		{
 			int total = 0;
 			int read;
-			while ((total < limit) && ((read = stream.Read(this._bytes, total, limit - total)) > 0))
+			while (total < limit)
 			{
+				this.Io.Reads++;
+				read = RandomAccess.Read(handle, new Span<byte>(this._bytes, total, limit - total), offset + total);
+				if (read <= 0)
+				{
+					break;
+				}
+
 				total += read;
 			}
 
 			return total;
 		}
 
-		private static FileStream Open(LogFile file)
+		private SafeFileHandle Open(LogFile file)
 		{
-			return new FileStream(file.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+			this.Io.Opens++;
+			return File.OpenHandle(file.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 		}
 	}
 }

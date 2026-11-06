@@ -67,6 +67,12 @@ namespace EveOPreview.Services.Implementation
 					this.Paint(system.Key, system.Value ?? string.Empty);
 				}
 			}
+
+			// A window the read no longer tells of (its start can't be read just now) keeps no name of the log: its label is the pipe's alone
+			foreach (IntPtr window in this._onLabel.Keys.Where(window => !systems.ContainsKey(window)).ToList())
+			{
+				this.Paint(window, this.PipeNameOf(window));
+			}
 		}
 
 		// The reader stopped: what the log put on a label goes, and the pipe's name is back, if there was one
@@ -74,8 +80,13 @@ namespace EveOPreview.Services.Implementation
 		{
 			foreach (IntPtr window in this._onLabel.Keys.ToList())
 			{
-				this.Paint(window, this._pipeNames.TryGetValue(window, out GameLogPipeName pipeName) ? pipeName.Name : string.Empty);
+				this.Paint(window, this.PipeNameOf(window));
 			}
+		}
+
+		private string PipeNameOf(IntPtr window)
+		{
+			return this._pipeNames.TryGetValue(window, out GameLogPipeName pipeName) ? pipeName.Name : string.Empty;
 		}
 
 		// The window's preview is gone, and the label with it. A new preview of that window starts empty, so the name is painted again

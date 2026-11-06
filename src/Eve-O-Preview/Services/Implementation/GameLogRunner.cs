@@ -8,6 +8,10 @@ namespace EveOPreview.Services.Implementation
 	// the main switch or all tick boxes off nothing exists: no source, no listing. No timer of its own: Tick comes with the thumbnail
 	// manager's refresh, and it asks for the windows only when a read is due.
 	//
+	// While the last read found nothing bound and nothing running down (GameLogHub.IsIdle: no folder, no files of an open client), the
+	// second's polls are left out: no window is asked for and no read starts, until the next listing (every ListEvery) or a change of
+	// the settings. A player with no logs pays only the folder check of design 1.2.
+	//
 	// One read at a time, off the UI thread: the hub and the source are not thread-safe, so a read starts only when the one before it
 	// has handed back its report, and only the read touches them. What a read found comes back on the UI thread. A stop leaves the
 	// hub to the read on its way, which ends by itself: a start makes a new hub and source, so nothing is shared with it, and the new
@@ -43,6 +47,10 @@ namespace EveOPreview.Services.Implementation
 		// Counts the starts and stops: what a read of an earlier hub found is not reported
 		private int _generation;
 		private bool _reading;
+		// The last read found nothing bound and nothing running down (GameLogHub.IsIdle): only the listing comes round until that changes
+		private bool _idle;
+		// The settings of the last read asked for: a change reads at once, idle or not
+		private GameLogHubSettings _readSettings;
 		private long _nextPollMs;
 		private long _nextListMs;
 		private GameLogReport _reported = GameLogReport.NotReading;
@@ -70,10 +78,12 @@ namespace EveOPreview.Services.Implementation
 			if (this.IsReading && (!settings.AnyOn || (folder != this._folder)))
 			{
 				this.End();
-				this.Report(GameLogReport.NotReading);
+				// What the reader put on the previews goes first: the report goes to the settings window, and a failure there must not
+				// leave a name or an icon behind, as nothing would take it off later
 				this._labels.ShowPipeNames();
 				this.HandMarkers(new Dictionary<IntPtr, IReadOnlyList<GameLogMarker>>());
 				this.HandIsk(new Dictionary<IntPtr, string>());
+				this.Report(GameLogReport.NotReading);
 			}
 
 			if (!settings.AnyOn)
@@ -96,6 +106,12 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			bool list = nowMs >= this._nextListMs;
+			if (this._idle && !list && settings.SameAs(this._readSettings))
+			{
+				// Nothing bound and nothing running down: not even the windows are asked for until the listing (design 1.5)
+				return;
+			}
+
 			this._nextPollMs = nowMs + (long)GameLogRunner.PollEvery.TotalMilliseconds;
 			if (list)
 			{
@@ -103,6 +119,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this._reading = true;
+			this._readSettings = settings;
 			GameLogHub hub = this._hub;
 			int generation = this._generation;
 			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(windows());
@@ -117,6 +134,8 @@ namespace EveOPreview.Services.Implementation
 			this._hub = null;
 			this._folder = null;
 			this._reading = false;
+			this._idle = false;
+			this._readSettings = null;
 			this._generation++;
 			this._starts.Retain(Array.Empty<int>());
 		}
@@ -159,6 +178,7 @@ namespace EveOPreview.Services.Implementation
 			Dictionary<IntPtr, string> systems = null;
 			Dictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers = null;
 			Dictionary<IntPtr, string> isk = null;
+			bool idle = false;
 			try
 			{
 				hub.Apply(settings);
@@ -178,11 +198,12 @@ namespace EveOPreview.Services.Implementation
 				systems = clients.ToDictionary(client => client.Window, client => hub.SystemOf(client.Window));
 				markers = clients.ToDictionary(client => client.Window, client => hub.MarkersOf(client.Window));
 				isk = clients.ToDictionary(client => client.Window, client => GameLogIskText.Format(hub.IskOf(client.Window)));
+				idle = hub.IsIdle();
 			}
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, isk, askedMs));
+				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, isk, idle, askedMs));
 			}
 		}
 
@@ -236,7 +257,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers,
-			IReadOnlyDictionary<IntPtr, string> isk, long askedMs)
+			IReadOnlyDictionary<IntPtr, string> isk, bool idle, long askedMs)
 		{
 			if (generation != this._generation)
 			{
@@ -244,6 +265,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			this._reading = false;
+			this._idle = idle;
 			if (report != null)
 			{
 				this.Report(report);

@@ -200,6 +200,28 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// True when no file is bound as of the last listing or binding and nothing on a preview is still running down: no marker with time
+		// left, no bounty tick waiting to become Ratting idle. A second's poll would then read nothing and hand over nothing, so the
+		// runner leaves the polls out until the next listing (design 1.5). A system name or an ISK total that stays on a preview needs no poll.
+		public bool IsIdle()
+		{
+			if (this.Status.Bound > 0)
+			{
+				return false;
+			}
+
+			long nowMs = this._clock.Milliseconds;
+			foreach (ClientState client in this._clients)
+			{
+				if (client.LastBountyMs.HasValue || client.Markers.Values.Any(marker => marker.Life.TotalMilliseconds - (nowMs - marker.ReadAtMs) > 0))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
 		// A system name a pipe message gave for this client, and when it came (IClock's Milliseconds): the message comes on the UI thread,
 		// and the hub hears of it at the next read
 		public void PipeSystem(IntPtr window, string systemName, long receivedMs)

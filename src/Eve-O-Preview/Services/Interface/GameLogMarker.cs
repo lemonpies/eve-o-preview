@@ -118,6 +118,13 @@ namespace EveOPreview.Services
 
 		public int AggressionSeconds { get; }
 
+		// The same switches and times: the runner reads at once when they changed, even while it leaves its polls out (design 1.5)
+		public bool SameAs(GameLogHubSettings other)
+		{
+			return (other != null) && (this.MainSwitch == other.MainSwitch) && (this.AlertSeconds == other.AlertSeconds)
+				&& (this.AggressionSeconds == other.AggressionSeconds) && this._features.SetEquals(other._features) && this._optedOut.SetEquals(other._optedOut);
+		}
+
 		public bool IsOptedOut(string character)
 		{
 			return this._optedOut.Contains(character.Trim());
