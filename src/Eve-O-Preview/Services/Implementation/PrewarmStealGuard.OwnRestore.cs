@@ -27,17 +27,18 @@ namespace EveOPreview.Services
 	// and so does a foreground that came to another client without a press later than PRESS_MARGIN_MS after the activation: Windows handing it on,
 	// followed once ActivationPending gave up, is no choice of the user's. A click that brought the foreground back to the client the activation left
 	// is the design rule: the key wins (ThumbnailManager.ClickedBackBeforeKeyedClient). That is noted right after the arming (NoteClickBack), so a
-	// click on that client later, after Alt+Tab, changes nothing A client up at its activation can stay busy past LATE_ACTIVATION_MS (seed 0x3720f11f0:
-	// 1,214 ms at the next key). While the looks since its activation found no window in front at all, that activation hasn't been carried out, so the
-	// next activation arms it however old it is, up to ActivationPending.MAX_MS (UpActivationAwaited). Before, nothing held its minimize back, and it
-	// was carried out right behind the activation, the client minimized in front A superseded restore with Minimize all's minimize queued behind it
-	// (MinimizeQueuedBehind, seed 0x37210b741) takes the foreground only until the client reads that minimize, and the key the player pressed last
-	// asked for exactly that. So it is judged a steal as ever, but nothing is handed back: the client in front has its own minimize queued, and the
-	// hand-back's fallback held the UI thread for the client's first frame, with a minimize of its own ahead of the one the key asked for. An
-	// activation after Minimize all ends this: the foreground goes back to that client as for any steal So does a client in front Minimize all left up,
-	// a "Never minimize" client (seed 0x3720f5b7b) or another program's: it has no minimize queued, and the client that landed held the foreground from
-	// it for 2.4 s, until it read its own (ThumbnailManager.HandlePrewarmSteal) The stale landing of an overtaken switch, three ways the guard lost the
-	// restore that landed:
+	// click on that client later, after Alt+Tab, changes nothing. The same for a click on any other client up to CLICK_AFTER_KEY_MS after the
+	// activation. A foreground that moves on to another client before the landing is noted anew: the last click is the one that counts A client up at
+	// its activation can stay busy past LATE_ACTIVATION_MS (seed 0x3720f11f0: 1,214 ms at the next key). While the looks since its activation found no
+	// window in front at all, that activation hasn't been carried out, so the next activation arms it however old it is, up to ActivationPending.MAX_MS
+	// (UpActivationAwaited). Before, nothing held its minimize back, and it was carried out right behind the activation, the client minimized in front
+	// A superseded restore with Minimize all's minimize queued behind it (MinimizeQueuedBehind, seed 0x37210b741) takes the foreground only until the
+	// client reads that minimize, and the key the player pressed last asked for exactly that. So it is judged a steal as ever, but nothing is handed
+	// back: the client in front has its own minimize queued, and the hand-back's fallback held the UI thread for the client's first frame, with a
+	// minimize of its own ahead of the one the key asked for. An activation after Minimize all ends this: the foreground goes back to that client as
+	// for any steal So does a client in front Minimize all left up, a "Never minimize" client (seed 0x3720f5b7b) or another program's: it has no
+	// minimize queued, and the client that landed held the foreground from it for 2.4 s, until it read its own (ThumbnailManager.HandlePrewarmSteal)
+	// The stale landing of an overtaken switch, three ways the guard lost the restore that landed:
 	// - A second restore behind the one that landed (a key to a client with the prewarm's restore to come, seeds 0x3720f3169 and
 	//   f4b31): the hand-back refused, the stolen client was minimized and disarmed, and that restore brought it up once more,
 	//   in front, with no arming left. Armed for it (ArmRestoreBehind), for as long as that restore can be queued
@@ -77,6 +78,12 @@ namespace EveOPreview.Services
 		private bool _lastActivationOver;
 		// The foreground at the last activation EVE-O started
 		private IntPtr _leftAtActivation;
+		// When the switch of _restoring started: a refused key's restore can be posted a second later, after the wait for its minimize
+		// (seeds 0x3720f6751, 0x3720f3fb7), and the player's press isn't measured from there
+		private DateTime _keyAt;
+		// The client of the last activation EVE-O started, and when: the key a click can lose to (see NoteClickBack). A refused hand-back moves
+		// _keyAt, for the press margin, and not this: no key started it, so it starts no bound
+		private (IntPtr Client, DateTime At) _lastKey;
 		// The looks since the activation of a client up then found no window in front at all (null: no look yet)
 		private bool? _noForegroundSinceActivation;
 
@@ -356,7 +363,8 @@ namespace EveOPreview.Services
 			// A superseded arming whose key was seen again (Activated) is the key overtaken, as a Kind.Restore arming is
 			bool arms = !this._armed.TryGetValue(this._restoring, out Arming armed) || (armed.Kind == Kind.Restore)
 				|| ((armed.Kind == Kind.Superseded) && armed.Activated);
-			if ((overtakenBy != IntPtr.Zero) && !isGone(overtakenBy) && arms)
+			bool byClient = (overtakenBy != IntPtr.Zero) && !isGone(overtakenBy);
+			if (byClient && arms)
 			{
 				this._armed[this._restoring] = new Arming
 				{
@@ -365,9 +373,18 @@ namespace EveOPreview.Services
 					BehindMinimize = this._restoringBehindMinimize,
 					OvertakenAfter = this._restoringAt,
 					BackOnClientLeft = overtakenBy == this._leftAtActivation,
+					ClickFrom = this._keyAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS),
+					KeyAt = this._keyAt,
+					KeyWinsUntil = (this._lastKey.Client == this._restoring) ? this._lastKey.At.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS) : DateTime.MinValue,
 					OtherActivationFor = overtakenBy,
 					OtherActivationAt = now,
 				};
+			}
+			else if (byClient && armed.OvertakenAfter.HasValue)
+			{
+				armed.BackOnClientLeft = overtakenBy == this._leftAtActivation;
+				armed.ClickFrom = this._leftFrom;
+				armed.ClickedBack = null;
 			}
 		}
 
@@ -409,23 +426,31 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Every stack timer tick, and at a steal: how the foreground came back to the client the activation left, once for each
-		// such arming, the first time after it. lastRelease: when the left or the right button last came up (null: one is
-		// down). Released later than PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click
-		// right behind it, which can't be told from one. Each later click is the player's on the client already in front
-		public void NoteClickBack(Func<DateTime?> lastRelease)
+		// Every stack timer tick, and at a steal: how the foreground came to the client that overtook the activation, once for each such arming,
+		// the first time after it. lastRelease: when the left or the right button last came up (null: one is down). Released later than
+		// PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click right behind it, which can't be told from one.
+		// Each later click is the player's on the client already in front. The key wins over that click on the client the activation left,
+		// however late, and on any other client while it was pressed (lastPress, as MouseReleaseGate.ActivationInput gives it) no later than
+		// CLICK_AFTER_KEY_MS after the activation. A Ctrl+click on a preview moves no client to the front, so it is no such click (seed
+		// 0x372128027: Alt+Tab, then one). The press is seen up to a poll late, so a click just inside that bound can count as past it. A
+		// refused switch is armed at once, ahead of any click on the client it left in front: that press stays the player's
+		// (ThumbnailManager.GoOnAfterRefusal, seed 890 of the oracle's FixE1 tests). The bound is the key's: a refused hand-back's restore,
+		// posted later, has none of its own, and a client no key named has none at all (see _lastKey)
+		public void NoteClickBack(Func<DateTime?> lastRelease, DateTime? lastPress = null)
 		{
 			foreach (Arming arming in this._armed.Values)
 			{
-				if (arming.BackOnClientLeft && !arming.ClickedBack.HasValue)
+				if (arming.OvertakenAfter.HasValue && !arming.ClickedBack.HasValue)
 				{
 					DateTime? release = lastRelease();
-					arming.ClickedBack = !release.HasValue || (release.Value > arming.OvertakenAfter.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
+					bool click = !release.HasValue || (release.Value > arming.ClickFrom);
+					bool withinBound = (lastPress <= arming.KeyWinsUntil) && !this.IsPressOfCtrlClick(lastPress.Value);
+					arming.ClickedBack = click && (arming.BackOnClientLeft || withinBound);
 				}
 			}
 		}
 
-		// Armed for a foreground that a click brought back to the client the activation left (see NoteClickBack)
+		// Armed for a foreground that a click the key wins over brought to another client (see NoteClickBack)
 		public bool ClickedBack(IntPtr handle)
 		{
 			return this._armed.TryGetValue(handle, out Arming arming) && (arming.ClickedBack == true);
@@ -435,7 +460,7 @@ namespace EveOPreview.Services
 		private static bool OvertakenByNoInput(Arming arming, DateTime? lastInput, DateTime? lastPress)
 		{
 			return arming.OvertakenAfter.HasValue && !arming.StolenAt.HasValue
-				&& !((lastPress ?? lastInput) > arming.OvertakenAfter.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
+				&& !((lastPress ?? lastInput) > arming.KeyAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
 		}
 	}
 }

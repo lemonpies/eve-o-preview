@@ -68,6 +68,11 @@ namespace EveOPreview.Services
 		// minimized, 20 ms after the switch at the earliest, and a visual reaction takes 150 ms or more). The same size as
 		// INPUT_MARGIN_MS, which allows for the same kind of timing on the looks
 		public const int PRESS_MARGIN_MS = 50;
+		// A click on any client pressed no later than this after a key: the key wins, the keyed client lands and is followed (see
+		// NoteClickBack). A human choice reaction takes about this long, so that click can't be a reaction to the target not coming:
+		// the player chose it before the key's result could be seen. Lab run r213: a client on another monitor clicked 151 ms after a
+		// key, its target hitching 500 ms. A later click is the player's new choice
+		public const int CLICK_AFTER_KEY_MS = 250;
 		// A hand-back that hasn't moved the foreground away by then counts as not taken
 		public const int HANDBACK_WAIT_MS = 500;
 		// The activation of a client that was up, not carried out yet at the next activation EVE-O starts: armed while it is
@@ -129,7 +134,12 @@ namespace EveOPreview.Services
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
 			public bool BackOnClientLeft;
-			// That came by a click (see NoteClickBack; null: not noted yet)
+			// A click released after this brought the foreground to that client, when the activation overtaken started, and the last press on any
+			// client the key of this client wins over (see NoteClickBack)
+			public DateTime ClickFrom;
+			public DateTime KeyAt;
+			public DateTime KeyWinsUntil;
+			// That came by a click the key wins over (see NoteClickBack; null: not noted yet)
 			public bool? ClickedBack;
 			// Since the arming: an activation of this client, or one not attributed to a window
 			public bool Activated;
@@ -205,6 +215,8 @@ namespace EveOPreview.Services
 				{
 					entry.Value.OtherActivationFor = handle;
 					entry.Value.OtherActivationAt = now;
+					// That key is no longer the latest switch, and nothing wins over this one (see NoteClickBack)
+					entry.Value.ClickedBack = false;
 				}
 			}
 
@@ -273,6 +285,8 @@ namespace EveOPreview.Services
 			// Counts for every arming, the new one too: this activation is for another window
 			this.Activated(handle, now);
 			this._leftAtActivation = foreground;
+			this._keyAt = now;
+			this._lastKey = (handle, now);
 			if (handle != IntPtr.Zero)
 			{
 				this._lastActivatedUp = !minimized;
@@ -294,11 +308,16 @@ namespace EveOPreview.Services
 		// minimized nor the foreground, and only LateActivationPending arms such a client. behindMinimize: the restore waits
 		// behind a minimize the client hasn't carried out (see OwnRestore), as for a key to a client with a minimize of the
 		// prewarm pending (ResolvePendingReminimize). namedInFront: the client is the foreground already, named by Windows at this
-		// very activation, which proves nothing of its queue (see NamedInFront)
-		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false, bool namedInFront = false)
+		// very activation, which proves nothing of its queue (see NamedInFront). afterKey: posted for the key of the last
+		// activation, after the wait for a refusal's minimize; otherwise this is where the switch starts (see _keyAt)
+		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false, bool namedInFront = false, bool afterKey = false)
 		{
 			if (handle != IntPtr.Zero)
 			{
+				if (!afterKey)
+				{
+					this._keyAt = now;
+				}
 				this._lastActivated = handle;
 				this._lastActivatedAt = now;
 				this._lastActivatedUp = true;
@@ -376,10 +395,15 @@ namespace EveOPreview.Services
 			return due;
 		}
 
-		// The prewarm posted a restore of this client
+		// The prewarm posted a restore of this client. An arming for a superseded switch's restore, not seen carried out, stays: that restore
+		// lands ahead of this one, and the arming knows the later activation it goes back to (seed 0x3721bac12: replaced here, the landing had
+		// no window to go back to and was followed, the client of the player's last key left behind it)
 		public void ArmRestore(IntPtr handle, DateTime now)
 		{
-			this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now };
+			if (!this.AwaitsRestore(handle))
+			{
+				this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now };
+			}
 		}
 
 		// Minimize all: the prewarm's clients, until the next switch
