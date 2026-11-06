@@ -78,6 +78,9 @@ namespace EveOPreview.Services
 		private bool _lastActivationOver;
 		// The foreground at the last activation EVE-O started
 		private IntPtr _leftAtActivation;
+		// When that activation started: a refused one's restore can be posted a second later, after the wait for its minimize
+		// (seed 0x3720f6751), and the player's click isn't measured from there
+		private DateTime _keyAt;
 		// The looks since the activation of a client up then found no window in front at all (null: no look yet)
 		private bool? _noForegroundSinceActivation;
 
@@ -368,6 +371,7 @@ namespace EveOPreview.Services
 					OvertakenAfter = this._restoringAt,
 					BackOnClientLeft = overtakenBy == this._leftAtActivation,
 					ClickFrom = this._restoringAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS),
+					KeyAt = this._keyAt,
 					OtherActivationFor = overtakenBy,
 					OtherActivationAt = now,
 				};
@@ -435,7 +439,7 @@ namespace EveOPreview.Services
 				{
 					DateTime? release = lastRelease();
 					bool click = !release.HasValue || (release.Value > arming.ClickFrom);
-					arming.ClickedBack = click && (arming.BackOnClientLeft || (lastPress <= arming.OvertakenAfter.Value.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS)));
+					arming.ClickedBack = click && (arming.BackOnClientLeft || (lastPress <= arming.KeyAt.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS)));
 				}
 			}
 		}
