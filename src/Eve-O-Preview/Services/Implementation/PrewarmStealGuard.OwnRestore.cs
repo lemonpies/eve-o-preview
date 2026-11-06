@@ -422,15 +422,15 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Every stack timer tick, and at a steal: how the foreground came to the client that overtook the activation, once for each
-		// such arming, the first time after it. lastRelease: when the left or the right button last came up (null: one is
-		// down). Released later than PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click
-		// right behind it, which can't be told from one. Each later click is the player's on the client already in front.
-		// The key wins over that click on the client the activation left, however late, and on any other client while it was
-		// pressed (lastPress, as MouseReleaseGate.ActivationInput gives it) no later than CLICK_AFTER_KEY_MS after the activation.
-		// The press is seen up to a poll late, so a click just inside that bound can count as past it. A refused switch is armed at
-		// once, ahead of any click on the client it left in front: that press stays the player's (ThumbnailManager.GoOnAfterRefusal,
-		// seed 890 of the oracle's FixE1 tests)
+		// Every stack timer tick, and at a steal: how the foreground came to the client that overtook the activation, once for each such
+		// arming, the first time after it. lastRelease: when the left or the right button last came up (null: one is down). Released later
+		// than PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click right behind it, which can't be told
+		// from one. Each later click is the player's on the client already in front. The key wins over that click on the client the
+		// activation left, however late, and on any other client while it was pressed (lastPress, as MouseReleaseGate.ActivationInput gives
+		// it) no later than CLICK_AFTER_KEY_MS after the activation. A Ctrl+click on a preview moves no client to the front, so it is no
+		// such click (seed 0x372128027: Alt+Tab, then one). The press is seen up to a poll late, so a click just inside that bound can
+		// count as past it. A refused switch is armed at once, ahead of any click on the client it left in front: that press stays the
+		// player's (ThumbnailManager.GoOnAfterRefusal, seed 890 of the oracle's FixE1 tests)
 		public void NoteClickBack(Func<DateTime?> lastRelease, DateTime? lastPress = null)
 		{
 			foreach (Arming arming in this._armed.Values)
@@ -439,7 +439,8 @@ namespace EveOPreview.Services
 				{
 					DateTime? release = lastRelease();
 					bool click = !release.HasValue || (release.Value > arming.ClickFrom);
-					arming.ClickedBack = click && (arming.BackOnClientLeft || (lastPress <= arming.KeyAt.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS)));
+					bool withinBound = (lastPress <= arming.KeyAt.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS)) && !this.IsPressOfCtrlClick(lastPress.Value);
+					arming.ClickedBack = click && (arming.BackOnClientLeft || withinBound);
 				}
 			}
 		}
