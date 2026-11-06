@@ -359,6 +359,7 @@ namespace EveOPreview.Services
 #endif
 			// Queued behind that minimize, and the activation after it (see OwnSwitchMayBeQueued)
 			this._activationPending.QueuedBehindMinimize(handle, now);
+			this._prewarmSteal.RestoreQueuedBehindMinimize(handle, now);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "restore", late ? "minimize late" : "minimize pending", "via=" + via);
 		}
 

@@ -56,6 +56,11 @@ namespace EveOPreview.Services
 		private DateTime? _ctrlClickAt;
 		// Armings for the activation of a client up at its switch, over WINDOW_MS after it was seen up (see KeepUpActivationLeft)
 		private readonly Dictionary<IntPtr, Arming> _upActivationsLeft = new Dictionary<IntPtr, Arming>();
+		// Restores posted behind a minimize the client hadn't carried out, when, and whether a look has seen the client minimized since
+		private readonly Dictionary<IntPtr, (DateTime At, bool SeenMinimized)> _restoresBehindMinimize = new Dictionary<IntPtr, (DateTime At, bool SeenMinimized)>();
+
+		// Something for Judge at a look: an arming, or an arming kept for its landing (see KeepUpActivationLeft)
+		public bool IsJudging => this.IsArmed || (this._upActivationsLeft.Count > 0);
 
 		// The client of the last activation that posted its restore behind another restore of it still to come, and when
 		private IntPtr _restoreBehindRestore;
@@ -116,8 +121,34 @@ namespace EveOPreview.Services
 		// Not one of a client up at its switch (WasUp), which has none, nor after Minimize all, whose minimize is queued behind it
 		private bool RestoreToCome(IntPtr handle, DateTime now)
 		{
-			return (this._restoring == handle) || this.PrewarmRestoreLeft(handle, now)
+			return (this._restoring == handle) || this.PrewarmRestoreLeft(handle, now) || this._restoresBehindMinimize.ContainsKey(handle)
 				|| (this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind != Kind.MinimizeAll) && !arming.WasUp && !arming.RestoredSeenAt.HasValue);
+		}
+
+		// A restore posted behind a minimize the client hadn't carried out (ThumbnailManager.RestoreBehindPendingMinimize), the client up then:
+		// it is still to come until the client has been seen minimized and then up, however many switches came since. Seed 0x3721248d6: the
+		// client carried out the minimize, a refused key found it minimized and took its restore for the only one, and the earlier restore put
+		// it up with the key's still queued
+		public void RestoreQueuedBehindMinimize(IntPtr handle, DateTime now)
+		{
+			this._restoresBehindMinimize[handle] = (now, false);
+		}
+
+		// Each look: such a restore is over once its client is seen up after it was seen minimized, or gone, or that time has passed
+		private void ObserveRestoresBehindMinimize(Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
+		{
+			foreach (var entry in this._restoresBehindMinimize.ToList())
+			{
+				bool minimized = isMinimized(entry.Key);
+				if (isGone(entry.Key) || (entry.Value.SeenMinimized && !minimized) || ((now - entry.Value.At).TotalMilliseconds >= ActivationPending.MAX_MS))
+				{
+					this._restoresBehindMinimize.Remove(entry.Key);
+				}
+				else if (minimized)
+				{
+					this._restoresBehindMinimize[entry.Key] = (entry.Value.At, true);
+				}
+			}
 		}
 
 		// A restore of the prewarm's left queued when it went off, for as long as a pending activation can last

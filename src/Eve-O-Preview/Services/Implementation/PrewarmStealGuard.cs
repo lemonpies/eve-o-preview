@@ -173,7 +173,7 @@ namespace EveOPreview.Services
 		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post, the
 		// activation of a client up then, which may yet show a restore to come, a restore the prewarm left queued
 		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0) || this.UpActivationOpen
-			|| (this._prewarmRestoresLeft.Count > 0) || (this._upActivationsLeft.Count > 0);
+			|| (this._prewarmRestoresLeft.Count > 0) || (this._upActivationsLeft.Count > 0) || (this._restoresBehindMinimize.Count > 0);
 
 		public int Activations => this._activations;
 
@@ -441,6 +441,7 @@ namespace EveOPreview.Services
 			this.ObserveRestoring(foreground, isMinimized, isGone, now);
 			this.ObservePrewarmRestoresLeft(isMinimized, isGone, now);
 			this.ObserveUpActivationsLeft(isGone, now);
+			this.ObserveRestoresBehindMinimize(isMinimized, isGone, now);
 
 			foreach (var entry in this._armed.ToList())
 			{

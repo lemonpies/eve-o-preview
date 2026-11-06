@@ -35,7 +35,7 @@ namespace EveOPreview.Services
 #if LINUX
             return false;
 #else
-			if (!this._prewarmSteal.IsArmed)
+			if (!this._prewarmSteal.IsJudging)
 			{
 				return false;
 			}

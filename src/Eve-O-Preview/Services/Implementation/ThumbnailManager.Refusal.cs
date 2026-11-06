@@ -87,12 +87,9 @@ namespace EveOPreview.Services
 			{
 				// The hand-back is over: no restore, which would take the foreground from the client the player chose. That client
 				// is followed at the next look, and the client this minimize was for is a client left. Handled all the same: not
-				// a steal to accept. A key's switch is dropped, for the same reason
-				if (handBack)
-				{
-					this._windowManager.LastForegroundRefused = false;
-				}
-				return handBack;
+				// a steal to accept
+				this._windowManager.LastForegroundRefused = false;
+				return true;
 			}
 			else
 			{
@@ -136,13 +133,14 @@ namespace EveOPreview.Services
 			return goOn;
 		}
 
-		// The refused switch's minimize of a client up, waited for. The foreground can land meanwhile: a click on a busy client, made before the key,
-		// took it 273 ms into a 513 ms wait in seed 0x3720f09e6, and that client, never followed, stayed up behind the client switched to. The key came
-		// after that click, so the client goes the way of the client the switch leaves: the window the switch is taken from from now (front), minimized
-		// once up and not in front. Not after a press of the player's during the wait (past PRESS_MARGIN_MS, for the key's own): a choice later than the
-		// key, which ends the switch (playersClick). A hand-back (handBack) has no key: a press that can have brought the foreground there, before the
-		// wait or in it (IsPressBehindLanding), is taken for the click that landed, and that client for the player's (playersClick). With only an older
-		// press, or none, nothing ties the landing to the player, and it goes as above
+		// The refused switch's minimize of a client up, waited for. The foreground can land meanwhile: a click on a busy client,
+		// made before the key, took it 273 ms into a 513 ms wait in seed 0x3720f09e6, and that client, never followed, stayed up
+		// behind the client switched to. The key came after that click, so the client goes the way of the client the switch
+		// leaves: the window the switch is taken from from now (front), minimized once up and not in front. Not after a press of
+		// the player's during the wait (past PRESS_MARGIN_MS, for the key's own): a choice later than the key. A hand-back
+		// (handBack) has no key: a press that can have brought the foreground there, before the wait or in it
+		// (IsPressBehindLanding), is taken for the click that landed, and that client for the player's (playersClick). With only
+		// an older press, or none, nothing ties the landing to the player, and it goes as above
 		private bool MinimizeForRefusal(IntPtr handle, ref IntPtr front, bool handBack, out bool playersClick)
 		{
 			playersClick = false;
@@ -156,13 +154,7 @@ namespace EveOPreview.Services
 				{
 					playersClick = true;
 				}
-				else if (press > askedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS))
-				{
-					// A key's switch: the player's choice is later than the key, and the restore would take the foreground from it (seed
-					// 0x3721262e1: a click 55.6 ms after the refused key, its client in front at the wait's end)
-					playersClick = !handBack;
-				}
-				else
+				else if (!(press > askedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
 				{
 					front = landed;
 					this._prewarmSteal.MinimizeWhenUp(landed, this._clock.UtcNow);
