@@ -101,6 +101,9 @@ namespace EveOPreview.Services
 			// A steal that came with an activation EVE-O started for another window, which EVE-O still has in front or is
 			// switching to: that window, to hand the foreground back to (IntPtr.Zero: none; back to the client in front)
 			public IntPtr ActivatedFor;
+			// That activation came after the last look before the change: Before is what it took the foreground from, however long ago that
+			// look, not what the client took it from (see HandBackTo)
+			public bool BeforeLeftByActivation;
 			// Kind.Superseded: armed for the activation of a client up at its switch, not for a restore (for the log)
 			public bool WasUp;
 			// Minimize all's minimize waits behind the restore that took the foreground: nothing to hand back (see OwnRestore)
@@ -440,7 +443,7 @@ namespace EveOPreview.Services
 			this.Track(foreground, now);
 			this.ObserveRestoring(foreground, isMinimized, isGone, now);
 			this.ObservePrewarmRestoresLeft(isMinimized, isGone, now);
-			this.ObserveUpActivationsLeft(isGone, now);
+			this.ObserveUpActivationsLeft(isMinimized, isGone, now);
 			this.ObserveRestoresBehindMinimize(isMinimized, isGone, now);
 
 			foreach (var entry in this._armed.ToList())
@@ -567,22 +570,25 @@ namespace EveOPreview.Services
 				&& ((arming.OtherActivationFor == active) || (arming.OtherActivationFor == switching)))
 			{
 				judgement.ActivatedFor = arming.OtherActivationFor;
+				judgement.BeforeLeftByActivation = arming.OtherActivationAt.Value >= this._changeFrom;
 			}
 			arming.StolenAt = now;
 			judgement.Verdict = Verdict.Steal;
 			return judgement;
 		}
 
-		// A steal of the stolen client just judged: the window the foreground goes back to, IntPtr.Zero if none (not handled,
-		// as a switch EVE-O didn't start). The window EVE-O activated (judgement.ActivatedFor), whichever client had the
-		// foreground before; otherwise the client in front (active), if the foreground was on it or on none before. Only a
-		// client (isClient: one EVE-O previews, so not one gone) that is up, and never the stolen client itself
+		// A steal of the stolen client just judged: the window the foreground goes back to, IntPtr.Zero if none (not handled, as a switch
+		// EVE-O didn't start). The window EVE-O activated (judgement.ActivatedFor), whichever client had the foreground before; otherwise
+		// the client in front (active), if the foreground was on it or on none before. Only a client (isClient: one EVE-O previews, so
+		// not one gone) that is up, and never the stolen client itself. Another program's window before the steal isn't handed back from,
+		// unless the key moved it there: the window EVE-O activated took the foreground from it, and no look saw that client's stay of 10
+		// ms before the stale landing took it (seed 0x37216ec60)
 		public static IntPtr HandBackTo(Judgement judgement, IntPtr stolen, IntPtr active, Func<IntPtr, bool> isClient, Func<IntPtr, bool> isMinimized)
 		{
 			bool activated = (judgement.ActivatedFor != IntPtr.Zero) && isClient(judgement.ActivatedFor);
 			IntPtr front = activated ? judgement.ActivatedFor : active;
 			if ((front == IntPtr.Zero) || (front == stolen) || !isClient(front) || isMinimized(front)
-				|| ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && isClient(judgement.Before))))
+				|| ((judgement.Before != front) && (judgement.Before != IntPtr.Zero) && !(activated && (isClient(judgement.Before) || judgement.BeforeLeftByActivation))))
 			{
 				return IntPtr.Zero;
 			}

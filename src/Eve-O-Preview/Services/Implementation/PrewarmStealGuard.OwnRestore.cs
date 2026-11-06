@@ -209,11 +209,13 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private void ObserveUpActivationsLeft(Func<IntPtr, bool> isGone, DateTime now)
+		// Seen minimized, the client has read its queue, its activation with it: another program's activation of it 2.8 s after the arming was
+		// taken for that landing and handed back (seed 0x37216d1ea), and the client, left by no switch, stayed up
+		private void ObserveUpActivationsLeft(Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
 			foreach (var entry in this._upActivationsLeft.ToList())
 			{
-				if (isGone(entry.Key) || ((now - entry.Value.ArmedAt).TotalMilliseconds >= ActivationPending.MAX_MS))
+				if (isGone(entry.Key) || isMinimized(entry.Key) || ((now - entry.Value.ArmedAt).TotalMilliseconds >= ActivationPending.MAX_MS))
 				{
 					this._upActivationsLeft.Remove(entry.Key);
 				}
