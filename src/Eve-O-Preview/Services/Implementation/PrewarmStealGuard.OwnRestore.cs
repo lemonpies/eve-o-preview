@@ -81,6 +81,9 @@ namespace EveOPreview.Services
 		// When the switch of _restoring started: a refused key's restore can be posted a second later, after the wait for its minimize
 		// (seeds 0x3720f6751, 0x3720f3fb7), and the player's press isn't measured from there
 		private DateTime _keyAt;
+		// The client of the last activation EVE-O started, and when: the key a click can lose to (see NoteClickBack). A refused hand-back moves
+		// _keyAt, for the press margin, and not this: no key started it, so it starts no bound
+		private (IntPtr Client, DateTime At) _lastKey;
 		// The looks since the activation of a client up then found no window in front at all (null: no look yet)
 		private bool? _noForegroundSinceActivation;
 
@@ -372,6 +375,7 @@ namespace EveOPreview.Services
 					BackOnClientLeft = overtakenBy == this._leftAtActivation,
 					ClickFrom = this._keyAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS),
 					KeyAt = this._keyAt,
+					KeyWinsUntil = (this._lastKey.Client == this._restoring) ? this._lastKey.At.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS) : DateTime.MinValue,
 					OtherActivationFor = overtakenBy,
 					OtherActivationAt = now,
 				};
@@ -422,15 +426,16 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Every stack timer tick, and at a steal: how the foreground came to the client that overtook the activation, once for each such
-		// arming, the first time after it. lastRelease: when the left or the right button last came up (null: one is down). Released later
-		// than PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click right behind it, which can't be told
-		// from one. Each later click is the player's on the client already in front. The key wins over that click on the client the
-		// activation left, however late, and on any other client while it was pressed (lastPress, as MouseReleaseGate.ActivationInput gives
-		// it) no later than CLICK_AFTER_KEY_MS after the activation. A Ctrl+click on a preview moves no client to the front, so it is no
-		// such click (seed 0x372128027: Alt+Tab, then one). The press is seen up to a poll late, so a click just inside that bound can
-		// count as past it. A refused switch is armed at once, ahead of any click on the client it left in front: that press stays the
-		// player's (ThumbnailManager.GoOnAfterRefusal, seed 890 of the oracle's FixE1 tests)
+		// Every stack timer tick, and at a steal: how the foreground came to the client that overtook the activation, once for each such arming,
+		// the first time after it. lastRelease: when the left or the right button last came up (null: one is down). Released later than
+		// PRESS_MARGIN_MS after the activation, or still down: a click, or Alt+Tab with a click right behind it, which can't be told from one.
+		// Each later click is the player's on the client already in front. The key wins over that click on the client the activation left,
+		// however late, and on any other client while it was pressed (lastPress, as MouseReleaseGate.ActivationInput gives it) no later than
+		// CLICK_AFTER_KEY_MS after the activation. A Ctrl+click on a preview moves no client to the front, so it is no such click (seed
+		// 0x372128027: Alt+Tab, then one). The press is seen up to a poll late, so a click just inside that bound can count as past it. A
+		// refused switch is armed at once, ahead of any click on the client it left in front: that press stays the player's
+		// (ThumbnailManager.GoOnAfterRefusal, seed 890 of the oracle's FixE1 tests). The bound is the key's: a refused hand-back's restore,
+		// posted later, has none of its own, and a client no key named has none at all (see _lastKey)
 		public void NoteClickBack(Func<DateTime?> lastRelease, DateTime? lastPress = null)
 		{
 			foreach (Arming arming in this._armed.Values)
@@ -439,7 +444,7 @@ namespace EveOPreview.Services
 				{
 					DateTime? release = lastRelease();
 					bool click = !release.HasValue || (release.Value > arming.ClickFrom);
-					bool withinBound = (lastPress <= arming.KeyAt.AddMilliseconds(PrewarmStealGuard.CLICK_AFTER_KEY_MS)) && !this.IsPressOfCtrlClick(lastPress.Value);
+					bool withinBound = (lastPress <= arming.KeyWinsUntil) && !this.IsPressOfCtrlClick(lastPress.Value);
 					arming.ClickedBack = click && (arming.BackOnClientLeft || withinBound);
 				}
 			}

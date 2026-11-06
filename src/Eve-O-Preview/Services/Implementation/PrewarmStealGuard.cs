@@ -134,9 +134,11 @@ namespace EveOPreview.Services
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
 			public bool BackOnClientLeft;
-			// A click released after this brought the foreground to that client, and when the activation overtaken started (see NoteClickBack)
+			// A click released after this brought the foreground to that client, when the activation overtaken started, and the last press on any
+			// client the key of this client wins over (see NoteClickBack)
 			public DateTime ClickFrom;
 			public DateTime KeyAt;
+			public DateTime KeyWinsUntil;
 			// That came by a click the key wins over (see NoteClickBack; null: not noted yet)
 			public bool? ClickedBack;
 			// Since the arming: an activation of this client, or one not attributed to a window
@@ -284,6 +286,7 @@ namespace EveOPreview.Services
 			this.Activated(handle, now);
 			this._leftAtActivation = foreground;
 			this._keyAt = now;
+			this._lastKey = (handle, now);
 			if (handle != IntPtr.Zero)
 			{
 				this._lastActivatedUp = !minimized;
