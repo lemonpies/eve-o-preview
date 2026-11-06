@@ -6,11 +6,13 @@ namespace EveOPreview.Services
 {
 	// Minimizes posted by the prewarm (ShowWindowAsync, carried out by the client's own thread) until the window is seen
 	// minimized, for PENDING_MS at most. A switch to such a client finds it not minimized yet, so no restore would be
-	// posted, and the minimize would then land on the client in front.
+	// posted, and the minimize would then land on the client in front. PENDING_MS is as long as the client's transitions
+	// hold: a busy client carries the minimize out only when it reads its queue, and a shorter note ran out while the
+	// minimize was still queued (seed 0x3721b6f08: a key 0.4 ms past the 2 s it was, the client minimized in front).
 	// A minimize posted while the window was minimized with the prewarm's restore of it not seen carried out (restoreFirst:
 	// Minimize all or a Ctrl+click shortly after a prewarm to a busy client, the setting turned off, a hung client) is
 	// carried out after that restore. It is pending until the window has been seen up and then minimized again, for
-	// RESTORE_FIRST_PENDING_MS at most (as its transitions hold); or, never seen up, until RESTORE_BOUND_MS after that
+	// PENDING_MS at most; or, never seen up, until RESTORE_BOUND_MS after that
 	// restore was posted: by then the client's thread has carried out the restore and the minimize queued behind it
 	// between two looks (lab, r016: 2 ms apart, the client never drew in between), so seen minimized then, nothing of the
 	// prewarm is queued for it any more. EVE-O can't see that pair carried out (the window is minimized before and after,
@@ -19,8 +21,7 @@ namespace EveOPreview.Services
 	// the client busy 200 ms at a time), and its first frame (PrewarmTiming.FIRST_FRAME_MS) comes on top as margin.
 	sealed class PrewarmReminimizes
 	{
-		public const int PENDING_MS = 2000;
-		public const int RESTORE_FIRST_PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
+		public const int PENDING_MS = PrewarmTransitionHold.TIMEOUT_MS;
 		public const int RESTORE_CARRY_OUT_MS = 200;
 		public const int RESTORE_BOUND_MS = PrewarmTiming.FIRST_FRAME_MS + PrewarmReminimizes.RESTORE_CARRY_OUT_MS;
 
@@ -34,7 +35,7 @@ namespace EveOPreview.Services
 
 			public bool Expired(DateTime now)
 			{
-				return (now - this.At).TotalMilliseconds >= (this.RestoreFirst ? PrewarmReminimizes.RESTORE_FIRST_PENDING_MS : PrewarmReminimizes.PENDING_MS);
+				return (now - this.At).TotalMilliseconds >= PrewarmReminimizes.PENDING_MS;
 			}
 
 			// restoreFirst, not seen up: that restore may still be queued (not carried out)
