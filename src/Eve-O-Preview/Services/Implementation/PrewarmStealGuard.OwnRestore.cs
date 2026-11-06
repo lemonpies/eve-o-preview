@@ -106,7 +106,15 @@ namespace EveOPreview.Services
 		{
 			return press.HasValue && ((now - press.Value).TotalMilliseconds > PrewarmStealGuard.PRESS_MARGIN_MS)
 				&& this._armed.TryGetValue(handle, out Arming arming) && !arming.StolenAt.HasValue && (press.Value > arming.ArmedAt)
-				&& this.IsPressBehindLanding(press.Value) && !arming.InputForOther(press.Value, press.Value) && !this.IsPressOfCtrlClick(press.Value);
+				&& this.IsPressBehindLanding(press.Value, this.LeftFromAtLanding(handle)) && !arming.InputForOther(press.Value, press.Value) && !this.IsPressOfCtrlClick(press.Value);
+		}
+
+		// _leftFrom as the next look will find it with this client in front (Track), for a key that comes before that look: a window the
+		// last look saw in front was left after that look, and _leftFrom, from the foreground's last change, may be seconds old. A click in
+		// that window, or the key's own Alt, then passed for the press that landed the client. With no window seen in front it stands
+		private DateTime LeftFromAtLanding(IntPtr handle)
+		{
+			return ((this._foreground != IntPtr.Zero) && (this._foreground != handle)) ? this._lastLook : this._leftFrom;
 		}
 
 		// A press that can have brought the foreground to the client that landed: no activation's own, and no older than the last
@@ -114,7 +122,12 @@ namespace EveOPreview.Services
 		// foreground at its press. An older press, such as a click in the client in front, was over before the foreground moved
 		public bool IsPressBehindLanding(DateTime press)
 		{
-			return this.IsPastLastActivation(press) && (press.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= this._leftFrom);
+			return this.IsPressBehindLanding(press, this._leftFrom);
+		}
+
+		private bool IsPressBehindLanding(DateTime press, DateTime leftFrom)
+		{
+			return this.IsPastLastActivation(press) && (press.AddMilliseconds(PrewarmStealGuard.INPUT_MARGIN_MS) >= leftFrom);
 		}
 
 		// A restore of this client still to come when an activation posts one more: the prewarm's, or an earlier activation's.
