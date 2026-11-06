@@ -354,11 +354,15 @@ namespace EveOPreview.Services
 				{
 					this._windowManager.RaiseNoActivate(this._activeClient.Handle);
 				}
+				this._restoreBehindMinimizeFor = IntPtr.Zero;
 #endif
 				this.InvalidatePredictionsCache();
 				return;
 			}
 
+#if !LINUX
+			this._restoreBehindMinimizeFor = IntPtr.Zero;
+#endif
 			this.NoteCycleGroupPlaces((foregroundClientHandle, foregroundClientTitle));
 
 #if !LINUX

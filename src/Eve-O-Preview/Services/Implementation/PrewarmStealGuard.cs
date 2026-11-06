@@ -173,7 +173,7 @@ namespace EveOPreview.Services
 		// Something to look after at each look: an arming, a restore of the last activation to come, a minimize to post, the
 		// activation of a client up then, which may yet show a restore to come, a restore the prewarm left queued
 		public bool IsWatching => (this._armed.Count > 0) || (this._restoring != IntPtr.Zero) || (this._minimizeWhenUp.Count > 0) || this.UpActivationOpen
-			|| (this._prewarmRestoresLeft.Count > 0);
+			|| (this._prewarmRestoresLeft.Count > 0) || (this._upActivationsLeft.Count > 0);
 
 		public int Activations => this._activations;
 
@@ -205,6 +205,7 @@ namespace EveOPreview.Services
 				}
 			}
 
+			this.ForgetUpActivationLeft(handle);
 			this._activations++;
 			this._lastActivated = handle;
 			this._lastActivatedAt = now;
@@ -439,6 +440,7 @@ namespace EveOPreview.Services
 			this.Track(foreground, now);
 			this.ObserveRestoring(foreground, isMinimized, isGone, now);
 			this.ObservePrewarmRestoresLeft(isMinimized, isGone, now);
+			this.ObserveUpActivationsLeft(isGone, now);
 
 			foreach (var entry in this._armed.ToList())
 			{
@@ -490,6 +492,7 @@ namespace EveOPreview.Services
 						|| ((now - arming.ArmedAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)
 						|| RestoreBehindOver(arming, now)))
 				{
+					this.KeepUpActivationLeft(entry.Key, arming);
 					this._armed.Remove(entry.Key);
 				}
 			}
@@ -503,6 +506,7 @@ namespace EveOPreview.Services
 		{
 			this.Track(foreground, now);
 			var judgement = new Judgement { Verdict = Verdict.None, Before = this._before };
+			this.TakeUpActivationLeft(foreground, now);
 			if ((foreground == IntPtr.Zero) || !this._armed.TryGetValue(foreground, out Arming arming))
 			{
 				return judgement;

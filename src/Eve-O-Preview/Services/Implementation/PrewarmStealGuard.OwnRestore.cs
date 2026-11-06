@@ -54,6 +54,8 @@ namespace EveOPreview.Services
 		private readonly Dictionary<IntPtr, DateTime> _prewarmRestoresLeft = new Dictionary<IntPtr, DateTime>();
 		// When a preview last took a Ctrl+click (null: none yet)
 		private DateTime? _ctrlClickAt;
+		// Armings for the activation of a client up at its switch, over WINDOW_MS after it was seen up (see KeepUpActivationLeft)
+		private readonly Dictionary<IntPtr, Arming> _upActivationsLeft = new Dictionary<IntPtr, Arming>();
 
 		// The client of the last activation that posted its restore behind another restore of it still to come, and when
 		private IntPtr _restoreBehindRestore;
@@ -91,6 +93,17 @@ namespace EveOPreview.Services
 		// A press later than PRESS_MARGIN_MS after the last activation EVE-O started: not that activation's key or click
 		public bool IsPastLastActivation(DateTime press) => press > this._lastActivatedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS);
 
+		// At a key, the foreground on this armed client before the guard's next look: a press of the player's brought it there, as that look
+		// would judge (Judge): since the arming, behind the landing, and neither the input of another activation nor a Ctrl+click on a
+		// preview. The key's own modifier or button says nothing: the press has to be older than PRESS_MARGIN_MS (seed 0x37212530f: a click
+		// on a busy client armed by the prewarm, landed 7 ms before the key, which went on from the client left)
+		public bool IsBroughtByAPress(IntPtr handle, DateTime? press, DateTime now)
+		{
+			return press.HasValue && ((now - press.Value).TotalMilliseconds > PrewarmStealGuard.PRESS_MARGIN_MS)
+				&& this._armed.TryGetValue(handle, out Arming arming) && !arming.StolenAt.HasValue && (press.Value > arming.ArmedAt)
+				&& this.IsPressBehindLanding(press.Value) && !arming.InputForOther(press.Value, press.Value) && !this.IsPressOfCtrlClick(press.Value);
+		}
+
 		// A press that can have brought the foreground to the client that landed: no activation's own, and no older than the last
 		// look before the foreground left a window (less INPUT_MARGIN_MS), as in InputFrom: a click on a busy client empties the
 		// foreground at its press. An older press, such as a click in the client in front, was over before the foreground moved
@@ -121,6 +134,55 @@ namespace EveOPreview.Services
 				if (isGone(handle) || !isMinimized(handle) || !this.PrewarmRestoreLeft(handle, now))
 				{
 					this._prewarmRestoresLeft.Remove(handle);
+				}
+			}
+		}
+
+		// An arming for the activation of a client up at its switch ends WINDOW_MS after the client was seen up, which shows nothing of
+		// that activation: on a client busy longer it landed after the arming (1,228 ms after its call in seed 0x372125065) and was
+		// followed as a switch. What the arming holds up ends with it: the client's minimize comes due (TakeMinimizeDue). Only the landing
+		// stays judged, as the steal it is, for as long as a pending activation can last from the arming
+		private void KeepUpActivationLeft(IntPtr handle, Arming arming)
+		{
+			if (arming.WasUp && !arming.Activated && !arming.StolenAt.HasValue)
+			{
+				this._upActivationsLeft[handle] = arming;
+			}
+		}
+
+		// The foreground on such a client, seen now: armed again, for Judge
+		private void TakeUpActivationLeft(IntPtr foreground, DateTime now)
+		{
+			if ((foreground != IntPtr.Zero) && this._upActivationsLeft.TryGetValue(foreground, out Arming arming))
+			{
+				this._upActivationsLeft.Remove(foreground);
+				if (((now - arming.ArmedAt).TotalMilliseconds < ActivationPending.MAX_MS) && !this._armed.ContainsKey(foreground))
+				{
+					this._armed[foreground] = arming;
+				}
+			}
+		}
+
+		// An activation EVE-O started for this client (IntPtr.Zero: one it can't name) stands for the one left
+		private void ForgetUpActivationLeft(IntPtr handle)
+		{
+			if (handle == IntPtr.Zero)
+			{
+				this._upActivationsLeft.Clear();
+			}
+			else
+			{
+				this._upActivationsLeft.Remove(handle);
+			}
+		}
+
+		private void ObserveUpActivationsLeft(Func<IntPtr, bool> isGone, DateTime now)
+		{
+			foreach (var entry in this._upActivationsLeft.ToList())
+			{
+				if (isGone(entry.Key) || ((now - entry.Value.ArmedAt).TotalMilliseconds >= ActivationPending.MAX_MS))
+				{
+					this._upActivationsLeft.Remove(entry.Key);
 				}
 			}
 		}
@@ -229,6 +291,12 @@ namespace EveOPreview.Services
 			if (isGone(this._restoring) || (!this._restoringBehindMinimize && !isMinimized(this._restoring))
 				|| ((now - this._restoringAt).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS))
 			{
+				// Up and not in front, the client of the last activation still has that activation to take, behind the restore that put it
+				// up (an earlier one's, seed 0x37212710d): as a client up at its activation, the same as RestorePosted says
+				if ((this._restoring == this._lastActivated) && (foreground != this._restoring) && !isGone(this._restoring) && !isMinimized(this._restoring))
+				{
+					this._lastActivatedUp = true;
+				}
 				this._restoring = IntPtr.Zero;
 				this._restoringBehindMinimize = false;
 				this._overtakenBy = IntPtr.Zero;

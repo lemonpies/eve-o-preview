@@ -301,7 +301,10 @@ namespace EveOPreview.Services
 		// (ActivationPending.QueuedBehindMinimize: the lab, r187, where the foreground alone showed nothing queued), or a refused
 		// switch's was, which has no pending note (GoOnAfterRefusal); the client may have caught up since, which EVE-O can't see, so the
 		// minimize is sent as before and posted once more behind the switch. With nothing of EVE-O's queued, it is sent as before, so a
-		// hung client can't block EVE-O
+		// hung client can't block EVE-O. Pending too: a client minimized with the restore of its switch to come, whatever the foreground
+		// says: left minimized in front (Alt+Tab's activation behind a Ctrl+click's minimize), it has the foreground and no activation
+		// to wait for, and sent, the minimize came ahead of the restore, which brought the client up in front after the player's click
+		// (seed 0x372127239)
 		private OwnSwitchQueued OwnSwitchMayBeQueued(IntPtr handle, IntPtr pendingActivation)
 		{
 			if (handle == IntPtr.Zero)
@@ -310,7 +313,8 @@ namespace EveOPreview.Services
 			}
 
 			if (((handle == pendingActivation) && (this._windowManager.GetForegroundWindowHandle() != handle))
-				|| this._prewarmSteal.IsRestoreBehindRestore(handle, this._clock.UtcNow))
+				|| this._prewarmSteal.IsRestoreBehindRestore(handle, this._clock.UtcNow)
+				|| (this._prewarmSteal.IsRestoring(handle) && this._windowManager.IsWindowMinimized(handle)))
 			{
 				return OwnSwitchQueued.Pending;
 			}
@@ -350,10 +354,19 @@ namespace EveOPreview.Services
 			}
 
 			this._windowManager.RestoreWindowAsync(handle);
+#if !LINUX
+			this._restoreBehindMinimizeFor = handle;
+#endif
 			// Queued behind that minimize, and the activation after it (see OwnSwitchMayBeQueued)
 			this._activationPending.QueuedBehindMinimize(handle, now);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "restore", late ? "minimize late" : "minimize pending", "via=" + via);
 		}
+
+		// The client RestoreBehindPendingMinimize posted a restore for at the switch going on now (IntPtr.Zero: none): the refusal of that
+		// switch reads it (GoOnAfterRefusal), and the switch's activation ends it
+#if !LINUX
+		private IntPtr _restoreBehindMinimizeFor;
+#endif
 
 		// NoAnimationEve switches the minimize / restore animation off on every client window itself; the other styles
 		// leave the windows alone (NoAnimationGlobal only uses the system-wide switch, like upstream)

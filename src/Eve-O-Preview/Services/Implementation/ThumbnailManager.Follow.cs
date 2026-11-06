@@ -88,7 +88,8 @@ namespace EveOPreview.Services
 		// new one. Not followed (see ForegroundFollow.AtKeyRejected): no foreground window (a switch's activation on its
 		// way: fast keys chain as before), a minimized client, the client of a pick EVE-O activated and hasn't switched to
 		// yet (this key supersedes it, see PickSuperseded), a client the steal guard has armed (a late activation or
-		// restore of an earlier switch's client, a client restored ahead: left to the guard's next look). A Ctrl+click
+		// restore of an earlier switch's client, a client restored ahead: left to the guard's next look, unless the player's
+		// click brought it there, which that look would call a switch: PrewarmStealGuard.IsBroughtByAPress). A Ctrl+click
 		// handover waiting for its look takes its own follow step. The same window calls as the refresh's follow
 		// (SwitchActiveClient)
 		private void FollowForegroundAtKey(string via)
@@ -118,8 +119,10 @@ namespace EveOPreview.Services
 			}
 
 			bool isClient = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) && !string.IsNullOrEmpty(view.Title);
+			bool armed = this._prewarmSteal.IsArmedFor(foreground)
+				&& !this._prewarmSteal.IsBroughtByAPress(foreground, this._mouseReleaseGate.ActivationInput.LastPress, this._clock.UtcNow);
 			string rejected = ForegroundFollow.AtKeyRejected(foreground, this._activeClient.Handle, isClient, isClient && this._windowManager.IsWindowMinimized(foreground),
-				this.PrewarmSwitchPending(this._clock.UtcNow), this._prewarmSteal.IsArmedFor(foreground));
+				this.PrewarmSwitchPending(this._clock.UtcNow), armed);
 			if (rejected != null)
 			{
 				return;
