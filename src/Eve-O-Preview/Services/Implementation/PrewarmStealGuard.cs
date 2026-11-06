@@ -68,6 +68,11 @@ namespace EveOPreview.Services
 		// minimized, 20 ms after the switch at the earliest, and a visual reaction takes 150 ms or more). The same size as
 		// INPUT_MARGIN_MS, which allows for the same kind of timing on the looks
 		public const int PRESS_MARGIN_MS = 50;
+		// A click on any client pressed no later than this after a key: the key wins, the keyed client lands and is followed (see
+		// NoteClickBack). A human choice reaction takes about this long, so that click can't be a reaction to the target not coming:
+		// the player chose it before the key's result could be seen. Lab run r213: a client on another monitor clicked 151 ms after a
+		// key, its target hitching 500 ms. A later click is the player's new choice
+		public const int CLICK_AFTER_KEY_MS = 250;
 		// A hand-back that hasn't moved the foreground away by then counts as not taken
 		public const int HANDBACK_WAIT_MS = 500;
 		// The activation of a client that was up, not carried out yet at the next activation EVE-O starts: armed while it is
@@ -129,7 +134,9 @@ namespace EveOPreview.Services
 			public DateTime? OvertakenAfter;
 			// That client is the one the activation left
 			public bool BackOnClientLeft;
-			// That came by a click (see NoteClickBack; null: not noted yet)
+			// A click released after this brought the foreground to that client (see NoteClickBack)
+			public DateTime ClickFrom;
+			// That came by a click the key wins over (see NoteClickBack; null: not noted yet)
 			public bool? ClickedBack;
 			// Since the arming: an activation of this client, or one not attributed to a window
 			public bool Activated;
