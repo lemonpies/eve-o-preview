@@ -69,6 +69,15 @@ namespace EveOPreview.Services
 				return true;
 			}
 
+			// Minimize all has taken it down: refused or not, it stays down. Accepted as a switch, its restore undid the key, the client up
+			// in front after it (seed 0x3721408f2: landed in the read that carried out that minimize, the client in front a "Never
+			// minimize" one, the setting off)
+			if (this.LeftByMinimizeAll(stolen))
+			{
+				this.WritePrewarmLog(view.Title, "stolen", "not handed back", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 minimized_by_minimize_all=1 front=" + frontView.Title);
+				return true;
+			}
+
 			bool canReminimizeStolen = !this._configuration.IsPriorityClient(view.Title) && !this.IsOtherProgramWindow(view);
 			bool shouldReminimizeStolen = canReminimizeStolen
 				&& ((judgement.Kind == PrewarmStealGuard.Kind.Restore)

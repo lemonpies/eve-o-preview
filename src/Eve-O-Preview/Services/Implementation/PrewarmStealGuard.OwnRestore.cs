@@ -294,7 +294,7 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// Minimize all posted a minimize of this client behind its restore still to come
+		// Minimize all posted a minimize of this client behind its restore still to come, or stopped waiting for one and posted it
 		public void MinimizeQueuedBehind(IntPtr handle)
 		{
 			if (this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded))

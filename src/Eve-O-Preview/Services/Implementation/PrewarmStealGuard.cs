@@ -545,7 +545,8 @@ namespace EveOPreview.Services
 					return judgement;
 				}
 
-				judgement.Verdict = (arming.HandedBack && ((now - arming.StolenAt.Value).TotalMilliseconds >= PrewarmStealGuard.HANDBACK_WAIT_MS))
+				// Minimize all's minimize is on its way to it (MinimizeBehind): that takes the foreground from it, not a hand-back
+				judgement.Verdict = (arming.HandedBack && !arming.MinimizeBehind && ((now - arming.StolenAt.Value).TotalMilliseconds >= PrewarmStealGuard.HANDBACK_WAIT_MS))
 					? Verdict.HandBackNotTaken : Verdict.Held;
 				return judgement;
 			}

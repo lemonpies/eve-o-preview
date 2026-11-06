@@ -202,14 +202,28 @@ namespace EveOPreview.Services
 					continue;
 				}
 				OwnSwitchQueued ownSwitch = this.OwnSwitchMayBeQueued(x.Value.Id, pendingActivation);
-				// Seen up just above and minimized, nothing of EVE-O's queued behind that: no restore of its own is to come
-				if (this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch) && (ownSwitch == OwnSwitchQueued.No))
-				{
-					this._prewarmSteal.RestoreOver(x.Value.Id);
-					this.MinimizedByMinimizeAll(x.Value);
-				}
+				this.AfterMinimizeAllsMinimize(x.Value, this.MinimizeWaiting(x.Value.Id, false, "minimize_all", budget, x.Key == front, ownSwitch), ownSwitch);
 			}
 			this.PrewarmAfterMinimizeAll();
+		}
+
+		// What Minimize all's minimize of a client up leaves the steal guard:
+		// - carried out, nothing of EVE-O's queued behind it: seen up just above and minimized, no restore of its own is to come
+		// - not carried out in time: the minimize is on its way, and the foreground on that client lasts only until it reads it. Windows
+		// promoted a client the guard had handed back from to the front while Minimize all held the UI thread (seed 0x37213dd3a): the
+		// look after it took that for a hand-back not taken, accepted the steal, and the restore behind the late minimize brought the
+		// client back up after the key that took it down
+		private void AfterMinimizeAllsMinimize(IThumbnailView view, bool carriedOut, OwnSwitchQueued ownSwitch)
+		{
+			if (!carriedOut)
+			{
+				this._prewarmSteal.MinimizeQueuedBehind(view.Id);
+			}
+			else if (ownSwitch == OwnSwitchQueued.No)
+			{
+				this._prewarmSteal.RestoreOver(view.Id);
+				this.MinimizedByMinimizeAll(view);
+			}
 		}
 
 		private bool IsNeverMinimized(IntPtr handle)
