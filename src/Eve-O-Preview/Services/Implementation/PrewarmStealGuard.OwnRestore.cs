@@ -78,8 +78,8 @@ namespace EveOPreview.Services
 		private bool _lastActivationOver;
 		// The foreground at the last activation EVE-O started
 		private IntPtr _leftAtActivation;
-		// When that activation started: a refused one's restore can be posted a second later, after the wait for its minimize
-		// (seed 0x3720f6751), and the player's click isn't measured from there
+		// When the switch of _restoring started: a refused key's restore can be posted a second later, after the wait for its minimize
+		// (seeds 0x3720f6751, 0x3720f3fb7), and the player's press isn't measured from there
 		private DateTime _keyAt;
 		// The looks since the activation of a client up then found no window in front at all (null: no look yet)
 		private bool? _noForegroundSinceActivation;
@@ -370,7 +370,7 @@ namespace EveOPreview.Services
 					BehindMinimize = this._restoringBehindMinimize,
 					OvertakenAfter = this._restoringAt,
 					BackOnClientLeft = overtakenBy == this._leftAtActivation,
-					ClickFrom = this._restoringAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS),
+					ClickFrom = this._keyAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS),
 					KeyAt = this._keyAt,
 					OtherActivationFor = overtakenBy,
 					OtherActivationAt = now,
@@ -454,7 +454,7 @@ namespace EveOPreview.Services
 		private static bool OvertakenByNoInput(Arming arming, DateTime? lastInput, DateTime? lastPress)
 		{
 			return arming.OvertakenAfter.HasValue && !arming.StolenAt.HasValue
-				&& !((lastPress ?? lastInput) > arming.OvertakenAfter.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
+				&& !((lastPress ?? lastInput) > arming.KeyAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
 		}
 	}
 }

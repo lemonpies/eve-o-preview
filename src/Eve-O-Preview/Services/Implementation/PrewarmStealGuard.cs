@@ -305,11 +305,16 @@ namespace EveOPreview.Services
 		// minimized nor the foreground, and only LateActivationPending arms such a client. behindMinimize: the restore waits
 		// behind a minimize the client hasn't carried out (see OwnRestore), as for a key to a client with a minimize of the
 		// prewarm pending (ResolvePendingReminimize). namedInFront: the client is the foreground already, named by Windows at this
-		// very activation, which proves nothing of its queue (see NamedInFront)
-		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false, bool namedInFront = false)
+		// very activation, which proves nothing of its queue (see NamedInFront). afterKey: posted for the key of the last
+		// activation, after the wait for a refusal's minimize; otherwise this is where the switch starts (see _keyAt)
+		public void RestorePosted(IntPtr handle, DateTime now, bool behindMinimize = false, bool namedInFront = false, bool afterKey = false)
 		{
 			if (handle != IntPtr.Zero)
 			{
+				if (!afterKey)
+				{
+					this._keyAt = now;
+				}
 				this._lastActivated = handle;
 				this._lastActivatedAt = now;
 				this._lastActivatedUp = true;

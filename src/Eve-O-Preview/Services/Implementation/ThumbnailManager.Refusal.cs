@@ -113,7 +113,7 @@ namespace EveOPreview.Services
 				this._windowManager.LastForegroundRefused = false;
 				// Its restore is still to be carried out: the steal guard looks after it, and the client in front now isn't
 				// followed back to until it has been
-				this._prewarmSteal.RestorePosted(handle, now, behindMinimize);
+				this._prewarmSteal.RestorePosted(handle, now, behindMinimize, afterKey: !handBack);
 				if ((front != IntPtr.Zero) && (front != handle))
 				{
 					this._refusedFront = front;
