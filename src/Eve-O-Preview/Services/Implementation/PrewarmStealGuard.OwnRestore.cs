@@ -181,13 +181,15 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// The foreground on such a client, seen now: armed again, for Judge
-		private void TakeUpActivationLeft(IntPtr foreground, DateTime now)
+		// The foreground on such a client, seen now: armed again, for Judge. Not after any press of the player's past the arming's key, which
+		// may have brought it there: only the last press is known, and a Ctrl+click on a preview hides the Alt of the Alt+Tab before it
+		private void TakeUpActivationLeft(IntPtr foreground, DateTime? lastPress, DateTime now)
 		{
 			if ((foreground != IntPtr.Zero) && this._upActivationsLeft.TryGetValue(foreground, out Arming arming))
 			{
 				this._upActivationsLeft.Remove(foreground);
-				if (((now - arming.ArmedAt).TotalMilliseconds < ActivationPending.MAX_MS) && !this._armed.ContainsKey(foreground))
+				if (((now - arming.ArmedAt).TotalMilliseconds < ActivationPending.MAX_MS) && !this._armed.ContainsKey(foreground)
+					&& !(lastPress > arming.ArmedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
 				{
 					this._armed[foreground] = arming;
 				}

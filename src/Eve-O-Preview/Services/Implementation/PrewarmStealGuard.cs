@@ -507,7 +507,7 @@ namespace EveOPreview.Services
 		{
 			this.Track(foreground, now);
 			var judgement = new Judgement { Verdict = Verdict.None, Before = this._before };
-			this.TakeUpActivationLeft(foreground, now);
+			this.TakeUpActivationLeft(foreground, lastPress ?? lastInput, now);
 			if ((foreground == IntPtr.Zero) || !this._armed.TryGetValue(foreground, out Arming arming))
 			{
 				return judgement;
