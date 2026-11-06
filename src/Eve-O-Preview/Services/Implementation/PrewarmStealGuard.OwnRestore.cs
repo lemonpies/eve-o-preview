@@ -424,7 +424,9 @@ namespace EveOPreview.Services
 		// right behind it, which can't be told from one. Each later click is the player's on the client already in front.
 		// The key wins over that click on the client the activation left, however late, and on any other client while it was
 		// pressed (lastPress, as MouseReleaseGate.ActivationInput gives it) no later than CLICK_AFTER_KEY_MS after the activation.
-		// The press is seen up to a poll late, so a click just inside that bound can count as past it
+		// The press is seen up to a poll late, so a click just inside that bound can count as past it. A refused switch is armed at
+		// once, ahead of any click on the client it left in front: that press stays the player's (ThumbnailManager.GoOnAfterRefusal,
+		// seed 890 of the oracle's FixE1 tests)
 		public void NoteClickBack(Func<DateTime?> lastRelease, DateTime? lastPress = null)
 		{
 			foreach (Arming arming in this._armed.Values)
