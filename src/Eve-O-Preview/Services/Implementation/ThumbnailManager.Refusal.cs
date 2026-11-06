@@ -40,6 +40,19 @@ namespace EveOPreview.Services
 				how = "it was minimized, restored";
 				goOn = true;
 			}
+			else if (!handBack && (handle == this._restoreBehindMinimizeFor) && !this._windowManager.IsWindowMinimized(handle))
+			{
+				// This switch's restore is queued already, behind a minimize the client hasn't carried out (RestoreBehindPendingMinimize, just
+				// before the activation): the switch goes on on that one. A minimize of its own kept the UI thread for the client's whole
+				// bound and queued a second restore the guard knew nothing of (seed 0x3721252fa: it brought the client back up in front after
+				// the hand-back's minimize of the first one's landing)
+				this._foregroundRefusal = ThumbnailManager.REFUSED_RESTORE;
+				how = "up, its restore queued behind its minimize";
+				restorePosted = true;
+				behindMinimize = true;
+				prewarmSwitch.WasMinimized = true;
+				goOn = true;
+			}
 			else if ((view == null) || this.IsOtherProgramWindow(view) || this._configuration.IsPriorityClient(title))
 			{
 				how = "dropped (a priority client or another program's window isn't minimized to come back)";
@@ -167,12 +180,16 @@ namespace EveOPreview.Services
 		// be behind the client's hitch: in seed 0x37210cb74 the follow went back to the client left after 500 ms, the client
 		// switched to, still up with its restore queued, took the lazy minimize of a client left, and its restore landed 1,137 ms
 		// after the refusal with that minimize right behind it: minimized in front. The steal guard knows when the restore has
-		// landed, and bounds it (TIMEOUT_MS). A press since is the player's own, stronger than anything queued
+		// landed, and bounds it (TIMEOUT_MS). A press since is the player's own, stronger than anything queued. The client up shows
+		// nothing of a restore behind the one that put it up (seeds 0x3721248d6 and 0x372126fb2: the refused key's restore behind an
+		// earlier switch's or the prewarm's): the guard's note of it counts as that restore, as long as it can be queued
+		// (IsRestoreBehindRestore)
 		private bool RefusedFollowOver()
 		{
 			DateTime now = this._clock.UtcNow;
+			bool restoreToCome = this._prewarmSteal.IsRestoring(this._refusedTarget) || this._prewarmSteal.IsRestoreBehindRestore(this._refusedTarget, now);
 			return ((now - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS)
-				&& (!this._prewarmSteal.IsRestoring(this._refusedTarget) || (this._mouseReleaseGate.ActivationInput.LastPress > this._refusedAt));
+				&& (!restoreToCome || (this._mouseReleaseGate.ActivationInput.LastPress > this._refusedAt));
 		}
 
 		// A client that didn't carry out a minimize EVE-O waited for lately (_seenHung)
