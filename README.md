@@ -735,6 +735,8 @@ https://bitbucket.org/ulph/eve-o-preview-git
 
 ## CCP Copyright Notice
 
+The game log markers show symbols of EVE Online items (a cloaking device, and a warp scrambler, a warp disruptor and an energy neutralizer for later markers), taken from CCP's image server and used under CCP's developer license for non-commercial applications (https://developers.eveonline.com/license-agreement). These EVE assets remain the property of CCP hf. (the owner of EVE Online, also known as Fenris Creations), and the notice below applies to them. The notice is also shown on the About page, in English in every language.
+
 EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of CCP hf. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of CCP hf. EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights are reserved worldwide. All other trademarks are the property of their respective owners. CCP hf. has granted permission to Eve-O-Preview to use EVE Online and all associated logos and designs for promotional and information purposes on its website but does not endorse, and is not in any way affiliated with, Eve-O-Preview. CCP is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program. 
 
 
