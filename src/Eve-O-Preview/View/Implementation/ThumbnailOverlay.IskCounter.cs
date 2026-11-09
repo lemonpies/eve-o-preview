@@ -45,7 +45,7 @@ namespace EveOPreview.View
 			Rectangle box = this.GetIskTextBox();
 			if (box.Width > 0)
 			{
-				MarkerIcon.DrawText(e.Graphics, this._iskText, box);
+				MarkerIcon.DrawText(e.Graphics, this._iskText, box, Ui.CurrentPalette);
 			}
 		}
 	}

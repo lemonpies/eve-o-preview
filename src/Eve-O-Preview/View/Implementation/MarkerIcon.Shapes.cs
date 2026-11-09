@@ -5,14 +5,15 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// The shapes of each icon, in a 16 by 16 design square
+	// The glyph of each icon, in a 16 by 16 design square, all in the one colour of the box (MarkerIcon.GlyphColour). The ink stays
+	// inside 2.5 to 13.5, so the box's border and a little room are round it, as in the GUI's buttons
 	public static partial class MarkerIcon
 	{
 		private const float DesignSize = 16f;
 
-		// The stroke widths: bold enough to read at 16 px
-		private const float Bold = 1.7f;
-		private const float Thin = 1.3f;
+		// The line widths of the GUI's glyphs: its pens are 1.2 to 1.5 px (the push pin, the padlock)
+		private const float Stroke = 1.4f;
+		private const float Fine = 1.2f;
 
 		private static List<Shape> ShapesOf(GameLogMarkerKind kind, double ring)
 		{
@@ -34,7 +35,7 @@ namespace EveOPreview.View
 				case GameLogMarkerKind.UnderFire:
 					return MarkerIcon.Crosshair();
 				case GameLogMarkerKind.BountyTicks:
-					return MarkerIcon.TickCoin();
+					return MarkerIcon.Coin();
 				default:
 					return MarkerIcon.Hourglass();
 			}
@@ -44,7 +45,7 @@ namespace EveOPreview.View
 		{
 			GraphicsPath path = new GraphicsPath();
 			path.AddLine(x1, y1, x2, y2);
-			return new Shape(path, false, width, null);
+			return new Shape(path, false, width);
 		}
 
 		private static Shape Lines(float width, params float[] points)
@@ -57,21 +58,21 @@ namespace EveOPreview.View
 			}
 
 			path.AddLines(list);
-			return new Shape(path, false, width, null);
+			return new Shape(path, false, width);
 		}
 
-		private static Shape Box(float x, float y, float w, float h, bool fill, float width, Color? fixedColour = null)
+		private static Shape Box(float x, float y, float w, float h, bool fill, float width)
 		{
 			GraphicsPath path = new GraphicsPath();
 			path.AddRectangle(new RectangleF(x, y, w, h));
-			return new Shape(path, fill, width, fixedColour);
+			return new Shape(path, fill, width);
 		}
 
-		private static Shape Ellipse(float x, float y, float w, float h, bool fill, float width, Color? fixedColour = null)
+		private static Shape Ellipse(float x, float y, float w, float h, bool fill, float width)
 		{
 			GraphicsPath path = new GraphicsPath();
 			path.AddEllipse(x, y, w, h);
-			return new Shape(path, fill, width, fixedColour);
+			return new Shape(path, fill, width);
 		}
 
 		private static Shape Polygon(bool fill, float width, params float[] points)
@@ -84,7 +85,7 @@ namespace EveOPreview.View
 			}
 
 			path.AddPolygon(list);
-			return new Shape(path, fill, width, null);
+			return new Shape(path, fill, width);
 		}
 
 		// Disconnected: a plug and a socket with a gap between them
@@ -92,13 +93,11 @@ namespace EveOPreview.View
 		{
 			return new List<Shape>
 			{
-				MarkerIcon.Line(0.5f, 8f, 3f, 8f, Bold),
-				MarkerIcon.Box(3f, 5f, 3.5f, 6f, true, 0f),
-				MarkerIcon.Line(6.5f, 6.8f, 8.6f, 6.8f, Bold),
-				MarkerIcon.Line(6.5f, 9.2f, 8.6f, 9.2f, Bold),
-				MarkerIcon.Box(11f, 4.5f, 3f, 7f, true, 0f),
-				MarkerIcon.Line(14f, 8f, 15.5f, 8f, Bold),
-				MarkerIcon.Lines(Thin, 9.6f, 2.5f, 10.6f, 4.2f, 9.6f, 5f)
+				MarkerIcon.Line(2.5f, 8f, 4.5f, 8f, Stroke),
+				MarkerIcon.Box(4.5f, 5.5f, 2.5f, 5f, true, 0f),
+				MarkerIcon.Line(7f, 6.8f, 8.8f, 6.8f, Fine),
+				MarkerIcon.Line(7f, 9.2f, 8.8f, 9.2f, Fine),
+				MarkerIcon.Box(10.5f, 5f, 3f, 6f, true, 0f)
 			};
 		}
 
@@ -106,33 +105,36 @@ namespace EveOPreview.View
 		private static List<Shape> Eye()
 		{
 			GraphicsPath lid = new GraphicsPath();
-			lid.AddBezier(1f, 8f, 5f, 2.2f, 11f, 2.2f, 15f, 8f);
-			lid.AddBezier(15f, 8f, 11f, 13.8f, 5f, 13.8f, 1f, 8f);
+			lid.AddBezier(2.5f, 8f, 5.5f, 3.4f, 10.5f, 3.4f, 13.5f, 8f);
+			lid.AddBezier(13.5f, 8f, 10.5f, 12.6f, 5.5f, 12.6f, 2.5f, 8f);
 			lid.CloseFigure();
 			return new List<Shape>
 			{
-				new Shape(lid, false, Bold, null),
-				MarkerIcon.Ellipse(5.6f, 5.6f, 4.8f, 4.8f, true, 0f)
+				new Shape(lid, false, Stroke),
+				MarkerIcon.Ellipse(6.1f, 6.1f, 3.8f, 3.8f, true, 0f)
 			};
 		}
 
 		// Autopilot arrived: a chequered finish flag on a pole
 		private static List<Shape> FinishFlag()
 		{
+			const float left = 4f;
+			const float top = 3.5f;
+			const float squareWidth = 8.5f / 3f;
+			const float squareHeight = 2.75f;
 			List<Shape> shapes = new List<Shape>
 			{
-				MarkerIcon.Line(3f, 1.5f, 3f, 15f, Bold),
-				MarkerIcon.Box(3f, 2f, 10.5f, 7f, true, 0f)
+				MarkerIcon.Line(left, 2.5f, left, 13.5f, Stroke),
+				MarkerIcon.Box(left, top, 3 * squareWidth, 2 * squareHeight, false, Fine)
 			};
 
-			Color dark = Color.FromArgb(24, 24, 24);
 			for (int row = 0; row < 2; row++)
 			{
 				for (int column = 0; column < 3; column++)
 				{
-					if (((row + column) % 2) == 1)
+					if (((row + column) % 2) == 0)
 					{
-						shapes.Add(MarkerIcon.Box(3f + (column * 3.5f), 2f + (row * 3.5f), 3.5f, 3.5f, true, 0f, dark));
+						shapes.Add(MarkerIcon.Box(left + (column * squareWidth), top + (row * squareHeight), squareWidth, squareHeight, true, 0f));
 					}
 				}
 			}
@@ -145,35 +147,35 @@ namespace EveOPreview.View
 		{
 			return new List<Shape>
 			{
-				MarkerIcon.Polygon(false, Bold, 4.5f, 2.5f, 11.5f, 2.5f, 12.5f, 14.5f, 3.5f, 14.5f),
-				MarkerIcon.Line(4.2f, 5.5f, 11.8f, 5.5f, Thin),
-				MarkerIcon.Lines(Thin, 5.5f, 13f, 8f, 11.2f, 10.5f, 13f)
+				MarkerIcon.Polygon(false, Stroke, 5f, 2.5f, 11f, 2.5f, 12f, 13.5f, 4f, 13.5f),
+				MarkerIcon.Line(4.7f, 5.5f, 11.3f, 5.5f, Fine),
+				MarkerIcon.Lines(Fine, 5.8f, 12f, 8f, 10f, 10.2f, 12f)
 			};
 		}
 
-		// Fleet invite: an envelope with a plus
+		// Invite: an envelope with a plus
 		private static List<Shape> EnvelopeWithPlus()
 		{
 			return new List<Shape>
 			{
-				MarkerIcon.Box(0.8f, 5.5f, 11.4f, 8.5f, false, Bold),
-				MarkerIcon.Lines(Thin, 0.8f, 5.5f, 6.5f, 10.2f, 12.2f, 5.5f),
-				MarkerIcon.Line(13f, 0.8f, 13f, 5.8f, Bold),
-				MarkerIcon.Line(10.5f, 3.3f, 15.5f, 3.3f, Bold)
+				MarkerIcon.Box(2.5f, 6.5f, 9f, 7f, false, Stroke),
+				MarkerIcon.Lines(Fine, 2.5f, 6.5f, 7f, 10f, 11.5f, 6.5f),
+				MarkerIcon.Line(12f, 2.6f, 12f, 5.8f, Stroke),
+				MarkerIcon.Line(10.4f, 4.2f, 13.6f, 4.2f, Stroke)
 			};
 		}
 
 		// Aggression: crossed swords inside a ring that shrinks with the time the marker has left (ring 1 to 0)
 		private static List<Shape> CrossedSwords(double ring)
 		{
-			float radius = 4.6f + (float)(3.2 * ring);
+			float radius = 3.4f + (float)(2.1 * ring);
 			return new List<Shape>
 			{
-				MarkerIcon.Ellipse(8f - radius, 8f - radius, 2f * radius, 2f * radius, false, Thin),
-				MarkerIcon.Line(3.5f, 12.5f, 12.5f, 3.5f, Bold),
-				MarkerIcon.Line(12.5f, 12.5f, 3.5f, 3.5f, Bold),
-				MarkerIcon.Line(2.8f, 9.8f, 6.2f, 13.2f, Bold),
-				MarkerIcon.Line(13.2f, 9.8f, 9.8f, 13.2f, Bold)
+				MarkerIcon.Ellipse(8f - radius, 8f - radius, 2f * radius, 2f * radius, false, Fine),
+				MarkerIcon.Line(4.5f, 11.5f, 11.5f, 4.5f, Stroke),
+				MarkerIcon.Line(11.5f, 11.5f, 4.5f, 4.5f, Stroke),
+				MarkerIcon.Line(3.3f, 10.3f, 5.7f, 12.7f, Stroke),
+				MarkerIcon.Line(12.7f, 10.3f, 10.3f, 12.7f, Stroke)
 			};
 		}
 
@@ -182,26 +184,22 @@ namespace EveOPreview.View
 		{
 			return new List<Shape>
 			{
-				MarkerIcon.Ellipse(3.2f, 3.2f, 9.6f, 9.6f, false, Bold),
-				MarkerIcon.Line(8f, 0.8f, 8f, 5.2f, Bold),
-				MarkerIcon.Line(8f, 10.8f, 8f, 15.2f, Bold),
-				MarkerIcon.Line(0.8f, 8f, 5.2f, 8f, Bold),
-				MarkerIcon.Line(10.8f, 8f, 15.2f, 8f, Bold),
-				MarkerIcon.Ellipse(7f, 7f, 2f, 2f, true, 0f)
+				MarkerIcon.Ellipse(4f, 4f, 8f, 8f, false, Stroke),
+				MarkerIcon.Line(8f, 2.5f, 8f, 5.8f, Stroke),
+				MarkerIcon.Line(8f, 10.2f, 8f, 13.5f, Stroke),
+				MarkerIcon.Line(2.5f, 8f, 5.8f, 8f, Stroke),
+				MarkerIcon.Line(10.2f, 8f, 13.5f, 8f, Stroke),
+				MarkerIcon.Ellipse(7.2f, 7.2f, 1.6f, 1.6f, true, 0f)
 			};
 		}
 
-		// Bounty tick: a coin with a tick on it
-		private static List<Shape> TickCoin()
+		// Bounty ticks: a coin, a ring inside a ring
+		private static List<Shape> Coin()
 		{
-			Color dark = Color.FromArgb(40, 30, 10);
-			GraphicsPath tick = new GraphicsPath();
-			tick.AddLines(new[] { new PointF(5f, 8.2f), new PointF(7.2f, 10.5f), new PointF(11f, 5.6f) });
 			return new List<Shape>
 			{
-				MarkerIcon.Ellipse(1.2f, 1.2f, 13.6f, 13.6f, true, 0f),
-				MarkerIcon.Ellipse(3.6f, 3.6f, 8.8f, 8.8f, false, 1f, dark),
-				new Shape(tick, false, Bold, dark)
+				MarkerIcon.Ellipse(2.5f, 2.5f, 11f, 11f, false, Stroke),
+				MarkerIcon.Ellipse(5.2f, 5.2f, 5.6f, 5.6f, false, Fine)
 			};
 		}
 
@@ -210,10 +208,10 @@ namespace EveOPreview.View
 		{
 			return new List<Shape>
 			{
-				MarkerIcon.Line(3f, 1.5f, 13f, 1.5f, Bold),
-				MarkerIcon.Line(3f, 14.5f, 13f, 14.5f, Bold),
-				MarkerIcon.Polygon(false, Thin, 4.2f, 2.2f, 11.8f, 2.2f, 8f, 8f, 11.8f, 13.8f, 4.2f, 13.8f, 8f, 8f),
-				MarkerIcon.Polygon(true, 0f, 6.2f, 13f, 9.8f, 13f, 8f, 10.2f)
+				MarkerIcon.Line(4f, 2.5f, 12f, 2.5f, Stroke),
+				MarkerIcon.Line(4f, 13.5f, 12f, 13.5f, Stroke),
+				MarkerIcon.Polygon(false, Fine, 5f, 3.2f, 11f, 3.2f, 8f, 8f, 11f, 12.8f, 5f, 12.8f, 8f, 8f),
+				MarkerIcon.Polygon(true, 0f, 6.6f, 12.2f, 9.4f, 12.2f, 8f, 10f)
 			};
 		}
 	}
