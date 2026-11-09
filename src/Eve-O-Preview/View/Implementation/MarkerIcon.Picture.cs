@@ -7,7 +7,7 @@ using EveOPreview.Services;
 namespace EveOPreview.View
 {
 	// A marker's icon cell holds a picture as well as a drawn glyph (game-log design 4, "Icon style"): the box is the same, the picture
-	// takes the glyph's place. gives Scram, Disrupt, Neut and Decloak the official symbols this way
+	// takes the glyph's place. gives Decloak its official symbol this way; Scram, Disrupt and Neut come with status effects
 	public static partial class MarkerIcon
 	{
 		// The room between the box's border and a picture, in pixels at least, and an eighth of the cell otherwise
