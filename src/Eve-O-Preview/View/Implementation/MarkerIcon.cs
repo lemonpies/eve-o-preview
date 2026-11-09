@@ -6,70 +6,73 @@ using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
-	// The game log markers' icons (game-log design, section 4), drawn with GDI+: no image files and no CCP art. Each icon is a few
-	// shapes in a 16 by 16 design square (MarkerIcon.Shapes.cs), drawn first with a dark outline and then in the marker's colour, so
-	// it reads on any client picture, scaled to the cell it is given
+	// The game log markers' icons (game-log design, section 4, "Icon style"), drawn with GDI+: no image files of ours and no CCP art.
+	// An icon is a small button-shaped box, as the settings window's own buttons are (flat fill, a 1 px border, square corners), with
+	// a line glyph in a 16 by 16 design square (MarkerIcon.Shapes.cs) or a picture (MarkerIcon.Picture.cs) in it. Every colour comes
+	// from the settings window's palette (UiPalette), so the icons follow its dark or light theme and no marker has a colour of its
+	// own; the shape tells the markers apart. The box is opaque, so the icon reads on any client picture
 	public static partial class MarkerIcon
 	{
-		// The colours the markers have of their own (design 4: Decloak has the existing alert colour of type 2, Under fire and
-		// Aggression the aggression colour). Ratting idle has none proposed yet: a soft violet that may change
-		public static readonly Color DisconnectedColour = Color.FromArgb(255, 90, 40);
-		public static readonly Color AutopilotColour = Color.FromArgb(60, 200, 90);
-		public static readonly Color OutOfAmmoColour = Color.FromArgb(255, 150, 30);
-		public static readonly Color InviteColour = Color.FromArgb(70, 150, 255);
-		public static readonly Color BountyColour = Color.FromArgb(255, 200, 40);
-		public static readonly Color RattingIdleColour = Color.FromArgb(170, 150, 220);
-
-		private static readonly Color Outline = Color.FromArgb(230, 16, 16, 16);
-
-		// The extra width of the dark outline round a stroke, in design units
-		private const float OutlineExtra = 2.2f;
-
-		public static Color ColourOf(GameLogMarkerKind kind, Color decloak, Color aggression)
+		// The markers that ask for attention (design 4: the four with a place at the top of the order, and a border or the old
+		// aggression dot) are drawn as the GUI draws a checked control: the accent colours. All others are drawn as a plain button
+		public static bool IsUrgent(GameLogMarkerKind kind)
 		{
 			switch (kind)
 			{
 				case GameLogMarkerKind.Disconnected:
-					return DisconnectedColour;
-				case GameLogMarkerKind.Decloak:
-					return decloak;
 				case GameLogMarkerKind.UnderFire:
+				case GameLogMarkerKind.Decloak:
 				case GameLogMarkerKind.Aggression:
-					return aggression;
-				case GameLogMarkerKind.OutOfAmmo:
-					return OutOfAmmoColour;
-				case GameLogMarkerKind.InviteFleet:
-				case GameLogMarkerKind.InviteConversation:
-					return InviteColour;
-				case GameLogMarkerKind.AutopilotArrived:
-					return AutopilotColour;
-				case GameLogMarkerKind.BountyTicks:
-					return BountyColour;
+					return true;
 				default:
-					return RattingIdleColour;
+					return false;
 			}
 		}
 
+		public static Color BoxBack(GameLogMarkerKind kind, UiPalette palette)
+		{
+			return MarkerIcon.IsUrgent(kind) ? palette.AccentSoft : palette.ButtonBack;
+		}
+
+		public static Color BoxBorder(GameLogMarkerKind kind, UiPalette palette)
+		{
+			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.ButtonBorder;
+		}
+
+		public static Color GlyphColour(GameLogMarkerKind kind, UiPalette palette)
+		{
+			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.BodyText;
+		}
+
 		// ring: for Aggression the ring's size from 1 (the whole marker has time left) to 0 (none); other icons ignore it
-		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, Color colour, double ring)
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring)
+		{
+			MarkerIcon.Draw(g, kind, cell, palette, ring, MarkerIcon.PictureOf(kind));
+		}
+
+		// The same with the picture the cell holds instead of the drawn glyph (null: the drawn glyph)
+		public static void Draw(Graphics g, GameLogMarkerKind kind, Rectangle cell, UiPalette palette, double ring, Image picture)
 		{
 			GraphicsState saved = g.Save();
 			try
 			{
+				MarkerIcon.DrawBox(g, cell, MarkerIcon.BoxBack(kind, palette), MarkerIcon.BoxBorder(kind, palette));
+				if (picture != null)
+				{
+					MarkerIcon.DrawPicture(g, cell, picture);
+					return;
+				}
+
 				g.SmoothingMode = SmoothingMode.AntiAlias;
 				g.TranslateTransform(cell.X, cell.Y);
 				g.ScaleTransform(cell.Width / DesignSize, cell.Height / DesignSize);
 				List<Shape> shapes = MarkerIcon.ShapesOf(kind, Math.Max(0.0, Math.Min(1.0, ring)));
 				try
 				{
+					Color glyph = MarkerIcon.GlyphColour(kind, palette);
 					foreach (Shape shape in shapes)
 					{
-						shape.DrawOutline(g);
-					}
-
-					foreach (Shape shape in shapes)
-					{
-						shape.DrawBody(g, colour);
+						shape.Draw(g, glyph);
 					}
 				}
 				finally
@@ -86,18 +89,20 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Below the minimum size: the colour only
-		public static void DrawDot(Graphics g, Rectangle cell, Color colour)
+		// Below the minimum size: a dot with the box's fill and a ring in the glyph's colour. It tells that a marker is there, and
+		// whether it is urgent
+		public static void DrawDot(Graphics g, Rectangle cell, GameLogMarkerKind kind, UiPalette palette)
 		{
 			GraphicsState saved = g.Save();
 			try
 			{
 				g.SmoothingMode = SmoothingMode.AntiAlias;
-				using (Brush brush = new SolidBrush(colour))
-				using (Pen pen = new Pen(Outline, 1f))
+				RectangleF ring = new RectangleF(cell.X + 0.75f, cell.Y + 0.75f, cell.Width - 1.5f, cell.Height - 1.5f);
+				using (Brush brush = new SolidBrush(MarkerIcon.BoxBack(kind, palette)))
+				using (Pen pen = new Pen(MarkerIcon.GlyphColour(kind, palette), 1.5f))
 				{
-					g.FillEllipse(brush, cell);
-					g.DrawEllipse(pen, cell);
+					g.FillEllipse(brush, ring);
+					g.DrawEllipse(pen, ring);
 				}
 			}
 			finally
@@ -106,23 +111,14 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The "+N" for the markers that had no room, as outlined text in the cell
-		public static void DrawMore(Graphics g, Rectangle cell, int hidden)
+		// The "+N" for the markers that had no room, as text in a plain button box
+		public static void DrawMore(Graphics g, Rectangle cell, int hidden, UiPalette palette)
 		{
 			GraphicsState saved = g.Save();
 			try
 			{
-				g.SmoothingMode = SmoothingMode.AntiAlias;
-				using (FontFamily family = new FontFamily(System.Drawing.Text.GenericFontFamilies.SansSerif))
-				using (GraphicsPath text = new GraphicsPath())
-				using (StringFormat format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-				using (Pen pen = new Pen(Outline, 2f) { LineJoin = LineJoin.Round })
-				using (Brush brush = new SolidBrush(Color.White))
-				{
-					text.AddString("+" + hidden, family, (int)FontStyle.Bold, cell.Height * 0.62f, cell, format);
-					g.DrawPath(pen, text);
-					g.FillPath(brush, text);
-				}
+				MarkerIcon.DrawBox(g, cell, palette.ButtonBack, palette.ButtonBorder);
+				MarkerIcon.DrawFittedText(g, "+" + hidden, cell, palette.BodyText);
 			}
 			finally
 			{
@@ -130,41 +126,37 @@ namespace EveOPreview.View
 			}
 		}
 
-		// One part of an icon: a stroked line or outline, or a filled shape. Fixed is a colour that does not follow the marker's
+		// The box as the GUI draws a button (RatioLockToggle): the fill, and a 1 px border on the pixels of the cell's edge
+		private static void DrawBox(Graphics g, Rectangle cell, Color back, Color border)
+		{
+			g.SmoothingMode = SmoothingMode.None;
+			using (Brush brush = new SolidBrush(back))
+			using (Pen pen = new Pen(border, 1f))
+			{
+				g.FillRectangle(brush, cell);
+				g.DrawRectangle(pen, cell.X, cell.Y, cell.Width - 1, cell.Height - 1);
+			}
+		}
+
+		// One part of an icon: a stroked line or outline, or a filled shape
 		private sealed class Shape : IDisposable
 		{
 			private readonly GraphicsPath _path;
 			private readonly bool _fill;
 			private readonly float _width;
-			private readonly Color? _fixed;
 
-			public Shape(GraphicsPath path, bool fill, float width, Color? fixedColour)
+			public Shape(GraphicsPath path, bool fill, float width)
 			{
 				this._path = path;
 				this._fill = fill;
 				this._width = width;
-				this._fixed = fixedColour;
 			}
 
-			public void DrawOutline(Graphics g)
+			public void Draw(Graphics g, Color colour)
 			{
-				if (this._fixed.HasValue && this._fill)
-				{
-					return;
-				}
-
-				using (Pen pen = new Pen(Outline, this._width + OutlineExtra) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-				{
-					g.DrawPath(pen, this._path);
-				}
-			}
-
-			public void DrawBody(Graphics g, Color colour)
-			{
-				Color shown = this._fixed ?? colour;
 				if (this._fill)
 				{
-					using (Brush brush = new SolidBrush(shown))
+					using (Brush brush = new SolidBrush(colour))
 					{
 						g.FillPath(brush, this._path);
 					}
@@ -172,7 +164,8 @@ namespace EveOPreview.View
 					return;
 				}
 
-				using (Pen pen = new Pen(shown, this._width) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+				// The GUI's pens have flat ends; the joins are round so the corners of a polyline stay closed at 16 px
+				using (Pen pen = new Pen(colour, this._width) { LineJoin = LineJoin.Round })
 				{
 					g.DrawPath(pen, this._path);
 				}

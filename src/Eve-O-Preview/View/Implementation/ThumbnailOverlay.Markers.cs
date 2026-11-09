@@ -79,6 +79,8 @@ namespace EveOPreview.View
 
 		private MarkerSlot[] _markerSlots = new MarkerSlot[0];
 		private MarkerStyle _markerStyle;
+		// The palette the icons and the ISK counter's box were last known in (Ui.CurrentPalette): a different one repaints them
+		private UiPalette _markerPalette = Ui.CurrentPalette;
 		private bool _markerBorderOn;
 		private Color _markerBorderColour = Color.White;
 		private int _markerBorderWidth = 6;
@@ -180,9 +182,20 @@ namespace EveOPreview.View
 			}
 		}
 
-		// An icon past its end goes by itself, without waiting for the hub's next list: the view asks at every refresh, a paint does too
+		// An icon past its end goes by itself, without waiting for the hub's next list: the view asks at every refresh, a paint does too.
+		// The same ask notices a change of the settings window's theme: the boxes are painted again in the new palette
 		public void DropEndedMarkers()
 		{
+			UiPalette palette = Ui.CurrentPalette;
+			if (!ReferenceEquals(palette, this._markerPalette))
+			{
+				this._markerPalette = palette;
+				if ((this._markerSlots.Length > 0) || (this._iskText.Length > 0))
+				{
+					this.PaintVersion++;
+				}
+			}
+
 			DateTime now = this.Clock();
 			if (Array.Exists(this._markerSlots, slot => slot.End <= now))
 			{
@@ -305,24 +318,24 @@ namespace EveOPreview.View
 			this.DropEndedMarkers();
 			OverlayLayout.IconRowPlan row = this.GetMarkerRow();
 			DateTime now = this.Clock();
+			UiPalette palette = Ui.CurrentPalette;
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
 				MarkerSlot slot = this._markerSlots[i];
-				Color colour = MarkerIcon.ColourOf(slot.Kind, this._markerStyle.DecloakColour, this._markerStyle.AggressionColour);
 				if (row.AsDots)
 				{
-					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], colour);
+					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette);
 				}
 				else
 				{
 					double ring = (slot.Life > TimeSpan.Zero) ? (slot.End - now).TotalSeconds / slot.Life.TotalSeconds : 0.0;
-					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], colour, ring);
+					MarkerIcon.Draw(e.Graphics, slot.Kind, row.Icons[i], palette, ring);
 				}
 			}
 
 			if (row.HasMore)
 			{
-				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden);
+				MarkerIcon.DrawMore(e.Graphics, row.More, row.Hidden, palette);
 			}
 		}
 	}
