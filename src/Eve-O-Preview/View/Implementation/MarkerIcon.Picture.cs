@@ -7,15 +7,19 @@ using EveOPreview.Services;
 namespace EveOPreview.View
 {
 	// A marker's icon cell holds a picture as well as a drawn glyph (game-log design 4, "Icon style"): the box is the same, the picture
-	// takes the glyph's place. gives Scram, Disrupt, Neut and Decloak the official symbols this way
+	// takes the glyph's place. gives Decloak its official symbol this way; Scram, Disrupt and Neut come with status effects
 	public static partial class MarkerIcon
 	{
 		// The room between the box's border and a picture, in pixels at least, and an eighth of the cell otherwise
 		private const int PictureMinInset = 2;
 
-		// The pictures the markers' cells hold instead of their drawn glyphs, owned by MarkerIcon and never disposed by a caller. No
-		// marker has one yet: they all draw their glyph
-		private static readonly Dictionary<GameLogMarkerKind, Image> Pictures = new Dictionary<GameLogMarkerKind, Image>();
+		// The pictures the markers' cells hold instead of their drawn glyphs, owned by MarkerIcon and never disposed by a caller. Only
+		// Decloak has one (CCP's Cloaking Device symbol, Properties/Resources.resx); the other markers draw their glyph. The Warp
+		// Scrambler, Warp Disruptor and Energy Neutralizer symbols are in the resources, unused until their markers exist
+		private static readonly Dictionary<GameLogMarkerKind, Image> Pictures = new Dictionary<GameLogMarkerKind, Image>
+		{
+			{ GameLogMarkerKind.Decloak, Properties.Resources.ResourceManager.GetObject("EveSymbolCloakingDevice") as Image }
+		};
 
 		private static Image PictureOf(GameLogMarkerKind kind)
 		{

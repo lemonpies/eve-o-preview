@@ -562,7 +562,7 @@ namespace EveOPreview.View
 
 				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
 				int left = this.LogicalToDeviceUnits(Ui.PageContentInset);
-				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel" })
+				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel", CcpNoticeLabelName })
 				{
 					Control aligned = aboutPanel.Controls[leftName];
 					// The text starts at the control's left plus its padding: the lines under the name carry a 9 px left padding
@@ -609,7 +609,8 @@ namespace EveOPreview.View
 					"CreditMaintLabel",
 					"DocumentationLinkLabel",
 					"DocumentationLink",
-					"RuntimeRequirementLabel"
+					"RuntimeRequirementLabel",
+					CcpNoticeLabelName
 				};
 
 				foreach (string controlName in stackedNames)
@@ -712,6 +713,7 @@ namespace EveOPreview.View
 			this.RegisterPage(this.AboutTabPage, "AboutTabPage", "About");
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
+				aboutPanel.Controls.Add(this.CreateCcpNoticeLabel());
 				aboutPanel.BringToFront();
 				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
 				this.UpdateAboutLayout();
