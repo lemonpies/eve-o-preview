@@ -103,7 +103,7 @@ namespace EveOPreview.Presenters
 		private static string ImportFailedText(ProfileImportStatus status)
 		{
 			return (status == ProfileImportStatus.EveFolder)
-				? MainFormPresenter.ProfilesTabText("ImportEveFolder", "EVE-O does not read EVE's own settings or install folders, so nothing was imported. Pick an EVE-O Preview configuration in another folder.")
+				? MainFormPresenter.ProfilesTabText("ImportEveFolder", "Importing from this EVE Online folder is not supported. Please move the configuration file to another folder before importing.")
 				: MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
 		}
 	}
