@@ -66,6 +66,9 @@ namespace EveOPreview.Services
 
 		private readonly PriorityLedger _ledger;
 		private readonly IProcessControl _processControl;
+		// The process names by pid from Windows' list of processes, for the ledger prune at start (ReadProcessList; tests pass
+		// a fake list)
+		private readonly Func<IReadOnlyDictionary<int, string>> _processList;
 		private readonly bool _startThread;
 		private readonly Lock _wantedSync = new Lock();
 		// Lives for the process, never disposed
@@ -82,10 +85,12 @@ namespace EveOPreview.Services
 		{
 		}
 
-		internal PriorityBooster(PriorityLedger ledger, IProcessControl processControl = null, bool startThread = true)
+		internal PriorityBooster(PriorityLedger ledger, IProcessControl processControl = null, bool startThread = true,
+			Func<IReadOnlyDictionary<int, string>> processList = null)
 		{
 			this._ledger = ledger ?? new PriorityLedger();
 			this._processControl = processControl;
+			this._processList = processList ?? ReadProcessList;
 			this._startThread = startThread;
 
 			if (startThread)
@@ -174,8 +179,16 @@ namespace EveOPreview.Services
 					return;
 				}
 
+				// After a restart a pid the ledger lists may belong to another program: only a process the list names as an EVE
+				// client is opened
+				IReadOnlyDictionary<int, string> names = this._processList();
 				bool changed = this._ledger.Prune((pid, recordedStartTime) =>
 				{
+					if (!names.TryGetValue(pid, out string name) || string.IsNullOrEmpty(name) || !Implementation.ProcessMonitor.IsEveProcessName(name))
+					{
+						return false;
+					}
+
 					IntPtr handle = Kernel32NativeMethods.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
 					if (handle == IntPtr.Zero)
 					{
@@ -200,7 +213,7 @@ namespace EveOPreview.Services
 					this._ledger.Save();
 				}
 			}
-			// Corrupt ledger or file I/O failure during startup prune: log and continue
+			// Corrupt ledger, file I/O failure or a failed read of the process list during startup prune: log and continue
 			catch (Exception ex)
 			{
 				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger prune error: " + ex.Message));
@@ -242,7 +255,10 @@ namespace EveOPreview.Services
 				if (client.IsEve)
 				{
 					Role role = entry.Value.Role;
-					this.Set(pid, client, role, role != Role.None, frontGpu && role == Role.Front);
+					if (!this.Set(pid, client, role, role != Role.None, frontGpu && role == Role.Front))
+					{
+						this._clients.Remove(pid);
+					}
 				}
 			}
 
@@ -305,6 +321,13 @@ namespace EveOPreview.Services
 						}
 					}
 				}
+				else
+				{
+					// Found at Normal: nothing left to take back. The row goes, so a later raise by someone else is never
+					// taken for one an earlier EVE-O run left behind
+					this._ledger.Remove(pid);
+					this._ledger.SaveDebounced();
+				}
 			}
 			finally
 			{
@@ -312,7 +335,9 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private void Set(int pid, ClientState client, Role role, bool wantCpu, bool wantGpu)
+		// false: the pid now belongs to another process than the one this state was made for, so nothing was changed and the
+		// state is spent; the caller forgets the pid, and a later update sees it as a new client
+		private bool Set(int pid, ClientState client, Role role, bool wantCpu, bool wantGpu)
 		{
 			// A mark holds only for the role and wanted state it was made for; a change lets the next want check the class once more
 			if (client.CpuElsewhereFor != null && (!wantCpu || client.CpuElsewhereFor != role))
@@ -328,12 +353,12 @@ namespace EveOPreview.Services
 			bool checkGpu = client.Gpu != wantGpu && client.GpuElsewhereFor == null;
 			if (!checkCpu && !checkGpu)
 			{
-				return;
+				return true;
 			}
 
 			if (client.OpenDenied)
 			{
-				return;
+				return true;
 			}
 
 			// The row's time: when the change began, not when the row is written (the ledger file is saved in between)
@@ -347,12 +372,24 @@ namespace EveOPreview.Services
 				this._ledger.Remove(pid);
 				this._ledger.SaveDebounced();
 				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "", "open failed " + error));
-				return;
+				return true;
 			}
 
-			if (client.StartTime == 0 && Kernel32NativeMethods.GetProcessTimes(handle, out long creation, out _, out _, out _))
+			// The pid must still be the process this state was made for: one Windows gave to another process since is not
+			// ours to change. The state and its ledger row are dropped, and the caller forgets the pid
+			bool hasStartTime = Kernel32NativeMethods.GetProcessTimes(handle, out long creation, out _, out _, out _);
+			if (client.StartTime == 0 && hasStartTime)
 			{
 				client.StartTime = creation;
+			}
+			else if (client.StartTime != 0 && (!hasStartTime || creation != client.StartTime))
+			{
+				Kernel32NativeMethods.CloseHandle(handle);
+				client.Cpu = client.Gpu = false;
+				this._ledger.Remove(pid);
+				this._ledger.SaveDebounced();
+				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "", CsvLog.Quote(hasStartTime ? "another process, left alone" : "start time read failed, left alone")));
+				return false;
 			}
 
 			string cpu = "", gpu = "", note = "", timing = "";
@@ -448,6 +485,7 @@ namespace EveOPreview.Services
 			{
 				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, cpu, gpu, CsvLog.Quote((note + timing).TrimEnd(' ', ';'))));
 			}
+			return true;
 		}
 
 		// How long the calls of one class change took, for the log: "0.3 ms"
@@ -516,6 +554,29 @@ namespace EveOPreview.Services
 			{
 				return process.ProcessName;
 			}
+		}
+
+		// The names by pid from Windows' list of processes: one read of the list, no handle opened per process. Every Process
+		// is disposed at the end of the read, and only its id and name are used
+		private static IReadOnlyDictionary<int, string> ReadProcessList()
+		{
+			var names = new Dictionary<int, string>();
+			Process[] processes = Process.GetProcesses();
+			try
+			{
+				foreach (Process process in processes)
+				{
+					names[process.Id] = process.ProcessName;
+				}
+			}
+			finally
+			{
+				foreach (Process process in processes)
+				{
+					process.Dispose();
+				}
+			}
+			return names;
 		}
 
 		private static string ClassName(uint priorityClass)
