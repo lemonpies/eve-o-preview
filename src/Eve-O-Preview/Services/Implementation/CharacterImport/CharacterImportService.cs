@@ -24,6 +24,10 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		private bool _lookUpCharacterNames;
 		private bool _stopped;
 
+		// CCP's ESI name lookup, for a service made without a lookup of its own. Only Program.Main sets it, as EVE-O starts; a test
+		// process never runs Main, so a test that forgets its fake gets an error and never reaches the network
+		internal static Func<ICharacterNameLookup> RealLookup { get; set; }
+
 		public CharacterImportService(
 			LauncherIdentityStore store,
 			IEnumerable<DiscoveredCharacter> discoveredCharacters = null,
@@ -35,7 +39,8 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			CharacterNameLookupScheduler sharedScheduler = null)
 		{
 			this._store = store ?? throw new ArgumentNullException(nameof(store));
-			this._lookup = lookup ?? new EsiCharacterNameLookup();
+			this._lookup = lookup ?? CharacterImportService.RealLookup?.Invoke()
+				?? throw new InvalidOperationException("No name lookup: EVE-O's start provides CCP's ESI, a test passes its own");
 			this._utcNow = utcNow ?? (() => DateTime.UtcNow);
 			this._postToUi = postToUi ?? (action => action());
 			this._log = log;
