@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using EveOPreview.Configuration;
 using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
@@ -10,6 +11,9 @@ namespace EveOPreview.View
 		private IDwmThumbnail _thumbnail;
 		private Point _startLocation;
 		private Point _endLocation;
+		// Registrations in a row DWM refused (0: the last one worked), and why the first of them was refused
+		private int _refusedRegistrations;
+		private string _refusedReason;
 		#endregion
 
 		public LiveThumbnailView(IWindowManager windowManager, IThumbnailConfiguration config, IThumbnailManager thumbnailManager)
@@ -67,6 +71,30 @@ namespace EveOPreview.View
 			this._thumbnail = this.WindowManager.GetLiveThumbnail(this.Handle, this.Id);
 			this._thumbnail.Move(this._startLocation.X, this._startLocation.Y, this._endLocation.X, this._endLocation.Y);
 			this._thumbnail.Update();
+			this.LogRegistration();
+		}
+
+		// A thumbnail DWM refused is tried again at each refresh (ThumbnailRegistration.IsNeeded): one row when the refusals
+		// start, and one when a try works again, with the number of refused tries; nothing for each refresh between
+		private void LogRegistration()
+		{
+			if (!this._thumbnail.IsRegistered)
+			{
+				if (this._refusedRegistrations == 0)
+				{
+					this._refusedReason = (this._thumbnail as DwmThumbnail)?.LastRegisterError ?? "refused";
+					ThumbnailManager.WriteThumbnailRegistration(this.Title, "dwm-refused", this._refusedReason, "retry-at-refresh");
+				}
+				this._refusedRegistrations++;
+				return;
+			}
+
+			if (this._refusedRegistrations > 0)
+			{
+				ThumbnailManager.WriteThumbnailRegistration(this.Title, "dwm-registered", this._refusedReason, "registered-after-" + this._refusedRegistrations);
+				this._refusedRegistrations = 0;
+				this._refusedReason = null;
+			}
 		}
 	}
 }

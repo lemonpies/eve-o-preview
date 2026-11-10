@@ -301,6 +301,9 @@ namespace EveOPreview.View
 		internal const int DRAG_THRESHOLD = 4;
 		// The pointer has gone past DRAG_THRESHOLD since the press: the drag moves the preview
 		private bool _isDragStarted;
+		// This drag has resized the preview (left + right buttons): its release ends a resize. Not the size flag
+		// (_isSizeChanged): a refresh during the drag clears that, and a size change that is no resize by the user sets it
+		private bool _isCustomMouseResized;
 
 		// The pointer's shape while a drag moves or resizes the preview; null when none does, and each window shows its own:
 		// the overlay's picture box the Hand, the preview form and the overlay's labels the arrow
@@ -337,6 +340,7 @@ namespace EveOPreview.View
 			this._isCustomMouseModeActive = true;
 			this._baseMousePosition = this.ReadMousePosition();
 			this._isDragStarted = false;
+			this._isCustomMouseResized = false;
 			// Only this drag's moves count at its release: a move an earlier drag left (with grid snap off, or a drag whose
 			// release never came) doesn't snap and save a later click
 			this.WindowMoved = false;
@@ -391,6 +395,7 @@ namespace EveOPreview.View
 				{
 					this.Size = new Size(this.Size.Width + offsetX, this.Size.Height + offsetY);
 					this._baseZoomSize = this.Size;
+					this._isCustomMouseResized = true;
 				}
 				else
 				{
@@ -418,11 +423,11 @@ namespace EveOPreview.View
 				this._isCustomMouseModeActive = false;
 				this.ShowDragCursor(null);
 				this.EndMoveAll();
-				// Not with Lock preview positions on: the size flag is also set by a size change that is no resize by the user
-					// (the undone zoom), and the lock keeps the size from being saved
-					if (this._isSizeChanged && (this._config?.LockThumbnailLocation != true))
+				// Only a drag that resized the preview, and not with Lock preview positions on: the lock keeps the size from
+				// being saved. The size flag stays for the next refresh, which repaints the preview at its new size
+				if (this._isCustomMouseResized && (this._config?.LockThumbnailLocation != true))
 				{
-					this._isSizeChanged = false;
+					this._isCustomMouseResized = false;
 					this.ThumbnailResizeEnded?.Invoke(this.Id);
 				}
 			}

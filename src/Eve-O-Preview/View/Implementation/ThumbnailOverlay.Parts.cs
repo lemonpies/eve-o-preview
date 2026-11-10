@@ -24,7 +24,7 @@ namespace EveOPreview.View
 
 		// The overlay switch is off: the overlay window exists only to show the preview's label and the active client's
 		// highlight border ("Highlight active client" works with names off too), so nothing else it was given (alert,
-		// aggression, cycle group, system name) is painted
+		// aggression, cycle group, system name, game log markers and their border, ISK counter) is painted
 		private bool _labelOnly;
 
 		public bool IsLabelOnly => this._labelOnly;
