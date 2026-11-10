@@ -19,7 +19,7 @@ namespace EveOPreview.Services
 	// or `switch`, or `switch-after-outside` for the first switch after a window of another program was in front (one row, for the
 	// preview of the client now in front, whatever its state, as read before that re-apply). cloaked is the raw DWMWA_CLOAKED
 	// value; client_above and client_topmost are 1 or 0 (empty: no EVE client in front). Event `topmost-retry` is
-	// ThumbnailView.SetTopMost's own retry (see WriteTopMostRetry); events `dwm-refused` and `dwm-registered` are a live preview's
+	// ThumbnailView.SetTopMost's own retry (see WriteTopMostRetry). Events `dwm-refused` and `dwm-registered` are a live preview's
 	// DWM thumbnail (see WriteThumbnailRegistration).
 	sealed partial class ThumbnailManager
 	{
