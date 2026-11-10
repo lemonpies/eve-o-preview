@@ -3,8 +3,8 @@ using EveOPreview.Services.Interop;
 
 namespace EveOPreview.Services.Implementation
 {
-	// "The start time of process X" (client-identity design 2.7), the only thing this class does. Windows only: it is not
-	// linked into the unit tests (they use IProcessStartTimeSource fakes).
+	// "The start time of process X" (client-identity design 2.7), the only thing this class does. Windows only: L1.Tests runs it
+	// on the simulated Kernel32 to pin its handle rights; the other unit tests use IProcessStartTimeSource fakes.
 	// Allowed: a process handle with PROCESS_QUERY_LIMITED_INFORMATION only, GetProcessTimes on it, CloseHandle at once. The
 	// handle lives inside TryGetStartTimeUtc and never leaves it; nothing else is called with it. It is its own handle, not the
 	// priority booster's. The creation time is a UTC FILETIME, the clock the launcher's log uses.

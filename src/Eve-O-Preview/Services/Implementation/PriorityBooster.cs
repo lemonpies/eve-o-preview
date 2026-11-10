@@ -89,6 +89,9 @@ namespace EveOPreview.Services
 			Func<IReadOnlyDictionary<int, string>> processList = null)
 		{
 			this._ledger = ledger ?? new PriorityLedger();
+			// The ledger's own read and write failures go to the priority log: a ledger never written is why a crashed run's
+			// raise isn't taken back
+			this._ledger.Log = text => Log.Write(Now() + ",,,,,," + CsvLog.Quote(text));
 			this._processControl = processControl;
 			this._processList = processList ?? ReadProcessList;
 			this._startThread = startThread;
@@ -174,7 +177,8 @@ namespace EveOPreview.Services
 			try
 			{
 				this._ledger.Load();
-				if (this._ledger.Count == 0)
+				int listed = this._ledger.Count;
+				if (listed == 0)
 				{
 					return;
 				}
@@ -208,15 +212,18 @@ namespace EveOPreview.Services
 					}
 				});
 
+				int kept = this._ledger.Count;
+				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger at start: " + listed + " clients listed, " + (listed - kept) + " gone or another process, " + kept + " kept to take back when seen"));
 				if (changed)
 				{
 					this._ledger.Save();
 				}
 			}
-			// Corrupt ledger, file I/O failure or a failed read of the process list during startup prune: log and continue
+			// A failed read of the process list during the startup prune: log and continue. The ledger reports its own file
+			// failures (PriorityLedger.Log) and doesn't throw them. By the exception's type only: a message can name a folder
 			catch (Exception ex)
 			{
-				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger prune error: " + ex.Message));
+				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger prune error: " + ex.GetType().Name));
 			}
 		}
 

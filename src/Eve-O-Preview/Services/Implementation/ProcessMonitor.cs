@@ -339,6 +339,33 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The names by process id from Windows' list of processes, for the Other programs tab's two lists below (test seam:
+		// ProcessMonitor tests give a made-up list instead of the PC's)
+		internal Func<IReadOnlyDictionary<int, string>> ProcessList { get; set; } = ProcessMonitor.ReadProcessList;
+
+		// One read of the list: every Process is disposed at the end of the read, and only its id and name are used
+		private static IReadOnlyDictionary<int, string> ReadProcessList()
+		{
+			Dictionary<int, string> names = new Dictionary<int, string>();
+			Process[] processes = Process.GetProcesses();
+			try
+			{
+				foreach (Process process in processes)
+				{
+					names[process.Id] = process.ProcessName;
+				}
+			}
+			finally
+			{
+				foreach (Process process in processes)
+				{
+					process.Dispose();
+				}
+			}
+
+			return names;
+		}
+
 		// The windows of a running program other than EVE's, as the every-window discovery finds them, top first, with their
 		// AppUserModelID where they have one; empty for EVE's program (the Other programs tab's "New entry from window…")
 		public IReadOnlyList<(IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName)
@@ -349,22 +376,11 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			HashSet<int> ids = new HashSet<int>();
-			Process[] processes = Process.GetProcesses();
-			try
+			foreach (KeyValuePair<int, string> process in this.ProcessList())
 			{
-				foreach (Process process in processes)
+				if (string.Equals(process.Value, processName.Trim(), StringComparison.OrdinalIgnoreCase))
 				{
-					if (string.Equals(process.ProcessName, processName.Trim(), StringComparison.OrdinalIgnoreCase))
-					{
-						ids.Add(process.Id);
-					}
-				}
-			}
-			finally
-			{
-				foreach (Process process in processes)
-				{
-					process.Dispose();
+					ids.Add(process.Key);
 				}
 			}
 
@@ -383,23 +399,12 @@ namespace EveOPreview.Services.Implementation
 		public IReadOnlyList<string> GetProgramsWithWindows()
 		{
 			Dictionary<int, string> names = new Dictionary<int, string>();
-			Process[] processes = Process.GetProcesses();
-			try
+			foreach (KeyValuePair<int, string> process in this.ProcessList())
 			{
-				foreach (Process process in processes)
+				string processName = process.Value;
+				if (!ProcessMonitor.IsEveProcessName(processName) && !string.Equals(processName, ProcessMonitor.CURRENT_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
 				{
-					string processName = process.ProcessName;
-					if (!ProcessMonitor.IsEveProcessName(processName) && !string.Equals(processName, ProcessMonitor.CURRENT_PROCESS_NAME, StringComparison.OrdinalIgnoreCase))
-					{
-						names[process.Id] = processName;
-					}
-				}
-			}
-			finally
-			{
-				foreach (Process process in processes)
-				{
-					process.Dispose();
+					names[process.Key] = processName;
 				}
 			}
 

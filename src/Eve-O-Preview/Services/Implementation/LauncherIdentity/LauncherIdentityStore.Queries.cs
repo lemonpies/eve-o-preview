@@ -97,6 +97,13 @@ namespace EveOPreview.Services.Implementation
 			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) ? data.Accounts.Count : 0;
 		}
 
+		// How many characters the account has, named or not (0 for an account not known): the launch route's log says why a login
+		// launch of a known account names no character
+		public int AccountCharacterCount(string tenant, long userId)
+		{
+			return this._tenants.TryGetValue(tenant ?? "", out Tenant data) && data.Accounts.TryGetValue(userId, out AccountRecord account) ? account.Characters.Count : 0;
+		}
+
 		// The names of the characters known on the account (a view for the settings window: accounts are shown by their
 		// characters, never by number)
 		public IReadOnlyList<string> AccountCharacters(string tenant, long userId)

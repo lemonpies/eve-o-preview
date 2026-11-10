@@ -22,9 +22,10 @@ namespace EveOPreview.Services.Implementation
 			return new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false };
 		}
 
-		internal static HttpClient CreateClient()
+		// handler: the tests' stub, which answers without the network; null is the real one (CreateHandler)
+		internal static HttpClient CreateClient(HttpMessageHandler handler = null)
 		{
-			HttpClient client = new HttpClient(EsiCharacterNameLookup.CreateHandler())
+			HttpClient client = new HttpClient(handler ?? EsiCharacterNameLookup.CreateHandler())
 			{
 				Timeout = EsiNames.Timeout,
 				MaxResponseContentBufferSize = 1024 * 1024
@@ -43,6 +44,13 @@ namespace EveOPreview.Services.Implementation
 
 		public void Request(IReadOnlyList<long> ids, Action<CharacterNameLookupResult> done)
 		{
+			EsiCharacterNameLookup.Request(EsiCharacterNameLookup.Client, ids, done);
+		}
+
+		// The request through the given client: the tests pass one made by CreateClient with a stub handler, to see what is sent
+		// and how the answer is read
+		internal static void Request(HttpClient client, IReadOnlyList<long> ids, Action<CharacterNameLookupResult> done)
+		{
 			string body = EsiNames.BuildBody(ids);
 			Task.Run(async () =>
 			{
@@ -52,7 +60,7 @@ namespace EveOPreview.Services.Implementation
 					using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EsiNames.Url))
 					{
 						request.Content = new StringContent(body, new UTF8Encoding(false), "application/json");
-						using (HttpResponseMessage response = await EsiCharacterNameLookup.Client.SendAsync(request).ConfigureAwait(false))
+						using (HttpResponseMessage response = await client.SendAsync(request).ConfigureAwait(false))
 						{
 							result.Status = (int)response.StatusCode;
 							result.ErrorLimitRemain = EsiCharacterNameLookup.Header(response, "X-ESI-Error-Limit-Remain");

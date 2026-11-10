@@ -120,13 +120,8 @@ namespace EveOPreview.Services.Implementation
 			long characterId = tenant.Characters.Where(pair => LauncherIdentityStore.SameName(pair.Value.Name, name)).Select(pair => pair.Key).FirstOrDefault();
 
 			// Names are unique: the character is on this account only
-			bool moved = LauncherIdentityStore.TakeCharacterFromOtherAccounts(tenant, userId, 0, name);
-
+			bool moved = this.TakeCharacterFromOtherAccounts(tenant, userId, 0, name);
 			bool changed = moved;
-			if (moved)
-			{
-				this.Write("Launcher identity: the character " + name + " moved to another account");
-			}
 
 			if (!tenant.Accounts.TryGetValue(userId, out AccountRecord account))
 			{
@@ -251,7 +246,7 @@ namespace EveOPreview.Services.Implementation
 				tenant.Characters.TryGetValue(id, out CharacterRecord named);
 				// A name-only entry of the account for this id's name gets the id (only if the id's record has a name)
 				AccountCharacter entry = (named?.Name == null) ? null : account.Characters.FirstOrDefault(known => (known.Name != null) && LauncherIdentityStore.SameName(known.Name, named.Name));
-				LauncherIdentityStore.TakeCharacterFromOtherAccounts(tenant, userId, id, named?.Name);
+				this.TakeCharacterFromOtherAccounts(tenant, userId, id, named?.Name);
 				if (entry != null)
 				{
 					entry.Id = id;
@@ -265,19 +260,25 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// The character (by id, or by name where it has one) leaves the other accounts of the tenant: it is on one account only
-		private static bool TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
+		// The character (by id, or by name where it has one) leaves the other accounts of the tenant: it is on one account only.
+		// Each move is logged with the character's name, or with none while its name is not known (never an id)
+		private bool TakeCharacterFromOtherAccounts(Tenant tenant, long userId, long id, string name)
 		{
 			bool moved = false;
 			foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Key != userId).ToList())
 			{
-				int removed = other.Value.Characters.RemoveAll(character => ((id > 0) && (character.Id == id)) || ((name != null) && LauncherIdentityStore.SameName(character.Name, name)));
+				Predicate<AccountCharacter> isThisCharacter = character => ((id > 0) && (character.Id == id)) || ((name != null) && LauncherIdentityStore.SameName(character.Name, name));
+				string movedName = name ?? other.Value.Characters.Find(character => isThisCharacter(character) && (character.Name != null))?.Name;
+				int removed = other.Value.Characters.RemoveAll(isThisCharacter);
 				if (removed == 0)
 				{
 					continue;
 				}
 
 				moved = true;
+				this.Write((movedName != null)
+					? "Launcher identity: the character " + movedName + " moved to another account"
+					: "Launcher identity: a character whose name is not known yet moved to another account");
 				if ((name != null) && LauncherIdentityStore.SameName(other.Value.LastPlayed, name))
 				{
 					other.Value.LastPlayed = null;
@@ -373,16 +374,17 @@ namespace EveOPreview.Services.Implementation
 			foreach (long other in tenant.Characters.Where(pair => (pair.Key != characterId) && (pair.Value.Name != null) && LauncherIdentityStore.SameName(pair.Value.Name, name)).Select(pair => pair.Key).ToList())
 			{
 				tenant.Characters.Remove(other);
+				this.Write("Launcher identity: the name " + name + " was another character's entry, which was dropped");
 			}
 
 			tenant.Characters[characterId] = new CharacterRecord { Name = name, LastSeen = today.Date };
 			this._changed = true;
-			LauncherIdentityStore.JoinName(tenant, characterId, name);
+			this.JoinName(tenant, characterId, name);
 		}
 
 		// The name joins the character id on its account: an entry that had the id and no name gets the name; where the account has an
-		// entry for that name already (no id), the unnamed one is dropped and that one gets the id
-		private static void JoinName(Tenant tenant, long characterId, string name)
+		// entry for that name already (no id), the unnamed one is dropped and that one gets the id (the same character, not logged)
+		private void JoinName(Tenant tenant, long characterId, string name)
 		{
 			foreach (AccountRecord account in tenant.Accounts.Values)
 			{
@@ -406,7 +408,11 @@ namespace EveOPreview.Services.Implementation
 				// The name is one character's: a name-only entry of another account is a guess the id's account overrules
 				foreach (KeyValuePair<long, AccountRecord> other in tenant.Accounts.Where(pair => pair.Value != account).ToList())
 				{
-					other.Value.Characters.RemoveAll(character => (character.Id != characterId) && (character.Name != null) && LauncherIdentityStore.SameName(character.Name, name));
+					if (other.Value.Characters.RemoveAll(character => (character.Id != characterId) && (character.Name != null) && LauncherIdentityStore.SameName(character.Name, name)) > 0)
+					{
+						this.Write("Launcher identity: the character " + name + " moved to another account");
+					}
+
 					if (SameName(other.Value.LastPlayed, name))
 					{
 						other.Value.LastPlayed = null;

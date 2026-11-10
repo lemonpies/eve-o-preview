@@ -21,6 +21,10 @@ namespace EveOPreview.Services
 	// Client priority boost and core affinity
 	sealed partial class ThumbnailManager
 	{
+		// The clients whose failed affinity call was logged, by title and process: apart from the invalid-mask set
+		// (_invalidAffinityLogged), so a mask row doesn't hide a later failure, and a client started again is logged again
+		private readonly HashSet<(string Title, int ProcessId)> _affinityFailureLogged = new HashSet<(string Title, int ProcessId)>();
+
 		// Posts the wanted priority of every shown client: the active client gets the front boost; the clients the most
 		// likely cycle key and the last-used cycle key would switch to get the CPU boost (two different clients after a
 		// jump to a client of another group).
@@ -138,12 +142,12 @@ namespace EveOPreview.Services
 				}
 				this._platform.ProcessControl.SetProcessAffinity(view.ProcessId, affinity, expectedStartTime);
 			}
-			// Invalid mask or process access denied during affinity application: log once and continue
+			// Invalid mask or process access denied during affinity application: log once per client process and continue
 			catch (Exception ex)
 			{
-				if (this._invalidAffinityLogged.Add(view.Title))
+				if (this._affinityFailureLogged.Add((view.Title, view.ProcessId)))
 				{
-					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"core affinity failed for client '{view.Title}' (pid {view.ProcessId}): {ex.Message}"));
 				}
 			}
 		}
