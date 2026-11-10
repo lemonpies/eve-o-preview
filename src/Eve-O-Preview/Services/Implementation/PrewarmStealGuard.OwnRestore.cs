@@ -154,6 +154,14 @@ namespace EveOPreview.Services
 			this._restoresBehindMinimize[handle] = (now, false);
 		}
 
+		// Armed as superseded, with such a restore still to come: a later key overtook the switch that posted it. Its restore seen
+		// carried out or not: a client up at its switch is marked restored at the first look, which shows nothing of a restore behind
+		// a minimize (see ThumbnailManager.OwnSwitchMayBeQueued)
+		public bool AwaitsSupersededRestoreBehindMinimize(IntPtr handle)
+		{
+			return this._restoresBehindMinimize.ContainsKey(handle) && this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded);
+		}
+
 		// Each look: such a restore is over once its client is seen up after it was seen minimized, or gone, or that time has passed
 		private void ObserveRestoresBehindMinimize(Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
