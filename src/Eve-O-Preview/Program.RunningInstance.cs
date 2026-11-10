@@ -13,15 +13,13 @@ namespace EveOPreview
 		public string Title { get; }
 		public string ProcessName { get; }
 		public uint ProcessId { get; }
-		public string ClassName { get; }
 
-		public WindowInfo(IntPtr handle, string title, string processName, uint processId = 0, string className = "")
+		public WindowInfo(IntPtr handle, string title, string processName, uint processId = 0)
 		{
 			this.Handle = handle;
 			this.Title = title ?? "";
 			this.ProcessName = processName ?? "";
 			this.ProcessId = processId;
-			this.ClassName = className ?? "";
 		}
 	}
 
@@ -55,7 +53,7 @@ namespace EveOPreview
 
 			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
 			HashSet<uint> sameExeProcessIds = new HashSet<uint>();
-			if (!string.IsNullOrEmpty(currentProcessName) && !ProcessMonitor.IsEveProcessName(currentProcessName))
+			if (Program.LooksForSameExe(currentProcessName))
 			{
 				try
 				{
@@ -82,7 +80,7 @@ namespace EveOPreview
 				User32NativeMethods.EnumWindows((window, parameter) =>
 				{
 					User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
-					if (sameExeProcessIds.Contains(processId))
+					if (Program.IsSameExeWindow(window, processId, currentProcessId, sameExeProcessIds))
 					{
 						User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
 					}
@@ -97,7 +95,7 @@ namespace EveOPreview
 			{
 				// 3. Skip windows of an exefile process before any call on them (check the process id first)
 				User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
-				if (processId == 0 || processId == currentProcessId)
+				if (!Program.IsOtherProcessWindow(window, processId, currentProcessId))
 				{
 					return true;
 				}
@@ -123,7 +121,7 @@ namespace EveOPreview
 				}
 
 				string title = Program.GetWindowTitle(window);
-				if (Program.IsEveOMainWindowTitle(title))
+				if (Program.IsEveOMainWindow(new WindowInfo(window, title, processName, processId), currentProcessId))
 				{
 					User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
 				}
@@ -132,6 +130,8 @@ namespace EveOPreview
 			}, IntPtr.Zero);
 		}
 
+		// The same two paths over a given window list, for the tests: the processes with this copy's exe name are taken
+		// from the list instead of Process.GetProcessesByName, and each window goes through the rules the native path uses
 		internal static int NotifyRunningInstance(
 			uint message,
 			IEnumerable<WindowInfo> windows,
@@ -148,69 +148,73 @@ namespace EveOPreview
 			int postedCount = 0;
 
 			// 1. Keep the targeted path that worked: windows of another process with EVE-O's own exe name, as on heavy
-			bool hasSameExe = false;
-			if (!string.IsNullOrEmpty(currentProcessName) && !ProcessMonitor.IsEveProcessName(currentProcessName))
+			HashSet<uint> sameExeProcessIds = new HashSet<uint>();
+			if (Program.LooksForSameExe(currentProcessName))
 			{
 				foreach (WindowInfo window in windows)
 				{
-					if (window.Handle == IntPtr.Zero || window.Handle == User32NativeMethods.HWND_BROADCAST)
+					if (window.ProcessId != currentProcessId && string.Equals(window.ProcessName, currentProcessName, StringComparison.OrdinalIgnoreCase))
 					{
-						continue;
-					}
-
-					if (currentProcessId != 0 && window.ProcessId == currentProcessId)
-					{
-						continue;
-					}
-
-					if (string.Equals(window.ProcessName, currentProcessName, StringComparison.OrdinalIgnoreCase))
-					{
-						hasSameExe = true;
-						post(window.Handle, message);
-						postedCount++;
+						sameExeProcessIds.Add(window.ProcessId);
 					}
 				}
 			}
 
-			if (hasSameExe)
+			if (sameExeProcessIds.Count > 0)
 			{
+				foreach (WindowInfo window in windows)
+				{
+					if (Program.IsSameExeWindow(window.Handle, window.ProcessId, currentProcessId, sameExeProcessIds))
+					{
+						post(window.Handle, message);
+						postedCount++;
+					}
+				}
+
 				return postedCount;
 			}
 
 			// 2. Only when there is none (a copy under another exe name), look for EVE-O's main window
 			foreach (WindowInfo window in windows)
 			{
-				if (window.Handle == IntPtr.Zero || window.Handle == User32NativeMethods.HWND_BROADCAST)
+				if (Program.IsEveOMainWindow(window, currentProcessId))
 				{
-					continue;
+					post(window.Handle, message);
+					postedCount++;
 				}
-
-				if (currentProcessId != 0 && window.ProcessId == currentProcessId)
-				{
-					continue;
-				}
-
-				// 3. Skip windows of an exefile process before any call on them (check the process id first)
-				if (ProcessMonitor.IsEveProcessName(window.ProcessName))
-				{
-					continue;
-				}
-
-				if (!Program.IsEveOMainWindow(window))
-				{
-					continue;
-				}
-
-				post(window.Handle, message);
-				postedCount++;
 			}
 
 			return postedCount;
 		}
 
-		internal static bool IsEveOMainWindow(WindowInfo window)
+		// The same-exe path runs only for a copy whose own exe name is known and isn't EVE's
+		internal static bool LooksForSameExe(string currentProcessName)
 		{
-			if (window.Handle == IntPtr.Zero || window.Handle == User32NativeMethods.HWND_BROADCAST)
+			return !string.IsNullOrEmpty(currentProcessName) && !ProcessMonitor.IsEveProcessName(currentProcessName);
+		}
+
+		// A real window of another process: never handle 0 or HWND_BROADCAST, never process id 0 or this copy's own.
+		// Checked before any call on the window's process
+		internal static bool IsOtherProcessWindow(IntPtr window, uint processId, uint currentProcessId)
+		{
+			if (window == IntPtr.Zero || window == User32NativeMethods.HWND_BROADCAST)
+			{
+				return false;
+			}
+
+			return processId != 0 && processId != currentProcessId;
+		}
+
+		// The same-exe path's rule: every window of another process with this copy's exe name
+		internal static bool IsSameExeWindow(IntPtr window, uint processId, uint currentProcessId, HashSet<uint> sameExeProcessIds)
+		{
+			return Program.IsOtherProcessWindow(window, processId, currentProcessId) && sameExeProcessIds.Contains(processId);
+		}
+
+		// The fallback's rule: a window of another process that isn't EVE's, titled as EVE-O's main window
+		internal static bool IsEveOMainWindow(WindowInfo window, uint currentProcessId)
+		{
+			if (!Program.IsOtherProcessWindow(window.Handle, window.ProcessId, currentProcessId))
 			{
 				return false;
 			}
@@ -220,17 +224,7 @@ namespace EveOPreview
 				return false;
 			}
 
-			if (!Program.IsEveOMainWindowTitle(window.Title))
-			{
-				return false;
-			}
-
-			if (!Program.IsEveOClassName(window.ClassName))
-			{
-				return false;
-			}
-
-			return true;
+			return Program.IsEveOMainWindowTitle(window.Title);
 		}
 
 		internal static bool IsEveOMainWindowTitle(string title)
@@ -241,17 +235,6 @@ namespace EveOPreview
 			}
 
 			return title.StartsWith(Program.MAIN_WINDOW_TITLE, StringComparison.Ordinal);
-		}
-
-		internal static bool IsEveOClassName(string className)
-		{
-			if (string.IsNullOrEmpty(className))
-			{
-				return true;
-			}
-
-			return className.StartsWith("WindowsForms10.Window.", StringComparison.Ordinal)
-				|| string.Equals(className, "MainForm", StringComparison.Ordinal);
 		}
 
 		private static string GetWindowTitle(IntPtr window)
