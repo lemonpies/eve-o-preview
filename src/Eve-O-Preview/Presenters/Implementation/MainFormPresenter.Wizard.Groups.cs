@@ -32,6 +32,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardGroupsRequested = this.WizardGroupsEnter;
 			this.View.WizardCharactersRequested = this.WizardCharacterTitles;
 			this.View.WizardCycleKeysRequested = this.WizardCycleKeysRows;
+			this.WireLaunchGroups(this.View as ILaunchGroupsView);
 		}
 
 		// A wizard session starts, or the profile changed under it: no group is the wizard's, nothing was offered, nobody was told
@@ -42,6 +43,8 @@ namespace EveOPreview.Presenters
 			this._wizardGroupsOffered.Clear();
 			this._wizardGroupMemberTitles.Clear();
 			this._wizardDefaultKeysTold = false;
+			// The launcher's logs are read again when the next run's Cycle groups screen asks
+			this._wizardLaunchGroups = null;
 		}
 
 		// The characters brought in, typed or open: the import's, the names typed, and the clients open now, in that order. The screen is in

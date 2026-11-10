@@ -31,6 +31,7 @@ namespace EveOPreview.View
 		public Button AddButton { get; private set; }
 		public Button RemoveButton { get; private set; }
 		public Button RenameButton { get; private set; }
+		public Button AddFromLauncherButton { get; private set; }
 		public HotkeyInputControl ForwardKeyBox { get; private set; }
 		public Button ForwardKeysButton { get; private set; }
 		public HotkeyInputControl BackKeyBox { get; private set; }
@@ -186,8 +187,15 @@ namespace EveOPreview.View
 			this._groupButtonsFlow.Controls.Add(this.RemoveButton);
 			this._groupButtonsFlow.Controls.Add(this.RenameButton);
 
+			// the launcher's launch groups as cycle groups, for a player who skipped the setup wizard (the presenter reads them and asks
+			// which to add)
+			this.AddFromLauncherButton = this.NewPopupButton("CycleGroupAddFromLauncherButton", "Add from launcher…", 50);
+			this.AddFromLauncherButton.Margin = new Padding(0, this.U(4), 0, 0);
+			this.AddFromLauncherButton.Click += (sender, e) => this._owner.RunAfterClick(() => this._owner.LaunchGroupsAddRequested?.Invoke());
+
 			this._leftColumn.Controls.Add(this.GroupsList);
 			this._leftColumn.Controls.Add(this._groupButtonsFlow);
+			this._leftColumn.Controls.Add(this.AddFromLauncherButton);
 
 			// Right column: hotkeys and keep place
 			this._rightColumn = new FlowLayoutPanel
@@ -374,6 +382,7 @@ namespace EveOPreview.View
 			this.AddButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupAddButton", "Add");
 			this.RemoveButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupRemoveButton", "Remove");
 			this.RenameButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupRenameButton", "Rename");
+			this.AddFromLauncherButton.Text = this._owner.TabText("CharactersTabPage", "CycleGroupAddFromLauncherButton", "Add from launcher…");
 			this._forwardLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupForwardLabel", "Forward:");
 			this._backLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupBackLabel", "Back:");
 			string keysText = this._owner.TabText("CharactersTabPage", "KeysButton", "Keys…");

@@ -218,6 +218,106 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
+		// The object of a queued client, "{ tenant: 'tranquility', characterId: 1, profile: 'Default', group: 'Mining' }": its group and
+		// characterId, and no other field. The value of any other key is skipped without being read. A group that is missing, empty, null
+		// or undefined is a launch outside a group: nothing is taken, and nothing is counted as skipped
+		private static void ReadQueuedEntry(string text, int start, int end, DateTime time, LauncherLogResult result)
+		{
+			int closeBrace = end - 1;
+			if ((text[start] != '{') || (text[closeBrace] != '}'))
+			{
+				result.Skip(LauncherLogSkip.QueuedUnreadable);
+				return;
+			}
+
+			long characterId = 0;
+			string group = null;
+			int index = start + 1;
+			while (true)
+			{
+				index = LauncherLogParser.SkipWhitespace(text, index, closeBrace);
+				if (index >= closeBrace)
+				{
+					break;
+				}
+
+				if (text[index] == ',')
+				{
+					index++;
+					continue;
+				}
+
+				string key;
+				if (LauncherLogParser.IsQuote(text[index]))
+				{
+					key = LauncherLogParser.ReadString(text, index, out index);
+				}
+				else
+				{
+					int keyStart = index;
+					while ((index < closeBrace) && (char.IsLetterOrDigit(text[index]) || (text[index] == '_') || (text[index] == '$')))
+					{
+						index++;
+					}
+
+					key = text.Substring(keyStart, index - keyStart);
+				}
+
+				index = LauncherLogParser.SkipWhitespace(text, index, closeBrace);
+				if (string.IsNullOrEmpty(key) || (index >= closeBrace) || (text[index] != ':'))
+				{
+					result.Skip(LauncherLogSkip.QueuedUnreadable);
+					return;
+				}
+
+				index = LauncherLogParser.SkipWhitespace(text, index + 1, closeBrace);
+				int valueEnd = LauncherLogParser.FindValueEnd(text, index, closeBrace);
+				if (valueEnd < 0)
+				{
+					result.Skip(LauncherLogSkip.QueuedUnreadable);
+					return;
+				}
+
+				bool read = true;
+				if (key == "characterId")
+				{
+					read = LauncherLogParser.ReadIdValue(text, index, valueEnd, out characterId);
+				}
+				else if (key == "group")
+				{
+					read = LauncherLogParser.ReadStringValue(text, index, valueEnd, out group);
+				}
+
+				if (!read)
+				{
+					result.Skip(LauncherLogSkip.QueuedUnreadable);
+					return;
+				}
+
+				index = valueEnd;
+			}
+
+			group = group?.Trim();
+			if (string.IsNullOrEmpty(group))
+			{
+				return;
+			}
+
+			if (!LauncherLogParser.IsName(group))
+			{
+				result.Skip(LauncherLogSkip.QueuedUnreadable);
+				return;
+			}
+
+			// No character (a launch to the login screen) adds no one to the group
+			if (characterId <= 1)
+			{
+				return;
+			}
+
+			result.Queued.Add(new LauncherQueuedClient(time, group, characterId));
+		}
+
 		// A name a character can have: one line, nothing but printable text
 		private static bool IsName(string name)
 		{

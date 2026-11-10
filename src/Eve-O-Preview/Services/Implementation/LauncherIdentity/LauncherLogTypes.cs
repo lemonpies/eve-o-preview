@@ -95,6 +95,140 @@ namespace EveOPreview.Services.Implementation
 		}
 	}
 
+	// One client the launcher queued from a launch group: "[client-queue] Queued client ... { tenant, characterId, profile, group }". Only the
+	// group's name and the character id are taken from the block, for the setup offer of launch groups as cycle groups. A block whose group is
+	// missing, empty or undefined is a launch outside a group and gives none
+	public readonly struct LauncherQueuedClient
+	{
+		public LauncherQueuedClient(DateTime utcTime, string group, long characterId)
+		{
+			this.UtcTime = utcTime;
+			this.Group = group;
+			this.CharacterId = characterId;
+		}
+
+		public DateTime UtcTime { get; }
+		public string Group { get; }
+		public long CharacterId { get; }
+
+		// Never prints the id
+		public override string ToString()
+		{
+			return "queued client of group " + this.Group;
+		}
+	}
+
+	// A launch group of the EVE launcher, as its logs show it: its name and the characters seen in it, in cycle order
+	public sealed class LaunchGroup
+	{
+		public LaunchGroup(string name, IReadOnlyList<long> characterIds)
+		{
+			this.Name = name;
+			this.CharacterIds = characterIds;
+		}
+
+		public string Name { get; }
+		public IReadOnlyList<long> CharacterIds { get; }
+
+		// Never prints an id
+		public override string ToString()
+		{
+			return "launch group " + this.Name + " with " + this.CharacterIds.Count + " characters";
+		}
+	}
+
+	// The launch groups the queued clients show. A launch does not always queue every member (a character already running, a partial
+	// launch), so a group's characters are the union over all its launches. The members of one launch come in one burst: queued clients of
+	// the group each within BurstGap of the one before, no character twice. The group's order is that of its largest launch (the latest of
+	// equal ones: the launcher kept its order on every full launch the logs show), then the characters only other launches had, in the order
+	// first seen. A group of one character is left out (nothing to cycle); groups come sorted by name
+	public static class LaunchGroups
+	{
+		public static readonly TimeSpan BurstGap = TimeSpan.FromSeconds(60);
+		// The most groups and characters per group kept: far more than a launcher shows, so a strange log can't flood the setup screens
+		public const int MaxGroups = 50;
+		public const int MaxCharacters = 100;
+
+		public static List<LaunchGroup> Build(IEnumerable<LauncherQueuedClient> queued)
+		{
+			// Per group (one name, any case): its bursts in the order they began, and the characters in the order first seen
+			Dictionary<string, (string Name, List<List<long>> Bursts, List<long> Seen, DateTime Last)> groups =
+				new Dictionary<string, (string, List<List<long>>, List<long>, DateTime)>(StringComparer.OrdinalIgnoreCase);
+			foreach (LauncherQueuedClient client in queued ?? new List<LauncherQueuedClient>())
+			{
+				string name = client.Group?.Trim();
+				if (string.IsNullOrEmpty(name) || (client.CharacterId <= 1))
+				{
+					continue;
+				}
+
+				if (!groups.TryGetValue(name, out var group))
+				{
+					group = (name, new List<List<long>>(), new List<long>(), DateTime.MinValue);
+				}
+
+				List<long> burst = (group.Bursts.Count > 0) ? group.Bursts[group.Bursts.Count - 1] : null;
+				bool sameBurst = (burst != null) && (client.UtcTime >= group.Last) && (client.UtcTime - group.Last <= LaunchGroups.BurstGap)
+					&& !burst.Contains(client.CharacterId);
+				if (!sameBurst)
+				{
+					burst = new List<long>();
+					group.Bursts.Add(burst);
+				}
+
+				burst.Add(client.CharacterId);
+				if (!group.Seen.Contains(client.CharacterId))
+				{
+					group.Seen.Add(client.CharacterId);
+				}
+
+				groups[name] = (group.Name, group.Bursts, group.Seen, client.UtcTime);
+			}
+
+			List<LaunchGroup> result = new List<LaunchGroup>();
+			foreach (var group in groups.Values)
+			{
+				if (group.Seen.Count < 2)
+				{
+					continue;
+				}
+
+				List<long> largest = group.Bursts[0];
+				foreach (List<long> burst in group.Bursts)
+				{
+					if (burst.Count >= largest.Count)
+					{
+						largest = burst;
+					}
+				}
+
+				List<long> order = new List<long>(largest);
+				foreach (long id in group.Seen)
+				{
+					if (!order.Contains(id))
+					{
+						order.Add(id);
+					}
+				}
+
+				if (order.Count > LaunchGroups.MaxCharacters)
+				{
+					order.RemoveRange(LaunchGroups.MaxCharacters, order.Count - LaunchGroups.MaxCharacters);
+				}
+
+				result.Add(new LaunchGroup(group.Name, order));
+			}
+
+			result.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
+			if (result.Count > LaunchGroups.MaxGroups)
+			{
+				result.RemoveRange(LaunchGroups.MaxGroups, result.Count - LaunchGroups.MaxGroups);
+			}
+
+			return result;
+		}
+	}
+
 	// Why the parser skipped something (counted, never logged with any of the line; design 2.6)
 	public enum LauncherLogSkip
 	{
@@ -129,7 +263,10 @@ namespace EveOPreview.Services.Implementation
 		// ... whose list is not ids, or has not the number of ids its message says; or a "Fetched" event without a user id
 		EsiUnreadable,
 		// A "Fetched <n> character details" with no "Fetching details for <n>" before it within 10 s
-		EsiUnpaired
+		EsiUnpaired,
+		// A "Queued client" block that doesn't read: not closed when the next event began, too long, or a group or character id that
+		// isn't one
+		QueuedUnreadable
 	}
 
 	// What reading some launcher log text found: the launches and the "gone" entries, in file order, and what was skipped.
@@ -141,6 +278,8 @@ namespace EveOPreview.Services.Implementation
 		public List<LauncherGoneClient> Gone { get; } = new List<LauncherGoneClient>();
 		// The [esi] pairs: which character ids an account has
 		public List<LauncherAccountCharacters> Accounts { get; } = new List<LauncherAccountCharacters>();
+		// The clients queued from a launch group: only the setup offer of launch groups reads them
+		public List<LauncherQueuedClient> Queued { get; } = new List<LauncherQueuedClient>();
 
 		// Events seen (lines that start with a time), of any kind. A file with many events and none recognised says the
 		// layout isn't the one assumed (LauncherLogLayout)
@@ -181,6 +320,7 @@ namespace EveOPreview.Services.Implementation
 			this.Launches.AddRange(other.Launches);
 			this.Gone.AddRange(other.Gone);
 			this.Accounts.AddRange(other.Accounts);
+			this.Queued.AddRange(other.Queued);
 			this.Events += other.Events;
 			this.Recognised += other.Recognised;
 			this.FilesUnreadable += other.FilesUnreadable;
@@ -236,6 +376,7 @@ namespace EveOPreview.Services.Implementation
 				case LauncherLogSkip.EsiNotClosed: return "esi event not closed";
 				case LauncherLogSkip.EsiUnreadable: return "esi event unreadable";
 				case LauncherLogSkip.EsiUnpaired: return "esi fetched without fetching";
+				case LauncherLogSkip.QueuedUnreadable: return "queued client unreadable";
 				default: return reason.ToString();
 			}
 		}
