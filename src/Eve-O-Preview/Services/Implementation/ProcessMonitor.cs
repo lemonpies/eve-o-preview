@@ -339,33 +339,6 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// The names by process id from Windows' list of processes, for the Other programs tab's two lists below (test seam:
-		// ProcessMonitor tests give a made-up list instead of the PC's)
-		internal Func<IReadOnlyDictionary<int, string>> ProcessList { get; set; } = ProcessMonitor.ReadProcessList;
-
-		// One read of the list: every Process is disposed at the end of the read, and only its id and name are used
-		private static IReadOnlyDictionary<int, string> ReadProcessList()
-		{
-			Dictionary<int, string> names = new Dictionary<int, string>();
-			Process[] processes = Process.GetProcesses();
-			try
-			{
-				foreach (Process process in processes)
-				{
-					names[process.Id] = process.ProcessName;
-				}
-			}
-			finally
-			{
-				foreach (Process process in processes)
-				{
-					process.Dispose();
-				}
-			}
-
-			return names;
-		}
-
 		// The windows of a running program other than EVE's, as the every-window discovery finds them, top first, with their
 		// AppUserModelID where they have one; empty for EVE's program (the Other programs tab's "New entry from window…")
 		public IReadOnlyList<(IntPtr Handle, string Title, string AppId)> GetProgramWindows(string processName)
@@ -413,6 +386,33 @@ namespace EveOPreview.Services.Implementation
 				.Distinct(StringComparer.OrdinalIgnoreCase)
 				.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
 				.ToList();
+		}
+
+		// The names by process id from Windows' list of processes, for the Other programs tab's two lists above (test seam:
+		// ProcessMonitor tests give a made-up list instead of the PC's)
+		internal Func<IReadOnlyDictionary<int, string>> ProcessList { get; set; } = ProcessMonitor.ReadProcessList;
+
+		// One read of the list: every Process is disposed at the end of the read, and only its id and name are used
+		private static IReadOnlyDictionary<int, string> ReadProcessList()
+		{
+			Dictionary<int, string> names = new Dictionary<int, string>();
+			Process[] processes = Process.GetProcesses();
+			try
+			{
+				foreach (Process process in processes)
+				{
+					names[process.Id] = process.ProcessName;
+				}
+			}
+			finally
+			{
+				foreach (Process process in processes)
+				{
+					process.Dispose();
+				}
+			}
+
+			return names;
 		}
 
 		// The top-level windows of these processes. For EVE processes, takes unowned visible windows matching .NET's
