@@ -16,6 +16,8 @@ namespace EveOPreview.Presenters
 		Cancelled,
 		// The file could not be read as a configuration: nothing was changed
 		Unreadable,
+		// The file or folder lies in EVE's own folders and was not opened (ProfileImportReader.EveFolderRefusal): nothing was changed
+		EveFolder,
 		// The player confirmed, but the storage saved no profile: nothing was changed
 		NothingSaved,
 		// One profile or more were saved as new profiles (none of them is active)
@@ -46,7 +48,9 @@ namespace EveOPreview.Presenters
 			if (!report.IsValidProfile)
 			{
 				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
-				return new ProfileImportOutcome(ProfileImportStatus.Unreadable);
+				return new ProfileImportOutcome(string.Equals(report.RefusalReason, ProfileImportReader.EveFolderRefusalReason, StringComparison.Ordinal)
+					? ProfileImportStatus.EveFolder
+					: ProfileImportStatus.Unreadable);
 			}
 
 			string baseName = !string.IsNullOrEmpty(report.DefaultProfileName) ? report.DefaultProfileName : Path.GetFileNameWithoutExtension(path);
@@ -93,6 +97,14 @@ namespace EveOPreview.Presenters
 			return (importedNames.Count > 0)
 				? new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames)
 				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved);
+		}
+
+		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why
+		private static string ImportFailedText(ProfileImportStatus status)
+		{
+			return (status == ProfileImportStatus.EveFolder)
+				? MainFormPresenter.ProfilesTabText("ImportEveFolder", "EVE-O does not read EVE's own settings or install folders, so nothing was imported. Pick an EVE-O Preview configuration in another folder.")
+				: MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
 		}
 	}
 }

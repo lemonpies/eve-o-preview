@@ -57,8 +57,9 @@ namespace EveOPreview.Presenters
 			this._bringCharactersIn = false;
 			if (!WizardForm.ConsumeFinished(state))
 			{
-				// Cancel, Esc and the close box change nothing. The one thing the screen saves before it is confirmed is the ESI box of
-				// the character panel (the Import characters window's box saves at once too), so that goes back to what it was
+				// Cancel, Esc and the close box change no setting. The one thing the screen saves before it is confirmed is the ESI box of
+				// the character panel (the Import characters window's box saves at once too), so that goes back to what it was. The names a
+				// lookup at ESI already brought in stay known (LauncherIdentityStore.LearnLookedUpName), as the welcome text says
 				if (this._configurationStorage.AppSettings.LookUpCharacterNames != this._bringCharactersLookupBefore)
 				{
 					this.SaveCharacterImportLookup(this._bringCharactersLookupBefore);

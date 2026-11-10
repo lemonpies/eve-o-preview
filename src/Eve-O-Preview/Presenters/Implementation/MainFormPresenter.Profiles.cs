@@ -271,7 +271,7 @@ namespace EveOPreview.Presenters
 
 			if (outcome.Status != ProfileImportStatus.Imported)
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome.Status));
 				return;
 			}
 

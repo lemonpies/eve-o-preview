@@ -87,7 +87,7 @@ namespace EveOPreview.Presenters
 				this.View.SetWizardBringInStatus(this._bringCharactersIn
 					? MainFormPresenter.WizardText("StandaloneBringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or cancel.")
 					: MainFormPresenter.WizardText("BringInFailed", "That file could not be brought in, and nothing was changed. Pick another file, or go on without."));
-				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration."));
+				this.View.ShowMessage(MainFormPresenter.ImportFailedText(outcome.Status));
 				return;
 			}
 
