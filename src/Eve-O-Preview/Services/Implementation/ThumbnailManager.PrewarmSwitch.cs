@@ -39,7 +39,7 @@ namespace EveOPreview.Services
 			this.RestoreBehindPendingMinimize(handle, "activation");
 
 			IntPtr superseded = this._prewarmSteal.Activating(handle, this._windowManager.IsWindowMinimized(handle), this._windowManager.GetForegroundWindowHandle(),
-				h => this._windowManager.IsWindowMinimized(h), now);
+				h => this._windowManager.IsWindowMinimized(h), now, this._mouseReleaseGate.ActivationInput.LastPress);
 			if ((superseded == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(superseded, out IThumbnailView view))
 			{
 				return;
