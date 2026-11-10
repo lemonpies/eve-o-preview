@@ -42,7 +42,14 @@ namespace EveOPreview.Services
 
 			DateTime now = this._clock.UtcNow;
 			var input = this._mouseReleaseGate.ActivationInput;
+			// Before the judgement, which ends the arming of a client EVE-O has in front already: the keyed client landing after a click
+			// the key won over (see MinimizeClickedWhenUp)
+			bool keyWonInFront = (foreground == this._activeClient.Handle) && this._prewarmSteal.IsArmedFor(foreground) && this.ClickedBackBeforeKeyedClient(foreground, now);
 			PrewarmStealGuard.Judgement judgement = this._prewarmSteal.Judge(foreground, this._activeClient.Handle, input.LastDown, now, input.LastPress, this.PrewarmSwitchPending(now));
+			if (keyWonInFront)
+			{
+				this.MinimizeClickedWhenUp(judgement.Before, foreground, now);
+			}
 			switch (judgement.Verdict)
 			{
 				case PrewarmStealGuard.Verdict.Held:

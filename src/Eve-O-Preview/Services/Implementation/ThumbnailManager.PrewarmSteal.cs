@@ -26,7 +26,8 @@ namespace EveOPreview.Services
 		//   later switch's client being the one EVE-O activated; the stolen client is minimized once up, with Minimize
 		//   inactive clients (MinimizeSupersededUp)
 		// - a click on the client the key left, or on any client within PrewarmStealGuard.CLICK_AFTER_KEY_MS of the key, before
-		//   the keyed client was up (ClickedBackBeforeKeyedClient): not handled here, the key wins
+		//   the keyed client was up (ClickedBackBeforeKeyedClient): not handled here, the key wins, and the client clicked is minimized once
+		//   up, with Minimize inactive clients (MinimizeClickedWhenUp)
 		// - anything else (the client in front minimized, or the foreground on another application before; see
 		//   PrewarmStealGuard.HandBackTo): not handled here; as a switch EVE-O didn't start, as before
 		// After a hand-back the stolen client goes back under the window on top of its own stack (see PlaceStolenBack)
@@ -51,8 +52,13 @@ namespace EveOPreview.Services
 			}
 
 			IntPtr front = PrewarmStealGuard.HandBackTo(judgement, stolen, this._activeClient.Handle, h => this._thumbnailViews.ContainsKey(h), h => this._windowManager.IsWindowMinimized(h));
-			if ((front == IntPtr.Zero) || this.ClickedBackBeforeKeyedClient(stolen, now) || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
+			bool keyWon = (front != IntPtr.Zero) && this.ClickedBackBeforeKeyedClient(stolen, now);
+			if ((front == IntPtr.Zero) || keyWon || !this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView))
 			{
+				if (keyWon)
+				{
+					this.MinimizeClickedWhenUp(judgement.Before, stolen, now);
+				}
 				this._prewarmSteal.Disarm(stolen);
 				return false;
 			}
@@ -153,6 +159,21 @@ namespace EveOPreview.Services
 		{
 			this.NoteClickBack(now);
 			return this._prewarmSteal.ClickedBack(stolen);
+		}
+
+		// The key won over a click (ClickedBackBeforeKeyedClient), and its client is up in front: the client clicked, the foreground before the
+		// landing (clicked), goes as a superseded client does, minimized once up and not in front with Minimize inactive clients, as the lazy
+		// minimize and the handover have it (MinimizeSupersededUp). Seed 0x3720fb788: a refused key, the click 200 ms after it, and the profile
+		// turned Minimize inactive clients on between the two; the keyed client landed as EVE-O's client in front already, and the client clicked
+		// stayed up past the checkpoint. Not the client EVE-O has in front: the switch to the keyed client leaves that one
+		private void MinimizeClickedWhenUp(IntPtr clicked, IntPtr keyed, DateTime now)
+		{
+			if ((clicked == IntPtr.Zero) || (clicked == keyed) || (clicked == this._activeClient.Handle) || !this._thumbnailViews.ContainsKey(clicked))
+			{
+				return;
+			}
+
+			this._prewarmSteal.MinimizeWhenUp(clicked, now);
 		}
 
 		// The buttons right after an arming tell how the foreground came back (PrewarmStealGuard.NoteClickBack): a later click
