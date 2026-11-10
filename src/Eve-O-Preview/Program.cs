@@ -47,6 +47,11 @@ namespace EveOPreview
 			// Tell a second start which version runs here and in which folder (RunningInstanceBlock)
 			RunningInstanceBlock.PublishThisCopy();
 
+			// Windows' minimize animation, if an earlier run ended while it had it off, goes back before anything minimizes. Here
+			// only, after the single-instance check: a second start never touches the running copy's marker
+			Services.Implementation.WindowManager.AnimationMarkerPath = Services.Implementation.WindowManager.DefaultAnimationMarkerPath();
+			Services.Implementation.WindowManager.PutBackAnimationLeftOff();
+
 			bool userAppdataRequested = args.Any(a =>
 				string.Equals(a, "--userappdata", StringComparison.OrdinalIgnoreCase));
 			UseAppdata = ConfigurationStorage.DecideUseAppdata(userAppdataRequested);

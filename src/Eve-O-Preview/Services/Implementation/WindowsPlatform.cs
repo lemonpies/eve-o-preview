@@ -97,12 +97,13 @@ namespace EveOPreview.Services.Implementation
 
 		public ICharacterNameLookup CharacterNameLookup { get; } = new EsiCharacterNameLookup();
 
+		// The start time and the mask are read through a PROCESS_QUERY_LIMITED_INFORMATION handle; the client is opened with
+		// PROCESS_SET_INFORMATION only when its mask must change, and that handle checks the start time again first, so a pid
+		// Windows gave to another process in between is left alone
 		public void SetProcessAffinity(int processId, IntPtr affinity, long expectedStartTime = 0)
 		{
-			IntPtr handle = Kernel32NativeMethods.OpenProcess(
-				Kernel32NativeMethods.PROCESS_SET_INFORMATION | Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION,
-				false,
-				(uint)processId);
+			long startTime;
+			IntPtr handle = Kernel32NativeMethods.OpenProcess(Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)processId);
 			if (handle == IntPtr.Zero)
 			{
 				throw new Win32Exception();
@@ -110,7 +111,7 @@ namespace EveOPreview.Services.Implementation
 
 			try
 			{
-				if (!Kernel32NativeMethods.GetProcessTimes(handle, out long startTime, out _, out _, out _))
+				if (!Kernel32NativeMethods.GetProcessTimes(handle, out startTime, out _, out _, out _))
 				{
 					return;
 				}
@@ -125,12 +126,35 @@ namespace EveOPreview.Services.Implementation
 					throw new Win32Exception();
 				}
 
-				if (processAffinity != affinity)
+				if (processAffinity == affinity)
 				{
-					if (!Kernel32NativeMethods.SetProcessAffinityMask(handle, affinity))
-					{
-						throw new Win32Exception();
-					}
+					return;
+				}
+			}
+			finally
+			{
+				Kernel32NativeMethods.CloseHandle(handle);
+			}
+
+			handle = Kernel32NativeMethods.OpenProcess(
+				Kernel32NativeMethods.PROCESS_SET_INFORMATION | Kernel32NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION,
+				false,
+				(uint)processId);
+			if (handle == IntPtr.Zero)
+			{
+				throw new Win32Exception();
+			}
+
+			try
+			{
+				if (!Kernel32NativeMethods.GetProcessTimes(handle, out long setStartTime, out _, out _, out _) || (setStartTime != startTime))
+				{
+					return;
+				}
+
+				if (!Kernel32NativeMethods.SetProcessAffinityMask(handle, affinity))
+				{
+					throw new Win32Exception();
 				}
 			}
 			finally

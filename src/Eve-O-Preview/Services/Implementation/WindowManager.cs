@@ -102,6 +102,8 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			_currentAnimationSetting = _animationParam.iMinAnimate;
+			// Written before the change, so a start after a crash at any point from here on finds it
+			WindowManager.WriteAnimationMarker(_animationParam.iMinAnimate);
 			_animationParam.iMinAnimate = NO_ANIMATION;
 			User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
 		}
@@ -120,11 +122,13 @@ namespace EveOPreview.Services.Implementation
 			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
 			if (currentAnimationSetup != 0 && _animationParam.iMinAnimate == settingToRestore)
 			{
+				WindowManager.DeleteAnimationMarker();
 				return;
 			}
 
 			_animationParam.iMinAnimate = settingToRestore;
 			User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+			WindowManager.DeleteAnimationMarker();
 		}
 
 		// if building for LINUX the window handling is slightly different
