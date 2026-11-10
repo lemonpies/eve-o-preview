@@ -286,25 +286,52 @@ namespace EveOPreview.Services
 			}
 		}
 
-		// The client next down under the client in front (the window Windows activates when the client in front is
-		// minimized while it has the foreground), if it is one EVE-O keeps up (PrewarmFrontHandover.TargetRejected: with
-		// Minimize inactive clients on, a priority client); IntPtr.Zero otherwise, with why (null: no client next down)
+		// The first client below the client in front (the window Windows activates when the client in front is minimized
+		// while it has the foreground, and the clients below it) that EVE-O keeps up (PrewarmFrontHandover.TargetRejected:
+		// with Minimize inactive clients on, a priority client), walked past the clients EVE-O is about to minimize (task
+		// 687: the client just left, its lazy minimize pending, directly under the client in front). The walk stops at the
+		// first window that isn't a client. IntPtr.Zero if there is none, with why the first client was not taken (null: no
+		// client next down)
 		private (IntPtr Target, string Rejected) PrewarmHandoverTarget(IntPtr front)
 		{
-			IntPtr below = this._windowManager.GetFirstVisibleWindowBelow(front);
-			if ((below == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(below, out IThumbnailView view))
+			string firstRejected = null;
+			IntPtr below = front;
+			// Each step lands on a client, so at most one step per client
+			for (int step = 0; step < this._thumbnailViews.Count; step++)
 			{
-				return (IntPtr.Zero, null);
+				below = this._windowManager.GetFirstVisibleWindowBelow(below);
+				if ((below == IntPtr.Zero) || !this._thumbnailViews.TryGetValue(below, out IThumbnailView view))
+				{
+					break;
+				}
+
+				string rejected = PrewarmFrontHandover.TargetRejected(this._configuration.MinimizeInactiveClients, this._configuration.IsPriorityClient(view.Title),
+					this.IsKeptByPrewarm(below), this._prewarmReminimizes.IsPending(below, this._clock.UtcNow), view.IsMinimizeIfRequired());
+				if (rejected == null)
+				{
+					return (below, null);
+				}
+				firstRejected = firstRejected ?? rejected;
 			}
 
-			string rejected = PrewarmFrontHandover.TargetRejected(this._configuration.MinimizeInactiveClients, this._configuration.IsPriorityClient(view.Title),
-				this.IsKeptByPrewarm(below), this._prewarmReminimizes.IsPending(below, this._clock.UtcNow), view.IsMinimizeIfRequired());
-			return (rejected == null) ? (below, null) : (IntPtr.Zero, rejected);
+			return (IntPtr.Zero, firstRejected);
+		}
+
+		// Why EVE-O doesn't follow the client Windows handed the foreground to after a Ctrl+click minimized the client in
+		// front (PrewarmFrontHandover.FollowRejected); null if it does
+		private string PrewarmFollowRejected(IntPtr client)
+		{
+			if (!this._thumbnailViews.TryGetValue(client, out IThumbnailView view) || (view == null))
+			{
+				return null;
+			}
+
+			return PrewarmFrontHandover.FollowRejected(this.IsKeptByPrewarm(client), this._prewarmReminimizes.IsPending(client, this._clock.UtcNow), view.IsMinimizeIfRequired());
 		}
 
 		// After a Ctrl+click minimized the client in front, one look at the foreground (see PrewarmFrontHandover): a client
-		// Windows handed it to is followed at once; with EVE-O's own window still in front, the client next down gets
-		// it. true if EVE-O switched
+		// Windows handed it to is followed at once, unless EVE-O is about to minimize it; then, or with EVE-O's own window
+		// still in front, the first client below the client in front EVE-O keeps up gets it. true if EVE-O switched
 		private bool PrewarmFrontHandoverLook(IntPtr foreground)
 		{
 			if (!this._prewarmFrontHandover.Pending)
@@ -321,7 +348,8 @@ namespace EveOPreview.Services
 			string since = "since_minimize_ms=" + this._prewarmFrontHandover.SinceMs(now) + (this._prewarmFrontHandover.LookSawNone ? " look_saw_none=1" : "");
 			string front = " front=" + this._activeClient.Title;
 			IntPtr target = this._prewarmFrontHandover.Target;
-			switch (this._prewarmFrontHandover.Look(kind, foreground, now))
+			string clientRejected = (kind == PrewarmFrontHandover.Foreground.Client) ? this.PrewarmFollowRejected(foreground) : null;
+			switch (this._prewarmFrontHandover.Look(kind, foreground, now, clientRejected))
 			{
 				case PrewarmFrontHandover.Step.Follow:
 					this.WritePrewarmLog(this._thumbnailViews[foreground].Title, "handover", "followed", since + front);
@@ -338,7 +366,9 @@ namespace EveOPreview.Services
 					this._windowManager.LastForegroundRefused = false;
 					this.SwitchActiveClient(target, view.Title);
 					bool refused = this._windowManager.LastForegroundRefused;
-					this.WritePrewarmLog(view.Title, "handover", "handed over", since + " foreground_refused=" + (refused ? "1" : "0") + front);
+					// why=<token>_followed: Windows handed the foreground to a client EVE-O is about to minimize, not followed
+					string why = (this._prewarmFrontHandover.Why != null) ? " why=" + this._prewarmFrontHandover.Why : "";
+					this.WritePrewarmLog(view.Title, "handover", "handed over", since + " foreground_refused=" + (refused ? "1" : "0") + why + front);
 					this.RefreshThumbnails();
 					return true;
 				case PrewarmFrontHandover.Step.Done:

@@ -59,10 +59,15 @@ namespace EveOPreview.Services
 	// priority clients up (never minimized) the focus can't go to none of the clients. So, if the client in front had the
 	// foreground until the click (AtClick, from the looks before it, see Seen), for WAIT_MS after that minimize, at each look:
 	// - a client other than the minimized one in the foreground (Windows handed it over): followed at once, as any switch
-	//   EVE-O didn't start (Follow)
-	// - EVE-O's own window or no window in the foreground: the client that was next down under the client in front, if still
-	//   up and one EVE-O keeps up (see TargetRejected), gets it through the switch's own activation, as Windows would have
-	//   given it (HandOver)
+	// EVE-O didn't start (Follow), unless EVE-O is about to minimize it (the client just left, its lazy minimize pending,
+	// or one of the prewarm's, see TargetRejected): then the first client below the client in front EVE-O keeps up gets it
+	// (HandOver, Why <token>_followed), or with none nothing more (Done, Why <token>_followed). Seen in the lab (r223,
+	// r224, r226: 3 of 42 Ctrl+clicks of ctrl-click-front-prewarm case 2): a Ctrl+click 150 ms after a cycle key, before
+	// the lazy minimize of the client just left landed; Windows handed that client the foreground, and following it put it
+	// back in front
+	// - EVE-O's own window or no window in the foreground: the first client below the client in front EVE-O keeps up (see
+	//   TargetRejected), if still up, gets it through the switch's own activation, as Windows would have given it
+	//   (HandOver)
 	// - another application's window in the foreground, the minimized client back in front, a switch or an activation
 	//   EVE-O started (the user's later key or click wins), or WAIT_MS over whatever the foreground: nothing more (Done,
 	//   with Why for the log)
@@ -83,11 +88,13 @@ namespace EveOPreview.Services
 		private IntPtr _seen;
 		private bool _lastLookSawNone;
 
-		// The client that was next down under the client in front (IntPtr.Zero: none, or not one to hand over to)
+		// The first client below the client in front EVE-O keeps up (IntPtr.Zero: none, or not one to hand over to)
 		public IntPtr Target { get; private set; }
 
 		// After Done: why nothing more was done, one token for the log (no_client_next or why the client next down was
-		// not taken, other_application, restored, timed_out)
+		// not taken, other_application, restored, timed_out, or <token>_followed: Windows handed the foreground to a client
+		// EVE-O is about to minimize). After HandOver: <token>_followed when the hand-over replaces following such a client,
+		// null otherwise
 		public string Why { get; private set; }
 
 		// The last look before the Ctrl+click saw no foreground window (see Seen), for the log
@@ -142,8 +149,17 @@ namespace EveOPreview.Services
 			return null;
 		}
 
-		// The client in front was minimized by the Ctrl+click; target: the client next down under it to hand over to, if
-		// any; noTarget: without one, why (for Why; null: no client next down); lookSawNone: AtClick's SawNone (for the log)
+		// May EVE-O follow a client Windows handed the foreground to after that minimize? null if it may, or why not
+		// (next_prewarm, next_minimizing): TargetRejected's test of the clients EVE-O is about to minimize. A client up that
+		// isn't a priority client, with Minimize inactive clients on, is followed: once it is the active client EVE-O keeps
+		// it up
+		public static string FollowRejected(bool keptByPrewarm, bool reminimizePending, bool lazyMinimizePending)
+		{
+			return PrewarmFrontHandover.TargetRejected(false, false, keptByPrewarm, reminimizePending, lazyMinimizePending);
+		}
+
+		// The client in front was minimized by the Ctrl+click; target: the first client below it EVE-O keeps up, to hand over
+		// to, if any; noTarget: without one, why (for Why; null: no client next down); lookSawNone: AtClick's SawNone (for the log)
 		public void Minimized(IntPtr minimized, IntPtr target, DateTime now, string noTarget = null, bool lookSawNone = false)
 		{
 			this._pending = true;
@@ -178,8 +194,9 @@ namespace EveOPreview.Services
 			return (int)(now - this._at).TotalMilliseconds;
 		}
 
-		// One look: what the foreground is (foregroundHandle: the window, for a client)
-		public Step Look(Foreground foreground, IntPtr foregroundHandle, DateTime now)
+		// One look: what the foreground is (foregroundHandle: the window, for a client); clientRejected: for a client, why
+		// EVE-O doesn't follow it (FollowRejected), null if it does
+		public Step Look(Foreground foreground, IntPtr foregroundHandle, DateTime now, string clientRejected = null)
 		{
 			if (!this._pending)
 			{
@@ -198,6 +215,17 @@ namespace EveOPreview.Services
 					if (foregroundHandle == this._minimized)
 					{
 						return this.Done("restored");
+					}
+					if (clientRejected != null)
+					{
+						// EVE-O is about to minimize it: not followed (see the class)
+						if ((this.Target == IntPtr.Zero) || (this.Target == foregroundHandle))
+						{
+							return this.Done(clientRejected + "_followed");
+						}
+						this._pending = false;
+						this.Why = clientRejected + "_followed";
+						return Step.HandOver;
 					}
 					this._pending = false;
 					return Step.Follow;
