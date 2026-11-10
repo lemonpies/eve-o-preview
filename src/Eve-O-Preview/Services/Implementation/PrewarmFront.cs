@@ -158,8 +158,8 @@ namespace EveOPreview.Services
 			return PrewarmFrontHandover.TargetRejected(false, false, keptByPrewarm, reminimizePending, lazyMinimizePending);
 		}
 
-		// The client in front was minimized by the Ctrl+click; target: the client next down under it to hand over to, if
-		// any; noTarget: without one, why (for Why; null: no client next down); lookSawNone: AtClick's SawNone (for the log)
+		// The client in front was minimized by the Ctrl+click; target: the first client below it EVE-O keeps up, to hand over
+		// to, if any; noTarget: without one, why (for Why; null: no client next down); lookSawNone: AtClick's SawNone (for the log)
 		public void Minimized(IntPtr minimized, IntPtr target, DateTime now, string noTarget = null, bool lookSawNone = false)
 		{
 			this._pending = true;

@@ -330,8 +330,8 @@ namespace EveOPreview.Services
 		}
 
 		// After a Ctrl+click minimized the client in front, one look at the foreground (see PrewarmFrontHandover): a client
-		// Windows handed it to is followed at once; with EVE-O's own window still in front, the client next down gets
-		// it. true if EVE-O switched
+		// Windows handed it to is followed at once, unless EVE-O is about to minimize it; then, or with EVE-O's own window
+		// still in front, the first client below the client in front EVE-O keeps up gets it. true if EVE-O switched
 		private bool PrewarmFrontHandoverLook(IntPtr foreground)
 		{
 			if (!this._prewarmFrontHandover.Pending)
