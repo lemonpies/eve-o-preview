@@ -193,6 +193,11 @@ namespace EveOPreview.View
 
 		private void Resize_Handler(object sender, EventArgs e)
 		{
+			// Every size change repaints the preview (its destination rectangle follows the window), also while the resize
+			// timeout runs and with Lock preview positions on: a smaller or zoomed window must still show the whole
+			// client. Only the manager's notification (the size save) stays suppressed
+			this._isSizeChanged = true;
+
 			if (DateTime.UtcNow < this._suppressResizeEventsTimestamp)
 			{
 				return;
@@ -202,8 +207,6 @@ namespace EveOPreview.View
 			{
 				return;
 			}
-
-			this._isSizeChanged = true;
 
 			this.ThumbnailResized?.Invoke(this.Id);
 		}
@@ -415,7 +418,9 @@ namespace EveOPreview.View
 				this._isCustomMouseModeActive = false;
 				this.ShowDragCursor(null);
 				this.EndMoveAll();
-				if (this._isSizeChanged)
+				// Not with Lock preview positions on: the size flag is also set by a size change that is no resize by the user
+					// (the undone zoom), and the lock keeps the size from being saved
+					if (this._isSizeChanged && (this._config?.LockThumbnailLocation != true))
 				{
 					this._isSizeChanged = false;
 					this.ThumbnailResizeEnded?.Invoke(this.Id);
