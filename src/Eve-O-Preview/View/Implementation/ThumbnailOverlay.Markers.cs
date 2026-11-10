@@ -196,12 +196,40 @@ namespace EveOPreview.View
 				}
 			}
 
-			DateTime now = this.Clock();
-			if (Array.Exists(this._markerSlots, slot => slot.End <= now))
+			// No icon, no clock to read: this runs at every refresh of every preview
+			MarkerSlot[] slots = this._markerSlots;
+			if (slots.Length == 0)
 			{
-				this._markerSlots = Array.FindAll(this._markerSlots, slot => slot.End > now);
-				this.PaintVersion++;
+				return;
 			}
+
+			DateTime now = this.Clock();
+			int kept = 0;
+			foreach (MarkerSlot slot in slots)
+			{
+				if (slot.End > now)
+				{
+					kept++;
+				}
+			}
+
+			if (kept == slots.Length)
+			{
+				return;
+			}
+
+			MarkerSlot[] left = new MarkerSlot[kept];
+			int next = 0;
+			foreach (MarkerSlot slot in slots)
+			{
+				if (slot.End > now)
+				{
+					left[next++] = slot;
+				}
+			}
+
+			this._markerSlots = left;
+			this.PaintVersion++;
 		}
 
 		private static bool SameMarkers(MarkerSlot[] old, List<MarkerSlot> slots)
