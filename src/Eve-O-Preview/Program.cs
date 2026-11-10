@@ -60,6 +60,13 @@ namespace EveOPreview
 			AppSettings appSettings = AppSettings.Load(ConfigurationStorage.GetAppSettingsPath());
 			Program.ApplyColorMode(appSettings.Theme);
 
+			// The character import's real folder walk and CCP's ESI name lookup are set here only: a test process never runs Main,
+			// so a test without fakes of its own gets an error, never the real EVE folder or the network
+			Services.Implementation.CharacterImport.CharacterImporter.RealListing =
+				() => new Services.Implementation.CharacterImport.CharacterImportDirectoryListing();
+			Services.Implementation.CharacterImport.CharacterImportService.RealLookup =
+				() => new Services.Implementation.EsiCharacterNameLookup();
+
 			IApplicationController controller = Program.InitializeApplicationController();
 
 			controller.Run<MainFormPresenter>();

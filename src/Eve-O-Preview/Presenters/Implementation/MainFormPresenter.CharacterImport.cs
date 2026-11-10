@@ -29,7 +29,8 @@ namespace EveOPreview.Presenters
 		private string _characterImportRoot = string.Empty;
 		private CancellationTokenSource _characterImportTicks;
 
-		// Test seams: the listing (null: the real folder walk), the lookup (null: CCP's ESI), the clock the
+		// Test seams: the listing (null: the real folder walk, CharacterImporter.RealListing), the lookup (null:
+		// CCP's ESI, CharacterImportService.RealLookup; both set by Program.Main only, so a test without them gets an error), the clock the
 		// scheduler paces by, and a sink for the service's log lines (null: not logged)
 		internal ICharacterImportDirectoryListing CharacterImportListing { get; set; }
 		internal ICharacterNameLookup CharacterImportLookup { get; set; }

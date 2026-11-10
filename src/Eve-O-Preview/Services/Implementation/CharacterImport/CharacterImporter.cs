@@ -14,9 +14,15 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 		private readonly ICharacterImportDirectoryListing _listing;
 		private readonly string _rootOverride;
 
+		// The real walk of the EVE settings folders (file names only), for an importer made without a listing of its own. Only
+		// Program.Main sets it, as EVE-O starts; a test process never runs Main, so a test that forgets its fake gets an error and
+		// never lists the real EVE folder
+		internal static Func<ICharacterImportDirectoryListing> RealListing { get; set; }
+
 		public CharacterImporter(ICharacterImportDirectoryListing listing = null, string rootOverride = null)
 		{
-			this._listing = listing ?? new CharacterImportDirectoryListing();
+			this._listing = listing ?? CharacterImporter.RealListing?.Invoke()
+				?? throw new InvalidOperationException("No folder listing: EVE-O's start provides the real one, a test passes its own");
 			this._rootOverride = rootOverride;
 		}
 
