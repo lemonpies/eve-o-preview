@@ -38,12 +38,19 @@ namespace EveOPreview.Configuration.Import
 
 			try
 			{
+				// A pick in EVE's own folders is refused before anything is opened (ProfileImportReader.EveFolders.cs)
+				string refusal = EveFolderRefusal(sourcePath);
+				if (refusal != null)
+				{
+					return new ProfileImportReport(sourcePath, false, refusal, null, null, null, null);
+				}
+
 				if (Directory.Exists(sourcePath))
 				{
 					return ReadEveApmDirectory(sourcePath);
 				}
 			}
-			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException) // Invalid path characters, unreadable directory or access denied
+			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException) // Invalid path characters, a link on the path that loops or can't be read, unreadable directory or access denied
 			{
 				return new ProfileImportReport(sourcePath, false, "Could not read file: " + ex.Message, null, null, null, null);
 			}

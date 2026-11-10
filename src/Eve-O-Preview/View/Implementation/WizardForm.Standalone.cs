@@ -80,7 +80,7 @@ namespace EveOPreview.View
 			this.Text = WizardForm.WizardText("StandaloneTitle", "Bring characters in");
 			this.SkipButton.Text = LocalizationExtensions.GetString("MainForm.DialogCancelButton", "Cancel");
 			this._welcomeLabel.Text = WizardForm.WizardText("StandaloneWelcome",
-				"Pick how to bring your characters in. Nothing is changed until you confirm on the next screen, and Cancel leaves everything as it is.");
+				"Pick how to bring your characters in. Nothing is changed until you confirm on the next screen, and Cancel leaves everything as it is. One exception: character names a lookup at CCP's ESI has already found are kept.");
 			this._wayCharactersHintLabel.Text = WizardForm.WizardText("StandaloneWayCharactersHint",
 				"EVE-O lists the characters EVE has played here and brings the ones you tick onto the Characters page. It uses what EVE-O learns from the EVE launcher's log and reads the file names (not the contents) of EVE's character files.");
 			this._bringInNextLabel.Text = WizardForm.WizardText("StandaloneBringInNext",

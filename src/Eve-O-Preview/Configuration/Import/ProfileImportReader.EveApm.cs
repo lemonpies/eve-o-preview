@@ -25,7 +25,8 @@ namespace EveOPreview.Configuration.Import
 			return ConvertEveApmProfile(reader, sourcePath, dialect);
 		}
 
-		public static ProfileImportReport ReadEveApmDirectory(string directoryPath)
+		// Only through Read, which has refused a folder in EVE's own folders. A file of the folder that is a link into them is skipped
+		private static ProfileImportReport ReadEveApmDirectory(string directoryPath)
 		{
 			if (!Directory.Exists(directoryPath))
 			{
@@ -50,14 +51,14 @@ namespace EveOPreview.Configuration.Import
 				try
 				{
 					// A file over the size limit counts as unreadable (the import of a single file has the same limit)
-					if (new FileInfo(globalIniPath).Length <= MaxFileSizeBytes)
+					if ((EveFolderRefusal(globalIniPath) == null) && (new FileInfo(globalIniPath).Length <= MaxFileSizeBytes))
 					{
 						string globalText = File.ReadAllText(globalIniPath);
 						QtIniReader globalReader = QtIniReader.Parse(globalText);
 						defaultProfile = globalReader.GetString("global", "lastUsedProfile", null);
 					}
 				}
-				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Access failure reading settings.global.ini
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Access failure reading settings.global.ini, or a link to it that loops or can't be read
 				{
 					// Fall through, defaultProfile stays null
 				}
@@ -75,8 +76,8 @@ namespace EveOPreview.Configuration.Import
 
 				try
 				{
-					// A file over the size limit is skipped like an unreadable one
-					if (new FileInfo(file).Length > MaxFileSizeBytes)
+					// A file over the size limit, or a link into EVE's own folders, is skipped like an unreadable one
+					if ((EveFolderRefusal(file) != null) || (new FileInfo(file).Length > MaxFileSizeBytes))
 					{
 						continue;
 					}
@@ -89,7 +90,7 @@ namespace EveOPreview.Configuration.Import
 						profileReports[profileName] = report;
 					}
 				}
-				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory (a link that loops or can't be read too)
 				{
 				}
 			}
