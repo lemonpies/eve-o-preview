@@ -131,8 +131,14 @@ namespace EveOPreview
 			Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 			using (SecondStartDialog dialog = new SecondStartDialog(prompt))
 			{
-				return dialog.ShowDialog() == DialogResult.Yes;
+				return SecondStartDialog.ShowChosen(dialog.ShowDialog());
 			}
+		}
+
+		// Show it closes the dialog with Yes (ShowButtonName's DialogResult); Close, Esc and the close box with anything else
+		internal static bool ShowChosen(DialogResult result)
+		{
+			return result == DialogResult.Yes;
 		}
 	}
 }

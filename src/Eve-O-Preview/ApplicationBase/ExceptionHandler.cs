@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
@@ -39,8 +40,10 @@ namespace EveOPreview
 			string dumpPath = Path.Combine(AppContext.BaseDirectory, ExceptionHandler.EXCEPTION_DUMP_FILE_NAME);
 			try
 			{
+				// One block per crash, appended: an earlier crash's block and the Linux build's wmctrl lines stay. The suite shows the
+				// file's first line, so the header carries the exception's type and message too
 				String exceptionMessage = exception != null ? exception.ToString() : "Unknown exception";
-				File.WriteAllText(dumpPath, exceptionMessage);
+				File.AppendAllText(dumpPath, ExceptionHandler.CrashHeader(exception, DateTime.Now) + Environment.NewLine + exceptionMessage + Environment.NewLine);
 
 				string crashDetail = $"crash: {exception?.GetType().Name ?? "Exception"}: {exception?.Message ?? "unknown"}, log: {ExceptionHandler.EXCEPTION_DUMP_FILE_NAME}";
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",crash," + CycleLog.Quote(crashDetail));
@@ -61,5 +64,29 @@ namespace EveOPreview
 				System.Environment.Exit(1);
 			}
 		}
+
+		// The first line of a crash's block: "crash 2026-11-10 13:00:01 8.0.2.87-pre: InvalidOperationException: <first line of the message>"
+		internal static string CrashHeader(Exception exception, DateTime now)
+		{
+			string version = "unknown version";
+			try
+			{
+				version = RunningInstanceInfo.ThisCopy()?.Version ?? version;
+			}
+			catch (Exception)
+			{
+				// The assembly's version or the exe's folder can't be read in a process this broken: the block keeps its time and stack
+			}
+
+			string message = exception?.Message ?? "unknown";
+			int lineEnd = message.IndexOfAny(new[] { '\r', '\n' });
+			if (lineEnd >= 0)
+			{
+				message = message.Substring(0, lineEnd);
+			}
+
+			return "crash " + now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " " + version + ": "
+				+ (exception?.GetType().Name ?? "Exception") + ": " + message;
+		}
 	}
-}
+}

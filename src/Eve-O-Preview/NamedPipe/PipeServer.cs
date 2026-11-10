@@ -1,5 +1,6 @@
 ﻿using EveOPreview.UI.Hotkeys;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
 using System.Text;
@@ -19,7 +20,16 @@ namespace EveOPreview.NamedPipe
 		// How long the listener waits after an error before it listens again
 		private const int RetryDelayMs = 1000;
 
+		// A row that repeats (a listener that keeps failing, a client that keeps sending bad lines) is written at once the
+		// first time, then at most once per this interval, with how many were not written in between
+		private const long RepeatRowIntervalMs = 60_000;
+
 		private readonly CancellationTokenSource _cts = new();
+
+		// The client rows of each kind: when one was last written and how many since were not. Clients are served on
+		// tasks of their own, so this is shared under its lock
+		private readonly object _clientRowsLock = new();
+		private readonly Dictionary<string, (long WrittenMs, int Unwritten)> _clientRows = new();
 		private Task _serverTask;
 
 		public PipeServer() : this(DefaultPipeName)
@@ -53,6 +63,9 @@ namespace EveOPreview.NamedPipe
 		// Test seam: used by PipeServerTests to simulate creation or connection failures
 		internal Func<NamedPipeServerStream> CreatePipe { get; set; }
 
+		// Test seam: the clock of the repeated rows, in milliseconds (ReviewP12PipeServerTests sets the time)
+		internal Func<long> NowMs { get; set; } = () => Environment.TickCount64;
+
 		public event EventHandler<PipeEnvelope> MessageReceived;
 
 		public void Start()
@@ -62,7 +75,12 @@ namespace EveOPreview.NamedPipe
 
 		private async Task RunAsync(CancellationToken token)
 		{
-			bool failed = false;
+			// The run of errors since the last client that connected: how many, since when, when its last row was written, and
+			// whether a pipe was had again since that row
+			int runErrors = 0;
+			long runStartMs = 0;
+			long runRowMs = 0;
+			bool listeningAgainLogged = false;
 
 			while (!token.IsCancellationRequested)
 			{
@@ -72,11 +90,18 @@ namespace EveOPreview.NamedPipe
 				{
 					pipe = CreatePipe();
 
+					// After a run of errors (one alone was its own row, and the listener retried at once), one row says so
+					if (runErrors > 1 && !listeningAgainLogged)
+					{
+						listeningAgainLogged = true;
+						LogError($"listener listening again, {runErrors} error(s) over {(NowMs() - runStartMs) / 1000} s");
+					}
+
 					await pipe.WaitForConnectionAsync(token);
 
 					var connected = pipe;
 					pipe = null;
-					failed = false;
+					runErrors = 0;
 
 					_ = Task.Run(
 						() => HandleClientAsync(connected, token),
@@ -91,15 +116,28 @@ namespace EveOPreview.NamedPipe
 				catch (Exception ex)
 				{
 					// A client that connects and drops, or no pipe instance to be had: listen again, so alerts are not lost for the rest of the session.
-					// The first error listens again at once; a repeated one waits first, and only the first of a run is logged.
+					// The first error listens again at once; a repeated one waits first. The first of a run is logged, then one row a
+					// minute while the run lasts, and one when a pipe is had again after more than one
 					pipe?.Dispose();
 
-					bool repeated = failed;
-					failed = true;
-
-					if (!repeated)
+					long now = NowMs();
+					runErrors++;
+					if (runErrors == 1)
 					{
+						runStartMs = now;
+						runRowMs = now;
+						listeningAgainLogged = false;
 						LogError($"listener error: {ex.Message}");
+					}
+					else if (now - runRowMs >= RepeatRowIntervalMs)
+					{
+						runRowMs = now;
+						listeningAgainLogged = false;
+						LogError($"listener error: {ex.Message}, {runErrors} error(s) over {(now - runStartMs) / 1000} s");
+					}
+
+					if (runErrors == 1)
+					{
 						continue;
 					}
 
@@ -130,7 +168,7 @@ namespace EveOPreview.NamedPipe
 				{
 					// The client went away mid-line or before its answer was written (a broken pipe): this connection ends, the
 					// listener goes on
-					LogError($"connection error, connection closed: {ex.Message}");
+					LogClientRow("connection error", $"connection error, connection closed: {ex.Message}");
 				}
 			}
 		}
@@ -158,7 +196,7 @@ namespace EveOPreview.NamedPipe
 				// Line exceeded maximum allowed size (DoS protection): close client connection
 				catch (InvalidDataException)
 				{
-					LogError($"line longer than {MaxLineLength} characters, connection closed");
+					LogClientRow("line too long", $"line longer than {MaxLineLength} characters, connection closed");
 					break;
 				}
 
@@ -175,14 +213,14 @@ namespace EveOPreview.NamedPipe
 				// Malformed JSON message: log and attempt to reply with an error envelope
 				catch (JsonException)
 				{
-					LogError("a line that is not a message");
+					LogClientRow("not a message", "a line that is not a message");
 					await TryAnswerBadLineAsync(writer, line);
 					continue;
 				}
 
 				if (message == null)
 				{
-					LogError("an empty line or no message");
+					LogClientRow("no message", "an empty line or no message");
 					continue;
 				}
 
@@ -249,6 +287,28 @@ namespace EveOPreview.NamedPipe
 
 				line.Append(next[0]);
 			}
+		}
+
+		// A client row of one kind: the first at once, then at most one per RepeatRowIntervalMs, which counts the rows of its kind
+		// not written since the last (a client that sends a bad line on every tick would otherwise fill the cycle log, and its
+		// rotation would drop the earlier file)
+		private void LogClientRow(string kind, string message)
+		{
+			int unwritten;
+			lock (this._clientRowsLock)
+			{
+				long now = NowMs();
+				if (this._clientRows.TryGetValue(kind, out var row) && now - row.WrittenMs < RepeatRowIntervalMs)
+				{
+					this._clientRows[kind] = (row.WrittenMs, row.Unwritten + 1);
+					return;
+				}
+
+				unwritten = row.Unwritten;
+				this._clientRows[kind] = (now, 0);
+			}
+
+			LogError(unwritten > 0 ? $"{message}, {unwritten} more like it since its last row" : message);
 		}
 
 		private static void LogError(string message)
