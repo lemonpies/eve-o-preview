@@ -62,7 +62,8 @@ namespace EveOPreview.UI.Hotkeys
 
 		public Keys KeyCode { get; private set; }
 
-		// What the hotkey is for, as the hotkeys log names it when its key is taken by another application (optional)
+		// What the hotkey is for, as the hotkeys log names it when its key is taken by another application, or when a profile key
+		// is refused because this hotkey has it (optional)
 		public string Name { get; set; }
 
 		// The mode this hotkey turns on and off; that mode doesn't hold it back (see Hold)
@@ -202,13 +203,9 @@ namespace EveOPreview.UI.Hotkeys
 				return false;
 			}
 
-			foreach (HotkeyHandler handler in HotkeyHandler._registered)
+			if (HotkeyHandler.HolderOf(this.KeyCode) != null)
 			{
-				const Keys mask = Keys.KeyCode | Keys.Alt | Keys.Control | Keys.Shift;
-				if ((handler.KeyCode & mask) == (this.KeyCode & mask))
-				{
-					return false;
-				}
+				return false;
 			}
 
 			if (HotkeyHandler.RegistrationHook != null)
@@ -260,6 +257,21 @@ namespace EveOPreview.UI.Hotkeys
 
 			// We successfully registered
 			return true;
+		}
+
+		// The registered handler of EVE-O's that has this key with the same modifiers, or null: Register refuses a key it has
+		internal static HotkeyHandler HolderOf(Keys hotkey)
+		{
+			const Keys mask = Keys.KeyCode | Keys.Alt | Keys.Control | Keys.Shift;
+			foreach (HotkeyHandler handler in HotkeyHandler._registered)
+			{
+				if ((handler.KeyCode & mask) == (hotkey & mask))
+				{
+					return handler;
+				}
+			}
+
+			return null;
 		}
 
 		private bool RegisterWithWindows()
