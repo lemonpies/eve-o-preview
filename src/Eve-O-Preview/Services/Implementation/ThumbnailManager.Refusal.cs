@@ -119,6 +119,7 @@ namespace EveOPreview.Services
 					this._refusedFront = front;
 					this._refusedTarget = handle;
 					this._refusedAt = now;
+					this._refusedRestoreBehindMinimize = behindMinimize;
 					// Armed, the restore that lands after a press on the client left is handed back as a steal, not followed, the
 					// prewarm on or off: only a press ends the hold past REFUSED_FOLLOW_MS (RefusedFollowOver), and the player's press
 					// beats what is queued. With the prewarm off the arming is also what keeps the input watched
@@ -183,14 +184,23 @@ namespace EveOPreview.Services
 		// landed, and bounds it (TIMEOUT_MS). A press since is the player's own, stronger than anything queued. The client up shows
 		// nothing of a restore behind the one that put it up (seeds 0x3721248d6 and 0x372126fb2: the refused key's restore behind an
 		// earlier switch's or the prewarm's): the guard's note of it counts as that restore, as long as it can be queued
-		// (IsRestoreBehindRestore)
+		// (IsRestoreBehindRestore). Nor does the client up after an earlier restore of it, queued ahead of the minimize this
+		// refusal's restore went behind (_refusedRestoreBehindMinimize)
 		private bool RefusedFollowOver()
 		{
 			DateTime now = this._clock.UtcNow;
-			bool restoreToCome = this._prewarmSteal.IsRestoring(this._refusedTarget) || this._prewarmSteal.IsRestoreBehindRestore(this._refusedTarget, now);
+			bool restoreToCome = this._prewarmSteal.IsRestoring(this._refusedTarget) || this._prewarmSteal.IsRestoreBehindRestore(this._refusedTarget, now)
+				|| (this._refusedRestoreBehindMinimize && ((now - this._refusedAt).TotalMilliseconds < PrewarmStealGuard.TIMEOUT_MS));
 			return ((now - this._refusedAt).TotalMilliseconds >= ThumbnailManager.REFUSED_FOLLOW_MS)
 				&& (!restoreToCome || (this._mouseReleaseGate.ActivationInput.LastPress > this._refusedAt));
 		}
+
+		// The restore GoOnAfterRefusal posted for _refusedTarget waits behind a minimize the client hadn't carried out. The steal guard
+		// takes the client seen minimized and then up for that restore landed (IsRestoring ends), but an earlier switch's restore queued
+		// ahead of the minimize puts it up the same way: in seed 0x37241a9f8 the follow then went to the client left 723 ms after the
+		// refusal, the client switched to took its lazy minimize behind the refusal's restore, and was minimized at the checkpoint. Held
+		// as to come until the client is in front (ObserveRefusedTarget), a press, or TIMEOUT_MS, the guard's own bound for a restore
+		private bool _refusedRestoreBehindMinimize;
 
 		// A client that didn't carry out a minimize EVE-O waited for lately (_seenHung)
 		private bool SeenHungRecently(IntPtr handle)
@@ -222,6 +232,8 @@ namespace EveOPreview.Services
 			if ((this._refusedTarget == front) || this._prewarmSteal.AwaitsRestore(front))
 			{
 				DateTime now = this._clock.UtcNow;
+				// The note is of the restore of the refused switch's own client
+				this._refusedRestoreBehindMinimize &= this._refusedTarget == front;
 				this._refusedFront = stolen;
 				this._refusedTarget = front;
 				this._refusedAt = now;
