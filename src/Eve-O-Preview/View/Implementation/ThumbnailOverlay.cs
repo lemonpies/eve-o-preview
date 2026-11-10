@@ -13,6 +13,9 @@ namespace EveOPreview.View
 	public partial class ThumbnailOverlay : Form
 	{
 		#region Private fields
+		// The share of an alert's lifetime its frame is held whole before its edges melt back to the corners
+		private const double AlertHoldFraction = 0.20;
+
 		private readonly Action<object, EventArgs> _areaMouseEnterAction;
 		private readonly Action<object, EventArgs> _areaMouseLeaveAction;
 		private readonly Action<object, MouseEventArgs> _areaMouseDownAction;
@@ -445,13 +448,13 @@ namespace EveOPreview.View
 
 			// Hold full rectangle for first 20% of lifetime
 			double meltT;
-			if (t <= 0.25)
+			if (t <= ThumbnailOverlay.AlertHoldFraction)
 			{
 				meltT = 0.0;
 			}
 			else
 			{
-				meltT = (t - 0.20) / 0.80;
+				meltT = (t - ThumbnailOverlay.AlertHoldFraction) / (1.0 - ThumbnailOverlay.AlertHoldFraction);
 
 				// Ease-out so it starts slowly then collapses quicker
 				meltT = 1.0 - Math.Pow(1.0 - meltT, 2);

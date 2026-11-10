@@ -328,7 +328,7 @@ namespace EveOPreview.View
 				"Resize events are ignored for this many milliseconds after a size change. Default: 500"));
 			this._profileGeneralToolTip.SetToolTip(this.EnableWineCompatibilityModeCheckBox, this.ProfileGeneralText(
 				"EnableWineCompatibilityModeCheckBox.ToolTip",
-				"Draw the previews from copies of the client pictures instead of live previews. Default: Off (On in the Linux build)"));
+				"Linux build only (EVE under Wine): draws the previews from copies of the client pictures instead of live previews. It changes nothing in the Windows build. Default: Off (On in the Linux build)"));
 		}
 	}
 }

@@ -20,8 +20,13 @@ namespace EveOPreview.Services.Implementation
 
 		public bool IsRegistered => this._handle != IntPtr.Zero;
 
+		// Why the last Register holds no handle, for the preview's log row (LiveThumbnailView): "composition-off", or the
+		// exception's type and HRESULT; null after a Register that worked
+		internal string LastRegisterError { get; private set; }
+
 		public void Register(IntPtr destination, IntPtr source)
 		{
+			this.LastRegisterError = null;
 			this._properties = new DWM_THUMBNAIL_PROPERTIES();
 			this._properties.dwFlags = DWM_TNP_CONSTANTS.DWM_TNP_VISIBLE
 									  + DWM_TNP_CONSTANTS.DWM_TNP_OPACITY
@@ -33,6 +38,7 @@ namespace EveOPreview.Services.Implementation
 
 			if (!this._windowManager.IsCompositionEnabled)
 			{
+				this.LastRegisterError = "composition-off";
 				return;
 			}
 
@@ -40,20 +46,27 @@ namespace EveOPreview.Services.Implementation
 			{
 				this._handle = DwmNativeMethods.DwmRegisterThumbnail(destination, source);
 			}
-			catch (ArgumentException)
+			catch (ArgumentException ex)
 			{
 				// This exception is raised if the source client is already closed
 				// Can happen on a really slow CPU's that the window is still being
 				// listed in the process list yet it already cannot be used as
 				// a thumbnail source
 				this._handle = IntPtr.Zero;
+				this.LastRegisterError = DwmThumbnail.Describe(ex);
 			}
-			catch (COMException)
+			catch (COMException ex)
 			{
 				// This exception is raised if DWM is suddenly not available
 				// (f.e. when switching between Windows user accounts)
 				this._handle = IntPtr.Zero;
+				this.LastRegisterError = DwmThumbnail.Describe(ex);
 			}
+		}
+
+		private static string Describe(Exception ex)
+		{
+			return ex.GetType().Name + " 0x" + ex.HResult.ToString("X8");
 		}
 
 		public void Unregister()

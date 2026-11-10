@@ -83,7 +83,9 @@ namespace EveOPreview.Services
 	// The decision of the look at a preview's place in the stack (see ThumbnailManager.CheckPreviewLayers): which of the
 	// preview's and overlay's states are wrong, and which repair step is next. Step one is HWND_TOPMOST again (also for a
 	// preview the client in front covers); a window still not right at the next look gets the preview's Hide() and Show(), and
-	// no more often than a growing wait allows, so a state that cannot be healed neither loops nor floods the log.
+	// no more often than a growing wait allows, so a state that cannot be healed neither loops nor floods the log. A look that
+	// may not hide and show (a switch, the pointer on the preview) repeats the topmost step at each look, but logs a row only
+	// when the state differs from the preview's last logged row.
 	internal sealed class PreviewLayerWatch
 	{
 		internal readonly struct Verdict
@@ -107,6 +109,8 @@ namespace EveOPreview.Services
 			public int HideShows;
 			public bool PostponedLogged;
 			public DateTime NextHideShow;
+			// The lost states of the last verdict that asked for a row
+			public string LastLoggedLost;
 		}
 
 		private static readonly TimeSpan FirstWait = TimeSpan.FromSeconds(10);
@@ -135,7 +139,7 @@ namespace EveOPreview.Services
 			{
 				bool first = !entry.PostponedLogged;
 				entry.PostponedLogged = true;
-				return new Verdict(lost, LayerRepair.None, first);
+				return PreviewLayerWatch.Decide(entry, lost, LayerRepair.None, first);
 			}
 
 			entry.BadLooks++;
@@ -143,13 +147,14 @@ namespace EveOPreview.Services
 			bool topMostStep = reading.TopMostMissing || reading.IsCovered;
 			if (entry.BadLooks == 1)
 			{
-				return new Verdict(lost, topMostStep ? LayerRepair.Topmost : LayerRepair.None, true);
+				return PreviewLayerWatch.Decide(entry, lost, topMostStep ? LayerRepair.Topmost : LayerRepair.None, true);
 			}
 
 			if (!mayHideShow)
 			{
-				// A switch (or the pointer on the preview): the topmost step again if it applies, never Hide and Show
-				return new Verdict(lost, topMostStep ? LayerRepair.Topmost : LayerRepair.None, topMostStep);
+				// A switch (or the pointer on the preview): the topmost step again if it applies, never Hide and Show; a row only
+				// for a state that differs from the last row, so a state that stays wrong is not logged at every switch
+				return PreviewLayerWatch.Decide(entry, lost, topMostStep ? LayerRepair.Topmost : LayerRepair.None, lost != entry.LastLoggedLost);
 			}
 
 			if (now < entry.NextHideShow)
@@ -160,7 +165,16 @@ namespace EveOPreview.Services
 			TimeSpan wait = TimeSpan.FromTicks(Math.Min(LongestWait.Ticks, FirstWait.Ticks << Math.Min(entry.HideShows, 3)));
 			entry.HideShows++;
 			entry.NextHideShow = now + wait;
-			return new Verdict(lost, topMostStep ? (LayerRepair.Topmost | LayerRepair.HideShow) : LayerRepair.HideShow, true);
+			return PreviewLayerWatch.Decide(entry, lost, topMostStep ? (LayerRepair.Topmost | LayerRepair.HideShow) : LayerRepair.HideShow, true);
+		}
+
+		private static Verdict Decide(Entry entry, string lost, LayerRepair repair, bool log)
+		{
+			if (log)
+			{
+				entry.LastLoggedLost = lost;
+			}
+			return new Verdict(lost, repair, log);
 		}
 
 		public void Forget(IntPtr id)

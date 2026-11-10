@@ -439,23 +439,14 @@ namespace EveOPreview.Services
 
 			IThumbnailView view = this._thumbnailViews[id];
 
-			if (this._configuration.LockThumbnailLocation)
+			// A preview under a program's shared name has no place in the layout to go back to: with the lock on too, it stays
+			// where it is moved, unsaved, as without the lock
+			if (this._configuration.LockThumbnailLocation && !this.IsSharedView(view))
 			{
-				string locationKey = this.GetLocationKey(view.Title, this._activeClient.Title);
-				Point clamped;
-				if (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
-				{
-					// A login screen's: back to its own spot of the login screens' strip (under "EVE" every one went to one spot)
-					clamped = this.LoginSpotOf(view);
-				}
-				else if (!this._clampedThumbnailLocations.TryGetValue(locationKey, out clamped))
-				{
-					Point savedLocation = this.IsManageableThumbnail(view)
-						? this._configuration.GetThumbnailLocation(view.Title, this._activeClient.Title, view.ThumbnailLocation)
-						: this._configuration.LoginThumbnailLocation;
-					clamped = this.GetClampedThumbnailLocation(savedLocation, view.ThumbnailSize);
-					this._clampedThumbnailLocations[locationKey] = clamped;
-				}
+				// A login screen's: back to its own spot of the login screens' strip (under "EVE" every one went to one spot)
+				Point clamped = (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE)
+					? this.LoginSpotOf(view)
+					: this.ClampedLayoutLocation(view, view.ThumbnailSize);
 
 				this.DisableViewEvents();
 				view.ThumbnailLocation = clamped;

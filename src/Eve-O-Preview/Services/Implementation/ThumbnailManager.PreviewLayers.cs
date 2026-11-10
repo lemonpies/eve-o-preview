@@ -19,7 +19,8 @@ namespace EveOPreview.Services
 	// or `switch`, or `switch-after-outside` for the first switch after a window of another program was in front (one row, for the
 	// preview of the client now in front, whatever its state, as read before that re-apply). cloaked is the raw DWMWA_CLOAKED
 	// value; client_above and client_topmost are 1 or 0 (empty: no EVE client in front). Event `topmost-retry` is
-	// ThumbnailView.SetTopMost's own retry (see WriteTopMostRetry).
+	// ThumbnailView.SetTopMost's own retry (see WriteTopMostRetry). Events `dwm-refused` and `dwm-registered` are a live preview's
+	// DWM thumbnail (see WriteThumbnailRegistration).
 	sealed partial class ThumbnailManager
 	{
 		private static readonly Lazy<CsvLog> PreviewLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-previews.csv", "time,event,client,lost,preview_topmost,overlay_topmost,shown,cloaked,client_above,client_topmost,repair", "PreviewLog"));
@@ -244,6 +245,16 @@ namespace EveOPreview.Services
 			ThumbnailManager.PreviewLog.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), "topmost-retry", CsvLog.Quote(title, CsvLog.MaxNameLength),
 				CsvLog.Quote("preview-topmost"), previewTopMost ? "1" : "0", overlayTopMost ? "1" : "0", shown ? "1" : "0",
 				"", "", "", previewTopMost ? "retry-worked" : "retry-failed"));
+		}
+
+		// The rows of LiveThumbnailView's DWM thumbnail: `dwm-refused` when DWM first refuses it (lost: why, see
+		// DwmThumbnail.LastRegisterError; repair `retry-at-refresh`), and `dwm-registered` when a later try works (lost: the
+		// first refusal's reason; repair `registered-after-<refused tries>`). The view has no look at the stack, so the window
+		// columns stay empty, and the time is the system's, as in WriteTopMostRetry
+		internal static void WriteThumbnailRegistration(string title, string eventName, string reason, string repair)
+		{
+			ThumbnailManager.PreviewLog.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(title, CsvLog.MaxNameLength),
+				CsvLog.Quote(reason), "", "", "", "", "", "", repair));
 		}
 	}
 }
