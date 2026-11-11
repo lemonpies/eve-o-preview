@@ -62,7 +62,7 @@ namespace EveOPreview.View
 			buttons.Controls.Add(this.BringInOtherFileButton);
 			buttons.Controls.Add(this.BringInOtherFolderButton);
 			this.BringInStatusLabel = this.NewWrappingLabel("BringInStatusLabel");
-			this.BringInStatusLabel.ForeColor = SystemColors.HotTrack;
+			this.BringInStatusLabel.ForeColor = Ui.CurrentPalette.MutedText;
 			this.BringInStatusLabel.Visible = false;
 			this._bringInNextLabel = this.NewWrappingLabel("BringInNextLabel");
 			this._bringInNextLabel.ForeColor = SystemColors.GrayText;
@@ -174,7 +174,7 @@ namespace EveOPreview.View
 		private Label NewImportedNote(string name)
 		{
 			Label note = this.NewWrappingLabel(name);
-			note.ForeColor = SystemColors.HotTrack;
+			note.ForeColor = Ui.CurrentPalette.MutedText;
 			note.Visible = false;
 			this._importedNotes.Add(note);
 			return note;

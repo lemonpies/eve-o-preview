@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
+using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 
 namespace EveOPreview.Presenters
@@ -74,6 +75,8 @@ namespace EveOPreview.Presenters
 				(Keys Forward, Keys Backward)? pair = this.GiveDefaultCycleKeys(group);
 				if (!pair.HasValue)
 				{
+					// No free pair is left: the group stays without keys, and the log says the wizard tried
+					CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote($"wizard cycle group '{group.Name}' got no default keys: no free pair"));
 					continue;
 				}
 
@@ -229,6 +232,8 @@ namespace EveOPreview.Presenters
 			bool success = this._configurationStorage.DeleteFoundConfig(this._wizardFound.Path);
 			if (!success)
 			{
+				// The files that stayed are offered again at the next start, so the player is told they were not all deleted
+				this.View.ShowMessage(MainFormPresenter.WizardText("FoundDeleteFailed", "Not all of the settings could be deleted. The ones that are left are offered again at the next start."));
 				return false;
 			}
 

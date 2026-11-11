@@ -144,7 +144,7 @@ namespace EveOPreview.View
 			header.Controls.Add(this._titleLabel, 0, 0);
 			header.Controls.Add(this._stepLabel, 1, 0);
 
-			this.ImportedLabel = new Label { Name = "ImportedLabel", AutoSize = true, Visible = false, Anchor = AnchorStyles.Left, ForeColor = SystemColors.HotTrack };
+			this.ImportedLabel = new Label { Name = "ImportedLabel", AutoSize = true, Visible = false, Anchor = AnchorStyles.Left, ForeColor = Ui.CurrentPalette.MutedText };
 			this.SkipButton = this.CreateButton("SkipButton", DialogResult.Cancel);
 			this.BackButton = this.CreateButton("BackButton", DialogResult.None);
 			this.NextButton = this.CreateButton("NextButton", DialogResult.None);

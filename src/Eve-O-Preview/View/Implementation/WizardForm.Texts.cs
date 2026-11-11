@@ -128,7 +128,7 @@ namespace EveOPreview.View
 			this.OnTopCheckBox.Text = WizardForm.WizardText("OnTopCheckBox", "Previews stay on top");
 			this._onTopHintLabel.Text = WizardForm.WizardText("OnTopHint", "Previews stay above all other windows, EVE included. Without it, other windows can cover them.");
 			this.SnapCheckBox.Text = WizardForm.WizardText("SnapCheckBox", "Snap previews to a grid");
-			this._snapHintLabel.Text = WizardForm.WizardText("SnapHint", "When you drag a preview it lines up with the others.");
+			this._snapHintLabel.Text = WizardForm.WizardText("SnapHint", "When you drag a preview it snaps to the grid, so it lines up with the others.");
 			this.HideActiveCheckBox.Text = WizardForm.WizardText("HideActiveCheckBox", "Hide the preview of the client in front");
 			this._hideActiveHintLabel.Text = WizardForm.WizardText("HideActiveHint", "You see that client already, so its preview would only repeat it. The other previews stay.");
 			this.HighlightActiveCheckBox.Text = WizardForm.WizardText("HighlightActiveCheckBox", "Highlight active client");
