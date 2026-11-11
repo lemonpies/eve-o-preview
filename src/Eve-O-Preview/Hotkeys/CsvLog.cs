@@ -24,6 +24,13 @@ namespace EveOPreview.UI.Hotkeys
 		// tried again
 		private long _retryAtTicks;
 
+		// The lines not written since the last line that was (skipped while paused, or failed every try), when the first of them
+		// was dropped (UTC ticks) and why the log paused: the next line written gets a note row before it, so a gap in the log
+		// reads as lines lost, not as nothing happened (review matrix p05)
+		private int _dropped;
+		private long _droppedSinceTicks;
+		private string _pausedBy;
+
 		// Every CsvLog of one file takes that file's lock around its file work, so two logs of the same file (the identity log's two,
 		// IdentityCsvLog and the launcher route's) never meet in it
 		private static readonly ConcurrentDictionary<string, object> FileLocks = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
@@ -73,6 +80,7 @@ namespace EveOPreview.UI.Hotkeys
 					// Queued before a write failed: dropped, not tried one by one
 					if (this.IsWritingStopped)
 					{
+						this.CountDropped();
 						continue;
 					}
 					if (!capped)
@@ -80,10 +88,15 @@ namespace EveOPreview.UI.Hotkeys
 						capped = this.TryCapLog(header, maxBytes);
 						if (!capped)
 						{
+							this.CountDropped();
 							continue;
 						}
 					}
+					// Lines dropped before this one: their note row goes first, and is cleared only once it is written
+					int dropped = Volatile.Read(ref this._dropped);
+					string note = (dropped > 0) ? this.DroppedNote(dropped) : null;
 					bool written = false;
+					string failure = null;
 					for (int attempt = 0; !written && (attempt <= CsvLog.RetryBackoffMs.Length); attempt++)
 					{
 						if (attempt > 0)
@@ -92,32 +105,30 @@ namespace EveOPreview.UI.Hotkeys
 						}
 						try
 						{
-							if (append != null)
+							if (note != null)
 							{
-								append(line);
+								this.Append(note, header, append);
+								note = null;
+								this.ClearDropped(dropped);
 							}
-							else
-							{
-								lock (this._fileLock)
-								{
-									if (!File.Exists(this._path))
-									{
-										File.WriteAllText(this._path, header + Environment.NewLine);
-									}
-									File.AppendAllText(this._path, line + Environment.NewLine);
-								}
-							}
+							this.Append(line, header, append);
 							written = true;
 						}
-						catch (Exception)
+						catch (Exception ex)
 						{
 							// Logging is diagnostic only: tried again after the waits above
+							failure = ex.GetType().Name;
 						}
 					}
 					if (!written)
 					{
 						// Still failing (a folder that can't be written): this log skips its lines for RetryAfter, then tries again
-						Interlocked.Exchange(ref this._retryAtTicks, (this._utcNow() + CsvLog.RetryAfter).Ticks);
+						this.Pause("a failed write: " + failure);
+						this.CountDropped();
+					}
+					else if (Volatile.Read(ref this._dropped) == 0)
+					{
+						Volatile.Write(ref this._pausedBy, null);
 					}
 				}
 			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
@@ -134,9 +145,61 @@ namespace EveOPreview.UI.Hotkeys
 			}
 			if (!capped)
 			{
-				Interlocked.Exchange(ref this._retryAtTicks, (this._utcNow() + CsvLog.RetryAfter).Ticks);
+				this.Pause("a failed start-up check");
 			}
 			return capped;
+		}
+
+		// One line to the file (header first if the file is gone), or to the test's writer
+		private void Append(string text, string header, Action<string> append)
+		{
+			if (append != null)
+			{
+				append(text);
+				return;
+			}
+
+			lock (this._fileLock)
+			{
+				if (!File.Exists(this._path))
+				{
+					File.WriteAllText(this._path, header + Environment.NewLine);
+				}
+				File.AppendAllText(this._path, text + Environment.NewLine);
+			}
+		}
+
+		// No line is written for RetryAfter; why: the first pause since the last note row, for the next one
+		private void Pause(string why)
+		{
+			Interlocked.CompareExchange(ref this._pausedBy, why, null);
+			Interlocked.Exchange(ref this._retryAtTicks, (this._utcNow() + CsvLog.RetryAfter).Ticks);
+		}
+
+		private void CountDropped()
+		{
+			if (Interlocked.Increment(ref this._dropped) == 1)
+			{
+				Interlocked.Exchange(ref this._droppedSinceTicks, this._utcNow().Ticks);
+			}
+		}
+
+		// The note row ahead of the first line written after dropped ones, in the shape of the cycle log's note rows
+		// (time,note,"..."), at local time as every row is
+		private string DroppedNote(int dropped)
+		{
+			DateTime now = this._utcNow().ToLocalTime();
+			DateTime since = new DateTime(Interlocked.Read(ref this._droppedSinceTicks), DateTimeKind.Utc).ToLocalTime();
+			string why = Volatile.Read(ref this._pausedBy);
+			string text = ((dropped == 1) ? "1 line" : dropped + " lines") + " not written between " + since.ToString("HH:mm:ss") + " and "
+				+ now.ToString("HH:mm:ss") + ((why != null) ? " (the log paused after " + why + ")" : "");
+			return string.Join(",", now.ToString("HH:mm:ss.fff"), "note", CsvLog.Quote(text));
+		}
+
+		// The note row is written: those lines are noted (lines dropped meanwhile stay counted for the next one)
+		private void ClearDropped(int dropped)
+		{
+			Interlocked.Add(ref this._dropped, -dropped);
 		}
 
 		internal static bool EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
@@ -180,6 +243,7 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			if (this.IsWritingStopped)
 			{
+				this.CountDropped();
 				return;
 			}
 			var sink = Sink;

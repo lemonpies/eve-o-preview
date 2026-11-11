@@ -418,6 +418,10 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler.LastQueuedMs = postedAt != 0 ? Math.Max(0, unchecked(Environment.TickCount - (int)postedAt)) : 0;
 			try
 			{
+				if (target == null)
+				{
+					HotkeyHandler.NoteMousePress(this, "no hotkey now");
+				}
 				target?.OnPressed();
 			}
 			finally
@@ -438,8 +442,11 @@ namespace EveOPreview.UI.Hotkeys
 			if (this._isHeld)
 			{
 				// Its key was taken before the hold caught up: no action
+				HotkeyHandler.NoteMousePress(this, "held back, no action");
 				return true;
 			}
+
+			HotkeyHandler.NoteMousePress(this, "acted on");
 
 			// Fire the event if we can
 			HandledEventArgs handledEventArgs = new HandledEventArgs(false);
@@ -447,6 +454,20 @@ namespace EveOPreview.UI.Hotkeys
 
 			// Return whether we handled the event or not
 			return handledEventArgs.Handled;
+		}
+
+		// One row in the mouse hotkeys log per press the hook swallowed, on the UI thread before its action: the hotkey it went
+		// to, or none when a reload let the hook's hotkey go and no hotkey has the button now. Without it the log couldn't say
+		// whether a swallowed button reached EVE-O (review matrix p05). A key's press writes nothing here
+		private static void NoteMousePress(HotkeyHandler handler, string outcome)
+		{
+			if (!HotkeyHandler.PressedByMouse)
+			{
+				return;
+			}
+
+			MouseHotkeyHook.Note("press", HotkeyText.Format(handler.KeyCode) + " " + (handler.Name ?? "a hotkey") + ": " + outcome
+				+ " queued_ms=" + HotkeyHandler.LastQueuedMs);
 		}
 
 		internal static void ResetStaticsForTesting()
