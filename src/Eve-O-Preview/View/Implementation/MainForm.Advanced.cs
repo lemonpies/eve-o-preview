@@ -184,24 +184,78 @@ namespace EveOPreview.View
 			}
 		}
 
+		private static void SetControlVisibleInFront(Control front, Control control, bool visible)
+		{
+			if (control == null)
+			{
+				return;
+			}
+
+			if (front != null && front.Contains(control))
+			{
+				SetControlVisibleDeferred(control, visible);
+				return;
+			}
+
+			// On a page behind only the flag is set, with the layout of the card and everything in it suspended, so nothing there is laid
+			// out (the page's own layout, when it is shown, places the card)
+			SuspendEveryLayout(control);
+			try
+			{
+				control.Visible = visible;
+			}
+			finally
+			{
+				ResumeEveryLayoutWithoutLayingOut(control);
+			}
+		}
+
+		// Unlike SuspendRecursiveLayout this takes every control that has children, not only the layout containers: a flow panel that
+		// does not wrap and the number boxes also lay out when a control in them changes its flag
+		private static void SuspendEveryLayout(Control parent)
+		{
+			parent.SuspendLayout();
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren)
+				{
+					SuspendEveryLayout(child);
+				}
+			}
+		}
+
+		// Only lifts the suspension (ResumeRecursiveLayout also performs each container's layout)
+		private static void ResumeEveryLayoutWithoutLayingOut(Control parent)
+		{
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren)
+				{
+					ResumeEveryLayoutWithoutLayingOut(child);
+				}
+			}
+
+			parent.ResumeLayout(false);
+		}
+
 		private void UpdateAdvancedOptionsUi()
 		{
 			// Only the page in front is laid out, once: a page that is not shown gets its layout when it is shown (ActivatePage ->
 			// UpdatePageHostLayout), so the switch costs one page's layout, not four times the page's several passes (lab r145: 1.7 to
 			// 1.9 s on the switch)
 			bool advanced = this.ShowAdvancedOptions;
+			Control front = (this._pageHost != null && this._pageHost.Controls.Count > 0) ? this._pageHost.Controls[0] : null;
 			this.WithoutPageLayout(() =>
 			{
-				SetControlVisibleDeferred(this.AdvancedGroupBox, advanced);
-				SetControlVisibleDeferred(this.HighlightThicknessRow, advanced);
-				SetControlVisibleDeferred(this.SystemLabelGroupBox, advanced);
-				SetControlVisibleDeferred(this.AlertsAndMarkersGroupBox, advanced);
-				if (this.IsPageBuilt(ProfileGeneralTab))
-				{
-					SetControlVisibleDeferred(this.CompatibilityGroupBox, advanced);
-					SetControlVisibleDeferred(this.PriorityBoostNextInCycleCheckBox, advanced);
-					SetControlVisibleDeferred(this.EveOPriorityHighCheckBox, advanced);
-				}
+				// A card on a page behind gets its flag with its layout suspended; the page's layout when shown (UpdatePreviewsLayout,
+				// UpdateOverlayLayout, UpdateProfileGeneralLayout) places it. Laid out here, it was work for a page nobody sees
+				SetControlVisibleInFront(front, this.AdvancedGroupBox, advanced);
+				SetControlVisibleInFront(front, this.HighlightThicknessRow, advanced);
+				SetControlVisibleInFront(front, this.SystemLabelGroupBox, advanced);
+				SetControlVisibleInFront(front, this.AlertsAndMarkersGroupBox, advanced);
+				SetControlVisibleInFront(front, this.CompatibilityGroupBox, advanced);
+				SetControlVisibleInFront(front, this.PriorityBoostNextInCycleCheckBox, advanced);
+				SetControlVisibleInFront(front, this.EveOPriorityHighCheckBox, advanced);
 			});
 
 			this.UpdatePageHostLayout();

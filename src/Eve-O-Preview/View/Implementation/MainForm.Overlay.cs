@@ -725,6 +725,11 @@ namespace EveOPreview.View
 				overlayPanel.SuspendLayout();
 				try
 				{
+					// The switch sets the flag of a card on a page behind without laying it out; this layout, run when the page is shown, places it
+					if (this.HighlightThicknessRow != null)
+					{
+						this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
+					}
 					if (this.SystemLabelGroupBox != null)
 					{
 						this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
