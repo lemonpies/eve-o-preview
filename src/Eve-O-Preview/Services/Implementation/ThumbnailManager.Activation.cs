@@ -410,7 +410,7 @@ namespace EveOPreview.Services
 					// Its restore from its own switch is still to come (or its activation, up at its switch, and no look
 					// since), or a refused switch's restore is still in flight (the client left keeps foreground until
 					// target takes it): minimized once seen up and not in the foreground (see PrewarmStealGuard)
-					this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow);
+					this._prewarmSteal.MinimizeWhenUp(this._activeClient.Handle, this._clock.UtcNow, "switch");
 				}
 				else if (!this.LeftByItsCtrlClick(this._activeClient.Handle) && !this.LeftByMinimizeAll(this._activeClient.Handle))
 				{
