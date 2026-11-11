@@ -327,11 +327,12 @@ namespace EveOPreview.Services
 		// says: left minimized in front (Alt+Tab's activation behind a Ctrl+click's minimize), it has the foreground and no activation
 		// to wait for, and sent, the minimize came ahead of the restore, which brought the client up in front after the player's click
 		// (seed 0x372127239). Pending too: a client whose switch's restore went behind a minimize it hadn't carried out
-		// (RestoreBehindPendingMinimize), still to come, and that a later switch overtook, so the steal guard holds it armed as
-		// superseded: ActivationPending holds only the later client, and the guard marks a client up at its switch as restored at its
-		// first look. Sent, the minimize came ahead of that restore, which brought the client up after Minimize all (seeds 0x37244e0f4
-		// and 0x3723a1613: the restore of W3 behind its lazy minimize, W3 hung 3.3 s). A client armed as superseded with no such restore
-		// is sent the minimize as before: carried out, Minimize all knows it is down (MinimizedByMinimizeAll)
+		// (RestoreBehindPendingMinimize, or a refused switch's restore behind its minimize not carried out in time: GoOnAfterRefusal),
+		// still to come, and that a later switch overtook, so the steal guard holds it armed as superseded: ActivationPending holds only
+		// the later client, and the guard marks a client up at its switch as restored at its first look. Sent, the minimize came ahead
+		// of that restore, which brought the client up after Minimize all (seeds 0x37244e0f4 and 0x3723a1613: the restore of W3 behind
+		// its lazy minimize, W3 hung 3.3 s). A client armed as superseded with no such restore is sent the minimize as before: carried
+		// out, Minimize all knows it is down (MinimizedByMinimizeAll)
 		private OwnSwitchQueued OwnSwitchMayBeQueued(IntPtr handle, IntPtr pendingActivation)
 		{
 			if (handle == IntPtr.Zero)
