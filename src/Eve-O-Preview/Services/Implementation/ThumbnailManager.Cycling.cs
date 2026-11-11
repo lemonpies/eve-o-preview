@@ -266,6 +266,10 @@ namespace EveOPreview.Services
 			this._hotkeyHold.Start();
 			this.WriteExclusionStart();
 
+			// Once for each manager, however often it is started; Stop removes it
+			AppDomain.CurrentDomain.ProcessExit -= this.OnProcessExit;
+			AppDomain.CurrentDomain.ProcessExit += this.OnProcessExit;
+
 			if (!this._configuredHotkeysRegistered)
 			{
 				this.RefreshHotkeys();
@@ -302,7 +306,53 @@ namespace EveOPreview.Services
 			}
 
 			this.RestoreAllCaptionBars();
+			AppDomain.CurrentDomain.ProcessExit -= this.OnProcessExit;
 		}
+
+		// The longest EVE-O's exit waits for the clients' caption bars (RestoreCaptionBarsAtExit)
+		private const int CAPTION_EXIT_WAIT_MS = 2000;
+
+		// Raised by an exit that never ran Stop, a crash's too: ExceptionHandler.HandleException ends with Environment.Exit
+		private void OnProcessExit(object sender, EventArgs e)
+		{
+			this.RestoreCaptionBarsAtExit();
+		}
+
+		// The clients get back the caption bars EVE-O changed, as Stop gives them back. On a thread of its own, waited for at
+		// most CAPTION_EXIT_WAIT_MS: SetWindowLong sends the style messages to the client's thread, so a hung client would hold
+		// EVE-O's exit, and the exit handlers after this one (PriorityBooster's, ClientTransitions')
+		internal void RestoreCaptionBarsAtExit()
+		{
+			try
+			{
+				if (this._captionStylesChanged.Count == 0)
+				{
+					return;
+				}
+
+				Thread worker = new Thread(this.RestoreAllCaptionBarsAtExit) { IsBackground = true, Name = "CaptionBarExitRestore" };
+				worker.Start();
+				worker.Join(ThumbnailManager.CAPTION_EXIT_WAIT_MS);
+			}
+			// A throw out of an exit handler would skip the ones after it, which put back the clients' priority and transitions
+			catch (Exception)
+			{
+			}
+		}
+
+		private void RestoreAllCaptionBarsAtExit()
+		{
+			try
+			{
+				this.RestoreAllCaptionBars();
+			}
+			// A crash on another thread runs this while the UI thread may still change the records and the previews (plain
+			// dictionaries): a throw here must raise no new crash during the exit
+			catch (Exception)
+			{
+			}
+		}
+
 		// The client each key would switch to from the active client, the most likely key first:
 		// 1. the cycle keys of the groups the active client is in: the most recently used first, then forward before
 		//    backward, then profile order

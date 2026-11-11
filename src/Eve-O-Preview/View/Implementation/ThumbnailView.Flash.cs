@@ -69,6 +69,11 @@ namespace EveOPreview.View
 			this._flashTimer.Tick -= this.FlashTimer_Tick;
 			(this._flashTimer as IDisposable)?.Dispose();
 			this._flashTimer = null;
+
+			// The border back as asked, not the phase the flash stopped in: a preview hidden mid-flash comes back with its
+			// highlight, which SetHighlight, finding nothing changed, would never set again. No Invalidate: this runs during
+			// Dispose too, and SetBorder only sets fields
+			this._overlay.SetBorder(this._isHighlightRequested, this._highlightColor, this._highlightWidth, this._highlightDashStyle);
 		}
 	}
 }

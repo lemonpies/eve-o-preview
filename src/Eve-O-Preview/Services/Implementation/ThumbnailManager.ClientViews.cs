@@ -150,7 +150,12 @@ namespace EveOPreview.Services
 			if (view.Id != this._hoveredThumbnail)
 			{
 				this.DisableViewEvents();
-				Size size = this._configuration.GetThumbnailSize(view.Title, view.ThumbnailSize);
+				// A new name without a size of its own takes everyone's, as a new preview does (AddClientView), when the old name
+				// had its own: the preview kept the old name's size (a login screen under "EVE" with its own size logging in)
+				Size fallback = (this._configuration.PerClientThumbnailSize.ContainsKey(oldKey) && !this._configuration.PerClientThumbnailSize.ContainsKey(view.Title))
+					? this._configuration.ThumbnailSize
+					: view.ThumbnailSize;
+				Size size = this._configuration.GetThumbnailSize(view.Title, fallback);
 				bool fromSaved = false;
 				if (this.IsManageableThumbnail(view))
 				{
@@ -193,6 +198,9 @@ namespace EveOPreview.Services
 				this.CancelPrewarmAfterHit();
 			}
 			this._thumbnailViews.Remove(view.Id);
+			// The window's caption bar record goes, not restored: the window is gone, and Windows may give its handle to a new
+			// client, whose own bits a stale record would take for EVE-O's change (a restore wrote to a window EVE-O never changed)
+			this._captionStylesChanged.Remove(view.Id);
 			this._gameLog?.WindowGone(view.Id);
 			this.InvalidatePredictionsCache();
 			this._otherProgramWindows.Remove(view.Id);

@@ -29,6 +29,9 @@ namespace EveOPreview.Services
 
 		public void ReclampAllThumbnailLocations()
 		{
+			// A drag of every preview (Ctrl + right button) held across a profile switch, a reload or a monitor change goes,
+			// unsaved: its starts are the old layout's, and its end would save them, plus the offset, into the new one
+			this.ClearMoveAll();
 			this._clampedThumbnailLocations.Clear();
 			this.DisableViewEvents();
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
