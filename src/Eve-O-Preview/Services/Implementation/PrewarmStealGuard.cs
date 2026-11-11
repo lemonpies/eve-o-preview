@@ -113,6 +113,11 @@ namespace EveOPreview.Services
 			public bool WasUp;
 			// Minimize all's minimize waits behind the restore that took the foreground: nothing to hand back (see OwnRestore)
 			public bool MinimizeBehind;
+			// Armed at a look for a restore overtaken by no activation of EVE-O's (see OwnRestore; for the log)
+			public bool Overtaken;
+			// Verdict.Switch: the rule that made it one (for the log): activated, input, overtaken no input, activated after steal,
+			// input after steal
+			public string SwitchWhy;
 		}
 
 		private sealed class Arming
@@ -180,6 +185,9 @@ namespace EveOPreview.Services
 		private bool _lastActivatedUp;
 		// The clients to minimize once seen up (MinimizeWhenUp), and since when
 		private readonly Dictionary<IntPtr, DateTime> _minimizeWhenUp = new Dictionary<IntPtr, DateTime>();
+		// For the prewarm log: the clients of _minimizeWhenUp new since the last take, and the way each came there (null: not named;
+		// see TakeMinimizesRegistered)
+		private readonly Dictionary<IntPtr, string> _minimizeWhenUpNew = new Dictionary<IntPtr, string>();
 
 		public bool IsArmed => this._armed.Count > 0;
 
@@ -234,10 +242,12 @@ namespace EveOPreview.Services
 			if (handle == IntPtr.Zero)
 			{
 				this._minimizeWhenUp.Clear();
+				this._minimizeWhenUpNew.Clear();
 			}
 			else
 			{
 				this._minimizeWhenUp.Remove(handle);
+				this._minimizeWhenUpNew.Remove(handle);
 			}
 		}
 
@@ -364,10 +374,28 @@ namespace EveOPreview.Services
 		}
 
 		// This client is to be minimized (Minimize inactive clients) once it has been seen up, and not while it has the
-		// foreground (see TakeMinimizeDue)
-		public void MinimizeWhenUp(IntPtr handle, DateTime now)
+		// foreground (see TakeMinimizeDue). Called again for a client already listed, it counts from now. via: the way it came here,
+		// for the log of a client new to the list (null: not named)
+		public void MinimizeWhenUp(IntPtr handle, DateTime now, string via = null)
 		{
+			if (!this._minimizeWhenUp.ContainsKey(handle))
+			{
+				this._minimizeWhenUpNew[handle] = via;
+			}
 			this._minimizeWhenUp[handle] = now;
+		}
+
+		// For the prewarm log, at each look before TakeMinimizeDue: the clients MinimizeWhenUp listed since the last take, once each
+		public IReadOnlyList<KeyValuePair<IntPtr, string>> TakeMinimizesRegistered()
+		{
+			if (this._minimizeWhenUpNew.Count == 0)
+			{
+				return Array.Empty<KeyValuePair<IntPtr, string>>();
+			}
+
+			var registered = this._minimizeWhenUpNew.ToList();
+			this._minimizeWhenUpNew.Clear();
+			return registered;
 		}
 
 		// The clients whose minimize may be posted now: up, neither the foreground (a steal is handed back first) nor the client
@@ -376,8 +404,9 @@ namespace EveOPreview.Services
 		// would be carried out right after it, the client minimized in front (rule W5b, r101; seed 17). The same while its
 		// restore waits behind a minimize (BehindMinimize). Due once that arming is over: its steal handled, or WINDOW_MS after
 		// it was seen up. Each is returned once. One gone, in front (EVE-O switched to it) or not due within TIMEOUT_MS is
-		// dropped
-		public IReadOnlyList<IntPtr> TakeMinimizeDue(IntPtr foreground, IntPtr active, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
+		// dropped, and told to dropped with why (gone, in_front, timeout), for the log
+		public IReadOnlyList<IntPtr> TakeMinimizeDue(IntPtr foreground, IntPtr active, Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now,
+			Action<IntPtr, string> dropped = null)
 		{
 			if (this._minimizeWhenUp.Count == 0)
 			{
@@ -387,9 +416,11 @@ namespace EveOPreview.Services
 			var due = new List<IntPtr>();
 			foreach (var entry in this._minimizeWhenUp.ToList())
 			{
-				if (isGone(entry.Key) || (entry.Key == active))
+				bool gone = isGone(entry.Key);
+				if (gone || (entry.Key == active))
 				{
 					this._minimizeWhenUp.Remove(entry.Key);
+					dropped?.Invoke(entry.Key, gone ? "gone" : "in_front");
 				}
 				else if ((foreground != IntPtr.Zero) && (foreground != entry.Key) && !isMinimized(entry.Key)
 					&& !(this._armed.TryGetValue(entry.Key, out Arming arming) && (arming.StolenAt.HasValue || arming.WasUp || arming.BehindMinimize)))
@@ -400,6 +431,7 @@ namespace EveOPreview.Services
 				else if ((now - entry.Value).TotalMilliseconds >= PrewarmStealGuard.TIMEOUT_MS)
 				{
 					this._minimizeWhenUp.Remove(entry.Key);
+					dropped?.Invoke(entry.Key, "timeout");
 				}
 			}
 			return due;
@@ -555,6 +587,7 @@ namespace EveOPreview.Services
 			judgement.RestoredSeenAt = arming.RestoredSeenAt;
 			judgement.WasUp = arming.WasUp;
 			judgement.MinimizeBehind = arming.MinimizeBehind;
+			judgement.Overtaken = arming.OvertakenAfter.HasValue;
 			// In the foreground, it has read its queue
 			arming.BehindMinimize = false;
 			if (foreground == active)
@@ -568,6 +601,7 @@ namespace EveOPreview.Services
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
+				judgement.SwitchWhy = "overtaken no input";
 				return judgement;
 			}
 
@@ -579,6 +613,7 @@ namespace EveOPreview.Services
 				{
 					this._armed.Remove(foreground);
 					judgement.Verdict = Verdict.Switch;
+					judgement.SwitchWhy = arming.Activated ? "activated after steal" : "input after steal";
 					return judgement;
 				}
 
@@ -594,6 +629,7 @@ namespace EveOPreview.Services
 			{
 				this._armed.Remove(foreground);
 				judgement.Verdict = Verdict.Switch;
+				judgement.SwitchWhy = arming.Activated ? "activated" : "input";
 				return judgement;
 			}
 

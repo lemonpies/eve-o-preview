@@ -59,6 +59,9 @@ namespace EveOPreview.Services
 				{
 					this.MinimizeClickedWhenUp(judgement.Before, stolen, now);
 				}
+				// Not handled: followed as a switch EVE-O didn't start. Once per steal, the arming ends here
+				this.WritePrewarmLog(view.Title, "judged", (front == IntPtr.Zero) ? "no hand-back target" : keyWon ? "click back; key wins" : "front gone",
+					ThumbnailManager.StolenDetail(judgement, now) + " front=" + this._activeClient.Title);
 				this._prewarmSteal.Disarm(stolen);
 				return false;
 			}
@@ -173,7 +176,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			this._prewarmSteal.MinimizeWhenUp(clicked, now);
+			this._prewarmSteal.MinimizeWhenUp(clicked, now, "click_back");
 		}
 
 		// The buttons right after an arming tell how the foreground came back (PrewarmStealGuard.NoteClickBack): a later click
@@ -225,7 +228,14 @@ namespace EveOPreview.Services
 			return "armed=" + ((judgement.Kind == PrewarmStealGuard.Kind.Restore) ? "restore" : (judgement.Kind == PrewarmStealGuard.Kind.Superseded) ? "superseded" : "minimize_all")
 				+ " since_armed_ms=" + (int)(now - judgement.ArmedAt).TotalMilliseconds
 				+ " since_restored_ms=" + (judgement.RestoredSeenAt.HasValue ? ((int)(now - judgement.RestoredSeenAt.Value).TotalMilliseconds).ToString() : "-1")
-				+ " before=" + ((judgement.Before == IntPtr.Zero) ? "none" : "0x" + judgement.Before.ToString("X"));
+				+ " before=" + ((judgement.Before == IntPtr.Zero) ? "none" : "0x" + judgement.Before.ToString("X"))
+				+ (judgement.Overtaken ? " overtaken=1" : "");
+		}
+
+		// For the log: ms from then to now; -1 if never
+		private static int MsSince(DateTime? then, DateTime now)
+		{
+			return then.HasValue ? (int)(now - then.Value).TotalMilliseconds : -1;
 		}
 #endif
 	}

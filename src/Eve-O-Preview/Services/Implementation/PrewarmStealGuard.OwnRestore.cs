@@ -86,6 +86,22 @@ namespace EveOPreview.Services
 		private (IntPtr Client, DateTime At) _lastKey;
 		// The looks since the activation of a client up then found no window in front at all (null: no look yet)
 		private bool? _noForegroundSinceActivation;
+		// For the prewarm log: the clients armed at a look as overtaken since the last take, the client that overtook each, and whether that
+		// is the one the activation left (see TakeOvertakenArmings)
+		private readonly Dictionary<IntPtr, (IntPtr By, bool BackOnClientLeft)> _overtakenNew = new Dictionary<IntPtr, (IntPtr By, bool BackOnClientLeft)>();
+
+		// For the prewarm log, after each look: the armings ObserveRestoring made for a restore overtaken since the last take, once each
+		public IReadOnlyList<KeyValuePair<IntPtr, (IntPtr By, bool BackOnClientLeft)>> TakeOvertakenArmings()
+		{
+			if (this._overtakenNew.Count == 0)
+			{
+				return Array.Empty<KeyValuePair<IntPtr, (IntPtr By, bool BackOnClientLeft)>>();
+			}
+
+			var armed = this._overtakenNew.ToList();
+			this._overtakenNew.Clear();
+			return armed;
+		}
 
 		// Its restore from its own activation is still to come: not minimized while still minimized
 		public bool AwaitsOwnRestore(IntPtr handle) => (handle != IntPtr.Zero) && ((this._restoring == handle) || this.AwaitsRestore(handle));
@@ -388,6 +404,7 @@ namespace EveOPreview.Services
 					OtherActivationFor = overtakenBy,
 					OtherActivationAt = now,
 				};
+				this._overtakenNew[this._restoring] = (overtakenBy, overtakenBy == this._leftAtActivation);
 			}
 			else if (byClient && armed.OvertakenAfter.HasValue)
 			{
