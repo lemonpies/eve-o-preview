@@ -178,6 +178,11 @@ namespace EveOPreview.View
 			buttons.Controls.Add(this.FinishButton);
 			buttons.Controls.Add(this.BackButton);
 			buttons.Controls.Add(this.SkipButton);
+			// Tab runs along the footer as it reads, left to right: Skip setup, Back, Finish, Next (the flow lays out by the add order)
+			this.SkipButton.TabIndex = 0;
+			this.BackButton.TabIndex = 1;
+			this.FinishButton.TabIndex = 2;
+			this.NextButton.TabIndex = 3;
 
 			TableLayoutPanel footer = new TableLayoutPanel
 			{
@@ -307,6 +312,42 @@ namespace EveOPreview.View
 			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importTitles.Count > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
+			// The constructor shows the first screen before there is a handle, where there is no focus to settle
+			if (this.IsHandleCreated)
+			{
+				this.SettleFocus();
+			}
+		}
+
+		// Hiding the focused control of the screen left sends the focus to the footer's first tab stop, which is Skip setup, and Enter or
+		// Space on it closes the wizard without the question Esc asks. So when the focus is nowhere or on a footer button, it goes to the
+		// button that moves on (Next, or Finish on the last screen), never into the new screen: Enter there would press that screen's first
+		// button instead of moving on. The Found screen has no such button, so the focus goes to its first choice. A name box or any other
+		// control of the screen that holds the focus is left alone
+		internal void SettleFocus()
+		{
+			Control active = this.ActiveControl;
+			bool inFooter = ReferenceEquals(active, this.SkipButton) || ReferenceEquals(active, this.BackButton)
+				|| ReferenceEquals(active, this.NextButton) || ReferenceEquals(active, this.FinishButton);
+			if ((active != null) && !inFooter)
+			{
+				return;
+			}
+
+			Control target = null;
+			if (this.CurrentScreen == WizardScreenId.Found)
+			{
+				target = this.FoundUseButton;
+			}
+			else if (this.AcceptButton is Button accept && accept.Enabled)
+			{
+				target = accept;
+			}
+
+			if (target != null)
+			{
+				this.ActiveControl = target;
+			}
 		}
 
 		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
@@ -461,10 +502,55 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The window may have grown (GrowToScreen) on the monitor it sat on before it was placed; placed on the parent's monitor, which
+		// can have a shorter work area, its footer could lie past the bottom. So once, when it is shown (still unseen: the first-show gate
+		// reveals it after), the grown height is cut to the work area it is on, and the window is moved up if it reaches past the bottom
+		protected override void OnShown(EventArgs e)
+		{
+			base.OnShown(e);
+			this.ClampToWorkArea(System.Windows.Forms.Screen.FromControl(this).WorkingArea);
+		}
+
+		// Only a height the window grew is taken back (never below the 520 logical pixels it starts with), and the top moves only when the
+		// bottom is past the work area, so a window the player dragged is not pulled back
+		internal void ClampToWorkArea(Rectangle workArea)
+		{
+			if (workArea.Height <= 0)
+			{
+				return;
+			}
+
+			int floor = this.LogicalToDeviceUnits(WizardForm.LogicalClientSize.Height);
+			int over = this.Height - workArea.Height;
+			if (over > 0)
+			{
+				int height = Math.Max(floor, this.ClientSize.Height - over);
+				this.ClientSize = new Size(this.ClientSize.Width, height);
+			}
+
+			if (this.Bottom > workArea.Bottom)
+			{
+				this.Top = Math.Max(workArea.Top, workArea.Bottom - this.Height);
+			}
+		}
+
 		protected override void OnLayout(LayoutEventArgs levent)
 		{
 			this.ApplyWidths();
 			base.OnLayout(levent);
+		}
+
+		// The enabled button of the screen shown that has the focus, or null. The form's ActiveControl stops at a nested UserControl (the
+		// character import panel), so the search goes down through each container's own ActiveControl. Footer buttons are not in the host
+		internal Button FocusedScreenButton()
+		{
+			Control focused = this.ActiveControl;
+			while ((focused is ContainerControl container) && (container.ActiveControl != null))
+			{
+				focused = container.ActiveControl;
+			}
+
+			return (focused is Button button) && button.Enabled && this._host.Contains(button) ? button : null;
 		}
 
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -498,6 +584,15 @@ namespace EveOPreview.View
 				if (this.ActiveControl is Button focused && this.IsWhereNextChoice(focused))
 				{
 					focused.PerformClick();
+					return true;
+				}
+
+				// Enter on any other focused button of the screen (a panel's button, "+ Add", a group's button) presses that button,
+				// as it does in a standard dialog; the footer's buttons are left to the default button
+				Button screenButton = this.FocusedScreenButton();
+				if (screenButton != null)
+				{
+					screenButton.PerformClick();
 					return true;
 				}
 

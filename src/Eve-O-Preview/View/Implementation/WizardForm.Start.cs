@@ -78,8 +78,8 @@ namespace EveOPreview.View
 			this.FoundDeleteButton.Click += (sender, e) =>
 			{
 				string message = LocalizationExtensions.Format(
-					WizardForm.WizardText("FoundDeleteConfirm", "Delete the settings found at {0}? The EVE-O profile files of this version or newer in that folder go to the Recycle Bin."),
-					"Delete the settings found at {0}? The EVE-O profile files of this version or newer in that folder go to the Recycle Bin.",
+					WizardForm.WizardText("FoundDeleteConfirm", "Delete the settings found at {0}? The EVE-O profile files of version 9 or newer in that folder go to the Recycle Bin."),
+					"Delete the settings found at {0}? The EVE-O profile files of version 9 or newer in that folder go to the Recycle Bin.",
 					this._foundPath ?? string.Empty);
 				string title = WizardForm.WizardText("ScreenFound.Title", "Found your settings");
 
