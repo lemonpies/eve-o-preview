@@ -86,7 +86,7 @@ namespace EveOPreview.View
 			this._bringInNextLabel.Text = WizardForm.WizardText("StandaloneBringInNext",
 				"A profile you bring in becomes the active one, and the Characters page opens.");
 			this._manualHintLabel.Text = WizardForm.WizardText("StandaloneManualHint",
-				"Click + Add or press Enter to put the name on the list. Finish adds the names on the list to your profile; Cancel adds none.");
+				"Click + Add or press Enter to put the name on the list. Finish puts the names on the Characters page for this session; set a key or group to keep them. Cancel adds none.");
 		}
 	}
 }
