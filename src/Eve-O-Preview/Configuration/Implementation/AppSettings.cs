@@ -315,6 +315,27 @@ namespace EveOPreview.Configuration
 		// A callback that receives error messages when a write fails
 		public Action<string> Log { get; set; }
 
+		// Receives what Log would when no Log is set (the launcher route sets Log only while it runs, and clears it): the settings
+		// file's problems are told whether or not that route runs. Set once by ConfigurationStorage, which has the cycle log
+		internal static Action<string> FallbackLog { get; set; }
+
+		// A failed write is told once, until a write goes through again: the retry every 30 seconds adds no row of its own
+		private bool _failureTold;
+
+		private static void Tell(Action<string> log, string text)
+		{
+			(log ?? AppSettings.FallbackLog)?.Invoke(text);
+		}
+
+		private void TellFailure(string text)
+		{
+			if (!this._failureTold)
+			{
+				this._failureTold = true;
+				AppSettings.Tell(this.Log, text);
+			}
+		}
+
 		public AppSettings(Action<string> log = null)
 		{
 			this.Log = log;
@@ -356,6 +377,7 @@ namespace EveOPreview.Configuration
 				if (data == null)
 				{
 					settings._unreadable = true;
+					AppSettings.Tell(log, "settings file read as nothing (the text is \"null\"): the defaults are used and a copy is kept before it is written over");
 					return settings;
 				}
 
@@ -387,9 +409,10 @@ namespace EveOPreview.Configuration
 				}
 			}
 			// Malformed or partially written JSON: keep unreadable flag so defaults are not saved over it
-			catch (JsonException)
+			catch (JsonException ex)
 			{
 				settings._unreadable = true;
+				AppSettings.Tell(log, "settings file is not valid JSON, the defaults are used and a copy is kept before it is written over: " + ex.Message);
 			}
 
 			return settings;
@@ -408,6 +431,7 @@ namespace EveOPreview.Configuration
 			{
 				// The file is there but could not be read just now (locked by another program, no access): these are defaults,
 				// not what the file says. Save keeps what the file holds and does not write over it blind.
+				AppSettings.Tell(log, $"settings file {System.IO.Path.GetFileName(path)} could not be read at start ({ex.GetType().Name}): the defaults are used and nothing is written over the file until it can be read");
 				return new AppSettings(log) { _lockedAtLoad = true, Path = path };
 			}
 		}
@@ -541,6 +565,7 @@ namespace EveOPreview.Configuration
 				if (this._lockedAtLoad && !this.TakeInTheFile(path))
 				{
 					// Still locked: nothing is written over what the file holds; tried again later
+					this.TellFailure($"settings file {System.IO.Path.GetFileName(path)} is still locked: nothing is written over it, and the save is tried again later");
 					this.SavePending = true;
 					return false;
 				}
@@ -549,7 +574,15 @@ namespace EveOPreview.Configuration
 				{
 					// What could not be read is kept once, not lost to the first save. A file that is still locked can't be copied
 					// either: then nothing is written (false, tried again later) rather than writing over what it holds
-					File.Copy(path, path + ".unreadable", true);
+					// The copy of an earlier episode stays: this one has the time in its name, as a .bad profile has
+					string copyPath = path + ".unreadable";
+					if (File.Exists(copyPath))
+					{
+						copyPath = path + "." + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".unreadable";
+					}
+
+					File.Copy(path, copyPath, true);
+					AppSettings.Tell(this.Log, $"settings file {System.IO.Path.GetFileName(path)} could not be read: a copy of it is kept as {System.IO.Path.GetFileName(copyPath)}");
 				}
 
 				this._unreadable = false;
@@ -587,7 +620,7 @@ namespace EveOPreview.Configuration
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.SavePending = true;
-				this.Log?.Invoke("failed: " + ex.GetType().Name);
+				this.TellFailure("failed: " + ex.GetType().Name + " (saving " + System.IO.Path.GetFileName(path) + ")");
 				return false;
 			}
 		}
@@ -625,6 +658,7 @@ namespace EveOPreview.Configuration
 			{
 				AtomicFile.WriteAllBytes(path, bytes);
 				this.SavePending = false;
+				this._failureTold = false;
 				Interlocked.Increment(ref this._writeCount);
 				return true;
 			}
@@ -632,7 +666,7 @@ namespace EveOPreview.Configuration
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.SavePending = true;
-				this.Log?.Invoke("failed: " + ex.GetType().Name);
+				this.TellFailure("failed: " + ex.GetType().Name + " (saving " + System.IO.Path.GetFileName(path) + ")");
 				return false;
 			}
 		}

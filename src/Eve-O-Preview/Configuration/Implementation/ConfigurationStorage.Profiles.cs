@@ -46,12 +46,14 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (!IsValidProfileName(name))
 			{
+				LogRow("note", $"profile not created: \"{name}\" is not a valid profile name");
 				return false;
 			}
 
 			string path = this.GetProfilePath(name);
 			if (File.Exists(path))
 			{
+				LogRow("note", $"profile {name} not created: it exists already");
 				return false;
 			}
 
@@ -59,11 +61,13 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				ConfigurationStorage.WriteFileAtomic(path, rawData);
 				this.ForgetProfileHotkey(name);
+				LogRow("note", $"profile {name} created");
 				return true;
 			}
 			// Disk full or profile directory inaccessible: creation fails
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
+				LogRow("error", $"profile {name} not created: {e.GetType().Name}: {e.Message}");
 				return false;
 			}
 		}
@@ -72,11 +76,13 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (!IsValidProfileName(oldName) || !IsValidProfileName(newName))
 			{
+				LogRow("note", $"profile \"{oldName}\" not renamed to \"{newName}\": not a valid profile name");
 				return false;
 			}
 
 			if (string.Equals(oldName, newName, StringComparison.OrdinalIgnoreCase))
 			{
+				LogRow("note", $"profile {oldName} not renamed: the new name is the same");
 				return false;
 			}
 
@@ -85,6 +91,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			if (!File.Exists(oldPath) || File.Exists(newPath))
 			{
+				LogRow("note", $"profile {oldName} not renamed to {newName}: " + (File.Exists(oldPath) ? "the new name is taken" : "the profile is not there"));
 				return false;
 			}
 
@@ -99,9 +106,11 @@ namespace EveOPreview.Configuration.Implementation
 				// Profile file locked, in use, or permission denied: rename fails
 				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 				{
+					LogRow("error", $"profile {oldName} not renamed to {newName}: {e.GetType().Name}: {e.Message}");
 					return false;
 				}
 
+				LogRow("note", $"profile {oldName} renamed to {newName}");
 				if (isActive)
 				{
 					this._activeProfileName = newName;
@@ -125,18 +134,21 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (!IsValidProfileName(name))
 			{
+				LogRow("note", $"profile not deleted: \"{name}\" is not a valid profile name");
 				return false;
 			}
 
 			// Never delete the active profile or the last remaining one.
 			if (string.Equals(name, this._activeProfileName, StringComparison.OrdinalIgnoreCase))
 			{
+				LogRow("note", $"profile {name} not deleted: it is the active profile");
 				return false;
 			}
 
 			string path = this.GetProfilePath(name);
 			if (!File.Exists(path) || this.GetProfileNames().Count <= 1)
 			{
+				LogRow("note", $"profile {name} not deleted: " + (File.Exists(path) ? "it is the last one" : "it is not there"));
 				return false;
 			}
 
@@ -144,11 +156,13 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				File.Delete(path);
 				this.ForgetProfileHotkey(name);
+				LogRow("note", $"profile {name} deleted");
 				return true;
 			}
 			// Profile file locked or read-only during deletion: delete fails
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
+				LogRow("error", $"profile {name} not deleted: {e.GetType().Name}: {e.Message}");
 				return false;
 			}
 		}
@@ -158,12 +172,14 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (!IsValidProfileName(name))
 			{
+				LogRow("error", $"switch to profile \"{name}\" failed: not a valid profile name");
 				return false;
 			}
 
 			string path = this.GetProfilePath(name);
 			if (!File.Exists(path))
 			{
+				LogRow("error", $"switch to profile {name} failed: the file is not there");
 				return false;
 			}
 
@@ -175,18 +191,22 @@ namespace EveOPreview.Configuration.Implementation
 					// A file over the size limit is no profile to switch to
 					if (!TryReadProfileText(path, out rawData))
 					{
+						LogRow("error", $"switch to profile {name} failed: the file is larger than {MaxProfileFileBytes / (1024 * 1024)} MB");
 						return false;
 					}
 				}
 				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 				{
 					// Held or being replaced by an editor at this moment: no switch (the caller says so)
+					LogRow("error", $"switch to profile {name} failed: the file could not be read: {e.GetType().Name}: {e.Message}");
 					return false;
 				}
 			}
 
-			if (!IsValidConfig(rawData))
+			// The reason is kept for the log row: Json.NET's message names the line and position
+			if (!TryParseProfile(rawData, out string parseError))
 			{
+				LogRow("error", $"switch to profile {name} failed: the file is not a valid profile: {parseError}");
 				return false;
 			}
 
@@ -194,13 +214,16 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				ApplyRawData(rawData);
 			}
-			catch (Exception)
+			catch (Exception e)
 			{
 				// The file read as a profile a moment ago, so this is not expected: no switch, as for an invalid file
+				LogRow("error", $"switch to profile {name} failed: the profile could not be applied: {e.GetType().Name}: {e.Message}");
 				return false;
 			}
 
 			this._activeProfileUnreadableAtStart = false;
+			this._saveFailureLogged = false;
+			this._saveSkipLogged = false;
 			this._activeProfileName = name;
 			_lastWrittenHash = ComputeHash(rawData);
 			this.WriteActiveProfilePointer(name);
@@ -282,14 +305,19 @@ namespace EveOPreview.Configuration.Implementation
 
 		public string ImportProfile(string sourcePath, IThumbnailConfiguration configuration, string targetProfileName)
 		{
+			// The import's own log (ProfileImportLog) has a row for an import that worked or was refused as a file; a save that
+			// failed is told here, in the cycle log, with the file it was for
+			string sourceName = Path.GetFileName(sourcePath);
 			if (configuration == null || !IsValidProfileName(targetProfileName))
 			{
+				LogRow("error", $"import of {sourceName} not saved: \"{targetProfileName}\" is not a valid profile name");
 				return null;
 			}
 
 			string path = this.GetProfilePath(targetProfileName);
 			if (File.Exists(path))
 			{
+				LogRow("error", $"import of {sourceName} not saved: the profile {targetProfileName} exists already");
 				return null;
 			}
 
@@ -303,6 +331,7 @@ namespace EveOPreview.Configuration.Implementation
 			// Imported profile destination write error or permission denied
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
+				LogRow("error", $"import of {sourceName} not saved as {targetProfileName}: {e.GetType().Name}: {e.Message}");
 				return null;
 			}
 		}
