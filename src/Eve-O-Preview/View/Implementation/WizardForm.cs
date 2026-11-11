@@ -542,7 +542,7 @@ namespace EveOPreview.View
 
 		// The enabled button of the screen shown that has the focus, or null. The form's ActiveControl stops at a nested UserControl (the
 		// character import panel), so the search goes down through each container's own ActiveControl. Footer buttons are not in the host
-		private Button FocusedScreenButton()
+		internal Button FocusedScreenButton()
 		{
 			Control focused = this.ActiveControl;
 			while ((focused is ContainerControl container) && (container.ActiveControl != null))
