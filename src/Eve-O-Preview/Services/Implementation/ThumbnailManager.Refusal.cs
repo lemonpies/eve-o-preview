@@ -67,14 +67,21 @@ namespace EveOPreview.Services
 			}
 			else if (!this.MinimizeForRefusal(handle, ref front, handBack, out bool playersClick) && !playersClick)
 			{
-				// MinimizeWaiting posted MinimizeWindowAsync when the wait timed out, which would be carried out later with the
-				// switch dropped: a restore behind it, so the client ends restored, the switch going on (the restore, carried out
-				// then, brings it to the front). The note of the late minimize is forgotten: the restore covers it. A minimize
-				// sent while the client is still up would come ahead of both, and that restore undo it: noted (OwnSwitchMayBeQueued)
+				// MinimizeWaiting posted MinimizeWindowAsync when the wait timed out, which would be carried out later with the switch
+				// dropped: a restore behind it, so the client ends restored, the switch going on (the restore, carried out then, brings it
+				// to the front). The note of the late minimize is forgotten: the restore covers it. A minimize sent while the client is
+				// still up would come ahead of both, and that restore undo it: noted (OwnSwitchMayBeQueued). The steal guard notes the
+				// restore as RestoreBehindPendingMinimize's: still to come until the client has been seen minimized and then up. A later
+				// key that overtakes this switch arms the client as superseded, and Minimize all then posts its minimize behind that
+				// restore (AwaitsSupersededRestoreBehindMinimize). Before, it sent the message, carried out ahead of the restore, and
+				// posted one more with a note held for LateMinimizes.KEY_HOLD_MINIMIZED_MS only: the client, hung past that, came up in
+				// front, was followed as a switch, and a restore went behind Minimize all's minimize (seed 0x3721110d0 of the nightly of
+				// 2026-11-11)
 				DateTime late = this._clock.UtcNow;
 				this._seenHung[handle] = late;
 				this._windowManager.RestoreWindowAsync(handle);
 				this._activationPending.QueuedBehindMinimize(handle, late);
+				this._prewarmSteal.RestoreQueuedBehindMinimize(handle, late);
 				this._lateMinimizes.TakePending(handle, late);
 				restorePosted = true;
 				behindMinimize = true;
