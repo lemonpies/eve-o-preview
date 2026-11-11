@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Windows.Threading;
+using EveOPreview.UI.Hotkeys;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
@@ -28,6 +29,7 @@ namespace EveOPreview.Configuration.Implementation
 		private const string APP_SETTINGS_NAME = "EVE-O-Preview.app-settings";
 		private const string LEGACY_CONFIG_FILE_NAME = "EVE-O-Preview.json";
 		private const int DEBOUNCE_MS = 400;
+		private const int MID_WRITE_RETRY_MS = 200;
 
 		private static readonly DefaultContractResolver ProfileContractResolver = new DefaultContractResolver();
 
@@ -45,6 +47,12 @@ namespace EveOPreview.Configuration.Implementation
 		private string _activeProfileName;
 		// The window thread, where a reload is checked and applied (see ApplyReload)
 		private readonly Dispatcher _dispatcher;
+
+		// Runs before the start-up decision (DecideUseAppdata), so before the first read of the settings file as well
+		static ConfigurationStorage()
+		{
+			AppSettings.FallbackLog = text => LogRow("error", "app settings: " + text);
+		}
 
 		public ConfigurationStorage(IThumbnailConfiguration thumbnailConfiguration)
 		{
@@ -87,12 +95,40 @@ namespace EveOPreview.Configuration.Implementation
 		private bool _profileCreatedFromDefaultsAtStart;
 		private bool _loadedOnce;
 		private string _currentConfiguration = "";
+		// A save that keeps failing, or keeps being skipped, gives one log row for the streak, not one per call
+		private bool _saveFailureLogged;
+		private bool _saveSkipLogged;
+
+		// The wait between Load's two reads of a profile that read as invalid (a writer may be half-way through it). A seam:
+		// the unit tests write the finished file inside it instead of racing a thread against the wait
+		internal Action RetryReadPause { get; set; } = () => Thread.Sleep(MID_WRITE_RETRY_MS);
+
+		// One row in the cycle log, in its time,error|note,"text" form. File names, not paths, unless the folder is the news
+		private static void LogRow(string kind, string text)
+		{
+			string shown = CsvLog.Cut(text, 400);
+			Action<string, string> sink = ConfigurationStorage.RowSink;
+			if (sink != null)
+			{
+				sink(kind, shown);
+				return;
+			}
+
+			CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + "," + kind + "," + CycleLog.Quote(shown));
+		}
+
+		// Test seam: gets (kind, text) of each row instead of the cycle log, so a test reads the rows without a log file. Set only
+		// by tests that run one after another (the ConfigurationStorage collection)
+		internal static Action<string, string> RowSink { get; set; }
 
 		public void Load()
 		{
 			this._activeProfileCorruptedAtStart = false;
 			this._activeProfileUnreadableAtStart = false;
 			this._portableProfilesGoneAtStart = false;
+			// A new load starts a new streak of failed or skipped saves
+			this._saveFailureLogged = false;
+			this._saveSkipLogged = false;
 			string profilesDir = this.GetProfilesDirectory();
 
 			this.MigrateAppSettings();
@@ -103,6 +139,7 @@ namespace EveOPreview.Configuration.Implementation
 					&& (StorageSource == StorageLocationSource.DefaultAppData))
 				{
 					this._portableProfilesGoneAtStart = true;
+					LogRow("note", "the Profiles folder next to the exe is gone: the profiles are read from AppData");
 					this.AppSettings.LastStorageLocation = StorageSource;
 					this.SaveAppSettings();
 				}
@@ -131,6 +168,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				string rawData = null;
 				bool readSucceeded = false;
+				string readFailure = null;
 				for (int attempt = 0; attempt < 5; attempt++)
 				{
 					try
@@ -138,6 +176,7 @@ namespace EveOPreview.Configuration.Implementation
 						// A file over the size limit is unreadable: EVE-O starts from the defaults
 						if (!TryReadProfileText(activePath, out rawData))
 						{
+							readFailure = "the file is larger than " + (MaxProfileFileBytes / (1024 * 1024)) + " MB";
 							break;
 						}
 
@@ -147,20 +186,23 @@ namespace EveOPreview.Configuration.Implementation
 					// File locked by external editor or backup tool: retry up to 5 times
 					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 					{
+						readFailure = "still locked after 5 tries (" + ex.GetType().Name + ": " + ex.Message + ")";
 						if (attempt < 4)
 						{
 							Thread.Sleep(200);
 						}
 					}
 					// Non-IO or unexpected failure reading profile JSON: treat as unreadable
-					catch (Exception)
+					catch (Exception ex)
 					{
+						readFailure = ex.GetType().Name + ": " + ex.Message;
 						break;
 					}
 				}
 
 				if (!readSucceeded)
 				{
+					LogRow("error", $"profile {Path.GetFileName(activePath)} unreadable at start, so the defaults are used and saving is held: {readFailure}");
 					this._activeProfileUnreadableAtStart = true;
 					this.ApplyDefaults();
 				}
@@ -186,12 +228,13 @@ namespace EveOPreview.Configuration.Implementation
 						// Retry read once more after 200 ms before calling the file malformed (mid-write protection)
 						try
 						{
-							Thread.Sleep(200);
+							this.RetryReadPause();
 							if (TryReadProfileText(activePath, out string retryData) && retryData != null && IsValidConfig(retryData))
 							{
 								ApplyRawData(retryData);
 								_lastWrittenHash = ComputeHash(retryData);
 								valid = true;
+								LogRow("note", $"profile {Path.GetFileName(activePath)} was not valid at the first read and was at the second (a write was under way)");
 							}
 						}
 						// Second read attempt failed while waiting for mid-write to finish
@@ -210,18 +253,21 @@ namespace EveOPreview.Configuration.Implementation
 						}
 
 						bool moveSucceeded = false;
+						string moveFailure = null;
 						try
 						{
 							File.Move(activePath, badPath, true);
 							moveSucceeded = true;
 						}
 						// Quarantine move failed: startup must continue with defaults regardless
-						catch (Exception)
+						catch (Exception ex)
 						{
+							moveFailure = ex.GetType().Name + ": " + ex.Message;
 						}
 
 						if (moveSucceeded)
 						{
+							LogRow("error", $"profile {Path.GetFileName(activePath)} is not a valid profile: moved to {Path.GetFileName(badPath)}, and a default profile written");
 							this._activeProfileCorruptedAtStart = true;
 							string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
 							ThumbnailConfiguration loaded = ParseProfile(defaults);
@@ -232,6 +278,7 @@ namespace EveOPreview.Configuration.Implementation
 						else
 						{
 							// If move to .bad fails, do not overwrite original file: treat like unreadable at start
+							LogRow("error", $"profile {Path.GetFileName(activePath)} is not a valid profile and could not be moved to {Path.GetFileName(badPath)}, so it stays as it is, the defaults are used and saving is held: {moveFailure}");
 							this._activeProfileUnreadableAtStart = true;
 							this.ApplyDefaults();
 						}
@@ -242,6 +289,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				// Nothing on disk: write a default profile from the current (default) configuration.
 				// Only the first Load says it is a first run: a later Load (a profile deleted by hand, say) is not one
+				LogRow("note", $"profile {Path.GetFileName(activePath)} not found: written from the defaults ({(this._loadedOnce ? "a later load" : "first start")})");
 				if (!this._loadedOnce)
 				{
 					this._profileCreatedFromDefaultsAtStart = true;
@@ -281,13 +329,28 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Save(bool force)
 		{
-			if (this._activeProfileUnreadableAtStart || this.HasUnappliedEdit() || (!force && !this.IsDirty()))
+			string filename = this.GetProfilePath(this._activeProfileName);
+			if (this._activeProfileUnreadableAtStart || this.HasUnappliedEdit())
+			{
+				// A save held for either reason says so once, until a save goes through again
+				if (!this._saveSkipLogged)
+				{
+					this._saveSkipLogged = true;
+					LogRow("note", $"saving {Path.GetFileName(filename)} is held: " + (this._activeProfileUnreadableAtStart
+						? "the profile was unreadable at start"
+						: "the file was changed outside EVE-O and the change is not applied"));
+				}
+
+				return;
+			}
+
+			this._saveSkipLogged = false;
+			if (!force && !this.IsDirty())
 			{
 				return;
 			}
 
 			string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
-			string filename = this.GetProfilePath(this._activeProfileName);
 
 			lock (_ioSyncRoot)
 			{
@@ -300,12 +363,25 @@ namespace EveOPreview.Configuration.Implementation
 					_lastWrittenHash = ComputeHash(rawData);
 					ConfigurationStorage.WriteFileAtomic(filename, rawData);
 					_currentConfiguration = rawData;
+					if (this._saveFailureLogged)
+					{
+						this._saveFailureLogged = false;
+						LogRow("note", $"saving {Path.GetFileName(filename)} works again");
+					}
+
 					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaved?.Invoke()));
 				}
 				// The profile file is locked by another process or this user can't write it: the stored state goes back and the disk file is inspected below
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					_currentConfiguration = previousConfiguration;
+
+					// One row for a streak of failures (the early return below skips the end of this catch, so the row is first)
+					if (!this._saveFailureLogged)
+					{
+						this._saveFailureLogged = true;
+						LogRow("error", $"profile {Path.GetFileName(filename)} not saved, and the changes since the last save are not on disk: {ex.GetType().Name}: {ex.Message}");
+					}
 
 					// If the write threw, check whether the file on disk was untouched or partially written/truncated.
 					try
@@ -519,6 +595,7 @@ namespace EveOPreview.Configuration.Implementation
 					catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 					{
 						this._appSettings = new AppSettings();
+						LogRow("error", "app settings not read, the settings folder could not be reached, the defaults are used: " + ex.GetType().Name);
 					}
 				}
 
@@ -537,6 +614,7 @@ namespace EveOPreview.Configuration.Implementation
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				this.AppSettings.SavePending = true;
+				LogRow("error", "app settings not saved, the settings folder could not be reached: " + ex.GetType().Name);
 				return false;
 			}
 		}

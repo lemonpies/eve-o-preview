@@ -32,7 +32,9 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				mask = Convert.ToInt64(affinityBits, 2);
 			}
-			// Malformed binary affinity string or overflow: fallback to all cores
+			// Only 0 and 1 reach this point, so this is a guard for a malformed string: fallback to all cores. A text for more than
+			// 64 cores overflows the mask, and that is not caught here: the caller (ThumbnailManager.Priority.cs) catches it,
+			// sets no affinity and logs once per client
 			catch (FormatException)
 			{
 				return AllCores(processorCount);

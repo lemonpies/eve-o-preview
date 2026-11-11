@@ -67,7 +67,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// On the timer's thread: reads the file the timer was made for. The check and the apply are left to the window
 		// thread, where the profile switches, loads and saves run, so they happen one at a time.
-		private void OnDebouncedChange(Timer timer, string filename)
+		internal void OnDebouncedChange(Timer timer, string filename)
 		{
 			string rawData;
 			string lastWrittenHash;
@@ -121,14 +121,17 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					try
 					{
-						if (File.ReadAllText(filename) != rawData)
+						// Over the size limit now: the file was changed again, and that change has its own event
+						if (!TryReadProfileText(filename, out string again) || (again != rawData))
 						{
 							return;
 						}
 					}
-					// File locked or shared access denied while checking debounce edit: ignore this tick
+					// Held by the editor, a sync tool or a scanner at this moment: read again after another debounce. Without it no
+					// verdict is ever made, HasUnappliedEdit stays true and every save is skipped until the file changes again
 					catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 					{
+						ArmDebounce(timer);
 						return;
 					}
 				}
@@ -146,7 +149,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// On the window thread: applies what OnDebouncedChange read, if the file is still the active profile's and
 		// hasn't been saved or loaded since.
-		private void ApplyReload(Timer timer, string filename, string rawData, string lastWrittenHash)
+		internal void ApplyReload(Timer timer, string filename, string rawData, string lastWrittenHash)
 		{
 			try
 			{
@@ -169,9 +172,10 @@ namespace EveOPreview.Configuration.Implementation
 				_lastWrittenHash = ComputeHash(rawData);
 				this._activeProfileUnreadableAtStart = false;
 			}
-			catch (Exception)
+			catch (Exception ex)
 			{
 				// Protects against JsonException or mapping errors during ApplyRawData.
+				LogRow("error", $"reload of {Path.GetFileName(filename)} not applied, the settings stay as they were: {ex.GetType().Name}: {ex.Message}");
 				return; // keep the previous good config
 			}
 
