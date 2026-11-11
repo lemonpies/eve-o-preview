@@ -78,8 +78,8 @@ namespace EveOPreview.View
 			this.FoundDeleteButton.Click += (sender, e) =>
 			{
 				string message = LocalizationExtensions.Format(
-					WizardForm.WizardText("FoundDeleteConfirm", "Delete the settings found at {0}? They go to the Recycle Bin."),
-					"Delete the settings found at {0}? They go to the Recycle Bin.",
+					WizardForm.WizardText("FoundDeleteConfirm", "Delete the settings found at {0}? All EVE-O profile files in that folder go to the Recycle Bin."),
+					"Delete the settings found at {0}? All EVE-O profile files in that folder go to the Recycle Bin.",
 					this._foundPath ?? string.Empty);
 				string title = WizardForm.WizardText("ScreenFound.Title", "Found your settings");
 
@@ -152,7 +152,7 @@ namespace EveOPreview.View
 			languageRow.Controls.Add(this.ThemeCombo);
 
 			this.OlderConfigsLabel = this.NewWrappingLabel("OlderConfigsLabel");
-			this.OlderConfigsLabel.ForeColor = SystemColors.HotTrack;
+			this.OlderConfigsLabel.ForeColor = Ui.CurrentPalette.MutedText;
 			this.OlderConfigsLabel.Visible = this._olderConfigs.Count > 0;
 
 			this._waysHeadingLabel = this.NewWrappingLabel("WaysHeadingLabel");

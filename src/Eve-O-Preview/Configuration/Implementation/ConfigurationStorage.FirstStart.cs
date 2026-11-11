@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -102,14 +103,17 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			bool offeredNameTaken = File.Exists(this.GetProfilePath(offered)) && !(replaceDefaultByFound && string.Equals(offered, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase));
+			string defaultPath = this.GetProfilePath(DEFAULT_PROFILE_NAME);
+			byte[] untouchedDefault = null;
 			try
 			{
 				if (replaceDefaultByFound)
 				{
-					File.Copy(foundDefault, this.GetProfilePath(DEFAULT_PROFILE_NAME), true);
+					untouchedDefault = File.ReadAllBytes(defaultPath);
+					File.Copy(foundDefault, defaultPath, true);
 				}
 			}
-			// The untouched Default could not be replaced: nothing is brought in, the caller runs the wizard
+			// The untouched Default could not be read or replaced: nothing is brought in, the caller runs the wizard
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				return null;
@@ -119,6 +123,11 @@ namespace EveOPreview.Configuration.Implementation
 			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
 			if ((target == null) || !this.SwitchProfile(target))
 			{
+				if (untouchedDefault != null)
+				{
+					RestoreUntouchedDefault(defaultPath, untouchedDefault);
+				}
+
 				return null;
 			}
 
@@ -128,6 +137,26 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return target;
+		}
+
+		// The switch to the found profile failed after the found Default replaced the untouched one: the untouched Default goes back, so
+		// the next start still sees an untouched Default and offers again, instead of silently using the found settings
+		private static void RestoreUntouchedDefault(string defaultPath, byte[] untouchedDefault)
+		{
+			try
+			{
+				File.WriteAllBytes(defaultPath, untouchedDefault);
+			}
+			// A file locked meanwhile: the found Default stays and the log says so, the wizard still runs
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				LogFoundConfig("could not put the untouched Default back: " + ex.Message);
+			}
+		}
+
+		private static void LogFoundConfig(string text)
+		{
+			CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(text));
 		}
 
 		// "Keep them, set up anew" on the offer: copies the found profile files from the source folder into this start's
@@ -171,6 +200,7 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			if (string.IsNullOrEmpty(foundPath) || !File.Exists(foundPath))
 			{
+				LogFoundConfig("found settings not deleted: the file is not there");
 				return false;
 			}
 
@@ -178,6 +208,7 @@ namespace EveOPreview.Configuration.Implementation
 			string profilesDir = this.GetProfilesDirectory();
 			if (string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
 			{
+				LogFoundConfig($"found settings not deleted: {Path.GetFileName(foundPath)} is in this start's own profiles folder");
 				return false;
 			}
 
@@ -202,6 +233,7 @@ namespace EveOPreview.Configuration.Implementation
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
 				// The found folder could not be listed (removed or locked meanwhile, no access): only the found file itself goes
+				LogFoundConfig($"found folder could not be listed, only {Path.GetFileName(foundPath)} is deleted: {ex.Message}");
 			}
 
 			bool allSucceeded = true;
@@ -210,6 +242,7 @@ namespace EveOPreview.Configuration.Implementation
 				if (!RecycleBin.SendToRecycleBin(path))
 				{
 					allSucceeded = false;
+					LogFoundConfig($"found settings not deleted: {Path.GetFileName(path)} could not go to the Recycle Bin");
 				}
 			}
 
