@@ -148,7 +148,8 @@ namespace EveOPreview.Services
 		// A restore posted behind a minimize the client hadn't carried out (ThumbnailManager.RestoreBehindPendingMinimize), the client up then:
 		// it is still to come until the client has been seen minimized and then up, however many switches came since. Seed 0x3721248d6: the
 		// client carried out the minimize, a refused key found it minimized and took its restore for the only one, and the earlier restore put
-		// it up with the key's still queued
+		// it up with the key's still queued. A refused switch's restore behind its minimize not carried out in time (GoOnAfterRefusal) is noted
+		// the same way
 		public void RestoreQueuedBehindMinimize(IntPtr handle, DateTime now)
 		{
 			this._restoresBehindMinimize[handle] = (now, false);
