@@ -199,25 +199,39 @@ namespace EveOPreview.View
 
 			// On a page behind only the flag is set, with the layout of the card and everything in it suspended, so nothing there is laid
 			// out (the page's own layout, when it is shown, places the card)
-			SuspendRecursiveLayout(control);
+			SuspendEveryLayout(control);
 			try
 			{
 				control.Visible = visible;
 			}
 			finally
 			{
-				ResumeRecursiveLayoutWithoutLayingOut(control);
+				ResumeEveryLayoutWithoutLayingOut(control);
 			}
 		}
 
-		// ResumeRecursiveLayout also performs each container's layout; this only lifts the suspension
-		private static void ResumeRecursiveLayoutWithoutLayingOut(Control parent)
+		// Unlike SuspendRecursiveLayout this takes every control that has children, not only the layout containers: a flow panel that
+		// does not wrap and the number boxes also lay out when a control in them changes its flag
+		private static void SuspendEveryLayout(Control parent)
+		{
+			parent.SuspendLayout();
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren)
+				{
+					SuspendEveryLayout(child);
+				}
+			}
+		}
+
+		// Only lifts the suspension (ResumeRecursiveLayout also performs each container's layout)
+		private static void ResumeEveryLayoutWithoutLayingOut(Control parent)
 		{
 			foreach (Control child in parent.Controls)
 			{
-				if (child.HasChildren && IsLayoutContainer(child))
+				if (child.HasChildren)
 				{
-					ResumeRecursiveLayoutWithoutLayingOut(child);
+					ResumeEveryLayoutWithoutLayingOut(child);
 				}
 			}
 
