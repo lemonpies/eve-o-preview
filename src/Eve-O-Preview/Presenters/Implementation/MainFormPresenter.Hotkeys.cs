@@ -12,6 +12,9 @@ namespace EveOPreview.Presenters
 {
 	public partial class MainFormPresenter
 	{
+		// The keys another application holds that the player was told of (InitHotkeyClashNotice)
+		private readonly Services.HotkeyClashNotice _hotkeyClashNotice = new Services.HotkeyClashNotice();
+
 		// Tells the player which profile hotkeys a profile's own keys take after an import or Reset to Defaults: while that
 		// profile is active, those keys do its own work, and those profile hotkeys are left out (see SyncProfileHotkeys)
 		private void ShowProfileHotkeysTaken(string profileName, IThumbnailConfiguration configuration)
@@ -256,6 +259,36 @@ namespace EveOPreview.Presenters
 			}
 
 			this._profileHotkeyHandlers.Clear();
+		}
+
+		// Keys another application holds, of every kind of hotkey (the profile's, the profile hotkeys, the clients'): told once
+		// per key in a tray notice (see HotkeyClashNotice). Set up in the constructor, before the first hotkey registers (Activate)
+		private void InitHotkeyClashNotice()
+		{
+			HotkeyHandler.Clashed = this.OnHotkeyClashed;
+			HotkeyHandler.RegisteredWithWindows = this._hotkeyClashNotice.Registered;
+		}
+
+		// A clash can be found on the key-press path (a hold change at the press): the notice is posted for later, so a balloon
+		// never delays the switch, and the keys found until then go in the one notice
+		private void OnHotkeyClashed(string key)
+		{
+			if (this._hotkeyClashNotice.Clashed(key))
+			{
+				this._dispatcher.BeginInvoke(new Action(this.ShowHotkeyClashNotice));
+			}
+		}
+
+		private void ShowHotkeyClashNotice()
+		{
+			IReadOnlyList<string> keys = this._hotkeyClashNotice.Take();
+			if (keys.Count == 0)
+			{
+				return;
+			}
+
+			const string english = "Another application holds these hotkeys, so they don't work: {0}. They start working as soon as it lets them go.";
+			this.View.ShowNotice(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.HotkeysHeldElsewhere", english), english, string.Join(", ", keys)));
 		}
 	}
 }

@@ -31,6 +31,7 @@ namespace EveOPreview.Presenters
 			this.View.HotkeyListEditRequested = this.OpenHotkeyList;
 			this.View.HotkeyListChanged = this.UserEdit<ViewHotkeyList, int, List<string>>(this.SaveHotkeyList);
 			this.View.HotkeyListRefusalRequested = this.HotkeyListRefusal;
+			this.InitHotkeyClashNotice();
 		}
 
 		// A "Keys…" button: the editor shows the list's keys (a cycle list of a group that is gone has no editor). The profile and

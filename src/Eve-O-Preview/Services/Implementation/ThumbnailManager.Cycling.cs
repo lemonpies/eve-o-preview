@@ -39,11 +39,17 @@ namespace EveOPreview.Services
 
 			var next = this.FindNextClient(cycleOrder, isForwards, this._activeClient);
 			this._lastCycleTarget = next?.Client.Value.Title ?? "";
-			if ((next == null) || (next.Value.Client.Key == this._activeClient.Handle))
+
+			// The key goes nowhere only when it has no client, or only the active one and that one is in front. The active client
+			// behind another window (alt-tab, Minimize all) is brought back: no note, no flash, no notice, and the exclusion notice
+			// is left as it is (telling it a client was found would bring the notice back after every alt-tab and key)
+			bool toActive = (next != null) && (next.Value.Client.Key == this._activeClient.Handle);
+			bool stays = (next == null) || (toActive && (this._windowManager.GetForegroundWindowHandle() == this._activeClient.Handle));
+			if (stays)
 			{
 				this.WriteNoCycleTargetNote(cycleOrder, isForwards);
 			}
-			else
+			else if (!toActive)
 			{
 				this._cycleExclusionNotice.Evaluate(this.GroupNameOf(cycleOrder), true, null);
 			}
@@ -54,7 +60,7 @@ namespace EveOPreview.Services
 				return from;
 			}
 
-			if ((next.Value.Client.Key == this._activeClient.Handle) && (this._windowManager.GetForegroundWindowHandle() == this._activeClient.Handle))
+			if (stays)
 			{
 				this.ResumePrewarmAfterUserAction(this._clock.UtcNow);
 				return from;

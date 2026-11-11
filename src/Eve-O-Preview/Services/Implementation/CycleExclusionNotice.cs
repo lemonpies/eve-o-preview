@@ -41,4 +41,45 @@ namespace EveOPreview.Services
 			return true;
 		}
 	}
+
+	// The same kind of rule for a hotkey another application holds: HotkeyHandler keeps it registered and retries it, but it does
+	// nothing until that application lets go, and without a notice it looks dead. EVE-O tells the player once per key, in one tray
+	// notice listing the keys found before it was shown, and again only after the key has registered meanwhile. The memory is
+	// kept here, not in a handler: handlers are made anew at reloads, profile switches and a client's new title
+	public sealed class HotkeyClashNotice
+	{
+		// The keys told of (or due), by the key as the configuration writes it
+		private readonly HashSet<string> _told = new HashSet<string>(StringComparer.Ordinal);
+		private readonly List<string> _due = new List<string>();
+
+		// A key another application holds. true: it is the first key due, so the caller posts one Take for later
+		public bool Clashed(string key)
+		{
+			if (string.IsNullOrEmpty(key) || !this._told.Add(key))
+			{
+				return false;
+			}
+
+			this._due.Add(key);
+			return this._due.Count == 1;
+		}
+
+		// The key registered with Windows: forgotten, so it is told again when it is taken again
+		public void Registered(string key)
+		{
+			if (key != null)
+			{
+				this._told.Remove(key);
+				this._due.Remove(key);
+			}
+		}
+
+		// The keys due for the notice, in the order found (none: nothing to show); they are told
+		public IReadOnlyList<string> Take()
+		{
+			string[] due = this._due.ToArray();
+			this._due.Clear();
+			return due;
+		}
+	}
 }
