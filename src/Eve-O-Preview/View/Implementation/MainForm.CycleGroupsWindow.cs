@@ -120,7 +120,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		private DialogBase BuildLaunchGroupsDialog(IReadOnlyList<LaunchGroupOffer> offers, out CheckedListBox list)
+		internal DialogBase BuildLaunchGroupsDialog(IReadOnlyList<LaunchGroupOffer> offers, out CheckedListBox list)
 		{
 			DialogBase dialog = this.CreateDialog(this.CharactersText("LaunchGroupsTitle", "Add from launcher"), new Size(440, 250));
 			Label label = new Label
