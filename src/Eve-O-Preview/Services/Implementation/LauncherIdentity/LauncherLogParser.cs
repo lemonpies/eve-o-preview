@@ -190,7 +190,7 @@ namespace EveOPreview.Services.Implementation
 			this._time = time;
 			if (LauncherLogParser.IsQueuedClient(rest))
 			{
-				result.Recognised++;
+				// Not counted as Recognised: a log of only queued events must still raise the identity route's layout warning
 				this._kind = LauncherLogLayout.EventKind.Other;
 				this._queuedEvent = true;
 				this._done = false;

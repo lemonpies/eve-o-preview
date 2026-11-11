@@ -58,7 +58,7 @@ namespace EveOPreview.Presenters
 			return LaunchGroups.Build(read.Files.SelectMany(file => file.Queued));
 		}
 
-		// What the player is offered: every group no cycle group has the name of, with at least one character EVE-O knows the name of
+		// What the player is offered: every group no cycle group has the name of, with at least two characters EVE-O knows the name of (a one-member cycle group cycles nothing)
 		private List<LaunchGroupOffer> LaunchGroupOffers(IReadOnlyList<LaunchGroup> groups)
 		{
 			LauncherIdentityStore store = this._configurationStorage.AppSettings?.LauncherIdentity;
@@ -104,7 +104,7 @@ namespace EveOPreview.Presenters
 					}
 				}
 
-				if (titles.Count > 0)
+				if (titles.Count >= 2)
 				{
 					offers.Add(new LaunchGroupOffer(group.Name, titles, labels));
 				}
