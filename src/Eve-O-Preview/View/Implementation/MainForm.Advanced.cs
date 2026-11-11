@@ -206,8 +206,22 @@ namespace EveOPreview.View
 			}
 			finally
 			{
-				ResumeRecursiveLayout(control);
+				ResumeRecursiveLayoutWithoutLayingOut(control);
 			}
+		}
+
+		// ResumeRecursiveLayout also performs each container's layout; this only lifts the suspension
+		private static void ResumeRecursiveLayoutWithoutLayingOut(Control parent)
+		{
+			foreach (Control child in parent.Controls)
+			{
+				if (child.HasChildren && IsLayoutContainer(child))
+				{
+					ResumeRecursiveLayoutWithoutLayingOut(child);
+				}
+			}
+
+			parent.ResumeLayout(false);
 		}
 
 		private void UpdateAdvancedOptionsUi()
