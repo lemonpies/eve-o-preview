@@ -144,6 +144,7 @@ namespace EveOPreview.View
 				m.Result = (IntPtr)InteropConstants.MA_NOACTIVATE;
 				return;
 			}
+			this.TrackSizeMove(m.Msg);
 			if (m.Msg == InteropConstants.WM_DWMCOMPOSITIONCHANGED)
 			{
 				// Sent to every top-level window of EVE-O: DWM was restarted or composition changed, so the DWM thumbnails
@@ -174,6 +175,25 @@ namespace EveOPreview.View
 			base.WndProc(ref m);
 		}
 
+		private const int WM_ENTERSIZEMOVE = 0x0231;
+		private const int WM_EXITSIZEMOVE = 0x0232;
+		// The player drags the preview's frame (or moves it from its window menu): Windows' move loop runs
+		private bool _isInSizeMove;
+		// The release's grid snap, a move the player's drag asked for, runs
+		private bool _isPlayerSnap;
+
+		// Called with every message the preview gets (WndProc); a test passes the two messages itself
+		internal void TrackSizeMove(int msg)
+		{
+			if (msg == ThumbnailView.WM_ENTERSIZEMOVE)
+			{
+				this._isInSizeMove = true;
+			}
+			else if (msg == ThumbnailView.WM_EXITSIZEMOVE)
+			{
+				this._isInSizeMove = false;
+			}
+		}
 
 		private void Move_Handler(object sender, EventArgs e)
 		{
@@ -185,6 +205,15 @@ namespace EveOPreview.View
 			if (this._isMoveAllRaised)
 			{
 				this.Refresh(false);
+				return;
+			}
+
+			// Only a move the player makes is saved: a right-button drag, its release's grid snap, or a drag of the frame. A move
+			// Windows makes (a monitor gone, a DPI change) is not, so the preview goes back to its saved place when the monitor
+			// comes back ("The clamped position is not saved back"); EVE-O's own moves run with the manager's view events off,
+			// and the undo of the hover zoom at a press needs no save
+			if (!this._isCustomMouseModeActive && !this._isPlayerSnap && !this._isInSizeMove)
+			{
 				return;
 			}
 
@@ -223,6 +252,16 @@ namespace EveOPreview.View
 
 		private void MouseEnter_Handler(object sender, EventArgs e)
 		{
+			// The pointer crosses back in (or from the picture box onto a label) while the drag's button is still held: the drag
+			// goes on. Its release gives the hover back (MouseUp_Handler); a hover now would zoom under the dragging pointer. Only
+			// a drag whose release never reached the preview ends here: its button is up by now
+			if (this._isCustomMouseModeActive && ((this.ReadMouseButtons() & MouseButtons.Right) != 0))
+			{
+				this._isEnteredDuringDrag = true;
+				return;
+			}
+
+			this._isEnteredDuringDrag = false;
 			this.ExitCustomMouseMode();
 			this.SaveWindowSizeAndLocation();
 			// The pointer is over the preview again: a click is its own once more
@@ -267,11 +306,26 @@ namespace EveOPreview.View
 				// all by the dragged one's snap (EndMoveAll clears WindowMoved)
 				if (_config.ThumbnailSnapToGrid && this.WindowMoved)
 				{
+					this._isPlayerSnap = true;
 					this.Location = PreviewMoveAll.SnapToGrid(this.Location, _config.ThumbnailSnapToGridSizeX, _config.ThumbnailSnapToGridSizeY);
+					this._isPlayerSnap = false;
 					this._baseZoomLocation = this.Location;
 
 					this.WindowMoved = false;
 
+				}
+
+				// The pointer came back in during the drag and is still over the preview: the hover it skipped then starts now,
+				// as an enter would (the leave during the drag ended it, and no enter comes while the pointer rests inside)
+				if (this._isEnteredDuringDrag)
+				{
+					this._isEnteredDuringDrag = false;
+					if (new Rectangle(this.Location, this.Size).Contains(this.ReadMousePosition()))
+					{
+						this.SaveWindowSizeAndLocation();
+						this._hasLeftZoomFootprint = false;
+						this.ThumbnailFocused?.Invoke(this.Id);
+					}
 				}
 			}
 		}
@@ -294,6 +348,11 @@ namespace EveOPreview.View
 
 		// Where the pointer is (Control.MousePosition). Test seam: ThumbnailViewMoveAllTests drags a preview without a mouse
 		internal Func<Point> ReadMousePosition = () => Control.MousePosition;
+		// Which mouse buttons are down (Control.MouseButtons), read when the pointer comes in during a drag. Test seam: a test
+		// that enters during a drag sets it, so it never reads the real mouse
+		internal Func<MouseButtons> ReadMouseButtons = () => Control.MouseButtons;
+		// The pointer came in while the drag's button was held: the release gives the hover back
+		private bool _isEnteredDuringDrag;
 
 		// How far the pointer must go from the press point, either way, before a right-button drag moves or resizes anything:
 		// 4 px, the Windows default drag rectangle (SM_CXDRAG, SM_CYDRAG). A constant, as SystemInformation.DragSize is a
@@ -335,8 +394,15 @@ namespace EveOPreview.View
 		// moveAll: Ctrl + right button, a drag that moves every preview of the layout with this one (see ThumbnailMoveAll)
 		private void EnterCustomMouseMode(bool moveAll = false)
 		{
-			this.RestoreWindowSizeAndLocation();
+			// Only a hover zoom is undone: without one, the place kept at the last enter may be none (a preview that appeared
+			// under a resting pointer: (0,0)) or stale (a profile switch moved the preview since), and putting it back would
+			// move the preview there and save it
+			if (this._isZoomed)
+			{
+				this.RestoreWindowSizeAndLocation();
+			}
 
+			this._isEnteredDuringDrag = false;
 			this._isCustomMouseModeActive = true;
 			this._baseMousePosition = this.ReadMousePosition();
 			this._isDragStarted = false;

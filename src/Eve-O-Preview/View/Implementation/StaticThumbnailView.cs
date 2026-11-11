@@ -54,6 +54,13 @@ namespace EveOPreview.View
 
 		protected override void DropThumbnail()
 		{
+			// Called from the base constructor (SetPreventPreviews, with "do not display previews" on) before this one made
+			// the picture box: there is no picture to let go of yet, as in LiveThumbnailView
+			if (this._thumbnail == null)
+			{
+				return;
+			}
+
 			var oldImage = this._thumbnail.Image;
 			this._thumbnail.Image = null;
 			oldImage?.Dispose();

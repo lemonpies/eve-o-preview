@@ -93,6 +93,13 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, ThumbnailLimits.SystemNameLabelOutlineSizeMin, ThumbnailLimits.SystemNameLabelOutlineSizeMax);
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 
+			// The overlay's marks take at least 1, the settings window's lowest: a hand-edited or imported 0 or less made the mark's
+			// paint throw (a hand-edited 0 for "no alert" becomes a 1-second one). No upper bound: a hand-edited larger value stays
+			this.AlertSeconds = Math.Max(this.AlertSeconds, 1);
+			this.AlertThickness = Math.Max(this.AlertThickness, 1);
+			this.AgressionSeconds = Math.Max(this.AgressionSeconds, 1);
+			this.AgressionSize = Math.Max(this.AgressionSize, 1);
+
 			// A grid cell of 0 (or less) would snap a dropped thumbnail to x or y 0: it takes the default
 			if (this.ThumbnailSnapToGridSizeX < ThumbnailLimits.SnapToGridSizeMin)
 			{
