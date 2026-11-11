@@ -86,6 +86,15 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// A call waits or runs for this client: a call asked of its window may not have landed yet
+		public bool HasCalls(IntPtr client)
+		{
+			lock (this._sync)
+			{
+				return this._queues.TryGetValue(client, out ClientQueue queue) && (queue.Running || (queue.Wanted.Count > 0));
+			}
+		}
+
 		// No call waits or runs for any client
 		public bool IsIdle
 		{

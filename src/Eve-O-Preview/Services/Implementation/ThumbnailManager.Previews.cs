@@ -772,7 +772,8 @@ namespace EveOPreview.Services
 		private const uint CaptionMask = Implementation.WindowManager.CaptionMask;
 		private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
 		// The restores asked of the client worker that may not have landed yet (the client busy): a Force setting chosen again
-		// before one lands takes the original bits from here, as the window still shows the bits EVE-O set
+		// before one lands takes the original bits from here, as the window still shows the bits EVE-O set. Only while the
+		// client's queue still holds or runs a call (ClientWindowWorker.HasCalls): once the restore landed, the bits are the game's
 		private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionRestores = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
 		private ClientWindowWorker _clientWindows;
 
@@ -859,7 +860,7 @@ namespace EveOPreview.Services
 			// A call of EVE-O's own may still be on its way (the client busy): an earlier Force setting's write, or a restore.
 			// The new one takes its place in the client's queue, so it is asked even when the bits read as wanted now
 			uint originalBits;
-			bool restoring = this._captionRestores.Remove(handle, out var restore);
+			bool restoring = this._captionRestores.Remove(handle, out var restore) && this.ClientWindows.HasCalls(handle);
 			if (this._captionStylesChanged.TryGetValue(handle, out var recorded))
 			{
 				originalBits = recorded.OriginalBits;
