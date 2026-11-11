@@ -315,6 +315,14 @@ namespace EveOPreview.View
 			this._preferencesWindow?.ReapplyLook();
 			this._gameLogEventsWindow?.ReapplyLook();
 			this.RefreshGameLogStatus();
+			if (this.IsPageBuilt(PreviewsPage))
+			{
+				this.InitPreviewsToolTips();
+			}
+			if (this.IsPageBuilt(OverlayPage))
+			{
+				this.InitOverlayToolTips();
+			}
 			if (this.IsPageBuilt(MainForm.ProfileGeneralTab))
 			{
 				this.InitProfileGeneralToolTips();

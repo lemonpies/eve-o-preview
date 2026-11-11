@@ -196,7 +196,7 @@ The program does NOT
 • modify EVE Online interface
 • display modified EVE Online interface
 • broadcast any keyboard or mouse events
-• interact with EVE Online except of;
+• interact with EVE Online except for:
     - resizing or bringing it to the foreground</value>
   </data>
   <metadata name="NameLabel.GenerateMember" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
