@@ -15,7 +15,8 @@ namespace EveOPreview.Services
 		// - otherwise, from the client in front while it is up (the foreground was on it, or on none, before): the
 		//   foreground goes back to it through the switch's own activation (ActivateWindow), and the stolen client back
 		//   under it, still restored ahead. Windows may refuse that (foreground lock, LastForegroundRefused): then EVE-O
-		//   minimizes the stolen client with the bounded minimize message and marks the prewarm declined, so Windows
+		//   minimizes the stolen client with the bounded minimize message (posted instead while it is still minimized, its restore
+		//   not seen: that restore may still be queued) and marks the prewarm declined, so Windows
 		//   activates the next window down (the client in front) and the user's client stays active. Another client there
 		//   instead is not followed: back to the client in front (BackFromTheWindowHandedOnTo). A restore still queued behind
 		//   the one that landed brings the client back up: it stays armed for that one (PrewarmStealGuard.ArmRestoreBehind)
@@ -96,7 +97,12 @@ namespace EveOPreview.Services
 			if (shouldReminimizeStolen)
 			{
 				this.DeclinePrewarm(stolen);
-				bool minimized = this.MinimizeWaiting(stolen, false, "refused");
+				// Named in front while still minimized, its restore not seen: that restore may still be queued (a busy client), and a
+				// sent minimize, carried out at its next read, would go ahead of it (r132): the client up in front, unarmed, followed.
+				// Posted, it goes behind the restore (r136, OwnSwitchQueued.Pending) and hands the foreground on once carried out
+				OwnSwitchQueued restoreToCome = (!judgement.RestoredSeenAt.HasValue && this._windowManager.IsWindowMinimized(stolen))
+					? OwnSwitchQueued.Pending : OwnSwitchQueued.No;
+				bool minimized = this.MinimizeWaiting(stolen, false, "refused", ownSwitch: restoreToCome);
 				if (minimized)
 				{
 					this._prewarmSteal.ArmRestoreBehind(stolen, this._clock.UtcNow);
@@ -120,7 +126,8 @@ namespace EveOPreview.Services
 				return true;
 			}
 
-			this.WritePrewarmLog(view.Title, "stolen", "not handed back, fallback failed", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
+			// No comma in the reason: the prewarm log's columns are split on commas
+			this.WritePrewarmLog(view.Title, "stolen", "not handed back; fallback failed", ThumbnailManager.StolenDetail(judgement, now) + " foreground_refused=1 front=" + frontView.Title);
 			this.AcceptPrewarmSteal(stolen, view.Title);
 			return true;
 		}
