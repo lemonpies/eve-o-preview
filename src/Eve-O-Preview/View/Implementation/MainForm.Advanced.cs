@@ -184,24 +184,32 @@ namespace EveOPreview.View
 			}
 		}
 
+		private static void SetControlVisibleInFront(Control front, Control control, bool visible)
+		{
+			if (front != null && control != null && front.Contains(control))
+			{
+				SetControlVisibleDeferred(control, visible);
+			}
+		}
+
 		private void UpdateAdvancedOptionsUi()
 		{
 			// Only the page in front is laid out, once: a page that is not shown gets its layout when it is shown (ActivatePage ->
 			// UpdatePageHostLayout), so the switch costs one page's layout, not four times the page's several passes (lab r145: 1.7 to
 			// 1.9 s on the switch)
 			bool advanced = this.ShowAdvancedOptions;
+			Control front = (this._pageHost != null && this._pageHost.Controls.Count > 0) ? this._pageHost.Controls[0] : null;
 			this.WithoutPageLayout(() =>
 			{
-				SetControlVisibleDeferred(this.AdvancedGroupBox, advanced);
-				SetControlVisibleDeferred(this.HighlightThicknessRow, advanced);
-				SetControlVisibleDeferred(this.SystemLabelGroupBox, advanced);
-				SetControlVisibleDeferred(this.AlertsAndMarkersGroupBox, advanced);
-				if (this.IsPageBuilt(ProfileGeneralTab))
-				{
-					SetControlVisibleDeferred(this.CompatibilityGroupBox, advanced);
-					SetControlVisibleDeferred(this.PriorityBoostNextInCycleCheckBox, advanced);
-					SetControlVisibleDeferred(this.EveOPriorityHighCheckBox, advanced);
-				}
+				// A card on a page behind keeps its old state until that page is shown: its layout then sets every card (UpdatePreviewsLayout,
+				// UpdateOverlayLayout, UpdateProfileGeneralLayout). Setting it here lays out a page nobody sees
+				SetControlVisibleInFront(front, this.AdvancedGroupBox, advanced);
+				SetControlVisibleInFront(front, this.HighlightThicknessRow, advanced);
+				SetControlVisibleInFront(front, this.SystemLabelGroupBox, advanced);
+				SetControlVisibleInFront(front, this.AlertsAndMarkersGroupBox, advanced);
+				SetControlVisibleInFront(front, this.CompatibilityGroupBox, advanced);
+				SetControlVisibleInFront(front, this.PriorityBoostNextInCycleCheckBox, advanced);
+				SetControlVisibleInFront(front, this.EveOPriorityHighCheckBox, advanced);
 			});
 
 			this.UpdatePageHostLayout();

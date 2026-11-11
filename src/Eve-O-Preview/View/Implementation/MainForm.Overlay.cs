@@ -725,6 +725,11 @@ namespace EveOPreview.View
 				overlayPanel.SuspendLayout();
 				try
 				{
+					// The switch does not touch a page behind: this layout, run when the page is shown, sets the Advanced controls
+					if (this.HighlightThicknessRow != null)
+					{
+						this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
+					}
 					if (this.SystemLabelGroupBox != null)
 					{
 						this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
