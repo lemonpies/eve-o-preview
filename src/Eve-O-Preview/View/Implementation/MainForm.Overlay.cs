@@ -725,7 +725,7 @@ namespace EveOPreview.View
 				overlayPanel.SuspendLayout();
 				try
 				{
-					// The switch does not touch a page behind: this layout, run when the page is shown, sets the Advanced controls
+					// The switch sets the flag of a card on a page behind without laying it out; this layout, run when the page is shown, places it
 					if (this.HighlightThicknessRow != null)
 					{
 						this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;

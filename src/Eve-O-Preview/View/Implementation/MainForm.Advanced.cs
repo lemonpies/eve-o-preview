@@ -186,9 +186,27 @@ namespace EveOPreview.View
 
 		private static void SetControlVisibleInFront(Control front, Control control, bool visible)
 		{
-			if (front != null && control != null && front.Contains(control))
+			if (control == null)
+			{
+				return;
+			}
+
+			if (front != null && front.Contains(control))
 			{
 				SetControlVisibleDeferred(control, visible);
+				return;
+			}
+
+			// On a page behind only the flag is set, with the layout of the card and everything in it suspended, so nothing there is laid
+			// out (the page's own layout, when it is shown, places the card)
+			SuspendRecursiveLayout(control);
+			try
+			{
+				control.Visible = visible;
+			}
+			finally
+			{
+				ResumeRecursiveLayout(control);
 			}
 		}
 
@@ -201,8 +219,8 @@ namespace EveOPreview.View
 			Control front = (this._pageHost != null && this._pageHost.Controls.Count > 0) ? this._pageHost.Controls[0] : null;
 			this.WithoutPageLayout(() =>
 			{
-				// A card on a page behind keeps its old state until that page is shown: its layout then sets every card (UpdatePreviewsLayout,
-				// UpdateOverlayLayout, UpdateProfileGeneralLayout). Setting it here lays out a page nobody sees
+				// A card on a page behind gets its flag with its layout suspended; the page's layout when shown (UpdatePreviewsLayout,
+				// UpdateOverlayLayout, UpdateProfileGeneralLayout) places it. Laid out here, it was work for a page nobody sees
 				SetControlVisibleInFront(front, this.AdvancedGroupBox, advanced);
 				SetControlVisibleInFront(front, this.HighlightThicknessRow, advanced);
 				SetControlVisibleInFront(front, this.SystemLabelGroupBox, advanced);
