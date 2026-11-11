@@ -160,6 +160,7 @@ namespace EveOPreview.Services
 				this._postedMinimizes.Sent(handle, now, wasMinimized: true, buttonsUpAtAsk: buttonsUp);
 				this._mouseReleaseGate.WatchActivationInput = true;
 				this._prewarmSteal.MinimizeQueuedBehind(handle);
+				this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView pendingView) ? pendingView.Title : "", "minimize", "minimize all pending", "was_minimized=1");
 			}
 
 			this._activationPending.Clear();
@@ -433,6 +434,7 @@ namespace EveOPreview.Services
 						this._windowManager.MinimizeWindowNoActivate(this._activeClient.Handle, this._configuration.EffectiveWindowsAnimationStyle);
 						this._postedMinimizes.Sent(this._activeClient.Handle, this._clock.UtcNow, wasMinimized, buttonsUpAtAsk: ThumbnailManager.ClickButtonsUp());
 						this._mouseReleaseGate.WatchActivationInput = true;
+						this.WritePrewarmLog(this._activeClient.Title, "minimize", "switch", "was_minimized=" + (wasMinimized ? "1" : "0"));
 					}
 				}
 			}
