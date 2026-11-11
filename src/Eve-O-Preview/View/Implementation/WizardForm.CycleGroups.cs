@@ -142,6 +142,7 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, moveRow);
 			WizardForm.AddRow(screen, nameRow);
 			WizardForm.AddRow(screen, groupRow);
+			this.BuildLaunchGroupsSection(screen);
 			this.UpdateGroupButtons();
 		}
 
@@ -156,6 +157,7 @@ namespace EveOPreview.View
 		private void PrimeCycleGroups()
 		{
 			this.ShowGroups(this.GroupsRequested?.Invoke());
+			this.ShowLaunchGroups();
 		}
 
 		// The list for the groups given, keeping the line picked when it is still there
@@ -380,6 +382,8 @@ namespace EveOPreview.View
 		{
 			this.GroupEdited?.Invoke(edit);
 			this.ShowGroups(this.GroupsRequested?.Invoke(), pick);
+			// A group renamed or removed changes which launch groups are offered
+			this.ShowLaunchGroups();
 		}
 
 		private void RefreshCycleGroupsTexts()
@@ -394,6 +398,7 @@ namespace EveOPreview.View
 			this.GroupRenameButton.Text = WizardForm.WizardText("GroupsRename", "Rename group");
 			this.GroupNewButton.Text = WizardForm.WizardText("GroupsNew", "New group");
 			this.GroupRemoveButton.Text = WizardForm.WizardText("GroupsRemove", "Remove group");
+			this.RefreshLaunchGroupsTexts();
 			// The lines hold texts of the language ("also in", the Left out heading)
 			this.ShowGroups(this._groupsModel);
 		}

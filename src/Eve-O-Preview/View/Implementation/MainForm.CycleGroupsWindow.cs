@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 
@@ -98,6 +99,58 @@ namespace EveOPreview.View
 				this.ThemeSettingsPopup(dialog);
 				return dialog.ChoiceFor(this.ShowModalDialog(dialog));
 			}
+		}
+
+		// the Cycle groups window's "Add from launcher…"
+		public Action LaunchGroupsAddRequested { get; set; }
+
+		// which of the launcher's launch groups become cycle groups. A tick box per group with its characters; OK gives the ticked ones,
+		// Cancel null. Modal over the Cycle groups window when it is open; a test runs it through ModalDialogSeam and never shows it
+		public IReadOnlyList<LaunchGroupOffer> PromptLaunchGroups(IReadOnlyList<LaunchGroupOffer> offers)
+		{
+			using (DialogBase dialog = this.BuildLaunchGroupsDialog(offers, out CheckedListBox list))
+			{
+				Form over = ((this._cycleGroupsDialog != null) && !this._cycleGroupsDialog.IsDisposed) ? this._cycleGroupsDialog : null;
+				if (this.ShowModalDialog(dialog, over) != DialogResult.OK)
+				{
+					return null;
+				}
+
+				return list.CheckedItems.OfType<LaunchGroupOffer>().ToList();
+			}
+		}
+
+		internal DialogBase BuildLaunchGroupsDialog(IReadOnlyList<LaunchGroupOffer> offers, out CheckedListBox list)
+		{
+			DialogBase dialog = this.CreateDialog(this.CharactersText("LaunchGroupsTitle", "Add from launcher"), new Size(440, 250));
+			Label label = new Label
+			{
+				Name = "LaunchGroupsPromptLabel",
+				Text = this.CharactersText("LaunchGroupsPrompt", "Tick the launch groups of the EVE launcher that are to become cycle groups, with the same characters in the launcher's order:"),
+				AutoSize = false
+			};
+			label.SetBounds(12, 10, 416, 60);
+			list = new CheckedListBox
+			{
+				Name = "LaunchGroupsList",
+				CheckOnClick = true,
+				IntegralHeight = false,
+				HorizontalScrollbar = true
+			};
+			list.SetBounds(12, 74, 416, 128);
+			foreach (LaunchGroupOffer offer in offers ?? Array.Empty<LaunchGroupOffer>())
+			{
+				list.Items.Add(offer, false);
+			}
+
+			dialog.Controls.Add(label);
+			dialog.Controls.Add(list);
+			dialog.AddDialogButtons(212);
+			dialog.ResumeLayout(false);
+			dialog.PerformLayout();
+			this.StyleSettingsPopup(dialog);
+			this.ThemeSettingsPopup(dialog);
+			return dialog;
 		}
 
 		internal ContextMenuStrip BuildCycleGroupHeaderMenu(int groupIndex)

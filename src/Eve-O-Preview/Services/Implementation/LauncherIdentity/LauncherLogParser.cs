@@ -20,6 +20,8 @@ namespace EveOPreview.Services.Implementation
 	// 4. The two [esi] events (ASSUMED layout, LauncherLogLayout A7): "Fetching details for <n> character(s) { characterIds: [...] }"
 	//    and the "Fetched <n> character details { userId }" after it. They pair (same count, within 10 s) into an account's list of
 	//    character ids; only the account and the ids are taken, no name (there is none).
+	// 5. "[client-queue] Queued client ... { tenant, characterId, profile, group }": only group and characterId, for the setup offer of
+	// launch groups as cycle groups (LaunchGroups).
 	//
 	// What doesn't fit is skipped and counted (LauncherLogResult), so a launcher update that changes the format fails safe.
 	//
@@ -70,6 +72,17 @@ namespace EveOPreview.Services.Implementation
 		// "Fetching details" events read and not paired yet (this file only), oldest first
 		private readonly List<(DateTime Time, int Count, List<long> Ids)> _fetching = new List<(DateTime, int, List<long>)>();
 		private const int MaxPendingFetching = 16;
+
+		// the "[client-queue] Queued client ... { tenant, characterId, profile, group }" block (the launcher logs, counts only, 2026-11-10:
+		// the fields one per line after the "{" up to "}"). Its layout is here, not in LauncherLogLayout, as it is read for the setup offer
+		// of launch groups only and the identity route never uses it
+		private const string QueueTag = "[client-queue]";
+		private const string QueuedMessage = "Queued client";
+		private const int MaxQueuedEventLength = 4096;
+		// The event being read is such a block, and its text from the line it began
+		private bool _queuedEvent;
+		private readonly StringBuilder _queuedText = new StringBuilder();
+		private readonly ListEndScanner _queuedScanner = new ListEndScanner();
 
 		// Reads the next piece of the file's text. Returns what it found in the lines that are whole now
 		public LauncherLogResult Feed(string text)
@@ -140,7 +153,11 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (!this._done)
 			{
-				if (this._kind == LauncherLogLayout.EventKind.Launch)
+				if (this._queuedEvent)
+				{
+					result.Skip(LauncherLogSkip.QueuedUnreadable);
+				}
+				else if (this._kind == LauncherLogLayout.EventKind.Launch)
 				{
 					result.Skip(LauncherLogSkip.NoLauncherData);
 				}
@@ -162,12 +179,25 @@ namespace EveOPreview.Services.Implementation
 			this._esiListOpen = -1;
 			this._esiListScanner.Reset();
 			this.ResetGoneFilter();
+			this._queuedEvent = false;
+			this._queuedText.Clear();
+			this._queuedScanner.Reset();
 		}
 
 		private void BeginEvent(DateTime time, string rest, LauncherLogResult result)
 		{
 			result.Events++;
 			this._time = time;
+			if (LauncherLogParser.IsQueuedClient(rest))
+			{
+				result.Recognised++;
+				this._kind = LauncherLogLayout.EventKind.Other;
+				this._queuedEvent = true;
+				this._done = false;
+				this.AppendQueuedLine(rest, result);
+				return;
+			}
+
 			this._kind = LauncherLogLayout.KindOf(rest);
 			this._done = (this._kind == LauncherLogLayout.EventKind.Other) || (this._kind == LauncherLogLayout.EventKind.Exit);
 			if (this._kind == LauncherLogLayout.EventKind.Other)
@@ -212,6 +242,12 @@ namespace EveOPreview.Services.Implementation
 		{
 			if (this._done)
 			{
+				return;
+			}
+
+			if (this._queuedEvent)
+			{
+				this.AppendQueuedLine(line, result);
 				return;
 			}
 
@@ -367,6 +403,61 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			return long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id);
+		}
+
+		// ---- the queued client of a launch group ----
+
+		// The first line of a "[client-queue] Queued client ..." event
+		private static bool IsQueuedClient(string rest)
+		{
+			return !string.IsNullOrEmpty(rest) && (rest.IndexOf(LauncherLogParser.QueueTag, StringComparison.OrdinalIgnoreCase) >= 0)
+				&& (rest.IndexOf(LauncherLogParser.QueuedMessage, StringComparison.Ordinal) >= 0);
+		}
+
+		// One line of the block: its object is read once the "}" that closes the first "{" after the message has come
+		private void AppendQueuedLine(string line, LauncherLogResult result)
+		{
+			if (this._queuedText.Length + line.Length + 1 > LauncherLogParser.MaxQueuedEventLength)
+			{
+				result.Skip(LauncherLogSkip.QueuedUnreadable);
+				this._done = true;
+				this._queuedText.Clear();
+				this._queuedScanner.Reset();
+				return;
+			}
+
+			if (this._queuedText.Length > 0)
+			{
+				this._queuedText.Append('\n');
+			}
+
+			this._queuedText.Append(line);
+			if (this._queuedScanner.Open < 0)
+			{
+				string textSoFar = this._queuedText.ToString();
+				int message = textSoFar.IndexOf(LauncherLogParser.QueuedMessage, StringComparison.Ordinal);
+				int open = (message < 0) ? -1 : textSoFar.IndexOf('{', message);
+				if (open < 0)
+				{
+					return;
+				}
+
+				this._queuedScanner.Open = open;
+				this._queuedScanner.ScanIndex = open;
+			}
+
+			int close = this._queuedScanner.Scan(this._queuedText);
+			if (close < 0)
+			{
+				return;
+			}
+
+			string text = this._queuedText.ToString();
+			int start = this._queuedScanner.Open;
+			this._done = true;
+			this._queuedText.Clear();
+			this._queuedScanner.Reset();
+			LauncherLogParser.ReadQueuedEntry(text, start, close + 1, this._time, result);
 		}
 
 		// ---- the [esi] pair (ASSUMED layout, LauncherLogLayout A7) ----
