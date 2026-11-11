@@ -17,9 +17,9 @@ namespace EveOPreview.Services
 		// For the minimizes EVE-O posted without waiting: a client can be busy for long, and a note left on a client that is up
 		// does no harm (the restore a switch then queues changes nothing for it)
 		public const int POSTED_PENDING_MS = 60_000;
-		// At a key (HoldsAtKey): how long a minimize posted to a window that was minimized already still holds the follow off.
-		// The client up in front after that is the user's (a click, Alt+Tab), not one carrying out a restore queued ahead of
-		// the minimize (row 4)
+		// At a key (HoldsAtKey), and at the refresh's and the stack tick's follow (IsPending): how long a minimize posted to
+		// a window that was minimized already still holds the follow off. The client up in front after that is the user's (a
+		// click, Alt+Tab), not one carrying out a restore queued ahead of the minimize (row 4)
 		public const int KEY_HOLD_MINIMIZED_MS = 700;
 
 		private struct Entry
@@ -88,27 +88,35 @@ namespace EveOPreview.Services
 			return (now - entry.At).TotalMilliseconds < this._pendingMs;
 		}
 
-		// Whether a minimize of this client is still on its way, without taking or removing it.
-		// lastPress: when input of the user's last went down (null: never, while watched; see MouseReleaseGate.ActivationInput);
-		// a press later than the minimize was asked (past PrewarmStealGuard.PRESS_MARGIN_MS) is the user switching to it on
-		// purpose, so FollowForeground follows it and RestoreBehindPendingMinimize queues a restore behind the minimize
+		// Whether a minimize of this client is still on its way, without taking or removing it. lastPress: when input of the user's last went down (null: never, while
+		// watched; see MouseReleaseGate.ActivationInput); a press later than the minimize was asked (past PrewarmStealGuard.PRESS_MARGIN_MS) is the user switching to it
+		// on purpose, so FollowForeground follows it and RestoreBehindPendingMinimize queues a restore behind the minimize. A minimize posted to a window that was
+		// minimized already holds for KEY_HOLD_MINIMIZED_MS only, as at a key: the client up in front after that is the user's, not one carrying out a restore queued
+		// ahead of the minimize. Before, the note held the follow for as long as the record lasts (POSTED_PENDING_MS for a lazy round's), and a client brought to the
+		// front with no press (another program's activation) was never followed and the client the user left never minimized (seeds 0x372387400 and 0x37244a187). The
+		// record stays, so a switch to the client still queues its restore behind the minimize (TakePending)
 		public bool IsPending(IntPtr handle, DateTime now, DateTime? lastPress = null)
 		{
-			return (handle != IntPtr.Zero) && this._sent.TryGetValue(handle, out Entry entry)
-				&& ((now - entry.At).TotalMilliseconds < this._pendingMs)
+			if ((handle == IntPtr.Zero) || !this._sent.TryGetValue(handle, out Entry entry))
+			{
+				return false;
+			}
+
+			double ageMs = (now - entry.At).TotalMilliseconds;
+			return (ageMs < this._pendingMs) && !(entry.NeedsUp && (ageMs >= LateMinimizes.KEY_HOLD_MINIMIZED_MS))
 				&& !(lastPress.HasValue && (lastPress.Value > entry.AskedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)));
 		}
 
-		// At a key (ThumbnailManager.FollowForegroundAtKey): whether a minimize of this client still holds the follow off, so
-		// the key goes on from EVE-O's active client. As IsPending without the press (the key's own is one: a mouse button,
-		// Alt), and shorter: a minimize posted to a window that was minimized already holds for KEY_HOLD_MINIMIZED_MS, and none
-		// holds once the user clicked: lastRelease (when the left or the right button last came up; null: down now, or never)
-		// later than PRESS_MARGIN_MS after the minimize was asked. With a button down at the ask (a preview's click, which acts
-		// on the press), the next release is that click's own, so a release counts only once lastPress (as for IsPending;
-		// watched while a record is kept) shows a press later than that margin and not later than the release: the user's click
-		// since, pressed then released. A press after the last release (the key's own Alt or mouse button, or an earlier such
-		// key) is no click, so the hold stays; a click followed by an Alt key is held too, until the refresh's follow. The
-		// record stays either way, so a switch to the client still queues its restore behind the minimize (TakePending)
+		// At a key (ThumbnailManager.FollowForegroundAtKey): whether a minimize of this client still holds the follow off, so the key goes
+		// on from EVE-O's active client. As IsPending without the press (the key's own is one: a mouse button, Alt), and shorter: a
+		// minimize posted to a window that was minimized already holds for KEY_HOLD_MINIMIZED_MS (as there), and none holds once the user
+		// clicked: lastRelease (when the left or the right button last came up; null: down now, or never) later than PRESS_MARGIN_MS after
+		// the minimize was asked. With a button down at the ask (a preview's click, which acts on the press), the next release is that
+		// click's own, so a release counts only once lastPress (as for IsPending; watched while a record is kept) shows a press later than
+		// that margin and not later than the release: the user's click since, pressed then released. A press after the last release (the
+		// key's own Alt or mouse button, or an earlier such key) is no click, so the hold stays; a click followed by an Alt key is held
+		// too, until the refresh's follow. The record stays either way, so a switch to the client still queues its restore behind the
+		// minimize (TakePending)
 		public bool HoldsAtKey(IntPtr handle, DateTime now, DateTime? lastRelease, DateTime? lastPress = null)
 		{
 			if ((handle == IntPtr.Zero) || !this._sent.TryGetValue(handle, out Entry entry))

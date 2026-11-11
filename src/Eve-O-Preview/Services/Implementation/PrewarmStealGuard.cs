@@ -226,6 +226,7 @@ namespace EveOPreview.Services
 			this._lastActivatedAt = now;
 			this._lastActivatedUp = false;
 			this._lastActivationOver = false;
+			this._lastActivationFrontAt = null;
 			this._noForegroundSinceActivation = null;
 			this._restoring = IntPtr.Zero;
 			this._restoringBehindMinimize = false;
@@ -244,8 +245,9 @@ namespace EveOPreview.Services
 		// minimized, the client is minimized now, so the activation posts a restore of it; foreground, the foreground window
 		// now. The client of the activation before, if it is another one, is armed: superseded by this one (see above), if
 		// it is still minimized with its restore to come, or if it was up at its activation, less than LATE_ACTIVATION_MS
-		// ago, and is still up and not the foreground (its activation not carried out yet). That client; IntPtr.Zero if none
-		public IntPtr Activating(IntPtr handle, bool minimized, IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now)
+		// ago, and is still up and not the foreground (its activation not carried out yet), or the foreground with the player's press
+		// (lastPress) the only thing known to have brought it there (UpActivationBehindAClick). That client; IntPtr.Zero if none
+		public IntPtr Activating(IntPtr handle, bool minimized, IntPtr foreground, Func<IntPtr, bool> isMinimized, DateTime now, DateTime? lastPress = null)
 		{
 			IntPtr superseded = IntPtr.Zero;
 			bool wasUp = false;
@@ -258,6 +260,13 @@ namespace EveOPreview.Services
 			else if ((handle != IntPtr.Zero) && (PrewarmStealGuard.LateActivationPending(this._lastActivated, this._lastActivatedUp, this._lastActivatedAt, handle, foreground, isMinimized, now)
 				|| this.UpActivationAwaited(handle, foreground, isMinimized)))
 			{
+				superseded = this._lastActivated;
+				wasUp = true;
+			}
+			else if ((handle != IntPtr.Zero) && this.UpActivationBehindAClick(handle, foreground, lastPress, now))
+			{
+				// The click came before this activation, which wins over it: as the input of an activation for another window
+				// (Arming.InputForOther), it makes no switch of the landing
 				superseded = this._lastActivated;
 				wasUp = true;
 			}
@@ -322,6 +331,7 @@ namespace EveOPreview.Services
 				this._lastActivatedAt = now;
 				this._lastActivatedUp = true;
 				this._lastActivationOver = false;
+				this._lastActivationFrontAt = null;
 				this._noForegroundSinceActivation = null;
 				this._restoring = handle;
 				this._restoringAt = now;
@@ -651,6 +661,10 @@ namespace EveOPreview.Services
 			}
 			if (foreground == this._lastActivated)
 			{
+				if (!this._lastActivationOver)
+				{
+					this._lastActivationFrontAt = now;
+				}
 				this._lastActivationOver = true;
 			}
 			this._lastLook = now;

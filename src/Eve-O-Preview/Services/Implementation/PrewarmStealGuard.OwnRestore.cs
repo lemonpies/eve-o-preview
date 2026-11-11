@@ -154,6 +154,14 @@ namespace EveOPreview.Services
 			this._restoresBehindMinimize[handle] = (now, false);
 		}
 
+		// Armed as superseded, with such a restore still to come: a later key overtook the switch that posted it. Its restore seen
+		// carried out or not: a client up at its switch is marked restored at the first look, which shows nothing of a restore behind
+		// a minimize (see ThumbnailManager.OwnSwitchMayBeQueued)
+		public bool AwaitsSupersededRestoreBehindMinimize(IntPtr handle)
+		{
+			return this._restoresBehindMinimize.ContainsKey(handle) && this._armed.TryGetValue(handle, out Arming arming) && (arming.Kind == Kind.Superseded);
+		}
+
 		// Each look: such a restore is over once its client is seen up after it was seen minimized, or gone, or that time has passed
 		private void ObserveRestoresBehindMinimize(Func<IntPtr, bool> isMinimized, Func<IntPtr, bool> isGone, DateTime now)
 		{
@@ -404,6 +412,22 @@ namespace EveOPreview.Services
 		{
 			return (this._lastActivated != handle) && this.UpActivationOpen && (foreground == IntPtr.Zero)
 				&& (this._noForegroundSinceActivation == true) && !isMinimized(this._lastActivated);
+		}
+
+		// The first look that saw the client of the last activation in front (null: none yet since it)
+		private DateTime? _lastActivationFrontAt;
+
+		// The activation of a client up then, at an activation of another client (handle) now, with the foreground on it: the looks since
+		// it saw no window in front until one saw it there, and the player's press (lastPress) came between, later than PRESS_MARGIN_MS
+		// after it (not that activation's key or click). Then the press may have brought it to the front, and that activation, still
+		// queued on a busy client, takes the foreground when the client reads it. Seed 0x372404b15: a click into the client 80 ms after
+		// EVE-O's call, the next key refused, and that activation landed 494 ms after it, over the client of that key; no steal was
+		// registered (I6). As LateActivationPending, younger than LATE_ACTIVATION_MS
+		private bool UpActivationBehindAClick(IntPtr handle, IntPtr foreground, DateTime? lastPress, DateTime now)
+		{
+			return (this._lastActivated != IntPtr.Zero) && (this._lastActivated != handle) && this._lastActivatedUp && (foreground == this._lastActivated)
+				&& ((now - this._lastActivatedAt).TotalMilliseconds < PrewarmStealGuard.LATE_ACTIVATION_MS) && (this._noForegroundSinceActivation == true)
+				&& lastPress.HasValue && this.IsPastLastActivation(lastPress.Value) && this._lastActivationFrontAt.HasValue && (lastPress.Value <= this._lastActivationFrontAt.Value);
 		}
 
 		// At each look: up at its activation and minimized now, with that activation not over, its restore is still to come
