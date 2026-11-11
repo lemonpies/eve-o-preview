@@ -129,7 +129,7 @@ namespace EveOPreview.View
 				Text = this.CharactersText("LaunchGroupsPrompt", "Tick the launch groups of the EVE launcher that are to become cycle groups, with the same characters in the launcher's order:"),
 				AutoSize = false
 			};
-			label.SetBounds(12, 10, 416, 36);
+			label.SetBounds(12, 10, 416, 60);
 			list = new CheckedListBox
 			{
 				Name = "LaunchGroupsList",
@@ -137,7 +137,7 @@ namespace EveOPreview.View
 				IntegralHeight = false,
 				HorizontalScrollbar = true
 			};
-			list.SetBounds(12, 50, 416, 150);
+			list.SetBounds(12, 74, 416, 128);
 			foreach (LaunchGroupOffer offer in offers ?? Array.Empty<LaunchGroupOffer>())
 			{
 				list.Items.Add(offer, false);
