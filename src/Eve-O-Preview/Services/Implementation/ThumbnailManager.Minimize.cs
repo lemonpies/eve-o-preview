@@ -32,11 +32,11 @@ namespace EveOPreview.Services
 			// client just left, 0.3 ms before its own minimize). The clients stay marked and are minimized on a later round:
 			// with Use Lazy Minimize on, or off with the prewarm on, a retry shortly after (see LazyMinimizeRetry), else the
 			// next refresh
-			this._prewarmLazyMinimizeDeferred = (this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow))
-				|| (foregroundWindowHandle == IntPtr.Zero);
+			bool handover = this.PrewarmEnabled && this._prewarmHandover.InProgress(foregroundWindowHandle, this._activeClient.Handle, this._clock.UtcNow);
+			this._prewarmLazyMinimizeDeferred = handover || (foregroundWindowHandle == IntPtr.Zero);
 			if (this._prewarmLazyMinimizeDeferred)
 			{
-				this.RetryLazyMinimize(retry);
+				this.RetryLazyMinimize(retry, handover ? "handover" : "no_foreground");
 				return;
 			}
 			this.CancelLazyMinimizeRetry();
@@ -74,6 +74,10 @@ namespace EveOPreview.Services
 					this.WritePrewarmLog(view.Title, "minimize", "lazy retry",
 						"since_wait_ms=" + this._lazyMinimizeRetry.SinceFirstWaitMs(now) + " tries=" + this._lazyMinimizeRetry.Tries);
 				}
+				else
+				{
+					this.WritePrewarmLog(view.Title, "minimize", "refresh", "was_minimized=" + (wasMinimized ? "1" : "0"));
+				}
 			}
 		}
 
@@ -90,14 +94,16 @@ namespace EveOPreview.Services
 		private void MinimizeAfterHandover(IThumbnailView view)
 		{
 			view.SetToMinimize(true);
-			this.RetryLazyMinimize(false);
+			this.RetryLazyMinimize(false, null);
 		}
 
 		// A lazy minimize round waited (retry: the retry's own round): run again RETRY_MS later while a client is marked,
 		// with Use Lazy Minimize on, or off with the prewarm on (see LazyMinimizeRetry). With it off and the prewarm off, the
 		// next refresh as before. MinimizesAfterHandover: past RETRY_FOR_MS the retries start over until the handover is over
-		// for certain (PrewarmHandover.MAX_MS), so a client left for one in its first frame waits for no refresh after it
-		private void RetryLazyMinimize(bool retry)
+		// for certain (PrewarmHandover.MAX_MS), so a client left for one in its first frame waits for no refresh after it.
+		// why: what the round waited for (no_foreground, handover; null: no round waited, a client was just marked): logged
+		// once when a round first waits, and once when the retries give up and the next refresh is left to do it
+		private void RetryLazyMinimize(bool retry, string why)
 		{
 			bool afterHandover = this.MinimizesAfterHandover;
 			if ((!this._configuration.UseLazyMinimize && !afterHandover) || !this._thumbnailViews.Values.Any(view => (view != null) && view.IsMinimizeIfRequired()))
@@ -107,11 +113,27 @@ namespace EveOPreview.Services
 			}
 
 			DateTime now = this._clock.UtcNow;
+			bool wasArmed = this._lazyMinimizeRetry.Armed;
 			if (this._lazyMinimizeRetry.Waited(now, retry).HasValue
 				|| (afterHandover && ((now - this._prewarmSwitchAt).TotalMilliseconds < PrewarmHandover.MAX_MS) && this._lazyMinimizeRetry.Waited(now, false).HasValue))
 			{
+				if (!retry && !wasArmed && (why != null))
+				{
+					this.WriteLazyMinimizeLog("deferred", "why=" + why + " marked=" + this._thumbnailViews.Values.Count(view => (view != null) && view.IsMinimizeIfRequired()));
+				}
 				this.StartLazyMinimizeRetryTimer();
 			}
+			else if (retry)
+			{
+				this.WriteLazyMinimizeLog("retry gave up", "since_wait_ms=" + this._lazyMinimizeRetry.SinceFirstWaitMs(now) + " tries=" + this._lazyMinimizeRetry.Tries);
+			}
+		}
+
+		// A row of the lazy minimize's wait, on the first client marked
+		private void WriteLazyMinimizeLog(string reason, string detail)
+		{
+			IThumbnailView marked = this._thumbnailViews.Values.FirstOrDefault(view => (view != null) && view.IsMinimizeIfRequired());
+			this.WritePrewarmLog((marked != null) ? marked.Title : "", "minimize", reason, detail);
 		}
 
 		private void StartLazyMinimizeRetryTimer()
