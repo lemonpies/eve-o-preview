@@ -14,6 +14,19 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 
 		public EnumerationOptions Options { get; }
 
+		// The folders this listing could not list, by the exception's type name (no path, no id): the import's walk row says them,
+		// so a denied or missing folder is told from one with no characters in it. One listing serves one walk, on one thread
+		private readonly Dictionary<string, int> _notListed = new Dictionary<string, int>(StringComparer.Ordinal);
+
+		public IReadOnlyDictionary<string, int> NotListed => this._notListed;
+
+		private IEnumerable<ListedEntry> NotListedBecause(Exception exception)
+		{
+			string type = exception.GetType().Name;
+			this._notListed[type] = this._notListed.TryGetValue(type, out int count) ? count + 1 : 1;
+			return Enumerable.Empty<ListedEntry>();
+		}
+
 		private static EnumerationOptions CreateEnumerationOptions()
 		{
 			return new EnumerationOptions
@@ -43,15 +56,15 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 			{
 				dirInfo = new DirectoryInfo(directory);
 			}
-			catch (ArgumentException)
+			catch (ArgumentException exception)
 			{
 				// Protects against invalid path characters or malformed path arguments
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
-			catch (PathTooLongException)
+			catch (PathTooLongException exception)
 			{
 				// Protects against path length exceeding system limits
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
 
 			string folderName = dirInfo.Name;
@@ -78,20 +91,20 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 					results.Add(new ListedEntry(subDir.Name, true, subDir.Attributes));
 				}
 			}
-			catch (DirectoryNotFoundException)
+			catch (DirectoryNotFoundException exception)
 			{
 				// Protects against directory disappearing concurrently during enumeration
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
-			catch (UnauthorizedAccessException)
+			catch (UnauthorizedAccessException exception)
 			{
 				// Protects against permission errors on inaccessible folders
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
-			catch (IOException)
+			catch (IOException exception)
 			{
 				// Protects against I/O or device errors during enumeration
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
 
 			return results;
@@ -116,20 +129,20 @@ namespace EveOPreview.Services.Implementation.CharacterImport
 					}
 				}
 			}
-			catch (DirectoryNotFoundException)
+			catch (DirectoryNotFoundException exception)
 			{
 				// Protects against directory disappearing concurrently during enumeration
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
-			catch (UnauthorizedAccessException)
+			catch (UnauthorizedAccessException exception)
 			{
 				// Protects against permission errors on inaccessible folders
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
-			catch (IOException)
+			catch (IOException exception)
 			{
 				// Protects against I/O or device errors during enumeration
-				return Enumerable.Empty<ListedEntry>();
+				return this.NotListedBecause(exception);
 			}
 
 			return results;

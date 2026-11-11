@@ -20,9 +20,14 @@ namespace EveOPreview.UI.Hotkeys
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
 		private readonly Func<DateTime> _utcNow;
 		private readonly Action<int> _sleep;
-		private volatile bool _stopped;
-		// After a failed write no line is written (or queued) until this time (UTC ticks); then the next one is tried again
+		// After a failed write or start-up check no line is written (or queued) until this time (UTC ticks); then the next one is
+		// tried again
 		private long _retryAtTicks;
+
+		// Every CsvLog of one file takes that file's lock around its file work, so two logs of the same file (the identity log's two,
+		// IdentityCsvLog and the launcher route's) never meet in it
+		private static readonly ConcurrentDictionary<string, object> FileLocks = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+		private readonly object _fileLock;
 
 		// How long writing is skipped after a failed write (an unwritable folder costs one failed write a minute, not one per line)
 		internal static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(60);
@@ -31,8 +36,8 @@ namespace EveOPreview.UI.Hotkeys
 		// violation (another program reading the file) loses nothing
 		internal static readonly int[] RetryBackoffMs = { 100, 300 };
 
-		// Not writing: the log couldn't be capped at start (for good), or a write failed less than RetryAfter ago
-		internal bool IsWritingStopped => this._stopped || this._utcNow().Ticks < Interlocked.Read(ref this._retryAtTicks);
+		// Not writing: a write or the start-up check (EnsureLogCapped) failed less than RetryAfter ago
+		internal bool IsWritingStopped => this._utcNow().Ticks < Interlocked.Read(ref this._retryAtTicks);
 
 		public CsvLog(string fileName, string header, string threadName)
 			: this(fileName, header, threadName, DefaultMaxLogBytes)
@@ -52,17 +57,16 @@ namespace EveOPreview.UI.Hotkeys
 			this._sleep = sleep ?? Thread.Sleep;
 			this._fileName = fileName;
 			this._path = Path.IsPathRooted(fileName) ? fileName : Path.Combine(AppContext.BaseDirectory, fileName);
+			this._fileLock = CsvLog.FileLocks.GetOrAdd(Path.GetFullPath(this._path), _ => new object());
 			if (Sink != null)
 			{
 				return;
 			}
 			var writer = new Thread(() =>
 			{
-				if (!EnsureLogCapped(this._path, header, maxBytes))
-				{
-					this._stopped = true;
-					return;
-				}
+				// A start-up check that fails (a file another program holds, a folder that can't be written) pauses the log like a
+				// failed write, and is made again before the first line after RetryAfter
+				bool capped = this.TryCapLog(header, maxBytes);
 
 				foreach (string line in this._lines.GetConsumingEnumerable())
 				{
@@ -70,6 +74,14 @@ namespace EveOPreview.UI.Hotkeys
 					if (this.IsWritingStopped)
 					{
 						continue;
+					}
+					if (!capped)
+					{
+						capped = this.TryCapLog(header, maxBytes);
+						if (!capped)
+						{
+							continue;
+						}
 					}
 					bool written = false;
 					for (int attempt = 0; !written && (attempt <= CsvLog.RetryBackoffMs.Length); attempt++)
@@ -86,11 +98,14 @@ namespace EveOPreview.UI.Hotkeys
 							}
 							else
 							{
-								if (!File.Exists(this._path))
+								lock (this._fileLock)
 								{
-									File.WriteAllText(this._path, header + Environment.NewLine);
+									if (!File.Exists(this._path))
+									{
+										File.WriteAllText(this._path, header + Environment.NewLine);
+									}
+									File.AppendAllText(this._path, line + Environment.NewLine);
 								}
-								File.AppendAllText(this._path, line + Environment.NewLine);
 							}
 							written = true;
 						}
@@ -107,6 +122,21 @@ namespace EveOPreview.UI.Hotkeys
 				}
 			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
 			writer.Start();
+		}
+
+		// The start-up check under the file's lock; when it fails the log pauses for RetryAfter, as after a failed write
+		private bool TryCapLog(string header, long maxBytes)
+		{
+			bool capped;
+			lock (this._fileLock)
+			{
+				capped = EnsureLogCapped(this._path, header, maxBytes);
+			}
+			if (!capped)
+			{
+				Interlocked.Exchange(ref this._retryAtTicks, (this._utcNow() + CsvLog.RetryAfter).Ticks);
+			}
+			return capped;
 		}
 
 		internal static bool EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
@@ -138,7 +168,8 @@ namespace EveOPreview.UI.Hotkeys
 				}
 				return true;
 			}
-			// Read-only directory or file access denial (Controlled Folder Access, Program Files): return false and fall back to stopped
+			// Read-only directory or file access denial (Controlled Folder Access, Program Files), or a file another program holds:
+			// return false, and the writer pauses for RetryAfter and checks again
 			catch (Exception)
 			{
 				return false;
@@ -199,6 +230,21 @@ namespace EveOPreview.UI.Hotkeys
 		public static string Quote(string s)
 		{
 			return CsvLog.Quote(s);
+		}
+	}
+
+	// The identity log's rows from the character import (counts and event names, never an id); the launcher route writes the
+	// same file through its own CsvLog, and the file's lock keeps the two apart
+	static class IdentityCsvLog
+	{
+		public const string FileName = "EVE-O-Preview-identity.csv";
+		public const string Header = "time,event,detail";
+
+		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() => new CsvLog(IdentityCsvLog.FileName, IdentityCsvLog.Header, "IdentityImportLog"));
+
+		public static void Write(string eventName, string detail)
+		{
+			IdentityCsvLog.Log.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(detail)));
 		}
 	}
 }

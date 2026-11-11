@@ -17,7 +17,7 @@ namespace EveOPreview.Presenters
 	// and, while the app-wide ESI setting is on, from CCP's ESI through its own scheduler (2 s pacing; ids only). The ticked,
 	// named rows go to AppSettings.ImportedCharacters (ids and tenants; the names are the store's), the app settings file is
 	// saved, and the Characters page shows them (KnownCharacters.List). Ids never reach a log: the service logs counts only, and
-	// the presenter logs nothing of its own.
+	// the presenter one row per walk (counts, cut short, the folders not listed and why).
 	public partial class MainFormPresenter
 	{
 		// How often the lookup is asked while the dialog is open and names are missing (the scheduler paces the requests itself)
@@ -31,11 +31,15 @@ namespace EveOPreview.Presenters
 
 		// Test seams: the listing (null: the real folder walk, CharacterImporter.RealListing), the lookup (null:
 		// CCP's ESI, CharacterImportService.RealLookup; both set by Program.Main only, so a test without them gets an error), the clock the
-		// scheduler paces by, and a sink for the service's log lines (null: not logged)
+		// scheduler paces by, and a sink for the import's log lines (RealCharacterImportLog; null: not logged)
 		internal ICharacterImportDirectoryListing CharacterImportListing { get; set; }
 		internal ICharacterNameLookup CharacterImportLookup { get; set; }
 		internal Func<DateTime> CharacterImportClock { get; set; } = () => DateTime.UtcNow;
-		internal Action<string> CharacterImportLog { get; set; }
+		internal Action<string> CharacterImportLog { get; set; } = MainFormPresenter.RealCharacterImportLog;
+
+		// The identity log, for the import's lines. Only Program.Main sets it, before the presenter is made, so a test writes no log
+		// file unless it sets a sink of its own
+		internal static Action<string> RealCharacterImportLog { get; set; }
 
 		// The folder walk runs off the UI thread (security pass 4, SC3); a test seam, a field: the default
 		// starts the work on the thread pool, a test runs it in place
@@ -71,23 +75,30 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			CharacterImporter importer = new CharacterImporter(this.CharacterImportListing);
+			// The listing the importer would take itself, kept here so the walk row can say which folders it could not list
+			ICharacterImportDirectoryListing listing = this.CharacterImportListing ?? CharacterImporter.RealListing?.Invoke();
+			CharacterImporter importer = new CharacterImporter(listing);
 			this._characterImportRoot = importer.RootDirectory;
 			this._characterImportScanning = true;
 			int scan = ++this._characterImportScan;
 			this.View.SetCharacterImport(this.CharacterImportStateOf());
+			Action<string> log = this.CharacterImportLog;
 			this.CharacterImportScanRunner(() =>
 			{
 				CharacterImportResult found;
+				string failure = null;
 				try
 				{
 					found = importer.DiscoverCharacters();
 				}
 				// An exception that escapes a thread-pool thread ends EVE-O: a walk that fails lists nothing, as a folder that can't be listed does
-				catch (Exception)
+				catch (Exception exception)
 				{
 					found = new CharacterImportResult(Array.Empty<DiscoveredCharacter>(), 0, 0);
+					failure = exception.GetType().Name;
 				}
+
+				log?.Invoke(MainFormPresenter.DescribeCharacterImportWalk(found, (listing as CharacterImportDirectoryListing)?.NotListed, failure));
 
 				if (this._dispatcher.CheckAccess())
 				{
@@ -98,6 +109,24 @@ namespace EveOPreview.Presenters
 					this._dispatcher.BeginInvoke(new Action(() => this.FinishLookForCharacters(scan, found)));
 				}
 			});
+		}
+
+		// The walk's row: what it found, whether it was cut short, the folders it could not list by the exception's type, and the
+		// exception that ended it. Counts and type names only, never a path or an id: a denied or missing EVE folder and a walk that
+		// failed are told from "no characters found"
+		internal static string DescribeCharacterImportWalk(CharacterImportResult found, IReadOnlyDictionary<string, int> notListed, string failure)
+		{
+			string row = $"Import: walk listed {found.SettingsFoldersCount} settings folders, {found.TotalFilesCount} character files, {found.Count} characters"
+				+ (found.Truncated ? ", cut short" : string.Empty);
+			if ((notListed != null) && (notListed.Count > 0))
+			{
+				row += "; not listed: " + string.Join(", ", notListed.OrderBy(entry => entry.Key, StringComparer.Ordinal).Select(entry => $"{entry.Value} {entry.Key}"));
+			}
+			if (failure != null)
+			{
+				row += "; failed: " + failure;
+			}
+			return row;
 		}
 
 		// The walk's answer, on the UI thread: dropped when the dialog closed since (EndCharacterImport) or the walk is not the current one
