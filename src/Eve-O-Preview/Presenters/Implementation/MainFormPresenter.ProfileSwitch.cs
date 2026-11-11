@@ -46,11 +46,20 @@ namespace EveOPreview.Presenters
 					return;
 				}
 
-				if (!this.SaveAndSwitchProfile(profileName))
+				string leaving = this._configurationStorage.ActiveProfileName;
+				if (!this.SaveAndSwitchProfile(profileName, false, out bool unsavedLeft))
 				{
 					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", profileName));
 					this.FlashActiveClient();
 					return;
+				}
+
+				if (unsavedLeft)
+				{
+					// The switch is made (the player is in EVE and asked for it), but what the profile left hadn't saved is gone: told
+					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchUnsavedLost",
+						"Switched to profile \"{0}\". The changes of profile \"{1}\" could not be saved (is its file read-only?) and are lost.", profileName, leaving));
+					this.FlashActiveClient();
 				}
 
 				if (this.IsSettingsWindowShowing)
@@ -74,9 +83,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (!this.SaveAndSwitchProfile(name))
+			if (!this.SaveAndSwitchProfile(name, true, out bool unsavedLeft))
 			{
-				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name));
+				this.View.ShowMessage(this.SwitchFailedText(name, unsavedLeft));
 				this.RefreshProfilesView();
 				return;
 			}
@@ -86,6 +95,17 @@ namespace EveOPreview.Presenters
 			await this.ApplyConfigurationToUi();
 		}
 
+		// The text for a switch that was not made. unsavedLeft: the profile that stays active could not save its changes, which the
+		// switch would have replaced
+		private string SwitchFailedText(string name, bool unsavedLeft)
+		{
+			return unsavedLeft
+				? MainFormPresenter.ProfileHotkeyText("SwitchUnsaved",
+					"Could not switch to profile \"{0}\": the changes of profile \"{1}\" could not be saved (is its file read-only or open in another program?) and the switch would lose them.",
+					name, this._configurationStorage.ActiveProfileName)
+				: MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", name);
+		}
+
 		// Saves what the active profile hasn't saved yet, then switches, without asking: every edit in the window is saved
 		// at once, so what's left is what EVE-O tracks by itself (the clients' window positions with layout tracking on, a
 		// thumbnail just dragged), which it would save at its next save or at exit anyway. Discarding it would lose it,
@@ -93,6 +113,18 @@ namespace EveOPreview.Presenters
 		// or over an edit of the file that isn't applied (still waiting for quiet, or unreadable): the edit wins
 		private bool SaveAndSwitchProfile(string name)
 		{
+			return this.SaveAndSwitchProfile(name, true, out _);
+		}
+
+		// unsavedLeft: the save of the profile that is left failed (its file is read-only, locked, or the disk is full) and what it
+		// hadn't saved is still only in memory. refuseWhenUnsaved (the window and the wizard): the switch is not made then, since it
+		// would replace those settings; the caller tells the player why. Without it (a profile hotkey, pressed while the player is in
+		// EVE) the switch is made and the caller tells what was lost. Not counted: a profile that was unreadable at start (Save returns
+		// early on purpose, or nobody could switch away from a broken profile) and an edit of the file that isn't applied yet (the
+		// edit wins)
+		private bool SaveAndSwitchProfile(string name, bool refuseWhenUnsaved, out bool unsavedLeft)
+		{
+			unsavedLeft = false;
 			this.View.CommitActiveNumericUpDown();
 
 			bool pendingSizeSave = this._sizeSaveCts != null;
@@ -102,6 +134,11 @@ namespace EveOPreview.Presenters
 			if ((pendingSizeSave || pendingCoalescedSave || this._configurationStorage.IsDirty()) && !this._configurationStorage.HasUnappliedEdit())
 			{
 				this._configurationStorage.Save();
+				unsavedLeft = this._configurationStorage.IsDirty() && !this._configurationStorage.ActiveProfileUnreadableAtStart;
+				if (unsavedLeft && refuseWhenUnsaved)
+				{
+					return false;
+				}
 			}
 
 			Size beforeSize = this._configuration.ThumbnailSize;

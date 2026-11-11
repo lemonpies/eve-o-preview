@@ -57,7 +57,7 @@ namespace EveOPreview.View
 		// The found config screen's Use these settings: true when they were brought in (the wizard closes), false when that failed
 		public Func<bool> FoundUseRequested { get; set; }
 		public Action FoundKeepRequested { get; set; }
-		public Action FoundDeleteRequested { get; set; }
+		public Func<bool> FoundDeleteRequested { get; set; }
 		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
 		public Action<bool, bool> LoginChosen { get; set; }
 		public Action<bool> HideActiveChosen { get; set; }

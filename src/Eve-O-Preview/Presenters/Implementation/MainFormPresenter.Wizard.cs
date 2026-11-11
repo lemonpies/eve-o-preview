@@ -20,6 +20,9 @@ namespace EveOPreview.Presenters
 	public partial class MainFormPresenter
 	{
 		private bool _wizardOpen;
+		// The first-run wizard closed on its Found offer without a choice: it is not opened again in this run (every resize and tray
+		// restore of the window calls OnViewShown), the offer comes back at the next start
+		private bool _wizardOfferSkippedThisRun;
 		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog
 		// can't have its owner's window handle recreated under it)
 		private bool _wizardThemeChanged;
@@ -85,7 +88,7 @@ namespace EveOPreview.Presenters
 		private void OpenSetupWizardOnFirstRun()
 		{
 			bool showing = this.WizardWindowShowing?.Invoke() ?? this.IsSettingsWindowShowing;
-			if (this._wizardOpen || !showing || !this._configurationStorage.ProfileCreatedFromDefaultsAtStart || this._configurationStorage.AppSettings.SetupWizardShown)
+			if (this._wizardOpen || this._wizardOfferSkippedThisRun || !showing || !this._configurationStorage.ProfileCreatedFromDefaultsAtStart || this._configurationStorage.AppSettings.SetupWizardShown)
 			{
 				return;
 			}
@@ -173,6 +176,7 @@ namespace EveOPreview.Presenters
 			}
 			else
 			{
+				this._wizardOfferSkippedThisRun = true;
 				this._configurationStorage.CleanUpUntouchedFirstStartDefault();
 			}
 

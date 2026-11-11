@@ -24,5 +24,7 @@ namespace EveOPreview.Configuration.Implementation
 		internal const short FOF_ALLOWUNDO = 0x0040;
 		internal const short FOF_NOCONFIRMATION = 0x0010;
 		internal const short FOF_SILENT = 0x0004;
+		// Overrides FOF_NOCONFIRMATION for a file the Recycle Bin can not take: the shell asks before it destroys it
+		internal const short FOF_WANTNUKEWARNING = 0x4000;
 	}
 }

@@ -9,7 +9,8 @@ namespace EveOPreview.Configuration.Implementation
 	// The first start (wizard redesign, decisions 1 and 2). It is a first start when the first Load found no profile in the
 	// folder this start uses. Then: a profile of EVE-O 9.x.x.x or newer in the other place is offered ("use it or run the
 	// wizard"); a profile of an older EVE-O or of another program is never taken over by itself (it can be imported on purpose,
-	// DiscoverImportableFiles); otherwise the wizard runs.
+	// DiscoverImportableFiles), except that "use it" and "keep them" copy every *.json of the folder the offered file sits in, older
+	// stamps included (CopyProfileFiles); otherwise the wizard runs.
 	sealed partial class ConfigurationStorage
 	{
 		private static FirstStartDecision DecideFirstStart(string profilesDir)
@@ -75,6 +76,9 @@ namespace EveOPreview.Configuration.Implementation
 
 		private string _firstStartDefaultHash;
 
+		// CleanUpUntouchedFirstStartDefault deleted the untouched Default of this run (see IsFirstStartDefaultUntouched)
+		private bool _firstStartDefaultRemoved;
+
 		// "Use it" on the offer: brings in the found config's whole set, the folder of the file offered, without overwriting
 		// anything (profiles, the profile hotkeys, the client record), makes the offered profile the active one, and replaces
 		// the untouched Default that this start made from the defaults. A found Default.json keeps its name and takes the place of
@@ -119,6 +123,13 @@ namespace EveOPreview.Configuration.Implementation
 				return null;
 			}
 
+			// A Default the user already changed stays, and CopyProfileFiles never overwrites it: the found Default comes in under a free
+			// name, as Keep does, unless it is the offered file itself or unreadable
+			bool importFoundDefault = !replaceDefaultByFound
+				&& !string.Equals(offered, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase)
+				&& File.Exists(foundDefault)
+				&& IsReadableProfileFile(foundDefault);
+
 			CopyProfileFiles(sourceDir, profilesDir);
 			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
 			if ((target == null) || !this.SwitchProfile(target))
@@ -129,6 +140,12 @@ namespace EveOPreview.Configuration.Implementation
 				}
 
 				return null;
+			}
+
+			if (importFoundDefault)
+			{
+				// After the switch worked, so a failed switch leaves no extra profile; a failure here costs only that one profile
+				this.ImportProfile(foundDefault);
 			}
 
 			if (defaultUntouched && !replaceDefaultByFound)
@@ -194,8 +211,9 @@ namespace EveOPreview.Configuration.Implementation
 			return target;
 		}
 
-		// "Delete them" on the offer: sends the found profile file(s) to the Recycle Bin (never a hard delete; only the found
-		// profile files of 9.x.x.x or newer in that folder, nothing else in the folder). Returns true on success
+		// "Delete them" on the offer: sends the found profile file(s) to the Recycle Bin (only the found profile files of
+		// 9.x.x.x or newer in that folder, nothing else in the folder). Where the bin can not take a file the shell asks before it is
+		// destroyed, and a declined question is a failure. Returns true on success
 		public bool DeleteFoundConfig(string foundPath)
 		{
 			if (string.IsNullOrEmpty(foundPath) || !File.Exists(foundPath))
@@ -236,17 +254,14 @@ namespace EveOPreview.Configuration.Implementation
 				LogFoundConfig($"found folder could not be listed, only {Path.GetFileName(foundPath)} is deleted: {ex.Message}");
 			}
 
-			bool allSucceeded = true;
-			foreach (string path in toRecycle)
+			// One call for all the files, so the shell asks at most once if the bin can not take them
+			if (!RecycleBin.SendToRecycleBin(toRecycle))
 			{
-				if (!RecycleBin.SendToRecycleBin(path))
-				{
-					allSucceeded = false;
-					LogFoundConfig($"found settings not deleted: {Path.GetFileName(path)} could not go to the Recycle Bin");
-				}
+				LogFoundConfig($"found settings not deleted: {toRecycle.Count} file(s) in {sourceDir}, not all of them could go to the Recycle Bin");
+				return false;
 			}
 
-			return allSucceeded;
+			return true;
 		}
 
 		// Cleans up the untouched default profile on first start if the wizard closed without a choice, allowing the offer again
@@ -262,6 +277,9 @@ namespace EveOPreview.Configuration.Implementation
 						File.Delete(path);
 					}
 
+					// Set only once the file is gone (not in the catch): it keeps IsFirstStartDefaultUntouched true, so a preview placed
+					// later in this run is not saved and does not write Default.json back, which would end the offer for good
+					this._firstStartDefaultRemoved = true;
 					string pointer = Path.Combine(this.GetProfilesDirectory(), ACTIVE_PROFILE_POINTER_NAME);
 					if (File.Exists(pointer))
 					{
@@ -295,6 +313,13 @@ namespace EveOPreview.Configuration.Implementation
 			string path = this.GetProfilePath(DEFAULT_PROFILE_NAME);
 			try
 			{
+				if (this._firstStartDefaultRemoved && !File.Exists(path))
+				{
+					// The clean-up removed the untouched Default (the wizard closed without a choice). It is still untouched while nothing
+					// wrote it again; once a file is there again, the hash below decides
+					return string.Equals(this._activeProfileName, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase) && !this.IsDirty();
+				}
+
 				string text = null;
 				return (this._firstStartDefaultHash != null)
 					&& string.Equals(this._activeProfileName, DEFAULT_PROFILE_NAME, StringComparison.OrdinalIgnoreCase)

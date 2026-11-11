@@ -220,8 +220,9 @@ namespace EveOPreview.Presenters
 			return true;
 		}
 
-		// The found config screen's Delete them: sends the found profile file(s) to the Recycle Bin (never a hard delete; only
-		// the found files, nothing else in the folder). The wizard goes on to the normal screens
+		// The found config screen's Delete them: sends the found profile file(s) to the Recycle Bin (only the found files,
+		// nothing else in the folder; where the bin can not take a file the shell asks first). On success the wizard goes on to the
+		// normal screens; on failure the player is told and stays on the Found screen
 		private bool WizardDeleteFound()
 		{
 			if (this._wizardFound == null)

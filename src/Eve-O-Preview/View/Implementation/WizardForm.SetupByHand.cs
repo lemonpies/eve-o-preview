@@ -160,10 +160,19 @@ namespace EveOPreview.View
 
 			// The wizard offers the names on this list as a cycle group on its Cycle keys screen (and the Characters screen's footer counts
 			// them). The standalone screen has no such screen, and a list made by hand must not make the Characters screen say that characters
-			// were brought in
+			// were brought in. On the other ways the list is not the character list (the panel's Bring in or the Find way's own import
+			// set the titles), so an opening or closing client must not overwrite them: only the flow and the texts are refreshed
 			if (!this._standalone)
 			{
-				this.ShowImported(all);
+				if (this.Way == WizardWay.SetupByHand)
+				{
+					this.ShowImported(all);
+				}
+				else
+				{
+					this.RefreshFlow();
+					this.RefreshScreenTexts();
+				}
 			}
 		}
 	}

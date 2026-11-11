@@ -105,10 +105,10 @@ namespace EveOPreview.Presenters
 			// the group the wizard made in the profile that is left gets its keys there first (WizardLeaveProfile); a failed switch puts the
 			// group back as it was
 			(string Notice, List<(CycleGroupConfiguration Group, List<string> Forward, List<string> Backward)> Given) leaving = this.WizardLeaveProfile();
-			if (!this.SaveAndSwitchProfile(use))
+			if (!this.SaveAndSwitchProfile(use, true, out bool unsavedLeft))
 			{
 				this.WizardStayInProfile(leaving.Given);
-				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", use));
+				this.View.ShowMessage(this.SwitchFailedText(use, unsavedLeft));
 				this.RefreshProfilesView();
 				this.View.SetWizardBringInStatus(this.BringInKeptText(outcome.Names));
 				return;
