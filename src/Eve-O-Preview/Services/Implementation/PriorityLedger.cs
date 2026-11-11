@@ -43,9 +43,15 @@ namespace EveOPreview.Services.Implementation
 		private int _saveCount;
 		private int _dirtyVersion;
 		private int _writtenVersion;
+		// A write failed and no write has worked since: the next failure isn't reported again (guarded by _writeSync)
+		private bool _saveFailing;
 
 		// Test seam: used by PriorityLedgerTests to synchronize with asynchronous writes
 		internal Action BeforeWriteHook { get; set; }
+
+		// Where the ledger reports a failed read or write of its file, by the exception's type only (its message can name the
+		// user's folder); PriorityBooster writes it to the priority log. null: nowhere
+		internal Action<string> Log { get; set; }
 
 		public PriorityLedger(string path = null)
 		{
@@ -179,6 +185,7 @@ namespace EveOPreview.Services.Implementation
 
 		public void Load()
 		{
+			string failure = null;
 			lock (this._sync)
 			{
 				this._entries.Clear();
@@ -197,11 +204,17 @@ namespace EveOPreview.Services.Implementation
 					this._dirtyVersion++;
 					this._writtenVersion = this._dirtyVersion;
 				}
-				catch (Exception)
+				catch (Exception ex)
 				{
-					// Corrupt or inaccessible file: start clean, do not throw
+					// Corrupt or inaccessible file: start clean, do not throw; reported below, outside the lock
 					this._entries.Clear();
+					failure = ex.GetType().Name;
 				}
+			}
+
+			if (failure != null)
+			{
+				this.Report("ledger load failed: " + failure);
 			}
 		}
 
@@ -306,6 +319,7 @@ namespace EveOPreview.Services.Implementation
 								this._writtenVersion = version;
 							}
 						}
+						this._saveFailing = false;
 						return;
 					}
 
@@ -324,12 +338,31 @@ namespace EveOPreview.Services.Implementation
 							this._writtenVersion = version;
 						}
 					}
+					this._saveFailing = false;
 				}
-				catch (Exception)
+				catch (Exception ex)
 				{
-					// Logging/ledger disk failures are non-fatal
+					// Logging/ledger disk failures are non-fatal (a read-only folder, a file another program holds): reported
+					// once per run of failed writes, so a raise the next run can't take back shows in the priority log
+					if (!this._saveFailing)
+					{
+						this._saveFailing = true;
+						this.Report("ledger save failed: " + ex.GetType().Name);
+					}
 				}
 
+			}
+		}
+
+		private void Report(string text)
+		{
+			try
+			{
+				this.Log?.Invoke(text);
+			}
+			// The log is diagnostic only: a failing one must not end the debounce timer's thread or the caller's save
+			catch (Exception)
+			{
 			}
 		}
 

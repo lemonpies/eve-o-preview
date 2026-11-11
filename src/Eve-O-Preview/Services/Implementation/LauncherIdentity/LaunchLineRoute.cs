@@ -266,7 +266,25 @@ namespace EveOPreview.Services.Implementation
 				case LaunchIdentityKind.Account:
 					return "login launch of the account of " + identity.CharacterName;
 				default:
-					return launch.HasCharacter ? "character launch of a character not seen before" : "login launch of an account not seen before";
+					if (launch.HasCharacter)
+					{
+						return "character launch of a character not seen before";
+					}
+
+					if (!this._store.IsAccountKnown(launch.Tenant, launch.UserId))
+					{
+						return "login launch of an account not seen before";
+					}
+
+					// A known account that names no character: say why, so a missing login-screen character in the profile isn't
+					// taken for an unknown account
+					int characters = this._store.AccountCharacterCount(launch.Tenant, launch.UserId);
+					if ((characters == 1) && (this._store.AccountCharacters(launch.Tenant, launch.UserId).Count == 0))
+					{
+						return "login launch of a known account: its only character has no name yet";
+					}
+
+					return "login launch of a known account: none of its " + characters + " characters is on the profile's login screen list";
 			}
 		}
 
