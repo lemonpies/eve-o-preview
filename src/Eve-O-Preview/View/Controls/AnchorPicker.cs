@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View.Controls
 {
@@ -30,7 +31,7 @@ namespace EveOPreview.View.Controls
 			this.TabStop = true;
 			this.Size = new Size(this.LogicalToDeviceUnits(60), this.LogicalToDeviceUnits(60));
 			this.AccessibleRole = AccessibleRole.Grouping;
-			this.AccessibleName = "Anchor";
+			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.Anchor", "Anchor");
 
 			this.Value = ZoomAnchor.NW;
 		}

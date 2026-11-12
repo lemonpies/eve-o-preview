@@ -227,7 +227,7 @@ namespace EveOPreview.View
 
 			this.PreventPreviewColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.PreventPreviewColorButton.Cursor = Cursors.Hand;
-			this.PreventPreviewColorButton.AccessibleName = "Preview color";
+			this.PreventPreviewColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.PreviewColor", "Preview color");
 			this.PreventPreviewColorButton.Margin = new Padding(0, 1, 2, 0);
 
 			preventRow.Controls.Add(this.PreventPreviewsCheckBox);

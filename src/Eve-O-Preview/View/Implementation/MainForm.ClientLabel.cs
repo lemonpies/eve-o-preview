@@ -54,7 +54,7 @@ namespace EveOPreview.View
 			this.ClientLabelAnchorPicker = new AnchorPicker
 			{
 				Name = "ClientLabelAnchorPicker",
-				AccessibleName = "Character label (Label column) position",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.ClientLabelAnchor", "Character label (label column) position"),
 				Value = ThumbnailLimits.ClientLabelAnchorDefault,
 				Margin = new Padding(0, 0, 0, 0)
 			};

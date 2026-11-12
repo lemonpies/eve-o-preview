@@ -19,7 +19,7 @@ namespace EveOPreview.View
 		private const int CardContentLogicalWidth = 330;
 
 		private readonly MainForm _owner;
-		private readonly ToolTip _toolTip = new ToolTip();
+		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		// Above zero while the controls are filled from the main window's values: their events then report nothing
 		private int _filling;
 		// True while OnLayout wraps the boxes again: that changes sizes, which is no reason to wrap again

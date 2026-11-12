@@ -37,7 +37,7 @@ namespace EveOPreview.View
 			string forgetText = this.LoginScreensText("LoginScreensForget", "Forget");
 			string undoText = this.LoginScreensText("LoginScreensUndo", "Undo");
 			List<LoginScreenRow> resultRows = new List<LoginScreenRow>();
-			ToolTip toolTip = new ToolTip();
+			ToolTip toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 
 			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.LoginScreensText("LoginScreensTitle", "Login screens in profile {0}"), "Login screens in profile {0}", profileName), new Size(560, 392));
 			dialog.Disposed += (sender, e) => toolTip.Dispose();

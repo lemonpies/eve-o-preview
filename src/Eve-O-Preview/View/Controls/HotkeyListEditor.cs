@@ -33,7 +33,7 @@ namespace EveOPreview.View.Controls
 		{
 			this.SuspendLayout();
 
-			this.AccessibleName = "Hotkeys list editor";
+			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyListEditor", "Hotkeys list editor");
 			this.AccessibleRole = AccessibleRole.Grouping;
 			this.AutoSize = false;
 			this.Size = new Size(this.LogicalToDeviceUnits(360), this.LogicalToDeviceUnits(180));
@@ -42,7 +42,7 @@ namespace EveOPreview.View.Controls
 			{
 				TabIndex = 0,
 				TabStop = true,
-				AccessibleName = "Hotkeys list",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyList", "Hotkeys list"),
 				AccessibleRole = AccessibleRole.List,
 				IntegralHeight = false,
 				Dock = DockStyle.Fill
@@ -60,7 +60,7 @@ namespace EveOPreview.View.Controls
 			{
 				TabIndex = 0,
 				TabStop = true,
-				AccessibleName = "Hotkey input",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyInput", "Hotkey input"),
 				AccessibleRole = AccessibleRole.Text,
 				Width = this.LogicalToDeviceUnits(130),
 				Location = new Point(0, this.LogicalToDeviceUnits(4))
@@ -72,7 +72,7 @@ namespace EveOPreview.View.Controls
 				Text = "Add",
 				TabIndex = 1,
 				TabStop = true,
-				AccessibleName = "Add hotkey",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyAdd", "Add hotkey"),
 				AccessibleRole = AccessibleRole.PushButton,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -88,7 +88,7 @@ namespace EveOPreview.View.Controls
 				Text = "Replace",
 				TabIndex = 2,
 				TabStop = true,
-				AccessibleName = "Replace hotkey",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyReplace", "Replace hotkey"),
 				AccessibleRole = AccessibleRole.PushButton,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -105,7 +105,7 @@ namespace EveOPreview.View.Controls
 				Text = "Remove",
 				TabIndex = 3,
 				TabStop = true,
-				AccessibleName = "Remove hotkey",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyRemove", "Remove hotkey"),
 				AccessibleRole = AccessibleRole.PushButton,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -121,7 +121,7 @@ namespace EveOPreview.View.Controls
 			{
 				TabIndex = 4,
 				TabStop = false,
-				AccessibleName = "Hotkey refusal reason",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyRefusal", "Hotkey refusal reason"),
 				AccessibleRole = AccessibleRole.StaticText,
 				AutoSize = false,
 				Text = string.Empty,
@@ -132,7 +132,7 @@ namespace EveOPreview.View.Controls
 			{
 				TabIndex = 5,
 				TabStop = false,
-				AccessibleName = "Hotkey hint",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyHint", "Hotkey hint"),
 				AccessibleRole = AccessibleRole.StaticText,
 				AutoSize = false,
 				Text = string.Empty,

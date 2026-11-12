@@ -9,6 +9,12 @@ namespace EveOPreview.View
 	/// </summary>
 	internal static class FormToolTips
 	{
+		/// <summary>
+		/// How long a tooltip stays up (ms): the settings tooltips are long and end in the setting's default, which the 5 s WinForms
+		/// default hid. The most a ToolTip takes is 32767.
+		/// </summary>
+		internal const int PopDelay = 30000;
+
 		private static readonly ConditionalWeakTable<Form, ToolTip> Tips = new ConditionalWeakTable<Form, ToolTip>();
 
 		public static ToolTip For(Form form)
@@ -18,7 +24,7 @@ namespace EveOPreview.View
 
 		private static ToolTip NewTip(Form form)
 		{
-			ToolTip tip = new ToolTip();
+			ToolTip tip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 			form.Disposed += (sender, e) => tip.Dispose();
 			return tip;
 		}

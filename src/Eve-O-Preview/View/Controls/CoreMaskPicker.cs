@@ -39,7 +39,7 @@ namespace EveOPreview.View.Controls
 			this._processorCount = (processorCount > 0) ? processorCount : Environment.ProcessorCount;
 			this._coreCheckBoxes = new List<CheckBox>(this._processorCount);
 
-			this.AccessibleName = "Core affinity mask picker";
+			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.CoreMaskPicker", "Core affinity mask picker");
 			this.AccessibleRole = AccessibleRole.Grouping;
 			this.AutoSize = false;
 			this.Size = new Size(this.LogicalToDeviceUnits(360), this.LogicalToDeviceUnits(140));

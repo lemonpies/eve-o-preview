@@ -253,7 +253,7 @@ namespace EveOPreview.View
 			this._minimizeButton = new Button
 			{
 				Name = "WindowMinimizeButton",
-				AccessibleName = "Minimize",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.WindowMenu.Minimize", "Minimize"),
 				Text = "\u2212",
 				TextAlign = ContentAlignment.MiddleCenter,
 				Size = new Size(this.ScaleLogical(28), this.ScaleLogical(24)),
@@ -265,7 +265,7 @@ namespace EveOPreview.View
 			this._closeButton = new Button
 			{
 				Name = "WindowCloseButton",
-				AccessibleName = "Close",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.WindowMenu.Close", "Close"),
 				Text = "\u00D7",
 				TextAlign = ContentAlignment.MiddleCenter,
 				Size = new Size(this.ScaleLogical(28), this.ScaleLogical(24)),
@@ -471,6 +471,44 @@ namespace EveOPreview.View
 			this._chromeToolTip.SetToolTip(this._closeButton, text);
 		}
 
+		// The accessible names of the main window's own anchor pickers and colour buttons, in the window's language (the controls of
+		// the pages are made when their page is first opened, so a control that doesn't exist yet gets its name when it is made)
+		private void RefreshAccessibleNames()
+		{
+			MainForm.SetAccessibleName(this.ClientLabelAnchorPicker, "ClientLabelAnchor", "Character label (label column) position");
+			MainForm.SetAccessibleName(this.OverlayLabelAnchorPicker, "OverlayLabelAnchor", "Overlay label position");
+			MainForm.SetAccessibleName(this.CycleGroupIndicatorAnchorPicker, "CycleIndicatorAnchor", "Cycle group indicator position");
+			MainForm.SetAccessibleName(this.ZoomAnchorPicker, "ZoomAnchor", "Zoom anchor");
+			MainForm.SetAccessibleName(this.OverlayLabelColorButton, "LabelColor", "Label color");
+			MainForm.SetAccessibleName(this.OverlayLabelOutlineColorButton, "LabelOutlineColor", "Label outline color");
+			MainForm.SetAccessibleName(this.SystemNameLabelColorButton, "SystemLabelColor", "System label color");
+			MainForm.SetAccessibleName(this.SystemNameLabelOutlineColorButton, "SystemLabelOutlineColor", "System label outline color");
+			MainForm.SetAccessibleName(this.ActiveClientHighlightColorButton, "HighlightColor", "Highlight color");
+			MainForm.SetAccessibleName(this.AgressionColorButton, "AggressionColor", "Aggression color");
+			MainForm.SetAccessibleName(this.PreventPreviewColorButton, "PreviewColor", "Preview color");
+			MainForm.SetAccessibleName(this.SystemNameLabelAnchorPicker, "Anchor", "Anchor");
+			MainForm.SetAccessibleName(this.btnLabelFont, "Font", "Font");
+			MainForm.SetAccessibleName(this.SystemNameLabelFontButton, "Font", "Font");
+			if (this.AlertColorSwatches != null)
+			{
+				for (int i = 0; i < this.AlertColorSwatches.Length; i++)
+				{
+					if (this.AlertColorSwatches[i] != null)
+					{
+						this.AlertColorSwatches[i].AccessibleName = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.Accessible.AlertColor", "Alert color {0}"), "Alert color {0}", i + 1);
+					}
+				}
+			}
+		}
+
+		private static void SetAccessibleName(Control control, string id, string fallback)
+		{
+			if (control != null)
+			{
+				control.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible." + id, fallback);
+			}
+		}
+
 		public void RefreshChromeLocalization()
 		{
 			this._chromeToolTip = this._chromeToolTip ?? FormToolTips.For(this);
@@ -484,13 +522,16 @@ namespace EveOPreview.View
 			if (this._minimizeButton != null)
 			{
 				this._minimizeButton.Text = "\u2212";
+				this._minimizeButton.AccessibleName = minText;
 				this._chromeToolTip.SetToolTip(this._minimizeButton, minText);
 			}
 			if (this._closeButton != null)
 			{
 				this._closeButton.Text = "\u00D7";
+				this._closeButton.AccessibleName = closeText;
 				this.UpdateCloseButtonToolTip();
 			}
+			this.RefreshAccessibleNames();
 			if (this._windowSystemMenu != null)
 			{
 				foreach (ToolStripItem item in this._windowSystemMenu.Items)

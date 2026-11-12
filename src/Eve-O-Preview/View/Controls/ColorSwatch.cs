@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View.Controls
 {
@@ -55,7 +56,7 @@ namespace EveOPreview.View.Controls
 			this.TabStop = true;
 			this.Size = new Size(this.LogicalToDeviceUnits(58), this.LogicalToDeviceUnits(20));
 			this.AccessibleRole = AccessibleRole.PushButton;
-			this.AccessibleName = "Color swatch";
+			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.ColorSwatch", "Color swatch");
 
 			this._value = Color.Black;
 			this.ToolTipText = DEFAULT_000001_WARNING;
@@ -122,7 +123,7 @@ namespace EveOPreview.View.Controls
 		{
 			if (this._toolTip == null && !string.IsNullOrEmpty(this._toolTipText))
 			{
-				this._toolTip = new ToolTip();
+				this._toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 				this._toolTip.SetToolTip(this, this._toolTipText);
 			}
 		}
