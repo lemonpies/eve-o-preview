@@ -47,6 +47,8 @@ namespace EveOPreview.Services
 			{
 				if (!process.IsEveClient)
 				{
+					// A vanished EVE client window whose handle this is now counts as closed first, before this window takes the slot
+					this.FreeVanishedHandleTaken(process, viewsRemoved);
 					this.AddOtherProgramWindow(process, viewsAdded, viewsRemoved);
 					continue;
 				}

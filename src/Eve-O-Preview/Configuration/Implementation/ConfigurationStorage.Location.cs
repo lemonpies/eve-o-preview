@@ -352,15 +352,24 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Fallback to AppData: copy the profiles next to the exe if the AppData Profiles folder does not exist yet
-		private static void CopyExeProfilesToAppData(string exeProfilesDir, string appDataProfilesDir)
+		// Written in the AppData Profiles folder once the fallback copy of the exe's profiles finished. Not a *.json name, so it
+		// never counts as a profile, and CopyProfileFiles never copies it
+		internal const string FALLBACK_COPY_DONE_NAME = "EVE-O-Preview.fallback-copy-done";
+
+		// Fallback to AppData: copy the profiles next to the exe until a copy finished. A copy cut short (a file locked by a
+		// scanner) is completed at a later start: CopyProfileFiles never overwrites, so the files already there stay as they are
+		internal static void CopyExeProfilesToAppData(string exeProfilesDir, string appDataProfilesDir)
 		{
 			try
 			{
-				if (Directory.Exists(exeProfilesDir) && !Directory.Exists(appDataProfilesDir))
+				string doneFlag = Path.Combine(appDataProfilesDir, FALLBACK_COPY_DONE_NAME);
+				if (Directory.Exists(exeProfilesDir) && !File.Exists(doneFlag))
 				{
 					Directory.CreateDirectory(appDataProfilesDir);
-					CopyProfileFiles(exeProfilesDir, appDataProfilesDir);
+					if (CopyProfileFiles(exeProfilesDir, appDataProfilesDir))
+					{
+						File.WriteAllText(doneFlag, string.Empty);
+					}
 				}
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
@@ -370,12 +379,13 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// The *.json profiles and the active-profile pointer, the profile-hotkeys file and the client record, never overwriting
-		private static void CopyProfileFiles(string sourceDir, string targetDir)
+		// The *.json profiles and the active-profile pointer, the profile-hotkeys file and the client record, never overwriting.
+		// false: the copy stopped part-way (logged); true: every file is there, or there was nothing to copy
+		private static bool CopyProfileFiles(string sourceDir, string targetDir)
 		{
 			if (!Directory.Exists(sourceDir))
 			{
-				return;
+				return true;
 			}
 
 			int copied = 0;
@@ -400,11 +410,14 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					LogRow("note", $"{copied} profile file(s) copied from {sourceDir} to {targetDir}");
 				}
+
+				return true;
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
 				// Non-fatal: whatever was copied stays; the rest is missing and the user starts from the defaults for it
 				LogRow("error", $"copying the profile files from {sourceDir} to {targetDir} stopped after {copied} file(s): {ex.GetType().Name}: {ex.Message}");
+				return false;
 			}
 		}
 	}

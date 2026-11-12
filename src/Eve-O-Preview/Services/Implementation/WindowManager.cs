@@ -3,6 +3,7 @@ using EveOPreview.Services.Interop;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace EveOPreview.Services.Implementation
 {
@@ -83,6 +84,12 @@ namespace EveOPreview.Services.Implementation
 
 		private int? _currentAnimationSetting = null;
 		private ANIMATIONINFO _animationParam = new ANIMATIONINFO();
+		// Guards the two fields above: the exit handler (RestoreAnimationAtExit) may run on another thread while the UI thread
+		// waits for a minimize. Held only around the SystemParametersInfo calls, never across that wait
+		private readonly object _animationLock = new object();
+
+		// The longest the exit handler waits for the UI thread to leave TurnOffAnimation or RestoreAnimation
+		private const int ANIMATION_EXIT_WAIT_MS = 500;
 
 		public bool IsCompositionEnabled { get; }
 
@@ -93,42 +100,78 @@ namespace EveOPreview.Services.Implementation
 
 		public void TurnOffAnimation()
 		{
-			_currentAnimationSetting = null;
-			_animationParam.cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO));
-			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
-			if (currentAnimationSetup == 0 || _animationParam.iMinAnimate == NO_ANIMATION)
+			lock (_animationLock)
 			{
-				return;
-			}
+				_currentAnimationSetting = null;
+				_animationParam.cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO));
+				var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+				if (currentAnimationSetup == 0 || _animationParam.iMinAnimate == NO_ANIMATION)
+				{
+					return;
+				}
 
-			_currentAnimationSetting = _animationParam.iMinAnimate;
-			// Written before the change, so a start after a crash at any point from here on finds it
-			WindowManager.WriteAnimationMarker(_animationParam.iMinAnimate);
-			_animationParam.iMinAnimate = NO_ANIMATION;
-			User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+				_currentAnimationSetting = _animationParam.iMinAnimate;
+				// Written before the change, so a start after a crash at any point from here on finds it
+				WindowManager.WriteAnimationMarker(_animationParam.iMinAnimate);
+				// An exit while the animation is off (a crash on another thread ends the process with Environment.Exit, and the
+				// finally in MinimizeWindow never runs) puts it back at once; RestoreAnimation removes the handler again, so it is
+				// registered only while the animation is off
+				AppDomain.CurrentDomain.ProcessExit -= this.RestoreAnimationAtExit;
+				AppDomain.CurrentDomain.ProcessExit += this.RestoreAnimationAtExit;
+				_animationParam.iMinAnimate = NO_ANIMATION;
+				User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+			}
 		}
 
 		public void RestoreAnimation()
 		{
-			if (!_currentAnimationSetting.HasValue)
+			lock (_animationLock)
 			{
-				return;
-			}
+				if (!_currentAnimationSetting.HasValue)
+				{
+					return;
+				}
 
-			int settingToRestore = _currentAnimationSetting.Value;
-			_currentAnimationSetting = null;
+				int settingToRestore = _currentAnimationSetting.Value;
+				_currentAnimationSetting = null;
+				AppDomain.CurrentDomain.ProcessExit -= this.RestoreAnimationAtExit;
 
-			_animationParam.cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO));
-			var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
-			if (currentAnimationSetup != 0 && _animationParam.iMinAnimate == settingToRestore)
-			{
+				_animationParam.cbSize = (uint)Marshal.SizeOf(typeof(ANIMATIONINFO));
+				var currentAnimationSetup = User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_GETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
+				if (currentAnimationSetup != 0 && _animationParam.iMinAnimate == settingToRestore)
+				{
+					WindowManager.DeleteAnimationMarker();
+					return;
+				}
+
+				_animationParam.iMinAnimate = settingToRestore;
+				User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
 				WindowManager.DeleteAnimationMarker();
+			}
+		}
+
+		// Raised by an exit while the animation is off (see TurnOffAnimation). Waits a bounded time for the lock, so a UI thread
+		// stuck inside TurnOffAnimation or RestoreAnimation never holds the exit; the marker then covers it at the next start
+		private void RestoreAnimationAtExit(object sender, EventArgs e)
+		{
+			if (!Monitor.TryEnter(_animationLock, ANIMATION_EXIT_WAIT_MS))
+			{
 				return;
 			}
 
-			_animationParam.iMinAnimate = settingToRestore;
-			User32NativeMethods.SystemParametersInfo(User32NativeMethods.SPI_SETANIMATION, (int)Marshal.SizeOf(typeof(ANIMATIONINFO)), ref _animationParam, 0);
-			WindowManager.DeleteAnimationMarker();
+			try
+			{
+				this.RestoreAnimation();
+			}
+			// A throw out of an exit handler would skip the ones after it, which put back the clients' priority, transitions and
+			// caption bars; the marker still puts the animation back at the next start
+			catch (Exception)
+			{
+			}
+			finally
+			{
+				Monitor.Exit(_animationLock);
+			}
 		}
 
 		// if building for LINUX the window handling is slightly different
