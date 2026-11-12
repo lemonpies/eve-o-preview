@@ -116,6 +116,38 @@ namespace EveOPreview.Services
 			return (wasMinimized, "other", leftMinimized);
 		}
 
+		// When the Ctrl+click or the Minimize all key arrived whose wait PrewarmFrontMinimize noted last (null: none yet). Only
+		// the last: a second ask during a wait (a Ctrl+click during Minimize all's) is later than the first's, and a press
+		// before it is no answer to it
+		private DateTime? _prewarmFrontMinimizeAskedAt;
+
+		// PrewarmFrontMinimize's note at a Ctrl+click or a Minimize all whose minimize waits (isForeground: the client is in
+		// front now), with when that click or key arrived (askedAt): see IsHandOnWithNoPressSinceFrontMinimizeAsk
+		private (int Switches, int Activations, bool WasForeground) NotePrewarmFrontMinimize(bool isForeground, DateTime askedAt)
+		{
+			this._prewarmFrontMinimizeAskedAt = askedAt;
+			return this._prewarmFrontMinimize.Note(isForeground);
+		}
+
+		// A switch EVE-O didn't start that leaves the client left minimized (Via other, LeftMinimized: Windows handing the
+		// foreground on from a client a minimize left, as at PrewarmAfterSwitch's rule for _prewarmAfterMinimizeAll), with no
+		// press of the user's since the noted Ctrl+click or Minimize all key (later than PRESS_MARGIN_MS after it, so not the
+		// key's own Alt or button): not the user's switch, so it doesn't undo the wait of that ask (PrewarmFrontMinimize.Switched
+		// only; the other notes of a switch count it). Before, Minimize all with a prewarm restore to come gave up ("skip, minimize
+		// all undone") when EVE-O followed the hand-on of the minimize Minimize all itself had queued behind a busy client's
+		// restore, and left the client handed the foreground up in front (review matrix bin 2, p02). A click or Alt+Tab of the
+		// user's during the wait is a press, and still undoes it
+		private bool IsHandOnWithNoPressSinceFrontMinimizeAsk((bool WasMinimized, string Via, bool LeftMinimized) sw)
+		{
+			if ((sw.Via != "other") || !sw.LeftMinimized || !this._prewarmFrontMinimizeAskedAt.HasValue)
+			{
+				return false;
+			}
+
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			return !(lastPress.HasValue && (lastPress.Value > this._prewarmFrontMinimizeAskedAt.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)));
+		}
+
 		// A switch has happened (the active client is the new one): landed on a prewarmed client, or on one in its grace
 		// period; the client left is kept restored if PrewarmKeepsLeftClient said so. The next prewarm waits for the switch
 		// to settle: after a hit PREWARM_AFTER_HIT_MS (a client still in its first frame can't take the foreground, and the
@@ -124,7 +156,10 @@ namespace EveOPreview.Services
 		private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
 		{
 			DateTime now = this._clock.UtcNow;
-			this._prewarmFrontMinimize.Switched();
+			if (!this.IsHandOnWithNoPressSinceFrontMinimizeAsk(sw))
+			{
+				this._prewarmFrontMinimize.Switched();
+			}
 			this._prewarmFrontRestore.Switched();
 			this._prewarmFrontHandover.Switched();
 			this._prewarmHandover.Switched(now);

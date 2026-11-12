@@ -40,6 +40,7 @@ namespace EveOPreview.Services
 				return;
 			}
 			this.CancelLazyMinimizeRetry();
+			this._lazyMinimizeWaitLogged = (false, false);
 			var views = this._thumbnailViews.Where(o => o.Value.Id != foregroundWindowHandle && !_configuration.IsPriorityClient(o.Value.Title) && !this._otherProgramWindows.Contains(o.Key));
 			foreach (var entry in views)
 			{
@@ -105,7 +106,8 @@ namespace EveOPreview.Services
 		// next refresh as before. MinimizesAfterHandover: past RETRY_FOR_MS the retries start over until the handover is over
 		// for certain (PrewarmHandover.MAX_MS), so a client left for one in its first frame waits for no refresh after it.
 		// why: what the round waited for (no_foreground, handover; null: no round waited, a client was just marked): logged
-		// once when a round first waits, and once when the retries give up and the next refresh is left to do it
+		// once when a round first waits, and once when the retries give up and the next refresh is left to do it; each once until
+		// a round runs (_lazyMinimizeWaitLogged)
 		private void RetryLazyMinimize(bool retry, string why)
 		{
 			bool afterHandover = this.MinimizesAfterHandover;
@@ -120,17 +122,25 @@ namespace EveOPreview.Services
 			if (this._lazyMinimizeRetry.Waited(now, retry).HasValue
 				|| (afterHandover && ((now - this._prewarmSwitchAt).TotalMilliseconds < PrewarmHandover.MAX_MS) && this._lazyMinimizeRetry.Waited(now, false).HasValue))
 			{
-				if (!retry && !wasArmed && (why != null))
+				if (!retry && !wasArmed && (why != null) && !this._lazyMinimizeWaitLogged.Deferred)
 				{
 					this.WriteLazyMinimizeLog("deferred", "why=" + why + " marked=" + this._thumbnailViews.Values.Count(view => (view != null) && view.IsMinimizeIfRequired()));
+					this._lazyMinimizeWaitLogged.Deferred = true;
 				}
 				this.StartLazyMinimizeRetryTimer();
 			}
-			else if (retry)
+			else if (retry && !this._lazyMinimizeWaitLogged.GaveUp)
 			{
 				this.WriteLazyMinimizeLog("retry gave up", "since_wait_ms=" + this._lazyMinimizeRetry.SinceFirstWaitMs(now) + " tries=" + this._lazyMinimizeRetry.Tries);
+				this._lazyMinimizeWaitLogged.GaveUp = true;
 			}
 		}
+
+		// The rows of the lazy minimize's wait (RetryLazyMinimize) written since a round last ran (MinimizeRequiredClients):
+		// each is written once until then. Every refresh's round starts a wait of its own while no window is in front, so with
+		// the foreground NULL for long (a switch then Win+L: the locked desktop has none) the two rows came at every refresh,
+		// about 4 a second, and could push the rows of the problem out of the capped log (the review)
+		private (bool Deferred, bool GaveUp) _lazyMinimizeWaitLogged;
 
 		// A row of the lazy minimize's wait, on the first client marked
 		private void WriteLazyMinimizeLog(string reason, string detail)
@@ -179,20 +189,29 @@ namespace EveOPreview.Services
 		}
 
 		// The minimize EVE-O waits for (Ctrl+click, Minimize all, the refusal's): the minimize message, waited for
-		// WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with
-		// NoAnimationGlobal, Windows' animation setting) for as long as it doesn't respond. false: not carried out by then;
-		// Windows drops a SendMessageTimeout that timed out, so MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) is posted
-		// instead for the client to carry out once it reads its queue: logged (via: ctrl_click, refused, minimize_all), and a
-		// switch back to it queues a restore behind that posted minimize (see LateMinimizes). The clients of one Minimize all
-		// share a budget (MinimizeBudget): each wait is bounded by what is left of it, and once it is spent the rest get the
-		// posted minimize (ShowWindowAsync, no wait) and are recorded as late the same way (budget=1), so four hung clients
-		// hold EVE-O up for about 1 s, not 4 ownBound: the client in front of a Minimize all, always sent the message with the
-		// normal bound (MINIMIZE_TIMEOUT_MS) and never posted without waiting first: its wait still counts against the budget,
-		// so the rest of the clients are posted sooner after it ownSwitch: EVE-O's own switch to the client may still be
-		// queued behind a busy spell (OwnSwitchMayBeQueued). Pending: the minimize is posted (MinimizeWindowAsync) without
-		// waiting, so the client carries it out after that switch, not ahead of it as it would the message, and is recorded as
-		// late the same way (behind_switch=1). BehindMinimize: sent and waited for as before, then posted once more behind
-		// that switch, carried out or not (see below)
+		// WindowManager.MINIMIZE_TIMEOUT_MS at most, so a busy or hung client no longer blocks EVE-O (and, with NoAnimationGlobal,
+		// Windows' animation setting) for as long as it doesn't respond. false: not carried out by then; Windows drops a
+		// SendMessageTimeout that timed out, so MinimizeWindowAsync (ShowWindowAsync SW_MINIMIZE) is posted instead for the client to
+		// carry out once it reads its queue: logged (via: ctrl_click, refused, minimize_all), and a switch back to it queues a restore
+		// behind that posted minimize (see LateMinimizes). The clients of one Minimize all share a budget (MinimizeBudget): each wait
+		// is bounded by what is left of it, and once it is spent the rest get the posted minimize (MinimizeWindowAsync, no wait) and
+		// are recorded as late the same way (budget=1), so four hung clients hold EVE-O up for about 1 s, not 4. SW_MINIMIZE, as for a
+		// wait that timed out: a client handed the foreground before it reads its queue (the hand-on of the client in front's own late
+		// minimize) hands it on again. SW_SHOWMINNOACTIVE left it minimized in front (rule W5b, r101), the keys going to a client no
+		// one sees and EVE-O not following it (review matrix bin 2, p02) A minimize of the client asked before, with the window up,
+		// not carried out yet (a live late record: LateMinimizes.IsPending, with no press, so the user's own repeated click doesn't
+		// end it) while the window is still up: the client hasn't read its queue since, so the minimize is posted again
+		// (MinimizeWindowAsync) without waiting and recorded as late again (repeat=1, waited_ms about 0). Before, every repeated
+		// Ctrl+click or Minimize all on a hung client waited the full bound again, and EVE-O stalled for as long as the user kept
+		// asking (review matrix bin 2, p02). A record of a minimize posted to a window that was minimized then counts only for
+		// LateMinimizes.KEY_HOLD_MINIMIZED_MS, as IsPending says. Only with nothing of EVE-O's queued (ownSwitch No) ownBound: the
+		// client in front of a Minimize all, sent the message with the normal bound (MINIMIZE_TIMEOUT_MS), not what is left of the
+		// budget, and not posted for a spent budget: its wait still counts against the budget, so the rest of the clients are posted
+		// sooner after it. Posted without waiting only as a repeat (above): it is hung, and was waited for at the ask before
+		// ownSwitch: EVE-O's own switch to the client may still be queued behind a busy spell (OwnSwitchMayBeQueued). Pending: the
+		// minimize is posted (MinimizeWindowAsync) without waiting, so the client carries it out after that switch, not ahead of it as
+		// it would the message, and is recorded as late the same way (behind_switch=1). BehindMinimize: sent and waited for as before,
+		// then posted once more behind that switch, carried out or not (see below)
 		private bool MinimizeWaiting(IntPtr handle, bool enableAnimation, string via, MinimizeBudget budget = null, bool ownBound = false, OwnSwitchQueued ownSwitch = OwnSwitchQueued.No)
 		{
 			DateTime start = this._clock.UtcNow;
@@ -200,6 +219,9 @@ namespace EveOPreview.Services
 			bool buttonsUp = ThumbnailManager.ClickButtonsUp();
 			this._mouseReleaseGate.WatchActivationInput = true;
 			bool spent = (budget != null) && !ownBound && budget.IsSpent;
+			// Asked before and not carried out yet (see above), read before this ask records it again
+			bool repeat = (ownSwitch == OwnSwitchQueued.No) && (this._lateMinimizes.Count > 0) && this._lateMinimizes.IsPending(handle, start)
+				&& !this._windowManager.IsWindowMinimized(handle);
 			// BehindMinimize: a restore of EVE-O's may still be queued ahead of the minimize: recorded as for a minimized window
 			// (see LateMinimizes)
 			bool wasMinimized = ownSwitch == OwnSwitchQueued.BehindMinimize;
@@ -225,9 +247,9 @@ namespace EveOPreview.Services
 					this._activationPending.Clear();
 				}
 			}
-			else if (spent)
+			else if (spent || repeat)
 			{
-				this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
+				this._windowManager.MinimizeWindowAsync(handle);
 			}
 			else
 			{
@@ -279,7 +301,7 @@ namespace EveOPreview.Services
 				this.NoteMinimizeAllPosted(handle, start);
 			}
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
-				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (spent ? " budget=1" : "") + ((ownSwitch != OwnSwitchQueued.No) ? " behind_switch=1" : ""));
+				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (spent ? " budget=1" : "") + (repeat ? " repeat=1" : "") + ((ownSwitch != OwnSwitchQueued.No) ? " behind_switch=1" : ""));
 			return false;
 		}
 

@@ -301,7 +301,10 @@ namespace EveOPreview.Services
 		// waits below (its switch carried out; at each look, every PrewarmMinimizeAllWait.POLL_MS): it may have lost the front
 		// again since (the hand-on of a minimize posted earlier), and its minimize is then sent, not posted with nothing of
 		// EVE-O's queued
-		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, IntPtr pendingActivation)
+		// keyAt: when the Minimize all key arrived (MinimizeAllClients' start), before the minimizes of the prewarm's clients up
+		// below, which can take the budget: a press of the user's after it undoes the wait, a hand-on of Windows' with none since
+		// doesn't (IsHandOnWithNoPressSinceFrontMinimizeAsk)
+		private async void MinimizeAllAfterPrewarmRestores(List<IntPtr> prewarmed, List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome, IntPtr pendingActivation, DateTime keyAt)
 		{
 			List<IntPtr> toCome = restoresToCome.Select(c => c.Handle).ToList();
 			var budget = new MinimizeBudget();
@@ -311,7 +314,7 @@ namespace EveOPreview.Services
 			}
 			this.PrewarmAfterMinimizeAll();
 
-			var press = this._prewarmFrontMinimize.Note(false);
+			var press = this.NotePrewarmFrontMinimize(false, keyAt);
 			DateTime pressAt = this._clock.UtcNow;
 			var wait = new PrewarmMinimizeAllWait(restoresToCome, pressAt);
 			void LookForOwnSwitch()

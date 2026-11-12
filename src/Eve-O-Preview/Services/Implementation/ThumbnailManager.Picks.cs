@@ -221,7 +221,8 @@ namespace EveOPreview.Services
 					return;
 				}
 
-				this._lastCtrlClick = this._clock.UtcNow;
+				DateTime clickedAt = this._clock.UtcNow;
+				this._lastCtrlClick = clickedAt;
 
 				// The client in front had the foreground until this click, which gave it to the thumbnail (see
 				// PrewarmFrontHandover; a look during the click's own change of the foreground doesn't count, see Seen)
@@ -235,7 +236,7 @@ namespace EveOPreview.Services
 				{
 					// Undone meanwhile (a switch, or an activation such as a plain click on the same thumbnail): not
 					// minimized, as the later action would have won when the minimize came at the click
-					var click = this._prewarmFrontMinimize.Note(this._windowManager.GetForegroundWindowHandle() == view.Id);
+					var click = this.NotePrewarmFrontMinimize(this._windowManager.GetForegroundWindowHandle() == view.Id, clickedAt);
 					DateTime clickAt = this._clock.UtcNow;
 					await this.WaitUntilMinimized(reminimized);
 					if (!this._thumbnailViews.ContainsKey(view.Id))
