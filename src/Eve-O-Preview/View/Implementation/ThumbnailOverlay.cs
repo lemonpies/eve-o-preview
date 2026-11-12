@@ -155,6 +155,18 @@ namespace EveOPreview.View
 		}
 		public void SetAggression(bool aggression, Color alertColor, int alertSeconds, int size, ZoomAnchor anchor)
 		{
+			if (alertSeconds <= 0)
+			{
+				// No time to show it (and ShowAggression divides by the seconds), as SetAlertClient
+				if (this._showAggression)
+				{
+					this._showAggression = false;
+					this.PaintVersion++;
+				}
+
+				return;
+			}
+
 			this._showAggression = aggression;
 			this._aggressionTime = this.Clock();
 			this._showAggressionColour = alertColor;
@@ -431,7 +443,9 @@ namespace EveOPreview.View
 			}
 
 			double elapsed = (now - start).TotalSeconds;
-			double t = Math.Min(elapsed / seconds, 1.0);
+			// Kept in [0,1]: a clock that steps back (a DST change, a time sync) gives a negative elapsed, and an alpha past 255
+			// would throw in Color.FromArgb, in the paint
+			double t = Math.Max(0.0, Math.Min(elapsed / seconds, 1.0));
 			int insetMore = _showBorderWidth + 1;
 
 			// Fade 50% -> 10%
@@ -515,7 +529,8 @@ namespace EveOPreview.View
 			System.Drawing.Point dot = OverlayLayout.AggressionDot(this._showAggressionAnchor, this._showAggressionSize, this._showAggressionBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
 
 			double elapsed = (this.Clock() - _aggressionTime).TotalSeconds;
-			double t = Math.Min(elapsed / _showAggressionSeconds, 1.0);
+			// Kept in [0,1], as in PaintAlert: a clock that steps back must not take the alpha past 255
+			double t = Math.Max(0.0, Math.Min(elapsed / _showAggressionSeconds, 1.0));
 			double sizePercent = 1.0 - (0.7 * t);
 			int aggressionSize = (int)(_showAggressionSize * sizePercent);
 			int halfSize = (int)Math.Round((double)(aggressionSize / 2), 0);

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -90,9 +89,10 @@ namespace EveOPreview.Configuration.Implementation
 			string profilesDir = this.GetProfilesDirectory();
 			string offered = Path.GetFileNameWithoutExtension(foundPath);
 			string sourceDir = Path.GetDirectoryName(Path.GetFullPath(foundPath));
-			if (!IsValidProfileName(offered) || !File.Exists(foundPath)
-				|| string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+			string refusal = FoundConfigRefusal(foundPath, offered, sourceDir, profilesDir);
+			if (refusal != null)
 			{
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: {refusal}");
 				return null;
 			}
 
@@ -101,8 +101,15 @@ namespace EveOPreview.Configuration.Implementation
 			bool replaceDefaultByFound = defaultUntouched && File.Exists(foundDefault);
 			// Nothing is copied before the offered file, and a found Default that would replace the untouched one, read as profiles:
 			// a failure at SwitchProfile after the copy would have replaced the user's Default for nothing
-			if (!IsReadableProfileFile(foundPath) || (replaceDefaultByFound && !IsReadableProfileFile(foundDefault)))
+			if (!IsReadableProfileFile(foundPath))
 			{
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: the file is not a readable profile (locked, too large or not valid)");
+				return null;
+			}
+
+			if (replaceDefaultByFound && !IsReadableProfileFile(foundDefault))
+			{
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: the {DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION} next to it is not a readable profile, and would replace the untouched one");
 				return null;
 			}
 
@@ -115,11 +122,13 @@ namespace EveOPreview.Configuration.Implementation
 				{
 					untouchedDefault = File.ReadAllBytes(defaultPath);
 					File.Copy(foundDefault, defaultPath, true);
+					LogFoundConfig($"the untouched {DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION} was replaced by the one found next to {Path.GetFileName(foundPath)}", "note");
 				}
 			}
 			// The untouched Default could not be read or replaced: nothing is brought in, the caller runs the wizard
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 			{
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: the untouched {DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION} could not be replaced: {ex.GetType().Name}: {ex.Message}");
 				return null;
 			}
 
@@ -134,6 +143,8 @@ namespace EveOPreview.Configuration.Implementation
 			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
 			if ((target == null) || !this.SwitchProfile(target))
 			{
+				// The import or the switch has written its own row with the cause
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: " + ((target == null) ? "it could not be saved as a profile" : $"the switch to {target} failed"));
 				if (untouchedDefault != null)
 				{
 					RestoreUntouchedDefault(defaultPath, untouchedDefault);
@@ -153,6 +164,7 @@ namespace EveOPreview.Configuration.Implementation
 				this.DeleteProfile(DEFAULT_PROFILE_NAME);
 			}
 
+			LogFoundConfig($"found settings {Path.GetFileName(foundPath)} brought in: {target} is the active profile", "note");
 			return target;
 		}
 
@@ -171,9 +183,31 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		private static void LogFoundConfig(string text)
+		private static void LogFoundConfig(string text, string kind = "error")
 		{
-			CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(text));
+			LogRow(kind, text);
+		}
+
+		// Why a found file can't be brought in, or null: its name is no profile name, it is gone, or it is in this start's own
+		// profiles folder
+		private static string FoundConfigRefusal(string foundPath, string offered, string sourceDir, string profilesDir)
+		{
+			if (!IsValidProfileName(offered))
+			{
+				return "its name is not a valid profile name";
+			}
+
+			if (!File.Exists(foundPath))
+			{
+				return "the file is not there";
+			}
+
+			if (string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+			{
+				return "it is in this start's own profiles folder";
+			}
+
+			return null;
 		}
 
 		// "Keep them, set up anew" on the offer: copies the found profile files from the source folder into this start's
@@ -184,14 +218,16 @@ namespace EveOPreview.Configuration.Implementation
 			string profilesDir = this.GetProfilesDirectory();
 			string offered = Path.GetFileNameWithoutExtension(foundPath);
 			string sourceDir = Path.GetDirectoryName(Path.GetFullPath(foundPath));
-			if (!IsValidProfileName(offered) || !File.Exists(foundPath)
-				|| string.Equals(sourceDir.TrimEnd(Path.DirectorySeparatorChar), Path.GetFullPath(profilesDir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+			string refusal = FoundConfigRefusal(foundPath, offered, sourceDir, profilesDir);
+			if (refusal != null)
 			{
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not kept: {refusal}");
 				return null;
 			}
 
 			if (!IsReadableProfileFile(foundPath))
 			{
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not kept: the file is not a readable profile (locked, too large or not valid)");
 				return null;
 			}
 
@@ -208,6 +244,8 @@ namespace EveOPreview.Configuration.Implementation
 				this.ImportProfile(foundDefault);
 			}
 
+			// A target that is null: ImportProfile has written its own row with the cause
+			LogFoundConfig($"found settings {Path.GetFileName(foundPath)} " + ((target == null) ? "not kept: it could not be saved as a profile" : $"kept as the profile {target}"), (target == null) ? "error" : "note");
 			return target;
 		}
 
@@ -261,6 +299,7 @@ namespace EveOPreview.Configuration.Implementation
 				return false;
 			}
 
+			LogFoundConfig("found settings sent to the Recycle Bin: " + string.Join(", ", toRecycle.Select(Path.GetFileName)), "note");
 			return true;
 		}
 
@@ -285,10 +324,13 @@ namespace EveOPreview.Configuration.Implementation
 					{
 						File.Delete(pointer);
 					}
+
+					LogFoundConfig($"the untouched {DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION} and the active-profile pointer were removed: the wizard closed without a choice", "note");
 				}
 				// A file locked by another process or a user without delete rights: the untouched default stays, and the wizard offers again later
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
+					LogFoundConfig($"the untouched {DEFAULT_PROFILE_NAME + PROFILE_FILE_EXTENSION} was not (all) removed: {ex.GetType().Name}: {ex.Message}");
 				}
 			}
 		}

@@ -62,6 +62,14 @@ namespace EveOPreview.Configuration.Implementation
 		/// </summary>
 		public static bool DecideUseAppdata(bool userAppdataRequested, string exeDirectory = null, string appDataProfilesDirectory = null)
 		{
+			bool useAppdata = DecideUseAppdataCore(userAppdataRequested, exeDirectory, appDataProfilesDirectory);
+			// The folders that failed their check, and a copy that stopped, have their own rows above this one
+			LogRow("note", $"storage location: {StorageSource} ({(useAppdata ? "the profiles are in AppData" : "the profiles are in the Profiles folder next to the exe")})");
+			return useAppdata;
+		}
+
+		private static bool DecideUseAppdataCore(bool userAppdataRequested, string exeDirectory, string appDataProfilesDirectory)
+		{
 			if (userAppdataRequested)
 			{
 				StorageSource = StorageLocationSource.UserAppdata;
@@ -318,6 +326,7 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				if (File.Exists(folder))
 				{
+					LogRow("error", $"profiles folder {folder} not usable: a file has that name");
 					return false;
 				}
 
@@ -327,11 +336,18 @@ namespace EveOPreview.Configuration.Implementation
 				}
 
 				// Probe write/delete twice with fresh names before concluding unwritable (cheap, no sleep)
-				return Directory.Exists(folder) && (TryProbeFolderWritable(folder) || TryProbeFolderWritable(folder));
+				bool usable = Directory.Exists(folder) && (TryProbeFolderWritable(folder) || TryProbeFolderWritable(folder));
+				if (!usable)
+				{
+					LogRow("error", $"profiles folder {folder} not usable: it is not there, or a file could not be written in it and removed again (two tries)");
+				}
+
+				return usable;
 			}
 			// The folder cannot be created or probed (e.g. read-only, access denied): it is not usable, the caller tries the alternate location
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
+				LogRow("error", $"profiles folder {folder} not usable: {ex.GetType().Name}: {ex.Message}");
 				return false;
 			}
 		}
@@ -350,6 +366,7 @@ namespace EveOPreview.Configuration.Implementation
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
 				// Non-fatal: if copying fails, still proceed with AppData
+				LogRow("error", $"the AppData profiles folder {appDataProfilesDir} could not be made: {ex.GetType().Name}: {ex.Message}");
 			}
 		}
 
@@ -361,6 +378,7 @@ namespace EveOPreview.Configuration.Implementation
 				return;
 			}
 
+			int copied = 0;
 			try
 			{
 				Directory.CreateDirectory(targetDir);
@@ -374,12 +392,19 @@ namespace EveOPreview.Configuration.Implementation
 					if (!File.Exists(destFile))
 					{
 						File.Copy(sourceFile, destFile, false);
+						copied++;
 					}
+				}
+
+				if (copied > 0)
+				{
+					LogRow("note", $"{copied} profile file(s) copied from {sourceDir} to {targetDir}");
 				}
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
 			{
 				// Non-fatal: whatever was copied stays; the rest is missing and the user starts from the defaults for it
+				LogRow("error", $"copying the profile files from {sourceDir} to {targetDir} stopped after {copied} file(s): {ex.GetType().Name}: {ex.Message}");
 			}
 		}
 	}

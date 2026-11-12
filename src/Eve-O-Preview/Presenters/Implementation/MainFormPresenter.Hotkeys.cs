@@ -222,10 +222,7 @@ namespace EveOPreview.Presenters
 
 				if (!handler.Register())
 				{
-					// A mouse button is held by no other application, only by another hotkey of EVE-O's (see MouseHotkeyHook)
-					string held = HotkeyText.IsMouseHotkey(hotkey & Keys.KeyCode)
-						? "another hotkey of EVE-O has that button with the same modifiers"
-						: "another application holds it";
+					string held = MainFormPresenter.ProfileHotkeyRefusal(hotkey, HotkeyHandler.HolderOf(hotkey)?.Name);
 					this._configurationStorage.GetProfileHotkeys().TryGetValue(profileName, out string rawKey);
 					HotkeyHold.LogNotRegistered(rawKey ?? this._configuration.KeyToString(hotkey), "profile " + profileName, held);
 					handler.Dispose();
@@ -234,6 +231,21 @@ namespace EveOPreview.Presenters
 
 				this._profileHotkeyHandlers[profileName] = handler;
 			}
+		}
+
+		// Why Register refused a profile key. It refuses only for EVE-O's own reasons: a key another application holds is
+		// registered all the same, held back, and HotkeyHandler logs that itself. So another hotkey of EVE-O has the key (holder:
+		// its Name, or null when it has none or none is found), or the key can't be a hotkey
+		internal static string ProfileHotkeyRefusal(Keys hotkey, string holder)
+		{
+			string refusal = HotkeyText.RefusalReason(hotkey);
+			if (refusal != null)
+			{
+				return refusal;
+			}
+
+			string what = HotkeyText.IsMouseHotkey(hotkey & Keys.KeyCode) ? "that button with the same modifiers" : "that key with the same modifiers";
+			return "another hotkey of EVE-O has " + what + ((holder != null) ? ": " + holder : string.Empty);
 		}
 
 		private void UnregisterProfileHotkeys()

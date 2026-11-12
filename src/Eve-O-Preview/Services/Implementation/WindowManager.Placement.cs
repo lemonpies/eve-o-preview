@@ -59,10 +59,10 @@ namespace EveOPreview.Services.Implementation
 		private const int WPF_ASYNCWINDOWPLACEMENT = 0x0004;
 
 		// Where a minimized window comes back when it's restored, without restoring or activating it: its placement's
-		// rcNormalPosition and restore-to-maximized flag, with SW_SHOWMINNOACTIVE, so it stays minimized and inactive.
-		// Nothing when it isn't minimized. Not for a window whose restore may be in flight (see ApplyClientLayoutInPlace).
-		// Posted (WPF_ASYNCWINDOWPLACEMENT), so EVE-O never waits for a busy client (it ran on the UI thread at a switch,
-		// for every other minimized client); it goes into the client's queue ahead of a restore EVE-O posts later
+		// rcNormalPosition and restore-to-maximized flag, with SW_SHOWMINNOACTIVE, so it stays minimized and inactive. Nothing
+		// when it isn't minimized. Not for a window whose restore may be in flight (see ApplyClientLayoutInPlace). Posted
+		// (WPF_ASYNCWINDOWPLACEMENT), as ShowPlaced, so EVE-O never waits for a busy or hung minimized client (a profile
+		// switch, a pick); it goes into the client's queue ahead of a restore EVE-O posts later
 		public void SetRestoredPlacement(IntPtr handle, int left, int top, int width, int height, bool maximized)
 		{
 			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();

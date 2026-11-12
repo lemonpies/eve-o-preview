@@ -49,11 +49,21 @@ namespace EveOPreview.Services
 			if (keyWonInFront)
 			{
 				this.MinimizeClickedWhenUp(judgement.Before, foreground, now);
+				this.WritePrewarmLog(this._activeClient.Title, "judged", "click back; key wins", ThumbnailManager.StolenDetail(judgement, now) + " in_front=1 front=" + this._activeClient.Title);
 			}
 			switch (judgement.Verdict)
 			{
 				case PrewarmStealGuard.Verdict.Held:
 					return true;
+				case PrewarmStealGuard.Verdict.Switch:
+					// One row per arming: the judgement ended it. Why the foreground on it counts as a switch, which EVE-O follows
+					if (this._thumbnailViews.TryGetValue(foreground, out IThumbnailView switchedTo))
+					{
+						this.WritePrewarmLog(switchedTo.Title, "judged", judgement.SwitchWhy, ThumbnailManager.StolenDetail(judgement, now)
+							+ " last_input_ms=" + ThumbnailManager.MsSince(input.LastDown, now) + " last_press_ms=" + ThumbnailManager.MsSince(input.LastPress, now)
+							+ " front=" + this._activeClient.Title);
+					}
+					return false;
 				case PrewarmStealGuard.Verdict.Steal:
 					return this.HandlePrewarmSteal(foreground, judgement, now);
 				case PrewarmStealGuard.Verdict.HandBackNotTaken:
@@ -82,37 +92,87 @@ namespace EveOPreview.Services
 			DateTime now = this._clock.UtcNow;
 			IntPtr foreground = this._windowManager.GetForegroundWindowHandle();
 			this._prewarmSteal.Observe(foreground, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now);
+			this.WriteStealGuardRows();
 			this.MinimizeSupersededUp(foreground, now);
 			this.PrewarmForegroundStolen(foreground);
 		}
 
+		// After each look of the steal guard, before MinimizeSupersededUp: what it noted for the log since the last one. A client armed for
+		// a restore a foreground on another client overtook (armed,overtaken), and a client listed to be minimized once up
+		// (deferred minimize,registered; via named only where EVE-O passes it). Each once
+		private void WriteStealGuardRows()
+		{
+			foreach (var armed in this._prewarmSteal.TakeOvertakenArmings())
+			{
+				if (this._thumbnailViews.TryGetValue(armed.Key, out IThumbnailView view))
+				{
+					this.WritePrewarmLog(view.Title, "armed", "overtaken", "back_on_left=" + (armed.Value.BackOnClientLeft ? "1" : "0") + " by="
+						+ (this._thumbnailViews.TryGetValue(armed.Value.By, out IThumbnailView by) ? by.Title : "0x" + armed.Value.By.ToString("X")));
+				}
+			}
+
+			foreach (var registered in this._prewarmSteal.TakeMinimizesRegistered())
+			{
+				if (this._thumbnailViews.TryGetValue(registered.Key, out IThumbnailView view))
+				{
+					this.WritePrewarmLog(view.Title, "deferred minimize", "registered", (registered.Value != null) ? "via=" + registered.Value : "");
+				}
+			}
+		}
+
 		// The clients whose minimize waited for their superseded restore (PrewarmStealGuard.MinimizeWhenUp), up now and not
 		// in the foreground: minimized as the client left by a switch is: by the lazy minimize's rounds with Use Lazy Minimize
-		// on, or off with the prewarm on (MinimizesAfterHandover), or else at once (without activation, as those rounds do)
+		// on, or off with the prewarm on (MinimizesAfterHandover), or else at once (without activation, as those rounds do).
+		// Each logged once, as due (how) or dropped (why)
 		private void MinimizeSupersededUp(IntPtr foreground, DateTime now)
 		{
-			foreach (IntPtr handle in this._prewarmSteal.TakeMinimizeDue(foreground, this._activeClient.Handle, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now))
+			foreach (IntPtr handle in this._prewarmSteal.TakeMinimizeDue(foreground, this._activeClient.Handle, h => this._windowManager.IsWindowMinimized(h), h => !this._thumbnailViews.ContainsKey(h), now,
+				(h, why) => this.WriteDeferredMinimizeDropped(h, why)))
 			{
-				if (!this._configuration.MinimizeInactiveClients || this.IsKeptByPrewarm(handle) || !this._thumbnailViews.TryGetValue(handle, out IThumbnailView view)
-					|| this._configuration.IsPriorityClient(view.Title) || this.IsOtherProgramWindow(view))
+				if (!this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
 				{
 					continue;
 				}
 
+				string dropped = !this._configuration.MinimizeInactiveClients ? "setting_off"
+					: this.IsKeptByPrewarm(handle) ? "kept_by_prewarm"
+					: this._configuration.IsPriorityClient(view.Title) ? "priority"
+					: this.IsOtherProgramWindow(view) ? "other_program"
+					: null;
+				if (dropped != null)
+				{
+					this.WriteDeferredMinimizeDropped(handle, dropped);
+					continue;
+				}
+
+				string how;
 				if (this._configuration.UseLazyMinimize)
 				{
 					view.SetToMinimize(true);
+					how = "lazy";
 				}
 				else if (this.MinimizesAfterHandover)
 				{
 					this.MinimizeAfterHandover(view);
+					how = "handover";
 				}
 				else
 				{
 					bool wasMinimized = this._windowManager.IsWindowMinimized(handle);
 					this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
 					this._postedMinimizes.Sent(handle, this._clock.UtcNow, wasMinimized);
+					how = "now";
 				}
+				this.WritePrewarmLog(view.Title, "deferred minimize", "due", "how=" + how);
+			}
+		}
+
+		// A client to be minimized once up, no longer (a client gone has no title to log)
+		private void WriteDeferredMinimizeDropped(IntPtr handle, string why)
+		{
+			if (this._thumbnailViews.TryGetValue(handle, out IThumbnailView view))
+			{
+				this.WritePrewarmLog(view.Title, "deferred minimize", "dropped", "why=" + why);
 			}
 		}
 	}

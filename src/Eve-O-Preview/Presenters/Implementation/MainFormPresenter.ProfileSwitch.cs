@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Threading.Tasks;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.UI.Hotkeys;
 
 namespace EveOPreview.Presenters
 {
@@ -47,7 +48,7 @@ namespace EveOPreview.Presenters
 				}
 
 				string leaving = this._configurationStorage.ActiveProfileName;
-				if (!this.SaveAndSwitchProfile(profileName, false, out bool unsavedLeft))
+				if (!this.SaveAndSwitchProfile(profileName, false, out bool unsavedLeft, "hotkey"))
 				{
 					this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("SwitchFailed", "Could not switch to profile \"{0}\".", profileName));
 					this.FlashActiveClient();
@@ -121,8 +122,9 @@ namespace EveOPreview.Presenters
 		// would replace those settings; the caller tells the player why. Without it (a profile hotkey, pressed while the player is in
 		// EVE) the switch is made and the caller tells what was lost. Not counted: a profile that was unreadable at start (Save returns
 		// early on purpose, or nobody could switch away from a broken profile) and an edit of the file that isn't applied yet (the
-		// edit wins)
-		private bool SaveAndSwitchProfile(string name, bool refuseWhenUnsaved, out bool unsavedLeft)
+		// edit wins). source ("window" or "hotkey") and the outcome, with the storage's own row for the cause of a failure, go to
+		// the cycle log: one row per switch asked for, which only a user action starts
+		private bool SaveAndSwitchProfile(string name, bool refuseWhenUnsaved, out bool unsavedLeft, string source = "window")
 		{
 			unsavedLeft = false;
 			this.View.CommitActiveNumericUpDown();
@@ -137,6 +139,7 @@ namespace EveOPreview.Presenters
 				unsavedLeft = this._configurationStorage.IsDirty() && !this._configurationStorage.ActiveProfileUnreadableAtStart;
 				if (unsavedLeft && refuseWhenUnsaved)
 				{
+					MainFormPresenter.LogProfileSwitch(name, source, "refused: the changes of the profile that stays could not be saved");
 					return false;
 				}
 			}
@@ -148,7 +151,15 @@ namespace EveOPreview.Presenters
 				this._lastConfiguredThumbnailSize = beforeSize;
 			}
 
+			MainFormPresenter.LogProfileSwitch(name, source, switched
+				? (unsavedLeft ? "made, but the changes of the profile left could not be saved" : "made")
+				: "not made, the cause is in the row before");
 			return switched;
+		}
+
+		private static void LogProfileSwitch(string name, string source, string outcome)
+		{
+			CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",note," + CycleLog.Quote($"profile switch to {name} by {source}: {outcome}"));
 		}
 
 		// Like ApplyConfigurationToUi, without loading the file again (the storage has applied it) and without moving,

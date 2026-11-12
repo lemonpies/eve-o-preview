@@ -84,10 +84,12 @@ namespace EveOPreview.View
 		}
 
 		// The overlay window exists for the overlay switch, for a label and for the highlight (both alone, see
-		// IsLabelOnlyOverlay), and for a fake preview
+		// IsLabelOnlyOverlay), and for a fake preview. Only while the preview is shown, the fake preview's too: a refresh of a
+		// hidden preview (a hidden active client's, at a profile switch) would show its fill over the client, and nothing hid
+		// it again. Show() refreshes after it shows the preview, so a shown one gets its fill
 		private bool NeedsOverlayWindow(bool visible)
 		{
-			return ((this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight()) && visible) || this._preventPreviews.Value || (this._placeholder && visible);
+			return ((this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight()) && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
 		}
 
 		// "Highlight active client" on gives every preview its overlay window, also with the overlay switch off, so the

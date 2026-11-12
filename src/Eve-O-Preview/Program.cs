@@ -71,6 +71,8 @@ namespace EveOPreview
 				() => new Services.Implementation.CharacterImport.CharacterImportDirectoryListing();
 			Services.Implementation.CharacterImport.CharacterImportService.RealLookup =
 				() => new Services.Implementation.EsiCharacterNameLookup();
+			// Its log lines (counts and event names, never an id) go to the identity log, set here so a test writes no log file
+			MainFormPresenter.RealCharacterImportLog = text => UI.Hotkeys.IdentityCsvLog.Write("import", text);
 
 			IApplicationController controller = Program.InitializeApplicationController();
 
