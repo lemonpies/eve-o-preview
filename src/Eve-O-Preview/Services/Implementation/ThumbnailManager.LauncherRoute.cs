@@ -329,7 +329,8 @@ namespace EveOPreview.Services
 
 		// An EVE window was found or its title changed, with the route on (R11): a character title on a window whose launch is
 		// known teaches the store. The first character title of a window launched for a character teaches that character's id
-		// (the launcher asks the client to select it at start); any other title only teaches the account
+		// (the launcher asks the client to select it at start), when the route saw its process from its start; any other title
+		// only teaches the account
 		private void OnEveTitle(IntPtr handle, string title)
 		{
 			LaunchLineRoute route = this._launchRoute;
@@ -353,7 +354,9 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if (first && launch.HasCharacter)
+			// A client started while EVE-O or the route was off may have been logged in as another character since, unseen: its
+			// first title seen here need not be the launched character's
+			if (first && launch.HasCharacter && route.WatchedFromStart(handle.ToInt64()))
 			{
 				route.Store.LearnLaunchTitle(launch, name, this._clock.UtcNow);
 			}

@@ -100,6 +100,8 @@ namespace EveOPreview.Services
 					// takes another program's path, nor the other way round, and a window never takes another program's
 					// entries. Nor does a call the client worker still holds for the old one reach the new one
 					this.DropClientWindowCalls(process.Handle);
+					// The launch-line route forgets the old window's launch before the new one's first title is seen
+					this._launchRoute?.Forget(process.Handle.ToInt64());
 					if (knownAsOther)
 					{
 						this._otherWindows.Remove(process.Handle);

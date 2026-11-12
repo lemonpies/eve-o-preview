@@ -60,11 +60,18 @@ namespace EveOPreview.Services.Implementation
 		private readonly Func<IReadOnlyList<string>> _loginScreenCharacters;
 		private readonly LaunchMatcher _matcher = new LaunchMatcher();
 
-		// When each window was first seen by the route (the 30 s wait runs from here)
-		private readonly Dictionary<long, DateTime> _appeared = new Dictionary<long, DateTime>();
-		// The launch of each matched window
-		private readonly Dictionary<long, LauncherLaunch> _launchOf = new Dictionary<long, LauncherLaunch>();
+		// A process first seen by the route within this time of its start was watched from its start: its window's first
+		// character title is the one the launcher asked for (see WatchedFromStart)
+		public static readonly TimeSpan WatchedFromStartBound = TimeSpan.FromSeconds(60);
+
+		// When each window was first seen by the route (the 30 s wait runs from here), with the process it was seen for: a handle
+		// Windows gives to another process starts again
+		private readonly Dictionary<long, (int ProcessId, DateTime First)> _appeared = new Dictionary<long, (int ProcessId, DateTime First)>();
+		// The launch of each matched window, with the process it was matched for
+		private readonly Dictionary<long, (int ProcessId, LauncherLaunch Launch)> _launchOf = new Dictionary<long, (int ProcessId, LauncherLaunch Launch)>();
 		private readonly Dictionary<int, long> _startOf = new Dictionary<int, long>();
+		// When the route first saw each process (with or without a window), by process id with its start time (UTC ticks)
+		private readonly Dictionary<int, (long StartTicks, DateTime FirstSeen)> _firstSeenOf = new Dictionary<int, (long StartTicks, DateTime FirstSeen)>();
 		private readonly HashSet<(ProcessKey Key, long Handle)> _reported = new HashSet<(ProcessKey Key, long Handle)>();
 		private readonly HashSet<ProcessKey> _seen = new HashSet<ProcessKey>();
 		private readonly HashSet<ProcessKey> _gaveUp = new HashSet<ProcessKey>();
@@ -105,13 +112,40 @@ namespace EveOPreview.Services.Implementation
 		// The matched windows whose launch was to a login screen (no character named), with that launch
 		public IReadOnlyList<KeyValuePair<long, LauncherLaunch>> LoginLaunches()
 		{
-			return this._launchOf.Where(pair => !pair.Value.HasCharacter).ToList();
+			return this._launchOf.Where(pair => !pair.Value.Launch.HasCharacter)
+				.Select(pair => new KeyValuePair<long, LauncherLaunch>(pair.Key, pair.Value.Launch)).ToList();
 		}
 
 		// The launch a window was matched to, if it was
 		public bool TryGetLaunch(long handle, out LauncherLaunch launch)
 		{
-			return this._launchOf.TryGetValue(handle, out launch);
+			if (this._launchOf.TryGetValue(handle, out var entry))
+			{
+				launch = entry.Launch;
+				return true;
+			}
+
+			launch = default;
+			return false;
+		}
+
+		// Whether the route saw the matched window's process from its start (first seen within WatchedFromStartBound of it): only
+		// then is the window's first character title the character its launch asked for. A client started while EVE-O or the
+		// route was off may have been logged in as someone else since
+		public bool WatchedFromStart(long handle)
+		{
+			return this._launchOf.TryGetValue(handle, out var entry)
+				&& this._firstSeenOf.TryGetValue(entry.ProcessId, out var seen)
+				&& ((seen.FirstSeen.Ticks - seen.StartTicks) <= WatchedFromStartBound.Ticks);
+		}
+
+		// The window's handle now belongs to another window (ThumbnailManager saw a new process on it): what the route held for
+		// the handle is dropped at once, so a title on it never reads the old window's launch
+		public void Forget(long handle)
+		{
+			this._appeared.Remove(handle);
+			this._launchOf.Remove(handle);
+			this._reported.RemoveWhere(pair => pair.Handle == handle);
 		}
 
 		// The start time of a process (UTC ticks); asked for (once per process) when the route has not got it yet, so a window
@@ -164,18 +198,30 @@ namespace EveOPreview.Services.Implementation
 				this._startOf.Remove(gone);
 			}
 
-			HashSet<long> handles = new HashSet<long>(list.Where(window => window.Handle != 0).Select(window => window.Handle));
-			foreach (long gone in this._appeared.Keys.Where(handle => !handles.Contains(handle)).ToList())
+			foreach (int gone in this._firstSeenOf.Keys.Where(pid => !pids.Contains(pid)).ToList())
+			{
+				this._firstSeenOf.Remove(gone);
+			}
+
+			// Each window's process now: what is held for a handle that is gone, or that Windows gave to another process (in one
+			// refresh), is dropped
+			Dictionary<long, int> processOf = new Dictionary<long, int>();
+			foreach (RouteWindow window in list.Where(window => window.Handle != 0))
+			{
+				processOf[window.Handle] = window.ProcessId;
+			}
+
+			foreach (long gone in this._appeared.Where(pair => !IsSameWindow(processOf, pair.Key, pair.Value.ProcessId)).Select(pair => pair.Key).ToList())
 			{
 				this._appeared.Remove(gone);
 			}
 
-			foreach (long gone in this._launchOf.Keys.Where(handle => !handles.Contains(handle)).ToList())
+			foreach (long gone in this._launchOf.Where(pair => !IsSameWindow(processOf, pair.Key, pair.Value.ProcessId)).Select(pair => pair.Key).ToList())
 			{
 				this._launchOf.Remove(gone);
 			}
 
-			this._reported.RemoveWhere(pair => !handles.Contains(pair.Handle));
+			this._reported.RemoveWhere(pair => !IsSameWindow(processOf, pair.Handle, pair.Key.ProcessId));
 
 			// The processes to match: one per process id, its window's appearance (the earliest) as the start of the wait
 			Dictionary<int, MatchProcess> processes = new Dictionary<int, MatchProcess>();
@@ -187,16 +233,21 @@ namespace EveOPreview.Services.Implementation
 				}
 
 				this._startOf[window.ProcessId] = start.Ticks;
+				if (!this._firstSeenOf.TryGetValue(window.ProcessId, out var seen) || (seen.StartTicks != start.Ticks))
+				{
+					this._firstSeenOf[window.ProcessId] = (start.Ticks, this._now);
+				}
+
 				DateTime? appeared = null;
 				if (window.Handle != 0)
 				{
-					if (!this._appeared.TryGetValue(window.Handle, out DateTime first))
+					if (!this._appeared.TryGetValue(window.Handle, out var first))
 					{
-						first = this._now;
+						first = (window.ProcessId, this._now);
 						this._appeared[window.Handle] = first;
 					}
 
-					appeared = first;
+					appeared = first.First;
 				}
 
 				if (!processes.TryGetValue(window.ProcessId, out MatchProcess known) || (appeared.HasValue && (!known.WindowAppearedUtc.HasValue || (appeared.Value < known.WindowAppearedUtc.Value))))
@@ -239,7 +290,7 @@ namespace EveOPreview.Services.Implementation
 						continue;
 					}
 
-					this._launchOf[window.Handle] = result.Launch;
+					this._launchOf[window.Handle] = (window.ProcessId, result.Launch);
 					found.Add(new RouteMatch(window.Handle, window.ProcessId, key.StartTicks, result.Launch));
 					this._log("match", this.Describe(result.Launch));
 				}
@@ -253,6 +304,12 @@ namespace EveOPreview.Services.Implementation
 
 			this.StartReadIfWaiting();
 			return found;
+		}
+
+		// Whether the handle is listed now, for the same process
+		private static bool IsSameWindow(Dictionary<long, int> processOf, long handle, int processId)
+		{
+			return processOf.TryGetValue(handle, out int now) && (now == processId);
 		}
 
 		// What the match says, with names only

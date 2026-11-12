@@ -60,7 +60,14 @@ namespace EveOPreview.Services
 			// Set doesn't open the client again for that class while the same role and wanted state hold
 			public Role? CpuElsewhereFor;
 			public Role? GpuElsewhereFor;
+			// Restores in a row that left a class EVE-O raised still raised (a failed read or change): each next Set tries again,
+			// up to MaxRestoreTries
+			public int RestoreFailures;
 		}
+
+		// A restore that failed is tried again at the next update, at most this many tries in all: then the client isn't opened
+		// for it again until EVE-O exits (one more try), and its ledger row stays for the next run to take back
+		private const int MaxRestoreTries = 3;
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,gpu,note", "PriorityLog");
 
@@ -275,7 +282,13 @@ namespace EveOPreview.Services
 				ClientState client = this._clients[pid];
 				if (client.IsEve && (client.Cpu || client.Gpu))
 				{
-					this.Set(pid, client, Role.None, false, false);
+					// A restore that failed leaves the client raised: it is kept, so the next update tries again, while its start
+					// time is known (Set checks it, so a pid Windows gave to another process is never changed) and under the limit
+					if (this.Set(pid, client, Role.None, false, false) && (client.Cpu || client.Gpu) && client.StartTime != 0
+						&& client.RestoreFailures < MaxRestoreTries)
+					{
+						continue;
+					}
 				}
 				this._clients.Remove(pid);
 			}
@@ -358,6 +371,12 @@ namespace EveOPreview.Services
 
 			bool checkCpu = client.Cpu != wantCpu && client.CpuElsewhereFor == null;
 			bool checkGpu = client.Gpu != wantGpu && client.GpuElsewhereFor == null;
+			// A restore that failed MaxRestoreTries times isn't tried again, except once more at exit
+			if (client.RestoreFailures >= MaxRestoreTries && !this._stopped)
+			{
+				checkCpu = checkCpu && wantCpu;
+				checkGpu = checkGpu && wantGpu;
+			}
 			if (!checkCpu && !checkGpu)
 			{
 				return true;
@@ -411,7 +430,13 @@ namespace EveOPreview.Services
 					uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
 					var watch = Stopwatch.StartNew();
 					uint current = Kernel32NativeMethods.GetPriorityClass(handle);
-					if (current != from)
+					if (current == 0 && !wantCpu)
+					{
+						// The read failed (0 is no class) while putting a raise back: the class is unknown, not changed by someone
+						// else, so the raise stays tracked and is tried again
+						note += "cpu get failed " + Marshal.GetLastWin32Error() + "; ";
+					}
+					else if (current != from)
 					{
 						// Changed by someone else: not ours to touch
 						client.Cpu = false;
@@ -471,6 +496,22 @@ namespace EveOPreview.Services
 				Kernel32NativeMethods.CloseHandle(handle);
 			}
 
+			// A put-back that left the class raised counts towards MaxRestoreTries; one that worked starts the count again
+			bool restoringCpu = checkCpu && !wantCpu;
+			bool restoringGpu = checkGpu && !wantGpu;
+			if ((restoringCpu && client.Cpu) || (restoringGpu && client.Gpu))
+			{
+				client.RestoreFailures++;
+				if (client.RestoreFailures == MaxRestoreTries)
+				{
+					note += "restore gave up after " + MaxRestoreTries + " tries; ";
+				}
+			}
+			else if (restoringCpu || restoringGpu)
+			{
+				client.RestoreFailures = 0;
+			}
+
 			if (client.Cpu != prevCpu || client.Gpu != prevGpu)
 			{
 				if (client.Cpu || client.Gpu)
@@ -525,9 +566,10 @@ namespace EveOPreview.Services
 					}
 				}
 
+				// Each client put back has lost its row; a row stays for a client still raised (a failed restore) and for one
+				// the ledger lists that this run hasn't seen, so the next run can take it back
 				try
 				{
-					this._ledger.Clear();
 					this._ledger.Save();
 				}
 				catch

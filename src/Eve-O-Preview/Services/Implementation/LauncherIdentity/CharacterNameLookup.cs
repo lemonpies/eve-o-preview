@@ -284,11 +284,19 @@ namespace EveOPreview.Services.Implementation
 				this._failures = 0;
 				this._backoffUntil = DateTime.MinValue;
 				int taken = 0;
+				int refused = 0;
 				foreach (KeyValuePair<long, string> pair in names)
 				{
 					if (this._store.LearnLookedUpName(EsiNames.Datasource, pair.Key, pair.Value, now.Date))
 					{
 						taken++;
+					}
+					else
+					{
+						// Another id has the name (or the store can't use it): asking again would get the same answer, so the id is
+						// not asked again in this session
+						this._skipped.Add(pair.Key);
+						refused++;
 					}
 				}
 
@@ -305,7 +313,7 @@ namespace EveOPreview.Services.Implementation
 					this.Revision++;
 				}
 
-				this._log("lookup", taken + " names for " + batch.Count + " ids");
+				this._log("lookup", taken + " names for " + batch.Count + " ids" + ((refused > 0) ? "; " + refused + " not taken (another id has the name, or it can't be used), not asked again in this session" : ""));
 				return;
 			}
 
