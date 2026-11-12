@@ -62,6 +62,9 @@ namespace EveOPreview.Services
 				bool wasMinimized = this._windowManager.IsWindowMinimized(view.Id);
 				this._windowManager.MinimizeWindowNoActivate(view.Id, this._configuration.EffectiveWindowsAnimationStyle);
 				this._postedMinimizes.Sent(view.Id, this._clock.UtcNow, wasMinimized, buttonsUpAtAsk: ThumbnailManager.ClickButtonsUp());
+				// Queued after Minimize all's (MinimizeSupersededUp's lazy and handover minimizes among them): a follow of the client
+				// queues its restore behind this one (see _minimizeAllPosted)
+				this._minimizeAllPosted.Remove(view.Id);
 				this._mouseReleaseGate.WatchActivationInput = true;
 				view.SetToMinimize(false);
 				if (this.MinimizesAfterHandover)
@@ -415,7 +418,8 @@ namespace EveOPreview.Services
 		// ("overtaken no input"), EVE-O followed it, and the restore it queued behind Minimize all's minimize left the client up in
 		// front (seeds 0x372115562 and 0x372117f13). A key to the client (via=activation), or a press since, still gets its restore:
 		// the user asked for the client after Minimize all. Taken at the next switch to the client, dropped at a minimize EVE-O waits
-		// for, and stale after LateMinimizes.PENDING_MS
+		// for (MinimizeWaiting) or posts later without waiting (MinimizeRequiredClients, MinimizeSupersededUp), and stale after
+		// LateMinimizes.PENDING_MS
 		private readonly Dictionary<IntPtr, DateTime> _minimizeAllPosted = new Dictionary<IntPtr, DateTime>();
 
 		private void NoteMinimizeAllPosted(IntPtr handle, DateTime askedAt)
