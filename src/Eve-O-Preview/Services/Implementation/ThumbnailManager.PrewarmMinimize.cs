@@ -29,6 +29,13 @@ namespace EveOPreview.Services
 					: this.PrewarmBlockReason(view, this._activeClient.Handle);
 				if (reason != null)
 				{
+					if (reason == "other stack")
+					{
+						// Not restored again until the next switch: minimized, it is measured by its restored rectangle (the
+						// invisible borders, a snapped window's place before the snap), up by its visible frame, so it can pass
+						// the stack rule minimized and fail it up, restored and minimized again over and over
+						this.DeclinePrewarm(prewarmed.Handle);
+					}
 					this.ReleasePrewarm(prewarmed, reason, next?.Title, now);
 				}
 			}
