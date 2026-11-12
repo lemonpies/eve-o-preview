@@ -161,6 +161,8 @@ namespace EveOPreview.Services
 					bool wasMinimized = this._windowManager.IsWindowMinimized(handle);
 					this._windowManager.MinimizeWindowNoActivate(handle, this._configuration.EffectiveWindowsAnimationStyle);
 					this._postedMinimizes.Sent(handle, this._clock.UtcNow, wasMinimized);
+					// Queued after Minimize all's: a follow of the client queues its restore behind this one (see _minimizeAllPosted)
+					this._minimizeAllPosted.Remove(handle);
 					how = "now";
 				}
 				this.WritePrewarmLog(view.Title, "deferred minimize", "due", "how=" + how);
