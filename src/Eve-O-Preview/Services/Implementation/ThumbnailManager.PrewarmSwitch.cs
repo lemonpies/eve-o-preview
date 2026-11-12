@@ -194,7 +194,8 @@ namespace EveOPreview.Services
 		}
 
 		// User activated a client that was already active in front (hotkey or thumbnail click): resumes prewarm if it was
-		// suppressed after Minimize all or front minimize
+		// suppressed after Minimize all or front minimize. The check runs at once; the gate a switch or a front restore set
+		// (_prewarmNotBefore: the client in front still in its first frame) is kept, not lowered
 		private void ResumePrewarmAfterUserAction(DateTime now)
 		{
 			if (!this._prewarmAfterMinimizeAll && !this._prewarmAfterFrontMinimize)
@@ -208,7 +209,6 @@ namespace EveOPreview.Services
 			this._prewarmSkipsLogged.Clear();
 			this.ClearPrewarmPriorityPrepared();
 			this._prewarmNextCheck = now;
-			this._prewarmNotBefore = now;
 			this.UpdatePrewarm();
 		}
 	}
