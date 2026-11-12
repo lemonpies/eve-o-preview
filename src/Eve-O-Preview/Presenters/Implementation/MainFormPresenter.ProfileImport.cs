@@ -99,12 +99,19 @@ namespace EveOPreview.Presenters
 				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved);
 		}
 
-		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why
+		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why, and a
+		// write that failed after the player's Import blames the Profiles folder, not the file
 		private static string ImportFailedText(ProfileImportStatus status)
 		{
-			return (status == ProfileImportStatus.EveFolder)
-				? MainFormPresenter.ProfilesTabText("ImportEveFolder", "Importing from this EVE Online folder is not supported. Please move the configuration file to another folder before importing.")
-				: MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
+			switch (status)
+			{
+				case ProfileImportStatus.EveFolder:
+					return MainFormPresenter.ProfilesTabText("ImportEveFolder", "Importing from this EVE Online folder is not supported. Please move the configuration file to another folder before importing.");
+				case ProfileImportStatus.NothingSaved:
+					return MainFormPresenter.ProfilesTabText("ImportNothingSaved", "The profile could not be saved: nothing was written to the Profiles folder. Check that the folder is writable and the disk is not full.");
+				default:
+					return MainFormPresenter.ProfilesTabText("ImportFailed", "Could not import that file. Make sure it is a valid EVE-O Preview configuration.");
+			}
 		}
 	}
 }

@@ -133,6 +133,49 @@ namespace EveOPreview.Configuration.Import
 			}
 		}
 
+		// The sizes an imported label font may have; nothing else in EVE-O limits it, so this is for the importer only
+		internal const float MinImportedFontSize = 6f;
+		internal const float MaxImportedFontSize = 72f;
+
+		// A font size written as text in a file (invariant form, "9.5"): read the same on every PC, whatever its culture. false for
+		// text that is no finite number above 0; the size is clamped, so no Font is built with a size GDI+ refuses
+		internal static bool TryParseFontSize(string text, out float size)
+		{
+			size = 0f;
+			if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) || !float.IsFinite(parsed) || parsed <= 0)
+			{
+				return false;
+			}
+
+			size = Math.Clamp(parsed, MinImportedFontSize, MaxImportedFontSize);
+			return true;
+		}
+
+		// A font size in a JSON file: a number token is read as a number (its text form depends on the culture), a string token as
+		// invariant text. Arrays, objects and null give no size
+		internal static bool TryReadFontSize(JToken token, out float size)
+		{
+			size = 0f;
+			if (token == null)
+			{
+				return false;
+			}
+
+			if (token.Type == JTokenType.Float || token.Type == JTokenType.Integer)
+			{
+				double number = ((JValue)token).Value is IConvertible value ? value.ToDouble(CultureInfo.InvariantCulture) : double.NaN;
+				if (!double.IsFinite(number) || number <= 0)
+				{
+					return false;
+				}
+
+				size = (float)Math.Clamp(number, MinImportedFontSize, MaxImportedFontSize);
+				return true;
+			}
+
+			return (token.Type == JTokenType.String) && TryParseFontSize(token.Value<string>(), out size);
+		}
+
 		public static Func<ISet<ProfileImportSection>, ThumbnailConfiguration> CreateFilteredConfigFactory(JObject root)
 		{
 			return enabledSections =>
@@ -153,6 +196,13 @@ namespace EveOPreview.Configuration.Import
 				}
 
 				JsonConvert.PopulateObject(filtered.ToString(Formatting.None), config, SerializerSettings);
+				// A source with no Language (EVE-X, EVE-APM) takes the window's, not the constructor's en-US, so activating the
+				// imported profile does not turn the window English
+				if (filtered.Property("Language") == null)
+				{
+					config.Language = LocalizationExtensions.CurrentLanguage;
+				}
+
 				config.ApplyRestrictions();
 
 				if (config.CycleGroups != null && config.CycleGroups.Any(g => g.ClientsOrder != null && g.ClientsOrder.Count > 0))

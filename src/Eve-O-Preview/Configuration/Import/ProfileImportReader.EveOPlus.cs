@@ -95,11 +95,11 @@ namespace EveOPreview.Configuration.Import
 
 				string family = fontObj["FontFamily"]?.ToString() ?? fontObj["Name"]?.ToString() ?? "Microsoft Sans Serif";
 				float size = 12f;
-				if (fontObj["FontSize"] != null && float.TryParse(fontObj["FontSize"].ToString(), out float fs) && fs > 0)
+				if (ProfileImportHelpers.TryReadFontSize(fontObj["FontSize"], out float fs))
 				{
 					size = fs;
 				}
-				else if (fontObj["Size"] != null && float.TryParse(fontObj["Size"].ToString(), out fs) && fs > 0)
+				else if (ProfileImportHelpers.TryReadFontSize(fontObj["Size"], out fs))
 				{
 					size = fs;
 				}

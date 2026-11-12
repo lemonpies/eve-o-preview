@@ -132,7 +132,7 @@ namespace EveOPreview.Configuration.Import
 				if (parts.Length > 1)
 				{
 					string s = parts[1].Trim().Replace("pt", "");
-					if (float.TryParse(s, out float parsed) && parsed > 0)
+					if (ProfileImportHelpers.TryParseFontSize(s, out float parsed))
 					{
 						size = parsed;
 					}

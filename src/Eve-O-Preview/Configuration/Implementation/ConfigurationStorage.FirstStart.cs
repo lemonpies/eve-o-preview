@@ -237,16 +237,56 @@ namespace EveOPreview.Configuration.Implementation
 				&& File.Exists(foundDefault)
 				&& IsReadableProfileFile(foundDefault);
 
+			// The found hotkeys file is copied only when this start has none; then its keys are read in, so the kept profiles' keys work
+			// and a later SetProfileHotkey does not write over them
+			HashSet<string> existedBefore = new HashSet<string>(this.GetProfileNames(), StringComparer.OrdinalIgnoreCase);
+			bool hotkeysCopied = File.Exists(Path.Combine(sourceDir, PROFILE_HOTKEYS_NAME)) && !File.Exists(this.GetProfileHotkeysPath());
 			CopyProfileFiles(sourceDir, profilesDir);
-			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
-			if (importFoundDefault)
+			if (hotkeysCopied)
 			{
-				this.ImportProfile(foundDefault);
+				this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
+			}
+
+			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
+			string importedDefault = importFoundDefault ? this.ImportProfile(foundDefault) : null;
+			if (hotkeysCopied)
+			{
+				this.AdoptFoundProfileHotkeys(existedBefore, offered, target, importedDefault);
 			}
 
 			// A target that is null: ImportProfile has written its own row with the cause
 			LogFoundConfig($"found settings {Path.GetFileName(foundPath)} " + ((target == null) ? "not kept: it could not be saved as a profile" : $"kept as the profile {target}"), (target == null) ? "error" : "note");
 			return target;
+		}
+
+		// The keys just read in all come from the found hotkeys file. A found profile that came in under another name (Default as
+		// "Default (2)", an offered profile whose name was taken) takes its key to that name; a key left on a name this start already
+		// had would switch to that other profile, so it goes
+		private void AdoptFoundProfileHotkeys(HashSet<string> existedBefore, string offered, string importedOffered, string importedDefault)
+		{
+			bool changed = false;
+			foreach (KeyValuePair<string, string> renamed in new[]
+			{
+				new KeyValuePair<string, string>(offered, importedOffered),
+				new KeyValuePair<string, string>(DEFAULT_PROFILE_NAME, importedDefault)
+			})
+			{
+				string hotkey = this._profileHotkeys.Get(renamed.Key);
+				if ((hotkey != null) && (renamed.Value != null) && !string.Equals(renamed.Key, renamed.Value, StringComparison.OrdinalIgnoreCase))
+				{
+					changed |= this._profileHotkeys.Set(renamed.Value, hotkey);
+				}
+			}
+
+			foreach (string name in this._profileHotkeys.Hotkeys.Keys.Where(existedBefore.Contains).ToList())
+			{
+				changed |= this._profileHotkeys.Remove(name);
+			}
+
+			if (changed)
+			{
+				this.SaveProfileHotkeys();
+			}
 		}
 
 		// "Delete them" on the offer: sends the found profile file(s) to the Recycle Bin (only the found profile files of
