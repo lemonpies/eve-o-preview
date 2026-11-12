@@ -171,6 +171,7 @@ namespace EveOPreview.View
 		{
 			this.Text = PreferencesForm.T("PreferencesWindowTitle", "Preferences and look");
 			this.LanguageLabel.Text = PreferencesForm.T("LanguageLabel", "Language:");
+			this.LanguageCombo.AccessibleName = this.LanguageLabel.Text.TrimEnd(':', ' ', '：');
 			this.ThemeLabel.Text = PreferencesForm.T("ThemeLabel", "Theme:");
 			this.MinimizeToTrayCheckBox.Text = PreferencesForm.T("MinimizeToTrayCheckBox", "Minimize to system tray");
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");

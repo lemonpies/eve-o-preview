@@ -164,11 +164,17 @@ namespace EveOPreview.Configuration
 			this.Setter?.Invoke(config, value);
 		}
 
+		// The default word for a setting with no value: a tooltip and the Reset menu name it in the language of the window
+		private static string NoneDefaultText()
+		{
+			return LocalizationExtensions.GetString("MainForm.ResetDefault.None", "none");
+		}
+
 		public string GetDefaultValueDisplayText()
 		{
 			if (this.DefaultValue == null)
 			{
-				return "none";
+				return NoneDefaultText();
 			}
 
 			if (this.DefaultValue is bool b)
@@ -305,7 +311,7 @@ namespace EveOPreview.Configuration
 			if (this.DefaultValue is IEnumerable<string> list)
 			{
 				List<string> items = list.ToList();
-				return items.Count == 0 ? "none" : string.Join(", ", items);
+				return items.Count == 0 ? NoneDefaultText() : string.Join(", ", items);
 			}
 
 			if (this.PropertyName == "IconName")
@@ -315,7 +321,7 @@ namespace EveOPreview.Configuration
 
 			if (this.DefaultValue is string str)
 			{
-				return string.IsNullOrEmpty(str) ? "none" : str;
+				return string.IsNullOrEmpty(str) ? NoneDefaultText() : str;
 			}
 
 			return this.DefaultValue.ToString();
