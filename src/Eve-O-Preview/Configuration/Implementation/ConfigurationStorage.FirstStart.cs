@@ -247,7 +247,9 @@ namespace EveOPreview.Configuration.Implementation
 				this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
 			}
 
-			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
+			// The offered name is kept only when its file is there: CopyProfileFiles stops at the first file it can't copy (a locked file,
+			// a full disk) and says so in the log, and the wizard must then show its failure message instead of a kept profile that isn't
+			string target = offeredNameTaken ? this.ImportProfile(foundPath) : (File.Exists(this.GetProfilePath(offered)) ? offered : null);
 			string importedDefault = importFoundDefault ? this.ImportProfile(foundDefault) : null;
 			if (hotkeysCopied)
 			{

@@ -18,6 +18,12 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			this.MigrateCycleGroupsIfNeeded();
 			this.ReplaceNullCollections();
+			// A hand-edited "PerClientLayout": {"EVE - Alpha": null} holds nothing: without this, the get and set of a preview's
+			// place throw on that entry when Alpha is in front
+			foreach (string emptyLayout in this.PerClientLayout.Where(layout => layout.Value == null).Select(layout => layout.Key).ToList())
+			{
+				this.PerClientLayout.Remove(emptyLayout);
+			}
 			this.MigrateAliases();
 			this.CapClientLabels();
 			this.LoginScreenCharacters.RemoveAll(string.IsNullOrWhiteSpace);

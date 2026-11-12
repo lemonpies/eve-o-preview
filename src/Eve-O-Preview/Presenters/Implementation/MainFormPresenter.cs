@@ -253,20 +253,36 @@ namespace EveOPreview.Presenters
 			{
 				this._mediator.Send(new StopService()).Wait();
 
-				// Remember where/how the window was when closed so we can reopen there.
-				// (The live config already reflects any external edits via hot-reload, so this
-				// targeted save does not clobber hand edits.)
-				this._configuration.MainWindowLocation = this.View.CurrentWindowLocation;
-				this._configuration.MainWindowSize = this.View.CurrentWindowSize;
-				this._configuration.MainWindowMinimized = this.View.IsCurrentlyMinimized;
-				this._configurationStorage.Save();
+				// Asked before the window's fields are set, which make the profile dirty. The offer of a found config was closed without
+				// a choice (the cleanup removed the untouched Default) and nothing was changed since: saving the window's place would
+				// write Default.json again, and the next start would find a profile and offer nothing
+				bool offerKeptForNextStart = this._wizardOfferSkippedThisRun && this._configurationStorage.IsFirstStartDefaultUntouched();
+				if (!offerKeptForNextStart)
+				{
+					// Remember where/how the window was when closed so we can reopen there.
+					// (The live config already reflects any external edits via hot-reload, so this
+					// targeted save does not clobber hand edits.)
+					this._configuration.MainWindowLocation = this.View.CurrentWindowLocation;
+					this._configuration.MainWindowSize = this.View.CurrentWindowSize;
+					this._configuration.MainWindowMinimized = this.View.IsCurrentlyMinimized;
+					this._configurationStorage.Save();
+				}
 
 				// The last save: a file another program holds for a moment (a virus scanner) gets a few more tries
+				bool lastSaveTried = false;
 				for (int attempt = 0; attempt < 4 && this._configurationStorage.IsDirty()
 					&& !this._configurationStorage.HasUnappliedEdit() && !this._configurationStorage.ActiveProfileUnreadableAtStart; attempt++)
 				{
+					lastSaveTried = true;
 					Thread.Sleep(150);
 					this._configurationStorage.Save();
+				}
+
+				// Still not on disk after those tries: the session's edits since the last save are lost, so the player is told. Not at a
+				// Windows shutdown (it must not be held up), and not when the held-save notices already said so
+				if (lastSaveTried && this._configurationStorage.IsDirty() && (request.CloseReason != CloseReason.WindowsShutDown))
+				{
+					this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("ExitNotSaved", "The latest changes to profile \"{0}\" could not be saved: its file is locked or can't be written. They are lost when EVE-O closes.", this._configurationStorage.ActiveProfileName));
 				}
 
 				request.Allow = true;
