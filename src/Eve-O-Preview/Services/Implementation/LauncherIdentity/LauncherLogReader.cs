@@ -316,16 +316,19 @@ namespace EveOPreview.Services.Implementation
 			{
 				using (FileStream stream = new FileStream(Path.Combine(this._folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
 				{
-					if (stream.Length > this._maxFileBytes)
-					{
-						return;
-					}
-
 					if (stream.Length < state.Offset)
 					{
 						// The file got shorter: it is another file with the same name. Read it from the start
 						state = new FileState();
 						this._files[name] = state;
+					}
+
+					if ((state.Offset == 0) && (stream.Length > this._maxFileBytes))
+					{
+						// A file over the cap (a launcher that has run for days keeps writing to its first file) is read from its
+						// last _maxFileBytes on, from the first whole line there, so each read stays bounded and the launches it
+						// gets now are still found; later reads take only what was added. A list cut at the start is lost
+						state.Offset = LauncherLogReader.StartOfLineAfter(stream, stream.Length - this._maxFileBytes);
 					}
 
 					if (stream.Length == state.Offset)
@@ -350,6 +353,27 @@ namespace EveOPreview.Services.Implementation
 				// Deleted, locked or not readable just now: tried again at the next read, from the same offset
 				result.FilesUnreadable++;
 			}
+		}
+
+		// The byte offset just after the first line end at or after position (the file's length when there is none): a byte
+		// after '\n' starts a UTF-8 character, so the decoder starts clean there
+		private static long StartOfLineAfter(FileStream stream, long position)
+		{
+			stream.Seek(position, SeekOrigin.Begin);
+			byte[] bytes = new byte[LauncherLogReader.ReadSize];
+			int read;
+			while ((read = stream.Read(bytes, 0, bytes.Length)) > 0)
+			{
+				int newline = Array.IndexOf(bytes, (byte)'\n', 0, read);
+				if (newline >= 0)
+				{
+					return position + newline + 1;
+				}
+
+				position += read;
+			}
+
+			return position;
 		}
 	}
 }

@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Implementation;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration
 {
@@ -35,7 +37,7 @@ namespace EveOPreview.Configuration
 			// The version of EVE-O that wrote the file (AppVersionStamp); not read back, a save writes the running version
 			[JsonProperty(AppVersionStamp.KeyName, Order = -1)]
 			public string AppVersion { get; set; }
-			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
+			[JsonConverter(typeof(LenientEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
 			public bool ShowAdvancedOptions { get; set; } = true;
 			public bool KeepMenuOpen { get; set; }
@@ -54,10 +56,36 @@ namespace EveOPreview.Configuration
 			// General at every start. Left out when null, so a save never writes the key
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string LastPage { get; set; }
-			[JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
+			[JsonConverter(typeof(LenientEnumConverter))]
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public StorageLocationSource? LastStorageLocation { get; set; }
+			// The keys this version doesn't know (written by a newer EVE-O): kept and written back, so running an older version
+			// doesn't drop them
+			[JsonExtensionData]
+			public IDictionary<string, JToken> UnknownKeys { get; set; }
 		}
+
+		// A value of one of the file's enums that this version doesn't know (a newer EVE-O wrote it) reads as the default (null
+		// for an optional one), instead of making the whole file unreadable
+		private sealed class LenientEnumConverter : StringEnumConverter
+		{
+			public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+			{
+				try
+				{
+					return base.ReadJson(reader, objectType, existingValue, serializer);
+				}
+				// An enum name this version doesn't have; the reader stays on that one value, so text that doesn't parse still
+				// fails as before
+				catch (JsonSerializationException) when (reader.TokenType == JsonToken.String)
+				{
+					return (Nullable.GetUnderlyingType(objectType) != null) ? null : Activator.CreateInstance(objectType);
+				}
+			}
+		}
+
+		// The keys of the file this version doesn't know, written back by ToJson (null: none)
+		private IDictionary<string, JToken> _unknownKeys;
 
 		private AppTheme _theme = AppTheme.Dark;
 		private bool _themeSet;
@@ -358,7 +386,8 @@ namespace EveOPreview.Configuration
 				SetupWizardShown = this.SetupWizardShown,
 				GameLogOptedOutCharacters = this._gameLogOptedOut,
 				CharactersGroupsView = this.CharactersGroupsView,
-				LastStorageLocation = this.LastStorageLocation
+				LastStorageLocation = this.LastStorageLocation,
+				UnknownKeys = this._unknownKeys
 			}, Formatting.Indented);
 		}
 
@@ -402,6 +431,7 @@ namespace EveOPreview.Configuration
 				settings._lastPageSet = false;
 				settings._lastStorageLocation = data.LastStorageLocation;
 				settings._lastStorageLocationSet = false;
+				settings._unknownKeys = data.UnknownKeys;
 				settings.LauncherIdentity = LauncherIdentityStore.FromData(data.LauncherIdentity, log);
 				if (data.ImportedCharacters != null)
 				{
@@ -531,6 +561,13 @@ namespace EveOPreview.Configuration
 			foreach (ImportedCharacterEntry entry in older.ImportedCharacters)
 			{
 				this.AddImportedCharacter(entry.Id, entry.Tenant);
+			}
+
+			// The keys only a newer EVE-O knows, under any this session holds
+			foreach (KeyValuePair<string, JToken> pair in older._unknownKeys ?? new Dictionary<string, JToken>())
+			{
+				this._unknownKeys ??= new Dictionary<string, JToken>();
+				this._unknownKeys.TryAdd(pair.Key, pair.Value);
 			}
 			return true;
 		}

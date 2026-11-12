@@ -45,6 +45,13 @@ namespace EveOPreview.Services.Implementation
 		private int _writtenVersion;
 		// A write failed and no write has worked since: the next failure isn't reported again (guarded by _writeSync)
 		private bool _saveFailing;
+		// The file was there but couldn't be read at Load: its rows (clients an earlier run left raised) aren't in memory, so
+		// no write may replace it until it has been read again and merged (guarded by _sync)
+		private bool _loadFailed;
+		// The pids removed in memory since that failed load: the merge doesn't bring their rows back (guarded by _sync)
+		private readonly HashSet<int> _removedSinceFailedLoad = new HashSet<int>();
+		// Clear() since that failed load: the merge brings no row back (guarded by _sync)
+		private bool _clearedSinceFailedLoad;
 
 		// Test seam: used by PriorityLedgerTests to synchronize with asynchronous writes
 		internal Action BeforeWriteHook { get; set; }
@@ -126,6 +133,7 @@ namespace EveOPreview.Services.Implementation
 				if (!cpu && !gpu)
 				{
 					this._entries.Remove(pid);
+					this.NoteRemoved(pid);
 					return;
 				}
 				this._entries[pid] = new PriorityLedgerEntry(pid, startTime, cpu, gpu);
@@ -137,6 +145,7 @@ namespace EveOPreview.Services.Implementation
 			lock (this._sync)
 			{
 				this._dirtyVersion++;
+				this.NoteRemoved(pid);
 				return this._entries.Remove(pid);
 			}
 		}
@@ -147,6 +156,19 @@ namespace EveOPreview.Services.Implementation
 			{
 				this._dirtyVersion++;
 				this._entries.Clear();
+				if (this._loadFailed)
+				{
+					this._clearedSinceFailedLoad = true;
+				}
+			}
+		}
+
+		// Called under _sync
+		private void NoteRemoved(int pid)
+		{
+			if (this._loadFailed)
+			{
+				this._removedSinceFailedLoad.Add(pid);
 			}
 		}
 
@@ -171,6 +193,7 @@ namespace EveOPreview.Services.Implementation
 				foreach (var pid in toRemove)
 				{
 					this._entries.Remove(pid);
+					this.NoteRemoved(pid);
 				}
 
 				if (toRemove.Count > 0)
@@ -189,6 +212,9 @@ namespace EveOPreview.Services.Implementation
 			lock (this._sync)
 			{
 				this._entries.Clear();
+				this._loadFailed = false;
+				this._removedSinceFailedLoad.Clear();
+				this._clearedSinceFailedLoad = false;
 				try
 				{
 					if (!File.Exists(this._path))
@@ -206,8 +232,10 @@ namespace EveOPreview.Services.Implementation
 				}
 				catch (Exception ex)
 				{
-					// Corrupt or inaccessible file: start clean, do not throw; reported below, outside the lock
+					// Corrupt or inaccessible file (another program holds it): start clean, do not throw; reported below, outside
+					// the lock. Its rows are merged before the first write (SaveInternal), so they aren't written over
 					this._entries.Clear();
+					this._loadFailed = true;
 					failure = ex.GetType().Name;
 				}
 			}
@@ -284,6 +312,11 @@ namespace EveOPreview.Services.Implementation
 				bool isEmpty;
 				int version;
 
+				if (!this.MergeAfterFailedLoad())
+				{
+					return;
+				}
+
 				lock (this._sync)
 				{
 					if (this._dirtyVersion <= this._writtenVersion)
@@ -352,6 +385,56 @@ namespace EveOPreview.Services.Implementation
 				}
 
 			}
+		}
+
+		// After a failed Load (called under _writeSync): reads the file again and adds its rows for the pids not in memory and
+		// not removed since. false while it still can't be read: then nothing is written or deleted over the rows of clients an
+		// earlier run left raised, and the next save tries again
+		private bool MergeAfterFailedLoad()
+		{
+			lock (this._sync)
+			{
+				if (!this._loadFailed)
+				{
+					return true;
+				}
+			}
+
+			Dictionary<int, PriorityLedgerEntry> fromFile;
+			try
+			{
+				fromFile = File.Exists(this._path)
+					? Parse(File.ReadAllText(this._path, Encoding.UTF8))
+					: new Dictionary<int, PriorityLedgerEntry>();
+			}
+			catch (Exception ex)
+			{
+				// Still held by another program or not readable: no write this time. Reported once per run of failed saves
+				if (!this._saveFailing)
+				{
+					this._saveFailing = true;
+					this.Report("ledger save held back, the file can't be read: " + ex.GetType().Name);
+				}
+				return false;
+			}
+
+			lock (this._sync)
+			{
+				if (!this._clearedSinceFailedLoad)
+				{
+					foreach (var row in fromFile.Values)
+					{
+						if (!this._entries.ContainsKey(row.Pid) && !this._removedSinceFailedLoad.Contains(row.Pid))
+						{
+							this._entries[row.Pid] = row;
+						}
+					}
+				}
+				this._loadFailed = false;
+				this._removedSinceFailedLoad.Clear();
+				this._clearedSinceFailedLoad = false;
+			}
+			return true;
 		}
 
 		private void Report(string text)
