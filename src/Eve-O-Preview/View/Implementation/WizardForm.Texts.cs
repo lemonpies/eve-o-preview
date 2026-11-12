@@ -68,7 +68,9 @@ namespace EveOPreview.View
 			this._welcomeLabel.Text = WizardForm.WizardText("Screen1.Intro",
 				"A few questions to get EVE-O set up. Each answer is saved as you give it, you can change everything later in the settings, and you can leave at any time.");
 			this._languageLabel.Text = WizardForm.WizardText("LanguageLabel", "Language:");
+			this.LanguageCombo.AccessibleName = this._languageLabel.Text.TrimEnd(':', ' ', '：');
 			this._themeLabel.Text = WizardForm.WizardText("ThemeLabel", "Theme:");
+			this.ThemeCombo.AccessibleName = this._themeLabel.Text.TrimEnd(':', ' ', '：');
 			this.FillThemeItems(this.ThemeCombo.SelectedIndex);
 			if (this._olderConfigs.Count > 0)
 			{
