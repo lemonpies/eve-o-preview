@@ -200,6 +200,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			bool started = false;
+			bool hasProcess = false;
 			bool exited = false;
 			int exitCode = 0;
 			try
@@ -210,8 +211,10 @@ namespace EveOPreview.Services.Implementation
 
 				using (var process = System.Diagnostics.Process.Start(processStartInfo))
 				{
-					started = process != null;
-					if (started)
+					// Under Wine a Unix binary may start without a process handle: Process.Start then returns null though wmctrl ran
+					started = true;
+					hasProcess = process != null;
+					if (hasProcess)
 					{
 						exited = process.WaitForExit(1000);
 						if (exited)
@@ -232,7 +235,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			// The switch is dropped (SwitchActiveClient), the client left kept up, as for a refusal on Windows
-			if (WindowManager.WmctrlFailed(started, exited, exitCode))
+			if (WindowManager.WmctrlFailed(started, hasProcess, exited, exitCode))
 			{
 				this.LastForegroundRefused = true;
 				WriteToLog($"[{DateTime.Now}] executing wmctrl - " + (started ? $"exit code {exitCode}" : "not started") + ", the switch is dropped");
@@ -284,13 +287,14 @@ namespace EveOPreview.Services.Implementation
 		public bool LastForegroundRefused { get; set; }
 #endif
 
-		// The Linux build's wmctrl (WineActivateWindow): did it fail to bring the window up? Not started (wmctrl or flatpak-spawn
-		// missing), or ended within its wait with an exit code other than 0 (wmctrl -a: no window has that title). One still
-		// running at the end of the wait isn't a failure: it may yet do it. A wmctrl that exits 0 without doing anything is not
-		// caught. Outside LINUX so the unit tests reach it
-		internal static bool WmctrlFailed(bool started, bool exited, int exitCode)
+		// The Linux build's wmctrl (WineActivateWindow): did it fail to bring the window up? Not started (Process.Start threw:
+		// wmctrl or flatpak-spawn missing), or ended within its wait with an exit code other than 0 (wmctrl -a: no window has
+		// that title). Started without a process handle (Process.Start returned null) is an unknown result, not a failure.
+		// One still running at the end of the wait isn't a failure either: it may yet do it. A wmctrl that exits 0 without
+		// doing anything is not caught. Outside LINUX so the unit tests reach it
+		internal static bool WmctrlFailed(bool started, bool hasProcess, bool exited, int exitCode)
 		{
-			return !started || (exited && (exitCode != 0));
+			return !started || (hasProcess && exited && (exitCode != 0));
 		}
 
 		// Did the last ActivateWindow on this thread post a restore (the window was minimized)
