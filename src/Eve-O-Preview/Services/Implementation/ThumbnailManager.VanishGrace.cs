@@ -111,6 +111,22 @@ namespace EveOPreview.Services
 			return false;
 		}
 
+		// Another program's window was found with the handle of a vanished EVE client window (Windows gave the handle away
+		// within the grace): the vanished window counts as closed now. Closed later, at its grace's end, it would take the
+		// handle's preview, entry and identity from the other program's window
+		private void FreeVanishedHandleTaken(ProcessInfo process, List<string> viewsRemoved)
+		{
+			long handle = process.Handle.ToInt64();
+			if (!this._vanishGrace.Contains(handle))
+			{
+				return;
+			}
+
+			// Process id 0 is never the same process (VanishGrace.SameProcess), so the answer is OtherProcess or Expired
+			VanishReturn result = this._vanishGrace.Return(handle, 0, 0, this._clock.UtcNow, out VanishedWindow window);
+			this.FreeVanished(window, (result == VanishReturn.Expired) ? "grace over" : "the handle belongs to another program now", viewsRemoved);
+		}
+
 		// The window is back: the same handle from the same process, within its grace. The preview returns to the live ones,
 		// its hotkey is registered again, the title is taken as at a title change. The next refresh shows the preview. Its
 		// window layout is not applied again (it is not a window found for the first time)

@@ -117,8 +117,12 @@ namespace EveOPreview
 			// exceptions later
 			try
 			{
-				Mutex.OpenExisting(Program.MUTEX_NAME);
-				// if that didn't fail then another instance is already running
+				// If that didn't fail then another instance is already running. The handle is closed at once: a second start whose
+				// dialog stays open would otherwise keep the mutex alive after the running copy quits, and refuse every later start
+				using (Mutex.OpenExisting(Program.MUTEX_NAME))
+				{
+				}
+
 				return null;
 			}
 			catch (UnauthorizedAccessException)
@@ -130,7 +134,14 @@ namespace EveOPreview
 			{
 				// No other instance is running (WaitHandleCannotBeOpenedException): create and acquire the mutex.
 				Mutex token = new Mutex(true, Program.MUTEX_NAME, out var result);
-				return result ? token : null;
+				if (result)
+				{
+					return token;
+				}
+
+				// Another start created it first: this one holds no claim, and its handle would keep the mutex alive as above
+				token.Dispose();
+				return null;
 			}
 		}
 

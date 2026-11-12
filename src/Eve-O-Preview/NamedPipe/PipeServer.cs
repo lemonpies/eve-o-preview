@@ -24,6 +24,10 @@ namespace EveOPreview.NamedPipe
 		// first time, then at most once per this interval, with how many were not written in between
 		private const long RepeatRowIntervalMs = 60_000;
 
+		// Each direction's pipe buffer: an answer is written into it without waiting for the client to read, so a client that
+		// writes its next request before it reads the answer is served instead of waiting on the server for ever
+		private const int PipeBufferBytes = 4096;
+
 		private readonly CancellationTokenSource _cts = new();
 
 		// The client rows of each kind: when one was last written and how many since were not. Clients are served on
@@ -53,7 +57,9 @@ namespace EveOPreview.NamedPipe
 					PipeDirection.InOut,
 					NamedPipeServerStream.MaxAllowedServerInstances,
 					PipeTransmissionMode.Byte,
-					options);
+					options,
+					PipeBufferBytes,
+					PipeBufferBytes);
 
 				isFirst = false;
 				return stream;
@@ -65,6 +71,10 @@ namespace EveOPreview.NamedPipe
 
 		// Test seam: the clock of the repeated rows, in milliseconds (ReviewP12PipeServerTests sets the time)
 		internal Func<long> NowMs { get; set; } = () => Environment.TickCount64;
+
+		// How long one answer may wait for the client to read: a client that never reads is cut off then, not waited on for
+		// ever once the pipe buffer is full. A seam: Review2P12PipeServerTests sets a short one
+		internal int AnswerTimeoutMs { get; set; } = 5000;
 
 		public event EventHandler<PipeEnvelope> MessageReceived;
 
@@ -86,15 +96,19 @@ namespace EveOPreview.NamedPipe
 			{
 				NamedPipeServerStream pipe = null;
 
+				// When this pass had its pipe, or -1 before that
+				long pipeSinceMs = -1;
+
 				try
 				{
 					pipe = CreatePipe();
+					pipeSinceMs = NowMs();
 
 					// After a run of errors (one alone was its own row, and the listener retried at once), one row says so
 					if (runErrors > 1 && !listeningAgainLogged)
 					{
 						listeningAgainLogged = true;
-						LogError($"listener listening again, {runErrors} error(s) over {(NowMs() - runStartMs) / 1000} s");
+						LogError($"listener listening again, {runErrors} error(s) over {(pipeSinceMs - runStartMs) / 1000} s");
 					}
 
 					await pipe.WaitForConnectionAsync(token);
@@ -121,6 +135,14 @@ namespace EveOPreview.NamedPipe
 					pipe?.Dispose();
 
 					long now = NowMs();
+
+					// An error after its pipe listened for a while starts a new run: the listener was healthy in between, so two
+					// errors hours apart are two rows of their own, not one long outage
+					if (pipeSinceMs >= 0 && now - pipeSinceMs >= RepeatRowIntervalMs)
+					{
+						runErrors = 0;
+					}
+
 					runErrors++;
 					if (runErrors == 1)
 					{
@@ -170,6 +192,12 @@ namespace EveOPreview.NamedPipe
 					// listener goes on
 					LogClientRow("connection error", $"connection error, connection closed: {ex.Message}");
 				}
+				catch (OperationCanceledException) when (!token.IsCancellationRequested)
+				{
+					// An answer the client did not read within AnswerTimeoutMs (WriteAnswerAsync): this connection ends, the
+					// listener goes on. A cancel at shutdown is not caught here and stays quiet
+					LogClientRow("answer not read", $"an answer was not read within {this.AnswerTimeoutMs} ms, connection closed");
+				}
 			}
 		}
 
@@ -214,7 +242,7 @@ namespace EveOPreview.NamedPipe
 				catch (JsonException)
 				{
 					LogClientRow("not a message", "a line that is not a message");
-					await TryAnswerBadLineAsync(writer, line);
+					await TryAnswerBadLineAsync(writer, line, token);
 					continue;
 				}
 
@@ -231,13 +259,13 @@ namespace EveOPreview.NamedPipe
 					true,
 					"OK");
 
-				await writer.WriteLineAsync(
-					JsonSerializer.Serialize(response));
+				await WriteAnswerAsync(writer, response, token);
 			}
 		}
 
-		// A bad line is answered when it has a request id to answer to, and skipped when it has none
-		private static async Task TryAnswerBadLineAsync(StreamWriter writer, string line)
+		// A bad line is answered when it has a request id to answer to, and skipped when it has none (or one that is not a
+		// string: TryGetGuid throws on any other kind of value)
+		private async Task TryAnswerBadLineAsync(StreamWriter writer, string line, CancellationToken token)
 		{
 			Guid requestId;
 
@@ -247,6 +275,7 @@ namespace EveOPreview.NamedPipe
 
 				if (document.RootElement.ValueKind != JsonValueKind.Object ||
 					!document.RootElement.TryGetProperty(nameof(PipeEnvelope.RequestId), out var id) ||
+					id.ValueKind != JsonValueKind.String ||
 					!id.TryGetGuid(out requestId))
 					return;
 			}
@@ -256,9 +285,17 @@ namespace EveOPreview.NamedPipe
 				return;
 			}
 
-			await writer.WriteLineAsync(
-				JsonSerializer.Serialize(
-					new PipeResponseEnvelope(requestId, false, "Invalid message")));
+			await WriteAnswerAsync(writer, new PipeResponseEnvelope(requestId, false, "Invalid message"), token);
+		}
+
+		// One answer line, waiting at most AnswerTimeoutMs for room in the pipe (the client reads too slowly or not at all), or
+		// until shutdown. Either throws OperationCanceledException, which ends the connection
+		private async Task WriteAnswerAsync(StreamWriter writer, PipeResponseEnvelope response, CancellationToken token)
+		{
+			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+			timeout.CancelAfter(this.AnswerTimeoutMs);
+
+			await writer.WriteLineAsync(JsonSerializer.Serialize(response).AsMemory(), timeout.Token);
 		}
 
 		// ReadLineAsync with a cap on the line (a line ends at \n, with a \r before it dropped)
