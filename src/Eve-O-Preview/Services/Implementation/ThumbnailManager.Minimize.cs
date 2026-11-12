@@ -200,6 +200,8 @@ namespace EveOPreview.Services
 			// BehindMinimize: a restore of EVE-O's may still be queued ahead of the minimize: recorded as for a minimized window
 			// (see LateMinimizes)
 			bool wasMinimized = ownSwitch == OwnSwitchQueued.BehindMinimize;
+			// Noted again below if this minimize is Minimize all's and may still be queued (see _minimizeAllPosted)
+			this._minimizeAllPosted.Remove(handle);
 			if (ownSwitch != OwnSwitchQueued.No)
 			{
 				// The minimize below goes behind that switch (posted, or posted once more after the message)
@@ -252,6 +254,10 @@ namespace EveOPreview.Services
 					{
 						DateTime postedAt = this._clock.UtcNow;
 						this._postedMinimizes.Sent(handle, postedAt, wasMinimized, buttonsUpAtAsk: buttonsUp);
+						if (via == "minimize_all")
+						{
+							this.NoteMinimizeAllPosted(handle, start);
+						}
 						this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView postedView) ? postedView.Title : "", "minimize", "behind switch",
 							"via=" + via + " waited_ms=" + (int)(postedAt - start).TotalMilliseconds + " behind_switch=1");
 					}
@@ -265,6 +271,10 @@ namespace EveOPreview.Services
 
 			DateTime now = this._clock.UtcNow;
 			this._lateMinimizes.Sent(handle, now, wasMinimized, askedAt: start, buttonsUpAtAsk: buttonsUp);
+			if (via == "minimize_all")
+			{
+				this.NoteMinimizeAllPosted(handle, start);
+			}
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "minimize", "late",
 				"via=" + via + " waited_ms=" + (int)(now - start).TotalMilliseconds + (spent ? " budget=1" : "") + ((ownSwitch != OwnSwitchQueued.No) ? " behind_switch=1" : ""));
 			return false;
@@ -377,8 +387,14 @@ namespace EveOPreview.Services
 				this._seenHung[handle] = now;
 			}
 			bool posted = (this._postedMinimizes.Count > 0) && this._postedMinimizes.TakePending(handle, now);
+			bool minimizeAllStands = this.MinimizeAllStands(handle, via, now);
 			if (!(late || posted) || this._windowManager.IsWindowMinimized(handle))
 			{
+				return;
+			}
+			if (minimizeAllStands)
+			{
+				this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView allView) ? allView.Title : "", "skip", "restore behind minimize all", "via=" + via);
 				return;
 			}
 
@@ -390,6 +406,39 @@ namespace EveOPreview.Services
 			this._activationPending.QueuedBehindMinimize(handle, now);
 			this._prewarmSteal.RestoreQueuedBehindMinimize(handle, now);
 			this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "", "restore", late ? "minimize late" : "minimize pending", "via=" + via);
+		}
+
+		// The clients Minimize all posted a minimize to that may still be queued (behind a restore of EVE-O's still to come, see
+		// MinimizeAllClients, or not carried out in time, see MinimizeWaiting), with when Minimize all asked it. A follow of such a
+		// client (via=switch) with no press of the user's since then posts no restore behind that minimize: Minimize all wins. Before,
+		// the late restore of a key to a hung client, carried out after Minimize all, was taken by the steal guard as a switch
+		// ("overtaken no input"), EVE-O followed it, and the restore it queued behind Minimize all's minimize left the client up in
+		// front (seeds 0x372115562 and 0x372117f13). A key to the client (via=activation), or a press since, still gets its restore:
+		// the user asked for the client after Minimize all. Taken at the next switch to the client, dropped at a minimize EVE-O waits
+		// for, and stale after LateMinimizes.PENDING_MS
+		private readonly Dictionary<IntPtr, DateTime> _minimizeAllPosted = new Dictionary<IntPtr, DateTime>();
+
+		private void NoteMinimizeAllPosted(IntPtr handle, DateTime askedAt)
+		{
+			DateTime now = this._clock.UtcNow;
+			foreach (IntPtr stale in this._minimizeAllPosted.Where(e => (now - e.Value).TotalMilliseconds >= LateMinimizes.PENDING_MS).Select(e => e.Key).ToList())
+			{
+				this._minimizeAllPosted.Remove(stale);
+			}
+			this._minimizeAllPosted[handle] = askedAt;
+		}
+
+		// A switch to the client: whether Minimize all's minimize stands, with no restore of EVE-O's behind it (taken either way)
+		private bool MinimizeAllStands(IntPtr handle, string via, DateTime now)
+		{
+			if ((this._minimizeAllPosted.Count == 0) || !this._minimizeAllPosted.TryGetValue(handle, out DateTime askedAt))
+			{
+				return false;
+			}
+			this._minimizeAllPosted.Remove(handle);
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			return (via == "switch") && ((now - askedAt).TotalMilliseconds < LateMinimizes.PENDING_MS)
+				&& !(lastPress.HasValue && (lastPress.Value > askedAt.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)));
 		}
 
 		// The client RestoreBehindPendingMinimize posted a restore for at the switch going on now (IntPtr.Zero: none): the refusal of that

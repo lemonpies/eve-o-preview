@@ -158,6 +158,7 @@ namespace EveOPreview.Services
 			{
 				this._windowManager.MinimizeWindowAsync(handle);
 				this._postedMinimizes.Sent(handle, now, wasMinimized: true, buttonsUpAtAsk: buttonsUp);
+				this.NoteMinimizeAllPosted(handle, now);
 				this._mouseReleaseGate.WatchActivationInput = true;
 				this._prewarmSteal.MinimizeQueuedBehind(handle);
 				this.WritePrewarmLog(this._thumbnailViews.TryGetValue(handle, out IThumbnailView pendingView) ? pendingView.Title : "", "minimize", "minimize all pending", "was_minimized=1");
