@@ -34,8 +34,8 @@
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <UseWPF>True</UseWPF>
-    <AssemblyVersion>8.0.2.80</AssemblyVersion>
-    <FileVersion>8.0.2.80</FileVersion>
+    <AssemblyVersion>8.0.2.87</AssemblyVersion>
+    <FileVersion>8.0.2.87</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Update="View\Implementation\StaticThumbnailImage.cs">
