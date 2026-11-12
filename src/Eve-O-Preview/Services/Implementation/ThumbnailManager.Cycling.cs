@@ -169,7 +169,17 @@ namespace EveOPreview.Services
 			if (this._isWaitingForMouseRelease)
 			{
 				this._waitPresses++;
-				string droppedTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
+				string droppedTarget = "";
+				try
+				{
+					droppedTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
+				}
+				// A throw while naming the dropped press's target: logged to the cycle log, so the dropped line is still
+				// written and the throw doesn't reach the UI message loop on every press during the wait
+				catch (Exception ex)
+				{
+					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+				}
 				ThumbnailManager.WriteCycleLog(press, null, "", this._waitPresses, this._activeClient.Title, "", "", "", "dropped", queuedMs, null, droppedTarget);
 				return;
 			}
@@ -179,9 +189,11 @@ namespace EveOPreview.Services
 			this._waitPresses = 1;
 			this._waitCancelled = false;
 			this._waitQueuedMs = queuedMs;
-			this._waitTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
 			try
 			{
+				// Inside the try: a throw here must still reach the finally, or the wait flag stays set and every later
+				// cycle press is dropped until EVE-O restarts
+				this._waitTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
 				bool timedOut = await this._mouseReleaseGate.WaitUntilSafeAsync(CYCLE_MOUSE_RELEASE_SETTLE_MS, CYCLE_MOUSE_RELEASE_MAX_WAIT_MS);
 				if (this._waitCancelled)
 				{

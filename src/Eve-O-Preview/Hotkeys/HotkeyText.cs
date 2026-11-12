@@ -15,6 +15,7 @@ namespace EveOPreview.UI.Hotkeys
 		public const Keys WheelRight = (Keys)0x3D;
 
 		private static readonly KeysConverter Converter = new KeysConverter();
+		private static readonly string[] KeysNames = Enum.GetNames(typeof(Keys));
 
 		// Exception-safe + case-tolerant hotkey parsing (issue #15).
 		// Parses exact string first, then tries wheel hotkey ("Ctrl+WheelUp"), then recovers bad casing ("f1" -> "F1").
@@ -85,14 +86,20 @@ namespace EveOPreview.UI.Hotkeys
 					return null;
 				}
 
-				// Canonicalize via the enum where possible; leave modifier words (Ctrl/Alt/Shift)
-				// untouched for KeysConverter to interpret.
-				parts[i] = Enum.TryParse(token, ignoreCase: true, out Keys k) && Enum.IsDefined(typeof(Keys), k)
+				// Canonicalize a Keys name in any case; leave modifier words (Ctrl/Alt/Shift) and digits untouched for
+				// KeysConverter to interpret. Names only: Enum.TryParse alone would also take "4" as the value 4 (MButton)
+				parts[i] = HotkeyText.IsKeysName(token) && Enum.TryParse(token, ignoreCase: true, out Keys k)
 					? k.ToString()
 					: token;
 			}
 
 			return string.Join("+", parts);
+		}
+
+		// A token that is one of the Keys enum's names, ignoring case: never a number or a comma list
+		private static bool IsKeysName(string token)
+		{
+			return Array.Exists(HotkeyText.KeysNames, name => string.Equals(name, token, StringComparison.OrdinalIgnoreCase));
 		}
 
 		// A mouse hotkey (see MouseHotkeyHook): the middle or a side button, or the wheel
