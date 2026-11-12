@@ -28,10 +28,24 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Creates a new profile with default settings (no characters, hotkeys, or cycle groups).
+		// A profile that starts from the defaults keeps the window's language: the switch to it applies its Language, and the
+		// constructor's en-US would turn the whole window English
+		private ThumbnailConfiguration NewDefaultConfigurationInCurrentLanguage()
+		{
+			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+			string language = this._thumbnailConfiguration?.Language;
+			if (!string.IsNullOrWhiteSpace(language))
+			{
+				defaults.Language = language;
+			}
+
+			return defaults;
+		}
+
+		// Creates a new profile with default settings (no characters, hotkeys, or cycle groups) in the window's current language.
 		public bool CreateProfile(string name)
 		{
-			string rawData = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+			string rawData = JsonConvert.SerializeObject(this.NewDefaultConfigurationInCurrentLanguage(), Formatting.Indented);
 			return this.CreateProfileInternal(name, rawData);
 		}
 
@@ -241,10 +255,10 @@ namespace EveOPreview.Configuration.Implementation
 			return true;
 		}
 
-		// Resets the active profile's live configuration to factory defaults and saves it.
+		// Resets the active profile's live configuration to factory defaults and saves it. The language stays: it is how the window reads
 		public void ResetActiveProfileToDefaults()
 		{
-			string defaults = JsonConvert.SerializeObject(new ThumbnailConfiguration(), Formatting.Indented);
+			string defaults = JsonConvert.SerializeObject(this.NewDefaultConfigurationInCurrentLanguage(), Formatting.Indented);
 			ThumbnailConfiguration loaded = ParseProfile(defaults);
 			CopyProfileData(loaded, this._thumbnailConfiguration);
 			this.Save(true);
