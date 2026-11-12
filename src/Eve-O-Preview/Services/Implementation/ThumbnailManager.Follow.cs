@@ -100,6 +100,7 @@ namespace EveOPreview.Services
 			// carried out: the key goes on from that client
 			if (this.RefusedSwitchInFlight(foreground))
 			{
+				this.WriteFollowRejected(foreground, via, "refused_in_flight");
 				return;
 			}
 #endif
@@ -125,6 +126,12 @@ namespace EveOPreview.Services
 				this.PrewarmSwitchPending(this._clock.UtcNow), armed);
 			if (rejected != null)
 			{
+				// No foreground, the client in front already, or not a client (another application, EVE-O's own): no row, as
+				// they come with most keys and no other client was in front
+				if ((rejected == "minimized") || (rejected == "switch_pending") || (rejected == "armed"))
+				{
+					this.WriteFollowRejected(foreground, via, rejected);
+				}
 				return;
 			}
 
@@ -138,6 +145,14 @@ namespace EveOPreview.Services
 			this.SwitchActiveClient(foreground, view.Title);
 			left?.ClearBorder();
 			this.WritePrewarmLog(view.Title, "followed", "at key", "via=" + via + " from=" + from);
+		}
+
+		// A client in front that the key doesn't follow, so the key goes on from EVE-O's active client (front): one row per key,
+		// so the cycle log's from= can be told from the client the user had in front (review matrix p05)
+		private void WriteFollowRejected(IntPtr foreground, string via, string reason)
+		{
+			string title = this._thumbnailViews.TryGetValue(foreground, out IThumbnailView view) ? view.Title : "";
+			this.WritePrewarmLog(title, "skip", "follow rejected", "via=" + via + " reason=" + reason + " front=" + this._activeClient.Title);
 		}
 
 	}

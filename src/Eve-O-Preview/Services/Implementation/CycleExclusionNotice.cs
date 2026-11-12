@@ -4,8 +4,8 @@ using System.Linq;
 
 namespace EveOPreview.Services
 {
-	// When a cycle key has nowhere to go because the group's open clients are all left out of the cycle (Shift+click on their
-	// previews, kept in the profile), EVE-O tells the user once, in a tray notice. Without it the keys look dead, and they stay
+	// When a cycle key has nowhere to go because the group's open clients are left out of the cycle, all of them or all but the
+	// one in front (Shift+click on their previews, kept in the profile), EVE-O tells the user once, in a tray notice. Without it the keys look dead, and they stay
 	// so after a restart. The rule, without any windows: the notice is due when a key found no client and at least one of the
 	// group's open members is left out; it is not repeated for a group until the set of its open members that are left out
 	// changes, and a key that does find a client lets the group's notice come again once it must (a group with no other client
