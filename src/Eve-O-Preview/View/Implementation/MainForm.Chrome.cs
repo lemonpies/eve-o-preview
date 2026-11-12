@@ -486,6 +486,19 @@ namespace EveOPreview.View
 			MainForm.SetAccessibleName(this.ActiveClientHighlightColorButton, "HighlightColor", "Highlight color");
 			MainForm.SetAccessibleName(this.AgressionColorButton, "AggressionColor", "Aggression color");
 			MainForm.SetAccessibleName(this.PreventPreviewColorButton, "PreviewColor", "Preview color");
+			MainForm.SetAccessibleName(this.SystemNameLabelAnchorPicker, "Anchor", "Anchor");
+			MainForm.SetAccessibleName(this.btnLabelFont, "Font", "Font");
+			MainForm.SetAccessibleName(this.SystemNameLabelFontButton, "Font", "Font");
+			if (this.AlertColorSwatches != null)
+			{
+				for (int i = 0; i < this.AlertColorSwatches.Length; i++)
+				{
+					if (this.AlertColorSwatches[i] != null)
+					{
+						this.AlertColorSwatches[i].AccessibleName = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.Accessible.AlertColor", "Alert color {0}"), "Alert color {0}", i + 1);
+					}
+				}
+			}
 		}
 
 		private static void SetAccessibleName(Control control, string id, string fallback)
