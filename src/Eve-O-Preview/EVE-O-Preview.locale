@@ -7592,7 +7592,7 @@
         "MainForm.Accessible.Anchor": "Anker",
         "MainForm.Accessible.CharacterZoomAnchor": "Zoomanker van dit personage",
         "MainForm.Accessible.ZoomAnchor": "Zoomanker",
-        "MainForm.Accessible.ClientLabelAnchor": "Positie van het personagelabel (kolom Label)",
+        "MainForm.Accessible.ClientLabelAnchor": "Positie van het personagelabel (kolom label)",
         "MainForm.Accessible.PreviewColor": "Voorbeeldkleur",
         "MainForm.Accessible.OverlayLabelAnchor": "Positie van het overlaylabel",
         "MainForm.Accessible.CycleIndicatorAnchor": "Positie van de cyclusgroepindicator",
