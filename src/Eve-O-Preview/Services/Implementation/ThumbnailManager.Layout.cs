@@ -402,6 +402,14 @@ namespace EveOPreview.Services
 
 			if (this._windowManager.GetWindowPlacement(handle, out var position, out bool isMaximized))
 			{
+				// A window that is up and not maximized is recorded where it is, by its window rectangle as UpdateClientLayouts
+				// and MatchesLayout read it: for a snapped window the placement still holds the place from before the snap. A
+				// minimized one keeps the placement's restore place, the only place it has
+				if (!isMaximized && !this._windowManager.IsWindowMinimized(handle))
+				{
+					position = this._windowManager.GetWindowPosition(handle);
+				}
+
 				int width = Math.Abs(position.Right - position.Left);
 				int height = Math.Abs(position.Bottom - position.Top);
 

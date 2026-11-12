@@ -75,6 +75,9 @@ namespace EveOPreview.Services.Implementation
 			placement.rcNormalPosition = WindowManager.WorkspaceRect(handle, left, top, width, height);
 			placement.flags = maximized ? (placement.flags | User32NativeMethods.WPF_RESTORETOMAXIMIZED) : (placement.flags & ~User32NativeMethods.WPF_RESTORETOMAXIMIZED);
 			placement.flags |= WPF_ASYNCWINDOWPLACEMENT;
+			// The maximized position computed for the place's monitor, not the one the window was maximized on before (as
+			// ShowPlaced)
+			placement.ptMaxPosition = new Point(-1, -1);
 			placement.showCmd = User32NativeMethods.SW_SHOWMINNOACTIVE;
 			User32NativeMethods.SetWindowPlacement(handle, ref placement);
 		}
