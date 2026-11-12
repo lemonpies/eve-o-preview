@@ -93,6 +93,13 @@ namespace EveOPreview.UI.Hotkeys
 		// Called when a hotkey is pressed, before its action: brings the hold up to date (see HotkeyHold)
 		public static Action BeforePressed { get; set; }
 
+		// A key another application holds (once per handler, as it is logged), and a key that registered with Windows, each
+		// with the key as the configuration writes it: the tray notice tells the player of the first and forgets the key at
+		// the second (MainFormPresenter.OnHotkeyClashed). Both can come on the key-press path (ApplyHold runs from
+		// BeforePressed), so whoever listens shows nothing right there
+		public static Action<string> Clashed { get; set; }
+		public static Action<string> RegisteredWithWindows { get; set; }
+
 		// Holds the registered hotkeys back while any of these modes is in force, except each mode's own toggle hotkey,
 		// or lets them go again. A hotkey held back is unregistered with Windows, so its key reaches the window in front
 		// untouched; a hotkey registered meanwhile waits too. A mouse hotkey stays with MouseHotkeyHook, which lets its
@@ -142,7 +149,7 @@ namespace EveOPreview.UI.Hotkeys
 				}
 				else
 				{
-					this._clashLogged = false;
+					this.ClashEnded();
 				}
 			}
 			else
@@ -158,8 +165,25 @@ namespace EveOPreview.UI.Hotkeys
 			if (!this._clashLogged)
 			{
 				this._clashLogged = true;
-				HotkeyHold.LogNotRegistered(new KeysConverter().ConvertToInvariantString(this.KeyCode), this.Name ?? "a hotkey", "another application holds it");
+				string key = this.KeyText();
+				HotkeyHold.LogNotRegistered(key, this.Name ?? "a hotkey", "another application holds it");
+				HotkeyHandler.Clashed?.Invoke(key);
 			}
+		}
+
+		// The key works again after a clash: it is logged and told again when it is taken again
+		private void ClashEnded()
+		{
+			if (this._clashLogged)
+			{
+				this._clashLogged = false;
+				HotkeyHandler.RegisteredWithWindows?.Invoke(this.KeyText());
+			}
+		}
+
+		private string KeyText()
+		{
+			return new KeysConverter().ConvertToInvariantString(this.KeyCode);
 		}
 
 		// Retries hotkeys that failed Windows registration due to a clash with another application
@@ -177,7 +201,7 @@ namespace EveOPreview.UI.Hotkeys
 					if (handler.RegisterWithWindows())
 					{
 						handler._isHeld = false;
-						handler._clashLogged = false;
+						handler.ClashEnded();
 					}
 				}
 			}
@@ -239,16 +263,21 @@ namespace EveOPreview.UI.Hotkeys
 			// While hotkeys are held back, it's registered with Windows once they are let go. Its key is tried now: one that
 			// another application holds fails here as it does when nothing is held back. It is logged and stays registered,
 			// held, because the other application may let go (ApplyHold tries again at every hold change, and a slow timer
-			// retries it); callers that don't check the result need nothing more
+			// retries it); callers that don't check the result need nothing more. A key that registers is free: one told of
+			// under an earlier handler (a reload, a profile switch) is told again when it is taken again
 			this._isHeld = this.IsHeldBack();
 			if (!this.RegisterWithWindows())
 			{
 				this._isHeld = true;
 				this.LogClash();
 			}
-			else if (this._isHeld)
+			else
 			{
-				HotkeyHandlerNativeMethods.UnregisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId);
+				HotkeyHandler.RegisteredWithWindows?.Invoke(this.KeyText());
+				if (this._isHeld)
+				{
+					HotkeyHandlerNativeMethods.UnregisterHotKey(HotkeyHandler.MessageWindowHandle, this._hotkeyId);
+				}
 			}
 
 			HotkeyHandler._registered.Add(this);
@@ -455,6 +484,8 @@ namespace EveOPreview.UI.Hotkeys
 			HotkeyHandler._currentId = 0;
 			HotkeyHandler._held = (HotkeyDisableMode)0;
 			HotkeyHandler.BeforePressed = null;
+			HotkeyHandler.Clashed = null;
+			HotkeyHandler.RegisteredWithWindows = null;
 			HotkeyHandler.LastQueuedMs = 0;
 			HotkeyHandler.PressedByMouse = false;
 			HotkeyHandler.RegistrationHook = null;
