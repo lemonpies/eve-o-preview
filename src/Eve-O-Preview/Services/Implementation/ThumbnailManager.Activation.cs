@@ -128,6 +128,8 @@ namespace EveOPreview.Services
 
 		public void MinimizeAllClients()
 		{
+			// When the key arrived, before anything below can wait (see MinimizeAllAfterPrewarmRestores)
+			DateTime keyAt = this._clock.UtcNow;
 			this.MarkBackgroundMinimizeUsed();
 			// When a switch is pending to a minimized EVE client (not another program's window), post MinimizeWindowAsync
 			// (ShowWindowAsync SW_MINIMIZE) so it queues behind its own posted restore. Not a "Never minimize" client, left up as
@@ -173,7 +175,7 @@ namespace EveOPreview.Services
 			List<(IntPtr Handle, DateTime RestorePostedAt)> restoresToCome = this.PrewarmRestoresToCome();
 			if (restoresToCome.Count > 0)
 			{
-				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome, pendingActivation);
+				this.MinimizeAllAfterPrewarmRestores(prewarmed, restoresToCome, pendingActivation, keyAt);
 				return;
 			}
 #endif
