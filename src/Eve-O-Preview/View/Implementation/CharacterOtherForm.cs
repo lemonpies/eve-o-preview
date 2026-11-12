@@ -18,7 +18,7 @@ namespace EveOPreview.View
 	internal sealed partial class CharacterOtherForm : SettingsPopup
 	{
 		private readonly MainForm _owner;
-		private readonly ToolTip _toolTip = new ToolTip();
+		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		// Changes only when the row's entry is renamed or made (Retitle)
 		private string _characterTitle;
 		// The row the window shows (the last push's row of the character), or null when the row is gone
@@ -244,7 +244,7 @@ namespace EveOPreview.View
 				Size = new Size(this.U(54), this.U(54)),
 				Margin = new Padding(0, 0, 0, this.U(6)),
 				Enabled = false,
-				AccessibleName = "Zoom anchor of this character"
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.CharacterZoomAnchor", "Zoom anchor of this character")
 			};
 			this.ZoomAnchorCheckBox.CheckedChanged += (sender, e) =>
 			{

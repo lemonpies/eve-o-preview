@@ -281,6 +281,39 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The reason codes the import readers put on an entry (ProfileImportEntry.Reason) and the locale key of each one's text.
+		// The codes stay the model's own English words (the import log and the tests use them); only the list columns show the text.
+		internal static readonly IReadOnlyDictionary<string, string> ReasonKeys = new Dictionary<string, string>
+		{
+			{ "unparseable", "ImportReasonUnparseable" },
+			{ "retired", "ImportReasonRetired" },
+			{ "unknown", "ImportReasonUnknown" },
+			{ "renamed", "ImportReasonRenamed" },
+			{ "converted", "ImportReasonConverted" },
+			{ "clamped", "ImportReasonClamped" },
+			{ "syntax", "ImportReasonSyntax" },
+			{ "placeholder", "ImportReasonPlaceholder" },
+			{ "no equivalent", "ImportReasonNoEquivalent" },
+			{ "extra key", "ImportReasonExtraKey" },
+			{ "invalid process name", "ImportReasonInvalidProcessName" },
+			{ "empty cycle group dropped", "ImportReasonEmptyCycleGroupDropped" },
+			{ "refused", "ImportReasonRefused" },
+			{ "not supported", "ImportReasonNotSupported" },
+			{ "forbidden", "ImportReasonForbidden" },
+			{ "dpi note", "ImportReasonDpiNote" }
+		};
+
+		// The text for a reason code; a code without a key (or an empty one) is shown as it is
+		private static string ReasonLabel(string reason)
+		{
+			if (string.IsNullOrEmpty(reason) || !ProfileImportDialog.ReasonKeys.TryGetValue(reason, out string key))
+			{
+				return reason ?? "";
+			}
+
+			return LocalizationExtensions.GetString(TextKeyPrefix + key, reason);
+		}
+
 		// The new value, or "old -> new" for a value the import converted
 		private static string FormatChange(ProfileImportSummaryItem item)
 		{

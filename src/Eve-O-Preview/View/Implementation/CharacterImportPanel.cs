@@ -26,7 +26,7 @@ namespace EveOPreview.View
 		private readonly FlowLayoutPanel _esiBar;
 		private readonly FlowLayoutPanel _filterRow;
 		private readonly FlowLayoutPanel _bottomRow;
-		private readonly ToolTip _toolTip = new ToolTip();
+		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		private CharacterImportState _state = new CharacterImportState();
 		private bool _suppressEvents;
 

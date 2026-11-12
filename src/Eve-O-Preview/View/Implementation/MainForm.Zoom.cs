@@ -15,7 +15,7 @@ namespace EveOPreview.View
 		public AnchorPicker ZoomAnchorPicker { get; } = new AnchorPicker
 		{
 			Name = "ZoomAnchorPicker",
-			AccessibleName = "Zoom anchor",
+			AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.ZoomAnchor", "Zoom anchor"),
 			Margin = new Padding(0, 0, 2, 0)
 		};
 

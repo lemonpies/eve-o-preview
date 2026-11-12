@@ -36,7 +36,7 @@ namespace EveOPreview.View
 			this.OverlayLabelAnchorPicker = new AnchorPicker
 			{
 				Name = "OverlayLabelAnchorPicker",
-				AccessibleName = "Overlay label position",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.OverlayLabelAnchor", "Overlay label position"),
 				Margin = new Padding(0, 0, 2, 0)
 			};
 			this.OverlayLabelAnchorPicker.ValueChanged += (s, e) =>
@@ -50,7 +50,7 @@ namespace EveOPreview.View
 			this.CycleGroupIndicatorAnchorPicker = new AnchorPicker
 			{
 				Name = "CycleGroupIndicatorAnchorPicker",
-				AccessibleName = "Cycle group indicator position",
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.CycleIndicatorAnchor", "Cycle group indicator position"),
 				Margin = new Padding(0, 0, 2, 0)
 			};
 			this.CycleGroupIndicatorAnchorPicker.ValueChanged += (s, e) =>
@@ -199,14 +199,14 @@ namespace EveOPreview.View
 			this.OverlayLabelColourLabel.Margin = new Padding(0, 3, 4, 0);
 			this.OverlayLabelColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.OverlayLabelColorButton.Cursor = Cursors.Hand;
-			this.OverlayLabelColorButton.AccessibleName = "Label color";
+			this.OverlayLabelColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.LabelColor", "Label color");
 			this.OverlayLabelColorButton.Margin = new Padding(0, 1, 2, 0);
 
 			this.OverlayLabelOutlineColourLabel.AutoSize = true;
 			this.OverlayLabelOutlineColourLabel.Margin = new Padding(0, 3, 4, 0);
 			this.OverlayLabelOutlineColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.OverlayLabelOutlineColorButton.Cursor = Cursors.Hand;
-			this.OverlayLabelOutlineColorButton.AccessibleName = "Label outline color";
+			this.OverlayLabelOutlineColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.LabelOutlineColor", "Label outline color");
 			this.OverlayLabelOutlineColorButton.Margin = new Padding(0, 1, 2, 0);
 
 			// the outline color is a row of its own, so every row of the card is a label and its input and the inputs stand in one column
@@ -436,7 +436,7 @@ namespace EveOPreview.View
 				Value = Color.Orange,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
-				AccessibleName = "System label color"
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.SystemLabelColor", "System label color")
 			};
 			this.SystemNameLabelColorButton.ColorChanged += (s, e) =>
 			{
@@ -468,7 +468,7 @@ namespace EveOPreview.View
 				Value = Color.Black,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
-				AccessibleName = "System label outline color"
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.SystemLabelOutlineColor", "System label outline color")
 			};
 			this.SystemNameLabelOutlineColorButton.ColorChanged += (s, e) =>
 			{
@@ -576,7 +576,7 @@ namespace EveOPreview.View
 			this.HighlightColorLabel.Margin = new Padding(0, 3, 4, 0);
 			this.ActiveClientHighlightColorButton.Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20));
 			this.ActiveClientHighlightColorButton.Cursor = Cursors.Hand;
-			this.ActiveClientHighlightColorButton.AccessibleName = "Highlight color";
+			this.ActiveClientHighlightColorButton.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HighlightColor", "Highlight color");
 			this.ActiveClientHighlightColorButton.Margin = new Padding(0, 1, 2, 0);
 			hlColorRow.Controls.Add(this.HighlightColorLabel);
 			hlColorRow.Controls.Add(this.ActiveClientHighlightColorButton);
@@ -668,7 +668,7 @@ namespace EveOPreview.View
 					Value = defaultAlerts[slot],
 					Size = new Size(this.LogicalToDeviceUnits(28), this.LogicalToDeviceUnits(20)),
 					Margin = new Padding(0, 0, 2, 0),
-					AccessibleName = $"Alert color {slot + 1}"
+					AccessibleName = LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.Accessible.AlertColor", "Alert color {0}"), "Alert color {0}", slot + 1)
 				};
 				swatch.ColorChanged += (s, e) =>
 				{
@@ -709,7 +709,7 @@ namespace EveOPreview.View
 				Value = Color.Red,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
-				AccessibleName = "Aggression color"
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.AggressionColor", "Aggression color")
 			};
 			this.AgressionColorButton.ColorChanged += (s, e) =>
 			{

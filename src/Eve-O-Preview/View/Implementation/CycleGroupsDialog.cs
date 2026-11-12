@@ -13,7 +13,7 @@ namespace EveOPreview.View
 	internal sealed class CycleGroupsDialog : SettingsPopup
 	{
 		private readonly MainForm _owner;
-		private readonly ToolTip _toolTip = new ToolTip();
+		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		private int _filling;
 
 		private CardControl _groupsCard;

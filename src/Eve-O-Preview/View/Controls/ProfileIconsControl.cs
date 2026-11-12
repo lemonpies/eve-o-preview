@@ -25,7 +25,7 @@ namespace EveOPreview.View.Controls
 		private readonly List<string> _profiles = new List<string>();
 		private readonly Dictionary<string, string> _profileIcons = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 		private readonly Dictionary<string, Image> _iconCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
-		private readonly ToolTip _toolTip = new ToolTip { ShowAlways = true };
+		private readonly ToolTip _toolTip = new ToolTip { ShowAlways = true, AutoPopDelay = FormToolTips.PopDelay };
 
 		private string _activeProfile;
 		private readonly List<string> _visibleProfiles = new List<string>();

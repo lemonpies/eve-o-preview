@@ -15,7 +15,7 @@ namespace EveOPreview.View
 	internal sealed class CoresForm : SettingsPopup
 	{
 		private readonly MainForm _owner;
-		private readonly ToolTip _toolTip = new ToolTip();
+		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		// Above zero while the controls are filled from the main window's values: their events then report nothing
 		private int _filling;
 

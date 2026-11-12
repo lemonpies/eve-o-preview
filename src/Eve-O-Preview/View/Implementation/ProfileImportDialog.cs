@@ -519,7 +519,7 @@ namespace EveOPreview.View
 			lv.Items.Clear();
 			foreach (ProfileImportEntry entry in entries)
 			{
-				ListViewItem item = new ListViewItem(entry.Section.ToString());
+				ListViewItem item = new ListViewItem(SectionLabel(entry.Section));
 				item.SubItems.Add(entry.Key);
 				item.SubItems.Add(entry.NewValue ?? "");
 				lv.Items.Add(item);
@@ -534,11 +534,11 @@ namespace EveOPreview.View
 			lv.Items.Clear();
 			foreach (ProfileImportEntry entry in entries)
 			{
-				ListViewItem item = new ListViewItem(entry.Section.ToString());
+				ListViewItem item = new ListViewItem(SectionLabel(entry.Section));
 				item.SubItems.Add(entry.Key);
 				item.SubItems.Add(entry.OldValue ?? "");
 				item.SubItems.Add(entry.NewValue ?? "");
-				item.SubItems.Add($"{entry.Reason}: {entry.Detail}");
+				item.SubItems.Add($"{ReasonLabel(entry.Reason)}: {entry.Detail}");
 				lv.Items.Add(item);
 			}
 			lv.EndUpdate();
@@ -551,9 +551,9 @@ namespace EveOPreview.View
 			lv.Items.Clear();
 			foreach (ProfileImportEntry entry in entries)
 			{
-				ListViewItem item = new ListViewItem(entry.Section.ToString());
+				ListViewItem item = new ListViewItem(SectionLabel(entry.Section));
 				item.SubItems.Add(entry.Key);
-				item.SubItems.Add(entry.Reason ?? "");
+				item.SubItems.Add(ReasonLabel(entry.Reason));
 				item.SubItems.Add(entry.Detail ?? "");
 				lv.Items.Add(item);
 			}

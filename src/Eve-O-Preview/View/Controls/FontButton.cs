@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View.Controls
 {
@@ -16,7 +17,7 @@ namespace EveOPreview.View.Controls
 		{
 			this.Size = new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
 			this.AccessibleRole = AccessibleRole.PushButton;
-			this.AccessibleName = "Font";
+			this.AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.Font", "Font");
 			this._value = new Font(FontFamily.GenericSansSerif, 10f, FontStyle.Bold);
 			this._ownsValueFont = true;
 			this.UpdateText();
