@@ -177,19 +177,20 @@ namespace EveOPreview.UI.Hotkeys
 			// Creates this thread's message queue, so it can be told to stop
 			MouseHotkeyHookNativeMethods.PeekMessage(out MouseHotkeyHookNativeMethods.MSG msg, IntPtr.Zero, 0, 0, MouseHotkeyHook.PM_NOREMOVE);
 
+			HookReinstallSchedule reinstall = new HookReinstallSchedule(Environment.TickCount64);
 			MouseHotkeyHook._hook = MouseHotkeyHookNativeMethods.SetWindowsHookEx(MouseHotkeyHook.WH_MOUSE_LL, MouseHotkeyHook.Proc, MouseHotkeyHookNativeMethods.GetModuleHandle(null), 0);
 			if (MouseHotkeyHook._hook == IntPtr.Zero)
 			{
+				// A refused first install is a failed reinstall: the thread stays, and the loop tries again every RETRY_MS, so
+				// the hotkeys still registered don't stay without a hook
 				int error = Marshal.GetLastWin32Error();
-				lock (MouseHotkeyHook._lock)
-				{
-					MouseHotkeyHook._thread = null;
-				}
-				MouseHotkeyHook.Note("hook failed", "SetWindowsHookEx error " + error + "; mouse hotkeys don't work until they are registered again");
-				return;
+				reinstall.Done(Environment.TickCount64, false);
+				MouseHotkeyHook.Note("hook failed", "SetWindowsHookEx error " + error + "; mouse hotkeys don't work until a retry succeeds (every " + (HookReinstallSchedule.RETRY_MS / 1000) + " s)");
 			}
-
-			MouseHotkeyHook.Note("hook on", "");
+			else
+			{
+				MouseHotkeyHook.Note("hook on", "");
+			}
 
 			lock (MouseHotkeyHook._lock)
 			{
@@ -198,7 +199,6 @@ namespace EveOPreview.UI.Hotkeys
 
 			long stopAsked = -1;
 			UIntPtr timer = UIntPtr.Zero;
-			HookReinstallSchedule reinstall = new HookReinstallSchedule(Environment.TickCount64);
 			UIntPtr reinstallTimer = UIntPtr.Zero;
 			long reinstallTimerMs = 0;
 			while (true)
