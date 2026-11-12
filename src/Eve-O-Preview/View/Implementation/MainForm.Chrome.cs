@@ -475,7 +475,7 @@ namespace EveOPreview.View
 		// the pages are made when their page is first opened, so a control that doesn't exist yet gets its name when it is made)
 		private void RefreshAccessibleNames()
 		{
-			MainForm.SetAccessibleName(this.ClientLabelAnchorPicker, "ClientLabelAnchor", "Character label (Label column) position");
+			MainForm.SetAccessibleName(this.ClientLabelAnchorPicker, "ClientLabelAnchor", "Character label (label column) position");
 			MainForm.SetAccessibleName(this.OverlayLabelAnchorPicker, "OverlayLabelAnchor", "Overlay label position");
 			MainForm.SetAccessibleName(this.CycleGroupIndicatorAnchorPicker, "CycleIndicatorAnchor", "Cycle group indicator position");
 			MainForm.SetAccessibleName(this.ZoomAnchorPicker, "ZoomAnchor", "Zoom anchor");
