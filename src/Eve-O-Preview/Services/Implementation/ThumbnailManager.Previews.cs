@@ -278,7 +278,7 @@ namespace EveOPreview.Services
 
 			if (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.DoNothing)
 			{
-				this.RestoreAllCaptionBars();
+				this.AskAllCaptionBarsBack();
 			}
 
 			foreach (KeyValuePair<IntPtr, IThumbnailView> entry in this._thumbnailViews)
@@ -557,8 +557,8 @@ namespace EveOPreview.Services
 
 			this.PlaceMoveAll(finalOffset, true, true);
 			// A login screen's preview dragged with the others lets its spot of the strip go, as a single drag does
-			// (ThumbnailViewMoved, which this drag's moves never reach): it stands where it is dropped, unsaved (review of task
-			// 421, finding 2)
+			// (ThumbnailViewMoved, which this drag's moves never reach): it stands where it is dropped, unsaved (review,
+			// finding 2)
 			this._loginSpots.Remove(id);
 			this.ClearMoveAll();
 			await this._mediator.Send(new SaveConfiguration());
@@ -769,8 +769,23 @@ namespace EveOPreview.Services
 		}
 #endif
 
-		private const uint CaptionMask = InteropConstants.WS_CAPTION | InteropConstants.WS_THICKFRAME;
+		private const uint CaptionMask = Implementation.WindowManager.CaptionMask;
 		private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionStylesChanged = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
+		// The restores asked of the client worker that may not have landed yet (the client busy): a Force setting chosen again
+		// before one lands takes the original bits from here, as the window still shows the bits EVE-O set. Only while the
+		// client's queue still holds or runs a call (ClientWindowWorker.HasCalls): once the restore landed, the bits are the game's
+		private readonly Dictionary<IntPtr, (uint OriginalBits, uint SetBits)> _captionRestores = new Dictionary<IntPtr, (uint OriginalBits, uint SetBits)>();
+		private ClientWindowWorker _clientWindows;
+
+		// The calls on a client's window that wait for its thread, off the UI thread
+		private ClientWindowWorker ClientWindows => this._clientWindows ??= new ClientWindowWorker(work => this._platform.Run(work));
+
+		// A client gone from the scan: the calls still waiting for its window are dropped
+		private void DropClientWindowCalls(IntPtr handle)
+		{
+			this._clientWindows?.Drop(handle);
+			this._captionRestores.Remove(handle);
+		}
 
 		private bool IsLiveEveClientView(IntPtr handle)
 		{
@@ -788,29 +803,26 @@ namespace EveOPreview.Services
 
 			this._captionStylesChanged.Remove(handle);
 
-			if (!this.IsLiveEveClientView(handle))
+			if (!this.IsLiveEveClientView(handle) || (recorded.SetBits == recorded.OriginalBits))
 			{
 				return;
 			}
 
-			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
-			if (style == 0)
-			{
-				return;
-			}
-
-			uint currentBits = style & CaptionMask;
-			if (currentBits == recorded.SetBits)
-			{
-				if (currentBits != recorded.OriginalBits)
-				{
-					uint newStyle = (style & ~CaptionMask) | recorded.OriginalBits;
-					SetWindowStyleAndRefreshFrame(handle, newStyle);
-				}
-			}
+			// On the client worker, which reads the style when it runs: only bits still as EVE-O set them are put back
+			this._captionRestores[handle] = recorded;
+			this.ClientWindows.Want(handle, ClientWindowCall.CaptionBar, () => Implementation.WindowManager.RestoreCaptionBits(handle, recorded.SetBits, recorded.OriginalBits));
 		}
 
+		// At the exit: every caption bar EVE-O changed is put back, and EVE-O waits for those calls a bounded time
+		// (ClientWindowWorker.EXIT_WAIT_MS), so a client busy then doesn't hold up the exit for long
 		private void RestoreAllCaptionBars()
+		{
+			this.AskAllCaptionBarsBack();
+			this._clientWindows?.WaitIdle(this._clock, ClientWindowWorker.EXIT_WAIT_MS);
+		}
+
+		// Every caption bar EVE-O changed is asked back of the client worker, without waiting (the setting turned to DoNothing)
+		private void AskAllCaptionBarsBack()
 		{
 			if (this._captionStylesChanged.Count == 0)
 			{
@@ -834,6 +846,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
+			// Read only here (GetWindowLong never waits for the client); the write is the client worker's
 			IntPtr handle = view.Id;
 			uint style = User32NativeMethods.GetWindowLong(handle, InteropConstants.GWL_STYLE);
 			if (style == 0)
@@ -844,36 +857,29 @@ namespace EveOPreview.Services
 			uint currentBits = style & CaptionMask;
 			uint targetBits = (this._configuration.CaptionOnClientsStyle == CaptionBarStyle.ForceNoCaptionBar) ? 0 : CaptionMask;
 
-			if (currentBits != targetBits)
+			// A call of EVE-O's own may still be on its way (the client busy): an earlier Force setting's write, or a restore.
+			// The new one takes its place in the client's queue, so it is asked even when the bits read as wanted now
+			uint originalBits;
+			bool restoring = this._captionRestores.Remove(handle, out var restore) && this.ClientWindows.HasCalls(handle);
+			if (this._captionStylesChanged.TryGetValue(handle, out var recorded))
 			{
-				uint originalBits = currentBits;
-				if (this._captionStylesChanged.TryGetValue(handle, out var recorded))
-				{
-					originalBits = recorded.OriginalBits;
-				}
-
-				uint newStyle = (style & ~CaptionMask) | targetBits;
-				SetWindowStyleAndRefreshFrame(handle, newStyle);
-
-				this._captionStylesChanged[handle] = (originalBits, targetBits);
+				originalBits = recorded.OriginalBits;
 			}
-		}
+			else if (restoring && (currentBits == restore.SetBits))
+			{
+				originalBits = restore.OriginalBits;
+			}
+			else if (currentBits == targetBits)
+			{
+				return;
+			}
+			else
+			{
+				originalBits = currentBits;
+			}
 
-		private static void SetWindowStyleAndRefreshFrame(IntPtr handle, uint newStyle)
-		{
-			User32NativeMethods.SetWindowLong(handle, InteropConstants.GWL_STYLE, newStyle);
-			User32NativeMethods.SetWindowPos(
-				handle,
-				IntPtr.Zero,
-				0,
-				0,
-				0,
-				0,
-				User32NativeMethods.SWP_FRAMECHANGED |
-				User32NativeMethods.SWP_NOMOVE |
-				User32NativeMethods.SWP_NOSIZE |
-				User32NativeMethods.SWP_NOZORDER |
-				User32NativeMethods.SWP_NOACTIVATE);
+			this._captionStylesChanged[handle] = (originalBits, targetBits);
+			this.ClientWindows.Want(handle, ClientWindowCall.CaptionBar, () => Implementation.WindowManager.SetCaptionBits(handle, targetBits));
 		}
 		// A thumbnail's place, saved under its client's title. Not for a login screen's thumbnail ("EVE"): a nameless one
 		// goes to a spot of the login screens' strip (TakeLoginSpot), so an entry under "EVE" (FlatLayout, or PerClientLayout's

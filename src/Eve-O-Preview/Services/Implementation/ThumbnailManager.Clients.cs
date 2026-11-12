@@ -96,7 +96,8 @@ namespace EveOPreview.Services
 					// Windows gave the handle of a window that closed to a new window of the other kind, or of another
 					// program, within one refresh: the old one is gone, and the new one comes as new, so an EVE client never
 					// takes another program's path, nor the other way round, and a window never takes another program's
-					// entries
+					// entries. Nor does a call the client worker still holds for the old one reach the new one
+					this.DropClientWindowCalls(process.Handle);
 					if (knownAsOther)
 					{
 						this._otherWindows.Remove(process.Handle);
@@ -150,6 +151,9 @@ namespace EveOPreview.Services
 
 			foreach (ProcessInfo process in removedProcesses)
 			{
+				// The window is gone either way: no call waits for it on the client worker any longer
+				this.DropClientWindowCalls(process.Handle);
+
 				// An EVE client window whose process still runs waits for a moment instead (see VanishGrace)
 				if (this.TryEnterVanishGrace(process))
 				{
