@@ -439,12 +439,21 @@ namespace EveOPreview.Services
 
 		// The prewarm posted a restore of this client. An arming for a superseded switch's restore, not seen carried out, stays: that restore
 		// lands ahead of this one, and the arming knows the later activation it goes back to (seed 0x3721bac12: replaced here, the landing had
-		// no window to go back to and was followed, the client of the player's last key left behind it)
+		// no window to go back to and was followed, the client of the player's last key left behind it). It takes over the last activation, if
+		// that is another client's, as ArmRestoreBehind does: that key's modifier or button, still down when the restore takes the foreground,
+		// says nothing of this landing (InputForOther), and the steal goes back to the key's client
 		public void ArmRestore(IntPtr handle, DateTime now)
 		{
 			if (!this.AwaitsRestore(handle))
 			{
-				this._armed[handle] = new Arming { Kind = Kind.Restore, ArmedAt = now };
+				bool otherActivation = (this._lastActivated != IntPtr.Zero) && (this._lastActivated != handle);
+				this._armed[handle] = new Arming
+				{
+					Kind = Kind.Restore,
+					ArmedAt = now,
+					OtherActivationFor = otherActivation ? this._lastActivated : IntPtr.Zero,
+					OtherActivationAt = otherActivation ? this._lastActivatedAt : (DateTime?)null,
+				};
 			}
 		}
 

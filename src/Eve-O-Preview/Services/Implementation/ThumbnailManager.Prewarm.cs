@@ -325,6 +325,12 @@ namespace EveOPreview.Services
 		// carried the restore out (see PrewarmReminimizes); a later one is seen by the regular check (CheckPrewarmedWindows)
 		private void ObservePrewarmRestores()
 		{
+			// Nothing to look at: no copy of the ledger made at every tick
+			if (this._prewarm.IsEmpty)
+			{
+				return;
+			}
+
 			DateTime now = this._clock.UtcNow;
 			foreach (PrewarmEpisode episode in this._prewarm.All)
 			{

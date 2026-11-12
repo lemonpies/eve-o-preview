@@ -157,11 +157,18 @@ namespace EveOPreview.Services
 			}
 			// After Minimize all or front minimize: Windows handing focus to the window below (a foreground change EVE-O
 			// didn't make: sw.Via == "other" and sw.LeftMinimized) does not count as a switch that resumes prewarm.
-			// Any switch EVE-O itself made (sw.Via != "other") resumes prewarm even to a client already up
+			// Any switch EVE-O itself made (sw.Via != "other") resumes prewarm even to a client already up. The user's own
+			// minimize of the client in front (the taskbar, the window's button, Win+Down) stops it until the next switch as a
+			// Ctrl+click on its thumbnail does: otherwise the client just minimized came back up as the one ahead, and the
+			// desktop was never reached
 			if ((sw.Via != "other") || !sw.LeftMinimized)
 			{
 				this._prewarmAfterMinimizeAll = false;
 				this._prewarmAfterFrontMinimize = false;
+			}
+			else
+			{
+				this._prewarmAfterFrontMinimize = true;
 			}
 			this._prewarmDeclined.Clear();
 			this._prewarmSkipsLogged.Clear();
