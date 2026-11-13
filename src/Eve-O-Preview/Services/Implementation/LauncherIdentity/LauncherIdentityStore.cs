@@ -16,7 +16,9 @@ namespace EveOPreview.Services.Implementation
 	// - The first character title of a window that was started for a character (id C) teaches C -> name. Only the first: the
 	//   launcher asks the client to select C at start, so the first name is C's; a player who logs off and picks another
 	//   character doesn't teach a wrong name (LearnLaunchTitle). A later launch of C whose first title is another name
-	//   replaces the entry (a renamed character, or an entry that was wrong) and logs it.
+	//   replaces the entry (a renamed character, or an entry that was wrong) and logs it. Not when another id has that name and
+	//   the launched id has a name of its own: that is another known character picked at character select, and neither entry
+	//   changes (the title still teaches the account).
 	// - Every character title on a window with a matched account U teaches U -> name and makes the name U's last-played
 	//   character (LearnTitle). A character is on one account at a time: if it was listed under another, it moves (and
 	//   the last-played character of the account it left). The last-played character is kept but names nothing: a login
@@ -100,7 +102,17 @@ namespace EveOPreview.Services.Implementation
 			name = name.Trim();
 			if (launch.HasCharacter)
 			{
-				this.SetCharacterName(this.GetTenant(launch.Tenant), launch.CharacterId, name, today);
+				Tenant tenant = this.GetTenant(launch.Tenant);
+				if (LauncherIdentityStore.IsAnotherKnownCharacter(tenant, launch.CharacterId, name))
+				{
+					// The launched id has another name and another id has this one: names are unique in EVE, so it is no rename
+					// but another known character picked at character select. Neither entry changes (review 3 p07 #5)
+					this.Write("Launcher identity: a launch's first title named another known character (" + name + "); no name was replaced");
+				}
+				else
+				{
+					this.SetCharacterName(tenant, launch.CharacterId, name, today);
+				}
 			}
 
 			this.LearnTitle(launch.Tenant, launch.UserId, name, today);
@@ -380,6 +392,18 @@ namespace EveOPreview.Services.Implementation
 			tenant.Characters[characterId] = new CharacterRecord { Name = name, LastSeen = today.Date };
 			this._changed = true;
 			this.JoinName(tenant, characterId, name);
+		}
+
+		// true: the character id has a name other than this one, and another id has this one. A launched id without a name yet is
+		// never such a case, so its real launch still takes its name back from an id that was taught it wrong
+		private static bool IsAnotherKnownCharacter(Tenant tenant, long characterId, string name)
+		{
+			if (!tenant.Characters.TryGetValue(characterId, out CharacterRecord known) || (known.Name == null) || LauncherIdentityStore.SameName(known.Name, name))
+			{
+				return false;
+			}
+
+			return tenant.Characters.Any(pair => (pair.Key != characterId) && (pair.Value.Name != null) && LauncherIdentityStore.SameName(pair.Value.Name, name));
 		}
 
 		// The name joins the character id on its account: an entry that had the id and no name gets the name; where the account has an
