@@ -20,8 +20,11 @@ namespace EveOPreview.Presenters
 	// other: nothing changes it by itself
 	public partial class MainFormPresenter
 	{
-		// How long one reading of the launcher's logs may take
-		private static readonly TimeSpan LaunchGroupsReadLimit = TimeSpan.FromSeconds(3);
+		// How long one reading of the launcher's logs may take, and the largest file it reads. The reading runs on the window thread when the
+		// player opens the screen or the window, so both are small: a file over the cap is not read for this offer (the identity route's
+		// own reading, in the background, has the larger cap)
+		internal static readonly TimeSpan LaunchGroupsReadLimit = TimeSpan.FromSeconds(1);
+		internal const long LaunchGroupsMaxFileBytes = 8L * 1024 * 1024;
 		private const string LaunchGroupsDefaultTenant = "tranquility";
 
 		// Test seam: where the launch groups come from (null: the launcher's log files, read when asked). A test gives made-up groups
@@ -54,7 +57,7 @@ namespace EveOPreview.Presenters
 			}
 
 			LauncherBackfill read = new LauncherLogReader(LauncherLogReader.DefaultFolder())
-				.ReadAll(LauncherLogReader.MaxFileBytes, MainFormPresenter.LaunchGroupsReadLimit, () => DateTime.UtcNow);
+				.ReadAll(MainFormPresenter.LaunchGroupsMaxFileBytes, MainFormPresenter.LaunchGroupsReadLimit, () => DateTime.UtcNow);
 			return LaunchGroups.Build(read.Files.SelectMany(file => file.Queued));
 		}
 

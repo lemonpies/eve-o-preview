@@ -188,7 +188,7 @@ namespace EveOPreview.View
 				? LocalizationExtensions.Format(WizardForm.WizardText("StepFormat", "Step {0} of {1}"), "Step {0} of {1}", this._screen + 1, this._flow.Count)
 				: string.Empty;
 
-			int count = this._importTitles.Count;
+			int count = this._importedCounted;
 			this.ImportedLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("ImportedLabel", "{0} characters brought in"), "{0} characters brought in", count);
 		}
 

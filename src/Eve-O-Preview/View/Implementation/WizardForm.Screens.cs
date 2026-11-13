@@ -407,8 +407,16 @@ namespace EveOPreview.View
 		// of the way from now on)
 		public void ShowImported(IReadOnlyList<string> titles)
 		{
+			this.ShowImported(titles, (titles != null) ? titles.Count : 0);
+		}
+
+		// counted: how many of the titles the footer says were brought in or typed. On the by-hand screen the titles also hold the clients
+		// open, which the footer does not count (the Cycle groups screen does take them)
+		private void ShowImported(IReadOnlyList<string> titles, int counted)
+		{
 			this._importTitles = (titles != null) ? titles.ToList() : new List<string>();
-			bool any = this._importTitles.Count > 0;
+			this._importedCounted = counted;
+			bool any = counted > 0;
 			this.ImportedLabel.Visible = (this.CurrentScreen == WizardScreenId.Characters) && any;
 			this.RefreshFlow();
 			this.RefreshScreenTexts();

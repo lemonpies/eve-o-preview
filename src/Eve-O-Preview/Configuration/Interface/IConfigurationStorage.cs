@@ -20,6 +20,20 @@ namespace EveOPreview.Configuration
 		// saved until it is fixed. The text says what is wrong and where.
 		event Action<string> ConfigurationReloadRejected;
 
+		// Raised, on the same thread, each time the write of the profile file fails (locked, or can't be written): the changes since the
+		// last save are not on disk. Not raised for a save that is held (those say "Saving paused"). A default member: fakes need not say
+		event Action ConfigurationSaveFailed
+		{
+			add { }
+			remove { }
+		}
+
+		// The exit left edits unsaved: leaves a note on disk (a marker file next to the profile pointer) for the next start. Never throws
+		void NoteUnsavedExit() { }
+
+		// The profile name the note of an earlier exit names, or null when there is none; taking it removes the note
+		string TakeUnsavedExitNote() => null;
+
 		// --- Profiles ---
 		string ActiveProfileName { get; }
 		bool ActiveProfileCorruptedAtStart { get; }
@@ -90,4 +104,4 @@ namespace EveOPreview.Configuration
 		string AppSettingsDirectory => string.Empty;
 		StorageLocationSource StorageSource => StorageLocationSource.ApplicationDirectory;
 	}
-}
+}

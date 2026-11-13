@@ -15,7 +15,11 @@ namespace EveOPreview.Configuration.Implementation
 		internal static bool TryReadText(string path, long maxBytes, Encoding encoding, out string text)
 		{
 			text = null;
-			if (new FileInfo(path).Length > maxBytes)
+			// A symbolic link's own length is the link's, not the file's: the size is the target's, so a linked profile is read
+			// as before and a huge target is not read whole
+			FileInfo info = new FileInfo(path);
+			FileInfo sized = (info.ResolveLinkTarget(true) as FileInfo) ?? info;
+			if (sized.Length > maxBytes)
 			{
 				return false;
 			}

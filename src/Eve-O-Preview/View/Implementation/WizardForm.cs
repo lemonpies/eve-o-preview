@@ -36,6 +36,8 @@ namespace EveOPreview.View
 		private readonly List<Control> _wrapping = new List<Control>();
 		private readonly List<Control> _hints = new List<Control>();
 		private List<string> _importTitles = new List<string>();
+		// How many of them the footer counts as brought in or typed (ShowImported)
+		private int _importedCounted;
 		private IReadOnlyList<WizardScreenId> _flow = WizardFlow.Screens(WizardWay.None);
 		private int _screen;
 		private bool _suppress;
@@ -249,6 +251,8 @@ namespace EveOPreview.View
 		// Shows one screen of the way (the index is clamped to the way's screens) with the buttons that belong to it
 		public void ShowScreen(int index)
 		{
+			// Read before the screens change: the Done screen was already the one shown
+			bool wasOnDone = this._screens[(int)WizardScreenId.Done].Visible;
 			this._screen = Math.Min(Math.Max(index, 0), this._flow.Count - 1);
 			WizardScreenId id = this.CurrentScreen;
 			for (int i = 0; i < this._screens.Length; i++)
@@ -309,13 +313,13 @@ namespace EveOPreview.View
 				this.PrimeSetupByHand();
 			}
 
-			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importTitles.Count > 0);
+			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importedCounted > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
 			// The constructor shows the first screen before there is a handle, where there is no focus to settle
 			if (this.IsHandleCreated)
 			{
-				this.SettleFocus();
+				this.SettleFocus(wasOnDone);
 			}
 		}
 
@@ -324,12 +328,15 @@ namespace EveOPreview.View
 		// button that moves on (Next, or Finish on the last screen), never into the new screen: Enter there would press that screen's first
 		// button instead of moving on. The Found screen has no such button, so the focus goes to its first choice. A name box or any other
 		// control of the screen that holds the focus is left alone
-		internal void SettleFocus()
+		internal void SettleFocus(bool wasOnDone = false)
 		{
 			Control active = this.ActiveControl;
 			bool inFooter = ReferenceEquals(active, this.SkipButton) || ReferenceEquals(active, this.BackButton)
 				|| ReferenceEquals(active, this.NextButton) || ReferenceEquals(active, this.FinishButton);
-			if ((active != null) && !inFooter)
+			// The Done screen shown now (Next on the screen before it) hides the focused button, and the focus may fall on its first Where-next
+				// choice: it goes to Finish. A choice the player picked while the screen was already shown keeps it (wasOnDone)
+				bool strayChoice = (this.CurrentScreen == WizardScreenId.Done) && !wasOnDone && (active is Button choice) && this.IsWhereNextChoice(choice);
+				if ((active != null) && !inFooter && !strayChoice)
 			{
 				return;
 			}
@@ -553,6 +560,43 @@ namespace EveOPreview.View
 			return (focused is Button button) && button.Enabled && this._host.Contains(button) ? button : null;
 		}
 
+		// What a footer button does, as its click does (PerformClick does nothing on a window that is not shown, so Enter does not use it)
+		private void PressFooterButton(Button button)
+		{
+			if (button == this.BackButton)
+			{
+				// The place before the screen shown, whether or not the screen shown is still in the steps
+				this.RefreshFlow();
+				this.ShowScreen(this._screen - 1);
+			}
+			else if (button == this.NextButton)
+			{
+				this.GoNext();
+			}
+			else if (button == this.FinishButton)
+			{
+				this.FlushStagedNames();
+				this.MarkFinished();
+				this.DialogResult = DialogResult.OK;
+				this.Close();
+			}
+			else
+			{
+				// Skip setup: as its click does, without the question Esc asks
+				this.DialogResult = DialogResult.Cancel;
+				this.Close();
+			}
+		}
+
+		// The footer button that has the focus (Back, Skip, Next or Finish) and can be pressed, or null
+		internal Button FocusedFooterButton()
+		{
+			Button focused = this.ActiveControl as Button;
+			bool inFooter = ReferenceEquals(focused, this.SkipButton) || ReferenceEquals(focused, this.BackButton)
+				|| ReferenceEquals(focused, this.NextButton) || ReferenceEquals(focused, this.FinishButton);
+			return (inFooter && focused.Enabled) ? focused : null;
+		}
+
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
 			Keys keyCode = keyData & Keys.KeyCode;
@@ -588,8 +632,17 @@ namespace EveOPreview.View
 				}
 
 				// Enter on any other focused button of the screen (a panel's button, "+ Add", a group's button) presses that button,
-				// as it does in a standard dialog; the footer's buttons are left to the default button
-				Button screenButton = this.FocusedScreenButton();
+				// as it does in a standard dialog
+					// A focused footer button is pressed too: Back goes back, Skip skips. Only with no button focused
+					// is Enter the default button, Next (Finish on the last screen)
+				Button footerButton = this.FocusedFooterButton();
+					if (footerButton != null)
+					{
+						this.PressFooterButton(footerButton);
+						return true;
+					}
+
+					Button screenButton = this.FocusedScreenButton();
 				if (screenButton != null)
 				{
 					screenButton.PerformClick();

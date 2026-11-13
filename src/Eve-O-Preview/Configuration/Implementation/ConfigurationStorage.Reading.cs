@@ -25,5 +25,48 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
 		}
+
+		// The exit left edits unsaved (the file stayed locked through the last tries): the next start says so. Not a .json name,
+		// like the pointer it sits beside
+		private const string UNSAVED_EXIT_NAME = "EVE-O-Preview.unsaved-exit";
+
+		private string GetUnsavedExitPath()
+		{
+			return Path.Combine(this.GetProfilesDirectory(), UNSAVED_EXIT_NAME);
+		}
+
+		public void NoteUnsavedExit()
+		{
+			try
+			{
+				AtomicFile.WriteAllText(this.GetUnsavedExitPath(), this._activeProfileName);
+			}
+			// The folder that held the profile is the one that can't be written: the note is lost, the exit goes on
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+			{
+				LogRow("note", "the note of an exit with unsaved changes could not be written");
+			}
+		}
+
+		public string TakeUnsavedExitNote()
+		{
+			string path = this.GetUnsavedExitPath();
+			try
+			{
+				if (!File.Exists(path))
+				{
+					return null;
+				}
+
+				string name = ProfileFileReader.TryReadText(path, MaxPointerFileBytes, null, out string text) ? text.Trim() : "";
+				File.Delete(path);
+				return name.Length > 0 ? name : this._activeProfileName;
+			}
+			// A locked or unreadable note: no message this start, and it is tried again at the next
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+			{
+				return null;
+			}
+		}
 	}
 }

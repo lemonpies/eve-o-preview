@@ -304,7 +304,16 @@ namespace EveOPreview.Services
 					client.StartTime = startTime;
 				}
 
-				bool isCpuRaised = Kernel32NativeMethods.GetPriorityClass(handle) == ABOVE_NORMAL_PRIORITY_CLASS;
+				uint foundClass = Kernel32NativeMethods.GetPriorityClass(handle);
+				if (foundClass == 0)
+				{
+					// The read failed (0 is no class): the class is unknown, not Normal. The row stays, so a raise an earlier run left
+					// behind is still listed, and nothing is taken over or dropped here
+					Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", "", "cpu get failed " + Marshal.GetLastWin32Error() + "; ledger row kept"));
+					return;
+				}
+
+				bool isCpuRaised = foundClass == ABOVE_NORMAL_PRIORITY_CLASS;
 
 				if (isCpuRaised)
 				{
