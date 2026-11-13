@@ -21,9 +21,9 @@ namespace EveOPreview.Presenters
 		private string _cycleGroupsSeenProfile;
 
 		// The why of a row for a change nobody here made: found when an edit starts, or when the groups are pushed to the view
-		// (a profile load, a reset, an import, the first-open offer, the setup wizard's and the launch groups' own additions)
+		// (a group added in the Cycle groups window or on the Characters page with its keys asked for, the first-open offer, the launch groups, an import, a profile reset or reload)
 		private const string CycleGroupsChangedElsewhere = "changed outside the group editors, found before an edit";
-		private const string CycleGroupsChangedAtPush = "changed outside the group editors, found when pushed to the view (profile load, reset, import, offer or wizard)";
+		private const string CycleGroupsChangedAtPush = "changed outside the group editors, found when pushed to the view (group added with keys asked for, first-open offer, launch groups, import, profile reset or reload)";
 
 		// One row in the cycle group log for each change since the groups were last noted, with why (the caller's reason). A
 		// different profile than last time is a profile load: one row, no diff. Diagnostics only: nothing here changes a group
@@ -149,7 +149,7 @@ namespace EveOPreview.Presenters
 
 			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
-			this.NoteCycleGroups("group added");
+			this.NoteCycleGroups("wizard: group added");
 			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();

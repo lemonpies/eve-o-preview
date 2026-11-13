@@ -343,8 +343,8 @@ namespace EveOPreview.UI.Hotkeys
 			return order.Count + ((order.Count == 1) ? " member" : " members");
 		}
 
-		// What differs between two states of a profile's groups, as (change, group tag, detail). Groups are matched by name (no
-		// two share one); a group that left under one name and came back under another with the same members is a rename
+		// What differs between two states of a profile's groups, as (change, group tag, detail). Groups are matched by name and
+		// occurrence (the k-th group of a name before with the k-th after: an older profile may hold two of one name); a group that left under one name and came back under another with the same members is a rename
 		public static List<(string Change, string Group, string Detail)> Diff(
 			IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> before,
 			IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> after)
@@ -352,16 +352,18 @@ namespace EveOPreview.UI.Hotkeys
 			var changes = new List<(string Change, string Group, string Detail)>();
 			var removed = new List<int>();
 			var added = new List<int>();
+			List<string> beforeKeys = CycleGroupLog.Keys(before);
+			List<string> afterKeys = CycleGroupLog.Keys(after);
 			for (int i = 0; i < before.Count; i++)
 			{
-				if (CycleGroupLog.IndexOf(after, before[i].Name) < 0)
+				if (!afterKeys.Contains(beforeKeys[i]))
 				{
 					removed.Add(i);
 				}
 			}
 			for (int i = 0; i < after.Count; i++)
 			{
-				if (CycleGroupLog.IndexOf(before, after[i].Name) < 0)
+				if (!beforeKeys.Contains(afterKeys[i]))
 				{
 					added.Add(i);
 				}
@@ -390,7 +392,7 @@ namespace EveOPreview.UI.Hotkeys
 
 			for (int a = 0; a < after.Count; a++)
 			{
-				int b = CycleGroupLog.IndexOf(before, after[a].Name);
+				int b = beforeKeys.IndexOf(afterKeys[a]);
 				if (b >= 0)
 				{
 					CycleGroupLog.DiffMembers(CycleGroupLog.GroupTag(a + 1, after[a].Name), before[b].Order, after[a].Order, changes);
@@ -398,9 +400,9 @@ namespace EveOPreview.UI.Hotkeys
 			}
 
 			// The groups both states have, in their order: a different order is a move
-			List<string> keptBefore = before.Select(group => group.Name).Where(name => CycleGroupLog.IndexOf(after, name) >= 0).ToList();
-			List<string> keptAfter = after.Select(group => group.Name).Where(name => CycleGroupLog.IndexOf(before, name) >= 0).ToList();
-			if (!keptBefore.SequenceEqual(keptAfter, StringComparer.OrdinalIgnoreCase))
+			List<string> keptBefore = beforeKeys.Where(key => afterKeys.Contains(key)).ToList();
+			List<string> keptAfter = afterKeys.Where(key => beforeKeys.Contains(key)).ToList();
+			if (!keptBefore.SequenceEqual(keptAfter))
 			{
 				changes.Add(("groups reordered", "", string.Join(" ", after.Select((group, place) => CycleGroupLog.GroupTag(place + 1, group.Name)))));
 			}
@@ -430,17 +432,20 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
-		private static int IndexOf(IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> groups, string name)
+		// Each group's name (any case) with its occurrence among the groups of that name, so groups sharing a name pair up in order
+		private static List<string> Keys(IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> groups)
 		{
-			for (int i = 0; i < groups.Count; i++)
+			var seen = new Dictionary<string, int>();
+			var keys = new List<string>();
+			foreach ((string name, _) in groups)
 			{
-				if (string.Equals(groups[i].Name, name, StringComparison.OrdinalIgnoreCase))
-				{
-					return i;
-				}
+				string upper = (name ?? string.Empty).ToUpperInvariant();
+				seen.TryGetValue(upper, out int count);
+				seen[upper] = count + 1;
+				keys.Add(upper + "\0" + count);
 			}
 
-			return -1;
+			return keys;
 		}
 
 		private static bool SameMembers(IReadOnlyDictionary<string, int> left, IReadOnlyDictionary<string, int> right)
