@@ -35,6 +35,12 @@ namespace EveOPreview.Services.Interop
 		[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 		public static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxCount);
 
+#if LINUX
+		// Read only, one named property of an EVE window (GetWineX11WindowId); never SetProp or RemoveProp
+		[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+		public static extern IntPtr GetProp(IntPtr hWnd, string name);
+#endif
+
 		[DllImport("user32.dll")]
 		public static extern IntPtr GetForegroundWindow();
 

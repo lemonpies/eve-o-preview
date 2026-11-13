@@ -196,7 +196,7 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		private void WineActivateWindow(string windowName)
+		private void WineActivateWindow(IntPtr handle, string windowName)
 		{
 			// On Wine it is not possible to manipulate windows directly.
 			// They are managed by native Window Manager
@@ -221,15 +221,19 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			// The client's X11 window id (issue #109): every login screen is titled "EVE", and -F -a <title> raises the first of
+			// them whatever client was picked. No id (Wine's Wayland driver, an older Wine) keeps the title form
+			string windowId = WmctrlCommand.WindowId(handle, User32NativeMethods.GetWineX11WindowId);
+
 			bool started = false;
 			bool hasProcess = false;
 			bool exited = false;
 			int exitCode = 0;
 			try
 			{
-				// wmctrl -F -a <title>, or in a flatpak flatpak-spawn --host wmctrl -F -a <title> to run wmctrl outside the sandbox.
-				// Started directly, without a shell: the title is one argument and is never run as a command.
-				var processStartInfo = WmctrlCommand.CreateStartInfo(this._inFlatpak, this._wmctrlLocation, this._flatpakSpawnLocation, windowName);
+				// wmctrl -i -a 0x<id>, or without an id wmctrl -F -a <title>; in a flatpak behind flatpak-spawn --host to run wmctrl
+				// outside the sandbox. Started directly, without a shell: the title is one argument and is never run as a command.
+				var processStartInfo = WmctrlCommand.CreateStartInfo(this._inFlatpak, this._wmctrlLocation, this._flatpakSpawnLocation, windowId, windowName);
 
 				using (var process = System.Diagnostics.Process.Start(processStartInfo))
 				{
@@ -260,7 +264,8 @@ namespace EveOPreview.Services.Implementation
 			if (WindowManager.WmctrlFailed(started, hasProcess, exited, exitCode))
 			{
 				this.LastForegroundRefused = true;
-				WriteToLog($"[{DateTime.Now}] executing wmctrl - " + (started ? $"exit code {exitCode}" : "not started") + ", the switch is dropped");
+				WriteToLog($"[{DateTime.Now}] executing wmctrl - " + (started ? $"exit code {exitCode}" : "not started") + ", the switch is dropped"
+					+ (windowId != null ? $" (window id {windowId})" : string.Empty));
 			}
 		}
 
@@ -268,7 +273,7 @@ namespace EveOPreview.Services.Implementation
         {
             if (this._enableWineCompatabilityMode)
             {
-                this.WineActivateWindow(windowName);
+                this.WineActivateWindow(handle, windowName);
             }
             else
             {
@@ -311,7 +316,7 @@ namespace EveOPreview.Services.Implementation
 
 		// The Linux build's wmctrl (WineActivateWindow): did it fail to bring the window up? Not started (Process.Start threw:
 		// wmctrl or flatpak-spawn missing), or ended within its wait with an exit code other than 0 (wmctrl -a: no window has
-		// that title). Started without a process handle (Process.Start returned null) is an unknown result, not a failure.
+		// that title or id). Started without a process handle (Process.Start returned null) is an unknown result, not a failure.
 		// One still running at the end of the wait isn't a failure either: it may yet do it. A wmctrl that exits 0 without
 		// doing anything is not caught. Outside LINUX so the unit tests reach it
 		internal static bool WmctrlFailed(bool started, bool hasProcess, bool exited, int exitCode)
