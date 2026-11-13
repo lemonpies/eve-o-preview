@@ -133,7 +133,7 @@ namespace EveOPreview.View
 				HintText = this.TabText(tab, "KeyListHint", "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key."),
 				EmptyReason = this.TabText(tab, "KeyListEmpty", "Hotkey cannot be empty."),
 				DuplicateReason = this.TabText(tab, "KeyListDuplicate", "This key is already in this list."),
-				PendingText = this.TabText(tab, "KeyListPending", "Click Add to keep this key."),
+				PendingText = this.TabText(tab, "KeyListPending", "Click “Add” to keep this key."),
 				RefusalCallback = key => this.HotkeyListRefusalRequested?.Invoke(list, groupIndex, key)
 			};
 			created.AddButton.Text = this.TabText(tab, "KeyListAddButton", "Add");

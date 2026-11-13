@@ -29,7 +29,7 @@ namespace EveOPreview.View.Controls
 		private bool _pendingKey;
 		private string _emptyReason = "Hotkey cannot be empty.";
 		private string _duplicateReason = "This hotkey is already in the list.";
-		private string _pendingText = "Click Add to keep this key.";
+		private string _pendingText = "Click “Add” to keep this key.";
 
 		public event EventHandler HotkeysChanged;
 
