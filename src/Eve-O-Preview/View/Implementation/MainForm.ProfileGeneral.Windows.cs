@@ -299,7 +299,12 @@ namespace EveOPreview.View
 			this.CompatibilityRestartHintLabel = new Label
 			{
 				Name = "CompatibilityRestartHintLabel",
+#if LINUX
 				Text = this.ProfileGeneralText("CompatibilityRestartHintLabel", "Restart EVE-O after changing the refresh period or the Wine compatibility mode."),
+#else
+				// A greyed-out box shows no tooltip, so the reason is in this visible hint instead
+				Text = this.ProfileGeneralText("CompatibilityRestartHintLabelWindows", "Restart EVE-O after changing the refresh period. The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
+#endif
 				AutoSize = true,
 				ForeColor = SystemColors.GrayText,
 				Margin = new Padding(2, 4, 2, 1)
