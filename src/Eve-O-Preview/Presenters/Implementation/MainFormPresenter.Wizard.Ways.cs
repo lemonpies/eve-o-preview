@@ -173,10 +173,10 @@ namespace EveOPreview.Presenters
 		}
 
 		// The found config screen's Use these settings: the found folder's set comes in and the found profile is active. false: it did not
-		// work (the player is told, and the ways follow). The choice counts as made only once the import worked: a failed one leaves the
-		// offer for the next start, as a failed Keep does
+		// work (the player is told, and the ways follow)
 		private bool WizardUseFound()
 		{
+			this._wizardFoundChoiceMade = true;
 			if (this._wizardFound == null)
 			{
 				return false;

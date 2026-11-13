@@ -154,7 +154,6 @@ namespace EveOPreview.View.Controls
 			{
 				TabIndex = 6,
 				TabStop = false,
-				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyHint", "Hotkey hint"),
 				AccessibleRole = AccessibleRole.StaticText,
 				AutoSize = false,
 				Text = string.Empty
