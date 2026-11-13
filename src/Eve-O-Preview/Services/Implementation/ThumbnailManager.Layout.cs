@@ -87,10 +87,13 @@ namespace EveOPreview.Services
 			this._forcedRefresh.RequestRecovery();
 		}
 
+		// size is the preview's picture (ThumbnailSize); with frames on its window is larger (PreviewFrameSize), and the
+		// window is what is kept on the work area, as the placement counts it (review bin 3, p06, finding 1)
 		private Point GetClampedThumbnailLocation(Point savedLocation, Size size)
 		{
-			Rectangle workArea = this._windowManager.GetNearestWorkArea(new Rectangle(savedLocation, size));
-			return MonitorClamping.ClampPreview(new Rectangle(savedLocation, size), workArea);
+			Rectangle window = new Rectangle(savedLocation, size + this.PreviewFrameSize());
+			Rectangle workArea = this._windowManager.GetNearestWorkArea(window);
+			return MonitorClamping.ClampPreview(window, workArea);
 		}
 
 		private ClientLayout GetEffectiveClientLayout(string title)

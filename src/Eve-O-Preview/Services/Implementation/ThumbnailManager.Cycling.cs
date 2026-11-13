@@ -338,7 +338,8 @@ namespace EveOPreview.Services
 
 		// The clients get back the caption bars EVE-O changed, as Stop gives them back. On a thread of its own, waited for at
 		// most CAPTION_EXIT_WAIT_MS: SetWindowLong sends the style messages to the client's thread, so a hung client would hold
-		// EVE-O's exit, and the exit handlers after this one (PriorityBooster's, ClientTransitions')
+		// EVE-O's exit. PriorityBooster's and ClientTransitions' exit handlers run before this one: they subscribe as the
+		// manager is made, this one at Start
 		internal void RestoreCaptionBarsAtExit()
 		{
 			try
@@ -352,7 +353,7 @@ namespace EveOPreview.Services
 				worker.Start();
 				worker.Join(ThumbnailManager.CAPTION_EXIT_WAIT_MS);
 			}
-			// A throw out of an exit handler would skip the ones after it, which put back the clients' priority and transitions
+			// A throw out of an exit handler would skip any exit handler registered after this one
 			catch (Exception)
 			{
 			}
