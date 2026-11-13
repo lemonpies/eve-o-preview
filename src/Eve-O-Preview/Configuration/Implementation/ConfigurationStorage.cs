@@ -633,7 +633,8 @@ namespace EveOPreview.Configuration.Implementation
 		internal static string AppDataDirectoryOverride { get; set; }
 		internal static string ExeDirectoryOverride { get; set; }
 
-		private static string GetAppDataDirectory()
+		// Also the crash dump's fallback folder (ExceptionHandler.DumpFolders), so a test copy's override moves the dump with it
+		internal static string GetAppDataDirectory()
 		{
 			return AppDataDirectoryOverride ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 		}

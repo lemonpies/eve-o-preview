@@ -90,12 +90,23 @@ namespace EveOPreview
 
 		// The folders the dump goes in, the first that takes it: the exe's, where the suite and the README look; then, when that one
 		// can't be written (Program Files, or the Desktop under Controlled Folder Access: the manifest's requestedExecutionLevel turns
-		// UAC's file redirection off), the settings' folder in %APPDATA%. Read with Environment.GetFolderPath, not through
-		// ConfigurationStorage, which may be dead after a crash (its folder name is a constant, compiled in)
+		// UAC's file redirection off), the settings' folder in %APPDATA%. Read through ConfigurationStorage.GetAppDataDirectory, so a
+		// test copy's AppDataDirectoryOverride moves the dump too and a suite build never writes in the player's own folder. It reads
+		// a static property and Environment.GetFolderPath only: no instance of the storage is built, so it is safe after a crash
 		internal static IReadOnlyList<DumpFolder> DumpFolders()
 		{
 			List<DumpFolder> folders = new List<DumpFolder> { new DumpFolder(AppContext.BaseDirectory, ExceptionHandler.EXCEPTION_DUMP_FILE_NAME) };
-			string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+			string appData = null;
+			try
+			{
+				appData = ConfigurationStorage.GetAppDataDirectory();
+			}
+			catch (Exception)
+			{
+				// The first static call runs ConfigurationStorage's type initializer: when that is what failed (TypeInitializationException),
+				// the exe's folder still takes the dump
+			}
+
 			// An account with no such folder gets "": a relative path would write in the working folder
 			if (!string.IsNullOrEmpty(appData))
 			{
