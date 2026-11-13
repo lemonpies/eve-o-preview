@@ -45,6 +45,9 @@ namespace EveOPreview.View
 		public NumericUpDown ThumbnailResizeTimeoutPeriodNumericEdit { get; private set; }
 		public CheckBox EnableWineCompatibilityModeCheckBox { get; private set; }
 		public Label CompatibilityRestartHintLabel { get; private set; }
+#if !LINUX
+		public Label CompatibilityWindowsNoticeLabel { get; private set; }
+#endif
 
 		public Action<int> ThumbnailRefreshPeriodChanged { get; set; }
 		public Action<int> ThumbnailResizeTimeoutPeriodChanged { get; set; }
@@ -299,20 +302,31 @@ namespace EveOPreview.View
 			this.CompatibilityRestartHintLabel = new Label
 			{
 				Name = "CompatibilityRestartHintLabel",
-#if LINUX
 				Text = this.ProfileGeneralText("CompatibilityRestartHintLabel", "Restart EVE-O after changing the refresh period or the Wine compatibility mode."),
-#else
-				// A greyed-out box shows no tooltip, so the reason is in this visible hint instead
-				Text = this.ProfileGeneralText("CompatibilityRestartHintLabelWindows", "Restart EVE-O after changing the refresh period. The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
-#endif
 				AutoSize = true,
 				ForeColor = SystemColors.GrayText,
 				Margin = new Padding(2, 4, 2, 1)
 			};
+#if !LINUX
+			// A greyed-out box shows no tooltip, so the reason is a visible line of its own (ApplyLocalization sets a control's text
+			// by its name, so the existing hint can't carry a second text)
+			this.CompatibilityWindowsNoticeLabel = new Label
+			{
+				Name = "CompatibilityWindowsNoticeLabel",
+				Text = this.ProfileGeneralText("CompatibilityWindowsNoticeLabel", "The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
+				AutoSize = true,
+				MaximumSize = new Size(this.LogicalToDeviceUnits(210), 0),
+				ForeColor = SystemColors.GrayText,
+				Margin = new Padding(2, 4, 2, 1)
+			};
+#endif
 
 			compatFlow.Controls.Add(refreshRow);
 			compatFlow.Controls.Add(resizeRow);
 			compatFlow.Controls.Add(this.EnableWineCompatibilityModeCheckBox);
+#if !LINUX
+			compatFlow.Controls.Add(this.CompatibilityWindowsNoticeLabel);
+#endif
 			compatFlow.Controls.Add(this.CompatibilityRestartHintLabel);
 			this.CompatibilityGroupBox.Controls.Add(compatFlow);
 			column.Controls.Add(this.CompatibilityGroupBox);
