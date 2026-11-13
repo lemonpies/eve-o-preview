@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 namespace EveOPreview.Services
 {
@@ -15,6 +17,74 @@ namespace EveOPreview.Services
 
 		// Where flatpak-spawn is looked for: the sandbox's own /usr/bin, never the host's /run/host/usr/bin
 		public static readonly string[] FlatpakSpawnPaths = { "/usr/bin", "/bin" };
+
+		// The environment variable that names wmctrl when it is in none of the folders below: the program's path
+		// (/nix/store/...-wmctrl-1.07/bin/wmctrl) or its folder. Set in the Wine prefix's environment (Lutris: Environment variables)
+		public const string WMCTRL_VARIABLE = "EVEO_WMCTRL";
+
+		// Where wmctrl is looked for after the override and PATH, in this order: the folders looked in earlier
+		// (/run/host/usr/bin first, the host's own in a Flatpak; /usr/local/bin for a wmctrl built or installed by hand), then
+		// the system profiles of NixOS, of Nix on another distribution, and of Guix System, whose folders are on the user's
+		// PATH there. Wine gives a Windows program the Windows PATH, not the Unix one, so the PATH step alone may find nothing
+		public static readonly string[] WmctrlFallbackPaths =
+		{
+			"/run/host/usr/bin", "/bin", "/usr/bin", "/usr/local/bin",
+			"/run/current-system/sw/bin", "/nix/var/nix/profiles/default/bin", "/run/current-system/profile/bin"
+		};
+
+		// The folders wmctrl is looked for in, in order: the override (WMCTRL_VARIABLE), each Unix folder of PATH (an entry
+		// that starts with "/": a Windows PATH such as C:\windows;C:\windows\system32 gives none), then WmctrlFallbackPaths.
+		// Each folder once, without a trailing "/"
+		public static IReadOnlyList<string> WmctrlFolders(string overrideValue, string pathValue)
+		{
+			var folders = new List<string>();
+			if (!string.IsNullOrWhiteSpace(overrideValue))
+			{
+				string value = overrideValue.Trim();
+				string suffix = "/" + WMCTRL;
+				// The program's own path names its folder; anything else is taken as the folder
+				WmctrlCommand.AddFolder(folders, value.EndsWith(suffix, StringComparison.Ordinal) ? value.Substring(0, value.Length - suffix.Length) : value);
+			}
+
+			foreach (string entry in (pathValue ?? string.Empty).Split(':'))
+			{
+				if (entry.StartsWith('/'))
+				{
+					WmctrlCommand.AddFolder(folders, entry);
+				}
+			}
+
+			foreach (string fallback in WmctrlFallbackPaths)
+			{
+				WmctrlCommand.AddFolder(folders, fallback);
+			}
+
+			return folders;
+		}
+
+		private static void AddFolder(List<string> folders, string folder)
+		{
+			string trimmed = folder.TrimEnd('/');
+			if (!folders.Contains(trimmed, StringComparer.Ordinal))
+			{
+				folders.Add(trimmed);
+			}
+		}
+
+		// The first folder of folders that holds command (fileExists of <folder>/<command>), or null when none does.
+		// fileExists is File.Exists in the Linux build (WindowManager.FindLinuxBinLocation), a fake in the unit tests
+		public static string FindLocation(string command, IReadOnlyList<string> folders, Func<string, bool> fileExists)
+		{
+			foreach (string folder in folders)
+			{
+				if (fileExists($"{folder}/{command}"))
+				{
+					return folder;
+				}
+			}
+
+			return null;
+		}
 
 		// The value of the "container" environment variable inside a Flatpak
 		public static bool IsFlatpak(string containerVariable)
