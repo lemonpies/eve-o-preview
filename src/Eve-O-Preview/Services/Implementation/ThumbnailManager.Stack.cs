@@ -119,13 +119,16 @@ namespace EveOPreview.Services
 
 			// Window on top of a stack -> that window and the clients placed under it so far, top first (see ClientStacks.Pile)
 			var piles = new Dictionary<IntPtr, List<IntPtr>>();
+			// The clients of this look not in place: until one is, a client beside the pile's clients (not under them) is in
+			// place too, so a stack whose window on top covers clients side by side settles (see ClientStacks.Pile)
+			var displaced = new HashSet<IntPtr>();
 			foreach (IThumbnailView next in targets)
 			{
 				// Left alone when already on top of its stack, or another application's window is on top (also a previewed
 				// one), or its pile is full; nothing to move when the pile so far lies over it already
 				IntPtr[] above = snapshot.GetWindowsAbove(next.Id);
 				var spot = ClientStacks.Pile(piles, next.Id, above,
-					w => this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w), ThumbnailManager.STACK_MAX_DEPTH);
+					w => this._thumbnailViews.ContainsKey(w) && !this._otherProgramWindows.Contains(w), ThumbnailManager.STACK_MAX_DEPTH, displaced);
 				if ((spot == null) || spot.Value.InPlace)
 				{
 					continue;

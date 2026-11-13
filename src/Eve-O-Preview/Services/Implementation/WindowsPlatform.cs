@@ -121,9 +121,17 @@ namespace EveOPreview.Services.Implementation
 					return;
 				}
 
-				if (!Kernel32NativeMethods.GetProcessAffinityMask(handle, out IntPtr processAffinity, out _))
+				if (!Kernel32NativeMethods.GetProcessAffinityMask(handle, out IntPtr processAffinity, out IntPtr systemAffinity))
 				{
 					throw new Win32Exception();
+				}
+
+				// Only the cores of the client's processor group: SetProcessAffinityMask refuses a mask with a core the system
+				// mask lacks (a PC with more than 64 logical cores, or one the mask counts past). None left: nothing to set
+				affinity = new IntPtr(affinity.ToInt64() & systemAffinity.ToInt64());
+				if (affinity == IntPtr.Zero)
+				{
+					return;
 				}
 
 				if (processAffinity == affinity)

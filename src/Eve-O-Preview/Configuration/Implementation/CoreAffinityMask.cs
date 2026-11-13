@@ -9,8 +9,20 @@ namespace EveOPreview.Configuration.Implementation
 	// on Linux (tests/unit/EveoLogic.Tests).
 	internal static class CoreAffinityMask
 	{
+		// The most cores a mask holds: one bit each in a long, the mask SetProcessAffinityMask takes for the process's own
+		// processor group. On a PC with more logical cores (two groups) only the first MAX_CORES are offered and used; a longer
+		// text overflowed the mask, and no client was kept on its cores
+		public const int MAX_CORES = 64;
+
+		// The cores a mask can name on a PC with processorCount logical cores
+		public static int UsableCores(int processorCount)
+		{
+			return Math.Min(processorCount, CoreAffinityMask.MAX_CORES);
+		}
+
 		public static long Build(string coreAffinity, int processorCount)
 		{
+			processorCount = CoreAffinityMask.UsableCores(processorCount);
 			if (string.IsNullOrWhiteSpace(coreAffinity))
 			{
 				return AllCores(processorCount);
@@ -32,9 +44,8 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				mask = Convert.ToInt64(affinityBits, 2);
 			}
-			// Only 0 and 1 reach this point, so this is a guard for a malformed string: fallback to all cores. A text for more than
-			// 64 cores overflows the mask, and that is not caught here: the caller (ThumbnailManager.Priority.cs) catches it,
-			// sets no affinity and logs once per client
+			// Only 0 and 1 reach this point, so this is a guard for a malformed string: fallback to all cores. The bits are at most
+			// MAX_CORES (64 binary digits are read as two's complement, all ones as -1), so the mask doesn't overflow
 			catch (FormatException)
 			{
 				return AllCores(processorCount);
@@ -50,6 +61,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		public static bool IsValidAndNonZero(string coreAffinity, int processorCount)
 		{
+			processorCount = CoreAffinityMask.UsableCores(processorCount);
 			if (string.IsNullOrWhiteSpace(coreAffinity))
 			{
 				return true;
@@ -80,6 +92,7 @@ namespace EveOPreview.Configuration.Implementation
 		// window says it under the default mask ("Allows 4 of 16 cores")
 		public static int AllowedCount(string coreAffinity, int processorCount)
 		{
+			processorCount = CoreAffinityMask.UsableCores(processorCount);
 			if (string.IsNullOrWhiteSpace(coreAffinity) || !IsValidAndNonZero(coreAffinity, processorCount))
 			{
 				return processorCount;

@@ -44,7 +44,7 @@ namespace EveOPreview.Services.Implementation
 		{
 			// Posted (ShowWindowAsync), carried out later by the client's thread. A system-wide animation
 			// toggle here would restore before the client acts on it (review P2-08); the client window's
-			// own no-transitions flag covers it when set (NoAnimationEve / ClientTransitions)
+			// own no-transitions flag covers it when set (NoAnimationEve and NoAnimationGlobal / ClientTransitions)
 			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWMINNOACTIVE);
 		}
 

@@ -214,8 +214,9 @@ namespace EveOPreview.UI.Hotkeys
 
 		// Completes once the button has been up for settleMs, or after maxWaitMs (e.g. a drag) at the latest.
 		// Returns true if it gave up waiting. Completes synchronously when it is already safe, so an
-		// ordinary key press switches exactly as fast as before.
-		public async Task<bool> WaitUntilSafeAsync(int settleMs, int maxWaitMs)
+		// ordinary key press switches exactly as fast as before. pollMs: how often it looks again (0: WAIT_POLL_MS); a longer
+		// step ends the wait up to that much later, never sooner
+		public async Task<bool> WaitUntilSafeAsync(int settleMs, int maxWaitMs, int pollMs = 0)
 		{
 			long startMs = this._clock.Milliseconds;
 			while (!this.IsSafeToSwitch(settleMs))
@@ -224,7 +225,7 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					return true;
 				}
-				await this._clock.Delay(WAIT_POLL_MS);
+				await this._clock.Delay((pollMs > 0) ? pollMs : WAIT_POLL_MS);
 			}
 			return false;
 		}
