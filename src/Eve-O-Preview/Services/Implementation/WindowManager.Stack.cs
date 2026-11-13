@@ -11,7 +11,9 @@ namespace EveOPreview.Services.Implementation
 		// Window z-order only: nothing below activates a window or sends it input. Moves are ASYNC, so each is carried
 		// out by the moved window's own thread and EVE-O never waits for a busy client.
 		private const uint STACK_FLAGS = User32NativeMethods.SWP_NOMOVE | User32NativeMethods.SWP_NOSIZE | User32NativeMethods.SWP_NOACTIVATE | User32NativeMethods.SWP_ASYNCWINDOWPOS;
-		private static readonly uint OwnProcessId = (uint)Environment.ProcessId;
+		// EVE-O's own process, whose windows (previews, main window) the stack look leaves out. Settable as a test seam
+		// only: L1's windows have simulated pids, so its tests set the pid their EVE-O windows have
+		internal static uint OwnProcessId { get; set; } = (uint)Environment.ProcessId;
 
 		public void RaiseNoActivate(IntPtr handle)
 		{
@@ -260,7 +262,7 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			User32NativeMethods.GetWindowThreadProcessId(w, out uint processId);
-			if (processId == OwnProcessId)
+			if (processId == WindowManager.OwnProcessId)
 			{
 				return false;
 			}
