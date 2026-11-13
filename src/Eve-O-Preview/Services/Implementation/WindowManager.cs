@@ -199,6 +199,10 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			bool started = false;
+			bool hasProcess = false;
+			bool exited = false;
+			int exitCode = 0;
 			try
 			{
 				// wmctrl -F -a <title>, or in a flatpak flatpak-spawn --host wmctrl -F -a <title> to run wmctrl outside the sandbox.
@@ -207,9 +211,20 @@ namespace EveOPreview.Services.Implementation
 
 				using (var process = System.Diagnostics.Process.Start(processStartInfo))
 				{
-					if (process != null && !process.WaitForExit(1000))
+					// Under Wine a Unix binary may start without a process handle: Process.Start then returns null though wmctrl ran
+					started = true;
+					hasProcess = process != null;
+					if (hasProcess)
 					{
-						WriteToLog($"[{DateTime.Now}] executing wmctrl - timed out after 1000 ms");
+						exited = process.WaitForExit(1000);
+						if (exited)
+						{
+							exitCode = process.ExitCode;
+						}
+						else
+						{
+							WriteToLog($"[{DateTime.Now}] executing wmctrl - timed out after 1000 ms");
+						}
 					}
 				}
 			}
@@ -217,6 +232,13 @@ namespace EveOPreview.Services.Implementation
 			catch (Exception ex)
 			{
 				WriteToLog($"[{DateTime.Now}] executing wmctrl - Exception: {ex.Message}");
+			}
+
+			// The switch is dropped (SwitchActiveClient), the client left kept up, as for a refusal on Windows
+			if (WindowManager.WmctrlFailed(started, hasProcess, exited, exitCode))
+			{
+				this.LastForegroundRefused = true;
+				WriteToLog($"[{DateTime.Now}] executing wmctrl - " + (started ? $"exit code {exitCode}" : "not started") + ", the switch is dropped");
 			}
 		}
 
@@ -250,7 +272,30 @@ namespace EveOPreview.Services.Implementation
 
 #endif
 
+#if LINUX
+		// The calling thread's own, as LastActivateRestored: a thumbnail pick activates once on a pool thread before its switch
+		// (ThumbnailManager.Picks), and a wmctrl that fails there must not drop a cycle key's switch running on the UI thread
+		// at that moment. Only the switch's own activation on the UI thread (SwitchActiveClient) counts
+		[ThreadStatic]
+		private static bool _lastForegroundRefused;
+		public bool LastForegroundRefused
+		{
+			get => WindowManager._lastForegroundRefused;
+			set => WindowManager._lastForegroundRefused = value;
+		}
+#else
 		public bool LastForegroundRefused { get; set; }
+#endif
+
+		// The Linux build's wmctrl (WineActivateWindow): did it fail to bring the window up? Not started (Process.Start threw:
+		// wmctrl or flatpak-spawn missing), or ended within its wait with an exit code other than 0 (wmctrl -a: no window has
+		// that title). Started without a process handle (Process.Start returned null) is an unknown result, not a failure.
+		// One still running at the end of the wait isn't a failure either: it may yet do it. A wmctrl that exits 0 without
+		// doing anything is not caught. Outside LINUX so the unit tests reach it
+		internal static bool WmctrlFailed(bool started, bool hasProcess, bool exited, int exitCode)
+		{
+			return !started || (hasProcess && exited && (exitCode != 0));
+		}
 
 		// Did the last ActivateWindow on this thread post a restore (the window was minimized)
 		[ThreadStatic]

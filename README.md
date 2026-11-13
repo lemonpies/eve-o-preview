@@ -52,6 +52,7 @@ For a full history of changes by version, see [CHANGELOG.md](CHANGELOG.md).
 
 * Windows 10, Windows 11, Linux Wine / Lutris
 * Windows: the .NET 10 Desktop Runtime, x64 ([download link](https://dotnet.microsoft.com/download/dotnet/10.0), select the "Desktop Runtime" installer) or `winget install Microsoft.DotNet.DesktopRuntime.10`; the Linux (Wine / Lutris) build is self-contained
+* Linux: `wmctrl` installed on the host (in `/usr/bin` or `/bin`; in a Flatpak EVE-O runs it on the host through `flatpak-spawn --host`). With Wine compatibility mode on (the Linux build's default) EVE-O brings a client to the front with it. When wmctrl is missing, the switch is dropped: the client in front stays up, nothing is minimized, and the cycle doesn't move on
 * EVE clients Display Mode should be set to **Fixed Window** or **Window Mode**. **Fullscreen** mode is not supported.
 
 <div style="page-break-after: always;"></div>
