@@ -168,10 +168,10 @@ namespace EveOPreview.View
 		NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem);
 		// The group editor's "Add member…": (groupIndex, the titles picked, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
-		// The "Groups" checklist (more than MaxCycleGroupColumns groups): (title, the indexes of the groups the client is to be
-		// in); every group changed goes in one request
+		// The "Groups" checklist (more than MaxCycleGroupColumns groups) and the group's "Add member…" picker: (title, the indexes
+		// of the groups the client is to be in); every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
-		// The cycle group column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place
+		// The cycle group column of the grid: (groupIndex, title, targetPosition). 0 removes; > 0 moves/inserts at that 1-based place, and a character that held it leaves the group
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 		// (title, offset): move the character up (-1) or down (+1) in the custom row order
 		Action<string, int> CharacterOrderMoveRequested { get; set; }

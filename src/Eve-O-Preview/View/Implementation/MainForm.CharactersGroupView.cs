@@ -268,7 +268,7 @@ namespace EveOPreview.View
 			DataGridViewColumn place = grid.Columns[MainForm.CharacterPlaceColumn];
 			place.HeaderText = this.CharactersText(MainForm.CharacterPlaceColumn, "Place");
 			place.ToolTipText = this.CharactersText(MainForm.CharacterPlaceColumn + ".ToolTip",
-				"This character's place in its group's cycle order; the cycle keys skip places nobody holds. Type a number from 1 to 999 to set it (0 or empty removes the character from the group). Default: last in the group");
+				"This character's place in its group's cycle order; the cycle keys skip places nobody holds. Type a number from 1 to 999 to set it; a character that had that number leaves the group (0 or empty removes the character from the group). Default: last in the group");
 
 			if (this._charactersViewCombo != null)
 			{
@@ -296,7 +296,7 @@ namespace EveOPreview.View
 			if (this._charactersGroupColumnsHint != null)
 			{
 				this._charactersGroupColumnsHint.Text = groups
-					? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place number in the Place column (0 removes), or use Move up and Move down.")
+					? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place number in the Place column (0 removes; a character that has it leaves the group), or use Move up and Move down.")
 					: this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
 			}
 

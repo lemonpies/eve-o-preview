@@ -197,7 +197,11 @@ The program does NOT
 • display modified EVE Online interface
 • broadcast any keyboard or mouse events
 • interact with EVE Online except for:
-    - resizing or bringing it to the foreground</value>
+    - bringing it to the front, resizing, moving, minimizing and restoring it
+    - turning its title bar and border on or off, if you set that
+    - setting its CPU priority and core affinity, if you set that
+    - reading its log files and the launcher's on this PC
+    - looking up character names at CCP's ESI, only if you switch that on (it sends character ids)</value>
   </data>
   <metadata name="NameLabel.GenerateMember" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>False</value>

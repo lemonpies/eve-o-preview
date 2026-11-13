@@ -24,16 +24,19 @@ namespace EveOPreview.Presenters
 		Imported
 	}
 
-	// What ImportProfilesFrom did: the status, and the names of the profiles it created (only for Imported)
+	// What ImportProfilesFrom did: the status, the names of the profiles it created (only for Imported), and the names of the
+	// profiles the player chose that the storage did not save
 	internal sealed class ProfileImportOutcome
 	{
 		public ProfileImportStatus Status { get; }
 		public List<string> Names { get; }
+		public List<string> NotSavedNames { get; }
 
-		public ProfileImportOutcome(ProfileImportStatus status, List<string> names = null)
+		public ProfileImportOutcome(ProfileImportStatus status, List<string> names = null, List<string> notSavedNames = null)
 		{
 			this.Status = status;
 			this.Names = names ?? new List<string>();
+			this.NotSavedNames = notSavedNames ?? new List<string>();
 		}
 	}
 
@@ -63,6 +66,7 @@ namespace EveOPreview.Presenters
 			}
 
 			List<string> importedNames = new List<string>();
+			List<string> notSavedNames = new List<string>();
 
 			if (choice.SelectedProfiles != null)
 			{
@@ -76,6 +80,10 @@ namespace EveOPreview.Presenters
 					{
 						importedNames.Add(createdName);
 						ProfileImportLog.Write(path, createdName, profileReport.KeptCount, profileReport.ChangedCount, profileReport.DroppedCount, "imported");
+					}
+					else
+					{
+						notSavedNames.Add(sourceProfileName);
 					}
 				}
 			}
@@ -92,15 +100,25 @@ namespace EveOPreview.Presenters
 					importedNames.Add(createdName);
 					ProfileImportLog.Write(path, createdName, report.KeptCount, report.ChangedCount, report.DroppedCount, "imported");
 				}
+				else
+				{
+					notSavedNames.Add(targetName);
+				}
 			}
 
 			return (importedNames.Count > 0)
-				? new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames)
-				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved);
+				? new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames)
+				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved, null, notSavedNames);
 		}
 
 		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why, and a
 		// write that failed after the player's Import blames the Profiles folder, not the file
+		// The message for the profiles of a multi-profile import that were not saved while others were: names them
+		private static string ImportNotSavedText(List<string> notSavedNames)
+		{
+			return MainFormPresenter.ProfilesTabText("ImportSomeNotSaved", "These profiles could not be saved: {0}. Check that the Profiles folder is writable and the disk is not full.", string.Join(", ", notSavedNames));
+		}
+
 		private static string ImportFailedText(ProfileImportStatus status)
 		{
 			switch (status)
