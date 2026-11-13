@@ -1,14 +1,15 @@
 game_slug: eve-online
 slug: test
 name: EVE-O-Preview
-version: 8.0.2.0
+version: 8.0.2.87
 runner: linux
 script:
   files:
-  - eveo: 
+  # EVE_O_PREVIEW is replaced at publish time with the URL of Release-<version>-Linux.zip of the release.
+  # It must be the Linux zip: that build is self-contained, so no .NET runtime is installed in the prefix.
+  - eveo:
       url: EVE_O_PREVIEW
-      filename: EVEOPreview.zip
-  - dotnet8: https://download.visualstudio.microsoft.com/download/pr/f1e7ffc8-c278-4339-b460-517420724524/f36bb75b2e86a52338c4d3a90f8dac9b/windowsdesktop-runtime-8.0.12-win-x64.exe
+      filename: EVEOPreview-Linux.zip
   game:
     exe: $GAMEDIR/eveolaunch.sh
   installer:
@@ -30,15 +31,14 @@ script:
           "./runner-wine/bin/wine" "./EVEOPreview/EVE-O-Preview.exe"
     - chmodx: $GAMEDIR/eveolaunch.sh
     - execute:
-        disable_runtime: true # With runtime enabled, all certificate validations by winetricks fail
-        description: EVE O Preview
+        disable_runtime: true
+        description: Checking the EVE-O Preview install
         command: |
-          set -e
-          export WINE="$(pwd)/runner-wine/bin/wine"
-          export WINEPREFIX="$GAMEDIR"
-
-          "$GAMEDIR/runner-wine/bin/wine" "$dotnet8"
-          #"$GAMEDIR"/runner-wine/bin/wine "./EVEOPreview/EVE-O-Preview.exe"
-          
-          # cleanup
-          rm "$dotnet8"
+          if [ ! -f "$GAMEDIR/EVEOPreview/EVE-O-Preview.exe" ]; then
+            echo "Install failed: EVEOPreview/EVE-O-Preview.exe was not extracted from the zip." >&2
+            exit 1
+          fi
+          if [ ! -s "$GAMEDIR/eveolaunch.sh" ]; then
+            echo "Install failed: eveolaunch.sh was not written." >&2
+            exit 1
+          fi
