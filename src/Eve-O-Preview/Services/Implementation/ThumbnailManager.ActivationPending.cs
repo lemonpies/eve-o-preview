@@ -66,7 +66,7 @@ namespace EveOPreview.Services
 			}
 
 			string title = this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "";
-			this.WritePrewarmLog(title, "skip", "activation pending ended", "reason=" + reason + " held=" + (held ? "1" : "0") + " pending_ms=" + pendingMs);
+			this.WritePrewarmLog(title, "ended", "activation pending", "reason=" + reason + " held=" + (held ? "1" : "0") + " pending_ms=" + pendingMs);
 		}
 
 		// Is this foreground (not NULL) the fallout of an activation EVE-O started and the client hasn't carried out, rather
