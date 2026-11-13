@@ -191,7 +191,6 @@
   </metadata>
   <data name="DescriptionLabel.Text" xml:space="preserve">
     <value>An advanced task switcher for EVE Online clients.
-
 The program does NOT
 • modify what EVE Online draws (its own interface)
 • display modified EVE Online interface
@@ -202,7 +201,6 @@ The program does NOT
     - setting its CPU priority and core affinity, if configured by the user
     - reading its log files and the launcher's on this PC
     - looking up character names at CCP's ESI, only if enabled by the user (it sends character ids)
-
 EVE-O Preview uses only standard Windows window management and stays within CCP's EULA and Terms of Service.</value>
   </data>
   <metadata name="NameLabel.GenerateMember" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
