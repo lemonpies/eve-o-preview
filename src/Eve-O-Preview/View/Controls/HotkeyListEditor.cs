@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.UI.Hotkeys;
@@ -19,15 +20,21 @@ namespace EveOPreview.View.Controls
 		private readonly Button _removeButton;
 		private readonly Label _errorLabel;
 		private readonly Label _hintLabel;
+		private readonly Label _pendingLabel;
 		private readonly Panel _actionPanel;
 
 		private List<string> _hotkeys = new List<string>();
 		private Func<string, string> _refusalCallback;
 		private bool _suppressSelectionChange;
+		private bool _pendingKey;
 		private string _emptyReason = "Hotkey cannot be empty.";
 		private string _duplicateReason = "This hotkey is already in the list.";
+		private string _pendingText = "Click Add to keep this key.";
 
 		public event EventHandler HotkeysChanged;
+
+		// Raised when HasPendingKey changes: the dialog makes Add the button Enter presses while a key waits in the box
+		public event EventHandler PendingKeyChanged;
 
 		public HotkeyListEditor()
 		{
@@ -143,7 +150,18 @@ namespace EveOPreview.View.Controls
 			this._actionPanel.Controls.Add(this._addButton);
 			this._actionPanel.Controls.Add(this._replaceButton);
 			this._actionPanel.Controls.Add(this._removeButton);
+			this._pendingLabel = new Label
+			{
+				TabIndex = 6,
+				TabStop = false,
+				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.HotkeyHint", "Hotkey hint"),
+				AccessibleRole = AccessibleRole.StaticText,
+				AutoSize = false,
+				Text = string.Empty
+			};
+
 			this._actionPanel.Controls.Add(this._errorLabel);
+			this._actionPanel.Controls.Add(this._pendingLabel);
 			this._actionPanel.Controls.Add(this._hintLabel);
 
 			this.Controls.Add(this._listBox);
@@ -188,6 +206,49 @@ namespace EveOPreview.View.Controls
 			{
 				this._errorLabel.Text = value ?? string.Empty;
 				this.RelayoutControls();
+				this.UpdatePendingKey();
+			}
+		}
+
+		// The text shown while a key waits in the box to be added
+		public string PendingText
+		{
+			get => this._pendingText;
+			set
+			{
+				this._pendingText = value ?? string.Empty;
+				this.UpdatePendingKey();
+			}
+		}
+
+		// The line under the box that says a key waits to be added: empty when none waits, or when a refusal is shown instead
+		public string PendingMessage => this._pendingLabel.Text;
+
+		// The box holds a key that is not in the list: it is kept only by Add (or Replace); OK and Esc drop it
+		public bool HasPendingKey
+		{
+			get
+			{
+				Keys key = this._hotkeyInput.Hotkey;
+				return (key != Keys.None) && !this._hotkeys.Any(item => HotkeyText.Parse(item) == key);
+			}
+		}
+
+		// The line that says what to do with a waiting key, shown while no refusal is (the refusal says what is wrong with the key)
+		private void UpdatePendingKey()
+		{
+			bool pending = this.HasPendingKey;
+			string text = (pending && string.IsNullOrEmpty(this._errorLabel.Text)) ? this._pendingText : string.Empty;
+			if (this._pendingLabel.Text != text)
+			{
+				this._pendingLabel.Text = text;
+				this.RelayoutControls();
+			}
+
+			if (pending != this._pendingKey)
+			{
+				this._pendingKey = pending;
+				this.PendingKeyChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
 
@@ -232,6 +293,7 @@ namespace EveOPreview.View.Controls
 			// The texts wrap to the editor's width, so a long hint or refusal stays inside the dialog (review finding 1)
 			int width = this.ClientSize.Width;
 			this._errorLabel.Size = HotkeyListEditor.WrappedSize(this._errorLabel, width);
+			this._pendingLabel.Size = HotkeyListEditor.WrappedSize(this._pendingLabel, width);
 			this._hintLabel.Size = HotkeyListEditor.WrappedSize(this._hintLabel, width);
 
 			int y = this._hotkeyInput.Bottom + pad;
@@ -241,10 +303,18 @@ namespace EveOPreview.View.Controls
 				y = this._errorLabel.Bottom + this.LogicalToDeviceUnits(2);
 			}
 
+			this._pendingLabel.Location = new Point(0, y);
+			if (!string.IsNullOrEmpty(this._pendingLabel.Text))
+			{
+				y = this._pendingLabel.Bottom + this.LogicalToDeviceUnits(2);
+			}
+
 			this._hintLabel.Location = new Point(0, y);
 			int totalBottom = !string.IsNullOrEmpty(this._hintLabel.Text)
 				? this._hintLabel.Bottom + pad
-				: (!string.IsNullOrEmpty(this._errorLabel.Text) ? this._errorLabel.Bottom + pad : this._hotkeyInput.Bottom + pad);
+				: (!string.IsNullOrEmpty(this._pendingLabel.Text)
+					? this._pendingLabel.Bottom + pad
+					: (!string.IsNullOrEmpty(this._errorLabel.Text) ? this._errorLabel.Bottom + pad : this._hotkeyInput.Bottom + pad));
 
 			this._actionPanel.Height = totalBottom;
 		}
@@ -458,6 +528,7 @@ namespace EveOPreview.View.Controls
 			bool hasSelection = this._listBox.SelectedIndex >= 0;
 			this._replaceButton.Enabled = hasSelection && (this._hotkeyInput.Hotkey != Keys.None);
 			this._removeButton.Enabled = hasSelection;
+			this.UpdatePendingKey();
 		}
 
 		private void ClearError()

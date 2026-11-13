@@ -57,6 +57,8 @@ namespace EveOPreview.View
 			ButtonBack = Color.FromArgb(60, 60, 60),
 			ButtonBorder = Color.FromArgb(96, 96, 96),
 			Accent = Color.FromArgb(56, 189, 248),
+			HeaderLinkText = Color.FromArgb(56, 189, 248),
+			HeaderMutedText = Color.FromArgb(182, 182, 182),
 			AccentSoft = Color.FromArgb(30, 68, 92),
 			GridHeaderBack = Color.FromArgb(52, 52, 52),
 			GridSelectionBack = Color.FromArgb(30, 68, 92)
@@ -82,6 +84,9 @@ namespace EveOPreview.View
 			ButtonBack = Color.FromArgb(245, 245, 245),
 			ButtonBorder = Color.FromArgb(188, 188, 188),
 			Accent = Color.FromArgb(2, 132, 199),
+			// Text on the group header band (226) and its selected look (224, 242, 254) needs 4.5:1; Accent is 3.2:1 there
+			HeaderLinkText = Color.FromArgb(3, 105, 161),
+			HeaderMutedText = Color.FromArgb(96, 96, 96),
 			AccentSoft = Color.FromArgb(224, 242, 254),
 			GridHeaderBack = Color.FromArgb(226, 226, 226),
 			GridSelectionBack = Color.FromArgb(224, 242, 254)
@@ -124,6 +129,10 @@ namespace EveOPreview.View
 		public Color ButtonBorder { get; init; }
 		public Color Accent { get; init; }
 		public Color AccentSoft { get; init; }
+
+		/// <summary>The colours of text on a group header band of the Characters grid (the band and its selected look): a link-like text, and the muted keys text. The dark palette's equal Accent and MutedText; the light palette's are darker, for 4.5:1.</summary>
+		public Color HeaderLinkText { get; init; }
+		public Color HeaderMutedText { get; init; }
 		public Color GridHeaderBack { get; init; }
 		public Color GridSelectionBack { get; init; }
 

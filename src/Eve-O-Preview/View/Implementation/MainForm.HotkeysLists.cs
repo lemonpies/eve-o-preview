@@ -133,6 +133,7 @@ namespace EveOPreview.View
 				HintText = this.TabText(tab, "KeyListHint", "Mouse buttons and the mouse wheel work as keys too. The box on the page shows the first key."),
 				EmptyReason = this.TabText(tab, "KeyListEmpty", "Hotkey cannot be empty."),
 				DuplicateReason = this.TabText(tab, "KeyListDuplicate", "This key is already in this list."),
+				PendingText = this.TabText(tab, "KeyListPending", "Click Add to keep this key."),
 				RefusalCallback = key => this.HotkeyListRefusalRequested?.Invoke(list, groupIndex, key)
 			};
 			created.AddButton.Text = this.TabText(tab, "KeyListAddButton", "Add");
@@ -154,6 +155,9 @@ namespace EveOPreview.View
 			dialog.Controls.Add(okButton);
 			dialog.AcceptButton = okButton;
 			dialog.CancelButton = okButton;
+			// Enter adds a key that waits in the box (it is not in the list yet, and OK would drop it); with none waiting it presses OK, as
+			// HP-01 has it. Esc and OK drop a waiting key, the line under the box says it is not kept yet
+			created.PendingKeyChanged += (sender, e) => dialog.AcceptButton = created.HasPendingKey ? created.AddButton : okButton;
 
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();

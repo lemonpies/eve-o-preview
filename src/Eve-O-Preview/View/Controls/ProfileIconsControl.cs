@@ -155,6 +155,7 @@ namespace EveOPreview.View.Controls
 
 			this.RecalculateLayout();
 			this.Invalidate();
+			this.AccessibilityNotifyClients(AccessibleEvents.Reorder, -1);
 		}
 
 		public void SetActiveProfile(string activeName)
@@ -162,6 +163,7 @@ namespace EveOPreview.View.Controls
 			this._activeProfile = activeName;
 			this.RecalculateLayout();
 			this.Invalidate();
+			this.AccessibilityNotifyClients(AccessibleEvents.Reorder, -1);
 		}
 
 		public int CalculatePreferredWidth(int maxAvailableWidth)
@@ -508,6 +510,21 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
+		// The arrow keys move the focus along the row: without this a plain control answers "not mine" and the window moves its focus on
+		protected override bool IsInputKey(Keys keyData)
+		{
+			switch (keyData & Keys.KeyCode)
+			{
+				case Keys.Left:
+				case Keys.Right:
+				case Keys.Up:
+				case Keys.Down:
+					return true;
+				default:
+					return base.IsInputKey(keyData);
+			}
+		}
+
 		protected override void OnKeyDown(KeyEventArgs e)
 		{
 			base.OnKeyDown(e);
@@ -534,13 +551,13 @@ namespace EveOPreview.View.Controls
 
 				case Keys.Home:
 					this._focusedIndex = 0;
-					this.Invalidate();
+					this.FocusedButtonChanged();
 					e.Handled = true;
 					break;
 
 				case Keys.End:
 					this._focusedIndex = this._hasOverflow ? -2 : maxIndex;
-					this.Invalidate();
+					this.FocusedButtonChanged();
 					e.Handled = true;
 					break;
 
@@ -586,7 +603,7 @@ namespace EveOPreview.View.Controls
 				this._focusedIndex = 0;
 			}
 
-			this.Invalidate();
+			this.FocusedButtonChanged();
 		}
 
 		private void MoveFocusPrevious()
@@ -615,7 +632,21 @@ namespace EveOPreview.View.Controls
 				this._focusedIndex = this._visibleProfiles.Count - 1;
 			}
 
+			this.FocusedButtonChanged();
+		}
+
+		// Redraws the focus mark and tells a screen reader which button holds the focus now (the overflow button is the child after the profiles)
+		private void FocusedButtonChanged()
+		{
 			this.Invalidate();
+			if (this._focusedIndex == -2)
+			{
+				this.AccessibilityNotifyClients(AccessibleEvents.Focus, this._visibleProfiles.Count);
+			}
+			else if (this._focusedIndex >= 0 && this._focusedIndex < this._visibleProfiles.Count)
+			{
+				this.AccessibilityNotifyClients(AccessibleEvents.Focus, this._focusedIndex);
+			}
 		}
 
 		protected override void OnGotFocus(EventArgs e)
@@ -762,6 +793,100 @@ namespace EveOPreview.View.Controls
 			}
 
 			return (int)Math.Round(logicalPx * (dpi / 96.0));
+		}
+
+		// One child per visible profile (its name, the active one checked, a press switches to it), then the overflow button when there is one
+		protected override AccessibleObject CreateAccessibilityInstance()
+		{
+			return new ProfileIconsAccessibleObject(this);
+		}
+
+		private sealed class ProfileIconsAccessibleObject : Control.ControlAccessibleObject
+		{
+			private readonly ProfileIconsControl _owner;
+
+			public ProfileIconsAccessibleObject(ProfileIconsControl owner) : base(owner)
+			{
+				this._owner = owner;
+			}
+
+			public override int GetChildCount() => this._owner._visibleProfiles.Count + (this._owner._hasOverflow ? 1 : 0);
+
+			public override AccessibleObject GetChild(int index)
+			{
+				if (index >= 0 && index < this.GetChildCount())
+				{
+					return new ProfileButtonAccessibleObject(this._owner, index);
+				}
+
+				return null;
+			}
+		}
+
+		// A profile button (index in the visible profiles), or the overflow button (the index after the last profile)
+		private sealed class ProfileButtonAccessibleObject : AccessibleObject
+		{
+			private readonly ProfileIconsControl _owner;
+			private readonly int _index;
+
+			public ProfileButtonAccessibleObject(ProfileIconsControl owner, int index)
+			{
+				this._owner = owner;
+				this._index = index;
+			}
+
+			private bool IsOverflow => this._index >= this._owner._visibleProfiles.Count;
+
+			private string Profile => this.IsOverflow ? null : this._owner._visibleProfiles[this._index];
+
+			public override string Name => this.IsOverflow
+				? LocalizationExtensions.GetString("MainForm.ProfileIcons.MoreProfiles", "More profiles")
+				: this.Profile;
+
+			public override AccessibleRole Role => this.IsOverflow ? AccessibleRole.ButtonMenu : AccessibleRole.PushButton;
+
+			public override AccessibleStates State
+			{
+				get
+				{
+					AccessibleStates state = AccessibleStates.Focusable;
+					if (!this.IsOverflow && this._owner.IsActive(this.Profile))
+					{
+						state |= AccessibleStates.Checked;
+					}
+
+					int focused = this.IsOverflow ? -2 : this._index;
+					if (this._owner.Focused && this._owner._focusedIndex == focused)
+					{
+						state |= AccessibleStates.Focused;
+					}
+
+					return state;
+				}
+			}
+
+			public override Rectangle Bounds
+			{
+				get
+				{
+					Rectangle bounds = this.IsOverflow ? this._owner._overflowButtonBounds : this._owner._buttonBounds[this._index];
+					return this._owner.RectangleToScreen(bounds);
+				}
+			}
+
+			public override AccessibleObject Parent => this._owner.AccessibilityObject;
+
+			public override void DoDefaultAction()
+			{
+				if (this.IsOverflow)
+				{
+					this._owner.OpenOverflowMenu();
+				}
+				else
+				{
+					this._owner.ActivateProfileDirect(this.Profile);
+				}
+			}
 		}
 
 		protected override void Dispose(bool disposing)

@@ -156,6 +156,9 @@ namespace EveOPreview.View
 		internal ContextMenuStrip BuildCycleGroupHeaderMenu(int groupIndex)
 		{
 			ContextMenuStrip menu = new ContextMenuStrip { Name = "CycleGroupHeaderContextMenu" };
+			// The group index belongs to the profile loaded now: a profile hotkey does not close the menu, and after a load the index
+			// names another profile's group, so Rename and Remove do nothing then
+			int menuLoads = this._charactersProfileLoads;
 
 			ToolStripMenuItem configItem = new ToolStripMenuItem
 			{
@@ -171,7 +174,12 @@ namespace EveOPreview.View
 			};
 			renameItem.Click += (s, e) =>
 			{
-				int loads = this._charactersProfileLoads;
+				if (menuLoads != this._charactersProfileLoads)
+				{
+					return;
+				}
+
+				int loads = menuLoads;
 				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
 				string name = this.ShowTextInputDialog(
 					this.TabText("CharactersTabPage", "RenameCycleGroupPrompt", "New name:"),
@@ -190,8 +198,13 @@ namespace EveOPreview.View
 			};
 			removeItem.Click += (s, e) =>
 			{
+				if (menuLoads != this._charactersProfileLoads)
+				{
+					return;
+				}
+
 				// A profile loaded while the box is up has other groups at that index: the answer is dropped, as Rename's
-				int loads = this._charactersProfileLoads;
+				int loads = menuLoads;
 				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
 				string prompt = LocalizationExtensions.Format(
 					this.TabText("CharactersTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),

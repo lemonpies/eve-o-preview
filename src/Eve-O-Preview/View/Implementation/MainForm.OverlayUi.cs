@@ -433,6 +433,8 @@ namespace EveOPreview.View
 			this.SystemNameLabelColorButton = new ColorSwatch
 			{
 				Name = "SystemNameLabelColorButton",
+				// The Overlay page's own tooltip says what the swatch is for; the swatch's default text (about #000001) is not shown on top
+				ToolTipText = null,
 				Value = Color.Orange,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
@@ -465,6 +467,7 @@ namespace EveOPreview.View
 			this.SystemNameLabelOutlineColorButton = new ColorSwatch
 			{
 				Name = "SystemNameLabelOutlineColorButton",
+				ToolTipText = null,
 				Value = Color.Black,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
@@ -665,6 +668,7 @@ namespace EveOPreview.View
 				ColorSwatch swatch = new ColorSwatch
 				{
 					Name = $"AlertColorSwatch{slot}",
+					ToolTipText = null,
 					Value = defaultAlerts[slot],
 					Size = new Size(this.LogicalToDeviceUnits(28), this.LogicalToDeviceUnits(20)),
 					Margin = new Padding(0, 0, 2, 0),
@@ -706,6 +710,7 @@ namespace EveOPreview.View
 			this.AgressionColorButton = new ColorSwatch
 			{
 				Name = "AgressionColorButton",
+				ToolTipText = null,
 				Value = Color.Red,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
