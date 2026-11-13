@@ -325,6 +325,7 @@ namespace EveOPreview.Configuration.Implementation
 			if (configuration == null || !IsValidProfileName(targetProfileName))
 			{
 				LogRow("error", $"import of {sourceName} not saved: \"{targetProfileName}\" is not a valid profile name");
+				ProfileImportLog.WriteFailure(sourcePath, targetProfileName, configuration == null ? "no settings to save" : "not a valid profile name");
 				return null;
 			}
 
@@ -332,6 +333,7 @@ namespace EveOPreview.Configuration.Implementation
 			if (File.Exists(path))
 			{
 				LogRow("error", $"import of {sourceName} not saved: the profile {targetProfileName} exists already");
+				ProfileImportLog.WriteFailure(sourcePath, targetProfileName, "the profile exists already");
 				return null;
 			}
 
@@ -346,6 +348,7 @@ namespace EveOPreview.Configuration.Implementation
 			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
 				LogRow("error", $"import of {sourceName} not saved as {targetProfileName}: {e.GetType().Name}: {e.Message}");
+				ProfileImportLog.WriteFailure(sourcePath, targetProfileName, "the write failed: " + e.GetType().Name);
 				return null;
 			}
 		}

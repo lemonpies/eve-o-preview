@@ -146,10 +146,12 @@ namespace EveOPreview.Presenters
 			this._configuration.ShowThumbnailsAlwaysOnTop = this.View.ShowThumbnailsAlwaysOnTop;
 			this._configuration.UseLazyMinimize = this.View.UseLazyMinimize;
 
+			// The open previews and clients are told once, after the save below (ThumbnailFrameSettingsUpdated)
+			bool frameSettingsChanged = false;
 			if (this._configuration.PreventPreviews != this.View.PreventPreviews)
 			{
 				this._configuration.PreventPreviews = this.View.PreventPreviews;
-				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+				frameSettingsChanged = true;
 			}
 
 			this._configuration.HideThumbnailsOnLostFocus = this.View.HideThumbnailsOnLostFocus;
@@ -180,7 +182,12 @@ namespace EveOPreview.Presenters
 					this.View.AnimationStyleAutoSwitchHintVisible = !this._configuration.WindowsAnimationStyleChosen
 						&& this._configuration.EffectiveWindowsAnimationStyle != this._configuration.WindowsAnimationStyle;
 				}
-				this._configuration.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
+				CaptionBarStyle pickedCaptionStyle = ViewCaptionBarStyleConverter.Convert(this.View.CaptionOnClientsStyle);
+				if (this._configuration.CaptionOnClientsStyle != pickedCaptionStyle)
+				{
+					this._configuration.CaptionOnClientsStyle = pickedCaptionStyle;
+					frameSettingsChanged = true;
+				}
 			}
 
 			// --- ThumbnailTabPage (Previews) ---
@@ -200,7 +207,7 @@ namespace EveOPreview.Presenters
 				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
 				{
 					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
-					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+					frameSettingsChanged = true;
 				}
 
 				// The plain-preview color is this page's swatch, filled only by this page's push (PushPreviewsToView). it was read in
@@ -208,7 +215,7 @@ namespace EveOPreview.Presenters
 				if (this._configuration.PreventPreviewColor != this.View.PreventPreviewColor)
 				{
 					this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
-					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+					frameSettingsChanged = true;
 				}
 			}
 
@@ -216,7 +223,7 @@ namespace EveOPreview.Presenters
 			if (this.View.IsPageBuilt("OverlayTabPage"))
 			{
 				this._configuration.ActiveClientHighlightDashStyle = ViewOutlineStyleConverter.Convert(this.View.ActiveClientOutlineStyle);
-				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+				frameSettingsChanged = true;
 
 				this._configuration.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert(this.View.OverlayLabelAnchor);
 
@@ -235,7 +242,7 @@ namespace EveOPreview.Presenters
 
 				if (highlightChanged)
 				{
-					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+					frameSettingsChanged = true;
 				}
 
 				this._configuration.OverlayLabelColor = this.View.OverlayLabelColor;
@@ -293,6 +300,11 @@ namespace EveOPreview.Presenters
 
 			this.UpdateAdvancedOptionsDifferenceCount();
 
+			if (frameSettingsChanged)
+			{
+				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
+			}
+
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
@@ -306,11 +318,8 @@ namespace EveOPreview.Presenters
 				this._configuration.ThumbnailZoomFactor = this.View.ThumbnailZoomFactor;
 				this._configuration.ThumbnailSnapToGridSizeX = this.View.ThumbnailSnapToGridSizeX;
 				this._configuration.ThumbnailSnapToGridSizeY = this.View.ThumbnailSnapToGridSizeY;
-				if (this._configuration.ShowThumbnailFrames != this.View.ShowThumbnailFrames)
-				{
-					this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
-					await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
-				}
+				this._configuration.ShowThumbnailFrames = this.View.ShowThumbnailFrames;
+				// One publish for the frames, whether or not that setting changed (ThumbnailManager.UpdateThumbnailFrames reads them all)
 				this.View.RefreshZoomSettings();
 				await this._mediator.Publish(new ThumbnailFrameSettingsUpdated());
 			}

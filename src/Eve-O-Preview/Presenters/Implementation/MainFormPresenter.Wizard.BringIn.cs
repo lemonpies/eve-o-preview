@@ -93,6 +93,10 @@ namespace EveOPreview.Presenters
 
 			this.SyncProfileHotkeys();
 			this.RefreshProfilesView();
+			if (outcome.NotSavedNames.Count > 0)
+			{
+				this.View.ShowMessage(MainFormPresenter.ImportNotSavedText(outcome.NotSavedNames));
+			}
 
 			// A file with several profiles: the player says which one is used now (the others stay in the list)
 			string use = (outcome.Names.Count == 1) ? outcome.Names[0] : this.View.PromptWizardProfilePick(outcome.Names);

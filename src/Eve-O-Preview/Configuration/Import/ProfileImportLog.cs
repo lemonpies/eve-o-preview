@@ -24,6 +24,21 @@ namespace EveOPreview.Configuration.Import
 				CsvLog.Quote(detail)));
 		}
 
+		// A profile that was read and confirmed but not saved: the target name it was for and why
+		public static void WriteFailure(string sourceFile, string targetProfile, string reason)
+		{
+			string time = DateTime.Now.ToString("HH:mm:ss.fff");
+			Log.Value.Write(string.Join(",",
+				time,
+				"failed",
+				CsvLog.Quote(sourceFile),
+				CsvLog.Quote(targetProfile),
+				"",
+				"",
+				"",
+				CsvLog.Quote(reason)));
+		}
+
 		public static void WriteRefusal(string sourceFile, string reason)
 		{
 			string time = DateTime.Now.ToString("HH:mm:ss.fff");

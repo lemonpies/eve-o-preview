@@ -290,6 +290,11 @@ namespace EveOPreview.Presenters
 			{
 				this.View.ShowMessage(MainFormPresenter.ProfilesTabText("ImportMultipleDone", "Imported {0} profiles: {1}. Select a profile in the list and click Activate to use it.", importedNames.Count, string.Join(", ", importedNames)));
 			}
+
+			if (outcome.NotSavedNames.Count > 0)
+			{
+				this.View.ShowMessage(MainFormPresenter.ImportNotSavedText(outcome.NotSavedNames));
+			}
 		}
 
 		private string MakeUniqueProfileName(string rawName)
