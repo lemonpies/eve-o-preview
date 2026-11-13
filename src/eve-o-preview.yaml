@@ -5,7 +5,8 @@ version: 8.0.2.87
 runner: linux
 script:
   files:
-  # EVE_O_PREVIEW is replaced at publish time with the URL of Release-<version>-Linux.zip of the release.
+  # EVE_O_PREVIEW is replaced by hand, when the script is published, with the URL of the release's
+  # Release-<version>-Linux.zip. Nothing in this repository fills it in: release.py does not read this file.
   # It must be the Linux zip: that build is self-contained, so no .NET runtime is installed in the prefix.
   - eveo:
       url: EVE_O_PREVIEW
