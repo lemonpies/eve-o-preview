@@ -34,7 +34,8 @@ script:
         disable_runtime: true
         description: Initialising the Wine prefix and checking the EVE-O Preview install
         command: |
-          export WINE="$(pwd)/runner-wine/bin/wine"
+          # $GAMEDIR, not $(pwd): the step must not depend on where Lutris runs it from
+          export WINE="$GAMEDIR/runner-wine/bin/wine"
           export WINEPREFIX="$GAMEDIR"
 
           # The prefix is built here, so the first launch does not have to do it
