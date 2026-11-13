@@ -33,6 +33,15 @@ namespace EveOPreview.Services.Interop
 
 		public const uint GW_OWNER = 4;
 
+#if LINUX
+		// The client's X11 window id, which Wine's X11 driver keeps on the window (WmctrlCommand.WINE_X11_WINDOW_PROPERTY), or
+		// zero when it keeps none: read only, for wmctrl -i -a (WindowManager.WineActivateWindow)
+		public static IntPtr GetWineX11WindowId(IntPtr hWnd)
+		{
+			return User32NativeMethods.GetProp(hWnd, WmctrlCommand.WINE_X11_WINDOW_PROPERTY);
+		}
+#endif
+
 		public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 		public delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdcMonitor, ref RECT lprcMonitor, IntPtr dwData);
 
