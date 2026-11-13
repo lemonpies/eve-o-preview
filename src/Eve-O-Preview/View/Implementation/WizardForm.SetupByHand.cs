@@ -166,7 +166,7 @@ namespace EveOPreview.View
 			{
 				if (this.Way == WizardWay.SetupByHand)
 				{
-					this.ShowImported(all);
+					this.ShowImported(all, this._manualTitles.Count);
 				}
 				else
 				{

@@ -62,6 +62,7 @@ namespace EveOPreview.Presenters
 			// The presenter is created on the UI thread, as the storage is: the storage raises its reload there too
 			this._dispatcher = Dispatcher.CurrentDispatcher;
 			this._configurationStorage.ConfigurationSaved += this.OnConfigurationSaved;
+			this._configurationStorage.ConfigurationSaveFailed += this.OnConfigurationSaveFailed;
 			this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 			this._configurationStorage.ConfigurationReloadRejected += this.OnConfigurationReloadRejected;
 
@@ -203,6 +204,14 @@ namespace EveOPreview.Presenters
 		{
 			this._suppressSizeNotifications = true;
 			this.LoadApplicationSettings();
+
+			// An exit that left edits unsaved left a note: said once, at the start (taking the note removes it)
+			string unsavedProfile = this._configurationStorage.TakeUnsavedExitNote();
+			if (unsavedProfile != null)
+			{
+				this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("ExitNotSaved", "The latest changes to profile \"{0}\" could not be saved: its file was locked or can't be written.", unsavedProfile));
+			}
+
 			// Before StartService registers the active profile's own hotkeys
 			this.SyncProfileHotkeys();
 
@@ -282,11 +291,11 @@ namespace EveOPreview.Presenters
 					this._configurationStorage.Save();
 				}
 
-				// Still not on disk after those tries: the session's edits since the last save are lost, so the player is told. Not at a
-				// Windows shutdown (it must not be held up), and not when the held-save notices already said so
-				if (lastSaveTried && this._configurationStorage.IsDirty() && (request.CloseReason != CloseReason.WindowsShutDown))
+				// Still not on disk after those tries: the session's edits since the last save are lost. The exit goes on, with no box
+				//: a note is left, and the next start tells the player
+				if (lastSaveTried && this._configurationStorage.IsDirty())
 				{
-					this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("ExitNotSaved", "The latest changes to profile \"{0}\" could not be saved: its file is locked or can't be written. They are lost when EVE-O closes.", this._configurationStorage.ActiveProfileName));
+					this._configurationStorage.NoteUnsavedExit();
 				}
 
 				request.Allow = true;
@@ -551,6 +560,8 @@ namespace EveOPreview.Presenters
 			catch (Exception ex) when ((ex is System.ComponentModel.Win32Exception) || (ex is InvalidOperationException) || (ex is System.IO.FileNotFoundException))
 			{
 				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"forum link not opened: {ex.Message}"));
+				// The player can still reach the page: the message names the address
+				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("DocumentationLinkFailed", "The link could not be opened. Open this address in your browser: {0}", MainFormPresenter.FORUM_URL));
 			}
 		}
 

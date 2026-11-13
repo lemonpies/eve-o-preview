@@ -75,6 +75,11 @@ namespace EveOPreview.Configuration.Implementation
 		public event Action ConfigurationSaved;
 
 		/// <summary>
+		/// Raised on the window thread each time the write of the profile file fails.
+		/// </summary>
+		public event Action ConfigurationSaveFailed;
+
+		/// <summary>
 		/// Raised on the window thread when the active profile file is edited externally but can't be read as a profile.
 		/// The edit isn't applied and no save is made until it is fixed; the text says what is wrong and where.
 		/// </summary>
@@ -375,6 +380,10 @@ namespace EveOPreview.Configuration.Implementation
 				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 				{
 					_currentConfiguration = previousConfiguration;
+
+					// Only this write failure says so to the window (the held saves above say "Saving paused"); the early returns below
+					// come after it
+					this._dispatcher?.BeginInvoke(new Action(() => this.ConfigurationSaveFailed?.Invoke()));
 
 					// One row for a streak of failures (the early return below skips the end of this catch, so the row is first)
 					if (!this._saveFailureLogged)
