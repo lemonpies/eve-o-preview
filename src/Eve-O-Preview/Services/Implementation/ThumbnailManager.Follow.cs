@@ -65,7 +65,15 @@ namespace EveOPreview.Services
 			this._prewarmSteal.NoteCtrlClick(this._lastCtrlClick);
 			if (!string.IsNullOrEmpty(title) && !this.PrewarmForegroundStolen(foreground))
 			{
+				(IntPtr Handle, string Title) old = this._activeClient;
 				this.SwitchActiveClient(foreground, title);
+				// One row when the active client really moved, as the key's follow writes (not on every look at the client in
+				// front already, nor at the first client, nor for a refused switch that was dropped): a client EVE-O minimized
+				// or left behind for a switch the user made can be told from one of EVE-O's own (review matrix p01)
+				if ((old.Handle != IntPtr.Zero) && (old.Handle != foreground) && (this._activeClient.Handle == foreground))
+				{
+					this.WritePrewarmLog(title, "followed", "at look", "from=" + old.Title);
+				}
 			}
 		}
 

@@ -30,6 +30,8 @@ namespace EveOPreview.Services
 			this._foregroundRefusal = ThumbnailManager.REFUSED;
 
 			IntPtr front = this._windowManager.GetForegroundWindowHandle();
+			// The window that held the foreground at the refusal, for the row below (front can move to a client that landed)
+			IntPtr frontAtRefusal = front;
 			string how;
 			bool goOn = false;
 			bool behindMinimize = false;
@@ -96,6 +98,7 @@ namespace EveOPreview.Services
 				// is followed at the next look, and the client this minimize was for is a client left. Handled all the same: not
 				// a steal to accept
 				this._windowManager.LastForegroundRefused = false;
+				this.WriteRefusalLog(title, true, "the player's click took the foreground", frontAtRefusal, handBack);
 				return true;
 			}
 			else
@@ -138,7 +141,21 @@ namespace EveOPreview.Services
 			{
 				MouseHotkeyHook.Note("foreground refused", title + ": " + how);
 			}
+			this.WriteRefusalLog(title, goOn, how, frontAtRefusal, handBack);
 			return goOn;
+		}
+
+		// One prewarm row for every refusal, whatever the input (a key, a mouse hotkey, a pick, a follow, a hand-back): which way it
+		// went (how: the drop's cause too, which the cycle log's foreground_refused=1 doesn't tell apart) and what held the
+		// foreground, the usual cause of a refusal (review matrix p01). The client's title, or the window's handle when it isn't a
+		// client: nothing more is read of another program's window
+		private void WriteRefusalLog(string title, bool goOn, string how, IntPtr front, bool handBack)
+		{
+			string frontName = (front == IntPtr.Zero) ? "none"
+				: this._thumbnailViews.TryGetValue(front, out IThumbnailView frontView) ? frontView.Title
+				: "0x" + front.ToString("X");
+			this.WritePrewarmLog(title, "refused", goOn ? "went on" : "dropped", "foreground_refused=" + this._foregroundRefusal
+				+ (handBack ? " hand_back=1" : "") + " how=" + how + " front=" + frontName);
 		}
 
 		// The refused switch's minimize of a client up, waited for. The foreground can land meanwhile: a click on a busy client,

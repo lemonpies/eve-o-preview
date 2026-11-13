@@ -353,9 +353,12 @@ namespace EveOPreview.Services
 			switch (this._prewarmFrontHandover.Look(kind, foreground, now, clientRejected))
 			{
 				case PrewarmFrontHandover.Step.Follow:
-					this.WritePrewarmLog(this._thumbnailViews[foreground].Title, "handover", "followed", since + front);
+					string followedTitle = this._thumbnailViews[foreground].Title;
 					this.RefreshThumbnails();
-					return this._activeClient.Handle == foreground;
+					// After the refresh's follow, which can still decline it (a minimize pending for it): followed=0 then
+					bool followed = this._activeClient.Handle == foreground;
+					this.WritePrewarmLog(followedTitle, "handover", "followed", since + " followed=" + (followed ? "1" : "0") + front);
+					return followed;
 				case PrewarmFrontHandover.Step.HandOver:
 					if (!this._thumbnailViews.TryGetValue(target, out IThumbnailView view) || this._windowManager.IsWindowMinimized(target))
 					{
@@ -366,10 +369,13 @@ namespace EveOPreview.Services
 					this.NotePrewarmSwitchStart(target, "handover");
 					this._windowManager.LastForegroundRefused = false;
 					this.SwitchActiveClient(target, view.Title);
-					bool refused = this._windowManager.LastForegroundRefused;
+					// The refusal's outcome as the cycle log writes it (GoOnAfterRefusal clears LastForegroundRefused when the switch
+					// goes on), and whether the switch was made: a refused switch to a priority client is dropped
+					string refusal = (this._foregroundRefusal.Length > 0) ? this._foregroundRefusal : (this._windowManager.LastForegroundRefused ? ThumbnailManager.REFUSED : "0");
+					string handedOver = (this._activeClient.Handle == target) ? "handed over" : "not handed over";
 					// why=<token>_followed: Windows handed the foreground to a client EVE-O is about to minimize, not followed
 					string why = (this._prewarmFrontHandover.Why != null) ? " why=" + this._prewarmFrontHandover.Why : "";
-					this.WritePrewarmLog(view.Title, "handover", "handed over", since + " foreground_refused=" + (refused ? "1" : "0") + why + front);
+					this.WritePrewarmLog(view.Title, "handover", handedOver, since + " foreground_refused=" + refusal + why + front);
 					this.RefreshThumbnails();
 					return true;
 				case PrewarmFrontHandover.Step.Done:
