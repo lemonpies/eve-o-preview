@@ -202,6 +202,11 @@ namespace EveOPreview.Services
 		// The client picked by its own hotkey that waits for the mouse release, or null; a later pick cancels it, and a cycle key
 		// pressed meanwhile waits for it (CycleAfterMouseRelease)
 		private PickWaiting _pickWaiting;
+		// How often a pick's wait looks at the buttons again: it ends at most this much after the settle time, never sooner. Not
+		// the cycle key's 1 ms: a client's own key pressed while a cycle key waits (the FC key during a click) would double the
+		// UI thread's looks for the rest of that wait (the L1 Gate's idle cost, I11, went over its bound on harness4/suite.yaml
+		// seed 14 with 1 ms)
+		private const int PICK_MOUSE_RELEASE_POLL_MS = 5;
 
 		private sealed class PickWaiting
 		{
@@ -236,7 +241,8 @@ namespace EveOPreview.Services
 			this._pickWaiting = waiting;
 			try
 			{
-				await this._mouseReleaseGate.WaitUntilSafeAsync(ThumbnailManager.CYCLE_MOUSE_RELEASE_SETTLE_MS, ThumbnailManager.CYCLE_MOUSE_RELEASE_MAX_WAIT_MS);
+				await this._mouseReleaseGate.WaitUntilSafeAsync(ThumbnailManager.CYCLE_MOUSE_RELEASE_SETTLE_MS, ThumbnailManager.CYCLE_MOUSE_RELEASE_MAX_WAIT_MS,
+					ThumbnailManager.PICK_MOUSE_RELEASE_POLL_MS);
 				// Cancelled by a later pick, or the client gone meanwhile: no switch
 				if (waiting.Cancelled || !this._thumbnailViews.TryGetValue(view.Id, out IThumbnailView current) || !ReferenceEquals(current, view))
 				{
