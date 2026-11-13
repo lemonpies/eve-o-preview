@@ -43,9 +43,9 @@ namespace EveOPreview.UI.Hotkeys
 
 		// When the last mouse hotkey goes, the hook stays a moment: re-registering all hotkeys (a settings change, a
 		// profile reload) removes the last one and adds the next right after, and shouldn't reinstall the hook
-		private const int STOP_DELAY_MS = 500;
+		internal const int STOP_DELAY_MS = 500;
 		// It also stays until a button it swallowed is up again, so that up isn't let through alone; at most this long
-		private const int STOP_WAIT_MS = 10_000;
+		internal const int STOP_WAIT_MS = 10_000;
 		private const uint STOP_CHECK_MS = 50;
 
 		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-mouse-hotkeys.csv", "time,event,detail", "MouseHotkeyLog");
@@ -172,6 +172,22 @@ namespace EveOPreview.UI.Hotkeys
 			ThreadPool.QueueUserWorkItem(_ => MouseHotkeyHook.Log.Write(line));
 		}
 
+		// Whether the hook thread stops, waitedMs after the last mouse hotkey went: not before STOP_DELAY_MS, and while a
+		// button it swallowed is still down, not before its up or STOP_WAIT_MS
+		internal static bool StopDue(long waitedMs, bool anySwallowed)
+		{
+			return (waitedMs >= MouseHotkeyHook.STOP_DELAY_MS) && (!anySwallowed || (waitedMs >= MouseHotkeyHook.STOP_WAIT_MS));
+		}
+
+		// The "hook off" note's detail: empty for a clean stop; a stop with a swallowed button still down lets its up through
+		// alone, the first thing to look for in a stuck-button report
+		internal static string HookOffDetail(bool swallowedButtonDown)
+		{
+			return swallowedButtonDown
+				? "stopped with a swallowed button down after " + (MouseHotkeyHook.STOP_WAIT_MS / 1000) + " s; its up goes through alone"
+				: "";
+		}
+
 		private static void Run()
 		{
 			// Creates this thread's message queue, so it can be told to stop
@@ -201,6 +217,7 @@ namespace EveOPreview.UI.Hotkeys
 			UIntPtr timer = UIntPtr.Zero;
 			UIntPtr reinstallTimer = UIntPtr.Zero;
 			long reinstallTimerMs = 0;
+			bool stoppedSwallowed = false;
 			while (true)
 			{
 				// Also checks at the start: the last binding may have gone before this thread could be told
@@ -218,10 +235,13 @@ namespace EveOPreview.UI.Hotkeys
 							stopAsked = Environment.TickCount64;
 						}
 
+						// Read once, so the stop and its note agree should the up come in between
 						long waited = Environment.TickCount64 - stopAsked;
-						stop = (waited >= MouseHotkeyHook.STOP_DELAY_MS) && (!MouseHotkeyHook._gate.AnySwallowed || (waited >= MouseHotkeyHook.STOP_WAIT_MS));
+						bool swallowed = MouseHotkeyHook._gate.AnySwallowed;
+						stop = MouseHotkeyHook.StopDue(waited, swallowed);
 						if (stop)
 						{
+							stoppedSwallowed = swallowed;
 							// Unhooked before the next thread can hook, so two hooks never run at once
 							if (MouseHotkeyHook._hook != IntPtr.Zero)
 							{
@@ -307,7 +327,7 @@ namespace EveOPreview.UI.Hotkeys
 				MouseHotkeyHookNativeMethods.KillTimer(IntPtr.Zero, reinstallTimer);
 			}
 
-			MouseHotkeyHook.Note("hook off", "");
+			MouseHotkeyHook.Note("hook off", MouseHotkeyHook.HookOffDetail(stoppedSwallowed));
 		}
 
 		// Runs for every mouse event in the session, so it only reads and decides: no I/O, no logging, no waiting
