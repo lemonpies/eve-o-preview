@@ -32,8 +32,17 @@ script:
     - chmodx: $GAMEDIR/eveolaunch.sh
     - execute:
         disable_runtime: true
-        description: Checking the EVE-O Preview install
+        description: Initialising the Wine prefix and checking the EVE-O Preview install
         command: |
+          export WINE="$(pwd)/runner-wine/bin/wine"
+          export WINEPREFIX="$GAMEDIR"
+
+          # The prefix is built here, so the first launch does not have to do it
+          if ! "$WINE" wineboot --init; then
+            echo "Install failed: wineboot could not initialise the Wine prefix in $GAMEDIR." >&2
+            exit 1
+          fi
+
           if [ ! -f "$GAMEDIR/EVEOPreview/EVE-O-Preview.exe" ]; then
             echo "Install failed: EVEOPreview/EVE-O-Preview.exe was not extracted from the zip." >&2
             exit 1
