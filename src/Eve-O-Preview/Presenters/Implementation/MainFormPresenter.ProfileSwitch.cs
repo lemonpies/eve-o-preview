@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
 using EveOPreview.Configuration.Implementation;
@@ -11,6 +12,25 @@ namespace EveOPreview.Presenters
 		private bool _uiSettingsStale;
 		private string _lastLoadedLanguage;
 		private Size _lastConfiguredThumbnailSize;
+		private bool _perClientSizesSwitched;
+
+		private static bool SameSizes(Dictionary<string, Size> before, Dictionary<string, Size> after)
+		{
+			if (before.Count != after.Count)
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<string, Size> entry in before)
+			{
+				if (!after.TryGetValue(entry.Key, out Size size) || size != entry.Value)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
 
 		private bool IsSettingsWindowShowing => this.View.Visible && !this.View.IsCurrentlyMinimized;
 
@@ -145,7 +165,14 @@ namespace EveOPreview.Presenters
 			}
 
 			Size beforeSize = this._configuration.ThumbnailSize;
+			Dictionary<string, Size> beforePerClientSizes = new Dictionary<string, Size>(this._configuration.PerClientThumbnailSize);
 			bool switched = this._configurationStorage.SwitchProfile(name);
+			if (switched && !MainFormPresenter.SameSizes(beforePerClientSizes, this._configuration.PerClientThumbnailSize))
+			{
+				// A preview that had a size of its own in the profile left and has none in this one is set to the global size by the
+				// size pass only; the layout pass keeps the size it has. So the pass runs, though the global size may be the same
+				this._perClientSizesSwitched = true;
+			}
 			if (switched && (beforeSize != this._configuration.ThumbnailSize))
 			{
 				this._lastConfiguredThumbnailSize = beforeSize;
@@ -218,7 +245,8 @@ namespace EveOPreview.Presenters
 
 		private async Task UpdatePreviewSettings()
 		{
-			bool sizeChanged = this._lastConfiguredThumbnailSize != this._configuration.ThumbnailSize;
+			bool sizeChanged = this._lastConfiguredThumbnailSize != this._configuration.ThumbnailSize || this._perClientSizesSwitched;
+			this._perClientSizesSwitched = false;
 			if (sizeChanged)
 			{
 				this._lastConfiguredThumbnailSize = this._configuration.ThumbnailSize;
