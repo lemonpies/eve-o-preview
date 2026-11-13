@@ -57,20 +57,32 @@ namespace EveOPreview.View
 					string filePath = Path.Combine(this._profilesDirectory, profileName + ".json");
 					if (File.Exists(filePath))
 					{
-						string content = File.ReadAllText(filePath);
-						Match match = Regex.Match(content, @"""IconName""\s*:\s*""([^""]*)""");
-						if (match.Success)
-						{
-							string icon = match.Groups[1].Value;
-							string normalized = string.IsNullOrEmpty(icon) ? AppIcon.DEFAULT_NAME : icon;
-							this._profileIcons[profileName] = normalized;
-							return normalized;
-						}
+						// A file too big, or without a string IconName, gets the default icon once: it is not read again at every
+						// paint of the bar
+						string normalized = MainForm.ProfileIconOfFile(filePath);
+						this._profileIcons[profileName] = normalized;
+						return normalized;
 					}
 				}
 				catch (Exception)
 				{
 					// Ignore profile read errors and fall back to default icon
+				}
+			}
+
+			return AppIcon.DEFAULT_NAME;
+		}
+
+		// The icon a profile file names, with the profile reads' size limit (a file planted in the Profiles folder is not read
+		// whole): the default icon when the file is too big or names none. A file that can't be read throws, as File.ReadAllText
+		internal static string ProfileIconOfFile(string filePath)
+		{
+			if (ConfigurationStorage.TryReadProfileText(filePath, out string content))
+			{
+				Match match = Regex.Match(content, @"""IconName""\s*:\s*""([^""]*)""");
+				if (match.Success && !string.IsNullOrEmpty(match.Groups[1].Value))
+				{
+					return match.Groups[1].Value;
 				}
 			}
 

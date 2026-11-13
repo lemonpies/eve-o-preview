@@ -355,7 +355,15 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			// A profile switch or reload while the prompt is up: the titles are the old profile's, and the answer is not for the
+			// profile now loaded (it is asked again when its own Characters page opens)
+			int loads = this._profileLoads;
 			string groupName = this.View.PromptCycleGroupSetup();
+			if (loads != this._profileLoads)
+			{
+				return;
+			}
+
 			this._configuration.CycleGroupSetupOffered = true;
 			this._configurationStorage.Save();
 
@@ -372,7 +380,6 @@ namespace EveOPreview.Presenters
 			}
 
 			// the keys are asked right after the name, as for every group the player adds
-			int loads = this._profileLoads;
 			CycleGroupKeysChoice choice = this.AskNewCycleGroupKeys(name);
 			if (loads != this._profileLoads)
 			{

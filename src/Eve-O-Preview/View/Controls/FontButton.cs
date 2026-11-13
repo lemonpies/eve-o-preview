@@ -25,6 +25,9 @@ namespace EveOPreview.View.Controls
 
 		public Func<Font, Font> FontDialogSeam { get; set; }
 
+		// The real FontDialog is made, and a test answers its ShowDialog (null: shown through the settings window)
+		internal Func<FontDialog, DialogResult> FontDialogShowSeam { get; set; }
+
 		public event EventHandler ValueChanged;
 
 		public Font Value
@@ -69,21 +72,31 @@ namespace EveOPreview.View.Controls
 			}
 			else
 			{
-				using (FontDialog dialog = new FontDialog())
+				try
 				{
-					dialog.Font = this.Value ?? this.Font;
-					dialog.ShowColor = false;
-					dialog.ShowApply = false;
-					dialog.ShowHelp = false;
-					DialogResult result = CommonDialogOfControl.Show(this, dialog);
-					if (result != DialogResult.Cancel)
+					using (FontDialog dialog = new FontDialog())
 					{
-						selected = dialog.Font;
+						dialog.Font = this.Value ?? this.Font;
+						dialog.ShowColor = false;
+						dialog.ShowApply = false;
+						dialog.ShowHelp = false;
+						DialogResult result = (this.FontDialogShowSeam != null) ? this.FontDialogShowSeam(dialog) : CommonDialogOfControl.Show(this, dialog);
+						if (result != DialogResult.Cancel)
+						{
+							selected = dialog.Font;
+						}
+						else
+						{
+							selected = null;
+						}
 					}
-					else
-					{
-						selected = null;
-					}
+				}
+				// A font that is not TrueType (Fixedsys, Terminal, Modern, which the Windows font dialog still lists): GDI+ can't make a
+				// Font of it (Font.FromLogFont throws "Only TrueType fonts are supported"). The click is posted, so the throw would reach
+				// Application.ThreadException and end EVE-O. The font stays as it was
+				catch (ArgumentException)
+				{
+					selected = null;
 				}
 			}
 
