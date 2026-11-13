@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -294,6 +295,157 @@ namespace EveOPreview.UI.Hotkeys
 		public static string Quote(string s)
 		{
 			return CsvLog.Quote(s);
+		}
+	}
+
+	// One row per change to a profile's cycle groups (EVE-O-Preview-cycle-groups.csv), so a report of groups that came back reset
+	// or jumbled carries what changed them and when (diagnostics for base-fork issue #130). A row says the profile, why (the
+	// caller), what changed, and the group and character as short tags: "g<place>-<4 hex of the name's hash>" and
+	// "c-<4 hex of the title's hash>", so a name a player typed is never written, and the same group or character reads the
+	// same in every row. A profile's name is written as the import log writes it, cut to CsvLog.MaxNameLength
+	static class CycleGroupLog
+	{
+		public const string FileName = "EVE-O-Preview-cycle-groups.csv";
+		public const string Header = "time,profile,why,change,group,detail";
+
+		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() => new CsvLog(CycleGroupLog.FileName, CycleGroupLog.Header, "CycleGroupLog"));
+
+		public static void Write(string profile, string why, string change, string group, string detail)
+		{
+			CycleGroupLog.Log.Value.Write(string.Join(",", DateTime.Now.ToString("HH:mm:ss.fff"), CsvLog.Quote(profile, CsvLog.MaxNameLength),
+				CsvLog.Quote(why), CsvLog.Quote(change), CsvLog.Quote(group), CsvLog.Quote(detail)));
+		}
+
+		// A 4 hex digit tag of a name (FNV-1a, case-insensitive): not a way back to the name, only the same text, the same tag
+		public static string Tag(string text)
+		{
+			uint hash = 2166136261;
+			foreach (char c in (text ?? "").ToUpperInvariant())
+			{
+				hash = unchecked((hash ^ c) * 16777619);
+			}
+
+			return (hash & 0xFFFF).ToString("x4");
+		}
+
+		private static string GroupTag(int place, string name)
+		{
+			return "g" + place + "-" + CycleGroupLog.Tag(name);
+		}
+
+		private static string MemberTag(string title)
+		{
+			return "c-" + CycleGroupLog.Tag(title);
+		}
+
+		public static string Counts(IReadOnlyDictionary<string, int> order)
+		{
+			return order.Count + ((order.Count == 1) ? " member" : " members");
+		}
+
+		// What differs between two states of a profile's groups, as (change, group tag, detail). Groups are matched by name (no
+		// two share one); a group that left under one name and came back under another with the same members is a rename
+		public static List<(string Change, string Group, string Detail)> Diff(
+			IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> before,
+			IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> after)
+		{
+			var changes = new List<(string Change, string Group, string Detail)>();
+			var removed = new List<int>();
+			var added = new List<int>();
+			for (int i = 0; i < before.Count; i++)
+			{
+				if (CycleGroupLog.IndexOf(after, before[i].Name) < 0)
+				{
+					removed.Add(i);
+				}
+			}
+			for (int i = 0; i < after.Count; i++)
+			{
+				if (CycleGroupLog.IndexOf(before, after[i].Name) < 0)
+				{
+					added.Add(i);
+				}
+			}
+
+			foreach (int b in removed.ToList())
+			{
+				int? match = added.Where(candidate => (before[b].Order.Count > 0) && CycleGroupLog.SameMembers(before[b].Order, after[candidate].Order))
+					.Select(candidate => (int?)candidate).FirstOrDefault();
+				if (match.HasValue)
+				{
+					int a = match.Value;
+					changes.Add(("group renamed", CycleGroupLog.GroupTag(a + 1, after[a].Name), "was " + CycleGroupLog.GroupTag(b + 1, before[b].Name)));
+					removed.Remove(b);
+					added.Remove(a);
+				}
+			}
+			foreach (int b in removed)
+			{
+				changes.Add(("group removed", CycleGroupLog.GroupTag(b + 1, before[b].Name), CycleGroupLog.Counts(before[b].Order)));
+			}
+			foreach (int a in added)
+			{
+				changes.Add(("group added", CycleGroupLog.GroupTag(a + 1, after[a].Name), CycleGroupLog.Counts(after[a].Order)));
+			}
+
+			for (int a = 0; a < after.Count; a++)
+			{
+				int b = CycleGroupLog.IndexOf(before, after[a].Name);
+				if (b >= 0)
+				{
+					CycleGroupLog.DiffMembers(CycleGroupLog.GroupTag(a + 1, after[a].Name), before[b].Order, after[a].Order, changes);
+				}
+			}
+
+			// The groups both states have, in their order: a different order is a move
+			List<string> keptBefore = before.Select(group => group.Name).Where(name => CycleGroupLog.IndexOf(after, name) >= 0).ToList();
+			List<string> keptAfter = after.Select(group => group.Name).Where(name => CycleGroupLog.IndexOf(before, name) >= 0).ToList();
+			if (!keptBefore.SequenceEqual(keptAfter, StringComparer.OrdinalIgnoreCase))
+			{
+				changes.Add(("groups reordered", "", string.Join(" ", after.Select((group, place) => CycleGroupLog.GroupTag(place + 1, group.Name)))));
+			}
+
+			return changes;
+		}
+
+		private static void DiffMembers(string group, IReadOnlyDictionary<string, int> before, IReadOnlyDictionary<string, int> after, List<(string Change, string Group, string Detail)> changes)
+		{
+			foreach (KeyValuePair<string, int> member in after.OrderBy(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal))
+			{
+				if (!before.TryGetValue(member.Key, out int was))
+				{
+					changes.Add(("member added", group, CycleGroupLog.MemberTag(member.Key) + " at " + member.Value));
+				}
+				else if (was != member.Value)
+				{
+					changes.Add(("member moved", group, CycleGroupLog.MemberTag(member.Key) + " " + was + " to " + member.Value));
+				}
+			}
+			foreach (KeyValuePair<string, int> member in before.OrderBy(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal))
+			{
+				if (!after.ContainsKey(member.Key))
+				{
+					changes.Add(("member removed", group, CycleGroupLog.MemberTag(member.Key) + " was at " + member.Value));
+				}
+			}
+		}
+
+		private static int IndexOf(IReadOnlyList<(string Name, IReadOnlyDictionary<string, int> Order)> groups, string name)
+		{
+			for (int i = 0; i < groups.Count; i++)
+			{
+				if (string.Equals(groups[i].Name, name, StringComparison.OrdinalIgnoreCase))
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+
+		private static bool SameMembers(IReadOnlyDictionary<string, int> left, IReadOnlyDictionary<string, int> right)
+		{
+			return (left.Count == right.Count) && left.All(pair => right.TryGetValue(pair.Key, out int position) && (position == pair.Value));
 		}
 	}
 

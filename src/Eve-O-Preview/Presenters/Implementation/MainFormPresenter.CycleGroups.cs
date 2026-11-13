@@ -16,11 +16,55 @@ namespace EveOPreview.Presenters
 		private List<CycleGroupConfiguration> CycleGroups =>
 			this._configuration.CycleGroups ?? (this._configuration.CycleGroups = new List<CycleGroupConfiguration>());
 
+		// The groups as the cycle group log last saw them, and the profile they were in (null: not seen yet)
+		private List<(string Name, IReadOnlyDictionary<string, int> Order)> _cycleGroupsSeen;
+		private string _cycleGroupsSeenProfile;
+
+		// The why of a row for a change nobody here made: found when an edit starts, or when the groups are pushed to the view
+		// (a profile load, a reset, an import, the first-open offer, the setup wizard's and the launch groups' own additions)
+		private const string CycleGroupsChangedElsewhere = "changed outside the group editors, found before an edit";
+		private const string CycleGroupsChangedAtPush = "changed outside the group editors, found when pushed to the view (profile load, reset, import, offer or wizard)";
+
+		// One row in the cycle group log for each change since the groups were last noted, with why (the caller's reason). A
+		// different profile than last time is a profile load: one row, no diff. Diagnostics only: nothing here changes a group
+		private void NoteCycleGroups(string why)
+		{
+			string profile = this._configurationStorage?.ActiveProfileName ?? string.Empty;
+			List<(string Name, IReadOnlyDictionary<string, int> Order)> now = this.CycleGroups
+				.Select(group => (group.Name ?? string.Empty, (IReadOnlyDictionary<string, int>)new Dictionary<string, int>(group.ClientsOrder ?? new Dictionary<string, int>())))
+				.ToList();
+
+			if (this._cycleGroupsSeen == null)
+			{
+				EveOPreview.UI.Hotkeys.CycleGroupLog.Write(profile, "first seen", "groups now", string.Empty, MainFormPresenter.CycleGroupsSummary(now));
+			}
+			else if (!string.Equals(profile, this._cycleGroupsSeenProfile, StringComparison.OrdinalIgnoreCase))
+			{
+				EveOPreview.UI.Hotkeys.CycleGroupLog.Write(profile, "profile load", "groups now", string.Empty, MainFormPresenter.CycleGroupsSummary(now));
+			}
+			else
+			{
+				foreach ((string change, string group, string detail) in EveOPreview.UI.Hotkeys.CycleGroupLog.Diff(this._cycleGroupsSeen, now))
+				{
+					EveOPreview.UI.Hotkeys.CycleGroupLog.Write(profile, why, change, group, detail);
+				}
+			}
+
+			this._cycleGroupsSeen = now;
+			this._cycleGroupsSeenProfile = profile;
+		}
+
+		private static string CycleGroupsSummary(List<(string Name, IReadOnlyDictionary<string, int> Order)> groups)
+		{
+			return groups.Count + ((groups.Count == 1) ? " group, " : " groups, ") + groups.Sum(group => group.Order.Count) + " members";
+		}
+
 		// Push the group list + the selected group's detail (hotkeys + membership) into the view.
 		private void PushCycleGroupsToView()
 		{
 			using IDisposable push = this.PushingToView();
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedAtPush);
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
 
 			if (this._selectedCycleGroupIndex >= groups.Count)
@@ -103,7 +147,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			this.CycleGroups.Add(new CycleGroupConfiguration { Name = groupName });
+			this.NoteCycleGroups("group added");
 			this._selectedCycleGroupIndex = this.CycleGroups.Count - 1;
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
@@ -153,7 +199,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			groups.RemoveAt(index);
+			this.NoteCycleGroups("group removed");
 			if (this._selectedCycleGroupIndex >= groups.Count)
 			{
 				this._selectedCycleGroupIndex = groups.Count - 1;
@@ -178,7 +226,9 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			groups[index].Name = name.Trim();
+			this.NoteCycleGroups("group renamed");
 			this._configurationStorage.Save();
 			this.PushCycleGroupsToView();
 		}
@@ -223,9 +273,11 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			CycleGroupConfiguration group = groups[index];
 			groups.RemoveAt(index);
 			groups.Insert(target, group);
+			this.NoteCycleGroups("group moved");
 			if (this._selectedCycleGroupIndex == index)
 			{
 				this._selectedCycleGroupIndex = target;
@@ -255,7 +307,9 @@ namespace EveOPreview.Presenters
 			}
 
 			// The members take the group's positions in the new order, so typed gaps stay (CycleGroupPositions.Reorder)
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			CycleGroupPositions.Reorder(group.ClientsOrder, members);
+			this.NoteCycleGroups("member order edit");
 
 			// Saved at once, as every other cycle group edit is (it was left unsaved, so the profile counted as changed)
 			this._configurationStorage.Save();
@@ -287,7 +341,9 @@ namespace EveOPreview.Presenters
 					return;
 				}
 
+				this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 				group.ClientsOrder.Remove(clientTitle);
+				this.NoteCycleGroups("position edit (cleared)");
 				this._configurationStorage.Save();
 				await this.RefreshAllHotkeys();
 				this.PushSelectedCycleGroupDetail();
@@ -295,7 +351,10 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			if (!CycleGroupPositions.Place(group.ClientsOrder, clientTitle, targetPosition))
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
+			bool placed = CycleGroupPositions.Place(group.ClientsOrder, clientTitle, targetPosition);
+			this.NoteCycleGroups("position edit");
+			if (!placed)
 			{
 				return;
 			}
@@ -340,6 +399,7 @@ namespace EveOPreview.Presenters
 				group.ClientsOrder = new Dictionary<string, int>();
 			}
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			if (isMember)
 			{
 				MainFormPresenter.AddCycleGroupMember(group, clientTitle);
@@ -348,6 +408,7 @@ namespace EveOPreview.Presenters
 			{
 				group.ClientsOrder.Remove(clientTitle);
 			}
+			this.NoteCycleGroups(isMember ? "membership ticked" : "membership removed");
 
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
@@ -371,11 +432,13 @@ namespace EveOPreview.Presenters
 				group.ClientsOrder = new Dictionary<string, int>();
 			}
 
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			bool added = false;
 			foreach (string clientTitle in clientTitles)
 			{
 				added |= MainFormPresenter.AddCycleGroupMember(group, clientTitle);
 			}
+			this.NoteCycleGroups("members added");
 
 			if (!added)
 			{
@@ -398,6 +461,7 @@ namespace EveOPreview.Presenters
 			}
 
 			List<CycleGroupConfiguration> groups = this.CycleGroups;
+			this.NoteCycleGroups(MainFormPresenter.CycleGroupsChangedElsewhere);
 			bool changed = false;
 			for (int i = 0; i < groups.Count; i++)
 			{
@@ -410,6 +474,7 @@ namespace EveOPreview.Presenters
 				changed |= groupIndexes.Contains(i) ? MainFormPresenter.AddCycleGroupMember(group, clientTitle) : group.ClientsOrder.Remove(clientTitle);
 			}
 
+			this.NoteCycleGroups("character's groups checklist");
 			if (!changed)
 			{
 				return;
