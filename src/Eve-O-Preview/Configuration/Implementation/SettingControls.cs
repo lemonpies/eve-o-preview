@@ -789,7 +789,6 @@ namespace EveOPreview.Configuration
 			// Card "Performance": the priority boost (the one for the next client in the cycle is Advanced), Unminimize the next
 			// client (with the Switching card's entries above) and Keep stack order, which was JSON-only before
 			Register("PriorityBoostEnabled", "PriorityBoostEnabledCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.PriorityBoostEnabled, c => c.PriorityBoostEnabled, (c, v) => c.PriorityBoostEnabled = (bool)v);
-			Register("PriorityBoostFrontGpu", "PriorityBoostFrontGpuCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.PriorityBoostFrontGpu, c => c.PriorityBoostFrontGpu, (c, v) => c.PriorityBoostFrontGpu = (bool)v);
 			Register("PriorityBoostNextInCycle", "PriorityBoostNextInCycleCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.PriorityBoostNextInCycle, c => c.PriorityBoostNextInCycle, (c, v) => c.PriorityBoostNextInCycle = (bool)v);
 			Register("CycleKeepStackOrder", "CycleKeepStackOrderCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, defaults.CycleKeepStackOrder, c => c.CycleKeepStackOrder, (c, v) => c.CycleKeepStackOrder = (bool)v);
 			Register("EveOPriorityHigh", "EveOPriorityHighCheckBox", "ProfileGeneralTabPage", SettingLevel.Advanced, defaults.EveOPriorityHigh, c => c.EveOPriorityHigh, (c, v) => c.EveOPriorityHigh = (bool)v);

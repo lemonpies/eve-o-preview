@@ -134,7 +134,7 @@ namespace EveOPreview.View
 
 			this.PerformanceGroupBox = this.BuildCheckBoxCard(
 				"PerformanceGroupBox", "Performance", new Padding(2, 0, 2, 1),
-				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
+				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox,
 				this.EveOPriorityHighCheckBox, this.CycleKeepStackOrderCheckBox);
 			// The hint follows its own check box directly in every state; the hidden EVE-O priority box sits before that pair, so no hidden
 			// sibling lies between them and the order is the same in a window built with the page in front and one built before
@@ -208,9 +208,6 @@ namespace EveOPreview.View
 			this._profileGeneralToolTip.SetToolTip(this.PriorityBoostNextInCycleCheckBox, this.ProfileGeneralText(
 				"PriorityBoostNextInCycleCheckBox.ToolTip",
 				"The client the cycle key will most likely switch to next, and the one the last used cycle key would switch to, also get Above Normal CPU priority. Needs the master switch above. Default: On"));
-			this._profileGeneralToolTip.SetToolTip(this.PriorityBoostFrontGpuCheckBox, this.ProfileGeneralText(
-				"PriorityBoostFrontGpuCheckBox.ToolTip",
-				"Also raises the GPU scheduling priority of the client in front to Above Normal (its CPU priority is raised either way). Only for a client on the primary monitor: on a PC with 14 clients, raising the one client on a second monitor froze that client for up to 5 seconds. Experimental and off by default: whether it helps depends on the setup. Default: Off"));
 			this._profileGeneralToolTip.SetToolTip(this.CycleKeepStackOrderCheckBox, this.ProfileGeneralText(
 				"CycleKeepStackOrderCheckBox.ToolTip",
 				"Keeps the clients stacked on one spot in cycle order (by window order only, nothing is activated), so a click right after the cycle key lands on the next client even while that client is still busy. Applies only while Minimize inactive EVE clients is off. Default: On"));
@@ -230,7 +227,7 @@ namespace EveOPreview.View
 			foreach (CheckBox box in new[]
 			{
 				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox, this.LockThumbnailLocationCheckbox,
-				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox, this.PriorityBoostFrontGpuCheckBox,
+				this.PriorityBoostEnabledCheckBox, this.PriorityBoostNextInCycleCheckBox,
 				this.CycleKeepStackOrderCheckBox, this.EveOPriorityHighCheckBox, this.EnableWineCompatibilityModeCheckBox,
 				this.ProfileGeneralShowAdvancedCheckBox
 			})

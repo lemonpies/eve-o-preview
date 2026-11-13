@@ -246,13 +246,10 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 111, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool CycleKeepStackOrder { get; set; }
 
-		// Priority boost (see PriorityBooster): the client in front gets CPU Above Normal and, with PriorityBoostFrontGpu, GPU
-		// Above Normal while its window is on the primary monitor (off by default: on a second monitor the GPU raise froze a
-		// client for seconds); the client the cycle key will switch to next gets CPU Above Normal.
+		// Priority boost (see PriorityBooster): the client in front and the client the cycle key will switch to next get CPU
+		// Above Normal.
 		[JsonProperty(Order = 107, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostEnabled { get; set; }
-		[JsonProperty(Order = 109, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
-		public bool PriorityBoostFrontGpu { get; set; }
 		[JsonProperty(Order = 108, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool PriorityBoostNextInCycle { get; set; }
 		// EVE-O itself at High, so its hotkeys and switches are never delayed by a busy CPU

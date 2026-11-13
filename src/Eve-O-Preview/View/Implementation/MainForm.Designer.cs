@@ -65,7 +65,6 @@ namespace EveOPreview.View
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
 			Label NameLabel;
 			UseLazyMinimizeCheckBox = new CheckBox();
-			PriorityBoostFrontGpuCheckBox = new CheckBox();
 			MinimizeInactiveClientsCheckBox = new CheckBox();
 			UnminimizeNextInCycleCheckBox = new CheckBox();
 			EnableClientLayoutTrackingCheckBox = new CheckBox();
@@ -202,18 +201,6 @@ namespace EveOPreview.View
 			GeneralSettingsPanel.Name = "GeneralSettingsPanel";
 			GeneralSettingsPanel.Size = new Size(503, 323);
 			GeneralSettingsPanel.TabIndex = 18;
-			// 
-			// PriorityBoostFrontGpuCheckBox
-			// 
-			PriorityBoostFrontGpuCheckBox.AutoSize = true;
-			PriorityBoostFrontGpuCheckBox.Location = new Point(9, 283);
-			PriorityBoostFrontGpuCheckBox.Margin = new Padding(6, 7, 6, 7);
-			PriorityBoostFrontGpuCheckBox.Name = "PriorityBoostFrontGpuCheckBox";
-			PriorityBoostFrontGpuCheckBox.Size = new Size(221, 19);
-			PriorityBoostFrontGpuCheckBox.TabIndex = 54;
-			PriorityBoostFrontGpuCheckBox.Text = "GPU priority boost for the client in front";
-			PriorityBoostFrontGpuCheckBox.UseVisualStyleBackColor = true;
-			PriorityBoostFrontGpuCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 
 			// UseLazyMinimizeCheckBox
 			// 
@@ -961,7 +948,6 @@ namespace EveOPreview.View
 		private Label VersionLabel;
 		private CheckBox MinimizeInactiveClientsCheckBox;
 		private CheckBox UnminimizeNextInCycleCheckBox;
-		private CheckBox PriorityBoostFrontGpuCheckBox;
         private CheckBox LockThumbnailLocationCheckbox;
         private NumericUpDown ThumbnailSnapToGridSizeYNumericEdit;
         private Label SnapYLabel;

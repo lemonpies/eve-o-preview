@@ -22,11 +22,5 @@ namespace EveOPreview.Services.Interop
 
 		[DllImport("gdi32.dll")]
 		public static extern bool BitBlt(IntPtr hObject, int nXDest, int nYDest, int nWidth, int nHeight, IntPtr hObjectSource, int nXSrc, int nYSrc, int dwRop);
-
-		[DllImport("gdi32.dll")]
-		public static extern int D3DKMTGetProcessSchedulingPriorityClass(IntPtr process, out int priorityClass);
-
-		[DllImport("gdi32.dll")]
-		public static extern int D3DKMTSetProcessSchedulingPriorityClass(IntPtr process, int priorityClass);
 	}
 }

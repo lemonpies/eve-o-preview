@@ -111,11 +111,6 @@ namespace EveOPreview.View
 			get => this.UnminimizeNextInCycleCheckBox.Checked;
 			set => this.UnminimizeNextInCycleCheckBox.Checked = value;
 		}
-		public bool PriorityBoostFrontGpu
-		{
-			get => this.PriorityBoostFrontGpuCheckBox.Checked;
-			set => this.PriorityBoostFrontGpuCheckBox.Checked = value;
-		}
 
 		// Unminimize next in cycle is part of minimize inactive clients: it can only be changed while that is on
 		private void InitUnminimizeNextInCycle()
