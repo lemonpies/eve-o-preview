@@ -292,6 +292,8 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			List<string> priorityClients = new List<string>();
+			// The membership test for the names below, so a long list is not scanned once per name
+			HashSet<string> seenPriorityClients = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			if (reader.TryGetString("window", "neverMinimizeCharacters", out string neverMin))
 			{
 				string[] names = neverMin.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
@@ -304,7 +306,7 @@ namespace EveOPreview.Configuration.Import
 						continue;
 					}
 					string client = NormalizeClientName(trimmed);
-					if (client != null && !priorityClients.Contains(client, StringComparer.OrdinalIgnoreCase))
+					if (client != null && seenPriorityClients.Add(client))
 					{
 						priorityClients.Add(client);
 						kept.Add(new ProfileImportEntry(ProfileImportSection.PerClient, $"PriorityClients[{client}]", ImportEntryKind.Kept, null, client, null, null));

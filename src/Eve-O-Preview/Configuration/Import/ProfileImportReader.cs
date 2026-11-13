@@ -90,6 +90,18 @@ namespace EveOPreview.Configuration.Import
 			return ReadJson(content, sourcePath);
 		}
 
+		// A font size read as a number, for the shapes that read it by type (EVE-X, the Proopai integer): the size clamped to the
+		// importer's limits, and 12 for one that is infinite, NaN or not above 0, so no Font is built with a size GDI+ refuses
+		internal static float ImportedFontSizeOrDefault(double number)
+		{
+			if (!double.IsFinite(number) || number <= 0)
+			{
+				return 12f;
+			}
+
+			return (float)Math.Clamp(number, ProfileImportHelpers.MinImportedFontSize, ProfileImportHelpers.MaxImportedFontSize);
+		}
+
 		private static bool LooksLikeIni(string text)
 		{
 			if (string.IsNullOrWhiteSpace(text)) return false;
@@ -280,7 +292,7 @@ namespace EveOPreview.Configuration.Import
 				{
 					if (root.Property("OverlayLabelFont") == null)
 					{
-						Font font = new Font(ThumbnailLimits.DefaultFontFamily, (float)fontSize, ThumbnailLimits.DefaultFontStyle);
+						Font font = new Font(ThumbnailLimits.DefaultFontFamily, ImportedFontSizeOrDefault(fontSize), ThumbnailLimits.DefaultFontStyle);
 						root["OverlayLabelFont"] = JToken.FromObject(font);
 					}
 					changed.Add(new ProfileImportEntry(ProfileImportSection.ColorsAndOverlay, "OverlayLabelSize", ImportEntryKind.Changed, sizeTok?.ToString(), $"{fontSize}pt", "converted", "converted OverlayLabelSize into OverlayLabelFont size"));
@@ -814,6 +826,8 @@ namespace EveOPreview.Configuration.Import
 			List<string> normalized = new List<string> { EVE_PROCESS_NAME };
 			otherNames = new List<string>();
 			droppedNames = new List<string>();
+			// The membership test of the loop below: a list scan per name would take minutes for a file of 100,000 names
+			HashSet<string> seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 			if (rawNames != null)
 			{
@@ -846,7 +860,7 @@ namespace EveOPreview.Configuration.Import
 						continue;
 					}
 
-					if (!otherNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+					if (seenNames.Add(name))
 					{
 						otherNames.Add(name);
 						normalized.Add(name);
