@@ -115,6 +115,10 @@ namespace EveOPreview.Presenters
 			this.InitCharacterImport();
 			this.InitWizard();
 			this.InitHotkeyLists();
+#if LINUX
+			// Before Activate's StartService, which makes the WindowManager and its wmctrl lookup
+			this.InitWmctrlMissingNotice(Services.Implementation.WindowManager.WmctrlMissing);
+#endif
 
 			using (this.PushingToView())
 			{
@@ -570,6 +574,23 @@ namespace EveOPreview.Presenters
 			return null;
 		}
 #endif
+
+		// The Linux build's notice that wmctrl is missing (WindowManager.WmctrlMissingNotice), in the words of the README's
+		// Linux requirement
+		internal const string WmctrlMissingKey = "MainForm.WmctrlMissing";
+		internal const string WmctrlMissingEnglish = "wmctrl was not found, so client switching doesn't work in Wine compatibility mode. Install the package wmctrl on the host (or set EVEO_WMCTRL to its path) and restart EVE-O.";
+
+		// The notice is posted, as the hotkey clash notice is: the lookup runs inside Activate's StartService and a dropped switch
+		// may run on a pool thread, and the notice tells itself once, so this posts once per session
+		internal void InitWmctrlMissingNotice(Services.Implementation.WindowManager.WmctrlMissingNotice notice)
+		{
+			notice.SetShow(() => this._dispatcher.BeginInvoke(new Action(() => MainFormPresenter.ShowWmctrlMissingNotice(this.View))));
+		}
+
+		internal static void ShowWmctrlMissingNotice(IMainFormView view)
+		{
+			view.ShowNotice(LocalizationExtensions.GetString(MainFormPresenter.WmctrlMissingKey, MainFormPresenter.WmctrlMissingEnglish));
+		}
 
 		private static string GetApplicationVersion()
 		{

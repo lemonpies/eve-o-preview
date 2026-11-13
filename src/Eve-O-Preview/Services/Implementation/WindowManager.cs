@@ -38,6 +38,11 @@ namespace EveOPreview.Services.Implementation
 				// The override first, then PATH, then the known folders (WmctrlCommand.WmctrlFolders)
 				this._wmctrlLocation = FindLinuxBinLocation(WmctrlCommand.WMCTRL, WmctrlCommand.WmctrlFolders(
 					Environment.GetEnvironmentVariable(WmctrlCommand.WMCTRL_VARIABLE), Environment.GetEnvironmentVariable("PATH")));
+				if (this._enableWineCompatabilityMode)
+				{
+					// Every switch in Wine compatibility mode needs wmctrl: the player is told at the start, before the first key
+					WindowManager.WmctrlMissing.Needed(this._wmctrlLocation);
+				}
 			}
 #endif
 			// Composition is always enabled for Windows 8+
@@ -61,6 +66,9 @@ namespace EveOPreview.Services.Implementation
 
 			return location;
 		}
+
+		// The player's notice that wmctrl is missing, once per session: MainFormPresenter sets how it is shown
+		internal static readonly WmctrlMissingNotice WmctrlMissing = new WmctrlMissingNotice();
 
 		// The Linux build's wmctrl diagnostics only (FindLinuxBinLocation, WineActivateWindow): in the crash dump, next to the exe or,
 		// when that folder can't be written, where the dump goes then (ExceptionHandler.DumpFolders)
@@ -204,6 +212,12 @@ namespace EveOPreview.Services.Implementation
 			if ((this._inFlatpak ? this._flatpakSpawnLocation : this._wmctrlLocation) == null)
 			{
 				this.LastForegroundRefused = true;
+				if (!this._inFlatpak)
+				{
+					// Told at the start already: a dropped switch never tells it again (WmctrlMissingNotice)
+					WindowManager.WmctrlMissing.Needed(this._wmctrlLocation);
+				}
+
 				return;
 			}
 
@@ -303,6 +317,51 @@ namespace EveOPreview.Services.Implementation
 		internal static bool WmctrlFailed(bool started, bool hasProcess, bool exited, int exitCode)
 		{
 			return !started || (hasProcess && exited && (exitCode != 0));
+		}
+
+		// The Linux build's notice that wmctrl wasn't found: without it every switch in Wine compatibility mode is dropped
+		// (WineActivateWindow), and the crash dump's line is all that said so. Told at most once per session, whichever comes
+		// first of the start-up lookup and a dropped switch, and from any thread (a preview pick activates on a pool thread):
+		// the presenter's show posts the notice to the UI thread, so it is posted once, never once per key. A lookup before the
+		// presenter set its show is told when it does. Outside LINUX so the unit tests reach it; only the Linux build feeds it
+		// (WmctrlMissing)
+		internal sealed class WmctrlMissingNotice
+		{
+			// 1 once a lookup found no wmctrl, 1 once the notice was handed to the presenter
+			private int _missing;
+			private int _told;
+			private Action _show;
+
+			// wmctrl's folder as the lookup found it, or null: null tells the notice, unless it was told already
+			public void Needed(string location)
+			{
+				if (location != null)
+				{
+					return;
+				}
+
+				Interlocked.Exchange(ref this._missing, 1);
+				this.Tell();
+			}
+
+			// How the notice is shown (MainFormPresenter): a lookup that failed before this is told now
+			public void SetShow(Action show)
+			{
+				Interlocked.Exchange(ref this._show, show);
+				if (Volatile.Read(ref this._missing) == 1)
+				{
+					this.Tell();
+				}
+			}
+
+			private void Tell()
+			{
+				Action show = Volatile.Read(ref this._show);
+				if ((show != null) && (Interlocked.Exchange(ref this._told, 1) == 0))
+				{
+					show();
+				}
+			}
 		}
 
 		// Did the last ActivateWindow on this thread post a restore (the window was minimized)
