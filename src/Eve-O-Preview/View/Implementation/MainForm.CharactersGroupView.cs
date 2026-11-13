@@ -296,7 +296,7 @@ namespace EveOPreview.View
 			if (this._charactersGroupColumnsHint != null)
 			{
 				this._charactersGroupColumnsHint.Text = groups
-					? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place number in the Place column (0 removes; a character that has it leaves the group), or use Move up and Move down.")
+					? this.CharactersText("CharactersGroupsViewHintLabel", "Type a place in the Place column (0 removes; a holder leaves the group).")
 					: this.CharactersText("CharactersGroupColumnsHintLabel", "Type a place number in a group column (0 removes).");
 			}
 
