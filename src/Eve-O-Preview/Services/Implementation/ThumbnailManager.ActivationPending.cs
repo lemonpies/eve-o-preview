@@ -31,11 +31,13 @@ namespace EveOPreview.Services
 		{
 			if ((handle == IntPtr.Zero) || (this._foregroundRefusal.Length > 0) || (this._windowManager.GetForegroundWindowHandle() == handle))
 			{
-				this._activationPending.Clear();
+				this._activationPending.Clear(ActivationPending.END_SUPERSEDED, this._clock.UtcNow);
+				this.WriteActivationPendingEnd();
 				return;
 			}
 
 			this._activationPending.Started(handle, this._clock.UtcNow);
+			this.WriteActivationPendingEnd();
 			this._mouseReleaseGate.WatchActivationInput = true;
 		}
 
@@ -50,6 +52,21 @@ namespace EveOPreview.Services
 				IntPtr handle = this._activationPending.Handle;
 				this._activationPending.Observe(this._windowManager.GetForegroundWindowHandle(), this._thumbnailViews.ContainsKey(handle), this._clock.UtcNow);
 			}
+			// Also the end Minimize all made since the last tick
+			this.WriteActivationPendingEnd();
+		}
+
+		// How a pending activation whose hold was logged ended, or one MAX_MS ended (ActivationPending.TakeEnded): one row, so
+		// the log says how long the foreground was held back and why that ended (review matrix p01)
+		private void WriteActivationPendingEnd()
+		{
+			if (!this._activationPending.TakeEnded(this._clock.UtcNow, out IntPtr handle, out string reason, out bool held, out int pendingMs))
+			{
+				return;
+			}
+
+			string title = this._thumbnailViews.TryGetValue(handle, out IThumbnailView view) ? view.Title : "";
+			this.WritePrewarmLog(title, "ended", "activation pending", "reason=" + reason + " held=" + (held ? "1" : "0") + " pending_ms=" + pendingMs);
 		}
 
 		// Is this foreground (not NULL) the fallout of an activation EVE-O started and the client hasn't carried out, rather
@@ -66,6 +83,8 @@ namespace EveOPreview.Services
 			IntPtr pending = this._activationPending.Handle;
 			if (!this._activationPending.Holds(foreground, this._thumbnailViews.ContainsKey(pending), this._clock.UtcNow, this._mouseReleaseGate.ActivationInput.LastPress))
 			{
+				// Its end ahead of the follow's row
+				this.WriteActivationPendingEnd();
 				return false;
 			}
 
@@ -76,7 +95,8 @@ namespace EveOPreview.Services
 			}
 			if (this._activationPending.TakeFirstHold())
 			{
-				this.WritePrewarmLog(isClient ? held.Title : "", "skip", "activation pending", "via=" + via + " front=" + this._activeClient.Title);
+				int pendingMs = (int)(this._clock.UtcNow - this._activationPending.At).TotalMilliseconds;
+				this.WritePrewarmLog(isClient ? held.Title : "", "skip", "activation pending", "via=" + via + " front=" + this._activeClient.Title + " pending_ms=" + pendingMs);
 			}
 			return true;
 		}

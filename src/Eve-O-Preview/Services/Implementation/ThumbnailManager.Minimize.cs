@@ -244,7 +244,8 @@ namespace EveOPreview.Services
 				this._windowManager.MinimizeWindowAsync(handle);
 				if (this._activationPending.Handle == handle)
 				{
-					this._activationPending.Clear();
+					this._activationPending.Clear(ActivationPending.END_MINIMIZE_POSTED, this._clock.UtcNow);
+					this.WriteActivationPendingEnd();
 				}
 			}
 			else if (spent || repeat)

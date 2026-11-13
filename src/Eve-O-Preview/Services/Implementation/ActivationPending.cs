@@ -14,20 +14,39 @@ namespace EveOPreview.Services
 	{
 		public const int MAX_MS = 3000;
 
+		// How a pending activation ended (TakeEnded): the client took the foreground, the client is gone, MAX_MS passed, the
+		// user's input, Minimize all, a later switch, or a minimize EVE-O posted behind it
+		public const string END_TOOK_FRONT = "took_front";
+		public const string END_GONE = "gone";
+		public const string END_TIMEOUT = "timeout";
+		public const string END_INPUT = "input";
+		public const string END_MINIMIZE_ALL = "minimize_all";
+		public const string END_SUPERSEDED = "superseded";
+		public const string END_MINIMIZE_POSTED = "minimize_posted";
+
 		private IntPtr _handle;
 		private DateTime _at;
 		private bool _heldLogged;
 		private IntPtr _behindMinimize;
 		private DateTime _behindMinimizeAt;
+		private IntPtr _endedHandle;
+		private string _endedReason;
+		private bool _endedHeld;
+		private DateTime _endedFrom;
+		private DateTime? _endedAt;
 
 		public bool IsPending => this._handle != IntPtr.Zero;
 
 		public IntPtr Handle => this._handle;
 
+		// When the switch of the pending activation was made
+		public DateTime At => this._at;
+
 		// The switch to this client was made, and the foreground is not on it yet. Its activation is judged by this note
 		// from now, not by QueuedBehindMinimize's
 		public void Started(IntPtr handle, DateTime now)
 		{
+			this.End(ActivationPending.END_SUPERSEDED, now);
 			this._handle = handle;
 			this._at = now;
 			this._heldLogged = false;
@@ -83,9 +102,16 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// Minimize all ends it (ThumbnailManager.MinimizeAllClients); its end time is taken when the end is (TakeEnded)
 		public void Clear()
 		{
-			this._handle = IntPtr.Zero;
+			this.End(ActivationPending.END_MINIMIZE_ALL, null);
+		}
+
+		// Ended for reason (one of the END_ constants) at now
+		public void Clear(string reason, DateTime now)
+		{
+			this.End(reason, now);
 		}
 
 		// A look at the foreground (the stack timer's, every tick): over when the client has it, is gone, or MAX_MS have passed
@@ -96,10 +122,57 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			if ((foreground == this._handle) || !clientIsThere || ((now - this._at).TotalMilliseconds >= ActivationPending.MAX_MS))
+			if (foreground == this._handle)
 			{
-				this.Clear();
+				this.End(ActivationPending.END_TOOK_FRONT, now);
 			}
+			else if (!clientIsThere)
+			{
+				this.End(ActivationPending.END_GONE, now);
+			}
+			else if ((now - this._at).TotalMilliseconds >= ActivationPending.MAX_MS)
+			{
+				this.End(ActivationPending.END_TIMEOUT, now);
+			}
+		}
+
+		// The end of a pending activation, noted for the log when a hold of it was logged (TakeFirstHold) or MAX_MS ended it:
+		// the log then says how long the hold lasted and why it ended. One note per activation, so one row per switch at most
+		private void End(string reason, DateTime? at)
+		{
+			if (this._handle == IntPtr.Zero)
+			{
+				return;
+			}
+
+			if (this._heldLogged || (reason == ActivationPending.END_TIMEOUT))
+			{
+				this._endedHandle = this._handle;
+				this._endedReason = reason;
+				this._endedHeld = this._heldLogged;
+				this._endedFrom = this._at;
+				this._endedAt = at;
+			}
+			this._handle = IntPtr.Zero;
+		}
+
+		// The end noted by End, once: the client, why it ended, whether a hold was logged, and the time from the switch to the
+		// end (to now, for an end that came without a time: Minimize all's)
+		public bool TakeEnded(DateTime now, out IntPtr handle, out string reason, out bool held, out int pendingMs)
+		{
+			handle = this._endedHandle;
+			reason = this._endedReason;
+			held = this._endedHeld;
+			pendingMs = 0;
+			if (handle == IntPtr.Zero)
+			{
+				return false;
+			}
+
+			pendingMs = (int)((this._endedAt ?? now) - this._endedFrom).TotalMilliseconds;
+			this._endedHandle = IntPtr.Zero;
+			this._endedReason = null;
+			return true;
 		}
 
 		// Is this foreground (not the client's own) the fallout of the activation still on its way, so not a switch to follow?
@@ -114,7 +187,7 @@ namespace EveOPreview.Services
 
 			if (lastPress.HasValue && (lastPress.Value > this._at.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
 			{
-				this.Clear();
+				this.End(ActivationPending.END_INPUT, now);
 				return false;
 			}
 
