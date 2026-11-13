@@ -36,8 +36,12 @@ namespace EveOPreview.Presenters
 		private bool _wizardFoundChoiceMade;
 		// The Done screen's "keep my settings next to EVE-O" is ticked: done when the wizard closes
 		private bool _wizardPortableWanted;
-		// The characters the import brought in (ticked and named), in the import's order, the names typed and the clients open when the wizard
-		// opened or since: the Cycle groups screen's characters (MainFormPresenter.Wizard.Groups.cs, which holds the state of the groups)
+		// The characters the imports brought in (ticked and named) and the names typed, in the order they came: the count the wizard and its
+		// Done screen show, and the first of the Cycle groups screen's characters (MainFormPresenter.Wizard.Groups.cs, which holds the state
+		// of the groups). An import adds to it, so a name typed before it is kept
+		private List<string> _wizardBroughtIn = new List<string>();
+		// The clients open when the wizard opened or since: the Cycle groups screen's characters after the ones brought in. Never counted as
+		// brought in
 		private List<string> _wizardImportTitles = new List<string>();
 		// whether the player has been told which keys the groups the wizard made got by themselves (the Done screen, or the message
 		// as the wizard closes)
@@ -129,6 +133,7 @@ namespace EveOPreview.Presenters
 			this._wizardFoundChoiceMade = false;
 			this._wizardPortableWanted = false;
 			this._wizardImportedProfile = null;
+			this._wizardBroughtIn = new List<string>();
 			this._wizardImportTitles = new List<string>(this.OpenClientTitles());
 			this.ResetWizardGroups();
 			this._wizardPreviewSizeTouched = false;
@@ -356,10 +361,25 @@ namespace EveOPreview.Presenters
 		// characters came in, and the main window is left where it is (the import dialog's page change would be behind the wizard)
 		private void WizardImported(List<string> titles)
 		{
-			this._wizardImportTitles = titles ?? new List<string>();
-			this.View.SetWizardImported(this._wizardImportTitles);
+			foreach (string title in titles ?? new List<string>())
+			{
+				this.WizardNoteBroughtIn(title);
+			}
+
+			this.View.SetWizardImported(this._wizardBroughtIn);
 			// The standalone screen has nothing after the import's Bring in
-			this.CompleteBringCharactersIn(this._wizardImportTitles);
+			this.CompleteBringCharactersIn(titles);
+		}
+
+		private bool WizardNoteBroughtIn(string title)
+		{
+			if (this._wizardBroughtIn.Contains(title, StringComparer.Ordinal))
+			{
+				return false;
+			}
+
+			this._wizardBroughtIn.Add(title);
+			return true;
 		}
 
 		private void WizardChooseOpacity(int percent)
@@ -413,9 +433,9 @@ namespace EveOPreview.Presenters
 				lines.Add(MainFormPresenter.WizardText("SummaryBroughtIn", "Settings brought in: profile \"{0}\" (active)", this._wizardImportedProfile));
 			}
 
-			if (this._wizardImportTitles.Count > 0)
+			if (this._wizardBroughtIn.Count > 0)
 			{
-				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardImportTitles.Count));
+				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardBroughtIn.Count));
 			}
 
 			// Minimize and prepare are two settings; a profile with only one of them (an imported one) is left as it is
@@ -481,10 +501,9 @@ namespace EveOPreview.Presenters
 			this.AddCharacterRow(trimmed);
 			string title = KnownCharacters.TitleOfName(trimmed);
 			this.NoteBringCharactersInAdded(title);
-			if (!this._wizardImportTitles.Contains(title, StringComparer.Ordinal))
+			if (this.WizardNoteBroughtIn(title))
 			{
-				this._wizardImportTitles.Add(title);
-				this.View.SetWizardImported(this._wizardImportTitles);
+				this.View.SetWizardImported(this._wizardBroughtIn);
 			}
 		}
 	}

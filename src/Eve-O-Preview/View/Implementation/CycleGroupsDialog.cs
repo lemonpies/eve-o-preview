@@ -151,13 +151,15 @@ namespace EveOPreview.View
 				int index = this.GroupsList.SelectedIndex;
 				if (index >= 0)
 				{
+					// A profile loaded while the box is up has other groups at that index: the answer is dropped, as Rename's
+					int loads = this._owner.CharactersProfileLoads;
 					string groupName = this.GroupsList.Items[index]?.ToString() ?? string.Empty;
 					string prompt = LocalizationExtensions.Format(
 						this._owner.TabText("CharactersTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
 						"Remove cycle group \"{0}\"?",
 						groupName);
 					string title = this._owner.TabText("CharactersTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
-					if (this._owner.ShowConfirmDialog(prompt, title))
+					if (this._owner.ShowConfirmDialog(prompt, title) && (loads == this._owner.CharactersProfileLoads))
 					{
 						this._owner.CycleGroupRemoveRequested?.Invoke(index);
 					}

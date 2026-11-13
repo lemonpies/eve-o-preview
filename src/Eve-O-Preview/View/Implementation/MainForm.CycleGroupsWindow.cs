@@ -190,13 +190,15 @@ namespace EveOPreview.View
 			};
 			removeItem.Click += (s, e) =>
 			{
+				// A profile loaded while the box is up has other groups at that index: the answer is dropped, as Rename's
+				int loads = this._charactersProfileLoads;
 				string currentName = (groupIndex >= 0 && groupIndex < this._cycleGroupNames.Count) ? this._cycleGroupNames[groupIndex] : string.Empty;
 				string prompt = LocalizationExtensions.Format(
 					this.TabText("CharactersTabPage", "RemoveCycleGroupPrompt", "Remove cycle group \"{0}\"?"),
 					"Remove cycle group \"{0}\"?",
 					currentName);
 				string title = this.TabText("CharactersTabPage", "RemoveCycleGroupTitle", "Remove Cycle Group");
-				if (this.ShowConfirmDialog(prompt, title))
+				if (this.ShowConfirmDialog(prompt, title) && (loads == this._charactersProfileLoads))
 				{
 					this.CycleGroupRemoveRequested?.Invoke(groupIndex);
 				}

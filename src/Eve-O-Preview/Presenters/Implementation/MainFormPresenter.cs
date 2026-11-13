@@ -522,6 +522,9 @@ namespace EveOPreview.Presenters
 			this.SaveCommittedThumbnailSize();
 		}
 
+		// Starts the program that opens the forum link; a test sets one that starts nothing
+		internal Action<ProcessStartInfo> DocumentationLinkStart { get; set; } = info => Process.Start(info);
+
 		private void OpenDocumentationLink()
 		{
 			// https://brockallen.com/2016/09/24/process-start-for-urls-on-net-core/
@@ -529,12 +532,22 @@ namespace EveOPreview.Presenters
 #if LINUX
 			string location = FindLinuxBinLocation("xdg-open");
 			string xdgOpen = location != null ? $"{location}/xdg-open" : "/usr/bin/xdg-open";
-			Process.Start(xdgOpen, new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
+			ProcessStartInfo processStartInfo = new ProcessStartInfo(xdgOpen, new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
 #else
 			ProcessStartInfo processStartInfo = new ProcessStartInfo(new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
 			processStartInfo.UseShellExecute = true;
-			Process.Start(processStartInfo);
 #endif
+			try
+			{
+				this.DocumentationLinkStart(processStartInfo);
+			}
+			// No program for https links, a policy that blocks the link, or no xdg-open under Wine: the click's throw would reach
+			// Application.ThreadException, and ExceptionHandler would end EVE-O (and every preview and hotkey) over a link.
+			// Logged to the cycle log, and EVE-O goes on, as MainForm.OpenFolder does for its own Process.Start
+			catch (Exception ex) when ((ex is System.ComponentModel.Win32Exception) || (ex is InvalidOperationException) || (ex is System.IO.FileNotFoundException))
+			{
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"forum link not opened: {ex.Message}"));
+			}
 		}
 
 #if LINUX

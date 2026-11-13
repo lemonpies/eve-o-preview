@@ -47,12 +47,12 @@ namespace EveOPreview.Presenters
 			this._wizardLaunchGroups = null;
 		}
 
-		// The characters brought in, typed or open: the import's, the names typed, and the clients open now, in that order. The screen is in
-		// the wizard's steps while there is one
+		// The characters brought in, typed or open: the import's and the names typed (in the order they came), the clients open since the
+		// wizard opened, and the clients open now, in that order. The screen is in the wizard's steps while there is one
 		private IReadOnlyList<string> WizardCharacterTitles()
 		{
-			List<string> titles = this._wizardImportTitles.Distinct(StringComparer.Ordinal).ToList();
-			foreach (string title in this.OpenClientTitles())
+			List<string> titles = this._wizardBroughtIn.Distinct(StringComparer.Ordinal).ToList();
+			foreach (string title in this._wizardImportTitles.Concat(this.OpenClientTitles()))
 			{
 				if (!titles.Contains(title, StringComparer.Ordinal))
 				{
