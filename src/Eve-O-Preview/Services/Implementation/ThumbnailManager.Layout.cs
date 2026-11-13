@@ -96,11 +96,17 @@ namespace EveOPreview.Services
 			return MonitorClamping.ClampPreview(window, workArea);
 		}
 
+		// The place a client's saved layout was clamped to (GetEffectiveClientLayout), by its title, while the saved place is
+		// off every monitor: a client still at it is not recorded (RecordClientLayout), so the saved place comes back with its
+		// monitor, as a preview's does (review matrix bin 2, p01)
+		private readonly Dictionary<string, ClientLayout> _clampedClientLayouts = new Dictionary<string, ClientLayout>(StringComparer.Ordinal);
+
 		private ClientLayout GetEffectiveClientLayout(string title)
 		{
 			ClientLayout layout = this._configuration.GetClientLayout(title);
 			if (layout == null)
 			{
+				this._clampedClientLayouts.Remove(title);
 				return null;
 			}
 
@@ -114,10 +120,31 @@ namespace EveOPreview.Services
 
 			if (clamped.X == layout.X && clamped.Y == layout.Y && clamped.Width == layout.Width && clamped.Height == layout.Height)
 			{
+				this._clampedClientLayouts.Remove(title);
 				return layout;
 			}
 
-			return new ClientLayout(clamped.X, clamped.Y, clamped.Width, clamped.Height, layout.IsMaximized);
+			ClientLayout effective = new ClientLayout(clamped.X, clamped.Y, clamped.Width, clamped.Height, layout.IsMaximized);
+			this._clampedClientLayouts[title] = effective;
+			return effective;
+		}
+
+		// A client's place, recorded as its layout: not while it is still at the place its saved layout was clamped to
+		// (_clampedClientLayouts), which would write the clamp over the saved place. A place of the user's own is recorded,
+		// and the clamp forgotten, so a later move back onto the clamped place is recorded too
+		private void RecordClientLayout(string title, ClientLayout layout)
+		{
+			if (this._clampedClientLayouts.TryGetValue(title, out ClientLayout clamped))
+			{
+				if ((clamped.X == layout.X) && (clamped.Y == layout.Y) && (clamped.Width == layout.Width) && (clamped.Height == layout.Height)
+					&& (clamped.IsMaximized == layout.IsMaximized))
+				{
+					return;
+				}
+				this._clampedClientLayouts.Remove(title);
+			}
+
+			this._configuration.SetClientLayout(title, layout);
 		}
 
 		private void ApplyClientLayout(IThumbnailView view)
@@ -174,6 +201,7 @@ namespace EveOPreview.Services
 			this._layoutsPending.Clear();
 			this._layoutShowTries.Clear();
 			this._layoutMoveFrom.Clear();
+			this._clampedClientLayouts.Clear();
 
 			// The new profile's highlight width and style on the client in front (a refresh only sets them when it changes)
 			this.GetActiveClient()?.SetHighlight(true);
@@ -364,7 +392,7 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				this._configuration.SetClientLayout(view.Title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
+				this.RecordClientLayout(view.Title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
 			}
 		}
 
@@ -418,7 +446,7 @@ namespace EveOPreview.Services
 
 				if (isMaximized || this.IsValidWindowPosition(position.Left, position.Top, width, height))
 				{
-					this._configuration.SetClientLayout(title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
+					this.RecordClientLayout(title, new ClientLayout(position.Left, position.Top, width, height, isMaximized));
 				}
 			}
 		}
