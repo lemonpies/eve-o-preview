@@ -660,6 +660,8 @@ This setting (**WineCompatibilityMode** in the configuration file) allows to ena
 * `-`  Thumbnail images are refreshed at 1 FPS rate
 * `-`  Possible short mouse cursor freezes
 
+The Windows build ignores this setting: its box on the General page is greyed out, and the saved value is kept for the Linux build.
+
 ### Release build
 
 Release builds are built locally from git tags (such as `8.0.2.83-heavy`) using `dotnet publish` with version flags, and published with `gh release` (no GitHub Actions). If you wish to build locally (the Linux build is a self-contained Windows executable for Wine / Lutris):

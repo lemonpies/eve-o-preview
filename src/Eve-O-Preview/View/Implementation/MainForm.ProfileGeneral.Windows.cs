@@ -290,6 +290,11 @@ namespace EveOPreview.View
 				"EnableWineCompatibilityModeCheckBox",
 				"Wine compatibility mode",
 				value => this.EnableWineCompatibilityModeChanged?.Invoke(value));
+#if !LINUX
+			// The Windows build never reads the setting (WindowManager and ThumbnailViewFactory read it under #if LINUX), so the box
+			// is shown, with the saved value, but can't be changed: the value stays in the profile for the Linux build
+			this.EnableWineCompatibilityModeCheckBox.Enabled = false;
+#endif
 
 			this.CompatibilityRestartHintLabel = new Label
 			{
@@ -328,7 +333,7 @@ namespace EveOPreview.View
 				"Resize events are ignored for this many milliseconds after a size change. Default: 500"));
 			this._profileGeneralToolTip.SetToolTip(this.EnableWineCompatibilityModeCheckBox, this.ProfileGeneralText(
 				"EnableWineCompatibilityModeCheckBox.ToolTip",
-				"Linux build only (EVE under Wine): draws the previews from copies of the client pictures instead of live previews. It changes nothing in the Windows build. Default: Off (On in the Linux build)"));
+				"Linux build only (EVE under Wine): draws the previews from copies of the client pictures instead of live previews. The Windows build ignores this setting, so the box is greyed out there: it has an effect only in the Linux build under Wine. Default: Off (On in the Linux build)"));
 		}
 	}
 }
