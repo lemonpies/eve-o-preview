@@ -154,7 +154,8 @@ namespace EveOPreview.Services
 		// (button down, or released less than the settle time ago). Then the switch waits for the user's
 		// own release, so the click lands before the client loses focus. One switch per wait: further cycle
 		// presses during the wait are dropped (a "did it register?" re-press would otherwise skip a client),
-		// and a client picked by its own hotkey or thumbnail cancels the waiting switch (see ThumbnailActivated).
+		// and a client picked by its own hotkey or thumbnail cancels the waiting switch (see ThumbnailActivated). A press
+		// while a client's own hotkey waits for the release goes after that pick, not dropped (_pickWaiting).
 		// Everything runs on the UI thread.
 		private async void CycleAfterMouseRelease(bool isForwards, Dictionary<string, int> cycleOrder)
 		{
@@ -166,7 +167,7 @@ namespace EveOPreview.Services
 			this.CancelPrewarmAfterHit();
 
 			var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
-			if (this._isWaitingForMouseRelease)
+			if (this._cycleWaitingForMouseRelease)
 			{
 				this._waitPresses++;
 				string droppedTarget = "";
@@ -184,13 +185,25 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			this._isWaitingForMouseRelease = true;
+			this._cycleWaitingForMouseRelease = true;
 			this._waitPress = press;
 			this._waitPresses = 1;
 			this._waitCancelled = false;
 			this._waitQueuedMs = queuedMs;
 			try
 			{
+				// A client's own hotkey still waiting for the release (ThumbnailActivated) goes first, and this key goes on
+				// from the client it picked. Its wait ends within CYCLE_MOUSE_RELEASE_MAX_WAIT_MS, and so does this one's after it
+				PickWaiting pick = this._pickWaiting;
+				if (pick != null)
+				{
+					await pick.Done.Task;
+					if (this._waitCancelled)
+					{
+						return;
+					}
+				}
+
 				// Inside the try: a throw here must still reach the finally, or the wait flag stays set and every later
 				// cycle press is dropped until EVE-O restarts
 				this._waitTarget = this.FindNextClient(cycleOrder, isForwards, this._activeClient)?.Client.Value.Title ?? "";
@@ -223,7 +236,7 @@ namespace EveOPreview.Services
 			}
 			finally
 			{
-				this._isWaitingForMouseRelease = false;
+				this._cycleWaitingForMouseRelease = false;
 			}
 		}
 
@@ -237,7 +250,7 @@ namespace EveOPreview.Services
 		// A client picked by its own hotkey or thumbnail wins over a cycle press still waiting for the mouse release
 		private void CancelWaitingCycle(string pickedClient)
 		{
-			if (!this._isWaitingForMouseRelease || this._waitCancelled)
+			if (!this._cycleWaitingForMouseRelease || this._waitCancelled)
 			{
 				return;
 			}
@@ -248,7 +261,8 @@ namespace EveOPreview.Services
 
 		// One line per cycle press. outcome: switched; dropped (a press was already waiting); cancelled (switch_time is
 		// when a client was picked by hotkey or thumbnail, to is that client). Also one line per client picked by its own
-		// hotkey or thumbnail: outcome picked (see ThumbnailActivated)
+		// hotkey or thumbnail: outcome picked (see ThumbnailActivated), and cancelled when a later pick came while its own
+		// hotkey waited for the mouse release (target is the client of the pick cancelled, see CancelWaitingPick)
 		private static void WriteCycleLog((DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) press, DateTime? switchTime, string timedOut,
 			int presses, string from, string to, string refused, string stack, string outcome,
 			long? queuedMs = null, long? switchMs = null, string target = null)

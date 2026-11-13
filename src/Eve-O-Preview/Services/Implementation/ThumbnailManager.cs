@@ -25,7 +25,8 @@ namespace EveOPreview.Services
 		private const int WINDOW_POSITION_THRESHOLD_HIGH = 31_000;
 		private const int WINDOW_SIZE_THRESHOLD = 10;
 		private const int DEFAULT_LOCATION_CHANGE_NOTIFICATION_DELAY = 2;
-		private int ProcessorCount = Environment.ProcessorCount;
+		// The cores a core affinity mask can name: at most CoreAffinityMask.MAX_CORES, whatever the PC has
+		private int ProcessorCount = EveOPreview.Configuration.Implementation.CoreAffinityMask.UsableCores(Environment.ProcessorCount);
 
 		private const string DEFAULT_CLIENT_TITLE = "EVE";
 		#endregion
@@ -79,7 +80,10 @@ namespace EveOPreview.Services
 
 		// Cycle key waits for the user's own mouse release (see MouseReleaseGate)
 		private readonly MouseReleaseGate _mouseReleaseGate;
-		private bool _isWaitingForMouseRelease;
+		private bool _cycleWaitingForMouseRelease;
+		// A cycle key or a client's own hotkey (_pickWaiting, ThumbnailManager.Picks) waits for the user's own mouse release: the
+		// prewarm waits as well (UpdatePrewarmTick)
+		private bool _isWaitingForMouseRelease => this._cycleWaitingForMouseRelease || (this._pickWaiting != null);
 		private (DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) _waitPress;
 		private int _waitPresses;
 		private bool _waitCancelled;
@@ -116,7 +120,7 @@ namespace EveOPreview.Services
 
 		// Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
 		private readonly IPriorityBooster _priorityBooster;
-		// Per-window "no minimize / restore animation" on the clients for NoAnimationEve
+		// Per-window "no minimize / restore animation" on the clients for NoAnimationEve and NoAnimationGlobal
 		private readonly ClientTransitions _clientTransitions = new ClientTransitions();
 		// Every registered cycle key (a group's forward or backward hotkeys, by the group's client order) and when each
 		// was last used, and when each client was last picked by its own hotkey or thumbnail, for the clients the keys

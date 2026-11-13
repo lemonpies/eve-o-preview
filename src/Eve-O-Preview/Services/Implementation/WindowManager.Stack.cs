@@ -109,9 +109,10 @@ namespace EveOPreview.Services.Implementation
 		// The first window below handle that a click would land on if handle moved out of the way
 		public IntPtr GetFirstVisibleWindowBelow(IntPtr handle)
 		{
+			RECT handleFrame = VisibleFrame(handle);
 			foreach (IntPtr w in WindowManager.WalkZOrder(handle, User32NativeMethods.GW_HWNDNEXT))
 			{
-				if (this.IsInStackBelow(w, handle))
+				if (WindowManager.IsInStackBelow(w, handleFrame))
 				{
 					return w;
 				}
@@ -126,9 +127,10 @@ namespace EveOPreview.Services.Implementation
 		public IntPtr GetLowestClientInRunBelow(IntPtr handle, Func<IntPtr, bool> isClient)
 		{
 			IntPtr lowest = IntPtr.Zero;
+			RECT handleFrame = VisibleFrame(handle);
 			foreach (IntPtr w in WindowManager.WalkZOrder(handle, User32NativeMethods.GW_HWNDNEXT))
 			{
-				if (!this.IsInStackBelow(w, handle))
+				if (!WindowManager.IsInStackBelow(w, handleFrame))
 				{
 					continue;
 				}
@@ -270,10 +272,11 @@ namespace EveOPreview.Services.Implementation
 			return !((DwmNativeMethods.DwmGetWindowAttribute(w, DwmNativeMethods.DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0) && (cloaked != 0));
 		}
 
-		// Could w be under the cursor where reference is: shown, and overlapping reference
-		private bool IsInStackBelow(IntPtr w, IntPtr reference)
+		// Could w be under the cursor where reference is: shown, and overlapping reference. The walks below one window read
+		// its frame once (it doesn't move during the walk), not once per window they pass
+		private static bool IsInStackBelow(IntPtr w, RECT referenceFrame)
 		{
-			return WindowManager.IsShownForStack(w) && this.Overlaps(reference, w);
+			return WindowManager.IsShownForStack(w) && WindowManager.Overlaps(referenceFrame, VisibleFrame(w));
 		}
 
 	}

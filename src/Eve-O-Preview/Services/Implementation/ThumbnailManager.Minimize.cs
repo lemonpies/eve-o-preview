@@ -474,11 +474,14 @@ namespace EveOPreview.Services
 		private IntPtr _restoreBehindMinimizeFor;
 #endif
 
-		// NoAnimationEve switches the minimize / restore animation off on every client window itself; the other styles
-		// leave the windows alone (NoAnimationGlobal only uses the system-wide switch, like upstream)
+		// NoAnimationEve and NoAnimationGlobal switch the minimize / restore animation off on every client window itself;
+		// Original animation leaves the windows alone. NoAnimationGlobal also turns off the system-wide switch around the
+		// minimizes EVE-O waits for (WindowManager.MinimizeWindow), but a posted minimize or restore is carried out after
+		// any such toggle (review P2-08), so without the windows' own flag the switch's minimize and restore animated
 		private void UpdateClientTransitions()
 		{
-			bool disable = this._configuration.EffectiveWindowsAnimationStyle == AnimationStyle.NoAnimationEve;
+			AnimationStyle style = this._configuration.EffectiveWindowsAnimationStyle;
+			bool disable = (style == AnimationStyle.NoAnimationEve) || (style == AnimationStyle.NoAnimationGlobal);
 			this._clientTransitions.Update(this._thumbnailViews.Values.Where(v => !this.IsOtherProgramWindow(v)).Select(v => (v.Id, v.Title)), disable);
 		}
 

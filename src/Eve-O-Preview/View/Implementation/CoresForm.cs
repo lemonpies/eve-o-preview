@@ -21,6 +21,8 @@ namespace EveOPreview.View
 
 		private CardControl _coresCard;
 		private FlowLayoutPanel _coresContent;
+		// The PC's logical cores (or the test seam's), before the cap CoreAffinityMask.MAX_CORES
+		private int _countedCores;
 
 		public CoresForm(MainForm owner)
 			: this(owner, 0)
@@ -66,6 +68,7 @@ namespace EveOPreview.View
 		public Label DefaultCoreAffinityLabel { get; private set; }
 		public CoreMaskPicker DefaultCoreAffinityPicker { get; private set; }
 		public Label CoresAllowedLabel { get; private set; }
+		public Label CoresLimitLabel { get; private set; }
 		public Button CloseButton { get; private set; }
 		public CardControl CoresCard => this._coresCard;
 
@@ -94,7 +97,10 @@ namespace EveOPreview.View
 			};
 
 			this.DefaultCoreAffinityLabel = new Label { Name = "DefaultCoreAffinityLabel", AutoSize = true, Margin = new Padding(0, 0, 0, this.U(4)) };
-			this.DefaultCoreAffinityPicker = new CoreMaskPicker(processorCount) { Name = "DefaultCoreAffinityPicker", Margin = Padding.Empty };
+			// A mask names at most CoreAffinityMask.MAX_CORES cores: on a PC with more, only the first ones are offered, and a
+			// line says so
+			this._countedCores = (processorCount > 0) ? processorCount : Environment.ProcessorCount;
+			this.DefaultCoreAffinityPicker = new CoreMaskPicker(CoreAffinityMask.UsableCores(this._countedCores)) { Name = "DefaultCoreAffinityPicker", Margin = Padding.Empty };
 			this.DefaultCoreAffinityPicker.Size = new Size(this.U(300), this.U(72));
 			this.DefaultCoreAffinityPicker.ValueChanged += (sender, e) =>
 			{
@@ -125,10 +131,22 @@ namespace EveOPreview.View
 				Margin = new Padding(0, this.U(4), 0, 0)
 			};
 
+			// "This PC has 96 cores: only the first 64 can be chosen", shown only on such a PC
+			this.CoresLimitLabel = new Label
+			{
+				Name = "CoresLimitLabel",
+				AutoSize = true,
+				Visible = this._countedCores > CoreAffinityMask.MAX_CORES,
+				ForeColor = SystemColors.GrayText,
+				MaximumSize = new Size(this.U(300), 0),
+				Margin = new Padding(0, this.U(4), 0, 0)
+			};
+
 			this._coresContent.Controls.Add(this.CoreAffinityCheckBox);
 			this._coresContent.Controls.Add(this.DefaultCoreAffinityLabel);
 			this._coresContent.Controls.Add(this.DefaultCoreAffinityPicker);
 			this._coresContent.Controls.Add(this.CoresAllowedLabel);
+			this._coresContent.Controls.Add(this.CoresLimitLabel);
 			this._coresCard.Controls.Add(this._coresContent);
 			return this._coresCard;
 		}
@@ -173,6 +191,8 @@ namespace EveOPreview.View
 			this._coresCard.Text = this.T("CoresGroupBox", "Core affinity");
 			this.CoreAffinityCheckBox.Text = this.T("CoreAffinityCheckBox", "Enforce core affinity");
 			this.DefaultCoreAffinityLabel.Text = this.T("DefaultCoreAffinityLabel", "Cores for characters without their own");
+			this.CoresLimitLabel.Text = LocalizationExtensions.Format(this.T("CoresLimitLabel", "This PC has {0} cores: only the first {1} can be chosen"),
+				"This PC has {0} cores: only the first {1} can be chosen", this._countedCores, CoreAffinityMask.MAX_CORES);
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			this._toolTip.SetToolTip(this.CoreAffinityCheckBox, this.T("CoreAffinityCheckBox.ToolTip",

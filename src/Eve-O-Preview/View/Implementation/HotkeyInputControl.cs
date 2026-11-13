@@ -121,7 +121,32 @@ namespace EveOPreview.View
 		/// <summary>The tooltip text of the box.</summary>
 		public string HintText
 		{
-			get { return string.IsNullOrEmpty(this._hintPrefix) ? InputHintText : this._hintPrefix + "\n" + InputHintText; }
+			get
+			{
+				string hint = HotkeyInputControl.IsPlainMouse(this._hotkey) ? PlainMouseHintText + "\n" + InputHintText : InputHintText;
+				return string.IsNullOrEmpty(this._hintPrefix) ? hint : this._hintPrefix + "\n" + hint;
+			}
+		}
+
+		// A mouse button or the wheel with none of Ctrl, Shift and Alt: the mouse hook takes it in every program while the hotkeys are
+		// active, also with no EVE client running, unless ContextualDisable turns them off outside EVE (default off by design). The
+		// box's hint says so while it holds one
+		internal static bool IsPlainMouse(Keys hotkey)
+		{
+			return ((hotkey & Keys.Modifiers) == Keys.None) && HotkeyText.IsMouseHotkey(hotkey & Keys.KeyCode);
+		}
+
+		private const string PlainMouseHintEnglish = "Without Ctrl, Shift or Alt this button or wheel is taken in every program, not only in EVE (a bound \"back\" button no longer works in your browser). To let it through outside EVE, turn on \"{0}\"";
+
+		private static string PlainMouseHintText
+		{
+			get
+			{
+				string setting = LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfileGeneralTabPage.ContextualDisableCheckBox",
+					"Hotkeys are disabled when using other application than Eve and Eve-O-Preview");
+				return LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.HotkeyInputControl.PlainMouseHint", PlainMouseHintEnglish),
+					PlainMouseHintEnglish, setting);
+			}
 		}
 
 		// The box joins its form's one ToolTip as soon as it is inside a form; a box outside any form has no tooltip yet
@@ -203,6 +228,8 @@ namespace EveOPreview.View
 
 				_hotkey = value;
 				this.Text = FormatHotkey(value);
+				// The hint changes with a plain mouse button or wheel (IsPlainMouse)
+				this.ApplyHint();
 				if (!this._suppressChangeEvent)
 				{
 					this.HotkeyChanged?.Invoke(this, EventArgs.Empty);

@@ -49,8 +49,8 @@ namespace EveOPreview.Services.Implementation
 #if LINUX
 		private string FindLinuxBinLocation(string command, string[] paths = null)
 		{
-			// Check common paths for command
-			paths ??= new[] { "/run/host/usr/bin", "/bin", "/usr/bin" };
+			// Check common paths for command; /usr/local/bin for a wmctrl built or installed by hand
+			paths ??= new[] { "/run/host/usr/bin", "/bin", "/usr/bin", "/usr/local/bin" };
 			foreach (var path in paths)
 			{
 			    string locationToCheck = $"{path}/{command}";
@@ -199,6 +199,15 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
+			// wmctrl (in a Flatpak flatpak-spawn) wasn't found at the start, which FindLinuxBinLocation logged once: nothing is
+			// started (Process.Start would try "/wmctrl" and throw at every switch), and the switch is dropped as one wmctrl
+			// couldn't start (WmctrlFailed)
+			if ((this._inFlatpak ? this._flatpakSpawnLocation : this._wmctrlLocation) == null)
+			{
+				this.LastForegroundRefused = true;
+				return;
+			}
+
 			bool started = false;
 			bool hasProcess = false;
 			bool exited = false;
@@ -317,7 +326,7 @@ namespace EveOPreview.Services.Implementation
 				int restore = WindowManager.RestoreCommand(handle);
 				// The restore is posted (ShowWindowAsync), carried out later by the client's thread. A system-wide
 				// animation toggle here would restore before the client acts on it (review P2-08); the client window's
-				// own no-transitions flag covers it when set (NoAnimationEve / ClientTransitions)
+				// own no-transitions flag covers it when set (NoAnimationEve and NoAnimationGlobal / ClientTransitions)
 				User32NativeMethods.ShowWindowAsync(handle, restore);
 			}
 		}

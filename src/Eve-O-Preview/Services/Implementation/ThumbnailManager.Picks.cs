@@ -78,6 +78,8 @@ namespace EveOPreview.Services
 			// A client's own hotkey on a mouse button (the switch comes later, see GoOnAfterRefusal)
 			bool byMouse = (via == "hotkey") && HotkeyHandler.PressedByMouse;
 			this.CancelWaitingCycle(view.Title);
+			// The later pick wins over a client's own hotkey still waiting for the mouse release (see PickAfterMouseRelease)
+			this.CancelWaitingPick(view.Title);
 			// A client the user brought to the front since EVE-O's last look is the one this pick leaves (with a thumbnail
 			// click EVE-O's thumbnail has the foreground: nothing to follow)
 			this.FollowForegroundAtKey(via);
@@ -96,6 +98,10 @@ namespace EveOPreview.Services
 				this.InvalidatePredictionsCache();
 			}
 
+			// A client's own hotkey while a click is in progress (a button down, or up less than the settle time) switches once
+			// the click is over, as a cycle key does (see PickAfterMouseRelease). A click on a preview has ended its own click
+			bool waits = (via == "hotkey") && !this._mouseReleaseGate.IsSafeToSwitch(ThumbnailManager.CYCLE_MOUSE_RELEASE_SETTLE_MS);
+
 #if !LINUX
 			(IntPtr[] Above, bool Sunk) uncovered = (new IntPtr[0], false);
 			// The row written for this pick, for the line that follows it when Windows refuses the switch
@@ -108,7 +114,12 @@ namespace EveOPreview.Services
 				var press = (KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease());
 				string from = this._activeClient.Title;
 				this._lastStackMove = "";
-				uncovered = this.UncoverAtKey(view.Id);
+				// A pick that waits moves the stack once its wait is over, as a cycle key does (CycleNextClient): a move now could
+				// disturb the click
+				if (!waits)
+				{
+					uncovered = this.UncoverAtKey(view.Id);
+				}
 				long? queuedMs = (via == "hotkey") ? (long?)HotkeyHandler.LastQueuedMs : null;
 				ThumbnailManager.WriteCycleLog(press, press.KeyTime, "", 1, from, view.Title, "", this._lastStackMove, "picked", queuedMs: queuedMs);
 				picked = (press, from, this._lastStackMove, queuedMs);
@@ -119,50 +130,151 @@ namespace EveOPreview.Services
 				this.ResumePrewarmAfterUserAction(this._clock.UtcNow);
 			}
 
-			IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
-#if LINUX
-			// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
-			bool restorePosted = false;
-			this._platform.Run(() =>
-				{
-					this._windowManager.ActivateWindow(view.Id, view.WindowTitle, true);
-					restorePosted = this._windowManager.LastActivateRestored;
-            })
-                .ContinueWith((task) =>
-                {
-                    // This code should be executed on UI thread
-                    // Another client's activation EVE-O started meanwhile (another key right after this one) came first:
-                    // its switch stands, and this client isn't switched to or activated again (see PickSuperseded)
-                    if (this._prewarmSteal.SupersededSince(activation, view.Id))
-                    {
-                        this.PickSuperseded(view, restorePosted);
-                        return;
-                    }
-                    IThumbnailView left = this.GetActiveClient();
-                    this.SwitchActiveClient(view.Id, view.Title, restorePosted, false, false, byMouse);
-                    this.UpdateHighlightAfterSwitch(left, view);
-                    if (!this._windowManager.LastForegroundRefused)
-                    {
-                        this.UpdateClientLayouts(upAtPick);
-                    }
-                }, TaskScheduler.FromCurrentSynchronizationContext());
-#else
-			IThumbnailView left = this.GetActiveClient();
-			this.SwitchActiveClient(view.Id, view.Title, false, false, uncovered.Above.Length > 0, byMouse);
-			this.UpdateHighlightAfterSwitch(left, view);
+			if (waits)
+			{
+				this.PickAfterMouseRelease(view, SwitchToPicked);
+				return;
+			}
 
-			// The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
-			if ((picked != null) && (this._foregroundRefusal.Length > 0))
+			SwitchToPicked();
+
+			// The switch to the client picked, at the key or once the click is over
+			void SwitchToPicked()
 			{
-				DateTime now = this._clock.Now;
-				ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked", queuedMs: picked.Value.QueuedMs);
-			}
-			if (!this._windowManager.LastForegroundRefused)
-			{
-				this.QueueSinksAfterSwitch(uncovered);
-				this.UpdateClientLayouts(upAtPick);
-			}
+#if !LINUX
+				if (waits && (view.Id != this._activeClient.Handle))
+				{
+					this._lastStackMove = "";
+					uncovered = this.UncoverAtKey(view.Id);
+					if (picked != null)
+					{
+						picked = (picked.Value.Press, picked.Value.From, this._lastStackMove, picked.Value.QueuedMs);
+					}
+				}
 #endif
+				IntPtr upAtPick = this._windowManager.IsWindowMinimized(view.Id) ? IntPtr.Zero : view.Id;
+#if LINUX
+				// Did the ActivateWindow below post a restore (see SwitchActiveClient); read on its own thread
+				bool restorePosted = false;
+				this._platform.Run(() =>
+					{
+						this._windowManager.ActivateWindow(view.Id, view.WindowTitle, true);
+						restorePosted = this._windowManager.LastActivateRestored;
+					})
+					.ContinueWith((task) =>
+					{
+						// This code should be executed on UI thread
+						// Another client's activation EVE-O started meanwhile (another key right after this one) came first:
+						// its switch stands, and this client isn't switched to or activated again (see PickSuperseded)
+						if (this._prewarmSteal.SupersededSince(activation, view.Id))
+						{
+							this.PickSuperseded(view, restorePosted);
+							return;
+						}
+						IThumbnailView left = this.GetActiveClient();
+						this.SwitchActiveClient(view.Id, view.Title, restorePosted, false, false, byMouse);
+						this.UpdateHighlightAfterSwitch(left, view);
+						if (!this._windowManager.LastForegroundRefused)
+						{
+							this.UpdateClientLayouts(upAtPick);
+						}
+					}, TaskScheduler.FromCurrentSynchronizationContext());
+#else
+				IThumbnailView left = this.GetActiveClient();
+				this.SwitchActiveClient(view.Id, view.Title, false, false, uncovered.Above.Length > 0, byMouse);
+				this.UpdateHighlightAfterSwitch(left, view);
+
+				// The pick's row was written at the key, before Windows took the activation: a refusal gets a line of its own
+				if ((picked != null) && (this._foregroundRefusal.Length > 0))
+				{
+					DateTime now = this._clock.Now;
+					ThumbnailManager.WriteCycleLog(picked.Value.Press, now, "", 1, picked.Value.From, view.Title, this._foregroundRefusal, picked.Value.Stack, "picked", queuedMs: picked.Value.QueuedMs);
+				}
+				if (!this._windowManager.LastForegroundRefused)
+				{
+					this.QueueSinksAfterSwitch(uncovered);
+					this.UpdateClientLayouts(upAtPick);
+				}
+#endif
+			}
+		}
+
+		// The client picked by its own hotkey that waits for the mouse release, or null; a later pick cancels it, and a cycle key
+		// pressed meanwhile waits for it (CycleAfterMouseRelease)
+		private PickWaiting _pickWaiting;
+
+		private sealed class PickWaiting
+		{
+			public PickWaiting(string title, (DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) press, long queuedMs)
+			{
+				this.Title = title;
+				this.Press = press;
+				this.QueuedMs = queuedMs;
+			}
+
+			public string Title { get; }
+			public (DateTime KeyTime, bool DownAtKey, long SinceReleaseAtKey) Press { get; }
+			public long QueuedMs { get; }
+			public bool Cancelled { get; set; }
+			// Set once the pick has switched, or ended without: a cycle key waiting for it goes on then, on a later turn of the
+			// UI thread's loop, not inside the pick's own call
+			public TaskCompletionSource<bool> Done { get; } = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		}
+
+		// A client's own hotkey pressed while a click is in progress: EVE fires a button on its release, so a switch before it
+		// takes the focus from the client the click was made in and the click is lost (measured for cycle keys, section 1; the
+		// review matrix, bin 3 of p04, found the hotkey pick without the wait). The switch waits until the button has been up
+		// CYCLE_MOUSE_RELEASE_SETTLE_MS, at most CYCLE_MOUSE_RELEASE_MAX_WAIT_MS, as a cycle key's does. The follow, the
+		// prewarm's note and the "picked" row were done at the key; the stack moves come after the wait. The prewarm waits too
+		// (_isWaitingForMouseRelease). Only the left and right buttons are waited for, so a middle or side button hotkey isn't
+		// held back by its own press
+		private async void PickAfterMouseRelease(IThumbnailView view, Action switchToPicked)
+		{
+			var waiting = new PickWaiting(view.Title,
+				(KeyTime: this._clock.Now, DownAtKey: MouseReleaseGate.IsClickButtonDown(), SinceReleaseAtKey: this._mouseReleaseGate.MsSinceRelease()),
+				HotkeyHandler.LastQueuedMs);
+			this._pickWaiting = waiting;
+			try
+			{
+				await this._mouseReleaseGate.WaitUntilSafeAsync(ThumbnailManager.CYCLE_MOUSE_RELEASE_SETTLE_MS, ThumbnailManager.CYCLE_MOUSE_RELEASE_MAX_WAIT_MS);
+				// Cancelled by a later pick, or the client gone meanwhile: no switch
+				if (waiting.Cancelled || !this._thumbnailViews.TryGetValue(view.Id, out IThumbnailView current) || !ReferenceEquals(current, view))
+				{
+					return;
+				}
+
+				switchToPicked();
+			}
+			// The switch's or its log's failure after the wait: logged to the cycle log, as a waiting cycle key's is, and the wait
+			// ends in the finally, so a cycle key waiting for this pick still goes on
+			catch (Exception ex)
+			{
+				CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(ex.Message));
+			}
+			finally
+			{
+				if (ReferenceEquals(this._pickWaiting, waiting))
+				{
+					this._pickWaiting = null;
+				}
+				waiting.Done.TrySetResult(true);
+			}
+		}
+
+		// A client picked by its own hotkey or thumbnail wins over a pick still waiting for the mouse release: the later pick is
+		// the player's choice, as a pick wins over a waiting cycle key (CancelWaitingCycle). Written as the cycle log's
+		// cancelled row: to is the client picked now, target the client of the pick cancelled
+		private void CancelWaitingPick(string pickedClient)
+		{
+			PickWaiting waiting = this._pickWaiting;
+			if ((waiting == null) || waiting.Cancelled)
+			{
+				return;
+			}
+
+			waiting.Cancelled = true;
+			this._pickWaiting = null;
+			ThumbnailManager.WriteCycleLog(waiting.Press, this._clock.Now, "", 1, this._activeClient.Title, pickedClient, "", "", "cancelled", waiting.QueuedMs, null, waiting.Title);
 		}
 
 #if LINUX
@@ -289,9 +401,9 @@ namespace EveOPreview.Services
 
 		// The first client below the client in front (the window Windows activates when the client in front is minimized
 		// while it has the foreground, and the clients below it) that EVE-O keeps up (PrewarmFrontHandover.TargetRejected:
-		// with Minimize inactive clients on, a priority client), walked past the clients EVE-O is about to minimize (task
-		// 687: the client just left, its lazy minimize pending, directly under the client in front). The walk stops at the
-		// first window that isn't a client. IntPtr.Zero if there is none, with why the first client was not taken (null: no
+		// with Minimize inactive clients on, a priority client), walked past the clients EVE-O is about to minimize (the
+		// client just left, its lazy minimize pending, directly under the client in front). The walk stops at the first
+		// window that isn't a client. IntPtr.Zero if there is none, with why the first client was not taken (null: no
 		// client next down)
 		private (IntPtr Target, string Rejected) PrewarmHandoverTarget(IntPtr front)
 		{

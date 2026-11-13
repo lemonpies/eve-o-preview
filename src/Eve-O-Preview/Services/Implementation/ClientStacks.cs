@@ -39,8 +39,14 @@ namespace EveOPreview.Services
 		// null = left alone: already on top of its stack, a window clients aren't placed under on top, or its pile full.
 		// Otherwise the window to place it directly under (the last of its pile so far), and whether it lies there already:
 		// exactly the pile so far over it, seen from the client itself (overlap is not transitive: a window can overlap the
-		// one on top without overlapping the clients in between)
-		public static (T Under, bool InPlace)? Pile<T>(Dictionary<T, List<T>> piles, T client, IReadOnlyList<T> above, Func<T, bool> canAnchor, int maxDepth)
+		// one on top without overlapping the clients in between).
+		// displaced: when given, the clients of this look found not in place, which Pile adds to. While every client of the
+		// pile so far is in place, a client also lies in place when the windows over it are the pile's in pile order with
+		// some of its clients left out: those lie beside it, not over it (a window on top over two clients side by side).
+		// Each client in place has every window over it in the pile, so a later client that overlaps it lies below it. A
+		// client not in place ends that, and exact equality decides again
+		public static (T Under, bool InPlace)? Pile<T>(Dictionary<T, List<T>> piles, T client, IReadOnlyList<T> above, Func<T, bool> canAnchor, int maxDepth,
+			HashSet<T> displaced = null)
 		{
 			if ((above.Count == 0) || !canAnchor(above[0]))
 			{
@@ -58,10 +64,30 @@ namespace EveOPreview.Services
 				return null;
 			}
 
-			bool inPlace = above.SequenceEqual(pile);
+			bool inPlace = above.SequenceEqual(pile)
+				|| ((displaced != null) && !pile.Any(displaced.Contains) && ClientStacks.IsSubsequence(above, pile));
+			if (!inPlace && (displaced != null))
+			{
+				displaced.Add(client);
+			}
 			T under = pile[pile.Count - 1];
 			pile.Add(client);
 			return (under, inPlace);
+		}
+
+		// Every item of part is in whole, in the same order
+		private static bool IsSubsequence<T>(IReadOnlyList<T> part, List<T> whole)
+		{
+			int next = 0;
+			foreach (T item in whole)
+			{
+				if ((next < part.Count) && EqualityComparer<T>.Default.Equals(part[next], item))
+				{
+					next++;
+				}
+			}
+
+			return next == part.Count;
 		}
 	}
 }

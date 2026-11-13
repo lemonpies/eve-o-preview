@@ -21,7 +21,8 @@ namespace EveOPreview.View
 		// no window is shown
 		internal Action<DialogBase> CoresWindowRun { get; set; }
 
-		// Test seam: logical core count for the window's CoreMaskPicker (0: Environment.ProcessorCount)
+		// Test seam: the PC's logical core count for the window (0: Environment.ProcessorCount); its CoreMaskPicker offers at most
+		// CoreAffinityMask.MAX_CORES of them (CoresForm)
 		internal int CoresWindowProcessorCount { get; set; }
 
 		// The open window, or null
