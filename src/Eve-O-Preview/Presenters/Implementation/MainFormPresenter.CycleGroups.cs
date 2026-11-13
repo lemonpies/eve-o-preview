@@ -22,7 +22,7 @@ namespace EveOPreview.Presenters
 
 		// The why of a row for a change nobody here made: found when an edit starts, or when the groups are pushed to the view
 		// (a group added in the Cycle groups window or on the Characters page with its keys asked for, the first-open offer, the launch groups, an import, a profile reset or reload)
-		private const string CycleGroupsChangedElsewhere = "changed outside the group editors, found before an edit";
+		private const string CycleGroupsChangedElsewhere = "changed outside these editors, found before an edit";
 		private const string CycleGroupsChangedAtPush = "changed outside the group editors, found when pushed to the view (group added with keys asked for, first-open offer, launch groups, import, profile reset or reload)";
 
 		// One row in the cycle group log for each change since the groups were last noted, with why (the caller's reason). A
