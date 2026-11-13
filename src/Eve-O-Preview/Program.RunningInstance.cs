@@ -95,7 +95,8 @@ namespace EveOPreview
 					if (Program.IsSameExeWindow(window, processId, currentProcessId, sameExeProcessIds))
 					{
 						found++;
-						if (User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero))
+						bool taken = User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
+						if (taken)
 						{
 							delivered++;
 						}
@@ -140,7 +141,8 @@ namespace EveOPreview
 				if (Program.IsEveOMainWindow(new WindowInfo(window, title, processName, processId), currentProcessId))
 				{
 					found++;
-					if (User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero))
+					bool taken = User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
+					if (taken)
 					{
 						delivered++;
 					}
