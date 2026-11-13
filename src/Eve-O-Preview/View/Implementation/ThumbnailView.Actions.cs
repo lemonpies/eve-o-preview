@@ -175,6 +175,15 @@ namespace EveOPreview.View
 			base.WndProc(ref m);
 		}
 
+		// A preview is sized in physical pixels (ThumbnailSize, the saved sizes, the DWM destination): a move onto a monitor of
+		// another scaling must not resize it to Windows' suggested rectangle, which the resize events then gave every preview
+		// and saved (review bin 3, p06, finding 2). Cancelled, the form still learns the new DPI
+		protected override void OnDpiChanged(DpiChangedEventArgs e)
+		{
+			e.Cancel = true;
+			base.OnDpiChanged(e);
+		}
+
 		private const int WM_ENTERSIZEMOVE = 0x0231;
 		private const int WM_EXITSIZEMOVE = 0x0232;
 		// The player drags the preview's frame (or moves it from its window menu): Windows' move loop runs
@@ -545,6 +554,15 @@ namespace EveOPreview.View
 		// clickPoint: where the press was, on the screen (MouseDown_Handler); the right-button drags read the pointer as before
 		protected virtual void MouseDownEventHandler(MouseButtons mouseButtons, Keys modifierKeys, Point clickPoint)
 		{
+			// A press carries only the button that went down, never both: a left press while the right button holds a drag is
+			// the start of the resize (left + right), and nothing else, with or without Ctrl or Shift: it switched to the client
+			// (and with Ctrl held minimized it). Only while the right button is down now, so a drag whose release never came
+			// doesn't swallow a plain click (review bin 3, p06, finding 8)
+			if ((mouseButtons == MouseButtons.Left) && this._isCustomMouseModeActive && ((this.ReadMouseButtons() & MouseButtons.Right) != 0))
+			{
+				return;
+			}
+
 			// A left click on what only the hover zoom covers (covered, when the click came in before the move off the
 			// preview's own place was handled) is meant for the preview the zoom hid: it ends the zoom and does nothing else,
 			// with or without Ctrl or Shift: no activation, no minimize, no cycle group change, no switch-out
@@ -583,7 +601,6 @@ namespace EveOPreview.View
 					this.EnterCustomMouseMode(true);
 					break;
 				case MouseButtons.Right:
-				case MouseButtons.Left | MouseButtons.Right:
 					this.EnterCustomMouseMode();
 					break;
 			}

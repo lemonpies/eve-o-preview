@@ -62,6 +62,14 @@ namespace EveOPreview.Services.Implementation
 				this._handle = IntPtr.Zero;
 				this.LastRegisterError = DwmThumbnail.Describe(ex);
 			}
+			catch (NotImplementedException ex)
+			{
+				// Wine: its DwmRegisterThumbnail is a stub that returns E_NOTIMPL, which PreserveSig = false turns into this,
+				// not a COMException, and it ended EVE-O at the first preview (review bin 3, p06, finding 3). The preview's
+				// dwm-refused row names it; the next refresh tries again, as after a COMException
+				this._handle = IntPtr.Zero;
+				this.LastRegisterError = DwmThumbnail.Describe(ex);
+			}
 		}
 
 		private static string Describe(Exception ex)

@@ -82,6 +82,14 @@ namespace EveOPreview.View
 			InitializeComponent();
 		}
 
+		// As the preview's (ThumbnailView.OnDpiChanged): the overlay covers the preview's client area in physical pixels, and
+		// a move onto a monitor of another scaling must not resize it (review bin 3, p06, finding 2)
+		protected override void OnDpiChanged(DpiChangedEventArgs e)
+		{
+			e.Cancel = true;
+			base.OnDpiChanged(e);
+		}
+
 		private void OverlayArea_MouseEnter(object sender, EventArgs e)
 		{
 			this._areaMouseEnterAction(this, e);
@@ -277,7 +285,7 @@ namespace EveOPreview.View
 			label.BorderColor = outlineColour;
 			label.BorderSize = outlineSize;
 
-			OverlayLayout.LabelSpot? spot = OverlayLayout.LabelPlace(anchor, this.Width, this.Height, label.Width, label.Height, 5);
+			OverlayLayout.LabelSpot? spot = OverlayLayout.LabelPlace(anchor, this.Width, this.Height, label.Width, label.Height, OverlayLayout.LabelMargin);
 			if (spot.HasValue)
 			{
 				label.Left = spot.Value.Origin.X;
@@ -335,11 +343,15 @@ namespace EveOPreview.View
 			}
 		}
 
-		private static void PaintDrawText(PaintEventArgs e, BorderLabel l)
+		// overlayWidth: the overlay's, where a label too long for it is cut with an ellipsis (OverlayLayout.LabelTextBounds)
+		private static void PaintDrawText(PaintEventArgs e, BorderLabel l, int overlayWidth)
 		{
 			var flags = TextFormatFlags.Right;
 			if (l.TextAlign == ContentAlignment.TopLeft || l.TextAlign == ContentAlignment.BottomLeft || l.TextAlign == ContentAlignment.MiddleLeft) flags = TextFormatFlags.Left;
-			flags = flags | TextFormatFlags.WordBreak;
+
+			Rectangle bounds = OverlayLayout.LabelTextBounds(new Rectangle(l.Left, l.Top, l.Width, l.Height), overlayWidth, l.BorderSize);
+			// One line ending in "...", not wrapped: a wrapped line was cut off below the label
+			flags = flags | ((bounds.Width < l.Width) ? (TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis) : TextFormatFlags.WordBreak);
 
 			e.Graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
 			e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
@@ -347,11 +359,10 @@ namespace EveOPreview.View
 
 			if (l.ForeColor == l.BorderColor || l.BorderSize == 0)
 			{
-				TextRenderer.DrawText(e.Graphics, l.Text, l.Font, new Rectangle(l.Left, l.Top, l.Width, l.Height), l.ForeColor, flags);
+				TextRenderer.DrawText(e.Graphics, l.Text, l.Font, bounds, l.ForeColor, flags);
 				return;
 			}
 
-			Rectangle bounds = new Rectangle(l.Left, l.Top, l.Width, l.Height);
 			// The text is stamped around the base position in a filled square pattern,
 			// which produces a solid outline of the requested thickness
 			for (int dx = -l.BorderSize; dx <= l.BorderSize; dx++)
@@ -640,15 +651,15 @@ namespace EveOPreview.View
 
 			PaintedParts parts = this.GetPaintedParts();
 			if (parts.HasFlag(PaintedParts.FakeBackground)) ShowFakeBackground(e);
-			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel);
-			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel);
+			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel, this.ClientSize.Width);
+			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.Border)) ShowBorder(e);
 			if (parts.HasFlag(PaintedParts.Alert)) ShowAlert(e);
 			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
 			if (parts.HasFlag(PaintedParts.Aggression)) ShowAggression(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);
-			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel);
+			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel, this.ClientSize.Width);
 		}
 
 		// Shown without taking the foreground: a preview or its overlay that appears (at EVE-O's start, a login, the end of a

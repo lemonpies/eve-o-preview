@@ -57,7 +57,8 @@ namespace EveOPreview.View
 			this.HighlightThumbnail(this._isSizeChanged);
 			// IsOverlayStale first: it also brings the overlay's settings up to date, forced or not
 			bool overlayStale = this.IsOverlayStale();
-			this.RefreshOverlay(forceRefresh || this._isSizeChanged || this._isLocationChanged || overlayStale);
+			bool repaint = forceRefresh || this._isSizeChanged || overlayStale;
+			this.RefreshOverlay(repaint || this._isLocationChanged, repaint);
 
 			this._isSizeChanged = false;
 		}
@@ -146,13 +147,19 @@ namespace EveOPreview.View
 			this.ResizeThumbnail(this.ClientSize.Width, this.ClientSize.Height, this._highlightWidth, highlightWidthRight, this._highlightWidth, highlightWidthLeft);
 		}
 
-		private void RefreshOverlay(bool repaint)
+		// update: the overlay follows the preview (its size and place); repaint: it is painted again too. A move alone only
+		// moves the overlay's window, which keeps its picture: a drag painted every overlay it moved at each step, the outline
+		// (2N+1)^2 text passes per label (review bin 3, p06, findings 5 and 7). A new size, or anything else it paints, is a
+		// change of its PaintVersion (the label setups hold the overlay's size)
+		private void RefreshOverlay(bool update, bool repaint)
 		{
-			if (this._isOverlayVisible && !repaint)
+			if (this._isOverlayVisible && !update)
 			{
 				// No need to update anything. Everything is already set up
 				return;
 			}
+
+			bool wasVisible = this._isOverlayVisible;
 
 			// Only show overlay if enabled AND thumbnail is active/visible. A placeholder always has its label: it is the
 			// only way to tell which entry it stands for
@@ -182,10 +189,19 @@ namespace EveOPreview.View
 			this._overlay.SetPropertiesClientLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.ClientLabelAnchor);
 
 			this._overlay.Location = overlayLocation;
+			if (!repaint && wasVisible && (this._overlay.PaintVersion == this._overlayPaintedVersion))
+			{
+				return;
+			}
+
 			// Before the paint: what the paint itself changes (a mark that ran out) is painted at the next refresh
 			this._overlayPaintedVersion = this._overlay.PaintVersion;
+			this.OverlayRepaintCount++;
 			this._overlay.Invalidate();
 		}
+
+		// Test seam: how often RefreshOverlay asked the overlay to paint again
+		internal int OverlayRepaintCount { get; private set; }
 
 		public void PipeAgression(bool agressionIndicator)
 		{

@@ -111,6 +111,25 @@ namespace EveOPreview.View
 			return new LabelSpot(new Point(System.Math.Max(x, 0), System.Math.Max(y, 0)), horizontal, vertical);
 		}
 
+		// How far in from the overlay's edge a label sits (LabelPlace's margin)
+		public const int LabelMargin = 5;
+
+		// The rectangle a label's text is drawn in: the label's own while it fits on the overlay. One wider than the overlay (a
+		// long name on a small preview, LabelPlace put it at the left edge) is cut at the right edge less the margin and the
+		// outline, which is stamped up to outline px to the right of the text, and its text ends in an ellipsis there (the
+		// painter, ThumbnailOverlay.PaintDrawText). The label itself keeps its size: the icon row and the ISK counter are
+		// placed by it (review bin 3, p06, finding 6)
+		public static Rectangle LabelTextBounds(Rectangle label, int overlayWidth, int outline)
+		{
+			if (label.Right <= overlayWidth)
+			{
+				return label;
+			}
+
+			int width = overlayWidth - label.Left - LabelMargin - System.Math.Max(outline, 0);
+			return new Rectangle(label.Left, label.Top, System.Math.Max(width, 0), label.Height);
+		}
+
 		// The top left corner of the cycle group's X (a circle with a cross, 40 px across)
 		public static Point CycleGroupIndicator(ZoomAnchor anchor, int borderWidth, int width, int height)
 		{
