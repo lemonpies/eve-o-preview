@@ -45,6 +45,9 @@ namespace EveOPreview.View
 		public NumericUpDown ThumbnailResizeTimeoutPeriodNumericEdit { get; private set; }
 		public CheckBox EnableWineCompatibilityModeCheckBox { get; private set; }
 		public Label CompatibilityRestartHintLabel { get; private set; }
+#if !LINUX
+		public Label CompatibilityWindowsHintLabel { get; private set; }
+#endif
 
 		public Action<int> ThumbnailRefreshPeriodChanged { get; set; }
 		public Action<int> ThumbnailResizeTimeoutPeriodChanged { get; set; }
@@ -290,6 +293,11 @@ namespace EveOPreview.View
 				"EnableWineCompatibilityModeCheckBox",
 				"Wine compatibility mode",
 				value => this.EnableWineCompatibilityModeChanged?.Invoke(value));
+#if !LINUX
+			// The Windows build never reads the setting (WindowManager and ThumbnailViewFactory read it under #if LINUX), so the box
+			// is shown, with the saved value, but can't be changed: the value stays in the profile for the Linux build
+			this.EnableWineCompatibilityModeCheckBox.Enabled = false;
+#endif
 
 			this.CompatibilityRestartHintLabel = new Label
 			{
@@ -299,10 +307,26 @@ namespace EveOPreview.View
 				ForeColor = SystemColors.GrayText,
 				Margin = new Padding(2, 4, 2, 1)
 			};
+#if !LINUX
+			// A greyed-out box shows no tooltip, so the reason is a visible line of its own (ApplyLocalization sets a control's text
+			// by its name, so the existing hint can't carry a second text)
+			this.CompatibilityWindowsHintLabel = new Label
+			{
+				Name = "CompatibilityWindowsHintLabel",
+				Text = this.ProfileGeneralText("CompatibilityWindowsHintLabel", "The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
+				AutoSize = true,
+				MaximumSize = new Size(this.LogicalToDeviceUnits(210), 0),
+				ForeColor = SystemColors.GrayText,
+				Margin = new Padding(2, 4, 2, 1)
+			};
+#endif
 
 			compatFlow.Controls.Add(refreshRow);
 			compatFlow.Controls.Add(resizeRow);
 			compatFlow.Controls.Add(this.EnableWineCompatibilityModeCheckBox);
+#if !LINUX
+			compatFlow.Controls.Add(this.CompatibilityWindowsHintLabel);
+#endif
 			compatFlow.Controls.Add(this.CompatibilityRestartHintLabel);
 			this.CompatibilityGroupBox.Controls.Add(compatFlow);
 			column.Controls.Add(this.CompatibilityGroupBox);
@@ -328,7 +352,7 @@ namespace EveOPreview.View
 				"Resize events are ignored for this many milliseconds after a size change. Default: 500"));
 			this._profileGeneralToolTip.SetToolTip(this.EnableWineCompatibilityModeCheckBox, this.ProfileGeneralText(
 				"EnableWineCompatibilityModeCheckBox.ToolTip",
-				"Linux build only (EVE under Wine): draws the previews from copies of the client pictures instead of live previews. It changes nothing in the Windows build. Default: Off (On in the Linux build)"));
+				"Linux build only (EVE under Wine): draws the previews from copies of the client pictures instead of live previews. The Windows build ignores this setting, so the box is greyed out there: it has an effect only in the Linux build under Wine. Default: Off (On in the Linux build)"));
 		}
 	}
 }
