@@ -63,6 +63,9 @@ namespace EveOPreview.Services
 			// Restores in a row that left a class EVE-O raised still raised (a failed read or change): each next Set tries again,
 			// up to MaxRestoreTries
 			public int RestoreFailures;
+			// A class read failed while a raise was wanted: logged once, as each next Set reads again (a put-back's failed reads
+			// are logged each, up to MaxRestoreTries)
+			public bool LoggedRaiseReadFailure;
 		}
 
 		// A restore that failed is tried again at the next update, at most this many tries in all: then the client isn't opened
@@ -421,6 +424,7 @@ namespace EveOPreview.Services
 			string cpu = "", gpu = "", note = "", timing = "";
 			bool prevCpu = client.Cpu;
 			bool prevGpu = client.Gpu;
+			bool raiseReadFailed = false;
 
 			try
 			{
@@ -430,11 +434,18 @@ namespace EveOPreview.Services
 					uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
 					var watch = Stopwatch.StartNew();
 					uint current = Kernel32NativeMethods.GetPriorityClass(handle);
-					if (current == 0 && !wantCpu)
+					if (current == 0)
 					{
-						// The read failed (0 is no class) while putting a raise back: the class is unknown, not changed by someone
-						// else, so the raise stays tracked and is tried again
-						note += "cpu get failed " + Marshal.GetLastWin32Error() + "; ";
+						// The read failed (0 is no class): the class is unknown, not changed by someone else. A raise being put back
+						// stays tracked, and a wanted raise gets no "elsewhere" mark: the next update tries again
+						if (wantCpu)
+						{
+							raiseReadFailed = true;
+						}
+						if (!wantCpu || !client.LoggedRaiseReadFailure)
+						{
+							note += "cpu get failed " + Marshal.GetLastWin32Error() + "; ";
+						}
 					}
 					else if (current != from)
 					{
@@ -466,8 +477,16 @@ namespace EveOPreview.Services
 					int status = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int current);
 					if (status != 0)
 					{
-						client.Gpu = false;
-						note += "gpu get failed 0x" + status.ToString("X") + "; ";
+						// As for the CPU class: unknown, not changed by someone else. A raise being put back stays tracked (a
+						// driver reset or a lost device can fail the read), and a wanted raise gets no mark
+						if (wantGpu)
+						{
+							raiseReadFailed = true;
+						}
+						if (!wantGpu || !client.LoggedRaiseReadFailure)
+						{
+							note += "gpu get failed 0x" + status.ToString("X") + "; ";
+						}
 					}
 					else if (current != from)
 					{
@@ -494,6 +513,11 @@ namespace EveOPreview.Services
 			finally
 			{
 				Kernel32NativeMethods.CloseHandle(handle);
+			}
+
+			if (raiseReadFailed)
+			{
+				client.LoggedRaiseReadFailure = true;
 			}
 
 			// A put-back that left the class raised counts towards MaxRestoreTries; one that worked starts the count again
