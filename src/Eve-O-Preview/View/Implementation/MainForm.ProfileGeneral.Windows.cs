@@ -46,7 +46,7 @@ namespace EveOPreview.View
 		public CheckBox EnableWineCompatibilityModeCheckBox { get; private set; }
 		public Label CompatibilityRestartHintLabel { get; private set; }
 #if !LINUX
-		public Label CompatibilityWindowsNoticeLabel { get; private set; }
+		public Label CompatibilityWindowsHintLabel { get; private set; }
 #endif
 
 		public Action<int> ThumbnailRefreshPeriodChanged { get; set; }
@@ -310,10 +310,10 @@ namespace EveOPreview.View
 #if !LINUX
 			// A greyed-out box shows no tooltip, so the reason is a visible line of its own (ApplyLocalization sets a control's text
 			// by its name, so the existing hint can't carry a second text)
-			this.CompatibilityWindowsNoticeLabel = new Label
+			this.CompatibilityWindowsHintLabel = new Label
 			{
-				Name = "CompatibilityWindowsNoticeLabel",
-				Text = this.ProfileGeneralText("CompatibilityWindowsNoticeLabel", "The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
+				Name = "CompatibilityWindowsHintLabel",
+				Text = this.ProfileGeneralText("CompatibilityWindowsHintLabel", "The Windows build ignores the Wine compatibility mode: it works only in the Linux build under Wine."),
 				AutoSize = true,
 				MaximumSize = new Size(this.LogicalToDeviceUnits(210), 0),
 				ForeColor = SystemColors.GrayText,
@@ -325,7 +325,7 @@ namespace EveOPreview.View
 			compatFlow.Controls.Add(resizeRow);
 			compatFlow.Controls.Add(this.EnableWineCompatibilityModeCheckBox);
 #if !LINUX
-			compatFlow.Controls.Add(this.CompatibilityWindowsNoticeLabel);
+			compatFlow.Controls.Add(this.CompatibilityWindowsHintLabel);
 #endif
 			compatFlow.Controls.Add(this.CompatibilityRestartHintLabel);
 			this.CompatibilityGroupBox.Controls.Add(compatFlow);
