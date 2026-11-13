@@ -138,7 +138,7 @@ namespace EveOPreview.Services
 					continue;
 				}
 
-				if (this._configuration.HideActiveClientThumbnail && (view.Id == this._activeClient.Handle))
+				if (this._configuration.HideActiveClientThumbnail && (view.Id == this._activeClient.Handle) && this.ActiveClientUpOrComingUp(view.Id))
 				{
 					if (view.IsActive)
 					{
@@ -198,6 +198,24 @@ namespace EveOPreview.Services
 
 			this._refreshForcedFor.Clear();
 			this.EnableViewEvents();
+		}
+
+		// Hide preview of active EVE client hides it while the client is up, or while the restore of its switch is still to come
+		// (its activation pending, the steal guard's own restore, a refused switch's restore), so a switch to a minimized client
+		// shows no flash of its preview. Minimized otherwise (Minimize all, its own button, the taskbar), its preview is shown: it
+		// is the way back to the client. Before, Minimize all left that client with no preview (review matrix bin 3, p02)
+		private bool ActiveClientUpOrComingUp(IntPtr handle)
+		{
+			if (!this._windowManager.IsWindowMinimized(handle) || (this._activationPending.IsPending && (this._activationPending.Handle == handle))
+				|| this._prewarmSteal.AwaitsOwnRestore(handle))
+			{
+				return true;
+			}
+#if !LINUX
+			return this._refusedTarget == handle;
+#else
+			return false;
+#endif
 		}
 
 		// A window that came up from minimized, or whose size changed, may show a new picture the preview's DWM thumbnail
