@@ -13,10 +13,12 @@ Discord: https://discord.gg/xYt8R9AFXB
 
 The program does NOT (and will NOT ever) do the following things:
 
-* modify EVE Online interface
+* modify what EVE Online draws (its own interface)
 * display modified EVE Online interface
 * broadcast any keyboard or mouse events
-* interact with EVE Online except for: bringing its window to the front, resizing, moving, minimizing and restoring it; turning its title bar and border on or off, if you set that; setting its CPU priority and core affinity, if you set that; reading its log files and the launcher's on this PC; and looking up character names at CCP's ESI, only if you switch that on (it sends character ids).
+* interact with EVE Online except for: bringing its window to the front, resizing, moving, minimizing and restoring it; turning the Windows title bar and border around it on or off, if configured by the user; setting its CPU priority and core affinity, if configured by the user; reading its log files and the launcher's on this PC; and looking up character names at CCP's ESI, only if enabled by the user (it sends character ids).
+
+EVE-O Preview uses only standard Windows window management and stays within CCP's EULA and Terms of Service.
 
 <div style="page-break-after: always;"></div>
 
