@@ -165,7 +165,8 @@ namespace EveOPreview.View
 		internal DialogBase BuildTextInputDialog(string prompt, string title, string currentValue, out TextBox textBox)
 		{
 			DialogBase dialog = this.CreateDialog(title, new Size(320, 120));
-			Label label = new Label { Text = prompt, AutoSize = true };
+			// A long prompt (a translation, or the new profile's) wraps within the box's width
+			Label label = new Label { Text = prompt, AutoSize = true, MaximumSize = new Size(296, 0) };
 			label.SetBounds(12, 14, 296, 16);
 
 			TextBox input = new TextBox
@@ -185,6 +186,19 @@ namespace EveOPreview.View
 
 			this.StyleSettingsPopup(dialog);
 			this.ThemeSettingsPopup(dialog);
+
+			// The lines the prompt needs beyond the one the layout was drawn for: the box, the buttons and the window's bottom move down
+			int extra = Math.Max(0, label.GetPreferredSize(label.MaximumSize).Height - Math.Max(16, label.Font.Height));
+			if (extra > 0)
+			{
+				input.Top += extra;
+				foreach (Control button in dialog.Controls.OfType<Button>())
+				{
+					button.Top += extra;
+				}
+
+				dialog.ClientSize = new Size(dialog.ClientSize.Width, dialog.ClientSize.Height + extra);
+			}
 
 			textBox = input;
 			return dialog;

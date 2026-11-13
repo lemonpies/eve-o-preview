@@ -78,12 +78,14 @@ namespace EveOPreview.View
 		{
 			DialogBase dialog = this.CreateDialog(this.CharactersText("AddApplicationTitle", "Add Application"), new Size(360, 330));
 			Label prompt = new Label { Text = this.OtherProgramsText("AddProgramPrompt", "Pick a running program, or type its name (without .exe):"), Location = new Point(9, 10), Size = new Size(340, 20) };
-			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false };
+			// The boxes are named after the prompt: the name box follows the list, so no label stands just before it for a screen reader
+			string promptName = MainForm.AccessibleNameOf(prompt);
+			ListBox list = new ListBox { Location = new Point(12, 34), Size = new Size(336, 200), IntegralHeight = false, AccessibleName = promptName };
 			foreach (string program in runningPrograms ?? new List<string>())
 			{
 				list.Items.Add(program);
 			}
-			TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23) };
+			TextBox name = new TextBox { Location = new Point(12, 242), Size = new Size(336, 23), AccessibleName = promptName };
 			list.SelectedIndexChanged += (sender, e) => name.Text = list.SelectedItem?.ToString() ?? name.Text;
 			list.DoubleClick += (sender, e) =>
 			{
@@ -110,22 +112,29 @@ namespace EveOPreview.View
 			return dialog;
 		}
 
+		// A label's text without its colon: the name a box gets for a screen reader
+		private static string AccessibleNameOf(Label label)
+		{
+			return label.Text.TrimEnd(':', ' ', '：');
+		}
+
 		internal DialogBase BuildNewEntryFromWindowDialog(string program, IReadOnlyList<OtherProgramWindow> windows, Func<string, string> suggestName, Func<string, string> nameProblem, out ListBox listBox, out TextBox nameBox, out TextBox matchBox, out CheckBox appWindowBox, out CheckBox moveBox)
 		{
 			DialogBase dialog = this.CreateDialog(LocalizationExtensions.Format(this.OtherProgramsText("NewEntryTitle", "New entry from a window of {0}"), "New entry from a window of {0}", program), new Size(460, 440));
 			Label windowLabel = new Label { Text = this.OtherProgramsText("NewEntryWindowLabel", "Window:"), Location = new Point(9, 10), AutoSize = true };
-			ListBox list = new ListBox { Location = new Point(12, 30), Size = new Size(436, 150), IntegralHeight = false, HorizontalScrollbar = true };
+			ListBox list = new ListBox { Location = new Point(12, 30), Size = new Size(436, 150), IntegralHeight = false, HorizontalScrollbar = true, AccessibleName = MainForm.AccessibleNameOf(windowLabel) };
 			foreach (OtherProgramWindow window in windows ?? new List<OtherProgramWindow>())
 			{
 				list.Items.Add(window.Title);
 			}
 
 			Label nameLabel = new Label { Text = this.OtherProgramsText("NewEntryNameLabel", "Name:"), Location = new Point(9, 192), AutoSize = true };
-			TextBox name = new TextBox { Location = new Point(130, 189), Size = new Size(318, 23), MaxLength = 256 };
+			TextBox name = new TextBox { Location = new Point(130, 189), Size = new Size(318, 23), MaxLength = 256, AccessibleName = MainForm.AccessibleNameOf(nameLabel) };
 			Label matchLabel = new Label { Text = this.OtherProgramsText("NewEntryMatchLabel", "Title contains:"), Location = new Point(9, 222), AutoSize = true };
-			TextBox match = new TextBox { Location = new Point(130, 219), Size = new Size(318, 23) };
-			CheckBox appWindow = new CheckBox { Location = new Point(12, 252), Size = new Size(436, 40), Enabled = false };
-			CheckBox move = new CheckBox { Location = new Point(12, 296), Size = new Size(436, 40), Enabled = false,
+			TextBox match = new TextBox { Location = new Point(130, 219), Size = new Size(318, 23), AccessibleName = MainForm.AccessibleNameOf(matchLabel) };
+			// Four wrapped lines each: the longer languages' "Move the settings…" and a long app ID need more than two. The buttons stay at 400
+			CheckBox appWindow = new CheckBox { Location = new Point(12, 252), Size = new Size(436, 64), Enabled = false };
+			CheckBox move = new CheckBox { Location = new Point(12, 320), Size = new Size(436, 64), Enabled = false,
 				Text = this.OtherProgramsText("NewEntryMove", "Move the settings saved under this window's title to the new entry (cycle groups, hotkey, hidden preview, places, colours, name, label)") };
 
 			string noAppId = this.OtherProgramsText("NewEntryNoAppWindow", "Match by app window: this window has no app ID");

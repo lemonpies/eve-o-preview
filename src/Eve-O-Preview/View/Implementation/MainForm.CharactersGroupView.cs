@@ -836,12 +836,12 @@ namespace EveOPreview.View
 				// The keys follow the name in the muted color, in what room the name leaves
 				int keysX = text.X + TextRenderer.MeasureText(e.Graphics, title, MainForm.BodyBoldFont, text.Size, flags).Width + this.LogicalToDeviceUnits(12);
 				Rectangle keysBox = new Rectangle(keysX, text.Y, Math.Max(0, text.Right - keysX), text.Height);
-				TextRenderer.DrawText(e.Graphics, keys, MainForm.BodyFont, keysBox, palette.MutedText, flags);
+				TextRenderer.DrawText(e.Graphics, keys, MainForm.BodyFont, keysBox, palette.HeaderMutedText, flags);
 			}
 
 			if (item.GroupIndex >= 0)
 			{
-				TextRenderer.DrawText(e.Graphics, this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont, add, palette.Accent,
+				TextRenderer.DrawText(e.Graphics, this.CharactersText("AddMemberLink", "Add member…"), MainForm.BodyFont, add, palette.HeaderLinkText,
 					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 				using (Font symbols = new Font("Segoe UI Symbol", MainForm.BodyFont.Size + 3f))
 				{

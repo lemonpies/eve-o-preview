@@ -50,6 +50,10 @@ namespace EveOPreview.View
 			this.SkipHintLabel = this.NewWrappingLabel("CycleGroupKeysSkipHintLabel");
 			this.SkipHintLabel.ForeColor = SystemColors.GrayText;
 			root.Controls.Add(this.SkipHintLabel);
+			// Esc and the close box are Skip, which still makes the group: said here so nobody takes Esc for "cancel the add"
+			this.EscHintLabel = this.NewWrappingLabel("CycleGroupKeysEscHintLabel");
+			this.EscHintLabel.ForeColor = SystemColors.GrayText;
+			root.Controls.Add(this.EscHintLabel);
 			root.Controls.Add(this.BuildButtonsRow());
 			this.Controls.Add(root);
 
@@ -65,6 +69,7 @@ namespace EveOPreview.View
 		public HotkeyInputControl ForwardKeyBox { get; private set; }
 		public HotkeyInputControl BackKeyBox { get; private set; }
 		public Label SkipHintLabel { get; }
+		public Label EscHintLabel { get; }
 		public Button OkButton { get; private set; }
 		public Button SkipButton { get; private set; }
 
@@ -212,6 +217,7 @@ namespace EveOPreview.View
 			this._backLabel.Text = this._owner.TabText("CharactersTabPage", "CycleGroupBackLabel", "Back:");
 			this.SkipHintLabel.Text = skipHint ?? string.Empty;
 			this.SkipHintLabel.Visible = !string.IsNullOrEmpty(skipHint);
+			this.EscHintLabel.Text = this._owner.CharactersText("NewGroupKeysEscHint", "Esc, or closing this window, also means Skip.");
 			this.OkButton.Text = LocalizationExtensions.GetString("MainForm.DialogOkButton", "OK");
 			this.SkipButton.Text = this._owner.CharactersText("NewGroupKeysSkipButton", "Skip");
 			this.ForwardKeyBox.FitToEmptyText(this.U(HotkeyInputControl.DialogBoxWidth));
