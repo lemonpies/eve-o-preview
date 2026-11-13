@@ -61,7 +61,7 @@ namespace EveOPreview.Presenters
 			return LaunchGroups.Build(read.Files.SelectMany(file => file.Queued));
 		}
 
-		// What the player is offered: every group no cycle group has the name of, with at least two characters EVE-O knows the name of (a one-member cycle group cycles nothing)
+		// What the player is offered: every group no cycle group has the name of, with at least one character EVE-O knows the name of (a one-member cycle group cycles nothing until a second joins it; the player is told)
 		private List<LaunchGroupOffer> LaunchGroupOffers(IReadOnlyList<LaunchGroup> groups)
 		{
 			LauncherIdentityStore store = this._configurationStorage.AppSettings?.LauncherIdentity;
@@ -107,7 +107,7 @@ namespace EveOPreview.Presenters
 					}
 				}
 
-				if (titles.Count >= 2)
+				if (titles.Count >= 1)
 				{
 					offers.Add(new LaunchGroupOffer(group.Name, titles, labels));
 				}
@@ -161,7 +161,7 @@ namespace EveOPreview.Presenters
 			if (offers.Count == 0)
 			{
 				this.View.ShowMessage(MainFormPresenter.CharactersText("LaunchGroupsNone",
-					"The EVE launcher's logs show no launch group of two or more characters to add: none was found, each is a cycle group already, or EVE-O knows none of its characters by name."));
+					"The EVE launcher's logs show no launch group to add: none was found, each is a cycle group already, or EVE-O knows none of its characters by name."));
 				return;
 			}
 

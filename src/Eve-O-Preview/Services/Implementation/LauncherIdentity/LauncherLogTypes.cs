@@ -137,11 +137,11 @@ namespace EveOPreview.Services.Implementation
 		}
 	}
 
-	// The launch groups the queued clients show. A launch does not always queue every member (a character already running, a partial
-	// launch), so a group's characters are the union over all its launches. The members of one launch come in one burst: queued clients of
-	// the group each within BurstGap of the one before, no character twice. The group's order is that of its largest launch (the latest of
-	// equal ones: the launcher kept its order on every full launch the logs show), then the characters only other launches had, in the order
-	// first seen. A group of one character is left out (nothing to cycle); groups come sorted by name
+	// The launch groups the queued clients show. A launch does not always queue every member (a character already running, a partial launch),
+	// so a group's characters are the union over all its launches. The members of one launch come in one burst: queued clients of the group
+	// each within BurstGap of the one before, no character twice. The group's order is that of its largest launch (the latest of equal ones:
+	// the launcher kept its order on every full launch the logs show), then the characters only other launches had, in the order first seen. A
+	// group of one character is kept (the player is expected to add more); groups come sorted by name
 	public static class LaunchGroups
 	{
 		public static readonly TimeSpan BurstGap = TimeSpan.FromSeconds(60);
@@ -188,11 +188,7 @@ namespace EveOPreview.Services.Implementation
 			List<LaunchGroup> result = new List<LaunchGroup>();
 			foreach (var group in groups.Values)
 			{
-				if (group.Seen.Count < 2)
-				{
-					continue;
-				}
-
+				// A group enters the dictionary with its first character, so each one here has at least one (a group of none never gets in)
 				List<long> largest = group.Bursts[0];
 				foreach (List<long> burst in group.Bursts)
 				{
