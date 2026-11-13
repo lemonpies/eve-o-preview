@@ -677,7 +677,7 @@ EVE-O Preview writes seven CSV diagnostic logs in its folder (next to the execut
 * **EVE-O-Preview-prewarm.csv**: Records background client unminimizes, pre-stacking steps, and predictions (**UnminimizeNextInCycle**). Created on its first write.
 * **EVE-O-Preview-mouse-hotkeys.csv**: Records the mouse hook going on and off, mouse hotkeys refused in a profile (`LButton`, `RButton`), each press of a mouse hotkey (the hotkey it went to, or that it was held back or no hotkey had the button any more), and each switch Windows refused for a mouse hotkey with what EVE-O did about it (see _Mouse buttons as hotkeys_).
 * **EVE-O-Preview-identity.csv**: Records launcher log route events when **Tell login screens apart by the EVE launcher's log** is enabled (character launches, account assignments, and name resolutions; created on first write; records timestamps, events, and character names only, never IDs or tokens).
-* **EVE-O-Preview.log**: Records unhandled exceptions and crash stack traces next to the executable (written only if the application crashes).
+* **EVE-O-Preview.log**: Records unhandled exceptions and crash stack traces next to the executable (written only if the application crashes). When that folder can't be written (such as `C:\Program Files`), it goes to `%APPDATA%\EVE-O Preview` instead.
 
 At log initialization (or on its first write for prewarm), any log file exceeding 10 MB is moved aside to `<name>.old.csv` first. If the file is within 10 MB but has different header columns (e.g. from an older version), it is moved aside as `<name>.before-<timestamp>.csv`.
 

@@ -1,7 +1,6 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Services.Interop;
 using System;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -67,12 +66,16 @@ namespace EveOPreview.Services.Implementation
 			return null;
 		}
 
-		// The Linux build's wmctrl diagnostics only (FindLinuxBinLocation, WineActivateWindow)
+		// The Linux build's wmctrl diagnostics only (FindLinuxBinLocation, WineActivateWindow): in the crash dump, next to the exe or,
+		// when that folder can't be written, where the dump goes then (ExceptionHandler.DumpFolders)
 		private void WriteToLog(string message)
 		{
 			try
 			{
-				System.IO.File.AppendAllText(Path.Combine(AppContext.BaseDirectory, ExceptionHandler.EXCEPTION_DUMP_FILE_NAME), message + Environment.NewLine);
+				if (ExceptionHandler.AppendToDump(message + Environment.NewLine) == null)
+				{
+					Console.WriteLine($"Failed to write to log file: {message}");
+				}
 			}
 			// Diagnostic logging fallback: don't crash if the log directory is read-only or inaccessible
 			catch (Exception ex)

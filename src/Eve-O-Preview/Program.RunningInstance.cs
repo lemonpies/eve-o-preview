@@ -23,18 +23,30 @@ namespace EveOPreview
 		}
 	}
 
+	// What a second start's restore post came to: no window of a running copy found, at least one post taken, or every post refused.
+	// Windows refuses a post to a window of a process with a higher integrity level (a copy run as administrator, UIPI)
+	internal enum RestorePostResult
+	{
+		NoWindow,
+		Delivered,
+		Refused
+	}
+
 	static partial class Program
 	{
 		public const string MAIN_WINDOW_TITLE = "EVE-O-Preview";
 
 		// Finds the running EVE-O main window and posts the restore message there.
 		// Never broadcasts (no HWND_BROADCAST), and never posts to exefile (EVE).
-		public static void NotifyRunningInstance(uint message)
+		public static RestorePostResult NotifyRunningInstance(uint message)
 		{
 			if (message == 0)
 			{
-				return;
+				return RestorePostResult.NoWindow;
 			}
+
+			int found = 0;
+			int delivered = 0;
 
 			uint currentProcessId = 0;
 			string currentProcessName = "";
@@ -82,12 +94,16 @@ namespace EveOPreview
 					User32NativeMethods.GetWindowThreadProcessId(window, out uint processId);
 					if (Program.IsSameExeWindow(window, processId, currentProcessId, sameExeProcessIds))
 					{
-						User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
+						found++;
+						if (User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero))
+						{
+							delivered++;
+						}
 					}
 
 					return true;
 				}, IntPtr.Zero);
-				return;
+				return Program.PostResult(found, delivered);
 			}
 
 			// 2. Only when there is none (a copy under another exe name), look for EVE-O's main window
@@ -123,11 +139,27 @@ namespace EveOPreview
 				string title = Program.GetWindowTitle(window);
 				if (Program.IsEveOMainWindow(new WindowInfo(window, title, processName, processId), currentProcessId))
 				{
-					User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero);
+					found++;
+					if (User32NativeMethods.PostMessage(window, message, IntPtr.Zero, IntPtr.Zero))
+					{
+						delivered++;
+					}
 				}
 
 				return true;
 			}, IntPtr.Zero);
+			return Program.PostResult(found, delivered);
+		}
+
+		// The posts to the windows found: refused only when there was a window and Windows took none of the posts
+		internal static RestorePostResult PostResult(int found, int delivered)
+		{
+			if (found == 0)
+			{
+				return RestorePostResult.NoWindow;
+			}
+
+			return (delivered > 0) ? RestorePostResult.Delivered : RestorePostResult.Refused;
 		}
 
 		// The same two paths over a given window list, for the tests: the processes with this copy's exe name are taken

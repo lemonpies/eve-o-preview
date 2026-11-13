@@ -51,7 +51,8 @@ namespace EveOPreview
 				layout.Controls.Add(SecondStartDialog.MakeLabel(SecondStartDialog.DetailsLabelName, prompt.Details, this.Font, new Padding(0, 0, 0, 8)));
 			}
 
-			Button showButton = SecondStartDialog.MakeButton(SecondStartDialog.ShowButtonName, prompt.ShowButtonText, DialogResult.Yes);
+			// A prompt with no Show it text is a notice: Close only (SecondStart.BuildNotShownPrompt)
+			Button showButton = (prompt.ShowButtonText != null) ? SecondStartDialog.MakeButton(SecondStartDialog.ShowButtonName, prompt.ShowButtonText, DialogResult.Yes) : null;
 			Button closeButton = SecondStartDialog.MakeButton(SecondStartDialog.CloseButtonName, prompt.CloseButtonText, DialogResult.Cancel);
 
 			// Right to left: the button added first is the one at the right edge
@@ -65,11 +66,19 @@ namespace EveOPreview
 				Margin = new Padding(0, 8, 0, 0)
 			};
 			buttons.Controls.Add(closeButton);
-			buttons.Controls.Add(showButton);
+			if (showButton != null)
+			{
+				buttons.Controls.Add(showButton);
+				// Show it first in the tab order: the window gives the first button in it the focus, and a focused button is the
+				// default over AcceptButton, so Enter picks Show it. The panel places the buttons by the order they were added
+				showButton.TabIndex = 0;
+				closeButton.TabIndex = 1;
+			}
+
 			layout.Controls.Add(buttons);
 
 			this.Controls.Add(layout);
-			this.AcceptButton = showButton;
+			this.AcceptButton = (IButtonControl)showButton ?? closeButton;
 			this.CancelButton = closeButton;
 
 			try
@@ -132,6 +141,15 @@ namespace EveOPreview
 			using (SecondStartDialog dialog = new SecondStartDialog(prompt))
 			{
 				return SecondStartDialog.ShowChosen(dialog.ShowDialog());
+			}
+		}
+
+		// Shows a notice (Close only) and waits until it is closed
+		internal static void Tell(SecondStartPrompt prompt)
+		{
+			using (SecondStartDialog dialog = new SecondStartDialog(prompt))
+			{
+				dialog.ShowDialog();
 			}
 		}
 

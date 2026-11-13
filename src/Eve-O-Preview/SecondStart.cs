@@ -55,6 +55,7 @@ namespace EveOPreview
 		internal const string KeyAnotherCopyRunning = "MainForm.SecondStart.AnotherCopyRunning";
 		internal const string KeyRunningIn = "MainForm.SecondStart.RunningIn";
 		internal const string KeyShowButton = "MainForm.SecondStart.ShowButton";
+		internal const string KeyNotShown = "MainForm.SecondStart.NotShown";
 		// The settings window's own Close button text (translated in every language already)
 		internal const string KeyCloseButton = "MainForm.DialogCloseButton";
 
@@ -63,6 +64,7 @@ namespace EveOPreview
 		internal const string EnglishAnotherCopyRunning = "Another copy of EVE-O Preview is already running";
 		internal const string EnglishRunningIn = "{0} in {1}";
 		internal const string EnglishShowButton = "Show it";
+		internal const string EnglishNotShown = "EVE-O Preview did not come to the front. It may be running as administrator: open it from its icon in the system tray.";
 		internal const string EnglishCloseButton = "Close";
 
 		// Whether the command line has the --show switch (any case, like --userappdata)
@@ -92,13 +94,36 @@ namespace EveOPreview
 			Func<RunningInstanceInfo, bool> ask,
 			Action bringForward)
 		{
+			return SecondStart.Execute(args, interactive, readRunning, ask, () =>
+			{
+				bringForward();
+				return RestorePostResult.Delivered;
+			}, null);
+		}
+
+		// The same, with what the post came to: tellNotShown runs when the player chose Show it and Windows refused every post (a
+		// copy run as administrator, Program.NotifyRunningInstance). The quiet path never tells: --show and a start nobody can answer
+		// stay silent
+		internal static bool Execute(
+			IEnumerable<string> args,
+			bool interactive,
+			Func<RunningInstanceInfo> readRunning,
+			Func<RunningInstanceInfo, bool> ask,
+			Func<RestorePostResult> bringForward,
+			Action tellNotShown)
+		{
 			bool showSwitch = SecondStart.HasShowSwitch(args);
 			RunningInstanceInfo running = (showSwitch || !interactive) ? null : readRunning();
 			SecondStartAction action = SecondStart.Decide(showSwitch, interactive, running);
-			bool show = (action == SecondStartAction.ShowQuietly) || ask(running);
+			bool asked = action != SecondStartAction.ShowQuietly;
+			bool show = !asked || ask(running);
 			if (show)
 			{
-				bringForward();
+				RestorePostResult posted = bringForward();
+				if (asked && (posted == RestorePostResult.Refused))
+				{
+					tellNotShown?.Invoke();
+				}
 			}
 
 			return show;
@@ -112,16 +137,33 @@ namespace EveOPreview
 				Environment.UserInteractive,
 				() => RunningInstanceBlock.Read(RunningInstanceBlock.BlockName),
 				SecondStart.AskPlayer,
-				SecondStart.BringRunningCopyForward);
+				SecondStart.BringRunningCopyForward,
+				SecondStart.TellNotShown);
 		}
 
 		// The code that was in Program.Main before: asks the running copy to restore its window, never by broadcast and never of EVE
-		private static void BringRunningCopyForward()
+		private static RestorePostResult BringRunningCopyForward()
 		{
 			uint message = Services.Interop.User32NativeMethods.RegisterWindowMessage(Program.RESTORE_INSTANCE_MESSAGE_NAME);
-			if (message != 0)
+			if (message == 0)
 			{
-				Program.NotifyRunningInstance(message);
+				return RestorePostResult.NoWindow;
+			}
+
+			return Program.NotifyRunningInstance(message);
+		}
+
+		// After Show it, when the running copy's window refused the post. AskPlayer set the language
+		private static void TellNotShown()
+		{
+			try
+			{
+				SecondStartDialog.Tell(SecondStart.BuildNotShownPrompt(LocalizationExtensions.GetString));
+			}
+			catch (Exception)
+			{
+				// Protects the second start's end: the notice is a courtesy, so a window or locale failure ends the start as it did before
+				// the notice, without a word
 			}
 		}
 
@@ -194,6 +236,18 @@ namespace EveOPreview
 				headline,
 				details,
 				getString(SecondStart.KeyShowButton, SecondStart.EnglishShowButton),
+				getString(SecondStart.KeyCloseButton, SecondStart.EnglishCloseButton));
+		}
+
+		// The notice after Show it when the running copy's window refused the post: no Show it, Close only. The text says "may": a copy
+		// run as administrator is the usual cause, but a window that closed or a full message queue refuses a post too
+		internal static SecondStartPrompt BuildNotShownPrompt(Func<string, string, string> getString)
+		{
+			return new SecondStartPrompt(
+				SecondStart.ProductName,
+				getString(SecondStart.KeyNotShown, SecondStart.EnglishNotShown),
+				null,
+				null,
 				getString(SecondStart.KeyCloseButton, SecondStart.EnglishCloseButton));
 		}
 
