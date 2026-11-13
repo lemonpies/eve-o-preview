@@ -35,7 +35,9 @@ namespace EveOPreview.Services.Implementation
 			}
 			else
 			{
-				this._wmctrlLocation = FindLinuxBinLocation(WmctrlCommand.WMCTRL);
+				// The override first, then PATH, then the known folders (WmctrlCommand.WmctrlFolders)
+				this._wmctrlLocation = FindLinuxBinLocation(WmctrlCommand.WMCTRL, WmctrlCommand.WmctrlFolders(
+					Environment.GetEnvironmentVariable(WmctrlCommand.WMCTRL_VARIABLE), Environment.GetEnvironmentVariable("PATH")));
 			}
 #endif
 			// Composition is always enabled for Windows 8+
@@ -46,24 +48,18 @@ namespace EveOPreview.Services.Implementation
 			_animationParam.cbSize = (System.UInt32)Marshal.SizeOf(typeof(ANIMATIONINFO));
 		}
 #if LINUX
-		private string FindLinuxBinLocation(string command, string[] paths = null)
+		// The first of paths that holds command, its folder as listed (Unix style), or null, logged once with every folder
+		// looked in
+		private string FindLinuxBinLocation(string command, System.Collections.Generic.IReadOnlyList<string> paths)
 		{
-			// Check common paths for command; /usr/local/bin for a wmctrl built or installed by hand
-			paths ??= new[] { "/run/host/usr/bin", "/bin", "/usr/bin", "/usr/local/bin" };
-			foreach (var path in paths)
+			string location = WmctrlCommand.FindLocation(command, paths, System.IO.File.Exists);
+			if (location == null)
 			{
-			    string locationToCheck = $"{path}/{command}";
-				if (System.IO.File.Exists(locationToCheck))
-				{
-					string binLocation = System.IO.Path.GetDirectoryName(locationToCheck);
-					string binLocationUnixStyle = binLocation.Replace("\\", "/");
-
-					return binLocationUnixStyle;
-				}
+				WriteToLog($"[{DateTime.Now}] Error: {command} not found in expected locations. Looked in: {string.Join(", ", paths)}."
+					+ (command == WmctrlCommand.WMCTRL ? $" Set {WmctrlCommand.WMCTRL_VARIABLE} to the path of {command} to name it." : string.Empty));
 			}
 
-			WriteToLog($"[{DateTime.Now}] Error: {command} not found in expected locations.");
-			return null;
+			return location;
 		}
 
 		// The Linux build's wmctrl diagnostics only (FindLinuxBinLocation, WineActivateWindow): in the crash dump, next to the exe or,
