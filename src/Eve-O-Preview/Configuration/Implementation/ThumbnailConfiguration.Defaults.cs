@@ -87,7 +87,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.CycleKeepStackOrder = true;
 
 			this.PriorityBoostEnabled = true;
-			this.PriorityBoostFrontGpu = false;
 			this.PriorityBoostNextInCycle = true;
 			this.EveOPriorityHigh = true;
 

@@ -311,7 +311,7 @@ namespace EveOPreview.Services
 
 			this.GetActiveClient()?.SetHighlight(true);
 
-			// The GPU boost setting may have changed: the client in front gets, or loses, its GPU class at once
+			// The priority boost settings may have changed: the clients get, or lose, their CPU class at once
 			this.UpdatePriorityBoost();
 
 			this.EnableViewEvents();

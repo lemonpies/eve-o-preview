@@ -707,10 +707,6 @@ namespace EveOPreview.View
 					this.PriorityBoostEnabled = (bool)entry.DefaultValue;
 					this.PriorityBoostEnabledChanged?.Invoke((bool)entry.DefaultValue);
 					break;
-				case "PriorityBoostFrontGpu":
-					this.PriorityBoostFrontGpu = (bool)entry.DefaultValue;
-					this.OptionChanged_Handler(this.PriorityBoostFrontGpuCheckBox, EventArgs.Empty);
-					break;
 				case "PriorityBoostNextInCycle":
 					this.PriorityBoostNextInCycle = (bool)entry.DefaultValue;
 					this.PriorityBoostNextInCycleChanged?.Invoke((bool)entry.DefaultValue);

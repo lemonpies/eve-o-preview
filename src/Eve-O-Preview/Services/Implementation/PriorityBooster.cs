@@ -14,10 +14,9 @@ using EveOPreview.Services.Implementation;
 namespace EveOPreview.Services
 {
 	// Raises the scheduling priority of chosen EVE clients the way Process Lasso's foreground boost does:
-	// Windows CPU priority class Above Normal and, for the client in front when asked (ThumbnailManager asks only for a client
-	// on the primary monitor, see UpdatePriorityBoost), GPU scheduling priority class Above Normal.
-	// Each row of the priority log carries the time the change began and how long the CPU and GPU calls took ("cpu 0.1 ms;
-	// gpu 0.2 ms" in the note), so a slow or blocking call shows in the log.
+	// Windows CPU priority class Above Normal.
+	// Each row of the priority log carries the time the change began and how long the CPU call took ("cpu 0.1 ms" in the
+	// note), so a slow or blocking call shows in the log.
 	// OS scheduling only: a client is opened with PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION (the rights
 	// EVE-O uses for core affinity) only when its class must change, or when first seen if the ledger lists its pid. A class
 	// found raised (not at Normal) by someone else when EVE-O wanted to raise it is left alone and not opened again until the
@@ -29,7 +28,7 @@ namespace EveOPreview.Services
 	// thread applies it.
 	public interface IPriorityBooster
 	{
-		void Update(List<(int Pid, string Title, PriorityBooster.Role Role)> clients, bool frontGpu);
+		void Update(List<(int Pid, string Title, PriorityBooster.Role Role)> clients);
 	}
 
 	public sealed class PriorityBooster : IPriorityBooster
@@ -41,9 +40,6 @@ namespace EveOPreview.Services
 		private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
 		private const uint NORMAL_PRIORITY_CLASS = 0x20;
 		private const uint ABOVE_NORMAL_PRIORITY_CLASS = 0x8000;
-		// D3DKMT_SCHEDULINGPRIORITYCLASS
-		private const int GPU_NORMAL = 2;
-		private const int GPU_ABOVE_NORMAL = 3;
 
 		private sealed class ClientState
 		{
@@ -55,15 +51,13 @@ namespace EveOPreview.Services
 			// process, so it costs no handle call, ledger save or log line at every switch (the state ends with the process)
 			public bool OpenDenied;
 			public bool Cpu; // raised by us
-			public bool Gpu; // raised by us
-			// The role for which the CPU / GPU class was found not at Normal (raised by someone else) when a raise was wanted:
+			// The role for which the CPU class was found not at Normal (raised by someone else) when a raise was wanted:
 			// Set doesn't open the client again for that class while the same role and wanted state hold
 			public Role? CpuElsewhereFor;
-			public Role? GpuElsewhereFor;
-			// Restores in a row that left a class EVE-O raised still raised (a failed read or change): each next Set tries again,
+			// Restores in a row that left the class EVE-O raised still raised (a failed read or change): each next Set tries again,
 			// up to MaxRestoreTries
 			public int RestoreFailures;
-			// A class read failed while a raise was wanted: logged once, as each next Set reads again (a put-back's failed reads
+			// The class read failed while a raise was wanted: logged once, as each next Set reads again (a put-back's failed reads
 			// are logged each, up to MaxRestoreTries)
 			public bool LoggedRaiseReadFailure;
 		}
@@ -72,7 +66,7 @@ namespace EveOPreview.Services
 		// for it again until EVE-O exits (one more try), and its ledger row stays for the next run to take back
 		private const int MaxRestoreTries = 3;
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,gpu,note", "PriorityLog");
+		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,note", "PriorityLog");
 
 		private readonly PriorityLedger _ledger;
 		private readonly IProcessControl _processControl;
@@ -84,7 +78,6 @@ namespace EveOPreview.Services
 		// Lives for the process, never disposed
 		private readonly AutoResetEvent _signal = new AutoResetEvent(false);
 		private List<(int Pid, string Title, Role Role)> _wanted;
-		private bool _wantedFrontGpu;
 
 		// Guarded by itself; used by the background thread and by RestoreAll on exit
 		private readonly Dictionary<int, ClientState> _clients = new Dictionary<int, ClientState>();
@@ -101,7 +94,7 @@ namespace EveOPreview.Services
 			this._ledger = ledger ?? new PriorityLedger();
 			// The ledger's own read and write failures go to the priority log: a ledger never written is why a crashed run's
 			// raise isn't taken back
-			this._ledger.Log = text => Log.Write(Now() + ",,,,,," + CsvLog.Quote(text));
+			this._ledger.Log = text => Log.Write(Now() + ",,,,," + CsvLog.Quote(text));
 			this._processControl = processControl;
 			this._processList = processList ?? ReadProcessList;
 			this._startThread = startThread;
@@ -118,7 +111,7 @@ namespace EveOPreview.Services
 		}
 
 		// Every client EVE-O shows (EVE or not) with its wanted role; clients missing from the list are put back.
-		public void Update(List<(int Pid, string Title, Role Role)> clients, bool frontGpu)
+		public void Update(List<(int Pid, string Title, Role Role)> clients)
 		{
 			if (!this._startThread)
 			{
@@ -126,7 +119,7 @@ namespace EveOPreview.Services
 				{
 					if (!this._stopped)
 					{
-						this.Apply(clients ?? new List<(int Pid, string Title, Role Role)>(), frontGpu);
+						this.Apply(clients ?? new List<(int Pid, string Title, Role Role)>());
 					}
 				}
 				return;
@@ -135,7 +128,6 @@ namespace EveOPreview.Services
 			lock (this._wantedSync)
 			{
 				this._wanted = clients;
-				this._wantedFrontGpu = frontGpu;
 			}
 			this._signal.Set();
 		}
@@ -152,11 +144,9 @@ namespace EveOPreview.Services
 				this._signal.WaitOne();
 
 				List<(int Pid, string Title, Role Role)> wanted;
-				bool frontGpu;
 				lock (this._wantedSync)
 				{
 					wanted = this._wanted;
-					frontGpu = this._wantedFrontGpu;
 					this._wanted = null;
 				}
 				if (wanted == null)
@@ -170,14 +160,14 @@ namespace EveOPreview.Services
 					{
 						if (!this._stopped)
 						{
-							this.Apply(wanted, frontGpu);
+							this.Apply(wanted);
 						}
 					}
 				}
 				// Process exited or access denied during priority/affinity application: log and continue
 				catch (Exception ex)
 				{
-					Log.Write(Now() + ",,,,,," + CsvLog.Quote("error: " + ex.Message));
+					Log.Write(Now() + ",,,,," + CsvLog.Quote("error: " + ex.Message));
 				}
 			}
 		}
@@ -223,7 +213,7 @@ namespace EveOPreview.Services
 				});
 
 				int kept = this._ledger.Count;
-				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger at start: " + listed + " clients listed, " + (listed - kept) + " gone or another process, " + kept + " kept to take back when seen"));
+				Log.Write(Now() + ",,,,," + CsvLog.Quote("ledger at start: " + listed + " clients listed, " + (listed - kept) + " gone or another process, " + kept + " kept to take back when seen"));
 				if (changed)
 				{
 					this._ledger.Save();
@@ -233,11 +223,11 @@ namespace EveOPreview.Services
 			// failures (PriorityLedger.Log) and doesn't throw them. By the exception's type only: a message can name a folder
 			catch (Exception ex)
 			{
-				Log.Write(Now() + ",,,,,," + CsvLog.Quote("ledger prune error: " + ex.GetType().Name));
+				Log.Write(Now() + ",,,,," + CsvLog.Quote("ledger prune error: " + ex.GetType().Name));
 			}
 		}
 
-		internal void Apply(List<(int Pid, string Title, Role Role)> wanted, bool frontGpu)
+		internal void Apply(List<(int Pid, string Title, Role Role)> wanted)
 		{
 			// One entry per process, strongest role wins
 			var byPid = new Dictionary<int, (string Title, Role Role)>();
@@ -272,7 +262,7 @@ namespace EveOPreview.Services
 				if (client.IsEve)
 				{
 					Role role = entry.Value.Role;
-					if (!this.Set(pid, client, role, role != Role.None, frontGpu && role == Role.Front))
+					if (!this.Set(pid, client, role, role != Role.None))
 					{
 						this._clients.Remove(pid);
 					}
@@ -283,11 +273,11 @@ namespace EveOPreview.Services
 			foreach (int pid in this._clients.Keys.Where(p => !byPid.ContainsKey(p)).ToList())
 			{
 				ClientState client = this._clients[pid];
-				if (client.IsEve && (client.Cpu || client.Gpu))
+				if (client.IsEve && client.Cpu)
 				{
 					// A restore that failed leaves the client raised: it is kept, so the next update tries again, while its start
 					// time is known (Set checks it, so a pid Windows gave to another process is never changed) and under the limit
-					if (this.Set(pid, client, Role.None, false, false) && (client.Cpu || client.Gpu) && client.StartTime != 0
+					if (this.Set(pid, client, Role.None, false) && client.Cpu && client.StartTime != 0
 						&& client.RestoreFailures < MaxRestoreTries)
 					{
 						continue;
@@ -315,17 +305,15 @@ namespace EveOPreview.Services
 				}
 
 				bool isCpuRaised = Kernel32NativeMethods.GetPriorityClass(handle) == ABOVE_NORMAL_PRIORITY_CLASS;
-				bool isGpuRaised = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int gpu) == 0 && gpu == GPU_ABOVE_NORMAL;
 
-				if (isCpuRaised || isGpuRaised)
+				if (isCpuRaised)
 				{
-					if (client.StartTime != 0 && this._ledger.TryGet(pid, client.StartTime, out bool wasCpu, out bool wasGpu))
+					if (client.StartTime != 0 && this._ledger.TryGet(pid, client.StartTime, out bool wasCpu))
 					{
-						client.Cpu = isCpuRaised && wasCpu;
-						client.Gpu = isGpuRaised && wasGpu;
-						if (client.Cpu || client.Gpu)
+						client.Cpu = wasCpu;
+						if (client.Cpu)
 						{
-							Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", client.Cpu ? "AboveNormal" : "", client.Gpu ? "3" : "", "found raised, taken over"));
+							Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", "AboveNormal", "found raised, taken over"));
 						}
 						else
 						{
@@ -336,11 +324,10 @@ namespace EveOPreview.Services
 					else
 					{
 						client.Cpu = false;
-						client.Gpu = false;
 						if (!client.LoggedNotOurs)
 						{
 							client.LoggedNotOurs = true;
-							Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", isCpuRaised ? "AboveNormal" : "", isGpuRaised ? "3" : "", "found raised, not ours, left alone"));
+							Log.Write(string.Join(",", Now(), CsvLog.Quote(client.Title), pid, "", "AboveNormal", "found raised, not ours, left alone"));
 						}
 					}
 				}
@@ -360,27 +347,21 @@ namespace EveOPreview.Services
 
 		// false: the pid now belongs to another process than the one this state was made for, so nothing was changed and the
 		// state is spent; the caller forgets the pid, and a later update sees it as a new client
-		private bool Set(int pid, ClientState client, Role role, bool wantCpu, bool wantGpu)
+		private bool Set(int pid, ClientState client, Role role, bool wantCpu)
 		{
 			// A mark holds only for the role and wanted state it was made for; a change lets the next want check the class once more
 			if (client.CpuElsewhereFor != null && (!wantCpu || client.CpuElsewhereFor != role))
 			{
 				client.CpuElsewhereFor = null;
 			}
-			if (client.GpuElsewhereFor != null && (!wantGpu || client.GpuElsewhereFor != role))
-			{
-				client.GpuElsewhereFor = null;
-			}
 
 			bool checkCpu = client.Cpu != wantCpu && client.CpuElsewhereFor == null;
-			bool checkGpu = client.Gpu != wantGpu && client.GpuElsewhereFor == null;
 			// A restore that failed MaxRestoreTries times isn't tried again, except once more at exit
 			if (client.RestoreFailures >= MaxRestoreTries && !this._stopped)
 			{
 				checkCpu = checkCpu && wantCpu;
-				checkGpu = checkGpu && wantGpu;
 			}
-			if (!checkCpu && !checkGpu)
+			if (!checkCpu)
 			{
 				return true;
 			}
@@ -397,10 +378,10 @@ namespace EveOPreview.Services
 			{
 				int error = Marshal.GetLastWin32Error();
 				client.OpenDenied = (error == ERROR_ACCESS_DENIED);
-				client.Cpu = client.Gpu = false;
+				client.Cpu = false;
 				this._ledger.Remove(pid);
 				this._ledger.SaveDebounced();
-				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "", "open failed " + error));
+				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "open failed " + error));
 				return true;
 			}
 
@@ -414,101 +395,56 @@ namespace EveOPreview.Services
 			else if (client.StartTime != 0 && (!hasStartTime || creation != client.StartTime))
 			{
 				Kernel32NativeMethods.CloseHandle(handle);
-				client.Cpu = client.Gpu = false;
+				client.Cpu = false;
 				this._ledger.Remove(pid);
 				this._ledger.SaveDebounced();
-				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", "", CsvLog.Quote(hasStartTime ? "another process, left alone" : "start time read failed, left alone")));
+				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, "", CsvLog.Quote(hasStartTime ? "another process, left alone" : "start time read failed, left alone")));
 				return false;
 			}
 
-			string cpu = "", gpu = "", note = "", timing = "";
+			string cpu = "", note = "", timing = "";
 			bool prevCpu = client.Cpu;
-			bool prevGpu = client.Gpu;
 			bool raiseReadFailed = false;
 
 			try
 			{
-				if (checkCpu)
+				uint from = wantCpu ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS;
+				uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
+				var watch = Stopwatch.StartNew();
+				uint current = Kernel32NativeMethods.GetPriorityClass(handle);
+				if (current == 0)
 				{
-					uint from = wantCpu ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS;
-					uint to = wantCpu ? ABOVE_NORMAL_PRIORITY_CLASS : NORMAL_PRIORITY_CLASS;
-					var watch = Stopwatch.StartNew();
-					uint current = Kernel32NativeMethods.GetPriorityClass(handle);
-					if (current == 0)
+					// The read failed (0 is no class): the class is unknown, not changed by someone else. A raise being put back
+					// stays tracked, and a wanted raise gets no "elsewhere" mark: the next update tries again
+					if (wantCpu)
 					{
-						// The read failed (0 is no class): the class is unknown, not changed by someone else. A raise being put back
-						// stays tracked, and a wanted raise gets no "elsewhere" mark: the next update tries again
-						if (wantCpu)
-						{
-							raiseReadFailed = true;
-						}
-						if (!wantCpu || !client.LoggedRaiseReadFailure)
-						{
-							note += "cpu get failed " + Marshal.GetLastWin32Error() + "; ";
-						}
+						raiseReadFailed = true;
 					}
-					else if (current != from)
+					if (!wantCpu || !client.LoggedRaiseReadFailure)
 					{
-						// Changed by someone else: not ours to touch
-						client.Cpu = false;
-						if (wantCpu)
-						{
-							client.CpuElsewhereFor = role;
-							note += "cpu left at " + ClassName(current) + "; ";
-						}
+						note += "cpu get failed " + Marshal.GetLastWin32Error() + "; ";
 					}
-					else if (Kernel32NativeMethods.SetPriorityClass(handle, to))
-					{
-						client.Cpu = wantCpu;
-						cpu = ClassName(from) + "->" + ClassName(Kernel32NativeMethods.GetPriorityClass(handle));
-					}
-					else
-					{
-						note += "cpu set failed " + Marshal.GetLastWin32Error() + "; ";
-					}
-					timing += "cpu " + Elapsed(watch) + "; ";
 				}
-
-				if (checkGpu)
+				else if (current != from)
 				{
-					int from = wantGpu ? GPU_NORMAL : GPU_ABOVE_NORMAL;
-					int to = wantGpu ? GPU_ABOVE_NORMAL : GPU_NORMAL;
-					var watch = Stopwatch.StartNew();
-					int status = Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int current);
-					if (status != 0)
+					// Changed by someone else: not ours to touch
+					client.Cpu = false;
+					if (wantCpu)
 					{
-						// As for the CPU class: unknown, not changed by someone else. A raise being put back stays tracked (a
-						// driver reset or a lost device can fail the read), and a wanted raise gets no mark
-						if (wantGpu)
-						{
-							raiseReadFailed = true;
-						}
-						if (!wantGpu || !client.LoggedRaiseReadFailure)
-						{
-							note += "gpu get failed 0x" + status.ToString("X") + "; ";
-						}
+						client.CpuElsewhereFor = role;
+						note += "cpu left at " + ClassName(current) + "; ";
 					}
-					else if (current != from)
-					{
-						client.Gpu = false;
-						if (wantGpu)
-						{
-							client.GpuElsewhereFor = role;
-							note += "gpu left at " + current + "; ";
-						}
-					}
-					else if ((status = Gdi32NativeMethods.D3DKMTSetProcessSchedulingPriorityClass(handle, to)) == 0)
-					{
-						client.Gpu = wantGpu;
-						Gdi32NativeMethods.D3DKMTGetProcessSchedulingPriorityClass(handle, out int now);
-						gpu = from + "->" + now;
-					}
-					else
-					{
-						note += "gpu set failed 0x" + status.ToString("X") + "; ";
-					}
-					timing += "gpu " + Elapsed(watch) + "; ";
 				}
+				else if (Kernel32NativeMethods.SetPriorityClass(handle, to))
+				{
+					client.Cpu = wantCpu;
+					cpu = ClassName(from) + "->" + ClassName(Kernel32NativeMethods.GetPriorityClass(handle));
+				}
+				else
+				{
+					note += "cpu set failed " + Marshal.GetLastWin32Error() + "; ";
+				}
+				timing += "cpu " + Elapsed(watch) + "; ";
 			}
 			finally
 			{
@@ -522,8 +458,7 @@ namespace EveOPreview.Services
 
 			// A put-back that left the class raised counts towards MaxRestoreTries; one that worked starts the count again
 			bool restoringCpu = checkCpu && !wantCpu;
-			bool restoringGpu = checkGpu && !wantGpu;
-			if ((restoringCpu && client.Cpu) || (restoringGpu && client.Gpu))
+			if (restoringCpu && client.Cpu)
 			{
 				client.RestoreFailures++;
 				if (client.RestoreFailures == MaxRestoreTries)
@@ -531,18 +466,18 @@ namespace EveOPreview.Services
 					note += "restore gave up after " + MaxRestoreTries + " tries; ";
 				}
 			}
-			else if (restoringCpu || restoringGpu)
+			else if (restoringCpu)
 			{
 				client.RestoreFailures = 0;
 			}
 
-			if (client.Cpu != prevCpu || client.Gpu != prevGpu)
+			if (client.Cpu != prevCpu)
 			{
-				if (client.Cpu || client.Gpu)
+				if (client.Cpu)
 				{
 					if (client.StartTime != 0)
 					{
-						this._ledger.Record(pid, client.StartTime, client.Cpu, client.Gpu);
+						this._ledger.Record(pid, client.StartTime, client.Cpu);
 						this._ledger.SaveDebounced();
 					}
 				}
@@ -553,14 +488,14 @@ namespace EveOPreview.Services
 				}
 			}
 
-			if (cpu != "" || gpu != "" || note != "")
+			if (cpu != "" || note != "")
 			{
-				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, cpu, gpu, CsvLog.Quote((note + timing).TrimEnd(' ', ';'))));
+				Log.Write(string.Join(",", time, CsvLog.Quote(client.Title), pid, role, cpu, CsvLog.Quote((note + timing).TrimEnd(' ', ';'))));
 			}
 			return true;
 		}
 
-		// How long the calls of one class change took, for the log: "0.3 ms"
+		// How long the calls of the class change took, for the log: "0.3 ms"
 		private static string Elapsed(Stopwatch watch)
 		{
 			return (watch.ElapsedTicks * 1000.0 / Stopwatch.Frequency).ToString("0.0", CultureInfo.InvariantCulture) + " ms";
@@ -577,11 +512,11 @@ namespace EveOPreview.Services
 				this._stopped = true;
 				foreach (var entry in this._clients)
 				{
-					if (entry.Value.IsEve && (entry.Value.Cpu || entry.Value.Gpu))
+					if (entry.Value.IsEve && entry.Value.Cpu)
 					{
 						try
 						{
-							this.Set(entry.Key, entry.Value, Role.None, false, false);
+							this.Set(entry.Key, entry.Value, Role.None, false);
 						}
 						catch
 						{

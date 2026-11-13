@@ -23,7 +23,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert(this._configuration.CaptionOnClientsStyle);
 			this.ShowWindowsAnimationStyle();
-			this.View.PriorityBoostFrontGpu = this._configuration.PriorityBoostFrontGpu;
 			this.View.ThumbnailRefreshPeriod = this._configuration.ThumbnailRefreshPeriod;
 			this.View.ThumbnailResizeTimeoutPeriod = this._configuration.ThumbnailResizeTimeoutPeriod;
 			this.View.EnableWineCompatibilityMode = this._configuration.EnableWineCompatibilityMode;

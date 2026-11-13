@@ -142,7 +142,6 @@ namespace EveOPreview.Configuration.Import
 				{ "WindowsAnimationStyle", ProfileImportSection.Behaviour },
 				{ "WindowsAnimationStyleChosen", ProfileImportSection.Behaviour },
 				{ "PriorityBoostEnabled", ProfileImportSection.Behaviour },
-				{ "PriorityBoostFrontGpu", ProfileImportSection.Behaviour },
 				{ "PriorityBoostNextInCycle", ProfileImportSection.Behaviour },
 				{ "EveOPriorityHigh", ProfileImportSection.Behaviour },
 				{ "DefaultCoreAffinity", ProfileImportSection.Behaviour },
@@ -160,6 +159,7 @@ namespace EveOPreview.Configuration.Import
 		{
 			"DarkMode",
 			"PriorityBoostAlwaysCpu",
+			"PriorityBoostFrontGpu",
 			"UnminimizeNextInCycleDepth",
 			"UnminimizeNextInCycleSettleMs",
 			"PrewarmSettleMs",

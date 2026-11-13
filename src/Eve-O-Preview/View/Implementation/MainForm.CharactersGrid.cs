@@ -210,7 +210,7 @@ namespace EveOPreview.View
 				"No preview for this client. Default: Off");
 			columns[MainForm.CharacterNeverAutoMinimizeColumn].HeaderText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn, "Never minimize");
 			columns[MainForm.CharacterNeverAutoMinimizeColumn].ToolTipText = this.CharactersText(MainForm.CharacterNeverAutoMinimizeColumn + ".ToolTip",
-				"Keeps this client up and its preview live; not the CPU or GPU boost. Default: Off");
+				"Keeps this client up and its preview live; not the CPU boost. Default: Off");
 
 			columns[MainForm.CharacterLoginMarkColumn].HeaderText = this.CharactersText(MainForm.CharacterLoginMarkColumn, "Login");
 			columns[MainForm.CharacterLoginMarkColumn].ToolTipText = this.CharactersText(MainForm.CharacterLoginMarkColumn + ".ToolTip",

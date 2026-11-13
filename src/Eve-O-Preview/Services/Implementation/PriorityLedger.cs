@@ -12,18 +12,16 @@ namespace EveOPreview.Services.Implementation
 		public int Pid { get; set; }
 		public long StartTime { get; set; }
 		public bool Cpu { get; set; }
-		public bool Gpu { get; set; }
 
 		public PriorityLedgerEntry()
 		{
 		}
 
-		public PriorityLedgerEntry(int pid, long startTime, bool cpu, bool gpu)
+		public PriorityLedgerEntry(int pid, long startTime, bool cpu)
 		{
 			this.Pid = pid;
 			this.StartTime = startTime;
 			this.Cpu = cpu;
-			this.Gpu = gpu;
 		}
 	}
 
@@ -100,18 +98,16 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		public bool TryGet(int pid, long startTime, out bool cpu, out bool gpu)
+		public bool TryGet(int pid, long startTime, out bool cpu)
 		{
 			lock (this._sync)
 			{
 				if (this._entries.TryGetValue(pid, out var entry) && entry.StartTime == startTime)
 				{
 					cpu = entry.Cpu;
-					gpu = entry.Gpu;
 					return true;
 				}
 				cpu = false;
-				gpu = false;
 				return false;
 			}
 		}
@@ -125,18 +121,18 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		public void Record(int pid, long startTime, bool cpu, bool gpu)
+		public void Record(int pid, long startTime, bool cpu)
 		{
 			lock (this._sync)
 			{
 				this._dirtyVersion++;
-				if (!cpu && !gpu)
+				if (!cpu)
 				{
 					this._entries.Remove(pid);
 					this.NoteRemoved(pid);
 					return;
 				}
-				this._entries[pid] = new PriorityLedgerEntry(pid, startTime, cpu, gpu);
+				this._entries[pid] = new PriorityLedgerEntry(pid, startTime, cpu);
 			}
 		}
 
@@ -473,7 +469,7 @@ namespace EveOPreview.Services.Implementation
 				}
 
 				string[] parts = line.Split(',');
-				if (parts.Length < 4)
+				if (parts.Length < 3)
 				{
 					continue;
 				}
@@ -487,11 +483,10 @@ namespace EveOPreview.Services.Implementation
 					continue;
 				}
 				bool cpu = ParseBool(parts[2].Trim());
-				bool gpu = ParseBool(parts[3].Trim());
 
-				if (cpu || gpu)
+				if (cpu)
 				{
-					result[pid] = new PriorityLedgerEntry(pid, startTime, cpu, gpu);
+					result[pid] = new PriorityLedgerEntry(pid, startTime, cpu);
 				}
 			}
 
@@ -505,14 +500,13 @@ namespace EveOPreview.Services.Implementation
 			{
 				foreach (var entry in entries)
 				{
-					if (entry == null || (!entry.Cpu && !entry.Gpu))
+					if (entry == null || !entry.Cpu)
 					{
 						continue;
 					}
 					sb.Append(entry.Pid).Append(',')
 					  .Append(entry.StartTime).Append(',')
-					  .Append(entry.Cpu ? "1" : "0").Append(',')
-					  .Append(entry.Gpu ? "1" : "0").AppendLine();
+					  .Append(entry.Cpu ? "1" : "0").AppendLine();
 				}
 			}
 			return sb.ToString();
@@ -528,8 +522,7 @@ namespace EveOPreview.Services.Implementation
 			{
 				return i != 0;
 			}
-			return string.Equals(val, "cpu", StringComparison.OrdinalIgnoreCase) ||
-				   string.Equals(val, "gpu", StringComparison.OrdinalIgnoreCase);
+			return string.Equals(val, "cpu", StringComparison.OrdinalIgnoreCase);
 		}
 	}
 }

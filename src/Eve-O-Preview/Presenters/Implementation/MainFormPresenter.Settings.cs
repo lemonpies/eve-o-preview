@@ -169,8 +169,6 @@ namespace EveOPreview.Presenters
 					this._configuration.WindowsAnimationStyleChosen = true;
 				}
 
-				this._configuration.PriorityBoostFrontGpu = this.View.PriorityBoostFrontGpu;
-
 				// Minimize inactive clients may have switched the default style on or off
 				if (this._configuration.EffectiveWindowsAnimationStyle != pickedAnimationStyle)
 				{

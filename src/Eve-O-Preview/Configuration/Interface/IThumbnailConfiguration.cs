@@ -41,7 +41,6 @@ namespace EveOPreview.Configuration
 		bool UnminimizeNextInCycle { get; set; }
 		bool CycleKeepStackOrder { get; set; }
 		bool PriorityBoostEnabled { get; set; }
-		bool PriorityBoostFrontGpu { get; set; }
 		bool PriorityBoostNextInCycle { get; set; }
 		bool EveOPriorityHigh { get; set; }
 		double ThumbnailOpacity { get; set; }
