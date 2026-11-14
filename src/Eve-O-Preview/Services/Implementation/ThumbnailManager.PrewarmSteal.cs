@@ -18,7 +18,8 @@ namespace EveOPreview.Services
 		//   minimizes the stolen client with the bounded minimize message (posted instead while it is still minimized, its restore
 		//   not seen: that restore may still be queued) and marks the prewarm declined, so Windows
 		//   activates the next window down (the client in front) and the user's client stays active. Another client there
-		//   instead is not followed: back to the client in front (BackFromTheWindowHandedOnTo). A restore still queued behind
+		//   instead is not followed: back to the client in front, and that client minimized once up and not in front, with Minimize
+		//   inactive clients (BackFromTheWindowHandedOnTo). A restore still queued behind
 		//   the one that landed brings the client back up: it stays armed for that one (PrewarmStealGuard.ArmRestoreBehind)
 		// - the same with an activation EVE-O started for another client (judgement.ActivatedFor: another group's key, a
 		//   thumbnail, a client's own hotkey; while that client is still in front or being switched to): back to that
@@ -141,12 +142,17 @@ namespace EveOPreview.Services
 		}
 
 		// The stolen client minimized after a refused hand-back: Windows activates the next window down, and that need not be the
-		// client in front. A move of another client queued earlier and carried out after the steal can have put that client
-		// between the two (seed 0x3720f2996), and another program's previewed window can lie there (0x3720f0a81): followed as a
-		// switch, it was the player's new client, one they never chose, and the client in front was minimized as one left. So a
-		// client handed on to past the client in front goes the way of a refused hand-back (FallbackRefusedFront): the minimize
-		// and the restore bring the client in front back, whatever Windows refused. Not for a window EVE-O doesn't follow, nor
-		// after a press since the steal: the foreground is then the player's own
+		// client in front. A move of another client queued earlier and carried out after the steal can have put that client between the
+		// two (seed 0x3720f2996), and another program's previewed window can lie there (0x3720f0a81): followed as a switch, it was the
+		// player's new client, one they never chose, and the client in front was minimized as one left. So a client handed on to past
+		// the client in front goes the way of a refused hand-back (FallbackRefusedFront): the minimize and the restore bring the client
+		// in front back, whatever Windows refused. Not for a window EVE-O doesn't follow, nor after a press since the steal: the
+		// foreground is then the player's own. The client handed on to is a client left, and goes the way of one with Minimize inactive
+		// clients (HandedOnLeftUp). That setting acts only at a switch, on the client it leaves (SwitchActiveClient), and on the
+		// clients listed to be minimized once up (MinimizeSupersededUp); no pass looks at the other clients up. This one EVE-O never
+		// follows (FallbackRefusedFront names it the refused front), so no switch leaves it: it stayed up behind the client in front,
+		// its restore landing over it (seed 0x37211e29a). The same as a client that lands in a refused switch's minimize wait
+		// (MinimizeForRefusal)
 		private void BackFromTheWindowHandedOnTo(IntPtr stolen, IntPtr front, string frontTitle, DateTime stolenAt)
 		{
 			IntPtr handedOn = this._windowManager.GetForegroundWindowHandle();
@@ -157,7 +163,28 @@ namespace EveOPreview.Services
 			}
 
 			bool wentOn = this.FallbackRefusedFront(front, frontTitle, handedOn);
-			this.WritePrewarmLog(view.Title, "stolen", "handed on past the client in front", "fallback=" + (wentOn ? "1" : "0") + " front=" + frontTitle);
+			string leftUp = wentOn ? this.HandedOnLeftUp(view) : "fallback_failed";
+			if (leftUp == null)
+			{
+				this._prewarmSteal.MinimizeWhenUp(handedOn, this._clock.UtcNow, "handed_on");
+			}
+			this.WritePrewarmLog(view.Title, "stolen", "handed on past the client in front", "fallback=" + (wentOn ? "1" : "0")
+				+ ((leftUp == null) ? " minimize=when_up" : " minimize=0 left_up=" + leftUp) + " front=" + frontTitle);
+		}
+
+		// Why the client handed on to stays up (null: minimized once up and not in front, MinimizeSupersededUp asking the same again then):
+		// - fallback_failed (the caller's): the client in front didn't come back, the foreground stays on this one and is followed
+		// - setting_off: Minimize inactive clients is off
+		// - priority: a "Never minimize" client
+		// - other_program: another program's window, which Minimize inactive clients leaves as it is
+		// - kept_by_prewarm: the prewarm keeps it up as the next in the cycle
+		private string HandedOnLeftUp(IThumbnailView view)
+		{
+			return !this._configuration.MinimizeInactiveClients ? "setting_off"
+				: this._configuration.IsPriorityClient(view.Title) ? "priority"
+				: this.IsOtherProgramWindow(view) ? "other_program"
+				: this.IsKeptByPrewarm(view.Id) ? "kept_by_prewarm"
+				: null;
 		}
 
 		// The design rule: the key wins. The foreground came back to the client the key left by a click on it, before the keyed
