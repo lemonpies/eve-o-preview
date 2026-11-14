@@ -94,7 +94,8 @@ namespace EveOPreview.View
 		private Label _logFolderTitleLabel;
 		private Label _logFolderPathLabel;
 		private Button _deleteLogsButton;
-		private string _logFolder = string.Empty;
+		// Until the presenter says otherwise (SetDebugMode): the folder the logs go in
+		private string _logFolder = CsvLog.Folder;
 		private long _logFolderBytes;
 
 		public CheckBox DebugModeCheckBox => this._debugModeCheckBox;
