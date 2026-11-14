@@ -55,16 +55,21 @@ namespace EveOPreview.View
 		public Label ThemeLabel { get; private set; }
 		public SegmentedChoiceControl ThemeChoiceControl { get; private set; }
 		public CheckBox MinimizeToTrayCheckBox { get; private set; }
+		// The update check at start, what it sends, and what the last check said with its links (the page, Check now)
+		public CheckBox CheckForUpdatesCheckBox { get; private set; }
+		public Label CheckForUpdatesHintLabel { get; private set; }
+		public Label UpdateStatusLabel { get; private set; }
+		public LinkLabel UpdateLinksLabel { get; private set; }
 		public Button CloseButton { get; private set; }
 
-		// Language and Theme as label and control in two columns, Minimize to system tray under them
+		// Language and Theme as label and control in two columns, Minimize to system tray and the update check under them
 		private Control BuildSettingsGrid()
 		{
 			TableLayoutPanel grid = new TableLayoutPanel
 			{
 				Name = "PreferencesGrid",
 				ColumnCount = 2,
-				RowCount = 3,
+				RowCount = 7,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = Padding.Empty,
@@ -72,7 +77,7 @@ namespace EveOPreview.View
 			};
 			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-			for (int row = 0; row < 3; row++)
+			for (int row = 0; row < 7; row++)
 			{
 				grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			}
@@ -130,6 +135,30 @@ namespace EveOPreview.View
 			grid.Controls.Add(this.ThemeChoiceControl, 1, 1);
 			grid.Controls.Add(this.MinimizeToTrayCheckBox, 0, 2);
 			grid.SetColumnSpan(this.MinimizeToTrayCheckBox, 2);
+
+			this.CheckForUpdatesCheckBox = new CheckBox { Name = "CheckForUpdatesCheckBox", AutoSize = true, Margin = new Padding(0, this.U(8), 0, 0) };
+			this.CheckForUpdatesCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (this._filling == 0)
+				{
+					this._owner.CheckForUpdatesEdited(this.CheckForUpdatesCheckBox.Checked);
+				}
+			};
+			this.CheckForUpdatesHintLabel = new Label { Name = "CheckForUpdatesHintLabel", AutoSize = true, MaximumSize = new Size(this.U(360), 0), Margin = new Padding(this.U(18), 0, 0, 0) };
+			grid.Controls.Add(this.CheckForUpdatesCheckBox, 0, 3);
+			grid.SetColumnSpan(this.CheckForUpdatesCheckBox, 2);
+			grid.Controls.Add(this.CheckForUpdatesHintLabel, 0, 4);
+			grid.SetColumnSpan(this.CheckForUpdatesHintLabel, 2);
+
+			// The status wraps as the hint does; the links are a short line of their own (a LinkLabel that wraps keeps the height of one
+			// line: the walker's text-fit, fr-FR)
+			this.UpdateStatusLabel = new Label { Name = "UpdateStatusLabel", AutoSize = true, MaximumSize = new Size(this.U(360), 0), Margin = new Padding(this.U(18), this.U(4), 0, 0) };
+			this.UpdateLinksLabel = new LinkLabel { Name = "UpdateLinksLabel", AutoSize = true, Margin = new Padding(this.U(18), 0, 0, 0) };
+			this.UpdateLinksLabel.LinkClicked += (sender, e) => this._owner.UpdateStatusLinkClicked(e.Link);
+			grid.Controls.Add(this.UpdateStatusLabel, 0, 5);
+			grid.SetColumnSpan(this.UpdateStatusLabel, 2);
+			grid.Controls.Add(this.UpdateLinksLabel, 0, 6);
+			grid.SetColumnSpan(this.UpdateLinksLabel, 2);
 			return grid;
 		}
 
@@ -174,6 +203,9 @@ namespace EveOPreview.View
 			this.LanguageCombo.AccessibleName = this.LanguageLabel.Text.TrimEnd(':', ' ', '：');
 			this.ThemeLabel.Text = PreferencesForm.T("ThemeLabel", "Theme:");
 			this.MinimizeToTrayCheckBox.Text = PreferencesForm.T("MinimizeToTrayCheckBox", "Minimize to system tray");
+			this.CheckForUpdatesCheckBox.Text = PreferencesForm.T("CheckForUpdatesCheckBox", "Check for a newer version when EVE-O starts");
+			FormToolTips.For(this).SetToolTip(this.CheckForUpdatesCheckBox, PreferencesForm.T("CheckForUpdatesCheckBox.ToolTip", MainForm.CheckForUpdatesToolTip));
+			this.CheckForUpdatesHintLabel.Text = PreferencesForm.T("CheckForUpdatesHintLabel", "Sends one request for a version number to raw.githubusercontent.com");
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			// The buttons stay (a reset menu is attached to the first), only their texts change
@@ -223,6 +255,13 @@ namespace EveOPreview.View
 				{
 					this.MinimizeToTrayCheckBox.Checked = this._owner.MinimizeToTray;
 				}
+
+				if (this.CheckForUpdatesCheckBox.Checked != this._owner.CheckForUpdates)
+				{
+					this.CheckForUpdatesCheckBox.Checked = this._owner.CheckForUpdates;
+				}
+
+				this._owner.FillUpdateStatus(this.UpdateStatusLabel, this.UpdateLinksLabel);
 			}
 			finally
 			{

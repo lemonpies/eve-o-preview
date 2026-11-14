@@ -332,7 +332,6 @@ namespace EveOPreview.View
 			this._preferencesWindow?.ReapplyLook();
 			this._gameLogEventsWindow?.ReapplyLook();
 			this.RefreshGameLogStatus();
-			this.RefreshUpdateTexts();
 			if (this.IsPageBuilt(PreviewsPage))
 			{
 				this.InitPreviewsToolTips();

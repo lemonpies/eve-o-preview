@@ -12,8 +12,8 @@ namespace EveOPreview.Presenters
 	// EVE-O says once, at start, that a newer version is out. The check starts when MainForm.Show starts EVE-O's message loop
 	// (OnRunStarting), asks every source at once on the thread pool and never holds the start up. A newer version in hand within
 	// UpdateCheckRun.Window of that moment shows the notice; otherwise nothing shows this session and the next start tries again. It
-	// looks at nothing of EVE: the five seconds are the whole test. The About page's row follows every answer with no time limit, and its
-	// Check now asks again. A build for the test suite never asks
+	// looks at nothing of EVE: the five seconds are the whole test. The Preferences window's update line follows every answer with no
+	// time limit, and its Check now asks again. A build for the test suite never asks
 	public partial class MainFormPresenter
 	{
 		// The sources a check asks (test seam). Null until OnRunStarting, which only MainForm.Show reaches and no test does, so a test
@@ -26,7 +26,7 @@ namespace EveOPreview.Presenters
 		// The version a file must pass to be offered: this build's
 		internal Version UpdateCurrentVersion { get; set; } = typeof(MainFormPresenter).Assembly.GetName().Version;
 
-		// The newer version the About page's link opens; null while none is known
+		// The newer version the update line's link opens; null while none is known
 		private UpdateFile _updateNewest;
 
 		private void InitUpdateCheck()
@@ -56,7 +56,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// One check: at the start the notice may follow (within the window), and the About page's row follows every answer
+		// One check: at the start the notice may follow (within the window), and the update line follows every answer
 		private void RunUpdateCheck(bool atStart)
 		{
 			IReadOnlyList<IUpdateSource> sources = this.UpdateSourceList?.Invoke();
@@ -114,7 +114,7 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The About page's row, and the source field a file named for the next start
+		// The update line, and the source field a file named for the next start
 		private void ShowUpdateResult(UpdateCheckResult result)
 		{
 			AppSettings app = this._configurationStorage.AppSettings;

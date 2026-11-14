@@ -59,7 +59,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
 				Margin = new Padding(0, 0, 0, this.LogicalToDeviceUnits(12)),
-				Text = UpdateNoticeForm.T("Hint", "Shown only in the first seconds after EVE-O starts. The check can be turned off on the About page.")
+				Text = UpdateNoticeForm.T("Hint", "Shown only in the first seconds after EVE-O starts. The check can be turned off in the Preferences and look window.")
 			};
 
 			FlowLayoutPanel buttons = new FlowLayoutPanel
