@@ -679,6 +679,8 @@ Release builds are built locally from git tags (such as `8.0.2.83-heavy`) using 
 * `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained false -p:EVEOTARGET=Windows -p:AssemblyVersion=8.0.2.83 -p:FileVersion=8.0.2.83`
 * `dotnet publish src\Eve-O-Preview\Eve-O-Preview.csproj -c Release -r win-x64 --self-contained true -p:EVEOTARGET=Linux -p:AssemblyVersion=8.0.2.83 -p:FileVersion=8.0.2.83`
 
+The Lutris install script is `src/eve-o-preview.yaml`. `release.py prepare` stamps its `version:` field with the release's version, in the same commit as the csproj stamp; its `url:` is filled in by hand (the placeholder `EVE_O_PREVIEW`) when the script is published.
+
 ## Diagnostic logs
 
 EVE-O Preview writes seven CSV diagnostic logs in its folder (next to the executable):
