@@ -8414,7 +8414,7 @@
         "UpdateNotice.Message": "Er is een nieuwere versie van EVE-O Preview: {0}",
         "UpdateNotice.Hint": "Alleen getoond in de eerste seconden na het starten van EVE-O. De controle kan worden uitgezet op de pagina Info.",
         "UpdateNotice.OpenButton": "Downloadpagina openen",
-        "UpdateNotice.LaterButton": "Later",
+        "UpdateNotice.LaterButton": "Niet nu",
         "UpdateNotice.SkipButton": "Deze versie overslaan",
         "MainForm.Wizard.PortableHint": "Je instellingen staan in %APPDATA%\\EVE-O Preview en overleven dus als de EVE-O-map wordt vervangen of verwijderd. Aangevinkt kopieert EVE-O ze bij het sluiten van deze wizard naar een map Profiles naast EVE-O.exe en gebruikt die vanaf dan, zodat de hele map kan worden verplaatst of gekopieerd. De map moet beschrijfbaar zijn.",
         "MainForm.Wizard.PortableHintOn": "EVE-O bewaart je instellingen in een map Profiles naast EVE-O.exe, zodat de hele map kan worden verplaatst of gekopieerd.",
