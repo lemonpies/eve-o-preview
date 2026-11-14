@@ -347,10 +347,17 @@ namespace EveOPreview.Configuration.Implementation
 				return null;
 			}
 
-			// The import writes a new file: it is created by the running EVE-O, not by the tool the settings came from
+			// The import is not a creation: the file keeps the created-by it came with, and one that had none gets none. The settings
+			// object carries the running version by default, which would claim this EVE-O created a profile it only found
 			JObject imported = JObject.Parse(JsonConvert.SerializeObject(configuration, Formatting.Indented));
 			imported.Remove(AppVersionStamp.CreatedByKeyName);
-			imported.AddFirst(new JProperty(AppVersionStamp.CreatedByKeyName, AppVersionStamp.Current));
+			string createdBy = ReadCreatedBy(sourcePath);
+			if (createdBy != null)
+			{
+				imported.AddFirst(new JProperty(AppVersionStamp.CreatedByKeyName, createdBy));
+			}
+
+
 			string rawData = imported.ToString(Formatting.Indented);
 			try
 			{
@@ -363,6 +370,26 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				LogRow("error", $"import of {sourceName} not saved as {targetProfileName}: {e.GetType().Name}: {e.Message}");
 				ProfileImportLog.WriteFailure(sourcePath, targetProfileName, "the write failed: " + e.GetType().Name);
+				return null;
+			}
+		}
+
+		// The created-by of a file about to be imported: null when it has none, is too big, can't be read or isn't a JSON object
+		private static string ReadCreatedBy(string sourcePath)
+		{
+			try
+			{
+				if (!TryReadProfileText(sourcePath, out string text))
+				{
+					return null;
+				}
+
+				JToken stamp = (JToken.Parse(text) as JObject)?[AppVersionStamp.CreatedByKeyName];
+				return (stamp?.Type == JTokenType.String) ? (string)stamp : null;
+			}
+			// A source that vanished, is locked or isn't JSON has no created-by to keep: the import goes on without one
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is JsonException)
+			{
 				return null;
 			}
 		}
