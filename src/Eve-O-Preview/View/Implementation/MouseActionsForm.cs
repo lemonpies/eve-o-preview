@@ -22,7 +22,7 @@ namespace EveOPreview.View
 			("Click", "Click", "Brings that client to the front."),
 			("CtrlClick", "Ctrl + click", "Minimizes that client."),
 			("ShiftClick", "Shift + click", "Leaves that client out of cycling, or takes it back in. On a login screen: only that one for this session, or every login screen with Exclude login screens together on."),
-			("CtrlShiftClick", "Ctrl + Shift + click", "Switches to the last program you used that is not an EVE client."),
+			("CtrlShiftClick", "Ctrl + Shift + click", "Switches to the last window of another program listed under Other programs; does nothing if there is none."),
 			("RightDrag", "Right-button drag", "Moves the preview."),
 			("CtrlRightDrag", "Ctrl + right-button drag", "Moves all previews together."),
 			("BothDrag", "Left + right buttons drag", "Resizes the preview."),
