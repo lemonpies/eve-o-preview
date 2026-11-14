@@ -23,7 +23,7 @@ namespace EveOPreview.View
 			this.AutoSize = true;
 			this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
 			this.Padding = new Padding(this.LogicalToDeviceUnits(12));
-			this.Text = UpdateNoticeForm.T("Title", "EVE-O Preview update");
+			this.Text = UpdateNoticeForm.T("Title", "A newer version of EVE-O");
 
 			FlowLayoutPanel root = new FlowLayoutPanel
 			{
