@@ -61,6 +61,9 @@ namespace EveOPreview.UI.Hotkeys
 		// violation (another program reading the file) loses nothing
 		internal static readonly int[] RetryBackoffMs = { 100, 300 };
 
+		// The file as the log was made with: a name from DiagnosticLogs (in the logs folder), or a test's full path
+		internal string FileName => this._fileName;
+
 		// Not writing: a write or the start-up check (EnsureLogCapped) failed less than RetryAfter ago
 		internal bool IsWritingStopped => this._utcNow().Ticks < Interlocked.Read(ref this._retryAtTicks);
 
