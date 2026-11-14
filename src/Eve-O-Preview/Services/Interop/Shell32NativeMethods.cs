@@ -53,8 +53,10 @@ namespace EveOPreview.Services.Interop
 
 		// The window's AppUserModelID, or null (none set, or not readable here, e.g. under Wine). Only while the window
 		// still belongs to processId, the other program's process it was found in: a handle Windows has given to a new
-		// window since (an EVE client's, say) is never read
-		public static string GetAppUserModelId(IntPtr window, int processId)
+		// window since (an EVE client's, say) is never read. isKnownEveClient: whether a process id is one of the EVE clients
+		// EVE-O knows (ThumbnailManager); null where the caller has left EVE's processes out by their name already
+		// (ProcessMonitor.GetProgramWindows)
+		public static string GetAppUserModelId(IntPtr window, int processId, Func<int, bool> isKnownEveClient = null)
 		{
 			if (window == IntPtr.Zero)
 			{
@@ -63,6 +65,13 @@ namespace EveOPreview.Services.Interop
 
 			User32NativeMethods.GetWindowThreadProcessId(window, out uint owner);
 			if ((processId <= 0) || (owner != (uint)processId))
+			{
+				return null;
+			}
+
+			// Right before the read: never a window of an EVE client EVE-O knows, should Windows have given the recorded
+			// process id to that client since the window was found
+			if ((isKnownEveClient != null) && isKnownEveClient((int)owner))
 			{
 				return null;
 			}

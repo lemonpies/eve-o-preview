@@ -79,6 +79,8 @@ namespace EveOPreview.Services
 				}
 			}
 
+			// Only EVE clients are placed under the window on top of their stack: another program's window the keys would
+			// switch to next (a browser in a cycle group) is left where it is
 			var predictions = this.PredictNextClients();
 			var targets = new List<IThumbnailView>();
 			var seen = new HashSet<IntPtr>();
@@ -86,7 +88,8 @@ namespace EveOPreview.Services
 			{
 				foreach (IThumbnailView chainView in this.PredictPrewarmChain(this._activeClient))
 				{
-					if ((chainView.Id != active) && !this._windowManager.IsWindowMinimized(chainView.Id) && seen.Add(chainView.Id))
+					if ((chainView.Id != active) && !this._otherProgramWindows.Contains(chainView.Id)
+						&& !this._windowManager.IsWindowMinimized(chainView.Id) && seen.Add(chainView.Id))
 					{
 						targets.Add(chainView);
 					}
@@ -94,7 +97,8 @@ namespace EveOPreview.Services
 			}
 			foreach (IThumbnailView next in predictions.Select(p => p.View))
 			{
-				if ((next.Id != active) && !this._windowManager.IsWindowMinimized(next.Id) && seen.Add(next.Id))
+				if ((next.Id != active) && !this._otherProgramWindows.Contains(next.Id)
+					&& !this._windowManager.IsWindowMinimized(next.Id) && seen.Add(next.Id))
 				{
 					targets.Add(next);
 				}
@@ -168,6 +172,13 @@ namespace EveOPreview.Services
 #if !LINUX
 		private void SinkClient(IntPtr handle)
 		{
+			// Only EVE clients sink: another program's window (a browser) over the new client, or the one just left, stays
+			// where it is
+			if (this._otherProgramWindows.Contains(handle))
+			{
+				return;
+			}
+
 			IntPtr lowest = this._windowManager.GetLowestClientInRunBelow(handle, h => this._thumbnailViews.ContainsKey(h));
 			if (lowest != IntPtr.Zero)
 			{

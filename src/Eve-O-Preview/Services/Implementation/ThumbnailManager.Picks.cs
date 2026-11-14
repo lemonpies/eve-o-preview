@@ -322,10 +322,25 @@ namespace EveOPreview.Services
 		// When a preview last took a Ctrl+click (see MinimizeHoldsPastCtrlClick)
 		private DateTime? _lastCtrlClick;
 
+		// Ctrl+Shift+click switches to the last previewed window of another program that was in front (ExecutablesToPreview,
+		// such as a browser): a window EVE-O doesn't preview is never activated or restored by it
+		private void NoteSwitchOutTarget(IntPtr foreground)
+		{
+			if (this._otherProgramWindows.Contains(foreground))
+			{
+				this._externalApplication = foreground;
+			}
+		}
+
 		private async void ThumbnailDeactivated(IntPtr id, bool switchOut)
 		{
 			if (switchOut)
 			{
+				// Only while that window is still previewed: once it has closed or lost its preview, nothing is switched to
+				if (!this._otherProgramWindows.Contains(this._externalApplication))
+				{
+					return;
+				}
 #if LINUX
 				this._windowManager.ActivateWindow(this._externalApplication, null, true);
 #else
