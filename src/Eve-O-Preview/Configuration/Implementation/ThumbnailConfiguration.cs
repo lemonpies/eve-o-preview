@@ -19,7 +19,7 @@ namespace EveOPreview.Configuration.Implementation
 
 
 
-		// The version of EVE-O that saved the profile (AppVersionStamp). A save always writes the running version; a load takes
+		// The version of EVE-O that last edited the profile (AppVersionStamp). A save always writes the running version; a load takes
 		// nothing from the file (the setter does nothing), so the live configuration never holds another version's stamp. The file's
 		// own stamp is read from its text when a first start looks for a config of 9.x.x.x or newer. ConfigVersion below stays the
 		// schema number
@@ -34,7 +34,13 @@ namespace EveOPreview.Configuration.Implementation
 			set => this._cycleGroupSetupOffered = value;
 		}
 
-		[JsonProperty(AppVersionStamp.KeyName, Order = 910)]
+		// The version of EVE-O that created the profile file. Read from the file and written back as it was; null for a file
+		// that predates the key, which stays without it (ConfigurationStorage.ParseProfile clears it before it reads a file). A
+		// configuration made new, not read, is created by the running version
+		[JsonProperty(AppVersionStamp.CreatedByKeyName, Order = AppVersionStamp.CreatedByOrder, NullValueHandling = NullValueHandling.Ignore)]
+		public string CreatedByVersion { get; set; } = AppVersionStamp.Current;
+
+		[JsonProperty(AppVersionStamp.KeyName, Order = AppVersionStamp.KeyOrder)]
 		public string AppVersion
 		{
 			get => AppVersionStamp.Current;
