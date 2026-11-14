@@ -54,10 +54,10 @@ namespace EveOPreview.Services
 
 			if ((foregroundWindowHandle != this._activeClient.Handle) && !this._thumbnailViews.ContainsKey(foregroundWindowHandle) && !isClientWindow)
 			{
-				this._externalApplication = foregroundWindowHandle;
 				// Not EVE-O's own window (its settings): that is not another program (see CheckPreviewLayers)
 				this._outsideWasInFront |= !isMainWindowActive;
 			}
+			this.NoteSwitchOutTarget(foregroundWindowHandle);
 
 			this.FollowForeground(foregroundWindowHandle);
 

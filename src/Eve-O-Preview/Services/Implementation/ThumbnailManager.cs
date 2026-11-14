@@ -121,7 +121,7 @@ namespace EveOPreview.Services
 		// Priority boost for the client in front and the one the cycle key will switch to next (see PriorityBooster)
 		private readonly IPriorityBooster _priorityBooster;
 		// Per-window "no minimize / restore animation" on the clients for NoAnimationEve and NoAnimationGlobal
-		private readonly ClientTransitions _clientTransitions = new ClientTransitions();
+		private readonly ClientTransitions _clientTransitions;
 		// Every registered cycle key (a group's forward or backward hotkeys, by the group's client order) and when each
 		// was last used, and when each client was last picked by its own hotkey or thumbnail, for the clients the keys
 		// would switch to next (see PredictNextClients)
@@ -304,6 +304,7 @@ namespace EveOPreview.Services
 
 			this._activeClient = (IntPtr.Zero, ThumbnailManager.DEFAULT_CLIENT_TITLE);
 			this._prewarm = new PrewarmLedger(this.WritePrewarmLog);
+			this._clientTransitions = new ClientTransitions(h => this._otherProgramWindows.Contains(h));
 
 			if (this._configuration.EveOPriorityHigh)
 			{

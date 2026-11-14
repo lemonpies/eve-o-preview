@@ -182,6 +182,13 @@ namespace EveOPreview.Services
 					continue;
 				}
 
+				// Another program's window (a browser) in a cycle group is left as it is, up or minimized: it is never
+				// restored ahead nor kept from being minimized, so the prewarm never minimizes it again either
+				if (this._otherProgramWindows.Contains(view.Id))
+				{
+					continue;
+				}
+
 				bool? priorityResult = this.NotePrewarmPriorityPrepared(view, active, blocked, now);
 				if (priorityResult.HasValue)
 				{
@@ -225,12 +232,6 @@ namespace EveOPreview.Services
 				}
 
 				bool minimized = this._windowManager.IsWindowMinimized(view.Id);
-				if (!minimized && this._otherProgramWindows.Contains(view.Id))
-				{
-					// Another program's window (a browser) that is up: EVE-O doesn't minimize it (see SwitchActiveClient),
-					// so there is nothing to keep it from, and it isn't minimized again later as a client kept up is
-					continue;
-				}
 
 				// No room is made here: with one client ahead, ReleaseUnwantedPrewarm above and ReleasePrewarm keep the
 				// prewarm within its caps (PrewarmCaps), which the L1 Gate checks at every UpdatePrewarm (PrewarmCapsSeam)

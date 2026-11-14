@@ -73,7 +73,8 @@ namespace EveOPreview.Services
 
 #if !LINUX
 		// At the key (a cycle key, a client's own hotkey or its thumbnail): the new client comes up without activation and
-		// every client window over it sinks away right now, each moved by its own thread, so a click just after the key
+		// every EVE client window over it sinks away right now (a previewed window of another program over it stays where it
+		// is, see SinkClient), each moved by its own thread, so a click just after the key
 		// lands on the new client even while that client is still busy. Usually KeepStackOrder has put it directly under
 		// the window on top of its stack (the client being left, or the last client shown on another monitor), so only
 		// that window and the clients prepared in between for other keys move; a client that wasn't prepared is uncovered

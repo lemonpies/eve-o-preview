@@ -35,9 +35,13 @@ namespace EveOPreview.Services
 		private readonly Dictionary<IntPtr, string> _held = new Dictionary<IntPtr, string>();
 		private bool _disable;
 		private bool _stopped;
+		// Another program's window previewed through ExecutablesToPreview (a browser): its transitions are never changed
+		// here (issue #295). Update is passed the EVE clients only; HoldOff refuses such a window
+		private readonly Func<IntPtr, bool> _isOtherProgramWindow;
 
-		public ClientTransitions()
+		public ClientTransitions(Func<IntPtr, bool> isOtherProgramWindow)
 		{
+			this._isOtherProgramWindow = isOtherProgramWindow;
 			Application.ApplicationExit += (s, e) => this.RestoreAll();
 			AppDomain.CurrentDomain.ProcessExit += (s, e) => this.RestoreAll();
 		}
@@ -111,12 +115,12 @@ namespace EveOPreview.Services
 		}
 
 		// Transitions off on this window for one restore or minimize that EVE-O is about to post. false: nothing to put
-		// back later, because they are off already (NoAnimationEve) or the window refused
+		// back later, because they are off already (NoAnimationEve), the window refused, or it is another program's
 		public bool HoldOff(IntPtr handle, string title)
 		{
 			lock (this._clients)
 			{
-				if (this._stopped)
+				if (this._stopped || this._isOtherProgramWindow(handle))
 				{
 					return false;
 				}

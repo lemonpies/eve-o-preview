@@ -131,12 +131,19 @@ namespace EveOPreview.Services
 				&& WindowIdentity.UsableEntries(programs).Any(usable => string.Equals(usable.Program, other.Program, StringComparison.OrdinalIgnoreCase)
 					&& !string.IsNullOrWhiteSpace(usable.Entry.AppWindow)))
 			{
-				other.AppId = Shell32NativeMethods.GetAppUserModelId(handle, other.ProcessId);
+				other.AppId = Shell32NativeMethods.GetAppUserModelId(handle, other.ProcessId, this.IsKnownEveClientProcess);
 				other.AppIdReads++;
 			}
 
 			return this._identity.Resolve(handle.ToInt64(), false, other.Program, other.Title, other.AppId, programs,
 				entry => this._configuration.IsThumbnailDisabled(entry));
+		}
+
+		// A process id of an EVE client EVE-O previews (an EVE client's view, not another program's): the app-ID read never
+		// reaches its windows (see Shell32NativeMethods.GetAppUserModelId)
+		private bool IsKnownEveClientProcess(int processId)
+		{
+			return this._thumbnailViews.Values.Any(view => (view.ProcessId == processId) && !this.IsOtherProgramWindow(view));
 		}
 
 		// The other programs' settings changed (the Other programs tab, a profile switch, a reset, an edit of the file):
