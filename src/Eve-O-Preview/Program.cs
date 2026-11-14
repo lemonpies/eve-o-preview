@@ -55,7 +55,8 @@ namespace EveOPreview
 			bool userAppdataRequested = args.Any(a =>
 				string.Equals(a, "--userappdata", StringComparison.OrdinalIgnoreCase));
 			UseAppdata = ConfigurationStorage.DecideUseAppdata(userAppdataRequested);
-
+			// Debug mode's logs go in logs\ in the folder of the crash dump, by the same rule
+			UI.Hotkeys.CsvLog.Folder = ConfigurationStorage.LogsDirectory();
 
 			ExceptionHandler handler = new ExceptionHandler();
 			handler.SetupExceptionHandlers();
@@ -172,6 +173,11 @@ namespace EveOPreview
 			// Configuration services
 			container.Register<IConfigurationStorage>();
 			container.Register<IThumbnailConfiguration>();
+
+			// CsvLog's gate is the DebugMode setting of the profile EVE-O runs: the one configuration every profile load copies into, read at
+			// every line, so the setting, a profile switch and a reload act at once. Off until the profile is loaded
+			IThumbnailConfiguration configuration = (IThumbnailConfiguration)container.Resolve(typeof(IThumbnailConfiguration));
+			UI.Hotkeys.CsvLog.DebugModeOn = () => configuration.DebugMode;
 
 			// Application services
 			container.Register<IThumbnailManager>();

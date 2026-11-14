@@ -27,7 +27,7 @@ namespace EveOPreview.Services
 			public bool Disabled; // transitions switched off by us
 		}
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-animation.csv", "time,client,window,transitions,result", "AnimationLog");
+		private static readonly CsvLog Log = new CsvLog(DiagnosticLogs.Animation,"time,client,window,transitions,result", "AnimationLog");
 
 		// Every client window tried, so a window that refuses is not retried on every tick; guarded by itself
 		private readonly Dictionary<IntPtr, ClientState> _clients = new Dictionary<IntPtr, ClientState>();

@@ -23,7 +23,7 @@ namespace EveOPreview.Services
 	// DWM thumbnail (see WriteThumbnailRegistration).
 	sealed partial class ThumbnailManager
 	{
-		private static readonly Lazy<CsvLog> PreviewLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-previews.csv", "time,event,client,lost,preview_topmost,overlay_topmost,shown,cloaked,client_above,client_topmost,repair", "PreviewLog"));
+		private static readonly Lazy<CsvLog> PreviewLog = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.Previews,"time,event,client,lost,preview_topmost,overlay_topmost,shown,cloaked,client_above,client_topmost,repair", "PreviewLog"));
 
 		private readonly PreviewLayerWatch _previewLayers = new PreviewLayerWatch();
 

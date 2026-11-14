@@ -66,7 +66,7 @@ namespace EveOPreview.Services
 		// for it again until EVE-O exits (one more try), and its ledger row stays for the next run to take back
 		private const int MaxRestoreTries = 3;
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-priority.csv", "time,client,pid,role,cpu,note", "PriorityLog");
+		private static readonly CsvLog Log = new CsvLog(DiagnosticLogs.Priority,"time,client,pid,role,cpu,note", "PriorityLog");
 
 		private readonly PriorityLedger _ledger;
 		private readonly IProcessControl _processControl;

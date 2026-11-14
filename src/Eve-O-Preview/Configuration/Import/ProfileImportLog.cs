@@ -8,7 +8,7 @@ namespace EveOPreview.Configuration.Import
 		private const string Header = "time,event,source_file,target_profile,kept_count,changed_count,dropped_count,detail";
 
 		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() =>
-			new CsvLog("EVE-O-Preview-import.csv", Header, "ProfileImportLog"));
+			new CsvLog(DiagnosticLogs.Import, Header, "ProfileImportLog"));
 
 		public static void Write(string sourceFile, string targetProfile, int kept, int changed, int dropped, string detail)
 		{

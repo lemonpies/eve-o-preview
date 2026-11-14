@@ -7,16 +7,34 @@ using System.Threading;
 
 namespace EveOPreview.UI.Hotkeys
 {
-	// A CSV file next to the exe, written on a background thread so a slow disk never delays the caller.
+	// A CSV file in the logs folder, written on a background thread so a slow disk never delays the caller. Only in debug mode: with it
+	// off a line is not written and not queued, and nothing is started or touched, so no file and no folder is made
 	sealed class CsvLog
 	{
-		// Test seam: used by CsvLogTests, PipeServerTests, and L1 tests to redirect log lines to memory
+		// Test seam: used by CsvLogTests, PipeServerTests, and L1 tests to redirect log lines to memory. The sink stands in for the file
+		// and for debug mode both: it takes every line whether debug mode is on or not, so the tests read the rows either way
 		internal static Action<string, string> Sink { get; set; }
+
+		// The gate: whether debug mode is on, read at every line, so turning it on or off, a profile switch and a reload take effect at
+		// once. Program.Main reads it from the profile EVE-O runs (DebugMode); null (a test process) is off
+		internal static Func<bool> DebugModeOn { get; set; }
+
+		// Where a log named without a folder goes: logs\ in the folder that takes the crash dump (Program.Main sets it from
+		// ConfigurationStorage.LogsDirectory once it knows whether the profiles are in app data). Read when a log writes its first line
+		internal static string Folder { get; set; } = Path.Combine(AppContext.BaseDirectory, DiagnosticLogs.FolderName);
 
 		internal const long DefaultMaxLogBytes = 10 * 1024 * 1024; // 10 MB
 
 		private readonly string _fileName;
-		private readonly string _path;
+		private readonly string _header;
+		private readonly string _threadName;
+		private readonly long _maxBytes;
+		private readonly Action<string> _append;
+		// Set when the writer starts (the first line written in debug mode), never before: the folder is known then, and is made only then
+		private string _path;
+		private object _fileLock;
+		private readonly object _startLock = new object();
+		private volatile bool _started;
 		// Lives for the process, never disposed
 		private readonly BlockingCollection<string> _lines = new BlockingCollection<string>();
 		private readonly Func<DateTime> _utcNow;
@@ -35,7 +53,6 @@ namespace EveOPreview.UI.Hotkeys
 		// Every CsvLog of one file takes that file's lock around its file work, so two logs of the same file (the identity log's two,
 		// IdentityCsvLog and the launcher route's) never meet in it
 		private static readonly ConcurrentDictionary<string, object> FileLocks = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-		private readonly object _fileLock;
 
 		// How long writing is skipped after a failed write (an unwritable folder costs one failed write a minute, not one per line)
 		internal static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(60);
@@ -64,76 +81,116 @@ namespace EveOPreview.UI.Hotkeys
 			this._utcNow = utcNow ?? (() => DateTime.UtcNow);
 			this._sleep = sleep ?? Thread.Sleep;
 			this._fileName = fileName;
-			this._path = Path.IsPathRooted(fileName) ? fileName : Path.Combine(AppContext.BaseDirectory, fileName);
-			this._fileLock = CsvLog.FileLocks.GetOrAdd(Path.GetFullPath(this._path), _ => new object());
-			if (Sink != null)
-			{
-				return;
-			}
-			var writer = new Thread(() =>
-			{
-				// A start-up check that fails (a file another program holds, a folder that can't be written) pauses the log like a
-				// failed write, and is made again before the first line after RetryAfter
-				bool capped = this.TryCapLog(header, maxBytes);
+			this._header = header;
+			this._threadName = threadName;
+			this._maxBytes = maxBytes;
+			this._append = append;
+		}
 
-				foreach (string line in this._lines.GetConsumingEnumerable())
+		// Whether debug mode is on (CsvLog's gate)
+		internal static bool IsDebugModeOn()
+		{
+			Func<bool> on = CsvLog.DebugModeOn;
+			return (on != null) && on();
+		}
+
+		// The first line in debug mode starts the writer: the path is worked out now, from the folder of this moment. False when the
+		// path can't be worked out (a folder name Windows refuses): the log pauses as after a failed write
+		private bool EnsureWriter()
+		{
+			if (this._started)
+			{
+				return true;
+			}
+
+			lock (this._startLock)
+			{
+				if (this._started)
 				{
-					// Queued before a write failed: dropped, not tried one by one
-					if (this.IsWritingStopped)
+					return true;
+				}
+
+				try
+				{
+					this._path = Path.IsPathRooted(this._fileName) ? this._fileName : Path.Combine(CsvLog.Folder, this._fileName);
+					this._fileLock = CsvLog.FileLocks.GetOrAdd(Path.GetFullPath(this._path), _ => new object());
+				}
+				// An invalid or too long folder (ArgumentException, NotSupportedException, PathTooLongException from GetFullPath): the
+				// line is dropped and the next one after RetryAfter tries again, as with a folder that can't be written
+				catch (Exception ex)
+				{
+					this.Pause("a failed start-up check: " + ex.GetType().Name);
+					return false;
+				}
+
+				new Thread(this.RunWriter) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = this._threadName }.Start();
+				this._started = true;
+				return true;
+			}
+		}
+
+		private void RunWriter()
+		{
+			// A start-up check that fails (a file another program holds, a folder that can't be written) pauses the log like a
+			// failed write, and is made again before the first line after RetryAfter
+			bool capped = this.TryCapLog(this._header, this._maxBytes);
+
+			foreach (string line in this._lines.GetConsumingEnumerable())
+			{
+				// Queued before a write failed: dropped, not tried one by one
+				if (this.IsWritingStopped)
+				{
+					this.CountDropped();
+					continue;
+				}
+				if (!capped)
+				{
+					capped = this.TryCapLog(this._header, this._maxBytes);
+					if (!capped)
 					{
 						this.CountDropped();
 						continue;
 					}
-					if (!capped)
+				}
+				// Lines dropped before this one: their note row goes first, and is cleared only once it is written
+				int dropped = Volatile.Read(ref this._dropped);
+				string note = (dropped > 0) ? this.DroppedNote(dropped) : null;
+				bool written = false;
+				string failure = null;
+				for (int attempt = 0; !written && (attempt <= CsvLog.RetryBackoffMs.Length); attempt++)
+				{
+					if (attempt > 0)
 					{
-						capped = this.TryCapLog(header, maxBytes);
-						if (!capped)
-						{
-							this.CountDropped();
-							continue;
-						}
+						this._sleep(CsvLog.RetryBackoffMs[attempt - 1]);
 					}
-					// Lines dropped before this one: their note row goes first, and is cleared only once it is written
-					int dropped = Volatile.Read(ref this._dropped);
-					string note = (dropped > 0) ? this.DroppedNote(dropped) : null;
-					bool written = false;
-					string failure = null;
-					for (int attempt = 0; !written && (attempt <= CsvLog.RetryBackoffMs.Length); attempt++)
+					try
 					{
-						if (attempt > 0)
+						if (note != null)
 						{
-							this._sleep(CsvLog.RetryBackoffMs[attempt - 1]);
+							this.Append(note, this._header, this._append);
+							note = null;
+							this.ClearDropped(dropped);
 						}
-						try
-						{
-							if (note != null)
-							{
-								this.Append(note, header, append);
-								note = null;
-								this.ClearDropped(dropped);
-							}
-							this.Append(line, header, append);
-							written = true;
-						}
-						catch (Exception ex)
-						{
-							// Logging is diagnostic only: tried again after the waits above
-							failure = ex.GetType().Name;
-						}
+						this.Append(line, this._header, this._append);
+						written = true;
 					}
-					if (!written)
+					catch (Exception ex)
 					{
-						// Still failing (a folder that can't be written): this log skips its lines for RetryAfter, then tries again
-						this.Pause("a failed write: " + failure);
-						this.CountDropped();
-					}
-					else if (Volatile.Read(ref this._dropped) == 0)
-					{
-						Volatile.Write(ref this._pausedBy, null);
+						// Logging is diagnostic only: tried again after the waits above
+						failure = ex.GetType().Name;
 					}
 				}
-			}) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = threadName };
-			writer.Start();
+				if (!written)
+				{
+					// Still failing (a folder that can't be written): this log skips its lines for RetryAfter, then tries again
+					this.Pause("a failed write: " + failure);
+					this.CountDropped();
+				}
+				else if (Volatile.Read(ref this._dropped) == 0)
+				{
+					Volatile.Write(ref this._pausedBy, null);
+				}
+			}
 		}
 
 		// The start-up check under the file's lock; when it fails the log pauses for RetryAfter, as after a failed write
@@ -164,6 +221,8 @@ namespace EveOPreview.UI.Hotkeys
 			{
 				if (!File.Exists(this._path))
 				{
+					// The folder is made on demand: by the first line, or again after the card's Delete the logs or a player removed it
+					Directory.CreateDirectory(Path.GetDirectoryName(this._path));
 					File.WriteAllText(this._path, header + Environment.NewLine);
 				}
 				File.AppendAllText(this._path, text + Environment.NewLine);
@@ -242,15 +301,25 @@ namespace EveOPreview.UI.Hotkeys
 
 		public void Write(string line)
 		{
+			var sink = Sink;
+			// The gate: with debug mode off the line goes nowhere, and nothing is queued, started or made (the tests' sink takes it)
+			if ((sink == null) && !CsvLog.IsDebugModeOn())
+			{
+				return;
+			}
 			if (this.IsWritingStopped)
 			{
 				this.CountDropped();
 				return;
 			}
-			var sink = Sink;
 			if (sink != null)
 			{
 				sink(this._fileName, line);
+				return;
+			}
+			if (!this.EnsureWriter())
+			{
+				this.CountDropped();
 				return;
 			}
 			this._lines.Add(line);
@@ -285,7 +354,7 @@ namespace EveOPreview.UI.Hotkeys
 	{
 		public const string Header = "key_time,switch_time,button_down_at_key,ms_since_release_at_key,waited_ms,timed_out,presses,from,to,foreground_refused,stack,outcome,queued_ms,switch_ms,target";
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-cycle.csv", Header, "CycleLog");
+		private static readonly CsvLog Log = new CsvLog(DiagnosticLogs.Cycle, Header, "CycleLog");
 
 		public static void Write(string line)
 		{
@@ -305,10 +374,10 @@ namespace EveOPreview.UI.Hotkeys
 	// same in every row. A profile's name is written as the import log writes it, cut to CsvLog.MaxNameLength
 	static class CycleGroupLog
 	{
-		public const string FileName = "EVE-O-Preview-cycle-groups.csv";
+		public const string FileName = DiagnosticLogs.CycleGroups;
 		public const string Header = "time,profile,why,change,group,detail";
 
-		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() => new CsvLog(CycleGroupLog.FileName, CycleGroupLog.Header, "CycleGroupLog"));
+		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.CycleGroups, CycleGroupLog.Header, "CycleGroupLog"));
 
 		public static void Write(string profile, string why, string change, string group, string detail)
 		{
@@ -458,10 +527,9 @@ namespace EveOPreview.UI.Hotkeys
 	// same file through its own CsvLog, and the file's lock keeps the two apart
 	static class IdentityCsvLog
 	{
-		public const string FileName = "EVE-O-Preview-identity.csv";
 		public const string Header = "time,event,detail";
 
-		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() => new CsvLog(IdentityCsvLog.FileName, IdentityCsvLog.Header, "IdentityImportLog"));
+		private static readonly Lazy<CsvLog> Log = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.Identity, IdentityCsvLog.Header, "IdentityImportLog"));
 
 		public static void Write(string eventName, string detail)
 		{

@@ -6,7 +6,7 @@ using EveOPreview.View;
 
 namespace EveOPreview.Services
 {
-	// The exclusion log, EVE-O-Preview-exclusions.csv next to the exe (created at its first line): every time a preview is
+	// The exclusion log, EVE-O-Preview-exclusions.csv in the logs folder (debug mode only, created at its first line): every time a preview is
 	// left out of the cycle keys or taken back in, and why, so a cycle key that finds nobody can be traced to the clicks
 	// that emptied it. `time,event,client,excluded,detail`, with names, never an id:
 	// - `start`: EVE-O started; excluded is how many names the profile leaves out, detail lists them;
@@ -17,7 +17,7 @@ namespace EveOPreview.Services
 	//   a window back from its vanish grace, a settings change or a profile switch).
 	sealed partial class ThumbnailManager
 	{
-		private static readonly Lazy<CsvLog> ExclusionLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-exclusions.csv", "time,event,client,excluded,detail", "ExclusionLog"));
+		private static readonly Lazy<CsvLog> ExclusionLog = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.Exclusions,"time,event,client,excluded,detail", "ExclusionLog"));
 
 		private void WriteExclusionLog(string eventName, string client, string excluded, string detail)
 		{

@@ -161,6 +161,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogFolder = "";
 
 			this.IconName = "";
+			// Off unless the player turns it on: with it off EVE-O writes no diagnostic log
+			this.DebugMode = false;
 
 			this.CoreAffinity = false;
 			this.LoginThumbnailLocation = new Point(5, 5);

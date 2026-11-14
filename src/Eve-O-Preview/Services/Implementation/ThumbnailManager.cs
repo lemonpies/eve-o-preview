@@ -261,7 +261,7 @@ namespace EveOPreview.Services
 		// PrewarmAfterHit)
 		private readonly PrewarmAfterHit _prewarmAfterHit = new PrewarmAfterHit();
 		private readonly IUiTimer _prewarmAfterHitTimer;
-		private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-prewarm.csv", "time,client,action,reason,detail", "PrewarmLog"));
+		private static readonly Lazy<CsvLog> PrewarmLog = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.Prewarm,"time,client,action,reason,detail", "PrewarmLog"));
 
 		// Hot-reload support (issue #94)
 		private readonly IConfigurationStorage _configurationStorage;

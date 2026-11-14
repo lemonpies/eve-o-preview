@@ -1,5 +1,6 @@
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
+using EveOPreview.UI.Hotkeys;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,7 +11,19 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	public partial class MainForm
+	// Debug mode's card and its reminder, as the presenter sees them; wired as ILaunchGroupsView is, so IMainFormView keeps its
+	// members
+	public interface IDebugModeView
+	{
+		Action<bool> DebugModeChanged { get; set; }
+		Action DeleteLogsRequested { get; set; }
+		// The Profiles page was shown: the card's folder size is read again
+		Action DebugModeCardShown { get; set; }
+		void SetDebugMode(bool on, string folder, long folderBytes);
+		void ShowDebugModeReminder(int days, int sessions, long folderBytes, Action<Services.Implementation.DebugModeReminderChoice> chosen);
+	}
+
+	public partial class MainForm : IDebugModeView
 	{
 		private string _activeProfileName;
 		// Profiles tab + tray submenu.
@@ -70,22 +83,26 @@ namespace EveOPreview.View
 		public Action OpenProfilesFolderRequested { get; set; }
 		public Action OpenLogFolderRequested { get; set; }
 
-		// The eleven diagnostic CSV logs EVE-O writes next to the exe, one CsvLog each (git grep -n "new CsvLog(" -- src)
-		private static readonly string[] DiagnosticLogFileNames = new string[]
-		{
-			"EVE-O-Preview-import.csv",
-			"EVE-O-Preview-cycle.csv",
-			"EVE-O-Preview-hotkeys.csv",
-			"EVE-O-Preview-mouse-hotkeys.csv",
-			"EVE-O-Preview-animation.csv",
-			"EVE-O-Preview-priority.csv",
-			"EVE-O-Preview-exclusions.csv",
-			"EVE-O-Preview-identity.csv",
-			"EVE-O-Preview-windows.csv",
-			"EVE-O-Preview-prewarm.csv",
-			"EVE-O-Preview-previews.csv"
-		};
+		// The diagnostic CSV logs debug mode writes, from the logs' own list (DiagnosticLogs.All), so a new log is listed by itself
+		private static readonly string[] DiagnosticLogFileNames = DiagnosticLogs.All.ToArray();
 		private const string LogFilesListEnglish = "EVE-O-Preview-*.csv in the log folder ({0} logs)";
+
+		// Debug mode's part of the Files and logs card: the setting, what the logs hold, the folder with its size, and Delete the
+		// logs beside Open log folder. The presenter wires it (MainFormPresenter.Profiles.cs)
+		private CheckBox _debugModeCheckBox;
+		private Label _debugModeNoteLabel;
+		private Label _logFolderTitleLabel;
+		private Label _logFolderPathLabel;
+		private Button _deleteLogsButton;
+		private string _logFolder = string.Empty;
+		private long _logFolderBytes;
+
+		public CheckBox DebugModeCheckBox => this._debugModeCheckBox;
+		public Label LogFolderPathLabel => this._logFolderPathLabel;
+		public Button DeleteLogsButton => this._deleteLogsButton;
+		public Action<bool> DebugModeChanged { get; set; }
+		public Action DeleteLogsRequested { get; set; }
+		public Action DebugModeCardShown { get; set; }
 
 		internal sealed class IconChoiceItem
 		{
@@ -320,7 +337,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
-				RowCount = 5,
+				RowCount = 8,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
@@ -424,8 +441,23 @@ namespace EveOPreview.View
 			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(120));
 			this._openLogFolderButton.Click += (sender, e) => this.OpenLogFolderRequested?.Invoke();
 
+			this._deleteLogsButton = new Button
+			{
+				Name = "DeleteLogsButton",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.DeleteLogsButton", "Delete the logs"),
+				Width = this.LogicalToDeviceUnits(120),
+				Height = this.LogicalToDeviceUnits(26),
+				Margin = new Padding(0, 0, 6, 0)
+			};
+			this.KeepButtonWide(this._deleteLogsButton, this.LogicalToDeviceUnits(120));
+			this._deleteLogsButton.Click += (sender, e) => this.DeleteLogsRequested?.Invoke();
+
 			buttonRow.Controls.Add(this._openFolderButton);
 			buttonRow.Controls.Add(this._openLogFolderButton);
+			buttonRow.Controls.Add(this._deleteLogsButton);
+
+			this.BuildDebugModeControls();
 
 			FlowLayoutPanel logRow = new FlowLayoutPanel
 			{
@@ -469,10 +501,17 @@ namespace EveOPreview.View
 			filesTable.Controls.Add(this._storageSourceTitleLabel, 0, 2);
 			filesTable.Controls.Add(this._storageSourceValueLabel, 1, 2);
 
-			filesTable.Controls.Add(buttonRow, 0, 3);
+			filesTable.Controls.Add(this._debugModeCheckBox, 0, 3);
+			filesTable.SetColumnSpan(this._debugModeCheckBox, 2);
+			filesTable.Controls.Add(this._debugModeNoteLabel, 0, 4);
+			filesTable.SetColumnSpan(this._debugModeNoteLabel, 2);
+			filesTable.Controls.Add(this._logFolderTitleLabel, 0, 5);
+			filesTable.Controls.Add(this._logFolderPathLabel, 1, 5);
+
+			filesTable.Controls.Add(buttonRow, 0, 6);
 			filesTable.SetColumnSpan(buttonRow, 2);
 
-			filesTable.Controls.Add(logRow, 0, 4);
+			filesTable.Controls.Add(logRow, 0, 7);
 			filesTable.SetColumnSpan(logRow, 2);
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
@@ -512,6 +551,12 @@ namespace EveOPreview.View
 				+ Environment.NewLine + string.Join(Environment.NewLine, DiagnosticLogFileNames);
 			this._filesToolTip.SetToolTip(this._logFilesTitleLabel, logFilesTip);
 			this._filesToolTip.SetToolTip(this._logFilesListLabel, logFilesTip);
+
+			this._filesToolTip.SetToolTip(this._debugModeCheckBox, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.DebugModeCheckBox.ToolTip", DebugModeToolTipEnglish));
+			this._filesToolTip.SetToolTip(this._deleteLogsButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ProfilesTabPage.DeleteLogsButton.ToolTip",
+				"Delete the CSV files in the log folder. The crash dump (EVE-O-Preview.log) is not in it and is kept"));
 
 			this.UpdateStorageDetailsText();
 
@@ -628,6 +673,115 @@ namespace EveOPreview.View
 				this._storageSourceValueLabel.Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.{keySuffix}", defaultText);
 			}
+
+			if (this._logFolderPathLabel != null)
+			{
+				this._logFolderPathLabel.Text = this.LogFolderText();
+			}
+		}
+
+		private const string DebugModeToolTipEnglish =
+			"Writes diagnostic CSV logs to the log folder, for a bug report: send the folder. EVE-O writes no log while it is off; the crash dump is always written. It stays on until you turn it off, and EVE-O reminds you after 10 starts and 7 days. Default: Off";
+
+		// The card's debug mode controls; their rows are placed by InitProfilesTab
+		private void BuildDebugModeControls()
+		{
+			this._debugModeCheckBox = new CheckBox
+			{
+				Name = "DebugModeCheckBox",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.DebugModeCheckBox", "Debug mode: write diagnostic logs"),
+				AutoSize = true,
+				Margin = new Padding(0, 6, 0, 0)
+			};
+			this._debugModeCheckBox.CheckedChanged += (sender, e) => this.DebugModeChanged?.Invoke(this._debugModeCheckBox.Checked);
+
+			this._debugModeNoteLabel = new Label
+			{
+				Name = "DebugModeNoteLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.DebugModeNoteLabel",
+					"The logs hold character names, window titles, labels and process ids. Look at them before you send them."),
+				AutoSize = true,
+				MaximumSize = new Size(this.LogicalToDeviceUnits(560), 0),
+				Margin = new Padding(this.LogicalToDeviceUnits(17), 0, 0, 3)
+			};
+
+			this._logFolderTitleLabel = new Label
+			{
+				Name = "LogFolderLabel",
+				Text = LocalizationExtensions.GetString(
+					$"{this.Name}.ContentTabControl.ProfilesTabPage.LogFolderLabel", "Log folder:"),
+				AutoSize = true,
+				Margin = new Padding(0, 3, 6, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			// Named apart from its keys, as the log summary is: ApplyLocalization would put a raw "{0}" text over the path
+			this._logFolderPathLabel = new Label
+			{
+				Name = "LogFolderPathLabel",
+				Text = this.LogFolderText(),
+				AutoEllipsis = true,
+				AutoSize = true,
+				Dock = DockStyle.Fill,
+				Margin = new Padding(0, 3, 0, 3),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			// The size is read again whenever the page comes up, so a player sees what has built up since
+			this._filesAndLogsGroup.VisibleChanged += (sender, e) =>
+			{
+				if (this._filesAndLogsGroup.Visible)
+				{
+					this.DebugModeCardShown?.Invoke();
+				}
+			};
+		}
+
+		// Shown by the presenter: the setting, the folder and what it holds now
+		public void SetDebugMode(bool on, string folder, long folderBytes)
+		{
+			this._logFolder = folder ?? string.Empty;
+			this._logFolderBytes = folderBytes;
+			if (this._debugModeCheckBox != null)
+			{
+				this._debugModeCheckBox.Checked = on;
+			}
+
+			if (this._logFolderPathLabel != null)
+			{
+				this._logFolderPathLabel.Text = this.LogFolderText();
+				this._filesToolTip?.SetToolTip(this._logFolderPathLabel, this._logFolder);
+			}
+		}
+
+		// "<folder> (38.2 MB)", or the folder and that it is not there yet
+		private string LogFolderText()
+		{
+			const string sizeEnglish = "{0} ({1})";
+			const string absentEnglish = "{0} (not made yet: debug mode has written nothing)";
+			if ((this._logFolderBytes <= 0) && !Directory.Exists(this._logFolder))
+			{
+				return LocalizationExtensions.Format(this.TabText(ProfilesPage, "LogFolderAbsent", absentEnglish), absentEnglish, this._logFolder);
+			}
+
+			return LocalizationExtensions.Format(this.TabText(ProfilesPage, "LogFolderSize", sizeEnglish), sizeEnglish, this._logFolder, this.SizeText(this._logFolderBytes));
+		}
+
+		// A size as the card and the reminder say it: KB below a megabyte, MB with one decimal from there
+		internal string SizeText(long bytes)
+		{
+			const string kilobytesEnglish = "{0} KB";
+			const string megabytesEnglish = "{0} MB";
+			if (bytes < 1024 * 1024)
+			{
+				string kilobytes = ((bytes + 1023) / 1024).ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+				return LocalizationExtensions.Format(this.TabText(ProfilesPage, "SizeKilobytes", kilobytesEnglish), kilobytesEnglish, kilobytes);
+			}
+
+			string megabytes = (bytes / (1024.0 * 1024.0)).ToString("N1", System.Globalization.CultureInfo.CurrentCulture);
+			return LocalizationExtensions.Format(this.TabText(ProfilesPage, "SizeMegabytes", megabytesEnglish), megabytesEnglish, megabytes);
 		}
 
 		public void OpenFolder(string path)

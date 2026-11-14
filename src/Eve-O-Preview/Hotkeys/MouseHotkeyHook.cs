@@ -48,7 +48,7 @@ namespace EveOPreview.UI.Hotkeys
 		internal const int STOP_WAIT_MS = 10_000;
 		private const uint STOP_CHECK_MS = 50;
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-mouse-hotkeys.csv", "time,event,detail", "MouseHotkeyLog");
+		private static readonly CsvLog Log = new CsvLog(DiagnosticLogs.MouseHotkeys,"time,event,detail", "MouseHotkeyLog");
 
 		// Kept here so the garbage collector never frees the delegate Windows calls
 		private static readonly MouseHotkeyHookNativeMethods.LowLevelMouseProc Proc = MouseHotkeyHook.HookProc;

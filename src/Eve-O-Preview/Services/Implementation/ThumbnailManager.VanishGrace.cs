@@ -25,7 +25,7 @@ namespace EveOPreview.Services
 	sealed partial class ThumbnailManager
 	{
 		// The window log, created at its first line (a window vanishing): what happened to a window, with names, never an id
-		private static readonly Lazy<CsvLog> WindowLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-windows.csv", "time,event,detail", "WindowLog"));
+		private static readonly Lazy<CsvLog> WindowLog = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.Windows,"time,event,detail", "WindowLog"));
 
 		// The vanished windows' handles, processes and times
 		private readonly VanishGrace _vanishGrace = new VanishGrace();

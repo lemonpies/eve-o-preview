@@ -1,6 +1,8 @@
 ﻿using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Configuration.Import;
+using EveOPreview.Services.Implementation;
+using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using System;
 using System.Collections.Generic;
@@ -23,6 +25,8 @@ namespace EveOPreview.Presenters
 				this._configurationStorage.ProfilesDirectory,
 				this._configurationStorage.AppSettingsDirectory,
 				this._configurationStorage.StorageSource);
+			// Another profile may have debug mode the other way
+			this.ShowDebugMode();
 		}
 
 		private void OpenProfilesFolder()
@@ -31,10 +35,105 @@ namespace EveOPreview.Presenters
 			this.View.OpenFolder(folder);
 		}
 
+		// The logs folder, or while debug mode has not made it the folder it would be in (the crash dump's): opening it never makes it
 		private void OpenLogFolder()
 		{
-			string folder = AppContext.BaseDirectory;
-			this.View.OpenFolder(folder);
+			string folder = CsvLog.Folder;
+			this.View.OpenFolder(Directory.Exists(folder) ? folder : Path.GetDirectoryName(folder));
+		}
+
+		// --- Debug mode --- The card on the Profiles page and the start's reminder. Null with a view that has no
+		// card (IDebugModeView)
+		private IDebugModeView _debugModeView;
+
+		// The reminder's clock (test seam)
+		internal Func<DateTime> DebugModeClock { get; set; } = () => DateTime.UtcNow;
+
+		private void WireDebugMode(IDebugModeView view)
+		{
+			this._debugModeView = view;
+			if (view == null)
+			{
+				return;
+			}
+
+			view.DebugModeChanged = this.UserEdit<bool>(this.SaveDebugMode);
+			view.DeleteLogsRequested = this.DeleteDebugLogs;
+			view.DebugModeCardShown = this.ShowDebugMode;
+			this.ShowDebugMode();
+		}
+
+		private void ShowDebugMode()
+		{
+			if (this._debugModeView == null)
+			{
+				return;
+			}
+
+			string folder = CsvLog.Folder;
+			using (this.PushingToView())
+			{
+				this._debugModeView.SetDebugMode(this._configuration.DebugMode, folder, DiagnosticLogs.FolderBytes(folder));
+			}
+		}
+
+		// The card's box: on starts the reminder's counts, off clears them. No restart: CsvLog reads the setting at every line
+		private void SaveDebugMode(bool on)
+		{
+			if (on != this._configuration.DebugMode)
+			{
+				if (on)
+				{
+					DebugModeReminder.TurnOn(this._configuration, this.DebugModeClock());
+				}
+				else
+				{
+					DebugModeReminder.TurnOff(this._configuration);
+				}
+
+				this._configurationStorage.Save();
+			}
+
+			this.ShowDebugMode();
+		}
+
+		// Delete the logs: the CSV files of the logs folder, never the crash dump, the priority ledger or the animation marker (none of
+		// them is in it). A log still on writes its header again at its next line
+		private void DeleteDebugLogs()
+		{
+			int left = DiagnosticLogs.DeleteLogs(CsvLog.Folder);
+			if (left > 0)
+			{
+				const string english = "{0} log files could not be deleted: another program has them open.";
+				this.View.ShowMessage(LocalizationExtensions.Format(LocalizationExtensions.GetString("MainForm.DebugModeLogsNotDeleted", english), english, left));
+			}
+
+			this.ShowDebugMode();
+		}
+
+		// A start (the update notice's moment, OnRunStarting): with debug mode on one more session is counted, and the reminder asks
+		// once both of its counts have passed
+		private void OnDebugModeStart()
+		{
+			DateTime now = this.DebugModeClock();
+			if (!DebugModeReminder.CountSession(this._configuration, now))
+			{
+				return;
+			}
+
+			this._configurationStorage.Save();
+			if (DebugModeReminder.IsDue(this._configuration, now))
+			{
+				this._debugModeView?.ShowDebugModeReminder(DebugModeReminder.Days(this._configuration, now), this._configuration.DebugModeSessions,
+					DiagnosticLogs.FolderBytes(CsvLog.Folder), this.OnDebugModeReminderChosen);
+			}
+		}
+
+		private void OnDebugModeReminderChosen(DebugModeReminderChoice choice)
+		{
+			DebugModeReminder.Answer(this._configuration, choice, this.DebugModeClock());
+			this._configurationStorage.Save();
+			this.ShowDebugMode();
 		}
 
 		// --- Profile hotkeys ---

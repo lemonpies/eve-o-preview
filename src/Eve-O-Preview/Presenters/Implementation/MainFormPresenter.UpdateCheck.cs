@@ -40,10 +40,16 @@ namespace EveOPreview.Presenters
 			{
 				this.View.CheckForUpdates = this._configurationStorage.AppSettings.CheckForUpdates;
 			}
+
+			// Debug mode's card, whose reminder shares the start's moment with the notice (MainFormPresenter.Profiles.cs)
+			this.WireDebugMode(this.View as IDebugModeView);
 		}
 
 		private void OnRunStarting()
 		{
+			// The debug mode reminder asks in the same first seconds as the update notice, never once play has begun
+			this.OnDebugModeStart();
+
 			// The suite's builds never reach the network (told by EVE's process name, as GameLogReader.LogsFolder tells them)
 			if ((this.UpdateSourceList == null) && !GameLogReader.IsSuiteBuild(EveProcess.Name))
 			{

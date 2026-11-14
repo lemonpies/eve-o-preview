@@ -31,7 +31,7 @@ namespace EveOPreview.UI.Hotkeys
 
 
 
-		private static readonly CsvLog Log = new CsvLog("EVE-O-Preview-hotkeys.csv", "time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
+		private static readonly CsvLog Log = new CsvLog(DiagnosticLogs.Hotkeys,"time,hotkeys,why,typing_check,outside_check,in_front", "HotkeyLog");
 
 		// A hotkey left unregistered, such as a profile hotkey (MainFormPresenter.SyncProfileHotkeys): hotkeys is
 		// "not registered", why says which key, for what, and the reason; the checks and the window in front stay empty

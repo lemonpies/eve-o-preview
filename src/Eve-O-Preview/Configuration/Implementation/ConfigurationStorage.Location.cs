@@ -34,6 +34,20 @@ namespace EveOPreview.Configuration.Implementation
 		internal static bool IsLinuxPlatform = false;
 #endif
 
+		// The folder of the crash dump and of debug mode's logs, one rule for both (the design rule of 2026-11-14): the exe's folder
+		// for a portable copy, the settings' folder in app data when the profiles are kept there (--userappdata, or DecideUseAppdata
+		// chose it). The app-data override of a test copy moves it too. Nothing is created here
+		internal static string DiagnosticsDirectory()
+		{
+			return Program.UseAppdata ? Path.Combine(GetAppDataDirectory(), CONFIG_FOLDER_NAME) : GetExeDirectory();
+		}
+
+		// Debug mode's folder: logs\ in DiagnosticsDirectory, made by the first line a log writes
+		internal static string LogsDirectory()
+		{
+			return Path.Combine(ConfigurationStorage.DiagnosticsDirectory(), EveOPreview.UI.Hotkeys.DiagnosticLogs.FolderName);
+		}
+
 		// On Linux, the appdata marker opts out of the portable default to AppData profiles
 		internal static bool IsAppDataRequestedOnLinux(string exeDirectory)
 		{

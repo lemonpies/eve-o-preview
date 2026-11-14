@@ -18,7 +18,7 @@ namespace EveOPreview.Services
 	sealed partial class ThumbnailManager
 	{
 		// The identity log, only created (and written) while the route is on: what the route did, with names, never an id
-		private static readonly Lazy<CsvLog> IdentityLog = new Lazy<CsvLog>(() => new CsvLog("EVE-O-Preview-identity.csv", "time,event,detail", "IdentityLog"));
+		private static readonly Lazy<CsvLog> IdentityLog = new Lazy<CsvLog>(() => new CsvLog(DiagnosticLogs.Identity,"time,event,detail", "IdentityLog"));
 
 		// The route; null while it is off
 		private LaunchLineRoute _launchRoute;

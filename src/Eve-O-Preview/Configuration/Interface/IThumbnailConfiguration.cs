@@ -125,6 +125,13 @@ namespace EveOPreview.Configuration
 		string GameLogFolder { get; set; }
 
 		string IconName { get; set; }
+
+		// Debug mode and its reminder's state
+		bool DebugMode { get; set; }
+		System.DateTime? DebugModeSince { get; set; }
+		int DebugModeSessions { get; set; }
+		bool DebugModeReminderOff { get; set; }
+
 		List<string> MinimizeAllClientsHotkeys { get; set; }
 		List<string> RefreshMinimizedClientsHotkeys { get; set; }
 		List<string> ToggleHideAllPreviewsHotkeys { get; set; }

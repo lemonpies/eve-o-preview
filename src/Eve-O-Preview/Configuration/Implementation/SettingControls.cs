@@ -666,6 +666,9 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("Language", "LanguageCombo", "GeneralTabPage", SettingLevel.Normal, "en-US", c => c.Language, (c, v) => c.Language = (string)v, labelControlName: "LanguageLabel", windowName: SettingControlEntry.PreferencesWindow));
 			Register("IconName", "IconCombo", "ProfilesTabPage", SettingLevel.Normal, "", c => c.IconName, (c, v) => c.IconName = (string)v, labelControlName: "ProfileIconLabel");
 			Register("ProfileHotkeys", "ProfileHotkeyInputControl", "ProfilesTabPage", SettingLevel.Normal, null, c => null, labelControlName: "ProfileHotkeyLabel");
+			// Debug mode, on the Profiles page's Files and logs card. No setter, so no reset menu: turning it on or off also starts or
+			// clears the reminder's counts, which only the card's own path does (MainFormPresenter.Profiles.cs)
+			Register("DebugMode", "DebugModeCheckBox", "ProfilesTabPage", SettingLevel.Normal, defaults.DebugMode, c => c.DebugMode);
 			Register(new SettingControlEntry("MinimizeToTray", "MinimizeToTrayCheckBox", "GeneralTabPage", SettingLevel.Normal, defaults.MinimizeToTray, c => c.MinimizeToTray, (c, v) => c.MinimizeToTray = (bool)v, windowName: SettingControlEntry.PreferencesWindow));
 
 			// App-wide, in the app settings file (as DarkMode is): the registry reads the profile, so the getter answers the default

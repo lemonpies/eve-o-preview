@@ -152,6 +152,10 @@ namespace EveOPreview.Configuration.Import
 				{ "ExcludeLoginScreensTogether", ProfileImportSection.Behaviour },
 				{ "KeepCharacterAfterLogOff", ProfileImportSection.Behaviour },
 				{ "IconName", ProfileImportSection.Behaviour },
+				{ "DebugMode", ProfileImportSection.Behaviour },
+				{ "DebugModeSince", ProfileImportSection.Behaviour },
+				{ "DebugModeSessions", ProfileImportSection.Behaviour },
+				{ "DebugModeReminderOff", ProfileImportSection.Behaviour },
 				{ "ExecutablesToPreview", ProfileImportSection.Behaviour },
 				{ "OtherPrograms", ProfileImportSection.Behaviour }
 			}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);

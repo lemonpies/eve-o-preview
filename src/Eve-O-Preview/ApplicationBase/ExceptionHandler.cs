@@ -44,7 +44,9 @@ namespace EveOPreview
 			try
 			{
 				// One block per crash, appended: an earlier crash's block and the Linux build's wmctrl lines stay. The suite shows the
-				// file's first line, so the header carries the exception's type and message too
+				// file's first line, so the header carries the exception's type and message too. The dump is always written and is
+				// complete on its own: time, version, type, message and stack. The cycle log's crash row below is written only in
+				// debug mode, so nothing here may depend on it
 				String exceptionMessage = exception != null ? exception.ToString() : "Unknown exception";
 				dumpName = ExceptionHandler.AppendToDump(ExceptionHandler.CrashHeader(exception, DateTime.Now) + Environment.NewLine + exceptionMessage + Environment.NewLine, dumpFolders);
 			}
@@ -61,7 +63,8 @@ namespace EveOPreview
 			}
 			catch
 			{
-				// The cycle log sits next to the exe too, and the process is broken: a failure here must not keep the exit below from running
+				// The cycle log (debug mode only) is a file too, and the process is broken: a failure here must not keep the exit below
+				// from running
 			}
 
 			if (exitAction != null)
@@ -90,9 +93,11 @@ namespace EveOPreview
 
 		// The folders the dump goes in, the first that takes it: the exe's, where the suite and the README look; then, when that one
 		// can't be written (Program Files, or the Desktop under Controlled Folder Access: the manifest's requestedExecutionLevel turns
-		// UAC's file redirection off), the settings' folder in %APPDATA%. Read through ConfigurationStorage.GetAppDataDirectory, so a
-		// test copy's AppDataDirectoryOverride moves the dump too and a suite build never writes in the player's own folder. It reads
-		// a static property and Environment.GetFolderPath only: no instance of the storage is built, so it is safe after a crash
+		// UAC's file redirection off), the settings' folder in %APPDATA%. With the profiles in app data (Program.UseAppdata) the
+		// settings' folder is first: one rule for the dump and debug mode's logs (ConfigurationStorage.DiagnosticsDirectory). Read
+		// through ConfigurationStorage.GetAppDataDirectory, so a test copy's AppDataDirectoryOverride moves the dump too and a suite
+		// build never writes in the player's own folder. It reads static members and Environment.GetFolderPath only: no instance of the
+		// storage is built, so it is safe after a crash
 		internal static IReadOnlyList<DumpFolder> DumpFolders()
 		{
 			List<DumpFolder> folders = new List<DumpFolder> { new DumpFolder(AppContext.BaseDirectory, ExceptionHandler.EXCEPTION_DUMP_FILE_NAME) };
@@ -110,8 +115,9 @@ namespace EveOPreview
 			// An account with no such folder gets "": a relative path would write in the working folder
 			if (!string.IsNullOrEmpty(appData))
 			{
-				folders.Add(new DumpFolder(Path.Combine(appData, ConfigurationStorage.CONFIG_FOLDER_NAME),
-					@"%APPDATA%\" + ConfigurationStorage.CONFIG_FOLDER_NAME + @"\" + ExceptionHandler.EXCEPTION_DUMP_FILE_NAME));
+				DumpFolder settings = new DumpFolder(Path.Combine(appData, ConfigurationStorage.CONFIG_FOLDER_NAME),
+					@"%APPDATA%\" + ConfigurationStorage.CONFIG_FOLDER_NAME + @"\" + ExceptionHandler.EXCEPTION_DUMP_FILE_NAME);
+				folders.Insert(Program.UseAppdata ? 0 : 1, settings);
 			}
 
 			return folders;
