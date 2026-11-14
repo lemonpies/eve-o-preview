@@ -18,8 +18,8 @@ namespace EveOPreview.Services
 		//   minimizes the stolen client with the bounded minimize message (posted instead while it is still minimized, its restore
 		//   not seen: that restore may still be queued) and marks the prewarm declined, so Windows
 		//   activates the next window down (the client in front) and the user's client stays active. Another client there
-		//   instead is not followed: back to the client in front, and that client minimized once up and not in front, with Minimize
-		//   inactive clients (BackFromTheWindowHandedOnTo). A restore still queued behind
+		//   instead is not followed: back to the client in front, and the client handed on to minimized once up and not in front,
+		//   with Minimize inactive clients (BackFromTheWindowHandedOnTo). A restore still queued behind
 		//   the one that landed brings the client back up: it stays armed for that one (PrewarmStealGuard.ArmRestoreBehind)
 		// - the same with an activation EVE-O started for another client (judgement.ActivatedFor: another group's key, a
 		//   thumbnail, a client's own hotkey; while that client is still in front or being switched to): back to that
