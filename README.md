@@ -695,7 +695,7 @@ With debug mode on, every log goes in **one folder, `logs\`**, made when the fir
 
 **What the logs hold:** character names (in window titles), window titles, the labels you gave clients, and process ids. Look at them before you send them to anyone.
 
-Debug mode stays on until you turn it off. Once it has been on for both 10 starts of EVE-O and 7 days, EVE-O asks you, in the first seconds after it starts (when the update notice shows, never during play), and says how much the logs take: **Turn it off**, **Remind me later** (asks again after another 10 starts and 7 days) or **Never remind me again** (debug mode stays on; the card still shows the folder's size). The profile keeps only what this needs: when the counts started (**DebugModeSince**), the starts since (**DebugModeSessions**) and the never answer (**DebugModeReminderOff**); turning debug mode off clears them.
+Debug mode stays on until you turn it off. Once it has been on for both 10 starts of EVE-O and 7 days, EVE-O asks you, in the first seconds after it starts (when the update notice shows, never during play), and says how much the logs take: **Turn it off**, **Remind me later** (asks again after another 10 starts and 7 days) or **Never remind me again** (debug mode stays on; the card still shows the folder's size). Closing the window or Esc is **Remind me later**. The profile keeps only what this needs: when the counts started (**DebugModeSince**), the starts since (**DebugModeSessions**) and the never answer (**DebugModeReminderOff**); turning debug mode off clears them.
 
 The list of logs on the **Profiles** page is taken from the logs themselves, so it always names every log EVE-O writes. In debug mode EVE-O Preview writes these twelve CSV logs:
 

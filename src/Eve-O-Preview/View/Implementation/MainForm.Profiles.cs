@@ -93,13 +93,14 @@ namespace EveOPreview.View
 		private Label _debugModeNoteLabel;
 		private Label _logFolderTitleLabel;
 		private Label _logFolderPathLabel;
+		private Label _logFolderSizeLabel;
 		private Button _deleteLogsButton;
-		// Until the presenter says otherwise (SetDebugMode): the folder the logs go in
-		private string _logFolder = CsvLog.Folder;
+		private string _logFolder = string.Empty;
 		private long _logFolderBytes;
 
 		public CheckBox DebugModeCheckBox => this._debugModeCheckBox;
 		public Label LogFolderPathLabel => this._logFolderPathLabel;
+		public Label LogFolderSizeLabel => this._logFolderSizeLabel;
 		public Button DeleteLogsButton => this._deleteLogsButton;
 		public Action<bool> DebugModeChanged { get; set; }
 		public Action DeleteLogsRequested { get; set; }
@@ -338,7 +339,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
-				RowCount = 8,
+				RowCount = 9,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
@@ -508,11 +509,13 @@ namespace EveOPreview.View
 			filesTable.SetColumnSpan(this._debugModeNoteLabel, 2);
 			filesTable.Controls.Add(this._logFolderTitleLabel, 0, 5);
 			filesTable.Controls.Add(this._logFolderPathLabel, 1, 5);
+			filesTable.Controls.Add(this._logFolderSizeLabel, 0, 6);
+			filesTable.SetColumnSpan(this._logFolderSizeLabel, 2);
 
-			filesTable.Controls.Add(buttonRow, 0, 6);
+			filesTable.Controls.Add(buttonRow, 0, 7);
 			filesTable.SetColumnSpan(buttonRow, 2);
 
-			filesTable.Controls.Add(logRow, 0, 7);
+			filesTable.Controls.Add(logRow, 0, 8);
 			filesTable.SetColumnSpan(logRow, 2);
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
@@ -672,9 +675,9 @@ namespace EveOPreview.View
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.{keySuffix}", defaultText);
 			}
 
-			if (this._logFolderPathLabel != null)
+			if (this._logFolderSizeLabel != null)
 			{
-				this._logFolderPathLabel.Text = this.LogFolderText();
+				this._logFolderSizeLabel.Text = this.LogFolderSizeText();
 			}
 		}
 
@@ -715,16 +718,26 @@ namespace EveOPreview.View
 				TextAlign = ContentAlignment.MiddleLeft
 			};
 
-			// Named apart from its keys, as the log summary is: ApplyLocalization would put a raw "{0}" text over the path
 			this._logFolderPathLabel = new Label
 			{
 				Name = "LogFolderPathLabel",
-				Text = this.LogFolderText(),
+				Text = string.Empty,
 				AutoEllipsis = true,
 				AutoSize = true,
 				Dock = DockStyle.Fill,
 				Margin = new Padding(0, 3, 0, 3),
 				TextAlign = ContentAlignment.MiddleLeft
+			};
+
+			// What the folder holds now, under the path; named apart from its keys, as the log summary is: ApplyLocalization would put
+			// a raw "{0}" text over it
+			this._logFolderSizeLabel = new Label
+			{
+				Name = "LogFolderSizeLabel",
+				Text = this.LogFolderSizeText(),
+				AutoSize = true,
+				MaximumSize = new Size(this.LogicalToDeviceUnits(560), 0),
+				Margin = new Padding(this.LogicalToDeviceUnits(17), 0, 0, 3)
 			};
 
 			// The size is read again whenever the page comes up, so a player sees what has built up since
@@ -749,22 +762,27 @@ namespace EveOPreview.View
 
 			if (this._logFolderPathLabel != null)
 			{
-				this._logFolderPathLabel.Text = this.LogFolderText();
+				this._logFolderPathLabel.Text = this._logFolder;
 				this._filesToolTip?.SetToolTip(this._logFolderPathLabel, this._logFolder);
+			}
+
+			if (this._logFolderSizeLabel != null)
+			{
+				this._logFolderSizeLabel.Text = this.LogFolderSizeText();
 			}
 		}
 
-		// "<folder> (38.2 MB)", or the folder and that it is not there yet
-		private string LogFolderText()
+		// "The logs take 38.2 MB now.", or that the folder is not there yet
+		private string LogFolderSizeText()
 		{
-			const string sizeEnglish = "{0} ({1})";
-			const string absentEnglish = "{0} (not made yet: debug mode has written nothing)";
-			if ((this._logFolderBytes <= 0) && !Directory.Exists(this._logFolder))
+			const string sizeEnglish = "The logs take {0} now.";
+			const string absentEnglish = "Not made yet: debug mode has written nothing.";
+			if ((this._logFolderBytes <= 0) && ((this._logFolder.Length == 0) || !Directory.Exists(this._logFolder)))
 			{
-				return LocalizationExtensions.Format(this.TabText(ProfilesPage, "LogFolderAbsent", absentEnglish), absentEnglish, this._logFolder);
+				return this.TabText(ProfilesPage, "LogFolderAbsent", absentEnglish);
 			}
 
-			return LocalizationExtensions.Format(this.TabText(ProfilesPage, "LogFolderSize", sizeEnglish), sizeEnglish, this._logFolder, this.SizeText(this._logFolderBytes));
+			return LocalizationExtensions.Format(this.TabText(ProfilesPage, "LogFolderSize", sizeEnglish), sizeEnglish, this.SizeText(this._logFolderBytes));
 		}
 
 		// A size as the card and the reminder say it: KB below a megabyte, MB with one decimal from there

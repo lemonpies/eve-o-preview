@@ -168,8 +168,8 @@ namespace EveOPreview.View
 		}
 
 		// The reminder's window: of EVE-O's own like the update notice, shown without an owner and not modal, so nothing of the start
-		// waits for it. Turn it off, Remind me later and Never remind me each close it and are reported once; the close box answers
-		// nothing, so the next start asks again
+		// waits for it. Turn it off, Remind me later and Never remind me each close it and are reported once; the close box and Esc
+		// are Remind me later, as the update notice's are Later
 		internal sealed class DebugModeReminderForm : DialogBase
 		{
 			private readonly Action<DebugModeReminderChoice> _chosen;
@@ -234,6 +234,7 @@ namespace EveOPreview.View
 				root.Controls.Add(buttons);
 				this.Controls.Add(root);
 				this.AcceptButton = this.TurnOffButton;
+				this.CancelButton = this.PostponeButton;
 				this.ResumeLayout(true);
 			}
 
@@ -267,7 +268,7 @@ namespace EveOPreview.View
 				return button;
 			}
 
-			// A button's choice; only the first counts
+			// A button's choice, or Remind me later for the close box and Esc; only the first counts
 			internal void Report(DebugModeReminderChoice choice)
 			{
 				if (this._reported)
@@ -277,6 +278,12 @@ namespace EveOPreview.View
 
 				this._reported = true;
 				this._chosen?.Invoke(choice);
+			}
+
+			protected override void OnFormClosed(FormClosedEventArgs e)
+			{
+				this.Report(DebugModeReminderChoice.Postpone);
+				base.OnFormClosed(e);
 			}
 		}
 	}
