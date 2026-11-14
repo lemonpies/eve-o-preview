@@ -508,7 +508,8 @@ namespace EveOPreview.Configuration.Implementation
 				ObjectCreationHandling = ObjectCreationHandling.Replace
 			};
 
-			ThumbnailConfiguration loaded = new ThumbnailConfiguration();
+			// A new object says it was created now; a file says who created it, or nothing when it predates the stamp
+			ThumbnailConfiguration loaded = new ThumbnailConfiguration { CreatedByVersion = null };
 			if (IsLegacyUnversionedConfig(rawData))
 			{
 				loaded.ConfigVersion = 0;

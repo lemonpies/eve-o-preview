@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using EveOPreview.Configuration.Import;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Implementation
 {
@@ -52,8 +53,11 @@ namespace EveOPreview.Configuration.Implementation
 		// Creates a new profile as a copy of the current live configuration.
 		public bool DuplicateProfile(string name)
 		{
-			string rawData = JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented);
-			return this.CreateProfileInternal(name, rawData);
+			// The copy is a new file: it is created now, by the running version, whoever created the profile it was copied from
+			JObject copy = JObject.Parse(JsonConvert.SerializeObject(this._thumbnailConfiguration, Formatting.Indented));
+			copy.Remove(AppVersionStamp.CreatedByKeyName);
+			copy.AddFirst(new JProperty(AppVersionStamp.CreatedByKeyName, AppVersionStamp.Current));
+			return this.CreateProfileInternal(name, copy.ToString(Formatting.Indented));
 		}
 
 		private bool CreateProfileInternal(string name, string rawData)
@@ -260,6 +264,12 @@ namespace EveOPreview.Configuration.Implementation
 		{
 			string defaults = JsonConvert.SerializeObject(this.NewDefaultConfigurationInCurrentLanguage(), Formatting.Indented);
 			ThumbnailConfiguration loaded = ParseProfile(defaults);
+			// A reset is no new file: the profile keeps the version that created it (none when it predates the stamp)
+			if (this._thumbnailConfiguration is ThumbnailConfiguration live)
+			{
+				loaded.CreatedByVersion = live.CreatedByVersion;
+			}
+
 			CopyProfileData(loaded, this._thumbnailConfiguration);
 			this.Save(true);
 		}
@@ -337,7 +347,11 @@ namespace EveOPreview.Configuration.Implementation
 				return null;
 			}
 
-			string rawData = JsonConvert.SerializeObject(configuration, Formatting.Indented);
+			// The import writes a new file: it is created by the running EVE-O, not by the tool the settings came from
+			JObject imported = JObject.Parse(JsonConvert.SerializeObject(configuration, Formatting.Indented));
+			imported.Remove(AppVersionStamp.CreatedByKeyName);
+			imported.AddFirst(new JProperty(AppVersionStamp.CreatedByKeyName, AppVersionStamp.Current));
+			string rawData = imported.ToString(Formatting.Indented);
 			try
 			{
 				ConfigurationStorage.WriteFileAtomic(path, rawData);

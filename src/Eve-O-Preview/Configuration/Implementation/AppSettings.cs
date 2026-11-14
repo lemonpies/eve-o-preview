@@ -34,8 +34,11 @@ namespace EveOPreview.Configuration
 		// What the file holds
 		private sealed class FileData
 		{
-			// The version of EVE-O that wrote the file (AppVersionStamp); not read back, a save writes the running version
-			[JsonProperty(AppVersionStamp.KeyName, Order = -1)]
+			// The version of EVE-O that created the file (AppVersionStamp); read back and kept, left out when the file had none
+			[JsonProperty(AppVersionStamp.CreatedByKeyName, Order = AppVersionStamp.CreatedByOrder, NullValueHandling = NullValueHandling.Ignore)]
+			public string CreatedByVersion { get; set; }
+			// The version of EVE-O that last edited the file (AppVersionStamp); not read back, a save writes the running version
+			[JsonProperty(AppVersionStamp.KeyName, Order = AppVersionStamp.KeyOrder)]
 			public string AppVersion { get; set; }
 			[JsonConverter(typeof(LenientEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
@@ -93,6 +96,9 @@ namespace EveOPreview.Configuration
 
 		// The keys of the file this version doesn't know, written back by ToJson (null: none)
 		private IDictionary<string, JToken> _unknownKeys;
+
+		// The version that created the file: the running one for settings that start new, what the file said for one read
+		private string _createdByVersion = AppVersionStamp.Current;
 
 		private AppTheme _theme = AppTheme.Dark;
 		private bool _themeSet;
@@ -423,6 +429,7 @@ namespace EveOPreview.Configuration
 		{
 			return JsonConvert.SerializeObject(new FileData
 			{
+				CreatedByVersion = this._createdByVersion,
 				AppVersion = AppVersionStamp.Current,
 				Theme = this.Theme,
 				ShowAdvancedOptions = this.ShowAdvancedOptions,
@@ -462,6 +469,8 @@ namespace EveOPreview.Configuration
 					return settings;
 				}
 
+				// What the file says, none when it has none: a file that predates the key is not given one
+				settings._createdByVersion = data.CreatedByVersion;
 				settings._theme = data.Theme;
 				settings._showAdvancedOptions = data.ShowAdvancedOptions;
 				settings._keepMenuOpen = data.KeepMenuOpen;

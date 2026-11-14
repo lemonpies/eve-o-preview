@@ -233,8 +233,8 @@ namespace EveOPreview.Configuration.Import
 			// 1. Retired and unknown keys
 			foreach (JProperty prop in root.Properties().ToList())
 			{
-				// The version stamp of the EVE-O that saved the file is no setting: it is not carried over, and it is not a dropped key either
-				if (prop.Name == AppVersionStamp.KeyName)
+				// The version stamps of the EVE-O that saved and created the file are no setting: they are not carried over, and they are not dropped keys either
+				if (prop.Name == AppVersionStamp.KeyName || prop.Name == AppVersionStamp.CreatedByKeyName)
 				{
 					prop.Remove();
 					continue;
