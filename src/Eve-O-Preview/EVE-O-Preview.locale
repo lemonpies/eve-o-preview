@@ -5931,7 +5931,7 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseShiftClickGestureLabel": "Shift + щелчок",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseShiftClickActionLabel": "Исключает этот клиент из переключения или возвращает его. На экране входа: только этот и только на этот сеанс, либо все экраны входа, если включено «Исключать экраны входа вместе».",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlShiftClickGestureLabel": "Ctrl + Shift + щелчок",
-        "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlShiftClickActionLabel": "Переключает на последнее окно другой программы из списка «Другие программы»; ничего не делает, если такого окна нет.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlShiftClickActionLabel": "Переключает на последнее окно из «Другие программы»; если его нет, ничего не делает.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseRightDragGestureLabel": "Перетаскивание правой кнопкой",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseRightDragActionLabel": "Перемещает миниатюру.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlRightDragGestureLabel": "Ctrl + перетаскивание правой кнопкой",
