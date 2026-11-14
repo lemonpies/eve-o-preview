@@ -370,7 +370,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.StartNoteLabel);
 			WizardForm.AddRow(screen, this.PortableCheckBox);
 			WizardForm.AddRow(screen, this._portableHintLabel);
-			this.BuildUpdateCheckRow(screen, state);
 		}
 
 		private bool _portableIsOn;

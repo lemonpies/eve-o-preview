@@ -115,6 +115,8 @@ namespace EveOPreview.View
 			aboutPanel.Controls.Add(this.CheckForUpdatesHintLabel);
 			aboutPanel.Controls.Add(this.UpdateStatusLabel);
 			aboutPanel.Controls.Add(this.UpdateCheckNowButton);
+			// With the row the page can be longer than the window (the CCP notice ran past its bottom in zh-CN and de-DE): it scrolls
+			aboutPanel.AutoScroll = true;
 			this.RefreshUpdateTexts();
 		}
 
@@ -176,11 +178,18 @@ namespace EveOPreview.View
 			this.UpdateCheckNowButton.Enabled = this._updateStatus != UpdateStatusKind.Checking;
 		}
 
-		public void ShowUpdateNotice(string name, string why, Action<UpdateNoticeChoice> chosen)
+		// The notice as ShowUpdateNotice shows it, in the look of the settings window's popups
+		internal UpdateNoticeForm BuildUpdateNotice(string name, string why, Action<UpdateNoticeChoice> chosen)
 		{
 			UpdateNoticeForm notice = new UpdateNoticeForm(name, why, chosen);
 			this.StyleSettingsPopup(notice);
 			this.ThemeSettingsPopup(notice);
+			return notice;
+		}
+
+		public void ShowUpdateNotice(string name, string why, Action<UpdateNoticeChoice> chosen)
+		{
+			UpdateNoticeForm notice = this.BuildUpdateNotice(name, why, chosen);
 			if (this.UpdateNoticeRun != null)
 			{
 				this.UpdateNoticeRun(notice);

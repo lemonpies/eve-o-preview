@@ -37,7 +37,7 @@ namespace EveOPreview.View
 		Action UpdateCheckNowRequested { get; set; }
 		Action UpdatePageLinkActivated { get; set; }
 
-		// The setup wizard's Done screen box for the same setting
+		// The setup wizard's Game log screen box for the same setting
 		Action<bool> WizardCheckForUpdatesChosen { get; set; }
 
 		// The About page's row: name is the newer version's for Newer, otherwise unused

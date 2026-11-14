@@ -70,6 +70,7 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.GameLogCustomFolderRadio);
 			WizardForm.AddRow(screen, this.GameLogFolderTextBox);
 			WizardForm.AddRow(screen, this._gameLogCustomHintLabel);
+			this.BuildUpdateCheckRow(screen, state);
 			WizardForm.AddRow(screen, WizardForm.NewFill("GameLogFill"), true);
 		}
 
