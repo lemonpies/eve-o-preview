@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using EveOPreview.Configuration;
+using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
+using EveOPreview.Services.Implementation.UpdateCheck;
+using EveOPreview.View;
+
+namespace EveOPreview.Presenters
+{
+	// EVE-O says once, at start, that a newer version is out. The check starts when MainForm.Show starts EVE-O's message loop
+	// (OnRunStarting), asks every source at once on the thread pool and never holds the start up. A newer version in hand within
+	// UpdateCheckRun.Window of that moment shows the notice; otherwise nothing shows this session and the next start tries again. It
+	// looks at nothing of EVE: the five seconds are the whole test. The About page's row follows every answer with no time limit, and its
+	// Check now asks again. A build for the test suite never asks
+	public partial class MainFormPresenter
+	{
+		// The sources a check asks (test seam). Null until OnRunStarting, which only MainForm.Show reaches and no test does, so a test
+		// without sources of its own reaches no network, and Check now then does nothing
+		internal Func<IReadOnlyList<IUpdateSource>> UpdateSourceList { get; set; }
+
+		// The start's window (test seam: a test hands a deadline it completes itself)
+		internal Func<TimeSpan, Task> UpdateDeadline { get; set; } = Task.Delay;
+
+		// The version a file must pass to be offered: this build's
+		internal Version UpdateCurrentVersion { get; set; } = typeof(MainFormPresenter).Assembly.GetName().Version;
+
+		// The newer version the About page's link opens; null while none is known
+		private UpdateFile _updateNewest;
+
+		private void InitUpdateCheck()
+		{
+			this.View.RunStarting = this.OnRunStarting;
+			this.View.CheckForUpdatesChanged = this.UserEdit<bool>(this.SaveCheckForUpdates);
+			this.View.WizardCheckForUpdatesChosen = this.UserEdit<bool>(this.SaveCheckForUpdates);
+			this.View.UpdateCheckNowRequested = () => this.RunUpdateCheck(false);
+			this.View.UpdatePageLinkActivated = () => this.OpenUpdatePage(this._updateNewest);
+			using (this.PushingToView())
+			{
+				this.View.CheckForUpdates = this._configurationStorage.AppSettings.CheckForUpdates;
+			}
+		}
+
+		private void OnRunStarting()
+		{
+			// The suite's builds never reach the network (told by EVE's process name, as GameLogReader.LogsFolder tells them)
+			if ((this.UpdateSourceList == null) && !GameLogReader.IsSuiteBuild(EveProcess.Name))
+			{
+				this.UpdateSourceList = () => HttpUpdateSource.For(Services.Implementation.UpdateCheck.UpdateSources.Addresses(this._configurationStorage.AppSettings.UpdateSource));
+			}
+
+			if (this._configurationStorage.AppSettings.CheckForUpdates)
+			{
+				this.RunUpdateCheck(true);
+			}
+		}
+
+		// One check: at the start the notice may follow (within the window), and the About page's row follows every answer
+		private void RunUpdateCheck(bool atStart)
+		{
+			IReadOnlyList<IUpdateSource> sources = this.UpdateSourceList?.Invoke();
+			if (sources == null)
+			{
+				return;
+			}
+
+			this.View.SetUpdateStatus(UpdateStatusKind.Checking, null);
+			UpdateCheckRun run = UpdateCheckRun.Start(sources);
+			if (atStart)
+			{
+				run.Decide(this.UpdateDeadline(UpdateCheckRun.Window))
+					.ContinueWith(decided => this.OnUiThread(() => this.OfferUpdate(decided.Result)), System.Threading.CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+			}
+
+			run.WhenAllAnswered()
+				.ContinueWith(answered => this.OnUiThread(() => this.ShowUpdateResult(answered.Result)), System.Threading.CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+		}
+
+		private void OnUiThread(Action action)
+		{
+			if (this._dispatcher.CheckAccess())
+			{
+				action();
+			}
+			else
+			{
+				this._dispatcher.BeginInvoke(action);
+			}
+		}
+
+		// The start's decision: the notice, when what was in hand in time names a version newer than this one and than the one skipped
+		private void OfferUpdate(UpdateCheckResult result)
+		{
+			UpdateFile offer = result.Offer(this.UpdateCurrentVersion, this._configurationStorage.AppSettings.UpdateSkippedVersion);
+			if (offer != null)
+			{
+				this.View.ShowUpdateNotice(offer.Name, offer.Why, choice => this.OnUpdateNoticeChosen(offer, choice));
+			}
+		}
+
+		private void OnUpdateNoticeChosen(UpdateFile offer, UpdateNoticeChoice choice)
+		{
+			switch (choice)
+			{
+				case UpdateNoticeChoice.Open:
+					this.OpenUpdatePage(offer);
+					break;
+				case UpdateNoticeChoice.Skip:
+					// The only state the notice keeps: this version, and anything older, is not offered again
+					this._configurationStorage.AppSettings.UpdateSkippedVersion = offer.Version.ToString();
+					this.SaveAppSettingsOrWarn();
+					break;
+			}
+		}
+
+		// The About page's row, and the source field a file named for the next start
+		private void ShowUpdateResult(UpdateCheckResult result)
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			UpdateFile newest = result.Newest;
+			if ((newest != null) && (newest.Version > UpdateFile.Normalize(this.UpdateCurrentVersion)))
+			{
+				this._updateNewest = newest;
+				this.View.SetUpdateStatus(UpdateStatusKind.Newer, newest.Name);
+			}
+			else
+			{
+				this._updateNewest = null;
+				this.View.SetUpdateStatus((newest != null) ? UpdateStatusKind.Newest : UpdateStatusKind.NoAnswer, null);
+			}
+
+			string source = result.SourceToStore(app.UpdateSource);
+			source = string.IsNullOrEmpty(source) ? null : source;
+			if (!string.Equals(source, app.UpdateSource, StringComparison.Ordinal))
+			{
+				app.UpdateSource = source;
+				// Quietly: a file that could not be written keeps the setting for this session, and the next answer tries again
+				this._configurationStorage.SaveAppSettings();
+			}
+		}
+
+		private void SaveCheckForUpdates(bool on)
+		{
+			using (this.PushingToView())
+			{
+				this.View.CheckForUpdates = on;
+			}
+
+			if (this._configurationStorage.AppSettings.CheckForUpdates != on)
+			{
+				this._configurationStorage.AppSettings.CheckForUpdates = on;
+				this.SaveAppSettingsOrWarn();
+			}
+		}
+
+		private void OpenUpdatePage(UpdateFile file)
+		{
+			if (file != null)
+			{
+				this.OpenLink(file.Url, "update page");
+			}
+		}
+	}
+}

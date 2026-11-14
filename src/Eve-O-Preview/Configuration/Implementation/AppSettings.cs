@@ -44,6 +44,13 @@ namespace EveOPreview.Configuration
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
+			public bool CheckForUpdates { get; set; } = true;
+			// The version the player skipped in the update notice; left out while none was
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public string UpdateSkippedVersion { get; set; }
+			// The address an update.json named in its source field, asked beside the built-in ones; left out while none did
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public string UpdateSource { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
@@ -158,6 +165,48 @@ namespace EveOPreview.Configuration
 			{
 				field = value;
 				this._lookUpSet = true;
+			}
+		}
+
+		private bool _checkForUpdates = true;
+		private bool _checkForUpdatesSet;
+
+		// Ask, once at each start, whether a newer version of EVE-O is out (one GET of update.json, see UpdateCheckRun; nothing about the
+		// player is sent). On by default
+		public bool CheckForUpdates
+		{
+			get => this._checkForUpdates;
+			set
+			{
+				this._checkForUpdates = value;
+				this._checkForUpdatesSet = true;
+			}
+		}
+
+		private bool _updateSkippedVersionSet;
+
+		// The version the player chose to skip in the update notice ("8.0.2.89"): that one, and anything older, is not offered again
+		public string UpdateSkippedVersion
+		{
+			get => field;
+			set
+			{
+				field = value;
+				this._updateSkippedVersionSet = true;
+			}
+		}
+
+		private bool _updateSourceSet;
+
+		// The address an update.json named in its source field (on the allowed hosts only, UpdateSources), asked at the next start beside
+		// the built-in ones; null while none did
+		public string UpdateSource
+		{
+			get => field;
+			set
+			{
+				field = value;
+				this._updateSourceSet = true;
 			}
 		}
 
@@ -381,6 +430,9 @@ namespace EveOPreview.Configuration
 				TellLoginScreensApart = this.TellLoginScreensApart,
 				LauncherBackfillDone = this.LauncherBackfillDone,
 				LookUpCharacterNames = this.LookUpCharacterNames,
+				CheckForUpdates = this.CheckForUpdates,
+				UpdateSkippedVersion = this.UpdateSkippedVersion,
+				UpdateSource = this.UpdateSource,
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
@@ -418,6 +470,11 @@ namespace EveOPreview.Configuration
 				settings.LauncherBackfillDone = data.LauncherBackfillDone;
 				settings.LookUpCharacterNames = data.LookUpCharacterNames;
 				settings._lookUpSet = false;
+				settings._checkForUpdates = data.CheckForUpdates;
+				settings.UpdateSkippedVersion = data.UpdateSkippedVersion;
+				settings._updateSkippedVersionSet = false;
+				settings.UpdateSource = data.UpdateSource;
+				settings._updateSourceSet = false;
 				settings.SetupWizardShown = data.SetupWizardShown;
 				settings._setupWizardShownSet = false;
 				foreach (string name in data.GameLogOptedOutCharacters ?? new List<string>())
@@ -523,6 +580,23 @@ namespace EveOPreview.Configuration
 			{
 				this.LookUpCharacterNames = older.LookUpCharacterNames;
 				this._lookUpSet = false;
+			}
+
+			if (!this._checkForUpdatesSet)
+			{
+				this._checkForUpdates = older._checkForUpdates;
+			}
+
+			if (!this._updateSkippedVersionSet)
+			{
+				this.UpdateSkippedVersion = older.UpdateSkippedVersion;
+				this._updateSkippedVersionSet = false;
+			}
+
+			if (!this._updateSourceSet)
+			{
+				this.UpdateSource = older.UpdateSource;
+				this._updateSourceSet = false;
 			}
 
 			if (!this._setupWizardShownSet)

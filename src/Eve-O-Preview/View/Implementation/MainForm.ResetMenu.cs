@@ -805,6 +805,9 @@ namespace EveOPreview.View
 						this._loginScreensWindow.LookUpCharacterNamesCheckBox.Checked = (bool)entry.DefaultValue;
 					}
 					break;
+				case "CheckForUpdates":
+					this.CheckForUpdatesEdited((bool)entry.DefaultValue);
+					break;
 				case "GameLogEnabled":
 					this.GameLogChoicesEdited(choices => choices.Enabled = (bool)entry.DefaultValue);
 					break;

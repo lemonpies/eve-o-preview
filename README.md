@@ -281,7 +281,12 @@ A hub of launchers. Under a short header are six cards, each with a title, one l
 | Keep menu open (**KeepMenuOpen**) | The toggle with the pin icon at the bottom of the page list on the left of the settings window (app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`, off by default). Off, the list is a narrow icon strip that slides out over the page when the mouse is over it (a short slide, about 0.12 s) and slides back a moment after the mouse leaves; the page under the mouse gets a soft highlight. On, the list is always open next to the page and the window is wider by the list's extra width, so the page keeps its size; off again, the window is narrower by the same amount |
 
 #### **About** Tab
-The version, the credits, the link to the forum thread and the runtime EVE-O needs (.NET 10 Desktop Runtime, x64).
+The version, the credits, the link to the forum thread and the runtime EVE-O needs (.NET 10 Desktop Runtime, x64), and the update check.
+
+| Option | Description |
+| --- | --- |
+| Check for a newer version when EVE-O starts (**CheckForUpdates**) | On by default; app-wide, saved in `%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`, and on the setup wizard's **Done** screen too. At each start EVE-O sends one HTTPS GET for a small file, `update.json`, that holds the newest version number: to `https://raw.githubusercontent.com/lemonpies/eve-o-preview/heavy/update.json` and, at the same time, to the base fork's `https://raw.githubusercontent.com/Proopai/eve-o-preview/master/update.json`. The highest version among the files that name this program wins. When a newer version is in hand within five seconds of the start, a small window says so, with **Open the download page**, **Later** and **Skip this version** (a skipped version is never offered again). After five seconds nothing shows that session, and the next start tries again. What leaves the PC is that one request, with a User-Agent that names EVE-O Preview heavy and its version; nothing about you, your PC, your profiles or your characters is sent, and EVE is not looked at. Until the repository is public, or when there is no network, the check finds nothing and says nothing. Untick to turn it off. A build for the test suite never checks |
+| The update row and Check now | Under the box: what the last check said (a newer version is out, with a link to its page; this is the newest version known; or no version information could be read), with no time limit, and **Check now**, which asks again whether or not the box is ticked |
 
 
 <div style="page-break-after: always;"></div>
@@ -334,6 +339,8 @@ Everything else in a profile and in the app settings has a control and is descri
 | **CharactersGroupsView** | <div style="font-size: small">App settings file. The view the **View** box of the **Characters** page was last set to: `true` Groups, `false` List. Left out until a view is picked; then the page shows Groups while the profile has a cycle group and List while it has none.</div> |
 | **LastPage** | <div style="font-size: small">App settings file. Legacy option, no longer written: the settings window opens on General on every start. Older files with this key still load without error.</div> |
 | **LastStorageLocation** | <div style="font-size: small">App settings file. The storage location of the previous run; used to detect when a portable `Profiles\` folder next to the executable was deleted and falls back to AppData, to show a notice once at launch.</div> |
+| **UpdateSkippedVersion** | <div style="font-size: small">App settings file. The version **Skip this version** in the update notice skipped: it, and any older one, is not offered again. Left out until a version is skipped.</div> |
+| **UpdateSource** | <div style="font-size: small">App settings file. An address an `update.json` named in its `source` field, asked at the next start beside the two built-in ones; only an https address on `raw.githubusercontent.com`, `github.com` or `objects.githubusercontent.com` is taken. Left out until a file names one.</div> |
 
 <div style="page-break-after: always;"></div>
 

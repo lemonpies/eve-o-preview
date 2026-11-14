@@ -233,6 +233,7 @@ namespace EveOPreview.Presenters
 				OpacityPercent = Math.Min(Math.Max(percent, ThumbnailLimits.OpacityMin), ThumbnailLimits.OpacityMax),
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
+				CheckForUpdates = app.CheckForUpdates,
 				MinimizeToTray = this._configuration.MinimizeToTray,
 				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
 				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None

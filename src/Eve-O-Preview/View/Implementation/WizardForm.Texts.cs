@@ -29,6 +29,7 @@ namespace EveOPreview.View
 			this._portableHintLabel.Text = this._portableIsOn
 				? WizardForm.WizardText("PortableHintOn", "EVE-O keeps your settings in a Profiles folder next to EVE-O.exe, so the whole folder can be moved or copied.")
 				: WizardForm.WizardText("PortableHint", "Your settings are in %APPDATA%\\EVE-O Preview, so they survive when the EVE-O folder is replaced or deleted. Ticked, EVE-O copies them into a Profiles folder next to EVE-O.exe when this wizard closes and uses that from then on, so the whole folder can be moved or copied. The folder must be writable.");
+			this.RefreshUpdateCheckTexts();
 
 			this.BackButton.Text = WizardForm.WizardText("BackButton", "Back");
 			this.NextButton.Text = WizardForm.WizardText("NextButton", "Next");

@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EveOPreview.Services.Implementation.UpdateCheck
+{
+	// Where update.json is asked for: this repository's file on heavy, and the base fork's, both at once, the highest version wins
+	// (UpdateDecision). A file's source field adds one address for the next start, and the request follows one redirect: both only to the
+	// hosts below, so whoever can write a file cannot point EVE-O at any other host
+	public static class UpdateSources
+	{
+		// The product field a file must hold to count: the base fork's own version line is never offered to a heavy player
+		public const string Product = "eve-o-preview-heavy";
+
+		public static readonly IReadOnlyList<string> BuiltIn = new[]
+		{
+			"https://raw.githubusercontent.com/lemonpies/eve-o-preview/heavy/update.json",
+			"https://raw.githubusercontent.com/Proopai/eve-o-preview/master/update.json"
+		};
+
+		private static readonly string[] AllowedHosts = { "raw.githubusercontent.com", "github.com", "objects.githubusercontent.com" };
+
+		// An https address on the default port, with no user info, on one of the hosts above
+		public static bool IsAllowed(Uri uri)
+		{
+			return (uri != null) && uri.IsAbsoluteUri && (uri.Scheme == Uri.UriSchemeHttps) && uri.IsDefaultPort && string.IsNullOrEmpty(uri.UserInfo)
+				&& UpdateSources.AllowedHosts.Contains(uri.Host, StringComparer.OrdinalIgnoreCase);
+		}
+
+		public static bool IsBuiltIn(Uri uri)
+		{
+			return (uri != null) && UpdateSources.BuiltIn.Any(address => Uri.Compare(new Uri(address), uri, UriComponents.HttpRequestUrl, UriFormat.UriEscaped, StringComparison.OrdinalIgnoreCase) == 0);
+		}
+
+		// A stored or offered source field as an address to ask: null when it is no allowed address or is one of the built-in ones
+		public static Uri ExtraSource(string text)
+		{
+			return Uri.TryCreate(text ?? string.Empty, UriKind.Absolute, out Uri uri) && UpdateSources.IsAllowed(uri) && !UpdateSources.IsBuiltIn(uri) ? uri : null;
+		}
+
+		// The addresses asked at a start: the built-in ones, and the stored source field when it names another allowed file
+		public static IReadOnlyList<string> Addresses(string storedSource)
+		{
+			List<string> addresses = new List<string>(UpdateSources.BuiltIn);
+			Uri extra = UpdateSources.ExtraSource(storedSource);
+			if (extra != null)
+			{
+				addresses.Add(extra.AbsoluteUri);
+			}
+
+			return addresses;
+		}
+	}
+}

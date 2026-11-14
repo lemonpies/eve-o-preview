@@ -816,6 +816,8 @@ namespace EveOPreview.Configuration
 			// getter answers the default
 			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
 			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			// The update check at start, on the About page with its Check now; on by default
+			Register("CheckForUpdates", "CheckForUpdatesCheckBox", "AboutTabPage", SettingLevel.Normal, true, c => true, (c, v) => { });
 		}
 	}
 }

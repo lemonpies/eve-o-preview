@@ -100,6 +100,7 @@ namespace EveOPreview.View
 			wizard.GameLogChosen = on => this.WizardGameLogChosen?.Invoke(on);
 			wizard.GameLogFolderChosen = folder => this.WizardGameLogFolderChosen?.Invoke(folder);
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
+			wizard.CheckForUpdatesChosen = on => this.WizardCheckForUpdatesChosen?.Invoke(on);
 			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
 			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();

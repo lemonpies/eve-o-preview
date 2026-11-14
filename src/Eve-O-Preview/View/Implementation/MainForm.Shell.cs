@@ -562,7 +562,8 @@ namespace EveOPreview.View
 
 				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
 				int left = this.LogicalToDeviceUnits(Ui.PageContentInset);
-				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel", CcpNoticeLabelName })
+				foreach (string leftName in new[] { "NameLabel", "DescriptionLabel", "CreditMaintLabel", "DocumentationLinkLabel", "DocumentationLink", "RuntimeRequirementLabel", CcpNoticeLabelName,
+					CheckForUpdatesCheckBoxName, CheckForUpdatesHintLabelName, UpdateStatusLabelName, UpdateCheckNowButtonName })
 				{
 					Control aligned = aboutPanel.Controls[leftName];
 					// The text starts at the control's left plus its padding: the lines under the name carry a 9 px left padding
@@ -610,6 +611,10 @@ namespace EveOPreview.View
 					"DocumentationLinkLabel",
 					"DocumentationLink",
 					"RuntimeRequirementLabel",
+					CheckForUpdatesCheckBoxName,
+					CheckForUpdatesHintLabelName,
+					UpdateStatusLabelName,
+					UpdateCheckNowButtonName,
 					CcpNoticeLabelName
 				};
 
@@ -623,6 +628,13 @@ namespace EveOPreview.View
 						Point loc = new Point(label.Left, y);
 						if (label.Location != loc) label.Location = loc;
 						y = label.Bottom + gap;
+					}
+					// The update row's box and Check now stack the same way
+					else if (aboutPanel.Controls[controlName] is ButtonBase button)
+					{
+						Point loc = new Point(button.Left, y + button.Margin.Top);
+						if (button.Location != loc) button.Location = loc;
+						y = button.Bottom + gap;
 					}
 				}
 			}
@@ -714,6 +726,7 @@ namespace EveOPreview.View
 			if (this.AboutTabPage?.Controls["AboutPanel"] is Panel aboutPanel)
 			{
 				aboutPanel.Controls.Add(this.CreateCcpNoticeLabel());
+				this.AddUpdateRow(aboutPanel);
 				aboutPanel.BringToFront();
 				aboutPanel.Resize += (s, e) => this.UpdateAboutLayout();
 				this.UpdateAboutLayout();

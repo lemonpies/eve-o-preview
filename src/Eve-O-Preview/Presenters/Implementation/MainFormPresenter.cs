@@ -116,6 +116,7 @@ namespace EveOPreview.Presenters
 			this.InitCharacterImport();
 			this.InitWizard();
 			this.InitHotkeyLists();
+			this.InitUpdateCheck();
 #if LINUX
 			// Before Activate's StartService, which makes the WindowManager and its wmctrl lookup
 			this.InitWmctrlMissingNotice(Services.Implementation.WindowManager.WmctrlMissing);
@@ -535,19 +536,25 @@ namespace EveOPreview.Presenters
 			this.SaveCommittedThumbnailSize();
 		}
 
-		// Starts the program that opens the forum link; a test sets one that starts nothing
+		// Starts the program that opens the forum link (the update page); a test sets one that starts nothing
 		internal Action<ProcessStartInfo> DocumentationLinkStart { get; set; } = info => Process.Start(info);
 
 		private void OpenDocumentationLink()
+		{
+			this.OpenLink(MainFormPresenter.FORUM_URL, "forum link");
+		}
+
+		// An https address in the default browser; what names the link in the log line when it can't be opened
+		private void OpenLink(string url, string what)
 		{
 			// https://brockallen.com/2016/09/24/process-start-for-urls-on-net-core/
 			// https://github.com/dotnet/runtime/issues/17938
 #if LINUX
 			string location = FindLinuxBinLocation("xdg-open");
 			string xdgOpen = location != null ? $"{location}/xdg-open" : "/usr/bin/xdg-open";
-			ProcessStartInfo processStartInfo = new ProcessStartInfo(xdgOpen, new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
+			ProcessStartInfo processStartInfo = new ProcessStartInfo(xdgOpen, new Uri(url).AbsoluteUri);
 #else
-			ProcessStartInfo processStartInfo = new ProcessStartInfo(new Uri(MainFormPresenter.FORUM_URL).AbsoluteUri);
+			ProcessStartInfo processStartInfo = new ProcessStartInfo(new Uri(url).AbsoluteUri);
 			processStartInfo.UseShellExecute = true;
 #endif
 			try
@@ -559,9 +566,9 @@ namespace EveOPreview.Presenters
 			// Logged to the cycle log, and EVE-O goes on, as MainForm.OpenFolder does for its own Process.Start
 			catch (Exception ex) when ((ex is System.ComponentModel.Win32Exception) || (ex is InvalidOperationException) || (ex is System.IO.FileNotFoundException))
 			{
-				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"forum link not opened: {ex.Message}"));
+				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"{what} not opened: {ex.Message}"));
 				// The player can still reach the page: the message names the address
-				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("DocumentationLinkFailed", "The link could not be opened. Open this address in your browser: {0}", MainFormPresenter.FORUM_URL));
+				this.View.ShowMessage(MainFormPresenter.ProfileHotkeyText("DocumentationLinkFailed", "The link could not be opened. Open this address in your browser: {0}", url));
 			}
 		}
 

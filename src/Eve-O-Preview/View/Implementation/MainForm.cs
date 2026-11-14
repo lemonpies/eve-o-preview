@@ -84,6 +84,9 @@ namespace EveOPreview.View
 				this.NotifyIcon.Visible = true;
 			}
 
+			// The start's update check: from here, and only here, which no test reaches
+			this.RunStarting?.Invoke();
+
 			this._suppressEvents = true;
 			this.FormActivated?.Invoke();
 			this._suppressEvents = false;
@@ -329,6 +332,7 @@ namespace EveOPreview.View
 			this._preferencesWindow?.ReapplyLook();
 			this._gameLogEventsWindow?.ReapplyLook();
 			this.RefreshGameLogStatus();
+			this.RefreshUpdateTexts();
 			if (this.IsPageBuilt(PreviewsPage))
 			{
 				this.InitPreviewsToolTips();

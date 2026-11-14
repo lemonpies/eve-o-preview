@@ -60,6 +60,8 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
+		// The Done screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
+		public bool CheckForUpdates { get; set; } = true;
 		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
 		public bool MinimizeToTray { get; set; }
 		// The keys the Cycle keys screen shows for the first cycle group: its first keys (None: an empty box)
