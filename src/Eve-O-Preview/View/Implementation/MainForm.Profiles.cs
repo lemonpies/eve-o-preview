@@ -555,9 +555,6 @@ namespace EveOPreview.View
 
 			this._filesToolTip.SetToolTip(this._debugModeCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.DebugModeCheckBox.ToolTip", DebugModeToolTipEnglish));
-			this._filesToolTip.SetToolTip(this._deleteLogsButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.ProfilesTabPage.DeleteLogsButton.ToolTip",
-				"Delete the CSV files in the log folder. The crash dump (EVE-O-Preview.log) is not in it and is kept"));
 
 			this.UpdateStorageDetailsText();
 
