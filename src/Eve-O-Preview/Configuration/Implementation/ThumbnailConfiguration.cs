@@ -317,45 +317,45 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 526, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogEnabled { get; set; }
 
-		// The intel button: off until the player turns it on. Its box is the page's next control after the game log's main switch, so it
-		// follows it in the file, and the orders of the "Which events…" window's keys moved up by one. Its window's place is written when
-		// the player drags it, and set back to IntelButtonPlacement.Unplaced by the card's reset (the top of the main monitor)
-		[JsonProperty(Order = 527, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		// The intel button: off until the player turns it on. Its box is on the Intel page, which follows Overlay, so it follows
+		// the Overlay page's keys and Other programs' (601, 602) in the file. Its window's place is written when the player drags
+		// it, and set back to IntelButtonPlacement.Unplaced by the card's reset (the top of the main monitor)
+		[JsonProperty(Order = 650, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonEnabled { get; set; }
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
 		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
 
-		[JsonProperty(Order = 528, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 527, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogSystemName { get; set; }
-		[JsonProperty(Order = 529, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 528, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDisconnected { get; set; }
-		[JsonProperty(Order = 530, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 529, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDecloak { get; set; }
-		[JsonProperty(Order = 531, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 530, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogAutopilotArrived { get; set; }
-		[JsonProperty(Order = 532, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 531, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogOutOfAmmo { get; set; }
-		[JsonProperty(Order = 533, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 532, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogInvites { get; set; }
-		[JsonProperty(Order = 534, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 533, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogAggression { get; set; }
-		[JsonProperty(Order = 535, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		[JsonProperty(Order = 534, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogUnderFire { get; set; }
-		[JsonProperty(Order = 536, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 535, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogBountyTicks { get; set; }
 		// The two opt-ins of step 8, off by default: the ISK of the bounty ticks added up, and the hourglass for a client that stopped getting
 		// ticks. They follow the tick boxes in the window's order, so the icon row's and the folder's orders moved up by two
-		[JsonProperty(Order = 537, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 536, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogIskCounter { get; set; }
-		[JsonProperty(Order = 538, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 537, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogRattingIdle { get; set; }
-		[JsonProperty(Order = 539, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
+		[JsonProperty(Order = 538, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconAnchorDefault)]
 		public ZoomAnchor GameLogIconAnchor { get; set; }
-		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
+		[JsonProperty(Order = 539, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(ThumbnailLimits.GameLogIconSizePercentDefault)]
 		public int GameLogIconSizePercent { get; set; }
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
-		[JsonProperty(Order = 541, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
 
 		[JsonProperty(Order = 501)]
