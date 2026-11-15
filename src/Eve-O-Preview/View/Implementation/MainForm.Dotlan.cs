@@ -150,7 +150,7 @@ namespace EveOPreview.View
 			this.DotlanButtonCheckBox = new CheckBox
 			{
 				Name = "DotlanButtonCheckBox",
-				Text = MainForm.IntelCardText("DotlanButtonCheckBox", "Show the Dotlan button"),
+				Text = MainForm.IntelCardText("DotlanButtonCheckBox", "Show the button that opens Dotlan for your system"),
 				Checked = this._dotlanButtonEnabled,
 				AutoSize = true,
 				Margin = new Padding(2, 1, 2, 1)

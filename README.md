@@ -242,7 +242,7 @@ Lookups of what you copy in EVE, and Dotlan for the system you are in. Cards: **
 | --- | --- |
 | Show the intel button (**IntelButtonEnabled**, card **Intel button**) | Off by default. On, a small button stays on top of your screen, and you drag it where you like (its place is kept in the profile). Copy a character name, Local's member list or a d-scan in EVE as you already do, then click the button: the matching site opens in your default browser. Each click sends the text you copied and nothing else; see _Intel button_ below for what goes where |
 | Reset its position | Puts the intel button back at the top of the main monitor, for when it ends up off screen |
-| Show the Dotlan button (**DotlanButtonEnabled**, card **Dotlan button**) | Off by default. On, a second small button stays on top of your screen, beside the intel button until you drag it elsewhere (its place is kept in the profile). A click opens Dotlan (`evemaps.dotlan.net`) in your default browser for the system of the client EVE-O last saw in front. It needs the game log's **System name** on for that character (**Read EVE's game logs** and **System name** on the **Overlay** tab, and the character not left out of the game log); without a system it opens nothing and says why. It never reads the clipboard; see _Dotlan button_ below |
+| Show the button that opens Dotlan for your system (**DotlanButtonEnabled**, card **Dotlan button**) | Off by default. On, a second small button stays on top of your screen, beside the intel button until you drag it elsewhere (its place is kept in the profile). A click opens Dotlan (`evemaps.dotlan.net`) in your default browser for the system of the client EVE-O last saw in front. It needs the game log's **System name** on for that character (**Read EVE's game logs** and **System name** on the **Overlay** tab, and the character not left out of the game log); without a system it opens nothing and says why. It never reads the clipboard; see _Dotlan button_ below |
 | Page (**DotlanButtonPage**) | Which Dotlan page a click opens: **System page** (the default), or the system's region map with the system marked: **Region map**, **Map: jumps**, **Map: ship kills**, **Map: pod kills**, **Map: NPC kills** or **Map: NPC kill delta**. In the configuration file **0** to **6** in that order; another value counts as **0** |
 | Reset its position | Puts the Dotlan button back at the top of the main monitor, just right of where the intel button starts, for when it ends up off screen |
 
@@ -697,7 +697,7 @@ Copy only what you mean to look up: the button cannot tell a name from a passwor
 
 ### Dotlan button
 
-A second button, beside the intel button and made the same way, that opens Dotlan (`evemaps.dotlan.net`) for the system you are in, on the page you chose. It is off until you tick **Show the Dotlan button** on the **Dotlan button** card of the **Intel** page (per profile), and the **Page** box there picks the page. A drag moves it, and it never takes the focus from the client in front.
+A second button, beside the intel button and made the same way, that opens Dotlan (`evemaps.dotlan.net`) for the system you are in, on the page you chose. It is off until you tick **Show the button that opens Dotlan for your system** on the **Dotlan button** card of the **Intel** page (per profile), and the **Page** box there picks the page. A drag moves it, and it never takes the focus from the client in front.
 
 What one click does, and all it sends:
 

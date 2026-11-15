@@ -71,7 +71,7 @@ namespace EveOPreview.Services.Implementation.Intel
 
 			foreach (JToken token in entries)
 			{
-				// An id past a long's range reads as a BigInteger, not a long: no id, and no overflow to throw
+				// An id past a long's range reads as a BigInteger, not a long: no character id, and no overflow to throw
 				if ((token is JObject entry) && (entry["id"] is JValue id) && (id.Value is long value)
 					&& (entry["name"] is JValue named) && (named.Type == JTokenType.String)
 					&& string.Equals((string)named, name, StringComparison.OrdinalIgnoreCase))
