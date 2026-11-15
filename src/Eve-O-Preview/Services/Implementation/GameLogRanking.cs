@@ -5,6 +5,11 @@ namespace EveOPreview.Services.Implementation
 	// What wins when several want to show (game-log design, section 4): the one order of the note, for the icon row and for the
 	// border, 1 the most urgent. Pipe alerts have their places in it only for the border: the hub keeps no pipe alert, and nothing
 	// here sets or clears one.
+	//
+	// The status effects (status-effects design, 2.1) sit after Disconnected and before Under fire: a scramble, a disruption and a
+	// didn't-warp are equal; the neutralizer and the nosferatu, on you and by you, are equal after Aggression. The places are
+	// 1 Disconnected, 2 the three that stop a warp, 3 Under fire, 4 Kill, 5 Decloak, 6 Aggression, 7 the energy pair, 8 Intel,
+	// 9 Faction, 10 Out of ammo, 11 the invites, 12 Autopilot arrived, 13 Mining over, 14 Ratting idle, 15 Bounty ticks.
 	public static class GameLogRanking
 	{
 		// A pipe alert type that names no kind (the colour slots 5 to 9): behind everything in the order
@@ -16,23 +21,30 @@ namespace EveOPreview.Services.Implementation
 			{
 				case GameLogMarkerKind.Disconnected:
 					return 1;
-				case GameLogMarkerKind.UnderFire:
+				case GameLogMarkerKind.WarpScramble:
+				case GameLogMarkerKind.WarpDisruption:
+				case GameLogMarkerKind.DidntWarp:
 					return 2;
+				case GameLogMarkerKind.UnderFire:
+					return 3;
 				case GameLogMarkerKind.Decloak:
-					return 4;
-				case GameLogMarkerKind.Aggression:
 					return 5;
+				case GameLogMarkerKind.Aggression:
+					return 6;
+				case GameLogMarkerKind.EnergyOnYou:
+				case GameLogMarkerKind.EnergyByYou:
+					return 7;
 				case GameLogMarkerKind.OutOfAmmo:
-					return 8;
+					return 10;
 				case GameLogMarkerKind.InviteFleet:
 				case GameLogMarkerKind.InviteConversation:
-					return 9;
+					return 11;
 				case GameLogMarkerKind.AutopilotArrived:
-					return 10;
-				case GameLogMarkerKind.RattingIdle:
 					return 12;
+				case GameLogMarkerKind.RattingIdle:
+					return 14;
 				case GameLogMarkerKind.BountyTicks:
-					return 13;
+					return 15;
 				default:
 					return GameLogRanking.Unranked;
 			}
@@ -43,15 +55,15 @@ namespace EveOPreview.Services.Implementation
 			switch (alertType)
 			{
 				case PipeAlertClient.AlertTypeKill:
-					return 3;
-				case PipeAlertClient.AlertTypeDecloak:
 					return 4;
+				case PipeAlertClient.AlertTypeDecloak:
+					return 5;
 				case PipeAlertClient.AlertTypeIntel:
-					return 6;
+					return 8;
 				case PipeAlertClient.AlertTypeFaction:
-					return 7;
+					return 9;
 				case PipeAlertClient.AlertTypeMiningOver:
-					return 11;
+					return 13;
 				default:
 					return GameLogRanking.Unranked;
 			}

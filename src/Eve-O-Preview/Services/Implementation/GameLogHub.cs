@@ -38,6 +38,23 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan InviteLife = TimeSpan.FromSeconds(60);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
+		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
+		// last line that renewed the marker. The values are GameLogLayout's.
+		public static readonly TimeSpan WarpScrambleLife = TimeSpan.FromSeconds(GameLogLayout.WarpScrambleLifeSeconds);
+		public static readonly TimeSpan WarpDisruptionLife = TimeSpan.FromSeconds(GameLogLayout.WarpDisruptionLifeSeconds);
+		public static readonly TimeSpan DidntWarpLife = TimeSpan.FromSeconds(GameLogLayout.DidntWarpLifeSeconds);
+		public static readonly TimeSpan EnergyLife = TimeSpan.FromSeconds(GameLogLayout.EnergyLifeSeconds);
+
+		// The status effects' tick boxes that are on by default (2026-11-15, design question 1): the effects on you, not the outgoing neut or
+		// nosferatu. No setting reads this yet: the settings step (status-effects design, step 4) takes its defaults from here.
+		public static readonly IReadOnlyList<GameLogFeature> StatusFeaturesOnByDefault = new[]
+		{
+			GameLogFeature.WarpScramble,
+			GameLogFeature.WarpDisruption,
+			GameLogFeature.DidntWarp,
+			GameLogFeature.EnergyOnYou
+		};
+
 		// How long a client that had bounty ticks goes without one before Ratting idle shows. A kill of a site's last rats and the warp to the next
 		// belt take minutes, so 3 minutes is the builder's choice: shorter would show it between two kills. It stays until the next tick, which
 		// GameLogHub hands over as a marker that renews itself every RattingIdleLife
@@ -47,13 +64,19 @@ namespace EveOPreview.Services.Implementation
 		// The hourglass is renewed this long before its end, so the overlay never reaches the end of the marker it holds and drops the icon
 		public static readonly TimeSpan RattingIdleRenewBefore = TimeSpan.FromMinutes(1);
 
-		// A stale marker after a jump would be wrong (design 4). Out of ammo, Bounty ticks and the invites stay
+		// A stale marker after a jump would be wrong (design 4), and a scram of the system before a jump says nothing after it (status-effects
+		// design, section 2). Out of ammo, Bounty ticks and the invites stay
 		private static readonly GameLogMarkerKind[] EndedByNewSystem =
 		{
 			GameLogMarkerKind.AutopilotArrived,
 			GameLogMarkerKind.Aggression,
 			GameLogMarkerKind.UnderFire,
-			GameLogMarkerKind.Decloak
+			GameLogMarkerKind.Decloak,
+			GameLogMarkerKind.WarpScramble,
+			GameLogMarkerKind.WarpDisruption,
+			GameLogMarkerKind.DidntWarp,
+			GameLogMarkerKind.EnergyOnYou,
+			GameLogMarkerKind.EnergyByYou
 		};
 
 		private sealed class ActiveMarker
@@ -89,6 +112,9 @@ namespace EveOPreview.Services.Implementation
 
 			// Ratting idle: when the last bounty tick was read (IClock's Milliseconds); null until one is
 			public long? LastBountyMs;
+
+			// Didn't warp: the line time of the newest one, for a follow line of the same fleet warp not to end it
+			public DateTime DidntWarpTime;
 
 			public string Name => this.Reader.Name;
 		}
@@ -244,20 +270,28 @@ namespace EveOPreview.Services.Implementation
 			}
 
 			long nowMs = this._clock.Milliseconds;
-			List<GameLogMarker> markers = client.Markers
-				.Select(marker => new GameLogMarker(marker.Key, marker.Value.Life, marker.Value.Life - TimeSpan.FromMilliseconds(nowMs - marker.Value.ReadAtMs)))
-				.Where(marker => marker.Remaining > TimeSpan.Zero)
+			List<(GameLogMarker Marker, long ReadAtMs)> markers = client.Markers
+				.Select(marker => (Marker: new GameLogMarker(marker.Key, marker.Value.Life, marker.Value.Life - TimeSpan.FromMilliseconds(nowMs - marker.Value.ReadAtMs)), ReadAtMs: marker.Value.ReadAtMs))
+				.Where(marker => marker.Marker.Remaining > TimeSpan.Zero)
 				.ToList();
 			GameLogMarker? idle = GameLogHub.RattingIdleOf(client, nowMs);
 			if (idle.HasValue)
 			{
-				markers.Add(idle.Value);
+				markers.Add((idle.Value, 0));
 			}
 
+			// The ones that stop a warp are equal in rank: the newest line first (status-effects design, 2.1). The rest, and a tie, go by kind
 			return markers
-				.OrderBy(marker => GameLogRanking.OfMarker(marker.Kind))
-				.ThenBy(marker => marker.Kind)
+				.OrderBy(marker => GameLogRanking.OfMarker(marker.Marker.Kind))
+				.ThenByDescending(marker => GameLogHub.StopsWarp(marker.Marker.Kind) ? marker.ReadAtMs : 0)
+				.ThenBy(marker => marker.Marker.Kind)
+				.Select(marker => marker.Marker)
 				.ToList();
+		}
+
+		private static bool StopsWarp(GameLogMarkerKind kind)
+		{
+			return (kind == GameLogMarkerKind.WarpScramble) || (kind == GameLogMarkerKind.WarpDisruption) || (kind == GameLogMarkerKind.DidntWarp);
 		}
 
 		// What the client's bounty ticks added up to, null while the tick box is off or none was read (design 2)
@@ -328,7 +362,7 @@ namespace EveOPreview.Services.Implementation
 
 			foreach (GameLogEvent line in reads.SelectMany(read => read.Events).OrderBy(taken => taken.Time))
 			{
-				this.CountMatch(line.Kind);
+				this.CountMatch(line);
 				bool old = (nowUtc - line.Time) > GameLogHub.MaxLineAge;
 				if (line.Kind == GameLogEventKind.SystemChanged)
 				{
@@ -342,13 +376,13 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// A bounty tick line counts for the three tick boxes that are made from it
-		private void CountMatch(GameLogEventKind kind)
+		private void CountMatch(GameLogEvent line)
 		{
-			GameLogFeature? feature = GameLogHub.FeatureOf(kind);
+			GameLogFeature? feature = GameLogHub.FeatureOf(line);
 			if (feature.HasValue)
 			{
 				this.Count(feature.Value);
-				if (kind == GameLogEventKind.BountyTick)
+				if (line.Kind == GameLogEventKind.BountyTick)
 				{
 					this.Count(GameLogFeature.IskCounter);
 					this.Count(GameLogFeature.RattingIdle);
@@ -362,11 +396,21 @@ namespace EveOPreview.Services.Implementation
 			this._matched[feature] = count + 1;
 		}
 
-		// The tick box of an event; the kinds with none (a fleet join, a Loading line) are no feature of their own
-		private static GameLogFeature? FeatureOf(GameLogEventKind kind)
+		// The tick box of an event; the kinds with none (a fleet join, a Loading line, a fleet-warp follow line) are no feature of their
+		// own. A neut or a nosferatu counts for the box of its direction, and with no direction for none.
+		private static GameLogFeature? FeatureOf(GameLogEvent line)
 		{
-			switch (kind)
+			switch (line.Kind)
 			{
+				case GameLogEventKind.WarpScramble:
+					return GameLogFeature.WarpScramble;
+				case GameLogEventKind.WarpDisruption:
+					return GameLogFeature.WarpDisruption;
+				case GameLogEventKind.DidntWarp:
+					return GameLogFeature.DidntWarp;
+				case GameLogEventKind.EnergyNeutralized:
+				case GameLogEventKind.EnergyDrained:
+					return GameLogHub.EnergyFeatureOf(line.Direction);
 				case GameLogEventKind.SystemChanged:
 					return GameLogFeature.SystemName;
 				case GameLogEventKind.Disconnected:
@@ -453,6 +497,51 @@ namespace EveOPreview.Services.Implementation
 				case GameLogEventKind.FleetJoined:
 					client.Markers.Remove(GameLogMarkerKind.InviteFleet);
 					break;
+				case GameLogEventKind.WarpScramble:
+					this.Show(client, GameLogMarkerKind.WarpScramble);
+					break;
+				case GameLogEventKind.WarpDisruption:
+					this.Show(client, GameLogMarkerKind.WarpDisruption);
+					break;
+				case GameLogEventKind.DidntWarp:
+					client.DidntWarpTime = line.Time;
+					this.Show(client, GameLogMarkerKind.DidntWarp);
+					break;
+				case GameLogEventKind.FleetWarpFollow:
+					// A fleet warp that no bubble line came with (GameLogWarpPairing lets only those through): the character did warp.
+					// A second follow line of the very warp that was held (a regroup line beside it) is no later warp
+					if ((line.Time - client.DidntWarpTime) > GameLogWarpPairing.LineWindow)
+					{
+						client.Markers.Remove(GameLogMarkerKind.DidntWarp);
+					}
+
+					break;
+				case GameLogEventKind.EnergyNeutralized:
+				case GameLogEventKind.EnergyDrained:
+					// A direction is never guessed: a line with none gives no marker (the parser gives none)
+					if (line.Direction == GameLogEventDirection.Incoming)
+					{
+						this.Show(client, GameLogMarkerKind.EnergyOnYou);
+					}
+					else if (line.Direction == GameLogEventDirection.Outgoing)
+					{
+						this.Show(client, GameLogMarkerKind.EnergyByYou);
+					}
+
+					break;
+			}
+		}
+
+		private static GameLogFeature? EnergyFeatureOf(GameLogEventDirection direction)
+		{
+			switch (direction)
+			{
+				case GameLogEventDirection.Incoming:
+					return GameLogFeature.EnergyOnYou;
+				case GameLogEventDirection.Outgoing:
+					return GameLogFeature.EnergyByYou;
+				default:
+					return null;
 			}
 		}
 
@@ -500,6 +589,15 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.InviteLife;
 				case GameLogMarkerKind.BountyTicks:
 					return GameLogHub.BountyTicksLife;
+				case GameLogMarkerKind.WarpScramble:
+					return GameLogHub.WarpScrambleLife;
+				case GameLogMarkerKind.WarpDisruption:
+					return GameLogHub.WarpDisruptionLife;
+				case GameLogMarkerKind.DidntWarp:
+					return GameLogHub.DidntWarpLife;
+				case GameLogMarkerKind.EnergyOnYou:
+				case GameLogMarkerKind.EnergyByYou:
+					return GameLogHub.EnergyLife;
 				case GameLogMarkerKind.UnderFire:
 				case GameLogMarkerKind.Aggression:
 					return TimeSpan.FromSeconds(this._settings.AggressionSeconds);
@@ -529,6 +627,16 @@ namespace EveOPreview.Services.Implementation
 					return GameLogFeature.AutopilotArrived;
 				case GameLogMarkerKind.RattingIdle:
 					return GameLogFeature.RattingIdle;
+				case GameLogMarkerKind.WarpScramble:
+					return GameLogFeature.WarpScramble;
+				case GameLogMarkerKind.WarpDisruption:
+					return GameLogFeature.WarpDisruption;
+				case GameLogMarkerKind.DidntWarp:
+					return GameLogFeature.DidntWarp;
+				case GameLogMarkerKind.EnergyOnYou:
+					return GameLogFeature.EnergyOnYou;
+				case GameLogMarkerKind.EnergyByYou:
+					return GameLogFeature.EnergyByYou;
 				default:
 					return GameLogFeature.BountyTicks;
 			}

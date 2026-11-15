@@ -43,10 +43,12 @@ namespace EveOPreview.Services.Implementation
 			@"^(?:Following " + PilotName + @" in warp|Regrouping(?:\b[^\[\]<>:\r\n]{0,60})?)$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
-		// (any tag) "You are within a warp disruption zone. Get <n> meters from <object> to warp." Alone it gives nothing (a failed attempt
-		// by hand, which the player saw): only with a fleet-warp line within a second does it mean that this character did not warp.
+		// (any tag) "You are within a warp disruption zone...". Only the phrase is verified (the 2026-10-25 analysis matched on nothing else);
+		// the tail of the design note's sample ("Get <n> meters from <object> to warp.") is made up, so the tail is any short text without
+		// brackets or markup, as the regroup line's is. Alone it gives nothing (a failed attempt by hand, which the player saw): only with
+		// a fleet-warp line within a second does it mean that this character did not warp.
 		public static readonly Regex WarpBubbleBlocked = new Regex(
-			@"^You are within a warp disruption zone\. Get [\d,\.]{1,20} meters? from [^\r\n]{1,100} to warp\.?$",
+			@"^You are within a warp disruption zone\b[^\[\]<>\r\n]{0,150}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// The first colour of a neut line's raw text, read before the markup is removed (design 1.2)
