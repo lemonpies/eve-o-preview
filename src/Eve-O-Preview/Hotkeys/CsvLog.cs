@@ -393,7 +393,7 @@ namespace EveOPreview.UI.Hotkeys
 		{
 			// The crash ring takes every line first, with debug mode on or off: it is what gives a crash its history when no file is
 			// written. It is a slot write, and the caller already built the line's text
-			CrashRing.Instance.Add(this._fileName, line, DateTime.UtcNow.Ticks);
+			CrashRing.Instance.Add(this._fileName, line, this._utcNow().Ticks);
 
 			var sink = Sink;
 			// The gate: with debug mode off the line goes nowhere, and nothing is queued, started or made (the tests' sink takes it)
