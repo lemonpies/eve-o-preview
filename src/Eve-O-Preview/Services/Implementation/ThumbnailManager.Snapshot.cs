@@ -37,7 +37,7 @@ namespace EveOPreview.Services
 				InFront = this._thumbnailViews.ContainsKey(this._activeClient.Handle) ? this._activeClient.Handle : IntPtr.Zero,
 				InFrontTitle = this._activeClient.Title ?? "",
 				LastCycleTarget = this._lastCycleTarget,
-				LastPicked = this._clientPickLastUse.Count == 0 ? "" : this._clientPickLastUse.OrderByDescending(pick => pick.Value).First().Key,
+				LastPicked = this._lastPickedTitle,
 				AllPreviewsHidden = this._hideAllPreviews,
 				ZoomEnabled = this._configuration.ThumbnailZoomEnabled,
 				ZoomFactor = this._configuration.ThumbnailZoomFactor,
