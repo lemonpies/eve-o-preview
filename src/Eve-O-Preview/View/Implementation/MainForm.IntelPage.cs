@@ -104,6 +104,9 @@ namespace EveOPreview.View
 			{
 				card.FontChanged += (s, e) => this.UpdateIntelLayout();
 				card.PaddingChanged += (s, e) => this.UpdateIntelLayout();
+				// A scale change scales a card's size limits after its fonts: the card scaled last was left half again as wide as the
+				// other (SettingsWindowTests.EveryPage_TheCardsOfAColumn_AreOneWidth, 150%), so a card that changes size is fitted again
+				card.SizeChanged += (s, e) => this.UpdateIntelLayout();
 			}
 
 			intelPanel.Controls.Add(this._intelCardsPanel);
