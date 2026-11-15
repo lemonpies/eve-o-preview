@@ -12,13 +12,12 @@ using EveOPreview.View;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The Profiles page's Collect diagnostics: its button sits in the Files and logs card's button row, after the snapshot's. One press
-	// shows what will go into the zip (the file names and their total size, and that the logs and the profile hold character names), then
-	// asks for a folder (the desktop is offered), writes the zip there and shows it in Explorer. Its line, the card's last, shares a row
-	// with the tick box (the card's room is the profile list's): before a zip is made it says that nothing is sent, and after one which file
-	// was written or what failed. The tick box leaves character names out of the profile. A class of its own because MainForm.Profiles.cs is
-	// near the file size limit; the page places the controls. Nothing is sent anywhere: the zip is the only thing that leaves the program,
-	// into a folder the player picked
+	// The Profiles page's Collect diagnostics, under the snapshot's row in the Files and logs card: one press shows what will go into the
+	// zip (the file names and their total size, and that the logs and the profile hold character names), then asks for a folder (the
+	// desktop is offered), writes the zip there and shows it in Explorer. Its line, the card's last, says before a zip is made that nothing
+	// is sent, and after one which file was written or what failed. The tick box leaves character names out of the profile. A class of its
+	// own because MainForm.Profiles.cs is near the file size limit; the page places the controls. Nothing is sent anywhere: the zip is the
+	// only thing that leaves the program, into a folder the player picked
 	sealed class DiagnosticsControls
 	{
 		private const string Page = "ProfilesTabPage";
@@ -54,11 +53,11 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				Name = "CollectDiagnosticsButton",
 				Text = form.TabText(DiagnosticsControls.Page, "CollectDiagnosticsButton", "Collect diagnostics"),
-				Width = form.LogicalToDeviceUnits(125),
+				Width = form.LogicalToDeviceUnits(140),
 				Height = form.LogicalToDeviceUnits(26),
-				Margin = new Padding(0, 0, 6, 0)
+				Margin = new Padding(0, 0, 12, 0)
 			};
-			form.KeepButtonWide(this.Button, form.LogicalToDeviceUnits(125));
+			form.KeepButtonWide(this.Button, form.LogicalToDeviceUnits(140));
 			this.Button.Click += (sender, e) => this.Collect(this.CurrentInputs());
 
 			this.LeaveNamesOut = new CheckBox
@@ -66,7 +65,7 @@ namespace EveOPreview.Services.Diagnostics
 				Name = "DiagnosticsLeaveNamesOutCheckBox",
 				Text = form.TabText(DiagnosticsControls.Page, "DiagnosticsLeaveNamesOutCheckBox", "Leave character names out of the profile"),
 				AutoSize = true,
-				Margin = new Padding(0, 1, 12, 0)
+				Margin = new Padding(0, 4, 0, 0)
 			};
 
 			this.Row = new FlowLayoutPanel
@@ -78,19 +77,17 @@ namespace EveOPreview.Services.Diagnostics
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Margin = new Padding(0, 3, 0, 3)
 			};
+			this.Row.Controls.Add(this.Button);
+			this.Row.Controls.Add(this.LeaveNamesOut);
 
-			// Wraps within the room the tick box leaves in the card at the minimum window, so the row stays the card's width
 			this.Note = new Label
 			{
 				Name = "DiagnosticsNoteLabel",
 				Text = form.TabText(DiagnosticsControls.Page, "DiagnosticsNoteLabel", DiagnosticsControls.NoteEnglish),
 				AutoSize = true,
-				MaximumSize = new Size(form.LogicalToDeviceUnits(310), 0),
-				Margin = new Padding(0, 3, 0, 0)
+				MaximumSize = new Size(form.LogicalToDeviceUnits(560), 0),
+				Margin = new Padding(0, 0, 0, 3)
 			};
-
-			this.Row.Controls.Add(this.LeaveNamesOut);
-			this.Row.Controls.Add(this.Note);
 		}
 
 		public Button Button { get; }
