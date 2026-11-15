@@ -60,7 +60,15 @@ namespace EveOPreview.Presenters
 			view.DebugModeChanged = this.UserEdit<bool>(this.SaveDebugMode);
 			view.DeleteLogsRequested = this.DeleteDebugLogs;
 			view.DebugModeCardShown = this.ShowDebugMode;
+			view.DiagnosticsClientTitles = this.ClientTitlesForDiagnostics;
 			this.ShowDebugMode();
+		}
+
+		// The clients the active profile has settings for, asked for when Collect diagnostics is to leave character names out. A
+		// configuration that is not EVE-O's own has none to give
+		private IReadOnlyList<string> ClientTitlesForDiagnostics()
+		{
+			return (this._configuration as ThumbnailConfiguration)?.GetClientSettingTitles() ?? (IReadOnlyList<string>)Array.Empty<string>();
 		}
 
 		private void ShowDebugMode()
