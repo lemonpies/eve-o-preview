@@ -128,6 +128,15 @@ namespace EveOPreview.Configuration.Implementation
 
 		public void Load()
 		{
+			// The block that opens each debug log says which profile's settings the run has (LogSessionHeader), read from the one
+			// configuration every load copies into. Wired only where the debug gate is (Program.Main sets it): a test process that
+			// builds a storage writes no log file and takes no block
+			if (CsvLog.DebugModeOn != null)
+			{
+				IThumbnailConfiguration loaded = this._thumbnailConfiguration;
+				CsvLog.SessionBlock = () => LogSessionHeader.Build(loaded);
+			}
+
 			this._activeProfileCorruptedAtStart = false;
 			this._activeProfileUnreadableAtStart = false;
 			this._portableProfilesGoneAtStart = false;

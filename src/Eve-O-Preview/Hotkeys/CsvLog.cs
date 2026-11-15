@@ -23,6 +23,22 @@ namespace EveOPreview.UI.Hotkeys
 		// ConfigurationStorage.LogsDirectory once it knows whether the profiles are in app data). Read when a log writes its first line
 		internal static string Folder { get; set; } = Path.Combine(AppContext.BaseDirectory, DiagnosticLogs.FolderName);
 
+		// The block that opens a run in a log file (LogSessionHeader.Build: rows that start with "#"), asked for once per log, on its
+		// writer thread, when its first line is written. ConfigurationStorage.Load sets it for the running EVE-O; null (a test process)
+		// writes no block. A log with a test's writer (the append function) never writes one
+		internal static Func<string> SessionBlock { get; set; }
+
+		// Whether a line of a log is a comment row of that block: a reader skips these, and a log's column header is its first row
+		// that is not one
+		internal static bool IsComment(string line)
+		{
+			return (line != null) && line.StartsWith("#", StringComparison.Ordinal);
+		}
+
+		// The files that have had this run's block, by full path: a file two CsvLogs write (the identity log) gets one. A test starts
+		// another run by clearing it
+		internal static readonly ConcurrentDictionary<string, bool> BlocksWritten = new ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
 		internal const long DefaultMaxLogBytes = 10 * 1024 * 1024; // 10 MB
 
 		private readonly string _fileName;
@@ -33,6 +49,11 @@ namespace EveOPreview.UI.Hotkeys
 		// Set when the writer starts (the first line written in debug mode), never before: the folder is known then, and is made only then
 		private string _path;
 		private object _fileLock;
+		// The file's full path (the key of BlocksWritten), this run's block text (null: none) and whether this log is done with it:
+		// written, or another log of the file wrote it. Set by the writer thread, which is also the only one to read them
+		private string _blockKey;
+		private string _block;
+		private bool _blockDone;
 		private readonly object _startLock = new object();
 		private volatile bool _started;
 		// Lives for the process, never disposed
@@ -116,7 +137,8 @@ namespace EveOPreview.UI.Hotkeys
 				try
 				{
 					this._path = Path.IsPathRooted(this._fileName) ? this._fileName : Path.Combine(CsvLog.Folder, this._fileName);
-					this._fileLock = CsvLog.FileLocks.GetOrAdd(Path.GetFullPath(this._path), _ => new object());
+					this._blockKey = Path.GetFullPath(this._path);
+					this._fileLock = CsvLog.FileLocks.GetOrAdd(this._blockKey, _ => new object());
 				}
 				// An invalid or too long folder (ArgumentException, NotSupportedException, PathTooLongException from GetFullPath): the
 				// line is dropped and the next one after RetryAfter tries again, as with a folder that can't be written
@@ -135,7 +157,9 @@ namespace EveOPreview.UI.Hotkeys
 		private void RunWriter()
 		{
 			// A start-up check that fails (a file another program holds, a folder that can't be written) pauses the log like a
-			// failed write, and is made again before the first line after RetryAfter
+			// failed write, and is made again before the first line after RetryAfter. The run's block is read first, here on the writer
+			// thread, so the line that started the log never waits for the screens to be read
+			this._block = (this._append == null) ? CsvLog.ReadSessionBlock() : null;
 			bool capped = this.TryCapLog(this._header, this._maxBytes);
 
 			foreach (string line in this._lines.GetConsumingEnumerable())
@@ -196,13 +220,57 @@ namespace EveOPreview.UI.Hotkeys
 			}
 		}
 
+		private static string ReadSessionBlock()
+		{
+			try
+			{
+				string block = CsvLog.SessionBlock?.Invoke();
+				return string.IsNullOrEmpty(block) ? null : block;
+			}
+			// The block is diagnostics about the run (it reads the screens and the settings): a failure there must cost the log
+			// nothing, so the log is written without it
+			catch (Exception)
+			{
+				return null;
+			}
+		}
+
+		// What a new file starts with: the block (this run's, once per file) and the column header. forNewFile: the file is made
+		// now, so it gets the block even when an earlier file of this name had it (the card's Delete the logs, or a rotation)
+		private string TakeBlock(bool forNewFile)
+		{
+			if (this._block == null)
+			{
+				return null;
+			}
+
+			if (forNewFile)
+			{
+				CsvLog.BlocksWritten[this._blockKey] = true;
+				this._blockDone = true;
+				return this._block;
+			}
+
+			if (this._blockDone)
+			{
+				return null;
+			}
+
+			this._blockDone = true;
+			return CsvLog.BlocksWritten.TryAdd(this._blockKey, true) ? this._block : null;
+		}
+
 		// The start-up check under the file's lock; when it fails the log pauses for RetryAfter, as after a failed write
 		private bool TryCapLog(string header, long maxBytes)
 		{
 			bool capped;
 			lock (this._fileLock)
 			{
-				capped = EnsureLogCapped(this._path, header, maxBytes);
+				capped = EnsureLogCapped(this._path, header, maxBytes, this._block, out bool startedWithBlock);
+				if (startedWithBlock)
+				{
+					this.TakeBlock(true);
+				}
 			}
 			if (!capped)
 			{
@@ -226,7 +294,17 @@ namespace EveOPreview.UI.Hotkeys
 				{
 					// The folder is made on demand: by the first line, or again after the card's Delete the logs or a player removed it
 					Directory.CreateDirectory(Path.GetDirectoryName(this._path));
-					File.WriteAllText(this._path, header + Environment.NewLine);
+					string block = this.TakeBlock(true);
+					File.WriteAllText(this._path, ((block != null) ? block + Environment.NewLine : string.Empty) + header + Environment.NewLine);
+				}
+				else if (!this._blockDone)
+				{
+					// A file an earlier run left: this run's block goes in before its first line, once
+					string block = this.TakeBlock(false);
+					if (block != null)
+					{
+						File.AppendAllText(this._path, block + Environment.NewLine);
+					}
 				}
 				File.AppendAllText(this._path, text + Environment.NewLine);
 			}
@@ -267,6 +345,14 @@ namespace EveOPreview.UI.Hotkeys
 
 		internal static bool EnsureLogCapped(string path, string header, long maxBytes = DefaultMaxLogBytes)
 		{
+			return CsvLog.EnsureLogCapped(path, header, maxBytes, null, out bool _);
+		}
+
+		// block: this run's rows (null: none), written above the column header of the file a rotation starts; startedWithBlock says
+		// it was. A file's column header is its first row that is not a comment, so the blocks of earlier runs don't hide it
+		internal static bool EnsureLogCapped(string path, string header, long maxBytes, string block, out bool startedWithBlock)
+		{
+			startedWithBlock = false;
 			try
 			{
 				if (!File.Exists(path))
@@ -283,12 +369,13 @@ namespace EveOPreview.UI.Hotkeys
 						File.Delete(oldPath);
 					}
 					File.Move(path, oldPath);
-					File.WriteAllText(path, header + Environment.NewLine);
+					File.WriteAllText(path, ((block != null) ? block + Environment.NewLine : string.Empty) + header + Environment.NewLine);
+					startedWithBlock = block != null;
 					return true;
 				}
 
 				// A file written with other columns is moved aside, so every file has one header
-				if (File.ReadLines(path).FirstOrDefault() != header)
+				if (File.ReadLines(path).FirstOrDefault(line => !CsvLog.IsComment(line)) != header)
 				{
 					File.Move(path, Path.ChangeExtension(path, null) + ".before-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
 				}
