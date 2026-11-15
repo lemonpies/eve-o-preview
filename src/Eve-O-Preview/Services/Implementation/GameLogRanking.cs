@@ -8,7 +8,7 @@ namespace EveOPreview.Services.Implementation
 	//
 	// The status effects (status-effects design, 2.1) sit after Disconnected and before Under fire: a scramble, a disruption and a
 	// didn't-warp are equal; the neutralizer and the nosferatu, on you and by you, are equal after Aggression. The places are
-	// 1 Disconnected, 2 the three that stop a warp, 3 Under fire, 4 Kill, 5 Decloak, 6 Aggression, 7 the energy pair, 8 Intel,
+	// 1 Disconnected, 2 the three that stop a warp, 3 Under fire, 4 Kill, 5 Decloak, 6 Aggression, 7 the four energy kinds, 8 Intel,
 	// 9 Faction, 10 Out of ammo, 11 the invites, 12 Autopilot arrived, 13 Mining over, 14 Ratting idle, 15 Bounty ticks.
 	public static class GameLogRanking
 	{
@@ -31,8 +31,10 @@ namespace EveOPreview.Services.Implementation
 					return 5;
 				case GameLogMarkerKind.Aggression:
 					return 6;
-				case GameLogMarkerKind.EnergyOnYou:
-				case GameLogMarkerKind.EnergyByYou:
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NeutralizerByYou:
+				case GameLogMarkerKind.NosferatuOnYou:
+				case GameLogMarkerKind.NosferatuByYou:
 					return 7;
 				case GameLogMarkerKind.OutOfAmmo:
 					return 10;

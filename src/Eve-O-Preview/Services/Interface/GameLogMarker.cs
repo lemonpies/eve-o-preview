@@ -20,12 +20,15 @@ namespace EveOPreview.Services
 		RattingIdle,
 		BountyTicks,
 		// The status effects (status-effects design, sections 1 and 2): a timer from the last line that renewed them, no end line. The
-		// energy pair is a neutralizer or a nosferatu on you or by you; GameLogRanking has their places
+		// energy four are a neutralizer or a nosferatu, each on you or by you (their symbols differ, their life, rank and tick boxes do not);
+		// GameLogRanking has their places
 		WarpScramble,
 		WarpDisruption,
 		DidntWarp,
-		EnergyOnYou,
-		EnergyByYou
+		NeutralizerOnYou,
+		NeutralizerByYou,
+		NosferatuOnYou,
+		NosferatuByYou
 	}
 
 	// The tick boxes of design 4.1. The ISK counter has text and no marker, Ratting idle a marker that is no line of the log; both are

@@ -38,8 +38,10 @@ namespace EveOPreview.View
 					return MarkerIcon.Coin();
 				case GameLogMarkerKind.DidntWarp:
 					return MarkerIcon.BarredChevrons();
-				case GameLogMarkerKind.EnergyOnYou:
-				case GameLogMarkerKind.EnergyByYou:
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NeutralizerByYou:
+				case GameLogMarkerKind.NosferatuOnYou:
+				case GameLogMarkerKind.NosferatuByYou:
 					return MarkerIcon.DropIntoBolt();
 				default:
 					return MarkerIcon.Hourglass();
@@ -208,8 +210,8 @@ namespace EveOPreview.View
 			};
 		}
 
-		// Energy (the glyph when the neutralizer picture is missing): a drop running into a bolt. It takes energy for you, so it reads as
-		// the opposite of the neutralizer's symbol
+		// Nosferatu: a drop running into a bolt. It takes energy for you, so it reads as the opposite of the neutralizer's symbol. The
+		// neutralizer kinds draw it only when their picture is missing
 		private static List<Shape> DropIntoBolt()
 		{
 			GraphicsPath drop = new GraphicsPath();
