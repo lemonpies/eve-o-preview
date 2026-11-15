@@ -128,6 +128,8 @@ namespace EveOPreview.Services
 		private readonly List<(Dictionary<string, int> Order, bool IsForwards)> _cycleKeys = new List<(Dictionary<string, int> Order, bool IsForwards)>();
 		private readonly Dictionary<(Dictionary<string, int> Order, bool IsForwards), long> _cycleKeyLastUse = new Dictionary<(Dictionary<string, int> Order, bool IsForwards), long>();
 		private readonly Dictionary<string, long> _clientPickLastUse = new Dictionary<string, long>();
+		// The client picked last by its own hotkey or thumbnail, whether or not it has a hotkey (the snapshot's "last picked" line)
+		private string _lastPickedTitle = "";
 		private long _keyUses;
 		private readonly Dictionary<(IntPtr Handle, string Title), List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>> _predictionsCache = new Dictionary<(IntPtr Handle, string Title), List<(Dictionary<string, int> Order, bool IsForwards, IThumbnailView View)>>();
 

@@ -91,7 +91,8 @@ namespace EveOPreview.Services
 #endif
 
 			// Picked by its own hotkey or thumbnail: remembered for PredictNextClients, and uncovered at once like the
-			// client of a cycle key (see UncoverAtKey)
+			// client of a cycle key (see UncoverAtKey). Every pick is the snapshot's last pick, not only those of a client with a hotkey
+			this._lastPickedTitle = view.Title;
 			if (this._configuration.GetClientHotkey(view.Title) != Keys.None)
 			{
 				this._clientPickLastUse[view.Title] = ++this._keyUses;

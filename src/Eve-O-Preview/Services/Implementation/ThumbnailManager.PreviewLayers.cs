@@ -97,6 +97,7 @@ namespace EveOPreview.Services
 			}
 
 			this._previewLayers.Prune(this._thumbnailViews.Keys);
+			this.PruneLayerLooks();
 			var views = new List<IThumbnailView>(this._thumbnailViews.Values);
 			foreach (IThumbnailView view in views)
 			{
@@ -152,6 +153,7 @@ namespace EveOPreview.Services
 			if (!view.IsActive)
 			{
 				this._previewLayers.Forget(view.Id);
+				this._layerLooks.Remove(view.Id);
 				return;
 			}
 
@@ -164,6 +166,7 @@ namespace EveOPreview.Services
 			// A preview zoomed on hover is not covered by another preview's repair: those wait for the hover to end
 			bool hovering = this._hoveredThumbnail != IntPtr.Zero;
 			PreviewLayerWatch.Verdict verdict = this._previewLayers.Judge(view.Id, reading, tick && (this._hoveredThumbnail != view.Id), !hovering, this._clock.UtcNow);
+			this._layerLooks[view.Id] = verdict.Lost;
 			if (verdict.Lost.Length == 0)
 			{
 				return;

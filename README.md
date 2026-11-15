@@ -722,9 +722,15 @@ When a log writes its first line, a log file exceeding 10 MB is moved aside to `
 
 When a log can't be written (another program holds the file, such as Excel with it open, or the folder can't be written), it tries again a minute later. The lines it couldn't write meanwhile are lost, and the first line written after them comes with a `note` row saying how many lines are missing, from when to when, and why.
 
+### State snapshot
+
+The logs say what happened; a **state snapshot** says what EVE-O believes at one moment. **Write a snapshot**, in the **Files and logs** card of the **Profiles** page, writes one text file, `EVE-O-Preview-snapshot-<date>-<time>.txt`, into the log folder (made when it is missing), with debug mode on or off. It holds only what EVE-O already knows: the clients it has found with their titles and labels, the client it believes is in front, where the last cycle key went and the client last picked by its own hotkey or preview, each preview's place, size and zoom and whether it is shown (and, with **Previews always on top**, what the last look at its layer found wrong, such as cloaked), the cycle groups with their order and the position of the client in front, the prewarm, any switch not carried out yet or waiting for the mouse release, the hotkeys registered and those that failed to register, the monitor layout, and the active profile's name. Taking it changes nothing: no switch, no refresh, and no window is touched.
+
+Take one **while the problem is on screen** (a preview of the wrong size, the wrong client in front, a preview gone), then send it with the logs. It holds character names, window titles and labels, as the line under the button says: look at it before you send it. **Delete the logs** deletes only the CSV logs; delete snapshots yourself in the folder (**Open log folder**).
+
 ### Reporting a Problem
 
-When reporting an issue, turn on debug mode (see _Debug mode_), make the problem happen again, and attach the `logs\` folder (or `EVE-O-Preview.log` if the application crashed) and your active profile (`Profiles\<ProfileName>.json`). Note that the logs contain character names, window titles, labels and process ids; you may blank them out before sharing if you prefer. Turn debug mode off afterwards and use **Delete the logs** on the **Profiles** page.
+When reporting an issue, turn on debug mode (see _Debug mode_), make the problem happen again, press **Write a snapshot** while it is on screen (see _State snapshot_), and attach the `logs\` folder (or `EVE-O-Preview.log` if the application crashed) and your active profile (`Profiles\<ProfileName>.json`). Note that the logs contain character names, window titles, labels and process ids; you may blank them out before sharing if you prefer. Turn debug mode off afterwards and use **Delete the logs** on the **Profiles** page.
 
 <div style="page-break-after: always;"></div>
 

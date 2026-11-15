@@ -105,6 +105,9 @@ namespace EveOPreview.View
 		public Action<bool> DebugModeChanged { get; set; }
 		public Action DeleteLogsRequested { get; set; }
 		public Action DebugModeCardShown { get; set; }
+		// Write a snapshot beside Delete the logs, and its line, the card's last row
+		private Services.Diagnostics.SnapshotControls _snapshot;
+		internal Services.Diagnostics.SnapshotControls Snapshot => this._snapshot;
 
 		internal sealed class IconChoiceItem
 		{
@@ -339,7 +342,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
-				RowCount = 9,
+				RowCount = 10,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
@@ -458,6 +461,8 @@ namespace EveOPreview.View
 			buttonRow.Controls.Add(this._openFolderButton);
 			buttonRow.Controls.Add(this._openLogFolderButton);
 			buttonRow.Controls.Add(this._deleteLogsButton);
+			this._snapshot = new Services.Diagnostics.SnapshotControls(this, () => this._activeProfileName);
+			buttonRow.Controls.Add(this._snapshot.Button);
 
 			this.BuildDebugModeControls();
 
@@ -517,6 +522,8 @@ namespace EveOPreview.View
 
 			filesTable.Controls.Add(logRow, 0, 8);
 			filesTable.SetColumnSpan(logRow, 2);
+			filesTable.Controls.Add(this._snapshot.Note, 0, 9);
+			filesTable.SetColumnSpan(this._snapshot.Note, 2);
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
 
@@ -558,7 +565,6 @@ namespace EveOPreview.View
 
 			this._filesToolTip.SetToolTip(this._debugModeCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.DebugModeCheckBox.ToolTip", DebugModeToolTipEnglish));
-
 			this.UpdateStorageDetailsText();
 
 			FlowLayoutPanel topPanel = new FlowLayoutPanel
