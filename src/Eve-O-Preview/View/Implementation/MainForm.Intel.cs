@@ -81,7 +81,7 @@ namespace EveOPreview.View
 				Text = MainForm.IntelCardText("IntelGroupBox", "Intel button"),
 				Width = this.LogicalToDeviceUnits(260),
 				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowOnly,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(4, 1, 4, 1),
 				Margin = new Padding(2, 2, 2, 2)
 			};

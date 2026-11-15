@@ -88,6 +88,15 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 			this._intelCardsPanel.Controls.Add(this.BuildIntelButtonCard());
+			// A text, a font or a scale that changes the card's lines changes its height: measured again then (UpdateIntelLayout)
+			foreach (Control control in new Control[] { this.IntelButtonCheckBox, this.IntelButtonHintLabel, this.IntelButtonResetButton })
+			{
+				control.TextChanged += (s, e) => this.UpdateIntelLayout();
+				control.FontChanged += (s, e) => this.UpdateIntelLayout();
+			}
+
+			this.IntelGroupBox.FontChanged += (s, e) => this.UpdateIntelLayout();
+			this.IntelGroupBox.PaddingChanged += (s, e) => this.UpdateIntelLayout();
 
 			intelPanel.Controls.Add(this._intelCardsPanel);
 			intelPanel.Controls.Add(topPanel);
@@ -99,7 +108,8 @@ namespace EveOPreview.View
 		}
 
 		// A card as wide as a card's text may be (Ui.CardTextMaxWidth) plus its frame, narrower only when the page is: its box and its line
-		// wrap inside it
+		// wrap inside it. Its height is measured as the two-column pages measure theirs (NaturalCardHeight): the group box's own auto-size
+		// left the reset button past the card's bottom where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests)
 		private void UpdateIntelLayout()
 		{
 			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null))
@@ -116,7 +126,8 @@ namespace EveOPreview.View
 
 				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, contentW);
 				this.UpdateHintLabel(this.IntelButtonHintLabel, contentW);
-				Size min = new Size(groupW, 0);
+				int height = this.NaturalCardHeight(this.IntelGroupBox, groupW) - this.IntelGroupBox.Margin.Vertical;
+				Size min = new Size(groupW, height);
 				Size max = new Size(groupW, short.MaxValue);
 				if (this.IntelGroupBox.MinimumSize != min)
 				{
