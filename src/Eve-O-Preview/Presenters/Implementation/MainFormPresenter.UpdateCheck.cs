@@ -47,11 +47,19 @@ namespace EveOPreview.Presenters
 
 		private void OnRunStarting()
 		{
-			// The debug mode reminder asks in the same first seconds as the update notice, never once play has begun
-			this.OnDebugModeStart();
+			// The suite's builds never reach the network and never count a debug mode start (told by EVE's process name, as
+			// GameLogReader.LogsFolder tells them): a suite profile has debug mode on, and its reminder must not open during a run
+			bool suiteBuild = GameLogReader.IsSuiteBuild(EveProcess.Name);
 
-			// The suite's builds never reach the network (told by EVE's process name, as GameLogReader.LogsFolder tells them)
-			if ((this.UpdateSourceList == null) && !GameLogReader.IsSuiteBuild(EveProcess.Name))
+			// The debug mode reminder asks in the same first seconds as the update notice, never once play has begun. Posted, not called:
+			// MainForm.Show raises RunStarting before FormActivated, whose Activate loads the profile, so it runs once Application.Run
+			// pumps, on the loaded profile (called here it read the defaults, where debug mode is off, and never counted a start)
+			if (!suiteBuild)
+			{
+				this._dispatcher.BeginInvoke(new Action(this.OnDebugModeStart));
+			}
+
+			if ((this.UpdateSourceList == null) && !suiteBuild)
 			{
 				this.UpdateSourceList = () => HttpUpdateSource.For(Services.Implementation.UpdateCheck.UpdateSources.Addresses(this._configurationStorage.AppSettings.UpdateSource));
 			}
