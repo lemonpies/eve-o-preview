@@ -124,6 +124,10 @@ namespace EveOPreview.Configuration
 		int GameLogIconSizePercent { get; set; }
 		string GameLogFolder { get; set; }
 
+		// The intel button: shown or not, and where the player dragged its window
+		bool IntelButtonEnabled { get; set; }
+		Point IntelButtonLocation { get; set; }
+
 		string IconName { get; set; }
 
 		// Debug mode and its reminder's state

@@ -853,6 +853,9 @@ namespace EveOPreview.View
 				case "GameLogFolder":
 					this.GameLogChoicesEdited(choices => choices.Folder = (string)entry.DefaultValue);
 					break;
+				case "IntelButtonEnabled":
+					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
+					break;
 			}
 		}
 

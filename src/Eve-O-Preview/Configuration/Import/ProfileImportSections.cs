@@ -125,6 +125,8 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogIconAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogFolder", ProfileImportSection.ColorsAndOverlay },
+				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
+				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },

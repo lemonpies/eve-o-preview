@@ -348,6 +348,13 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
 
+		// The intel button: off until the player turns it on. Its window's place is written when the player drags it, and set back to
+		// IntelButtonPlacement.Unplaced by the card's reset (the top centre of the main monitor)
+		[JsonProperty(Order = 541, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool IntelButtonEnabled { get; set; }
+		[JsonProperty(Order = 918)]
+		public Point IntelButtonLocation { get; set; }
+
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }
 		[JsonProperty(Order = 406)]

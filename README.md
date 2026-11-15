@@ -233,6 +233,8 @@ What is drawn on a preview. Cards: **Name and label**, **Highlight**, **Game log
 | Which events… | Opens a small window, the same as the **Setup** tab's, made when the button is clicked and gone when it closes. It says first that the log text is English: in another language of the game client some or all markers may not show. It holds the tick boxes below, each with the lines matched for it since the reader started, the icon row, the counts (log folder found, recent files, recent files with no client, lines read) and the folder. The search finds its settings and opens it; a right click on one of them offers **Reset to default** |
 | Tick boxes (in the window) | One per event: System name (**GameLogSystemName**), Disconnected (**GameLogDisconnected**), Decloak (**GameLogDecloak**), Autopilot arrived (**GameLogAutopilotArrived**), Out of ammo (**GameLogOutOfAmmo**), Invites (**GameLogInvites**), Aggression, stargate denies (**GameLogAggression**), Under fire, players only (**GameLogUnderFire**), all on by default, and Bounty ticks (**GameLogBountyTicks**), ISK counter (**GameLogIskCounter**) and Ratting idle (**GameLogRattingIdle**), off by default. A bounty payout line counts for all three of them. They apply to every character; a character can be left out in its **Other…** window |
 | Icon row position, Icon size (in the window) | The corner of the preview where the row of markers starts (**GameLogIconAnchor**, default Bottom right; in the configuration file **0** NW, **2** NE, **6** SW, **8** SE, and another value counts as the corner on its right and bottom side) and the size of the markers (**GameLogIconSizePercent**, **50** to **200** percent of the size that follows the preview, default 100) |
+| Show the intel button (**IntelButtonEnabled**, card **Intel button**) | Off by default. On, a small button stays on top of your screen, and you drag it where you like (its place is kept in the profile). Copy a character name, Local's member list or a d-scan in EVE as you already do, then click the button: the matching site opens in your default browser with your paste already in it. Each click sends the text you copied and nothing else; see _Intel button_ below for what goes where |
+| Reset its position | Puts the intel button back at the top of the main monitor, for when it ends up off screen |
 | Log folder (in the window) | The folder that holds **Gamelogs** and **Chatlogs** (**GameLogFolder**, empty by default: `EVE\logs` under Documents), for EVE under Wine or Proton in another prefix than EVE-O's. A typed folder is taken when the box is left or the window closes. The setup wizard's **Game log** screen offers it too, as the default folder or a folder of your own |
 
 #### Other programs
@@ -339,6 +341,7 @@ Everything else in a profile and in the app settings has a control and is descri
 | **DebugModeSince** | <div style="font-size: small">When debug mode was turned on, or its reminder last answered with **Remind me later** (UTC): where the reminder's counts start. Written only while debug mode is on (see _Debug mode_).</div> |
 | **DebugModeSessions** | <div style="font-size: small">How many times EVE-O started since **DebugModeSince**, the reminder's other count. Written only while it is above 0.</div> |
 | **DebugModeReminderOff** | <div style="font-size: small">Set when the debug mode reminder is answered with **Never remind me again**; written only when **true**. Turning debug mode off clears it.</div> |
+| **IntelButtonLocation** | <div style="font-size: small">Where the intel button's window was dragged, "x, y" on the screen (default -32000, -32000: never placed, which shows it at the top of the main monitor). A place on no monitor is moved onto the nearest one when the button is shown. **Reset its position** on the **Intel button** card puts the default back.</div> |
 | **LauncherBackfillDone** | <div style="font-size: small">App settings file (`%APPDATA%\EVE-O Preview\EVE-O-Preview.app-settings`). Set once the EVE launcher's older logs were read for what they teach (accounts, characters, ids); never read again after that.</div> |
 | **LauncherIdentity** | <div style="font-size: small">App settings file. What EVE-O learned from the EVE launcher's log: accounts, their characters and ids, and the names found. Stays on the PC.</div> |
 | **ImportedCharacters** | <div style="font-size: small">App settings file. The characters the character import brought onto the **Characters** page.</div> |
@@ -665,6 +668,22 @@ EVE-O Preview automatically manages and updates several properties in the profil
 * **PerClientLayout**: Dictionary mapping active client titles to coordinates for each preview (`{"Active Character": {"Other Character": "x, y"}}`) used when **Unique layout for each EVE client** is on.
 * **ClientLayout**: Dictionary of client window coordinates and placements saved when **Track client locations** is on.
 * **CycleGroupExclusions**: Dictionary of client windows excluded from cycle groups via Shift+click on previews.
+
+### Intel button
+
+One button for the lookups players already do by hand: a pilot on zkillboard, a whole Local on localthreat, a d-scan on dscan.info. It is off until you tick **Show the intel button** on the **Overlay** tab's **Intel button** card. Copy in EVE as you always do, then click the button; the right site opens in your default browser. A drag moves the button, and it never takes the focus from the client in front.
+
+What one click does, and all it sends:
+
+* The clipboard is read once, at the click. EVE-O never watches it and never writes to it, and reads nothing of EVE for this.
+* **One line that could be a character's name** (3 to 37 letters, digits, spaces, `-` and `'`): the name goes to CCP's public ESI (`esi.evetech.net`, names to ids), and the character's page on `zkillboard.com` opens for the id that comes back. zkillboard is sent nothing but the page request your browser makes; a name ESI does not know opens nothing.
+* **Several lines of names** (Local's member list): the list is posted to `localthreat.xyz`, and the report page it answers with opens.
+* **Lines in a d-scan's columns** (with tabs): the d-scan is posted to `dscan.info`, and the shareable link it answers with opens.
+* Anything else (nothing copied, a picture, a sentence, a web address, more than 128 KB of text) sends nothing, and a line under the button says why.
+
+Every request names EVE-O Preview heavy and its version in its User-Agent and carries no cookie. A page opens only when it is an https address on `zkillboard.com`, `localthreat.xyz` or `dscan.info` itself: an answer that points anywhere else opens nothing. When a site asks EVE-O to wait (a 429 with `Retry-After`), the button says so and sends nothing to that site until the wait is over; nothing is ever retried by itself. A second click within a second is ignored. The copied text is never written to a log; with debug mode on, the cycle log has one line per click with the route, the number of lines and the outcome. A build for the test suite sends nothing.
+
+Copy only what you mean to look up: the button cannot tell a name from a password on one line, and sends what you copied.
 
 ### Compatibility Mode
 

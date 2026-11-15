@@ -585,6 +585,7 @@ namespace EveOPreview.View
 			this._overlayToolTip = FormToolTips.For(this);
 			this.SetClientLabelToolTip(this._overlayToolTip);
 			this.InitGameLogToolTips();
+			this.InitIntelButtonToolTips();
 
 			this._overlayToolTip.SetToolTip(this.ShowThumbnailOverlaysCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailOverlaysCheckBox.ToolTip",
@@ -746,6 +747,8 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
+					this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, contentW);
+					this.UpdateHintLabel(this.IntelButtonHintLabel, contentW);
 
 					// Narrow cards, each into the shorter column The order is the tallest cards first, so
 					// the two columns end close together
@@ -757,6 +760,7 @@ namespace EveOPreview.View
 					}
 					shownCards.Add(this.HighlightGroupBox);
 					shownCards.Add(this.GameLogGroupBox);
+					shownCards.Add(this.IntelGroupBox);
 					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.AlertsAndMarkersGroupBox, this.ShowAdvancedOptions ? null : this.SystemLabelGroupBox);
 				}
 				finally
@@ -772,7 +776,8 @@ namespace EveOPreview.View
 					this.HighlightGroupBox,
 					this.SystemLabelGroupBox,
 					this.AlertsAndMarkersGroupBox,
-					this.GameLogGroupBox
+					this.GameLogGroupBox,
+					this.IntelGroupBox
 				};
 
 				int maxBottom = 0;

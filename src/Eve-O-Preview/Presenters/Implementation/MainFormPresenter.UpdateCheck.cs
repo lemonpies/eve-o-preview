@@ -59,6 +59,9 @@ namespace EveOPreview.Presenters
 				this._dispatcher.BeginInvoke(new Action(this.OnDebugModeStart));
 			}
 
+			// The intel button's window may show from now on; the profile's load, which follows, shows it when it is on
+			this.StartIntelButton(suiteBuild);
+
 			if ((this.UpdateSourceList == null) && !suiteBuild)
 			{
 				this.UpdateSourceList = () => HttpUpdateSource.For(Services.Implementation.UpdateCheck.UpdateSources.Addresses(this._configurationStorage.AppSettings.UpdateSource));
