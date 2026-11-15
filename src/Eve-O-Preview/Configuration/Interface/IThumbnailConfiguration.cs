@@ -123,6 +123,13 @@ namespace EveOPreview.Configuration
 		ZoomAnchor GameLogIconAnchor { get; set; }
 		int GameLogIconSizePercent { get; set; }
 		string GameLogFolder { get; set; }
+		// The status effects (status-effects design 3.3): one box per marker, and the colour bleed, which the overlay reads
+		bool GameLogWarpScramble { get; set; }
+		bool GameLogWarpDisruption { get; set; }
+		bool GameLogDidntWarp { get; set; }
+		bool GameLogEnergyOnYou { get; set; }
+		bool GameLogEnergyByYou { get; set; }
+		bool GameLogStatusBleed { get; set; }
 
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }

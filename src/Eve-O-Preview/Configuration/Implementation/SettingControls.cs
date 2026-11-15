@@ -785,6 +785,13 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("GameLogIconAnchor", "GameLogIconAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, labelControlName: "GameLogIconAnchorLabel", windowName: window));
 			Register(new SettingControlEntry("GameLogIconSizePercent", "GameLogIconSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, labelControlName: "GameLogIconSizeLabel", windowName: window));
 			Register(new SettingControlEntry("GameLogFolder", "GameLogFolderTextBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, labelControlName: "GameLogFolderLabel", windowName: window));
+			// The block "Status effects" (status-effects design 3.3)
+			Register(new SettingControlEntry("GameLogWarpScramble", "GameLogWarpScrambleCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpScramble, c => c.GameLogWarpScramble, (c, v) => c.GameLogWarpScramble = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogWarpDisruption", "GameLogWarpDisruptionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpDisruption, c => c.GameLogWarpDisruption, (c, v) => c.GameLogWarpDisruption = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogDidntWarp", "GameLogDidntWarpCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDidntWarp, c => c.GameLogDidntWarp, (c, v) => c.GameLogDidntWarp = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogEnergyOnYou", "GameLogEnergyOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyOnYou, c => c.GameLogEnergyOnYou, (c, v) => c.GameLogEnergyOnYou = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogEnergyByYou", "GameLogEnergyByYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyByYou, c => c.GameLogEnergyByYou, (c, v) => c.GameLogEnergyByYou = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogStatusBleed", "GameLogStatusBleedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleed, c => c.GameLogStatusBleed, (c, v) => c.GameLogStatusBleed = (bool)v, windowName: window));
 		}
 
 		// The General page: Switching, Performance, EVE windows and the Advanced card Compatibility and timing

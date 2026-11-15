@@ -125,6 +125,12 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogIconAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogFolder", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogWarpScramble", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogWarpDisruption", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogDidntWarp", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogEnergyOnYou", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogEnergyByYou", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogStatusBleed", ProfileImportSection.ColorsAndOverlay },
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },

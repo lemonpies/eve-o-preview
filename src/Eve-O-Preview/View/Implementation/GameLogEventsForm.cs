@@ -18,7 +18,8 @@ namespace EveOPreview.View
 	{
 		private sealed class FeatureRow
 		{
-			public FeatureRow(GameLogFeature feature, string name, string english, string tip, Func<GameLogChoices, bool> get, Action<GameLogChoices, bool> set)
+			// feature is null for a box that is no feature of the hub (the colour bleed): it has no count of matched lines
+			public FeatureRow(GameLogFeature? feature, string name, string english, string tip, Func<GameLogChoices, bool> get, Action<GameLogChoices, bool> set, bool statusEffect = false)
 			{
 				this.Feature = feature;
 				this.Name = name;
@@ -26,9 +27,12 @@ namespace EveOPreview.View
 				this.Tip = tip;
 				this.Get = get;
 				this.Set = set;
+				this.StatusEffect = statusEffect;
 			}
 
-			public GameLogFeature Feature { get; }
+			public GameLogFeature? Feature { get; }
+			// The row belongs to the "Status effects" block
+			public bool StatusEffect { get; }
 			public string Name { get; }
 			public string English { get; }
 			public string Tip { get; }
@@ -97,6 +101,7 @@ namespace EveOPreview.View
 		public Label NoteLabel { get; private set; }
 		public Label FeaturesHeaderLabel { get; private set; }
 		public Label MatchedHeaderLabel { get; private set; }
+		public Label StatusEffectsHeaderLabel { get; private set; }
 		public Label IconAnchorLabel { get; private set; }
 		public ComboBox IconAnchorCombo { get; private set; }
 		public Label IconSizeLabel { get; private set; }
@@ -115,6 +120,9 @@ namespace EveOPreview.View
 		{
 			return this._features.Single(row => row.Feature == feature).Box;
 		}
+
+		// The tick box of the colour bleed, which is no feature of the hub
+		public CheckBox StatusBleedBox => this._features.Single(row => row.Feature == null).Box;
 
 		// What the reader matched for a feature, as the window shows it
 		public string MatchedText(GameLogFeature feature)
@@ -148,7 +156,20 @@ namespace EveOPreview.View
 				new FeatureRow(GameLogFeature.IskCounter, "GameLogIskCounterCheckBox", "ISK counter", "The ISK of the bounty payout lines added up, as text at the bottom left of the preview. It starts again when the character changes. Default: Off",
 					c => c.IskCounter, (c, on) => c.IskCounter = on),
 				new FeatureRow(GameLogFeature.RattingIdle, "GameLogRattingIdleCheckBox", "Ratting idle", "An hourglass when a client that was getting bounty payout lines has had none for 3 minutes; the next one ends it. Default: Off",
-					c => c.RattingIdle, (c, on) => c.RattingIdle = on)
+					c => c.RattingIdle, (c, on) => c.RattingIdle = on),
+					// The block "Status effects" (status-effects design 3.3)
+					new FeatureRow(GameLogFeature.WarpScramble, "GameLogWarpScrambleCheckBox", "Warp scramble", "A marker while a ship is warp scrambling the client. Default: On",
+						c => c.WarpScramble, (c, on) => c.WarpScramble = on, true),
+					new FeatureRow(GameLogFeature.WarpDisruption, "GameLogWarpDisruptionCheckBox", "Warp disruption", "A marker while a ship is warp disrupting the client. Default: On",
+						c => c.WarpDisruption, (c, on) => c.WarpDisruption = on, true),
+					new FeatureRow(GameLogFeature.DidntWarp, "GameLogDidntWarpCheckBox", "Didn't warp (fleet warp)", "A marker for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
+						c => c.DidntWarp, (c, on) => c.DidntWarp = on, true),
+					new FeatureRow(GameLogFeature.EnergyOnYou, "GameLogEnergyOnYouCheckBox", "Energy neutralizer and nosferatu on you", "A marker while an energy neutralizer or a nosferatu is draining the client's capacitor. Default: On",
+						c => c.EnergyOnYou, (c, on) => c.EnergyOnYou = on, true),
+					new FeatureRow(GameLogFeature.EnergyByYou, "GameLogEnergyByYouCheckBox", "Energy neutralizer and nosferatu by you", "A marker while the client's own energy neutralizer or nosferatu is working on a target. Default: Off",
+						c => c.EnergyByYou, (c, on) => c.EnergyByYou = on, true),
+					new FeatureRow(null, "GameLogStatusBleedCheckBox", "Colour bleed for status effects", "Tints the preview in the colour of the strongest status effect on the client, as long as it lasts. Default: Off",
+						c => c.StatusBleed, (c, on) => c.StatusBleed = on, true)
 			};
 		}
 
@@ -158,7 +179,8 @@ namespace EveOPreview.View
 			{
 				Name = "GameLogFeaturesGrid",
 				ColumnCount = 2,
-				RowCount = this._features.Count + 1,
+				// The header row, the features, and the heading of the status effects block
+				RowCount = this._features.Count + 2,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = Padding.Empty,
@@ -175,14 +197,28 @@ namespace EveOPreview.View
 			this.MatchedHeaderLabel = new Label { Name = "GameLogMatchedHeaderLabel", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 0, 0, this.U(4)) };
 			grid.Controls.Add(this.FeaturesHeaderLabel, 0, 0);
 			grid.Controls.Add(this.MatchedHeaderLabel, 1, 0);
+			int gridRow = 1;
 			for (int i = 0; i < this._features.Count; i++)
 			{
 				FeatureRow row = this._features[i];
+				if (row.StatusEffect && ((i == 0) || !this._features[i - 1].StatusEffect))
+				{
+					this.StatusEffectsHeaderLabel = new Label { Name = "GameLogStatusEffectsHeaderLabel", AutoSize = true, Margin = new Padding(0, this.U(8), 0, this.U(4)) };
+					grid.Controls.Add(this.StatusEffectsHeaderLabel, 0, gridRow);
+					grid.SetColumnSpan(this.StatusEffectsHeaderLabel, 2);
+					gridRow++;
+				}
+
 				row.Box = new CheckBox { Name = row.Name, AutoSize = true, Margin = new Padding(0, this.U(1), this.U(16), this.U(1)) };
 				row.Box.CheckedChanged += (sender, e) => this.Report(choices => row.Set(choices, row.Box.Checked));
-				row.Count = new Label { Name = row.Name + "Matched", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, this.U(3), 0, 0) };
-				grid.Controls.Add(row.Box, 0, i + 1);
-				grid.Controls.Add(row.Count, 1, i + 1);
+				grid.Controls.Add(row.Box, 0, gridRow);
+				if (row.Feature != null)
+				{
+					row.Count = new Label { Name = row.Name + "Matched", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, this.U(3), 0, 0) };
+					grid.Controls.Add(row.Count, 1, gridRow);
+				}
+
+				gridRow++;
 			}
 
 			return grid;
@@ -347,6 +383,7 @@ namespace EveOPreview.View
 			this.NoteLabel.Text = GameLogEventsForm.T("GameLogNoteLabel", "Game log markers read EVE's English log text. In another language of the game client some or all markers may not show.");
 			this.FeaturesHeaderLabel.Text = GameLogEventsForm.T("GameLogFeaturesHeaderLabel", "Show on the previews");
 			this.MatchedHeaderLabel.Text = GameLogEventsForm.T("GameLogMatchedHeaderLabel", "Lines matched");
+			this.StatusEffectsHeaderLabel.Text = GameLogEventsForm.T("GameLogStatusEffectsHeaderLabel", "Status effects");
 			foreach (FeatureRow row in this._features)
 			{
 				row.Box.Text = GameLogEventsForm.T(row.Name, row.English);
@@ -446,7 +483,10 @@ namespace EveOPreview.View
 			GameLogReport report = this._owner.GameLogReportShown;
 			foreach (FeatureRow row in this._features)
 			{
-				row.Count.Text = report.MatchedOf(row.Feature).ToString();
+				if (row.Feature != null)
+				{
+					row.Count.Text = report.MatchedOf(row.Feature.Value).ToString();
+				}
 			}
 
 			this.FolderFoundLabel.Text = report.Reading
