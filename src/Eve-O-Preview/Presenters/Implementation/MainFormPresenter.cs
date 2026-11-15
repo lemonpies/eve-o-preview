@@ -118,6 +118,7 @@ namespace EveOPreview.Presenters
 			this.InitHotkeyLists();
 			this.InitUpdateCheck();
 			this.InitIntelButton();
+			this.InitDotlanButton();
 #if LINUX
 			// Before Activate's StartService, which makes the WindowManager and its wmctrl lookup
 			this.InitWmctrlMissingNotice(Services.Implementation.WindowManager.WmctrlMissing);

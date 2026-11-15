@@ -326,7 +326,16 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
 
-		[JsonProperty(Order = 527, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		// The Dotlan button, the Intel page's second card, keyed as the intel button is: off until the player turns it on, the system's
+		// own page until the player picks another, and its window's place written only once dragged
+		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool DotlanButtonEnabled { get; set; }
+		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
+		public DotlanPage DotlanButtonPage { get; set; }
+		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
+		public Point DotlanButtonLocation { get; set; }
+
+		[JsonProperty(Order = 527,DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogSystemName { get; set; }
 		[JsonProperty(Order = 528, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogDisconnected { get; set; }

@@ -45,6 +45,9 @@ namespace EveOPreview.View
 		// A drag ended here
 		public Action<Point> Moved { get; set; }
 
+		// Its face: the intel button's glyph, or the Dotlan button's for the second window made from this code
+		public Action<Graphics, Rectangle, UiPalette, bool> DrawFace { get; set; } = MarkerIcon.DrawIntelButton;
+
 		// Test seam: the pointer's place on the screen (Control.MousePosition), so a test never reads the real mouse
 		internal Func<Point> ReadMousePosition = () => Control.MousePosition;
 
@@ -84,7 +87,7 @@ namespace EveOPreview.View
 		protected override void OnPaint(PaintEventArgs e)
 		{
 			base.OnPaint(e);
-			MarkerIcon.DrawIntelButton(e.Graphics, this.ClientRectangle, Ui.CurrentPalette, this._pressed && !this._dragging);
+			this.DrawFace(e.Graphics, this.ClientRectangle, Ui.CurrentPalette, this._pressed && !this._dragging);
 		}
 
 		protected override void OnMouseDown(MouseEventArgs e)

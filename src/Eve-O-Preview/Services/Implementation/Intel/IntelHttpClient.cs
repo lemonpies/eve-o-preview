@@ -12,9 +12,11 @@ namespace EveOPreview.Services.Implementation.Intel
 	// The intel button's requests, shaped as the ESI name lookup's (EsiCharacterNameLookup) and the update check's (HttpUpdateSource):
 	// one POST per press, no cookies, no redirect followed (a Location is read as the link a site answers), a capped body, a bounded
 	// timeout, the User-Agent that names EVE-O Preview heavy and its version. What it sends is the clipboard text the player pressed the
-	// button for, and to ESI the one name it is; nothing else (no character list, no window title, no profile). Every failure ends in an
-	// answer with the status and the kind of failure, never an exception's text, and never the paste. Linked into
-	// LauncherIdentity.Tests, which give it a stub handler (tests never use the network)
+	// button for, and to ESI the one name it is; nothing else (no character list, no window title, no profile). The Dotlan button asks
+	// public ESI, through the same client, for the region of the system its client's label shows: the POST of that one name and three
+	// GETs, only for a map page and only the first time that system is asked for. Every failure ends in an answer with the status and
+	// the kind of failure, never an exception's text, and never the paste. Linked into LauncherIdentity.Tests, which give it a stub
+	// handler (tests never use the network)
 	public sealed class IntelHttpClient
 	{
 		public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
@@ -58,27 +60,60 @@ namespace EveOPreview.Services.Implementation.Intel
 		// POST /universe/ids/ with the one name: the answer's body holds the character's id when ESI knows the name
 		public Task<IntelAnswer> ResolveCharacterId(string name)
 		{
-			return this.Send(IntelHttpClient.EsiIds, new StringContent(IntelSites.EsiIdsBody(name), new UTF8Encoding(false), "application/json"));
+			return this.PostIds(name);
+		}
+
+		// The Dotlan button: the same POST with the system name the client's label shows; its answer's systems bucket holds the id.
+		// Then the three public GETs that lead from the system to its region's name, for a map page
+		public Task<IntelAnswer> ResolveSystemId(string name)
+		{
+			return this.PostIds(name);
+		}
+
+		public Task<IntelAnswer> GetSystem(long id)
+		{
+			return this.Send(HttpMethod.Get, IntelHttpClient.EsiUniverse("systems", id), null);
+		}
+
+		public Task<IntelAnswer> GetConstellation(long id)
+		{
+			return this.Send(HttpMethod.Get, IntelHttpClient.EsiUniverse("constellations", id), null);
+		}
+
+		public Task<IntelAnswer> GetRegion(long id)
+		{
+			return this.Send(HttpMethod.Get, IntelHttpClient.EsiUniverse("regions", id), null);
+		}
+
+		// /universe/<kind>/<id>/ at public ESI, the names in English as Dotlan writes them
+		internal static Uri EsiUniverse(string kind, long id)
+		{
+			return new Uri(FormattableString.Invariant($"https://esi.evetech.net/latest/universe/{kind}/{id}/?datasource=tranquility&language=en"));
 		}
 
 		// localthreat's api reads the raw body as the paste (Report.parse): the text itself, not JSON
 		public Task<IntelAnswer> PostLocalThreat(string text)
 		{
-			return this.Send(IntelTargets.LocalThreatReports, new StringContent(text, new UTF8Encoding(false), "text/plain"));
+			return this.Send(HttpMethod.Post, IntelTargets.LocalThreatReports, new StringContent(text, new UTF8Encoding(false), "text/plain"));
 		}
 
 		public Task<IntelAnswer> PostDscan(string text)
 		{
-			return this.Send(IntelTargets.DscanPaste, new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>(IntelTargets.DscanField, text) }));
+			return this.Send(HttpMethod.Post, IntelTargets.DscanPaste, new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>(IntelTargets.DscanField, text) }));
 		}
 
-		private async Task<IntelAnswer> Send(Uri address, HttpContent content)
+		private Task<IntelAnswer> PostIds(string name)
+		{
+			return this.Send(HttpMethod.Post, IntelHttpClient.EsiIds, new StringContent(IntelSites.EsiIdsBody(name), new UTF8Encoding(false), "application/json"));
+		}
+
+		private async Task<IntelAnswer> Send(HttpMethod method, Uri address, HttpContent content)
 		{
 			IntelAnswer answer = new IntelAnswer();
 			try
 			{
 				using (CancellationTokenSource timeout = new CancellationTokenSource(IntelHttpClient.Timeout))
-				using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, address) { Content = content })
+				using (HttpRequestMessage request = new HttpRequestMessage(method, address) { Content = content })
 				{
 					request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 					using (HttpResponseMessage response = await this.SendAsync(request, timeout.Token).ConfigureAwait(false))
@@ -116,7 +151,8 @@ namespace EveOPreview.Services.Implementation.Intel
 				: invoker.SendAsync(request, token);
 		}
 
-		// Retry-After as seconds (a date is counted from now), or with ESI's 420 its X-ESI-Error-Limit-Reset; null when neither is there
+		// Retry-After as seconds (a date is counted from now), or with ESI's 420 its X-ESI-Error-Limit-Reset; null when neither is there.
+		// ESI sends that header with every answer, so it is read only on a 420: a 400, a 500 or a 503 in downtime is no wait
 		private static int? RetryAfter(HttpResponseMessage response)
 		{
 			RetryConditionHeaderValue retry = response.Headers.RetryAfter;
@@ -130,7 +166,9 @@ namespace EveOPreview.Services.Implementation.Intel
 				return Math.Max(0, (int)Math.Ceiling((retry.Date.Value - DateTimeOffset.UtcNow).TotalSeconds));
 			}
 
-			return response.Headers.TryGetValues("X-ESI-Error-Limit-Reset", out IEnumerable<string> values) ? EsiNames.ReadInt(values.FirstOrDefault()) : null;
+			return ((int)response.StatusCode == 420) && response.Headers.TryGetValues("X-ESI-Error-Limit-Reset", out IEnumerable<string> values)
+				? EsiNames.ReadInt(values.FirstOrDefault())
+				: null;
 		}
 
 		// The body, refused past the cap even when the content was not buffered by the client (a stub invoker)

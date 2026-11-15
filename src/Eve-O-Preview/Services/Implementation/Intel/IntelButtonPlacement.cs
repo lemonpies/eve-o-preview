@@ -15,11 +15,14 @@ namespace EveOPreview.Services.Implementation.Intel
 		// How far below the work area's top edge a button never placed sits
 		private const int TopGap = 8;
 
-		public static Point Place(Point saved, Size size, IReadOnlyList<Rectangle> workAreas, Rectangle primaryWorkArea)
+		// slot: the place of a button never placed, counted from the top centre: 0 for the intel button, 1 for the Dotlan button,
+		// which goes just right of it so the two never start one on the other
+		public static Point Place(Point saved, Size size, IReadOnlyList<Rectangle> workAreas, Rectangle primaryWorkArea, int slot = 0)
 		{
 			if (saved == IntelButtonPlacement.Unplaced)
 			{
-				return new Point(primaryWorkArea.Left + ((primaryWorkArea.Width - size.Width) / 2), primaryWorkArea.Top + IntelButtonPlacement.TopGap);
+				return new Point(primaryWorkArea.Left + ((primaryWorkArea.Width - size.Width) / 2) + (slot * (size.Width + IntelButtonPlacement.TopGap)),
+					primaryWorkArea.Top + IntelButtonPlacement.TopGap);
 			}
 
 			Rectangle button = new Rectangle(saved, size);

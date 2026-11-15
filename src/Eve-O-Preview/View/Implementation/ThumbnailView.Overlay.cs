@@ -254,6 +254,8 @@ namespace EveOPreview.View
 			this.PipeSystemUpdate(systemName);
 		}
 
+		string IGameLogPreview.ShownSystem => this._overlay.SystemNameText;
+
 		void IGameLogPreview.ShowMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			this.SetMarkers(markers);

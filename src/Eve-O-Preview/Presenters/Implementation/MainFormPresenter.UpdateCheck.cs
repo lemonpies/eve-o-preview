@@ -61,6 +61,8 @@ namespace EveOPreview.Presenters
 
 			// The intel button's window may show from now on; the profile's load, which follows, shows it when it is on
 			this.StartIntelButton(suiteBuild);
+			// And the Dotlan button's
+			this.StartDotlanButton(suiteBuild);
 
 			if ((this.UpdateSourceList == null) && !suiteBuild)
 			{

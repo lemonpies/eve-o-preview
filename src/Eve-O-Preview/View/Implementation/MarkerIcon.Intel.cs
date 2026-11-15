@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -12,6 +13,13 @@ namespace EveOPreview.View
 		// pressed: drawn as the GUI draws a checked control (the accent colours), for as long as the left button is down on it
 		public static void DrawIntelButton(Graphics g, Rectangle cell, UiPalette palette, bool pressed)
 		{
+			MarkerIcon.DrawButtonFace(g, cell, palette, pressed, MarkerIcon.SkullOverArc);
+		}
+
+		// A button of the Intel page's windows (the intel button; and the Dotlan button): the box, and its glyph's shapes over it,
+		// made here and disposed here
+		private static void DrawButtonFace(Graphics g, Rectangle cell, UiPalette palette, bool pressed, Func<List<Shape>> glyphShapes)
+		{
 			GraphicsState saved = g.Save();
 			try
 			{
@@ -19,7 +27,7 @@ namespace EveOPreview.View
 				g.SmoothingMode = SmoothingMode.AntiAlias;
 				g.TranslateTransform(cell.X, cell.Y);
 				g.ScaleTransform(cell.Width / DesignSize, cell.Height / DesignSize);
-				List<Shape> shapes = MarkerIcon.SkullOverArc();
+				List<Shape> shapes = glyphShapes();
 				try
 				{
 					Color glyph = pressed ? palette.Accent : palette.BodyText;
