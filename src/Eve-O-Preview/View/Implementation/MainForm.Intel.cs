@@ -23,6 +23,9 @@ namespace EveOPreview.View
 		public Label IntelButtonHintLabel { get; private set; }
 		public Button IntelButtonResetButton { get; private set; }
 
+		// The row of the box and the reset button; the page's layout gives it the card's width (UpdateOverlayLayout)
+		internal FlowLayoutPanel IntelButtonRow { get; private set; }
+
 		public Action<bool> IntelButtonEnabledChanged { get; set; }
 		public Action IntelButtonPositionResetRequested { get; set; }
 		public Action IntelButtonPressed { get; set; }
@@ -117,7 +120,7 @@ namespace EveOPreview.View
 			{
 				Name = "IntelButtonHintLabel",
 				Text = MainForm.IntelCardText("IntelButtonHintLabel",
-					"Each click sends the text you copied, and nothing else: a name to CCP's ESI for its zkillboard.com page, a local list to localthreat.xyz, a d-scan to dscan.info."),
+					"Each click sends what you copied to ESI (for zkillboard), localthreat.xyz or dscan.info."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 2)
 			};
@@ -135,9 +138,23 @@ namespace EveOPreview.View
 			};
 			this.IntelButtonResetButton.Click += (s, e) => this.IntelButtonPositionResetRequested?.Invoke();
 
-			flow.Controls.Add(this.IntelButtonCheckBox);
+			// The box and the reset share a row, and the line under them is short: the Overlay page has room for one card of the
+			// game log card's height and no more (Test2 at the minimum size, V6 at the default size with Advanced on). In a language
+			// where they do not fit side by side the row wraps
+			this.IntelButtonRow = new FlowLayoutPanel
+			{
+				Name = "IntelButtonRow",
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = true,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(0),
+				Margin = new Padding(0)
+			};
+			this.IntelButtonRow.Controls.Add(this.IntelButtonCheckBox);
+			this.IntelButtonRow.Controls.Add(this.IntelButtonResetButton);
+			flow.Controls.Add(this.IntelButtonRow);
 			flow.Controls.Add(this.IntelButtonHintLabel);
-			flow.Controls.Add(this.IntelButtonResetButton);
 			this.IntelGroupBox.Controls.Add(flow);
 			return this.IntelGroupBox;
 		}

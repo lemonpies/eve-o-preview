@@ -30,7 +30,7 @@ namespace EveOPreview.View
 			this.DoubleBuffered = true;
 			int side = this.LogicalToDeviceUnits(IntelButtonForm.LogicalSide);
 			this.ClientSize = new Size(side, side);
-			this._tip = new ToolTip { ShowAlways = true };
+			this._tip = new ToolTip { ShowAlways = true, AutoPopDelay = FormToolTips.PopDelay };
 		}
 
 		// What the pointer resting on the button shows, in the settings window's language

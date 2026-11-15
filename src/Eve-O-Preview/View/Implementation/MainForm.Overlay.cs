@@ -747,7 +747,11 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
-					this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, contentW);
+					if (this.IntelButtonRow != null)
+					{
+						this.IntelButtonRow.MaximumSize = new Size(contentW, 0);
+					}
+
 					this.UpdateHintLabel(this.IntelButtonHintLabel, contentW);
 
 					// Narrow cards, each into the shorter column The order is the tallest cards first, so
