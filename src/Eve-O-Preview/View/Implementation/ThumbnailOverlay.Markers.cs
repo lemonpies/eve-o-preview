@@ -10,16 +10,17 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent),
-	// the border's colours and width
+	// the border's colours and width, and whether the top status effect also tints the preview (GameLogStatusBleed, off by default)
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
-		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth)
+		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false)
 		{
 			this.Anchor = anchor;
 			this.SizePercent = sizePercent;
 			this.DecloakColour = decloakColour;
 			this.AggressionColour = aggressionColour;
 			this.BorderWidth = borderWidth;
+			this.StatusBleed = statusBleed;
 		}
 
 		public ZoomAnchor Anchor { get; }
@@ -27,11 +28,12 @@ namespace EveOPreview.View
 		public Color DecloakColour { get; }
 		public Color AggressionColour { get; }
 		public int BorderWidth { get; }
+		public bool StatusBleed { get; }
 
 		public bool Equals(MarkerStyle other)
 		{
 			return (this.Anchor == other.Anchor) && (this.SizePercent == other.SizePercent) && (this.DecloakColour == other.DecloakColour)
-				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth);
+				&& (this.AggressionColour == other.AggressionColour) && (this.BorderWidth == other.BorderWidth) && (this.StatusBleed == other.StatusBleed);
 		}
 
 		public override bool Equals(object obj)
@@ -41,7 +43,7 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth);
+			return HashCode.Combine(this.Anchor, this.SizePercent, this.DecloakColour, this.AggressionColour, this.BorderWidth, this.StatusBleed);
 		}
 	}
 

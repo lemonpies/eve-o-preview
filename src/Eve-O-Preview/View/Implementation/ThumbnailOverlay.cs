@@ -654,6 +654,8 @@ namespace EveOPreview.View
 
 			PaintedParts parts = this.GetPaintedParts();
 			if (parts.HasFlag(PaintedParts.FakeBackground)) ShowFakeBackground(e);
+			// The colour bleed goes first: the labels, the border, the icons and the ISK counter are all painted over it
+			if (parts.HasFlag(PaintedParts.Bleed)) ShowBleed(e);
 			if (parts.HasFlag(PaintedParts.SystemName)) ThumbnailOverlay.PaintDrawText(e, SystemNameLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.ClientLabel)) ThumbnailOverlay.PaintDrawText(e, ClientLabel, this.ClientSize.Width);
 			if (parts.HasFlag(PaintedParts.Border)) ShowBorder(e);

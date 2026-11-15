@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace EveOPreview.Services.Implementation
 {
 	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3), the same rules as the rest of
-	// GameLogLayout: English only, every pattern anchored at both ends with a match timeout, names matched and never read out. Nobody
-	// reads the colours, the bleed numbers or the lives yet: they are the values of later steps (the hub's lives, the painter), set here once.
+	// GameLogLayout: English only, every pattern anchored at both ends with a match timeout, names matched and never read out. The
+	// colours and the bleed numbers are read by the painter (MarkerIcon.BleedColour, OverlayLayout.Bleed.cs), the lives by the hub: set here once.
 	public static partial class GameLogLayout
 	{
 		// "<pilot>[corp](ship)": the [corp] tag must be there and not empty, as in IncomingPlayerHit. Matched, never kept.

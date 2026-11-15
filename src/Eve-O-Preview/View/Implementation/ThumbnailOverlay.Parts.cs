@@ -19,7 +19,8 @@ namespace EveOPreview.View
 			Aggression = 64,
 			OverlayLabel = 128,
 			Markers = 256,
-			IskCounter = 512
+			IskCounter = 512,
+			Bleed = 1024
 		}
 
 		// The overlay switch is off: the overlay window exists only to show the preview's label and the active client's
@@ -62,6 +63,7 @@ namespace EveOPreview.View
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
 			if (this._showAlert || this._markerBorderOn) parts |= PaintedParts.Alert;
 			if (this._markerSlots.Length > 0) parts |= PaintedParts.Markers;
+			if (this.TopBleedSlot().HasValue) parts |= PaintedParts.Bleed;
 			if (this._iskText.Length > 0) parts |= PaintedParts.IskCounter;
 			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
 			if (this._showAggression) parts |= PaintedParts.Aggression;

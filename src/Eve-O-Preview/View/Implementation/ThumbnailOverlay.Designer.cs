@@ -19,6 +19,10 @@ namespace EveOPreview.View
 			{
 				components.Dispose();
 			}
+			if (disposing)
+			{
+				this.DisposeBleed();
+			}
 			base.Dispose(disposing);
 		}
 

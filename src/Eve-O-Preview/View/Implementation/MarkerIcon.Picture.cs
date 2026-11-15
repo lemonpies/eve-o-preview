@@ -23,7 +23,7 @@ namespace EveOPreview.View
 			{ GameLogMarkerKind.WarpScramble, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpScrambler") as Image },
 			{ GameLogMarkerKind.WarpDisruption, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpDisruptor") as Image },
 			{ GameLogMarkerKind.NeutralizerOnYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image },
-			{ GameLogMarkerKind.NeutralizerByYou,Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image }
+			{ GameLogMarkerKind.NeutralizerByYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image }
 		};
 
 		private static Image PictureOf(GameLogMarkerKind kind)
