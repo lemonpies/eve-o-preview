@@ -182,9 +182,15 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				dialog.Description = this._form.TabText(DiagnosticsControls.Page, "DiagnosticsFolderPrompt", DiagnosticsControls.FolderEnglish);
 				dialog.UseDescriptionForTitle = true;
-				dialog.SelectedPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+				dialog.SelectedPath = DiagnosticsControls.OfferedFolder();
 				return (this._form.ShowCommonDialog(dialog) == DialogResult.OK) ? dialog.SelectedPath : null;
 			}
+		}
+
+		// The folder the dialog starts in: the desktop
+		internal static string OfferedFolder()
+		{
+			return Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
 		}
 
 		private void ShowNotWritten(string error)
