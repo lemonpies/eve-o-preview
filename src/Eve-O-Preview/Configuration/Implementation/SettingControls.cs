@@ -308,6 +308,11 @@ namespace EveOPreview.Configuration
 				return MainForm.OutlineStyleText(os);
 			}
 
+			if (this.DefaultValue is DotlanPage page)
+			{
+				return MainForm.DotlanPageText(page);
+			}
+
 			if (this.DefaultValue is IEnumerable<string> list)
 			{
 				List<string> items = list.ToList();
@@ -757,6 +762,10 @@ namespace EveOPreview.Configuration
 
 			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
 			Register("IntelButtonEnabled", "IntelButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v);
+
+			// The Intel page's card "Dotlan button": its on/off box and its page. Its window's place is JSON-only, as the intel button's
+			Register("DotlanButtonEnabled", "DotlanButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v);
+			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
 		}
 
 		private static void RegisterGameLogEventsWindow(ThumbnailConfiguration defaults)

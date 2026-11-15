@@ -134,6 +134,8 @@ namespace EveOPreview.Configuration.Implementation
 			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
 			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ThumbnailLimits.AgressionAnchorDefault);
 			this.GameLogIconAnchor = ThumbnailConfiguration.DefinedOr(this.GameLogIconAnchor, ThumbnailLimits.GameLogIconAnchorDefault);
+			// A page a newer EVE-O wrote, or a hand-edited number: the system's own page
+			this.DotlanButtonPage = ThumbnailConfiguration.DefinedOr(this.DotlanButtonPage, DotlanPage.System);
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
 			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
 			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();

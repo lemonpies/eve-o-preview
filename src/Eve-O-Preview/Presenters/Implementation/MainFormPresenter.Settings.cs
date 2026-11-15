@@ -84,6 +84,7 @@ namespace EveOPreview.Presenters
 			this.PushGameLogToView();
 			// The card's box is kept whether or not the Intel page is built, and the button's window follows the profile
 			this.PushIntelButtonToView();
+			this.PushDotlanButtonToView();
 			if (this.View.IsPageBuilt("CharactersTabPage"))
 			{
 				this.PushCycleGroupsToView();

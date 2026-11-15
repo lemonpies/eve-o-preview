@@ -128,6 +128,11 @@ namespace EveOPreview.Configuration
 		bool IntelButtonEnabled { get; set; }
 		Point IntelButtonLocation { get; set; }
 
+		// The Dotlan button: shown or not, the page it opens, and where the player dragged its window
+		bool DotlanButtonEnabled { get; set; }
+		DotlanPage DotlanButtonPage { get; set; }
+		Point DotlanButtonLocation { get; set; }
+
 		string IconName { get; set; }
 
 		// Debug mode and its reminder's state

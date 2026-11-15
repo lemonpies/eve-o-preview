@@ -128,6 +128,10 @@ namespace EveOPreview.Configuration.Import
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },
+				// Its Dotlan button, with it
+				{ "DotlanButtonEnabled", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanButtonPage", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanButtonLocation", ProfileImportSection.ColorsAndOverlay },
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },

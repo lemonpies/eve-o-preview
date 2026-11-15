@@ -38,15 +38,40 @@ namespace EveOPreview.Services.Implementation.Intel
 		// without regard to case). null when ESI knows no such character, or the body does not read
 		public static long? ReadCharacterId(string body, string name)
 		{
+			return IntelSites.ReadId(body, "characters", name);
+		}
+
+		// {"systems":[{"id":30000142,"name":"Jita"}]}: the Dotlan button's system. Only the systems bucket is read: EVE told EVE-O this
+		// name is a system
+		public static long? ReadSystemId(string body, string name)
+		{
+			return IntelSites.ReadId(body, "systems", name);
+		}
+
+		// A positive whole number field of an ESI object ({"constellation_id":20000020,...}); null when there is none
+		public static long? ReadIdField(string body, string field)
+		{
+			return ((IntelSites.Parse(body) is JObject answer) && (answer[field] is JValue id) && (id.Value is long value) && (value > 0)) ? value : (long?)null;
+		}
+
+		// A text field of an ESI object ({"name":"The Forge",...}); null when there is none
+		public static string ReadText(string body, string field)
+		{
+			return ((IntelSites.Parse(body) is JObject answer) && (answer[field] is JValue text) && (text.Type == JTokenType.String)) ? (string)text : null;
+		}
+
+		// The id of the bucket's entry whose name is the one asked
+		private static long? ReadId(string body, string bucket, string name)
+		{
 			JToken root = IntelSites.Parse(body);
-			if (!(root is JObject answer) || !(answer["characters"] is JArray characters))
+			if (!(root is JObject answer) || !(answer[bucket] is JArray entries))
 			{
 				return null;
 			}
 
-			foreach (JToken token in characters)
+			foreach (JToken token in entries)
 			{
-				// An id past a long's range reads as a BigInteger, not a long: no character id, and no overflow to throw
+				// An id past a long's range reads as a BigInteger, not a long: no id, and no overflow to throw
 				if ((token is JObject entry) && (entry["id"] is JValue id) && (id.Value is long value)
 					&& (entry["name"] is JValue named) && (named.Type == JTokenType.String)
 					&& string.Equals((string)named, name, StringComparison.OrdinalIgnoreCase))
@@ -58,19 +83,21 @@ namespace EveOPreview.Services.Implementation.Intel
 			return null;
 		}
 
-		// The page of the report localthreat made: the answer's Location, or the report id in its body. null when it names neither. The
-		// caller opens it only when IntelTargets.IsAllowed passes
+		// The page of the report localthreat made: the report id in its body, or else the answer's Location when that is a page on the
+		// site's own host. A REST-style Location on the api host (/v1/reports/<id>) is no page, so the body's id comes first. null when
+		// it names neither. The caller opens it only when IntelTargets.IsAllowed passes
 		public static Uri LocalThreatLink(IntelAnswer answer)
 		{
-			if (answer.Location != null)
-			{
-				return answer.Location;
-			}
-
 			JToken root = IntelSites.Parse(answer.Body);
-			return ((root is JObject report) && (report["id"] is JValue id) && (id.Type == JTokenType.String))
+			Uri report = ((root is JObject made) && (made["id"] is JValue id) && (id.Type == JTokenType.String))
 				? IntelTargets.LocalThreatReport((string)id)
 				: null;
+			if (report != null)
+			{
+				return report;
+			}
+
+			return IntelTargets.IsAllowed(answer.Location) ? answer.Location : null;
 		}
 
 		// The shareable link dscan.info made: the answer's Location (not followed), or else a link of its own in the answer's text (a 2xx

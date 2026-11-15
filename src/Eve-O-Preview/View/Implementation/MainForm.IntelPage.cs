@@ -4,9 +4,9 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// the Intel page, for intel things only: the Intel button card, and room under it for the Dotlan card. It is built in code in the shape
-	// of the designer's pages (a page with a panel that fills it, the intro line on top, the cards under it), and like them only when it is
-	// first shown. The update check and the name lookup stay where they are
+	// the Intel page, for intel things only: the Intel button card, and under it the Dotlan button card (MainForm.Dotlan.cs). It is built in code in the
+	// shape of the designer's pages (a page with a panel that fills it, the intro line on top, the cards under it), and like them only when it is first
+	// shown. The update check and the name lookup stay where they are
 	public partial class MainForm
 	{
 		internal const string IntelPage = "IntelTabPage";
@@ -17,7 +17,7 @@ namespace EveOPreview.View
 
 		public Label IntelIntroLabel { get; private set; }
 
-		private string IntelIntroText() => this.TabText(MainForm.IntelPage, "IntroLabel", "Lookups of what you copied in EVE, sent only when you click. Per profile.");
+		private string IntelIntroText() => this.TabText(MainForm.IntelPage, "IntroLabel", "Lookups of what you copy in EVE, and Dotlan for the system you are in. Per profile.");
 
 		// The page itself, empty until it is first shown (BuildPage)
 		private void RegisterIntelPage()
@@ -75,7 +75,7 @@ namespace EveOPreview.View
 			};
 			topPanel.Controls.Add(this.IntelIntroLabel);
 
-			// The cards, one under the other: the Intel button's now, 802's Dotlan card next
+			// The cards, one under the other: the Intel button's, then the Dotlan button's
 			this._intelCardsPanel = new FlowLayoutPanel
 			{
 				Name = "IntelCardsPanel",
@@ -88,22 +88,32 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 			this._intelCardsPanel.Controls.Add(this.BuildIntelButtonCard());
-			// A text, a font or a scale that changes the card's lines changes its height: measured again then (UpdateIntelLayout)
-			foreach (Control control in new Control[] { this.IntelButtonCheckBox, this.IntelButtonHintLabel, this.IntelButtonResetButton })
+			this._intelCardsPanel.Controls.Add(this.BuildDotlanButtonCard());
+			// A text, a font or a scale that changes the cards' lines changes their height: measured again then (UpdateIntelLayout)
+			foreach (Control control in new Control[]
+			{
+				this.IntelButtonCheckBox, this.IntelButtonHintLabel, this.IntelButtonResetButton,
+				this.DotlanButtonCheckBox, this.DotlanPageLabel, this.DotlanButtonHintLabel, this.DotlanButtonResetButton
+			})
 			{
 				control.TextChanged += (s, e) => this.UpdateIntelLayout();
 				control.FontChanged += (s, e) => this.UpdateIntelLayout();
 			}
 
-			this.IntelGroupBox.FontChanged += (s, e) => this.UpdateIntelLayout();
-			this.IntelGroupBox.PaddingChanged += (s, e) => this.UpdateIntelLayout();
+			foreach (GroupBox card in new[] { this.IntelGroupBox, this.DotlanGroupBox })
+			{
+				card.FontChanged += (s, e) => this.UpdateIntelLayout();
+				card.PaddingChanged += (s, e) => this.UpdateIntelLayout();
+			}
 
 			intelPanel.Controls.Add(this._intelCardsPanel);
 			intelPanel.Controls.Add(topPanel);
 			topPanel.SendToBack();
 			this._intelPage.Controls.Add(intelPanel);
 
-			this.InitIntelButtonToolTips(FormToolTips.For(this));
+			ToolTip toolTip = FormToolTips.For(this);
+			this.InitIntelButtonToolTips(toolTip);
+			this.InitDotlanButtonToolTips(toolTip);
 			this.UpdateIntelLayout();
 		}
 
@@ -112,7 +122,7 @@ namespace EveOPreview.View
 		// left the reset button past the card's bottom where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests)
 		private void UpdateIntelLayout()
 		{
-			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null))
+			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null))
 			{
 				return;
 			}
@@ -126,22 +136,31 @@ namespace EveOPreview.View
 
 				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, contentW);
 				this.UpdateHintLabel(this.IntelButtonHintLabel, contentW);
-				int height = this.NaturalCardHeight(this.IntelGroupBox, groupW) - this.IntelGroupBox.Margin.Vertical;
-				Size min = new Size(groupW, height);
-				Size max = new Size(groupW, short.MaxValue);
-				if (this.IntelGroupBox.MinimumSize != min)
-				{
-					this.IntelGroupBox.MinimumSize = min;
-				}
-
-				if (this.IntelGroupBox.MaximumSize != max)
-				{
-					this.IntelGroupBox.MaximumSize = max;
-				}
+				this.UpdateMultilineCheckBox(this.DotlanButtonCheckBox, contentW);
+				this.UpdateHintLabel(this.DotlanButtonHintLabel, contentW);
+				this.FitIntelCard(this.IntelGroupBox, groupW);
+				this.FitIntelCard(this.DotlanGroupBox, groupW);
 			}
 			finally
 			{
 				this._updatingIntelLayout = false;
+			}
+		}
+
+		// One card of the page at the width given and at the height its lines need
+		private void FitIntelCard(GroupBox card, int groupW)
+		{
+			int height = this.NaturalCardHeight(card, groupW) - card.Margin.Vertical;
+			Size min = new Size(groupW, height);
+			Size max = new Size(groupW, short.MaxValue);
+			if (card.MinimumSize != min)
+			{
+				card.MinimumSize = min;
+			}
+
+			if (card.MaximumSize != max)
+			{
+				card.MaximumSize = max;
 			}
 		}
 	}

@@ -856,6 +856,12 @@ namespace EveOPreview.View
 				case "IntelButtonEnabled":
 					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
 					break;
+				case "DotlanButtonEnabled":
+					this.DotlanButtonEnabledEdited((bool)entry.DefaultValue);
+					break;
+				case "DotlanButtonPage":
+					this.DotlanButtonPageEdited((DotlanPage)entry.DefaultValue);
+					break;
 			}
 		}
 

@@ -215,6 +215,9 @@ namespace EveOPreview.View
 				this.IntelIntroLabel.Text = this.IntelIntroText();
 			}
 
+			// The Dotlan button's page box, once its page is built
+			this.FillDotlanPageChoices();
+
 			if (this.PreviewsIntroLabel != null)
 			{
 				this.PreviewsIntroLabel.Text = this.PreviewsIntroText();

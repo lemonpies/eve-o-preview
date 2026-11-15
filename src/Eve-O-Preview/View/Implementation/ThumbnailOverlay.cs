@@ -149,6 +149,9 @@ namespace EveOPreview.View
 			this._systemNameLabelSetup = null;
 			this.PaintVersion++;
 		}
+
+		// What the system name label shows, empty when nothing (the Dotlan button's system)
+		public string SystemNameText => this.SystemNameLabel.Text ?? string.Empty;
 		// The character's own label (Label column), drawn at its own anchor; empty draws nothing
 		public void SetClientLabel(string label)
 		{

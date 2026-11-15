@@ -17,6 +17,9 @@ namespace EveOPreview.Services
 		// The label the pipe's system name uses (design 5)
 		void ShowSystem(string systemName);
 
+		// The name on that label now, empty when none: the system the Dotlan button opens, read only
+		string ShownSystem { get; }
+
 		// The hub's list, most urgent first; an empty list takes everything off (design 4)
 		void ShowMarkers(IReadOnlyList<GameLogMarker> markers);
 
