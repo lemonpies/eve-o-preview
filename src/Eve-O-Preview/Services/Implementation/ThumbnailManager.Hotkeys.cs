@@ -13,6 +13,9 @@ namespace EveOPreview.Services
 	sealed partial class ThumbnailManager
 	{
 		private readonly Dictionary<IntPtr, Keys> _registeredClientHotkeys = new Dictionary<IntPtr, Keys>();
+		// The hotkeys that failed to register since the last registration of them all (RefreshHotkeys), by what each is for, as the
+		// cycle log writes them: the state snapshot lists them. A client's own key that registers later is taken off
+		private readonly Dictionary<string, string> _hotkeyFailures = new Dictionary<string, string>(StringComparer.Ordinal);
 
 		private sealed class ApplicationHotkeySpec
 		{
@@ -160,6 +163,7 @@ namespace EveOPreview.Services
 		public void RefreshHotkeys()
 		{
 			this.ConfigureHotkeyHold();
+			this._hotkeyFailures.Clear();
 
 			Dictionary<Keys, ApplicationHotkeySpec> wantedApp = this.CollectWantedApplicationHotkeys();
 			Dictionary<IntPtr, Keys> wantedClientHotkeys = this.WorkOutWantedClientHotkeys();
@@ -186,7 +190,7 @@ namespace EveOPreview.Services
 				else
 				{
 					string keyName = this._configuration.KeyToString(spec.Key) ?? spec.Key.ToString();
-					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for {spec.Name}: {existing.Name} holds it"));
+					this.WriteHotkeyFailure($"{keyName} for {spec.Name}", $"{existing.Name} holds it");
 				}
 			}
 
@@ -363,7 +367,7 @@ namespace EveOPreview.Services
 				if (wantedApp.TryGetValue(wantedKey, out ApplicationHotkeySpec appOwner))
 				{
 					string keyName = this._configuration.KeyToString(wantedKey) ?? wantedKey.ToString();
-					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for client {view.Title}: {appOwner.Name} holds it"));
+					this.WriteHotkeyFailure($"{keyName} for client {view.Title}", $"{appOwner.Name} holds it", "client " + view.Title);
 					continue;
 				}
 
@@ -371,18 +375,11 @@ namespace EveOPreview.Services
 				{
 					string keyName = this._configuration.KeyToString(wantedKey) ?? wantedKey.ToString();
 					string ownerTitle = this._thumbnailViews.TryGetValue(owner, out IThumbnailView ov) ? ov.Title : owner.ToString();
-					CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for client {view.Title}: client {ownerTitle} holds it"));
+					this.WriteHotkeyFailure($"{keyName} for client {view.Title}", $"client {ownerTitle} holds it", "client " + view.Title);
 					continue;
 				}
 
-				if (view.RegisterHotkey(wantedKey))
-				{
-					this._registeredClientHotkeys[view.Id] = wantedKey;
-				}
-				else
-				{
-					this._registeredClientHotkeys.Remove(view.Id);
-				}
+				this.NoteClientHotkey(view, wantedKey, view.RegisterHotkey(wantedKey));
 			}
 		}
 
@@ -419,9 +416,38 @@ namespace EveOPreview.Services
 			}
 
 			string keyName = this._configuration?.KeyToString(handler.KeyCode) ?? handler.KeyCode.ToString();
-			CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"failed to register hotkey {keyName} for {handler.Name}"));
+			this.WriteHotkeyFailure($"{keyName} for {handler.Name}", null);
 			handler.Dispose();
 			return false;
+		}
+
+		// A hotkey that failed to register: the cycle log's error row ("failed to register hotkey <key> for <what>", and ": <why>" when
+		// known), and the snapshot's note of it under noteKey (a client's own key goes by the client: NoteClientHotkey takes it off)
+		private void WriteHotkeyFailure(string keyFor, string why, string noteKey = null)
+		{
+			string text = (why == null) ? keyFor : keyFor + ": " + why;
+			CycleLog.Write(this._clock.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote("failed to register hotkey " + text));
+			this._hotkeyFailures[noteKey ?? keyFor] = text;
+		}
+
+		// A client's own hotkey after its registration: held as registered, or noted as failed for the snapshot (the view writes the
+		// cycle log's row itself); no key is no failure
+		private void NoteClientHotkey(IThumbnailView view, Keys hotkey, bool registered)
+		{
+			string keyFor = "client " + view.Title;
+			if (registered)
+			{
+				this._registeredClientHotkeys[view.Id] = hotkey;
+				this._hotkeyFailures.Remove(keyFor);
+				return;
+			}
+
+			this._registeredClientHotkeys.Remove(view.Id);
+			if (hotkey != Keys.None)
+			{
+				string keyName = this._configuration.KeyToString(hotkey) ?? hotkey.ToString();
+				this._hotkeyFailures[keyFor] = $"{keyName} for {keyFor}: not registered";
+			}
 		}
 
 		// Applies the profile to the hotkey hold: the CaretDisable and ContextualDisable settings, and whether a
@@ -458,14 +484,7 @@ namespace EveOPreview.Services
 			}
 
 			Keys hotkey = this._configuration.GetClientHotkey(view.Title);
-			if (view.RegisterHotkey(hotkey))
-			{
-				this._registeredClientHotkeys[view.Id] = hotkey;
-			}
-			else
-			{
-				this._registeredClientHotkeys.Remove(view.Id);
-			}
+			this.NoteClientHotkey(view, hotkey, view.RegisterHotkey(hotkey));
 		}
 
 		// The window leaving held its shared name's hotkey: another window of that name takes it
@@ -486,14 +505,7 @@ namespace EveOPreview.Services
 			{
 				this._sharedHotkeyHolders[key] = next.Id;
 				Keys hotkey = this._configuration.GetClientHotkey(key);
-				if (next.RegisterHotkey(hotkey))
-				{
-					this._registeredClientHotkeys[next.Id] = hotkey;
-				}
-				else
-				{
-					this._registeredClientHotkeys.Remove(next.Id);
-				}
+				this.NoteClientHotkey(next, hotkey, next.RegisterHotkey(hotkey));
 			}
 		}
 

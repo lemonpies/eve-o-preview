@@ -307,6 +307,9 @@ namespace EveOPreview.Services
 				this.RefreshHotkeys();
 			}
 
+			// The Profiles page's Write a snapshot asks this manager
+			Diagnostics.StateSnapshotFile.Source = this.TakeSnapshot;
+
 			this.RefreshThumbnails();
 		}
 
@@ -339,6 +342,12 @@ namespace EveOPreview.Services
 
 			this.RestoreAllCaptionBars();
 			AppDomain.CurrentDomain.ProcessExit -= this.OnProcessExit;
+
+			// A stopped manager is not asked for a snapshot any more; a newer one keeps its place
+			if (Diagnostics.StateSnapshotFile.Source?.Target == this)
+			{
+				Diagnostics.StateSnapshotFile.Source = null;
+			}
 		}
 
 		// The longest EVE-O's exit waits for the clients' caption bars (RestoreCaptionBarsAtExit)
