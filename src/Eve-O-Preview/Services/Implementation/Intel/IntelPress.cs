@@ -95,8 +95,7 @@ namespace EveOPreview.Services.Implementation.Intel
 			{
 				IntelRouting routing = IntelPaste.Classify(this._readClipboard());
 				IntelOutcome outcome = await this.Send(routing, now);
-				this._log(string.Format(CultureInfo.InvariantCulture, "intel route={0} lines={1} outcome={2} status={3} wait={4}",
-					routing.Route, routing.Lines, outcome.Kind, outcome.Status, outcome.WaitSeconds));
+				this._log(FormattableString.Invariant($"intel route={routing.Route} lines={routing.Lines} outcome={outcome.Kind} status={outcome.Status} wait={outcome.WaitSeconds}"));
 				return outcome;
 			}
 			finally

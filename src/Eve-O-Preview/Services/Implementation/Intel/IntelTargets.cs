@@ -13,13 +13,13 @@ namespace EveOPreview.Services.Implementation.Intel
 		// zkillboard addresses a character by id, never by name: EVE-O sends zkillboard nothing, it only opens this page for the id
 		// public ESI returned
 		public const string ZkillHost = "zkillboard.com";
-		private const string ZkillCharacterPage = "https://zkillboard.com/character/{0}/";
+		private const string ZkillCharacterPage = "https://zkillboard.com/character/";
 
 		// localthreat's api service (github.com/haggen/localthreat, api): the paste as JSON, a report id back; the report's page is on
 		// the site's own host
 		public const string LocalThreatHost = "localthreat.xyz";
 		public static readonly Uri LocalThreatReports = new Uri("https://api.localthreat.xyz/v1/reports");
-		private const string LocalThreatReportPage = "https://localthreat.xyz/{0}";
+		private const string LocalThreatReportPage = "https://localthreat.xyz/";
 
 		// dscan.info's paste form: the paste as the form's one field, the shareable link back in the answer's Location (not followed)
 		public const string DscanHost = "dscan.info";
@@ -42,13 +42,13 @@ namespace EveOPreview.Services.Implementation.Intel
 		// The zkillboard page of a character id; null for an id that is no character id
 		public static Uri ZkillCharacter(long id)
 		{
-			return (id > 0) ? new Uri(string.Format(CultureInfo.InvariantCulture, IntelTargets.ZkillCharacterPage, id)) : null;
+			return (id > 0) ? new Uri(IntelTargets.ZkillCharacterPage + id.ToString(CultureInfo.InvariantCulture) + "/") : null;
 		}
 
 		// The localthreat page of a report id; null for an id that is not one
 		public static Uri LocalThreatReport(string id)
 		{
-			return ((id != null) && IntelTargets.ReportId.IsMatch(id)) ? new Uri(string.Format(CultureInfo.InvariantCulture, IntelTargets.LocalThreatReportPage, id)) : null;
+			return ((id != null) && IntelTargets.ReportId.IsMatch(id)) ? new Uri(IntelTargets.LocalThreatReportPage + id) : null;
 		}
 	}
 }

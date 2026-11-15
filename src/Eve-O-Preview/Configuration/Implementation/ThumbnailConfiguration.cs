@@ -322,7 +322,8 @@ namespace EveOPreview.Configuration.Implementation
 		// the player drags it, and set back to IntelButtonPlacement.Unplaced by the card's reset (the top of the main monitor)
 		[JsonProperty(Order = 527, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonEnabled { get; set; }
-		[JsonProperty(Order = 918)]
+		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
+		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
 
 		[JsonProperty(Order = 528, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
