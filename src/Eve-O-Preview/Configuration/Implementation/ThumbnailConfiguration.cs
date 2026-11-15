@@ -366,6 +366,21 @@ namespace EveOPreview.Configuration.Implementation
 		// The logs folder of the player's own choice (design 1.2); empty: EVE\logs under Documents
 		[JsonProperty(Order = 540, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string GameLogFolder { get; set; }
+		// The status effects' tick boxes (status-effects design 3.3): the effects on you are on by default, the outgoing neut and nosferatu are
+		// not. They follow the folder in the file, as they follow the other boxes in the window. The bleed is no feature of the hub (it gates no
+		// marker): the overlay reads it from here, as it reads GameLogIconSizePercent
+		[JsonProperty(Order = 541, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogWarpScramble { get; set; }
+		[JsonProperty(Order = 542, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogWarpDisruption { get; set; }
+		[JsonProperty(Order = 543, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogDidntWarp { get; set; }
+		[JsonProperty(Order = 544, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		public bool GameLogEnergyOnYou { get; set; }
+		[JsonProperty(Order = 545, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogEnergyByYou { get; set; }
+		[JsonProperty(Order = 546, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool GameLogStatusBleed { get; set; }
 
 		[JsonProperty(Order = 501)]
 		public bool ShowThumbnailOverlays { get; set; }

@@ -62,6 +62,11 @@ namespace EveOPreview.Services
 			ThumbnailManager.AddFeature(features, configuration.GameLogBountyTicks, GameLogFeature.BountyTicks);
 			ThumbnailManager.AddFeature(features, configuration.GameLogIskCounter, GameLogFeature.IskCounter);
 			ThumbnailManager.AddFeature(features, configuration.GameLogRattingIdle, GameLogFeature.RattingIdle);
+			ThumbnailManager.AddFeature(features, configuration.GameLogWarpScramble, GameLogFeature.WarpScramble);
+			ThumbnailManager.AddFeature(features, configuration.GameLogWarpDisruption, GameLogFeature.WarpDisruption);
+			ThumbnailManager.AddFeature(features, configuration.GameLogDidntWarp, GameLogFeature.DidntWarp);
+			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyOnYou, GameLogFeature.EnergyOnYou);
+			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyByYou, GameLogFeature.EnergyByYou);
 			return new GameLogHubSettings(configuration.GameLogEnabled, features, app.GameLogOptedOutCharacters, configuration.AlertSeconds, configuration.AgressionSeconds);
 		}
 

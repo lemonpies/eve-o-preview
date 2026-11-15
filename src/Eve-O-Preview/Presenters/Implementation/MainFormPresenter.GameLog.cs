@@ -40,7 +40,13 @@ namespace EveOPreview.Presenters
 				RattingIdle = profile.GameLogRattingIdle,
 				IconAnchor = profile.GameLogIconAnchor,
 				IconSizePercent = profile.GameLogIconSizePercent,
-				Folder = profile.GameLogFolder
+				Folder = profile.GameLogFolder,
+				WarpScramble = profile.GameLogWarpScramble,
+				WarpDisruption = profile.GameLogWarpDisruption,
+				DidntWarp = profile.GameLogDidntWarp,
+				EnergyOnYou = profile.GameLogEnergyOnYou,
+				EnergyByYou = profile.GameLogEnergyByYou,
+				StatusBleed = profile.GameLogStatusBleed
 			};
 		}
 
@@ -62,6 +68,12 @@ namespace EveOPreview.Presenters
 			profile.GameLogIconAnchor = choices.IconAnchor;
 			profile.GameLogIconSizePercent = choices.IconSizePercent;
 			profile.GameLogFolder = choices.Folder;
+			profile.GameLogWarpScramble = choices.WarpScramble;
+			profile.GameLogWarpDisruption = choices.WarpDisruption;
+			profile.GameLogDidntWarp = choices.DidntWarp;
+			profile.GameLogEnergyOnYou = choices.EnergyOnYou;
+			profile.GameLogEnergyByYou = choices.EnergyByYou;
+			profile.GameLogStatusBleed = choices.StatusBleed;
 			await this._mediator.Send(new SaveConfiguration());
 		}
 

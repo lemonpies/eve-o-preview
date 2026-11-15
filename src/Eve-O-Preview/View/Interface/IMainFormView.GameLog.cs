@@ -20,6 +20,13 @@ namespace EveOPreview.View
 		public bool BountyTicks { get; set; }
 		public bool IskCounter { get; set; }
 		public bool RattingIdle { get; set; }
+		// The block "Status effects" (status-effects design 3.3); the colour bleed is no feature of the hub
+		public bool WarpScramble { get; set; }
+		public bool WarpDisruption { get; set; }
+		public bool DidntWarp { get; set; }
+		public bool EnergyOnYou { get; set; }
+		public bool EnergyByYou { get; set; }
+		public bool StatusBleed { get; set; }
 		public ZoomAnchor IconAnchor { get; set; }
 		public int IconSizePercent { get; set; }
 		// Empty: EVE\logs under Documents

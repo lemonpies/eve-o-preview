@@ -159,6 +159,12 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
 			this.GameLogFolder = "";
+			this.GameLogWarpScramble = true;
+			this.GameLogWarpDisruption = true;
+			this.GameLogDidntWarp = true;
+			this.GameLogEnergyOnYou = true;
+			this.GameLogEnergyByYou = false;
+			this.GameLogStatusBleed = false;
 			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
 			this.IntelButtonEnabled = false;
 			this.IntelButtonLocation = new Point(-32000, -32000);

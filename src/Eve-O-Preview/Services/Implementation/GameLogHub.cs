@@ -45,16 +45,6 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan DidntWarpLife = TimeSpan.FromSeconds(GameLogLayout.DidntWarpLifeSeconds);
 		public static readonly TimeSpan EnergyLife = TimeSpan.FromSeconds(GameLogLayout.EnergyLifeSeconds);
 
-		// The status effects' tick boxes that are on by default (2026-11-15, design question 1): the effects on you, not the outgoing neut or
-		// nosferatu. No setting reads this yet: the settings step (status-effects design, step 4) takes its defaults from here.
-		public static readonly IReadOnlyList<GameLogFeature> StatusFeaturesOnByDefault = new[]
-		{
-			GameLogFeature.WarpScramble,
-			GameLogFeature.WarpDisruption,
-			GameLogFeature.DidntWarp,
-			GameLogFeature.EnergyOnYou
-		};
-
 		// How long a client that had bounty ticks goes without one before Ratting idle shows. A kill of a site's last rats and the warp to the next
 		// belt take minutes, so 3 minutes is the builder's choice: shorter would show it between two kills. It stays until the next tick, which
 		// GameLogHub hands over as a marker that renews itself every RattingIdleLife

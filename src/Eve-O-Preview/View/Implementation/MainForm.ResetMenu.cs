@@ -853,6 +853,24 @@ namespace EveOPreview.View
 				case "GameLogFolder":
 					this.GameLogChoicesEdited(choices => choices.Folder = (string)entry.DefaultValue);
 					break;
+				case "GameLogWarpScramble":
+					this.GameLogChoicesEdited(choices => choices.WarpScramble = (bool)entry.DefaultValue);
+					break;
+				case "GameLogWarpDisruption":
+					this.GameLogChoicesEdited(choices => choices.WarpDisruption = (bool)entry.DefaultValue);
+					break;
+				case "GameLogDidntWarp":
+					this.GameLogChoicesEdited(choices => choices.DidntWarp = (bool)entry.DefaultValue);
+					break;
+				case "GameLogEnergyOnYou":
+					this.GameLogChoicesEdited(choices => choices.EnergyOnYou = (bool)entry.DefaultValue);
+					break;
+				case "GameLogEnergyByYou":
+					this.GameLogChoicesEdited(choices => choices.EnergyByYou = (bool)entry.DefaultValue);
+					break;
+				case "GameLogStatusBleed":
+					this.GameLogChoicesEdited(choices => choices.StatusBleed = (bool)entry.DefaultValue);
+					break;
 				case "IntelButtonEnabled":
 					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
 					break;
