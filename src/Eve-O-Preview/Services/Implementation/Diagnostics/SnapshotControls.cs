@@ -32,11 +32,11 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				Name = "WriteSnapshotButton",
 				Text = form.TabText(SnapshotControls.Page, "WriteSnapshotButton", "Write a snapshot"),
-				Width = form.LogicalToDeviceUnits(120),
+				Width = form.LogicalToDeviceUnits(115),
 				Height = form.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			form.KeepButtonWide(this.Button, form.LogicalToDeviceUnits(120));
+			form.KeepButtonWide(this.Button, form.LogicalToDeviceUnits(115));
 			this.Button.Click += (sender, e) => this.Write(CsvLog.Folder, StateSnapshotFile.DisplayList());
 
 			this.Note = new Label

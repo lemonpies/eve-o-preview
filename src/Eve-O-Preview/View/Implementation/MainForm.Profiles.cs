@@ -349,7 +349,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
-				RowCount = 12,
+				RowCount = 11,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
@@ -433,11 +433,11 @@ namespace EveOPreview.View
 				Name = "OpenFolderButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenFolderButton", "Open folder"),
-				Width = this.LogicalToDeviceUnits(105),
+				Width = this.LogicalToDeviceUnits(95),
 				Height = this.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			this.KeepButtonWide(this._openFolderButton, this.LogicalToDeviceUnits(105));
+			this.KeepButtonWide(this._openFolderButton, this.LogicalToDeviceUnits(95));
 			// The presenter opens the folder (MainFormPresenter.OpenProfilesFolder, through OpenFolder); it always sets both actions
 			this._openFolderButton.Click += (sender, e) => this.OpenProfilesFolderRequested?.Invoke();
 
@@ -446,11 +446,11 @@ namespace EveOPreview.View
 				Name = "OpenLogFolderButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.OpenLogFolderButton", "Open log folder"),
-				Width = this.LogicalToDeviceUnits(120),
+				Width = this.LogicalToDeviceUnits(110),
 				Height = this.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(120));
+			this.KeepButtonWide(this._openLogFolderButton, this.LogicalToDeviceUnits(110));
 			this._openLogFolderButton.Click += (sender, e) => this.OpenLogFolderRequested?.Invoke();
 
 			this._deleteLogsButton = new Button
@@ -458,11 +458,11 @@ namespace EveOPreview.View
 				Name = "DeleteLogsButton",
 				Text = LocalizationExtensions.GetString(
 					$"{this.Name}.ContentTabControl.ProfilesTabPage.DeleteLogsButton", "Delete the logs"),
-				Width = this.LogicalToDeviceUnits(120),
+				Width = this.LogicalToDeviceUnits(110),
 				Height = this.LogicalToDeviceUnits(26),
 				Margin = new Padding(0, 0, 6, 0)
 			};
-			this.KeepButtonWide(this._deleteLogsButton, this.LogicalToDeviceUnits(120));
+			this.KeepButtonWide(this._deleteLogsButton, this.LogicalToDeviceUnits(110));
 			this._deleteLogsButton.Click += (sender, e) => this.DeleteLogsRequested?.Invoke();
 
 			buttonRow.Controls.Add(this._openFolderButton);
@@ -472,6 +472,7 @@ namespace EveOPreview.View
 			buttonRow.Controls.Add(this._snapshot.Button);
 			this._diagnostics = new Services.Diagnostics.DiagnosticsControls(this, () => this._profilesDirectory, () => this._activeProfileName,
 				() => this._appSettingsDirectory, () => this.DiagnosticsClientTitles?.Invoke());
+			buttonRow.Controls.Add(this._diagnostics.Button);
 
 			this.BuildDebugModeControls();
 
@@ -535,8 +536,6 @@ namespace EveOPreview.View
 			filesTable.SetColumnSpan(this._snapshot.Note, 2);
 			filesTable.Controls.Add(this._diagnostics.Row, 0, 10);
 			filesTable.SetColumnSpan(this._diagnostics.Row, 2);
-			filesTable.Controls.Add(this._diagnostics.Note, 0, 11);
-			filesTable.SetColumnSpan(this._diagnostics.Note, 2);
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
 

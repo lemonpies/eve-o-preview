@@ -737,8 +737,8 @@ The zip holds these files and nothing else, under names that carry no folder of 
 * `about.txt`: EVE-O's version, the Windows build, the monitor layout (each monitor's size and place), the number of logical CPUs, the .NET version, whether debug mode is on, and what became of the logs. It holds no user name, folder or machine name.
 * `profile.json`: your active profile, as EVE-O saved it.
 * `EVE-O-Preview.app-settings`: the app settings.
-* `crash\EVE-O-Preview.log`: the crash dump, when EVE-O has crashed (the newest one, if there are two).
-* `logs\`: the CSV logs in the log folder (`EVE-O-Preview-*.csv`, with the copies EVE-O moved aside). Snapshots (see _State snapshot_) are not in the zip: attach one yourself.
+* `crash/EVE-O-Preview.log`: the crash dump, when EVE-O has crashed (the newest one, if there are two).
+* `logs/`: the CSV logs in the log folder (`EVE-O-Preview-*.csv`, with the copies EVE-O moved aside). Snapshots (see _State snapshot_) are not in the zip: attach one yourself.
 
 Everything in it is a file EVE-O already wrote or a value it already holds: nothing is read off the screen, and nothing is taken from EVE. Before it writes anything, EVE-O shows the file names and their total size, and says that the logs and the profile hold character names, window titles and labels. Look at the list, and say **No** if you would rather not send it.
 
