@@ -75,8 +75,10 @@ namespace EveOPreview.Services.Implementation
 			GameLogMarkerKind.WarpScramble,
 			GameLogMarkerKind.WarpDisruption,
 			GameLogMarkerKind.DidntWarp,
-			GameLogMarkerKind.EnergyOnYou,
-			GameLogMarkerKind.EnergyByYou
+			GameLogMarkerKind.NeutralizerOnYou,
+			GameLogMarkerKind.NeutralizerByYou,
+			GameLogMarkerKind.NosferatuOnYou,
+			GameLogMarkerKind.NosferatuByYou
 		};
 
 		private sealed class ActiveMarker
@@ -519,13 +521,14 @@ namespace EveOPreview.Services.Implementation
 				case GameLogEventKind.EnergyNeutralized:
 				case GameLogEventKind.EnergyDrained:
 					// A direction is never guessed: a line with none gives no marker (the parser gives none)
+					bool neutralizer = line.Kind == GameLogEventKind.EnergyNeutralized;
 					if (line.Direction == GameLogEventDirection.Incoming)
 					{
-						this.Show(client, GameLogMarkerKind.EnergyOnYou);
+						this.Show(client, neutralizer ? GameLogMarkerKind.NeutralizerOnYou : GameLogMarkerKind.NosferatuOnYou);
 					}
 					else if (line.Direction == GameLogEventDirection.Outgoing)
 					{
-						this.Show(client, GameLogMarkerKind.EnergyByYou);
+						this.Show(client, neutralizer ? GameLogMarkerKind.NeutralizerByYou : GameLogMarkerKind.NosferatuByYou);
 					}
 
 					break;
@@ -595,8 +598,10 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.WarpDisruptionLife;
 				case GameLogMarkerKind.DidntWarp:
 					return GameLogHub.DidntWarpLife;
-				case GameLogMarkerKind.EnergyOnYou:
-				case GameLogMarkerKind.EnergyByYou:
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NeutralizerByYou:
+				case GameLogMarkerKind.NosferatuOnYou:
+				case GameLogMarkerKind.NosferatuByYou:
 					return GameLogHub.EnergyLife;
 				case GameLogMarkerKind.UnderFire:
 				case GameLogMarkerKind.Aggression:
@@ -633,9 +638,11 @@ namespace EveOPreview.Services.Implementation
 					return GameLogFeature.WarpDisruption;
 				case GameLogMarkerKind.DidntWarp:
 					return GameLogFeature.DidntWarp;
-				case GameLogMarkerKind.EnergyOnYou:
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NosferatuOnYou:
 					return GameLogFeature.EnergyOnYou;
-				case GameLogMarkerKind.EnergyByYou:
+				case GameLogMarkerKind.NeutralizerByYou:
+				case GameLogMarkerKind.NosferatuByYou:
 					return GameLogFeature.EnergyByYou;
 				default:
 					return GameLogFeature.BountyTicks;

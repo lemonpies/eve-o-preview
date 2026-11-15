@@ -36,6 +36,13 @@ namespace EveOPreview.View
 					return MarkerIcon.Crosshair();
 				case GameLogMarkerKind.BountyTicks:
 					return MarkerIcon.Coin();
+				case GameLogMarkerKind.DidntWarp:
+					return MarkerIcon.BarredChevrons();
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NeutralizerByYou:
+				case GameLogMarkerKind.NosferatuOnYou:
+				case GameLogMarkerKind.NosferatuByYou:
+					return MarkerIcon.DropIntoBolt();
 				default:
 					return MarkerIcon.Hourglass();
 			}
@@ -200,6 +207,33 @@ namespace EveOPreview.View
 			{
 				MarkerIcon.Ellipse(2.5f, 2.5f, 11f, 11f, false, Stroke),
 				MarkerIcon.Ellipse(5.2f, 5.2f, 5.6f, 5.6f, false, Fine)
+			};
+		}
+
+		// Nosferatu: a drop running into a bolt. It takes energy for you, so it reads as the opposite of the neutralizer's symbol. The
+		// neutralizer kinds draw it only when their picture is missing
+		private static List<Shape> DropIntoBolt()
+		{
+			GraphicsPath drop = new GraphicsPath();
+			drop.AddLine(5.5f, 2.5f, 3.2f, 6.8f);
+			drop.AddBezier(3.2f, 6.8f, 2.2f, 9.2f, 3.4f, 11.2f, 5.5f, 11.2f);
+			drop.AddBezier(5.5f, 11.2f, 7.6f, 11.2f, 8.8f, 9.2f, 7.8f, 6.8f);
+			drop.CloseFigure();
+			return new List<Shape>
+			{
+				new Shape(drop, false, Stroke),
+				MarkerIcon.Polygon(true, 0f, 11.5f, 2.5f, 8.5f, 8.2f, 10.8f, 8.2f, 9.5f, 13.5f, 13.5f, 6.8f, 11f, 6.8f)
+			};
+		}
+
+		// Didn't warp: the two chevrons of a warp run (>>) with a bar across them
+		private static List<Shape> BarredChevrons()
+		{
+			return new List<Shape>
+			{
+				MarkerIcon.Lines(Stroke, 3f, 4.5f, 6.5f, 8f, 3f, 11.5f),
+				MarkerIcon.Lines(Stroke, 8f, 4.5f, 11.5f, 8f, 8f, 11.5f),
+				MarkerIcon.Line(2.5f, 13.5f, 13.5f, 2.5f, Stroke)
 			};
 		}
 

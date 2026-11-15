@@ -14,7 +14,9 @@ namespace EveOPreview.View
 	public static partial class MarkerIcon
 	{
 		// The markers that ask for attention (design 4: the four with a place at the top of the order, and a border or the old
-		// aggression dot) are drawn as the GUI draws a checked control: the accent colours. All others are drawn as a plain button
+		// aggression dot) are drawn as the GUI draws a checked control: the accent colours. So are the status effects that are on
+		// the client (status-effects design 3.1): the warp effects and a neutralizer or a nosferatu on you. All others, those by you
+		// included, are drawn as a plain button
 		public static bool IsUrgent(GameLogMarkerKind kind)
 		{
 			switch (kind)
@@ -23,6 +25,11 @@ namespace EveOPreview.View
 				case GameLogMarkerKind.UnderFire:
 				case GameLogMarkerKind.Decloak:
 				case GameLogMarkerKind.Aggression:
+				case GameLogMarkerKind.WarpScramble:
+				case GameLogMarkerKind.WarpDisruption:
+				case GameLogMarkerKind.DidntWarp:
+				case GameLogMarkerKind.NeutralizerOnYou:
+				case GameLogMarkerKind.NosferatuOnYou:
 					return true;
 				default:
 					return false;
