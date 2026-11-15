@@ -337,6 +337,9 @@ namespace EveOPreview.View
 						this.InitOverlayPage();
 						this.UpdateOverlayAdvancedOptions();
 						break;
+					case MainForm.IntelPage:
+						this.InitIntelPage();
+						break;
 					case MainForm.ProfileGeneralTab:
 						this.InitProfileGeneralPage();
 						this._pages[index] = this._profileGeneralPage;
@@ -666,14 +669,17 @@ namespace EveOPreview.View
 				}
 			}
 
+			// Page 5: Intel, intel things only
+			this.RegisterIntelPage();
+
 			// Other programs have no page of their own (GUI G7 step 3): their windows are rows of the Characters page, and an application
 			// row's Other… window holds their settings
 
-			// Page 5: Profiles
+			// Page 6: Profiles
 			this._profilesPage ??= new UserControl { Name = "ProfilesTabPage" };
 			this.RegisterPage(this._profilesPage, "ProfilesTabPage", "Profiles");
 
-			// Page 6: Setup (what is app-wide; the page key is still GeneralTabPage)
+			// Page 7: Setup (what is app-wide; the page key is still GeneralTabPage)
 			this.RegisterPage(this.GeneralTabPage, "GeneralTabPage", "Setup");
 			if (this.GeneralTabPage != null)
 			{
@@ -684,7 +690,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			// Page 7: About
+			// Page 8: About
 			if (this.AboutTabPage != null)
 			{
 				FlowLayoutPanel aboutTopPanel = new FlowLayoutPanel

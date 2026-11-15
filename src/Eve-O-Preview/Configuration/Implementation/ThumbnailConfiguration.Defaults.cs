@@ -159,6 +159,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogIconAnchor = ThumbnailLimits.GameLogIconAnchorDefault;
 			this.GameLogIconSizePercent = ThumbnailLimits.GameLogIconSizePercentDefault;
 			this.GameLogFolder = "";
+			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
+			this.IntelButtonEnabled = false;
+			this.IntelButtonLocation = new Point(-32000, -32000);
 
 			this.IconName = "";
 			// Off unless the player turns it on: with it off EVE-O writes no diagnostic log

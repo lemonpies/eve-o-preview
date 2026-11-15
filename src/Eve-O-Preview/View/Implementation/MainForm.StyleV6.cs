@@ -560,6 +560,11 @@ namespace EveOPreview.View
 						g.DrawRectangle(pen, r.X, r.Y, r.Width - 4, r.Height - 4);
 						g.DrawRectangle(pen, r.X + 4, r.Y + 4, r.Width - 4, r.Height - 4);
 						break;
+					case MainForm.IntelPage: // two scan arcs over their centre
+						g.DrawArc(pen, r.X, r.Y, r.Width - 1, r.Height - 1, 200, 140);
+						g.DrawArc(pen, r.X + 3, r.Y + 3, r.Width - 7, r.Height - 7, 200, 140);
+						g.DrawEllipse(pen, mx - 1, my - 1, 2, 2);
+						break;
 					case "ProfileGeneralTabPage": // window with caption bar
 						g.DrawRectangle(pen, r.X, r.Y + 1, r.Width - 1, r.Height - 2);
 						g.DrawLine(pen, r.X, r.Y + 4, r.Right - 1, r.Y + 4);

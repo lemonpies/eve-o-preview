@@ -87,9 +87,10 @@ namespace EveOPreview.Configuration.Implementation
 				"Characters" or "CharactersTabPage" => 2,
 				"Previews" or "ThumbnailTabPage" => 3,
 				"Overlay" or "OverlayTabPage" => 4,
-				"Profiles" or "ProfilesTabPage" => 5,
-				"Setup" or "Start" or "GeneralTabPage" => 6,
-				"About" or "AboutTabPage" => 7,
+				"Intel" or "IntelTabPage" => 5,
+				"Profiles" or "ProfilesTabPage" => 6,
+				"Setup" or "Start" or "GeneralTabPage" => 7,
+				"About" or "AboutTabPage" => 8,
 				_ => 999
 			};
 		}

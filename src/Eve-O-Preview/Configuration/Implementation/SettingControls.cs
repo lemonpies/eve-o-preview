@@ -754,6 +754,9 @@ namespace EveOPreview.Configuration
 			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
 			RegisterGameLogEventsWindow(defaults);
+
+			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
+			Register("IntelButtonEnabled", "IntelButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v);
 		}
 
 		private static void RegisterGameLogEventsWindow(ThumbnailConfiguration defaults)
