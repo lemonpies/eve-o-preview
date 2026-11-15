@@ -125,7 +125,7 @@ namespace EveOPreview.View
 		// left the reset button past the card's bottom where its line wraps longer (de-DE at 100%, nl-NL at 150%; WindowWalkerTests)
 		private void UpdateIntelLayout()
 		{
-			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null))
+			if (this._updatingIntelLayout || (this._intelCardsPanel == null) || (this.IntelGroupBox == null) || (this.DotlanGroupBox == null) || (this._dotlanPageRow == null))
 			{
 				return;
 			}
@@ -135,12 +135,12 @@ namespace EveOPreview.View
 			{
 				int available = Math.Max(this.LogicalToDeviceUnits(240), this._intelCardsPanel.Parent.ClientSize.Width - this.LogicalToDeviceUnits(4));
 				int groupW = Math.Min(available, this.CardTextMaxWidth + this.LogicalToDeviceUnits(16));
-				int contentW = groupW - this.LogicalToDeviceUnits(16);
 
-				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, contentW);
-				this.UpdateHintLabel(this.IntelButtonHintLabel, contentW);
-				this.UpdateMultilineCheckBox(this.DotlanButtonCheckBox, contentW);
-				this.UpdateHintLabel(this.DotlanButtonHintLabel, contentW);
+				this.UpdateMultilineCheckBox(this.IntelButtonCheckBox, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonCheckBox));
+				this.UpdateHintLabel(this.IntelButtonHintLabel, this.IntelCardLineWidth(this.IntelGroupBox, groupW, this.IntelButtonHintLabel));
+				this.UpdateMultilineCheckBox(this.DotlanButtonCheckBox, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonCheckBox));
+				this.FitDotlanPageRow(this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this._dotlanPageRow));
+				this.UpdateHintLabel(this.DotlanButtonHintLabel, this.IntelCardLineWidth(this.DotlanGroupBox, groupW, this.DotlanButtonHintLabel));
 				this.FitIntelCard(this.IntelGroupBox, groupW);
 				this.FitIntelCard(this.DotlanGroupBox, groupW);
 			}
@@ -148,6 +148,15 @@ namespace EveOPreview.View
 			{
 				this._updatingIntelLayout = false;
 			}
+		}
+
+		// How wide a line of a card the width given may be: inside the card's frame (its padding and border as they are scaled now) and the
+		// line's own margins, and never wider than a card's text may be. A fixed 16 px frame left the Dotlan card's hint 10 px past the card's
+		// inner edge once a scale had grown the padding (sv-SE at 150%; WindowWalkerTests)
+		private int IntelCardLineWidth(GroupBox card, int groupW, Control line)
+		{
+			int frame = Math.Max(0, card.Width - card.DisplayRectangle.Width);
+			return Math.Max(1, Math.Min(this.CardTextMaxWidth, groupW - frame - line.Margin.Horizontal));
 		}
 
 		// One card of the page at the width given and at the height its lines need

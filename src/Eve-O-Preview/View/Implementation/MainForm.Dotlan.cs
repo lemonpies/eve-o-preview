@@ -30,6 +30,7 @@ namespace EveOPreview.View
 		private bool _dotlanButtonEnabled;
 		private DotlanPage _dotlanButtonPage;
 		private IntelButtonForm _dotlanButtonWindow;
+		private FlowLayoutPanel _dotlanPageRow;
 
 		public GroupBox DotlanGroupBox { get; private set; }
 		public CheckBox DotlanButtonCheckBox { get; private set; }
@@ -164,12 +165,12 @@ namespace EveOPreview.View
 				}
 			};
 
-			// The page: its label and its box on one row
+			// The page: its label and its box on one row, the box under the label where the card's line has no room for both (FitDotlanPageRow)
 			FlowLayoutPanel pageRow = new FlowLayoutPanel
 			{
 				Name = "DotlanPageRow",
 				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
+				WrapContents = true,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = new Padding(0),
@@ -199,6 +200,7 @@ namespace EveOPreview.View
 			};
 			pageRow.Controls.Add(this.DotlanPageLabel);
 			pageRow.Controls.Add(this.DotlanPageCombo);
+			this._dotlanPageRow = pageRow;
 
 			this.DotlanButtonHintLabel = new Label
 			{
@@ -250,16 +252,51 @@ namespace EveOPreview.View
 					box.Items.Add(new DotlanPageChoice(page, MainForm.DotlanPageText(page)));
 				}
 
-				// The box as wide as its longest words need (at least 160), with room for the drop-down arrow, as the icon box is
-				int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
-					TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
-				box.Width = Math.Max(this.LogicalToDeviceUnits(160), widest + this.LogicalToDeviceUnits(30));
-				box.DropDownWidth = box.Width;
+				this.FitDotlanPageCombo();
 				this.SelectDotlanPageChoice();
 			}
 			finally
 			{
 				this._suppressEvents = suppress;
+			}
+		}
+
+		// The page row no wider than the card's line (UpdateIntelLayout): it wraps the box under its label, and the box is never wider than
+		// the line. A long language at 150 % left the row and the box past the card's right edge (WindowWalkerTests, sv-SE and nl-NL)
+		private void FitDotlanPageRow(int width)
+		{
+			Size max = new Size(width, 0);
+			if (this._dotlanPageRow.MaximumSize != max)
+			{
+				this._dotlanPageRow.MaximumSize = max;
+			}
+
+			this.FitDotlanPageCombo();
+		}
+
+		// The box as wide as its longest words need (at least 160), with room for the drop-down arrow, as the icon box is, and no wider than
+		// its row may be; its list keeps the whole words
+		private void FitDotlanPageCombo()
+		{
+			ComboBox box = this.DotlanPageCombo;
+			if ((box == null) || (box.Items.Count == 0))
+			{
+				return;
+			}
+
+			int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
+				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
+			int wanted = Math.Max(this.LogicalToDeviceUnits(160), widest + this.LogicalToDeviceUnits(30));
+			int room = this._dotlanPageRow?.MaximumSize.Width ?? 0;
+			int width = room > 0 ? Math.Min(wanted, Math.Max(1, room - box.Margin.Horizontal)) : wanted;
+			if (box.Width != width)
+			{
+				box.Width = width;
+			}
+
+			if (box.DropDownWidth != wanted)
+			{
+				box.DropDownWidth = wanted;
 			}
 		}
 
