@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using EveOPreview.Services;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.View
 {
@@ -49,6 +50,32 @@ namespace EveOPreview.View
 		public static Color GlyphColour(GameLogMarkerKind kind, UiPalette palette)
 		{
 			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.BodyText;
+		}
+
+		// The colour of the colour bleed (status-effects design 3.2) of a status effect on the client, from GameLogLayout's constants; null
+		// for every other kind: the outgoing neutralizer and nosferatu paint none, and no kind is red, which is Under fire's alone
+		public static Color? BleedColour(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.WarpScramble:
+					return MarkerIcon.Opaque(GameLogLayout.WarpScrambleRgb);
+				case GameLogMarkerKind.WarpDisruption:
+					return MarkerIcon.Opaque(GameLogLayout.WarpDisruptionRgb);
+				case GameLogMarkerKind.DidntWarp:
+					return MarkerIcon.Opaque(GameLogLayout.DidntWarpRgb);
+				case GameLogMarkerKind.NeutralizerOnYou:
+					return MarkerIcon.Opaque(GameLogLayout.EnergyNeutralizedRgb);
+				case GameLogMarkerKind.NosferatuOnYou:
+					return MarkerIcon.Opaque(GameLogLayout.NosferatuRgb);
+				default:
+					return null;
+			}
+		}
+
+		private static Color Opaque(int rgb)
+		{
+			return Color.FromArgb(0xFF, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
 		}
 
 		// ring: for Aggression the ring's size from 1 (the whole marker has time left) to 0 (none); other icons ignore it
