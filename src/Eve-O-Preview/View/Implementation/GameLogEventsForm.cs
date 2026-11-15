@@ -168,7 +168,7 @@ namespace EveOPreview.View
 						c => c.EnergyOnYou, (c, on) => c.EnergyOnYou = on, true),
 					new FeatureRow(GameLogFeature.EnergyByYou, "GameLogEnergyByYouCheckBox", "Energy neutralizer and nosferatu by you", "A marker while the client's own energy neutralizer or nosferatu is working on a target. Default: Off",
 						c => c.EnergyByYou, (c, on) => c.EnergyByYou = on, true),
-					new FeatureRow(null, "GameLogStatusBleedCheckBox", "Colour bleed for status effects", "Tints the preview in the colour of the strongest status effect on the client, as long as it lasts. Default: Off",
+					new FeatureRow(null, "GameLogStatusBleedCheckBox", "Color bleed for status effects", "Tints the preview in the color of the strongest status effect on the client, as long as it lasts. Default: Off",
 						c => c.StatusBleed, (c, on) => c.StatusBleed = on, true)
 			};
 		}
