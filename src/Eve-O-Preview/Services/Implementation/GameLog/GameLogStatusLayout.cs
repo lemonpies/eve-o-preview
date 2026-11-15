@@ -1,0 +1,86 @@
+using System.Text.RegularExpressions;
+
+namespace EveOPreview.Services.Implementation
+{
+	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3). Same rules as GameLogLayout: English
+	// only, every pattern anchored at both ends with a match timeout, names matched and never read out. Nobody reads the colours, the
+	// bleed numbers or the lives yet: they are the values of later steps (the hub's lives, the painter), set here once.
+	// No WinForms and no Windows, so unit tests can cover it.
+	public static class GameLogStatusLayout
+	{
+		// "<pilot>[corp](ship)": the [corp] tag must be there and not empty, as in GameLogLayout.IncomingPlayerHit. Matched, never kept.
+		private const string Who = @"[^\[\]\r\n]{1,100}\[[^\[\]\r\n]{1,64}\]\([^()\r\n]{1,100}\)";
+
+		// A pilot's name alone, as the follow line has it: no bracket, colon or angle bracket
+		private const string PilotAlone = @"[\p{L}\p{N}'\-\. ]{1,64}";
+
+		// (combat) "Warp scramble attempt from <pilot>[corp](ship) to you!". Only "to you!" counts: the line of a third party ends in
+		// another target and gives no event (design 1.1).
+		public static readonly Regex WarpScramble = new Regex(
+			@"^Warp scramble attempt from " + Who + @" to you!$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		public static readonly Regex WarpDisruption = new Regex(
+			@"^Warp disruption attempt from " + Who + @" to you!$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		// (combat) "<n> GJ energy neutralized <pilot>[corp](ship) - <module>": the line reads the same both ways, the direction is the
+		// first colour of the raw text (NeutIncomingColour, NeutOutgoingColour). The module's name is not kept (design 1.2).
+		public static readonly Regex EnergyNeutralized = new Regex(
+			@"^\d{1,6} GJ energy neutralized " + Who + @" - [^\r\n]{1,100}$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		// (combat) nosferatu: the sign tells the direction, so no colour is read (design 1.3)
+		public static readonly Regex EnergyDrainedIncoming = new Regex(
+			@"^-\d{1,6} GJ energy drained to " + Who + @" - [^\r\n]{1,100}$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		public static readonly Regex EnergyDrainedOutgoing = new Regex(
+			@"^\+\d{1,6} GJ energy drained from " + Who + @" - [^\r\n]{1,100}$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		// Any tag (the findings give the phrases and not the tags, design 1.5), as GameLogLayout.ModuleLoading. Both anchored and with
+		// no name kept; the pairing of the two lines into the didn't-warp marker is a later step.
+		public static readonly Regex FleetWarpFollow = new Regex(
+			@"^Following " + PilotAlone + @" in warp$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		public static readonly Regex WarpBubbleBlocked = new Regex(
+			@"^You are within a warp disruption zone\. Get \d{1,9}(?:\.\d{1,3})? meters from [^\r\n]{1,100} to warp\.$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		// The first colour of a neut line's raw text, read before the markup is removed (design 1.2)
+		public static readonly Regex FirstColour = new Regex(
+			@"<color=(?<argb>0x[0-9A-Fa-f]{8})>",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+
+		// The first colour of an incoming neut (you are neutralized) and of an outgoing one (you neutralize). Any other colour, or
+		// none, gives no event: a game update that changes them breaks only the neut markers, and safely.
+		public const string NeutIncomingColour = "0xffe57f7f";
+		public const string NeutOutgoingColour = "0xff7fffff";
+
+		// How long a marker lives after the line that renewed it (design 2): constants, not settings (the go, 2026-11-15)
+		public const int WarpScrambleLifeSeconds = 10;
+		public const int WarpDisruptionLifeSeconds = 25;
+		public const int DidntWarpLifeSeconds = 8;
+		public const int EnergyLifeSeconds = 12;
+
+		// The colour bleed's colours as 0xRRGGBB (design 3.2); provisional until the mockup of step 6. Red is Under fire's alone.
+		public const int WarpScrambleRgb = 0x2447B8;
+		public const int WarpDisruptionRgb = 0x3F7FE0;
+		public const int DidntWarpRgb = WarpDisruptionRgb;
+		public const int EnergyNeutralizedRgb = 0xE6C229;
+		public const int NosferatuRgb = 0xE8A82E;
+
+		// The bleed's look at the reference preview of 230 x 129 (design 3.2): every width is a fraction of the shorter side, so the
+		// look is the same at every size. Strength and tint are opacities and do not scale.
+		public const int BleedReferenceWidth = 230;
+		public const int BleedReferenceHeight = 129;
+		public const double BleedFadeFraction = 0.20;
+		public const double BleedSpreadFraction = 0.04;
+		public const double BleedEdgeStrength = 0.58;
+		public const double BleedTint = 0.07;
+		public const int BleedFadeFloorPixels = 3;
+		public const double BleedFadeCeilingFraction = 0.25;
+	}
+}
