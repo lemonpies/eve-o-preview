@@ -7,18 +7,23 @@ using EveOPreview.Services;
 namespace EveOPreview.View
 {
 	// A marker's icon cell holds a picture as well as a drawn glyph (game-log design 4, "Icon style"): the box is the same, the picture
-	// takes the glyph's place. gives Decloak its official symbol this way; Scram, Disrupt and Neut come with status effects
+	// takes the glyph's place. gives Decloak its official symbol this way, and does the same for the status effects
 	public static partial class MarkerIcon
 	{
 		// The room between the box's border and a picture, in pixels at least, and an eighth of the cell otherwise
 		private const int PictureMinInset = 2;
 
 		// The pictures the markers' cells hold instead of their drawn glyphs, owned by MarkerIcon and never disposed by a caller. Only
-		// Decloak has one (CCP's Cloaking Device symbol, Properties/Resources.resx); the other markers draw their glyph. The Warp
-		// Scrambler, Warp Disruptor and Energy Neutralizer symbols are in the resources, unused until their markers exist
+		// Decloak has one (CCP's Cloaking Device symbol, Properties/Resources.resx), and so have the warp scramble, the warp disruption
+		// (the Warp Scrambler and Warp Disruptor symbols) and both energy kinds (the Energy Neutralizer symbol: the kind does not tell a
+		// neutralizer from a nosferatu). The other markers draw their glyph, and so does a kind whose picture is missing
 		private static readonly Dictionary<GameLogMarkerKind, Image> Pictures = new Dictionary<GameLogMarkerKind, Image>
 		{
-			{ GameLogMarkerKind.Decloak, Properties.Resources.ResourceManager.GetObject("EveSymbolCloakingDevice") as Image }
+			{ GameLogMarkerKind.Decloak, Properties.Resources.ResourceManager.GetObject("EveSymbolCloakingDevice") as Image },
+			{ GameLogMarkerKind.WarpScramble, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpScrambler") as Image },
+			{ GameLogMarkerKind.WarpDisruption, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpDisruptor") as Image },
+			{ GameLogMarkerKind.EnergyOnYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image },
+			{ GameLogMarkerKind.EnergyByYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image }
 		};
 
 		private static Image PictureOf(GameLogMarkerKind kind)
