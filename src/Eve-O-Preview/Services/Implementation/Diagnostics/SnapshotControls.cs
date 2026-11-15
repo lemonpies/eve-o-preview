@@ -9,9 +9,9 @@ using EveOPreview.View;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The Profiles page's Write a snapshot, in the Files and logs card under the log rows, and its one line under it: before a
-	// snapshot, that it holds character names and titles, so the player knows before sending it; after one, which file it wrote or why
-	// none. A class of its own because MainForm.Profiles.cs is near the file size limit; the page places the controls
+	// The Profiles page's Write a snapshot, beside Delete the logs in the Files and logs card, and its one line, the card's last:
+	// before a snapshot, that it holds character names and titles, so the player knows before sending it; after one, which file it
+	// wrote or why none. A class of its own because MainForm.Profiles.cs is near the file size limit; the page places the controls
 	sealed class SnapshotControls
 	{
 		private const string Page = "ProfilesTabPage";
@@ -34,7 +34,7 @@ namespace EveOPreview.Services.Diagnostics
 				Text = form.TabText(SnapshotControls.Page, "WriteSnapshotButton", "Write a snapshot"),
 				Width = form.LogicalToDeviceUnits(120),
 				Height = form.LogicalToDeviceUnits(26),
-				Margin = new Padding(0, 3, 0, 3)
+				Margin = new Padding(0, 0, 6, 0)
 			};
 			form.KeepButtonWide(this.Button, form.LogicalToDeviceUnits(120));
 			this.Button.Click += (sender, e) => this.Write(CsvLog.Folder, StateSnapshotFile.DisplayList());

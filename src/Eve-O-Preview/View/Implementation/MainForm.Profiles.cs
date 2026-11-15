@@ -105,7 +105,7 @@ namespace EveOPreview.View
 		public Action<bool> DebugModeChanged { get; set; }
 		public Action DeleteLogsRequested { get; set; }
 		public Action DebugModeCardShown { get; set; }
-		// Write a snapshot and its line, the card's last rows
+		// Write a snapshot beside Delete the logs, and its line, the card's last row
 		private Services.Diagnostics.SnapshotControls _snapshot;
 		internal Services.Diagnostics.SnapshotControls Snapshot => this._snapshot;
 
@@ -342,7 +342,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
-				RowCount = 11,
+				RowCount = 10,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
@@ -461,9 +461,10 @@ namespace EveOPreview.View
 			buttonRow.Controls.Add(this._openFolderButton);
 			buttonRow.Controls.Add(this._openLogFolderButton);
 			buttonRow.Controls.Add(this._deleteLogsButton);
+			this._snapshot = new Services.Diagnostics.SnapshotControls(this, () => this._activeProfileName);
+			buttonRow.Controls.Add(this._snapshot.Button);
 
 			this.BuildDebugModeControls();
-			this._snapshot = new Services.Diagnostics.SnapshotControls(this, () => this._activeProfileName);
 
 			FlowLayoutPanel logRow = new FlowLayoutPanel
 			{
@@ -521,9 +522,7 @@ namespace EveOPreview.View
 
 			filesTable.Controls.Add(logRow, 0, 8);
 			filesTable.SetColumnSpan(logRow, 2);
-			filesTable.Controls.Add(this._snapshot.Button, 0, 9);
-			filesTable.SetColumnSpan(this._snapshot.Button, 2);
-			filesTable.Controls.Add(this._snapshot.Note, 0, 10);
+			filesTable.Controls.Add(this._snapshot.Note, 0, 9);
 			filesTable.SetColumnSpan(this._snapshot.Note, 2);
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
