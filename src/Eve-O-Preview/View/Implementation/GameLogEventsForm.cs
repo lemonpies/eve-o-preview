@@ -102,6 +102,7 @@ namespace EveOPreview.View
 		public Label FeaturesHeaderLabel { get; private set; }
 		public Label MatchedHeaderLabel { get; private set; }
 		public Label StatusEffectsHeaderLabel { get; private set; }
+		public Label StatusMatchedHeaderLabel { get; private set; }
 		public Label IconAnchorLabel { get; private set; }
 		public ComboBox IconAnchorCombo { get; private set; }
 		public Label IconSizeLabel { get; private set; }
@@ -175,16 +176,40 @@ namespace EveOPreview.View
 
 		private Control BuildFeatures()
 		{
-			TableLayoutPanel grid = new TableLayoutPanel
+			// The events and the status effects side by side: stacked, the window grew past the work area of a small screen
+			FlowLayoutPanel columns = new FlowLayoutPanel
 			{
-				Name = "GameLogFeaturesGrid",
-				ColumnCount = 2,
-				// The header row, the features, and the heading of the status effects block
-				RowCount = this._features.Count + 2,
+				Name = "GameLogFeaturesColumns",
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = Padding.Empty,
 				Margin = new Padding(0, 0, 0, this.U(10))
+			};
+			List<FeatureRow> events = this._features.Where(row => !row.StatusEffect).ToList();
+			List<FeatureRow> statusEffects = this._features.Where(row => row.StatusEffect).ToList();
+			this.FeaturesHeaderLabel = new Label { Name = "GameLogFeaturesHeaderLabel", AutoSize = true, Margin = new Padding(0, 0, this.U(16), this.U(4)) };
+			this.MatchedHeaderLabel = new Label { Name = "GameLogMatchedHeaderLabel", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 0, 0, this.U(4)) };
+			this.StatusEffectsHeaderLabel = new Label { Name = "GameLogStatusEffectsHeaderLabel", AutoSize = true, Margin = new Padding(0, 0, this.U(16), this.U(4)) };
+			this.StatusMatchedHeaderLabel = new Label { Name = "GameLogStatusMatchedHeaderLabel", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 0, 0, this.U(4)) };
+			columns.Controls.Add(this.BuildFeatureGrid("GameLogFeaturesGrid", this.FeaturesHeaderLabel, this.MatchedHeaderLabel, events, new Padding(0, 0, this.U(24), 0)));
+			columns.Controls.Add(this.BuildFeatureGrid("GameLogStatusEffectsGrid", this.StatusEffectsHeaderLabel, this.StatusMatchedHeaderLabel, statusEffects, Padding.Empty));
+			return columns;
+		}
+
+		// A header row and one row per feature: its tick box and, for a feature of the hub, the lines matched
+		private TableLayoutPanel BuildFeatureGrid(string name, Label header, Label matchedHeader, List<FeatureRow> rows, Padding margin)
+		{
+			TableLayoutPanel grid = new TableLayoutPanel
+			{
+				Name = name,
+				ColumnCount = 2,
+				RowCount = rows.Count + 1,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = Padding.Empty,
+				Margin = margin
 			};
 			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -193,32 +218,19 @@ namespace EveOPreview.View
 				grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			}
 
-			this.FeaturesHeaderLabel = new Label { Name = "GameLogFeaturesHeaderLabel", AutoSize = true, Margin = new Padding(0, 0, this.U(16), this.U(4)) };
-			this.MatchedHeaderLabel = new Label { Name = "GameLogMatchedHeaderLabel", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 0, 0, this.U(4)) };
-			grid.Controls.Add(this.FeaturesHeaderLabel, 0, 0);
-			grid.Controls.Add(this.MatchedHeaderLabel, 1, 0);
-			int gridRow = 1;
-			for (int i = 0; i < this._features.Count; i++)
+			grid.Controls.Add(header, 0, 0);
+			grid.Controls.Add(matchedHeader, 1, 0);
+			for (int i = 0; i < rows.Count; i++)
 			{
-				FeatureRow row = this._features[i];
-				if (row.StatusEffect && ((i == 0) || !this._features[i - 1].StatusEffect))
-				{
-					this.StatusEffectsHeaderLabel = new Label { Name = "GameLogStatusEffectsHeaderLabel", AutoSize = true, Margin = new Padding(0, this.U(8), 0, this.U(4)) };
-					grid.Controls.Add(this.StatusEffectsHeaderLabel, 0, gridRow);
-					grid.SetColumnSpan(this.StatusEffectsHeaderLabel, 2);
-					gridRow++;
-				}
-
+				FeatureRow row = rows[i];
 				row.Box = new CheckBox { Name = row.Name, AutoSize = true, Margin = new Padding(0, this.U(1), this.U(16), this.U(1)) };
 				row.Box.CheckedChanged += (sender, e) => this.Report(choices => row.Set(choices, row.Box.Checked));
-				grid.Controls.Add(row.Box, 0, gridRow);
+				grid.Controls.Add(row.Box, 0, i + 1);
 				if (row.Feature != null)
 				{
 					row.Count = new Label { Name = row.Name + "Matched", AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, this.U(3), 0, 0) };
-					grid.Controls.Add(row.Count, 1, gridRow);
+					grid.Controls.Add(row.Count, 1, i + 1);
 				}
-
-				gridRow++;
 			}
 
 			return grid;
@@ -384,6 +396,7 @@ namespace EveOPreview.View
 			this.FeaturesHeaderLabel.Text = GameLogEventsForm.T("GameLogFeaturesHeaderLabel", "Show on the previews");
 			this.MatchedHeaderLabel.Text = GameLogEventsForm.T("GameLogMatchedHeaderLabel", "Lines matched");
 			this.StatusEffectsHeaderLabel.Text = GameLogEventsForm.T("GameLogStatusEffectsHeaderLabel", "Status effects");
+			this.StatusMatchedHeaderLabel.Text = this.MatchedHeaderLabel.Text;
 			foreach (FeatureRow row in this._features)
 			{
 				row.Box.Text = GameLogEventsForm.T(row.Name, row.English);
