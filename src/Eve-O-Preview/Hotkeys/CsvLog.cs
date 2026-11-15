@@ -304,6 +304,10 @@ namespace EveOPreview.UI.Hotkeys
 
 		public void Write(string line)
 		{
+			// The crash ring takes every line first, with debug mode on or off: it is what gives a crash its history when no file is
+			// written. It is a slot write, and the caller already built the line's text
+			CrashRing.Instance.Add(this._fileName, line, DateTime.UtcNow.Ticks);
+
 			var sink = Sink;
 			// The gate: with debug mode off the line goes nowhere, and nothing is queued, started or made (the tests' sink takes it)
 			if ((sink == null) && !CsvLog.IsDebugModeOn())
@@ -349,6 +353,89 @@ namespace EveOPreview.UI.Hotkeys
 		public static string Quote(string s, int maxLength)
 		{
 			return Quote(Cut(s, maxLength));
+		}
+	}
+
+	// The last lines every CsvLog was given, in memory, whether debug mode is on or not: the crash dump carries them
+	// (ExceptionHandler), so a crash arrives with its history even when no CSV file is written. Always on, by design: it does not
+	// follow the debug setting, and nothing here touches the disk. It holds what the logs hold, so character names and window
+	// titles; they leave the process only in a crash dump. Fixed size: a line is a slot write and an index step under a lock held
+	// for that and nothing else (the writer thread never takes it), and the ring never grows. The call sites build a line's text
+	// before they call Write, so a line costs nothing more to format; only the line's own string stays alive, until 2,000 later
+	// lines overwrite it.
+	sealed class CrashRing
+	{
+		// 2,000 lines at about 150 characters are about 1 MB of UTF-16, against the 42.6 MB of private bytes measured through an
+		// hour of dense play (r270). So the count is set by what is useful to read before a crash (a few hundred switches and the
+		// events around them), not by what it costs
+		internal const int Capacity = 2000;
+
+		// The one ring every CsvLog writes to; a test makes its own with the constructor
+		internal static readonly CrashRing Instance = new CrashRing(Capacity);
+
+		// One slot: the log's name as the log was made with, the line as the log was given it, and when it was given (UTC ticks)
+		internal readonly struct Entry
+		{
+			public string Name { get; }
+			public string Line { get; }
+			public long UtcTicks { get; }
+
+			public Entry(string name, string line, long utcTicks)
+			{
+				this.Name = name;
+				this.Line = line;
+				this.UtcTicks = utcTicks;
+			}
+		}
+
+		// How long the crash handler waits for the lock before it reads the slots without it: a writer holds the lock for one slot
+		// write, so only a thread stopped inside it keeps the dump from being written
+		private const int ReadLockWaitMs = 250;
+
+		private readonly Entry[] _slots;
+		private readonly object _lock = new object();
+		// Every line ever added: the next slot is _total % length, and what was overwritten is _total less what the slots hold
+		private long _total;
+
+		internal CrashRing(int capacity)
+		{
+			this._slots = new Entry[capacity];
+		}
+
+		internal void Add(string name, string line, long utcTicks)
+		{
+			lock (this._lock)
+			{
+				this._slots[(int)(this._total % this._slots.Length)] = new Entry(name, line, utcTicks);
+				this._total++;
+			}
+		}
+
+		// The lines kept, oldest first, and how many older ones were overwritten
+		internal Entry[] Take(out long overwritten)
+		{
+			bool locked = Monitor.TryEnter(this._lock, CrashRing.ReadLockWaitMs);
+			try
+			{
+				long total = Interlocked.Read(ref this._total);
+				int kept = (int)Math.Min(total, this._slots.Length);
+				long first = total - kept;
+				Entry[] lines = new Entry[kept];
+				for (int i = 0; i < kept; i++)
+				{
+					lines[i] = this._slots[(int)((first + i) % this._slots.Length)];
+				}
+
+				overwritten = first;
+				return lines;
+			}
+			finally
+			{
+				if (locked)
+				{
+					Monitor.Exit(this._lock);
+				}
+			}
 		}
 	}
 

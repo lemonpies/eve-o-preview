@@ -714,7 +714,7 @@ The list of logs on the **Profiles** page is taken from the logs themselves, so 
 
 The crash dump is not a debug log and is always written:
 
-* **EVE-O-Preview.log**: Records unhandled exceptions with their stack traces (written only if the application crashes), each crash complete on its own: time, version, exception type, message and stack. It goes next to the executable, or to `%APPDATA%\EVE-O Preview` when the profiles are kept in app data; when the first of the two can't be written (such as `C:\Program Files`), it goes to the other.
+* **EVE-O-Preview.log**: Records unhandled exceptions with their stack traces (written only if the application crashes), each crash complete on its own: time, version, exception type, message and stack, then the last few hundred events (the last 2,000 lines the logs above were given, kept in memory with debug mode on or off, so a crash arrives with its history; they hold character names and window titles, and are written to disk only in this file, when EVE-O crashes). The file is kept within 10 MB: when it would pass that, its oldest crashes are dropped and the newest says so. It goes next to the executable, or to `%APPDATA%\EVE-O Preview` when the profiles are kept in app data; when the first of the two can't be written (such as `C:\Program Files`), it goes to the other.
 
 When a log writes its first line, a log file exceeding 10 MB is moved aside to `<name>.old.csv` first. If the file is within 10 MB but has different header columns (e.g. from an older version), it is moved aside as `<name>.before-<timestamp>.csv`.
 
