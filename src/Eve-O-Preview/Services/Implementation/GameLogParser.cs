@@ -8,7 +8,7 @@ namespace EveOPreview.Services.Implementation
 	// no state. A line that is no known event gives false and nothing else: no error, no log, no guess. The names of players,
 	// corps and ships in a line are matched and never kept, and the text of a Local line other than EVE System's is never read.
 	// The line shapes are in GameLogLayout.
-	public static class GameLogParser
+	public static partial class GameLogParser
 	{
 		public static bool TryParse(string line, out GameLogEvent result)
 		{
@@ -104,7 +104,8 @@ namespace EveOPreview.Services.Implementation
 				case GameLogLayout.TagQuestion:
 					return Make(GameLogLayout.FleetInvite, text, GameLogEventKind.InviteFleet, time, out result);
 				case GameLogLayout.TagCombat:
-					return Make(GameLogLayout.IncomingPlayerHit, text, GameLogEventKind.UnderFire, time, out result);
+					return Make(GameLogLayout.IncomingPlayerHit, text, GameLogEventKind.UnderFire, time, out result)
+						|| TryCombatStatus(head.Groups["text"].Value, text, time, out result);
 				case GameLogLayout.TagBounty:
 					Match bounty = GameLogLayout.Bounty.Match(text);
 					if (!bounty.Success)

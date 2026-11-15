@@ -15,7 +15,7 @@ namespace EveOPreview.Services.Implementation
 	// 2026-11-05 confirmed that "[corp](ship)" tells a player from an NPC (design question 13). The shapes come from the lines
 	// the logs showed the coordinator, one sample each; the tests use made-up names. No WinForms and no Windows, so unit tests
 	// can cover it.
-	public static class GameLogLayout
+	public static partial class GameLogLayout
 	{
 		// The reader discards the rest of a line past this length (design 1.5); the parser gives no event for such a line.
 		public const int MaxLineLength = 1000;
