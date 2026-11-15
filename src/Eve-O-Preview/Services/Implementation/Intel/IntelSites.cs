@@ -58,12 +58,6 @@ namespace EveOPreview.Services.Implementation.Intel
 			return null;
 		}
 
-		// localthreat's report: the paste, as the page itself posts it
-		public static string LocalThreatBody(string text)
-		{
-			return new JObject { ["content"] = text }.ToString(Formatting.None);
-		}
-
 		// The page of the report localthreat made: the answer's Location, or the report id in its body. null when it names neither. The
 		// caller opens it only when IntelTargets.IsAllowed passes
 		public static Uri LocalThreatLink(IntelAnswer answer)
@@ -79,10 +73,11 @@ namespace EveOPreview.Services.Implementation.Intel
 				: null;
 		}
 
-		// The shareable link dscan.info made: the answer's Location (not followed). The caller opens it only when IntelTargets.IsAllowed passes
+		// The shareable link dscan.info made: the answer's Location (not followed), or else a link of its own in the answer's text (a 2xx
+		// only: no other answer keeps a body). null when it names neither. The caller opens it only when IntelTargets.IsAllowed passes
 		public static Uri DscanLink(IntelAnswer answer)
 		{
-			return answer.Location;
+			return answer.Location ?? IntelTargets.DscanResultIn(answer.Body);
 		}
 
 		private static JToken Parse(string body)

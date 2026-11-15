@@ -61,9 +61,10 @@ namespace EveOPreview.Services.Implementation.Intel
 			return this.Send(IntelHttpClient.EsiIds, new StringContent(IntelSites.EsiIdsBody(name), new UTF8Encoding(false), "application/json"));
 		}
 
+		// localthreat's api reads the raw body as the paste (Report.parse): the text itself, not JSON
 		public Task<IntelAnswer> PostLocalThreat(string text)
 		{
-			return this.Send(IntelTargets.LocalThreatReports, new StringContent(IntelSites.LocalThreatBody(text), new UTF8Encoding(false), "application/json"));
+			return this.Send(IntelTargets.LocalThreatReports, new StringContent(text, new UTF8Encoding(false), "text/plain"));
 		}
 
 		public Task<IntelAnswer> PostDscan(string text)
