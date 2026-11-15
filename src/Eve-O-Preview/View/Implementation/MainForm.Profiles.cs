@@ -643,6 +643,10 @@ namespace EveOPreview.View
 			profilesPage.ResumeLayout(false);
 			profilesPage.PerformLayout();
 
+			// The page stays tall enough for a few rows of the profile list; a window shorter than that scrolls the page
+			new Services.Diagnostics.ProfilesPageFloor(profilesPage, profilesGroup, this._profilesList,
+				new Control[] { topPanel, cardGap, this._filesAndLogsGroup }, profilesPage.MinimumSize.Height, this.UpdatePageHostLayout).Update();
+
 			this._profilesPage = profilesPage;
 		}
 
