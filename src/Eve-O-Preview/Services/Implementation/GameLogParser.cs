@@ -93,6 +93,13 @@ namespace EveOPreview.Services.Implementation
 				return true;
 			}
 
+			// The fleet-warp phrases come last, under any tag: a line that is already another kind keeps that kind
+			return TryByTag(head, text, time, out result) || TryFleetWarp(text, time, out result);
+		}
+
+		private static bool TryByTag(Match head, string text, DateTime time, out GameLogEvent result)
+		{
+			result = default;
 			switch (head.Groups["tag"].Value)
 			{
 				case GameLogLayout.TagNone:

@@ -35,6 +35,20 @@ namespace EveOPreview.Services.Implementation
 			@"^\+\d{1,6} GJ energy drained from " + StatusWho + @" - [^\r\n]{1,100}$",
 			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
+		// (any tag) a fleet warp that this character took part in (design 1.5): "Following <pilot> in warp", or a "Regrouping..." line,
+		// which the 2026-10-25 analysis counted beside it and which means the same for the marker: the fleet warped. The name of the
+		// pilot is matched as the inviter of an invite is (at most three words) and never kept. Only the opening word of the
+		// regroup line is relied on, and the rest of it is held to a short text without brackets, markup or a colon.
+		public static readonly Regex FleetWarpFollow = new Regex(
+			@"^(?:Following " + PilotName + @" in warp|Regrouping(?:\b[^\[\]<>:\r\n]{0,60})?)$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
+
+		// (any tag) "You are within a warp disruption zone. Get <n> meters from <object> to warp." Alone it gives nothing (a failed attempt
+		// by hand, which the player saw): only with a fleet-warp line within a second does it mean that this character did not warp.
+		public static readonly Regex WarpBubbleBlocked = new Regex(
+			@"^You are within a warp disruption zone\. Get [\d,\.]{1,20} meters? from [^\r\n]{1,100} to warp\.?$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
+
 		// The first colour of a neut line's raw text, read before the markup is removed (design 1.2)
 		public static readonly Regex FirstColour = new Regex(
 			@"<color=(?<argb>0x[0-9A-Fa-f]{8})>",
