@@ -164,6 +164,7 @@ namespace EveOPreview.Services.Diagnostics
 				temp = null;
 				return target;
 			}
+			// A file of the list that can't be read for the zip (CopyFile): its message names it, and the finally below takes the zip away
 			catch (ZipFailure ex)
 			{
 				error = ex.Message;
