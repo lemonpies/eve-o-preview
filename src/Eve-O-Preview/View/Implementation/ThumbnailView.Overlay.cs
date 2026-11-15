@@ -239,7 +239,7 @@ namespace EveOPreview.View
 				decloak = alertColors[decloakType];
 			}
 
-			this._overlay.SetMarkers(markers, new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness));
+			this._overlay.SetMarkers(markers, new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness, this._config.GameLogStatusBleed));
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
