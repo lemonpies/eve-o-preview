@@ -18,11 +18,19 @@ namespace EveOPreview.Services
 		InviteConversation,
 		AutopilotArrived,
 		RattingIdle,
-		BountyTicks
+		BountyTicks,
+		// The status effects (status-effects design, sections 1 and 2): a timer from the last line that renewed them, no end line. The
+		// energy pair is a neutralizer or a nosferatu on you or by you; GameLogRanking has their places
+		WarpScramble,
+		WarpDisruption,
+		DidntWarp,
+		EnergyOnYou,
+		EnergyByYou
 	}
 
 	// The tick boxes of design 4.1. The ISK counter has text and no marker, Ratting idle a marker that is no line of the log; both are
-	// made from the bounty tick lines and are off by default
+	// made from the bounty tick lines and are off by default. The last five are the status effects: the hub honours them, but no setting
+	// can turn them on yet (status-effects design, step 4)
 	public enum GameLogFeature
 	{
 		SystemName,
@@ -35,7 +43,12 @@ namespace EveOPreview.Services
 		UnderFire,
 		BountyTicks,
 		IskCounter,
-		RattingIdle
+		RattingIdle,
+		WarpScramble,
+		WarpDisruption,
+		DidntWarp,
+		EnergyOnYou,
+		EnergyByYou
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.

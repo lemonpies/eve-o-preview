@@ -7,8 +7,10 @@ namespace EveOPreview.Services.Implementation
 	// line in the log of a character that was held. Either line alone is nothing (a normal fleet warp has no bubble line, and a bubble
 	// line alone is a failed attempt by hand). So, as GameLogReloadFilter does for an out of ammo line, the first of the two lines read is
 	// held until HoldTime after it was read, and gives a DidntWarp event only if the other comes within LineWindow by the lines' own
-	// times, in either order, in one poll or in two. A line whose partner never comes is dropped when the hold is over. The two kinds go
-	// no further than this class; every other event passes at once. One pairing per file, no I/O, no name kept.
+	// times, in either order, in one poll or in two. A bubble line whose partner never comes is dropped when the hold is over. A follow
+	// line whose partner never comes is a fleet warp the character took: it goes on as FleetWarpFollow when the hold is over, so the hub
+	// can end a DidntWarp marker of an earlier warp (design 1.5). Every other event passes at once. One pairing per file, no I/O, no
+	// name kept.
 	public sealed class GameLogWarpPairing
 	{
 		public static readonly TimeSpan LineWindow = TimeSpan.FromSeconds(1);
@@ -26,7 +28,7 @@ namespace EveOPreview.Services.Implementation
 				return;
 			}
 
-			this.DropExpired(nowUtc);
+			this.DropExpired(nowUtc, output);
 
 			// A line over MaxLineAge old when first read gives nothing, as for every marker (game-log design, section 4)
 			if ((nowUtc - line.Time) > GameLogHub.MaxLineAge)
@@ -46,10 +48,11 @@ namespace EveOPreview.Services.Implementation
 			output.Add(new GameLogEvent(GameLogEventKind.DidntWarp, later, string.Empty));
 		}
 
-		// Drops the lines no partner came for. Call it at every poll, also when there are no new lines.
-		public void Release(DateTime nowUtc)
+		// Ends the hold of the lines no partner came for: a follow line goes on, a bubble line is dropped. Call it at every poll, also
+		// when there are no new lines.
+		public void Release(DateTime nowUtc, List<GameLogEvent> output)
 		{
-			this.DropExpired(nowUtc);
+			this.DropExpired(nowUtc, output);
 		}
 
 		// The held line of the other kind that is nearest in time, within the window; one line never pairs twice
@@ -73,8 +76,16 @@ namespace EveOPreview.Services.Implementation
 			return found;
 		}
 
-		private void DropExpired(DateTime nowUtc)
+		private void DropExpired(DateTime nowUtc, List<GameLogEvent> output)
 		{
+			foreach ((GameLogEvent line, DateTime readAt) in this._held)
+			{
+				if (((nowUtc - readAt).Duration() >= GameLogWarpPairing.HoldTime) && (line.Kind == GameLogEventKind.FleetWarpFollow))
+				{
+					output.Add(line);
+				}
+			}
+
 			this._held.RemoveAll(held => (nowUtc - held.ReadAt).Duration() >= GameLogWarpPairing.HoldTime);
 		}
 	}

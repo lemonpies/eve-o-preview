@@ -27,8 +27,9 @@ namespace EveOPreview.Services
 		// drained to ..." is Incoming, "+<n> GJ energy drained from ..." Outgoing): no Detail, no module and no name
 		EnergyNeutralized,
 		EnergyDrained,
-		// The two lines of a fleet warp (design 1.5), no Detail: no marker of their own. GameLogWarpPairing uses them and they go no
-		// further, as ModuleLoading does. DidntWarp is what that class gives when both come within a second: Time is the later line's.
+		// The two lines of a fleet warp (design 1.5), no Detail: no marker of their own. GameLogWarpPairing uses them, as ModuleLoading is
+		// used. DidntWarp is what that class gives when both come within a second: Time is the later line's, and the hub shows its marker.
+		// A follow line no bubble line came for goes on as FleetWarpFollow after the hold, and the hub ends an earlier DidntWarp with it.
 		FleetWarpFollow,
 		WarpBubbleBlocked,
 		DidntWarp

@@ -117,6 +117,9 @@ namespace EveOPreview.Services.Implementation
 			public bool Discarding;
 			public readonly StringBuilder Line = new StringBuilder();
 			public GameLogReloadFilter Filter;
+			public GameLogWarpPairing Pairing;
+			// What the pairing let through, on its way to the filter
+			public readonly List<GameLogEvent> Paired = new List<GameLogEvent>();
 
 			public void ResetText()
 			{
@@ -124,6 +127,8 @@ namespace EveOPreview.Services.Implementation
 				this.Line.Clear();
 				this.Discarding = false;
 				this.Filter = new GameLogReloadFilter();
+				this.Pairing = new GameLogWarpPairing();
+				this.Paired.Clear();
 			}
 		}
 
@@ -253,6 +258,9 @@ namespace EveOPreview.Services.Implementation
 				file.NextPoll = this._pollNumber + this._localEveryPolls;
 				GameLogRead read = new GameLogRead(file.Character);
 				this.ReadFile(file, read, nowUtc);
+				file.Paired.Clear();
+				file.Pairing.Release(nowUtc, file.Paired);
+				read.Events.AddRange(file.Paired);
 				file.Filter.Release(nowUtc, read.Events);
 				if ((read.NewLines > 0) || (read.Events.Count > 0))
 				{
@@ -571,7 +579,12 @@ namespace EveOPreview.Services.Implementation
 					read.NewLines++;
 					if (GameLogParser.TryParse(line, out GameLogEvent result))
 					{
-						file.Filter.Add(result, nowUtc, read.Events);
+						file.Paired.Clear();
+						file.Pairing.Add(result, nowUtc, file.Paired);
+						foreach (GameLogEvent paired in file.Paired)
+						{
+							file.Filter.Add(paired, nowUtc, read.Events);
+						}
 					}
 				}
 			});
