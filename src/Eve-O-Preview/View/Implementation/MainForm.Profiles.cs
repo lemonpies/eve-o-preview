@@ -566,8 +566,6 @@ namespace EveOPreview.View
 
 			this._filesToolTip.SetToolTip(this._debugModeCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ProfilesTabPage.DebugModeCheckBox.ToolTip", DebugModeToolTipEnglish));
-			this._filesToolTip.SetToolTip(this._snapshot.Button, this._snapshot.ToolTip);
-
 			this.UpdateStorageDetailsText();
 
 			FlowLayoutPanel topPanel = new FlowLayoutPanel

@@ -18,7 +18,6 @@ namespace EveOPreview.Services.Diagnostics
 		private const string NoteEnglish = "A snapshot holds character names, window titles and labels. Look at it before you send it.";
 		private const string WrittenEnglish = "Snapshot written to the log folder: {0}. It holds character names, window titles and labels.";
 		private const string NotWrittenEnglish = "The snapshot could not be written: {0}";
-		private const string ToolTipEnglish = "Writes one file to the log folder with what EVE-O believes now: the clients, the previews, the cycle groups, the prewarm, the hotkeys and the monitors. Take it while something looks wrong. It works with debug mode off too, and changes nothing.";
 
 		private readonly MainForm _form;
 		// The active profile as the page shows it: the snapshot's name for it while no manager runs
@@ -48,13 +47,10 @@ namespace EveOPreview.Services.Diagnostics
 				MaximumSize = new Size(form.LogicalToDeviceUnits(560), 0),
 				Margin = new Padding(0, 0, 0, 3)
 			};
-
-			this.ToolTip = form.TabText(SnapshotControls.Page, "WriteSnapshotButton.ToolTip", SnapshotControls.ToolTipEnglish);
 		}
 
 		public Button Button { get; }
 		public Label Note { get; }
-		public string ToolTip { get; }
 
 		// The button's work, into folder with the display list given (a test gives its own): the note says what came of it. The file's
 		// path, or null when none was written
