@@ -49,6 +49,26 @@ namespace EveOPreview.Services.Implementation
 			return false;
 		}
 
+		// The two lines of a fleet warp that held a character (status-effects design, 1.5), matched by their phrase under any tag. Neither
+		// gives a marker alone: GameLogWarpPairing pairs them, and they go no further than that class. No name is kept: the Detail is empty.
+		private static bool TryFleetWarp(string text, DateTime time, out GameLogEvent result)
+		{
+			if (GameLogLayout.FleetWarpFollow.IsMatch(text))
+			{
+				result = new GameLogEvent(GameLogEventKind.FleetWarpFollow, time, string.Empty);
+				return true;
+			}
+
+			if (GameLogLayout.WarpBubbleBlocked.IsMatch(text))
+			{
+				result = new GameLogEvent(GameLogEventKind.WarpBubbleBlocked, time, string.Empty);
+				return true;
+			}
+
+			result = default;
+			return false;
+		}
+
 		private static bool TryNeutDirection(string rawText, out GameLogEventDirection direction)
 		{
 			direction = GameLogEventDirection.None;
