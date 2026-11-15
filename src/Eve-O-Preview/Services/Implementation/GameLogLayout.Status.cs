@@ -2,57 +2,43 @@ using System.Text.RegularExpressions;
 
 namespace EveOPreview.Services.Implementation
 {
-	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3). Same rules as GameLogLayout: English
-	// only, every pattern anchored at both ends with a match timeout, names matched and never read out. Nobody reads the colours, the
-	// bleed numbers or the lives yet: they are the values of later steps (the hub's lives, the painter), set here once.
-	// No WinForms and no Windows, so unit tests can cover it.
-	public static class GameLogStatusLayout
+	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3), the same rules as the rest of
+	// GameLogLayout: English only, every pattern anchored at both ends with a match timeout, names matched and never read out. Nobody
+	// reads the colours, the bleed numbers or the lives yet: they are the values of later steps (the hub's lives, the painter), set here once.
+	public static partial class GameLogLayout
 	{
-		// "<pilot>[corp](ship)": the [corp] tag must be there and not empty, as in GameLogLayout.IncomingPlayerHit. Matched, never kept.
-		private const string Who = @"[^\[\]\r\n]{1,100}\[[^\[\]\r\n]{1,64}\]\([^()\r\n]{1,100}\)";
-
-		// A pilot's name alone, as the follow line has it: no bracket, colon or angle bracket
-		private const string PilotAlone = @"[\p{L}\p{N}'\-\. ]{1,64}";
+		// "<pilot>[corp](ship)": the [corp] tag must be there and not empty, as in IncomingPlayerHit. Matched, never kept.
+		private const string StatusWho = @"[^\[\]\r\n]{1,100}\[[^\[\]\r\n]{1,64}\]\([^()\r\n]{1,100}\)";
 
 		// (combat) "Warp scramble attempt from <pilot>[corp](ship) to you!". Only "to you!" counts: the line of a third party ends in
 		// another target and gives no event (design 1.1).
 		public static readonly Regex WarpScramble = new Regex(
-			@"^Warp scramble attempt from " + Who + @" to you!$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+			@"^Warp scramble attempt from " + StatusWho + @" to you!$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		public static readonly Regex WarpDisruption = new Regex(
-			@"^Warp disruption attempt from " + Who + @" to you!$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+			@"^Warp disruption attempt from " + StatusWho + @" to you!$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// (combat) "<n> GJ energy neutralized <pilot>[corp](ship) - <module>": the line reads the same both ways, the direction is the
 		// first colour of the raw text (NeutIncomingColour, NeutOutgoingColour). The module's name is not kept (design 1.2).
 		public static readonly Regex EnergyNeutralized = new Regex(
-			@"^\d{1,6} GJ energy neutralized " + Who + @" - [^\r\n]{1,100}$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+			@"^\d{1,6} GJ energy neutralized " + StatusWho + @" - [^\r\n]{1,100}$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// (combat) nosferatu: the sign tells the direction, so no colour is read (design 1.3)
 		public static readonly Regex EnergyDrainedIncoming = new Regex(
-			@"^-\d{1,6} GJ energy drained to " + Who + @" - [^\r\n]{1,100}$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+			@"^-\d{1,6} GJ energy drained to " + StatusWho + @" - [^\r\n]{1,100}$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		public static readonly Regex EnergyDrainedOutgoing = new Regex(
-			@"^\+\d{1,6} GJ energy drained from " + Who + @" - [^\r\n]{1,100}$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
-
-		// Any tag (the findings give the phrases and not the tags, design 1.5), as GameLogLayout.ModuleLoading. Both anchored and with
-		// no name kept; the pairing of the two lines into the didn't-warp marker is a later step.
-		public static readonly Regex FleetWarpFollow = new Regex(
-			@"^Following " + PilotAlone + @" in warp$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
-
-		public static readonly Regex WarpBubbleBlocked = new Regex(
-			@"^You are within a warp disruption zone\. Get \d{1,9}(?:\.\d{1,3})? meters from [^\r\n]{1,100} to warp\.$",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+			@"^\+\d{1,6} GJ energy drained from " + StatusWho + @" - [^\r\n]{1,100}$",
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// The first colour of a neut line's raw text, read before the markup is removed (design 1.2)
 		public static readonly Regex FirstColour = new Regex(
 			@"<color=(?<argb>0x[0-9A-Fa-f]{8})>",
-			RegexOptions.CultureInvariant | RegexOptions.Compiled, GameLogLayout.MatchTimeout);
+			RegexOptions.CultureInvariant | RegexOptions.Compiled, MatchTimeout);
 
 		// The first colour of an incoming neut (you are neutralized) and of an outgoing one (you neutralize). Any other colour, or
 		// none, gives no event: a game update that changes them breaks only the neut markers, and safely.

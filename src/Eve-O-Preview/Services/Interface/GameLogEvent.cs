@@ -3,7 +3,7 @@ using System;
 namespace EveOPreview.Services
 {
 	// What the game log parser makes of one line (game-log design, section 2). The set of kinds is open: a later feature adds kinds and
-	// patterns in GameLogLayout, and a new consumer of the events. The status effects (status-effects design, section 1) are the last six.
+	// patterns in GameLogLayout, and a new consumer of the events. The status effects (status-effects design, section 1) are the last four.
 	public enum GameLogEventKind
 	{
 		SystemChanged,
@@ -26,11 +26,7 @@ namespace EveOPreview.Services
 		// A neut ("<n> GJ energy neutralized ...", the direction is the first colour of the raw line) and a nosferatu ("-<n> GJ energy
 		// drained to ..." is Incoming, "+<n> GJ energy drained from ..." Outgoing): no Detail, no module and no name
 		EnergyNeutralized,
-		EnergyDrained,
-		// "Following <pilot> in warp" and "You are within a warp disruption zone. ...": the two lines of a bubble on a fleet warp. Their
-		// pairing is the pairing class's; no Detail
-		FleetWarpFollow,
-		WarpBubbleBlocked
+		EnergyDrained
 	}
 
 	// Whose side an event is on, for the kinds that have two (a neut or nosferatu on you or by you). A value of an enum, never a name.
