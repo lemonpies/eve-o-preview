@@ -671,14 +671,14 @@ EVE-O Preview automatically manages and updates several properties in the profil
 
 ### Intel button
 
-One button for the lookups players already do by hand: a pilot on zkillboard, a whole Local on localthreat, a d-scan on dscan.info. It is off until you tick **Show the intel button** on the **Overlay** tab's **Intel button** card. Copy in EVE as you always do, then click the button; the right site opens in your default browser. A drag moves the button, and it never takes the focus from the client in front.
+One button for the lookups players already do by hand: a pilot on zkillboard, a whole Local on localthreat, a d-scan on dscan.info. It is off until you tick **Show the intel button** on the **Intel button** card of the **Intel** page (a page of its own, after **Overlay**; it is per profile). Copy in EVE as you always do, then click the button; the right site opens in your default browser. A drag moves the button, and it never takes the focus from the client in front.
 
 What one click does, and all it sends:
 
 * The clipboard is read once, at the click. EVE-O never watches it and never writes to it, and reads nothing of EVE for this.
 * **One line that could be a character's name** (3 to 37 letters, digits, spaces, `-` and `'`): the name goes to CCP's public ESI (`esi.evetech.net`, names to ids), and the character's page on `zkillboard.com` opens for the id that comes back. zkillboard is sent nothing but the page request your browser makes; a name ESI does not know opens nothing.
-* **Several lines of names** (Local's member list): the list is posted to `localthreat.xyz`, and the report page it answers with opens.
-* **Lines in a d-scan's columns** (with tabs): the d-scan is posted to `dscan.info`, and the shareable link it answers with opens.
+* **Several lines of names** (Local's member list): the list is posted to `localthreat.xyz` as it was copied (plain text), and the report page it answers with opens.
+* **Lines in a d-scan's columns** (with tabs): the d-scan is posted to `dscan.info`, and the shareable link it answers with opens (from the answer's `Location`, or else a `dscan.info/v/` link in the answer itself; with neither, nothing opens).
 * Anything else (nothing copied, a picture, a sentence, a web address, more than 128 KB of text) sends nothing, and a line under the button says why.
 
 Every request names EVE-O Preview heavy and its version in its User-Agent and carries no cookie. A page opens only when it is an https address on `zkillboard.com`, `localthreat.xyz` or `dscan.info` itself: an answer that points anywhere else opens nothing. When a site asks EVE-O to wait (a 429 with `Retry-After`), the button says so and sends nothing to that site until the wait is over; nothing is ever retried by itself. A second click within a second is ignored. The copied text is never written to a log; with debug mode on, the cycle log has one line per click with the route, the number of lines and the outcome. A build for the test suite sends nothing.

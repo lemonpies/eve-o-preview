@@ -902,7 +902,6 @@ namespace EveOPreview.View
 			rightFlow.Controls.Add(this.HighlightGroupBox);
 			rightFlow.Controls.Add(this.AlertsAndMarkersGroupBox);
 			rightFlow.Controls.Add(this.BuildGameLogCard());
-			rightFlow.Controls.Add(this.BuildIntelButtonCard());
 
 			this._overlayColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._overlayColumnsPanel.Controls.Add(rightFlow, 1, 0);

@@ -9,10 +9,10 @@ using EveOPreview.Services.Implementation.Intel;
 
 namespace EveOPreview.View
 {
-	// the intel button as the settings window shows it. The Overlay page's card "Intel button" holds the on/off box, a line that says what
-	// a press sends and where, and a button that puts the window back where a button never placed goes (for one left off screen). The
-	// button's window (IntelButtonForm) is made the first time it is shown and kept until EVE-O closes; the presenter shows it only once
-	// EVE-O's message loop runs (MainFormPresenter.Intel.cs). The clipboard is read here, once per press, and never written
+	// the intel button as the settings window shows it. The Intel page's card "Intel button" (MainForm.IntelPage.cs) holds the on/off box, a line that says
+	// what a press sends and where, and a button that puts the window back where a button never placed goes (for one left off screen). The button's window
+	// (IntelButtonForm) is made the first time it is shown and kept until EVE-O closes; the presenter shows it only once EVE-O's message loop runs
+	// (MainFormPresenter.Intel.cs). The clipboard is read here, once per press, and never written
 	public partial class MainForm
 	{
 		private bool _intelButtonEnabled;
@@ -22,9 +22,6 @@ namespace EveOPreview.View
 		public CheckBox IntelButtonCheckBox { get; private set; }
 		public Label IntelButtonHintLabel { get; private set; }
 		public Button IntelButtonResetButton { get; private set; }
-
-		// The row of the box and the reset button; the page's layout gives it the card's width (UpdateOverlayLayout)
-		internal FlowLayoutPanel IntelButtonRow { get; private set; }
 
 		public Action<bool> IntelButtonEnabledChanged { get; set; }
 		public Action IntelButtonPositionResetRequested { get; set; }
@@ -67,7 +64,7 @@ namespace EveOPreview.View
 
 		internal static string IntelCardText(string key, string fallback)
 		{
-			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.OverlayTabPage.{key}", fallback);
+			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{MainForm.IntelPage}.{key}", fallback);
 		}
 
 		internal static string IntelButtonText(string key, string fallback)
@@ -75,7 +72,7 @@ namespace EveOPreview.View
 			return LocalizationExtensions.GetString($"MainForm.IntelButton.{key}", fallback);
 		}
 
-		// The card, built with the Overlay page
+		// The card, built with the Intel page
 		private GroupBox BuildIntelButtonCard()
 		{
 			this.IntelGroupBox = new GroupBox
@@ -120,7 +117,7 @@ namespace EveOPreview.View
 			{
 				Name = "IntelButtonHintLabel",
 				Text = MainForm.IntelCardText("IntelButtonHintLabel",
-					"Each click sends what you copied to ESI (for zkillboard), localthreat.xyz or dscan.info."),
+					"Each click sends the text you copied, and nothing else: a name to CCP's ESI for its zkillboard.com page, a local list to localthreat.xyz, a d-scan to dscan.info."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 2)
 			};
@@ -138,32 +135,18 @@ namespace EveOPreview.View
 			};
 			this.IntelButtonResetButton.Click += (s, e) => this.IntelButtonPositionResetRequested?.Invoke();
 
-			// The box and the reset share a row, and the line under them is short: the Overlay page has room for one card of the
-			// game log card's height and no more (Test2 at the minimum size, V6 at the default size with Advanced on). In a language
-			// where they do not fit side by side the row wraps
-			this.IntelButtonRow = new FlowLayoutPanel
-			{
-				Name = "IntelButtonRow",
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = true,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(0),
-				Margin = new Padding(0)
-			};
-			this.IntelButtonRow.Controls.Add(this.IntelButtonCheckBox);
-			this.IntelButtonRow.Controls.Add(this.IntelButtonResetButton);
-			flow.Controls.Add(this.IntelButtonRow);
+			flow.Controls.Add(this.IntelButtonCheckBox);
 			flow.Controls.Add(this.IntelButtonHintLabel);
+			flow.Controls.Add(this.IntelButtonResetButton);
 			this.IntelGroupBox.Controls.Add(flow);
 			return this.IntelGroupBox;
 		}
 
-		private void InitIntelButtonToolTips()
+		private void InitIntelButtonToolTips(ToolTip toolTip)
 		{
-			this._overlayToolTip.SetToolTip(this.IntelButtonCheckBox, MainForm.IntelCardText("IntelButtonCheckBox.ToolTip",
+			toolTip.SetToolTip(this.IntelButtonCheckBox, MainForm.IntelCardText("IntelButtonCheckBox.ToolTip",
 				"A small button, always on top, that you drag where you like. Copy a character name, a local list or a d-scan in EVE, then click it: the matching site opens in your browser with what you copied. Default: Off"));
-			this._overlayToolTip.SetToolTip(this.IntelButtonResetButton, MainForm.IntelCardText("IntelButtonResetButton.ToolTip",
+			toolTip.SetToolTip(this.IntelButtonResetButton, MainForm.IntelCardText("IntelButtonResetButton.ToolTip",
 				"Moves the button back to the top of the main monitor, for when it ends up off screen. Default: none"));
 		}
 

@@ -6,7 +6,7 @@ namespace EveOPreview.View
 {
 	public partial interface IMainFormView
 	{
-		// The Overlay page's Intel button card: the on/off box and an edit of it, and its "Reset its position" button
+		// The Intel page's Intel button card: the on/off box and an edit of it, and its "Reset its position" button
 		bool IntelButtonEnabled { get; set; }
 		Action<bool> IntelButtonEnabledChanged { get; set; }
 		Action IntelButtonPositionResetRequested { get; set; }

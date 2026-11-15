@@ -210,6 +210,11 @@ namespace EveOPreview.View
 				this.OverlayIntroLabel.Text = this.OverlayIntroText();
 			}
 
+			if (this.IntelIntroLabel != null)
+			{
+				this.IntelIntroLabel.Text = this.IntelIntroText();
+			}
+
 			if (this.PreviewsIntroLabel != null)
 			{
 				this.PreviewsIntroLabel.Text = this.PreviewsIntroText();
