@@ -98,7 +98,10 @@ namespace EveOPreview.View
 			labelColumn.MinimumWidth = this.LogicalToDeviceUnits(48);
 			labelColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
 			this._charactersGrid.Columns.Add(labelColumn);
-			this._charactersGrid.Columns.Add(this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 62, readOnly: true, frozen: false));
+			DataGridViewTextBoxColumn hotkeyColumn = this.CreateCharacterTextColumn(MainForm.CharacterHotkeyColumn, 62, readOnly: true, frozen: false);
+			hotkeyColumn.CellTemplate = new CharacterHotkeyCell();
+			hotkeyColumn.MaxInputLength = 64;
+			this._charactersGrid.Columns.Add(hotkeyColumn);
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterHidePreviewColumn, 48));
 			this._charactersGrid.Columns.Add(this.CreateCharacterCheckColumn(MainForm.CharacterNeverAutoMinimizeColumn, 64));
 			// The marker of an account's login-screen character, read only
