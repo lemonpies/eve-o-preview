@@ -93,6 +93,19 @@ namespace EveOPreview.View
 			return ((this.IsOverlayEnabled || this._hasClientLabel || this.NeedsOverlayForHighlight()) && visible) || (this._preventPreviews.Value && visible) || (this._placeholder && visible);
 		}
 
+		// The overlay window is taken away again when nothing needs it any more (the overlay, the labels and the highlight all off,
+		// "do not display previews" off, or the preview hidden): left up it covered a visible preview with a layered window whose
+		// hand cursor (OverlayAreaPictureBox) stayed. A fake preview and a shown preview that still has a label or a border need
+		// theirs (NeedsOverlayWindow), so they keep it. Only a window that is up is hidden
+		private void HideOverlayWhenUnneeded(bool visible)
+		{
+			if (this._isOverlayVisible && this._overlay.Visible && !this.NeedsOverlayWindow(visible))
+			{
+				this._overlay.Hide();
+				this._isOverlayVisible = false;
+			}
+		}
+
 		// "Highlight active client" on gives every preview its overlay window, also with the overlay switch off, so the
 		// border can be painted on the client in front. Every preview, not only the one in front: a switch then only paints a
 		// border on a window that is already there, as with the switch on, and makes no window (the first switch to each
@@ -153,6 +166,8 @@ namespace EveOPreview.View
 		// change of its PaintVersion (the label setups hold the overlay's size)
 		private void RefreshOverlay(bool update, bool repaint)
 		{
+			this.HideOverlayWhenUnneeded(this.Visible);
+
 			if (this._isOverlayVisible && !update)
 			{
 				// No need to update anything. Everything is already set up
