@@ -92,7 +92,7 @@ namespace EveOPreview.Services
 			this.DisableViewEvents();
 
 			// Snap thumbnail
-			// No need to update Thumbnails while one of them is highlighted, but its own move (a drag's) is not put off: its hover ends and starts again around the snap (which reads the place the preview has, not the zoomed one), and the zoom's own events on and off leave the view events off again
+			// Not while one is highlighted, except its own move (a drag's), which restarts its hover around the snap
 			if (this.TryDequeueLocationChange(this._hoveredThumbnail, out var locationChange))
 			{
 				if ((locationChange.ActiveClient == this._activeClient.Title) && this._thumbnailViews.TryGetValue(locationChange.Handle, out var view))
