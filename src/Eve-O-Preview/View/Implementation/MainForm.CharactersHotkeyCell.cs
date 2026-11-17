@@ -25,15 +25,21 @@ namespace EveOPreview.View
 					this._cell = cell;
 				}
 
-				// Selects the cell as before, then does what a click on it does; the box already open for this row stays as it is
+				// Selects the cell as before, then does what a click on it does. The box already open for this row is checked first and
+				// left alone: selecting the cell would move the focus from the box, and the box's Leave would close it
 				public override void DoDefaultAction()
 				{
-					base.DoDefaultAction();
-
 					DataGridView grid = this._cell.DataGridView;
 					MainForm form = grid?.FindForm() as MainForm;
 					int rowIndex = this._cell.RowIndex;
-					if ((form == null) || (rowIndex < 0) || (form._characterHotkeyRowIndex == rowIndex))
+					if ((form != null) && (rowIndex >= 0) && (form._characterHotkeyRowIndex == rowIndex))
+					{
+						return;
+					}
+
+					base.DoDefaultAction();
+
+					if ((form == null) || (rowIndex < 0))
 					{
 						return;
 					}
