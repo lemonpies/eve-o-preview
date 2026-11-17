@@ -61,6 +61,7 @@ namespace EveOPreview.View
 			// OverlayLabel
 			// 
 			OverlayLabel.AutoSize = true;
+			OverlayLabel.UseMnemonic = false;
 			OverlayLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			OverlayLabel.BorderColor = System.Drawing.SystemColors.ControlText;
 			OverlayLabel.BorderSize = 1;
@@ -81,6 +82,7 @@ namespace EveOPreview.View
 			// SystemNameLabel
 			// 
 			SystemNameLabel.AutoSize = true;
+			SystemNameLabel.UseMnemonic = false;
 			SystemNameLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			SystemNameLabel.BorderColor = System.Drawing.SystemColors.ControlText;
 			SystemNameLabel.BorderSize = 1;
@@ -100,6 +102,7 @@ namespace EveOPreview.View
 			// ClientLabel
 			//
 			ClientLabel.AutoSize = true;
+			ClientLabel.UseMnemonic = false;
 			ClientLabel.BackColor = System.Drawing.Color.FromArgb(0, 0, 1);
 			ClientLabel.BorderColor = System.Drawing.SystemColors.ControlText;
 			ClientLabel.BorderSize = 1;

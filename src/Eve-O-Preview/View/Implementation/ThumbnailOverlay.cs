@@ -346,21 +346,50 @@ namespace EveOPreview.View
 			}
 		}
 
+		// How a label's text is laid out in its rectangle: the side its alignment names (a centred label is centred, the rest
+		// that is not on the left is on the right). cut: one line ending in "...", not wrapped: a wrapped line was cut off below
+		// the label. NoPrefix: an "&" is drawn as typed, as the label's UseMnemonic = false measured it
+		internal static TextFormatFlags LabelTextFlags(ContentAlignment alignment, bool cut)
+		{
+			TextFormatFlags flags;
+			switch (alignment)
+			{
+				case ContentAlignment.TopLeft:
+				case ContentAlignment.MiddleLeft:
+				case ContentAlignment.BottomLeft:
+					flags = TextFormatFlags.Left;
+					break;
+				case ContentAlignment.TopCenter:
+				case ContentAlignment.MiddleCenter:
+				case ContentAlignment.BottomCenter:
+					flags = TextFormatFlags.HorizontalCenter;
+					break;
+				default:
+					flags = TextFormatFlags.Right;
+					break;
+			}
+
+			return flags | TextFormatFlags.NoPrefix | (cut ? (TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis) : TextFormatFlags.WordBreak);
+		}
+
+		// The outline is stamped only when it can show: a border of the colour of the text (by value: a colour from the colour
+		// dialog is not Color.Black to Color's own equality, but draws the same) or of size 0 adds nothing
+		internal static bool NeedsOutline(BorderLabel label)
+		{
+			return label.BorderSize != 0 && label.ForeColor.ToArgb() != label.BorderColor.ToArgb();
+		}
+
 		// overlayWidth: the overlay's, where a label too long for it is cut with an ellipsis (OverlayLayout.LabelTextBounds)
 		private static void PaintDrawText(PaintEventArgs e, BorderLabel l, int overlayWidth)
 		{
-			var flags = TextFormatFlags.Right;
-			if (l.TextAlign == ContentAlignment.TopLeft || l.TextAlign == ContentAlignment.BottomLeft || l.TextAlign == ContentAlignment.MiddleLeft) flags = TextFormatFlags.Left;
-
 			Rectangle bounds = OverlayLayout.LabelTextBounds(new Rectangle(l.Left, l.Top, l.Width, l.Height), overlayWidth, l.BorderSize);
-			// One line ending in "...", not wrapped: a wrapped line was cut off below the label
-			flags = flags | ((bounds.Width < l.Width) ? (TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis) : TextFormatFlags.WordBreak);
+			TextFormatFlags flags = ThumbnailOverlay.LabelTextFlags(l.TextAlign, bounds.Width < l.Width);
 
 			e.Graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
 			e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
 
 
-			if (l.ForeColor == l.BorderColor || l.BorderSize == 0)
+			if (!ThumbnailOverlay.NeedsOutline(l))
 			{
 				TextRenderer.DrawText(e.Graphics, l.Text, l.Font, bounds, l.ForeColor, flags);
 				return;
