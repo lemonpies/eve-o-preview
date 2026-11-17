@@ -6,8 +6,8 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// A disabled standard check box or radio button draws its text in the system's disabled colour and ignores ForeColor, which on the
-	// dark window's grey is near-black (about 1.2:1; UX, SG-1). The route here is to paint the text again, in the palette's muted text
-	// colour, from the control's own Paint event: the control stays a standard CheckBox/RadioButton (its glyph, keyboard,
+	// dark window's grey is near-black (about 1.2:1; UX, SG-1). The route here is to paint the text again, in the palette's disabled
+	// text colour, from the control's own Paint event: the control stays a standard CheckBox/RadioButton (its glyph, keyboard,
 	// accessibility and the many places that create one are untouched), and the light theme is not touched at all
 	internal static class DisabledBoxText
 	{
@@ -52,7 +52,7 @@ namespace EveOPreview.View
 			TextFormatFlags flags = TextFormatFlags.WordBreak | TextFormatFlags.Left | TextFormatFlags.NoPadding
 				| (box.UseMnemonic ? TextFormatFlags.HidePrefix : TextFormatFlags.NoPrefix)
 				| (((int)box.TextAlign & 0x0F0) != 0 ? TextFormatFlags.Top : (((int)box.TextAlign & 0xF00) != 0 ? TextFormatFlags.Bottom : TextFormatFlags.VerticalCenter));
-			TextRenderer.DrawText(e.Graphics, box.Text, box.Font, text, Ui.CurrentPalette.MutedText, flags);
+			TextRenderer.DrawText(e.Graphics, box.Text, box.Font, text, Ui.CurrentPalette.DisabledText, flags);
 		}
 
 		// The part of the control right of the glyph, where the text is

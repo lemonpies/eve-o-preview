@@ -173,9 +173,9 @@ namespace EveOPreview.View
 			this.ApplicationCreateEntryButton.Click += (sender, e) =>
 				this.Edit(row => this._owner.RunAfterClick(() => this._owner.ApplicationEntryCreateRequested?.Invoke(row.Title)));
 			// The V6 look colours a button's text by whether it is enabled when the window is styled (MainForm.StyleV6Control); this
-			// one is switched as the rows are pushed, so its text follows: muted while greyed, as the saved places' resets are
+			// one is switched as the rows are pushed, so its text follows: the palette's disabled text while greyed, as the saved places' resets are
 			this.ApplicationCreateEntryButton.EnabledChanged += (sender, e) =>
-				this.ApplicationCreateEntryButton.ForeColor = this.ApplicationCreateEntryButton.Enabled ? Ui.CurrentPalette.BodyText : Ui.CurrentPalette.MutedText;
+				this.ApplicationCreateEntryButton.ForeColor = this.ApplicationCreateEntryButton.Enabled ? Ui.CurrentPalette.BodyText : Ui.CurrentPalette.DisabledText;
 			// Why the action is greyed (a disabled button shows no tooltip): a window by its title, closed
 			this.ApplicationCreateHintLabel = new Label
 			{
