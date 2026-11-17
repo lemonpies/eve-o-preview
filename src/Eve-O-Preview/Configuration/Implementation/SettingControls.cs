@@ -324,6 +324,11 @@ namespace EveOPreview.Configuration
 				return MainForm.IconNameText("IconDefault");
 			}
 
+			if (this.PropertyName == "Language")
+			{
+				return LanguageNames.Of((string)this.DefaultValue);
+			}
+
 			if (this.DefaultValue is string str)
 			{
 				return string.IsNullOrEmpty(str) ? NoneDefaultText() : str;
