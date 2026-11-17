@@ -24,11 +24,12 @@ namespace EveOPreview.View
 	// texts and whether the dummy draws it
 	internal sealed class LayoutPartInfo
 	{
-		public LayoutPartInfo(LayoutPart part, string rowName, string english, string noteKey, string noteEnglish)
+		public LayoutPartInfo(LayoutPart part, string rowName, string english, string tipKey, string noteKey, string noteEnglish)
 		{
 			this.Part = part;
 			this.RowName = rowName;
 			this.English = english;
+			this.TipKey = tipKey;
 			this.NoteKey = noteKey;
 			this.NoteEnglish = noteEnglish;
 		}
@@ -37,6 +38,8 @@ namespace EveOPreview.View
 		public string RowName { get; }
 		// The row's text and the name the shared-cell line uses (the locale key is RowName)
 		public string English { get; }
+		// The locale key of the row's tooltip: the text of the page's own picker of the setting, which says what it is and its default
+		public string TipKey { get; }
 		// A second line in the row, or null
 		public string NoteKey { get; }
 		public string NoteEnglish { get; }
@@ -46,16 +49,18 @@ namespace EveOPreview.View
 
 	internal sealed partial class PreviewLayoutForm
 	{
+		private const string PageTip = "MainForm.ContentTabControl.OverlayTabPage.";
+
 		// In the order of the list
 		internal static readonly IReadOnlyList<LayoutPartInfo> Parts = new List<LayoutPartInfo>
 		{
-			new LayoutPartInfo(LayoutPart.Name, "PreviewLayoutNameRow", "Character name", null, null),
-			new LayoutPartInfo(LayoutPart.Label, "PreviewLayoutLabelRow", "Character label", null, null),
-			new LayoutPartInfo(LayoutPart.SystemName, "PreviewLayoutSystemNameRow", "System name", null, null),
-			new LayoutPartInfo(LayoutPart.IconRow, "PreviewLayoutIconRow", "Game log icon row", "PreviewLayoutIconNote", "Corners only: a side cell counts as its corner."),
-			new LayoutPartInfo(LayoutPart.Aggression, "PreviewLayoutAggressionRow", "Aggression marker", null, null),
-			new LayoutPartInfo(LayoutPart.CycleGroup, "PreviewLayoutCycleGroupRow", "Cycle group indicator", null, null),
-			new LayoutPartInfo(LayoutPart.Zoom, "PreviewLayoutZoomRow", "Zoom anchor", "PreviewLayoutZoomNote", "Where a zoomed preview grows from. It is not drawn on the preview.")
+			new LayoutPartInfo(LayoutPart.Name, "PreviewLayoutNameRow", "Character name", PageTip + "OverlayLabelAnchorPicker.ToolTip", null, null),
+			new LayoutPartInfo(LayoutPart.Label, "PreviewLayoutLabelRow", "Character label", PageTip + "ClientLabelAnchorPicker.ToolTip", null, null),
+			new LayoutPartInfo(LayoutPart.SystemName, "PreviewLayoutSystemNameRow", "System name", PageTip + "SystemNameLabelAnchorPicker.ToolTip", null, null),
+			new LayoutPartInfo(LayoutPart.IconRow, "PreviewLayoutIconRow", "Game log icon row", PageTip + "GameLogIconAnchorPicker.ToolTip", "PreviewLayoutIconNote", "Corners only: a side cell counts as its corner."),
+			new LayoutPartInfo(LayoutPart.Aggression, "PreviewLayoutAggressionRow", "Aggression marker", PageTip + "AgressionAnchorPicker.ToolTip", null, null),
+			new LayoutPartInfo(LayoutPart.CycleGroup, "PreviewLayoutCycleGroupRow", "Cycle group indicator", PageTip + "CycleGroupIndicatorAnchorPicker.ToolTip", null, null),
+			new LayoutPartInfo(LayoutPart.Zoom, "PreviewLayoutZoomRow", "Zoom anchor", "MainForm.ContentTabControl.ThumbnailTabPage.ZoomAnchorPicker.ToolTip", "PreviewLayoutZoomNote", "Where a zoomed preview grows from. It is not drawn on the preview.")
 		};
 
 		internal static LayoutPartInfo InfoOf(LayoutPart part)

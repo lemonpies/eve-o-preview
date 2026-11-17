@@ -18,6 +18,7 @@ namespace EveOPreview.View
 	internal sealed partial class PreviewLayoutForm : SettingsPopup
 	{
 		private readonly MainForm _owner;
+		private readonly ToolTip _toolTip;
 		private readonly List<PreviewLayoutRow> _rows = new List<PreviewLayoutRow>();
 		private LayoutPart _selected;
 
@@ -25,6 +26,7 @@ namespace EveOPreview.View
 		{
 			// DialogBase's constructor suspended the layout
 			this._owner = owner;
+			this._toolTip = FormToolTips.For(this);
 			this.Name = "PreviewLayoutForm";
 			this.AutoSize = true;
 			this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -221,6 +223,10 @@ namespace EveOPreview.View
 			foreach (PreviewLayoutRow row in this._rows)
 			{
 				row.NameLabel.Text = PreviewLayoutForm.T(row.Info.RowName, row.Info.English);
+				string tip = LocalizationExtensions.GetString(row.Info.TipKey, string.Empty);
+				this._toolTip.SetToolTip(row, tip);
+				this._toolTip.SetToolTip(row.NameLabel, tip);
+				this._toolTip.SetToolTip(row.CellLabel, tip);
 				if (row.NoteLabel != null)
 				{
 					row.NoteLabel.Text = PreviewLayoutForm.T(row.Info.NoteKey, row.Info.NoteEnglish);
