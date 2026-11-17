@@ -43,13 +43,14 @@ namespace EveOPreview.Configuration.Implementation
 				Environment.ProcessorCount, monitors);
 		}
 
-		// The block's text, rows joined by a line break, none at the end. monitors null: not read
+		// The block's text, rows joined by a line break, none at the end. monitors null: not read. now is when this log's own writing
+		// began, not the run's start: each log builds its block when its writer opens, so two logs of one run say two times
 		internal static string Build(IThumbnailConfiguration configuration, DateTime now, string version, string osVersion, int logicalCpus,
 			IReadOnlyList<(Rectangle Bounds, bool Primary)> monitors)
 		{
 			List<string> rows = new List<string>
 			{
-				"EVE-O Preview log, run started " + now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+				"EVE-O Preview log, writing began " + now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
 				"version: " + LogSessionHeader.Clean(version),
 				"os: Windows " + LogSessionHeader.Clean(osVersion),
 				"logical cpus: " + logicalCpus.ToString(CultureInfo.InvariantCulture)
