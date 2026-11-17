@@ -55,13 +55,15 @@ namespace EveOPreview.View
 			get => this._language;
 			set
 			{
-				// A code that is not in the language list is not taken (as before, when the combo kept its selection)
-				if ((value == null) || !LocalizationExtensions.GetLanguages().Contains(value) || (value == this._language))
+				// A code that is not in the language list in any case is not taken (as before, when the combo kept its selection). The list's
+				// own code is stored, as SetLanguage matches ignoring case and keeps it: "de-de" in a profile shows as "de-DE"
+				string canonical = (value == null) ? null : LocalizationExtensions.GetLanguages().Find(code => string.Equals(code, value, StringComparison.OrdinalIgnoreCase));
+				if ((canonical == null) || (canonical == this._language))
 				{
 					return;
 				}
 
-				this._language = value;
+				this._language = canonical;
 				this.LanguageChanged();
 			}
 		}
