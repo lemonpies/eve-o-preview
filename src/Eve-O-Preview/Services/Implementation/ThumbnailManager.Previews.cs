@@ -92,12 +92,16 @@ namespace EveOPreview.Services
 			this.DisableViewEvents();
 
 			// Snap thumbnail
-			// No need to update Thumbnails while one of them is highlighted
-			if ((this._hoveredThumbnail == IntPtr.Zero) && this.TryDequeueLocationChange(out var locationChange))
+			// Not while one is highlighted, except its own move (a drag's), which restarts its hover around the snap
+			if (this.TryDequeueLocationChange(this._hoveredThumbnail, out var locationChange))
 			{
 				if ((locationChange.ActiveClient == this._activeClient.Title) && this._thumbnailViews.TryGetValue(locationChange.Handle, out var view))
 				{
+					IntPtr hovered = this._hoveredThumbnail;
+					this.EndHoverEffect();
 					this.SnapThumbnailView(view);
+					this.ThumbnailViewFocused(hovered);
+					this.DisableViewEvents();
 
 					this.RaiseThumbnailLocationUpdatedNotification(view.Title);
 				}
@@ -945,13 +949,13 @@ namespace EveOPreview.Services
 			}
 		}
 
-		private bool TryDequeueLocationChange(out (IntPtr Handle, string Title, string ActiveClient, Point Location) change)
+		private bool TryDequeueLocationChange(IntPtr hovered, out (IntPtr Handle, string Title, string ActiveClient, Point Location) change)
 		{
 			lock (this._locationChangeNotificationSyncRoot)
 			{
 				change = (IntPtr.Zero, null, null, Point.Empty);
 
-				if (this._enqueuedLocationChangeNotification.Handle == IntPtr.Zero)
+				if ((this._enqueuedLocationChangeNotification.Handle == IntPtr.Zero) || ((hovered != IntPtr.Zero) && (this._enqueuedLocationChangeNotification.Handle != hovered)))
 				{
 					return false;
 				}
