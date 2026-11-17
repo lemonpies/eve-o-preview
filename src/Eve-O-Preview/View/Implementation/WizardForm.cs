@@ -35,6 +35,8 @@ namespace EveOPreview.View
 		// The labels and choices that wrap to the width of the screen (see ApplyWidths), and the hints under a choice (indented)
 		private readonly List<Control> _wrapping = new List<Control>();
 		private readonly List<Control> _hints = new List<Control>();
+		// Every label in the one muted grey (MarkMuted), taken again when the look is (ApplyMutedColors)
+		private readonly List<Label> _muted = new List<Label>();
 		private List<string> _importTitles = new List<string>();
 		// How many of them the footer counts as brought in or typed (ShowImported)
 		private int _importedCounted;
@@ -61,6 +63,8 @@ namespace EveOPreview.View
 		public Func<bool> FoundKeepRequested { get; set; }
 		public Func<bool> FoundDeleteRequested { get; set; }
 		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
+		// The window's fallback look for a form it runs (MainForm.ThemeSettingsPopup): the wizard and its confirm prompt take it. null: none
+		internal Action<Form> PopupTheming = null;
 		public Action<bool, bool> LoginChosen { get; set; }
 		public Action<bool> HideActiveChosen { get; set; }
 		public Action<bool> HighlightActiveChosen { get; set; }
@@ -146,7 +150,7 @@ namespace EveOPreview.View
 			header.Controls.Add(this._titleLabel, 0, 0);
 			header.Controls.Add(this._stepLabel, 1, 0);
 
-			this.ImportedLabel = new Label { Name = "ImportedLabel", AutoSize = true, Visible = false, Anchor = AnchorStyles.Left, ForeColor = Ui.CurrentPalette.MutedText };
+			this.ImportedLabel = this.MarkMuted(new Label { Name = "ImportedLabel", AutoSize = true, Visible = false, Anchor = AnchorStyles.Left });
 			this.SkipButton = this.CreateButton("SkipButton", DialogResult.Cancel);
 			this.BackButton = this.CreateButton("BackButton", DialogResult.None);
 			this.NextButton = this.CreateButton("NextButton", DialogResult.None);
@@ -800,7 +804,49 @@ namespace EveOPreview.View
 
 			dialog.ResumeLayout(false);
 			dialog.PerformLayout();
+			// The prompt is a form of its own, so it takes the fallback look as the window's other prompts do
+			this.PopupTheming?.Invoke(dialog);
 			return dialog;
+		}
+
+		// The grey of every hint and note: the palette's muted text, the system's grey only in high contrast, where the system's colours rule
+		internal static Color MutedColor()
+		{
+			return SystemInformation.HighContrast ? SystemColors.GrayText : Ui.CurrentPalette.MutedText;
+		}
+
+		// A label in the muted grey: set here, and set again by ApplyMutedColors when the theme changes
+		private Label MarkMuted(Label label)
+		{
+			label.ForeColor = WizardForm.MutedColor();
+			this._muted.Add(label);
+			return label;
+		}
+
+		// The fallback pass colours every label alike, the muted ones included, so the muted grey goes on after it
+		private void ApplyMutedColors()
+		{
+			Color muted = WizardForm.MutedColor();
+			foreach (Label label in this._muted)
+			{
+				label.ForeColor = muted;
+			}
+		}
+
+		// The look of the form as the theme gives it: the fallback colours where the system's can't dark the controls, the muted greys, and
+		// the caption (the handle's own creation does the caption when the form is not shown yet)
+		internal void ApplyLook()
+		{
+			this.PopupTheming?.Invoke(this);
+			this.ApplyMutedColors();
+			this.ApplyCaptionTheme();
+		}
+
+		// The theme changed while the wizard is open (the Start screen's own picker, the tray's Dark Mode, the Preferences window)
+		internal void ReapplyLook()
+		{
+			this.ApplyLook();
+			this.PerformLayout();
 		}
 
 		private bool IsPastFirstScreen()

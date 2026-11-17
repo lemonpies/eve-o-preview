@@ -35,6 +35,8 @@ namespace EveOPreview.View
 				// The Preferences and look window shows the theme and takes its look from the palette
 				this._preferencesWindow?.ReapplyLook();
 				this._gameLogEventsWindow?.ReapplyLook();
+				// The setup wizard's Start screen picks the theme, and the tray's toggle can change it under the open wizard
+				this._wizard?.ReapplyLook();
 				this.ResetStyledPages();
 				if (this._pages != null)
 				{

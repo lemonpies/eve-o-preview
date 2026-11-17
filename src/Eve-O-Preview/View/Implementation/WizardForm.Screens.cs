@@ -88,12 +88,12 @@ namespace EveOPreview.View
 			return label;
 		}
 
-		// What a choice does, under it: grey, indented to the choice's text
+		// What a choice does, under it: muted, indented to the choice's text
 		private Label NewHint(string name)
 		{
-			Label label = new Label { Name = name, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(this.LogicalToDeviceUnits(20), 0, 0, 8) };
+			Label label = new Label { Name = name, AutoSize = true, Margin = new Padding(this.LogicalToDeviceUnits(20), 0, 0, 8) };
 			this._hints.Add(label);
-			return label;
+			return this.MarkMuted(label);
 		}
 
 		private Button NewButton(string name)

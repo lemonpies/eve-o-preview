@@ -43,8 +43,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0, 0, 0, 4)
 			};
 
-			this._noClientsLabel = this.NewWrappingLabel("NoClientsLabel");
-			this._noClientsLabel.ForeColor = SystemColors.GrayText;
+			this._noClientsLabel = this.MarkMuted(this.NewWrappingLabel("NoClientsLabel"));
 
 			this._manualTypeLabel = this.NewWrappingLabel("ManualTypeLabel");
 			this._manualTypeLabel.Margin = new Padding(0, 6, 0, 2);
@@ -63,8 +62,7 @@ namespace EveOPreview.View
 			typeRow.Controls.Add(this.ManualNameTextBox);
 			typeRow.Controls.Add(this.ManualAddButton);
 
-			this._manualHintLabel = this.NewWrappingLabel("ManualHintLabel");
-			this._manualHintLabel.ForeColor = SystemColors.GrayText;
+			this._manualHintLabel = this.MarkMuted(this.NewWrappingLabel("ManualHintLabel"));
 
 			WizardForm.AddRow(screen, this._setupByHandIntroLabel);
 			WizardForm.AddRow(screen, this._liveClientsLabel);
