@@ -29,7 +29,7 @@ namespace EveOPreview.View
 		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		private CharacterImportState _state = new CharacterImportState();
 		private bool _suppressEvents;
-		// The labels in the wizard's muted grey (MarkMuted), taken again when the look is (ApplyMutedColors)
+		// The labels in the wizard's muted grey (MarkMuted), coloured when the wizard applies its look (ApplyMutedColors)
 		private readonly List<Label> _muted = new List<Label>();
 
 		public Label IntroLabel { get; }
@@ -64,10 +64,11 @@ namespace EveOPreview.View
 			return LocalizationExtensions.GetString(CharacterImportPanel.KeyPrefix + key, english);
 		}
 
-		// A label in the wizard's muted grey: set here, and set again by ApplyMutedColors when the theme changes
+		// A label in the wizard's muted grey. It starts as the system's grey, which the main window's Import characters
+		// dialog (MainForm.StyleV6.cs) takes as the sign of a hint; the wizard's ApplyMutedColors gives it the palette's
 		private Label MarkMuted(Label label)
 		{
-			label.ForeColor = WizardForm.MutedColor();
+			label.ForeColor = SystemColors.GrayText;
 			this._muted.Add(label);
 			return label;
 		}
