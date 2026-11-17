@@ -21,6 +21,9 @@ namespace EveOPreview.View
 		private FlowLayoutPanel _refreshRow;
 		private FlowLayoutPanel _hideRow;
 		private FlowLayoutPanel _toggleRow;
+		// the width of a line of a row (0: the rows are not stacked). While it is set, a label takes the whole line, so its box and
+		// Keys… button wrap under it, in all four rows alike
+		private int _globalHotkeysStackedLineWidth;
 
 		private void BuildGlobalHotkeysCard(FlowLayoutPanel column = null)
 		{
@@ -194,7 +197,7 @@ namespace EveOPreview.View
 			// The width the text needs, never the widest it has had: a longer text of another language would otherwise leave the label
 			// (the row that wraps around it) wide after the change back
 			label.AutoSize = false;
-			label.Size = new Size(needed, text.Height + this.LogicalToDeviceUnits(2));
+			label.Size = new Size(this._globalHotkeysStackedLineWidth > 0 ? Math.Max(needed, this._globalHotkeysStackedLineWidth - label.Margin.Horizontal) : needed, text.Height + this.LogicalToDeviceUnits(2));
 		}
 
 		private void UpdateGlobalHotkeysCardLayout(int contentW)
@@ -231,6 +234,8 @@ namespace EveOPreview.View
 				}
 			}
 
+			// Not stacked while the labels are measured at the width of their texts; decided below, once the rows' widths are known
+			this._globalHotkeysStackedLineWidth = 0;
 			// Each time, so the labels' size is the text's and the font's of now, whatever the window showed before (a language change)
 			this.UpdateGlobalHotkeyLabelWidth(this._minimizeAllLabel);
 			this.UpdateGlobalHotkeyLabelWidth(this._refreshAllLabel);
@@ -242,19 +247,20 @@ namespace EveOPreview.View
 			LayoutRow(this._toggleRow, this._toggleHotkeysControl, ViewHotkeyList.ToggleHotkeys);
 
 			// the four labels are as wide as the widest, so the key boxes and the Keys… buttons stand in two columns; when the widest
-			// row would then be wider than the card's text, each label keeps the width of its text
+			// row would then be wider than the card's text, every row stacks: its label takes the whole line, so its box and Keys…
+			// button wrap under it at the card's left edge, in all four rows alike. A label at the width of its own text would let the
+			// rows that still fit stay on one line and the others wrap, and the boxes would stand in three places
 			Label[] labels = { this._minimizeAllLabel, this._refreshAllLabel, this._hideAllPreviewsLabel, this._toggleHotkeysLabel };
 			FlowLayoutPanel[] rows = { this._minimizeRow, this._refreshRow, this._hideRow, this._toggleRow };
 			if (labels.All(label => label != null) && rows.All(row => row != null))
 			{
 				int common = labels.Max(label => label.Width);
 				int widest = rows.Max(row => common - row.Controls[0].Width + row.Controls.Cast<Control>().Sum(child => child.Width + child.Margin.Horizontal));
-				if (widest <= contentW + this.LogicalToDeviceUnits(6))
+				int lineWidth = contentW + this.LogicalToDeviceUnits(6);
+				this._globalHotkeysStackedLineWidth = widest <= lineWidth ? 0 : lineWidth;
+				foreach (Label label in labels)
 				{
-					foreach (Label label in labels)
-					{
-						label.Width = common;
-					}
+					label.Width = this._globalHotkeysStackedLineWidth > 0 ? Math.Max(common, lineWidth - label.Margin.Horizontal) : common;
 				}
 			}
 
