@@ -198,12 +198,10 @@ namespace EveOPreview.View
 					if (hint)
 					{
 						label.Font = HintFont;
-						label.ForeColor = pal.MutedText;
 					}
-					else
-					{
-						label.ForeColor = pal.BodyText;
-					}
+
+					// A label a page switches off (the Previews and Overlay colour rows) takes the disabled text while it is off
+					DisabledLabelText.Follow(label, hint ? pal.MutedText : pal.BodyText);
 					break;
 				case Button button:
 					if (!button.Name.Contains("Color"))
@@ -211,6 +209,7 @@ namespace EveOPreview.View
 						button.UseVisualStyleBackColor = false;
 						button.BackColor = pal.ButtonBack;
 						FollowEnabledText(button);
+						DisabledBoxText.AttachButton(button);
 						button.FlatStyle = FlatStyle.Flat;
 						button.FlatAppearance.BorderSize = 1;
 						button.FlatAppearance.BorderColor = pal.ButtonBorder;
@@ -238,7 +237,7 @@ namespace EveOPreview.View
 
 		private static readonly ConditionalWeakTable<ButtonBase, object> EnabledTextFollowers = new ConditionalWeakTable<ButtonBase, object>();
 
-		// A styled button, check box or radio button takes the body text colour while it is enabled and the muted one while it is not,
+		// A styled button, check box or radio button takes the body text colour while it is enabled and the disabled one while it is not,
 		// now and each time it is enabled or disabled later (a colour set once at styling stayed wrong for a control that changed
 		// afterwards, and a theme change then moved it)
 		private static void FollowEnabledText(ButtonBase control)
@@ -254,7 +253,7 @@ namespace EveOPreview.View
 		private static void SetEnabledText(ButtonBase control)
 		{
 			UiPalette pal = Ui.CurrentPalette;
-			control.ForeColor = control.Enabled ? pal.BodyText : pal.MutedText;
+			control.ForeColor = control.Enabled ? pal.BodyText : pal.DisabledText;
 		}
 
 		private static void SetV6RowGap(Control control)
