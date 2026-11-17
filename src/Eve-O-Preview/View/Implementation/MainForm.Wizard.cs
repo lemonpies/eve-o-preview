@@ -78,7 +78,7 @@ namespace EveOPreview.View
 			wizard.BringInFolderRequested = () => this.WizardBringInFolderRequested?.Invoke();
 			wizard.ImportFilesRequested = () => this.WizardImportFilesRequested?.Invoke() ?? Array.Empty<DiscoveredConfigFile>();
 			wizard.FoundUseRequested = () => this.WizardFoundUseRequested?.Invoke() ?? false;
-			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke();
+			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke() ?? false;
 			wizard.FoundDeleteRequested = () => this.WizardFoundDeleteRequested?.Invoke() ?? false;
 			wizard.ConfirmDialogSeam = (msg, title, defNo) => this.ConfirmDialogSeam?.Invoke(msg, title, defNo);
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
