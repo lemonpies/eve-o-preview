@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The state snapshot as the file holds it: plain text a player can read and send, one section per part of EVE-O's picture. It
-	// holds character names and window titles, and no folder, user name or machine name: only what the snapshot holds
+	// The state snapshot as the file holds it: plain text a player can read and send, one section per part of EVE-O's picture. It holds
+	// character names and EVE windows' titles, and no folder, user name or machine name: only what the snapshot holds
 	static class StateSnapshotText
 	{
 		public static string Format(StateSnapshot snapshot)
@@ -28,16 +29,32 @@ namespace EveOPreview.Services.Diagnostics
 			StateSnapshotText.AppendSection(text, "Pending switches", snapshot.PendingSwitches);
 			StateSnapshotText.AppendHotkeys(text, snapshot);
 			StateSnapshotText.AppendMonitors(text, snapshot);
-			return text.ToString();
+			return StateSnapshotText.WithoutProgramTitles(text.ToString(), snapshot);
+		}
+
+		// Another program's window that goes by its own title ("C:\Users\<name>\notes.txt - Notepad") is held under that title, so the
+		// title is also the name the groups, the hotkeys and the switches use for it: wherever the text names it, the window's number
+		// stands for it instead. A window an entry names keeps the entry's name, which is the player's own
+		private static string WithoutProgramTitles(string text, StateSnapshot snapshot)
+		{
+			foreach (SnapshotClient client in snapshot.Clients.Where(c => c.OtherProgram && c.Title.Length > 0 && c.Title == c.WindowTitle).OrderByDescending(c => c.Title.Length))
+			{
+				text = text.Replace(client.Title, "other program's window " + StateSnapshotText.Handle(client.Handle), StringComparison.Ordinal);
+			}
+
+			return text;
 		}
 
 		private static void AppendClients(StringBuilder text, StateSnapshot snapshot)
 		{
 			text.AppendLine();
 			text.AppendLine($"[Clients] {snapshot.Clients.Count}");
-			text.AppendLine("In front (as EVE-O believes): " + StateSnapshotText.ClientName(snapshot.InFront, snapshot.InFrontTitle));
-			text.AppendLine("Last cycle key went to: " + StateSnapshotText.OrNone(snapshot.LastCycleTarget));
-			text.AppendLine("Last picked by its own hotkey or preview: " + StateSnapshotText.OrNone(snapshot.LastPicked));
+			text.AppendLine("In front (as EVE-O believes): " + StateSnapshotText.ClientName(snapshot.InFront,
+				StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Handle == snapshot.InFront), snapshot.InFrontTitle)));
+			text.AppendLine("Last cycle key went to: "
+				+ StateSnapshotText.OrNone(StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Title == snapshot.LastCycleTarget), snapshot.LastCycleTarget)));
+			text.AppendLine("Last picked by its own hotkey or preview: "
+				+ StateSnapshotText.OrNone(StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Title == snapshot.LastPicked), snapshot.LastPicked)));
 			text.AppendLine("All previews hidden by the hotkey: " + StateSnapshotText.YesNo(snapshot.AllPreviewsHidden));
 			text.AppendLine($"Zoom on hover: {StateSnapshotText.OnOff(snapshot.ZoomEnabled)}, factor {snapshot.ZoomFactor}");
 			if (snapshot.Clients.Count == 0)
@@ -48,7 +65,9 @@ namespace EveOPreview.Services.Diagnostics
 
 			foreach (SnapshotClient client in snapshot.Clients)
 			{
-				string window = client.WindowTitle.Length > 0 && client.WindowTitle != client.Title ? $" (window title \"{client.WindowTitle}\")" : "";
+				// Another program's window title can hold a path or a user name ("C:\Users\<name>\notes.txt - Notepad"): the entry's own name
+				// identifies it, and the title stays out of a file made to be sent
+				string window = !client.OtherProgram && client.WindowTitle.Length > 0 && client.WindowTitle != client.Title ? $" (window title \"{client.WindowTitle}\")" : "";
 				text.AppendLine($"- {client.Title}{window}: window {StateSnapshotText.Handle(client.Handle)}, process {client.ProcessId}"
 					+ (client.OtherProgram ? ", another program" : "") + (client.LoggedOff ? ", logged off" : ""));
 				text.AppendLine("    label: " + StateSnapshotText.OrNone(client.Label));
@@ -123,6 +142,13 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				text.AppendLine("- " + line);
 			}
+		}
+
+		// A name EVE-O remembers (in front, last cycle target, last picked) of a window it no longer holds: it can have been another
+		// program's window under its own title, which can name a folder or a user, and nothing here tells it from a closed EVE client
+		private static string HeldName(bool held, string name)
+		{
+			return held || string.IsNullOrEmpty(name) ? name : "a window EVE-O no longer holds";
 		}
 
 		private static string ClientName(IntPtr handle, string title)
