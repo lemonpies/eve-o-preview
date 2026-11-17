@@ -206,7 +206,8 @@ namespace EveOPreview.View
 			{ "CharacterOrder", TextKeyPrefix + "ImportSummaryCharacterOrder" }
 		};
 
-		// The label the settings window shows for a setting, in the window's language; null for a key with no registration
+		// The label the settings window shows for a setting, in the window's language; null for a key with no registration. A mirror entry
+		// (the Preview layout window's copy of a page setting) is left out: the page's entry names the setting
 		internal static string SettingPageLabel(string key)
 		{
 			if (RegisteredNames.TryGetValue(key, out string registered))
@@ -214,7 +215,7 @@ namespace EveOPreview.View
 				key = registered;
 			}
 
-			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key).ToList();
+			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key && !e.IsMirror).ToList();
 			if (entries.Count == 0)
 			{
 				return null;
