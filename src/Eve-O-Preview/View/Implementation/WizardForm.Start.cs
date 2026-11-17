@@ -71,8 +71,11 @@ namespace EveOPreview.View
 
 			this.FoundKeepButton.Click += (sender, e) =>
 			{
-				this.FoundKeepRequested?.Invoke();
-				this.LeaveFoundScreen();
+				// Not kept (the import failed): the presenter said so, and the player stays here to Use or Delete instead
+				if (this.FoundKeepRequested?.Invoke() ?? false)
+				{
+					this.LeaveFoundScreen();
+				}
 			};
 
 			this.FoundDeleteButton.Click += (sender, e) =>

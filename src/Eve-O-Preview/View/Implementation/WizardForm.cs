@@ -58,7 +58,7 @@ namespace EveOPreview.View
 		public Func<IReadOnlyList<EveOPreview.Configuration.Import.DiscoveredConfigFile>> ImportFilesRequested { get; set; }
 		// The found config screen's Use these settings: true when they were brought in (the wizard closes), false when that failed
 		public Func<bool> FoundUseRequested { get; set; }
-		public Action FoundKeepRequested { get; set; }
+		public Func<bool> FoundKeepRequested { get; set; }
 		public Func<bool> FoundDeleteRequested { get; set; }
 		internal Func<string, string, bool, bool?> ConfirmDialogSeam = null;
 		public Action<bool, bool> LoginChosen { get; set; }
