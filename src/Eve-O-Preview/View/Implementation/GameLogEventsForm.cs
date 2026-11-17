@@ -46,7 +46,7 @@ namespace EveOPreview.View
 		private static readonly ZoomAnchor[] Corners = { ZoomAnchor.NW, ZoomAnchor.NE, ZoomAnchor.SW, ZoomAnchor.SE };
 
 		private readonly MainForm _owner;
-		private readonly ToolTip _toolTip = new ToolTip();
+		private readonly ToolTip _toolTip;
 		private readonly List<FeatureRow> _features;
 		// Above zero while the controls are filled from the main window's values: their events then report nothing
 		private int _filling;
@@ -55,6 +55,7 @@ namespace EveOPreview.View
 		{
 			// DialogBase's constructor suspended the layout
 			this._owner = owner;
+			this._toolTip = FormToolTips.For(this);
 			this._filling = 1;
 			this.Name = "GameLogEventsForm";
 			this.AutoSize = true;
@@ -158,19 +159,19 @@ namespace EveOPreview.View
 					c => c.IskCounter, (c, on) => c.IskCounter = on),
 				new FeatureRow(GameLogFeature.RattingIdle, "GameLogRattingIdleCheckBox", "Ratting idle", "An hourglass when a client that was getting bounty payout lines has had none for 3 minutes; the next one ends it. Default: Off",
 					c => c.RattingIdle, (c, on) => c.RattingIdle = on),
-					// The block "Status effects" (status-effects design 3.3)
-					new FeatureRow(GameLogFeature.WarpScramble, "GameLogWarpScrambleCheckBox", "Warp scramble", "A marker while a ship is warp scrambling the client. Default: On",
-						c => c.WarpScramble, (c, on) => c.WarpScramble = on, true),
-					new FeatureRow(GameLogFeature.WarpDisruption, "GameLogWarpDisruptionCheckBox", "Warp disruption", "A marker while a ship is warp disrupting the client. Default: On",
-						c => c.WarpDisruption, (c, on) => c.WarpDisruption = on, true),
-					new FeatureRow(GameLogFeature.DidntWarp, "GameLogDidntWarpCheckBox", "Didn't warp (fleet warp)", "A marker for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
-						c => c.DidntWarp, (c, on) => c.DidntWarp = on, true),
-					new FeatureRow(GameLogFeature.EnergyOnYou, "GameLogEnergyOnYouCheckBox", "Energy neutralizer and nosferatu on you", "A marker while an energy neutralizer or a nosferatu is draining the client's capacitor. Default: On",
-						c => c.EnergyOnYou, (c, on) => c.EnergyOnYou = on, true),
-					new FeatureRow(GameLogFeature.EnergyByYou, "GameLogEnergyByYouCheckBox", "Energy neutralizer and nosferatu by you", "A marker while the client's own energy neutralizer or nosferatu is working on a target. Default: Off",
-						c => c.EnergyByYou, (c, on) => c.EnergyByYou = on, true),
-					new FeatureRow(null, "GameLogStatusBleedCheckBox", "Color bleed for status effects", "Tints the preview in the color of the strongest status effect on the client, as long as it lasts. Default: Off",
-						c => c.StatusBleed, (c, on) => c.StatusBleed = on, true)
+				// The block "Status effects" (status-effects design 3.3)
+				new FeatureRow(GameLogFeature.WarpScramble, "GameLogWarpScrambleCheckBox", "Warp scramble", "A marker while a ship is warp scrambling the client. Default: On",
+					c => c.WarpScramble, (c, on) => c.WarpScramble = on, true),
+				new FeatureRow(GameLogFeature.WarpDisruption, "GameLogWarpDisruptionCheckBox", "Warp disruption", "A marker while a ship is warp disrupting the client. Default: On",
+					c => c.WarpDisruption, (c, on) => c.WarpDisruption = on, true),
+				new FeatureRow(GameLogFeature.DidntWarp, "GameLogDidntWarpCheckBox", "Didn't warp (fleet warp)", "A marker for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
+					c => c.DidntWarp, (c, on) => c.DidntWarp = on, true),
+				new FeatureRow(GameLogFeature.EnergyOnYou, "GameLogEnergyOnYouCheckBox", "Energy neutralizer and nosferatu on you", "A marker while an energy neutralizer or a nosferatu is draining the client's capacitor. Default: On",
+					c => c.EnergyOnYou, (c, on) => c.EnergyOnYou = on, true),
+				new FeatureRow(GameLogFeature.EnergyByYou, "GameLogEnergyByYouCheckBox", "Energy neutralizer and nosferatu by you", "A marker while the client's own energy neutralizer or nosferatu is working on a target. Default: Off",
+					c => c.EnergyByYou, (c, on) => c.EnergyByYou = on, true),
+				new FeatureRow(null, "GameLogStatusBleedCheckBox", "Color bleed for status effects", "Tints the preview in the color of the strongest status effect on the client, as long as it lasts. Default: Off",
+					c => c.StatusBleed, (c, on) => c.StatusBleed = on, true)
 			};
 		}
 
@@ -522,16 +523,6 @@ namespace EveOPreview.View
 			_ = this.IconSizeNumeric.Value;
 			this.TakeTypedFolder();
 			base.OnFormClosing(e);
-		}
-
-		protected override void Dispose(bool disposing)
-		{
-			if (disposing)
-			{
-				this._toolTip.Dispose();
-			}
-
-			base.Dispose(disposing);
 		}
 	}
 }
