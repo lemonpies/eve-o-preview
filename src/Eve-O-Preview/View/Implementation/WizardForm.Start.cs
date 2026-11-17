@@ -157,8 +157,7 @@ namespace EveOPreview.View
 			languageRow.Controls.Add(this._themeLabel);
 			languageRow.Controls.Add(this.ThemeCombo);
 
-			this.OlderConfigsLabel = this.NewWrappingLabel("OlderConfigsLabel");
-			this.OlderConfigsLabel.ForeColor = Ui.CurrentPalette.MutedText;
+			this.OlderConfigsLabel = this.MarkMuted(this.NewWrappingLabel("OlderConfigsLabel"));
 			this.OlderConfigsLabel.Visible = this._olderConfigs.Count > 0;
 
 			this._waysHeadingLabel = this.NewWrappingLabel("WaysHeadingLabel");
@@ -175,8 +174,7 @@ namespace EveOPreview.View
 			this.WayCharactersRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayCharactersRadio, WizardWay.FindCharacters);
 			this.WayBringInRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayBringInRadio, WizardWay.BringIn);
 			this.WayStepRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayStepRadio, WizardWay.SetupByHand);
-			this._chooseWayLabel = this.NewWrappingLabel("ChooseWayLabel");
-			this._chooseWayLabel.ForeColor = SystemColors.GrayText;
+			this._chooseWayLabel = this.MarkMuted(this.NewWrappingLabel("ChooseWayLabel"));
 
 			WizardForm.AddRow(screen, this._welcomeLabel);
 			WizardForm.AddRow(screen, languageRow);

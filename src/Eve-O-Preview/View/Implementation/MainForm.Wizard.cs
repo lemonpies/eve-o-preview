@@ -81,6 +81,8 @@ namespace EveOPreview.View
 			wizard.FoundKeepRequested = () => this.WizardFoundKeepRequested?.Invoke() ?? false;
 			wizard.FoundDeleteRequested = () => this.WizardFoundDeleteRequested?.Invoke() ?? false;
 			wizard.ConfirmDialogSeam = (msg, title, defNo) => this.ConfirmDialogSeam?.Invoke(msg, title, defNo);
+			// The wizard builds its own confirm prompt (it has no window to ask), so it takes the fallback look for that too, through this
+			wizard.PopupTheming = this.ThemeSettingsPopup;
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
 			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
@@ -114,6 +116,9 @@ namespace EveOPreview.View
 			panel.NameTyped = (id, tenant, name) => this.CharacterImportNameTyped?.Invoke(id, tenant, name);
 			panel.BringInRequested = () => this.CharacterImportBringInRequested?.Invoke();
 			panel.ContinueRequested = () => this.CharacterImportContinueRequested?.Invoke();
+
+			// The look of every popup the window opens: the fallback colours (Windows 10, Wine) and the muted greys on top of them
+			wizard.ApplyLook();
 
 			this._wizard = wizard;
 			// The presenter's pushes of the import's state (SetCharacterImport) go to the wizard's panel

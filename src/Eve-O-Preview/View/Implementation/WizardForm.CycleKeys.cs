@@ -16,6 +16,8 @@ namespace EveOPreview.View
 		private sealed class CycleKeysRow
 		{
 			public Label NameLabel;
+			// The group's name when more than one group is shown (it is in the boxes' accessible names), else empty
+			public string GroupInNames = string.Empty;
 			public Label ForwardLabel;
 			public Label BackLabel;
 			public HotkeyInputControl ForwardBox;
@@ -46,10 +48,8 @@ namespace EveOPreview.View
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.CycleKeys, "CycleKeysScreen");
 			this._keysIntroLabel = this.NewWrappingLabel("KeysIntroLabel");
-			this.KeysHintLabel = this.NewWrappingLabel("KeysHintLabel");
-			this.KeysHintLabel.ForeColor = SystemColors.GrayText;
-			this._keysNoteLabel = this.NewWrappingLabel("KeysNoteLabel");
-			this._keysNoteLabel.ForeColor = SystemColors.GrayText;
+			this.KeysHintLabel = this.MarkMuted(this.NewWrappingLabel("KeysHintLabel"));
+			this._keysNoteLabel = this.MarkMuted(this.NewWrappingLabel("KeysNoteLabel"));
 			this._keysMoreLabel = this.NewWrappingLabel("KeysMoreLabel");
 			this._keysMoreLabel.Visible = false;
 
@@ -137,6 +137,7 @@ namespace EveOPreview.View
 					row.Panel.Visible = has || (index == 0);
 					row.NameLabel.Visible = has && (groups > 1);
 					row.NameLabel.Text = has ? keys[index].Name : string.Empty;
+					row.GroupInNames = (has && (groups > 1)) ? keys[index].Name : string.Empty;
 					row.ForwardBox.SetHotkeySilently(has ? keys[index].Forward : Keys.None);
 					row.BackBox.SetHotkeySilently(has ? keys[index].Backward : Keys.None);
 				}
@@ -148,7 +149,19 @@ namespace EveOPreview.View
 				this._suppress = previous;
 			}
 
+			this.RefreshKeyBoxNames();
 			this.ApplyWidths();
+		}
+
+		// Each box is named by its label, with its group's name when more than one group is shown: the boxes of two groups would read alike
+		private void RefreshKeyBoxNames()
+		{
+			foreach (CycleKeysRow row in this._keyRows)
+			{
+				string group = (row.GroupInNames.Length > 0) ? " (" + row.GroupInNames + ")" : string.Empty;
+				row.ForwardBox.AccessibleName = WizardForm.NameFromLabel(row.ForwardLabel.Text) + group;
+				row.BackBox.AccessibleName = WizardForm.NameFromLabel(row.BackLabel.Text) + group;
+			}
 		}
 
 		// The Cycle keys screen is shown: its rows are the profile's groups as they are now (the Cycle groups screen may have changed them)
