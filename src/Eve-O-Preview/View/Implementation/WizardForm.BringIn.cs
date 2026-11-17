@@ -49,8 +49,7 @@ namespace EveOPreview.View
 				Dock = DockStyle.Top,
 				Margin = new Padding(0, 0, 0, 4)
 			};
-			this._bringInNoneLabel = this.NewWrappingLabel("BringInNoneLabel");
-			this._bringInNoneLabel.ForeColor = SystemColors.GrayText;
+			this._bringInNoneLabel = this.MarkMuted(this.NewWrappingLabel("BringInNoneLabel"));
 			this.BringInPreviewButton = this.NewButton("BringInPreviewButton");
 			this.BringInPreviewButton.Enabled = false;
 			this.BringInPreviewButton.Margin = new Padding(0, 4, 8, 4);
@@ -61,11 +60,9 @@ namespace EveOPreview.View
 			buttons.Controls.Add(this.BringInPreviewButton);
 			buttons.Controls.Add(this.BringInOtherFileButton);
 			buttons.Controls.Add(this.BringInOtherFolderButton);
-			this.BringInStatusLabel = this.NewWrappingLabel("BringInStatusLabel");
-			this.BringInStatusLabel.ForeColor = Ui.CurrentPalette.MutedText;
+			this.BringInStatusLabel = this.MarkMuted(this.NewWrappingLabel("BringInStatusLabel"));
 			this.BringInStatusLabel.Visible = false;
-			this._bringInNextLabel = this.NewWrappingLabel("BringInNextLabel");
-			this._bringInNextLabel.ForeColor = SystemColors.GrayText;
+			this._bringInNextLabel = this.MarkMuted(this.NewWrappingLabel("BringInNextLabel"));
 
 			this.BringInList.SelectedIndexChanged += (sender, e) => this.BringInPreviewButton.Enabled = this.BringInList.SelectedIndex >= 0;
 			this.BringInList.DoubleClick += (sender, e) => this.PreviewPickedFile();
@@ -173,8 +170,7 @@ namespace EveOPreview.View
 		// in (hidden until one was)
 		private Label NewImportedNote(string name)
 		{
-			Label note = this.NewWrappingLabel(name);
-			note.ForeColor = Ui.CurrentPalette.MutedText;
+			Label note = this.MarkMuted(this.NewWrappingLabel(name));
 			note.Visible = false;
 			this._importedNotes.Add(note);
 			return note;

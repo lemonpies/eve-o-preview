@@ -80,8 +80,11 @@ namespace EveOPreview.Services.Implementation
 		public const int BleedReferenceHeight = 129;
 		public const double BleedFadeFraction = 0.20;
 		public const double BleedSpreadFraction = 0.04;
-		public const double BleedEdgeStrength = 0.58;
-		public const double BleedTint = 0.07;
+		// Strength and tint are shares of painted pixels in the 8 x 8 dither (the overlay is colour-keyed). Tuned down: the edge share
+		// (strength over tint) lands near 0.30, under the 0.40 above which more cells are painted than bare and it reads as a solid band; the
+		// middle share is near 0.04, about 2.5 of 64 cells, so a flat dark background does not show a dot grid.
+		public const double BleedEdgeStrength = 0.27;
+		public const double BleedTint = 0.04;
 		public const int BleedFadeFloorPixels = 3;
 		public const double BleedFadeCeilingFraction = 0.25;
 	}

@@ -42,11 +42,33 @@ namespace EveOPreview.View
 
 			// The Characters screen's panel has its own texts
 			this.ImportPanel.RefreshTexts();
+			this.RefreshAccessibleNames();
 			this.RefreshScreenTexts();
 			if (this.CurrentScreen == WizardScreenId.Done)
 			{
 				this.ShowSummary();
 			}
+		}
+
+		// What a screen reader says for a control: the text of the label beside it, without its colon
+		internal static string NameFromLabel(string labelText)
+		{
+			return (labelText ?? string.Empty).TrimEnd(':', ' ', '：');
+		}
+
+		// The names of the boxes and lists that sit beside a label (the two combos get theirs with their labels, the key boxes of the Cycle
+		// keys screen with their rows). A list with no label of its own beside it takes its screen's or section's title
+		private void RefreshAccessibleNames()
+		{
+			this.GameLogFolderTextBox.AccessibleName = WizardForm.NameFromLabel(this.GameLogCustomFolderRadio.Text);
+			this.ManualNameTextBox.AccessibleName = WizardForm.NameFromLabel(this._manualTypeLabel.Text);
+			this.OpacityTrackBar.AccessibleName = WizardForm.NameFromLabel(this._opacityLabel.Text);
+			this.BringInList.AccessibleName = WizardForm.NameFromLabel(this._bringInFoundLabel.Text);
+			this.LiveClientsList.AccessibleName = WizardForm.NameFromLabel(this._liveClientsLabel.Text);
+			this.SummaryList.AccessibleName = WizardForm.NameFromLabel(this._doneIntroLabel.Text);
+			this.GroupsList.AccessibleName = WizardForm.NameFromLabel(WizardForm.WizardText("ScreenGroups.Title", "Cycle groups"));
+			this.LaunchGroupsList.AccessibleName = WizardForm.NameFromLabel(LocalizationExtensions.GetString(WizardForm.CharactersKeyPrefix + "LaunchGroupsTitle", "Add from launcher"));
+			this.RefreshKeyBoxNames();
 		}
 
 		private void RefreshFoundTexts()
@@ -69,9 +91,9 @@ namespace EveOPreview.View
 			this._welcomeLabel.Text = WizardForm.WizardText("Screen1.Intro",
 				"A few questions to get EVE-O set up. Each answer is saved as you give it, you can change everything later in the settings, and you can leave at any time.");
 			this._languageLabel.Text = WizardForm.WizardText("LanguageLabel", "Language:");
-			this.LanguageCombo.AccessibleName = this._languageLabel.Text.TrimEnd(':', ' ', '：');
+			this.LanguageCombo.AccessibleName = WizardForm.NameFromLabel(this._languageLabel.Text);
 			this._themeLabel.Text = WizardForm.WizardText("ThemeLabel", "Theme:");
-			this.ThemeCombo.AccessibleName = this._themeLabel.Text.TrimEnd(':', ' ', '：');
+			this.ThemeCombo.AccessibleName = WizardForm.NameFromLabel(this._themeLabel.Text);
 			this.FillThemeItems(this.ThemeCombo.SelectedIndex);
 			if (this._olderConfigs.Count > 0)
 			{

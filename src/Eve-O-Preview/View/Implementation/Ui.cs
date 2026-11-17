@@ -52,6 +52,8 @@ namespace EveOPreview.View
 			HeadingText = Color.FromArgb(125, 211, 252),
 			BodyText = Color.FromArgb(240, 240, 240),
 			MutedText = Color.FromArgb(182, 182, 182),
+			// Text of a disabled control: 4.7:1 on the card (5.0:1 on the page), clearly below BodyText
+			DisabledText = Color.FromArgb(142, 142, 142),
 			InputBack = Color.FromArgb(54, 54, 54),
 			InputBorder = Color.FromArgb(88, 88, 88),
 			ButtonBack = Color.FromArgb(60, 60, 60),
@@ -79,6 +81,8 @@ namespace EveOPreview.View
 			HeadingText = Color.FromArgb(3, 105, 161),
 			BodyText = Color.FromArgb(26, 26, 26),
 			MutedText = Color.FromArgb(102, 102, 102),
+			// Text of a disabled control: 4.5:1 on the card (4.7:1 on the page), the dark palette's relationship to its own background
+			DisabledText = Color.FromArgb(108, 108, 108),
 			InputBack = Color.FromArgb(255, 255, 255),
 			InputBorder = Color.FromArgb(184, 184, 184),
 			ButtonBack = Color.FromArgb(245, 245, 245),
@@ -123,6 +127,9 @@ namespace EveOPreview.View
 		public Color HeadingText { get; init; }
 		public Color BodyText { get; init; }
 		public Color MutedText { get; init; }
+
+		/// <summary>The text colour of a disabled control (a button, check box, radio button or label): readable, and clearly less than BodyText in both themes.</summary>
+		public Color DisabledText { get; init; }
 		public Color InputBack { get; init; }
 		public Color InputBorder { get; init; }
 		public Color ButtonBack { get; init; }
