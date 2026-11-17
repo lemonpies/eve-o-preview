@@ -25,7 +25,7 @@ namespace EveOPreview.View
 			("CtrlShiftClick", "Ctrl + Shift + click", "Switches to the last window of another program listed under Other programs; does nothing if there is none."),
 			("RightDrag", "Right-button drag", "Moves the preview."),
 			("CtrlRightDrag", "Ctrl + right-button drag", "Moves all previews together."),
-			("BothDrag", "Left + right buttons drag", "Resizes the preview."),
+			("BothDrag", "Left + right buttons drag", "Resizes the preview. Press the right button first, then the left; letting go in either order ends the resize."),
 			("Hover", "Pointer over it", "Shows the preview on top and fully opaque; with Zoom on hover on, bigger. A click on the part only the zoom covers (also with Ctrl, Shift or both) just ends the zoom.")
 		};
 
