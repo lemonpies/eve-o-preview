@@ -19,6 +19,9 @@ namespace EveOPreview.View
 		Action DeleteLogsRequested { get; set; }
 		// The Profiles page was shown: the card's folder size is read again
 		Action DebugModeCardShown { get; set; }
+		// The clients the active profile has settings for ("EVE - Name"), asked for when Collect diagnostics leaves character names
+		// out. A default member, like the view's others: a view with no card ignores it
+		Func<IReadOnlyList<string>> DiagnosticsClientTitles { get => null; set { } }
 		void SetDebugMode(bool on, string folder, long folderBytes);
 		void ShowDebugModeReminder(int days, int sessions, long folderBytes, Action<Services.Implementation.DebugModeReminderChoice> chosen);
 	}
@@ -108,6 +111,10 @@ namespace EveOPreview.View
 		// Write a snapshot beside Delete the logs, and its line, the card's last row
 		private Services.Diagnostics.SnapshotControls _snapshot;
 		internal Services.Diagnostics.SnapshotControls Snapshot => this._snapshot;
+		// Collect diagnostics under it; the presenter says which clients the profile has settings for, for the names to leave out
+		private Services.Diagnostics.DiagnosticsControls _diagnostics;
+		internal Services.Diagnostics.DiagnosticsControls Diagnostics => this._diagnostics;
+		public Func<IReadOnlyList<string>> DiagnosticsClientTitles { get; set; }
 
 		internal sealed class IconChoiceItem
 		{
@@ -342,7 +349,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
-				RowCount = 10,
+				RowCount = 12,
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
@@ -463,6 +470,8 @@ namespace EveOPreview.View
 			buttonRow.Controls.Add(this._deleteLogsButton);
 			this._snapshot = new Services.Diagnostics.SnapshotControls(this, () => this._activeProfileName);
 			buttonRow.Controls.Add(this._snapshot.Button);
+			this._diagnostics = new Services.Diagnostics.DiagnosticsControls(this, () => this._profilesDirectory, () => this._activeProfileName,
+				() => this._appSettingsDirectory, () => this.DiagnosticsClientTitles?.Invoke());
 
 			this.BuildDebugModeControls();
 
@@ -524,6 +533,10 @@ namespace EveOPreview.View
 			filesTable.SetColumnSpan(logRow, 2);
 			filesTable.Controls.Add(this._snapshot.Note, 0, 9);
 			filesTable.SetColumnSpan(this._snapshot.Note, 2);
+			filesTable.Controls.Add(this._diagnostics.Row, 0, 10);
+			filesTable.SetColumnSpan(this._diagnostics.Row, 2);
+			filesTable.Controls.Add(this._diagnostics.Note, 0, 11);
+			filesTable.SetColumnSpan(this._diagnostics.Note, 2);
 
 			this._filesAndLogsGroup.Controls.Add(filesTable);
 

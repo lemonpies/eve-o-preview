@@ -273,7 +273,7 @@ Profiles store separate configuration sets in the `Profiles\` folder. Switching 
 | Import | Discovers and imports older EVE-O, EveOPlus, EVE-X-Preview / EVE MultiPreview, and EVE-APM Preview profiles, showing a preview report of kept, changed and dropped settings before saving |
 | Reset Active to Defaults | Resets the active profile back to default settings |
 | Profile icon | The icon EVE-O uses (**IconName**, per profile): **IconDefault** (also for an empty or invalid value), **IconAmber**, **IconBlue**, **IconCherry**, **IconDal**, **IconDark**, **IconMint**, **IconPurple** or **IconUrns** |
-| Files and logs | A card at the bottom of the page: **Profiles folder:** and **App settings folder:** show where the files are, **Location chosen by:** how the profiles folder was picked (**Default (AppData)**, **Application folder**, **Command-line argument (--userappdata)** or **Automatic AppData fallback**), **Open folder** opens the profiles folder in Windows Explorer, and **Debug mode: write diagnostic logs** turns the CSV logs on or off (off by default), a line says what they hold, **Log folder:** shows their folder and its size, **Open log folder** opens it, **Delete the logs** empties it, and **Diagnostic logs:** names the CSV logs (`EVE-O-Preview-*.csv`) (see _Diagnostic logs_) |
+| Files and logs | A card at the bottom of the page: **Profiles folder:** and **App settings folder:** show where the files are, **Location chosen by:** how the profiles folder was picked (**Default (AppData)**, **Application folder**, **Command-line argument (--userappdata)** or **Automatic AppData fallback**), **Open folder** opens the profiles folder in Windows Explorer, and **Debug mode: write diagnostic logs** turns the CSV logs on or off (off by default), a line says what they hold, **Log folder:** shows their folder and its size, **Open log folder** opens it, **Delete the logs** empties it, **Diagnostic logs:** names the CSV logs (`EVE-O-Preview-*.csv`) (see _Diagnostic logs_), and **Collect diagnostics** makes one zip to attach to a report (see _Diagnostics zip_) |
 
 #### **Setup** Tab
 A hub of launchers. Under a short header are six cards, each with a title, one line saying what it does and a button (**Setup wizard**, **Bring characters in**, **Import characters**, **Import configuration**, **Preferences and look**, **Game log**), then **Hide advanced options**. The details of what a button starts are behind it, not on the page. The window opens on **General** at every start, not on this page.
@@ -772,9 +772,29 @@ The logs say what happened; a **state snapshot** says what EVE-O believes at one
 
 Take one **while the problem is on screen** (a preview of the wrong size, the wrong client in front, a preview gone), then send it with the logs. It holds character names, window titles and labels, as the line under the button says: look at it before you send it. **Delete the logs** deletes only the CSV logs; delete snapshots yourself in the folder (**Open log folder**).
 
+### Diagnostics zip
+
+**Collect diagnostics**, in the **Files and logs** card of the **Profiles** page, puts what a report needs into one zip, so there is one file to attach instead of a folder to find. Press it, look at the list it shows, choose a folder (the desktop is offered), and EVE-O writes `EVE-O-Preview-diagnostics-<version>-<date>.zip` there and shows it in Windows Explorer. Nothing is sent anywhere: there is no upload and no address in it; you attach the zip yourself, wherever you choose.
+
+The zip holds these files and nothing else, under names that carry no folder of yours and no user name:
+
+* `about.txt`: EVE-O's version, the Windows build, the monitor layout (each monitor's size and place), the number of logical CPUs, the .NET version, whether debug mode is on, and what became of the logs. It holds no user name, folder or machine name.
+* `profile.json`: your active profile, as EVE-O saved it.
+* `EVE-O-Preview.app-settings`: the app settings.
+* `crash/EVE-O-Preview.log`: the crash dump, when EVE-O has crashed (the newest one, if there are two).
+* `logs/`: the CSV logs in the log folder (`EVE-O-Preview-*.csv`, with the copies EVE-O moved aside). Snapshots (see _State snapshot_) are not in the zip: attach one yourself.
+
+Everything in it is a file EVE-O already wrote or a value it already holds: nothing is read off the screen, and nothing is taken from EVE. Before it writes anything, EVE-O shows the file names and their total size, and says that the logs and the profile hold character names, window titles and labels. Look at the list, and say **No** if you would rather not send it.
+
+With **debug mode** off there are no new logs, and the zip holds `about.txt`, the profile, the app settings and the crash dump; `about.txt` then says the logs are empty because debug mode is off, and names the setting (**Debug mode: write diagnostic logs**). Logs an earlier run left in the folder are still put in, and `about.txt` says they are from earlier runs.
+
+The box **Leave character names out of the profile** (off by default, since the logs and the profile are most useful read together) replaces the character names in `profile.json` with `Character 1`, `Character 2`, and so on (in the per-client settings, the cycle groups and the lists of names), and leaves the lists of characters out of the app settings. It does not change the logs, which keep their names: the list says so before it writes. A profile EVE-O can't read as JSON is not put in with its names; the line under the button says so.
+
+When something can't be done, the line under the button names what failed, and no zip, whole or partial, is left behind: a missing profile, a file that can't be read (another program holds a log open without sharing it, such as a spreadsheet), a log that changed while the zip was written (collect again), or a folder that can't be written to.
+
 ### Reporting a Problem
 
-When reporting an issue, turn on debug mode (see _Debug mode_), make the problem happen again, press **Write a snapshot** while it is on screen (see _State snapshot_), and attach the `logs\` folder (or `EVE-O-Preview.log` if the application crashed) and your active profile (`Profiles\<ProfileName>.json`). Note that the logs contain character names, window titles, labels and process ids; you may blank them out before sharing if you prefer. Turn debug mode off afterwards and use **Delete the logs** on the **Profiles** page.
+The simplest way: turn on debug mode (see _Debug mode_), make the problem happen again, press **Write a snapshot** while it is on screen (see _State snapshot_), then press **Collect diagnostics** (see _Diagnostics zip_) and attach the zip and the snapshot. To do it by hand instead: attach the `logs\` folder (or `EVE-O-Preview.log` if the application crashed) and your active profile (`Profiles\<ProfileName>.json`). Note that the logs contain character names, window titles, labels and process ids; you may blank them out before sharing if you prefer. Turn debug mode off afterwards and use **Delete the logs** on the **Profiles** page.
 
 <div style="page-break-after: always;"></div>
 
