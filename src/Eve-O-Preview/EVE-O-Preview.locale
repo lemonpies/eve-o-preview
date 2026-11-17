@@ -2947,7 +2947,7 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlRightDragGestureLabel": "Strg + Ziehen mit rechter Maustaste",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlRightDragActionLabel": "Verschiebt alle Vorschauen gemeinsam.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseBothDragGestureLabel": "Ziehen mit linker + rechter Maustaste",
-        "MainForm.ContentTabControl.ThumbnailTabPage.MouseBothDragActionLabel": "Ändert die Größe der Vorschau. Drücken Sie zuerst die rechte, dann die linke Maustaste; das Loslassen in beliebiger Reihenfolge beendet die Größenänderung.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.MouseBothDragActionLabel": "Ändert die Größe der Vorschau. Zuerst die rechte, dann die linke Taste drücken.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseHoverGestureLabel": "Mauszeiger darüber",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseHoverActionLabel": "Zeigt die Vorschau im Vordergrund und voll deckend; mit Zoom beim Überfahren an auch größer. Ein Klick auf den Teil, den nur der Zoom bedeckt (auch mit Strg, Shift oder beiden), beendet lediglich den Zoom.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseActionsDragHintLabel": "Die Ziehaktionen beginnen erst, wenn sich der Mauszeiger ein paar Pixel bewegt hat; ein verrutschter Rechtsklick verschiebt und speichert also nichts. Solange eine davon läuft, zeigt der Mauszeiger den Verschiebe-Cursor, mit beiden Maustasten den Größenänderungs-Cursor.",
