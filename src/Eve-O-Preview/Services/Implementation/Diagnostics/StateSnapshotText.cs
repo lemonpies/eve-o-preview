@@ -49,9 +49,12 @@ namespace EveOPreview.Services.Diagnostics
 		{
 			text.AppendLine();
 			text.AppendLine($"[Clients] {snapshot.Clients.Count}");
-			text.AppendLine("In front (as EVE-O believes): " + StateSnapshotText.ClientName(snapshot.InFront, snapshot.InFrontTitle));
-			text.AppendLine("Last cycle key went to: " + StateSnapshotText.OrNone(snapshot.LastCycleTarget));
-			text.AppendLine("Last picked by its own hotkey or preview: " + StateSnapshotText.OrNone(snapshot.LastPicked));
+			text.AppendLine("In front (as EVE-O believes): " + StateSnapshotText.ClientName(snapshot.InFront,
+				StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Handle == snapshot.InFront), snapshot.InFrontTitle)));
+			text.AppendLine("Last cycle key went to: "
+				+ StateSnapshotText.OrNone(StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Title == snapshot.LastCycleTarget), snapshot.LastCycleTarget)));
+			text.AppendLine("Last picked by its own hotkey or preview: "
+				+ StateSnapshotText.OrNone(StateSnapshotText.HeldName(snapshot.Clients.Any(c => c.Title == snapshot.LastPicked), snapshot.LastPicked)));
 			text.AppendLine("All previews hidden by the hotkey: " + StateSnapshotText.YesNo(snapshot.AllPreviewsHidden));
 			text.AppendLine($"Zoom on hover: {StateSnapshotText.OnOff(snapshot.ZoomEnabled)}, factor {snapshot.ZoomFactor}");
 			if (snapshot.Clients.Count == 0)
@@ -139,6 +142,13 @@ namespace EveOPreview.Services.Diagnostics
 			{
 				text.AppendLine("- " + line);
 			}
+		}
+
+		// A name EVE-O remembers (in front, last cycle target, last picked) of a window it no longer holds: it can have been another
+		// program's window under its own title, which can name a folder or a user, and nothing here tells it from a closed EVE client
+		private static string HeldName(bool held, string name)
+		{
+			return held || string.IsNullOrEmpty(name) ? name : "a window EVE-O no longer holds";
 		}
 
 		private static string ClientName(IntPtr handle, string title)
