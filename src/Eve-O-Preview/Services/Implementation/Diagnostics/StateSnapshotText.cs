@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace EveOPreview.Services.Diagnostics
@@ -28,7 +29,20 @@ namespace EveOPreview.Services.Diagnostics
 			StateSnapshotText.AppendSection(text, "Pending switches", snapshot.PendingSwitches);
 			StateSnapshotText.AppendHotkeys(text, snapshot);
 			StateSnapshotText.AppendMonitors(text, snapshot);
-			return text.ToString();
+			return StateSnapshotText.WithoutProgramTitles(text.ToString(), snapshot);
+		}
+
+		// Another program's window that goes by its own title ("C:\Users\<name>\notes.txt - Notepad") is held under that title, so the
+		// title is also the name the groups, the hotkeys and the switches use for it: wherever the text names it, the window's number
+		// stands for it instead. A window an entry names keeps the entry's name, which is the player's own
+		private static string WithoutProgramTitles(string text, StateSnapshot snapshot)
+		{
+			foreach (SnapshotClient client in snapshot.Clients.Where(c => c.OtherProgram && c.Title.Length > 0 && c.Title == c.WindowTitle).OrderByDescending(c => c.Title.Length))
+			{
+				text = text.Replace(client.Title, "other program's window " + StateSnapshotText.Handle(client.Handle), StringComparison.Ordinal);
+			}
+
+			return text;
 		}
 
 		private static void AppendClients(StringBuilder text, StateSnapshot snapshot)
