@@ -11,6 +11,20 @@ namespace EveOPreview.View
 	{
 		public void ZoomIn(ViewZoomAnchor anchor, int zoomFactor)
 		{
+			// No zoom under the dragging pointer, as no hover starts then (MouseEnter_Handler): the release gives the zoom back
+			// (MouseUp_Handler)
+			if (this._isCustomMouseModeActive)
+			{
+				return;
+			}
+
+			// The preview's own place is where it stands as the zoom starts: the manager may have moved it since the hover
+			// began (the snap of its drag's move), and the zoom's end puts the preview back to its place
+			if (!this._isZoomed)
+			{
+				this.SaveWindowSizeAndLocation();
+			}
+
 			Rectangle workArea = this.WindowManager != null
 				? this.WindowManager.GetNearestWorkArea(new Rectangle(this.Location, this.Size))
 				: Screen.FromControl(this).WorkingArea;
@@ -342,6 +356,9 @@ namespace EveOPreview.View
 		{
 			if (e.Button == MouseButtons.Right)
 			{
+				// A drag that went past the threshold, not a slipped click (nothing moved, and the click leaves the preview as the
+				// press did)
+				bool isDragEnd = this._isCustomMouseModeActive && this._isDragStarted;
 				this.ExitCustomMouseMode();
 
 				// Snap to Grid on release of mouse (if moved). Not after a drag of every preview: the manager has snapped them
@@ -357,17 +374,23 @@ namespace EveOPreview.View
 
 				}
 
-				// The pointer came back in during the drag and is still over the preview: the hover it skipped then starts now,
-				// as an enter would (the leave during the drag ended it, and no enter comes while the pointer rests inside)
-				if (this._isEnteredDuringDrag)
+				// The drag ends with the pointer over the preview: the hover starts now, as an enter would, and no enter comes while
+				// the pointer rests inside. It came back in during the drag (the leave ended the hover, and the hover it skipped
+				// then starts); or it never left, and the manager still has the hover, which this side undid at the press (the zoom):
+				// it ends and starts again, so the zoom comes back, and the drag's own move is applied at the hover
+				// (ThumbnailManager.RefreshThumbnails) instead of waiting for the pointer to leave
+				bool isEnteredDuringDrag = this._isEnteredDuringDrag;
+				this._isEnteredDuringDrag = false;
+				if ((isEnteredDuringDrag || isDragEnd) && new Rectangle(this.Location, this.Size).Contains(this.ReadMousePosition()))
 				{
-					this._isEnteredDuringDrag = false;
-					if (new Rectangle(this.Location, this.Size).Contains(this.ReadMousePosition()))
+					this.SaveWindowSizeAndLocation();
+					this._hasLeftZoomFootprint = false;
+					if (!isEnteredDuringDrag)
 					{
-						this.SaveWindowSizeAndLocation();
-						this._hasLeftZoomFootprint = false;
-						this.ThumbnailFocused?.Invoke(this.Id);
+						this.ThumbnailLostFocus?.Invoke(this.Id);
 					}
+
+					this.ThumbnailFocused?.Invoke(this.Id);
 				}
 			}
 		}
