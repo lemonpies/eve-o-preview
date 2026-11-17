@@ -13,32 +13,33 @@ namespace EveOPreview.View
 			{
 				return new CharacterHotkeyCellAccessibleObject(this);
 			}
-		}
 
-		private sealed class CharacterHotkeyCellAccessibleObject : DataGridViewCell.DataGridViewCellAccessibleObject
-		{
-			private readonly CharacterHotkeyCell _cell;
-
-			public CharacterHotkeyCellAccessibleObject(CharacterHotkeyCell cell)
-				: base(cell)
+			// Nested here because DataGridViewCellAccessibleObject is a protected member of DataGridViewCell
+			private sealed class CharacterHotkeyCellAccessibleObject : DataGridViewCellAccessibleObject
 			{
-				this._cell = cell;
-			}
+				private readonly CharacterHotkeyCell _cell;
 
-			// Selects the cell as before, then does what a click on it does; the box already open for this row stays as it is
-			public override void DoDefaultAction()
-			{
-				base.DoDefaultAction();
-
-				DataGridView grid = this._cell.DataGridView;
-				MainForm form = grid?.FindForm() as MainForm;
-				int rowIndex = this._cell.RowIndex;
-				if ((form == null) || (rowIndex < 0) || (form._characterHotkeyRowIndex == rowIndex))
+				public CharacterHotkeyCellAccessibleObject(CharacterHotkeyCell cell)
+					: base(cell)
 				{
-					return;
+					this._cell = cell;
 				}
 
-				form.CharactersGrid_CellClick(grid, new DataGridViewCellEventArgs(this._cell.ColumnIndex, rowIndex));
+				// Selects the cell as before, then does what a click on it does; the box already open for this row stays as it is
+				public override void DoDefaultAction()
+				{
+					base.DoDefaultAction();
+
+					DataGridView grid = this._cell.DataGridView;
+					MainForm form = grid?.FindForm() as MainForm;
+					int rowIndex = this._cell.RowIndex;
+					if ((form == null) || (rowIndex < 0) || (form._characterHotkeyRowIndex == rowIndex))
+					{
+						return;
+					}
+
+					form.CharactersGrid_CellClick(grid, new DataGridViewCellEventArgs(this._cell.ColumnIndex, rowIndex));
+				}
 			}
 		}
 	}
