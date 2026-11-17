@@ -6349,7 +6349,7 @@
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlRightDragGestureLabel": "Ctrl + перетаскивание правой кнопкой",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseCtrlRightDragActionLabel": "Перемещает все миниатюры вместе.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseBothDragGestureLabel": "Перетаскивание обеими кнопками",
-        "MainForm.ContentTabControl.ThumbnailTabPage.MouseBothDragActionLabel": "Изменяет размер миниатюры. Сначала нажмите правую кнопку, затем левую; отпускание в любом порядке завершает изменение размера.",
+        "MainForm.ContentTabControl.ThumbnailTabPage.MouseBothDragActionLabel": "Изменяет размер миниатюры. Сначала нажмите правую кнопку, затем левую.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseHoverGestureLabel": "Указатель над ней",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseHoverActionLabel": "Показывает миниатюру поверх других и полностью непрозрачной; при включённом «Масштабировать при наведении» — крупнее. Щелчок вне её обычного места (также с Ctrl, Shift или обеими) лишь отменяет увеличение.",
         "MainForm.ContentTabControl.ThumbnailTabPage.MouseActionsDragHintLabel": "Перетаскивание начинается после сдвига на несколько пикселей: случайный сдвиг при щелчке правой кнопкой ничего не переместит и не сохранит. Пока оно идёт, виден курсор перемещения, с обеими кнопками — изменения размера.",
