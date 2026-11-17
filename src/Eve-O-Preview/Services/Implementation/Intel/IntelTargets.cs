@@ -28,6 +28,11 @@ namespace EveOPreview.Services.Implementation.Intel
 		public const string DscanField = "paste";
 		private const string DscanResultPage = "https://dscan.info/v/";
 
+		// Public ESI, the one place the intel code names CCP's host (the ids POST and the Dotlan button's universe GETs build their
+		// addresses from it, in IntelHttpClient). Not a page host: IsAllowed never passes it, and no profile or setting changes it
+		internal const string EsiUniverseBase = "https://esi.evetech.net/latest/universe/";
+		internal const string EsiQuery = "?datasource=tranquility&language=en";
+
 		// A shareable link in the text of dscan.info's answer: absolute on its own host, or a quoted or attribute path "/v/<id>". Only the
 		// id is taken from the text; the address is built from DscanResultPage
 		private static readonly Regex DscanResult = new Regex(

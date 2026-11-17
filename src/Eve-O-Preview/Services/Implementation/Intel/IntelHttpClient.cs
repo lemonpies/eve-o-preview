@@ -23,7 +23,7 @@ namespace EveOPreview.Services.Implementation.Intel
 		public const int BodyCap = 64 * 1024;
 
 		// Public ESI, names to ids: the mirror of the name lookup's /universe/names/ (EsiNames)
-		internal static readonly Uri EsiIds = new Uri("https://esi.evetech.net/latest/universe/ids/?datasource=tranquility&language=en");
+		internal static readonly Uri EsiIds = new Uri(IntelTargets.EsiUniverseBase + "ids/" + IntelTargets.EsiQuery);
 
 		private static readonly Lazy<HttpClient> SharedClient = new Lazy<HttpClient>(() => IntelHttpClient.CreateClient(IntelHttpClient.CreateHandler()));
 
@@ -88,7 +88,7 @@ namespace EveOPreview.Services.Implementation.Intel
 		// /universe/<kind>/<id>/ at public ESI, the names in English as Dotlan writes them
 		internal static Uri EsiUniverse(string kind, long id)
 		{
-			return new Uri(FormattableString.Invariant($"https://esi.evetech.net/latest/universe/{kind}/{id}/?datasource=tranquility&language=en"));
+			return new Uri(FormattableString.Invariant($"{IntelTargets.EsiUniverseBase}{kind}/{id}/{IntelTargets.EsiQuery}"));
 		}
 
 		// localthreat's api reads the raw body as the paste (Report.parse): the text itself, not JSON
