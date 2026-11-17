@@ -22,8 +22,14 @@ namespace EveOPreview.Services.Implementation.Intel
 		public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 		public const int BodyCap = 64 * 1024;
 
+		// Public ESI, the one place the intel code names CCP's host: the ids POST and the Dotlan button's universe GETs build their
+		// addresses from it. Not a page host (IntelTargets.IsAllowed never passes it), and no profile or setting changes it. It sits in this
+		// file, whose row in the EULA allowlist covers the ESI requests
+		internal const string EsiUniverseBase = "https://esi.evetech.net/latest/universe/";
+		internal const string EsiQuery = "?datasource=tranquility&language=en";
+
 		// Public ESI, names to ids: the mirror of the name lookup's /universe/names/ (EsiNames)
-		internal static readonly Uri EsiIds = new Uri("https://esi.evetech.net/latest/universe/ids/?datasource=tranquility&language=en");
+		internal static readonly Uri EsiIds = new Uri(IntelHttpClient.EsiUniverseBase + "ids/" + IntelHttpClient.EsiQuery);
 
 		private static readonly Lazy<HttpClient> SharedClient = new Lazy<HttpClient>(() => IntelHttpClient.CreateClient(IntelHttpClient.CreateHandler()));
 
@@ -88,7 +94,7 @@ namespace EveOPreview.Services.Implementation.Intel
 		// /universe/<kind>/<id>/ at public ESI, the names in English as Dotlan writes them
 		internal static Uri EsiUniverse(string kind, long id)
 		{
-			return new Uri(FormattableString.Invariant($"https://esi.evetech.net/latest/universe/{kind}/{id}/?datasource=tranquility&language=en"));
+			return new Uri(FormattableString.Invariant($"{IntelHttpClient.EsiUniverseBase}{kind}/{id}/{IntelHttpClient.EsiQuery}"));
 		}
 
 		// localthreat's api reads the raw body as the paste (Report.parse): the text itself, not JSON
