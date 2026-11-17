@@ -450,6 +450,16 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// The snapshot's note of a client's own hotkey that failed goes when no preview holds that name any more (the client closed,
+		// or took another name); a name another window still has keeps it, that window may be the one that failed
+		private void ForgetClientHotkeyFailure(string title)
+		{
+			if (!this._thumbnailViews.Values.Any(view => view.Title == title))
+			{
+				this._hotkeyFailures.Remove("client " + title);
+			}
+		}
+
 		// Applies the profile to the hotkey hold: the CaretDisable and ContextualDisable settings, and whether a
 		// toggle-hotkeys hotkey exists
 		private void ConfigureHotkeyHold()
@@ -462,6 +472,11 @@ namespace EveOPreview.Services
 		// then the next when that one goes or changes its name (previousKey: the name it had, when it changes)
 		private void RegisterClientHotkey(IThumbnailView view, string previousKey = null)
 		{
+			if ((previousKey != null) && (previousKey != view.Title))
+			{
+				this.ForgetClientHotkeyFailure(previousKey);
+			}
+
 			if ((previousKey != null) && this._sharedHotkeyHolders.TryGetValue(previousKey, out IntPtr previousHolder) && (previousHolder == view.Id))
 			{
 				this._sharedHotkeyHolders.Remove(previousKey);
@@ -490,6 +505,7 @@ namespace EveOPreview.Services
 		// The window leaving held its shared name's hotkey: another window of that name takes it
 		private void HandOnSharedHotkey(IThumbnailView leaving)
 		{
+			this.ForgetClientHotkeyFailure(leaving.Title);
 			if (this._sharedHotkeyHolders.TryGetValue(leaving.Title, out IntPtr holder) && (holder == leaving.Id))
 			{
 				this._sharedHotkeyHolders.Remove(leaving.Title);

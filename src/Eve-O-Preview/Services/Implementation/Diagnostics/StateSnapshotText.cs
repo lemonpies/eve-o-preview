@@ -6,8 +6,8 @@ using System.Text;
 
 namespace EveOPreview.Services.Diagnostics
 {
-	// The state snapshot as the file holds it: plain text a player can read and send, one section per part of EVE-O's picture. It
-	// holds character names and window titles, and no folder, user name or machine name: only what the snapshot holds
+	// The state snapshot as the file holds it: plain text a player can read and send, one section per part of EVE-O's picture. It holds
+	// character names and EVE windows' titles, and no folder, user name or machine name: only what the snapshot holds
 	static class StateSnapshotText
 	{
 		public static string Format(StateSnapshot snapshot)
@@ -48,7 +48,9 @@ namespace EveOPreview.Services.Diagnostics
 
 			foreach (SnapshotClient client in snapshot.Clients)
 			{
-				string window = client.WindowTitle.Length > 0 && client.WindowTitle != client.Title ? $" (window title \"{client.WindowTitle}\")" : "";
+				// Another program's window title can hold a path or a user name ("C:\Users\<name>\notes.txt - Notepad"): the entry's own name
+				// identifies it, and the title stays out of a file made to be sent
+				string window = !client.OtherProgram && client.WindowTitle.Length > 0 && client.WindowTitle != client.Title ? $" (window title \"{client.WindowTitle}\")" : "";
 				text.AppendLine($"- {client.Title}{window}: window {StateSnapshotText.Handle(client.Handle)}, process {client.ProcessId}"
 					+ (client.OtherProgram ? ", another program" : "") + (client.LoggedOff ? ", logged off" : ""));
 				text.AppendLine("    label: " + StateSnapshotText.OrNone(client.Label));
