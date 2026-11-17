@@ -98,6 +98,9 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 2, 2, 0)
 			};
 			topPanel.Controls.Add(this.OverlayIntroLabel);
+			// The window that shows where each part sits stands beside the intro, in the page's one row with room (the cards have none left)
+			topPanel.Controls.Add(this.BuildPreviewLayoutButton());
+			topPanel.Height = this.LogicalToDeviceUnits(28);
 
 			// --- Columns Panel (Left and Right) ---
 			this._overlayColumnsPanel = new TableLayoutPanel
@@ -287,7 +290,6 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(pickersRow);
 			charFlow.Controls.Add(this.BuildClientLabelPositionRow());
-			charFlow.Controls.Add(this.BuildPreviewLayoutButtonRow());
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)

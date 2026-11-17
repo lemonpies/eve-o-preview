@@ -23,8 +23,8 @@ namespace EveOPreview.View
 		// The open window, or null
 		internal PreviewLayoutForm PreviewLayoutWindow => this._previewLayoutWindow;
 
-		// The row under the pickers of the Character label card that holds the button
-		private Control BuildPreviewLayoutButtonRow()
+		// The button of the Overlay page's top row, beside the intro line
+		private Control BuildPreviewLayoutButton()
 		{
 			this.PreviewLayoutButton = new Button
 			{
@@ -34,22 +34,11 @@ namespace EveOPreview.View
 				Height = this.LogicalToDeviceUnits(26),
 				MinimumSize = new Size(0, this.LogicalToDeviceUnits(26)),
 				MaximumSize = new Size(0, this.LogicalToDeviceUnits(26)),
-				Margin = new Padding(2, 2, 2, 2)
+				Margin = new Padding(this.LogicalToDeviceUnits(12), 0, 2, 0)
 			};
 			this.PreviewLayoutButton.Click += (s, e) => this.ShowPreviewLayoutWindow();
 			this.RefreshPreviewLayoutButton();
-
-			FlowLayoutPanel row = new FlowLayoutPanel
-			{
-				Name = "PreviewLayoutButtonRow",
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(0, 2, 0, 1)
-			};
-			row.Controls.Add(this.PreviewLayoutButton);
-			return row;
+			return this.PreviewLayoutButton;
 		}
 
 		// The button's text and tooltip in the window's language; the tooltip once the page's tooltips exist
