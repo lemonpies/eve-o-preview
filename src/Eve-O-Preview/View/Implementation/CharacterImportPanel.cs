@@ -29,6 +29,8 @@ namespace EveOPreview.View
 		private readonly ToolTip _toolTip = new ToolTip { AutoPopDelay = FormToolTips.PopDelay };
 		private CharacterImportState _state = new CharacterImportState();
 		private bool _suppressEvents;
+		// The labels in the wizard's muted grey (MarkMuted), coloured when the wizard applies its look (ApplyMutedColors)
+		private readonly List<Label> _muted = new List<Label>();
 
 		public Label IntroLabel { get; }
 		public CheckBox LookupCheckBox { get; }
@@ -60,6 +62,25 @@ namespace EveOPreview.View
 		public static string ImportText(string key, string english)
 		{
 			return LocalizationExtensions.GetString(CharacterImportPanel.KeyPrefix + key, english);
+		}
+
+		// A label in the wizard's muted grey. It starts as the system's grey, which the main window's Import characters
+		// dialog (MainForm.StyleV6.cs) takes as the sign of a hint; the wizard's ApplyMutedColors gives it the palette's
+		private Label MarkMuted(Label label)
+		{
+			label.ForeColor = SystemColors.GrayText;
+			this._muted.Add(label);
+			return label;
+		}
+
+		// Called by the wizard when its look is applied again
+		internal void ApplyMutedColors()
+		{
+			Color muted = WizardForm.MutedColor();
+			foreach (Label label in this._muted)
+			{
+				label.ForeColor = muted;
+			}
 		}
 
 		public CharacterImportPanel()
@@ -108,19 +129,18 @@ namespace EveOPreview.View
 			this._lookupRow.Controls.Add(this.LookButton);
 
 			this.StatusLabel = new Label { Name = "StatusLabel", AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
-			this.HintLabel = new Label { Name = "HintLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 2, 0, 4) };
+			this.HintLabel = this.MarkMuted(new Label { Name = "HintLabel", AutoSize = true, Margin = new Padding(0, 2, 0, 4) });
 
 			this._esiBar = CharacterImportPanel.CreateRow("EsiBar");
 			this._esiBar.Margin = new Padding(0, 2, 0, 4);
 			this.EsiLookupNowButton = this.CreateButton("EsiLookupNowButton", 220);
 			this.EsiLookupNowButton.Click += (sender, e) => this.TriggerEsiLookupNow();
-			this.EsiLookupPrivacyLabel = new Label
+			this.EsiLookupPrivacyLabel = this.MarkMuted(new Label
 			{
 				Name = "EsiLookupPrivacyLabel",
 				AutoSize = true,
-				ForeColor = SystemColors.GrayText,
 				Margin = new Padding(4, 6, 0, 0)
-			};
+			});
 			this._esiBar.Controls.Add(this.EsiLookupNowButton);
 			this._esiBar.Controls.Add(this.EsiLookupPrivacyLabel);
 

@@ -831,6 +831,8 @@ namespace EveOPreview.View
 			{
 				label.ForeColor = muted;
 			}
+
+			this.ImportPanel?.ApplyMutedColors();
 		}
 
 		// The look of the form as the theme gives it: the fallback colours where the system's can't dark the controls, the muted greys, and
