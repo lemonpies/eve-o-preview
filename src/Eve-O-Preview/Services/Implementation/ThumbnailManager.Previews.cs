@@ -977,6 +977,18 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// The single move queued for this preview, if one is, is dropped: no snap and no save of it (see ClearMoveAll)
+		private void DropLocationChange(IntPtr id)
+		{
+			lock (this._locationChangeNotificationSyncRoot)
+			{
+				if ((id != IntPtr.Zero) && (this._enqueuedLocationChangeNotification.Handle == id))
+				{
+					this._enqueuedLocationChangeNotification = (IntPtr.Zero, null, null, Point.Empty, -1);
+				}
+			}
+		}
+
 		private async void RaiseThumbnailLocationUpdatedNotification(string title)
 		{
 			if (string.IsNullOrEmpty(title) || (title == ThumbnailManager.DEFAULT_CLIENT_TITLE))
