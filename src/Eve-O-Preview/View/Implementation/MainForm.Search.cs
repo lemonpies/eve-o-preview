@@ -303,6 +303,10 @@ namespace EveOPreview.View
 			{
 				this.ShowGameLogEventsWindow(setting.ControlName);
 			}
+			else if (setting.WindowName == SettingControlEntry.PreviewLayoutWindow)
+			{
+				this.ShowPreviewLayoutWindow(setting.ControlName);
+			}
 		}
 
 		private void UpdateSearchResults()

@@ -56,6 +56,10 @@ namespace EveOPreview.Configuration
 		// are on the Overlay page
 		public const string GameLogEventsWindow = "GameLogEvents";
 
+		// The "Where things sit on a preview…" window (PreviewLayoutForm), which the Overlay page's button opens; one row per place, its
+		// entries are on the Overlay page (the zoom anchor's text is on the Previews page's block)
+		public const string PreviewLayoutWindow = "PreviewLayout";
+
 		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
 
 		public string LocaleKey => this.LocaleKeyOf(this.LabelControlName ?? this.ControlName);
@@ -469,6 +473,9 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> GameLogEventsWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.GameLogEventsWindow).ToList();
 
+		public static IReadOnlyList<SettingControlEntry> PreviewLayoutWindowControls =>
+			Entries.Where(e => e.WindowName == SettingControlEntry.PreviewLayoutWindow).ToList();
+
 		public static bool IsOtherWindowControl(string controlName)
 		{
 			return controlName switch
@@ -764,6 +771,7 @@ namespace EveOPreview.Configuration
 			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
 			RegisterGameLogEventsWindow(defaults);
+			RegisterPreviewLayoutWindow(defaults);
 
 			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
 			Register("IntelButtonEnabled", "IntelButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v);
@@ -771,6 +779,22 @@ namespace EveOPreview.Configuration
 			// The Intel page's card "Dotlan button": its on/off box and its page. Its window's place is JSON-only, as the intel button's
 			Register("DotlanButtonEnabled", "DotlanButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v);
 			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
+		}
+
+		// The "Where things sit on a preview…" window: one row per place, each the control of the setting the page's own picker holds (the same
+		// properties as there, so the profile, the reset and the import are those of the pages). The row's text is its search label, with the
+		// window's title before it
+		private static void RegisterPreviewLayoutWindow(ThumbnailConfiguration defaults)
+		{
+			const string window = SettingControlEntry.PreviewLayoutWindow;
+			const string title = "PreviewLayoutWindowTitle";
+			Register(new SettingControlEntry("OverlayLabelAnchor", "PreviewLayoutNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
+			Register(new SettingControlEntry("ClientLabelAnchor", "PreviewLayoutLabelRow", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
+			Register(new SettingControlEntry("SystemNameLabelAnchor", "PreviewLayoutSystemNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
+			Register(new SettingControlEntry("GameLogIconAnchor", "PreviewLayoutIconRow", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
+			Register(new SettingControlEntry("AgressionAnchor", "PreviewLayoutAggressionRow", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
+			Register(new SettingControlEntry("CycleGroupIndicatorAnchor", "PreviewLayoutCycleGroupRow", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
+			Register(new SettingControlEntry("ThumbnailZoomAnchor", "PreviewLayoutZoomRow", "OverlayTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window));
 		}
 
 		private static void RegisterGameLogEventsWindow(ThumbnailConfiguration defaults)

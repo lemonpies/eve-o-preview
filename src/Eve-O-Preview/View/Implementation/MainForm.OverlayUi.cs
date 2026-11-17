@@ -287,6 +287,7 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(outlineSizeRow);
 			charFlow.Controls.Add(pickersRow);
 			charFlow.Controls.Add(this.BuildClientLabelPositionRow());
+			charFlow.Controls.Add(this.BuildPreviewLayoutButtonRow());
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
 			// Group 2: System label (Advanced)
@@ -911,6 +912,8 @@ namespace EveOPreview.View
 			topPanel.SendToBack();
 
 			this.InitOverlayToolTips();
+			// The button was made before the page's tooltip object existed
+			this.RefreshPreviewLayoutButton();
 
 			overlayPanel.ResumeLayout(true);
 		}
