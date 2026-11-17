@@ -143,6 +143,10 @@ namespace EveOPreview.View
 					{
 						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.GameLogEventsWindow);
 					}
+					else if (string.Equals(parentForm.Name, "PreviewLayoutForm", StringComparison.OrdinalIgnoreCase))
+					{
+						this.AttachResetMenusToWindow(parentForm, SettingControlEntry.PreviewLayoutWindow);
+					}
 				}
 			}
 
@@ -351,6 +355,11 @@ namespace EveOPreview.View
 			if (this._gameLogEventsWindow != null)
 			{
 				this.AttachResetMenusToWindow(this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow);
+			}
+
+			if (this._previewLayoutWindow != null)
+			{
+				this.AttachResetMenusToWindow(this._previewLayoutWindow, SettingControlEntry.PreviewLayoutWindow);
 			}
 
 			foreach (Form owned in this.OwnedForms)
@@ -881,6 +890,9 @@ namespace EveOPreview.View
 					this.DotlanButtonPageEdited((DotlanPage)entry.DefaultValue);
 					break;
 			}
+
+			// A reset of a place the open Where things sit window shows
+			this._previewLayoutWindow?.ShowValues();
 		}
 
 		private static Keys GetFirstHotkey(object defaultValue)

@@ -98,6 +98,9 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 2, 2, 0)
 			};
 			topPanel.Controls.Add(this.OverlayIntroLabel);
+			// The window that shows where each part sits stands beside the intro, in the page's one row with room (the cards have none left)
+			topPanel.Controls.Add(this.BuildPreviewLayoutButton());
+			topPanel.Height = this.LogicalToDeviceUnits(28);
 
 			// --- Columns Panel (Left and Right) ---
 			this._overlayColumnsPanel = new TableLayoutPanel
@@ -911,6 +914,8 @@ namespace EveOPreview.View
 			topPanel.SendToBack();
 
 			this.InitOverlayToolTips();
+			// The button was made before the page's tooltip object existed
+			this.RefreshPreviewLayoutButton();
 
 			overlayPanel.ResumeLayout(true);
 		}

@@ -333,6 +333,8 @@ namespace EveOPreview.View
 			this.RefreshStartToolTips();
 			this._preferencesWindow?.ReapplyLook();
 			this._gameLogEventsWindow?.ReapplyLook();
+			this._previewLayoutWindow?.ReapplyLook();
+			this.RefreshPreviewLayoutButton();
 			this.RefreshGameLogStatus();
 			if (this.IsPageBuilt(PreviewsPage))
 			{
