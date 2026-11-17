@@ -155,8 +155,7 @@ namespace EveOPreview.View
 			{
 				if (m.Msg == InteropConstants.WM_SYSCOMMAND)
 				{
-					int command = (int)(m.WParam.ToInt64() & 0xFFF0);
-					if (command == 0xF000) // SC_SIZE
+					if (this.IsSysCommandRefused(m.WParam))
 					{
 						return;
 					}
@@ -164,15 +163,49 @@ namespace EveOPreview.View
 				else if (m.Msg == 0x0084) // WM_NCHITTEST
 				{
 					base.WndProc(ref m);
-					int hit = m.Result.ToInt32();
-					if ((hit >= 10) && (hit <= 17)) // HTLEFT..HTBOTTOMRIGHT
-					{
-						m.Result = (IntPtr)18; // HTBORDER
-					}
+					m.Result = (IntPtr)this.LockedHitTest(m.Result.ToInt32());
 					return;
 				}
 			}
 			base.WndProc(ref m);
+		}
+
+		private const int SC_SIZE = 0xF000;
+		private const int SC_MOVE = 0xF010;
+		private const int HT_CAPTION = 2;
+		private const int HT_LEFT = 10;
+		private const int HT_BOTTOMRIGHT = 17;
+		private const int HT_BORDER = 18;
+
+		// Lock preview positions: the window menu's Size and Move, and a drag of the title bar (SC_MOVE with the caption hit
+		// in the low bits), would resize or move the preview, which the lock holds in place. WndProc drops them
+		internal bool IsSysCommandRefused(IntPtr wParam)
+		{
+			if (this._config?.LockThumbnailLocation != true)
+			{
+				return false;
+			}
+
+			int command = (int)(wParam.ToInt64() & 0xFFF0);
+			return (command == ThumbnailView.SC_SIZE) || (command == ThumbnailView.SC_MOVE);
+		}
+
+		// Lock preview positions: the frame's edges and corners (HTLEFT..HTBOTTOMRIGHT) and the title bar (HTCAPTION) hit as
+		// the plain border, so no drag starts there and the pointer keeps its shape. Everything else hits as it does: the
+		// picture still takes the click that brings the client to the front
+		internal int LockedHitTest(int hit)
+		{
+			if (this._config?.LockThumbnailLocation != true)
+			{
+				return hit;
+			}
+
+			if (((hit >= ThumbnailView.HT_LEFT) && (hit <= ThumbnailView.HT_BOTTOMRIGHT)) || (hit == ThumbnailView.HT_CAPTION))
+			{
+				return ThumbnailView.HT_BORDER;
+			}
+
+			return hit;
 		}
 
 		// A preview is sized in physical pixels (ThumbnailSize, the saved sizes, the DWM destination): a move onto a monitor of
@@ -461,18 +494,20 @@ namespace EveOPreview.View
 			}
 			else
 			{
-				// The pointer shows what the drag does, chosen on each move: the buttons held can change during the drag
-				this.ShowDragCursor((leftButton && rightButton) ? Cursors.SizeNWSE : Cursors.SizeAll);
+				// The pointer shows what the drag does, chosen on each move: the buttons held can change during the drag. A
+				// drag that has resized stays a resize until every button is up
+				this.ShowDragCursor((leftButton && rightButton) || this._isCustomMouseResized ? Cursors.SizeNWSE : Cursors.SizeAll);
 
 				// Left + Right buttons trigger thumbnail resize
-				// Right button only trigger thumbnail movement
+				// Right button only trigger thumbnail movement, but not once this drag has resized: letting go of the left
+				// button a frame before the right one must not turn the end of the resize into a move
 				if (leftButton && rightButton)
 				{
 					this.Size = new Size(this.Size.Width + offsetX, this.Size.Height + offsetY);
 					this._baseZoomSize = this.Size;
 					this._isCustomMouseResized = true;
 				}
-				else
+				else if (!this._isCustomMouseResized)
 				{
 					Point location = new Point(this.Location.X + offsetX, this.Location.Y + offsetY);
 					if (this._isMoveAll && ((offsetX != 0) || (offsetY != 0)))
