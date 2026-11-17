@@ -362,6 +362,7 @@ namespace EveOPreview.View
 		// a fresh profile writes the size it showed
 		private void GoNext()
 		{
+			this.CommitActiveNumericUpDown();
 			WizardScreenId leaving = this.CurrentScreen;
 			if (leaving == WizardScreenId.LoginScreens)
 			{
@@ -597,17 +598,43 @@ namespace EveOPreview.View
 			return (inFooter && focused.Enabled) ? focused : null;
 		}
 
+		// Reads the Value of a focused NumericUpDown so that the text typed in it is parsed and its ValueChanged runs (the walk of
+		// MainForm.CommitActiveNumericUpDown, which sits in a file outside this task's paths)
+		private void CommitActiveNumericUpDown()
+		{
+			Control active = this;
+			while ((active is ContainerControl container) && (container.ActiveControl != null) && !ReferenceEquals(container.ActiveControl, active))
+			{
+				active = container.ActiveControl;
+			}
+
+			for (Control control = active; control != null; control = control.Parent)
+			{
+				if (control is NumericUpDown numeric)
+				{
+					_ = numeric.Value;
+					break;
+				}
+			}
+		}
+
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
 			Keys keyCode = keyData & Keys.KeyCode;
 			if (keyCode == Keys.Enter)
 			{
+				// A number typed in a box is parsed only when the box validates or its Value is read; this runs before the control sees the key
+				this.CommitActiveNumericUpDown();
+
 				if (this.IsKeyBoxFocused())
 				{
 					return true;
 				}
 
-				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null) && this.ManualNameTextBox.Focused)
+				// With the name box empty Enter is not swallowed: it falls through to the accept button (Next, or Finish in standalone mode)
+				if ((this.CurrentScreen == WizardScreenId.SetupByHand) && (this.ManualNameTextBox != null)
+					&& (this.ManualNameTextBox.Focused || ReferenceEquals(this.ActiveControl, this.ManualNameTextBox))
+					&&!string.IsNullOrWhiteSpace(this.ManualNameTextBox.Text))
 				{
 					this.AddManualName();
 					return true;
