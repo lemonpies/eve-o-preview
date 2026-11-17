@@ -99,6 +99,9 @@ namespace EveOPreview.Services
 				{
 					IntPtr hovered = this._hoveredThumbnail;
 					this.EndHoverEffect();
+					// The hover's end (its zoom out) turned the events back on: the snap sets the place with them off, or the
+					// view's move would queue the same move again
+					this.DisableViewEvents();
 					this.SnapThumbnailView(view);
 					this.ThumbnailViewFocused(hovered);
 					this.DisableViewEvents();
