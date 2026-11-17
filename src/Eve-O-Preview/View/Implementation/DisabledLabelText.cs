@@ -32,6 +32,11 @@ namespace EveOPreview.View
 			DisabledLabelText.Apply(label, state);
 		}
 
+		internal static bool IsFollowed(Label label)
+		{
+			return DisabledLabelText.Followed.TryGetValue(label, out _);
+		}
+
 		private static void Apply(Label label, State state)
 		{
 			label.ForeColor = label.Enabled ? state.EnabledColor : Ui.CurrentPalette.DisabledText;

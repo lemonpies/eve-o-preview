@@ -22,6 +22,49 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A disabled flat button is drawn by WinForms in a colour it works out from the button's back colour, not from ForeColor (the lab
+		// still saw the light theme's disabled Characters buttons as live after ForeColor alone was changed). So a styled text button
+		// paints its text again, in the palette's disabled text colour, inside its border, in either theme
+		internal static void AttachButton(Button button)
+		{
+			if (!DisabledBoxText.Attached.TryGetValue(button, out _))
+			{
+				DisabledBoxText.Attached.Add(button, new object());
+				button.Paint += DisabledBoxText.OnButtonPaint;
+			}
+		}
+
+		internal static bool IsAttached(ButtonBase control)
+		{
+			return DisabledBoxText.Attached.TryGetValue(control, out _);
+		}
+
+		private static void OnButtonPaint(object sender, PaintEventArgs e)
+		{
+			Button button = (Button)sender;
+			if (button.Enabled || button.FlatStyle != FlatStyle.Flat || button.Image != null || string.IsNullOrEmpty(button.Text))
+			{
+				return;
+			}
+
+			int border = Math.Max(1, button.FlatAppearance.BorderSize);
+			Rectangle inner = Rectangle.Inflate(button.ClientRectangle, -border, -border);
+			if (inner.Width <= 0 || inner.Height <= 0)
+			{
+				return;
+			}
+
+			using (SolidBrush back = new SolidBrush(button.BackColor))
+			{
+				e.Graphics.FillRectangle(back, inner);
+			}
+
+			Rectangle text = Rectangle.Inflate(inner, -button.Padding.Left, -button.Padding.Top);
+			TextFormatFlags flags = TextFormatFlags.WordBreak | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+				| (button.UseMnemonic ? TextFormatFlags.HidePrefix : TextFormatFlags.NoPrefix);
+			TextRenderer.DrawText(e.Graphics, button.Text, button.Font, text, Ui.CurrentPalette.DisabledText, flags);
+		}
+
 		private static void OnPaint(object sender, PaintEventArgs e)
 		{
 			ButtonBase box = (ButtonBase)sender;

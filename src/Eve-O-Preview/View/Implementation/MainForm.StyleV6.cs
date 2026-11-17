@@ -209,6 +209,7 @@ namespace EveOPreview.View
 						button.UseVisualStyleBackColor = false;
 						button.BackColor = pal.ButtonBack;
 						FollowEnabledText(button);
+						DisabledBoxText.AttachButton(button);
 						button.FlatStyle = FlatStyle.Flat;
 						button.FlatAppearance.BorderSize = 1;
 						button.FlatAppearance.BorderColor = pal.ButtonBorder;
