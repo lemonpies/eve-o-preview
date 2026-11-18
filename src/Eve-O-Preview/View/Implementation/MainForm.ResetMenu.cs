@@ -337,29 +337,12 @@ namespace EveOPreview.View
 
 			this.AttachResetMenusToAllPages();
 
-			if (this._coresWindow != null)
+			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
 			{
-				this.AttachResetMenusToWindow(this._coresWindow, SettingControlEntry.CoresWindow);
-			}
-
-			if (this._loginScreensWindow != null)
-			{
-				this.AttachResetMenusToWindow(this._loginScreensWindow, SettingControlEntry.LoginScreensWindow);
-			}
-
-			if (this._preferencesWindow != null)
-			{
-				this.AttachResetMenusToWindow(this._preferencesWindow, SettingControlEntry.PreferencesWindow);
-			}
-
-			if (this._gameLogEventsWindow != null)
-			{
-				this.AttachResetMenusToWindow(this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow);
-			}
-
-			if (this._previewLayoutWindow != null)
-			{
-				this.AttachResetMenusToWindow(this._previewLayoutWindow, SettingControlEntry.PreviewLayoutWindow);
+				if (kept.ResetMenuName != null)
+				{
+					this.AttachResetMenusToWindow(kept.Window(), kept.ResetMenuName);
+				}
 			}
 
 			foreach (Form owned in this.OwnedForms)
