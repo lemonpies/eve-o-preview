@@ -72,7 +72,13 @@ namespace EveOPreview.View
 			this.Language = language;
 			LocalizationExtensions.SetLanguage(language);
 			this.InitializeLanguageControls();
-			this._characterOther?.ReapplyLook();
+			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
+			{
+				if (kept.ReapplyLookOnLanguage == KeptOpenWindow.LanguageLook.AfterLanguageControls)
+				{
+					kept.ReapplyLook?.Invoke();
+				}
+			}
 		}
 
 		public new void Show()
@@ -332,7 +338,7 @@ namespace EveOPreview.View
 			this.RefreshStartToolTips();
 			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
 			{
-				if (kept.ReapplyLookOnLanguage)
+				if (kept.ReapplyLookOnLanguage == KeptOpenWindow.LanguageLook.WithLanguageHook)
 				{
 					kept.ReapplyLook?.Invoke();
 				}
