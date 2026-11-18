@@ -31,13 +31,11 @@ namespace EveOPreview.View
 
 				Ui.CurrentPalette = this.IsEffectiveDarkTheme() ? Ui.DarkPalette : Ui.LightPalette;
 				this.ApplyV6ShellStyle();
-				this._characterOther?.ReapplyLook();
-				// The Preferences and look window shows the theme and takes its look from the palette
-				this._preferencesWindow?.ReapplyLook();
-				this._gameLogEventsWindow?.ReapplyLook();
-				// The setup wizard's Start screen picks the theme, and the tray's toggle can change it under the open wizard
-				this._wizard?.ReapplyLook();
-				this._previewLayoutWindow?.ReapplyLook();
+				foreach (KeptOpenWindow kept in this.KeptOpenWindows)
+				{
+					kept.ReapplyLook?.Invoke();
+				}
+
 				this.ResetStyledPages();
 				if (this._pages != null)
 				{

@@ -372,6 +372,48 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A window the settings window keeps as a field until it is disposed, and what it must be told: the theme and language
+		// hooks, the reset menus of its settings, and the close with the main window. Null means the window needs no such call
+		internal sealed class KeptOpenWindow
+		{
+			public KeptOpenWindow(Func<Form> window, string resetMenuName = null, Action reapplyLook = null, bool reapplyLookOnLanguage = false, Action takeTypedSizes = null)
+			{
+				this.Window = window;
+				this.ResetMenuName = resetMenuName;
+				this.ReapplyLook = reapplyLook;
+				this.ReapplyLookOnLanguage = reapplyLookOnLanguage;
+				this.TakeTypedSizes = takeTypedSizes;
+			}
+
+			// The open window, or null while there is none
+			public Func<Form> Window { get; }
+			// The SettingControlEntry window name of its settings, for their reset menus
+			public string ResetMenuName { get; }
+			// Puts the window's look right again after a theme change
+			public Action ReapplyLook { get; }
+			// Whether a language change puts the look right again too
+			public bool ReapplyLookOnLanguage { get; }
+			// Takes in what is still being typed: a modeless window is disposed, not closed, so it is called before the close
+			public Action TakeTypedSizes { get; }
+		}
+
+		private KeptOpenWindow[] _keptOpenWindows;
+
+		// Every window kept open as a field until it is disposed. A new one goes here, and the theme, language, close and reset menu
+		// hooks follow. The order is the order they close in
+		internal IReadOnlyList<KeptOpenWindow> KeptOpenWindows => this._keptOpenWindows ??= new[]
+		{
+			new KeptOpenWindow(() => this._coresWindow, SettingControlEntry.CoresWindow),
+			new KeptOpenWindow(() => this._loginScreensWindow, SettingControlEntry.LoginScreensWindow),
+			// The Preferences and look window shows the theme and takes its look from the palette
+			new KeptOpenWindow(() => this._preferencesWindow, SettingControlEntry.PreferencesWindow, () => this._preferencesWindow?.ReapplyLook(), true),
+			new KeptOpenWindow(() => this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow, () => this._gameLogEventsWindow?.ReapplyLook(), true),
+			new KeptOpenWindow(() => this._previewLayoutWindow, SettingControlEntry.PreviewLayoutWindow, () => this._previewLayoutWindow?.ReapplyLook(), true),
+			new KeptOpenWindow(() => this._characterOther, null, () => this._characterOther?.ReapplyLook(), false, () => this._characterOther?.TakeTypedSizes()),
+			// The setup wizard's Start screen picks the theme, and the tray's toggle can change it under the open wizard
+			new KeptOpenWindow(() => this._wizard, null, () => this._wizard?.ReapplyLook())
+		};
+
 		// Closes or cancels any open or pending popup or prompt of the settings window when the main window itself is closing
 		internal void CloseOpenPopups()
 		{
@@ -382,15 +424,13 @@ namespace EveOPreview.View
 				MainForm.CloseNativeDialogOf(commonDialogOwner);
 			}
 
-			MainForm.ClosePopup(this._coresWindow);
-			MainForm.ClosePopup(this._loginScreensWindow);
-			MainForm.ClosePopup(this._preferencesWindow);
-			MainForm.ClosePopup(this._gameLogEventsWindow);
-			MainForm.ClosePopup(this._previewLayoutWindow);
-			// A modeless window is disposed, not closed, so a number still being typed is taken in first
-			this._characterOther?.TakeTypedSizes();
-			MainForm.ClosePopup(this._characterOther);
-			MainForm.ClosePopup(this._wizard);
+			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
+			{
+				// A modeless window is disposed, not closed, so a number still being typed is taken in first
+				kept.TakeTypedSizes?.Invoke();
+				MainForm.ClosePopup(kept.Window());
+			}
+
 			MainForm.ClosePopup(this._characterImportDialog);
 			MainForm.ClosePopup(this._hotkeyListDialog);
 			foreach (Form popup in this._openPopups.ToArray())

@@ -330,9 +330,14 @@ namespace EveOPreview.View
 			this.RefreshNavListTitles();
 			this.RefreshChromeLocalization();
 			this.RefreshStartToolTips();
-			this._preferencesWindow?.ReapplyLook();
-			this._gameLogEventsWindow?.ReapplyLook();
-			this._previewLayoutWindow?.ReapplyLook();
+			foreach (KeptOpenWindow kept in this.KeptOpenWindows)
+			{
+				if (kept.ReapplyLookOnLanguage)
+				{
+					kept.ReapplyLook?.Invoke();
+				}
+			}
+
 			this.RefreshPreviewLayoutButton();
 			this.RefreshGameLogStatus();
 			if (this.IsPageBuilt(PreviewsPage))
