@@ -39,7 +39,7 @@ namespace EveOPreview.View
 		// As the overlay: the cycle group X is 40 px across, and every mark is placed for a border of this width
 		public const int CycleSize = 40;
 		public const int BorderWidth = 1;
-		private const int IconCount = 3;
+		private static int IconCount => IconKinds.Count;
 
 		// The parts in the order they are drawn, the last on top
 		private static readonly LayoutPart[] DrawOrder =
@@ -50,7 +50,7 @@ namespace EveOPreview.View
 		// The three markers of the sample row, a sample and not a claim about which markers a player has on: Under fire is urgent (the accent
 		// colours), the warp scramble is a status effect on the client (also accent, with the newest symbol), and Neutralizer by you is a
 		// plain by-you marker (the plain button box)
-		public static readonly GameLogMarkerKind[] IconKinds =
+		public static readonly IReadOnlyList<GameLogMarkerKind> IconKinds = new[]
 		{
 			GameLogMarkerKind.UnderFire, GameLogMarkerKind.WarpScramble, GameLogMarkerKind.NeutralizerByYou
 		};
@@ -255,7 +255,7 @@ namespace EveOPreview.View
 			for (int i = 0; i < plan.Icons.Count; i++)
 			{
 				Rectangle cell = plan.Icons[i];
-				GameLogMarkerKind kind = PreviewDummyPainter.IconKinds[i % PreviewDummyPainter.IconKinds.Length];
+				GameLogMarkerKind kind = PreviewDummyPainter.IconKinds[i % PreviewDummyPainter.IconKinds.Count];
 				if (plan.AsDots)
 				{
 					MarkerIcon.DrawDot(g, cell, kind, Ui.CurrentPalette);
