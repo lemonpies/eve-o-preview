@@ -377,7 +377,19 @@ namespace EveOPreview.View
 		// hooks, the reset menus of its settings, and the close with the main window. Null means the window needs no such call
 		internal sealed class KeptOpenWindow
 		{
-			public KeptOpenWindow(Func<Form> window, string resetMenuName = null, Action reapplyLook = null, bool reapplyLookOnLanguage = false, Action takeTypedSizes = null)
+			// When a language change puts a window's look right again. The language change is InitializeLanguageControls, and SetLanguage
+			// runs it before the rest
+			internal enum LanguageLook
+			{
+				// Only a theme change does
+				Never,
+				// With the main window's own language hook, inside InitializeLanguageControls
+				WithLanguageHook,
+				// After InitializeLanguageControls has run, in SetLanguage
+				AfterLanguageControls
+			}
+
+			public KeptOpenWindow(Func<Form> window, string resetMenuName = null, Action reapplyLook = null, LanguageLook reapplyLookOnLanguage = LanguageLook.Never, Action takeTypedSizes = null)
 			{
 				this.Window = window;
 				this.ResetMenuName = resetMenuName;
@@ -392,8 +404,8 @@ namespace EveOPreview.View
 			public string ResetMenuName { get; }
 			// Puts the window's look right again after a theme change
 			public Action ReapplyLook { get; }
-			// Whether a language change puts the look right again too
-			public bool ReapplyLookOnLanguage { get; }
+			// Whether and when a language change puts the look right again too
+			public LanguageLook ReapplyLookOnLanguage { get; }
 			// Takes in what is still being typed: a modeless window is disposed, not closed, so it is called before the close
 			public Action TakeTypedSizes { get; }
 		}
@@ -401,16 +413,18 @@ namespace EveOPreview.View
 		private KeptOpenWindow[] _keptOpenWindows;
 
 		// Every window kept open as a field until it is disposed. A new one goes here, and the theme, language, close and reset menu
-		// hooks follow. The order is the order they close in
+		// hooks follow. The order is the order they close in. The theme and language hooks run in this order too; each re-themes only
+		// its own window, so nothing depends on it. No hook names a window by hand: a language change reads ReapplyLookOnLanguage
 		internal IReadOnlyList<KeptOpenWindow> KeptOpenWindows => this._keptOpenWindows ??= new[]
 		{
 			new KeptOpenWindow(() => this._coresWindow, SettingControlEntry.CoresWindow),
 			new KeptOpenWindow(() => this._loginScreensWindow, SettingControlEntry.LoginScreensWindow),
 			// The Preferences and look window shows the theme and takes its look from the palette
-			new KeptOpenWindow(() => this._preferencesWindow, SettingControlEntry.PreferencesWindow, () => this._preferencesWindow?.ReapplyLook(), true),
-			new KeptOpenWindow(() => this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow, () => this._gameLogEventsWindow?.ReapplyLook(), true),
-			new KeptOpenWindow(() => this._previewLayoutWindow, SettingControlEntry.PreviewLayoutWindow, () => this._previewLayoutWindow?.ReapplyLook(), true),
-			new KeptOpenWindow(() => this._characterOther, null, () => this._characterOther?.ReapplyLook(), false, () => this._characterOther?.TakeTypedSizes()),
+			new KeptOpenWindow(() => this._preferencesWindow, SettingControlEntry.PreferencesWindow, () => this._preferencesWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
+			new KeptOpenWindow(() => this._gameLogEventsWindow, SettingControlEntry.GameLogEventsWindow, () => this._gameLogEventsWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
+			new KeptOpenWindow(() => this._previewLayoutWindow, SettingControlEntry.PreviewLayoutWindow, () => this._previewLayoutWindow?.ReapplyLook(), KeptOpenWindow.LanguageLook.WithLanguageHook),
+			// The per-character window is re-themed on a language change only after the main window's language controls are done
+			new KeptOpenWindow(() => this._characterOther, null, () => this._characterOther?.ReapplyLook(), KeptOpenWindow.LanguageLook.AfterLanguageControls, () => this._characterOther?.TakeTypedSizes()),
 			// The setup wizard's Start screen picks the theme, and the tray's toggle can change it under the open wizard
 			new KeptOpenWindow(() => this._wizard, null, () => this._wizard?.ReapplyLook())
 		};
