@@ -353,7 +353,7 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 1, 2, 1)
 			};
 
-			this.ZoomFactorLabel.Margin = new Padding(0, 3, 4, 0);
+			this.ZoomFactorLabel.Margin = new Padding(0, 3, 2, 0);
 			this.ThumbnailZoomFactorNumericEdit.Width = this.LogicalToDeviceUnits(56);
 			this.ThumbnailZoomFactorNumericEdit.Margin = new Padding(0, 0, 2, 0);
 
@@ -369,7 +369,7 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 1, 2, 1)
 			};
 
-			this.ZoomAnchorLabel.Margin = new Padding(0, 3, 4, 0);
+			this.ZoomAnchorLabel.Margin = new Padding(0, 3, 2, 0);
 			zoomAnchorRow.Controls.Add(this.ZoomAnchorLabel);
 			// The anchor in words, a button that opens the window that changes it
 			this.ZoomAnchorSummaryLabel = this.BuildZoomAnchorLine();
