@@ -182,17 +182,22 @@ namespace EveOPreview.View
 			return panel;
 		}
 
-		// The Previews page's line: the zoom anchor in words ("Anchor: Top left"), which opens the window with its row chosen
-		private LinkLabel BuildZoomAnchorLine()
+		// The Previews page's line: the zoom anchor in words, as a flat button after its "Anchor:" label (a button, not a link: the card's
+		// label column counts a row whose second control is not a label), which opens the window with its row chosen
+		private Button BuildZoomAnchorLine()
 		{
-			LinkLabel line = new LinkLabel
+			Button line = new Button
 			{
 				Name = "ZoomAnchorSummaryLabel",
 				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				UseMnemonic = false,
-				Margin = new Padding(2, 3, 2, 1)
+				FlatStyle = FlatStyle.Flat,
+				Cursor = Cursors.Hand,
+				Padding = new Padding(0),
+				Margin = new Padding(0, 0, 2, 0)
 			};
-			line.LinkClicked += (s, e) => this.ShowPreviewLayoutWindow("PreviewLayoutZoomRow");
+			line.Click += (s, e) => this.ShowPreviewLayoutWindow("PreviewLayoutZoomRow");
 			this.ZoomAnchorSummaryLabel = line;
 			this.RefreshPlaceLines();
 			return line;
@@ -210,7 +215,7 @@ namespace EveOPreview.View
 
 			if (this.ZoomAnchorSummaryLabel != null)
 			{
-				this.ZoomAnchorSummaryLabel.Text = this.ZoomAnchorLabel.Text + " " + AnchorCellNames.Of(this._thumbnailZoomAnchor);
+				this.ZoomAnchorSummaryLabel.Text = AnchorCellNames.Of(this._thumbnailZoomAnchor);
 			}
 		}
 

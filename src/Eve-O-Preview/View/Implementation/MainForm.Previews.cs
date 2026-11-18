@@ -360,14 +360,25 @@ namespace EveOPreview.View
 			zoomFactorRow.Controls.Add(this.ZoomFactorLabel);
 			zoomFactorRow.Controls.Add(this.ThumbnailZoomFactorNumericEdit);
 
-			// The anchor in words ("Anchor: Top left"), which opens the window that changes it. A line of its own, not a label and its input:
-			// the card's label column is that of the factor row (a link is a label too, which the column would count as a row's label)
+			FlowLayoutPanel zoomAnchorRow = new FlowLayoutPanel
+			{
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(2, 1, 2, 1)
+			};
+
+			this.ZoomAnchorLabel.Margin = new Padding(0, 3, 4, 0);
+			zoomAnchorRow.Controls.Add(this.ZoomAnchorLabel);
+			// The anchor in words, a button that opens the window that changes it
 			this.ZoomAnchorSummaryLabel = this.BuildZoomAnchorLine();
 			this.ZoomAnchorSummaryLabel.Enabled = this.EnableThumbnailZoomCheckBox.Checked;
+			zoomAnchorRow.Controls.Add(this.ZoomAnchorSummaryLabel);
 
 			zoomFlow.Controls.Add(this.EnableThumbnailZoomCheckBox);
 			zoomFlow.Controls.Add(zoomFactorRow);
-			zoomFlow.Controls.Add(this.ZoomAnchorSummaryLabel);
+			zoomFlow.Controls.Add(zoomAnchorRow);
 			this.ZoomGroupBox.Controls.Add(zoomFlow);
 
 			// Group 4: Advanced (shown only with Show advanced options on)

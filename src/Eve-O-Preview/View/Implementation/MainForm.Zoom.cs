@@ -15,7 +15,7 @@ namespace EveOPreview.View
 		// the "Where things sit on a preview…" window (MainForm.PreviewLayout.cs); the page shows it in a line
 		private ZoomAnchor _thumbnailZoomAnchor = ZoomAnchor.NW;
 
-		public LinkLabel ZoomAnchorSummaryLabel { get; private set; }
+		public Button ZoomAnchorSummaryLabel { get; private set; }
 
 		public bool EnableThumbnailZoom
 		{
