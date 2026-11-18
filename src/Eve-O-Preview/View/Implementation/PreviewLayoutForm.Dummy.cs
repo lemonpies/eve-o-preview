@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.Services;
 
 namespace EveOPreview.View
 {
@@ -46,7 +47,13 @@ namespace EveOPreview.View
 			LayoutPart.SystemName, LayoutPart.Label, LayoutPart.Name, LayoutPart.CycleGroup, LayoutPart.Aggression, LayoutPart.IconRow
 		};
 
-		private static readonly Color[] IconColours = { Color.DeepSkyBlue, Color.OrangeRed, Color.Gold };
+		// The three markers of the sample row, a sample and not a claim about which markers a player has on: Under fire is urgent (the accent
+		// colours), the warp scramble is a status effect on the client (also accent, with the newest symbol), and Neutralizer by you is a
+		// plain by-you marker (the plain button box)
+		public static readonly GameLogMarkerKind[] IconKinds =
+		{
+			GameLogMarkerKind.UnderFire, GameLogMarkerKind.WarpScramble, GameLogMarkerKind.NeutralizerByYou
+		};
 
 		// The parts in the order a click picks one: the one drawn last first
 		public static IEnumerable<LayoutPart> PickOrder()
@@ -238,8 +245,9 @@ namespace EveOPreview.View
 			return new Rectangle(dot.X - (whole / 2), dot.Y - (whole / 2) + halfFull, whole, whole);
 		}
 
-		// The game log's row of marker icons, as OverlayLayout.IconRow plans it (three icons, kept off the obstacles): plain squares, or
-		// dots when the icons are small, in the colours of the markers they stand for
+		// The game log's row of marker icons, as OverlayLayout.IconRow plans it (three icons, kept off the obstacles), drawn by MarkerIcon with
+		// the settings window's palette as the overlay does: boxes with a glyph, or dots when the icons are small. The ring is 0: a still
+		// picture shows no attention animation (Draw reads it only for Aggression, which is not in the sample)
 		private static Rectangle? PaintIconRow(Graphics g, Size size, DummyStyle style, ZoomAnchor anchor, List<Rectangle> obstacles)
 		{
 			OverlayLayout.IconRowPlan plan = OverlayLayout.IconRow(anchor, PreviewDummyPainter.IconCount, size.Width, size.Height, PreviewDummyPainter.BorderWidth, style.IconPercent, obstacles);
@@ -247,19 +255,23 @@ namespace EveOPreview.View
 			for (int i = 0; i < plan.Icons.Count; i++)
 			{
 				Rectangle cell = plan.Icons[i];
-				using (Brush brush = new SolidBrush(PreviewDummyPainter.IconColours[i % PreviewDummyPainter.IconColours.Length]))
+				GameLogMarkerKind kind = PreviewDummyPainter.IconKinds[i % PreviewDummyPainter.IconKinds.Length];
+				if (plan.AsDots)
 				{
-					if (plan.AsDots)
-					{
-						g.FillEllipse(brush, cell);
-					}
-					else
-					{
-						g.FillRectangle(brush, cell);
-					}
+					MarkerIcon.DrawDot(g, cell, kind, Ui.CurrentPalette);
+				}
+				else
+				{
+					MarkerIcon.Draw(g, kind, cell, Ui.CurrentPalette, 0.0);
 				}
 
 				union = union.HasValue ? Rectangle.Union(union.Value, cell) : cell;
+			}
+
+			if (plan.HasMore)
+			{
+				MarkerIcon.DrawMore(g, plan.More, plan.Hidden, Ui.CurrentPalette);
+				union = union.HasValue ? Rectangle.Union(union.Value, plan.More) : plan.More;
 			}
 
 			return union;
