@@ -1,6 +1,6 @@
+using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Services.Interop;
-using EveOPreview.View.Controls;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,13 +11,11 @@ namespace EveOPreview.View
 {
 	public partial class MainForm
 	{
-		// Made with the form, not with the page: the presenter may set the anchor before the Previews page is first opened
-		public AnchorPicker ZoomAnchorPicker { get; } = new AnchorPicker
-		{
-			Name = "ZoomAnchorPicker",
-			AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible.ZoomAnchor", "Zoom anchor"),
-			Margin = new Padding(0, 0, 2, 0)
-		};
+		// Held with the form, not with the page: the presenter may set the anchor before the Previews page is first opened. It is changed in
+		// the "Where things sit on a preview…" window (MainForm.PreviewLayout.cs); the page shows it in a line
+		private ZoomAnchor _thumbnailZoomAnchor = ZoomAnchor.NW;
+
+		public LinkLabel ZoomAnchorSummaryLabel { get; private set; }
 
 		public bool EnableThumbnailZoom
 		{
@@ -37,15 +35,22 @@ namespace EveOPreview.View
 
 		public ViewZoomAnchor ThumbnailZoomAnchor
 		{
-			get => ViewZoomAnchorConverter.Convert(this.ZoomAnchorPicker.Value);
-			set => this.ZoomAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
+			get => ViewZoomAnchorConverter.Convert(this._thumbnailZoomAnchor);
+			set
+			{
+				this._thumbnailZoomAnchor = ViewZoomAnchorConverter.Convert(value);
+				this.RefreshPlaceLines();
+			}
 		}
 
 		public void RefreshZoomSettings()
 		{
 			bool enableControls = this.EnableThumbnailZoom;
 			this.ThumbnailZoomFactorNumericEdit.Enabled = enableControls;
-			this.ZoomAnchorPicker.Enabled = enableControls;
+			if (this.ZoomAnchorSummaryLabel != null)
+			{
+				this.ZoomAnchorSummaryLabel.Enabled = enableControls;
+			}
 		}
 	}
 }

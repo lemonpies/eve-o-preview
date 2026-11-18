@@ -38,7 +38,7 @@ namespace EveOPreview.View
 		public string RowName { get; }
 		// The row's text and the name the shared-cell line uses (the locale key is RowName)
 		public string English { get; }
-		// The locale key of the row's tooltip: the text of the page's own picker of the setting, which says what it is and its default
+		// The locale key of the row's tooltip: the text the setting's picker had on its page, which says what it is and its default
 		public string TipKey { get; }
 		// A second line in the row, or null
 		public string NoteKey { get; }

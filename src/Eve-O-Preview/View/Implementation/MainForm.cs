@@ -30,7 +30,6 @@ namespace EveOPreview.View
 		public MainForm(ApplicationContext context)
 		{
 			this._context = context;
-			this.ZoomAnchorPicker.ValueChanged += (sender, e) => this.OptionChanged_Handler(sender, e);
 			this._suppressEvents = false;
 			this._minimumSize = new Size(20, 20);
 			this._maximumSize = new Size(20, 20);

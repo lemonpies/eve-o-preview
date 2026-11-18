@@ -560,7 +560,7 @@ namespace EveOPreview.View
 					break;
 				case "ThumbnailZoomAnchor":
 					this.ThumbnailZoomAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this.ZoomAnchorPicker, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "ShowThumbnailsAlwaysOnTop":
 					this.ShowThumbnailsAlwaysOnTop = (bool)entry.DefaultValue;
@@ -596,7 +596,7 @@ namespace EveOPreview.View
 					break;
 				case "OverlayLabelAnchor":
 					this.OverlayLabelAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this.OverlayLabelAnchorPicker, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "OverlayLabelColor":
 					this.OverlayLabelColor = (Color)entry.DefaultValue;
@@ -616,7 +616,7 @@ namespace EveOPreview.View
 					break;
 				case "CycleGroupIndicatorAnchor":
 					this.CycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert((ZoomAnchor)entry.DefaultValue);
-					this.OptionChanged_Handler(this.CycleGroupIndicatorAnchorPicker, EventArgs.Empty);
+					this.OptionChanged_Handler(this, EventArgs.Empty);
 					break;
 				case "EnableActiveClientHighlight":
 					this.EnableActiveClientHighlight = (bool)entry.DefaultValue;

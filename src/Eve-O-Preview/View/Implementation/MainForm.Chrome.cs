@@ -471,14 +471,10 @@ namespace EveOPreview.View
 			this._chromeToolTip.SetToolTip(this._closeButton, text);
 		}
 
-		// The accessible names of the main window's own anchor pickers and colour buttons, in the window's language (the controls of
+		// The accessible names of the main window's own colour buttons, in the window's language (the controls of
 		// the pages are made when their page is first opened, so a control that doesn't exist yet gets its name when it is made)
 		private void RefreshAccessibleNames()
 		{
-			MainForm.SetAccessibleName(this.ClientLabelAnchorPicker, "ClientLabelAnchor", "Character label (label column) position");
-			MainForm.SetAccessibleName(this.OverlayLabelAnchorPicker, "OverlayLabelAnchor", "Overlay label position");
-			MainForm.SetAccessibleName(this.CycleGroupIndicatorAnchorPicker, "CycleIndicatorAnchor", "Cycle group indicator position");
-			MainForm.SetAccessibleName(this.ZoomAnchorPicker, "ZoomAnchor", "Zoom anchor");
 			MainForm.SetAccessibleName(this.OverlayLabelColorButton, "LabelColor", "Label color");
 			MainForm.SetAccessibleName(this.OverlayLabelOutlineColorButton, "LabelOutlineColor", "Label outline color");
 			MainForm.SetAccessibleName(this.SystemNameLabelColorButton, "SystemLabelColor", "System label color");
@@ -486,7 +482,6 @@ namespace EveOPreview.View
 			MainForm.SetAccessibleName(this.ActiveClientHighlightColorButton, "HighlightColor", "Highlight color");
 			MainForm.SetAccessibleName(this.AgressionColorButton, "AggressionColor", "Aggression color");
 			MainForm.SetAccessibleName(this.PreventPreviewColorButton, "PreviewColor", "Preview color");
-			MainForm.SetAccessibleName(this.SystemNameLabelAnchorPicker, "Anchor", "Anchor");
 			MainForm.SetAccessibleName(this.btnLabelFont, "Font", "Font");
 			MainForm.SetAccessibleName(this.SystemNameLabelFontButton, "Font", "Font");
 			if (this.AlertColorSwatches != null)

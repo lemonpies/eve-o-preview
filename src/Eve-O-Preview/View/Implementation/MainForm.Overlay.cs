@@ -18,12 +18,6 @@ namespace EveOPreview.View
 		public GroupBox SystemLabelGroupBox { get; private set; }
 		public GroupBox AlertsAndMarkersGroupBox { get; private set; }
 
-		public AnchorPicker OverlayLabelAnchorPicker { get; private set; }
-		public AnchorPicker CycleGroupIndicatorAnchorPicker { get; private set; }
-
-		public Control OverlayLabelAnchorPanel => this.OverlayLabelAnchorPicker;
-		public Control CycleGroupIndicatorAnchorPanel => this.CycleGroupIndicatorAnchorPicker;
-
 		public Label OverlayLabelOutlineSizeLabel { get; private set; }
 		public Label ActiveClientOutlineStyleLabel { get; private set; }
 		public ComboBox ActiveClientOutlineStyleComboControl => this.ActiveClientOutlineStyleCombo;
@@ -31,9 +25,6 @@ namespace EveOPreview.View
 		public Label HighlightThicknessLabel { get; private set; }
 		public NumericUpDown ActiveClientHighlightThicknessNumericEdit { get; private set; }
 		public FlowLayoutPanel HighlightThicknessRow { get; private set; }
-
-		public Label SystemNameLabelAnchorLabel { get; private set; }
-		public AnchorPicker SystemNameLabelAnchorPicker { get; private set; }
 
 		public Label SystemNameLabelColorLabel { get; private set; }
 		public ColorSwatch SystemNameLabelColorButton { get; private set; }
@@ -54,9 +45,6 @@ namespace EveOPreview.View
 
 		public Label AgressionColorLabel { get; private set; }
 		public ColorSwatch AgressionColorButton { get; private set; }
-
-		public Label AgressionAnchorLabel { get; private set; }
-		public AnchorPicker AgressionAnchorPicker { get; private set; }
 
 		public Label AlertSecondsLabel { get; private set; }
 		public NumericUpDown AlertSecondsNumericEdit { get; private set; }
@@ -88,34 +76,30 @@ namespace EveOPreview.View
 		public Action<int> AgressionSecondsChanged { get; set; }
 		public Action<int> AgressionSizeChanged { get; set; }
 
-		// The two pickers are the page's only anchor controls (removed the Designer's hidden radio buttons). They exist once the
-		// Overlay page is built: the presenter pushes these values when the page is shown (OnPageShown) and reads them back only
-		// while the page is built (IsPageBuilt), so a picker that does not exist yet has nothing to hold
+		// The places of the parts the "Where things sit on a preview…" window moves (MainForm.PreviewLayout.cs): the window is where they
+		// are changed, and the Overlay page shows them in a line. Held here, from the profile, whether or not a page is built
+		private ZoomAnchor _overlayLabelAnchor = ZoomAnchor.NW;
+		private ZoomAnchor _cycleGroupIndicatorAnchor = ZoomAnchor.NW;
+		private ZoomAnchor _systemNameLabelAnchor = ZoomAnchor.NE;
+		private ZoomAnchor _agressionAnchor = ZoomAnchor.E;
+
 		public ViewZoomAnchor OverlayLabelAnchor
 		{
-			get => this.OverlayLabelAnchorPicker != null
-				? ViewZoomAnchorConverter.Convert(this.OverlayLabelAnchorPicker.Value)
-				: ViewZoomAnchor.NW;
+			get => ViewZoomAnchorConverter.Convert(this._overlayLabelAnchor);
 			set
 			{
-				if (this.OverlayLabelAnchorPicker != null)
-				{
-					this.OverlayLabelAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
-				}
+				this._overlayLabelAnchor = ViewZoomAnchorConverter.Convert(value);
+				this.RefreshPlaceLines();
 			}
 		}
 
 		public ViewZoomAnchor CycleGroupIndicatorAnchor
 		{
-			get => this.CycleGroupIndicatorAnchorPicker != null
-				? ViewZoomAnchorConverter.Convert(this.CycleGroupIndicatorAnchorPicker.Value)
-				: ViewZoomAnchor.NW;
+			get => ViewZoomAnchorConverter.Convert(this._cycleGroupIndicatorAnchor);
 			set
 			{
-				if (this.CycleGroupIndicatorAnchorPicker != null)
-				{
-					this.CycleGroupIndicatorAnchorPicker.Value = ViewZoomAnchorConverter.Convert(value);
-				}
+				this._cycleGroupIndicatorAnchor = ViewZoomAnchorConverter.Convert(value);
+				this.RefreshPlaceLines();
 			}
 		}
 
@@ -218,24 +202,11 @@ namespace EveOPreview.View
 
 		public ZoomAnchor SystemNameLabelAnchor
 		{
-			get => this.SystemNameLabelAnchorPicker?.Value ?? ZoomAnchor.NE;
+			get => this._systemNameLabelAnchor;
 			set
 			{
-				if (this.SystemNameLabelAnchorPicker == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.SystemNameLabelAnchorPicker.Value = value;
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
+				this._systemNameLabelAnchor = value;
+				this.RefreshPlaceLines();
 			}
 		}
 
@@ -401,24 +372,11 @@ namespace EveOPreview.View
 
 		public ZoomAnchor AgressionAnchor
 		{
-			get => this.AgressionAnchorPicker?.Value ?? ZoomAnchor.E;
+			get => this._agressionAnchor;
 			set
 			{
-				if (this.AgressionAnchorPicker == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.AgressionAnchorPicker.Value = value;
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
+				this._agressionAnchor = value;
+				this.RefreshPlaceLines();
 			}
 		}
 
@@ -583,16 +541,11 @@ namespace EveOPreview.View
 		private void InitOverlayToolTips()
 		{
 			this._overlayToolTip = FormToolTips.For(this);
-			this.SetClientLabelToolTip(this._overlayToolTip);
 			this.InitGameLogToolTips();
 
 			this._overlayToolTip.SetToolTip(this.ShowThumbnailOverlaysCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ShowThumbnailOverlaysCheckBox.ToolTip",
 				"Display character and client names on previews. Default: On"));
-
-			this._overlayToolTip.SetToolTip(this.OverlayLabelAnchorPicker, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelAnchorPicker.ToolTip",
-				"Corner or edge of the preview where the character name label is placed. Default: NW"));
 
 			this._overlayToolTip.SetToolTip(this.OverlayLabelColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.OverlayLabelColorButton.ToolTip",
@@ -610,10 +563,6 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.OverlayTabPage.btnLabelFont.ToolTip",
 				$"Font used for displaying character and client names on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
 
-			this._overlayToolTip.SetToolTip(this.CycleGroupIndicatorAnchorPicker, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.CycleGroupIndicatorAnchorPicker.ToolTip",
-				"Position of the indicator mark showing when a client is excluded from cycle groups. Default: NW"));
-
 			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.EnableActiveClientHighlightCheckBox.ToolTip",
 				"Draw a highlighted border around the preview of the currently focused client. Default: Off"));
@@ -629,10 +578,6 @@ namespace EveOPreview.View
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightThicknessNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightThicknessNumericEdit.ToolTip",
 				"Border thickness in pixels for the active client preview highlight (1 to 10). Default: 4"));
-
-			this._overlayToolTip.SetToolTip(this.SystemNameLabelAnchorPicker, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelAnchorPicker.ToolTip",
-				"Corner or edge of the preview where the solar system name is displayed. Default: NE"));
 
 			this._overlayToolTip.SetToolTip(this.SystemNameLabelColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelColorButton.ToolTip",
@@ -657,10 +602,6 @@ namespace EveOPreview.View
 			this._overlayToolTip.SetToolTip(this.AgressionColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionColorButton.ToolTip",
 				"Color of the combat aggression indicator mark on previews. Default: Red"));
-
-			this._overlayToolTip.SetToolTip(this.AgressionAnchorPicker, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionAnchorPicker.ToolTip",
-				"Corner or edge of the preview where the combat aggression indicator is placed. Default: E"));
 
 			this._overlayToolTip.SetToolTip(this.AlertSecondsNumericEdit, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertSecondsNumericEdit.ToolTip",
@@ -743,6 +684,8 @@ namespace EveOPreview.View
 
 					this.UpdateMultilineCheckBox(this.ShowThumbnailOverlaysCheckBox, contentW);
 					this.FitPickerLabels(contentW);
+					this.RefreshPlaceLines();
+					this.FitPlaceLine(overlayPanel.ClientSize.Width);
 					this.UpdateMultilineCheckBox(this.EnableActiveClientHighlightCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);

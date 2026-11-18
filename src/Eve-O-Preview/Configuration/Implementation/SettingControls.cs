@@ -44,9 +44,12 @@ namespace EveOPreview.Configuration
 		// default it names (the tooltip and the Reset menu) is the box's state, not the setting's
 		public bool ShownInverted { get; }
 
-		// True for a second registration of a setting whose page picker is the one the setting's label comes from (the Preview layout window's
-		// rows): the setting is found and saved through either entry, but the import summary names it by the entry that is not a mirror
-		public bool IsMirror { get; }
+		// The page and control (without the "MainForm.ContentTabControl." before it) whose locale block holds the tooltip and the search words
+		// of the setting, when they are not the control's own: the rows of the "Where things sit on a preview…" window use the texts the
+		// settings' pickers had on the pages (null: the control's own)
+		public string TextsKey { get; }
+
+		private const string TextsKeyPrefix = "MainForm.ContentTabControl.";
 
 		public const string CoresWindow = "Cores";
 		public const string LoginScreensWindow = "LoginScreens";
@@ -83,9 +86,9 @@ namespace EveOPreview.Configuration
 			string windowName = null,
 			bool shownInverted = false,
 			string localePageName = null,
-			bool isMirror = false)
+			string textsKey = null)
 		{
-			this.IsMirror = isMirror;
+			this.TextsKey = textsKey;
 			this.LocalePageName = localePageName;
 			this.PropertyName = propertyName;
 			this.ControlName = controlName;
@@ -123,7 +126,8 @@ namespace EveOPreview.Configuration
 
 		public string GetSearchTooltip(Func<string, string, string> lookup)
 		{
-			string tooltip = lookup(this.LocaleKeyOf(this.ControlName) + ".ToolTip", null);
+			string tooltip = (this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".ToolTip", null);
+			tooltip ??= lookup(this.LocaleKeyOf(this.ControlName) + ".ToolTip", null);
 			if (tooltip == null && this.ControlName.EndsWith("XNumericEdit", StringComparison.Ordinal))
 			{
 				tooltip = lookup(this.LocaleKeyOf(this.ControlName.Substring(0, this.ControlName.Length - 12) + "NumericEdit") + ".ToolTip", null);
@@ -142,7 +146,8 @@ namespace EveOPreview.Configuration
 
 		public IReadOnlyList<string> GetSearchSynonyms(Func<string, string, string> lookup)
 		{
-			string synonymsRaw = lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
+			string synonymsRaw = ((this.TextsKey == null) ? null : lookup(TextsKeyPrefix + this.TextsKey + ".Search", null))
+				?? lookup(this.LocaleKeyOf(this.ControlName) + ".Search", null)
 				?? lookup(this.LocaleKeyOf(this.PropertyName) + ".Search", null);
 			if (string.IsNullOrEmpty(synonymsRaw))
 			{
@@ -724,7 +729,6 @@ namespace EveOPreview.Configuration
 			Register("ThumbnailSnapToGridSizeY", "ThumbnailSnapToGridSizeYNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailSnapToGridSizeY, c => c.ThumbnailSnapToGridSizeY, (c, v) => c.ThumbnailSnapToGridSizeY = (int)v, labelControlName: "SnapYLabel", contextControlName: "GridGroupBox");
 			Register("EnableThumbnailZoom", "EnableThumbnailZoomCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomEnabled, c => c.ThumbnailZoomEnabled, (c, v) => c.ThumbnailZoomEnabled = (bool)v);
 			Register("ThumbnailZoomFactor", "ThumbnailZoomFactorNumericEdit", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomFactor, c => c.ThumbnailZoomFactor, (c, v) => c.ThumbnailZoomFactor = (int)v, labelControlName: "ZoomFactorLabel", contextControlName: "ZoomGroupBox");
-			Register("ThumbnailZoomAnchor", "ZoomAnchorPicker", "ThumbnailTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, labelControlName: "ZoomAnchorLabel", contextControlName: "ZoomGroupBox");
 
 			// Card "Previews and layouts" (4 keys), moved from Start
 			Register("ShowThumbnailsAlwaysOnTop", "ShowThumbnailsAlwaysOnTopCheckBox", "ThumbnailTabPage", SettingLevel.Normal, defaults.ShowThumbnailsAlwaysOnTop, c => c.ShowThumbnailsAlwaysOnTop, (c, v) => c.ShowThumbnailsAlwaysOnTop = (bool)v);
@@ -743,12 +747,10 @@ namespace EveOPreview.Configuration
 
 			// Visible (10 keys)
 			Register("ShowThumbnailOverlays", "ShowThumbnailOverlaysCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v);
-			Register("OverlayLabelAnchor", "OverlayLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, labelControlName: "OverlayPositionLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v, labelControlName: "OverlayLabelColourLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, labelControlName: "OverlayLabelOutlineColourLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelOutlineSize", "OverlayLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, labelControlName: "OverlayLabelOutlineSizeLabel", contextControlName: "CharacterLabelGroupBox");
 			Register("OverlayLabelFont", "btnLabelFont", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v, labelControlName: "OverlayLabelFontLabel", contextControlName: "CharacterLabelGroupBox");
-			Register("CycleGroupIndicatorAnchor", "CycleGroupIndicatorAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v, labelControlName: "CycleGroupIndicatorPositionLabel");
 			Register("EnableActiveClientHighlight", "EnableActiveClientHighlightCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v);
 			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, labelControlName: "HighlightColorLabel", contextControlName: "HighlightGroupBox");
 			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, labelControlName: "ActiveClientOutlineStyleLabel", contextControlName: "HighlightGroupBox");
@@ -756,7 +758,6 @@ namespace EveOPreview.Configuration
 			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel", contextControlName: "HighlightGroupBox");
 
 			// Advanced group "System label" (5 keys)
-			Register("SystemNameLabelAnchor", "SystemNameLabelAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, labelControlName: "SystemNameLabelAnchorLabel");
 			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "SystemNameLabelColorLabel", contextControlName: "SystemLabelGroupBox");
 			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "SystemNameLabelOutlineColorLabel", contextControlName: "SystemLabelGroupBox");
 			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
@@ -765,14 +766,10 @@ namespace EveOPreview.Configuration
 			// Advanced group "Alerts and markers" (7 keys)
 			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v, labelControlName: "AlertColorsLabel");
 			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v, labelControlName: "AgressionColorLabel");
-			Register("AgressionAnchor", "AgressionAnchorPicker", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v, labelControlName: "AgressionAnchorLabel");
 			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v, labelControlName: "AlertSecondsLabel");
 			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v, labelControlName: "AlertThicknessLabel");
 			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v, labelControlName: "AgressionSecondsLabel");
 			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
-
-			// The per-character label's place (the labels themselves are the Characters page's Label column); shown in the Character label card
-			Register("ClientLabelAnchor", "ClientLabelAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, labelControlName: "ClientLabelPositionLabel", contextControlName: "CharacterLabelGroupBox");
 
 			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
@@ -787,21 +784,19 @@ namespace EveOPreview.Configuration
 			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
 		}
 
-		// The "Where things sit on a preview…" window: one row per place, each the control of the setting the page's own picker holds (the same
-		// properties as there, so the profile, the reset and the import are those of the pages). The row's text is its search label, with the
-		// window's title before it. Each row is a mirror (isMirror): the page's entry of the same setting stays the one its label and the
-		// import summary come from
+		// The "Where things sit on a preview…" window: one row per place, the only control of its setting (the pages show them in a line of
+		// words). The row's text is its search label, with the window's title before it; the import summary names a setting by it
 		private static void RegisterPreviewLayoutWindow(ThumbnailConfiguration defaults)
 		{
 			const string window = SettingControlEntry.PreviewLayoutWindow;
 			const string title = "PreviewLayoutWindowTitle";
-			Register(new SettingControlEntry("OverlayLabelAnchor", "PreviewLayoutNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
-			Register(new SettingControlEntry("ClientLabelAnchor", "PreviewLayoutLabelRow", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
-			Register(new SettingControlEntry("SystemNameLabelAnchor", "PreviewLayoutSystemNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
-			Register(new SettingControlEntry("GameLogIconAnchor", "PreviewLayoutIconRow", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
-			Register(new SettingControlEntry("AgressionAnchor", "PreviewLayoutAggressionRow", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
-			Register(new SettingControlEntry("CycleGroupIndicatorAnchor", "PreviewLayoutCycleGroupRow", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
-			Register(new SettingControlEntry("ThumbnailZoomAnchor", "PreviewLayoutZoomRow", "OverlayTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, isMirror: true));
+			Register(new SettingControlEntry("OverlayLabelAnchor", "PreviewLayoutNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelAnchor, c => c.OverlayLabelAnchor, (c, v) => c.OverlayLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.OverlayLabelAnchorPicker"));
+			Register(new SettingControlEntry("ClientLabelAnchor", "PreviewLayoutLabelRow", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.ClientLabelAnchorPicker"));
+			Register(new SettingControlEntry("SystemNameLabelAnchor", "PreviewLayoutSystemNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.SystemNameLabelAnchorPicker"));
+			Register(new SettingControlEntry("GameLogIconAnchor", "PreviewLayoutIconRow", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.GameLogIconAnchorPicker"));
+			Register(new SettingControlEntry("AgressionAnchor", "PreviewLayoutAggressionRow", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.AgressionAnchorPicker"));
+			Register(new SettingControlEntry("CycleGroupIndicatorAnchor", "PreviewLayoutCycleGroupRow", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.CycleGroupIndicatorAnchorPicker"));
+			Register(new SettingControlEntry("ThumbnailZoomAnchor", "PreviewLayoutZoomRow", "OverlayTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "ThumbnailTabPage.ZoomAnchorPicker"));
 		}
 
 		private static void RegisterGameLogEventsWindow(ThumbnailConfiguration defaults)

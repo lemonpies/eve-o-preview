@@ -360,22 +360,14 @@ namespace EveOPreview.View
 			zoomFactorRow.Controls.Add(this.ZoomFactorLabel);
 			zoomFactorRow.Controls.Add(this.ThumbnailZoomFactorNumericEdit);
 
-			FlowLayoutPanel zoomAnchorRow = new FlowLayoutPanel
-			{
-				FlowDirection = FlowDirection.LeftToRight,
-				WrapContents = false,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(2, 1, 2, 1)
-			};
-
-			this.ZoomAnchorLabel.Margin = new Padding(0, 3, 4, 0);
-			zoomAnchorRow.Controls.Add(this.ZoomAnchorLabel);
-			zoomAnchorRow.Controls.Add(this.ZoomAnchorPicker);
+			// The anchor in words ("Anchor: Top left"), which opens the window that changes it. A line of its own, not a label and its input:
+			// the card's label column is that of the factor row (a link is a label too, which the column would count as a row's label)
+			this.ZoomAnchorSummaryLabel = this.BuildZoomAnchorLine();
+			this.ZoomAnchorSummaryLabel.Enabled = this.EnableThumbnailZoomCheckBox.Checked;
 
 			zoomFlow.Controls.Add(this.EnableThumbnailZoomCheckBox);
 			zoomFlow.Controls.Add(zoomFactorRow);
-			zoomFlow.Controls.Add(zoomAnchorRow);
+			zoomFlow.Controls.Add(this.ZoomAnchorSummaryLabel);
 			this.ZoomGroupBox.Controls.Add(zoomFlow);
 
 			// Group 4: Advanced (shown only with Show advanced options on)
@@ -508,7 +500,7 @@ namespace EveOPreview.View
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ThumbnailZoomFactorNumericEdit.ToolTip",
 				"Magnification factor for preview zoom (2 to 10). Default: 2"));
 
-			this._previewsToolTip.SetToolTip(this.ZoomAnchorPicker, LocalizationExtensions.GetString(
+			this._previewsToolTip.SetToolTip(this.ZoomAnchorSummaryLabel, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ZoomAnchorPicker.ToolTip",
 				"Corner or edge from which the zoomed preview expands. Default: NW"));
 
@@ -558,6 +550,7 @@ namespace EveOPreview.View
 
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(20), this.CardTextMaxWidth);
 
+					this.RefreshPlaceLines();
 					this.UpdateMultilineCheckBox(this.ShowThumbnailFramesCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.PreventPreviewsCheckBox, contentW);
 					this.UpdateMultilineCheckBox(this.ThumbnailSnapToGridCheckBox, contentW);

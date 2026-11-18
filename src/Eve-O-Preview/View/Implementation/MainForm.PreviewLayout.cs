@@ -3,12 +3,13 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The "Where things sit on a preview…" window (PreviewLayoutForm): its button on the Overlay page and the main window's side of it. The
-	// places it shows are the settings of the pages' own pickers (and the game log's icon corner), which it reads and writes here, so a
-	// choice made in the window goes the way a click on a picker of a page goes: the presenter sees the picker change and saves it
+	// The "Where things sit on a preview…" window (PreviewLayoutForm): its button on the Overlay page and the main window's side of it. It is
+	// the one place the seven places are changed (the pages show them in a line each); it reads and writes them here, and the presenter
+	// sees a choice change and saves it
 	public partial class MainForm
 	{
 		// The open window, or null
@@ -57,58 +58,168 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The cell a part sits in, from the setting that holds it. The pages' pickers exist once their pages are built, so a page that has
-		// not been opened is built first (it then shows the profile's values). The icon row is always a corner: the overlay reads a side
-		// cell as its corner
+		// The cell a part sits in, from the setting that holds it. The presenter pushes the profile's values when a page is first shown, so
+		// a page that has not been opened is built first. The icon row is always a corner: the overlay reads a side cell as its corner
 		internal ZoomAnchor PreviewLayoutPlaceOf(LayoutPart part)
 		{
 			this.EnsurePreviewLayoutPages();
+			return this.PlaceOf(part);
+		}
+
+		// The same, without building a page: what the pages' lines show
+		private ZoomAnchor PlaceOf(LayoutPart part)
+		{
 			switch (part)
 			{
 				case LayoutPart.Name:
-					return this.OverlayLabelAnchorPicker.Value;
+					return this._overlayLabelAnchor;
 				case LayoutPart.Label:
-					return this.ClientLabelAnchorPicker.Value;
+					return this._clientLabelAnchor;
 				case LayoutPart.SystemName:
-					return this.SystemNameLabelAnchorPicker.Value;
+					return this._systemNameLabelAnchor;
 				case LayoutPart.IconRow:
 					return OverlayLayout.IconCorner(this._gameLogChoices.IconAnchor);
 				case LayoutPart.Aggression:
-					return this.AgressionAnchorPicker.Value;
+					return this._agressionAnchor;
 				case LayoutPart.CycleGroup:
-					return this.CycleGroupIndicatorAnchorPicker.Value;
+					return this._cycleGroupIndicatorAnchor;
 				default:
-					return this.ZoomAnchorPicker.Value;
+					return this._thumbnailZoomAnchor;
 			}
 		}
 
-		// A part put in a cell: the picker of the setting takes it, which raises the same change a click on it does
+		// A part put in a cell: the setting takes it and is reported as a click on its page picker was (nothing when the cell is the one it
+		// holds)
 		internal void SetPreviewLayoutPlace(LayoutPart part, ZoomAnchor cell)
 		{
 			this.EnsurePreviewLayoutPages();
+			if (part == LayoutPart.IconRow)
+			{
+				this.GameLogChoicesEdited(choices => choices.IconAnchor = cell);
+				this.RefreshPlaceLines();
+				return;
+			}
+
+			if (this.PlaceOf(part) == cell)
+			{
+				return;
+			}
+
 			switch (part)
 			{
 				case LayoutPart.Name:
-					this.OverlayLabelAnchorPicker.Value = cell;
+					this._overlayLabelAnchor = cell;
 					break;
 				case LayoutPart.Label:
-					this.ClientLabelAnchorPicker.Value = cell;
+					this._clientLabelAnchor = cell;
 					break;
 				case LayoutPart.SystemName:
-					this.SystemNameLabelAnchorPicker.Value = cell;
-					break;
-				case LayoutPart.IconRow:
-					this.GameLogChoicesEdited(choices => choices.IconAnchor = cell);
+					this._systemNameLabelAnchor = cell;
 					break;
 				case LayoutPart.Aggression:
-					this.AgressionAnchorPicker.Value = cell;
+					this._agressionAnchor = cell;
 					break;
 				case LayoutPart.CycleGroup:
-					this.CycleGroupIndicatorAnchorPicker.Value = cell;
+					this._cycleGroupIndicatorAnchor = cell;
 					break;
 				default:
-					this.ZoomAnchorPicker.Value = cell;
+					this._thumbnailZoomAnchor = cell;
 					break;
+			}
+
+			this.RefreshPlaceLines();
+			if (this._suppressEvents)
+			{
+				return;
+			}
+
+			switch (part)
+			{
+				case LayoutPart.Label:
+					this.ClientLabelAnchorChanged?.Invoke(cell);
+					break;
+				case LayoutPart.SystemName:
+					this.SystemNameLabelAnchorChanged?.Invoke(cell);
+					break;
+				case LayoutPart.Aggression:
+					this.AgressionAnchorChanged?.Invoke(cell);
+					break;
+				default:
+					this.OptionChanged_Handler(this, EventArgs.Empty);
+					break;
+			}
+		}
+
+		// The Overlay page's line: where each part sits, in words and in a fixed order (the window's own order, without the zoom anchor).
+		// Its panel is the row under the button's
+		public Label PlaceLineLabel { get; private set; }
+
+		private FlowLayoutPanel BuildPlaceLine()
+		{
+			this.PlaceLineLabel = new Label
+			{
+				Name = "PlaceLineLabel",
+				AutoSize = true,
+				UseMnemonic = false,
+				Margin = new Padding(2, 2, 2, 2)
+			};
+			FlowLayoutPanel panel = new FlowLayoutPanel
+			{
+				Name = "OverlayPlaceLinePanel",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = false,
+				Padding = new Padding(2, 0, 2, 2),
+				Margin = new Padding(0)
+			};
+			panel.Controls.Add(this.PlaceLineLabel);
+			// The line is shown again when a dialog that may have changed the icon corner (the game log's events window) closes or a profile
+			// is loaded, which do not pass through a setter here
+			this.Activated += (s, e) => this.RefreshPlaceLines();
+			this._pickersRow = panel;
+			this.RefreshPlaceLines();
+			return panel;
+		}
+
+		// The Previews page's line: the zoom anchor in words ("Anchor: Top left"), which opens the window with its row chosen
+		private LinkLabel BuildZoomAnchorLine()
+		{
+			LinkLabel line = new LinkLabel
+			{
+				Name = "ZoomAnchorSummaryLabel",
+				AutoSize = true,
+				UseMnemonic = false,
+				Margin = new Padding(2, 3, 2, 1)
+			};
+			line.LinkClicked += (s, e) => this.ShowPreviewLayoutWindow("PreviewLayoutZoomRow");
+			this.ZoomAnchorSummaryLabel = line;
+			this.RefreshPlaceLines();
+			return line;
+		}
+
+		// Both lines in the window's language, from the places held now
+		private void RefreshPlaceLines()
+		{
+			if (this.PlaceLineLabel != null)
+			{
+				this.PlaceLineLabel.Text = string.Join("  ·  ", PreviewLayoutForm.Parts
+					.Where(info => info.Drawn)
+					.Select(info => MainForm.GameLogText(info.RowName, info.English) + ": " + AnchorCellNames.Of(this.PlaceOf(info.Part))));
+			}
+
+			if (this.ZoomAnchorSummaryLabel != null)
+			{
+				this.ZoomAnchorSummaryLabel.Text = this.ZoomAnchorLabel.Text + " " + AnchorCellNames.Of(this._thumbnailZoomAnchor);
+			}
+		}
+
+		// The line wraps inside the page: it is as wide as the page leaves it
+		private void FitPlaceLine(int pageWidth)
+		{
+			if (this.PlaceLineLabel != null)
+			{
+				this.PlaceLineLabel.MaximumSize = new Size(Math.Max(1, pageWidth - this.PlaceLineLabel.Margin.Horizontal - this.LogicalToDeviceUnits(8)), 0);
 			}
 		}
 
@@ -173,6 +284,7 @@ namespace EveOPreview.View
 			}
 
 			this.RunPopup(window, this.PreviewLayoutWindowRun, focusControl);
+			this.RefreshPlaceLines();
 		}
 	}
 }
