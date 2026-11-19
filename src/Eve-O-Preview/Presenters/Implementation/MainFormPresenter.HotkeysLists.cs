@@ -41,14 +41,18 @@ namespace EveOPreview.Presenters
 		// Not SaveHotkeyList: its stale check belongs to an open editor, and no editor is open here
 		private async void ResetHotkeyList(ViewHotkeyList list, List<string> defaults)
 		{
-			List<string> keys = new List<string>(defaults ?? new List<string>());
-			foreach (string keyText in keys)
+			// Kept as the configuration writes a key (Ctrl+F22), as a box save writes it, not as the defaults table spells it
+			List<string> keys = new List<string>();
+			foreach (string keyText in defaults ?? new List<string>())
 			{
-				if (this.RefuseFirstKey(list, -1, this._configuration.StringToKey(keyText)))
+				Keys key = this._configuration.StringToKey(keyText);
+				if (this.RefuseFirstKey(list, -1, key))
 				{
 					this.PushFirstHotkeysToView();
 					return;
 				}
+
+				keys.Add(this._configuration.KeyToString(key));
 			}
 
 			if (!this.SetHotkeyListOf(list, -1, keys))
