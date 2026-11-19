@@ -260,6 +260,9 @@ namespace EveOPreview.Presenters
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
 			this.PushCycleGroupHeadersToView();
+
+			// A box never shows "no key" while its list holds one: clearing the first key of a two-key list leaves the second in the box
+			this.PushSelectedCycleGroupDetail();
 		}
 
 		// The Characters page's group menu: the group moves one place earlier (-1) or later (+1) in the groups' order, which is the order
@@ -516,6 +519,7 @@ namespace EveOPreview.Presenters
 			this._configuration.MinimizeAllClientsHotkeys = this.WithFirstHotkey(this._configuration.MinimizeAllClientsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushFirstHotkeysToView();
 		}
 		private async void SaveRefreshAllHotkey(Keys hotkey)
 		{
@@ -528,6 +532,7 @@ namespace EveOPreview.Presenters
 			this._configuration.RefreshMinimizedClientsHotkeys = this.WithFirstHotkey(this._configuration.RefreshMinimizedClientsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushFirstHotkeysToView();
 		}
 		private async void SaveToggleHideAllPreviewsHotkey(Keys hotkey)
 		{
@@ -540,6 +545,7 @@ namespace EveOPreview.Presenters
 			this._configuration.ToggleHideAllPreviewsHotkeys = this.WithFirstHotkey(this._configuration.ToggleHideAllPreviewsHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushFirstHotkeysToView();
 		}
 		private async void SaveToggleHotkeysHotkey(Keys hotkey)
 		{
@@ -552,6 +558,7 @@ namespace EveOPreview.Presenters
 			this._configuration.ToggleHotkeysHotkeys = this.WithFirstHotkey(this._configuration.ToggleHotkeysHotkeys, hotkey);
 			this._configurationStorage.Save();
 			await this.RefreshAllHotkeys();
+			this.PushFirstHotkeysToView();
 		}
 		private async void SaveHotkeysOffSettings(bool caretDisable, bool contextualDisable)
 		{

@@ -712,36 +712,16 @@ namespace EveOPreview.View
 					this.EveOPriorityHighChanged?.Invoke((bool)entry.DefaultValue);
 					break;
 				case "MinimizeAllClientsHotkeys":
-					Keys minKey = GetFirstHotkey(entry.DefaultValue);
-					if (this._minimizeAllControl != null)
-					{
-						this._minimizeAllControl.SetHotkeySilently(minKey);
-					}
-					this.MinimizeAllHotkeyChanged?.Invoke(minKey);
+					this.ResetHotkeyListToDefault(this._minimizeAllControl, ViewHotkeyList.MinimizeAll, entry.DefaultValue);
 					break;
 				case "RefreshMinimizedClientsHotkeys":
-					Keys refKey = GetFirstHotkey(entry.DefaultValue);
-					if (this._refreshAllControl != null)
-					{
-						this._refreshAllControl.SetHotkeySilently(refKey);
-					}
-					this.RefreshAllHotkeyChanged?.Invoke(refKey);
+					this.ResetHotkeyListToDefault(this._refreshAllControl, ViewHotkeyList.RefreshAll, entry.DefaultValue);
 					break;
 				case "ToggleHideAllPreviewsHotkeys":
-					Keys hideKey = GetFirstHotkey(entry.DefaultValue);
-					if (this._hideAllPreviewsControl != null)
-					{
-						this._hideAllPreviewsControl.SetHotkeySilently(hideKey);
-					}
-					this.HideAllPreviewsHotkeyChanged?.Invoke(hideKey);
+					this.ResetHotkeyListToDefault(this._hideAllPreviewsControl, ViewHotkeyList.HideAllPreviews, entry.DefaultValue);
 					break;
 				case "ToggleHotkeysHotkeys":
-					Keys togKey = GetFirstHotkey(entry.DefaultValue);
-					if (this._toggleHotkeysControl != null)
-					{
-						this._toggleHotkeysControl.SetHotkeySilently(togKey);
-					}
-					this.ToggleHotkeysHotkeyChanged?.Invoke(togKey);
+					this.ResetHotkeyListToDefault(this._toggleHotkeysControl, ViewHotkeyList.ToggleHotkeys, entry.DefaultValue);
 					break;
 				case "ContextualDisable":
 					if (this._contextualDisableCheckBox != null)
@@ -876,6 +856,16 @@ namespace EveOPreview.View
 
 			// A reset of a place the open Where things sit window shows
 			this._previewLayoutWindow?.ShowValues();
+		}
+
+		public Action<ViewHotkeyList, List<string>> HotkeyListResetRequested { get; set; }
+
+		// Reset to default on a global hotkey row: the box shows the default's first key at once, and the presenter resets the whole
+		// list to the default list (extra keys gone), or refuses and pushes the list's first key back
+		private void ResetHotkeyListToDefault(HotkeyInputControl box, ViewHotkeyList list, object defaultValue)
+		{
+			box?.SetHotkeySilently(GetFirstHotkey(defaultValue));
+			this.HotkeyListResetRequested?.Invoke(list, (defaultValue as List<string>) ?? new List<string>());
 		}
 
 		private static Keys GetFirstHotkey(object defaultValue)

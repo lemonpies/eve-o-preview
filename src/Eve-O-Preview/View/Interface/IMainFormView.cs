@@ -121,6 +121,7 @@ namespace EveOPreview.View
 		Action<Keys> RefreshAllHotkeyChanged { get; set; }
 		Action<Keys> HideAllPreviewsHotkeyChanged { get; set; }
 		Action<Keys> ToggleHotkeysHotkeyChanged { get; set; }
+		Action<ViewHotkeyList, List<string>> HotkeyListResetRequested { get; set; } // (list, the default list): Reset to default on a global hotkey row
 		Action<bool, bool> HotkeysOffSettingsChanged { get; set; } // (caretDisable, contextualDisable)
 		Action PushSelectedCycleGroupDetailRequested { get; set; }
 

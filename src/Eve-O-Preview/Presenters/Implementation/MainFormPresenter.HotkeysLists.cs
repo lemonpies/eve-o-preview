@@ -31,7 +31,38 @@ namespace EveOPreview.Presenters
 			this.View.HotkeyListEditRequested = this.OpenHotkeyList;
 			this.View.HotkeyListChanged = this.UserEdit<ViewHotkeyList, int, List<string>>(this.SaveHotkeyList);
 			this.View.HotkeyListRefusalRequested = this.HotkeyListRefusal;
+			this.View.HotkeyListResetRequested = this.UserEdit<ViewHotkeyList, List<string>>(this.ResetHotkeyList);
 			this.InitHotkeyClashNotice();
+		}
+
+		// "Reset to default" on a global hotkey row: the whole list becomes the default list (keys the player added are dropped), not
+		// only its first key. The view sends the default list, as the settings table holds it. Each default key is checked as a box
+		// checks its key; one key held elsewhere refuses the whole reset, so the list stays as it was and the message names the holder.
+		// Not SaveHotkeyList: its stale check belongs to an open editor, and no editor is open here
+		private async void ResetHotkeyList(ViewHotkeyList list, List<string> defaults)
+		{
+			// Kept as the configuration writes a key (Ctrl+F22), as a box save writes it, not as the defaults table spells it
+			List<string> keys = new List<string>();
+			foreach (string keyText in defaults ?? new List<string>())
+			{
+				Keys key = this._configuration.StringToKey(keyText);
+				if (this.RefuseFirstKey(list, -1, key))
+				{
+					this.PushFirstHotkeysToView();
+					return;
+				}
+
+				keys.Add(this._configuration.KeyToString(key));
+			}
+
+			if (!this.SetHotkeyListOf(list, -1, keys))
+			{
+				return;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			this.PushFirstHotkeysToView();
 		}
 
 		// A "Keys…" button: the editor shows the list's keys (a cycle list of a group that is gone has no editor). The profile and
