@@ -557,41 +557,58 @@ namespace EveOPreview.Configuration
 				return 0;
 			}
 
+			// Restrictions fill in what the constructor leaves empty (the alert colours), as they did for the configuration being counted
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+			defaults.ApplyRestrictions();
 			int count = 0;
 
-			// Check the Advanced settings defined in the plan inventory (a character's own overrides are not among them: the "Other…" window
-			// that holds them is there with the switch off)
-			if (config.EnableThumbnailSnap != defaults.EnableThumbnailSnap) count++;
-			if (config.ActiveClientHighlightThickness != defaults.ActiveClientHighlightThickness) count++;
-			if (config.SystemNameLabelAnchor != defaults.SystemNameLabelAnchor) count++;
-			if (config.SystemNameLabelColor != defaults.SystemNameLabelColor) count++;
-			if (config.SystemNameLabelOutlineColor != defaults.SystemNameLabelOutlineColor) count++;
-			if (config.SystemNameLabelOutlineSize != defaults.SystemNameLabelOutlineSize) count++;
-			if (!Equals(config.SystemNameLabelFont, defaults.SystemNameLabelFont)) count++;
-			if (config.AlertColors != null && defaults.AlertColors != null)
+			// The registry is the one inventory of what is Advanced: every distinct property with an Advanced entry, compared with a fresh
+			// configuration (a character's own overrides are not among them: the "Other…" window that holds them is there with the switch off)
+			foreach (SettingControlEntry entry in AdvancedPropertyEntries())
 			{
-				bool diff = false;
-				for (int i = 0; i < Math.Min(config.AlertColors.Length, defaults.AlertColors.Length); i++)
+				if (!SettingValuesEqual(entry.Getter(config), entry.Getter(defaults)))
 				{
-					if (config.AlertColors[i] != defaults.AlertColors[i]) { diff = true; break; }
+					count++;
 				}
-				if (diff) count++;
 			}
-			if (config.AgressionColor != defaults.AgressionColor) count++;
-			if (config.AgressionAnchor != defaults.AgressionAnchor) count++;
-			if (config.AlertSeconds != defaults.AlertSeconds) count++;
-			if (config.AlertThickness != defaults.AlertThickness) count++;
-			if (config.AgressionSeconds != defaults.AgressionSeconds) count++;
-			if (config.AgressionSize != defaults.AgressionSize) count++;
-			if (config.ThumbnailRefreshPeriod != defaults.ThumbnailRefreshPeriod) count++;
-			if (config.ThumbnailResizeTimeoutPeriod != defaults.ThumbnailResizeTimeoutPeriod) count++;
-			if (config.EnableWineCompatibilityMode != defaults.EnableWineCompatibilityMode) count++;
-			if (config.EveOPriorityHigh != defaults.EveOPriorityHigh) count++;
-			if (config.PriorityBoostNextInCycle != defaults.PriorityBoostNextInCycle) count++;
-			if (config.LoginThumbnailLocation != defaults.LoginThumbnailLocation) count++;
 
 			return count;
+		}
+
+		// One entry per Advanced property (LoginThumbnailLocation is registered twice, for its X and Y boxes)
+		public static IEnumerable<SettingControlEntry> AdvancedPropertyEntries()
+		{
+			return Entries
+				.Where(e => e.Level == SettingLevel.Advanced && e.Getter != null)
+				.GroupBy(e => e.PropertyName)
+				.Select(g => g.First());
+		}
+
+		// Reference equality will not do: AlertColors is a Color[] and SystemNameLabelFont a Font, and the default configuration holds
+		// its own instance of each, so equal values sit in different objects. Point is a struct and compares by value through Equals.
+		private static bool SettingValuesEqual(object current, object fallback)
+		{
+			if (current is Color[] || fallback is Color[])
+			{
+				// A configuration whose alert colours were never filled in (no restrictions applied yet) holds null: that is no change
+				if (current == null || fallback == null)
+				{
+					return true;
+				}
+
+				return ((Color[])current).SequenceEqual((Color[])fallback);
+			}
+
+			if (current is Font currentFont && fallback is Font defaultFont)
+			{
+				return currentFont.Name == defaultFont.Name
+					&& currentFont.Size == defaultFont.Size
+					&& currentFont.Style == defaultFont.Style
+					&& currentFont.Unit == defaultFont.Unit
+					&& currentFont.GdiCharSet == defaultFont.GdiCharSet;
+			}
+
+			return Equals(current, fallback);
 		}
 
 		static SettingControls()
