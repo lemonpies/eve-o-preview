@@ -557,7 +557,9 @@ namespace EveOPreview.Configuration
 				return 0;
 			}
 
+			// Restrictions fill in what the constructor leaves empty (the alert colours), as they did for the configuration being counted
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
+			defaults.ApplyRestrictions();
 			int count = 0;
 
 			// The registry is the one inventory of what is Advanced: every distinct property with an Advanced entry, compared with a fresh
@@ -586,9 +588,15 @@ namespace EveOPreview.Configuration
 		// its own instance of each, so equal values sit in different objects. Point is a struct and compares by value through Equals.
 		private static bool SettingValuesEqual(object current, object fallback)
 		{
-			if (current is Color[] currentColors && fallback is Color[] defaultColors)
+			if (current is Color[] || fallback is Color[])
 			{
-				return currentColors.SequenceEqual(defaultColors);
+				// A configuration whose alert colours were never filled in (no restrictions applied yet) holds null: that is no change
+				if (current == null || fallback == null)
+				{
+					return true;
+				}
+
+				return ((Color[])current).SequenceEqual((Color[])fallback);
 			}
 
 			if (current is Font currentFont && fallback is Font defaultFont)
