@@ -300,10 +300,10 @@ namespace EveOPreview.View
 			this.LoginThumbnailLocationYNumericEdit.AccessibleName = this.LoginThumbnailLocationYLabel.Text.TrimEnd(':', ' ');
 			this.KeepCharacterAfterLogOffCheckBox.Text = this.T("KeepCharacterAfterLogOffCheckBox", "Clients keep their character after logging off (until the client closes)");
 			this.TellLoginScreensApartCheckBox.Text = this.T("TellLoginScreensApartCheckBox", "Tell login screens apart by the EVE launcher's log");
-			this.TellLoginScreensApartHintLabel.Text = this.T("TellLoginScreensApartHintLabel", "Needs: Clients keep their character after logging off");
+			this.TellLoginScreensApartHintLabel.Text = this.T("TellLoginScreensApartHintLabel", "Needs: Clients keep their character after logging off. Applies to every profile");
 			this.LoginScreensButton.Text = this.T("LoginScreensButton", "Accounts and their characters…");
 			this.LookUpCharacterNamesCheckBox.Text = this.T("LookUpCharacterNamesCheckBox", "Look up character names from CCP's public API");
-			this.LookUpCharacterNamesHintLabel.Text = this.T("LookUpCharacterNamesHintLabel", "Sends only character ids to esi.evetech.net");
+			this.LookUpCharacterNamesHintLabel.Text = this.T("LookUpCharacterNamesHintLabel", "Sends only character ids to esi.evetech.net. Applies to every profile");
 			this.CloseButton.Text = LocalizationExtensions.GetString("MainForm.DialogCloseButton", "Close");
 
 			this._toolTip.SetToolTip(this.KeepCharacterAfterLogOffCheckBox, this.T(
@@ -311,13 +311,13 @@ namespace EveOPreview.View
 				"A client that logs off to character selection keeps its character's place in cycle groups, its own hotkey, priority, preview place and colours, and shows as \"EVE (Name)\", until another character logs in on it or the client closes. Login screens with no character go in the order they were opened. Default: On"));
 			this._toolTip.SetToolTip(this.TellLoginScreensApartCheckBox, this.T(
 				"TellLoginScreensApartCheckBox.ToolTip",
-				"For clients started by the EVE launcher. EVE-O reads the launcher's log (read only) and each client's start time, to see which account, and which character, a client was started for. It learns which characters belong to which account as you log in, and keeps that on this PC. Start accounts one by one, or with at least 1 second between clients in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. Needs the setting above (clients keep their character) to be on. Default: Off"));
+				"For clients started by the EVE launcher. EVE-O reads the launcher's log (read only) and each client's start time, to see which account, and which character, a client was started for. It learns which characters belong to which account as you log in, and keeps that on this PC. Start accounts one by one, or with at least 1 second between clients in the launcher's groups: clients started within a few hundredths of a second of each other are told apart only once they log in. Needs the setting above (clients keep their character) to be on. This setting applies to every profile, not just the active one. Default: Off"));
 			this._toolTip.SetToolTip(this.LoginScreensButton, this.T(
 				"LoginScreensButton.ToolTip",
 				"Pick the character a login screen goes as for each account EVE-O knows, in the active profile (each profile is a preset), or forget an account. Without a pick, the login screen of an account with one known character goes by that character, and one with several stays plain EVE. Default: No character picked"));
 			this._toolTip.SetToolTip(this.LookUpCharacterNamesCheckBox, this.T(
 				"LookUpCharacterNamesCheckBox.ToolTip",
-				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. The character import (Find my characters) uses this setting too, with or without the two settings above. Default: Off"));
+				"For characters EVE-O knows only by their id (from the launcher's log), so it can show their names without waiting for them to log in. EVE-O asks CCP's public ESI (esi.evetech.net, POST /universe/names/) for the names of those ids, over the internet. Only character ids are sent: no account, no name, no token, nothing from the logs. The character import (Find my characters) uses this setting too, with or without the two settings above. This setting applies to every profile, not just the active one. Default: Off"));
 			this._toolTip.SetToolTip(this.ExcludeLoginScreensTogetherCheckBox, this.T(
 				"ExcludeLoginScreensTogetherCheckBox.ToolTip",
 				"Hold Shift while clicking a login screen preview to toggle excluding all login screens. Default: Off"));
