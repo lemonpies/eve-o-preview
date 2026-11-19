@@ -41,8 +41,15 @@ namespace EveOPreview.View
 
 		private static void OnButtonPaint(object sender, PaintEventArgs e)
 		{
-			Button button = (Button)sender;
-			if (button.Enabled || button.FlatStyle != FlatStyle.Flat || button.Image != null || string.IsNullOrEmpty(button.Text))
+			DisabledBoxText.PaintButton((Button)sender, e.Graphics, SystemInformation.HighContrast);
+		}
+
+		// In Windows' high contrast the system's own colours are the ones the user chose, and these painters erase and redraw, so they
+		// paint nothing at all there: the system's draw is the result wanted. EVE-O paints no disabled text in high contrast.
+		// The flag is an argument so a test can try both values
+		internal static void PaintButton(Button button, Graphics graphics, bool highContrast)
+		{
+			if (highContrast || button.Enabled || button.FlatStyle != FlatStyle.Flat || button.Image != null || string.IsNullOrEmpty(button.Text))
 			{
 				return;
 			}
@@ -56,19 +63,24 @@ namespace EveOPreview.View
 
 			using (SolidBrush back = new SolidBrush(button.BackColor))
 			{
-				e.Graphics.FillRectangle(back, inner);
+				graphics.FillRectangle(back, inner);
 			}
 
 			Rectangle text = Rectangle.Inflate(inner, -button.Padding.Left, -button.Padding.Top);
 			TextFormatFlags flags = TextFormatFlags.WordBreak | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
 				| (button.UseMnemonic ? TextFormatFlags.HidePrefix : TextFormatFlags.NoPrefix);
-			TextRenderer.DrawText(e.Graphics, button.Text, button.Font, text, Ui.CurrentPalette.DisabledText, flags);
+			TextRenderer.DrawText(graphics, button.Text, button.Font, text, Ui.CurrentPalette.DisabledText, flags);
 		}
 
 		private static void OnPaint(object sender, PaintEventArgs e)
 		{
-			ButtonBase box = (ButtonBase)sender;
-			if (box.Enabled || !ReferenceEquals(Ui.CurrentPalette, Ui.DarkPalette) || string.IsNullOrEmpty(box.Text))
+			DisabledBoxText.PaintBox((ButtonBase)sender, e.Graphics, SystemInformation.HighContrast);
+		}
+
+		// Same contract as PaintButton: nothing is painted in high contrast
+		internal static void PaintBox(ButtonBase box, Graphics graphics, bool highContrast)
+		{
+			if (highContrast || box.Enabled || !ReferenceEquals(Ui.CurrentPalette, Ui.DarkPalette) || string.IsNullOrEmpty(box.Text))
 			{
 				return;
 			}
@@ -89,13 +101,13 @@ namespace EveOPreview.View
 
 			using (SolidBrush back = new SolidBrush(DisabledBoxText.BackOf(box)))
 			{
-				e.Graphics.FillRectangle(back, erase);
+				graphics.FillRectangle(back, erase);
 			}
 
 			TextFormatFlags flags = TextFormatFlags.WordBreak | TextFormatFlags.Left | TextFormatFlags.NoPadding
 				| (box.UseMnemonic ? TextFormatFlags.HidePrefix : TextFormatFlags.NoPrefix)
 				| (((int)box.TextAlign & 0x0F0) != 0 ? TextFormatFlags.Top : (((int)box.TextAlign & 0xF00) != 0 ? TextFormatFlags.Bottom : TextFormatFlags.VerticalCenter));
-			TextRenderer.DrawText(e.Graphics, box.Text, box.Font, text, Ui.CurrentPalette.DisabledText, flags);
+			TextRenderer.DrawText(graphics, box.Text, box.Font, text, Ui.CurrentPalette.DisabledText, flags);
 		}
 
 		// The part of the control right of the glyph, where the text is
