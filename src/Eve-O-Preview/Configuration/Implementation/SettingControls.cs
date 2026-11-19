@@ -774,19 +774,19 @@ namespace EveOPreview.Configuration
 
 			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel", contextControlName: "HighlightGroupBox");
 
-			// Advanced group "System label" (5 keys)
-			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "SystemNameLabelColorLabel", contextControlName: "SystemLabelGroupBox");
-			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "SystemNameLabelOutlineColorLabel", contextControlName: "SystemLabelGroupBox");
-			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
-			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Advanced, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "SystemNameLabelFontLabel", contextControlName: "SystemLabelGroupBox");
+			// The card "System label" (4 keys here), shown with the switch off too, so Normal
+			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "SystemNameLabelColorLabel", contextControlName: "SystemLabelGroupBox");
+			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "SystemNameLabelOutlineColorLabel", contextControlName: "SystemLabelGroupBox");
+			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
+			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "SystemNameLabelFontLabel", contextControlName: "SystemLabelGroupBox");
 
-			// Advanced group "Alerts and markers" (7 keys)
-			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v, labelControlName: "AlertColorsLabel");
-			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v, labelControlName: "AgressionColorLabel");
-			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v, labelControlName: "AlertSecondsLabel");
-			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v, labelControlName: "AlertThicknessLabel");
-			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v, labelControlName: "AgressionSecondsLabel");
-			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
+			// The card "Alerts and markers" (6 keys here), shown with the switch off too, so Normal
+			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Normal, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v, labelControlName: "AlertColorsLabel");
+			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v, labelControlName: "AgressionColorLabel");
+			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v, labelControlName: "AlertSecondsLabel");
+			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v, labelControlName: "AlertThicknessLabel");
+			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v, labelControlName: "AgressionSecondsLabel");
+			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
 
 			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);

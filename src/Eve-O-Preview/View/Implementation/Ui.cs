@@ -13,7 +13,9 @@ namespace EveOPreview.View
 		public const int TopBarHeight = 36;
 		public const int FooterHeight = 24;
 		public const int MinimumWindowWidth = 660;
-		public const int MinimumWindowHeight = 420;
+		// 507 is the Overlay page's 447 (its five cards, the taller column 361 high) plus the 60 of window chrome, measured: the page asks 447 of the
+		// host with every card shown, and below this height the window would scroll it (it was 420, when the Advanced cards could be hidden)
+		public const int MinimumWindowHeight = 507;
 		public const int CompactWindowWidth = 780;
 		public const int CompactWindowHeight = 520;
 		public const int AdvancedWindowWidth = 800;
