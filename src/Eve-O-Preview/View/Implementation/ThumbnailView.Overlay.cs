@@ -44,12 +44,16 @@ namespace EveOPreview.View
 		// refresh last looked at it (KeepHotkeysOffMark)
 		private bool _hotkeysOffMark;
 		private int _hotkeysOffMarkVersion = -1;
+		// Whether this preview was the client in front when the mark was last put on its border
+		private bool _hotkeysOffMarkFront;
 
-		// while the toggle-hotkeys hotkey holds the hotkeys off, every preview shows it, whatever the highlight settings: a
-		// border in this preview's highlight colour (its per-client colour, else the active-client highlight colour) and the
-		// highlight thickness, dashed (dotted when the highlight itself is dashed), so it is never the active client's look. It
-		// needs no new setting or colour. The player's highlight (its on/off, colour, width and style) is kept as SetHighlight
-		// set it, and is painted again as it was when the mark goes
+		// while the toggle-hotkeys hotkey holds the hotkeys off, every preview shows it, whatever the highlight settings: a border
+		// in this preview's highlight colour (its per-client colour, else the active-client highlight colour) and the highlight
+		// thickness, in a style that is never the player's own highlight style. It needs no new setting or colour. The player's
+		// highlight (its on/off, colour, width and style) is kept as SetHighlight set it, and is painted again as it was when the
+		// mark goes. the contract is that while the hotkeys are off a player sees both that they are off (every preview, a lone
+		// one included, shows a border its hotkeys-on look doesn't have) and which client is in front (its border's style differs
+		// from the other previews'). Only the style differs between the two marks, see HotkeysOffMarkStyle
 		public void SetHotkeysOffMark(bool on)
 		{
 			if (this._hotkeysOffMark == on)
@@ -63,14 +67,31 @@ namespace EveOPreview.View
 			this._overlay.Invalidate();
 		}
 
-		private OutlineStyle HotkeysOffMarkStyle => (this._config.ActiveClientHighlightDashStyle == OutlineStyle.Dash) ? OutlineStyle.Dot : OutlineStyle.Dash;
+		// The client in front, as the manager has it (a view without a manager is never in front)
+		private bool IsFrontClient => this._thumbnailManager?.GetActiveClient()?.Id == this.Id;
+
+		// The one place the two marks' styles are chosen: the others dashed (dotted when the player's highlight is dashed), the
+		// client in front dash-dotted (dash-dot-dotted when the player's highlight is dash-dotted). The four differ pairwise from
+		// each other and from the player's own style
+		private OutlineStyle HotkeysOffMarkStyle(bool front)
+		{
+			OutlineStyle own = this._config.ActiveClientHighlightDashStyle;
+			if (front)
+			{
+				return (own == OutlineStyle.DashDot) ? OutlineStyle.DashDotDot : OutlineStyle.DashDot;
+			}
+
+			return (own == OutlineStyle.Dash) ? OutlineStyle.Dot : OutlineStyle.Dash;
+		}
 
 		// The border the overlay paints: the hotkeys-off mark while it is on, the player's highlight otherwise
 		private void ApplyBorder()
 		{
 			if (this._hotkeysOffMark)
 			{
-				this._overlay.SetBorder(true, this.BorderColor, this._config.ActiveClientHighlightThickness, this.HotkeysOffMarkStyle);
+				bool front = this.IsFrontClient;
+				this._overlay.SetBorder(true, this.BorderColor, this._config.ActiveClientHighlightThickness, this.HotkeysOffMarkStyle(front));
+				this._hotkeysOffMarkFront = front;
 				this._hotkeysOffMarkVersion = this._overlay.PaintVersion;
 			}
 			else
@@ -81,10 +102,12 @@ namespace EveOPreview.View
 
 		// A border flash (FlashBorder, Flash.cs) paints the player's highlight, and leaves it on when it ends: the mark is put back
 		// at the first refresh after the overlay changed outside a refresh, once no flash runs. Only then: each SetBorder is a
-		// repaint of the overlay
+		// repaint of the overlay. It is put again too when this preview came to the front or left it since (the mark's style
+		// says which client is in front)
 		private void KeepHotkeysOffMark()
 		{
-			if (this._hotkeysOffMark && !this.IsFlashing && (this._overlay.PaintVersion != this._hotkeysOffMarkVersion))
+			if (this._hotkeysOffMark && !this.IsFlashing
+				&& ((this._overlay.PaintVersion != this._hotkeysOffMarkVersion) || (this.IsFrontClient != this._hotkeysOffMarkFront)))
 			{
 				this.ApplyBorder();
 			}
