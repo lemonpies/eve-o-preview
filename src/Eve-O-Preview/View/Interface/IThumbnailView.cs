@@ -45,6 +45,9 @@ namespace EveOPreview.View
 		void SetTopMost(bool enableTopmost);
 		void SetHighlight(bool forceSet = false);
 		void SetHighlight(bool enabled, int width, OutlineStyle ds, bool forceSet = false);
+		// The toggle-hotkeys hotkey holds EVE-O's hotkeys off: the preview shows a mark of it, whatever the highlight settings,
+		// and looks as it did once the mark goes (the manager's OnHotkeysToggledOff)
+		void SetHotkeysOffMark(bool on);
 		bool IsPreventPreviews();
 		void SetPreventPreviews();
 		// The fake-preview fill instead of the window, labelled with the name (an entry's window showing another tab)
