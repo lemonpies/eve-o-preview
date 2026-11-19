@@ -525,14 +525,15 @@ namespace EveOPreview.View
 				this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
 			}
 
+			// The two cards (System label, Alerts and markers) show with the switch off too; they are made on a page started with it off, hidden
 			if (this.SystemLabelGroupBox != null)
 			{
-				this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
+				this.SystemLabelGroupBox.Visible = true;
 			}
 
 			if (this.AlertsAndMarkersGroupBox != null)
 			{
-				this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
+				this.AlertsAndMarkersGroupBox.Visible = true;
 			}
 
 			this.UpdateOverlayLayout();
@@ -666,18 +667,19 @@ namespace EveOPreview.View
 				overlayPanel.SuspendLayout();
 				try
 				{
-					// The switch sets the flag of a card on a page behind without laying it out; this layout, run when the page is shown, places it
+					// The switch sets the flag of a row on a page behind without laying it out; this layout, run when the page is shown, places it. The two
+					// cards below it show with the switch off too, so the switch's own flag on them (MainForm.Advanced.cs) is put back here
 					if (this.HighlightThicknessRow != null)
 					{
 						this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
 					}
 					if (this.SystemLabelGroupBox != null)
 					{
-						this.SystemLabelGroupBox.Visible = this.ShowAdvancedOptions;
+						this.SystemLabelGroupBox.Visible = true;
 					}
 					if (this.AlertsAndMarkersGroupBox != null)
 					{
-						this.AlertsAndMarkersGroupBox.Visible = this.ShowAdvancedOptions;
+						this.AlertsAndMarkersGroupBox.Visible = true;
 					}
 
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
@@ -690,17 +692,17 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
 
-					// Narrow cards, each into the shorter column The order is the tallest cards first, so
-					// the two columns end close together
-					List<Control> shownCards = new List<Control> { this.CharacterLabelGroupBox };
-					if (this.ShowAdvancedOptions)
+					// Narrow cards, divided between the two columns so the taller one is shortest All five cards
+					// show with the switch off too
+					List<Control> shownCards = new List<Control>
 					{
-						shownCards.Add(this.AlertsAndMarkersGroupBox);
-						shownCards.Add(this.SystemLabelGroupBox);
-					}
-					shownCards.Add(this.HighlightGroupBox);
-					shownCards.Add(this.GameLogGroupBox);
-					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.AlertsAndMarkersGroupBox, this.ShowAdvancedOptions ? null : this.SystemLabelGroupBox);
+						this.CharacterLabelGroupBox,
+						this.AlertsAndMarkersGroupBox,
+						this.SystemLabelGroupBox,
+						this.HighlightGroupBox,
+						this.GameLogGroupBox
+					};
+					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, true);
 				}
 				finally
 				{
@@ -723,10 +725,6 @@ namespace EveOPreview.View
 				{
 					if (g != null)
 					{
-						if (!this.ShowAdvancedOptions && (g == this.SystemLabelGroupBox || g == this.AlertsAndMarkersGroupBox))
-						{
-							continue;
-						}
 						int b = GetControlBottomIn(g, overlayPanel);
 						if (b > maxBottom)
 						{
