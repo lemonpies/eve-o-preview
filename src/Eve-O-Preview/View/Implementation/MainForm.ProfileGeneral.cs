@@ -283,7 +283,7 @@ namespace EveOPreview.View
 			this._updatingProfileGeneralLayout = true;
 			try
 			{
-				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this._profileGeneralPanel.ClientSize.Width + this.GeneralBarWidthBonus());
+				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this.GeneralPanelWidth());
 				int colGap = this.LogicalToDeviceUnits(4);
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
@@ -345,10 +345,9 @@ namespace EveOPreview.View
 					requiredPageHeight = this.FitGeneralPageToHost(requiredPageHeight);
 				}
 
-				if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBarBonus && !this._generalBonusTried
-					&& requiredPageHeight > this._pageHost.Height && this._pageHost.VerticalScroll.Visible)
+				if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBesideBar && requiredPageHeight > this._pageHost.Height)
 				{
-					requiredPageHeight = this.FitGeneralPageWithoutTheScrollBar();
+					requiredPageHeight = this.FitGeneralPageBesideTheScrollBar();
 				}
 
 				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));

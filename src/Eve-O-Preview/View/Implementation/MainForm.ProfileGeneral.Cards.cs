@@ -266,55 +266,33 @@ namespace EveOPreview.View
 			}
 		}
 
-		private bool _generalBarBonus;
-		private bool _generalBonusTried;
+		private bool _generalBesideBar;
 
-		// While the host shows its scroll bar the page is narrower by the bar, which can be all that makes it ask for a bar: the EVE windows
-		// card's choices stack under their labels, a line more. FitGeneralPageWithoutTheScrollBar lays the page out for the width it would
-		// have without the bar; that width is added here while it does
-		private int GeneralBarWidthBonus()
+		// The width of the page's panel: the width the host gives the page when it has no scroll bar, and the width beside the bar in the
+		// second layout of FitGeneralPageBesideTheScrollBar. Not the width the panel has: that is the width of the last layout of the page,
+		// and a page that fits the host has no bar, whether or not the last one asked for it (the EVE windows card's choices stack under
+		// their labels in a page narrower by the bar, a line more, which is all it takes to ask for the bar again)
+		private int GeneralPanelWidth()
 		{
-			return this._generalBarBonus ? SystemInformation.VerticalScrollBarWidth : 0;
+			int frame = this._profileGeneralPage.Width - this._profileGeneralPanel.ClientSize.Width;
+			int hostWidth = this._pageHost.Width - (this._generalBesideBar ? SystemInformation.VerticalScrollBarWidth : 0);
+			return hostWidth - frame;
 		}
 
-		// The page doesn't fit the host at the width it has, and the host shows its scroll bar: the page is laid out for the width without the
-		// bar, and kept so when it then fits the host (the bar goes away); else it is laid out for the width it has again. Returns the
-		// height the page asks. Called from UpdateProfileGeneralLayout, which it enters again
-		private int FitGeneralPageWithoutTheScrollBar()
+		// The page doesn't fit the host at the width without the bar, so the host will show its bar: the page is laid out again for the width
+		// beside it. Returns the height the page asks then. Called from UpdateProfileGeneralLayout, which it enters again
+		private int FitGeneralPageBesideTheScrollBar()
 		{
 			this._updatingProfileGeneralLayout = false;
+			this._generalBesideBar = true;
 			try
 			{
-				this._generalBarBonus = true;
-				try
-				{
-					this.UpdateProfileGeneralLayout();
-				}
-				finally
-				{
-					this._generalBarBonus = false;
-				}
-
-				int without = this._profileGeneralPage.MinimumSize.Height;
-				if (without <= this._pageHost.Height)
-				{
-					return without;
-				}
-
-				this._generalBonusTried = true;
-				try
-				{
-					this.UpdateProfileGeneralLayout();
-				}
-				finally
-				{
-					this._generalBonusTried = false;
-				}
-
+				this.UpdateProfileGeneralLayout();
 				return this._profileGeneralPage.MinimumSize.Height;
 			}
 			finally
 			{
+				this._generalBesideBar = false;
 				// The layout that called this is still running and clears it itself
 				this._updatingProfileGeneralLayout = true;
 			}
@@ -346,7 +324,7 @@ namespace EveOPreview.View
 			foreach (Label label in labels)
 			{
 				int oneLine = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Height;
-				int wrapped = TextRenderer.MeasureText(label.Text, label.Font, new Size(wrapWidth - this.LogicalToDeviceUnits(6), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+				int wrapped = TextRenderer.MeasureText(label.Text, label.Font, new Size(wrapWidth - this.LogicalToDeviceUnits(2), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
 				if (wrapped > 2 * oneLine)
 				{
 					return;
