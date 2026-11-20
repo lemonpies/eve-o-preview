@@ -142,7 +142,9 @@ namespace EveOPreview.Configuration
 
 		string IconName { get; set; }
 
-		// Debug mode and its reminder's state
+		// Debug mode and its reminder's state: app-wide by design, so they are not the profile's. They are views of AppWide, the AppSettings
+		// the storage attaches when it loads, and no profile file holds them
+		AppSettings AppWide { get; set; }
 		bool DebugMode { get; set; }
 		System.DateTime? DebugModeSince { get; set; }
 		int DebugModeSessions { get; set; }

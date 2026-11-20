@@ -165,17 +165,19 @@ namespace EveOPreview.Configuration.Import
 				{ "ExcludeLoginScreensTogether", ProfileImportSection.Behaviour },
 				{ "KeepCharacterAfterLogOff", ProfileImportSection.Behaviour },
 				{ "IconName", ProfileImportSection.Behaviour },
-				{ "DebugMode", ProfileImportSection.Behaviour },
-				{ "DebugModeSince", ProfileImportSection.Behaviour },
-				{ "DebugModeSessions", ProfileImportSection.Behaviour },
-				{ "DebugModeReminderOff", ProfileImportSection.Behaviour },
 				{ "ExecutablesToPreview", ProfileImportSection.Behaviour },
 				{ "OtherPrograms", ProfileImportSection.Behaviour }
 			}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
+		// Keys an old file can carry that no profile holds any more are listed here, so reading one is no failure: the import drops them
+		// and says so. DarkMode and the four debug mode keys are app-wide settings now
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"DarkMode",
+			"DebugMode",
+			"DebugModeSince",
+			"DebugModeSessions",
+			"DebugModeReminderOff",
 			"PriorityBoostAlwaysCpu",
 			"PriorityBoostFrontGpu",
 			"UnminimizeNextInCycleDepth",
