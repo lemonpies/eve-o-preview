@@ -355,6 +355,13 @@ namespace EveOPreview.Services
 					return;
 				}
 
+				// Ctrl+click is not among the uses allowed on another program's window ("Nothing else on other programs'
+				// windows"): its preview takes no minimize and no prewarm bookkeeping
+				if (this.IsOtherProgramWindow(view))
+				{
+					return;
+				}
+
 				DateTime clickedAt = this._clock.UtcNow;
 				this._lastCtrlClick = clickedAt;
 
