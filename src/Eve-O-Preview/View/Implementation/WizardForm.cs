@@ -21,8 +21,9 @@ namespace EveOPreview.View
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
-		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does)
-		public static readonly Size LogicalClientSize = new Size(720, 520);
+		// Wide and tall enough for the screens' texts to wrap without a scroll bar at 150 % (the texts say what each choice does). As tall as the
+		// settings window's page host at its default size (the window less the top bar and the footer), so the wizard covers it
+		public static readonly Size LogicalClientSize = new Size(720, Ui.CompactWindowHeight - Ui.TopBarHeight - Ui.FooterHeight);
 		private static readonly ConditionalWeakTable<WizardState, object> FinishedStates = new ConditionalWeakTable<WizardState, object>();
 
 		private readonly WizardState _state;
@@ -523,7 +524,7 @@ namespace EveOPreview.View
 			this.ClampToWorkArea(System.Windows.Forms.Screen.FromControl(this).WorkingArea);
 		}
 
-		// Only a height the window grew is taken back (never below the 520 logical pixels it starts with), and the top moves only when the
+		// Only a height the window grew is taken back (never below the logical height it starts with), and the top moves only when the
 		// bottom is past the work area, so a window the player dragged is not pulled back
 		internal void ClampToWorkArea(Rectangle workArea)
 		{

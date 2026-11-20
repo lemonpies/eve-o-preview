@@ -253,6 +253,21 @@ namespace EveOPreview.View
 			this.UpdateProfileGeneralLayout();
 		}
 
+		// The cards the page lays out: the Compatibility card only counts while the Advanced options are shown
+		private IEnumerable<Control> GeneralPlacedCards()
+		{
+			yield return this.WindowsStyleGroupBox;
+			yield return this.SwitchingGroupBox;
+			yield return this.PerformanceGroupBox;
+			if (this.ShowAdvancedOptions)
+			{
+				yield return this.CompatibilityGroupBox;
+			}
+
+			yield return this.GlobalHotkeysGroupBox;
+			yield return this.ProfileGeneralShowAdvancedCheckBox;
+		}
+
 		public void UpdateProfileGeneralLayout()
 		{
 			if (this.BatchingPageLayout)
@@ -266,9 +281,12 @@ namespace EveOPreview.View
 			}
 
 			this._updatingProfileGeneralLayout = true;
+			// What the page asked before this pass: a nested pass (the fits in Cards.cs) writes the new minimum itself, so the host is
+			// told by comparing with this value in the outermost pass, not with what the nested pass left
+			Size minBeforePass = this._profileGeneralPage.MinimumSize;
 			try
 			{
-				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this._profileGeneralPanel.ClientSize.Width);
+				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this.GeneralPanelWidth());
 				int colGap = this.LogicalToDeviceUnits(4);
 				int colW = Math.Max(this.LogicalToDeviceUnits(240), (totalW - colGap) / 2);
 				int groupW = colW - this.LogicalToDeviceUnits(4);
@@ -290,6 +308,7 @@ namespace EveOPreview.View
 					// The EVE windows card is docked on top of the page: its width is limited to its content, so it stays at the left. Its
 					// two rows of choices stand beside their labels, or under them when the texts are too long for the page's width
 					int windowsRoom = totalW - this._windowsStyleHost.Padding.Horizontal;
+					this.SqueezeWindowsChoices(windowsRoom);
 					this.FitWindowsChoiceGrid(windowsRoom);
 					int windowsW = this.NaturalCardWidth(this.WindowsStyleGroupBox, windowsRoom);
 					this.WindowsStyleGroupBox.MinimumSize = new Size(windowsW, 0);
@@ -303,7 +322,8 @@ namespace EveOPreview.View
 					}
 					shownCards.Add(this.GlobalHotkeysGroupBox);
 					shownCards.Add(this.ProfileGeneralShowAdvancedCheckBox);
-					this.FitAndBalanceCards(this._profileGeneralColumnsPanel, groupW, shownCards, this.ShowAdvancedOptions ? null : this.CompatibilityGroupBox);
+					this.FitAndBalanceCards(this._profileGeneralColumnsPanel, groupW, shownCards, this._generalBestSplit, this.ShowAdvancedOptions ? null : this.CompatibilityGroupBox);
+					this.WrapStackedGlobalHotkeyLabels();
 				}
 				finally
 				{
@@ -314,10 +334,36 @@ namespace EveOPreview.View
 
 				int baseMinW = this.LogicalToDeviceUnits(495);
 				int baseMinH = this.LogicalToDeviceUnits(345);
-				Size newMinSize = new Size(baseMinW, baseMinH);
-				if (this._profileGeneralPage.MinimumSize != newMinSize)
+
+				// The cards the layout just placed, never Visible (an unshown form reports false for every control): the page asks for
+				// the lowest card bottom, so the host scrolls instead of clipping what the columns grew past the panel
+				int maxBottom = 0;
+				foreach (Control card in this.GeneralPlacedCards())
 				{
-					this._profileGeneralPage.MinimumSize = newMinSize;
+					maxBottom = Math.Max(maxBottom, GetControlBottomIn(card, this._profileGeneralPanel));
+				}
+
+				int requiredPageHeight = maxBottom + this.LogicalToDeviceUnits(Ui.PagePadding) + this._profileGeneralPage.Padding.Vertical;
+				if (!this._generalBestSplit && !this._generalSplitTried && requiredPageHeight > this._pageHost.Height)
+				{
+					requiredPageHeight = this.FitGeneralPageToHost(requiredPageHeight);
+				}
+
+				if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBesideBar && requiredPageHeight > this._pageHost.Height)
+				{
+					requiredPageHeight = this.FitGeneralPageBesideTheScrollBar();
+				}
+
+				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));				this._profileGeneralPage.MinimumSize = newMinSize;
+				if (minBeforePass != newMinSize)
+				{
+					// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without
+					// the host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
+					if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBesideBar
+						&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this._profileGeneralPage)
+					{
+						this.UpdatePageHostLayout();
+					}
 				}
 			}
 			finally
