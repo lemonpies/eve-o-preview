@@ -253,6 +253,21 @@ namespace EveOPreview.View
 			this.UpdateProfileGeneralLayout();
 		}
 
+		// The cards the page lays out: the Compatibility card only counts while the Advanced options are shown
+		private IEnumerable<Control> GeneralPlacedCards()
+		{
+			yield return this.WindowsStyleGroupBox;
+			yield return this.SwitchingGroupBox;
+			yield return this.PerformanceGroupBox;
+			if (this.ShowAdvancedOptions)
+			{
+				yield return this.CompatibilityGroupBox;
+			}
+
+			yield return this.GlobalHotkeysGroupBox;
+			yield return this.ProfileGeneralShowAdvancedCheckBox;
+		}
+
 		public void UpdateProfileGeneralLayout()
 		{
 			if (this.BatchingPageLayout)
@@ -314,7 +329,17 @@ namespace EveOPreview.View
 
 				int baseMinW = this.LogicalToDeviceUnits(495);
 				int baseMinH = this.LogicalToDeviceUnits(345);
-				Size newMinSize = new Size(baseMinW, baseMinH);
+
+				// The cards the layout just placed, never Visible (an unshown form reports false for every control): the page asks for
+				// the lowest card bottom, so the host scrolls instead of clipping what the columns grew past the panel
+				int maxBottom = 0;
+				foreach (Control card in this.GeneralPlacedCards())
+				{
+					maxBottom = Math.Max(maxBottom, GetControlBottomIn(card, this._profileGeneralPanel));
+				}
+
+				int requiredPageHeight = maxBottom + this.LogicalToDeviceUnits(Ui.PagePadding) + this._profileGeneralPage.Padding.Vertical;
+				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));
 				if (this._profileGeneralPage.MinimumSize != newMinSize)
 				{
 					this._profileGeneralPage.MinimumSize = newMinSize;
