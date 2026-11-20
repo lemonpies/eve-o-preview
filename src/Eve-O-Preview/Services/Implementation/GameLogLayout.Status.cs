@@ -78,14 +78,18 @@ namespace EveOPreview.Services.Implementation
 		// look is the same at every size. Strength and tint are opacities and do not scale.
 		public const int BleedReferenceWidth = 230;
 		public const int BleedReferenceHeight = 129;
-		public const double BleedFadeFraction = 0.20;
+		// A tenth of the shorter side (down from a fifth): 13 px at 230 x 129 and 22 px at 384 x 216, so the bleed is a glow at the edge and
+		// no longer a frame reaching 40 px into the client
+		public const double BleedFadeFraction = 0.10;
 		public const double BleedSpreadFraction = 0.04;
-		// Strength and tint are shares of painted pixels in the 8 x 8 dither (the overlay is colour-keyed). Tuned down: the edge share
-		// (strength over tint) lands near 0.30, under the 0.40 above which more cells are painted than bare and it reads as a solid band; the
-		// middle share is near 0.04, about 2.5 of 64 cells, so a flat dark background does not show a dot grid.
-		public const double BleedEdgeStrength = 0.27;
-		public const double BleedTint = 0.04;
+		// Strength and tint are shares of painted pixels in the 8 x 8 dither (the overlay is colour-keyed). tuned them to 0.27 and 0.04; went
+		// on after the look at the pictures: the all-over tint is 0, so nothing is painted over the middle of the client (that was the dot
+		// grid), and the edge share is 0.20, about 13 of 64 cells, so the outermost pixels are a stipple of the colour with the client showing
+		// through, not a solid band.
+		public const double BleedEdgeStrength = 0.20;
+		public const double BleedTint = 0.0;
 		public const int BleedFadeFloorPixels = 3;
-		public const double BleedFadeCeilingFraction = 0.25;
+		// Half of the old quarter, in step with the fade; 0.125 is exact in binary, so a floor-sized fade fits from 24 px up
+		public const double BleedFadeCeilingFraction = 0.125;
 	}
 }
