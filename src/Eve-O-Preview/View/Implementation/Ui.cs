@@ -17,7 +17,9 @@ namespace EveOPreview.View
 		// host with every card shown, and below this height the window would scroll it (it was 420, when the Advanced cards could be hidden)
 		public const int MinimumWindowHeight = 507;
 		public const int CompactWindowWidth = 780;
-		public const int CompactWindowHeight = 520;
+		// 600 makes the host 540 high, which holds every page at the default size: General, the tallest, needs 474 with the Advanced switch off and
+		// 516 with it on, measured at 780 wide; at 520 the host was 460 and General was cut by 14 and 56 with no scroll bar
+		public const int CompactWindowHeight = 600;
 		public const int AdvancedWindowWidth = 800;
 		// As high as the largest page needs without a scroll bar: the Overlay page with its Advanced cards and the game log's card
 		public const int AdvancedWindowHeight = 660;
