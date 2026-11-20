@@ -15,8 +15,9 @@ namespace EveOPreview.UI.Hotkeys
 		// and for debug mode both: it takes every line whether debug mode is on or not, so the tests read the rows either way
 		internal static Action<string, string> Sink { get; set; }
 
-		// The gate: whether debug mode is on, read at every line, so turning it on or off, a profile switch and a reload take effect at
-		// once. Program.Main reads it from the profile EVE-O runs (DebugMode); null (a test process) is off
+		// The gate: whether debug mode is on, read at every line, so turning it on or off takes effect at once. Debug mode is app-wide, so
+		// a profile switch or a reload leaves it as it was. Program.Main reads it from the configuration's DebugMode, which is the app
+		// settings' once the storage has loaded (off until then); null (a test process) is off
 		internal static Func<bool> DebugModeOn { get; set; }
 
 		// Where a log named without a folder goes: logs\ in the folder that takes the crash dump (Program.Main sets it from

@@ -432,19 +432,46 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 701)]
 		public string IconName { get; set; }
 
-		// Debug mode: the diagnostic CSV logs are written, in the logs folder, only while it is on (CsvLog's gate). Off by default;
-		// it stays on until the player turns it off, and DebugModeReminder asks them now and then
-		[JsonProperty(Order = 702, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
-		public bool DebugMode { get; set; }
+		// Debug mode and its reminder's state are app-wide by design: the values live in the AppSettings the storage attaches (AppWide),
+		// not in the profile. A profile file holds none of them, so a profile load or switch leaves them as they are, and a file that
+		// still carries the old keys is read without them. Until the storage attaches its settings (in a test that builds a configuration
+		// on its own) they are a private AppSettings's, at its defaults: debug mode off
+		private AppSettings _appWide;
 
-		// The reminder's state, and nothing else: when its counts started (UTC: debug mode turned on, or the reminder postponed), the
-		// EVE-O sessions started since, and whether the player said never to remind them. Cleared when debug mode is turned off
-		[JsonProperty(Order = 915, DefaultValueHandling = DefaultValueHandling.Ignore)]
-		public DateTime? DebugModeSince { get; set; }
-		[JsonProperty(Order = 916, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(0)]
-		public int DebugModeSessions { get; set; }
-		[JsonProperty(Order = 917, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
-		public bool DebugModeReminderOff { get; set; }
+		[JsonIgnore]
+		public AppSettings AppWide
+		{
+			get => this._appWide ??= new AppSettings();
+			set => this._appWide = value ?? new AppSettings();
+		}
+
+		[JsonIgnore]
+		public bool DebugMode
+		{
+			get => this.AppWide.DebugMode;
+			set => this.AppWide.DebugMode = value;
+		}
+
+		[JsonIgnore]
+		public DateTime? DebugModeSince
+		{
+			get => this.AppWide.DebugModeSince;
+			set => this.AppWide.DebugModeSince = value;
+		}
+
+		[JsonIgnore]
+		public int DebugModeSessions
+		{
+			get => this.AppWide.DebugModeSessions;
+			set => this.AppWide.DebugModeSessions = value;
+		}
+
+		[JsonIgnore]
+		public bool DebugModeReminderOff
+		{
+			get => this.AppWide.DebugModeReminderOff;
+			set => this.AppWide.DebugModeReminderOff = value;
+		}
 
 		[JsonProperty(Order = 512)]
 		public int ActiveClientHighlightThickness { get; set; }

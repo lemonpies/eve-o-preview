@@ -146,6 +146,8 @@ namespace EveOPreview.Configuration.Implementation
 			string profilesDir = this.GetProfilesDirectory();
 
 			this.MigrateAppSettings();
+			// Debug mode is app-wide: the configuration every load copies into reads and writes it in these settings
+			this._thumbnailConfiguration.AppWide = this.AppSettings;
 
 			if (!this._loadedOnce)
 			{
@@ -177,6 +179,7 @@ namespace EveOPreview.Configuration.Implementation
 			this._activeProfileName = active;
 
 			string activePath = this.GetProfilePath(this._activeProfileName);
+			this.TakeDebugModeFromActiveProfile(activePath);
 
 			if (File.Exists(activePath))
 			{
@@ -328,6 +331,37 @@ namespace EveOPreview.Configuration.Implementation
 			this.WriteActiveProfilePointer(this._activeProfileName);
 			this.StartWatching(activePath);
 			this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
+		}
+
+		// Debug mode was a profile's setting earlier. The first load after that takes the active profile's value, with the reminder's
+		// counts, into the app settings (AppSettings.TakeDebugModeFromProfile) and the other profiles' values are dropped. The settings
+		// are saved only when the profile was there to read, so a first start (no profile yet) writes no settings file here
+		private void TakeDebugModeFromActiveProfile(string activePath)
+		{
+			AppSettings settings = this.AppSettings;
+			if (settings.DebugModeMigrated)
+			{
+				return;
+			}
+
+			string text = null;
+			try
+			{
+				if (File.Exists(activePath))
+				{
+					TryReadProfileText(activePath, out text);
+				}
+			}
+			// The profile is locked: Load reads it again just below and tells how that went; the migration waits for the next start
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+			{
+				return;
+			}
+
+			if (settings.TakeDebugModeFromProfile(text) && (text != null))
+			{
+				this.SaveAppSettings();
+			}
 		}
 
 		public bool IsDirty()

@@ -54,6 +54,15 @@ namespace EveOPreview.Configuration
 			// The address an update.json named in its source field, asked beside the built-in ones; left out while none did
 			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
 			public string UpdateSource { get; set; }
+			// Debug mode and the reminder's counts: app-wide, they were a profile's. DebugModeMigrated: the first load after that took
+			// them from the active profile (TakeDebugModeFromProfile)
+			public bool DebugMode { get; set; }
+			// Left out while the reminder has no count running
+			[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+			public DateTime? DebugModeSince { get; set; }
+			public int DebugModeSessions { get; set; }
+			public bool DebugModeReminderOff { get; set; }
+			public bool DebugModeMigrated { get; set; }
 			public LauncherIdentityData LauncherIdentity { get; set; }
 			public List<ImportedCharacterEntry> ImportedCharacters { get; set; }
 			public bool SetupWizardShown { get; set; }
@@ -214,6 +223,111 @@ namespace EveOPreview.Configuration
 				field = value;
 				this._updateSourceSet = true;
 			}
+		}
+
+		// The four values below, set by the player or the code since the settings were created (or by the migration): a locked file taken
+		// in later does not replace them
+		private bool _debugModeSet;
+		private bool _debugMode;
+		private DateTime? _debugModeSince;
+		private int _debugModeSessions;
+		private bool _debugModeReminderOff;
+
+		// Debug mode (app-wide by design): the diagnostic CSV logs are written only while it is on (CsvLog's gate). Off by default; it
+		// stays on until the player turns it off, and DebugModeReminder asks them now and then. Switching profiles leaves it
+		public bool DebugMode
+		{
+			get => this._debugMode;
+			set
+			{
+				this._debugMode = value;
+				this._debugModeSet = true;
+			}
+		}
+
+		// The reminder's state, and nothing else: when its counts started (UTC: debug mode turned on, or the reminder postponed), the
+		// EVE-O sessions started since, and whether the player said never to remind them. Cleared when debug mode is turned off
+		public DateTime? DebugModeSince
+		{
+			get => this._debugModeSince;
+			set
+			{
+				this._debugModeSince = value;
+				this._debugModeSet = true;
+			}
+		}
+
+		public int DebugModeSessions
+		{
+			get => this._debugModeSessions;
+			set
+			{
+				this._debugModeSessions = value;
+				this._debugModeSet = true;
+			}
+		}
+
+		public bool DebugModeReminderOff
+		{
+			get => this._debugModeReminderOff;
+			set
+			{
+				this._debugModeReminderOff = value;
+				this._debugModeSet = true;
+			}
+		}
+
+		// Debug mode was a profile's setting earlier: the first load after that took it from the active profile (the file says so)
+		public bool DebugModeMigrated { get; set; }
+
+		// The first load after debug mode became app-wide takes the active profile's value and the reminder's counts, which is what the
+		// player last saw in the window, and no other profile's: those are dropped, as a profile no longer holds the keys once it is
+		// saved. Once: DebugModeMigrated says so from then on. Text that is no JSON object (no profile, or one that is not read) leaves
+		// the defaults. Nothing is taken while this file could not be read: what it holds is not known, and the next start tries again.
+		// true: the settings changed and are to be saved
+		public bool TakeDebugModeFromProfile(string activeProfileJson)
+		{
+			if (this.DebugModeMigrated || this._lockedAtLoad || this._unreadable)
+			{
+				return false;
+			}
+
+			this.DebugModeMigrated = true;
+			JObject profile = null;
+			if (!string.IsNullOrWhiteSpace(activeProfileJson))
+			{
+				try
+				{
+					profile = JObject.Parse(activeProfileJson);
+				}
+				// Not a JSON object: the profile is not valid either, ConfigurationStorage.Load moves it aside and the defaults stand
+				catch (JsonException)
+				{
+				}
+			}
+
+			if (profile?.GetValue("DebugMode", StringComparison.OrdinalIgnoreCase) is not JValue { Type: JTokenType.Boolean } on || !(bool)on)
+			{
+				return true;
+			}
+
+			this.DebugMode = true;
+			if (profile.GetValue("DebugModeSince", StringComparison.OrdinalIgnoreCase) is JValue { Type: JTokenType.Date } since)
+			{
+				this.DebugModeSince = (DateTime)since;
+			}
+
+			if (profile.GetValue("DebugModeSessions", StringComparison.OrdinalIgnoreCase) is JValue { Value: long sessions })
+			{
+				this.DebugModeSessions = (int)Math.Clamp(sessions, 0, int.MaxValue);
+			}
+
+			if (profile.GetValue("DebugModeReminderOff", StringComparison.OrdinalIgnoreCase) is JValue { Type: JTokenType.Boolean } off)
+			{
+				this.DebugModeReminderOff = (bool)off;
+			}
+
+			return true;
 		}
 
 		private bool _setupWizardShownSet;
@@ -440,6 +554,11 @@ namespace EveOPreview.Configuration
 				CheckForUpdates = this.CheckForUpdates,
 				UpdateSkippedVersion = this.UpdateSkippedVersion,
 				UpdateSource = this.UpdateSource,
+				DebugMode = this.DebugMode,
+				DebugModeSince = this.DebugModeSince,
+				DebugModeSessions = this.DebugModeSessions,
+				DebugModeReminderOff = this.DebugModeReminderOff,
+				DebugModeMigrated = this.DebugModeMigrated,
 				LauncherIdentity = this.LauncherIdentity.ToData(),
 				ImportedCharacters = this._importedCharacters,
 				SetupWizardShown = this.SetupWizardShown,
@@ -484,6 +603,11 @@ namespace EveOPreview.Configuration
 				settings._updateSkippedVersionSet = false;
 				settings.UpdateSource = data.UpdateSource;
 				settings._updateSourceSet = false;
+				settings._debugMode = data.DebugMode;
+				settings._debugModeSince = data.DebugModeSince;
+				settings._debugModeSessions = data.DebugModeSessions;
+				settings._debugModeReminderOff = data.DebugModeReminderOff;
+				settings.DebugModeMigrated = data.DebugModeMigrated;
 				settings.SetupWizardShown = data.SetupWizardShown;
 				settings._setupWizardShownSet = false;
 				foreach (string name in data.GameLogOptedOutCharacters ?? new List<string>())
@@ -607,6 +731,16 @@ namespace EveOPreview.Configuration
 				this.UpdateSource = older.UpdateSource;
 				this._updateSourceSet = false;
 			}
+
+			if (!this._debugModeSet)
+			{
+				this._debugMode = older._debugMode;
+				this._debugModeSince = older._debugModeSince;
+				this._debugModeSessions = older._debugModeSessions;
+				this._debugModeReminderOff = older._debugModeReminderOff;
+			}
+
+			this.DebugModeMigrated |= older.DebugModeMigrated;
 
 			if (!this._setupWizardShownSet)
 			{

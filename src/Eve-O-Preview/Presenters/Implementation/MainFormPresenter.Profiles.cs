@@ -25,7 +25,7 @@ namespace EveOPreview.Presenters
 				this._configurationStorage.ProfilesDirectory,
 				this._configurationStorage.AppSettingsDirectory,
 				this._configurationStorage.StorageSource);
-			// Another profile may have debug mode the other way
+			// Debug mode is app-wide, so a switch leaves it as it was; the card is shown again for the folder's size
 			this.ShowDebugMode();
 		}
 
@@ -85,7 +85,8 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The card's box: on starts the reminder's counts, off clears them. No restart: CsvLog reads the setting at every line
+		// The card's box: on starts the reminder's counts, off clears them. No restart: CsvLog reads the setting at every line. The setting
+		// and the counts are app-wide: they are saved with the app settings, not with the profile
 		private void SaveDebugMode(bool on)
 		{
 			if (on != this._configuration.DebugMode)
@@ -99,7 +100,7 @@ namespace EveOPreview.Presenters
 					DebugModeReminder.TurnOff(this._configuration);
 				}
 
-				this._configurationStorage.Save();
+				this._configurationStorage.SaveAppSettings();
 			}
 
 			this.ShowDebugMode();
@@ -129,7 +130,7 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
-			this._configurationStorage.Save();
+			this._configurationStorage.SaveAppSettings();
 			if (DebugModeReminder.IsDue(this._configuration, now))
 			{
 				this._debugModeView?.ShowDebugModeReminder(DebugModeReminder.Days(this._configuration, now), this._configuration.DebugModeSessions,
@@ -140,7 +141,7 @@ namespace EveOPreview.Presenters
 		private void OnDebugModeReminderChosen(DebugModeReminderChoice choice)
 		{
 			DebugModeReminder.Answer(this._configuration, choice, this.DebugModeClock());
-			this._configurationStorage.Save();
+			this._configurationStorage.SaveAppSettings();
 			this.ShowDebugMode();
 		}
 
