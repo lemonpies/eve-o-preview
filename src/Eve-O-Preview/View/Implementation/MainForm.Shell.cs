@@ -497,7 +497,8 @@ namespace EveOPreview.View
 					int maxBottom = 0;
 					foreach (Control g in this.StartPageItems())
 					{
-						if (g != null && g.Visible)
+						// Every item of the page is placed by the layout; Visible is false on a form never shown, so it cannot tell
+						if (g != null)
 						{
 							int b = GetControlBottomIn(g, generalPanel);
 							if (b > maxBottom)

@@ -598,7 +598,9 @@ namespace EveOPreview.View
 				int maxBottom = 0;
 				foreach (GroupBox g in new[] { this.DisplayGroupBox, this.GridGroupBox, this.ZoomGroupBox, this.PreviewsGroupBox, this.AdvancedGroupBox, this.MouseGroupBox })
 				{
-					if (g != null && g.Visible)
+					// The cards the layout placed count; Visible is false on a form never shown, so it cannot tell. The Advanced card is
+					// the one the layout leaves out while the advanced options are off
+					if (g != null && (g != this.AdvancedGroupBox || this.ShowAdvancedOptions))
 					{
 						int b = GetControlBottomIn(g, thumbnailPanel);
 						if (b > maxBottom)
