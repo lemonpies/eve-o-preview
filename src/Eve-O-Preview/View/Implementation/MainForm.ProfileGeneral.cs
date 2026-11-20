@@ -354,7 +354,8 @@ namespace EveOPreview.View
 					requiredPageHeight = this.FitGeneralPageBesideTheScrollBar();
 				}
 
-				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));				this._profileGeneralPage.MinimumSize = newMinSize;
+				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));
+				this._profileGeneralPage.MinimumSize = newMinSize;
 				if (minBeforePass != newMinSize)
 				{
 					// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without

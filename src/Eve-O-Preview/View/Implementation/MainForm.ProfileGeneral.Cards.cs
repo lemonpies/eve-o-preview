@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
@@ -276,6 +277,10 @@ namespace EveOPreview.View
 			{
 				return;
 			}
+
+			// An earlier layout may have trimmed the choices; each layout trims from their natural widths, not from the last trim
+			// An earlier layout may have trimmed the choices; each layout trims from their natural widths, not from the last trim
+			SegmentedChoiceControl.FitRule11Options(new[] { this._captionBarRadios, this._animationStyleRadios });
 
 			int labelColumn = 0;
 			int choiceColumn = 0;
