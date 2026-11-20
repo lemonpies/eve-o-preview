@@ -23,6 +23,11 @@ namespace EveOPreview
 
 		public static bool UseAppdata = false;
 
+		// Test seam: the folder a test copy of EVE-O takes as its app data, so its app settings, its app-data profiles and its crash
+		// dump stay out of the player's own folders. The test suite sets it for each EVE-O copy it starts. An environment variable, not
+		// a command-line switch: it is for tests, not a feature for players. Unset or empty: the folders are Windows' own
+		internal const string TEST_APPDATA_VARIABLE = "EVEO_TEST_APPDATA";
+
 		private static Mutex _singleInstanceMutex;
 
 		/// <summary>The main entry point for the application.</summary>
@@ -52,6 +57,9 @@ namespace EveOPreview
 			Services.Implementation.WindowManager.AnimationMarkerPath = Services.Implementation.WindowManager.DefaultAnimationMarkerPath();
 			Services.Implementation.WindowManager.PutBackAnimationLeftOff();
 
+			// Before DecideUseAppdata and CsvLog.Folder: they, the crash dump's folders and the app settings all read the app-data folder
+			Program.UseTestAppDataFolder();
+
 			bool userAppdataRequested = args.Any(a =>
 				string.Equals(a, "--userappdata", StringComparison.OrdinalIgnoreCase));
 			UseAppdata = ConfigurationStorage.DecideUseAppdata(userAppdataRequested);
@@ -78,6 +86,37 @@ namespace EveOPreview
 			IApplicationController controller = Program.InitializeApplicationController();
 
 			controller.Run<MainFormPresenter>();
+		}
+
+		// The test seam's folder, when the variable names one: Roaming\ in it stands in for %APPDATA% and Local\ for %LOCALAPPDATA%,
+		// as in Windows' own AppData folder. One row in the cycle log names it, so the logs of a test copy (and a diagnostics zip of
+		// them) say so. Written at the first idle moment with debug mode's gate open: before the profile has loaded the gate is shut
+		// and a row would go to the crash ring only. With debug mode off all run there is no log, and no row
+		private static void UseTestAppDataFolder()
+		{
+			string folder = Environment.GetEnvironmentVariable(Program.TEST_APPDATA_VARIABLE);
+			if (string.IsNullOrEmpty(folder))
+			{
+				return;
+			}
+
+			ConfigurationStorage.AppDataDirectoryOverride = System.IO.Path.Combine(folder, "Roaming");
+			ConfigurationStorage.LocalAppDataDirectoryOverride = System.IO.Path.Combine(folder, "Local");
+
+			string row = "test app-data folder: " + folder + " (" + Program.TEST_APPDATA_VARIABLE + "): the app settings, the app-data profiles"
+				+ " and the crash dump's second folder are in it";
+			void WriteRow(object sender, EventArgs e)
+			{
+				if (!UI.Hotkeys.CsvLog.IsDebugModeOn())
+				{
+					return;
+				}
+
+				Application.Idle -= WriteRow;
+				UI.Hotkeys.CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",note," + UI.Hotkeys.CycleLog.Quote(row));
+			}
+
+			Application.Idle += WriteRow;
 		}
 
 		public static void ApplyColorMode(AppTheme theme)
