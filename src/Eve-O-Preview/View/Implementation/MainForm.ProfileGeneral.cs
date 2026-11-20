@@ -354,6 +354,13 @@ namespace EveOPreview.View
 				if (this._profileGeneralPage.MinimumSize != newMinSize)
 				{
 					this._profileGeneralPage.MinimumSize = newMinSize;
+					// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without
+					// the host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
+					if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBesideBar
+						&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this._profileGeneralPage)
+					{
+						this.UpdatePageHostLayout();
+					}
 				}
 			}
 			finally
