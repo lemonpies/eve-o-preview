@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -216,6 +217,153 @@ namespace EveOPreview.View
 				"EVE-O runs at High priority so its hotkeys and switches are never delayed by a busy CPU. Read when EVE-O starts. Default: On"));
 		}
 
+		// Each card into the shorter column leaves the right column of the General page taller than the host in the languages with long
+		// texts: it holds the Performance and the Global hotkeys cards. While one of the two passes of FitGeneralPageToHost is laid out,
+		// _generalBestSplit divides the cards so that the taller column is as short as it can be (SplitCardsBetweenColumns)
+		private bool _generalBestSplit;
+		private bool _generalSplitTried;
+
+		// The page asks more than the host has with each card into the shorter column: it is laid out again with the best split, which is
+		// kept when it asks less (the cards stand as before at a size where nothing overflows, so Compatibility stands under Switching
+		// there). Returns the height the page asks after that. Called from UpdateProfileGeneralLayout, which it enters again
+		private int FitGeneralPageToHost(int greedyHeight)
+		{
+			this._updatingProfileGeneralLayout = false;
+			try
+			{
+				this._generalBestSplit = true;
+				try
+				{
+					this.UpdateProfileGeneralLayout();
+				}
+				finally
+				{
+					this._generalBestSplit = false;
+				}
+
+				int best = this._profileGeneralPage.MinimumSize.Height;
+				if (best < greedyHeight)
+				{
+					return best;
+				}
+
+				this._generalSplitTried = true;
+				try
+				{
+					this.UpdateProfileGeneralLayout();
+				}
+				finally
+				{
+					this._generalSplitTried = false;
+				}
+
+				return greedyHeight;
+			}
+			finally
+			{
+				// The layout that called this is still running and clears it itself
+				this._updatingProfileGeneralLayout = true;
+			}
+		}
+
+		private bool _generalBarBonus;
+		private bool _generalBonusTried;
+
+		// While the host shows its scroll bar the page is narrower by the bar, which can be all that makes it ask for a bar: the EVE windows
+		// card's choices stack under their labels, a line more. FitGeneralPageWithoutTheScrollBar lays the page out for the width it would
+		// have without the bar; that width is added here while it does
+		private int GeneralBarWidthBonus()
+		{
+			return this._generalBarBonus ? SystemInformation.VerticalScrollBarWidth : 0;
+		}
+
+		// The page doesn't fit the host at the width it has, and the host shows its scroll bar: the page is laid out for the width without the
+		// bar, and kept so when it then fits the host (the bar goes away); else it is laid out for the width it has again. Returns the
+		// height the page asks. Called from UpdateProfileGeneralLayout, which it enters again
+		private int FitGeneralPageWithoutTheScrollBar()
+		{
+			this._updatingProfileGeneralLayout = false;
+			try
+			{
+				this._generalBarBonus = true;
+				try
+				{
+					this.UpdateProfileGeneralLayout();
+				}
+				finally
+				{
+					this._generalBarBonus = false;
+				}
+
+				int without = this._profileGeneralPage.MinimumSize.Height;
+				if (without <= this._pageHost.Height)
+				{
+					return without;
+				}
+
+				this._generalBonusTried = true;
+				try
+				{
+					this.UpdateProfileGeneralLayout();
+				}
+				finally
+				{
+					this._generalBonusTried = false;
+				}
+
+				return this._profileGeneralPage.MinimumSize.Height;
+			}
+			finally
+			{
+				// The layout that called this is still running and clears it itself
+				this._updatingProfileGeneralLayout = true;
+			}
+		}
+
+		// The Global hotkeys card stacks its four rows (a label on a line of its own, its box and Keys... button under it) when its longest
+		// label doesn't fit beside them; a stacked row is a whole line taller, which put the page past the host in the languages with long
+		// labels. Run after the cards are fitted: the labels then wrap to two lines inside the label column instead, in all four rows alike,
+		// so the boxes and buttons still stand in two columns. The rows stay stacked when a label would need more than two lines
+		private void WrapStackedGlobalHotkeyLabels()
+		{
+			Label[] labels = { this._minimizeAllLabel, this._refreshAllLabel, this._hideAllPreviewsLabel, this._toggleHotkeysLabel };
+			FlowLayoutPanel[] rows = { this._minimizeRow, this._refreshRow, this._hideRow, this._toggleRow };
+			if (this._globalHotkeysStackedLineWidth == 0 || labels.Any(label => label == null) || rows.Any(row => row == null))
+			{
+				return;
+			}
+
+			// What the rest of a row takes beside its label (the label's own margin, the box and the Keys... button with theirs), and the 10 px
+			// the line has beyond the card's inner width (the row's margin and the 6 px the line adds to the card's text)
+			int rest = rows.Max(row => row.Controls.Cast<Control>().Sum(child => child.Margin.Horizontal) + row.Controls.Cast<Control>().Skip(1).Sum(child => child.Width));
+			int wrapWidth = this._globalHotkeysStackedLineWidth - rest - this.LogicalToDeviceUnits(10);
+			if (wrapWidth < this.LogicalToDeviceUnits(60))
+			{
+				return;
+			}
+
+			int tallest = 0;
+			foreach (Label label in labels)
+			{
+				int oneLine = TextRenderer.MeasureText(label.Text, label.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Height;
+				int wrapped = TextRenderer.MeasureText(label.Text, label.Font, new Size(wrapWidth - this.LogicalToDeviceUnits(6), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+				if (wrapped > 2 * oneLine)
+				{
+					return;
+				}
+
+				tallest = Math.Max(tallest, wrapped);
+			}
+
+			// Not stacked any more: the labels' width after a text change is the text's again, until the next layout
+			this._globalHotkeysStackedLineWidth = 0;
+			foreach (Label label in labels)
+			{
+				label.AutoSize = false;
+				label.Size = new Size(wrapWidth, tallest + this.LogicalToDeviceUnits(2));
+			}
+		}
+
 		// Sizes the cards to their column and wraps their check boxes inside them instead of widening them
 		private void UpdateCardsLayout(int groupW)
 		{
@@ -223,7 +371,10 @@ namespace EveOPreview.View
 			this.EveOPriorityHighCheckBox.Visible = this.ShowAdvancedOptions;
 			this.UpdateKeepStackOrderVisible();
 
-			int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(24), this.CardTextMaxWidth);
+			// The column's whole width, not the card text's 300: a text that wraps in 300 and fits in the column stays on one line (the General
+			// page is the tallest, and in the languages with long texts every wrapped line of it is a line of the scroll bar) less the card's
+			// frame, and 3 px for the borders the scaling doesn't scale (a box this wide stuck out of its card at 150 %)
+			int contentW = Math.Max(1, groupW - this.LogicalToDeviceUnits(24) - 3);
 			foreach (CheckBox box in new[]
 			{
 				this.MinimizeInactiveClientsCheckBox, this.UseLazyMinimizeCheckBox, this.HideActiveClientThumbnailCheckBox, this.LockThumbnailLocationCheckbox,
