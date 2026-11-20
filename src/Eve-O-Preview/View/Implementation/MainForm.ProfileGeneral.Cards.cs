@@ -266,6 +266,61 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The EVE windows card's choices are sized to their words with 14 px around them. A window made in the language sizes them before the
+		// body font is set, a language change after it, 6 to 12 px wider each (es-ES, Advanced on, the choices then stacked under their labels,
+		// a line each, and the page asked 607 of a host of 600). When the choices don't fit beside their labels, each column gives up what it
+		// needs of its padding, down to 4 px around the words, so the choices don't stack in a language that fits either way
+		private void SqueezeWindowsChoices(int windowsRoom)
+		{
+			if (this._windowsChoiceGrid == null || this._captionBarRadios[0] == null || this._animationStyleRadios[0] == null)
+			{
+				return;
+			}
+
+			int labelColumn = 0;
+			int choiceColumn = 0;
+			for (int i = 0; i + 1 < this._windowsChoiceGrid.Controls.Count; i += 2)
+			{
+				Control label = this._windowsChoiceGrid.Controls[i];
+				Control panel = this._windowsChoiceGrid.Controls[i + 1];
+				labelColumn = Math.Max(labelColumn, label.GetPreferredSize(Size.Empty).Width + label.Margin.Horizontal);
+				choiceColumn = Math.Max(choiceColumn, panel.GetPreferredSize(Size.Empty).Width + panel.Margin.Horizontal);
+			}
+
+			int frame = Math.Max(0, this.WindowsStyleGroupBox.Width - this.WindowsStyleGroupBox.DisplayRectangle.Width);
+			int over = labelColumn + choiceColumn - (windowsRoom - frame - this._windowsChoiceGrid.Margin.Horizontal);
+			if (over <= 0)
+			{
+				return;
+			}
+
+			RadioButton[][] rows = { this._captionBarRadios, this._animationStyleRadios };
+			int[] cuts = new int[this._captionBarRadios.Length];
+			int remaining = over;
+			for (int i = 0; i < cuts.Length; i++)
+			{
+				int words = rows.Max(row => TextRenderer.MeasureText(row[i].Text, row[i].Font).Width);
+				cuts[i] = Math.Max(0, Math.Min(remaining, rows[0][i].Width - (words + this.LogicalToDeviceUnits(4))));
+				remaining -= cuts[i];
+			}
+
+			if (remaining > 0)
+			{
+				return;
+			}
+
+			foreach (RadioButton[] row in rows)
+			{
+				for (int i = 0; i < cuts.Length; i++)
+				{
+					Size squeezed = new Size(row[i].Width - cuts[i], row[i].Height);
+					row[i].MinimumSize = squeezed;
+					row[i].MaximumSize = squeezed;
+					row[i].Size = squeezed;
+				}
+			}
+		}
+
 		private bool _generalBesideBar;
 
 		// The width of the page's panel: the width the host gives the page when it has no scroll bar, and the width beside the bar in the

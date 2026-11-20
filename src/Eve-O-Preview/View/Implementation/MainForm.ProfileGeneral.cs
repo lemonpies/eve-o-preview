@@ -281,6 +281,9 @@ namespace EveOPreview.View
 			}
 
 			this._updatingProfileGeneralLayout = true;
+			// What the page asked before this pass: a nested pass (the fits in Cards.cs) writes the new minimum itself, so the host is
+			// told by comparing with this value in the outermost pass, not with what the nested pass left
+			Size minBeforePass = this._profileGeneralPage.MinimumSize;
 			try
 			{
 				int totalW = Math.Max(this.LogicalToDeviceUnits(495), this.GeneralPanelWidth());
@@ -305,6 +308,7 @@ namespace EveOPreview.View
 					// The EVE windows card is docked on top of the page: its width is limited to its content, so it stays at the left. Its
 					// two rows of choices stand beside their labels, or under them when the texts are too long for the page's width
 					int windowsRoom = totalW - this._windowsStyleHost.Padding.Horizontal;
+					this.SqueezeWindowsChoices(windowsRoom);
 					this.FitWindowsChoiceGrid(windowsRoom);
 					int windowsW = this.NaturalCardWidth(this.WindowsStyleGroupBox, windowsRoom);
 					this.WindowsStyleGroupBox.MinimumSize = new Size(windowsW, 0);
@@ -350,10 +354,9 @@ namespace EveOPreview.View
 					requiredPageHeight = this.FitGeneralPageBesideTheScrollBar();
 				}
 
-				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));
-				if (this._profileGeneralPage.MinimumSize != newMinSize)
+				Size newMinSize = new Size(baseMinW, Math.Max(baseMinH, requiredPageHeight));				this._profileGeneralPage.MinimumSize = newMinSize;
+				if (minBeforePass != newMinSize)
 				{
-					this._profileGeneralPage.MinimumSize = newMinSize;
 					// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without
 					// the host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
 					if (!this._generalBestSplit && !this._generalSplitTried && !this._generalBesideBar
