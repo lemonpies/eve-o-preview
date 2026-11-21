@@ -26,7 +26,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// The block for the running EVE-O, from the profile loaded into the configuration now. Never throws: the block is
 		// diagnostics, and a part that can't be read says so instead of costing the log
-		internal static string Build(IThumbnailConfiguration configuration)
+		internal static string Build(IThumbnailConfiguration configuration, bool settingsLoaded = true)
 		{
 			IReadOnlyList<(Rectangle Bounds, bool Primary)> monitors = null;
 			try
@@ -40,13 +40,15 @@ namespace EveOPreview.Configuration.Implementation
 			}
 
 			return LogSessionHeader.Build(configuration, DateTime.Now, AppVersionStamp.Current, Environment.OSVersion.Version.ToString(),
-				Environment.ProcessorCount, monitors);
+				Environment.ProcessorCount, monitors, settingsLoaded);
 		}
 
 		// The block's text, rows joined by a line break, none at the end. monitors null: not read. now is when this log's own writing
-		// began, not the run's start: each log builds its block when its writer opens, so two logs of one run say two times
+		// began, not the run's start: each log builds its block when its writer opens, so two logs of one run say two times.
+		// settingsLoaded false: the first profile load has not finished (the log is open for the rows of the profile lookup), so the
+		// configuration still holds defaults and the block says the profile settings are not loaded yet instead of listing them
 		internal static string Build(IThumbnailConfiguration configuration, DateTime now, string version, string osVersion, int logicalCpus,
-			IReadOnlyList<(Rectangle Bounds, bool Primary)> monitors)
+			IReadOnlyList<(Rectangle Bounds, bool Primary)> monitors, bool settingsLoaded = true)
 		{
 			List<string> rows = new List<string>
 			{
@@ -72,9 +74,16 @@ namespace EveOPreview.Configuration.Implementation
 				}
 			}
 
-			foreach ((string name, bool on) in LogSessionHeader.Settings(configuration))
+			if (!settingsLoaded)
 			{
-				rows.Add(name + ": " + (on ? "on" : "off"));
+				rows.Add("profile settings: not loaded yet");
+			}
+			else
+			{
+				foreach ((string name, bool on) in LogSessionHeader.Settings(configuration))
+				{
+					rows.Add(name + ": " + (on ? "on" : "off"));
+				}
 			}
 
 			return string.Join(Environment.NewLine, rows.Select(row => LogSessionHeader.RowStart + row));

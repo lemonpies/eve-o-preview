@@ -98,7 +98,8 @@ namespace EveOPreview.Configuration.Implementation
 		private bool _activeProfileUnreadableAtStart;
 		private bool _portableProfilesGoneAtStart;
 		private bool _profileCreatedFromDefaultsAtStart;
-		private bool _loadedOnce;
+		// Volatile: the session block reads it on the log's writer thread
+		private volatile bool _loadedOnce;
 		private string _currentConfiguration = "";
 		// A save that keeps failing, or keeps being skipped, gives one log row for the streak, not one per call
 		private bool _saveFailureLogged;
@@ -134,7 +135,8 @@ namespace EveOPreview.Configuration.Implementation
 			if (CsvLog.DebugModeOn != null)
 			{
 				IThumbnailConfiguration loaded = this._thumbnailConfiguration;
-				CsvLog.SessionBlock = () => LogSessionHeader.Build(loaded);
+				// The block is built on the log's writer thread at its first row, which may come before this Load has finished
+				CsvLog.SessionBlock = () => LogSessionHeader.Build(loaded, this._loadedOnce);
 			}
 
 			this._activeProfileCorruptedAtStart = false;
