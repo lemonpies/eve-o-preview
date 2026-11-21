@@ -83,7 +83,7 @@ namespace EveOPreview
 			// Its log lines (counts and event names, never an id) go to the identity log, set here so a test writes no log file
 			MainFormPresenter.RealCharacterImportLog = text => UI.Hotkeys.IdentityCsvLog.Write("import", text);
 
-			IApplicationController controller = Program.InitializeApplicationController();
+			IApplicationController controller = Program.InitializeApplicationController(appSettings);
 
 			controller.Run<MainFormPresenter>();
 		}
@@ -192,7 +192,16 @@ namespace EveOPreview
 			Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 		}
 
-		private static IApplicationController InitializeApplicationController()
+		// CsvLog's gate is the app-wide DebugMode setting, read at every line through the one configuration, so the setting acts at
+		// once. The configuration holds the app settings loaded in Main before the storage attaches its own, so the rows of the
+		// profile lookup, written before and during the storage's load, already find the gate as the player left it
+		internal static void WireDebugGate(IThumbnailConfiguration configuration, AppSettings appSettings)
+		{
+			configuration.AppWide = appSettings;
+			UI.Hotkeys.CsvLog.DebugModeOn = () => configuration.DebugMode;
+		}
+
+		private static IApplicationController InitializeApplicationController(AppSettings appSettings)
 		{
 			IIocContainer container = new LightInjectContainer();
 
@@ -213,10 +222,8 @@ namespace EveOPreview
 			container.Register<IConfigurationStorage>();
 			container.Register<IThumbnailConfiguration>();
 
-			// CsvLog's gate is the DebugMode setting of the profile EVE-O runs: the one configuration every profile load copies into, read at
-			// every line, so the setting, a profile switch and a reload act at once. Off until the profile is loaded
 			IThumbnailConfiguration configuration = (IThumbnailConfiguration)container.Resolve(typeof(IThumbnailConfiguration));
-			UI.Hotkeys.CsvLog.DebugModeOn = () => configuration.DebugMode;
+			Program.WireDebugGate(configuration, appSettings);
 
 			// Application services
 			container.Register<IThumbnailManager>();
