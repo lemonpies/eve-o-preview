@@ -333,9 +333,9 @@ namespace EveOPreview.View
 		// button that moves on (Next, or Finish on the last screen), never into the new screen: Enter there would press that screen's first
 		// button instead of moving on. The Found screen has no such button, so the focus goes to its first choice. A name box or any other
 		// control of the screen that holds the focus is left alone. The Start screen with no way ticked (as after a choice on the Found
-		// screen) has Next disabled, so no button moves on either: the focus goes to its first way, the one thing the player must press there
-		// anyway, so Enter or Space on it is safe, which it is not on Skip setup. On other screens the screen's own button would be wrong:
-		// Enter would press it instead of moving on
+		// screen) has Next disabled, so no button moves on either: the focus goes to its first control, the language box, where Enter or Space does
+		// nothing harmful, unlike on Skip setup. A way's radio button would be wrong: focus ticks it and so picks a way for the player. On
+		// other screens the screen's own button would be wrong: Enter would press it instead of moving on
 		internal void SettleFocus(bool wasOnDone = false)
 		{
 			Control active = this.ActiveControl;
@@ -360,7 +360,7 @@ namespace EveOPreview.View
 			}
 			else if (this.CurrentScreen == WizardScreenId.Start)
 			{
-				target = this.WayCharactersRadio;
+				target = this.LanguageCombo;
 			}
 
 			if (target != null)
