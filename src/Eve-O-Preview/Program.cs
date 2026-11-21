@@ -90,8 +90,9 @@ namespace EveOPreview
 
 		// The test seam's folder, when the variable names one: Roaming\ in it stands in for %APPDATA% and Local\ for %LOCALAPPDATA%,
 		// as in Windows' own AppData folder. One row in the cycle log names it, so the logs of a test copy (and a diagnostics zip of
-		// them) say so. Written at the first idle moment with debug mode's gate open: before the profile has loaded the gate is shut
-		// and a row would go to the crash ring only. With debug mode off all run there is no log, and no row
+		// them) say so. Written at the first idle moment with debug mode's gate open: Main wires the gate later, from the app settings
+		// (WireDebugGate), so a row written here would find it unwired and go to the crash ring only. With debug mode off all run there
+		// is no log, and no row
 		private static void UseTestAppDataFolder()
 		{
 			string folder = Environment.GetEnvironmentVariable(Program.TEST_APPDATA_VARIABLE);
