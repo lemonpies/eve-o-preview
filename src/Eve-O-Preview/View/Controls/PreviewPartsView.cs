@@ -175,8 +175,19 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A label as the overlay places it (OverlayLayout.LabelPlace), its text with the outline stamped round it
-		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font font, Color fore, Color outline, int outlineSize, ZoomAnchor anchor)
+		// A label as the overlay places it (OverlayLayout.LabelPlace), its text with the outline stamped round it. The style's font belongs to a
+		// picker and the profile, which may have disposed it while the picker still shows it (the hosted preview draws on every change of a
+		// picker, when the window drew only while it was open): the drawing uses a font of its own made from the name, size and style, which a
+		// disposed font still gives, so a dead handle never reaches GDI+ (MeasureString failed with "Parameter is not valid")
+		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font styleFont, Color fore, Color outline, int outlineSize, ZoomAnchor anchor)
+		{
+			using (Font font = new Font(styleFont.Name, styleFont.SizeInPoints, styleFont.Style))
+			{
+				return PreviewDummyPainter.PaintLabel(g, size, text, font, fore, outline, outlineSize, anchor, font.FontFamily);
+			}
+		}
+
+		private static Rectangle? PaintLabel(Graphics g, Size size, string text, Font font, Color fore, Color outline, int outlineSize, ZoomAnchor anchor, FontFamily family)
 		{
 			SizeF measured = g.MeasureString(text, font, PointF.Empty, StringFormat.GenericTypographic);
 			int width = (int)Math.Ceiling(measured.Width) + 1;
@@ -191,7 +202,7 @@ namespace EveOPreview.View
 			float em = font.SizeInPoints * g.DpiY / 72f;
 			using (GraphicsPath path = new GraphicsPath())
 			{
-				path.AddString(text, font.FontFamily, (int)font.Style, em, new PointF(origin.X, origin.Y), StringFormat.GenericTypographic);
+				path.AddString(text, family, (int)font.Style, em, new PointF(origin.X, origin.Y), StringFormat.GenericTypographic);
 				if (outlineSize > 0)
 				{
 					using (Pen pen = new Pen(outline, outlineSize * 2) { LineJoin = LineJoin.Round })
