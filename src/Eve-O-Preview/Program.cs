@@ -90,8 +90,9 @@ namespace EveOPreview
 
 		// The test seam's folder, when the variable names one: Roaming\ in it stands in for %APPDATA% and Local\ for %LOCALAPPDATA%,
 		// as in Windows' own AppData folder. One row in the cycle log names it, so the logs of a test copy (and a diagnostics zip of
-		// them) say so. Written at the first idle moment with debug mode's gate open: before the profile has loaded the gate is shut
-		// and a row would go to the crash ring only. With debug mode off all run there is no log, and no row
+		// them) say so. Written at the first idle moment with debug mode's gate open: Main wires the gate later, from the app settings
+		// (WireDebugGate), so a row written here would find it unwired and go to the crash ring only. With debug mode off all run there
+		// is no log, and no row
 		private static void UseTestAppDataFolder()
 		{
 			string folder = Environment.GetEnvironmentVariable(Program.TEST_APPDATA_VARIABLE);
@@ -190,15 +191,6 @@ namespace EveOPreview
 			Application.EnableVisualStyles();
 			Application.SetCompatibleTextRenderingDefault(false);
 			Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-		}
-
-		// CsvLog's gate is the app-wide DebugMode setting, read at every line through the one configuration, so the setting acts at
-		// once. The configuration holds the app settings loaded in Main before the storage attaches its own, so the rows of the
-		// profile lookup, written before and during the storage's load, already find the gate as the player left it
-		internal static void WireDebugGate(IThumbnailConfiguration configuration, AppSettings appSettings)
-		{
-			configuration.AppWide = appSettings;
-			UI.Hotkeys.CsvLog.DebugModeOn = () => configuration.DebugMode;
 		}
 
 		private static IApplicationController InitializeApplicationController(AppSettings appSettings)
