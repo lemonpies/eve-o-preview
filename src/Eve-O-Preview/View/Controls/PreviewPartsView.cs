@@ -309,6 +309,15 @@ namespace EveOPreview.View.Controls
 
 		public IReadOnlyDictionary<LayoutPart, ZoomAnchor> Places => this._places;
 
+		// The size the view asks for where its host lays it out by its preferred size (the Overlay page's card, which the page's balance
+		// measures before any layout has run): empty, the control's own size is the answer, as for the window's dummy
+		public Size DesignSize { get; set; }
+
+		public override Size GetPreferredSize(Size proposedSize)
+		{
+			return this.DesignSize.IsEmpty ? base.GetPreferredSize(proposedSize) : this.DesignSize;
+		}
+
 		public void ShowPlaces(DummyStyle style, IReadOnlyDictionary<LayoutPart, ZoomAnchor> places)
 		{
 			this._style = style;

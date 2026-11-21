@@ -67,10 +67,11 @@ namespace EveOPreview.View
 
 		// The Overlay page's Preview card: the drawn preview as the page's settings draw it, read only (the places are moved in the window)
 		public GroupBox HostedPreviewGroupBox { get; private set; }
-		public PreviewPartsView HostedPreview { get; private set; }
+		internal PreviewPartsView HostedPreview { get; private set; }
 
 		// The card, built with the Overlay page and divided into its columns with the other cards. The frame gives the view the card's width,
-		// 2 px in like the rows of the other cards, and keeps its height
+		// 2 px in like the rows of the other cards, and keeps its height; both size themselves from the view's design size, so the balance
+		// measures the card right before the page's first layout (a frame of a set size measured its children, 0 high until then)
 		private GroupBox BuildHostedPreviewCard()
 		{
 			this.HostedPreviewGroupBox = new GroupBox
@@ -88,7 +89,8 @@ namespace EveOPreview.View
 			{
 				Name = "HostedPreviewFrame",
 				Dock = DockStyle.Top,
-				Size = new Size(this.LogicalToDeviceUnits(240) + inset.Horizontal, this.LogicalToDeviceUnits(135) + inset.Vertical),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				Padding = inset,
 				Margin = new Padding(0)
 			};
@@ -96,6 +98,8 @@ namespace EveOPreview.View
 			{
 				Name = "HostedPreviewView",
 				Dock = DockStyle.Fill,
+				AutoSize = true,
+				DesignSize = new Size(this.LogicalToDeviceUnits(240), this.LogicalToDeviceUnits(135)),
 				Margin = new Padding(0),
 				Cursor = Cursors.Hand,
 				AccessibleName = MainForm.GameLogText("PreviewLayoutWindowTitle", "Where things sit on a preview")
