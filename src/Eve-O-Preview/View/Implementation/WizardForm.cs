@@ -369,9 +369,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Next: the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
-		// the Cycle keys screen says it was answered (a group the wizard made with both boxes empty is Skip), and the Previews screen of
-		// a fresh profile writes the size it showed
+		// Next: the Characters screen brings in the ticked characters, the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
+		// the Cycle keys screen says it was answered (a group the wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
@@ -384,6 +383,13 @@ namespace EveOPreview.View
 			if (leaving == WizardScreenId.CycleKeys)
 			{
 				this.CycleKeysNext?.Invoke();
+			}
+
+			// Next does what the panel's Continue does: the ticked rows with a name come in, the ticked ones without are left out (the
+			// standalone screen has its own Finish and no second way out)
+			if ((leaving == WizardScreenId.Characters) && !this._standalone)
+			{
+				this.ImportPanel.ContinueRequested?.Invoke();
 			}
 
 			if (leaving == WizardScreenId.Previews)
