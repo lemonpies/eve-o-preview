@@ -328,6 +328,16 @@ namespace EveOPreview.View
 
 		private void MouseLeave_Handler(object sender, EventArgs e)
 		{
+			// The overlay is a window of its own and forwards its mouse enter and leave here, so crossing from the preview onto its
+			// overlay makes two windows report at once. WM_MOUSELEAVE is posted, so between two top-level windows it can arrive
+			// after the other window's first move: the order cannot be relied on. The hover ends only when the pointer is outside
+			// both windows; the leave of the window the pointer is really leaving then comes from the overlay or the preview
+			Point pointer = this.ReadMousePosition();
+			if (new Rectangle(this.Location, this.Size).Contains(pointer) || this._overlay.Bounds.Contains(pointer))
+			{
+				return;
+			}
+
 			this.ThumbnailLostFocus?.Invoke(this.Id);
 		}
 
