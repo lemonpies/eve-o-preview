@@ -692,15 +692,16 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
 
-					// Narrow cards, divided between the two columns so the taller one is shortest All five cards
-					// show with the switch off too
+					// Narrow cards, divided between the two columns so the taller one is shortest All five cards show
+					// with the switch off too, and the Preview card with them
 					List<Control> shownCards = new List<Control>
 					{
 						this.CharacterLabelGroupBox,
 						this.AlertsAndMarkersGroupBox,
 						this.SystemLabelGroupBox,
 						this.HighlightGroupBox,
-						this.GameLogGroupBox
+						this.GameLogGroupBox,
+						this.HostedPreviewGroupBox
 					};
 					this.FitAndBalanceCards(this._overlayColumnsPanel, groupW, shownCards, true);
 				}
@@ -717,7 +718,8 @@ namespace EveOPreview.View
 					this.HighlightGroupBox,
 					this.SystemLabelGroupBox,
 					this.AlertsAndMarkersGroupBox,
-					this.GameLogGroupBox
+					this.GameLogGroupBox,
+					this.HostedPreviewGroupBox
 				};
 
 				int maxBottom = 0;

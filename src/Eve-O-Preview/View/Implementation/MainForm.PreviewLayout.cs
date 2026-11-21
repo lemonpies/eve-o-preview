@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -8,8 +9,9 @@ using EveOPreview.View.Controls;
 namespace EveOPreview.View
 {
 	// The "Where things sit on a preview…" window (PreviewLayoutForm): its button on the Overlay page and the main window's side of it. It is
-	// the one place the seven places are changed (the pages show them in a line each); it reads and writes them here, and the presenter
-	// sees a choice change and saves it
+	// the one place the seven places are changed (the pages show them in a line each); it reads and writes them here, and the presenter sees
+	// a choice change and saves it. The Overlay page also hosts the same drawing, read only, in its Preview card: it shows the parts as the
+	// page's settings draw them, at their places, and a click on a part opens the window with that part chosen
 	public partial class MainForm
 	{
 		// The open window, or null
@@ -55,7 +57,120 @@ namespace EveOPreview.View
 			{
 				this._overlayToolTip.SetToolTip(this.PreviewLayoutButton, MainForm.GameLogText("PreviewLayoutButton.ToolTip",
 					"Opens a window with a drawn preview that shows where the character name, the label, the system name, the game log's icons, the aggression marker, the cycle group indicator and the zoom anchor sit, and lets you move each one. Default: none"));
+				if (this.HostedPreview != null)
+				{
+					this._overlayToolTip.SetToolTip(this.HostedPreview, MainForm.GameLogText("HostedPreviewView.ToolTip",
+						"A drawn preview with the parts as the settings of this page draw them, at the places they sit. Click a part to open the window that moves it. Default: none"));
+				}
 			}
+		}
+
+		// The Overlay page's Preview card: the drawn preview as the page's settings draw it, read only (the places are moved in the window)
+		public GroupBox HostedPreviewGroupBox { get; private set; }
+		internal PreviewPartsView HostedPreview { get; private set; }
+
+		// The card, built with the Overlay page and divided into its columns with the other cards. The frame gives the view the card's width,
+		// 2 px in like the rows of the other cards, and keeps its height; both size themselves from the view's design size, so the balance
+		// measures the card right before the page's first layout (a frame of a set size measured its children, 0 high until then)
+		private GroupBox BuildHostedPreviewCard()
+		{
+			this.HostedPreviewGroupBox = new GroupBox
+			{
+				Name = "HostedPreviewGroupBox",
+				Text = MainForm.GameLogText("HostedPreviewGroupBox", "Preview"),
+				Width = this.LogicalToDeviceUnits(260),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowOnly,
+				Padding = new Padding(4, 1, 4, 1),
+				Margin = new Padding(2, 2, 2, 2)
+			};
+			Padding inset = new Padding(2, 1, 2, 1);
+			Panel frame = new Panel
+			{
+				Name = "HostedPreviewFrame",
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = inset,
+				Margin = new Padding(0)
+			};
+			this.HostedPreview = new PreviewPartsView
+			{
+				Name = "HostedPreviewView",
+				Dock = DockStyle.Fill,
+				AutoSize = true,
+				DesignSize = new Size(this.LogicalToDeviceUnits(240), this.LogicalToDeviceUnits(135)),
+				Margin = new Padding(0),
+				Cursor = Cursors.Hand,
+				AccessibleName = MainForm.GameLogText("PreviewLayoutWindowTitle", "Where things sit on a preview")
+			};
+			this.HostedPreview.MouseClick += (s, e) =>
+			{
+				if (e.Button == MouseButtons.Left)
+				{
+					this.HostedPreviewClicked(e.Location);
+				}
+			};
+			frame.Controls.Add(this.HostedPreview);
+			this.HostedPreviewGroupBox.Controls.Add(frame);
+			this.RefreshHostedPreview();
+			return this.HostedPreviewGroupBox;
+		}
+
+		// A click on the hosted preview: the window, with the clicked part chosen (or the part chosen last, off every part)
+		internal void HostedPreviewClicked(Point point)
+		{
+			LayoutPart? part = this.HostedPreview?.PartAt(point);
+			this.ShowPreviewLayoutWindow(part.HasValue ? PreviewLayoutForm.InfoOf(part.Value).RowName : null);
+		}
+
+		// The hosted preview draws what the page holds now: the places (RefreshPlaceLines) and the style (the page's pickers, HookHostedPreviewSources)
+		internal void RefreshHostedPreview()
+		{
+			if (this.HostedPreview == null)
+			{
+				return;
+			}
+
+			Dictionary<LayoutPart, ZoomAnchor> places = new Dictionary<LayoutPart, ZoomAnchor>();
+			foreach (LayoutPartInfo info in PreviewLayoutForm.Parts)
+			{
+				places[info.Part] = this.PlaceOf(info.Part);
+			}
+
+			this.HostedPreview.ShowPlaces(this.CurrentDummyStyle(), places);
+		}
+
+		// The pickers whose value the drawing takes: a change by the player or a value the presenter pushes (both go through the control) draws
+		// the hosted preview again. The game log's icon size is set in its own window, which is modal: the main window's activation refreshes
+		// the place lines and the preview when it closes
+		private void HookHostedPreviewSources()
+		{
+			this.btnLabelFont.ValueChanged -= this.HostedPreviewSourceChanged;
+			this.btnLabelFont.ValueChanged += this.HostedPreviewSourceChanged;
+			this.OverlayLabelColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
+			this.OverlayLabelColorButton.ColorChanged += this.HostedPreviewSourceChanged;
+			this.OverlayLabelOutlineColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
+			this.OverlayLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
+			this.OverlayLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
+			this.OverlayLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
+			this.SystemNameLabelFontButton.ValueChanged -= this.HostedPreviewSourceChanged;
+			this.SystemNameLabelFontButton.ValueChanged += this.HostedPreviewSourceChanged;
+			this.SystemNameLabelColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
+			this.SystemNameLabelColorButton.ColorChanged += this.HostedPreviewSourceChanged;
+			this.SystemNameLabelOutlineColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
+			this.SystemNameLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
+			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
+			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
+			this.AgressionColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
+			this.AgressionColorButton.ColorChanged += this.HostedPreviewSourceChanged;
+			this.AgressionSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
+			this.AgressionSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
+		}
+
+		private void HostedPreviewSourceChanged(object sender, EventArgs e)
+		{
+			this.RefreshHostedPreview();
 		}
 
 		// The cell a part sits in, from the setting that holds it. The presenter pushes the profile's values when a page is first shown, so
@@ -203,7 +318,7 @@ namespace EveOPreview.View
 			return line;
 		}
 
-		// Both lines in the window's language, from the places held now
+		// Both lines in the window's language, from the places held now, and the hosted preview with them
 		private void RefreshPlaceLines()
 		{
 			if (this.PlaceLineLabel != null)
@@ -217,6 +332,8 @@ namespace EveOPreview.View
 			{
 				this.ZoomAnchorSummaryLabel.Text = AnchorCellNames.Of(this._thumbnailZoomAnchor);
 			}
+
+			this.RefreshHostedPreview();
 		}
 
 		// The line wraps inside the page: it is as wide as the page leaves it
@@ -232,6 +349,12 @@ namespace EveOPreview.View
 		internal DummyStyle PreviewLayoutStyle()
 		{
 			this.EnsurePreviewLayoutPages();
+			return this.CurrentDummyStyle();
+		}
+
+		// The same from what the window holds now, without building a page: the hosted preview is built with the Overlay page itself
+		private DummyStyle CurrentDummyStyle()
+		{
 			return new DummyStyle
 			{
 				Font = this.OverlayLabelFont ?? SystemFonts.DefaultFont,
