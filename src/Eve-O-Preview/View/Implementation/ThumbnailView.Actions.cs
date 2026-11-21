@@ -450,10 +450,21 @@ namespace EveOPreview.View
 
 		private void RestoreWindowSizeAndLocation()
 		{
+			bool wasZoomed = this._isZoomed;
+
 			this.Size = this._baseZoomSize;
 			this.MaximumSize = this._baseZoomMaximumSize;
 			this.Location = this._baseZoomLocation;
 			this._isZoomed = false;
+
+			// The window got smaller by EVE-O's own doing: the thumbnail follows it now. With Lock preview positions on the size
+			// handler tells the manager nothing, so nothing else puts the destination back before the next periodic refresh, and
+			// until then the zoomed destination in the smaller window would show a part of the client. Only this undo: a drag's
+			// resize steps (ProcessCustomMouseMode) are not followed one by one
+			if (wasZoomed)
+			{
+				this.FollowWindowSize();
+			}
 		}
 
 		// moveAll: Ctrl + right button, a drag that moves every preview of the layout with this one (see ThumbnailMoveAll)

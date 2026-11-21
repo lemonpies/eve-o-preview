@@ -38,6 +38,8 @@ namespace EveOPreview.View
 			this.ApplyBorder();
 			this._overlay.Invalidate();
 			this._isSizeChanged = true;
+			// The border's width moves the destination: the next refresh puts it there
+			this._followedClientSize = null;
 		}
 
 		// The hotkeys-off mark (SetHotkeysOffMark), and the overlay's PaintVersion when the mark was last put on its border or a
@@ -120,11 +122,23 @@ namespace EveOPreview.View
 			this.Refresh(false);
 		}
 
+		// The client size the thumbnail's destination was put on by FollowWindowSize, until the next refresh: that refresh doesn't
+		// put it there again
+		private Size? _followedClientSize;
+
+		// The destination rectangle follows the window now, not at the next refresh (the size flag stays for the overlay's repaint)
+		private void FollowWindowSize()
+		{
+			this.HighlightThumbnail(true);
+			this._followedClientSize = this.ClientSize;
+		}
+
 		public void Refresh(bool forceRefresh)
 		{
 			this.KeepHotkeysOffMark();
 			this.RefreshThumbnail(forceRefresh);
-			this.HighlightThumbnail(this._isSizeChanged);
+			this.HighlightThumbnail(this._isSizeChanged && (this._followedClientSize != this.ClientSize));
+			this._followedClientSize = null;
 			// IsOverlayStale first: it also brings the overlay's settings up to date, forced or not
 			bool overlayStale = this.IsOverlayStale();
 			bool repaint = forceRefresh || this._isSizeChanged || overlayStale;
