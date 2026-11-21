@@ -84,19 +84,20 @@ namespace EveOPreview.View
 					return;
 				}
 
-				// Its own row after the last button. The font is the buttons' own and the colour is left to the theme, which resets
-				// every control's colour
+				// Its own row after the last button. The page's styling pass (a name with "Hint": the hint font and the muted text)
+				// has run by now, so it is given at once what every theme change gives it; otherwise the first theme change would
+				// restyle it and the window would differ from the one before
 				buttons.SetFlowBreak(buttons.Controls[buttons.Controls.Count - 1], true);
 				this._profileButtonsHint = new ProfileButtonsHintLabel(this.ProfileButtonsHintText)
 				{
 					Name = "ProfileButtonsHintLabel",
 					AutoSize = true,
-					Font = this._profileActivateButton.Font,
 					MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
 					Margin = new Padding(0, 3, 6, 3),
 					Visible = false
 				};
 				buttons.Controls.Add(this._profileButtonsHint);
+				this.StyleV6Control(this._profileButtonsHint);
 			}
 
 			this._profileButtonsHint.Text = text;
