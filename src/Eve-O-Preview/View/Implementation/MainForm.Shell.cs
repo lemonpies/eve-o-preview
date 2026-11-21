@@ -753,7 +753,6 @@ namespace EveOPreview.View
 		public void RefreshNavListTitles()
 		{
 			this._suppressNavEvents = true;
-			int currentIndex = this._navList.SelectedIndex;
 			this._navList.BeginUpdate();
 			this._navList.Items.Clear();
 
@@ -765,18 +764,25 @@ namespace EveOPreview.View
 				this._navList.Items.Add(title);
 			}
 
-			if (currentIndex >= 0 && currentIndex < this._navList.Items.Count)
-			{
-				this._navList.SelectedIndex = currentIndex;
-			}
-			else if (this._navList.Items.Count > 0)
-			{
-				this._navList.SelectedIndex = 0;
-			}
+			// The list names the page the window shows, and none while it shows none. Not the index it had: with nothing selected
+			// that was page 0, highlighted while the window showed another page, and a pick of it then changed no index and showed
+			// nothing (earlier it ended EVE-O). The events are off, so this switches no page
+			this._navList.SelectedIndex = this.HostedPageIndex();
 			this._navList.EndUpdate();
 			this.ApplyNavMetrics();
 			this.RefreshNavPinText();
 			this._suppressNavEvents = false;
+		}
+
+		// The index of the page the page host holds (ActivatePage puts one page in it), -1 when it holds none
+		private int HostedPageIndex()
+		{
+			if (this._pageHost.Controls.Count == 0)
+			{
+				return -1;
+			}
+
+			return this._pages.IndexOf(this._pageHost.Controls[0] as UserControl);
 		}
 
 		// Keyboard navigation: Ctrl+Tab and Ctrl+Shift+Tab move between pages (SHOULD-10);
