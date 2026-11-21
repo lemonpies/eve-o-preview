@@ -469,6 +469,10 @@ namespace EveOPreview.Configuration.Implementation
 		// unreachable without touching the file system
 		internal Func<string, string[]> ProfileFileLister { get; set; } = dir => Directory.GetFiles(dir, "*" + PROFILE_FILE_EXTENSION);
 
+		// Test seam: replaces the write of the hotkey file (null: the map's own save), so a test can make it throw without
+		// holding a file
+		internal Action<string> ProfileHotkeysWriter { get; set; }
+
 		// The profile names that are there, or null when the folder can't be listed (missing, denied, a drive that is away):
 		// then nothing is known about any profile, and File.Exists would say "gone" for all of them
 		private HashSet<string> ListExistingProfileNames()
@@ -499,7 +503,7 @@ namespace EveOPreview.Configuration.Implementation
 					this._profileHotkeysUnreadable = false;
 				}
 
-				this._profileHotkeys.Save(path);
+				(this.ProfileHotkeysWriter ?? this._profileHotkeys.Save)(path);
 				if (this._hotkeySaveFailureLogged)
 				{
 					this._hotkeySaveFailureLogged = false;
