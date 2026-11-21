@@ -70,7 +70,8 @@ namespace EveOPreview.View
 				Margin = new Padding(2, 2, 2, 0)
 			};
 			topPanel.Controls.Add(this.OverlayIntroLabel);
-			// The window that shows where each part sits stands beside the intro, in the page's one row with room (the cards have none left)
+			// The window that shows where each part sits stands beside the intro, in the page's one row with room; the Preview card below
+			// shows the same drawing on the page and opens the window too
 			topPanel.Controls.Add(this.BuildPreviewLayoutButton());
 			topPanel.Height = this.LogicalToDeviceUnits(28);
 			// Under it, the line that says where each part sits now (the places themselves are changed in that window)
@@ -774,6 +775,8 @@ namespace EveOPreview.View
 			rightFlow.Controls.Add(this.HighlightGroupBox);
 			rightFlow.Controls.Add(this.AlertsAndMarkersGroupBox);
 			rightFlow.Controls.Add(this.BuildGameLogCard());
+			// Group 6: the Preview card, the drawn preview as this page's settings draw it; its column is the balance's choice
+			rightFlow.Controls.Add(this.BuildHostedPreviewCard());
 
 			this._overlayColumnsPanel.Controls.Add(leftFlow, 0, 0);
 			this._overlayColumnsPanel.Controls.Add(rightFlow, 1, 0);
@@ -786,8 +789,10 @@ namespace EveOPreview.View
 			topPanel.SendToBack();
 
 			this.InitOverlayToolTips();
-			// The button was made before the page's tooltip object existed
+			// The button and the hosted preview were made before the page's tooltip object existed
 			this.RefreshPreviewLayoutButton();
+			// The pickers of this page draw the hosted preview again when their value changes
+			this.HookHostedPreviewSources();
 
 			overlayPanel.ResumeLayout(true);
 		}
