@@ -51,10 +51,11 @@ namespace EveOPreview.Configuration.Implementation
 			return (profileName != null) && this._hotkeys.Remove(profileName);
 		}
 
-		// Drops the keys of profiles that no longer exist (deleted outside EVE-O). True when any was dropped
-		public bool RemoveMissing(Func<string, bool> profileExists)
+		// Drops the keys of profiles known to be gone (deleted outside EVE-O): the answer is false. null means "can't tell"
+		// (the folder can't be listed) and keeps the key. True when any was dropped
+		public bool RemoveMissing(Func<string, bool?> profileExists)
 		{
-			List<string> missing = this._hotkeys.Keys.Where(name => !profileExists(name)).ToList();
+			List<string> missing = this._hotkeys.Keys.Where(name => profileExists(name) == false).ToList();
 			foreach (string name in missing)
 			{
 				this._hotkeys.Remove(name);

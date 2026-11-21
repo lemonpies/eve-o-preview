@@ -432,6 +432,9 @@ namespace EveOPreview.Configuration.Implementation
 		#endregion
 
 		#region Profile hotkeys
+		// A hotkey save that keeps failing gives one log row for the streak
+		private bool _hotkeySaveFailureLogged;
+
 		// Profile name -> key text, for the profiles that exist, named as their files are
 		public IReadOnlyDictionary<string, string> GetProfileHotkeys()
 		{
@@ -462,10 +465,31 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// Also drops the keys of profiles deleted outside EVE-O, since it writes anyway
+		// Test seam: lists the profile files of a folder for the save's clean-up of hotkeys, so a test can make the folder
+		// unreachable without touching the file system
+		internal Func<string, string[]> ProfileFileLister { get; set; } = dir => Directory.GetFiles(dir, "*" + PROFILE_FILE_EXTENSION);
+
+		// The profile names that are there, or null when the folder can't be listed (missing, denied, a drive that is away):
+		// then nothing is known about any profile, and File.Exists would say "gone" for all of them
+		private HashSet<string> ListExistingProfileNames()
+		{
+			try
+			{
+				return new HashSet<string>(this.ProfileFileLister(this.GetProfilesDirectory()).Select(Path.GetFileNameWithoutExtension), StringComparer.OrdinalIgnoreCase);
+			}
+			// The profiles folder can't be listed: no profile is known to be gone
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+			{
+				return null;
+			}
+		}
+
+		// Also drops the keys of profiles known to be deleted outside EVE-O, since it writes anyway. A folder that can't be
+		// listed drops nothing
 		private void SaveProfileHotkeys()
 		{
-			this._profileHotkeys.RemoveMissing(name => File.Exists(this.GetProfilePath(name)));
+			HashSet<string> existing = this.ListExistingProfileNames();
+			this._profileHotkeys.RemoveMissing(name => existing == null ? (bool?)null : existing.Contains(name));
 			string path = this.GetProfileHotkeysPath();
 			try
 			{
@@ -476,15 +500,35 @@ namespace EveOPreview.Configuration.Implementation
 				}
 
 				this._profileHotkeys.Save(path);
+				if (this._hotkeySaveFailureLogged)
+				{
+					this._hotkeySaveFailureLogged = false;
+					LogRow("note", $"saving {Path.GetFileName(path)} works again");
+				}
 			}
 			// Profile hotkeys backup copy or save failed due to file lock or I/O error
-			catch (IOException)
+			catch (IOException e)
 			{
+				this.LogHotkeySaveFailure(path, e);
 			}
 			// Permission denied writing profile hotkeys backup or file
-			catch (UnauthorizedAccessException)
+			catch (UnauthorizedAccessException e)
 			{
+				this.LogHotkeySaveFailure(path, e);
 			}
+		}
+
+		// The cycle log row for a hotkey file that was not written: one row for a streak of failures, as for a profile file.
+		// The file on disk is whole as before (the write goes through a temporary file)
+		private void LogHotkeySaveFailure(string path, Exception e)
+		{
+			if (this._hotkeySaveFailureLogged)
+			{
+				return;
+			}
+
+			this._hotkeySaveFailureLogged = true;
+			LogRow("error", $"profile hotkeys not saved, and the change since the last save is not on disk: {Path.GetFileName(path)}: {e.GetType().Name}: {e.Message}");
 		}
 		#endregion
 	}
