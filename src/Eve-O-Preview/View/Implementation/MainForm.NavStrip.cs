@@ -398,13 +398,15 @@ namespace EveOPreview.View
 
 		private void FocusCurrentPage()
 		{
+			// Only the page the window holds: the list can name a page the page host no longer holds, and its controls are outside the window
 			UserControl page = this.CurrentPage;
-			if (page == null)
+			if (page == null || !this.Contains(page))
 			{
 				return;
 			}
 
-			// The page's first control that takes the focus (a window not shown yet has no visible controls, so Visible counts only once it is shown)
+			// The page's first control that takes the focus (a window not shown yet has no visible controls, so Visible counts only once it is shown;
+			// such a control can still be activated, with or without a handle, as long as it is inside the window)
 			// A hotkey recorder is skipped: it swallows Tab and Escape and records the next key, a keyboard trap right after a page pick
 			Control first = null;
 			do
@@ -413,7 +415,9 @@ namespace EveOPreview.View
 			}
 			while (first != null && (!(first.TabStop && first.Enabled && (first.Visible || !this.Visible)) || first is HotkeyInputControl));
 
-			if (first != null)
+			// ActiveControl throws "Invisible or disabled control cannot be activated" for a control outside the window, whatever its Visible and
+			// Enabled say, and the crash handler then ends EVE-O: such a control does not get the focus
+			if (first != null && this.Contains(first))
 			{
 				this.ActiveControl = first;
 			}
