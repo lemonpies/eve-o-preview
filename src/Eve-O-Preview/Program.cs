@@ -193,15 +193,6 @@ namespace EveOPreview
 			Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 		}
 
-		// CsvLog's gate is the app-wide DebugMode setting, read at every line through the one configuration, so the setting acts at
-		// once. The configuration holds the app settings loaded in Main before the storage attaches its own, so the rows of the
-		// profile lookup, written before and during the storage's load, already find the gate as the player left it
-		internal static void WireDebugGate(IThumbnailConfiguration configuration, AppSettings appSettings)
-		{
-			configuration.AppWide = appSettings;
-			UI.Hotkeys.CsvLog.DebugModeOn = () => configuration.DebugMode;
-		}
-
 		private static IApplicationController InitializeApplicationController(AppSettings appSettings)
 		{
 			IIocContainer container = new LightInjectContainer();
