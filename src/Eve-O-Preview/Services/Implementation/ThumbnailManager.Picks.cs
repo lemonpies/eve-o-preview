@@ -343,7 +343,9 @@ namespace EveOPreview.Services
 					return;
 				}
 #if LINUX
-				this._windowManager.ActivateWindow(this._externalApplication, null, true);
+				// The window's own title: Wine compatibility mode's wmctrl finds a window by its title, and a null title drops
+				// the switch (WineActivateWindow)
+				this._windowManager.ActivateWindow(this._externalApplication, this.WindowTitleOf(this._externalApplication, null), true);
 #else
 				this._windowManager.ActivateWindow(this._externalApplication, this._configuration.EffectiveWindowsAnimationStyle, true);
 #endif
