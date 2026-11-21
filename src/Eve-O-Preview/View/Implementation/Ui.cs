@@ -21,7 +21,8 @@ namespace EveOPreview.View
 		// 516 with it on, measured at 780 wide; at 520 the host was 460 and General was cut by 14 and 56 with no scroll bar
 		public const int CompactWindowHeight = 600;
 		public const int AdvancedWindowWidth = 800;
-		// As high as the largest page needs without a scroll bar: the Overlay page with its Advanced cards and the game log's card
+		// The window height the Advanced switch sets when on (the automatic size, MainForm.ApplyAutomaticWindowSize): room for the tallest page with
+		// its Advanced cards, the game log's card included, without a scroll bar
 		public const int AdvancedWindowHeight = 660;
 		// The height before the game log's card: profiles still hold it as the automatic size (MainForm.WithoutOldAutomaticSize)
 		public const int OldAdvancedWindowHeight = 560;
