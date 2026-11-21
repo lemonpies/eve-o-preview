@@ -14,7 +14,7 @@ using EveOPreview.View.Controls;
 namespace EveOPreview.View
 {
 	// How the dummy preview draws the parts the player has set up: the fonts, colours and sizes of the label, the system label and the
-	// aggression marker as the Overlay page holds them, and the icon size of the game log
+	// aggression marker as the Overlay page holds them, the icon size of the game log, and the alert border's colour and width
 	internal sealed class DummyStyle
 	{
 		public Font Font { get; set; } = SystemFonts.DefaultFont;
@@ -28,6 +28,9 @@ namespace EveOPreview.View
 		public Color AggressionColor { get; set; } = Color.Red;
 		public int AggressionSize { get; set; } = 20;
 		public int IconPercent { get; set; } = OverlayLayout.DefaultSizePercent;
+		public Color AlertColor { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertColorDecloakDefault;
+		// 0 or less: no border
+		public int AlertThickness { get; set; } = 2;
 	}
 
 	// The picture of a preview the view shows: a made-up background in code (never a client's picture, never a capture of anything) and
@@ -79,6 +82,7 @@ namespace EveOPreview.View
 			if (only == null)
 			{
 				PreviewDummyPainter.PaintBackground(g, size);
+				PreviewDummyPainter.PaintAlertBorder(g, size, style);
 			}
 
 			Dictionary<LayoutPart, Rectangle> taken = new Dictionary<LayoutPart, Rectangle>();
@@ -172,6 +176,35 @@ namespace EveOPreview.View
 			{
 				g.DrawEllipse(edge, hull);
 				g.DrawRectangle(edge, 0, 0, size.Width - 1, size.Height - 1);
+			}
+		}
+
+		// The alert border as the overlay paints it the moment an alert starts (ThumbnailOverlay.PaintAlert before its fade and its melt: the
+		// whole rectangle, half opaque, with its glow), in the style's colour and width, as far in from the edges as the overlay puts it for a
+		// border of BorderWidth. A still picture shows no fade and no lifetime. It goes under the parts, which keep their drawing. A width of
+		// 0 or less draws no border: the picture is the one without it
+		private static void PaintAlertBorder(Graphics g, Size size, DummyStyle style)
+		{
+			int width = style.AlertThickness;
+			int inset = width + PreviewDummyPainter.BorderWidth + 1;
+			Rectangle line = Rectangle.FromLTRB(inset, inset, size.Width - inset, size.Height - inset);
+			if ((width <= 0) || (line.Width <= 0) || (line.Height <= 0))
+			{
+				return;
+			}
+
+			int alpha = (int)(255 * 0.5);
+			for (int i = 5; i >= 1; i--)
+			{
+				using (Pen glow = new Pen(Color.FromArgb(alpha / (i * 3), style.AlertColor), width + (i * 2)))
+				{
+					g.DrawRectangle(glow, line);
+				}
+			}
+
+			using (Pen pen = new Pen(Color.FromArgb(alpha, style.AlertColor), width))
+			{
+				g.DrawRectangle(pen, line);
 			}
 		}
 

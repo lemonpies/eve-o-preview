@@ -166,6 +166,12 @@ namespace EveOPreview.View
 			this.AgressionColorButton.ColorChanged += this.HostedPreviewSourceChanged;
 			this.AgressionSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
 			this.AgressionSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
+			this.AlertThicknessNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
+			this.AlertThicknessNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
+			// The swatch's own handler, added when it was made, has stored the colour by the time this one runs; the presenter's push stores it
+			// before it sets the swatch
+			this.AlertColorSwatches[MainForm.PreviewAlertSlot].ColorChanged -= this.HostedPreviewSourceChanged;
+			this.AlertColorSwatches[MainForm.PreviewAlertSlot].ColorChanged += this.HostedPreviewSourceChanged;
 		}
 
 		private void HostedPreviewSourceChanged(object sender, EventArgs e)
@@ -367,8 +373,23 @@ namespace EveOPreview.View
 				SystemOutlineSize = this.SystemNameLabelOutlineSize,
 				AggressionColor = this.AgressionColor,
 				AggressionSize = this.AgressionSize,
-				IconPercent = this._gameLogChoices.IconSizePercent
+				IconPercent = this._gameLogChoices.IconSizePercent,
+				AlertColor = this.PreviewAlertColor(),
+				AlertThickness = this.AlertThickness
 			};
+		}
+
+		// The alert colour the drawn preview's border shows: the Decloak slot, the one slot of the alert colours EVE-O's own game log reads
+		// (ThumbnailView.SetMarkers; its Under fire border takes the aggression colour). The other slots are reached only through the named
+		// pipe
+		private const int PreviewAlertSlot = EveOPreview.NamedPipe.Messages.PipeAlertClient.AlertTypeDecloak;
+
+		private Color PreviewAlertColor()
+		{
+			Color[] alertColors = this._alertColors;
+			return ((alertColors != null) && (alertColors.Length > MainForm.PreviewAlertSlot))
+				? alertColors[MainForm.PreviewAlertSlot]
+				: EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertColorDecloakDefault;
 		}
 
 		private void EnsurePreviewLayoutPages()
