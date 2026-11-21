@@ -13,8 +13,9 @@ namespace EveOPreview.View
 		public const int TopBarHeight = 36;
 		public const int FooterHeight = 24;
 		public const int MinimumWindowWidth = 660;
-		// 507 is the Overlay page's 447 (its five cards, the taller column 361 high) plus the 60 of window chrome, measured: the page asks 447 of the
-		// host with every card shown, and below this height the window would scroll it (it was 420, when the Advanced cards could be hidden)
+		// 507 is the window's minimum height, set (it was 420, when the Advanced cards could be hidden), and not the Overlay page's ask: with its
+		// six cards (put the Preview card on it) the page asks 514 of the host with the Advanced switch on and 510 with it off, so below the default
+		// height the host may scroll it (reworded this)
 		public const int MinimumWindowHeight = 507;
 		public const int CompactWindowWidth = 780;
 		// 600 makes the host 540 high, which holds every page at the default size: General, the tallest, needs 474 with the Advanced switch off and
