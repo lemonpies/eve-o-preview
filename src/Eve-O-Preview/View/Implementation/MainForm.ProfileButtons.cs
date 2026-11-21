@@ -1,5 +1,5 @@
-﻿using System.Drawing;
-using System.Linq;
+﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -9,6 +9,8 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private Label _profileButtonsHint;
+		private bool _hintActivateActive;
+		private string _hintDeleteKey;
 
 		public Button ProfileActivateButton => this._profileActivateButton;
 		public Button ProfileDeleteButton => this._profileDeleteButton;
@@ -25,28 +27,55 @@ namespace EveOPreview.View
 			bool isActive = hasSelection && string.Equals(selected, this._activeProfileName, System.StringComparison.OrdinalIgnoreCase);
 			bool isLast = this._profilesList.Items.Count <= 1;
 
-			string activateReason = isActive
-				? this.TabText("ProfilesTabPage", "ActivateDisabledActive", "This profile is already the active one.")
-				: null;
-			string deleteReason = isActive
-				? this.TabText("ProfilesTabPage", "DeleteDisabledActive", "The active profile can't be deleted. Activate another profile first.")
-				: (hasSelection && isLast ? this.TabText("ProfilesTabPage", "DeleteDisabledLast", "The last remaining profile can't be deleted.") : null);
+			this._hintActivateActive = isActive;
+			this._hintDeleteKey = isActive ? "DeleteDisabledActive" : (hasSelection && isLast ? "DeleteDisabledLast" : null);
 
 			ToolTip tip = FormToolTips.For(this);
 			this._profileActivateButton.Enabled = hasSelection && !isActive;
-			tip.SetToolTip(this._profileActivateButton, activateReason);
+			tip.SetToolTip(this._profileActivateButton, this._hintActivateActive ? this.ProfileActivateReason() : null);
 
 			this._profileDeleteButton.Enabled = hasSelection && !isActive && !isLast;
-			tip.SetToolTip(this._profileDeleteButton, deleteReason);
+			tip.SetToolTip(this._profileDeleteButton, this.ProfileDeleteReason());
 
-			this.ShowProfileButtonsHint(activateReason, deleteReason);
+			this.ShowProfileButtonsHint();
+		}
+
+		private string ProfileActivateReason()
+		{
+			return this.TabText("ProfilesTabPage", "ActivateDisabledActive", "This profile is already the active one.");
+		}
+
+		private string ProfileDeleteReason()
+		{
+			switch (this._hintDeleteKey)
+			{
+				case "DeleteDisabledActive":
+					return this.TabText("ProfilesTabPage", "DeleteDisabledActive", "The active profile can't be deleted. Activate another profile first.");
+				case "DeleteDisabledLast":
+					return this.TabText("ProfilesTabPage", "DeleteDisabledLast", "The last remaining profile can't be deleted.");
+				default:
+					return null;
+			}
+		}
+
+		// The reasons, in the window's language as of now
+		private string ProfileButtonsHintText()
+		{
+			string activate = this._hintActivateActive ? this.ProfileActivateReason() : null;
+			string delete = this.ProfileDeleteReason();
+			if (activate != null && delete != null)
+			{
+				return activate + "\n" + delete;
+			}
+
+			return activate ?? delete ?? string.Empty;
 		}
 
 		// a disabled button gets no mouse messages, so its tooltip never shows; the same reasons are also shown as a label under the
 		// buttons, which a screen reader can read too
-		private void ShowProfileButtonsHint(string activateReason, string deleteReason)
+		private void ShowProfileButtonsHint()
 		{
-			string text = string.Join("\n", new[] { activateReason, deleteReason }.Where(reason => !string.IsNullOrEmpty(reason)));
+			string text = this.ProfileButtonsHintText();
 
 			if (this._profileButtonsHint == null)
 			{
@@ -55,14 +84,15 @@ namespace EveOPreview.View
 					return;
 				}
 
-				// Its own row after the last button
+				// Its own row after the last button. The font is the buttons' own and the colour is left to the theme, which resets
+				// every control's colour
 				buttons.SetFlowBreak(buttons.Controls[buttons.Controls.Count - 1], true);
-				this._profileButtonsHint = new Label
+				this._profileButtonsHint = new ProfileButtonsHintLabel(this.ProfileButtonsHintText)
 				{
 					Name = "ProfileButtonsHintLabel",
 					AutoSize = true,
+					Font = this._profileActivateButton.Font,
 					MaximumSize = new Size(this.LogicalToDeviceUnits(420), 0),
-					ForeColor = SystemColors.GrayText,
 					Margin = new Padding(0, 3, 6, 3),
 					Visible = false
 				};
@@ -71,6 +101,25 @@ namespace EveOPreview.View
 
 			this._profileButtonsHint.Text = text;
 			this._profileButtonsHint.Visible = text.Length > 0;
+		}
+
+		// Its text is asked of the window each time it is read, so a live language switch (which sets every named label's text
+		// from the locale file, and finds no text for this one) shows the reasons in the new language
+		private sealed class ProfileButtonsHintLabel : Label
+		{
+			private readonly Func<string> _textSource;
+
+			public ProfileButtonsHintLabel(Func<string> textSource)
+			{
+				this._textSource = textSource;
+			}
+
+			public override string Text
+			{
+				// The base constructor reads the text before the source is set
+				get => this._textSource != null ? this._textSource() : base.Text;
+				set => base.Text = value;
+			}
 		}
 	}
 }
