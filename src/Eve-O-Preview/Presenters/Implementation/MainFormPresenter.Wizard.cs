@@ -269,8 +269,8 @@ namespace EveOPreview.Presenters
 		{
 			this._configurationStorage.AppSettings.Theme = theme;
 			this._configurationStorage.SaveAppSettings();
-			this.View.Theme = theme;
 			Program.ApplyColorMode(theme);
+			this.View.Theme = theme;
 			this._wizardThemeChanged = true;
 		}
 
