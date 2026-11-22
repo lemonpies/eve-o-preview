@@ -73,6 +73,25 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The width of the border a marker asks for (GameLogMarker.WantsBorder), and its colour per kind: null for a kind that asks for none.
+		// Constants and no settings (the design rule, 2026-11-21): the Alerts and markers card's colours and width style only the pipe's
+		// alert now. The border is painted over the client's picture, not on the settings window, so it keeps its colours in either theme;
+		// the values are the card's defaults, so a player who never changed them sees no difference
+		public const int BorderWidth = 2;
+
+		public static Color? BorderColour(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.UnderFire:
+					return Color.Red;
+				case GameLogMarkerKind.Decloak:
+					return Color.DeepSkyBlue;
+				default:
+					return null;
+			}
+		}
+
 		private static Color Opaque(int rgb)
 		{
 			return Color.FromArgb(0xFF, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);

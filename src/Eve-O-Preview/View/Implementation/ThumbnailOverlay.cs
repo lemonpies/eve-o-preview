@@ -57,6 +57,14 @@ namespace EveOPreview.View
 		// again as it fades
 		public bool IsAnimated => this._showAlert || this._showAggression || (!this._labelOnly && (this._markerBorderOn || this.HasMarkerRing));
 
+		// Test seams: the width of the border painted now (ActiveBorder's), and what the pipe's last calls set its alert border and its
+		// aggression dot to, so a test can tell the game log's styling from the pipe's
+		internal int ActiveBorderWidth => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderWidth : this._showAlertWidth;
+
+		internal (Color Colour, int Width, int Seconds) PipeAlertStyle => (this._showAlertColour, this._showAlertWidth, this._showAlertSeconds);
+
+		internal (Color Colour, int Size, int Seconds) PipeAggressionStyle => (this._showAggressionColour, this._showAggressionSize, this._showAggressionSeconds);
+
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _systemNameLabelSetup;
