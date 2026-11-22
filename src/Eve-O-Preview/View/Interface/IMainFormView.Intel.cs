@@ -24,6 +24,9 @@ namespace EveOPreview.View
 
 		// One line by the button saying why nothing opened
 		void ShowIntelMessage(IntelOutcome outcome);
+
+		// The button glows with what came of a press; None leaves it as it is. Nothing while its window was never made
+		void GlowIntelButton(ButtonGlow glow);
 	}
 
 	// What a press of the intel or the Dotlan button shows on the button itself: Success, the page opened; Refusal, nothing opened

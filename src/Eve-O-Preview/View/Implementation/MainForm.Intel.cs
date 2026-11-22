@@ -204,6 +204,11 @@ namespace EveOPreview.View
 			}
 		}
 
+		public void GlowIntelButton(ButtonGlow glow)
+		{
+			this._intelButtonWindow?.Glow(glow);
+		}
+
 		// The one line a press that opened nothing shows, in the settings window's language; null for a press that needs none
 		internal static string IntelMessage(IntelOutcome outcome)
 		{

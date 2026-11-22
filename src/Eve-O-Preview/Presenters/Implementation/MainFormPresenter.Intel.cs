@@ -89,6 +89,7 @@ namespace EveOPreview.Presenters
 
 			IntelOutcome outcome = await this.IntelPress.Press();
 			this.View.ShowIntelMessage(outcome);
+			this.View.GlowIntelButton(MainFormPresenter.GlowOf(outcome));
 		}
 
 		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,

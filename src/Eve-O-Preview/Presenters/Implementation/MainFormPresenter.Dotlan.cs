@@ -101,6 +101,7 @@ namespace EveOPreview.Presenters
 
 			DotlanOutcome outcome = await this.DotlanPress.Press();
 			this.View.ShowDotlanMessage(outcome);
+			this.View.GlowDotlanButton(MainFormPresenter.GlowOf(outcome));
 		}
 
 		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,
