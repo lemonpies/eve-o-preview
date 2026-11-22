@@ -653,7 +653,7 @@ namespace EveOPreview.View
 
 				Control aboutTopPanel = this.AboutTabPage.Controls["AboutTopFlowPanel"];
 				int panelChrome = aboutPanel.Height - aboutPanel.ClientSize.Height;
-				int requiredPageHeight = (aboutTopPanel?.Height ?? 0) + panelChrome + maxBottom + this.LogicalToDeviceUnits(Ui.PagePadding) + this.AboutTabPage.Padding.Vertical;
+				int requiredPageHeight = (aboutTopPanel?.Height ?? 0) + panelChrome + maxBottom + gap + this.AboutTabPage.Padding.Vertical;
 				this.AboutTabPage.MinimumSize = new Size(this.LogicalToDeviceUnits(515), Math.Max(this.LogicalToDeviceUnits(345), requiredPageHeight));
 			}
 			finally
