@@ -32,11 +32,17 @@ namespace EveOPreview.Services.Implementation
 		// Older than this when read: no marker (design 4)
 		public static readonly TimeSpan MaxLineAge = TimeSpan.FromSeconds(60);
 
-		// The lives of design 4 that are no setting
+		// The lives of design 4
 		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
 		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
 		public static readonly TimeSpan InviteLife = TimeSpan.FromSeconds(60);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
+
+		// The lives of Decloak and Autopilot arrived, and of Under fire and Aggression: constants and no settings (the design rule,
+		// 2026-11-21). They were the card's AlertSeconds and AgressionSeconds, which now time only the pipe's alert and aggression dot;
+		// the values are those settings' defaults, so a player who never changed them sees no difference
+		public static readonly TimeSpan AlertLife = TimeSpan.FromSeconds(20);
+		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
 
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
 		// last line that renewed the marker. The values are GameLogLayout's.
@@ -559,17 +565,16 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// The same kind starts its timer again. A marker with no time to live is not shown (design 4.0)
+		// The same kind starts its timer again. Every life is a constant above zero, so a marker that is on always shows
 		private void Show(ClientState client, GameLogMarkerKind kind)
 		{
-			TimeSpan life = this.LifeOf(kind);
-			if (this._settings.IsOn(GameLogHub.FeatureOf(kind), client.Name) && (life > TimeSpan.Zero))
+			if (this._settings.IsOn(GameLogHub.FeatureOf(kind), client.Name))
 			{
-				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = life };
+				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = GameLogHub.LifeOf(kind) };
 			}
 		}
 
-		private TimeSpan LifeOf(GameLogMarkerKind kind)
+		private static TimeSpan LifeOf(GameLogMarkerKind kind)
 		{
 			switch (kind)
 			{
@@ -595,9 +600,9 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.EnergyLife;
 				case GameLogMarkerKind.UnderFire:
 				case GameLogMarkerKind.Aggression:
-					return TimeSpan.FromSeconds(this._settings.AggressionSeconds);
+					return GameLogHub.AggressionLife;
 				default:
-					return TimeSpan.FromSeconds(this._settings.AlertSeconds);
+					return GameLogHub.AlertLife;
 			}
 		}
 

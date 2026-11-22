@@ -329,19 +329,13 @@ namespace EveOPreview.View
 
 		// The game log markers of this client, most urgent first (the hub's list): their icons, and the border of Under fire and
 		// Decloak. The call is the markers' own path: the pipe's alert and aggression dot are not touched. The game log reaches it
-		// through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers
+		// through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The border's colours and width are the
+		// markers' own (MarkerIcon), not the Alerts and markers card's: those style the pipe's alert only
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
-			// PipeAlertClient is also this class's method: the message class by its full name
-			const int decloakType = EveOPreview.NamedPipe.Messages.PipeAlertClient.AlertTypeDecloak;
-			Color decloak = EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertColorDecloakDefault;
-			Color[] alertColors = this._config.AlertColors;
-			if ((alertColors != null) && (alertColors.Length > decloakType))
-			{
-				decloak = alertColors[decloakType];
-			}
-
-			this._overlay.SetMarkers(markers, new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, this._config.AgressionColor, this._config.AlertThickness, this._config.GameLogStatusBleed));
+			MarkerStyle style = new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value,
+				MarkerIcon.BorderColour(GameLogMarkerKind.UnderFire).Value, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed);
+			this._overlay.SetMarkers(markers, style);
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
