@@ -34,15 +34,20 @@ namespace EveOPreview.Services.Implementation
 
 		// The lives of design 4
 		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
-		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
-		public static readonly TimeSpan InviteLife = TimeSpan.FromSeconds(60);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
-		// The lives of Decloak and Autopilot arrived, and of Under fire and Aggression: constants and no settings (the design rule,
-		// 2026-11-21). They were the card's AlertSeconds and AgressionSeconds, which now time only the pipe's alert and aggression dot;
-		// the values are those settings' defaults, so a player who never changed them sees no difference
-		public static readonly TimeSpan AlertLife = TimeSpan.FromSeconds(20);
+		// The lives of Under fire and Aggression: constants and no settings (the design rule, 2026-11-21). They were the card's
+		// AgressionSeconds, which now times only the pipe's aggression dot; the value is that setting's default
 		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
+
+		// four markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22. One that fires
+		// while its client is in the back stays until that client is in front; one that fires while it is in front shows this long. The
+		// preview applies both (GameLogFocusMarkers), as only it knows the front client. AlertLife and OutOfAmmoLife, the lives of Decloak,
+		// Autopilot arrived and Out of ammo before, end no marker any more; they stay only because tests of other projects still read them
+		// (SettingsWindowTests.GameLog, GameLogHubTestBase, GameLogCostTests) and go with those tests
+		public static readonly TimeSpan FrontLife = TimeSpan.FromSeconds(10);
+		public static readonly TimeSpan AlertLife = TimeSpan.FromSeconds(20);
+		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
 
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
 		// last line that renewed the marker. The values are GameLogLayout's.
@@ -59,6 +64,12 @@ namespace EveOPreview.Services.Implementation
 
 		// The hourglass is renewed this long before its end, so the overlay never reaches the end of the marker it holds and drops the icon
 		public static readonly TimeSpan RattingIdleRenewBefore = TimeSpan.FromMinutes(1);
+
+		// The span an until-focus marker is handed with while it waits for its client (GameLogFocusMarkers, Waiting). It is a carrier only: the
+		// overlay ends an icon at its time, so the waiting marker has an end that comes round every WaitingLife less WaitingRenewBefore and never
+		// nears it. The marker has no clock of its own: it ends when its client is in front. Ratting idle has its own span, RattingIdleLife, and its own clock
+		public static readonly TimeSpan WaitingLife = TimeSpan.FromHours(1);
+		public static readonly TimeSpan WaitingRenewBefore = TimeSpan.FromMinutes(1);
 
 		// A stale marker after a jump would be wrong (design 4), and a scram of the system before a jump says nothing after it (status-effects
 		// design, section 2). Out of ammo, Bounty ticks and the invites stay
@@ -81,6 +92,8 @@ namespace EveOPreview.Services.Implementation
 		{
 			public long ReadAtMs;
 			public TimeSpan Life;
+			// Which firing this is (GameLogMarker.Serial): a kind read again is a new one
+			public long Serial;
 		}
 
 		private sealed class ClientState
@@ -122,6 +135,7 @@ namespace EveOPreview.Services.Implementation
 		private readonly List<ClientState> _clients = new List<ClientState>();
 		private readonly Dictionary<string, ClientState> _byName = new Dictionary<string, ClientState>(StringComparer.OrdinalIgnoreCase);
 		private GameLogHubSettings _settings;
+		private long _serial;
 		private GameLogClient[] _readerClients = new GameLogClient[0];
 		private readonly Dictionary<GameLogFeature, long> _matched = new Dictionary<GameLogFeature, long>();
 
@@ -226,7 +240,9 @@ namespace EveOPreview.Services.Implementation
 
 		// True when no file is bound as of the last listing or binding and nothing on a preview is still running down: no marker with time
 		// left, no bounty tick waiting to become Ratting idle. A second's poll would then read nothing and hand over nothing, so the
-		// runner leaves the polls out until the next listing (design 1.5). A system name or an ISK total that stays on a preview needs no poll.
+		// runner leaves the polls out until the next listing (design 1.5). A system name or an ISK total that stays on a preview needs no poll,
+		// and neither does an until-focus marker after FrontLife, the Life it has here: it ends on no clock of the hub's, and the preview
+		// ends it when its client is in front.
 		public bool IsIdle()
 		{
 			if (this.Status.Bound > 0)
@@ -269,7 +285,7 @@ namespace EveOPreview.Services.Implementation
 
 			long nowMs = this._clock.Milliseconds;
 			List<(GameLogMarker Marker, long ReadAtMs)> markers = client.Markers
-				.Select(marker => (Marker: new GameLogMarker(marker.Key, marker.Value.Life, marker.Value.Life - TimeSpan.FromMilliseconds(nowMs - marker.Value.ReadAtMs)), ReadAtMs: marker.Value.ReadAtMs))
+				.Select(marker => (Marker: GameLogHub.HandOver(marker.Key, marker.Value, nowMs), ReadAtMs: marker.Value.ReadAtMs))
 				.Where(marker => marker.Marker.Remaining > TimeSpan.Zero)
 				.ToList();
 			GameLogMarker? idle = GameLogHub.RattingIdleOf(client, nowMs);
@@ -287,6 +303,35 @@ namespace EveOPreview.Services.Implementation
 				.ToList();
 		}
 
+		// The four markers that end by their client being looked at, not on a clock. Ratting idle is not one: it is a condition (no bounty
+		// tick for a while), so a look at the client must not end it. It keeps its own clock and ends with the next tick
+		public static bool IsUntilFocus(GameLogMarkerKind kind)
+		{
+			switch (kind)
+			{
+				case GameLogMarkerKind.AutopilotArrived:
+				case GameLogMarkerKind.Decloak:
+				case GameLogMarkerKind.OutOfAmmo:
+				case GameLogMarkerKind.InviteFleet:
+				case GameLogMarkerKind.InviteConversation:
+					return true;
+				default:
+					return false;
+			}
+		}
+
+		// A marker as the overlay's list has it. An until-focus one has no clock here: it is handed for as long as nothing ends it, with
+		// the time it shows once its client is in front, and the preview works out the rest (GameLogFocusMarkers)
+		private static GameLogMarker HandOver(GameLogMarkerKind kind, ActiveMarker marker, long nowMs)
+		{
+			if (GameLogHub.IsUntilFocus(kind))
+			{
+				return new GameLogMarker(kind, GameLogHub.FrontLife, GameLogHub.FrontLife, true, marker.Serial);
+			}
+
+			return new GameLogMarker(kind, marker.Life, marker.Life - TimeSpan.FromMilliseconds(nowMs - marker.ReadAtMs));
+		}
+
 		private static bool StopsWarp(GameLogMarkerKind kind)
 		{
 			return (kind == GameLogMarkerKind.WarpScramble) || (kind == GameLogMarkerKind.WarpDisruption) || (kind == GameLogMarkerKind.DidntWarp);
@@ -299,8 +344,9 @@ namespace EveOPreview.Services.Implementation
 			return ((client != null) && client.HasIsk) ? client.IskTotal : (decimal?)null;
 		}
 
-		// Ratting idle has no end of its own: it stays until the next tick. The overlay ends an icon at its time, so the marker is handed
-		// with an end that is the same at every read and comes round again every RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end
+		// Ratting idle has no end of its own: it stays until the next tick, and it is no until-focus marker, so a look at its client does not end
+		// it. The overlay ends an icon at its time, so the marker is handed with an end that is the same at every read and comes round again every
+		// RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end
 		private static GameLogMarker? RattingIdleOf(ClientState client, long nowMs)
 		{
 			if (!client.LastBountyMs.HasValue)
@@ -316,7 +362,7 @@ namespace EveOPreview.Services.Implementation
 
 			long lifeMs = (long)GameLogHub.RattingIdleLife.TotalMilliseconds;
 			long cycleMs = lifeMs - (long)GameLogHub.RattingIdleRenewBefore.TotalMilliseconds;
-			return new GameLogMarker(GameLogMarkerKind.RattingIdle, GameLogHub.RattingIdleLife, TimeSpan.FromMilliseconds(lifeMs - (idleMs % cycleMs)));
+			return new GameLogMarker(GameLogMarkerKind.RattingIdle, GameLogHub.RattingIdleLife, TimeSpan.FromMilliseconds(lifeMs - (idleMs % cycleMs)), false, client.LastBountyMs.Value);
 		}
 
 		// The marker that asks for the client's border, if any: the most urgent that wants one
@@ -565,12 +611,13 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// The same kind starts its timer again. Every life is a constant above zero, so a marker that is on always shows
+		// The same kind starts its timer again, and is a new firing for an until-focus kind. Every life is a constant above zero, so a
+		// marker that is on always shows
 		private void Show(ClientState client, GameLogMarkerKind kind)
 		{
 			if (this._settings.IsOn(GameLogHub.FeatureOf(kind), client.Name))
 			{
-				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = GameLogHub.LifeOf(kind) };
+				client.Markers[kind] = new ActiveMarker { ReadAtMs = this._clock.Milliseconds, Life = GameLogHub.LifeOf(kind), Serial = ++this._serial };
 			}
 		}
 
@@ -580,13 +627,10 @@ namespace EveOPreview.Services.Implementation
 			{
 				case GameLogMarkerKind.Disconnected:
 					return GameLogHub.DisconnectedLife;
-				case GameLogMarkerKind.OutOfAmmo:
-					return GameLogHub.OutOfAmmoLife;
-				case GameLogMarkerKind.InviteFleet:
-				case GameLogMarkerKind.InviteConversation:
-					return GameLogHub.InviteLife;
 				case GameLogMarkerKind.BountyTicks:
 					return GameLogHub.BountyTicksLife;
+				case GameLogMarkerKind.RattingIdle:
+					return GameLogHub.RattingIdleLife;
 				case GameLogMarkerKind.WarpScramble:
 					return GameLogHub.WarpScrambleLife;
 				case GameLogMarkerKind.WarpDisruption:
@@ -602,7 +646,8 @@ namespace EveOPreview.Services.Implementation
 				case GameLogMarkerKind.Aggression:
 					return GameLogHub.AggressionLife;
 				default:
-					return GameLogHub.AlertLife;
+					// The until-focus kinds (IsUntilFocus): no clock, only what they show once their client is in front
+					return GameLogHub.FrontLife;
 			}
 		}
 

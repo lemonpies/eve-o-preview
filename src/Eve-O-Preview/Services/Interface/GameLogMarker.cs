@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EveOPreview.Services.Implementation;
 
 namespace EveOPreview.Services
 {
@@ -55,14 +56,25 @@ namespace EveOPreview.Services
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.
-	// WantsBorder: Under fire and Decloak also ask for the alert border (design 4).
+	// WantsBorder: Under fire and Decloak also ask for the alert border (design 4). UntilFocus: the marker ends when its client is
+	// looked at, not on a clock. The hub hands it for as long as nothing but the client's own news ends it (GameLogHub.IsUntilFocus),
+	// and its Life and Remaining are only what it shows once the client is in front (GameLogHub.FrontLife); GameLogFocusMarkers, in
+	// the preview, makes the times the overlay gets. Serial says which firing it is: the same value is the same news, a new one
+	// restarts the rule.
 	public readonly struct GameLogMarker
 	{
 		public GameLogMarker(GameLogMarkerKind kind, TimeSpan life, TimeSpan remaining)
+			: this(kind, life, remaining, false, 0)
+		{
+		}
+
+		public GameLogMarker(GameLogMarkerKind kind, TimeSpan life, TimeSpan remaining, bool untilFocus, long serial)
 		{
 			this.Kind = kind;
 			this.Life = life;
 			this.Remaining = remaining;
+			this.UntilFocus = untilFocus;
+			this.Serial = serial;
 		}
 
 		public GameLogMarkerKind Kind { get; }
@@ -71,7 +83,172 @@ namespace EveOPreview.Services
 
 		public TimeSpan Remaining { get; }
 
+		public bool UntilFocus { get; }
+
+		public long Serial { get; }
+
 		public bool WantsBorder => (this.Kind == GameLogMarkerKind.UnderFire) || (this.Kind == GameLogMarkerKind.Decloak);
+	}
+
+	// The preview's half of the until-focus rule: which of the hub's UntilFocus markers show now, by whether the client is in front. The
+	// hub keeps no word of switching; the preview knows the front client (IThumbnailManager.GetActiveClient) and is asked at every
+	// refresh, so a marker goes the moment its client comes to the front and not at the hub's next read. Each firing (Serial) goes
+	// through three phases: Waiting: it fired while the client was in the back. It has no end of its own and ends when the client is in
+	// front. InFront: it fired while the client was in front. It shows GameLogHub.FrontLife, counted from when the preview first saw it.
+	// If the client goes to the back inside that time the marker is Waiting again: from then on it is news nobody has read. Done: looked
+	// at, or its time in front is over. It stays gone until the hub hands another firing of the kind. A kind the hub no longer hands (a
+	// jump, the client's own clear, a tick box off, the client gone) is forgotten at once. The overlay ends an icon at its time, so a
+	// Waiting marker is handed with an end that stays the same at every call and comes round again every GameLogHub.WaitingLife less
+	// GameLogHub.WaitingRenewBefore: a carrier span only, it never reaches its end.
+	public sealed class GameLogFocusMarkers
+	{
+		private enum Phase
+		{
+			Waiting,
+			InFront,
+			Done
+		}
+
+		private sealed class Firing
+		{
+			public long Serial;
+			public Phase Phase;
+			public DateTime End;
+		}
+
+		private readonly Func<DateTime> _clock;
+		private readonly Dictionary<GameLogMarkerKind, Firing> _firings = new Dictionary<GameLogMarkerKind, Firing>();
+		private IReadOnlyList<GameLogMarker> _handed = new GameLogMarker[0];
+		// Counts what a call changed in the markers shown: a phase, or the end of a marker that waits
+		private int _changes;
+
+		public GameLogFocusMarkers(Func<DateTime> clock)
+		{
+			this._clock = clock;
+		}
+
+		// True while the hub's list holds a marker the front client can end: only then does the preview ask again at its refresh
+		public bool HasUntilFocus { get; private set; }
+
+		// The hub's list as it is handed, and what shows of it now
+		public IReadOnlyList<GameLogMarker> Take(IReadOnlyList<GameLogMarker> markers, bool front)
+		{
+			this._handed = markers ?? new GameLogMarker[0];
+			this.HasUntilFocus = this._handed.Any(marker => marker.UntilFocus);
+			this.Judge(front);
+			return this.Shown();
+		}
+
+		// The same list again, at a refresh: what shows now when that changed since the last call, null when it did not
+		public IReadOnlyList<GameLogMarker> Update(bool front)
+		{
+			int before = this._changes;
+			this.Judge(front);
+			return (this._changes == before) ? null : this.Shown();
+		}
+
+		private void Judge(bool front)
+		{
+			DateTime now = this._clock();
+			HashSet<GameLogMarkerKind> handed = new HashSet<GameLogMarkerKind>();
+			foreach (GameLogMarker marker in this._handed.Where(marker => marker.UntilFocus))
+			{
+				handed.Add(marker.Kind);
+				if (!this._firings.TryGetValue(marker.Kind, out Firing firing) || (firing.Serial != marker.Serial))
+				{
+					firing = new Firing { Serial = marker.Serial };
+					this._firings[marker.Kind] = firing;
+					GameLogFocusMarkers.Begin(firing, front, now);
+					this._changes++;
+				}
+				else if (GameLogFocusMarkers.Move(firing, front, now))
+				{
+					this._changes++;
+				}
+			}
+
+			foreach (GameLogMarkerKind gone in this._firings.Keys.Where(kind => !handed.Contains(kind)).ToList())
+			{
+				this._firings.Remove(gone);
+			}
+		}
+
+		private static void Begin(Firing firing, bool front, DateTime now)
+		{
+			if (front)
+			{
+				firing.Phase = Phase.InFront;
+				firing.End = now + GameLogHub.FrontLife;
+			}
+			else
+			{
+				GameLogFocusMarkers.Wait(firing, now);
+			}
+		}
+
+		private static void Wait(Firing firing, DateTime now)
+		{
+			firing.Phase = Phase.Waiting;
+			firing.End = now + GameLogHub.WaitingLife;
+		}
+
+		// True when what shows of the firing changed
+		private static bool Move(Firing firing, bool front, DateTime now)
+		{
+			switch (firing.Phase)
+			{
+				case Phase.Waiting:
+					if (front)
+					{
+						firing.Phase = Phase.Done;
+						return true;
+					}
+
+					if ((firing.End - now) < GameLogHub.WaitingRenewBefore)
+					{
+						GameLogFocusMarkers.Wait(firing, now);
+						return true;
+					}
+
+					return false;
+				case Phase.InFront:
+					if (now >= firing.End)
+					{
+						firing.Phase = Phase.Done;
+						return true;
+					}
+
+					if (!front)
+					{
+						GameLogFocusMarkers.Wait(firing, now);
+						return true;
+					}
+
+					return false;
+				default:
+					return false;
+			}
+		}
+
+		private IReadOnlyList<GameLogMarker> Shown()
+		{
+			DateTime now = this._clock();
+			List<GameLogMarker> shown = new List<GameLogMarker>();
+			foreach (GameLogMarker marker in this._handed)
+			{
+				if (!marker.UntilFocus)
+				{
+					shown.Add(marker);
+				}
+				else if (this._firings.TryGetValue(marker.Kind, out Firing firing) && (firing.Phase != Phase.Done))
+				{
+					TimeSpan life = (firing.Phase == Phase.InFront) ? GameLogHub.FrontLife : GameLogHub.WaitingLife;
+					shown.Add(new GameLogMarker(marker.Kind, life, firing.End - now, true, marker.Serial));
+				}
+			}
+
+			return shown;
+		}
 	}
 
 	// One open client as the hub knows it: its window, and what the reader needs of it
