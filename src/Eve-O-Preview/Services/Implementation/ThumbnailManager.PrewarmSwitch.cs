@@ -130,13 +130,14 @@ namespace EveOPreview.Services
 		}
 
 		// A switch EVE-O didn't start that leaves the client left minimized (Via other, LeftMinimized: Windows handing the
-		// foreground on from a client a minimize left, as at PrewarmAfterSwitch's rule for _prewarmAfterMinimizeAll), with no
-		// press of the user's since the noted Ctrl+click or Minimize all key (later than PRESS_MARGIN_MS after it, so not the
-		// key's own Alt or button): not the user's switch, so it doesn't undo the wait of that ask (PrewarmFrontMinimize.Switched
-		// only; the other notes of a switch count it). Before, Minimize all with a prewarm restore to come gave up ("skip, minimize
-		// all undone") when EVE-O followed the hand-on of the minimize Minimize all itself had queued behind a busy client's
-		// restore, and left the client handed the foreground up in front (review matrix bin 2, p02). A click or Alt+Tab of the
-		// user's during the wait is a press, and still undoes it
+		// foreground on from a client a minimize left, as at PrewarmAfterSwitch's rule for _prewarmAfterMinimizeAll), with no press
+		// of the user's since the noted Ctrl+click or Minimize all key (later than PRESS_MARGIN_MS after it, so not the key's own
+		// Alt or button): not the user's switch, so it doesn't undo the wait of that ask (PrewarmFrontMinimize.Switched only; the
+		// other notes of a switch count it). Before, Minimize all with a prewarm restore to come gave up ("skip, minimize all
+		// undone") when EVE-O followed the hand-on of the minimize Minimize all itself had queued behind a busy client's restore,
+		// and left the client handed the foreground up in front (review matrix bin 2, p02). A click or Alt+Tab of the user's during
+		// the wait is a press, and still undoes it. Nor does it end Minimize all's armings of the steal guard
+		// (PrewarmStealGuard.Switched):
 		private bool IsHandOnWithNoPressSinceFrontMinimizeAsk((bool WasMinimized, string Via, bool LeftMinimized) sw)
 		{
 			if ((sw.Via != "other") || !sw.LeftMinimized || !this._prewarmFrontMinimizeAskedAt.HasValue)
@@ -156,14 +157,20 @@ namespace EveOPreview.Services
 		private void PrewarmAfterSwitch((IntPtr Handle, string Title) left, bool keepLeft, (bool WasMinimized, string Via, bool LeftMinimized) sw)
 		{
 			DateTime now = this._clock.UtcNow;
-			if (!this.IsHandOnWithNoPressSinceFrontMinimizeAsk(sw))
+			bool handOn = this.IsHandOnWithNoPressSinceFrontMinimizeAsk(sw);
+			if (!handOn)
 			{
 				this._prewarmFrontMinimize.Switched();
 			}
 			this._prewarmFrontRestore.Switched();
 			this._prewarmFrontHandover.Switched();
 			this._prewarmHandover.Switched(now);
-			this._prewarmSteal.Switched();
+			// Nor Minimize all's armings at that hand-on: a restore of the prewarm still on its way would land after it, unarmed, be
+			// followed, and stay up in front
+			if (!handOn)
+			{
+				this._prewarmSteal.Switched();
+			}
 
 			PrewarmEpisode landed = this._prewarm.Find(this._activeClient.Handle);
 			this._prewarmSwitchAt = now;
