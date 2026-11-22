@@ -206,7 +206,7 @@ namespace EveOPreview.View
 			{
 				Name = "DotlanButtonHintLabel",
 				Text = MainForm.IntelCardText("DotlanButtonHintLabel",
-					"A click opens Dotlan (evemaps.dotlan.net) in your browser for the system of the client last in front. It needs the game log's System name on for that character. A map page asks CCP's ESI once for the system's region; nothing else is sent."),
+					"A click opens Dotlan (evemaps.dotlan.net) in your browser for the system of the client last in front. It needs the game log's System name on for that character. A map page finds the system's region in EVE-O's own list of systems; nothing is sent."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 2)
 			};
@@ -385,15 +385,7 @@ namespace EveOPreview.View
 				case DotlanOutcomeKind.NoSystem:
 					return MainForm.DotlanRefusalMessage(outcome.Refusal);
 				case DotlanOutcomeKind.UnknownSystem:
-					return MainForm.DotlanButtonText("UnknownSystem", "ESI knows no region for this system; nothing was opened.");
-				case DotlanOutcomeKind.Waiting:
-					const string waiting = "ESI asks EVE-O to wait: try again in {0} s.";
-					return LocalizationExtensions.Format(MainForm.DotlanButtonText("Waiting", waiting), waiting, outcome.WaitSeconds);
-				case DotlanOutcomeKind.SiteError:
-					const string error = "ESI answered with an error ({0}); nothing was opened.";
-					return LocalizationExtensions.Format(MainForm.DotlanButtonText("SiteError", error), error, outcome.Status);
-				case DotlanOutcomeKind.NoAnswer:
-					return MainForm.DotlanButtonText("NoAnswer", "No answer from ESI; nothing was opened.");
+					return MainForm.DotlanButtonText("UnknownSystem", "This system is not in EVE-O's list of systems; nothing was opened.");
 				case DotlanOutcomeKind.NoLink:
 					return MainForm.DotlanButtonText("NoLink", "That page is not on Dotlan; nothing was opened.");
 				case DotlanOutcomeKind.Unavailable:

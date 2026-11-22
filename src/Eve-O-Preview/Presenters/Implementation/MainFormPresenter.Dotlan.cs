@@ -14,7 +14,7 @@ namespace EveOPreview.Presenters
 	// build for the test suite shows the button when it is on but opens and sends nothing
 	public partial class MainFormPresenter
 	{
-		// The press's logic, made at the start of the message loop (test seam: a test hands one on a stub handler)
+		// The press's logic, made at the start of the message loop (test seam: a test hands one of its own)
 		internal DotlanPress DotlanPress { get; set; }
 
 		// The message loop runs: the window may be shown
@@ -42,12 +42,12 @@ namespace EveOPreview.Presenters
 			this.ShowDotlanButton();
 		}
 
-		// MainForm.Show started the message loop (OnRunStarting): the press's logic, without a client to send with in a suite build
+		// MainForm.Show started the message loop (OnRunStarting): the press's logic, which opens nothing in a suite build
 		private void StartDotlanButton(bool suiteBuild)
 		{
 			if (this.DotlanPress == null)
 			{
-				this.DotlanPress = new DotlanPress(suiteBuild ? null : new IntelHttpClient(), () => this._mediator.Send(new DotlanFrontSystem()),
+				this.DotlanPress = new DotlanPress(suiteBuild, () => this._mediator.Send(new DotlanFrontSystem()),
 					() => this._configuration.DotlanButtonPage, page => this.OpenLink(page.AbsoluteUri, "Dotlan page"), MainFormPresenter.WriteDotlanLog,
 					() => DateTime.UtcNow);
 			}

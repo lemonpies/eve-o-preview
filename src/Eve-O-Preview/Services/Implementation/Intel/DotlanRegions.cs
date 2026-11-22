@@ -1,107 +1,56 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.Globalization;
+using System.IO;
+using System.Text;
 
 namespace EveOPreview.Services.Implementation.Intel
 {
-	// What a region lookup came to: the region's name, or the answer that stopped it (no answer, an error, a wait), or none of either
-	// when ESI knows no such system
-	public sealed class DotlanRegionAnswer
-	{
-		public DotlanRegionAnswer(string region, IntelAnswer failure)
-		{
-			this.Region = region;
-			this.Failure = failure;
-		}
-
-		public string Region { get; }
-
-		public IntelAnswer Failure { get; }
-	}
-
-	// The region of a system, for the Dotlan button's map pages: the system's name to its id (POST /universe/ids/, its systems bucket),
-	// the system to its constellation, the constellation to its region, the region to its name: four requests the first time a system is
-	// asked for, and none after, as the names are kept for as long as EVE-O runs. A lookup that fails keeps nothing, so the next press
-	// asks again. Not thread-safe: the UI thread presses
+	// The region of a system, for the Dotlan button's map pages: read from the table EVE-O ships (DotlanSystems.txt, every system of
+	// one release of CCP's static data, wormhole space included, made by the release build), with no request at all. The table is read
+	// the first time a map page asks, never at a start, and kept for as long as EVE-O runs. A name not in it is no system Dotlan can
+	// map: not a system, or one newer than the table. Not thread-safe: the UI thread presses
 	public sealed class DotlanRegions
 	{
-		private readonly IntelHttpClient _http;
-		private readonly Dictionary<string, string> _regions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		// The table's name in the assembly: Eve-O-Preview.csproj embeds DotlanSystems.txt under it, and so does LauncherIdentity.Tests.csproj
+		internal const string TableName = "EveOPreview.Intel.DotlanSystems.txt";
 
-		public DotlanRegions(IntelHttpClient http)
-		{
-			this._http = http;
-		}
+		private readonly Lazy<Dictionary<string, string>> _table = new Lazy<Dictionary<string, string>>(DotlanRegions.Load);
+
+		// Test seam: whether the table has been read yet
+		internal bool IsLoaded => this._table.IsValueCreated;
 
 		public bool TryKnown(string system, out string region)
 		{
-			return this._regions.TryGetValue(system, out region);
+			return this._table.Value.TryGetValue(system, out region);
 		}
 
-		public async Task<DotlanRegionAnswer> Look(string system)
+		// The table as the script writes it: the count of systems, then each region's name on a line of its own, followed by its systems'
+		// names, one per line after a tab (LF, UTF-8). Names match without regard to case, as the table holds no two that differ only so
+		private static Dictionary<string, string> Load()
 		{
-			if (this.TryKnown(system, out string known))
+			using (Stream stream = typeof(DotlanRegions).Assembly.GetManifestResourceStream(DotlanRegions.TableName)
+				?? throw new InvalidOperationException(DotlanRegions.TableName + " is not embedded"))
+			using (StreamReader reader = new StreamReader(stream, new UTF8Encoding(false)))
 			{
-				return new DotlanRegionAnswer(known, null);
+				int count = int.Parse(reader.ReadLine(), NumberStyles.None, CultureInfo.InvariantCulture);
+				Dictionary<string, string> table = new Dictionary<string, string>(count, StringComparer.OrdinalIgnoreCase);
+				string region = null;
+				string line;
+				while ((line = reader.ReadLine()) != null)
+				{
+					if (line.StartsWith('\t'))
+					{
+						table.Add(line.Substring(1), region);
+					}
+					else
+					{
+						region = line;
+					}
+				}
+
+				return table;
 			}
-
-			IntelAnswer ids = await this._http.ResolveSystemId(system);
-			if (!DotlanRegions.Answered(ids))
-			{
-				return new DotlanRegionAnswer(null, ids);
-			}
-
-			long? systemId = IntelSites.ReadSystemId(ids.Body, system);
-			if (systemId == null)
-			{
-				return new DotlanRegionAnswer(null, null);
-			}
-
-			IntelAnswer systemAnswer = await this._http.GetSystem(systemId.Value);
-			if (!DotlanRegions.Answered(systemAnswer))
-			{
-				return new DotlanRegionAnswer(null, systemAnswer);
-			}
-
-			long? constellationId = IntelSites.ReadIdField(systemAnswer.Body, "constellation_id");
-			if (constellationId == null)
-			{
-				return new DotlanRegionAnswer(null, null);
-			}
-
-			IntelAnswer constellation = await this._http.GetConstellation(constellationId.Value);
-			if (!DotlanRegions.Answered(constellation))
-			{
-				return new DotlanRegionAnswer(null, constellation);
-			}
-
-			long? regionId = IntelSites.ReadIdField(constellation.Body, "region_id");
-			if (regionId == null)
-			{
-				return new DotlanRegionAnswer(null, null);
-			}
-
-			IntelAnswer regionAnswer = await this._http.GetRegion(regionId.Value);
-			if (!DotlanRegions.Answered(regionAnswer))
-			{
-				return new DotlanRegionAnswer(null, regionAnswer);
-			}
-
-			// Only a name Dotlan can carry is kept: anything else is no region
-			string region = IntelSites.ReadText(regionAnswer.Body, "name");
-			if (!DotlanTargets.IsName(region))
-			{
-				return new DotlanRegionAnswer(null, null);
-			}
-
-			this._regions[system] = region;
-			return new DotlanRegionAnswer(region, null);
-		}
-
-		// A 2xx with its body: ESI answers these with no redirect, and none is followed
-		private static bool Answered(IntelAnswer answer)
-		{
-			return (answer.Status >= 200) && (answer.Status < 300) && (answer.Body != null);
 		}
 	}
 }
