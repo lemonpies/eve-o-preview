@@ -109,20 +109,18 @@ namespace EveOPreview.Services
 		public bool IsOtherProgram { get; }
 	}
 
-	// The switches and the times the hub works by, as plain input (ThumbnailManager.GameLog.cs reads them from the settings). The opt
+	// The switches the hub works by, as plain input (ThumbnailManager.GameLog.cs reads them from the settings). The opt
 	// out is of a whole character, and names compare trimmed and in any case, as a Listener does (design 1.3).
 	public sealed class GameLogHubSettings
 	{
 		private readonly HashSet<GameLogFeature> _features;
 		private readonly HashSet<string> _optedOut;
 
-		public GameLogHubSettings(bool mainSwitch, IEnumerable<GameLogFeature> features, IEnumerable<string> optedOutCharacters, int alertSeconds, int aggressionSeconds)
+		public GameLogHubSettings(bool mainSwitch, IEnumerable<GameLogFeature> features, IEnumerable<string> optedOutCharacters)
 		{
 			this.MainSwitch = mainSwitch;
 			this._features = new HashSet<GameLogFeature>(features);
 			this._optedOut = new HashSet<string>(optedOutCharacters.Select(name => name.Trim()), StringComparer.OrdinalIgnoreCase);
-			this.AlertSeconds = alertSeconds;
-			this.AggressionSeconds = aggressionSeconds;
 		}
 
 		public bool MainSwitch { get; }
@@ -130,15 +128,10 @@ namespace EveOPreview.Services
 		// Main switch off, or all tick boxes off: nothing is read (design 1.5)
 		public bool AnyOn => this.MainSwitch && (this._features.Count > 0);
 
-		public int AlertSeconds { get; }
-
-		public int AggressionSeconds { get; }
-
-		// The same switches and times: the runner reads at once when they changed, even while it leaves its polls out (design 1.5)
+		// The same switches: the runner reads at once when they changed, even while it leaves its polls out (design 1.5)
 		public bool SameAs(GameLogHubSettings other)
 		{
-			return (other != null) && (this.MainSwitch == other.MainSwitch) && (this.AlertSeconds == other.AlertSeconds)
-				&& (this.AggressionSeconds == other.AggressionSeconds) && this._features.SetEquals(other._features) && this._optedOut.SetEquals(other._optedOut);
+			return (other != null) && (this.MainSwitch == other.MainSwitch) && this._features.SetEquals(other._features) && this._optedOut.SetEquals(other._optedOut);
 		}
 
 		public bool IsOptedOut(string character)

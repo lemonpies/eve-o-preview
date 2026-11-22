@@ -435,6 +435,12 @@ namespace EveOPreview.Configuration.Implementation
 		// A hotkey save that keeps failing gives one log row for the streak
 		private bool _hotkeySaveFailureLogged;
 
+		/// <summary>
+		/// Raised on the caller's thread each time the write of the profile hotkeys file fails; true for the first failure of a
+		/// streak, which the next write that goes through ends (the flag of the log row).
+		/// </summary>
+		public event Action<bool> ProfileHotkeysSaveFailed;
+
 		// Profile name -> key text, for the profiles that exist, named as their files are
 		public IReadOnlyDictionary<string, string> GetProfileHotkeys()
 		{
@@ -513,13 +519,22 @@ namespace EveOPreview.Configuration.Implementation
 			// Profile hotkeys backup copy or save failed due to file lock or I/O error
 			catch (IOException e)
 			{
-				this.LogHotkeySaveFailure(path, e);
+				this.ReportHotkeySaveFailure(path, e);
 			}
 			// Permission denied writing profile hotkeys backup or file
 			catch (UnauthorizedAccessException e)
 			{
-				this.LogHotkeySaveFailure(path, e);
+				this.ReportHotkeySaveFailure(path, e);
 			}
+		}
+
+		// The log row (one for a streak), and the window is told each time, with whether this failure starts the streak: the
+		// status line says so each time, and the tray notice once
+		private void ReportHotkeySaveFailure(string path, Exception e)
+		{
+			bool startsStreak = !this._hotkeySaveFailureLogged;
+			this.LogHotkeySaveFailure(path, e);
+			this.ProfileHotkeysSaveFailed?.Invoke(startsStreak);
 		}
 
 		// The cycle log row for a hotkey file that was not written: one row for a streak of failures, as for a profile file.

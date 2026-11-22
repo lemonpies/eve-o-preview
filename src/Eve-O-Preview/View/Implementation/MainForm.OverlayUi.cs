@@ -224,7 +224,7 @@ namespace EveOPreview.View
 			charFlow.Controls.Add(outlineSizeRow);
 			this.CharacterLabelGroupBox.Controls.Add(charFlow);
 
-			// Group 2: System label (Advanced)
+			// Group 2: System label (shown with the switch off too)
 			this.SystemLabelGroupBox = new GroupBox
 			{
 				Name = "SystemLabelGroupBox",
@@ -234,8 +234,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 2, 2, 2),
-				Visible = this.ShowAdvancedOptions
+				Margin = new Padding(2, 2, 2, 2)
 			};
 
 			FlowLayoutPanel sysFlow = new FlowLayoutPanel
@@ -512,7 +511,7 @@ namespace EveOPreview.View
 			this.UpdateActiveClientHighlightEnabledState();
 			this.HighlightGroupBox.Controls.Add(hlFlow);
 
-			// Group 4: Alerts and markers (Advanced)
+			// Group 4: Alerts and markers (shown with the switch off too)
 			this.AlertsAndMarkersGroupBox = new GroupBox
 			{
 				Name = "AlertsAndMarkersGroupBox",
@@ -522,8 +521,7 @@ namespace EveOPreview.View
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowOnly,
 				Padding = new Padding(4, 1, 4, 1),
-				Margin = new Padding(2, 2, 2, 2),
-				Visible = this.ShowAdvancedOptions
+				Margin = new Padding(2, 2, 2, 2)
 			};
 
 			FlowLayoutPanel alertFlow = new FlowLayoutPanel

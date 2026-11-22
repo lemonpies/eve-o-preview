@@ -63,6 +63,7 @@ namespace EveOPreview.Presenters
 			this._dispatcher = Dispatcher.CurrentDispatcher;
 			this._configurationStorage.ConfigurationSaved += this.OnConfigurationSaved;
 			this._configurationStorage.ConfigurationSaveFailed += this.OnConfigurationSaveFailed;
+			this._configurationStorage.ProfileHotkeysSaveFailed += this.OnProfileHotkeysSaveFailed;
 			this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 			this._configurationStorage.ConfigurationReloadRejected += this.OnConfigurationReloadRejected;
 
@@ -268,6 +269,7 @@ namespace EveOPreview.Presenters
 			if (this._exitApplication || !this.View.MinimizeToTray || (request != null && request.CloseReason == CloseReason.WindowsShutDown))
 			{
 				this._mediator.Send(new StopService()).Wait();
+				this.KeepOpenFoundOfferForNextStart();
 
 				// Asked before the window's fields are set, which make the profile dirty. The offer of a found config was closed without
 				// a choice (the cleanup removed the untouched Default) and nothing was changed since: saving the window's place would

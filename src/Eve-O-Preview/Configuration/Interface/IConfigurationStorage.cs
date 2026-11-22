@@ -28,6 +28,15 @@ namespace EveOPreview.Configuration
 			remove { }
 		}
 
+		// Raised, on the caller's thread (the window's: a hotkey is set or a profile made, deleted or imported there), each time the write of the
+		// profile hotkeys file fails: the change since the last save is not on disk, and the file that is there is whole. The argument is true
+		// for the first failure of a streak, which ends with a write that goes through. A default member: fakes need not say
+		event Action<bool> ProfileHotkeysSaveFailed
+		{
+			add { }
+			remove { }
+		}
+
 		// The exit left edits unsaved: leaves a note on disk (a marker file next to the profile pointer) for the next start. Never throws
 		void NoteUnsavedExit() { }
 
