@@ -468,6 +468,11 @@ namespace EveOPreview.View
 			if (page == this.AboutTabPage)
 			{
 				this.UpdateAboutLayout();
+				// A pass nested in the resize above (the host is batching then) wrote a new minimum the host did not tell itself of: lay out again with it
+				if (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH)
+				{
+					this.UpdatePageHostLayout();
+				}
 			}
 		}
 
@@ -556,6 +561,7 @@ namespace EveOPreview.View
 			}
 
 			this._updatingAboutLayout = true;
+			Size minBeforePass = this.AboutTabPage.MinimumSize;
 			try
 			{
 				int padRight = this.LogicalToDeviceUnits(24);
@@ -629,10 +635,34 @@ namespace EveOPreview.View
 						y = label.Bottom + gap;
 					}
 				}
+
+				// The labels the layout just placed, never Visible (an unshown form reports false for every control): the page asks for the
+				// lowest label bottom, so the host scrolls instead of clipping the notice that the stack puts last
+				int maxBottom = 0;
+				foreach (Control placed in aboutPanel.Controls)
+				{
+					if (placed is Label)
+					{
+						maxBottom = Math.Max(maxBottom, placed.Bottom);
+					}
+				}
+
+				Control aboutTopPanel = this.AboutTabPage.Controls["AboutTopFlowPanel"];
+				int panelChrome = aboutPanel.Height - aboutPanel.ClientSize.Height;
+				int requiredPageHeight = (aboutTopPanel?.Height ?? 0) + panelChrome + maxBottom + this.LogicalToDeviceUnits(Ui.PagePadding) + this.AboutTabPage.Padding.Vertical;
+				this.AboutTabPage.MinimumSize = new Size(this.LogicalToDeviceUnits(515), Math.Max(this.LogicalToDeviceUnits(345), requiredPageHeight));
 			}
 			finally
 			{
 				this._updatingAboutLayout = false;
+			}
+
+			// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without the
+			// host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
+			if (minBeforePass != this.AboutTabPage.MinimumSize && this._pageHost != null
+				&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this.AboutTabPage)
+			{
+				this.UpdatePageHostLayout();
 			}
 		}
 
