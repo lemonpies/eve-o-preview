@@ -139,12 +139,22 @@ namespace EveOPreview.Configuration.Implementation
 				&& File.Exists(foundDefault)
 				&& IsReadableProfileFile(foundDefault);
 
-			CopyProfileFiles(sourceDir, profilesDir);
-			string target = offeredNameTaken ? this.ImportProfile(foundPath) : offered;
+			// The found hotkeys file is copied only when this start has none, and then it is keyed to the found profiles' own names
+			HashSet<string> existedBefore = new HashSet<string>(this.GetProfileNames(), StringComparer.OrdinalIgnoreCase);
+			if (replaceDefaultByFound)
+			{
+				// The found Default takes the untouched one's place under the same name: its key is the found one's, not a stale one
+				existedBefore.Remove(DEFAULT_PROFILE_NAME);
+			}
+
+			bool hotkeysCopied = File.Exists(Path.Combine(sourceDir, PROFILE_HOTKEYS_NAME)) && !File.Exists(this.GetProfileHotkeysPath());
+			bool copyComplete = CopyProfileFiles(sourceDir, profilesDir);
+			// A copy that stopped part-way (logged by CopyProfileFiles) is no brought-in set: the profiles may be there without their keys
+			string target = !copyComplete ? null : (offeredNameTaken ? this.ImportProfile(foundPath) : offered);
 			if ((target == null) || !this.SwitchProfile(target))
 			{
 				// The import or the switch has written its own row with the cause
-				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: " + ((target == null) ? "it could not be saved as a profile" : $"the switch to {target} failed"));
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not brought in: " + (!copyComplete ? "copying the set stopped part-way" : (target == null) ? "it could not be saved as a profile" : $"the switch to {target} failed"));
 				if (untouchedDefault != null)
 				{
 					RestoreUntouchedDefault(defaultPath, untouchedDefault);
@@ -153,10 +163,17 @@ namespace EveOPreview.Configuration.Implementation
 				return null;
 			}
 
+			string importedDefault = null;
 			if (importFoundDefault)
 			{
 				// After the switch worked, so a failed switch leaves no extra profile; a failure here costs only that one profile
-				this.ImportProfile(foundDefault);
+				importedDefault = this.ImportProfile(foundDefault);
+			}
+
+			if (hotkeysCopied)
+			{
+				// The switch read the copied keys in; a found profile that came in under another name takes its key along
+				this.AdoptFoundProfileHotkeys(existedBefore, offered, target, importedDefault);
 			}
 
 			if (defaultUntouched && !replaceDefaultByFound)
@@ -241,7 +258,13 @@ namespace EveOPreview.Configuration.Implementation
 			// and a later SetProfileHotkey does not write over them
 			HashSet<string> existedBefore = new HashSet<string>(this.GetProfileNames(), StringComparer.OrdinalIgnoreCase);
 			bool hotkeysCopied = File.Exists(Path.Combine(sourceDir, PROFILE_HOTKEYS_NAME)) && !File.Exists(this.GetProfileHotkeysPath());
-			CopyProfileFiles(sourceDir, profilesDir);
+			if (!CopyProfileFiles(sourceDir, profilesDir))
+			{
+				// CopyProfileFiles has logged where it stopped; what came in stays, but nothing is reported as kept
+				LogFoundConfig($"found settings {Path.GetFileName(foundPath)} not kept: copying the set stopped part-way");
+				return null;
+			}
+
 			if (hotkeysCopied)
 			{
 				this._profileHotkeysUnreadable = !this._profileHotkeys.Load(this.GetProfileHotkeysPath());
