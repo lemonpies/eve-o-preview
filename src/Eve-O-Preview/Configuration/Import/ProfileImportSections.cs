@@ -124,7 +124,6 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogRattingIdle", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogIconSizePercent", ProfileImportSection.ColorsAndOverlay },
-				{ "GameLogFolder", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpScramble", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogWarpDisruption", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDidntWarp", ProfileImportSection.ColorsAndOverlay },
@@ -169,11 +168,13 @@ namespace EveOPreview.Configuration.Import
 				{ "OtherPrograms", ProfileImportSection.Behaviour }
 			}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
-		// Keys an old file can carry that no profile holds any more are listed here, so reading one is no failure: the import drops them
-		// and says so. DarkMode and the four debug mode keys are app-wide settings now
+		// Keys an old file can carry that no profile holds any more are listed here, so reading one is no failure: the import drops them and says
+		// so. DarkMode and the four debug mode keys are app-wide settings now. GameLogFolder is a fact about the PC EVE-O runs on, not about a
+		// profile's author: a file's folder, a remote share's included, is never taken, and EVE-O finds its own
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"DarkMode",
+			"GameLogFolder",
 			"DebugMode",
 			"DebugModeSince",
 			"DebugModeSessions",
