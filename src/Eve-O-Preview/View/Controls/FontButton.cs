@@ -40,23 +40,35 @@ namespace EveOPreview.View.Controls
 					return;
 				}
 
-				if (this._value != null &&
+				bool unchanged = this._value != null &&
 					string.Equals(this._value.Name, value.Name, StringComparison.Ordinal) &&
 					Math.Abs(this._value.SizeInPoints - value.SizeInPoints) < 0.01f &&
-					this._value.Style == value.Style)
+					this._value.Style == value.Style;
+
+				this.Adopt(value);
+				if (unchanged)
 				{
 					return;
 				}
 
-				this._value = value;
-				this._ownsValueFont = false;
 				this.UpdateText();
 				this.OnFontChanged(EventArgs.Empty);
 				this.ValueChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
 
-		protected override Size DefaultSize => new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
+		// The button owns only the font it made itself, until it is given one. A given font is the giver's even when it equals the one the button
+		// holds: the profile's default is the button's own starting font, a save copies the button's font into the profile and the live overlay
+		// draws with it, so the button keeping its own there would leave the profile a disposed font when the window is disposed
+		private void Adopt(Font value)
+		{
+			Font made = (this._ownsValueFont && !ReferenceEquals(this._value, value)) ? this._value : null;
+			this._value = value;
+			this._ownsValueFont = false;
+			made?.Dispose();
+		}
+
+		protected override Size DefaultSize =>new Size(this.LogicalToDeviceUnits(120), this.LogicalToDeviceUnits(26));
 
 		public void PromptFont()
 		{
