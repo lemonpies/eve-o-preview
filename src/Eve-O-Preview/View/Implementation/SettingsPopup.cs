@@ -9,7 +9,7 @@ namespace EveOPreview.View
 	// and Login screens… windows of the Characters page; settings GUI plan 10.11 P13, P14, P16). They are on DialogBase like the
 	// wizard and the import dialog, made when their button is clicked and disposed when they close (plan 9.2 rule 1). This class
 	// gives them the helpers they share (the dark caption of the settings window comes from DialogBase, like every dialog's).
-	internal abstract class SettingsPopup : DialogBase
+	internal abstract partial class SettingsPopup : DialogBase
 	{
 		protected int U(int logical)
 		{
