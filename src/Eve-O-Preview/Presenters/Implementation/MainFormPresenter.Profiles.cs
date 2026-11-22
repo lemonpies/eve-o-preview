@@ -433,6 +433,18 @@ namespace EveOPreview.Presenters
 			}
 		}
 
+		// The write of the profile hotkeys file failed (the change just made is lost, though the key works until EVE-O restarts): the
+		// same as for the profile file, the status says so each time and one tray notice is shown for a streak, which the storage
+		// marks (it ends with a write that goes through). Never a box
+		private void OnProfileHotkeysSaveFailed(bool startsStreak)
+		{
+			this.View.SetSaveStatus(MainFormPresenter.ProfileHotkeyText("HotkeysNotSaved", "Hotkey not saved"));
+			if (startsStreak)
+			{
+				this.View.ShowNotice(MainFormPresenter.ProfileHotkeyText("HotkeysNotSavedNotice", "The profile hotkey you just set could not be saved: its file (EVE-O-Preview.profile-hotkeys) is locked or can't be written. It works until EVE-O restarts. Close whatever holds the file, then set the hotkey again."));
+			}
+		}
+
 		private void OnConfigurationSaved()
 		{
 			this._saveFailureNoticed = false;

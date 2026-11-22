@@ -63,6 +63,7 @@ namespace EveOPreview.Presenters
 			this._dispatcher = Dispatcher.CurrentDispatcher;
 			this._configurationStorage.ConfigurationSaved += this.OnConfigurationSaved;
 			this._configurationStorage.ConfigurationSaveFailed += this.OnConfigurationSaveFailed;
+			this._configurationStorage.ProfileHotkeysSaveFailed += this.OnProfileHotkeysSaveFailed;
 			this._configurationStorage.ConfigurationReloaded += this.OnConfigurationReloaded;
 			this._configurationStorage.ConfigurationReloadRejected += this.OnConfigurationReloadRejected;
 
