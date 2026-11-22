@@ -50,7 +50,10 @@ namespace EveOPreview.Services
 			if (this._activationPending.IsPending)
 			{
 				IntPtr handle = this._activationPending.Handle;
-				this._activationPending.Observe(this._windowManager.GetForegroundWindowHandle(), this._thumbnailViews.ContainsKey(handle), this._clock.UtcNow);
+				// With the user's input, so a press that is no key's own is noted before a key's own press takes its place
+				var input = this._mouseReleaseGate.ActivationInput;
+				this._activationPending.Observe(this._windowManager.GetForegroundWindowHandle(), this._thumbnailViews.ContainsKey(handle), this._clock.UtcNow,
+					input.LastPress, input.LastDown);
 			}
 			// Also the end Minimize all made since the last tick
 			this.WriteActivationPendingEnd();
@@ -72,7 +75,7 @@ namespace EveOPreview.Services
 		// Is this foreground (not NULL) the fallout of an activation EVE-O started and the client hasn't carried out, rather
 		// than a switch to follow? Then true, and logged once. The client in front instead is left up for now, and minimized
 		// like the client a later switch superseded (MinimizeWhenUp) once the client of the activation is in front: it was in
-		// front and is no longer
+		// front and is no longer. A key's own press (its Alt, its mouse button) doesn't end the hold (ActivationPending.Holds)
 		private bool ActivationHoldsForeground(IntPtr foreground, string via)
 		{
 			if (!this._activationPending.IsPending)
@@ -81,7 +84,9 @@ namespace EveOPreview.Services
 			}
 
 			IntPtr pending = this._activationPending.Handle;
-			if (!this._activationPending.Holds(foreground, this._thumbnailViews.ContainsKey(pending), this._clock.UtcNow, this._mouseReleaseGate.ActivationInput.LastPress))
+			DateTime now = this._clock.UtcNow;
+			var input = this._mouseReleaseGate.ActivationInput;
+			if (!this._activationPending.Holds(foreground, this._thumbnailViews.ContainsKey(pending), now, input.LastPress, input.LastDown, this.LastClickRelease(now)))
 			{
 				// Its end ahead of the follow's row
 				this.WriteActivationPendingEnd();

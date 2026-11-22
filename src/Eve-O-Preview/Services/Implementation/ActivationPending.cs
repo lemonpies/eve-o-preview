@@ -9,10 +9,15 @@ namespace EveOPreview.Services
 	// nobody chose; followed as a switch (ThumbnailManager.FollowForeground), EVE-O would minimize the client it switched to
 	// and leave the other in front. So the foreground on another window is not followed while the activation is pending, until
 	// the client takes the foreground, MAX_MS are over, the client is gone, or the user gives input of their own (a click,
-	// Alt+Tab, the Windows key: pressed later than the activation, see PrewarmStealGuard.PRESS_MARGIN_MS)
+	// Alt+Tab, the Windows key: pressed later than the activation, see PrewarmStealGuard.PRESS_MARGIN_MS), but not a key's own
+	// press (Holds)
 	sealed class ActivationPending
 	{
 		public const int MAX_MS = 3000;
+
+		// A key or button the input watch saw down this long ago at most is still held (Holds): it looks every
+		// MouseReleaseGate.POLL_MS (16 ms), so two of its looks
+		public const int KEY_HELD_MS = 32;
 
 		// How a pending activation ended (TakeEnded): the client took the foreground, the client is gone, MAX_MS passed, the
 		// user's input, Minimize all, a later switch, or a minimize EVE-O posted behind it
@@ -34,6 +39,11 @@ namespace EveOPreview.Services
 		private bool _endedHeld;
 		private DateTime _endedFrom;
 		private DateTime? _endedAt;
+		// The foreground the looks last saw, and the look that first saw it there
+		private IntPtr _front;
+		private DateTime _frontSince;
+		// A look saw a press of the user's past the margin that is no key's own (Observe)
+		private bool _userPressSeen;
 
 		public bool IsPending => this._handle != IntPtr.Zero;
 
@@ -50,6 +60,9 @@ namespace EveOPreview.Services
 			this._handle = handle;
 			this._at = now;
 			this._heldLogged = false;
+			this._front = IntPtr.Zero;
+			this._frontSince = now;
+			this._userPressSeen = false;
 			if (handle == this._behindMinimize)
 			{
 				this._behindMinimize = IntPtr.Zero;
@@ -114,12 +127,27 @@ namespace EveOPreview.Services
 			this.End(reason, now);
 		}
 
-		// A look at the foreground (the stack timer's, every tick): over when the client has it, is gone, or MAX_MS have passed
-		public void Observe(IntPtr foreground, bool clientIsThere, DateTime now)
+		// A look at the foreground (the stack timer's, every tick): over when the client has it, is gone, or MAX_MS have passed.
+		// lastPress and lastDown: the input watch's (MouseReleaseGate.ActivationInput). A press past the margin that is no key's own
+		// is noted for Holds, as a key's own press that comes later takes its place in lastPress: one no later than the look
+		// that first saw the window now in front (it brought it there: Alt+Tab, a click into it), or one let go (nothing seen down
+		// for more than KEY_HELD_MS)
+		public void Observe(IntPtr foreground, bool clientIsThere, DateTime now, DateTime? lastPress = null, DateTime? lastDown = null)
 		{
 			if (this._handle == IntPtr.Zero)
 			{
 				return;
+			}
+
+			if (foreground != this._front)
+			{
+				this._front = foreground;
+				this._frontSince = now;
+			}
+			if (this.IsPastMargin(lastPress)
+				&& (((foreground != IntPtr.Zero) && (foreground != this._handle) && (lastPress.Value <= this._frontSince)) || !ActivationPending.IsHeld(lastDown, now)))
+			{
+				this._userPressSeen = true;
 			}
 
 			if (foreground == this._handle)
@@ -176,22 +204,44 @@ namespace EveOPreview.Services
 		}
 
 		// Is this foreground (not the client's own) the fallout of the activation still on its way, so not a switch to follow?
-		// lastPress: when input of the user's last went down (null: never, while watched; see MouseReleaseGate.ActivationInput)
-		public bool Holds(IntPtr foreground, bool clientIsThere, DateTime now, DateTime? lastPress)
+		// lastPress and lastDown: when input of the user's last went down, and was last seen down (null: never, while watched; see
+		// MouseReleaseGate.ActivationInput); lastClickRelease: when the left or the right button last came up (null while one is
+		// down). A press past the margin ends the hold when a look saw it bring the window in front or saw it let go (Observe, this
+		// look too), or when it is a click: a click button down, or one came up since the press. A key's own press is none of
+		// those, held at the key and pressed after the window in front came: a cycle key with Alt, or on the middle or a side
+		// button, is itself a press the input watch sees, and before, the second press of such a key ended the hold the first one
+		// made, the key went on from the client Windows handed the foreground to meanwhile, and a client was skipped. The same at
+		// the refresh's look, which KeepStackOrder makes every STACK_TIMER_MS: a key's Alt went down there before its key came. An
+		// Alt+Tab past the margin still ends the hold, by design (seed 0x3720f013d): it brought the window in front, with or
+		// without Alt on a key that follows it. Without lastDown and lastClickRelease, any press past the margin ends it
+		public bool Holds(IntPtr foreground, bool clientIsThere, DateTime now, DateTime? lastPress, DateTime? lastDown = null, DateTime? lastClickRelease = null)
 		{
-			this.Observe(foreground, clientIsThere, now);
+			this.Observe(foreground, clientIsThere, now, lastPress, lastDown);
 			if ((this._handle == IntPtr.Zero) || (foreground == IntPtr.Zero))
 			{
 				return false;
 			}
 
-			if (lastPress.HasValue && (lastPress.Value > this._at.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS)))
+			bool click = this.IsPastMargin(lastPress) && (!lastClickRelease.HasValue || (lastClickRelease.Value >= lastPress.Value));
+			if (this._userPressSeen || click)
 			{
 				this.End(ActivationPending.END_INPUT, now);
 				return false;
 			}
 
 			return true;
+		}
+
+		// A press later than the activation by more than PrewarmStealGuard.PRESS_MARGIN_MS: not the input of the switch's own key
+		private bool IsPastMargin(DateTime? press)
+		{
+			return press.HasValue && (press.Value > this._at.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS));
+		}
+
+		// A key or button the input watch saw down KEY_HELD_MS ago at most
+		private static bool IsHeld(DateTime? lastDown, DateTime now)
+		{
+			return lastDown.HasValue && ((now - lastDown.Value).TotalMilliseconds <= ActivationPending.KEY_HELD_MS);
 		}
 
 		// True once for each pending activation, for the log line of the first foreground held back
