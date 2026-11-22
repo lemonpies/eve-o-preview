@@ -209,7 +209,11 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._wayCharactersHintLabel);
 			WizardForm.AddRow(screen, this.WayStepRadio);
 			WizardForm.AddRow(screen, this._wayStepHintLabel);
-			WizardForm.AddRow(screen, WizardForm.NewFill("StartFill"), true);
+			// The fill's row takes the height left over; the empty panel in it shows nothing. This screen's rows fill the window it grows to
+			// (GrowToScreen) exactly, leaving that row no height, where a shown panel would stick out past the bottom edge
+			Panel fill = WizardForm.NewFill("StartFill");
+			fill.Visible = false;
+			WizardForm.AddRow(screen, fill, true);
 		}
 
 		private void WayPicked(RadioButton radio, WizardWay way)
