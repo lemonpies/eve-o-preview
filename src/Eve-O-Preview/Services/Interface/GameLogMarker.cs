@@ -98,8 +98,8 @@ namespace EveOPreview.Services
 	// If the client goes to the back inside that time the marker is Waiting again: from then on it is news nobody has read. Done: looked
 	// at, or its time in front is over. It stays gone until the hub hands another firing of the kind. A kind the hub no longer hands (a
 	// jump, the client's own clear, a tick box off, the client gone) is forgotten at once. The overlay ends an icon at its time, so a
-	// Waiting marker is handed with an end that stays the same at every call and comes round again every GameLogHub.RattingIdleLife less
-	// GameLogHub.RattingIdleRenewBefore, as the hub does for Ratting idle: it never reaches its end.
+	// Waiting marker is handed with an end that stays the same at every call and comes round again every GameLogHub.WaitingLife less
+	// GameLogHub.WaitingRenewBefore: a carrier span only, it never reaches its end.
 	public sealed class GameLogFocusMarkers
 	{
 		private enum Phase
@@ -189,7 +189,7 @@ namespace EveOPreview.Services
 		private static void Wait(Firing firing, DateTime now)
 		{
 			firing.Phase = Phase.Waiting;
-			firing.End = now + GameLogHub.RattingIdleLife;
+			firing.End = now + GameLogHub.WaitingLife;
 		}
 
 		// True when what shows of the firing changed
@@ -204,7 +204,7 @@ namespace EveOPreview.Services
 						return true;
 					}
 
-					if ((firing.End - now) < GameLogHub.RattingIdleRenewBefore)
+					if ((firing.End - now) < GameLogHub.WaitingRenewBefore)
 					{
 						GameLogFocusMarkers.Wait(firing, now);
 						return true;
@@ -242,7 +242,7 @@ namespace EveOPreview.Services
 				}
 				else if (this._firings.TryGetValue(marker.Kind, out Firing firing) && (firing.Phase != Phase.Done))
 				{
-					TimeSpan life = (firing.Phase == Phase.InFront) ? GameLogHub.FrontLife : GameLogHub.RattingIdleLife;
+					TimeSpan life = (firing.Phase == Phase.InFront) ? GameLogHub.FrontLife : GameLogHub.WaitingLife;
 					shown.Add(new GameLogMarker(marker.Kind, life, firing.End - now, true, marker.Serial));
 				}
 			}
