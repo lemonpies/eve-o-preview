@@ -23,8 +23,8 @@ namespace EveOPreview.View
 		// The names typed and waiting for Finish
 		public IReadOnlyList<string> StagedNames => this._stagedNames;
 
-		// The first screen without what belongs to the whole wizard: its top (the language and the theme, the update check and the older
-		// configs), the heading of the ways (the window's title says it) and the question (the welcome line asks it). Called when the
+		// The first screen without what belongs to the whole wizard: its top (the language and the theme, the update check, what leaves the
+		// PC and the older configs), the heading of the ways (the window's title says it) and the question (the welcome line asks it). Called when the
 		// screens are built
 		private void ConfigureStandalone()
 		{

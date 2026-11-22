@@ -37,7 +37,10 @@ namespace EveOPreview.View
 		public RadioButton WayCharactersRadio { get; private set; }
 		// Names the older configs found (FirstStartDecision.OlderConfigs); not shown when there are none
 		public Label OlderConfigsLabel { get; private set; }
-		// The top of the start screen, which belongs to the whole wizard: the language and the theme, the update check and the older configs
+		// Under the update check: what leaves the PC, in four paragraphs (Decision 26)
+		public Label PrivacyLabel { get; private set; }
+		// The top of the start screen, which belongs to the whole wizard: the language and the theme, the update check, what leaves the
+		// PC and the older configs
 		public TableLayoutPanel StartTopPanel { get; private set; }
 
 		private string _foundPath;
@@ -114,8 +117,8 @@ namespace EveOPreview.View
 			this.ShowScreen(0);
 		}
 
-		// The start screen: the language (applied at once, so the rest is translated), the theme, the update check, and how to start. No way
-		// is ticked to start with, and Next waits for one
+		// The start screen: the language (applied at once, so the rest is translated), the theme, the update check, what leaves the PC,
+		// and how to start. No way is ticked to start with, and Next waits for one
 		private void BuildStartScreen(WizardState state)
 		{
 			this._olderConfigs = state.OlderConfigs ?? Array.Empty<string>();
@@ -161,6 +164,7 @@ namespace EveOPreview.View
 
 			this.OlderConfigsLabel = this.MarkMuted(this.NewWrappingLabel("OlderConfigsLabel"));
 			this.OlderConfigsLabel.Visible = this._olderConfigs.Count > 0;
+			this.PrivacyLabel = this.MarkMuted(this.NewWrappingLabel("PrivacyLabel"));
 
 			// The top of the screen in one panel, so the standalone screen hides all of it at once (ConfigureStandalone)
 			this.StartTopPanel = new TableLayoutPanel
@@ -175,6 +179,7 @@ namespace EveOPreview.View
 			this.StartTopPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			WizardForm.AddRow(this.StartTopPanel, languageRow);
 			this.BuildUpdateCheckRow(this.StartTopPanel, state);
+			WizardForm.AddRow(this.StartTopPanel, this.PrivacyLabel);
 			WizardForm.AddRow(this.StartTopPanel, this.OlderConfigsLabel);
 
 			// A heading in the title's font, then the question, then the ways
