@@ -41,25 +41,6 @@ namespace EveOPreview.Services.Implementation.Intel
 			return IntelSites.ReadId(body, "characters", name);
 		}
 
-		// {"systems":[{"id":30000142,"name":"Jita"}]}: the Dotlan button's system. Only the systems bucket is read: EVE told EVE-O this
-		// name is a system
-		public static long? ReadSystemId(string body, string name)
-		{
-			return IntelSites.ReadId(body, "systems", name);
-		}
-
-		// A positive whole number field of an ESI object ({"constellation_id":20000020,...}); null when there is none
-		public static long? ReadIdField(string body, string field)
-		{
-			return ((IntelSites.Parse(body) is JObject answer) && (answer[field] is JValue id) && (id.Value is long value) && (value > 0)) ? value : (long?)null;
-		}
-
-		// A text field of an ESI object ({"name":"The Forge",...}); null when there is none
-		public static string ReadText(string body, string field)
-		{
-			return ((IntelSites.Parse(body) is JObject answer) && (answer[field] is JValue text) && (text.Type == JTokenType.String)) ? (string)text : null;
-		}
-
 		// The id of the bucket's entry whose name is the one asked
 		private static long? ReadId(string body, string bucket, string name)
 		{

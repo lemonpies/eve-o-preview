@@ -25,14 +25,9 @@ namespace EveOPreview.Services.Implementation.Intel
 		Opened,
 		// No system to open (DotlanOutcome.Refusal says why)
 		NoSystem,
-		// ESI knows no such system, or its answers named no region Dotlan can show
+		// For a map page, the system is not in EVE-O's table (DotlanRegions): not a system, or one newer than the table. For any page, a
+		// name Dotlan's addresses cannot carry
 		UnknownSystem,
-		// ESI asked EVE-O to wait (429, its 420, or a Retry-After): DotlanOutcome.WaitSeconds, and no request until then
-		Waiting,
-		// Another ESI answer that is no success (DotlanOutcome.Status)
-		SiteError,
-		// No answer at all from ESI: no network, a timeout, TLS
-		NoAnswer,
 		// The address built is not on Dotlan's own host: nothing opened
 		NoLink,
 		// A build for the test suite: it opens nothing and sends nothing
@@ -43,18 +38,14 @@ namespace EveOPreview.Services.Implementation.Intel
 	{
 		public static readonly DotlanOutcome Ignored = new DotlanOutcome(DotlanOutcomeKind.Ignored);
 
-		public DotlanOutcome(DotlanOutcomeKind kind, DotlanRefusal refusal = DotlanRefusal.None, int waitSeconds = 0, int status = 0)
+		public DotlanOutcome(DotlanOutcomeKind kind, DotlanRefusal refusal = DotlanRefusal.None)
 		{
 			this.Kind = kind;
 			this.Refusal = refusal;
-			this.WaitSeconds = waitSeconds;
-			this.Status = status;
 		}
 
 		public DotlanOutcomeKind Kind { get; }
 		public DotlanRefusal Refusal { get; }
-		public int WaitSeconds { get; }
-		public int Status { get; }
 	}
 
 	// The system of the client EVE-O last saw in front, as its preview's system-name label shows it, or why there is none
@@ -90,11 +81,11 @@ namespace EveOPreview.Services.Implementation.Intel
 		}
 	}
 
-	// One press of the Dotlan button: the system of the client last in front, as EVE-O already shows it on that client's preview, on the
-	// page the player chose. The system's own page is built from that name alone and sends nothing; a map page needs the system's
-	// region, which public ESI gives once per system (DotlanRegions). The address opens only when it is on Dotlan's own host
-	// (DotlanTargets.IsAllowed). The clipboard has no part in it. A log line says the page and the outcome. Not thread-safe: the UI
-	// thread presses
+	// One press of the Dotlan button: the system of the client last in front, as EVE-O already shows it on that client's preview, on
+	// the page the player chose. The system's own page is built from that name alone; a map page needs the system's region, which
+	// EVE-O's own table gives (DotlanRegions). A press sends no request: the only network it leads to is the browser opening the page,
+	// and only when the address is on Dotlan's own host (DotlanTargets.IsAllowed). The clipboard has no part in it. A log line says the
+	// page and the outcome. Not thread-safe: the UI thread presses
 	public sealed class DotlanPress
 	{
 		private readonly DotlanRegions _regions;
@@ -103,16 +94,14 @@ namespace EveOPreview.Services.Implementation.Intel
 		private readonly Action<Uri> _open;
 		private readonly Action<string> _log;
 		private readonly Func<DateTime> _utcNow;
-		private DateTime _heldUntil;
 		private DateTime? _lastPress;
 		private bool _busy;
 
-		// http: null in a build for the test suite, which opens and sends nothing. readFront: the front client's system or why there is
-		// none. page: the profile's page now. open: starts the default browser on an address DotlanTargets.IsAllowed passed. log: one
-		// line per press
-		public DotlanPress(IntelHttpClient http, Func<Task<DotlanFront>> readFront, Func<DotlanPage> page, Action<Uri> open, Action<string> log, Func<DateTime> utcNow)
+		// suiteBuild: a build for the test suite, which opens nothing. readFront: the front client's system or why there is none. page:
+		// the profile's page now. open: starts the default browser on an address DotlanTargets.IsAllowed passed. log: one line per press
+		public DotlanPress(bool suiteBuild, Func<Task<DotlanFront>> readFront, Func<DotlanPage> page, Action<Uri> open, Action<string> log, Func<DateTime> utcNow)
 		{
-			this._regions = (http == null) ? null : new DotlanRegions(http);
+			this._regions = suiteBuild ? null : new DotlanRegions();
 			this._readFront = readFront;
 			this._page = page;
 			this._open = open;
@@ -122,6 +111,9 @@ namespace EveOPreview.Services.Implementation.Intel
 
 		// Test seam: the page's address from its page, system and region (DotlanTargets.Build), so a test can hand an address off the host
 		internal Func<DotlanPage, string, string, Uri> Build { get; set; } = DotlanTargets.Build;
+
+		// Test seam: the region table (null in a build for the test suite), so a test can see when it is read
+		internal DotlanRegions Regions => this._regions;
 
 		public async Task<DotlanOutcome> Press()
 		{
@@ -136,8 +128,8 @@ namespace EveOPreview.Services.Implementation.Intel
 			try
 			{
 				DotlanPage page = this._page();
-				DotlanOutcome outcome = await this.Open(page, now);
-				this._log(FormattableString.Invariant($"dotlan page={page} outcome={outcome.Kind} refusal={outcome.Refusal} status={outcome.Status} wait={outcome.WaitSeconds}"));
+				DotlanOutcome outcome = await this.Open(page);
+				this._log(FormattableString.Invariant($"dotlan page={page} outcome={outcome.Kind} refusal={outcome.Refusal}"));
 				return outcome;
 			}
 			finally
@@ -146,7 +138,7 @@ namespace EveOPreview.Services.Implementation.Intel
 			}
 		}
 
-		private async Task<DotlanOutcome> Open(DotlanPage page, DateTime now)
+		private async Task<DotlanOutcome> Open(DotlanPage page)
 		{
 			if (this._regions == null)
 			{
@@ -162,23 +154,7 @@ namespace EveOPreview.Services.Implementation.Intel
 			string region = null;
 			if (DotlanTargets.NeedsRegion(page) && !this._regions.TryKnown(front.System, out region))
 			{
-				if (this._heldUntil > now)
-				{
-					return new DotlanOutcome(DotlanOutcomeKind.Waiting, waitSeconds: (int)Math.Ceiling((this._heldUntil - now).TotalSeconds));
-				}
-
-				DotlanRegionAnswer answer = await this._regions.Look(front.System);
-				if (answer.Failure != null)
-				{
-					return this.Failed(answer.Failure);
-				}
-
-				if (answer.Region == null)
-				{
-					return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);
-				}
-
-				region = answer.Region;
+				return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);
 			}
 
 			Uri link = this.Build(page, front.System, region);
@@ -195,27 +171,6 @@ namespace EveOPreview.Services.Implementation.Intel
 
 			this._open(link);
 			return new DotlanOutcome(DotlanOutcomeKind.Opened);
-		}
-
-		// No answer, or one that is no success: one message. A 429, ESI's 420 or any answer with a wait in it holds the lookups for that
-		// long, as IntelPress holds a route (IntelPress.DefaultWait when it names none, IntelPress.MaxWait at most); nothing is asked again
-		// by itself
-		private DotlanOutcome Failed(IntelAnswer answer)
-		{
-			if (answer.Status == 0)
-			{
-				return new DotlanOutcome(DotlanOutcomeKind.NoAnswer);
-			}
-
-			if ((answer.Status == 429) || (answer.Status == 420) || answer.RetryAfterSeconds.HasValue)
-			{
-				double seconds = answer.RetryAfterSeconds ?? IntelPress.DefaultWait.TotalSeconds;
-				seconds = Math.Max(1, Math.Min(IntelPress.MaxWait.TotalSeconds, seconds));
-				this._heldUntil = this._utcNow() + TimeSpan.FromSeconds(seconds);
-				return new DotlanOutcome(DotlanOutcomeKind.Waiting, waitSeconds: (int)seconds, status: answer.Status);
-			}
-
-			return new DotlanOutcome(DotlanOutcomeKind.SiteError, status: answer.Status);
 		}
 	}
 }

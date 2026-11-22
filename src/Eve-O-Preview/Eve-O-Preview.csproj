@@ -58,4 +58,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <!-- The Dotlan button's system table, read by DotlanRegions under this name -->
+    <EmbeddedResource Include="Services\Implementation\Intel\DotlanSystems.txt" LogicalName="EveOPreview.Intel.DotlanSystems.txt" />
+  </ItemGroup>
 </Project>
