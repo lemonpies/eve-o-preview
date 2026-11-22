@@ -136,6 +136,7 @@ namespace EveOPreview.View
 		public void Refresh(bool forceRefresh)
 		{
 			this.KeepHotkeysOffMark();
+			this.KeepFocusMarkers();
 			this.RefreshThumbnail(forceRefresh);
 			this.HighlightThumbnail(this._isSizeChanged && (this._followedClientSize != this.ClientSize));
 			this._followedClientSize = null;
@@ -331,11 +332,37 @@ namespace EveOPreview.View
 		// Decloak. The call is the markers' own path: the pipe's alert and aggression dot are not touched. The game log reaches it
 		// through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The border's colours and width are the
 		// markers' own (MarkerIcon), not the Alerts and markers card's: those style the pipe's alert only
+		// The five until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
+		// front: the hub's list goes through GameLogFocusMarkers on its way to the overlay, and Refresh asks it again (KeepFocusMarkers)
+		private GameLogFocusMarkers _focusMarkers;
+
+		private GameLogFocusMarkers FocusMarkers => this._focusMarkers ??= new GameLogFocusMarkers(() => this._overlay.Clock());
+
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
-			MarkerStyle style = new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value,
+			this._overlay.SetMarkers(this.FocusMarkers.Take(markers, this.IsFrontClient), this.MarkerStyleNow());
+		}
+
+		// While the hub's list holds an until-focus marker, each refresh looks at whether its client came to the front, or left it, or its
+		// ten seconds there are over: the marker then changes at once and not at the hub's next read. Nothing is done for a preview with none
+		private void KeepFocusMarkers()
+		{
+			if (this._focusMarkers?.HasUntilFocus != true)
+			{
+				return;
+			}
+
+			IReadOnlyList<GameLogMarker> shown = this._focusMarkers.Update(this.IsFrontClient);
+			if (shown != null)
+			{
+				this._overlay.SetMarkers(shown, this.MarkerStyleNow());
+			}
+		}
+
+		private MarkerStyle MarkerStyleNow()
+		{
+			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value,
 				MarkerIcon.BorderColour(GameLogMarkerKind.UnderFire).Value, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed);
-			this._overlay.SetMarkers(markers, style);
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
