@@ -68,13 +68,6 @@ namespace EveOPreview.Services.Implementation.Intel
 			return this.PostIds(name);
 		}
 
-		// /universe/<kind>/<id>/ at public ESI, the names in English as Dotlan writes them. EVE-O sends no request to it since the Dotlan
-		// button reads its own table; IntelEsiHostTests still checks the address it builds
-		internal static Uri EsiUniverse(string kind, long id)
-		{
-			return new Uri(FormattableString.Invariant($"{IntelHttpClient.EsiUniverseBase}{kind}/{id}/{IntelHttpClient.EsiQuery}"));
-		}
-
 		// localthreat's api reads the raw body as the paste (Report.parse): the text itself, not JSON
 		public Task<IntelAnswer> PostLocalThreat(string text)
 		{
