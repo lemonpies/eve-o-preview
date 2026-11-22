@@ -262,11 +262,20 @@ namespace EveOPreview.View
 					}
 
 					columns[c].Controls.SetChildIndex(item, k);
+					// A card keeps the tab index it was given in the column it was first added to; Tab walks one column's controls by that
+					// index, so a card moved by the split would stand out of the order it is placed in
+					item.TabIndex = k;
 					if (item is GroupBox card)
 					{
 						MainForm.SetCardWidth(card, columnWidth);
 						card.MaximumSize = new Size(columnWidth, 0);
 					}
+				}
+
+				// What stands in the column behind the placed cards (a line under them, the hidden items) follows them in the tab order too
+				for (int z = members[c].Count; z < columns[c].Controls.Count; z++)
+				{
+					columns[c].Controls[z].TabIndex = z;
 				}
 			}
 		}
