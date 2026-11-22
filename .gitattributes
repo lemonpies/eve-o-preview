@@ -4,3 +4,7 @@
 
 # Visual Studio solution: CRLF on every platform
 *.sln text eol=crlf
+
+# The Dotlan button's system table, embedded in the exe byte for byte: LF on every checkout, so the bytes shipped do not
+# depend on the machine that builds
+src/Eve-O-Preview/Services/Implementation/Intel/DotlanSystems.txt text eol=lf
