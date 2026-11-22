@@ -8,7 +8,7 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The first screens of the setup wizard (wizard redesign, step 2): the offer of a config found at the first start, the start
-	// screen (language, theme and the three ways); the Bring in settings screen is in WizardForm.BringIn.cs
+	// screen (language, theme, the update check and the three ways); the Bring in settings screen is in WizardForm.BringIn.cs
 	public sealed partial class WizardForm
 	{
 		private Label _foundIntroLabel;
@@ -37,6 +37,8 @@ namespace EveOPreview.View
 		public RadioButton WayCharactersRadio { get; private set; }
 		// Names the older configs found (FirstStartDecision.OlderConfigs); not shown when there are none
 		public Label OlderConfigsLabel { get; private set; }
+		// The top of the start screen, which belongs to the whole wizard: the language and the theme, the update check and the older configs
+		public TableLayoutPanel StartTopPanel { get; private set; }
 
 		private string _foundPath;
 		private string _foundVersion;
@@ -112,8 +114,8 @@ namespace EveOPreview.View
 			this.ShowScreen(0);
 		}
 
-		// The start screen: the language (applied at once, so the rest is translated), the theme, and how to start. No way is ticked to
-		// start with, and Next waits for one
+		// The start screen: the language (applied at once, so the rest is translated), the theme, the update check, and how to start. No way
+		// is ticked to start with, and Next waits for one
 		private void BuildStartScreen(WizardState state)
 		{
 			this._olderConfigs = state.OlderConfigs ?? Array.Empty<string>();
@@ -160,33 +162,48 @@ namespace EveOPreview.View
 			this.OlderConfigsLabel = this.MarkMuted(this.NewWrappingLabel("OlderConfigsLabel"));
 			this.OlderConfigsLabel.Visible = this._olderConfigs.Count > 0;
 
-			this._waysHeadingLabel = this.NewWrappingLabel("WaysHeadingLabel");
-			this._waysHeadingLabel.Font = this._boldFont;
-			this._waysHeadingLabel.Margin = new Padding(0, 4, 0, 4);
+			// The top of the screen in one panel, so the standalone screen hides all of it at once (ConfigureStandalone)
+			this.StartTopPanel = new TableLayoutPanel
+			{
+				Name = "StartTopPanel",
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				ColumnCount = 1,
+				Margin = new Padding(0),
+				Padding = new Padding(0)
+			};
+			this.StartTopPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+			WizardForm.AddRow(this.StartTopPanel, languageRow);
+			this.BuildUpdateCheckRow(this.StartTopPanel, state);
+			WizardForm.AddRow(this.StartTopPanel, this.OlderConfigsLabel);
 
-			this.WayCharactersRadio = this.NewRadio("WayCharactersRadio", true);
-			this._wayCharactersHintLabel = this.NewHint("WayCharactersHintLabel");
+			// A heading in the title's font, then the question, then the ways
+			this._waysHeadingLabel = this.NewWrappingLabel("WaysHeadingLabel");
+			this._waysHeadingLabel.Font = this._titleFont;
+			this._waysHeadingLabel.Margin = new Padding(0, 8, 0, 4);
+			this._chooseWayLabel = this.NewWrappingLabel("ChooseWayLabel");
+
 			this.WayBringInRadio = this.NewRadio("WayBringInRadio", true);
 			this._wayBringInHintLabel = this.NewHint("WayBringInHintLabel");
+			this.WayCharactersRadio = this.NewRadio("WayCharactersRadio", true);
+			this._wayCharactersHintLabel = this.NewHint("WayCharactersHintLabel");
 			this.WayStepRadio = this.NewRadio("WayStepRadio", true);
 			this._wayStepHintLabel = this.NewHint("WayStepHintLabel");
 			// Nothing is chosen for the player: the three start unticked
-			this.WayCharactersRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayCharactersRadio, WizardWay.FindCharacters);
 			this.WayBringInRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayBringInRadio, WizardWay.BringIn);
+			this.WayCharactersRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayCharactersRadio, WizardWay.FindCharacters);
 			this.WayStepRadio.CheckedChanged += (sender, e) => this.WayPicked(this.WayStepRadio, WizardWay.SetupByHand);
-			this._chooseWayLabel = this.MarkMuted(this.NewWrappingLabel("ChooseWayLabel"));
 
 			WizardForm.AddRow(screen, this._welcomeLabel);
-			WizardForm.AddRow(screen, languageRow);
-			WizardForm.AddRow(screen, this.OlderConfigsLabel);
+			WizardForm.AddRow(screen, this.StartTopPanel);
 			WizardForm.AddRow(screen, this._waysHeadingLabel);
-			WizardForm.AddRow(screen, this.WayCharactersRadio);
-			WizardForm.AddRow(screen, this._wayCharactersHintLabel);
+			WizardForm.AddRow(screen, this._chooseWayLabel);
 			WizardForm.AddRow(screen, this.WayBringInRadio);
 			WizardForm.AddRow(screen, this._wayBringInHintLabel);
+			WizardForm.AddRow(screen, this.WayCharactersRadio);
+			WizardForm.AddRow(screen, this._wayCharactersHintLabel);
 			WizardForm.AddRow(screen, this.WayStepRadio);
 			WizardForm.AddRow(screen, this._wayStepHintLabel);
-			WizardForm.AddRow(screen, this._chooseWayLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("StartFill"), true);
 		}
 

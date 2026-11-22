@@ -101,7 +101,8 @@ namespace EveOPreview.View
 				this.OlderConfigsLabel.Text = LocalizationExtensions.Format(WizardForm.WizardText("OlderFound", older), older, this._olderConfigs[0], this._olderConfigs.Count);
 			}
 
-			this._waysHeadingLabel.Text = WizardForm.WizardText("WaysHeading", "Bring characters in");
+			this._waysHeadingLabel.Text = WizardForm.WizardText("WaysHeading", "Importing configs or characters");
+			this._chooseWayLabel.Text = WizardForm.WizardText("ChooseWay", "How would you like to get started?");
 			this.WayStepRadio.Text = WizardForm.WizardText("WaySetupByHand", "Set up characters by hand");
 			this._wayStepHintLabel.Text = WizardForm.WizardText("WaySetupByHandHint",
 				"Start all your EVE clients now to recognise them by their window title, or type character names and window titles.");
@@ -111,7 +112,6 @@ namespace EveOPreview.View
 			this.WayCharactersRadio.Text = WizardForm.WizardText("WayCharacters", "Find my characters on this PC");
 			this._wayCharactersHintLabel.Text = WizardForm.WizardText("WayCharactersHint",
 				"EVE-O lists the characters EVE has played here, so you can set their keys and groups. It uses what EVE-O learns from the EVE launcher's log and reads the file names (not the contents) of EVE's character files, and offers login-screen support.");
-			this._chooseWayLabel.Text = WizardForm.WizardText("ChooseWay", "Choose one to go on.");
 		}
 
 		private void RefreshLoginAndSwitchingTexts()
