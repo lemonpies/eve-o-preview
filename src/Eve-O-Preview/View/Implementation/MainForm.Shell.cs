@@ -568,6 +568,7 @@ namespace EveOPreview.View
 				int maxRight = Math.Min(
 					this.LogicalToDeviceUnits(460),
 					Math.Max(this.LogicalToDeviceUnits(100), aboutPanel.ClientSize.Width - padRight));
+				int noticeRight = Math.Max(maxRight, aboutPanel.ClientSize.Width - padRight);
 				int gap = this.LogicalToDeviceUnits(4);
 
 				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
@@ -628,7 +629,10 @@ namespace EveOPreview.View
 					if (aboutPanel.Controls[controlName] is Label label)
 					{
 						if (!label.AutoSize) label.AutoSize = true;
-						Size maxSz = new Size(Math.Max(1, maxRight - label.Left), 0);
+						// The notice is a long block of legal text: it takes the panel's width, not the 460 px the short lines keep, so that it
+						// is the fewest lines and the page fits the host at the default size without a scroll bar
+						int labelRight = controlName == CcpNoticeLabelName ? noticeRight : maxRight;
+						Size maxSz = new Size(Math.Max(1, labelRight - label.Left), 0);
 						if (label.MaximumSize != maxSz) label.MaximumSize = maxSz;
 						Point loc = new Point(label.Left, y);
 						if (label.Location != loc) label.Location = loc;
