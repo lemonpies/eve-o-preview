@@ -4,6 +4,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
@@ -100,6 +101,23 @@ namespace EveOPreview.Presenters
 
 			DotlanOutcome outcome = await this.DotlanPress.Press();
 			this.View.ShowDotlanMessage(outcome);
+		}
+
+		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,
+		// or a build for the test suite, which opens nothing); red for every other, where the player asked and nothing opened (no system
+		// known, one not in the table, an address off Dotlan), and the line by the button says why
+		internal static ButtonGlow GlowOf(DotlanOutcome outcome)
+		{
+			switch (outcome.Kind)
+			{
+				case DotlanOutcomeKind.Opened:
+					return ButtonGlow.Success;
+				case DotlanOutcomeKind.Ignored:
+				case DotlanOutcomeKind.Unavailable:
+					return ButtonGlow.None;
+				default:
+					return ButtonGlow.Refusal;
+			}
 		}
 
 		// The page and the outcome of a press, into the cycle log (written only in debug mode)

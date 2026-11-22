@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Services;
@@ -8,17 +9,29 @@ namespace EveOPreview.View
 	// The intel button: a small window of its own, borderless and always on top like a preview, that never takes the foreground
 	// (WS_EX_NOACTIVATE and MA_NOACTIVATE, as ThumbnailView.Actions does), so a press leaves the client in front where it is. A left
 	// click presses it; a left drag moves it, past the previews' drag threshold, and where it ends is reported. It draws a home-style
-	// glyph (MarkerIcon.Intel.cs) in the settings window's palette; its only texts are its tooltips. One size, no resize
+	// glyph (MarkerIcon.Intel.cs) in the settings window's palette; its only texts are its tooltips. One size, no resize. After a press
+	// it glows with what came of it (Glow): it emerges over GlowRiseMs, holds, and fades out over GlowFadeMs. The glow's timer is made
+	// when a glow starts and disposed when it ends, and only its tick reads the clock: a button that is not glowing has no timer, asks
+	// for no paint and reads no clock
 	public sealed class IntelButtonForm : Form
 	{
 		internal const int LogicalSide = 30;
 		private const int MessageMilliseconds = 5000;
+		internal const int GlowRiseMs = 180;
+		internal const int GlowHoldMs = 300;
+		internal const int GlowFadeMs = 600;
+		private const int GlowIntervalMs = 16;
 
 		private readonly ToolTip _tip;
 		private Point _pressPointer;
 		private Point _pressLocation;
 		private bool _pressed;
 		private bool _dragging;
+		private readonly Stopwatch _glowClock = new Stopwatch();
+		private Timer _glowTimer;
+		private ButtonGlow _glow;
+		private float _glowFrom;
+		private float _glowStrength;
 
 		public IntelButtonForm()
 		{
@@ -52,6 +65,16 @@ namespace EveOPreview.View
 		internal Func<Point> ReadMousePosition = () => Control.MousePosition;
 
 		internal bool IsPressed => this._pressed;
+
+		// The glow's colour while it shows (None once it is over), how strong it is now (0 to 1), whether its timer exists, and how many
+		// paints it has asked for in this window's life
+		internal ButtonGlow GlowShown => this._glow;
+
+		internal float GlowStrength => this._glowStrength;
+
+		internal bool GlowTimerExists => this._glowTimer != null;
+
+		internal int GlowPaintRequests { get; private set; }
 
 		protected override bool ShowWithoutActivation => true;
 
@@ -88,6 +111,93 @@ namespace EveOPreview.View
 		{
 			base.OnPaint(e);
 			this.DrawFace(e.Graphics, this.ClientRectangle, Ui.CurrentPalette, this._pressed && !this._dragging);
+			MarkerIcon.DrawButtonGlow(e.Graphics, this.ClientRectangle, Ui.CurrentPalette, this._glow, this._glowStrength);
+		}
+
+		// What came of a press, on the button: Success glows green, Refusal red, None leaves the button as it is. A glow over a glow
+		// emerges from the strength the first has now, never from dark, so a second answer never blinks
+		public void Glow(ButtonGlow glow)
+		{
+			if (glow == ButtonGlow.None)
+			{
+				return;
+			}
+
+			this._glow = glow;
+			this._glowFrom = this._glowStrength;
+			this._glowClock.Restart();
+			if (this._glowTimer == null)
+			{
+				this._glowTimer = new Timer { Interval = IntelButtonForm.GlowIntervalMs };
+				this._glowTimer.Tick += this.GlowTick;
+				this._glowTimer.Start();
+			}
+		}
+
+		private void GlowTick(object sender, EventArgs e)
+		{
+			this.StepGlow(this._glowClock.ElapsedMilliseconds);
+		}
+
+		// One step of the glow at the given time since it started (a test gives the time): its strength now, and one paint. The last step
+		// ends it, and its paint draws the button without it
+		internal void StepGlow(long elapsedMs)
+		{
+			if (this._glowTimer == null)
+			{
+				return;
+			}
+
+			this._glowStrength = IntelButtonForm.GlowStrengthAt(elapsedMs, this._glowFrom);
+			if (elapsedMs >= IntelButtonForm.GlowRiseMs + IntelButtonForm.GlowHoldMs + IntelButtonForm.GlowFadeMs)
+			{
+				this.StopGlow();
+			}
+
+			this.GlowPaintRequests++;
+			this.Invalidate();
+		}
+
+		// The glow's curve: up from `from` over the rise, fast then gentle; full through the hold; down to nothing over the fade, gentle at
+		// both ends
+		internal static float GlowStrengthAt(long elapsedMs, float from)
+		{
+			if (elapsedMs < IntelButtonForm.GlowRiseMs)
+			{
+				double rising = Math.Max(0, elapsedMs) / (double)IntelButtonForm.GlowRiseMs;
+				return (float)(from + ((1.0 - from) * (1.0 - ((1.0 - rising) * (1.0 - rising)))));
+			}
+
+			long fading = elapsedMs - IntelButtonForm.GlowRiseMs - IntelButtonForm.GlowHoldMs;
+			if (fading <= 0)
+			{
+				return 1f;
+			}
+
+			if (fading >= IntelButtonForm.GlowFadeMs)
+			{
+				return 0f;
+			}
+
+			return (float)((1.0 + Math.Cos(Math.PI * fading / IntelButtonForm.GlowFadeMs)) / 2.0);
+		}
+
+		// The glow is over: its timer goes, and nothing of it is drawn. No Invalidate: this runs during Dispose too
+		private void StopGlow()
+		{
+			if (this._glowTimer == null)
+			{
+				return;
+			}
+
+			this._glowTimer.Stop();
+			this._glowTimer.Tick -= this.GlowTick;
+			this._glowTimer.Dispose();
+			this._glowTimer = null;
+			this._glowClock.Reset();
+			this._glow = ButtonGlow.None;
+			this._glowFrom = 0f;
+			this._glowStrength = 0f;
 		}
 
 		protected override void OnMouseDown(MouseEventArgs e)
@@ -166,6 +276,7 @@ namespace EveOPreview.View
 			if (disposing)
 			{
 				this._tip.Dispose();
+				this.StopGlow();
 			}
 
 			base.Dispose(disposing);

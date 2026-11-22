@@ -25,4 +25,13 @@ namespace EveOPreview.View
 		// One line by the button saying why nothing opened
 		void ShowIntelMessage(IntelOutcome outcome);
 	}
+
+	// What a press of the intel or the Dotlan button shows on the button itself: Success, the page opened; Refusal, nothing opened
+	// (the line by the button says why); None, nothing at all
+	public enum ButtonGlow
+	{
+		None,
+		Success,
+		Refusal
+	}
 }
