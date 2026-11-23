@@ -48,7 +48,7 @@ namespace EveOPreview.Services
 		}
 
 		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'. The markers'
-		// lives are the hub's own (GameLogHub.AlertLife, AggressionLife): the Alerts and markers card's times set only the pipe's
+		// lives are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{
 			List<GameLogFeature> features = new List<GameLogFeature>();
