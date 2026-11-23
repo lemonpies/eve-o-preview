@@ -28,8 +28,6 @@ namespace EveOPreview.Presenters
 		private bool _wizardThemeChanged;
 		// The page the player chose in the Done screen's "Where next?" list (its key; null: none, Finish goes to the recommended one)
 		private string _wizardNextPage;
-		// The way ticked on the first screen
-		private WizardWay _wizardWay;
 		// The config found at the first start that this wizard offers (null: none), and whether the player used it
 		private FoundConfig _wizardFound;
 		private bool _wizardFoundUsed;
@@ -55,7 +53,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
 			this.View.BringCharactersInRequested = this.UserEdit(this.OpenBringCharactersIn);
-			this.View.WizardWayChosen = this.UserEdit<WizardWay>(way => this._wizardWay = way);
 			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
 			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
 			this.View.WizardImportFilesRequested = this.WizardImportFiles;
@@ -127,7 +124,6 @@ namespace EveOPreview.Presenters
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
 			this._wizardNextPage = null;
-			this._wizardWay = WizardWay.None;
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
 			this._wizardFoundChoiceMade = false;
@@ -463,13 +459,11 @@ namespace EveOPreview.Presenters
 				this.AddWizardKeysSummary(lines);
 			}
 
-			if (this._wizardWay == WizardWay.FindCharacters)
-			{
-				lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
-					// Tell apart needs keep character (its box is greyed without), so it is only on when both are
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
-			}
+			// The Login screens page is on every way and comes before Done on each, so the line needs no way guard
+			lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
+				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+				// Tell apart needs keep character (its box is greyed without), so it is only on when both are
+				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
