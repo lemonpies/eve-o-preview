@@ -9,8 +9,8 @@ using EveOPreview.View.Controls;
 namespace EveOPreview.View
 {
 	// The "Where things sit on a preview…" window (PreviewLayoutForm): its button on the Overlay page and the main window's side of it. It is
-	// the one place the seven places are changed (the pages show them in a line each); it reads and writes them here, and the presenter sees
-	// a choice change and saves it. The Overlay page also hosts the same drawing, read only, in its Preview card: it shows the parts as the
+	// the one place the six places are changed (the pages show them in a line each); it reads and writes them here, and the presenter sees a
+	// choice change and saves it. The Overlay page also hosts the same drawing, read only, in its Preview card: it shows the parts as the
 	// page's settings draw them, at their places, and a click on a part opens the window with that part chosen
 	public partial class MainForm
 	{
