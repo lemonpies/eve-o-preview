@@ -35,9 +35,12 @@ namespace EveOPreview.Presenters
 			this.WireLaunchGroups(this.View as ILaunchGroupsView);
 		}
 
-		// A wizard session starts, or the profile changed under it: no group is the wizard's, nothing was offered, nobody was told
+		// A wizard session starts, or the profile changed under it: no group is the wizard's, nothing was offered, nobody was told. The
+		// characters brought in or typed went into the profile that was left: the Cycle groups screen does not offer them to the profile
+		// brought in
 		private void ResetWizardGroups()
 		{
+			this._wizardBroughtIn = new List<string>();
 			this._wizardGroupsMade.Clear();
 			this._wizardGivenKeys.Clear();
 			this._wizardGroupsOffered.Clear();
@@ -126,7 +129,7 @@ namespace EveOPreview.Presenters
 
 			// A character a group of the profile holds already stays where it is
 			List<string> unplaced = fresh.Where(title => !this.CycleGroups.Any(group => (group.ClientsOrder != null) && group.ClientsOrder.ContainsKey(title))).ToList();
-			if (unplaced.Count == 0)
+			if ((unplaced.Count == 0) || this.WizardLeavesGroupingToPlayer())
 			{
 				return;
 			}
@@ -137,6 +140,20 @@ namespace EveOPreview.Presenters
 			}
 
 			this.AddCycleGroupMembers(0, unplaced);
+		}
+
+		// (the Decision 21): after a profile was brought in, the wizard neither makes a group nor fills one while that profile has cycle
+		// groups of its own or the launcher's groups are offered on the screen: the new characters stay under Left out, for the player to
+		// place or to take with a launch group. Only a profile with neither gets the one group the wizard makes
+		private bool WizardLeavesGroupingToPlayer()
+		{
+			if (this._wizardImportedProfile == null)
+			{
+				return false;
+			}
+
+			// The screen offers the launch groups only where a view takes them (WireLaunchGroups)
+			return (this.CycleGroups.Count > 0) || ((this._launchGroupsView != null) && (this.WizardLaunchGroupOffers().Count > 0));
 		}
 
 		// A group the wizard makes: without keys, so Next on the Cycle keys screen (or leaving the wizard) gives it the default pair. null:

@@ -390,12 +390,18 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Next: the Characters screen brings in the ticked characters, the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
-		// the Cycle keys screen says it was answered (a group the wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
+		// Next: the first screen on the by-hand way asks first (No stays there), the Characters screen brings in the ticked characters, the
+		// Login screens screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle keys screen says it was answered
+		// (a group the wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
 			WizardScreenId leaving = this.CurrentScreen;
+			if ((leaving == WizardScreenId.Start) && !this.ConfirmSetupLater())
+			{
+				return;
+			}
+
 			if (leaving == WizardScreenId.LoginScreens)
 			{
 				this.ReportLogin();
@@ -422,15 +428,23 @@ namespace EveOPreview.View
 			this.ShowScreen(stays ? this._screen + 1 : this._screen);
 		}
 
-		// Whether a character was brought in, typed or is open: the Cycle groups screen is in the steps from then on
+		// Whether a character was brought in, typed or is open
 		private bool CharactersExist()
 		{
 			return (this._importTitles.Count > 0) || ((this.CharactersRequested?.Invoke()?.Count ?? 0) > 0);
 		}
 
-		// The screens of the way as they are now: the Cycle groups screen comes and goes with the characters. The screen shown stays the
-		// one shown (its place in the steps changes). false: it is not in the steps any more (the characters went while it was shown), and
-		// the place now holds the screen that followed it
+		// Whether the Cycle groups screen has anything to show: a character brought in, typed or open, or (the Decision 15) a cycle group of
+		// the profile brought in on the Bring in settings screen, whose members the screen lists. The Cycle keys rows are one per group of
+		// the profile; asking for them changes nothing, where asking for the groups would place the characters
+		private bool GroupsScreenHasContent()
+		{
+			return this.CharactersExist() || ((this._importedProfile != null) && ((this.CycleKeysRequested?.Invoke()?.Count ?? 0) > 0));
+		}
+
+		// The screens of the way as they are now: the Cycle groups screen comes and goes with what it has to show. The screen shown stays
+		// the one shown (its place in the steps changes). false: it is not in the steps any more (the characters went while it was shown),
+		// and the place now holds the screen that followed it
 		private bool RefreshFlow()
 		{
 			if (this._standalone || (this.Way == WizardWay.None))
@@ -438,7 +452,7 @@ namespace EveOPreview.View
 				return true;
 			}
 
-			IReadOnlyList<WizardScreenId> flow = WizardFlow.Screens(this.Way, this.CharactersExist());
+			IReadOnlyList<WizardScreenId> flow = WizardFlow.Screens(this.Way, this.GroupsScreenHasContent());
 			if (flow.SequenceEqual(this._flow))
 			{
 				return true;
@@ -466,7 +480,9 @@ namespace EveOPreview.View
 			}
 
 			this.Way = way;
-			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way, this.CharactersExist());
+			// Another way ticked: the by-hand way's question is asked again on its next Next
+			this._setupLaterConfirmed = false;
+			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way, this.GroupsScreenHasContent());
 			this.ShowScreen(0);
 			this.WayChosen?.Invoke(way);
 		}
