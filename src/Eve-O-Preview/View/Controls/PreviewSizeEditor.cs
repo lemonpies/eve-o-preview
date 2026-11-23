@@ -33,6 +33,8 @@ namespace EveOPreview.View.Controls
 		private Size _maximum = new Size(960, 540);
 		private Size? _clientArea;
 		private Size? _monitor;
+		// The Monitor shapes the list offers, the main monitor first (none while the host gave no monitor size)
+		private IReadOnlyList<PreviewShape> _monitorShapes = Array.Empty<PreviewShape>();
 		private int _previews = 1;
 		private PreviewShape _shape = PreviewShapes.Default;
 		// The ratio the slider keeps while it is dragged: the shape's, or the size's own when the shape has none. It is set when the size or the
@@ -244,8 +246,8 @@ namespace EveOPreview.View.Controls
 		public IReadOnlyList<Rectangle> ExamplePreviews => this._example.PreviewRectangles;
 		public Rectangle ExampleMonitor => this._example.MonitorRectangle;
 
-		// The shapes the list offers, in its order: the client's, the monitor's, the presets, Free, and the Custom one of a size that matches
-		// none of them
+		// The shapes the list offers, in its order: the client's, the monitors' (the main one first), a saved monitor that is not there, the
+		// presets, Free, and the Custom one of a size that matches none of them
 		public IReadOnlyList<PreviewShape> ShapeEntries
 		{
 			get
@@ -254,19 +256,39 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		public void SetState(Size size, bool locked, Size minimum, Size maximum, Size? clientArea, Size? monitor, int previews)
+		// Where the list takes its monitors: Windows' list of the displays, as the session header and the state snapshot read it. A test sets its
+		// own, or none, so it never reads the PC's screens. Read when an editor is made
+		internal static Func<IReadOnlyList<PreviewMonitor>> DefaultMonitorSource { get; set; } = PreviewSizeEditor.ReadScreens;
+
+		// The monitors the list offers one entry each for. Used only while the host gives a monitor size (the main monitor's); empty or null:
+		// the one entry for that size, as before
+		public Func<IReadOnlyList<PreviewMonitor>> MonitorSource { get; set; } = PreviewSizeEditor.DefaultMonitorSource;
+
+		private static IReadOnlyList<PreviewMonitor> ReadScreens()
+		{
+			return Screen.AllScreens.Select(screen => new PreviewMonitor(screen.DeviceName, screen.Bounds.Size, screen.Primary)).ToList();
+		}
+
+		// savedMonitor: the device name of the monitor the size was chosen for (Shape.MonitorName when it was chosen); empty for a profile
+		// that has none. A name no monitor has now gives the main monitor's size under that name (see PreviewShapes.ShapeOf). null: the host
+		// does not say, so the monitor this editor showed last stays the choice while it is there and the size still has its shape
+		public void SetState(Size size, bool locked, Size minimum, Size maximum, Size? clientArea, Size? monitor, int previews, string savedMonitor = null)
 		{
 			bool before = this._suppress;
 			this._suppress = true;
 			try
 			{
+				savedMonitor = savedMonitor ?? (PreviewShapes.IsGoneMonitor(this._shape, this._monitorShapes) ? null : this._shape.MonitorName);
 				this._minimum = minimum;
 				this._maximum = maximum;
 				this._clientArea = PreviewSizeEditor.Usable(clientArea);
 				this._monitor = PreviewSizeEditor.Usable(monitor);
+				this._monitorShapes = this._monitor.HasValue
+					? PreviewShapes.MonitorShapes(this.MonitorSource?.Invoke(), this._monitor)
+					: Array.Empty<PreviewShape>();
 				this._previews = Math.Max(1, previews);
 				this._size = (size.Width > 0) && (size.Height > 0) ? size : PreviewShapes.SuggestedSize(PreviewShapes.Default, minimum, maximum);
-				this._shape = PreviewShapes.ShapeOf(this._size, this.Candidates());
+				this._shape = PreviewShapes.ShapeOf(this._size, this.Candidates(), this._monitorShapes, savedMonitor);
 				this.LockToggle.Checked = locked;
 				this.ShowState();
 			}
@@ -358,7 +380,7 @@ namespace EveOPreview.View.Controls
 			numeric.Layout += (sender, e) => Adjust();
 		}
 
-		// The entries that stand for the player's own EVE window and monitor, then the presets: the order a size is matched in
+		// The entries that stand for the player's own EVE window and monitors, then the presets: the order a size is matched in
 		private IEnumerable<PreviewShape> Candidates()
 		{
 			if (this._clientArea.HasValue)
@@ -366,9 +388,9 @@ namespace EveOPreview.View.Controls
 				yield return new PreviewShape(PreviewShapeKind.EveWindow, this._clientArea.Value.Width, this._clientArea.Value.Height);
 			}
 
-			if (this._monitor.HasValue)
+			foreach (PreviewShape monitor in this._monitorShapes)
 			{
-				yield return new PreviewShape(PreviewShapeKind.Monitor, this._monitor.Value.Width, this._monitor.Value.Height);
+				yield return monitor;
 			}
 
 			foreach (PreviewShape preset in PreviewShapes.Presets)
@@ -384,7 +406,7 @@ namespace EveOPreview.View.Controls
 				case PreviewShapeKind.EveWindow:
 					return this.Phrase("ShapeEveWindow", "Like my EVE window ({0} × {1})", shape.Width, shape.Height);
 				case PreviewShapeKind.Monitor:
-					return this.Phrase("ShapeMonitor", "Like my main monitor ({0} × {1})", shape.Width, shape.Height);
+					return this.MonitorText(shape);
 				case PreviewShapeKind.Free:
 					return this.Phrase("ShapeFree", "Free");
 				case PreviewShapeKind.Custom:
@@ -392,6 +414,37 @@ namespace EveOPreview.View.Controls
 				default:
 					return shape.Width + ":" + shape.Height;
 			}
+		}
+
+		// A monitor's entry. With one monitor it is "Like my main monitor"; with several each is named by its device name, the main one as
+		// such. A saved monitor that is not there says so, and which size it stands for now
+		private string MonitorText(PreviewShape shape)
+		{
+			if (PreviewShapes.IsGoneMonitor(shape, this._monitorShapes))
+			{
+				return this.Phrase("ShapeMonitorGone", "Like {0}, not connected (my main monitor's {1} × {2} for now)", PreviewShapes.DisplayName(shape.MonitorName), shape.Width, shape.Height);
+			}
+
+			if ((shape.MonitorName == null) || (this._monitorShapes.Count < 2))
+			{
+				return this.Phrase("ShapeMonitor", "Like my main monitor ({0} × {1})", shape.Width, shape.Height);
+			}
+
+			string name = PreviewShapes.DisplayName(shape.MonitorName);
+			return shape.Equals(this._monitorShapes[0])
+				? this.Phrase("ShapeMonitorMain", "Like {0}, my main monitor ({1} × {2})", name, shape.Width, shape.Height)
+				: this.Phrase("ShapeMonitorNamed", "Like {0} ({1} × {2})", name, shape.Width, shape.Height);
+		}
+
+		// The monitor the example box draws and the coverage is of: the one the shape is for, else the main one
+		private Size ExampleMonitorSize()
+		{
+			if (this._shape.Kind == PreviewShapeKind.Monitor)
+			{
+				return new Size(this._shape.Width, this._shape.Height);
+			}
+
+			return this._monitor ?? new Size(1920, 1080);
 		}
 
 		// Every change of the state ends here: the list, the slider, the boxes, the example and what it says, all from the size and the shape
@@ -422,9 +475,11 @@ namespace EveOPreview.View.Controls
 				entries.Add(new PreviewShape(PreviewShapeKind.EveWindow, this._clientArea.Value.Width, this._clientArea.Value.Height));
 			}
 
-			if (this._monitor.HasValue)
+			entries.AddRange(this._monitorShapes);
+			if (PreviewShapes.IsGoneMonitor(this._shape, this._monitorShapes))
 			{
-				entries.Add(new PreviewShape(PreviewShapeKind.Monitor, this._monitor.Value.Width, this._monitor.Value.Height));
+				// The saved choice of a monitor that is not there: shown, and selected, while it is the choice
+				entries.Add(this._shape);
 			}
 
 			entries.AddRange(PreviewShapes.Presets);
@@ -489,13 +544,13 @@ namespace EveOPreview.View.Controls
 
 		private void RefreshExample()
 		{
-			this._example.Set(this._monitor ?? new Size(1920, 1080), this._size, this._previews);
+			this._example.Set(this.ExampleMonitorSize(), this._size, this._previews);
 			this.RefreshCoverage();
 		}
 
 		private void RefreshCoverage()
 		{
-			Size monitor = this._monitor ?? new Size(1920, 1080);
+			Size monitor = this.ExampleMonitorSize();
 			int percent = PreviewShapes.CoveragePercent(this._previews, this._size, monitor);
 			string coverage = this.Phrase("Coverage", "Your previews would cover about {0}% of this monitor.", percent);
 			this.CoverageLabel.Text = string.IsNullOrEmpty(this.Note) ? coverage : coverage + " " + this.Note;
@@ -614,7 +669,9 @@ namespace EveOPreview.View.Controls
 				this._size = size;
 				if (!this.LockToggle.Checked)
 				{
-					this._shape = PreviewShapes.ShapeOf(size, this.Candidates());
+					// A monitor still there stays the choice while the size keeps its ratio; a gone one is a choice the typing replaces
+					string monitor = PreviewShapes.IsGoneMonitor(this._shape, this._monitorShapes) ? null : this._shape.MonitorName;
+					this._shape = PreviewShapes.ShapeOf(size, this.Candidates(), this._monitorShapes, monitor);
 				}
 
 				this.ShowState();
