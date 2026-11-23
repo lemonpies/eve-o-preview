@@ -59,7 +59,7 @@ namespace EveOPreview.Configuration
 		// (page key GeneralTabPage, whose locale keys they keep)
 		public const string PreferencesWindow = "Preferences";
 
-		// The "Which events…" window of the game log (GameLogEventsForm), which the Overlay page's card and the Setup page open; its entries
+		// The "Which events…" window of the game log (GameLogEventsForm), which the Overlay page's card opens; its entries
 		// are on the Overlay page
 		public const string GameLogEventsWindow = "GameLogEvents";
 
