@@ -468,6 +468,11 @@ namespace EveOPreview.View
 			if (page == this.AboutTabPage)
 			{
 				this.UpdateAboutLayout();
+				// A pass nested in the resize above (the host is batching then) wrote a new minimum the host did not tell itself of: lay out again with it
+				if (!this._syncingAboutHost && (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH))
+				{
+					this.SyncAboutHost();
+				}
 			}
 		}
 
@@ -556,12 +561,14 @@ namespace EveOPreview.View
 			}
 
 			this._updatingAboutLayout = true;
+			Size minBeforePass = this.AboutTabPage.MinimumSize;
 			try
 			{
 				int padRight = this.LogicalToDeviceUnits(24);
 				int maxRight = Math.Min(
 					this.LogicalToDeviceUnits(460),
 					Math.Max(this.LogicalToDeviceUnits(100), aboutPanel.ClientSize.Width - padRight));
+				int noticeRight = Math.Max(maxRight, aboutPanel.ClientSize.Width - padRight);
 				int gap = this.LogicalToDeviceUnits(4);
 
 				// the name and the lines under it start where the cards of the other pages do (the name stood 5 px in from the lines)
@@ -622,17 +629,61 @@ namespace EveOPreview.View
 					if (aboutPanel.Controls[controlName] is Label label)
 					{
 						if (!label.AutoSize) label.AutoSize = true;
-						Size maxSz = new Size(Math.Max(1, maxRight - label.Left), 0);
+						// The notice is a long block of legal text: it takes the panel's width, not the 460 px the short lines keep, so that it
+						// is the fewest lines and the page fits the host at the default size without a scroll bar
+						int labelRight = controlName == CcpNoticeLabelName ? noticeRight : maxRight;
+						Size maxSz = new Size(Math.Max(1, labelRight - label.Left), 0);
 						if (label.MaximumSize != maxSz) label.MaximumSize = maxSz;
 						Point loc = new Point(label.Left, y);
 						if (label.Location != loc) label.Location = loc;
 						y = label.Bottom + gap;
 					}
 				}
+
+				// The labels the layout just placed, never Visible (an unshown form reports false for every control): the page asks for the
+				// lowest label bottom, so the host scrolls instead of clipping the notice that the stack puts last
+				int maxBottom = 0;
+				foreach (Control placed in aboutPanel.Controls)
+				{
+					if (placed is Label)
+					{
+						maxBottom = Math.Max(maxBottom, placed.Bottom);
+					}
+				}
+
+				Control aboutTopPanel = this.AboutTabPage.Controls["AboutTopFlowPanel"];
+				int panelChrome = aboutPanel.Height - aboutPanel.ClientSize.Height;
+				int requiredPageHeight = (aboutTopPanel?.Height ?? 0) + panelChrome + maxBottom + gap + this.AboutTabPage.Padding.Vertical;
+				this.AboutTabPage.MinimumSize = new Size(this.LogicalToDeviceUnits(515), Math.Max(this.LogicalToDeviceUnits(345), requiredPageHeight));
 			}
 			finally
 			{
 				this._updatingAboutLayout = false;
+			}
+
+			// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without the
+			// host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
+			if (!this._syncingAboutHost && minBeforePass != this.AboutTabPage.MinimumSize && this._pageHost != null
+				&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this.AboutTabPage)
+			{
+				this.SyncAboutHost();
+			}
+		}
+
+		// One host pass may follow a changed minimum; the pass it starts neither asks for another nor repeats itself, so the two layouts
+		// never call each other more than once, even at a width where the wrap flips the minimum each time
+		private bool _syncingAboutHost;
+
+		private void SyncAboutHost()
+		{
+			this._syncingAboutHost = true;
+			try
+			{
+				this.UpdatePageHostLayout();
+			}
+			finally
+			{
+				this._syncingAboutHost = false;
 			}
 		}
 
