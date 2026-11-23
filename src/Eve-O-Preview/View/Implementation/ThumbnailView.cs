@@ -24,6 +24,9 @@ namespace EveOPreview.View
 		private bool _isTopMost = true;
 		// The window's own topmost state, for its creation: topmost from the start, as the designer's TopMost = true made it
 		private bool _windowTopMost = true;
+		// The hover has raised this preview to the top of the topmost band, and the pointer has not left it since (RaiseUnderPointer)
+		private bool _isRaisedUnderPointer;
+		private Action<IntPtr> _lostFocusHandler;
 		private bool _isHighlightEnabled;
 		private bool _isHighlightRequested;
 		private int _highlightWidth;
@@ -73,6 +76,11 @@ namespace EveOPreview.View
 		private Lazy<bool> _preventPreviews;
 		private IThumbnailManager _thumbnailManager;
 
+		// The key the preview stands for (a character's title): kept apart from the window's Text, the frame's caption, which
+		// shows it only while the character's Show name is on
+		private string _title;
+		// SetLabel is setting the caption: the text it sets is not a new key
+		private bool _isSettingCaption;
 		private string _windowTitle;
 		private bool _labelsWindowTitle;
 		private bool _isLoggedOff;
@@ -130,10 +138,11 @@ namespace EveOPreview.View
 		public string ClientName { get; set; }
 		public string Title
 		{
-			get => this.Text;
+			get => this._title;
 			set
 			{
-				this.Text = value;
+				// The window's own Text is the frame's caption, which SetLabel sets from what the label shows
+				this._title = value;
 
 				this.ClientName = value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 
@@ -215,6 +224,18 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A Text set from outside (the designer's "Preview", a test) is the key, as when Title was the window's Text; the caption
+		// SetLabel sets is not
+		protected override void OnTextChanged(EventArgs e)
+		{
+			if (!this._isSettingCaption)
+			{
+				this._title = this.Text;
+			}
+
+			base.OnTextChanged(e);
+		}
+
 		// The name the character label shows: the key, or for a program's windows that share an entry their own title; "EVE
 		// (Name)" for a logged-off window that goes by its character; nothing (or "EVE") when the character's Show name is off.
 		// Then the character's own label, which is drawn at its own place whenever it is set
@@ -235,6 +256,18 @@ namespace EveOPreview.View
 			}
 
 			this._overlay.SetOverlayLabel(name);
+			// The frame's caption (with the preview frames on) names the character only while the label does
+			this._isSettingCaption = true;
+			try
+			{
+				this.Text = showName ? this._title : name;
+			}
+			finally
+			{
+				// Not a catch: the flag is put back even if the window refuses the text
+				this._isSettingCaption = false;
+			}
+
 			string clientLabel = this._config.GetClientLabel(title);
 			this._hasClientLabel = clientLabel.Length > 0;
 			this._overlay.SetClientLabel(clientLabel);
@@ -269,7 +302,19 @@ namespace EveOPreview.View
 
 		public Action<IntPtr> ThumbnailFocused { get; set; }
 
-		public Action<IntPtr> ThumbnailLostFocus { get; set; }
+		// The hover's end also ends the raise under the pointer (RaiseUnderPointer): the next hover on this preview raises it again,
+		// even when no refresh tick saw the pointer off it in between (the pointer went straight from this preview to a neighbour)
+		public Action<IntPtr> ThumbnailLostFocus
+		{
+			get => this.OnHoverEnded;
+			set => this._lostFocusHandler = value;
+		}
+
+		private void OnHoverEnded(IntPtr id)
+		{
+			this._isRaisedUnderPointer = false;
+			this._lostFocusHandler?.Invoke(id);
+		}
 
 		public Action<IntPtr, string> ThumbnailActivated { get; set; }
 
@@ -497,8 +542,15 @@ namespace EveOPreview.View
 		{
 			if (this._isTopMost == enableTopmost)
 			{
+				if (enableTopmost)
+				{
+					this.RaiseUnderPointer();
+				}
+
 				return;
 			}
+
+			this._isRaisedUnderPointer = false;
 
 			// Not through Form.TopMost: its setter moves the window without SWP_NOACTIVATE (and again when the handle is
 			// created), and Show() focuses a TopMost form whatever ShowWithoutActivation says, so each took the foreground
@@ -518,6 +570,34 @@ namespace EveOPreview.View
 			}
 
 			this._isTopMost = enableTopmost;
+		}
+
+		// With always on top on every preview is in the topmost band, so the hover's SetTopMost(true) changes nothing and a hovered
+		// preview stayed under the neighbours that cover it. The refresh asks the same SetTopMost(true) of every preview on each
+		// tick, but not while a hover is on (ThumbnailManager.RefreshThumbnails): a shown preview with the pointer over it that is
+		// asked again is the hovered one. It goes to the top of the band once, and again after the hover on it has ended
+		// (ThumbnailLostFocus) or the pointer has been off it for a tick. Only EVE-O's own two windows, no activation
+		private void RaiseUnderPointer()
+		{
+			Point pointer = this.ReadMousePosition();
+			// A preview that is not shown (never, or hidden) cannot be hovered
+			bool isUnderPointer = this.IsActive
+				&& (new Rectangle(this.Location, this.Size).Contains(pointer) || this._overlay.Bounds.Contains(pointer));
+			if (!isUnderPointer)
+			{
+				this._isRaisedUnderPointer = false;
+				return;
+			}
+
+			if (this._isRaisedUnderPointer)
+			{
+				return;
+			}
+
+			this._isRaisedUnderPointer = true;
+			// The preview first, then the overlay it owns, as SetTopMost does
+			ThumbnailView.SetTopMostAction(this, true);
+			ThumbnailView.SetTopMostAction(this._overlay, true);
 		}
 
 		// The suite's preview-topmost-toggle, since r94: with always on top back on, one preview stayed without WS_EX_TOPMOST
