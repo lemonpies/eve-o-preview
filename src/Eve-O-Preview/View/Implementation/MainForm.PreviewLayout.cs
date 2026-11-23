@@ -56,7 +56,7 @@ namespace EveOPreview.View
 			if (this._overlayToolTip != null)
 			{
 				this._overlayToolTip.SetToolTip(this.PreviewLayoutButton, MainForm.GameLogText("PreviewLayoutButton.ToolTip",
-					"Opens a window with a drawn preview that shows where the character name, the label, the system name, the game log's icons, the aggression marker, the cycle group indicator and the zoom anchor sit, and lets you move each one. Default: none"));
+					"Opens a window with a drawn preview that shows where the character name, the label, the system name, the game log's icons, the cycle group indicator and the zoom anchor sit, and lets you move each one. Default: none"));
 				if (this.HostedPreview != null)
 				{
 					this._overlayToolTip.SetToolTip(this.HostedPreview, MainForm.GameLogText("HostedPreviewView.ToolTip",
@@ -162,16 +162,6 @@ namespace EveOPreview.View
 			this.SystemNameLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
 			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
 			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-			this.AgressionColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
-			this.AgressionColorButton.ColorChanged += this.HostedPreviewSourceChanged;
-			this.AgressionSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.AgressionSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-			this.AlertThicknessNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
-			this.AlertThicknessNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-			// The swatch's own handler, added when it was made, has stored the colour by the time this one runs; the presenter's push stores it
-			// before it sets the swatch
-			this.AlertColorSwatches[MainForm.PreviewAlertSlot].ColorChanged -= this.HostedPreviewSourceChanged;
-			this.AlertColorSwatches[MainForm.PreviewAlertSlot].ColorChanged += this.HostedPreviewSourceChanged;
 		}
 
 		private void HostedPreviewSourceChanged(object sender, EventArgs e)
@@ -200,8 +190,6 @@ namespace EveOPreview.View
 					return this._systemNameLabelAnchor;
 				case LayoutPart.IconRow:
 					return OverlayLayout.IconCorner(this._gameLogChoices.IconAnchor);
-				case LayoutPart.Aggression:
-					return this._agressionAnchor;
 				case LayoutPart.CycleGroup:
 					return this._cycleGroupIndicatorAnchor;
 				default:
@@ -237,9 +225,6 @@ namespace EveOPreview.View
 				case LayoutPart.SystemName:
 					this._systemNameLabelAnchor = cell;
 					break;
-				case LayoutPart.Aggression:
-					this._agressionAnchor = cell;
-					break;
 				case LayoutPart.CycleGroup:
 					this._cycleGroupIndicatorAnchor = cell;
 					break;
@@ -261,9 +246,6 @@ namespace EveOPreview.View
 					break;
 				case LayoutPart.SystemName:
 					this.SystemNameLabelAnchorChanged?.Invoke(cell);
-					break;
-				case LayoutPart.Aggression:
-					this.AgressionAnchorChanged?.Invoke(cell);
 					break;
 				default:
 					this.OptionChanged_Handler(this, EventArgs.Empty);
@@ -351,7 +333,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// How the dummy draws the labels, the aggression dot and the icons: as the pages hold them
+		// How the dummy draws the labels and the icons: as the pages hold them
 		internal DummyStyle PreviewLayoutStyle()
 		{
 			this.EnsurePreviewLayoutPages();
@@ -371,23 +353,8 @@ namespace EveOPreview.View
 				SystemFore = this.SystemNameLabelColor,
 				SystemOutline = this.SystemNameLabelOutlineColor,
 				SystemOutlineSize = this.SystemNameLabelOutlineSize,
-				AggressionColor = this.AgressionColor,
-				AggressionSize = this.AgressionSize,
-				IconPercent = this._gameLogChoices.IconSizePercent,
-				AlertColor = this.PreviewAlertColor(),
-				AlertThickness = this.AlertThickness
+				IconPercent = this._gameLogChoices.IconSizePercent
 			};
-		}
-
-		// The alert colour the drawn preview's border shows: the Decloak slot
-		private const int PreviewAlertSlot = EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertSlotDecloak;
-
-		private Color PreviewAlertColor()
-		{
-			Color[] alertColors = this._alertColors;
-			return ((alertColors != null) && (alertColors.Length > MainForm.PreviewAlertSlot))
-				? alertColors[MainForm.PreviewAlertSlot]
-				: EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertColorDecloakDefault;
 		}
 
 		private void EnsurePreviewLayoutPages()

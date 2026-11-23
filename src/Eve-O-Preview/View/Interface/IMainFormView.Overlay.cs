@@ -14,14 +14,6 @@ namespace EveOPreview.View
 		int SystemNameLabelOutlineSize { get; set; }
 		Font SystemNameLabelFont { get; set; }
 
-		Color[] AlertColors { get; set; }
-		Color AgressionColor { get; set; }
-		ZoomAnchor AgressionAnchor { get; set; }
-		int AlertSeconds { get; set; }
-		int AlertThickness { get; set; }
-		int AgressionSeconds { get; set; }
-		int AgressionSize { get; set; }
-
 		Action<int> ActiveClientHighlightThicknessChanged { get; set; }
 		Action<ZoomAnchor> SystemNameLabelAnchorChanged { get; set; }
 		Action<ZoomAnchor> ClientLabelAnchorChanged { get; set; }
@@ -29,13 +21,5 @@ namespace EveOPreview.View
 		Action<Color> SystemNameLabelOutlineColorChanged { get; set; }
 		Action<int> SystemNameLabelOutlineSizeChanged { get; set; }
 		Action<Font> SystemNameLabelFontChanged { get; set; }
-
-		Action<int, Color> AlertColorSlotChanged { get; set; }
-		Action<Color> AgressionColorChanged { get; set; }
-		Action<ZoomAnchor> AgressionAnchorChanged { get; set; }
-		Action<int> AlertSecondsChanged { get; set; }
-		Action<int> AlertThicknessChanged { get; set; }
-		Action<int> AgressionSecondsChanged { get; set; }
-		Action<int> AgressionSizeChanged { get; set; }
 	}
 }

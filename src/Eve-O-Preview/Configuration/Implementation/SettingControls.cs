@@ -109,7 +109,7 @@ namespace EveOPreview.Configuration
 		}
 
 		// The text the search shows and matches for this setting, from the locale: the label, with the context before it when
-		// there is one, without a trailing colon ("Alert duration (s):" is shown as "Alert duration (s)"). `lookup` is
+		// there is one, without a trailing colon ("Highlight thickness (px):" is shown as "Highlight thickness (px)"). `lookup` is
 		// LocalizationExtensions.GetString (the window's language) or GetEnglishString (en-US); a label with no text falls back
 		// to the JSON key, which the registry test forbids
 		public string GetSearchLabel(Func<string, string, string> lookup)
@@ -233,11 +233,6 @@ namespace EveOPreview.Configuration
 			if (this.DefaultValue is Color c)
 			{
 				return c.IsNamedColor ? c.Name : $"#{c.R:X2}{c.G:X2}{c.B:X2}";
-			}
-
-			if (this.DefaultValue is Color[] colors)
-			{
-				return string.Join(", ", colors.Select(col => col.IsNamedColor ? col.Name : $"#{col.R:X2}{col.G:X2}{col.B:X2}"));
 			}
 
 			if (this.DefaultValue is Font f)
@@ -418,21 +413,6 @@ namespace EveOPreview.Configuration
 
 			return Equals(val, this.DefaultValue);
 		}
-
-		public static object CloneDefaultValue(object value)
-		{
-			if (value is Color[] colors)
-			{
-				return (Color[])colors.Clone();
-			}
-
-			if (value is List<string> list)
-			{
-				return new List<string>(list);
-			}
-
-			return value;
-		}
 	}
 
 	public static class SettingControls
@@ -557,7 +537,7 @@ namespace EveOPreview.Configuration
 				return 0;
 			}
 
-			// Restrictions fill in what the constructor leaves empty (the alert colours), as they did for the configuration being counted
+			// Restrictions apply to the defaults as they did to the configuration being counted
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 			defaults.ApplyRestrictions();
 			int count = 0;
@@ -584,21 +564,10 @@ namespace EveOPreview.Configuration
 				.Select(g => g.First());
 		}
 
-		// Reference equality will not do: AlertColors is a Color[] and SystemNameLabelFont a Font, and the default configuration holds
-		// its own instance of each, so equal values sit in different objects. Point is a struct and compares by value through Equals.
+		// Reference equality will not do: SystemNameLabelFont is a Font, and the default configuration holds its own instance, so
+		// equal values sit in different objects. Point is a struct and compares by value through Equals.
 		private static bool SettingValuesEqual(object current, object fallback)
 		{
-			if (current is Color[] || fallback is Color[])
-			{
-				// A configuration whose alert colours were never filled in (no restrictions applied yet) holds null: that is no change
-				if (current == null || fallback == null)
-				{
-					return true;
-				}
-
-				return ((Color[])current).SequenceEqual((Color[])fallback);
-			}
-
 			if (current is Font currentFont && fallback is Font defaultFont)
 			{
 				return currentFont.Name == defaultFont.Name
@@ -781,14 +750,6 @@ namespace EveOPreview.Configuration
 			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
 			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "SystemNameLabelFontLabel", contextControlName: "SystemLabelGroupBox");
 
-			// The card "Alerts and markers" (6 keys here), shown with the switch off too, so Normal
-			Register("AlertColors", "AlertColorsPanel", "OverlayTabPage", SettingLevel.Normal, defaults.AlertColors, c => c.AlertColors, (c, v) => c.AlertColors = (Color[])v, labelControlName: "AlertColorsLabel");
-			Register("AgressionColor", "AgressionColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionColor, c => c.AgressionColor, (c, v) => c.AgressionColor = (Color)v, labelControlName: "AgressionColorLabel");
-			Register("AlertSeconds", "AlertSecondsNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AlertSeconds, c => c.AlertSeconds, (c, v) => c.AlertSeconds = (int)v, labelControlName: "AlertSecondsLabel");
-			Register("AlertThickness", "AlertThicknessNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AlertThickness, c => c.AlertThickness, (c, v) => c.AlertThickness = (int)v, labelControlName: "AlertThicknessLabel");
-			Register("AgressionSeconds", "AgressionSecondsNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionSeconds, c => c.AgressionSeconds, (c, v) => c.AgressionSeconds = (int)v, labelControlName: "AgressionSecondsLabel");
-			Register("AgressionSize", "AgressionSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionSize, c => c.AgressionSize, (c, v) => c.AgressionSize = (int)v, labelControlName: "AgressionSizeLabel");
-
 			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
 			RegisterGameLogEventsWindow(defaults);
@@ -812,7 +773,6 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("ClientLabelAnchor", "PreviewLayoutLabelRow", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelAnchor, c => c.ClientLabelAnchor, (c, v) => c.ClientLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.ClientLabelAnchorPicker"));
 			Register(new SettingControlEntry("SystemNameLabelAnchor", "PreviewLayoutSystemNameRow", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelAnchor, c => c.SystemNameLabelAnchor, (c, v) => c.SystemNameLabelAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.SystemNameLabelAnchorPicker"));
 			Register(new SettingControlEntry("GameLogIconAnchor", "PreviewLayoutIconRow", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.GameLogIconAnchorPicker"));
-			Register(new SettingControlEntry("AgressionAnchor", "PreviewLayoutAggressionRow", "OverlayTabPage", SettingLevel.Normal, defaults.AgressionAnchor, c => c.AgressionAnchor, (c, v) => c.AgressionAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.AgressionAnchorPicker"));
 			Register(new SettingControlEntry("CycleGroupIndicatorAnchor", "PreviewLayoutCycleGroupRow", "OverlayTabPage", SettingLevel.Normal, defaults.CycleGroupIndicatorAnchor, c => c.CycleGroupIndicatorAnchor, (c, v) => c.CycleGroupIndicatorAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "OverlayTabPage.CycleGroupIndicatorAnchorPicker"));
 			Register(new SettingControlEntry("ThumbnailZoomAnchor", "PreviewLayoutZoomRow", "OverlayTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "ThumbnailTabPage.ZoomAnchorPicker"));
 		}

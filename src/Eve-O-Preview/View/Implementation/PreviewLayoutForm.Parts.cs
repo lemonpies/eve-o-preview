@@ -15,7 +15,6 @@ namespace EveOPreview.View
 		Label,
 		SystemName,
 		IconRow,
-		Aggression,
 		CycleGroup,
 		Zoom
 	}
@@ -58,7 +57,6 @@ namespace EveOPreview.View
 			new LayoutPartInfo(LayoutPart.Label, "PreviewLayoutLabelRow", "Character label", PageTip + "ClientLabelAnchorPicker.ToolTip", null, null),
 			new LayoutPartInfo(LayoutPart.SystemName, "PreviewLayoutSystemNameRow", "System name", PageTip + "SystemNameLabelAnchorPicker.ToolTip", null, null),
 			new LayoutPartInfo(LayoutPart.IconRow, "PreviewLayoutIconRow", "Game log icon row", PageTip + "GameLogIconAnchorPicker.ToolTip", "PreviewLayoutIconNote", "Corners only: a side cell counts as its corner."),
-			new LayoutPartInfo(LayoutPart.Aggression, "PreviewLayoutAggressionRow", "Aggression marker", PageTip + "AgressionAnchorPicker.ToolTip", null, null),
 			new LayoutPartInfo(LayoutPart.CycleGroup, "PreviewLayoutCycleGroupRow", "Cycle group indicator", PageTip + "CycleGroupIndicatorAnchorPicker.ToolTip", null, null),
 			new LayoutPartInfo(LayoutPart.Zoom, "PreviewLayoutZoomRow", "Zoom anchor", "MainForm.ContentTabControl.ThumbnailTabPage.ZoomAnchorPicker.ToolTip", "PreviewLayoutZoomNote", "Where a zoomed preview grows from. It is not drawn on the preview.")
 		};

@@ -19,14 +19,6 @@ namespace EveOPreview.Presenters
 			this.View.SystemNameLabelOutlineColorChanged = this.UserEdit<Color>(this.SaveSystemNameLabelOutlineColor);
 			this.View.SystemNameLabelOutlineSizeChanged = this.UserEdit<int>(this.SaveSystemNameLabelOutlineSize);
 			this.View.SystemNameLabelFontChanged = this.UserEdit<Font>(this.SaveSystemNameLabelFont);
-
-			this.View.AlertColorSlotChanged = this.UserEdit<int, Color>(this.SaveAlertColorSlot);
-			this.View.AgressionColorChanged = this.UserEdit<Color>(this.SaveAgressionColor);
-			this.View.AgressionAnchorChanged = this.UserEdit<ZoomAnchor>(this.SaveAgressionAnchor);
-			this.View.AlertSecondsChanged = this.UserEdit<int>(this.SaveAlertSeconds);
-			this.View.AlertThicknessChanged = this.UserEdit<int>(this.SaveAlertThickness);
-			this.View.AgressionSecondsChanged = this.UserEdit<int>(this.SaveAgressionSeconds);
-			this.View.AgressionSizeChanged = this.UserEdit<int>(this.SaveAgressionSize);
 		}
 
 		private void PushOverlayToView()
@@ -50,14 +42,6 @@ namespace EveOPreview.Presenters
 			this.View.SystemNameLabelOutlineColor = this._configuration.SystemNameLabelOutlineColor;
 			this.View.SystemNameLabelOutlineSize = this._configuration.SystemNameLabelOutlineSize;
 			this.View.SystemNameLabelFont = this._configuration.SystemNameLabelFont;
-
-			this.View.AlertColors = this._configuration.AlertColors;
-			this.View.AgressionColor = this._configuration.AgressionColor;
-			this.View.AgressionAnchor = this._configuration.AgressionAnchor;
-			this.View.AlertSeconds = this._configuration.AlertSeconds;
-			this.View.AlertThickness = this._configuration.AlertThickness;
-			this.View.AgressionSeconds = this._configuration.AgressionSeconds;
-			this.View.AgressionSize = this._configuration.AgressionSize;
 		}
 
 		private async void SaveActiveClientHighlightThickness(int thickness)
@@ -109,65 +93,6 @@ namespace EveOPreview.Presenters
 			this._configuration.SystemNameLabelFont = font;
 			this.UpdateAdvancedOptionsDifferenceCount();
 			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private async void SaveAlertColorSlot(int slot, Color color)
-		{
-			if (slot < 0 || slot >= 5)
-			{
-				return;
-			}
-
-			if (this._configuration.AlertColors == null || this._configuration.AlertColors.Length != ThumbnailLimits.AlertColorsCount)
-			{
-				this._configuration.AlertColors = ThumbnailLimits.CreateDefaultAlertColors();
-			}
-
-			this._configuration.AlertColors[slot] = color;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private async void SaveAgressionColor(Color color)
-		{
-			this._configuration.AgressionColor = color;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private async void SaveAgressionAnchor(ZoomAnchor anchor)
-		{
-			this._configuration.AgressionAnchor = anchor;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			await this._mediator.Send(new SaveConfiguration());
-		}
-
-		private void SaveAlertSeconds(int seconds)
-		{
-			this._configuration.AlertSeconds = seconds;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			this.ScheduleCoalescedConfigurationSave();
-		}
-
-		private void SaveAlertThickness(int thickness)
-		{
-			this._configuration.AlertThickness = thickness;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			this.ScheduleCoalescedConfigurationSave();
-		}
-
-		private void SaveAgressionSeconds(int seconds)
-		{
-			this._configuration.AgressionSeconds = seconds;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			this.ScheduleCoalescedConfigurationSave();
-		}
-
-		private void SaveAgressionSize(int size)
-		{
-			this._configuration.AgressionSize = size;
-			this.UpdateAdvancedOptionsDifferenceCount();
-			this.ScheduleCoalescedConfigurationSave();
 		}
 	}
 }

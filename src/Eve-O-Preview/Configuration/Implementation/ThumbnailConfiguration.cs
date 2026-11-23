@@ -308,10 +308,6 @@ namespace EveOPreview.Configuration.Implementation
 		public ZoomAnchor SystemNameLabelAnchor { get; set; }
 		[JsonProperty(Order = 508)]
 		public ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
-		[JsonProperty(Order = 520)]
-		public ZoomAnchor AgressionAnchor { get; set; }
-		[JsonProperty(Order = 524)]
-		public int AgressionSize { get; set; }
 		// Where the per-character label (PerClientLabels) is drawn on every preview
 		[JsonProperty(Order = 525)]
 		public ZoomAnchor ClientLabelAnchor { get; set; }
@@ -406,14 +402,6 @@ namespace EveOPreview.Configuration.Implementation
 		public OutlineStyle ActiveClientHighlightDashStyle { get; set; }
 		[JsonProperty(Order = 510)]
 		public Color ActiveClientHighlightColor { get; set; }
-		[JsonProperty(Order = 518)]
-		public Color[] AlertColors { get; set; }
-		[JsonProperty(Order = 521)]
-		public int AlertSeconds { get; set; }
-		[JsonProperty(Order = 519)]
-		public Color AgressionColor { get; set; }
-		[JsonProperty(Order = 523)]
-		public int AgressionSeconds { get; set; }
 		[JsonProperty(Order = 405)]
 		public Color PreventPreviewColor { get; set; }
 		[JsonProperty(Order = 504)]
@@ -479,8 +467,6 @@ namespace EveOPreview.Configuration.Implementation
 
 		[JsonProperty(Order = 512)]
 		public int ActiveClientHighlightThickness { get; set; }
-		[JsonProperty(Order = 522)]
-		public int AlertThickness { get; set; }
 
 		[JsonProperty("LoginThumbnailLocation", Order = 220)]
 		public Point LoginThumbnailLocation { get; set; }
