@@ -78,6 +78,8 @@ namespace EveOPreview.View
 		// The key the preview stands for (a character's title): kept apart from the window's Text, the frame's caption, which
 		// shows it only while the character's Show name is on
 		private string _title;
+		// SetLabel is setting the caption: the text it sets is not a new key
+		private bool _isSettingCaption;
 		private string _windowTitle;
 		private bool _labelsWindowTitle;
 		private bool _isLoggedOff;
@@ -112,7 +114,6 @@ namespace EveOPreview.View
 			this._opacity = 0.1;
 
 			InitializeComponent();
-			this._title = this.Text;
 
 			this._overlay = new ThumbnailOverlay(this,
 				this.MouseEnter_Handler,
@@ -222,6 +223,18 @@ namespace EveOPreview.View
 			}
 		}
 
+		// A Text set from outside (the designer's "Preview", a test) is the key, as when Title was the window's Text; the caption
+		// SetLabel sets is not
+		protected override void OnTextChanged(EventArgs e)
+		{
+			if (!this._isSettingCaption)
+			{
+				this._title = this.Text;
+			}
+
+			base.OnTextChanged(e);
+		}
+
 		// The name the character label shows: the key, or for a program's windows that share an entry their own title; "EVE
 		// (Name)" for a logged-off window that goes by its character; nothing (or "EVE") when the character's Show name is off.
 		// Then the character's own label, which is drawn at its own place whenever it is set
@@ -243,7 +256,17 @@ namespace EveOPreview.View
 
 			this._overlay.SetOverlayLabel(name);
 			// The frame's caption (with the preview frames on) names the character only while the label does
-			this.Text = showName ? this._title : name;
+			this._isSettingCaption = true;
+			try
+			{
+				this.Text = showName ? this._title : name;
+			}
+			finally
+			{
+				// Not a catch: the flag is put back even if the window refuses the text
+				this._isSettingCaption = false;
+			}
+
 			string clientLabel = this._config.GetClientLabel(title);
 			this._hasClientLabel = clientLabel.Length > 0;
 			this._overlay.SetClientLabel(clientLabel);
