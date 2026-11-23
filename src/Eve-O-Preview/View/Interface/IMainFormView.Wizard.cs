@@ -70,7 +70,7 @@ namespace EveOPreview.View
 		public bool HideActiveClientPreview { get; set; }
 		// The Cycle keys screen's "Keys act only while EVE or EVE-O is in front" (ContextualDisable, off by default)
 		public bool OutsideCheck { get; set; }
-		// The Previews screen's Highlight active client (EnableActiveClientHighlight, off by default)
+		// The Previews screen's Highlight active client (EnableActiveClientHighlight, on by default)
 		public bool HighlightActiveClient { get; set; }
 		// The Game log screen: the main switch and the folder (empty: the default one)
 		public bool GameLogEnabled { get; set; } = true;
