@@ -323,6 +323,24 @@ namespace EveOPreview.Services
 			return (press.HasValue && this._prewarmSteal.IsPastLastActivation(press.Value)) ? press.Value.AddMilliseconds(PrewarmStealGuard.PRESS_MARGIN_MS) : press;
 		}
 
+		// A minimize of this client EVE-O posted, or stopped waiting for, that may still be to come (LateMinimizes.IsPending with
+		// no press), and the player's click since it was asked (LateMinimizes.HoldsAtKey no longer holds, as at a key): the client
+		// in front is the one the player clicked into, and RestoreBehindPendingMinimize takes that minimize. A press with no click
+		// (Alt) says nothing of this client: one up in front by the restore of EVE-O's own switch, queued ahead of Minimize all's
+		// minimize, is left to that minimize (Review2P02MinimizeAllUndoneTests, MinimizeAllUndone904Tests)
+		private bool ClickedIntoBeforeItsMinimize(IntPtr handle)
+		{
+			DateTime now = this._clock.UtcNow;
+			DateTime? lastRelease = this.LastClickRelease(now);
+			DateTime? lastPress = this._mouseReleaseGate.ActivationInput.LastPress;
+			return ClickedSinceTheAsk(this._postedMinimizes) || ClickedSinceTheAsk(this._lateMinimizes);
+
+			bool ClickedSinceTheAsk(LateMinimizes minimizes)
+			{
+				return (minimizes.Count > 0) && minimizes.IsPending(handle, now) && !minimizes.HoldsAtKey(handle, now, lastRelease, lastPress);
+			}
+		}
+
 		// restorePosted: an ActivateWindow for this switch on another thread (the thumbnail path, LINUX path only now) posted a restore already.
 		// keepLeftUp: the client being left is not minimized (a steal EVE-O follows, see AcceptPrewarmSteal)
 		private void SwitchActiveClient(IntPtr foregroundClientHandle, string foregroundClientTitle, bool restorePosted = false, bool keepLeftUp = false)
@@ -337,6 +355,19 @@ namespace EveOPreview.Services
 			if ((this._activeClient.Handle == foregroundClientHandle)
 				&& (this._windowManager.GetForegroundWindowHandle() == foregroundClientHandle))
 			{
+				// Nothing about the switch changed, but a minimize of this very client may still be on its way: a busy client in
+				// front, its Ctrl+click or Minimize all minimize not carried out in time (MinimizeWaiting), which the refresh's
+				// follow lets through only after the player's press (MinimizePendingFor). After a click into it the restore behind
+				// it is still owed: before, the client the player had just clicked into carried out that minimize and ended
+				// minimized
+				if (this.ClickedIntoBeforeItsMinimize(foregroundClientHandle))
+				{
+					this.RestoreBehindPendingMinimize(foregroundClientHandle, "switch");
+#if !LINUX
+					// No activation of this switch comes to end it
+					this._restoreBehindMinimizeFor = IntPtr.Zero;
+#endif
+				}
 				return;
 			}
 
