@@ -11,7 +11,8 @@ namespace EveOPreview.View
 		FindCharacters,
 		// Settings from another program or an older EVE-O come in first (the import dialog), then the same basics
 		BringIn,
-		// Setting up characters by hand: live list of recognized EVE windows or typing character names / window titles
+		// Setting up later, by hand: the wizard skips the character and cycle group steps. In the standalone "Bring characters in" screen it
+		// is the live list of recognized EVE windows and typing character names / window titles
 		SetupByHand,
 		// Alias for backward compatibility
 		StepByStep = SetupByHand
@@ -26,7 +27,8 @@ namespace EveOPreview.View
 		Characters,
 		LoginScreens,
 		SetupByHand,
-		// which cycle groups the characters are in and in which order; shown only when a character was brought in, typed or is open
+		// which cycle groups the characters are in and in which order; shown only while it has something to show (a character brought
+		// in, typed or open, or the cycle groups of a profile brought)
 		CycleGroups,
 		Switching,
 		CycleKeys,
@@ -34,9 +36,11 @@ namespace EveOPreview.View
 		Done
 	}
 
-	// Which screens a way shows, in order (the step label counts them). Pure, so a test can read each way's list. Each way's list has the
-	// Cycle groups screen after its character screen; the form shows it only when a character was brought in, typed or is open
-	// (Screens(way, charactersExist))
+	// Which screens a way shows, in order (the step label counts them). Pure, so a test can read each way's list. The ways that bring
+	// characters or settings in have the Cycle groups screen after their own screen; the form shows it only while it has something to show
+	// (Screens(way, groupsScreenHasContent)). The login screens screen is on every way (the Decision 18), after the Cycle groups screen
+	// where there is one. The by-hand way skips the character and cycle group steps: its SetupByHand screen is the standalone "Bring
+	// characters in" screen's only
 	public static class WizardFlow
 	{
 		// The most cycle groups the wizard makes (its New group refuses a fourth) and the Cycle keys screen has rows for
@@ -46,14 +50,14 @@ namespace EveOPreview.View
 
 		private static readonly WizardScreenId[] SetupByHand =
 		{
-			WizardScreenId.Start, WizardScreenId.SetupByHand, WizardScreenId.CycleGroups, WizardScreenId.Switching, WizardScreenId.CycleKeys,
-			WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.LoginScreens, WizardScreenId.Switching, WizardScreenId.CycleKeys, WizardScreenId.Previews,
+			WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] BringIn =
 		{
-			WizardScreenId.Start, WizardScreenId.BringIn, WizardScreenId.CycleGroups, WizardScreenId.Switching, WizardScreenId.CycleKeys,
-			WizardScreenId.Previews, WizardScreenId.Done
+			WizardScreenId.Start, WizardScreenId.BringIn, WizardScreenId.CycleGroups, WizardScreenId.LoginScreens, WizardScreenId.Switching,
+			WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] FindCharacters =
@@ -84,11 +88,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The screens the form walks: the way's list, without the Cycle groups screen while no character was brought in, typed or is open
-		public static IReadOnlyList<WizardScreenId> Screens(WizardWay way, bool charactersExist)
+		// The screens the form walks: the way's list, without the Cycle groups screen while it has nothing to show
+		public static IReadOnlyList<WizardScreenId> Screens(WizardWay way, bool groupsScreenHasContent)
 		{
 			IReadOnlyList<WizardScreenId> all = WizardFlow.Screens(way);
-			return charactersExist ? all : all.Where(id => id != WizardScreenId.CycleGroups).ToList();
+			return groupsScreenHasContent ? all : all.Where(id => id != WizardScreenId.CycleGroups).ToList();
 		}
 
 		// The screens of a way in the standalone "Bring characters in" screen: the same ways as Screens, each ending at its character screen

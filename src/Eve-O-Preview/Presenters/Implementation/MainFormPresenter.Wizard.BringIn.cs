@@ -185,8 +185,10 @@ namespace EveOPreview.Presenters
 			this._wizardImportedProfile = name;
 			// The cycle groups the Cycle groups and Cycle keys screens worked on belonged to the profile that was left. so did the groups
 			// the wizard made and the keys they got (they stay in that profile): a group of this profile was there before the wizard, and
-			// keeps what it has, unless the Cycle groups or Cycle keys screen makes one here
+			// keeps what it has, unless the Cycle groups or Cycle keys screen makes one here. The characters brought in went into the
+			// profile that was left: the wizard no longer counts them
 			this.ResetWizardGroups();
+			this.View.SetWizardImported(this._wizardBroughtIn);
 
 			// Runs up to its first wait here, so the window's pages show the new profile before the wizard writes anything
 			this.ApplyProfileSwitchToUi();
