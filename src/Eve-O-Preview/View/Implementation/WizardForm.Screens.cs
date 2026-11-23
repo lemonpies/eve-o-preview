@@ -141,11 +141,13 @@ namespace EveOPreview.View
 			};
 		}
 
-		// The Characters screen: the import panel of step 12c as it is (its ESI box is the panel's own)
+		// The Characters screen: the import panel of step 12c (its ESI box is the panel's own). In the wizard it lists the characters as the
+		// screen is first shown (ShowScreen); the standalone "Bring characters in" screen keeps the panel's Scan button
 		private void BuildCharactersScreen(WizardState state)
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Characters, "CharactersScreen");
 			this.ImportPanel = new CharacterImportPanel { Dock = DockStyle.Fill, Margin = new Padding(0) };
+			this.ImportPanel.Mode = this._standalone ? CharacterImportPanelMode.ScanButton : CharacterImportPanelMode.ScanOnShow;
 			this.ImportPanel.ShowState(state.Import);
 			WizardForm.AddRow(screen, this.ImportPanel, true);
 		}

@@ -9,15 +9,13 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2): one modal form on DialogBase with
-	// Back, Next, Skip setup and Finish. The first screen asks for the language, the theme and how to start; the way ticked there
-	// decides which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it
-	// holds no setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes
-	// it through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c as it is. The screens
-	// are in WizardForm.Start.cs (found config, start, bring in), WizardForm.Screens.cs, WizardForm.Login.cs,
-	// WizardForm.CycleGroups.cs and WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase). The Setup page's
-	// "Bring characters in..." shows the same form with only the first screen's ways and the character screen of the way ticked
-	// (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
+	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2): one modal form on DialogBase with Back, Next, Skip setup and Finish. The
+	// first screen asks for the language, the theme and how to start; the way ticked there decides which screens follow (WizardFlow). It is created when it is needed and
+	// disposed after (plan 9.2 rules 1 and 8), and it holds no setting: every choice is reported to the window (the Action properties), which hands it to the presenter,
+	// which writes it through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c, in its mode that lists on showing. The
+	// screens are in WizardForm.Start.cs (found config, start, bring), WizardForm.Screens.cs, WizardForm.Login.cs, WizardForm.CycleGroups.cs and WizardForm.CycleKeys.cs,
+	// the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase). The Setup page's "Bring characters in..." shows the same form with only the
+	// first screen's ways and the character screen of the way ticked (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
@@ -335,6 +333,12 @@ namespace EveOPreview.View
 			if (id == WizardScreenId.SetupByHand)
 			{
 				this.PrimeSetupByHand();
+			}
+
+			if (id == WizardScreenId.Characters)
+			{
+				// the wizard's panel lists the characters the first time the screen is shown (the standalone screen's waits for its button)
+				this.ImportPanel.ListOnShow();
 			}
 
 			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importedCounted > 0);
