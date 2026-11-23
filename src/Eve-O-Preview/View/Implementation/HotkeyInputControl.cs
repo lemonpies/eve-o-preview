@@ -535,7 +535,7 @@ namespace EveOPreview.View
 		{
 			if (keys == Keys.None)
 			{
-				return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click, then press a key)");
+				return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.NoKey", "(click, key)");
 			}
 
 			// The same text the config stores (KeysConverter's, plus the wheel, see HotkeyText),
