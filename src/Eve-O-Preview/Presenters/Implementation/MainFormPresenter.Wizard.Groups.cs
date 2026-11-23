@@ -144,7 +144,8 @@ namespace EveOPreview.Presenters
 
 		// (the Decision 21): after a profile was brought in, the wizard neither makes a group nor fills one while that profile has cycle
 		// groups of its own or the launcher's groups are offered on the screen: the new characters stay under Left out, for the player to
-		// place or to take with a launch group. Only a profile with neither gets the one group the wizard makes
+		// place or to take with a launch group. Only a profile with neither gets the one group the wizard makes. The group the wizard
+		// made in this run is not the profile's, so it does not count
 		private bool WizardLeavesGroupingToPlayer()
 		{
 			if (this._wizardImportedProfile == null)
@@ -153,7 +154,7 @@ namespace EveOPreview.Presenters
 			}
 
 			// The screen offers the launch groups only where a view takes them (WireLaunchGroups)
-			return (this.CycleGroups.Count > 0) || ((this._launchGroupsView != null) && (this.WizardLaunchGroupOffers().Count > 0));
+			return this.CycleGroups.Any(group => !this._wizardGroupsMade.Contains(group)) || ((this._launchGroupsView != null) && (this.WizardLaunchGroupOffers().Count > 0));
 		}
 
 		// A group the wizard makes: without keys, so Next on the Cycle keys screen (or leaving the wizard) gives it the default pair. null:
