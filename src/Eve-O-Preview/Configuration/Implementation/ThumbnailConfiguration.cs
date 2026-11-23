@@ -332,6 +332,16 @@ namespace EveOPreview.Configuration.Implementation
 		public bool DotlanButtonEnabled { get; set; }
 		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
+		// Its two actions, after the page in the card's order: a click runs the main one, the game log's front system until the player swaps
+		// them; the side one is the clipboard then. Each action's hotkey is written as every key is (KeyToString), none by default
+		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
+		public DotlanAction DotlanMainAction { get; set; }
+		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
+		public DotlanAction DotlanSideAction { get; set; }
+		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		public string DotlanSystemHotkey { get; set; }
+		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		public string DotlanClipboardHotkey { get; set; }
 		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }
 

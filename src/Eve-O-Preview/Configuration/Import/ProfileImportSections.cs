@@ -137,6 +137,11 @@ namespace EveOPreview.Configuration.Import
 				{ "DotlanButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonPage", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonLocation", ProfileImportSection.ColorsAndOverlay },
+				// Its two actions and their hotkeys, with it: the card's settings stay together
+				{ "DotlanMainAction", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanSideAction", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanSystemHotkey", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanClipboardHotkey", ProfileImportSection.ColorsAndOverlay },
 
 				// Behaviour
 				{ "ConfigVersion", ProfileImportSection.Behaviour },

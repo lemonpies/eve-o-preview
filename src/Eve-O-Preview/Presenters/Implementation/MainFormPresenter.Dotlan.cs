@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Services.Implementation.Intel;
@@ -8,15 +12,22 @@ using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
-	// the Dotlan button, beside the intel button and from the same window code. Its card's box, page and position reset save the profile;
-	// its window is shown only once EVE-O's message loop runs (OnRunStarting), so no test shows it and none reaches the network. A press
-	// asks which system the client last in front is in (DotlanFrontSystem: the name its preview's label shows), opens Dotlan for it on the
-	// page the profile names (DotlanPress), or shows one line by the button saying why nothing opened. It never reads the clipboard. A
-	// build for the test suite shows the button when it is on but opens and sends nothing
+	// the Dotlan button, beside the intel button and from the same window code. Its card's box, page, actions, keys and position reset save
+	// the profile; its window is shown only once EVE-O's message loop runs (OnRunStarting), so no test shows it and none reaches the
+	// network. The button has two actions: a click runs the main one, and each has a hotkey of its own, an activation exactly as a click is.
+	// The front system's action asks which system the client last in front is in (DotlanFrontSystem: the name its preview's label shows);
+	// the clipboard's reads the clipboard once, through the view's one read (ReadIntelClipboard), and keeps nothing. Either opens Dotlan on
+	// the page the profile names (DotlanPress), or shows one line by the button saying why nothing opened. A build for the test suite shows
+	// the button when it is on but opens and sends nothing
 	public partial class MainFormPresenter
 	{
 		// The press's logic, made at the start of the message loop (test seam: a test hands one of its own)
 		internal DotlanPress DotlanPress { get; set; }
+
+		// The two actions' registered hotkeys, one per action with a key (SyncDotlanHotkeys). Test seam: a test reads which key each has
+		internal IReadOnlyDictionary<DotlanAction, HotkeyHandler> DotlanHotkeyHandlers => this._dotlanHotkeyHandlers;
+
+		private readonly Dictionary<DotlanAction, HotkeyHandler> _dotlanHotkeyHandlers = new Dictionary<DotlanAction, HotkeyHandler>();
 
 		// The message loop runs: the window may be shown
 		private bool _dotlanButtonLive;
@@ -28,19 +39,34 @@ namespace EveOPreview.Presenters
 			this.View.DotlanButtonPositionResetRequested = this.UserEdit(this.ResetDotlanButtonLocation);
 			this.View.DotlanButtonMoved = this.UserEdit<Point>(this.SaveDotlanButtonLocation);
 			this.View.DotlanButtonPressed = this.OnDotlanButtonPressed;
+			this.View.DotlanMainActionChanged = this.UserEdit<DotlanAction>(this.SaveDotlanMainAction);
+			this.View.DotlanSideActionChanged = this.UserEdit<DotlanAction>(this.SaveDotlanSideAction);
+			this.View.DotlanSystemHotkeyChanged = this.UserEdit<Keys>(hotkey => this.SaveDotlanHotkey(DotlanAction.FrontSystem, hotkey));
+			this.View.DotlanClipboardHotkeyChanged = this.UserEdit<Keys>(hotkey => this.SaveDotlanHotkey(DotlanAction.Clipboard, hotkey));
 			using (this.PushingToView())
 			{
 				this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
 				this.View.DotlanButtonPage = this._configuration.DotlanButtonPage;
+				this.PushDotlanActionsToView();
 			}
 		}
 
-		// Each load of a profile: its box and page, and its window shown or hidden
+		// Each load of a profile: its box, page, actions and keys, and its window shown or hidden
 		private void PushDotlanButtonToView()
 		{
 			this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
 			this.View.DotlanButtonPage = this._configuration.DotlanButtonPage;
+			this.PushDotlanActionsToView();
 			this.ShowDotlanButton();
+		}
+
+		// The two action boxes and the two key boxes as the profile has them
+		private void PushDotlanActionsToView()
+		{
+			this.View.DotlanMainAction = this._configuration.DotlanMainAction;
+			this.View.DotlanSideAction = this._configuration.DotlanSideAction;
+			this.View.DotlanSystemHotkey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey);
+			this.View.DotlanClipboardHotkey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey);
 		}
 
 		// MainForm.Show started the message loop (OnRunStarting): the press's logic, which opens nothing in a suite build
@@ -48,7 +74,7 @@ namespace EveOPreview.Presenters
 		{
 			if (this.DotlanPress == null)
 			{
-				this.DotlanPress = new DotlanPress(suiteBuild, () => this._mediator.Send(new DotlanFrontSystem()),
+				this.DotlanPress = new DotlanPress(suiteBuild, () => this._mediator.Send(new DotlanFrontSystem()), () => this.View.ReadIntelClipboard(),
 					() => this._configuration.DotlanButtonPage, page => this.OpenLink(page.AbsoluteUri, "Dotlan page"), MainFormPresenter.WriteDotlanLog,
 					() => DateTime.UtcNow);
 			}
@@ -92,14 +118,175 @@ namespace EveOPreview.Presenters
 			await this._mediator.Send(new SaveConfiguration());
 		}
 
+		// The main action, or the side one: the other is made the opposite, so the two boxes always name both actions once (the
+		// Decision 19: which action is the main one is a setting the player swaps). The button's hint names the main action
+		private async void SaveDotlanMainAction(DotlanAction action)
+		{
+			this._configuration.DotlanMainAction = action;
+			this._configuration.DotlanSideAction = MainFormPresenter.OtherDotlanAction(action);
+			await this.SaveDotlanActions();
+		}
+
+		private async void SaveDotlanSideAction(DotlanAction action)
+		{
+			this._configuration.DotlanSideAction = action;
+			this._configuration.DotlanMainAction = MainFormPresenter.OtherDotlanAction(action);
+			await this.SaveDotlanActions();
+		}
+
+		private async Task SaveDotlanActions()
+		{
+			using (this.PushingToView())
+			{
+				this.PushDotlanActionsToView();
+			}
+
+			this.ShowDotlanButton();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		internal static DotlanAction OtherDotlanAction(DotlanAction action)
+		{
+			return (action == DotlanAction.Clipboard) ? DotlanAction.FrontSystem : DotlanAction.Clipboard;
+		}
+
+		// An action's key from its box: refused, with the old key pushed back, when another hotkey of the profile or a profile's switch key
+		// has it (RefusalOfKey, as every key box is refused); otherwise saved and registered with the profile's other keys (RefreshAllHotkeys)
+		private async void SaveDotlanHotkey(DotlanAction action, Keys hotkey)
+		{
+			string holder = this.RefusalOfKey(null, null, hotkey);
+			if (holder != null)
+			{
+				this.View.ShowMessage(holder);
+				using (this.PushingToView())
+				{
+					this.PushDotlanActionsToView();
+				}
+
+				return;
+			}
+
+			string text = (hotkey == Keys.None) ? string.Empty : this._configuration.KeyToString(hotkey);
+			if (action == DotlanAction.Clipboard)
+			{
+				this._configuration.DotlanClipboardHotkey = text;
+			}
+			else
+			{
+				this._configuration.DotlanSystemHotkey = text;
+			}
+
+			this._configurationStorage.Save();
+			await this.RefreshAllHotkeys();
+			using (this.PushingToView())
+			{
+				this.PushDotlanActionsToView();
+			}
+		}
+
+		// The keys the profile gives the two actions, by action; an action with no key has none
+		private Dictionary<DotlanAction, Keys> WantedDotlanHotkeys()
+		{
+			Dictionary<DotlanAction, Keys> wanted = new Dictionary<DotlanAction, Keys>();
+			foreach ((DotlanAction action, string text) in MainFormPresenter.DotlanHotkeyTexts(this._configuration))
+			{
+				Keys hotkey = this._configuration.StringToKey(text);
+				if (hotkey != Keys.None)
+				{
+					wanted[action] = hotkey;
+				}
+			}
+
+			return wanted;
+		}
+
+		// Each action's key as the profile writes it, empty for none
+		private static IEnumerable<(DotlanAction Action, string Text)> DotlanHotkeyTexts(IThumbnailConfiguration configuration)
+		{
+			yield return (DotlanAction.FrontSystem, configuration.DotlanSystemHotkey);
+			yield return (DotlanAction.Clipboard, configuration.DotlanClipboardHotkey);
+		}
+
+		// Lets go the handlers of keys the profile no longer gives their action, before the manager registers the profile's other keys anew
+		// (RefreshAllHotkeys), so a key an action gave up can be taken; the handlers of unchanged keys stay registered throughout
+		private void ReleaseChangedDotlanHotkeys()
+		{
+			Dictionary<DotlanAction, Keys> wanted = this.WantedDotlanHotkeys();
+			foreach (DotlanAction action in this._dotlanHotkeyHandlers.Keys.ToList())
+			{
+				if (!wanted.TryGetValue(action, out Keys hotkey) || (this._dotlanHotkeyHandlers[action].KeyCode != hotkey))
+				{
+					this._dotlanHotkeyHandlers[action].Dispose();
+					this._dotlanHotkeyHandlers.Remove(action);
+				}
+			}
+		}
+
+		// Registers the two actions' keys from the profile, as the profile hotkeys are registered (SyncProfileHotkeys calls it: at the start
+		// and whenever the profile's keys may have changed), as handlers of the presenter's own. A key that cannot be registered (another
+		// hotkey of EVE-O has it, from a hand edit) is logged as a profile key is and left out until the next registration
+		private void SyncDotlanHotkeys()
+		{
+			this.ReleaseChangedDotlanHotkeys();
+			foreach (KeyValuePair<DotlanAction, Keys> entry in this.WantedDotlanHotkeys())
+			{
+				if (this._dotlanHotkeyHandlers.ContainsKey(entry.Key))
+				{
+					continue;
+				}
+
+				DotlanAction action = entry.Key;
+				string name = "dotlan " + action;
+				HotkeyHandler handler = new HotkeyHandler(entry.Value) { Name = name };
+				handler.Pressed += (sender, e) =>
+				{
+					this.OnDotlanHotkeyPressed(action);
+					e.Handled = true;
+				};
+
+				if (!handler.Register())
+				{
+					HotkeyHold.LogNotRegistered(this._configuration.KeyToString(entry.Value), name, MainFormPresenter.ProfileHotkeyRefusal(entry.Value, HotkeyHandler.HolderOf(entry.Value)?.Name));
+					handler.Dispose();
+					continue;
+				}
+
+				this._dotlanHotkeyHandlers[action] = handler;
+			}
+		}
+
+		private void UnregisterDotlanHotkeys()
+		{
+			foreach (HotkeyHandler handler in this._dotlanHotkeyHandlers.Values)
+			{
+				handler.Dispose();
+			}
+
+			this._dotlanHotkeyHandlers.Clear();
+		}
+
+		// A click on the button runs the main action only
 		private async void OnDotlanButtonPressed()
+		{
+			await this.RunDotlanAction(this._configuration.DotlanMainAction);
+		}
+
+		// An action's hotkey runs that action, main or side
+		private async void OnDotlanHotkeyPressed(DotlanAction action)
+		{
+			await this.RunDotlanAction(action);
+		}
+
+		// One activation of an action, by a click or a hotkey: the press, its line by the button and its glow. Nothing before the message
+		// loop runs. Internal for the tests, which cannot press a registered hotkey
+		internal async Task RunDotlanAction(DotlanAction action)
 		{
 			if (this.DotlanPress == null)
 			{
 				return;
 			}
 
-			DotlanOutcome outcome = await this.DotlanPress.Press();
+			DotlanOutcome outcome = await this.DotlanPress.Press(action);
 			this.View.ShowDotlanMessage(outcome);
 			this.View.GlowDotlanButton(MainFormPresenter.GlowOf(outcome));
 		}

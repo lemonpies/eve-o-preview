@@ -127,6 +127,17 @@ namespace EveOPreview.Presenters
 					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), keys, null);
 				}
 			}
+
+			// The Dotlan button's two actions' keys: one key each, in no list, so a box refuses a key the other action has
+			foreach ((string key, string name, string english) in new[] {
+				(configuration.DotlanSystemHotkey, "UseDotlanSystem", "Dotlan, the current system"),
+				(configuration.DotlanClipboardHotkey, "UseDotlanClipboard", "Dotlan, the copied system name") })
+			{
+				if (!string.IsNullOrEmpty(key))
+				{
+					yield return (configuration.StringToKey(key), MainFormPresenter.ProfileHotkeyText(name, english), null, null);
+				}
+			}
 		}
 
 		private static string ProfileHotkeyText(string name, string english, params object[] args)
@@ -157,6 +168,8 @@ namespace EveOPreview.Presenters
 				this._profileHotkeyHandlers.Remove(profileName);
 			}
 
+			// The Dotlan actions' keys that changed go the same way, before the manager registers; SyncProfileHotkeys registers the new ones
+			this.ReleaseChangedDotlanHotkeys();
 			await this._mediator.Send(new RefreshHotkeys());
 			this.SyncProfileHotkeys();
 		}
@@ -234,6 +247,9 @@ namespace EveOPreview.Presenters
 
 				this._profileHotkeyHandlers[profileName] = handler;
 			}
+
+			// The Dotlan button's two actions' keys, the profile's own, registered with the profile keys' every sync
+			this.SyncDotlanHotkeys();
 		}
 
 		// Why Register refused a profile key. It refuses only for EVE-O's own reasons: a key another application holds is
@@ -259,6 +275,7 @@ namespace EveOPreview.Presenters
 			}
 
 			this._profileHotkeyHandlers.Clear();
+			this.UnregisterDotlanHotkeys();
 		}
 
 		// Keys another application holds, of every kind of hotkey (the profile's, the profile hotkeys, the clients'): told once

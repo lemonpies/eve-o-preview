@@ -9,10 +9,11 @@ using EveOPreview.Services.Implementation.Intel;
 
 namespace EveOPreview.View
 {
-	// the Dotlan button as the settings window shows it. The Intel page's card "Dotlan button", under the intel button's, holds the
-	// on/off box, the page box, a line that says what a press opens and what it needs, and a button that puts the window back where a
-	// button never placed goes. The button's window is a second IntelButtonForm with its own face, made the first time it is shown and
-	// kept until EVE-O closes; the presenter shows it only once EVE-O's message loop runs (MainFormPresenter.Dotlan.cs)
+	// the Dotlan button as the settings window shows it. The Intel page's card "Dotlan button", under the intel button's, holds the on/off
+	// box, the page box, the two action boxes and the two key boxes, a line that says what a press opens and what it needs, and a button
+	// that puts the window back where a button never placed goes. The button's window is a second IntelButtonForm with its own face, made
+	// the first time it is shown and kept until EVE-O closes; the presenter shows it only once EVE-O's message loop runs
+	// (MainFormPresenter.Dotlan.cs)
 	public partial class MainForm
 	{
 		// The English name of each page, in the order of the box (DotlanTargets.Pages); the key is DotlanPageCombo.<the page's name>
@@ -27,15 +28,36 @@ namespace EveOPreview.View
 			[DotlanPage.NpcDelta] = "Map: NPC kill delta"
 		};
 
+		// The English name of each action, in the order of both action boxes; the key is DotlanActionCombo.<the action's name>
+		private static readonly Dictionary<DotlanAction, string> DotlanActionWords = new Dictionary<DotlanAction, string>
+		{
+			[DotlanAction.FrontSystem] = "Current system (game log)",
+			[DotlanAction.Clipboard] = "Copied system name (clipboard)"
+		};
+
 		private bool _dotlanButtonEnabled;
 		private DotlanPage _dotlanButtonPage;
+		private DotlanAction _dotlanMainAction;
+		private DotlanAction _dotlanSideAction = DotlanAction.Clipboard;
+		private Keys _dotlanSystemHotkey;
+		private Keys _dotlanClipboardHotkey;
 		private IntelButtonForm _dotlanButtonWindow;
 		private FlowLayoutPanel _dotlanPageRow;
+		// The rows under the page's, each a label and a box, fitted with it (FitDotlanPageRow)
+		private readonly List<FlowLayoutPanel> _dotlanActionRows = new List<FlowLayoutPanel>();
 
 		public GroupBox DotlanGroupBox { get; private set; }
 		public CheckBox DotlanButtonCheckBox { get; private set; }
 		public Label DotlanPageLabel { get; private set; }
 		public ComboBox DotlanPageCombo { get; private set; }
+		public Label DotlanMainActionLabel { get; private set; }
+		public ComboBox DotlanMainActionCombo { get; private set; }
+		public Label DotlanSideActionLabel { get; private set; }
+		public ComboBox DotlanSideActionCombo { get; private set; }
+		public Label DotlanSystemHotkeyLabel { get; private set; }
+		public HotkeyInputControl DotlanSystemHotkeyControl { get; private set; }
+		public Label DotlanClipboardHotkeyLabel { get; private set; }
+		public HotkeyInputControl DotlanClipboardHotkeyControl { get; private set; }
 		public Label DotlanButtonHintLabel { get; private set; }
 		public Button DotlanButtonResetButton { get; private set; }
 
@@ -44,6 +66,10 @@ namespace EveOPreview.View
 		public Action DotlanButtonPositionResetRequested { get; set; }
 		public Action DotlanButtonPressed { get; set; }
 		public Action<Point> DotlanButtonMoved { get; set; }
+		public Action<DotlanAction> DotlanMainActionChanged { get; set; }
+		public Action<DotlanAction> DotlanSideActionChanged { get; set; }
+		public Action<Keys> DotlanSystemHotkeyChanged { get; set; }
+		public Action<Keys> DotlanClipboardHotkeyChanged { get; set; }
 
 		// The button's window, or null while it was never shown
 		internal IntelButtonForm DotlanButtonWindow => this._dotlanButtonWindow;
@@ -62,6 +88,97 @@ namespace EveOPreview.View
 			public string Text { get; }
 
 			public override string ToString() => this.Text;
+		}
+
+		// A choice of an action box: the action, shown as the locale's words for it
+		internal sealed class DotlanActionChoice
+		{
+			public DotlanActionChoice(DotlanAction action, string text)
+			{
+				this.Action = action;
+				this.Text = text;
+			}
+
+			public DotlanAction Action { get; }
+
+			public string Text { get; }
+
+			public override string ToString() => this.Text;
+		}
+
+		public DotlanAction DotlanMainAction
+		{
+			get => this._dotlanMainAction;
+			set
+			{
+				this._dotlanMainAction = value;
+				this.SelectDotlanActionChoice(this.DotlanMainActionCombo, value);
+			}
+		}
+
+		public DotlanAction DotlanSideAction
+		{
+			get => this._dotlanSideAction;
+			set
+			{
+				this._dotlanSideAction = value;
+				this.SelectDotlanActionChoice(this.DotlanSideActionCombo, value);
+			}
+		}
+
+		public Keys DotlanSystemHotkey
+		{
+			get => this._dotlanSystemHotkey;
+			set
+			{
+				this._dotlanSystemHotkey = value;
+				this.DotlanSystemHotkeyControl?.SetHotkeySilently(value);
+			}
+		}
+
+		public Keys DotlanClipboardHotkey
+		{
+			get => this._dotlanClipboardHotkey;
+			set
+			{
+				this._dotlanClipboardHotkey = value;
+				this.DotlanClipboardHotkeyControl?.SetHotkeySilently(value);
+			}
+		}
+
+		// An action box was changed, or its reset menu put the default back: kept, shown and reported (the presenter saves it and swaps the
+		// other box)
+		internal void DotlanMainActionEdited(DotlanAction action)
+		{
+			this.DotlanMainAction = action;
+			this.DotlanMainActionChanged?.Invoke(action);
+		}
+
+		internal void DotlanSideActionEdited(DotlanAction action)
+		{
+			this.DotlanSideAction = action;
+			this.DotlanSideActionChanged?.Invoke(action);
+		}
+
+		// A key box took a key (or was cleared), or its reset menu cleared it: kept, shown and reported (the presenter refuses a key another
+		// hotkey has, and pushes the old one back)
+		internal void DotlanSystemHotkeyEdited(Keys hotkey)
+		{
+			this.DotlanSystemHotkey = hotkey;
+			this.DotlanSystemHotkeyChanged?.Invoke(hotkey);
+		}
+
+		internal void DotlanClipboardHotkeyEdited(Keys hotkey)
+		{
+			this.DotlanClipboardHotkey = hotkey;
+			this.DotlanClipboardHotkeyChanged?.Invoke(hotkey);
+		}
+
+		// The words of an action in the window's language: both action boxes' choices, and the default the Reset menu names
+		internal static string DotlanActionText(DotlanAction action)
+		{
+			string english = MainForm.DotlanActionWords.TryGetValue(action, out string word) ? word : action.ToString();
+			return LocalizationExtensions.GetString($"MainForm.ContentTabControl.{MainForm.IntelPage}.DotlanActionCombo.{action}", english);
 		}
 
 		public bool DotlanButtonEnabled
@@ -202,11 +319,28 @@ namespace EveOPreview.View
 			pageRow.Controls.Add(this.DotlanPageCombo);
 			this._dotlanPageRow = pageRow;
 
+			// The two actions: a click's and its hotkey's only, each box the other's opposite (the presenter swaps), then the key of each
+			// action, in rows like the page's
+			this.DotlanMainActionLabel = MainForm.DotlanRowLabel("DotlanMainActionLabel", "Main action (a click):");
+			this.DotlanMainActionCombo = this.DotlanActionBox("DotlanMainActionCombo", this.DotlanMainActionEdited);
+			this.DotlanSideActionLabel = MainForm.DotlanRowLabel("DotlanSideActionLabel", "Side action (hotkey only):");
+			this.DotlanSideActionCombo = this.DotlanActionBox("DotlanSideActionCombo", this.DotlanSideActionEdited);
+			this.DotlanSystemHotkeyLabel = MainForm.DotlanRowLabel("DotlanSystemHotkeyLabel", "Current system hotkey:");
+			this.DotlanSystemHotkeyControl = this.DotlanKeyBox("DotlanSystemHotkeyControl", this._dotlanSystemHotkey, this.DotlanSystemHotkeyEdited);
+			this.DotlanClipboardHotkeyLabel = MainForm.DotlanRowLabel("DotlanClipboardHotkeyLabel", "Copied name hotkey:");
+			this.DotlanClipboardHotkeyControl = this.DotlanKeyBox("DotlanClipboardHotkeyControl", this._dotlanClipboardHotkey, this.DotlanClipboardHotkeyEdited);
+			this._dotlanActionRows.Clear();
+			this._dotlanActionRows.Add(MainForm.DotlanRow("DotlanMainActionRow", this.DotlanMainActionLabel, this.DotlanMainActionCombo));
+			this._dotlanActionRows.Add(MainForm.DotlanRow("DotlanSideActionRow", this.DotlanSideActionLabel, this.DotlanSideActionCombo));
+			this._dotlanActionRows.Add(MainForm.DotlanRow("DotlanSystemHotkeyRow", this.DotlanSystemHotkeyLabel, this.DotlanSystemHotkeyControl));
+			this._dotlanActionRows.Add(MainForm.DotlanRow("DotlanClipboardHotkeyRow", this.DotlanClipboardHotkeyLabel, this.DotlanClipboardHotkeyControl));
+			this.FillDotlanActionChoices();
+
 			this.DotlanButtonHintLabel = new Label
 			{
 				Name = "DotlanButtonHintLabel",
 				Text = MainForm.IntelCardText("DotlanButtonHintLabel",
-					"A click opens Dotlan (evemaps.dotlan.net) in your browser for the system of the client last in front. It needs the game log's System name on for that character. A map page finds the system's region in EVE-O's own list of systems; nothing is sent."),
+					"A click runs the main action; each action also has a hotkey. Current system: opens Dotlan (evemaps.dotlan.net) in your browser for the system of the client last in front; it needs the game log's System name on for that character. Copied system name: reads the clipboard once, at the press, and opens that system's page only when the name is in EVE-O's own list of systems. A map page finds the system's region in that list; nothing is sent."),
 				AutoSize = true,
 				Margin = new Padding(2, 2, 2, 2)
 			};
@@ -226,10 +360,160 @@ namespace EveOPreview.View
 
 			flow.Controls.Add(this.DotlanButtonCheckBox);
 			flow.Controls.Add(pageRow);
+			foreach (FlowLayoutPanel row in this._dotlanActionRows)
+			{
+				flow.Controls.Add(row);
+			}
+
 			flow.Controls.Add(this.DotlanButtonHintLabel);
 			flow.Controls.Add(this.DotlanButtonResetButton);
 			this.DotlanGroupBox.Controls.Add(flow);
 			return this.DotlanGroupBox;
+		}
+
+		// A row of the card like the page's: its label and its box, the box under the label where the card's line has no room for both
+		private static FlowLayoutPanel DotlanRow(string name, Label label, Control box)
+		{
+			FlowLayoutPanel row = new FlowLayoutPanel
+			{
+				Name = name,
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = true,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Padding = new Padding(0),
+				Margin = new Padding(0, 1, 0, 1)
+			};
+			row.Controls.Add(label);
+			row.Controls.Add(box);
+			return row;
+		}
+
+		private static Label DotlanRowLabel(string name, string english)
+		{
+			return new Label
+			{
+				Name = name,
+				Text = MainForm.IntelCardText(name, english),
+				AutoSize = true,
+				Anchor = AnchorStyles.Left,
+				Margin = new Padding(2, 5, 4, 1)
+			};
+		}
+
+		// An action box: its choices are filled with the page box's (FillDotlanActionChoices); a change is the player's unless pushed
+		private ComboBox DotlanActionBox(string name, Action<DotlanAction> edited)
+		{
+			ComboBox box = new ComboBox
+			{
+				Name = name,
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Margin = new Padding(0, 1, 2, 1)
+			};
+			box.SelectedIndexChanged += (s, e) =>
+			{
+				if (!this._suppressEvents && (box.SelectedItem is DotlanActionChoice choice))
+				{
+					edited(choice.Action);
+				}
+			};
+			return box;
+		}
+
+		// A key box, as the Hotkeys card's are: a click captures the next key or button; a key pushed by the presenter raises nothing
+		private HotkeyInputControl DotlanKeyBox(string name, Keys hotkey, Action<Keys> edited)
+		{
+			HotkeyInputControl box = new HotkeyInputControl { Name = name, Margin = new Padding(0, 1, 2, 1) };
+			box.SetHotkeySilently(hotkey);
+			box.HotkeyChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					edited(box.Hotkey);
+				}
+			};
+			return box;
+		}
+
+		// Both action boxes' choices in the window's language, the profile's actions selected, and no change event (nothing changed)
+		private void FillDotlanActionChoices()
+		{
+			if ((this.DotlanMainActionCombo == null) || (this.DotlanSideActionCombo == null))
+			{
+				return;
+			}
+
+			bool suppress = this._suppressEvents;
+			this._suppressEvents = true;
+			try
+			{
+				foreach (ComboBox box in new[] { this.DotlanMainActionCombo, this.DotlanSideActionCombo })
+				{
+					box.Items.Clear();
+					foreach (DotlanAction action in new[] { DotlanAction.FrontSystem, DotlanAction.Clipboard })
+					{
+						box.Items.Add(new DotlanActionChoice(action, MainForm.DotlanActionText(action)));
+					}
+				}
+
+				this.FitDotlanActionRows();
+				this.SelectDotlanActionChoice(this.DotlanMainActionCombo, this._dotlanMainAction);
+				this.SelectDotlanActionChoice(this.DotlanSideActionCombo, this._dotlanSideAction);
+				this.DotlanSystemHotkeyControl?.RefreshText();
+				this.DotlanClipboardHotkeyControl?.RefreshText();
+			}
+			finally
+			{
+				this._suppressEvents = suppress;
+			}
+		}
+
+		private void SelectDotlanActionChoice(ComboBox box, DotlanAction action)
+		{
+			if (box == null)
+			{
+				return;
+			}
+
+			int index = box.Items.Cast<DotlanActionChoice>().ToList().FindIndex(choice => choice.Action == action);
+			if (box.SelectedIndex == index)
+			{
+				return;
+			}
+
+			bool suppress = this._suppressEvents;
+			this._suppressEvents = true;
+			try
+			{
+				box.SelectedIndex = index;
+			}
+			finally
+			{
+				this._suppressEvents = suppress;
+			}
+		}
+
+		// The action boxes as wide as their words need, the key boxes as the Hotkeys card's are (HotkeyInputControl.DialogBoxWidth), and
+		// none wider than its row may be
+		private void FitDotlanActionRows()
+		{
+			foreach (FlowLayoutPanel row in this._dotlanActionRows)
+			{
+				if (row.Controls[1] is ComboBox box)
+				{
+					this.FitDotlanCombo(box, row);
+				}
+				else if (row.Controls[1] is HotkeyInputControl key)
+				{
+					int room = row.MaximumSize.Width;
+					int wanted = this.LogicalToDeviceUnits(HotkeyInputControl.DialogBoxWidth);
+					int width = room > 0 ? Math.Min(wanted, Math.Max(1, room - key.Margin.Horizontal)) : wanted;
+					if (key.Width != width)
+					{
+						key.Width = width;
+					}
+				}
+			}
 		}
 
 		// The page box's choices in the window's language, in DotlanTargets.Pages' order, the profile's page selected, and no change event
@@ -252,7 +536,7 @@ namespace EveOPreview.View
 					box.Items.Add(new DotlanPageChoice(page, MainForm.DotlanPageText(page)));
 				}
 
-				this.FitDotlanPageCombo();
+				this.FitDotlanCombo(box, this._dotlanPageRow);
 				this.SelectDotlanPageChoice();
 			}
 			finally
@@ -261,8 +545,9 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The page row no wider than the card's line (UpdateIntelLayout): it wraps the box under its label, and the box is never wider than
-		// the line. A long language at 150 % left the row and the box past the card's right edge (WindowWalkerTests, sv-SE and nl-NL)
+		// The page row, and the action and key rows with it, no wider than the card's line (UpdateIntelLayout): each wraps its box under
+		// its label, and the box is never wider than the line. A long language at 150 % left the row and the box past the card's right
+		// edge (WindowWalkerTests, sv-SE and nl-NL)
 		private void FitDotlanPageRow(int width)
 		{
 			Size max = new Size(width, 0);
@@ -271,14 +556,22 @@ namespace EveOPreview.View
 				this._dotlanPageRow.MaximumSize = max;
 			}
 
-			this.FitDotlanPageCombo();
+			foreach (FlowLayoutPanel row in this._dotlanActionRows)
+			{
+				if (row.MaximumSize != max)
+				{
+					row.MaximumSize = max;
+				}
+			}
+
+			this.FitDotlanCombo(this.DotlanPageCombo, this._dotlanPageRow);
+			this.FitDotlanActionRows();
 		}
 
-		// The box as wide as its longest words need (at least 160), with room for the drop-down arrow, as the icon box is, and no wider than
+		// A box as wide as its longest words need (at least 160), with room for the drop-down arrow, as the icon box is, and no wider than
 		// its row may be; its list keeps the whole words
-		private void FitDotlanPageCombo()
+		private void FitDotlanCombo(ComboBox box, FlowLayoutPanel row)
 		{
-			ComboBox box = this.DotlanPageCombo;
 			if ((box == null) || (box.Items.Count == 0))
 			{
 				return;
@@ -287,7 +580,7 @@ namespace EveOPreview.View
 			int widest = box.Items.Cast<object>().Max(item => TextRenderer.MeasureText(item.ToString(), box.Font, new Size(int.MaxValue, int.MaxValue),
 				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine).Width);
 			int wanted = Math.Max(this.LogicalToDeviceUnits(160), widest + this.LogicalToDeviceUnits(30));
-			int room = this._dotlanPageRow?.MaximumSize.Width ?? 0;
+			int room = row?.MaximumSize.Width ?? 0;
 			int width = room > 0 ? Math.Min(wanted, Math.Max(1, room - box.Margin.Horizontal)) : wanted;
 			if (box.Width != width)
 			{
@@ -334,6 +627,15 @@ namespace EveOPreview.View
 				"Which Dotlan page a click opens: the system's own page, or its region's map with the system marked, plain or with one of the map's overlays. Default: System page"));
 			toolTip.SetToolTip(this.DotlanButtonResetButton, MainForm.IntelCardText("DotlanButtonResetButton.ToolTip",
 				"Moves the button back to the top of the main monitor, for when it ends up off screen. Default: none"));
+			toolTip.SetToolTip(this.DotlanMainActionCombo, MainForm.IntelCardText("DotlanMainActionCombo.ToolTip",
+				"What a click on the button looks up, and the main action's hotkey with it: the system of the client in front, from the game log, or the system name you copied. Picking one makes the other the side action. Default: Current system (game log)"));
+			toolTip.SetToolTip(this.DotlanSideActionCombo, MainForm.IntelCardText("DotlanSideActionCombo.ToolTip",
+				"The other lookup, run only by its hotkey, never by a click. Picking one makes the other the main action. Default: Copied system name (clipboard)"));
+			// A key box's tooltip is its own (HotkeyInputControl): these words go before its input instruction
+			this.DotlanSystemHotkeyControl.HintPrefix = MainForm.IntelCardText("DotlanSystemHotkeyControl.ToolTip",
+				"A hotkey that opens Dotlan for the system of the client in front, as a click does while that is the main action. Default: none");
+			this.DotlanClipboardHotkeyControl.HintPrefix = MainForm.IntelCardText("DotlanClipboardHotkeyControl.ToolTip",
+				"A hotkey that opens Dotlan for the system name you copied: EVE-O reads the clipboard once, at the press, and opens nothing for a name it does not know. Default: none");
 		}
 
 		// Shown: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none; never placed, just
@@ -357,7 +659,10 @@ namespace EveOPreview.View
 				this.Disposed += (s, e) => this._dotlanButtonWindow?.Dispose();
 			}
 
-			this._dotlanButtonWindow.SetHint(MainForm.DotlanButtonText("Hint", "Dotlan: click to open the system of the client in front. Drag to move."));
+			// The hint names what a click does: the main action's lookup
+			this._dotlanButtonWindow.SetHint((this._dotlanMainAction == DotlanAction.Clipboard)
+				? MainForm.DotlanButtonText("HintClipboard", "Dotlan: click to open the system name you copied. Drag to move.")
+				: MainForm.DotlanButtonText("Hint", "Dotlan: click to open the system of the client in front. Drag to move."));
 			List<Rectangle> workAreas = Screen.AllScreens.Select(screen => screen.WorkingArea).ToList();
 			Rectangle primary = Screen.PrimaryScreen?.WorkingArea ?? workAreas.FirstOrDefault();
 			this._dotlanButtonWindow.Location = IntelButtonPlacement.Place(location, this._dotlanButtonWindow.Size, workAreas, primary, slot: 1);
@@ -408,6 +713,8 @@ namespace EveOPreview.View
 					return MainForm.DotlanButtonText("NoClient", "No EVE client has been in front yet, so there is no system to open.");
 				case DotlanRefusal.FeatureOff:
 					return MainForm.DotlanButtonText("FeatureOff", "No system: turn on the game log's System name for this character.");
+				case DotlanRefusal.NotASystem:
+					return MainForm.DotlanButtonText("NotASystem", "What you copied is not a system name EVE-O knows; nothing was opened.");
 				default:
 					return MainForm.DotlanButtonText("NoName", "EVE-O knows no system for the client in front yet (it needs the game log's System name).");
 			}

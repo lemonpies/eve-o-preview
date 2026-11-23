@@ -328,6 +328,11 @@ namespace EveOPreview.Configuration
 				return MainForm.DotlanPageText(page);
 			}
 
+			if (this.DefaultValue is DotlanAction action)
+			{
+				return MainForm.DotlanActionText(action);
+			}
+
 			if (this.DefaultValue is IEnumerable<string> list)
 			{
 				List<string> items = list.ToList();
@@ -800,6 +805,11 @@ namespace EveOPreview.Configuration
 			// The Intel page's card "Dotlan button": its on/off box and its page. Its window's place is JSON-only, as the intel button's
 			Register("DotlanButtonEnabled", "DotlanButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v);
 			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
+			// Its two actions and their hotkeys, in the card's order under the page
+			Register("DotlanMainAction", "DotlanMainActionCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanMainAction, c => c.DotlanMainAction, (c, v) => c.DotlanMainAction = (DotlanAction)v, labelControlName: "DotlanMainActionLabel", contextControlName: "DotlanGroupBox");
+			Register("DotlanSideAction", "DotlanSideActionCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSideAction, c => c.DotlanSideAction, (c, v) => c.DotlanSideAction = (DotlanAction)v, labelControlName: "DotlanSideActionLabel", contextControlName: "DotlanGroupBox");
+			Register("DotlanSystemHotkey", "DotlanSystemHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanSystemHotkey, c => c.DotlanSystemHotkey, (c, v) => c.DotlanSystemHotkey = (string)v, labelControlName: "DotlanSystemHotkeyLabel", contextControlName: "DotlanGroupBox");
+			Register("DotlanClipboardHotkey", "DotlanClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.DotlanClipboardHotkey, c => c.DotlanClipboardHotkey, (c, v) => c.DotlanClipboardHotkey = (string)v, labelControlName: "DotlanClipboardHotkeyLabel", contextControlName: "DotlanGroupBox");
 		}
 
 		// The "Where things sit on a preview…" window: one row per place, the only control of its setting (the pages show them in a line of
