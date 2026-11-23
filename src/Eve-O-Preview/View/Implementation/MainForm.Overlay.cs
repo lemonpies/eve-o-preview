@@ -566,7 +566,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.EnableActiveClientHighlightCheckBox.ToolTip",
-				"Draw a highlighted border around the preview of the currently focused client. Default: Off"));
+				"Draw a highlighted border around the preview of the currently focused client. Default: On"));
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightColorButton.ToolTip",

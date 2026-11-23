@@ -304,10 +304,10 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._onTopHintLabel);
 			WizardForm.AddRow(screen, this.SnapCheckBox);
 			WizardForm.AddRow(screen, this._snapHintLabel);
-			WizardForm.AddRow(screen, this.HideActiveCheckBox);
-			WizardForm.AddRow(screen, this._hideActiveHintLabel);
 			WizardForm.AddRow(screen, this.HighlightActiveCheckBox);
 			WizardForm.AddRow(screen, this._highlightActiveHintLabel);
+			WizardForm.AddRow(screen, this.HideActiveCheckBox);
+			WizardForm.AddRow(screen, this._hideActiveHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("PreviewsFill"), true);
 		}
 
