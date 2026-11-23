@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
 using EveOPreview.Configuration.Implementation;
@@ -25,8 +26,11 @@ namespace EveOPreview.Configuration.Import
 			return ConvertEveApmProfile(reader, sourcePath, dialect);
 		}
 
-		// Only through Read, which has refused a folder in EVE's own folders. A file of the folder that is a link into them is skipped
-		private static ProfileImportReport ReadEveApmDirectory(string directoryPath)
+		// Only through Read, which has refused a folder in EVE's own folders. A file of the folder that is a link into them is skipped.
+		// The top folder is searched for every shape the file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json
+		// (all *.json) and EVE-APM *.ini files. What is found goes into one report, whose profiles are the preview's list: the EVE-O
+		// Preview configs first (the one a player most likely means, and the one preselected), then the EVE-X profiles, then the EVE-APM ones
+		private static ProfileImportReport ReadDirectory(string directoryPath)
 		{
 			if (!Directory.Exists(directoryPath))
 			{
@@ -34,17 +38,99 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			string[] iniFiles;
+			string[] jsonFiles;
 			try
 			{
-				// At most MaxFolderIniFiles are read, so a folder of thousands of files isn't parsed on the window thread
+				// At most MaxFolderIniFiles and MaxFolderJsonFiles are read, so a folder of thousands of files isn't parsed on the window thread
 				iniFiles = Directory.EnumerateFiles(directoryPath, "*.ini", SearchOption.TopDirectoryOnly).Take(MaxFolderIniFiles).ToArray();
+				jsonFiles = Directory.EnumerateFiles(directoryPath, "*.json", SearchOption.TopDirectoryOnly).Take(MaxFolderJsonFiles).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
 			}
 			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Directory read or permission failure
 			{
 				return new ProfileImportReport(directoryPath, false, "Could not read directory: " + ex.Message, null, null, null, null);
 			}
 
-			string defaultProfile = null;
+			Dictionary<string, ProfileImportReport> apmReports = ReadEveApmFolderFiles(directoryPath, iniFiles, out string apmDefault);
+			List<KeyValuePair<string, ProfileImportReport>> jsonReports = ReadJsonFolderFiles(jsonFiles);
+
+			// The ini profiles keep their file names; a json profile that would share one gets a qualified name
+			HashSet<string> taken = new HashSet<string>(apmReports.Keys, StringComparer.OrdinalIgnoreCase);
+			Dictionary<string, ProfileImportReport> profileReports = new Dictionary<string, ProfileImportReport>(apmReports, StringComparer.OrdinalIgnoreCase);
+			List<string> eveONames = new List<string>();
+			List<string> eveXNames = new List<string>();
+			string eveXDefault = null;
+
+			foreach (KeyValuePair<string, ProfileImportReport> found in jsonReports)
+			{
+				string stem = Path.GetFileNameWithoutExtension(found.Key);
+				ProfileImportReport report = found.Value;
+				if (report.Dialect == ProfileImportDialect.EveX)
+				{
+					// A file of several profiles: each comes over under its own name, as it does when the file is picked
+					foreach (string inner in report.AvailableProfiles)
+					{
+						string name = ClaimProfileName(taken, inner, stem + " - " + inner);
+						profileReports[name] = report.GetReportForProfile(inner);
+						eveXNames.Add(name);
+						if ((eveXDefault == null) && string.Equals(inner, report.DefaultProfileName, StringComparison.OrdinalIgnoreCase))
+						{
+							eveXDefault = name;
+						}
+					}
+				}
+				else
+				{
+					string name = ClaimProfileName(taken, stem, stem + " (json)");
+					profileReports[name] = report;
+					eveONames.Add(name);
+				}
+			}
+
+			if (profileReports.Count == 0)
+			{
+				return new ProfileImportReport(directoryPath, false, NoFolderProfilesReason, null, null, null, null);
+			}
+
+			List<string> apmNames = apmReports.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+			string defaultProfile = eveONames.FirstOrDefault() ?? eveXDefault ?? eveXNames.FirstOrDefault();
+			if (defaultProfile == null)
+			{
+				defaultProfile = (!string.IsNullOrEmpty(apmDefault) && apmReports.ContainsKey(apmDefault)) ? apmDefault : apmNames[0];
+			}
+
+			ProfileImportReport defaultReport = profileReports[defaultProfile];
+
+			return new ProfileImportReport(
+				directoryPath,
+				true,
+				null,
+				defaultReport.Dialect,
+				defaultReport.Kept,
+				defaultReport.Changed,
+				defaultReport.Dropped,
+				defaultReport.CreateConfiguration,
+				eveONames.Concat(eveXNames).Concat(apmNames).ToList(),
+				defaultProfile,
+				profileReports);
+		}
+
+		// The name a profile of the folder is listed under: its own when free, else the fallback (with a number when that is taken too)
+		private static string ClaimProfileName(HashSet<string> taken, string preferred, string fallback)
+		{
+			string name = taken.Contains(preferred) ? fallback : preferred;
+			for (int number = 2; taken.Contains(name); number++)
+			{
+				name = fallback + " (" + number + ")";
+			}
+
+			taken.Add(name);
+			return name;
+		}
+
+		// The valid EVE-APM profiles among the folder's *.ini files, by file name, and the profile settings.global.ini names as last used (or null)
+		private static Dictionary<string, ProfileImportReport> ReadEveApmFolderFiles(string directoryPath, string[] iniFiles, out string defaultProfile)
+		{
+			defaultProfile = null;
 			string globalIniPath = Path.Combine(directoryPath, "settings.global.ini");
 			if (File.Exists(globalIniPath))
 			{
@@ -95,31 +181,36 @@ namespace EveOPreview.Configuration.Import
 				}
 			}
 
-			if (profileReports.Count == 0)
+			return profileReports;
+		}
+
+		// The valid reports among the folder's *.json files, each with its file path, in the order given: an EVE-O Preview config, EVE-X-Preview.json
+		// or EVE MultiPreview.json is read as when it is picked as a file. What isn't a profile (app settings, other json) is skipped
+		private static List<KeyValuePair<string, ProfileImportReport>> ReadJsonFolderFiles(string[] jsonFiles)
+		{
+			List<KeyValuePair<string, ProfileImportReport>> reports = new List<KeyValuePair<string, ProfileImportReport>>();
+			foreach (string file in jsonFiles)
 			{
-				return new ProfileImportReport(directoryPath, false, "No valid EVE-APM profile files found in folder.", null, null, null, null);
+				try
+				{
+					// A file over the size limit, or a link into EVE's own folders, is skipped like an unreadable one
+					if ((EveFolderRefusal(file) != null) || (new FileInfo(file).Length > MaxFileSizeBytes))
+					{
+						continue;
+					}
+
+					ProfileImportReport report = ReadJson(File.ReadAllText(file, Encoding.UTF8), file);
+					if (report.IsValidProfile)
+					{
+						reports.Add(new KeyValuePair<string, ProfileImportReport>(file, report));
+					}
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) // Skip unreadable file in directory (a link that loops or can't be read too)
+				{
+				}
 			}
 
-			List<string> availableProfiles = profileReports.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
-			if (string.IsNullOrEmpty(defaultProfile) || !profileReports.ContainsKey(defaultProfile))
-			{
-				defaultProfile = availableProfiles[0];
-			}
-
-			ProfileImportReport defaultReport = profileReports[defaultProfile];
-
-			return new ProfileImportReport(
-				directoryPath,
-				true,
-				null,
-				ProfileImportDialect.EveApm,
-				defaultReport.Kept,
-				defaultReport.Changed,
-				defaultReport.Dropped,
-				defaultReport.CreateConfiguration,
-				availableProfiles,
-				defaultProfile,
-				profileReports);
+			return reports;
 		}
 
 		private static ProfileImportReport ConvertEveApmProfile(QtIniReader reader, string sourcePath, string dialect)
