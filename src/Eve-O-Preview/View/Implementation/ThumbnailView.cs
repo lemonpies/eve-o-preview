@@ -24,6 +24,8 @@ namespace EveOPreview.View
 		private bool _isTopMost = true;
 		// The window's own topmost state, for its creation: topmost from the start, as the designer's TopMost = true made it
 		private bool _windowTopMost = true;
+		// The hover has raised this preview to the top of the topmost band, and the pointer has not left it since (RaiseUnderPointer)
+		private bool _isRaisedUnderPointer;
 		private bool _isHighlightEnabled;
 		private bool _isHighlightRequested;
 		private int _highlightWidth;
@@ -504,8 +506,15 @@ namespace EveOPreview.View
 		{
 			if (this._isTopMost == enableTopmost)
 			{
+				if (enableTopmost)
+				{
+					this.RaiseUnderPointer();
+				}
+
 				return;
 			}
+
+			this._isRaisedUnderPointer = false;
 
 			// Not through Form.TopMost: its setter moves the window without SWP_NOACTIVATE (and again when the handle is
 			// created), and Show() focuses a TopMost form whatever ShowWithoutActivation says, so each took the foreground
@@ -525,6 +534,34 @@ namespace EveOPreview.View
 			}
 
 			this._isTopMost = enableTopmost;
+		}
+
+		// With always on top on every preview is in the topmost band, so the hover's SetTopMost(true) changes nothing and a hovered
+		// preview stayed under the neighbours that cover it. The refresh asks the same SetTopMost(true) of every preview on each
+		// tick, but not while a hover is on (ThumbnailManager.RefreshThumbnails): a shown preview with the pointer over it that is
+		// asked again is the hovered one. It goes to the top of the band once, and again after the pointer has been off it for a
+		// tick. Only EVE-O's own two windows, no activation
+		private void RaiseUnderPointer()
+		{
+			Point pointer = this.ReadMousePosition();
+			// A preview that is not shown (never, or hidden) cannot be hovered
+			bool isUnderPointer = this.IsActive
+				&& (new Rectangle(this.Location, this.Size).Contains(pointer) || this._overlay.Bounds.Contains(pointer));
+			if (!isUnderPointer)
+			{
+				this._isRaisedUnderPointer = false;
+				return;
+			}
+
+			if (this._isRaisedUnderPointer)
+			{
+				return;
+			}
+
+			this._isRaisedUnderPointer = true;
+			// The preview first, then the overlay it owns, as SetTopMost does
+			ThumbnailView.SetTopMostAction(this, true);
+			ThumbnailView.SetTopMostAction(this._overlay, true);
 		}
 
 		// The suite's preview-topmost-toggle, since r94: with always on top back on, one preview stayed without WS_EX_TOPMOST
