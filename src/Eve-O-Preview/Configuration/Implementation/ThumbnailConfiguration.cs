@@ -287,7 +287,7 @@ namespace EveOPreview.Configuration.Implementation
 		// The device name of the monitor the size was chosen for ("Like DISPLAY2"), empty when none was: a profile of an older version
 		// has no such key and reads as empty. The editor shows the main monitor's size for a name no monitor has now, and keeps the name
 		// Left out of the file while empty, so a profile that never chose a monitor is written as before
-		[JsonProperty(Order = 405, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 915, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string ThumbnailSizeMonitor { get; set; }
 		[JsonProperty(Order = 913)]
 		public Size ThumbnailMaximumSize { get; set; }
