@@ -24,24 +24,14 @@ namespace EveOPreview.View
 		private bool _showOverlayText = true;
 		private bool _showBorder = false;
 		private bool _showAggression = false;
-		private int _showAggressionSize = 10;
 		private bool _showAlert = false;
-		private int _showAlertSeconds = 10;
-		private int _showAggressionSeconds = 60;
-		private ZoomAnchor _showAggressionAnchor = ZoomAnchor.NW;
-		private int _showAggressionBorderWidth = 1;
 		private bool _showCycleGroupIndicator = false;
 		private ZoomAnchor _showCycleGroupAnchor = ZoomAnchor.NE;
 		private int _showCycleGroupBorderWidth = 1;
 		private Color _showBorderColour = Color.White;
-		private Color _showAlertColour = Color.White;
-		private Color _showAggressionColour = Color.White;
 		private int _showBorderWidth = 1;
-		private int _showAlertWidth = 6;
 		private Color _fakeBackground = Color.Red;
 		private bool _showFakeBackground = false;
-		private DateTime _alertTime;
-		private DateTime _aggressionTime;
 		private DashStyle _showBorderDashStyle = DashStyle.Solid;
 		#endregion
 
@@ -53,17 +43,11 @@ namespace EveOPreview.View
 		// bump it (a mark that ran out), which the next refresh then paints
 		public int PaintVersion { get; private set; }
 
-		// A mark that fades with time (an alert, the aggression dot, a marker's border, the ring of the Aggression icon) is painted
-		// again as it fades
-		public bool IsAnimated => this._showAlert || this._showAggression || (!this._labelOnly && (this._markerBorderOn || this.HasMarkerRing));
+		// A mark that fades with time (a marker's border, the ring of the Aggression icon) is painted again as it fades
+		public bool IsAnimated => !this._labelOnly && (this._markerBorderOn || this.HasMarkerRing);
 
-		// Test seams: the width of the border painted now (ActiveBorder's), and what the pipe's last calls set its alert border and its
-		// aggression dot to, so a test can tell the game log's styling from the pipe's
-		internal int ActiveBorderWidth => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderWidth : this._showAlertWidth;
-
-		internal (Color Colour, int Width, int Seconds) PipeAlertStyle => (this._showAlertColour, this._showAlertWidth, this._showAlertSeconds);
-
-		internal (Color Colour, int Size, int Seconds) PipeAggressionStyle => (this._showAggressionColour, this._showAggressionSize, this._showAggressionSeconds);
+		// Test seam: the width of the border painted now (ActiveBorder's), none when no marker asks for one
+		internal int ActiveBorderWidth => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderWidth : 0;
 
 		// What each label was last set up with, so the same settings aren't applied again (and aren't a change)
 		private (Font Font, Color Fore, Color Outline, int OutlineSize, ZoomAnchor Anchor, System.Drawing.Size Overlay)? _overlayLabelSetup;
@@ -170,56 +154,6 @@ namespace EveOPreview.View
 
 			this.ClientLabel.Text = label;
 			this._clientLabelSetup = null;
-			this.PaintVersion++;
-		}
-		public void SetAggression(bool aggression, Color alertColor, int alertSeconds, int size, ZoomAnchor anchor)
-		{
-			if (alertSeconds <= 0)
-			{
-				// No time to show it (and ShowAggression divides by the seconds), as SetAlertClient
-				if (this._showAggression)
-				{
-					this._showAggression = false;
-					this.PaintVersion++;
-				}
-
-				return;
-			}
-
-			this._showAggression = aggression;
-			this._aggressionTime = this.Clock();
-			this._showAggressionColour = alertColor;
-			this._showAggressionSeconds = alertSeconds;
-			this._showAggressionSize = size;
-			// Where the dot goes is worked out as it is painted (ShowAggression), from the overlay's size then; the border
-			// width is the one of now, as it always was
-			this._showAggressionAnchor = anchor;
-			this._showAggressionBorderWidth = this._showBorderWidth;
-			this.PaintVersion++;
-		}
-
-		// rank: the alert's place in the border order (GameLogRanking.OfPipeAlert), for a marker's border to be weighed against
-		public void SetAlertClient(Color alertColor, int alertBorderWidth, int alertSeconds, int rank = GameLogRanking.Unranked)
-		{
-			if (alertSeconds <= 0)
-			{
-				// No time to show it (and ShowAlert divides by the seconds)
-				if (this._showAlert)
-				{
-					this._showAlert = false;
-					this.PaintVersion++;
-				}
-
-				return;
-			}
-
-			this._alertTime = this.Clock();
-			this._showAlert = true;
-
-			this._showAlertColour = alertColor;
-			this._showAlertWidth = alertBorderWidth;
-			this._showAlertSeconds = alertSeconds;
-			this._alertRank = rank;
 			this.PaintVersion++;
 		}
 		public void SetBorder(bool showBorder, Color borderColor, int borderWidth, OutlineStyle ds)
@@ -457,31 +391,19 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The border of the more urgent source (ActiveBorder), then the end of what has run out. A source that lost to the other one
-		// runs on unseen and shows when the other ends, if it has time left
+		// The markers' border (ActiveBorder), then its end once it has run out
 		private void ShowAlert(PaintEventArgs e)
 		{
 			DateTime now = this.Clock();
-			BorderOwner owner = this.ActiveBorder;
-			if (owner == BorderOwner.Marker)
+			if (this.ActiveBorder == BorderOwner.Marker)
 			{
 				this.PaintAlert(e, this._markerBorderColour, this._markerBorderWidth, this._markerBorderStart, (this._markerBorderEnd - this._markerBorderStart).TotalSeconds, now);
-			}
-			else if (owner == BorderOwner.Pipe)
-			{
-				this.PaintAlert(e, this._showAlertColour, this._showAlertWidth, this._alertTime, this._showAlertSeconds, now);
-			}
-
-			if (this._showAlert && ((now - _alertTime).TotalSeconds > _showAlertSeconds))
-			{
-				this._showAlert = false;
-				// The view paints once more without it
-				this.PaintVersion++;
 			}
 
 			if (this._markerBorderOn && (now > this._markerBorderEnd))
 			{
 				this._markerBorderOn = false;
+				// The view paints once more without it
 				this.PaintVersion++;
 			}
 		}
@@ -571,51 +493,6 @@ namespace EveOPreview.View
 			g.DrawLine(pen, right, bottom - (vLen / 2), right, bottom);
 		}
 
-		private void ShowAggression(PaintEventArgs e)
-		{
-
-			// alpha based on time left - SUPER nice idea - thank you LemonCreamPie
-
-			int halfFullSize = (int)Math.Round((double)(_showAggressionSize / 2), 0);
-			System.Drawing.Point dot = OverlayLayout.AggressionDot(this._showAggressionAnchor, this._showAggressionSize, this._showAggressionBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
-
-			double elapsed = (this.Clock() - _aggressionTime).TotalSeconds;
-			// Kept in [0,1], as in PaintAlert: a clock that steps back must not take the alpha past 255
-			double t = Math.Max(0.0, Math.Min(elapsed / _showAggressionSeconds, 1.0));
-			double sizePercent = 1.0 - (0.7 * t);
-			int aggressionSize = (int)(_showAggressionSize * sizePercent);
-			int halfSize = (int)Math.Round((double)(aggressionSize / 2), 0);
-
-			double alphaPercent = 0.10 + (0.40 * Math.Pow(1.0 - t, 3));
-			int aggressionAlpha = (int)(255 * (alphaPercent));
-
-			for (int i = 5; i >= 1; i--)
-			{
-				int glowSize = aggressionSize + (i * 4);
-				int glowAlpha = aggressionAlpha / (i * 4);
-
-				using (Brush glowBrush = new SolidBrush(
-					Color.FromArgb(glowAlpha, _showAggressionColour)))
-				{
-					e.Graphics.FillEllipse(
-						glowBrush,
-						dot.X - (glowSize / 2),
-						dot.Y - (glowSize / 2) + halfFullSize,
-						glowSize,
-						glowSize);
-				}
-			}
-
-			using (Brush bb = new SolidBrush(Color.FromArgb(aggressionAlpha, _showAggressionColour)))
-				e.Graphics.FillEllipse(bb, dot.X - halfSize, dot.Y - halfSize + halfFullSize, aggressionSize, aggressionSize);
-
-			if ((this.Clock() - _aggressionTime).TotalSeconds > _showAggressionSeconds)
-			{
-				this._showAggression = false;
-				this.PaintVersion++;
-			}
-		}
-
 		private void ShowCycleGroupIndicator(PaintEventArgs e)
 		{
 			Graphics g = e.Graphics;
@@ -698,7 +575,6 @@ namespace EveOPreview.View
 			if (parts.HasFlag(PaintedParts.Border)) ShowBorder(e);
 			if (parts.HasFlag(PaintedParts.Alert)) ShowAlert(e);
 			if (parts.HasFlag(PaintedParts.CycleGroup)) ShowCycleGroupIndicator(e);
-			if (parts.HasFlag(PaintedParts.Aggression)) ShowAggression(e);
 			if (parts.HasFlag(PaintedParts.Markers)) ShowMarkers(e);
 			if (parts.HasFlag(PaintedParts.IskCounter)) ShowIskCounter(e);
 			if (parts.HasFlag(PaintedParts.OverlayLabel)) ThumbnailOverlay.PaintDrawText(e, OverlayLabel, this.ClientSize.Width);

@@ -1,18 +1,16 @@
-using EveOPreview.NamedPipe.Messages;
-
 namespace EveOPreview.Services.Implementation
 {
 	// What wins when several want to show (game-log design, section 4): the one order of the note, for the icon row and for the
-	// border, 1 the most urgent. Pipe alerts have their places in it only for the border: the hub keeps no pipe alert, and nothing
-	// here sets or clears one.
+	// border, 1 the most urgent.
 	//
 	// The status effects (status-effects design, 2.1) sit after Disconnected and before Under fire: a scramble, a disruption and a
 	// didn't-warp are equal; the neutralizer and the nosferatu, on you and by you, are equal after Aggression. The places are
-	// 1 Disconnected, 2 the three that stop a warp, 3 Under fire, 4 Kill, 5 Decloak, 6 Aggression, 7 the four energy kinds, 8 Intel,
-	// 9 Faction, 10 Out of ammo, 11 the invites, 12 Autopilot arrived, 13 Mining over, 14 Ratting idle, 15 Bounty ticks.
+	// 1 Disconnected, 2 the three that stop a warp, 3 Under fire, 5 Decloak, 6 Aggression, 7 the four energy kinds, 10 Out of ammo,
+	// 11 the invites, 12 Autopilot arrived, 14 Ratting idle, 15 Bounty ticks. Places 4, 8, 9 and 13 were the named pipe's alerts'
+	// (Kill, Intel, Faction, Mining over); they stay empty, so no marker's place moved when the pipe went.
 	public static class GameLogRanking
 	{
-		// A pipe alert type that names no kind (the colour slots 5 to 9): behind everything in the order
+		// A kind that has no place: behind everything in the order
 		public const int Unranked = int.MaxValue;
 
 		public static int OfMarker(GameLogMarkerKind kind)
@@ -50,37 +48,6 @@ namespace EveOPreview.Services.Implementation
 				default:
 					return GameLogRanking.Unranked;
 			}
-		}
-
-		public static int OfPipeAlert(int alertType)
-		{
-			switch (alertType)
-			{
-				case PipeAlertClient.AlertTypeKill:
-					return 4;
-				case PipeAlertClient.AlertTypeDecloak:
-					return 5;
-				case PipeAlertClient.AlertTypeIntel:
-					return 8;
-				case PipeAlertClient.AlertTypeFaction:
-					return 9;
-				case PipeAlertClient.AlertTypeMiningOver:
-					return 13;
-				default:
-					return GameLogRanking.Unranked;
-			}
-		}
-
-		// The border is one at a time: the more urgent wins. A marker and a pipe alert of the same place look the same, the marker stays.
-		public static bool MarkerWinsBorder(GameLogMarkerKind marker, int pipeAlertType)
-		{
-			return GameLogRanking.MarkerRankWinsBorder(GameLogRanking.OfMarker(marker), GameLogRanking.OfPipeAlert(pipeAlertType));
-		}
-
-		// The same rule for what holds only the two places, as the overlay does
-		public static bool MarkerRankWinsBorder(int markerRank, int pipeAlertRank)
-		{
-			return markerRank <= pipeAlertRank;
 		}
 	}
 }

@@ -379,10 +379,8 @@ namespace EveOPreview.View
 			};
 		}
 
-		// The alert colour the drawn preview's border shows: the Decloak slot, the one slot of the alert colours EVE-O's own game log reads
-		// (ThumbnailView.SetMarkers; its Under fire border takes the aggression colour). The other slots are reached only through the named
-		// pipe
-		private const int PreviewAlertSlot = EveOPreview.NamedPipe.Messages.PipeAlertClient.AlertTypeDecloak;
+		// The alert colour the drawn preview's border shows: the Decloak slot
+		private const int PreviewAlertSlot = EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertSlotDecloak;
 
 		private Color PreviewAlertColor()
 		{

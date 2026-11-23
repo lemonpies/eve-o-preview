@@ -1,5 +1,4 @@
 ﻿using System.Drawing;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
 
 namespace EveOPreview.Configuration.Implementation
@@ -106,6 +105,14 @@ namespace EveOPreview.Configuration.Implementation
 		#region Alert Colors
 		public const int AlertColorsCount = 10;
 
+		// The slots of the alert colours that have a default; the settings window's drawn preview shows AlertSlotDecloak's
+		// (MainForm.PreviewAlertColor)
+		public const int AlertSlotIntel = 0;
+		public const int AlertSlotKill = 1;
+		public const int AlertSlotDecloak = 2;
+		public const int AlertSlotFaction = 3;
+		public const int AlertSlotMiningOver = 4;
+
 		public static readonly Color AlertColorIntelDefault = Color.Gold;
 		public static readonly Color AlertColorKillDefault = Color.Red;
 		public static readonly Color AlertColorDecloakDefault = Color.DeepSkyBlue;
@@ -115,11 +122,11 @@ namespace EveOPreview.Configuration.Implementation
 		public static Color[] CreateDefaultAlertColors()
 		{
 			var colors = new Color[AlertColorsCount];
-			colors[PipeAlertClient.AlertTypeIntel] = AlertColorIntelDefault;
-			colors[PipeAlertClient.AlertTypeKill] = AlertColorKillDefault;
-			colors[PipeAlertClient.AlertTypeDecloak] = AlertColorDecloakDefault;
-			colors[PipeAlertClient.AlertTypeFaction] = AlertColorFactionDefault;
-			colors[PipeAlertClient.AlertTypeMiningOver] = AlertColorMiningOverDefault;
+			colors[AlertSlotIntel] = AlertColorIntelDefault;
+			colors[AlertSlotKill] = AlertColorKillDefault;
+			colors[AlertSlotDecloak] = AlertColorDecloakDefault;
+			colors[AlertSlotFaction] = AlertColorFactionDefault;
+			colors[AlertSlotMiningOver] = AlertColorMiningOverDefault;
 			return colors;
 		}
 		#endregion

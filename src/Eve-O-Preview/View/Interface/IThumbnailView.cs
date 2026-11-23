@@ -2,7 +2,6 @@
 using System.Drawing;
 using System.Windows.Forms;
 using EveOPreview.Configuration;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
 
 namespace EveOPreview.View
@@ -54,10 +53,6 @@ namespace EveOPreview.View
 		void SetPlaceholder(bool placeholder);
 		void ZoomIn(ViewZoomAnchor anchor, int zoomFactor);
 		void ZoomOut();
-
-		void PipeAgression(bool agressionIndicator);
-		void PipeSystemUpdate(string systemName);
-		void PipeAlertClient(PipeAlertClient alertClient);
 
 		bool RegisterHotkey(Keys hotkey);
 		void UnregisterHotkey();
