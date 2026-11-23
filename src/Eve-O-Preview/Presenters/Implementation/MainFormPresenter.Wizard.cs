@@ -168,6 +168,18 @@ namespace EveOPreview.Presenters
 			}
 		}
 
+		// The exit while the Found offer is open and nothing is chosen: it is the same as closing the wizard without a choice, but the
+		// wizard's closed handler runs only when its dispose has run, which is after the main window's own close has finished (the wizard is
+		// modal, so that close runs inside its loop). Called by the exit, before it saves the window's place
+		private void KeepOpenFoundOfferForNextStart()
+		{
+			if (this._wizardOpen && this._wizardFound != null && !this._wizardFoundChoiceMade)
+			{
+				this._wizardOfferSkippedThisRun = true;
+				this._configurationStorage.CleanUpUntouchedFirstStartDefault();
+			}
+		}
+
 		// Runs once when the wizard has closed, any way (the view calls it when the wizard is disposed)
 		private void OnSetupWizardClosed(WizardState state)
 		{
@@ -257,8 +269,8 @@ namespace EveOPreview.Presenters
 		{
 			this._configurationStorage.AppSettings.Theme = theme;
 			this._configurationStorage.SaveAppSettings();
-			this.View.Theme = theme;
 			Program.ApplyColorMode(theme);
+			this.View.Theme = theme;
 			this._wizardThemeChanged = true;
 		}
 

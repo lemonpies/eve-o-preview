@@ -30,6 +30,11 @@ namespace EveOPreview.Configuration.Import
 		// The most *.ini files of a picked folder that are read (security pass 4, SS2)
 		internal const int MaxFolderIniFiles = 100;
 
+		// The most *.json files of a picked folder that are read, for the same reason
+		internal const int MaxFolderJsonFiles = 100;
+
+		internal const string NoFolderProfilesReason = "No profile files found in the folder: looked for EVE-O Preview, EVE-X and EVE MultiPreview .json files and EVE-APM .ini files.";
+
 		public static ProfileImportReport Read(string sourcePath)
 		{
 			if (string.IsNullOrWhiteSpace(sourcePath))
@@ -48,7 +53,7 @@ namespace EveOPreview.Configuration.Import
 
 				if (Directory.Exists(sourcePath))
 				{
-					return ReadEveApmDirectory(sourcePath);
+					return ReadDirectory(sourcePath);
 				}
 			}
 			catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException || ex is UnauthorizedAccessException) // Invalid path characters, a link on the path that loops or can't be read, unreadable directory or access denied

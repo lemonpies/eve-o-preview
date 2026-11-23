@@ -23,14 +23,14 @@ namespace EveOPreview.View
 		// The names typed and waiting for Finish
 		public IReadOnlyList<string> StagedNames => this._stagedNames;
 
-		// The first screen without what belongs to the whole wizard: the language and the theme, the older configs, and the heading
-		// of the ways (the window's title says it). Called when the screens are built
+		// The first screen without what belongs to the whole wizard: its top (the language and the theme, the update check, what leaves the
+		// PC and the older configs), the heading of the ways (the window's title says it) and the question (the welcome line asks it). Called when the
+		// screens are built
 		private void ConfigureStandalone()
 		{
-			// The row that holds the language and the theme (BuildStartScreen)
-			this.LanguageCombo.Parent.Visible = false;
-			this.OlderConfigsLabel.Visible = false;
+			this.StartTopPanel.Visible = false;
 			this._waysHeadingLabel.Visible = false;
+			this._chooseWayLabel.Visible = false;
 		}
 
 		// The buttons of the standalone screen: Next leads from the first screen to the way's screen, which is the last. Finish is only on
@@ -83,6 +83,10 @@ namespace EveOPreview.View
 				"Pick how to bring your characters in. Nothing is changed until you confirm on the next screen, and Cancel leaves everything as it is. One exception: character names a lookup at CCP's ESI has already found are kept.");
 			this._wayCharactersHintLabel.Text = WizardForm.WizardText("StandaloneWayCharactersHint",
 				"EVE-O lists the characters EVE has played here and brings the ones you tick onto the Characters page. It uses what EVE-O learns from the EVE launcher's log and reads the file names (not the contents) of EVE's character files.");
+			// Here the third way types the names now, not later as on the wizard's first screen: it keeps its own words
+			this.WayStepRadio.Text = WizardForm.WizardText("WaySetupByHand", "Set up characters by hand");
+			this._wayStepHintLabel.Text = WizardForm.WizardText("WaySetupByHandHint",
+				"Start all your EVE clients now to recognise them by their window title, or type character names and window titles.");
 			this._bringInNextLabel.Text = WizardForm.WizardText("StandaloneBringInNext",
 				"A profile you bring in becomes the active one, and the Characters page opens.");
 			this._manualHintLabel.Text = WizardForm.WizardText("StandaloneManualHint",

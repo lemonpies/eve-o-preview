@@ -118,7 +118,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ThumbnailSnapToGridSizeX = ThumbnailLimits.SnapToGridSizeXDefault;
 			this.ThumbnailSnapToGridSizeY = ThumbnailLimits.SnapToGridSizeYDefault;
 
-			this.EnableActiveClientHighlight = false;
+			this.EnableActiveClientHighlight = true;
 			this.ActiveClientHighlightColor = Color.GreenYellow;
 			this.ActiveClientHighlightDashStyle = ThumbnailLimits.ActiveClientHighlightDashStyleDefault;
 

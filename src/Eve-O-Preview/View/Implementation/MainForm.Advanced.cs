@@ -251,8 +251,6 @@ namespace EveOPreview.View
 				// UpdateOverlayLayout, UpdateProfileGeneralLayout) places it. Laid out here, it was work for a page nobody sees
 				SetControlVisibleInFront(front, this.AdvancedGroupBox, advanced);
 				SetControlVisibleInFront(front, this.HighlightThicknessRow, advanced);
-				SetControlVisibleInFront(front, this.SystemLabelGroupBox, advanced);
-				SetControlVisibleInFront(front, this.AlertsAndMarkersGroupBox, advanced);
 				SetControlVisibleInFront(front, this.CompatibilityGroupBox, advanced);
 				SetControlVisibleInFront(front, this.PriorityBoostNextInCycleCheckBox, advanced);
 				SetControlVisibleInFront(front, this.EveOPriorityHighCheckBox, advanced);

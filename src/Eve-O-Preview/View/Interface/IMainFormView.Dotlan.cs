@@ -24,5 +24,8 @@ namespace EveOPreview.View
 
 		// One line by the button saying why nothing opened
 		void ShowDotlanMessage(DotlanOutcome outcome);
+
+		// The button glows with what came of a press; None leaves it as it is. Nothing while its window was never made
+		void GlowDotlanButton(ButtonGlow glow);
 	}
 }

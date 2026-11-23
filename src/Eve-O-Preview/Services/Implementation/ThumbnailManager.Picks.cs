@@ -1,14 +1,11 @@
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
-using EveOPreview.NamedPipe;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO.Pipes;
 using System.Linq;
 using System.Net;
 using System.Runtime.InteropServices;

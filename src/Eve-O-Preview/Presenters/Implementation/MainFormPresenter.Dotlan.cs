@@ -4,6 +4,7 @@ using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
@@ -14,7 +15,7 @@ namespace EveOPreview.Presenters
 	// build for the test suite shows the button when it is on but opens and sends nothing
 	public partial class MainFormPresenter
 	{
-		// The press's logic, made at the start of the message loop (test seam: a test hands one on a stub handler)
+		// The press's logic, made at the start of the message loop (test seam: a test hands one of its own)
 		internal DotlanPress DotlanPress { get; set; }
 
 		// The message loop runs: the window may be shown
@@ -42,12 +43,12 @@ namespace EveOPreview.Presenters
 			this.ShowDotlanButton();
 		}
 
-		// MainForm.Show started the message loop (OnRunStarting): the press's logic, without a client to send with in a suite build
+		// MainForm.Show started the message loop (OnRunStarting): the press's logic, which opens nothing in a suite build
 		private void StartDotlanButton(bool suiteBuild)
 		{
 			if (this.DotlanPress == null)
 			{
-				this.DotlanPress = new DotlanPress(suiteBuild ? null : new IntelHttpClient(), () => this._mediator.Send(new DotlanFrontSystem()),
+				this.DotlanPress = new DotlanPress(suiteBuild, () => this._mediator.Send(new DotlanFrontSystem()),
 					() => this._configuration.DotlanButtonPage, page => this.OpenLink(page.AbsoluteUri, "Dotlan page"), MainFormPresenter.WriteDotlanLog,
 					() => DateTime.UtcNow);
 			}
@@ -100,6 +101,24 @@ namespace EveOPreview.Presenters
 
 			DotlanOutcome outcome = await this.DotlanPress.Press();
 			this.View.ShowDotlanMessage(outcome);
+			this.View.GlowDotlanButton(MainFormPresenter.GlowOf(outcome));
+		}
+
+		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,
+		// or a build for the test suite, which opens nothing); red for every other, where the player asked and nothing opened (no system
+		// known, one not in the table, an address off Dotlan), and the line by the button says why
+		internal static ButtonGlow GlowOf(DotlanOutcome outcome)
+		{
+			switch (outcome.Kind)
+			{
+				case DotlanOutcomeKind.Opened:
+					return ButtonGlow.Success;
+				case DotlanOutcomeKind.Ignored:
+				case DotlanOutcomeKind.Unavailable:
+					return ButtonGlow.None;
+				default:
+					return ButtonGlow.Refusal;
+			}
 		}
 
 		// The page and the outcome of a press, into the cycle log (written only in debug mode)

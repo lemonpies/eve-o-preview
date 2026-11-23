@@ -241,7 +241,7 @@ namespace EveOPreview.Configuration
 			set
 			{
 				this._debugMode = value;
-				this._debugModeSet = true;
+				this.MarkDebugModeChosen();
 			}
 		}
 
@@ -253,7 +253,7 @@ namespace EveOPreview.Configuration
 			set
 			{
 				this._debugModeSince = value;
-				this._debugModeSet = true;
+				this.MarkDebugModeChosen();
 			}
 		}
 
@@ -263,7 +263,7 @@ namespace EveOPreview.Configuration
 			set
 			{
 				this._debugModeSessions = value;
-				this._debugModeSet = true;
+				this.MarkDebugModeChosen();
 			}
 		}
 
@@ -273,12 +273,22 @@ namespace EveOPreview.Configuration
 			set
 			{
 				this._debugModeReminderOff = value;
-				this._debugModeSet = true;
+				this.MarkDebugModeChosen();
 			}
 		}
 
 		// Debug mode was a profile's setting earlier: the first load after that took it from the active profile (the file says so)
 		public bool DebugModeMigrated { get; set; }
+
+		// A value set by the player or the code is a choice the migration must never speak over, so setting one counts as the migration
+		// done: DebugModeMigrated is set where the value is set, the first of the two ways, rather than the migration skipping on
+		// _debugModeSet. Skipping alone is not enough: the file is saved with DebugModeMigrated still false, and the next start would
+		// migrate over the saved value. It matters when the file was locked at load, which leaves the migration undone for a retry
+		private void MarkDebugModeChosen()
+		{
+			this._debugModeSet = true;
+			this.DebugModeMigrated = true;
+		}
 
 		// The first load after debug mode became app-wide takes the active profile's value and the reminder's counts, which is what the
 		// player last saw in the window, and no other profile's: those are dropped, as a profile no longer holds the keys once it is

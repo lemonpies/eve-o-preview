@@ -12,19 +12,18 @@ namespace EveOPreview.Services.Implementation.Intel
 	// The intel button's requests, shaped as the ESI name lookup's (EsiCharacterNameLookup) and the update check's (HttpUpdateSource):
 	// one POST per press, no cookies, no redirect followed (a Location is read as the link a site answers), a capped body, a bounded
 	// timeout, the User-Agent that names EVE-O Preview heavy and its version. What it sends is the clipboard text the player pressed the
-	// button for, and to ESI the one name it is; nothing else (no character list, no window title, no profile). The Dotlan button asks
-	// public ESI, through the same client, for the region of the system its client's label shows: the POST of that one name and three
-	// GETs, only for a map page and only the first time that system is asked for. Every failure ends in an answer with the status and
-	// the kind of failure, never an exception's text, and never the paste. Linked into LauncherIdentity.Tests, which give it a stub
-	// handler (tests never use the network)
+	// button for, and to ESI the one name it is; nothing else (no character list, no window title, no profile). The Dotlan button sends
+	// nothing through it: it finds a system's region in EVE-O's own table (DotlanRegions). Every failure ends in an answer with the
+	// status and the kind of failure, never an exception's text, and never the paste. Linked into LauncherIdentity.Tests, which give it
+	// a stub handler (tests never use the network)
 	public sealed class IntelHttpClient
 	{
 		public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 		public const int BodyCap = 64 * 1024;
 
-		// Public ESI, the one place the intel code names CCP's host: the ids POST and the Dotlan button's universe GETs build their
-		// addresses from it. Not a page host (IntelTargets.IsAllowed never passes it), and no profile or setting changes it. It sits in this
-		// file, whose row in the EULA allowlist covers the ESI requests
+		// Public ESI, the one place the intel code names CCP's host: the ids POST builds its address from it. Not a page host
+		// (IntelTargets.IsAllowed never passes it), and no profile or setting changes it. It sits in this file, whose row in the EULA
+		// allowlist covers the ESI requests
 		internal const string EsiUniverseBase = "https://esi.evetech.net/latest/universe/";
 		internal const string EsiQuery = "?datasource=tranquility&language=en";
 
@@ -67,34 +66,6 @@ namespace EveOPreview.Services.Implementation.Intel
 		public Task<IntelAnswer> ResolveCharacterId(string name)
 		{
 			return this.PostIds(name);
-		}
-
-		// The Dotlan button: the same POST with the system name the client's label shows; its answer's systems bucket holds the id.
-		// Then the three public GETs that lead from the system to its region's name, for a map page
-		public Task<IntelAnswer> ResolveSystemId(string name)
-		{
-			return this.PostIds(name);
-		}
-
-		public Task<IntelAnswer> GetSystem(long id)
-		{
-			return this.Send(HttpMethod.Get, IntelHttpClient.EsiUniverse("systems", id), null);
-		}
-
-		public Task<IntelAnswer> GetConstellation(long id)
-		{
-			return this.Send(HttpMethod.Get, IntelHttpClient.EsiUniverse("constellations", id), null);
-		}
-
-		public Task<IntelAnswer> GetRegion(long id)
-		{
-			return this.Send(HttpMethod.Get, IntelHttpClient.EsiUniverse("regions", id), null);
-		}
-
-		// /universe/<kind>/<id>/ at public ESI, the names in English as Dotlan writes them
-		internal static Uri EsiUniverse(string kind, long id)
-		{
-			return new Uri(FormattableString.Invariant($"{IntelHttpClient.EsiUniverseBase}{kind}/{id}/{IntelHttpClient.EsiQuery}"));
 		}
 
 		// localthreat's api reads the raw body as the paste (Report.parse): the text itself, not JSON

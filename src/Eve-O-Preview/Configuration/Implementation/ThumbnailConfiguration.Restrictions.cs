@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
 using Newtonsoft.Json;
 
@@ -144,11 +143,11 @@ namespace EveOPreview.Configuration.Implementation
 			{
 				this.AlertColors = new Color[ThumbnailLimits.AlertColorsCount];
 
-				this.AlertColors[PipeAlertClient.AlertTypeIntel] = ThumbnailLimits.AlertColorIntelDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeKill] = ThumbnailLimits.AlertColorKillDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeDecloak] = ThumbnailLimits.AlertColorDecloakDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeFaction] = ThumbnailLimits.AlertColorFactionDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeMiningOver] = ThumbnailLimits.AlertColorMiningOverDefault;
+				this.AlertColors[ThumbnailLimits.AlertSlotIntel] = ThumbnailLimits.AlertColorIntelDefault;
+				this.AlertColors[ThumbnailLimits.AlertSlotKill] = ThumbnailLimits.AlertColorKillDefault;
+				this.AlertColors[ThumbnailLimits.AlertSlotDecloak] = ThumbnailLimits.AlertColorDecloakDefault;
+				this.AlertColors[ThumbnailLimits.AlertSlotFaction] = ThumbnailLimits.AlertColorFactionDefault;
+				this.AlertColors[ThumbnailLimits.AlertSlotMiningOver] = ThumbnailLimits.AlertColorMiningOverDefault;
 			}
 		}
 

@@ -3,6 +3,7 @@ using System.Drawing;
 using EveOPreview.Mediator.Messages;
 using EveOPreview.Services.Implementation.Intel;
 using EveOPreview.UI.Hotkeys;
+using EveOPreview.View;
 
 namespace EveOPreview.Presenters
 {
@@ -88,6 +89,24 @@ namespace EveOPreview.Presenters
 
 			IntelOutcome outcome = await this.IntelPress.Press();
 			this.View.ShowIntelMessage(outcome);
+			this.View.GlowIntelButton(MainFormPresenter.GlowOf(outcome));
+		}
+
+		// What a press shows on the button: green when the page opened; nothing for a press that did nothing (within the floor of the last,
+		// or a build for the test suite, which never sends); red for every other, where the player asked and nothing opened, and the line by
+		// the button says why
+		internal static ButtonGlow GlowOf(IntelOutcome outcome)
+		{
+			switch (outcome.Kind)
+			{
+				case IntelOutcomeKind.Opened:
+					return ButtonGlow.Success;
+				case IntelOutcomeKind.Ignored:
+				case IntelOutcomeKind.Unavailable:
+					return ButtonGlow.None;
+				default:
+					return ButtonGlow.Refusal;
+			}
 		}
 
 		// The route, the line count and the outcome of a press, into the cycle log (written only in debug mode): never the paste

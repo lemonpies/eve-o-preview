@@ -47,7 +47,8 @@ namespace EveOPreview.Services
 			this._gameLog.Tick(settings, this._gameLogLogsFolder, this._gameLogViews.Windows);
 		}
 
-		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'
+		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'. The markers'
+		// lives are the hub's own (GameLogHub.AlertLife, AggressionLife): the Alerts and markers card's times set only the pipe's
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{
 			List<GameLogFeature> features = new List<GameLogFeature>();
@@ -67,7 +68,7 @@ namespace EveOPreview.Services
 			ThumbnailManager.AddFeature(features, configuration.GameLogDidntWarp, GameLogFeature.DidntWarp);
 			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyOnYou, GameLogFeature.EnergyOnYou);
 			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyByYou, GameLogFeature.EnergyByYou);
-			return new GameLogHubSettings(configuration.GameLogEnabled, features, app.GameLogOptedOutCharacters, configuration.AlertSeconds, configuration.AgressionSeconds);
+			return new GameLogHubSettings(configuration.GameLogEnabled, features, app.GameLogOptedOutCharacters);
 		}
 
 		private static void AddFeature(List<GameLogFeature> features, bool on, GameLogFeature feature)

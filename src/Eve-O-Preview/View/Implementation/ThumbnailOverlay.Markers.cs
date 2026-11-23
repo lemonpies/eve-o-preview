@@ -50,12 +50,10 @@ namespace EveOPreview.View
 	// The game log markers on the overlay (game-log design, section 4): the icon row and the border of Under fire and Decloak
 	public partial class ThumbnailOverlay
 	{
-		// Which source's border is painted now. The border is one at a time: the more urgent wins, a marker of the same place wins
-		// over a pipe alert (GameLogRanking.MarkerRankWinsBorder)
+		// Whether a border is painted now: the game log markers' (UpdateMarkerBorder), or none
 		public enum BorderOwner
 		{
 			None,
-			Pipe,
 			Marker
 		}
 
@@ -89,32 +87,14 @@ namespace EveOPreview.View
 		private DateTime _markerBorderStart;
 		private DateTime _markerBorderEnd;
 		private int _markerBorderRank = GameLogRanking.Unranked;
-		// The rank of the pipe alert shown (GameLogRanking.OfPipeAlert); the pipe's own call sets it
-		private int _alertRank = GameLogRanking.Unranked;
 
-		// The one clock of the overlay: what its marks fade and end by, the markers', the alert border's and the aggression dot's.
-		// DateTime.Now unless a test sets its own. A marker's age is the hub's, which passes the time left: this only paces it from there
+		// The one clock of the overlay: what its marks fade and end by, the markers' and their border's. DateTime.Now unless a test
+		// sets its own. A marker's age is the hub's, which passes the time left: this only paces it from there
 		public Func<DateTime> Clock { get; set; } = () => DateTime.Now;
 
-		public BorderOwner ActiveBorder
-		{
-			get
-			{
-				if (this._markerBorderOn && this._showAlert)
-				{
-					return GameLogRanking.MarkerRankWinsBorder(this._markerBorderRank, this._alertRank) ? BorderOwner.Marker : BorderOwner.Pipe;
-				}
+		public BorderOwner ActiveBorder => this._markerBorderOn ? BorderOwner.Marker : BorderOwner.None;
 
-				if (this._markerBorderOn)
-				{
-					return BorderOwner.Marker;
-				}
-
-				return this._showAlert ? BorderOwner.Pipe : BorderOwner.None;
-			}
-		}
-
-		public Color ActiveBorderColour => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderColour : this._showAlertColour;
+		public Color ActiveBorderColour => (this.ActiveBorder == BorderOwner.Marker) ? this._markerBorderColour : Color.Empty;
 
 		// The kinds that have an icon on the row now, most urgent first
 		public IReadOnlyList<GameLogMarkerKind> PaintedMarkers
@@ -293,7 +273,7 @@ namespace EveOPreview.View
 		}
 
 		// Where the row sits now and what it holds: the layout (OverlayLayout.IconRow) with the labels as they are painted, and the
-		// aggression dot, the cycle group X and the ISK counter's text, which a row in their corner would paint over
+		// cycle group X and the ISK counter's text, which a row in their corner would paint over
 		public OverlayLayout.IconRowPlan GetMarkerRow()
 		{
 			PaintedParts parts = this.GetPaintedParts();
@@ -308,19 +288,13 @@ namespace EveOPreview.View
 				this._showBorderWidth, this._markerStyle.SizePercent, labels);
 		}
 
-		// What the labels, the aggression dot and the cycle group X cover as they are painted: what the icon row and the ISK text keep off
+		// What the labels and the cycle group X cover as they are painted: what the icon row and the ISK text keep off
 		private List<Rectangle> LabelRectangles(PaintedParts parts)
 		{
 			List<Rectangle> labels = new List<Rectangle>();
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.ClientLabel), this.ClientLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.SystemName), this.SystemNameLabel);
 			ThumbnailOverlay.AddLabelRectangle(labels, parts.HasFlag(PaintedParts.OverlayLabel), this.OverlayLabel);
-			if (parts.HasFlag(PaintedParts.Aggression))
-			{
-				Point dot = OverlayLayout.AggressionDot(this._showAggressionAnchor, this._showAggressionSize, this._showAggressionBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
-				labels.Add(new Rectangle(dot.X - (this._showAggressionSize / 2), dot.Y, this._showAggressionSize, this._showAggressionSize));
-			}
-
 			if (parts.HasFlag(PaintedParts.CycleGroup))
 			{
 				Point indicator = OverlayLayout.CycleGroupIndicator(this._showCycleGroupAnchor, this._showCycleGroupBorderWidth, this.ClientSize.Width, this.ClientSize.Height);
