@@ -305,7 +305,7 @@ namespace EveOPreview.View
 				"Lists the file names now. Nothing is listed before you click. Default: none"));
 			// The wizard's mode shows neither the intro nor the button: what was listed is said on the status line's tooltip instead
 			this._toolTip.SetToolTip(this.StatusLabel, this.ScansOnShow ? CharacterImportPanel.ImportText("WizardStatusLabel.ToolTip",
-				"Listed when this page opened: the file names core_char_<id>.dat under %LOCALAPPDATA%\\CCP\\EVE\\*\\settings_*\\. EVE-O opens no file; only the ids go to CCP's ESI, for the names.")
+				"Listed when this page opened: the file names of EVE's character files, no file opened. Only the ids go to CCP's ESI, for the names. Default: none")
 				: null);
 			this.EsiLookupNowButton.Text = CharacterImportPanel.ImportText("EsiLookupNowButton", "Look up these names via CCP's ESI now");
 			this._toolTip.SetToolTip(this.EsiLookupNowButton, CharacterImportPanel.ImportText("EsiLookupNowButton.ToolTip",
