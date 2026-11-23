@@ -15,8 +15,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.GameLogChoicesChanged = this.UserEdit<GameLogChoices>(this.SaveGameLogChoices);
 			this.View.CharacterGameLogOptOutChanged = this.UserEdit<string, bool>(this.SaveCharacterGameLogOptOut);
-			this.View.WizardGameLogChosen = this.UserEdit<bool>(this.WizardChooseGameLog);
-			this.View.WizardGameLogFolderChosen = this.UserEdit<string>(this.WizardChooseGameLogFolder);
 			// The window starts from the settings, also before the first load
 			this.PushGameLogToView();
 		}
@@ -91,24 +89,6 @@ namespace EveOPreview.Presenters
 			}
 
 			this.PushCharactersToView();
-		}
-
-		// The wizard's step: the main switch, as the card's box writes it
-		private void WizardChooseGameLog(bool on)
-		{
-			GameLogChoices choices = this.View.GameLogChoices;
-			choices.Enabled = on;
-			this.View.GameLogChoices = choices;
-			this.SaveGameLogChoices(choices);
-		}
-
-		// The wizard's step: the default folder (empty) or the player's own, as the window's box writes it
-		private void WizardChooseGameLogFolder(string folder)
-		{
-			GameLogChoices choices = this.View.GameLogChoices;
-			choices.Folder = (folder ?? string.Empty).Trim();
-			this.View.GameLogChoices = choices;
-			this.SaveGameLogChoices(choices);
 		}
 	}
 }

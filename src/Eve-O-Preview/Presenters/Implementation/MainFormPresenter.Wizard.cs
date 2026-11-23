@@ -231,8 +231,6 @@ namespace EveOPreview.Presenters
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
-				GameLogEnabled = this._configuration.GameLogEnabled,
-				GameLogFolder = this._configuration.GameLogFolder,
 				OutsideCheck = this._configuration.ContextualDisable,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,
@@ -476,7 +474,6 @@ namespace EveOPreview.Presenters
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			lines.Add(MainFormPresenter.WizardText("SummaryPreviews", "Previews: {0} x {1}, opacity {2}%", size.Width, size.Height, percent));
-			lines.Add(MainFormPresenter.WizardText("SummaryGameLog", "Game log: {0}", this.WizardOnOff(this._configuration.GameLogEnabled)));
 			return lines;
 		}
 

@@ -65,7 +65,7 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
-		// The Game log screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
+		// The first screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
 		public bool CheckForUpdates { get; set; } = true;
 		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
 		public bool MinimizeToTray { get; set; }
@@ -77,9 +77,6 @@ namespace EveOPreview.View
 		public bool OutsideCheck { get; set; }
 		// The Previews screen's Highlight active client (EnableActiveClientHighlight, on by default)
 		public bool HighlightActiveClient { get; set; }
-		// The Game log screen: the main switch and the folder (empty: the default one)
-		public bool GameLogEnabled { get; set; } = true;
-		public string GameLogFolder { get; set; } = string.Empty;
 		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }

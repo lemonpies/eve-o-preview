@@ -18,7 +18,6 @@ namespace EveOPreview.View
 			this.RefreshKeysAndPreviewsTexts();
 			this.RefreshCycleGroupsTexts();
 			this.RefreshSetupByHandTexts();
-			this.RefreshGameLogTexts();
 
 			this._doneIntroLabel.Text = WizardForm.WizardText("Screen5.Intro", "This is set now:");
 			this.MouseNoteLabel.Text = WizardForm.WizardText("MouseNote",
@@ -61,7 +60,6 @@ namespace EveOPreview.View
 		// keys screen with their rows). A list with no label of its own beside it takes its screen's or section's title
 		private void RefreshAccessibleNames()
 		{
-			this.GameLogFolderTextBox.AccessibleName = WizardForm.NameFromLabel(this.GameLogCustomFolderRadio.Text);
 			this.ManualNameTextBox.AccessibleName = WizardForm.NameFromLabel(this._manualTypeLabel.Text);
 			this.OpacityTrackBar.AccessibleName = WizardForm.NameFromLabel(this._opacityLabel.Text);
 			this.BringInList.AccessibleName = WizardForm.NameFromLabel(this._bringInFoundLabel.Text);
@@ -204,9 +202,6 @@ namespace EveOPreview.View
 					break;
 				case WizardScreenId.Previews:
 					title = WizardForm.WizardText("Screen4.Title", "Previews");
-					break;
-				case WizardScreenId.GameLog:
-					title = WizardForm.WizardText("ScreenGameLog.Title", "Game log");
 					break;
 				case WizardScreenId.Done:
 					title = WizardForm.WizardText("Screen5.Title", "Done");

@@ -31,8 +31,6 @@ namespace EveOPreview.View
 		Switching,
 		CycleKeys,
 		Previews,
-		// The game log's main switch and folder, on every way (game-log design 4.1)
-		GameLog,
 		Done
 	}
 
@@ -49,19 +47,19 @@ namespace EveOPreview.View
 		private static readonly WizardScreenId[] SetupByHand =
 		{
 			WizardScreenId.Start, WizardScreenId.SetupByHand, WizardScreenId.CycleGroups, WizardScreenId.Switching, WizardScreenId.CycleKeys,
-			WizardScreenId.Previews, WizardScreenId.GameLog, WizardScreenId.Done
+			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] BringIn =
 		{
 			WizardScreenId.Start, WizardScreenId.BringIn, WizardScreenId.CycleGroups, WizardScreenId.Switching, WizardScreenId.CycleKeys,
-			WizardScreenId.Previews, WizardScreenId.GameLog, WizardScreenId.Done
+			WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		private static readonly WizardScreenId[] FindCharacters =
 		{
 			WizardScreenId.Start, WizardScreenId.Characters, WizardScreenId.CycleGroups, WizardScreenId.LoginScreens, WizardScreenId.Switching,
-			WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.GameLog, WizardScreenId.Done
+			WizardScreenId.CycleKeys, WizardScreenId.Previews, WizardScreenId.Done
 		};
 
 		// The standalone "Bring characters in" screen (Setup design note step 3): the first screen's three ways, then the one screen of the

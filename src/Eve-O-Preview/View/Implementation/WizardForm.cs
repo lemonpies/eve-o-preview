@@ -216,7 +216,6 @@ namespace EveOPreview.View
 			this.BuildSwitchingScreen(state);
 			this.BuildCycleKeysScreen(state);
 			this.BuildPreviewsScreen(state);
-			this.BuildGameLogScreen(state);
 			this.BuildDoneScreen(state);
 			if (this._standalone)
 			{
@@ -417,11 +416,6 @@ namespace EveOPreview.View
 			if (leaving == WizardScreenId.Previews)
 			{
 				this.PreviewSizeNext();
-			}
-
-			if (leaving == WizardScreenId.GameLog)
-			{
-				this.ReportGameLogFolder();
 			}
 
 			bool stays = this.RefreshFlow();

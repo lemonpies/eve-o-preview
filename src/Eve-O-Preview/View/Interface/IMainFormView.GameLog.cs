@@ -49,8 +49,5 @@ namespace EveOPreview.View
 		void ShowGameLogReport(GameLogReport report);
 		// (title, opted out): the "Other…" window's opt out of a character
 		Action<string, bool> CharacterGameLogOptOutChanged { get; set; }
-		// The wizard's Game log screen: the main switch, and the folder (empty: the default one)
-		Action<bool> WizardGameLogChosen { get; set; }
-		Action<string> WizardGameLogFolderChosen { get; set; }
 	}
 }
