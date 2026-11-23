@@ -210,7 +210,7 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Snap previews to other previews | Advanced, the **Edge snapping** card (**EnableThumbnailSnap**, default on): a preview dragged near another shown preview docks against it, edge to edge. Only previews without frames: with **Show frames** on it does nothing. It doesn't snap to screen edges. Right-click it and choose **Reset to default (On)** to put the snapping back and also the smallest and largest preview size back to their defaults (**ThumbnailMinimumSize** and **ThumbnailMaximumSize**, see **Configuration File-Only Options**) |
 
 #### **Overlay** Tab
-What is drawn on a preview. Cards: **Name and label**, **Highlight**, **Game log**, **System label** and **Alerts and markers**. All five show whether **Hide advanced options** is ticked or not: the alert colors and the system label need no switch (only the **Highlight** card's thickness row does). The window can't be made shorter than 507 pixels, so the page, with all five cards, never has to scroll at its smallest.
+What is drawn on a preview. Cards: **Name and label**, **Highlight**, **Game log**, **System label** and **Preview**. All five show whether **Hide advanced options** is ticked or not: the system label needs no switch (only the **Highlight** card's thickness row does). The window can't be made shorter than 507 pixels, so the page, with all five cards, never has to scroll at its smallest.
 
 | Option | Description |
 | --- | --- |
