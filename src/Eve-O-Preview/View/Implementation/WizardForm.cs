@@ -233,10 +233,30 @@ namespace EveOPreview.View
 			this.Controls.Add(header);
 			this.Controls.Add(footer);
 
+			// Every screen is built above, so every check box and radio button the wizard has is in the tree now (none is made later)
+			WizardForm.AttachDisabledText(this);
+
 			this.RefreshTexts();
 			this.ShowScreen(0);
 			this.ResumeLayout(false);
 			this.PerformLayout();
+		}
+
+		// A disabled check box or radio button paints its text in the palette's disabled colour, as the settings window's do (the system's
+		// own is near-black on the dark window, and the Login screens' second box is disabled while the first is off). The light theme is
+		// not touched: DisabledBoxText paints only on the dark palette. Reaches the boxes inside a screen's own panels too (the Characters
+		// screen's lookup box)
+		private static void AttachDisabledText(Control parent)
+		{
+			foreach (Control child in parent.Controls)
+			{
+				if ((child is CheckBox) || (child is RadioButton))
+				{
+					DisabledBoxText.Attach((ButtonBase)child);
+				}
+
+				WizardForm.AttachDisabledText(child);
+			}
 		}
 
 		private Button CreateButton(string name, DialogResult result)

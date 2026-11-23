@@ -9,7 +9,7 @@ namespace EveOPreview.View
 {
 	// The game log's settings (game-log design 4.1): the card of the Overlay page (the main switch, the status line and the "Which events…"
 	// button; with Advanced on the page has no room for the language note, which is in the window) and that window (GameLogEventsForm),
-	// which the Setup page opens too. The window is made when a button is
+	// which the card's button and the search open. The window is made when a button is
 	// clicked and disposed when it closes (plan 9.2 rule 1): the main window keeps the values and what the reader reported last, and the
 	// card and the window show them
 	public partial class MainForm
