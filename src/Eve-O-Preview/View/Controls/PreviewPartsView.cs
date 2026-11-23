@@ -145,7 +145,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// A neutral picture standing in for a client's: a dark gradient with a ship-like shape and a few stars
+		// A neutral picture standing in for a client's: a dark gradient with a few stars, and the frame of the preview
 		private static void PaintBackground(Graphics g, Size size)
 		{
 			Rectangle all = new Rectangle(Point.Empty, size);
@@ -164,17 +164,8 @@ namespace EveOPreview.View
 				}
 			}
 
-			int hullWidth = size.Width / 3;
-			int hullHeight = size.Height / 6;
-			Rectangle hull = new Rectangle((size.Width - hullWidth) / 2, (size.Height - hullHeight) / 2, hullWidth, hullHeight);
-			using (Brush body = new SolidBrush(Color.FromArgb(120, 150, 160, 178)))
-			{
-				g.FillEllipse(body, hull);
-			}
-
 			using (Pen edge = new Pen(Color.FromArgb(150, 90, 100, 120)))
 			{
-				g.DrawEllipse(edge, hull);
 				g.DrawRectangle(edge, 0, 0, size.Width - 1, size.Height - 1);
 			}
 		}
