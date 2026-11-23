@@ -26,7 +26,7 @@ namespace EveOPreview.View
 		{
 			if (!this._suppress)
 			{
-				this.PreviewSizeChosen?.Invoke(new WizardPreviewSize(this.SizeEditor.PreviewSize, this.SizeEditor.RatioLocked, this.SizeEditor.Shape.MonitorName));
+				this.PreviewSizeChosen?.Invoke(new WizardPreviewSize(this.SizeEditor.PreviewSize, this.SizeEditor.RatioLocked, this.SizeEditor.ChosenMonitor));
 			}
 		}
 

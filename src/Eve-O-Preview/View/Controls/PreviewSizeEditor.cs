@@ -37,6 +37,7 @@ namespace EveOPreview.View.Controls
 		private IReadOnlyList<PreviewShape> _monitorShapes = Array.Empty<PreviewShape>();
 		private int _previews = 1;
 		private PreviewShape _shape = PreviewShapes.Default;
+		private string _chosenMonitor = "";
 		// The ratio the slider keeps while it is dragged: the shape's, or the size's own when the shape has none. It is set when the size or the
 		// shape is, never by the slider itself, so a drag does not drift by the rounding of each step
 		private double _sliderRatio = PreviewShapes.Default.Ratio;
@@ -239,6 +240,9 @@ namespace EveOPreview.View.Controls
 		public Size PreviewSize => this._size;
 		public bool RatioLocked => this.LockToggle.Checked;
 		public PreviewShape Shape => this._shape;
+		// The device name of the monitor the player picked (or the host handed in), empty when none: not the shape the size happens to match.
+		// This is what is saved, so a profile that never named a monitor stays without one
+		public string ChosenMonitor => this._chosenMonitor;
 		// The size and the lock changed because the player did something. Never raised by SetState
 		public event EventHandler Chosen;
 
@@ -278,7 +282,15 @@ namespace EveOPreview.View.Controls
 			this._suppress = true;
 			try
 			{
-				savedMonitor = savedMonitor ?? (PreviewShapes.IsGoneMonitor(this._shape, this._monitorShapes) ? null : this._shape.MonitorName);
+				if (savedMonitor != null)
+				{
+					this._chosenMonitor = savedMonitor;
+				}
+				else if (this.ChosenMonitorIsThere())
+				{
+					savedMonitor = this._chosenMonitor;
+				}
+
 				this._minimum = minimum;
 				this._maximum = maximum;
 				this._clientArea = PreviewSizeEditor.Usable(clientArea);
@@ -381,6 +393,13 @@ namespace EveOPreview.View.Controls
 		}
 
 		// The entries that stand for the player's own EVE window and monitors, then the presets: the order a size is matched in
+		// A saved or picked monitor name that the list still offers (an empty name is none, so not there)
+		private bool ChosenMonitorIsThere()
+		{
+			return (this._chosenMonitor.Length > 0)
+				&& this._monitorShapes.Any(known => string.Equals(known.MonitorName, this._chosenMonitor, StringComparison.OrdinalIgnoreCase));
+		}
+
 		private IEnumerable<PreviewShape> Candidates()
 		{
 			if (this._clientArea.HasValue)
@@ -571,12 +590,21 @@ namespace EveOPreview.View.Controls
 			}
 
 			PreviewShape shape = item.Shape;
+			string chosen = shape.MonitorName ?? "";
 			if (shape.Equals(this._shape))
 			{
+				// The shape the size already matched, now picked on purpose: a monitor entry becomes the saved choice
+				if (!string.Equals(chosen, this._chosenMonitor, StringComparison.Ordinal))
+				{
+					this._chosenMonitor = chosen;
+					this.RaiseChosen();
+				}
+
 				return;
 			}
 
 			this._shape = shape;
+			this._chosenMonitor = chosen;
 			bool before = this._suppress;
 			this._suppress = true;
 			try
@@ -670,8 +698,12 @@ namespace EveOPreview.View.Controls
 				if (!this.LockToggle.Checked)
 				{
 					// A monitor still there stays the choice while the size keeps its ratio; a gone one is a choice the typing replaces
-					string monitor = PreviewShapes.IsGoneMonitor(this._shape, this._monitorShapes) ? null : this._shape.MonitorName;
+					string monitor = this.ChosenMonitorIsThere() ? this._chosenMonitor : null;
 					this._shape = PreviewShapes.ShapeOf(size, this.Candidates(), this._monitorShapes, monitor);
+					if (!string.Equals(this._shape.MonitorName ?? "", this._chosenMonitor, StringComparison.OrdinalIgnoreCase))
+					{
+						this._chosenMonitor = "";
+					}
 				}
 
 				this.ShowState();

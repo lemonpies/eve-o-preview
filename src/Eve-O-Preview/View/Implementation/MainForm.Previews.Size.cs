@@ -21,7 +21,7 @@ namespace EveOPreview.View
 
 		public string ThumbnailSizeMonitor
 		{
-			get => (this.ThumbnailSizeEditor != null) ? (this.ThumbnailSizeEditor.Shape.MonitorName ?? "") : this._seenThumbnailMonitor;
+			get => (this.ThumbnailSizeEditor != null) ? this.ThumbnailSizeEditor.ChosenMonitor :this._seenThumbnailMonitor;
 			set
 			{
 				this._seenThumbnailMonitor = value ?? "";
@@ -78,8 +78,8 @@ namespace EveOPreview.View
 
 			bool lockChanged = this._seenThumbnailLock != this.ThumbnailSizeEditor.RatioLocked;
 			bool sizeChanged = this._seenThumbnailSize != this.ThumbnailSizeEditor.PreviewSize;
-			bool monitorChanged = !string.Equals(this._seenThumbnailMonitor, this.ThumbnailSizeEditor.Shape.MonitorName ?? "", StringComparison.Ordinal);
-			this._seenThumbnailMonitor = this.ThumbnailSizeEditor.Shape.MonitorName ?? "";
+			bool monitorChanged = !string.Equals(this._seenThumbnailMonitor, this.ThumbnailSizeEditor.ChosenMonitor, StringComparison.Ordinal);
+			this._seenThumbnailMonitor = this.ThumbnailSizeEditor.ChosenMonitor;
 			this._seenThumbnailLock = this.ThumbnailSizeEditor.RatioLocked;
 			this._seenThumbnailSize = this.ThumbnailSizeEditor.PreviewSize;
 			if (lockChanged)
