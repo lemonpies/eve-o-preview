@@ -463,13 +463,11 @@ namespace EveOPreview.Presenters
 				this.AddWizardKeysSummary(lines);
 			}
 
-			if (this._wizardWay == WizardWay.FindCharacters)
-			{
-				lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
-					// Tell apart needs keep character (its box is greyed without), so it is only on when both are
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
-			}
+			// The Login screens page is on every way and comes before Done on each, so the line needs no way guard
+			lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
+				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+				// Tell apart needs keep character (its box is greyed without), so it is only on when both are
+				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
