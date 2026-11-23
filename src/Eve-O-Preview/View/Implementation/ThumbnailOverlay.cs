@@ -23,8 +23,6 @@ namespace EveOPreview.View
 		private readonly Action<object, MouseEventArgs> _areaMouseMoveAction;
 		private bool _showOverlayText = true;
 		private bool _showBorder = false;
-		private bool _showAggression = false;
-		private bool _showAlert = false;
 		private bool _showCycleGroupIndicator = false;
 		private ZoomAnchor _showCycleGroupAnchor = ZoomAnchor.NE;
 		private int _showCycleGroupBorderWidth = 1;
