@@ -2,19 +2,6 @@ using System;
 using System.Threading.Tasks;
 using EveOPreview.Configuration;
 
-namespace EveOPreview.Configuration
-{
-	// The Dotlan button's two actions: which system a press looks up. The profile keeps the number, so a value is never renumbered.
-	// Declared beside the press that runs it, as the test project that links DotlanPress.cs compiles no file of its own for it
-	public enum DotlanAction
-	{
-		// The system of the client last in front, as the game log shows it on that client's preview
-		FrontSystem = 0,
-		// The system name the player copied to the Windows clipboard, read once at the press and checked against EVE-O's table
-		Clipboard = 1
-	}
-}
-
 namespace EveOPreview.Services.Implementation.Intel
 {
 	// Why the Dotlan button has no system to open
