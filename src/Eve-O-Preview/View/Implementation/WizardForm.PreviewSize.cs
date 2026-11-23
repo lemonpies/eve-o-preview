@@ -26,7 +26,7 @@ namespace EveOPreview.View
 		{
 			if (!this._suppress)
 			{
-				this.PreviewSizeChosen?.Invoke(new WizardPreviewSize(this.SizeEditor.PreviewSize, this.SizeEditor.RatioLocked));
+				this.PreviewSizeChosen?.Invoke(new WizardPreviewSize(this.SizeEditor.PreviewSize, this.SizeEditor.RatioLocked, this.SizeEditor.Shape.MonitorName));
 			}
 		}
 
@@ -36,7 +36,7 @@ namespace EveOPreview.View
 		{
 			WizardPreviewSizeSource source = this._state.PreviewSizeRequested?.Invoke() ?? new WizardPreviewSizeSource();
 			this._previewWriteOnNext = source.WriteOnNext;
-			this.SizeEditor.SetState(source.Size, source.Locked, source.Minimum, source.Maximum, source.ClientArea, source.Monitor, source.Characters);
+			this.SizeEditor.SetState(source.Size, source.Locked, source.Minimum, source.Maximum, source.ClientArea, source.Monitor, source.Characters, source.SavedMonitor);
 		}
 
 		// Next on the Previews screen: a fresh profile gets the shape the screen showed (the suggestion); any other profile is written only

@@ -16,6 +16,19 @@ namespace EveOPreview.View
 
 		public PreviewSizeEditor ThumbnailSizeEditor { get; private set; }
 
+		// The device name of the monitor the size was chosen for: what the presenter pushed, or what the editor reported last
+		private string _seenThumbnailMonitor = "";
+
+		public string ThumbnailSizeMonitor
+		{
+			get => (this.ThumbnailSizeEditor != null) ? (this.ThumbnailSizeEditor.Shape.MonitorName ?? "") : this._seenThumbnailMonitor;
+			set
+			{
+				this._seenThumbnailMonitor = value ?? "";
+				this.PushSizeEditor(this.ThumbnailSize, this._seenThumbnailLock);
+			}
+		}
+
 		public bool LockThumbnailSizeRatio
 		{
 			get => this.ThumbnailSizeEditor != null && this.ThumbnailSizeEditor.RatioLocked;
@@ -51,7 +64,7 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this.ThumbnailSizeEditor.SetState(size, locked, this._minimumSize, this._maximumSize, null, Screen.PrimaryScreen?.Bounds.Size, 1);
+			this.ThumbnailSizeEditor.SetState(size, locked, this._minimumSize, this._maximumSize, null, Screen.PrimaryScreen?.Bounds.Size, 1, this._seenThumbnailMonitor);
 		}
 
 		// The player chose a shape, moved the slider, typed a size or turned the lock: the lock is saved with the page's settings and the size
@@ -65,6 +78,8 @@ namespace EveOPreview.View
 
 			bool lockChanged = this._seenThumbnailLock != this.ThumbnailSizeEditor.RatioLocked;
 			bool sizeChanged = this._seenThumbnailSize != this.ThumbnailSizeEditor.PreviewSize;
+			bool monitorChanged = !string.Equals(this._seenThumbnailMonitor, this.ThumbnailSizeEditor.Shape.MonitorName ?? "", StringComparison.Ordinal);
+			this._seenThumbnailMonitor = this.ThumbnailSizeEditor.Shape.MonitorName ?? "";
 			this._seenThumbnailLock = this.ThumbnailSizeEditor.RatioLocked;
 			this._seenThumbnailSize = this.ThumbnailSizeEditor.PreviewSize;
 			if (lockChanged)
@@ -72,7 +87,7 @@ namespace EveOPreview.View
 				this.OptionChanged_Handler(this.ThumbnailSizeEditor.LockToggle, EventArgs.Empty);
 			}
 
-			if (sizeChanged)
+			if (sizeChanged || monitorChanged)
 			{
 				this.ThumbnailsSizeChanged?.Invoke();
 			}

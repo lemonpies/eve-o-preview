@@ -18,14 +18,17 @@ namespace EveOPreview.View
 	// What the Previews screen's size editor reports when the player changes something: the size now shown and whether the ratio is locked
 	public readonly struct WizardPreviewSize
 	{
-		public WizardPreviewSize(Size size, bool locked)
+		public WizardPreviewSize(Size size, bool locked, string monitorName = null)
 		{
 			this.Size = size;
 			this.Locked = locked;
+			this.MonitorName = monitorName;
 		}
 
 		public Size Size { get; }
 		public bool Locked { get; }
+		// The device name of the monitor the shown shape is "like"; null when the shape is not one of the monitors'
+		public string MonitorName { get; }
 	}
 
 	// What the Previews screen's size editor opens with, read from the presenter whenever the screen is shown: the settings as they are
@@ -41,6 +44,8 @@ namespace EveOPreview.View
 		public Size? ClientArea { get; set; }
 		public Size? Monitor { get; set; }
 		public int Characters { get; set; } = 1;
+		// The monitor the saved size was chosen for; empty for a profile that has none
+		public string SavedMonitor { get; set; }
 		public bool WriteOnNext { get; set; }
 	}
 
@@ -131,6 +136,8 @@ namespace EveOPreview.View
 		Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		// Screen 4: the size editor's size and lock
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
+		// The Previews page's saved monitor for the size editor: empty when none
+		string ThumbnailSizeMonitor { get; set; }
 		Action<int> WizardOpacityChosen { get; set; }
 		Action<bool> WizardSnapChosen { get; set; }
 		// Screen 5: Show advanced options, and the "Where next?" choice that closes the wizard as finished and opens that page (the
