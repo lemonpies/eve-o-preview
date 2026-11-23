@@ -469,9 +469,9 @@ namespace EveOPreview.View
 			{
 				this.UpdateAboutLayout();
 				// A pass nested in the resize above (the host is batching then) wrote a new minimum the host did not tell itself of: lay out again with it
-				if (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH)
+				if (!this._syncingAboutHost && (page.MinimumSize.Width != minW || page.MinimumSize.Height != minH))
 				{
-					this.UpdatePageHostLayout();
+					this.SyncAboutHost();
 				}
 			}
 		}
@@ -663,10 +663,27 @@ namespace EveOPreview.View
 
 			// The host sizes the page in front and decides its scroll bar from this minimum: when what the page asks changes without the
 			// host being resized (a language change), it is told, so a bar the old minimum asked for goes away with it
-			if (minBeforePass != this.AboutTabPage.MinimumSize && this._pageHost != null
+			if (!this._syncingAboutHost && minBeforePass != this.AboutTabPage.MinimumSize && this._pageHost != null
 				&& this._pageHost.Controls.Count > 0 && this._pageHost.Controls[0] == this.AboutTabPage)
 			{
+				this.SyncAboutHost();
+			}
+		}
+
+		// One host pass may follow a changed minimum; the pass it starts neither asks for another nor repeats itself, so the two layouts
+		// never call each other more than once, even at a width where the wrap flips the minimum each time
+		private bool _syncingAboutHost;
+
+		private void SyncAboutHost()
+		{
+			this._syncingAboutHost = true;
+			try
+			{
 				this.UpdatePageHostLayout();
+			}
+			finally
+			{
+				this._syncingAboutHost = false;
 			}
 		}
 
