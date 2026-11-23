@@ -43,7 +43,7 @@ namespace EveOPreview.Configuration
 			[JsonConverter(typeof(LenientEnumConverter))]
 			public AppTheme Theme { get; set; } = AppTheme.Dark;
 			public bool ShowAdvancedOptions { get; set; } = true;
-			public bool KeepMenuOpen { get; set; }
+			public bool KeepMenuOpen { get; set; } = true;
 			public bool TellLoginScreensApart { get; set; }
 			public bool LauncherBackfillDone { get; set; }
 			public bool LookUpCharacterNames { get; set; }
@@ -137,10 +137,11 @@ namespace EveOPreview.Configuration
 			}
 		}
 
-		private bool _keepMenuOpen;
+		private bool _keepMenuOpen = true;
 		private bool _keepMenuOpenSet;
 
-		// The settings window's page list stays open all the time ("Keep menu open" at the bottom of the list). Off by default
+		// The settings window's page list stays open all the time; off: the player minimized it ("Minimize menu" at the bottom of the
+		// list). On by default (it was off before: a file saved with Off keeps it)
 		public bool KeepMenuOpen
 		{
 			get => this._keepMenuOpen;

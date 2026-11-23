@@ -7,8 +7,10 @@ namespace EveOPreview.View
 	public static class Ui
 	{
 		public const int Gap = 8;
-		// The nav list is an icon strip of NavStripWidth next to the page and slides out to NavListWidth over the page (MainForm.NavStrip.cs)
-		public const int NavListWidth = 140;
+		// The nav list is open all the time at NavListWidth, with the window wider by the difference to NavStripWidth. A player who minimized
+		// it has an icon strip of NavStripWidth next to the page that slides out to NavListWidth over the page (MainForm.NavStrip.cs). 88 is
+		// 37% narrower than the 140 it was (measured 35 to 40% on English; checked every language)
+		public const int NavListWidth = 88;
 		public const int NavStripWidth = 26;
 		public const int TopBarHeight = 36;
 		public const int FooterHeight = 24;

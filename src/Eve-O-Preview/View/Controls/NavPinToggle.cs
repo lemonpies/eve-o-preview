@@ -5,8 +5,8 @@ using System.Windows.Forms;
 namespace EveOPreview.View.Controls
 {
 	/// <summary>
-	/// The "Keep menu open" toggle at the bottom of the settings window's page list (owner drawn by the window, which paints it
-	/// through <see cref="Control.Paint"/>): a pin icon with the name next to it while the strip is open. It is a toggle (a click, or
+	/// The "Minimize menu" toggle at the bottom of the settings window's page list (owner drawn by the window, which paints it
+	/// through <see cref="Control.Paint"/>): a chevron icon with the name next to it while the list is open. It is a toggle (a click, or
 	/// Space or Enter while it has the focus, flips <see cref="Checked"/>), and it tells the window when the pointer is on it so that
 	/// moving from the list onto the toggle does not close the strip.
 	/// </summary>
@@ -21,7 +21,7 @@ namespace EveOPreview.View.Controls
 			this.AccessibleRole = AccessibleRole.CheckButton;
 		}
 
-		/// <summary>True when the menu is kept open.</summary>
+		/// <summary>True when the menu is minimized.</summary>
 		public bool Checked
 		{
 			get => this._checked;
@@ -44,7 +44,7 @@ namespace EveOPreview.View.Controls
 		/// <summary>The colour of the edge; set with <see cref="EdgeVisible"/> by the window.</summary>
 		public Color EdgeColor { get; set; } = Color.Gray;
 
-		/// <summary>True while the strip lies over the page (or is kept open): the toggle draws the strip's right edge.</summary>
+		/// <summary>True while the list lies over the page or the menu is open: the toggle draws the list's right edge.</summary>
 		public bool EdgeVisible { get; set; }
 
 		public event EventHandler CheckedChanged;
