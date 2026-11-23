@@ -11,7 +11,7 @@ namespace EveOPreview.UI.Hotkeys
 	// off a line is not written and not queued, and nothing is started or touched, so no file and no folder is made
 	sealed class CsvLog
 	{
-		// Test seam: used by CsvLogTests, PipeServerTests, and L1 tests to redirect log lines to memory. The sink stands in for the file
+		// Test seam: used by CsvLogTests and L1 tests to redirect log lines to memory. The sink stands in for the file
 		// and for debug mode both: it takes every line whether debug mode is on or not, so the tests read the rows either way
 		internal static Action<string, string> Sink { get; set; }
 

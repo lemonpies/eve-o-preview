@@ -1,7 +1,5 @@
 using EveOPreview.Configuration;
 using EveOPreview.Mediator.Messages;
-using EveOPreview.NamedPipe;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -355,8 +353,11 @@ namespace EveOPreview.Services
 
 			this._lazyMinimizeRetryTimer = this._platform.CreateTimer();
 			this._lazyMinimizeRetryTimer.Tick += (sender, e) => this.LazyMinimizeRetryTick();
+		}
 
-			this._platform.StartPipe(this.PipeMessageReceived);
+		public IThumbnailView GetClientByTitle(string title)
+		{
+			return _thumbnailViews.FirstOrDefault(x => x.Value.Title == title).Value;
 		}
 
 		public IThumbnailView GetClientByPointer(IntPtr ptr)

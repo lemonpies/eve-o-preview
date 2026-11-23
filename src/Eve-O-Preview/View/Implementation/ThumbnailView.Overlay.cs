@@ -1,5 +1,4 @@
 using EveOPreview.Configuration;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
@@ -306,32 +305,9 @@ namespace EveOPreview.View
 		// Test seam: how often RefreshOverlay asked the overlay to paint again
 		internal int OverlayRepaintCount { get; private set; }
 
-		public void PipeAgression(bool agressionIndicator)
-		{
-			this._overlay.SetAggression(agressionIndicator, _config.AgressionColor, _config.AgressionSeconds, _config.AgressionSize, _config.AgressionAnchor);
-		}
-
-		public void PipeSystemUpdate(string systemName)
-		{
-			this._overlay.SetSystemNameLabel(systemName);
-			this._isLocationChanged = true;
-		}
-		public void PipeAlertClient(PipeAlertClient alertClient)
-		{
-			if (alertClient == null || this._config?.AlertColors == null || alertClient.AlertType < 0 || alertClient.AlertType >= this._config.AlertColors.Length)
-			{
-				CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote($"PipeAlertClient: invalid alert type {alertClient?.AlertType}"));
-				return;
-			}
-
-			this._overlay.SetAlertClient(_config.AlertColors[alertClient.AlertType], _config.AlertThickness, _config.AlertSeconds, GameLogRanking.OfPipeAlert(alertClient.AlertType));
-			this._isLocationChanged = true;
-		}
-
 		// The game log markers of this client, most urgent first (the hub's list): their icons, and the border of Under fire and
-		// Decloak. The call is the markers' own path: the pipe's alert and aggression dot are not touched. The game log reaches it
-		// through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The border's colours and width are the
-		// markers' own (MarkerIcon), not the Alerts and markers card's: those style the pipe's alert only
+		// Decloak. The game log reaches it through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The border's
+		// colours and width are the markers' own (MarkerIcon), not the Alerts and markers card's
 		// The four until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
 		// front: the hub's list goes through GameLogFocusMarkers on its way to the overlay, and Refresh asks it again (KeepFocusMarkers)
 		private GameLogFocusMarkers _focusMarkers;
@@ -371,10 +347,11 @@ namespace EveOPreview.View
 			this._overlay.SetIskText(text, this._config.GameLogIconSizePercent);
 		}
 
-		// The game log's calls (IGameLogPreview): the system name goes on the label the pipe's name uses
+		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label
 		void IGameLogPreview.ShowSystem(string systemName)
 		{
-			this.PipeSystemUpdate(systemName);
+			this._overlay.SetSystemNameLabel(systemName);
+			this._isLocationChanged = true;
 		}
 
 		string IGameLogPreview.ShownSystem => this._overlay.SystemNameText;
