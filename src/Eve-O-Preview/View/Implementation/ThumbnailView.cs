@@ -73,6 +73,9 @@ namespace EveOPreview.View
 		private Lazy<bool> _preventPreviews;
 		private IThumbnailManager _thumbnailManager;
 
+		// The key the preview stands for (a character's title): kept apart from the window's Text, the frame's caption, which
+		// shows it only while the character's Show name is on
+		private string _title;
 		private string _windowTitle;
 		private bool _labelsWindowTitle;
 		private bool _isLoggedOff;
@@ -107,6 +110,7 @@ namespace EveOPreview.View
 			this._opacity = 0.1;
 
 			InitializeComponent();
+			this._title = this.Text;
 
 			this._overlay = new ThumbnailOverlay(this,
 				this.MouseEnter_Handler,
@@ -130,10 +134,11 @@ namespace EveOPreview.View
 		public string ClientName { get; set; }
 		public string Title
 		{
-			get => this.Text;
+			get => this._title;
 			set
 			{
-				this.Text = value;
+				// The window's own Text is the frame's caption, which SetLabel sets from what the label shows
+				this._title = value;
 
 				this.ClientName = value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 
@@ -235,6 +240,8 @@ namespace EveOPreview.View
 			}
 
 			this._overlay.SetOverlayLabel(name);
+			// The frame's caption (with the preview frames on) names the character only while the label does
+			this.Text = showName ? this._title : name;
 			string clientLabel = this._config.GetClientLabel(title);
 			this._hasClientLabel = clientLabel.Length > 0;
 			this._overlay.SetClientLabel(clientLabel);
