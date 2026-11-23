@@ -26,6 +26,7 @@ namespace EveOPreview.View
 		private bool _windowTopMost = true;
 		// The hover has raised this preview to the top of the topmost band, and the pointer has not left it since (RaiseUnderPointer)
 		private bool _isRaisedUnderPointer;
+		private Action<IntPtr> _lostFocusHandler;
 		private bool _isHighlightEnabled;
 		private bool _isHighlightRequested;
 		private int _highlightWidth;
@@ -301,7 +302,19 @@ namespace EveOPreview.View
 
 		public Action<IntPtr> ThumbnailFocused { get; set; }
 
-		public Action<IntPtr> ThumbnailLostFocus { get; set; }
+		// The hover's end also ends the raise under the pointer (RaiseUnderPointer): the next hover on this preview raises it again,
+		// even when no refresh tick saw the pointer off it in between (the pointer went straight from this preview to a neighbour)
+		public Action<IntPtr> ThumbnailLostFocus
+		{
+			get => this.OnHoverEnded;
+			set => this._lostFocusHandler = value;
+		}
+
+		private void OnHoverEnded(IntPtr id)
+		{
+			this._isRaisedUnderPointer = false;
+			this._lostFocusHandler?.Invoke(id);
+		}
 
 		public Action<IntPtr, string> ThumbnailActivated { get; set; }
 
@@ -562,8 +575,8 @@ namespace EveOPreview.View
 		// With always on top on every preview is in the topmost band, so the hover's SetTopMost(true) changes nothing and a hovered
 		// preview stayed under the neighbours that cover it. The refresh asks the same SetTopMost(true) of every preview on each
 		// tick, but not while a hover is on (ThumbnailManager.RefreshThumbnails): a shown preview with the pointer over it that is
-		// asked again is the hovered one. It goes to the top of the band once, and again after the pointer has been off it for a
-		// tick. Only EVE-O's own two windows, no activation
+		// asked again is the hovered one. It goes to the top of the band once, and again after the hover on it has ended
+		// (ThumbnailLostFocus) or the pointer has been off it for a tick. Only EVE-O's own two windows, no activation
 		private void RaiseUnderPointer()
 		{
 			Point pointer = this.ReadMousePosition();
