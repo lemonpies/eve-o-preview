@@ -126,15 +126,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.PreventPreviewColor = Color.Purple;
 			this.ActiveClientHighlightThickness = 4;
 
-			this.AlertThickness = 2;
-
-			this.AlertSeconds = 20;
-
-			this.AgressionColor = Color.Red;
-			this.AgressionSeconds = 60;
-			this.AgressionAnchor = ThumbnailLimits.AgressionAnchorDefault;
-			this.AgressionSize = 20;
-
 			this.OverlayLabelColor = Color.Orange;
 			this.OverlayLabelOutlineColor = Color.Black;
 			this.OverlayLabelOutlineSize = 1;

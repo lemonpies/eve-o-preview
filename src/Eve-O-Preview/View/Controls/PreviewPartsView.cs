@@ -13,8 +13,8 @@ using EveOPreview.View.Controls;
 // window, in EveOPreview.View.Controls with the others
 namespace EveOPreview.View
 {
-	// How the dummy preview draws the parts the player has set up: the fonts, colours and sizes of the label, the system label and the
-	// aggression marker as the Overlay page holds them, the icon size of the game log, and the alert border's colour and width
+	// How the dummy preview draws the parts the player has set up: the fonts, colours and sizes of the label and the system label as the
+	// Overlay page holds them, and the icon size of the game log
 	internal sealed class DummyStyle
 	{
 		public Font Font { get; set; } = SystemFonts.DefaultFont;
@@ -25,18 +25,13 @@ namespace EveOPreview.View
 		public Color SystemFore { get; set; } = Color.Orange;
 		public Color SystemOutline { get; set; } = Color.Black;
 		public int SystemOutlineSize { get; set; } = 1;
-		public Color AggressionColor { get; set; } = Color.Red;
-		public int AggressionSize { get; set; } = 20;
 		public int IconPercent { get; set; } = OverlayLayout.DefaultSizePercent;
-		public Color AlertColor { get; set; } = EveOPreview.Configuration.Implementation.ThumbnailLimits.AlertColorDecloakDefault;
-		// 0 or less: no border
-		public int AlertThickness { get; set; } = 2;
 	}
 
 	// The picture of a preview the view shows: a made-up background in code (never a client's picture, never a capture of anything) and
 	// the parts drawn with EVE-O's own placement (OverlayLayout), at the places the settings hold. The overlay's own painter lives in the
 	// preview's overlay window and cannot be called without one, so the drawing is written here from the same layout functions: the label
-	// places, the aggression dot's and the cycle group X's places, and the icon row's plan
+	// places, the cycle group X's place, and the icon row's plan
 	internal static class PreviewDummyPainter
 	{
 		// The sample texts of the three labels: a made-up character, label and system, not words of the window
@@ -52,7 +47,7 @@ namespace EveOPreview.View
 		// The parts in the order they are drawn, the last on top
 		private static readonly LayoutPart[] DrawOrder =
 		{
-			LayoutPart.SystemName, LayoutPart.Label, LayoutPart.Name, LayoutPart.CycleGroup, LayoutPart.Aggression, LayoutPart.IconRow
+			LayoutPart.SystemName, LayoutPart.Label, LayoutPart.Name, LayoutPart.CycleGroup, LayoutPart.IconRow
 		};
 
 		// The three markers of the sample row, a sample and not a claim about which markers a player has on: Under fire is urgent (the accent
@@ -82,7 +77,6 @@ namespace EveOPreview.View
 			if (only == null)
 			{
 				PreviewDummyPainter.PaintBackground(g, size);
-				PreviewDummyPainter.PaintAlertBorder(g, size, style);
 			}
 
 			Dictionary<LayoutPart, Rectangle> taken = new Dictionary<LayoutPart, Rectangle>();
@@ -109,7 +103,7 @@ namespace EveOPreview.View
 			}
 		}
 
-		// What the icon row keeps off: the labels, the aggression dot and the cycle group X
+		// What the icon row keeps off: the labels and the cycle group X
 		private static List<Rectangle> Obstacles(Dictionary<LayoutPart, Rectangle> taken)
 		{
 			List<Rectangle> obstacles = new List<Rectangle>();
@@ -136,8 +130,6 @@ namespace EveOPreview.View
 					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.SystemSample, style.SystemFont, style.SystemFore, style.SystemOutline, style.SystemOutlineSize, anchor);
 				case LayoutPart.CycleGroup:
 					return PreviewDummyPainter.PaintCycleGroup(g, size, anchor);
-				case LayoutPart.Aggression:
-					return PreviewDummyPainter.PaintAggression(g, size, style, anchor);
 				case LayoutPart.IconRow:
 					return PreviewDummyPainter.PaintIconRow(g, size, style, anchor, obstacles);
 				default:
@@ -167,35 +159,6 @@ namespace EveOPreview.View
 			using (Pen edge = new Pen(Color.FromArgb(150, 90, 100, 120)))
 			{
 				g.DrawRectangle(edge, 0, 0, size.Width - 1, size.Height - 1);
-			}
-		}
-
-		// The alert border as the overlay paints it the moment an alert starts (ThumbnailOverlay.PaintAlert before its fade and its melt: the
-		// whole rectangle, half opaque, with its glow), in the style's colour and width, as far in from the edges as the overlay puts it for a
-		// border of BorderWidth. A still picture shows no fade and no lifetime. It goes under the parts, which keep their drawing. A width of
-		// 0 or less draws no border: the picture is the one without it
-		private static void PaintAlertBorder(Graphics g, Size size, DummyStyle style)
-		{
-			int width = style.AlertThickness;
-			int inset = width + PreviewDummyPainter.BorderWidth + 1;
-			Rectangle line = Rectangle.FromLTRB(inset, inset, size.Width - inset, size.Height - inset);
-			if ((width <= 0) || (line.Width <= 0) || (line.Height <= 0))
-			{
-				return;
-			}
-
-			int alpha = (int)(255 * 0.5);
-			for (int i = 5; i >= 1; i--)
-			{
-				using (Pen glow = new Pen(Color.FromArgb(alpha / (i * 3), style.AlertColor), width + (i * 2)))
-				{
-					g.DrawRectangle(glow, line);
-				}
-			}
-
-			using (Pen pen = new Pen(Color.FromArgb(alpha, style.AlertColor), width))
-			{
-				g.DrawRectangle(pen, line);
 			}
 		}
 
@@ -258,31 +221,6 @@ namespace EveOPreview.View
 			}
 
 			return Rectangle.Inflate(rect, 3, 3);
-		}
-
-		// The aggression dot at its fullest (a new aggression): the glow rings and the dot, at the place OverlayLayout.AggressionDot gives
-		private static Rectangle? PaintAggression(Graphics g, Size size, DummyStyle style, ZoomAnchor anchor)
-		{
-			int diameter = style.AggressionSize;
-			int halfFull = diameter / 2;
-			Point dot = OverlayLayout.AggressionDot(anchor, diameter, PreviewDummyPainter.BorderWidth, size.Width, size.Height);
-			int alpha = (int)(255 * 0.5);
-			for (int i = 5; i >= 1; i--)
-			{
-				int glow = diameter + (i * 4);
-				using (Brush brush = new SolidBrush(Color.FromArgb(alpha / (i * 4), style.AggressionColor)))
-				{
-					g.FillEllipse(brush, dot.X - (glow / 2), dot.Y - (glow / 2) + halfFull, glow, glow);
-				}
-			}
-
-			using (Brush brush = new SolidBrush(Color.FromArgb(alpha, style.AggressionColor)))
-			{
-				g.FillEllipse(brush, dot.X - halfFull, dot.Y, diameter, diameter);
-			}
-
-			int whole = diameter + 20;
-			return new Rectangle(dot.X - (whole / 2), dot.Y - (whole / 2) + halfFull, whole, whole);
 		}
 
 		// The game log's row of marker icons, as OverlayLayout.IconRow plans it (three icons, kept off the obstacles), drawn by MarkerIcon with

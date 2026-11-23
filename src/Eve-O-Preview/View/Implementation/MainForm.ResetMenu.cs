@@ -641,40 +641,6 @@ namespace EveOPreview.View
 					this.SystemNameLabelFont = (Font)entry.DefaultValue;
 					this.SystemNameLabelFontChanged?.Invoke((Font)entry.DefaultValue);
 					break;
-				case "AlertColors":
-					this.AlertColors = (Color[])SettingControlEntry.CloneDefaultValue(entry.DefaultValue);
-					if (this._alertColors != null)
-					{
-						for (int i = 0; i < 5 && i < this._alertColors.Length; i++)
-						{
-							this.AlertColorSlotChanged?.Invoke(i, this._alertColors[i]);
-						}
-					}
-					break;
-				case "AgressionColor":
-					this.AgressionColor = (Color)entry.DefaultValue;
-					this.AgressionColorChanged?.Invoke((Color)entry.DefaultValue);
-					break;
-				case "AgressionAnchor":
-					this.AgressionAnchor = (ZoomAnchor)entry.DefaultValue;
-					this.AgressionAnchorChanged?.Invoke((ZoomAnchor)entry.DefaultValue);
-					break;
-				case "AlertSeconds":
-					this.AlertSeconds = (int)entry.DefaultValue;
-					this.AlertSecondsChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "AlertThickness":
-					this.AlertThickness = (int)entry.DefaultValue;
-					this.AlertThicknessChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "AgressionSeconds":
-					this.AgressionSeconds = (int)entry.DefaultValue;
-					this.AgressionSecondsChanged?.Invoke((int)entry.DefaultValue);
-					break;
-				case "AgressionSize":
-					this.AgressionSize = (int)entry.DefaultValue;
-					this.AgressionSizeChanged?.Invoke((int)entry.DefaultValue);
-					break;
 				case "CaptionOnClientsStyle":
 					this.CaptionOnClientsStyle = ViewCaptionBarStyleConverter.Convert((CaptionBarStyle)entry.DefaultValue);
 					this.OptionChanged_Handler(this.CaptionBarStylePanel, EventArgs.Empty);

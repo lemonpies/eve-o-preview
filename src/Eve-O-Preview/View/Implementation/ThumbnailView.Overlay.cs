@@ -307,7 +307,7 @@ namespace EveOPreview.View
 
 		// The game log markers of this client, most urgent first (the hub's list): their icons, and the border of Under fire and
 		// Decloak. The game log reaches it through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The border's
-		// colours and width are the markers' own (MarkerIcon), not the Alerts and markers card's
+		// colours and width are the markers' own (MarkerIcon), not settings
 		// The four until-focus markers (GameLogMarker.UntilFocus) end here and not in the hub, as only the preview asks which client is in
 		// front: the hub's list goes through GameLogFocusMarkers on its way to the overlay, and Refresh asks it again (KeepFocusMarkers)
 		private GameLogFocusMarkers _focusMarkers;

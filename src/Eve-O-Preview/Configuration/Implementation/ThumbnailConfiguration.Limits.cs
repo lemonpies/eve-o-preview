@@ -88,10 +88,9 @@ namespace EveOPreview.Configuration.Implementation
 		public const ZoomAnchor OverlayLabelAnchorDefault = ZoomAnchor.NW;
 		public const ZoomAnchor SystemNameLabelAnchorDefault = ZoomAnchor.NE;
 		// The character label's own place: bottom centre, which no other overlay element uses by default (the character label NW, the
-		// system label NE, the cycle group indicator NW, the aggression marker E; the alert frame and corner marks are drawn only while an alert lasts)
+		// system label NE, the cycle group indicator NW; a marker's border is drawn only while the marker lasts)
 		public const ZoomAnchor ClientLabelAnchorDefault = ZoomAnchor.S;
 		public const ZoomAnchor CycleGroupIndicatorAnchorDefault = ZoomAnchor.NW;
-		public const ZoomAnchor AgressionAnchorDefault = ZoomAnchor.E;
 		public const ZoomAnchor GameLogIconAnchorDefault = ZoomAnchor.SE;
 		#endregion
 
@@ -100,35 +99,6 @@ namespace EveOPreview.Configuration.Implementation
 		public const int GameLogIconSizePercentMin = 50;
 		public const int GameLogIconSizePercentMax = 200;
 		public const int GameLogIconSizePercentDefault = 100;
-		#endregion
-
-		#region Alert Colors
-		public const int AlertColorsCount = 10;
-
-		// The slots of the alert colours that have a default; the settings window's drawn preview shows AlertSlotDecloak's
-		// (MainForm.PreviewAlertColor)
-		public const int AlertSlotIntel = 0;
-		public const int AlertSlotKill = 1;
-		public const int AlertSlotDecloak = 2;
-		public const int AlertSlotFaction = 3;
-		public const int AlertSlotMiningOver = 4;
-
-		public static readonly Color AlertColorIntelDefault = Color.Gold;
-		public static readonly Color AlertColorKillDefault = Color.Red;
-		public static readonly Color AlertColorDecloakDefault = Color.DeepSkyBlue;
-		public static readonly Color AlertColorFactionDefault = Color.MediumOrchid;
-		public static readonly Color AlertColorMiningOverDefault = Color.LimeGreen;
-
-		public static Color[] CreateDefaultAlertColors()
-		{
-			var colors = new Color[AlertColorsCount];
-			colors[AlertSlotIntel] = AlertColorIntelDefault;
-			colors[AlertSlotKill] = AlertColorKillDefault;
-			colors[AlertSlotDecloak] = AlertColorDecloakDefault;
-			colors[AlertSlotFaction] = AlertColorFactionDefault;
-			colors[AlertSlotMiningOver] = AlertColorMiningOverDefault;
-			return colors;
-		}
 		#endregion
 
 		#region Fonts

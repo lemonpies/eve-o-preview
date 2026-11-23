@@ -33,18 +33,14 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
-		// The lives of Under fire and Aggression: constants and no settings (the design rule, 2026-11-21). They were the card's
-		// AgressionSeconds; the value is that setting's default
+		// The lives of Under fire and Aggression: constants and no settings (the design rule, 2026-11-21). The value is the default of
+		// the Alerts and markers card's AgressionSeconds, which went with the card
 		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
 
 		// four markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22. One that fires
 		// while its client is in the back stays until that client is in front; one that fires while it is in front shows this long. The
-		// preview applies both (GameLogFocusMarkers), as only it knows the front client. AlertLife and OutOfAmmoLife, the lives of Decloak,
-		// Autopilot arrived and Out of ammo before, end no marker any more; they stay only because tests of other projects still read them
-		// (SettingsWindowTests.GameLog, GameLogHubTestBase, GameLogCostTests) and go with those tests
+		// preview applies both (GameLogFocusMarkers), as only it knows the front client
 		public static readonly TimeSpan FrontLife = TimeSpan.FromSeconds(10);
-		public static readonly TimeSpan AlertLife = TimeSpan.FromSeconds(20);
-		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
 
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
 		// last line that renewed the marker. The values are GameLogLayout's.
@@ -328,7 +324,8 @@ namespace EveOPreview.Services.Implementation
 
 		// Ratting idle has no end of its own: it stays until the next tick, and it is no until-focus marker, so a look at its client does not end
 		// it. The overlay ends an icon at its time, so the marker is handed with an end that is the same at every read and comes round again every
-		// RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end
+		// RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end Ratting idle's life is set here, not in LifeOf:
+		// this marker never enters client.Markers, so Show never hands it over
 		private static GameLogMarker? RattingIdleOf(ClientState client, long nowMs)
 		{
 			if (!client.LastBountyMs.HasValue)
@@ -605,8 +602,6 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.DisconnectedLife;
 				case GameLogMarkerKind.BountyTicks:
 					return GameLogHub.BountyTicksLife;
-				case GameLogMarkerKind.RattingIdle:
-					return GameLogHub.RattingIdleLife;
 				case GameLogMarkerKind.WarpScramble:
 					return GameLogHub.WarpScrambleLife;
 				case GameLogMarkerKind.WarpDisruption:

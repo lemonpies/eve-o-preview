@@ -103,13 +103,6 @@ namespace EveOPreview.Configuration.Import
 				{ "ActiveClientHighlightColor", ProfileImportSection.ColorsAndOverlay },
 				{ "ActiveClientHighlightThickness", ProfileImportSection.ColorsAndOverlay },
 				{ "ActiveClientHighlightDashStyle", ProfileImportSection.ColorsAndOverlay },
-				{ "AlertColors", ProfileImportSection.ColorsAndOverlay },
-				{ "AlertSeconds", ProfileImportSection.ColorsAndOverlay },
-				{ "AlertThickness", ProfileImportSection.ColorsAndOverlay },
-				{ "AgressionColor", ProfileImportSection.ColorsAndOverlay },
-				{ "AgressionSeconds", ProfileImportSection.ColorsAndOverlay },
-				{ "AgressionAnchor", ProfileImportSection.ColorsAndOverlay },
-				{ "AgressionSize", ProfileImportSection.ColorsAndOverlay },
 				{ "CycleGroupIndicatorAnchor", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogSystemName", ProfileImportSection.ColorsAndOverlay },
@@ -171,9 +164,17 @@ namespace EveOPreview.Configuration.Import
 
 		// Keys an old file can carry that no profile holds any more are listed here, so reading one is no failure: the import drops them and says
 		// so. DarkMode and the four debug mode keys are app-wide settings now. GameLogFolder is a fact about the PC EVE-O runs on, not about a
-		// profile's author: a file's folder, a remote share's included, is never taken, and EVE-O finds its own
+		// profile's author: a file's folder, a remote share's included, is never taken, and EVE-O finds its own. The seven keys of the Alerts and
+		// markers card styled only the named pipe's alerts, and went with it
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
+			"AlertColors",
+			"AlertSeconds",
+			"AlertThickness",
+			"AgressionColor",
+			"AgressionSeconds",
+			"AgressionAnchor",
+			"AgressionSize",
 			"DarkMode",
 			"GameLogFolder",
 			"DebugMode",
