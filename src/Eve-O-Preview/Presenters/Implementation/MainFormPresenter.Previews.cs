@@ -17,6 +17,7 @@ namespace EveOPreview.Presenters
 		{
 			this.View.ThumbnailOpacity = this._configuration.ThumbnailOpacity;
 			this.View.SetThumbnailSizeLimitations(this._configuration.ThumbnailMinimumSize, this._configuration.ThumbnailMaximumSize);
+			this.View.ThumbnailSizeMonitor = this._configuration.ThumbnailSizeMonitor ?? "";
 			this.View.ThumbnailSize = this._configuration.ThumbnailSize;
 			this.View.EnableThumbnailSnap = this._configuration.EnableThumbnailSnap;
 			this.View.ThumbnailSnapToGrid = this._configuration.ThumbnailSnapToGrid;

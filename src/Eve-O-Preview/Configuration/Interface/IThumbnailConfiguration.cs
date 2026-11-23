@@ -64,6 +64,7 @@ namespace EveOPreview.Configuration
 
 		Size ThumbnailSize { get; set; }
 		bool LockThumbnailSizeRatio { get; set; }
+		string ThumbnailSizeMonitor { get; set; }
 		Size ThumbnailMinimumSize { get; set; }
 		Size ThumbnailMaximumSize { get; set; }
 

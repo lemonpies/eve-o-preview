@@ -11,6 +11,7 @@ namespace EveOPreview.Configuration.Import
 			{
 				// Previews
 				{ "ThumbnailSize", ProfileImportSection.Previews },
+				{ "ThumbnailSizeMonitor", ProfileImportSection.Previews },
 				{ "ThumbnailMinimumSize", ProfileImportSection.Previews },
 				{ "ThumbnailMaximumSize", ProfileImportSection.Previews },
 				{ "ThumbnailsOpacity", ProfileImportSection.Previews },

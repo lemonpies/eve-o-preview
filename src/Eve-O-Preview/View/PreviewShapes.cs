@@ -5,9 +5,9 @@ using System.Linq;
 
 namespace EveOPreview.View
 {
-	// What a shape of the size editor stands for. EveWindow and Monitor are the shape of the running clients' client area and of the main
-	// monitor; Fixed is one of the presets (16:9 and so on); Free has no fixed shape; Custom is the shape of a size that matches no other
-	// entry
+	// What a shape of the size editor stands for. EveWindow and Monitor are the shape of the running clients' client area and of a monitor
+	// (one entry for each monitor); Fixed is one of the presets (16:9 and so on); Free has no fixed shape; Custom is the shape of a size
+	// that matches no other entry
 	public enum PreviewShapeKind
 	{
 		EveWindow,
@@ -17,20 +17,39 @@ namespace EveOPreview.View
 		Custom
 	}
 
+	// A monitor as Windows lists it: the device name it is told apart by (such as \\.\DISPLAY2), its size and whether it is the main one
+	public readonly struct PreviewMonitor
+	{
+		public PreviewMonitor(string name, Size size, bool primary)
+		{
+			this.Name = name;
+			this.Size = size;
+			this.Primary = primary;
+		}
+
+		public string Name { get; }
+		public Size Size { get; }
+		public bool Primary { get; }
+	}
+
 	// A shape: its kind and the two terms of its ratio (width and height; for EveWindow and Monitor the size they were read from, for Fixed
-	// the preset's terms such as 16 and 9, for Custom the size's own terms; unused for Free)
+	// the preset's terms such as 16 and 9, for Custom the size's own terms; unused for Free). A Monitor shape also carries the device name of
+	// the monitor it was made for (null for the one unnamed main monitor of a host that gave only a size): two monitors of one size are two
+	// shapes
 	public readonly struct PreviewShape : IEquatable<PreviewShape>
 	{
-		public PreviewShape(PreviewShapeKind kind, int width, int height)
+		public PreviewShape(PreviewShapeKind kind, int width, int height, string monitorName = null)
 		{
 			this.Kind = kind;
 			this.Width = width;
 			this.Height = height;
+			this.MonitorName = ((kind == PreviewShapeKind.Monitor) && !string.IsNullOrEmpty(monitorName)) ? monitorName : null;
 		}
 
 		public PreviewShapeKind Kind { get; }
 		public int Width { get; }
 		public int Height { get; }
+		public string MonitorName { get; }
 
 		// Width over height; 0 for Free (and for a shape with no height)
 		public double Ratio => ((this.Kind != PreviewShapeKind.Free) && (this.Height > 0)) ? (double)this.Width / this.Height : 0D;
@@ -38,7 +57,8 @@ namespace EveOPreview.View
 
 		public bool Equals(PreviewShape other)
 		{
-			return (this.Kind == other.Kind) && (this.Width == other.Width) && (this.Height == other.Height);
+			return (this.Kind == other.Kind) && (this.Width == other.Width) && (this.Height == other.Height)
+				&& string.Equals(this.MonitorName, other.MonitorName, StringComparison.OrdinalIgnoreCase);
 		}
 
 		public override bool Equals(object obj)
@@ -48,7 +68,8 @@ namespace EveOPreview.View
 
 		public override int GetHashCode()
 		{
-			return (((int)this.Kind * 397) ^ (this.Width * 31)) ^ this.Height;
+			int hash = (((int)this.Kind * 397) ^ (this.Width * 31)) ^ this.Height;
+			return (this.MonitorName == null) ? hash : (hash ^ StringComparer.OrdinalIgnoreCase.GetHashCode(this.MonitorName));
 		}
 	}
 
@@ -159,6 +180,71 @@ namespace EveOPreview.View
 			}
 
 			return new PreviewShape(PreviewShapeKind.Custom, size.Width, size.Height);
+		}
+
+		// The Monitor shapes the list offers: one for each monitor with a usable size, the main one first and the others in the order
+		// Windows lists them, each carrying its device name. When none is listed, the one unnamed shape of the main monitor's size, as
+		// before; no shape at all when that has no usable size either
+		public static IReadOnlyList<PreviewShape> MonitorShapes(IEnumerable<PreviewMonitor> monitors, Size? main)
+		{
+			List<PreviewShape> shapes = new List<PreviewShape>();
+			if (monitors != null)
+			{
+				foreach (PreviewMonitor monitor in monitors.Where(candidate => (candidate.Size.Width > 0) && (candidate.Size.Height > 0)).OrderBy(candidate => candidate.Primary ? 0 : 1))
+				{
+					PreviewShape shape = new PreviewShape(PreviewShapeKind.Monitor, monitor.Size.Width, monitor.Size.Height, monitor.Name);
+					if ((shape.MonitorName == null) || !shapes.Any(known => string.Equals(known.MonitorName, shape.MonitorName, StringComparison.OrdinalIgnoreCase)))
+					{
+						shapes.Add(shape);
+					}
+				}
+			}
+
+			if ((shapes.Count == 0) && main.HasValue && (main.Value.Width > 0) && (main.Value.Height > 0))
+			{
+				shapes.Add(new PreviewShape(PreviewShapeKind.Monitor, main.Value.Width, main.Value.Height));
+			}
+
+			return shapes;
+		}
+
+		// A Monitor shape that names a monitor the list does not offer: the saved choice of a monitor that is not there now (unplugged, or a
+		// profile moved to another PC)
+		public static bool IsGoneMonitor(PreviewShape shape, IReadOnlyList<PreviewShape> monitors)
+		{
+			return (shape.Kind == PreviewShapeKind.Monitor) && (shape.MonitorName != null)
+				&& !monitors.Any(known => string.Equals(known.MonitorName, shape.MonitorName, StringComparison.OrdinalIgnoreCase));
+		}
+
+		// The shape of a saved size and the monitor name saved with it (null or empty: none, as in a profile of an earlier version, which
+		// reads as ShapeOf reads it). A name the list offers gives that monitor's shape when the size has its ratio, so two monitors of one
+		// size stay apart. A name it does not offer (the monitor is gone) gives the main monitor's size under the saved name, so the choice is
+		// still there when the monitor comes back; the size itself is not touched. The main monitor is the first of the monitors
+		public static PreviewShape ShapeOf(Size size, IEnumerable<PreviewShape> candidates, IReadOnlyList<PreviewShape> monitors, string savedMonitor)
+		{
+			if ((size.Width > 0) && (size.Height > 0) && !string.IsNullOrEmpty(savedMonitor) && (monitors.Count > 0))
+			{
+				foreach (PreviewShape known in monitors)
+				{
+					if (string.Equals(known.MonitorName, savedMonitor, StringComparison.OrdinalIgnoreCase))
+					{
+						return (known.HasRatio && (PreviewShapes.Deviation(size, known.Ratio) <= PreviewShapes.MatchTolerance))
+							? known
+							: PreviewShapes.ShapeOf(size, candidates);
+					}
+				}
+
+				return new PreviewShape(PreviewShapeKind.Monitor, monitors[0].Width, monitors[0].Height, savedMonitor);
+			}
+
+			return PreviewShapes.ShapeOf(size, candidates);
+		}
+
+		// A device name as the list shows it: Windows' "\\.\DISPLAY2" is shown as "DISPLAY2"
+		public static string DisplayName(string deviceName)
+		{
+			string name = (deviceName ?? string.Empty).Trim();
+			return name.StartsWith(@"\\.\", StringComparison.Ordinal) ? name.Substring(4) : name;
 		}
 
 		// The ratio as the Custom entry names it: the two terms in their lowest whole numbers when they are small ("8:5"), else the width
