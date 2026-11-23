@@ -631,10 +631,10 @@ namespace EveOPreview.View
 				"What a click on the button looks up, and the main action's hotkey with it: the system of the client in front, from the game log, or the system name you copied. Picking one makes the other the side action. Default: Current system (game log)"));
 			toolTip.SetToolTip(this.DotlanSideActionCombo, MainForm.IntelCardText("DotlanSideActionCombo.ToolTip",
 				"The other lookup, run only by its hotkey, never by a click. Picking one makes the other the main action. Default: Copied system name (clipboard)"));
-			// A key box's tooltip is its own (HotkeyInputControl): these words go before its input instruction
-			this.DotlanSystemHotkeyControl.HintPrefix = MainForm.IntelCardText("DotlanSystemHotkeyControl.ToolTip",
+			// A key box's tooltip is its own (HotkeyInputControl): these words go after its input instruction, so the default word comes last
+			this.DotlanSystemHotkeyControl.HintSuffix =MainForm.IntelCardText("DotlanSystemHotkeyControl.ToolTip",
 				"A hotkey that opens Dotlan for the system of the client in front, as a click does while that is the main action. Default: none");
-			this.DotlanClipboardHotkeyControl.HintPrefix = MainForm.IntelCardText("DotlanClipboardHotkeyControl.ToolTip",
+			this.DotlanClipboardHotkeyControl.HintSuffix =MainForm.IntelCardText("DotlanClipboardHotkeyControl.ToolTip",
 				"A hotkey that opens Dotlan for the system name you copied: EVE-O reads the clipboard once, at the press, and opens nothing for a name it does not know. Default: none");
 		}
 
