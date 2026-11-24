@@ -247,6 +247,11 @@ namespace EveOPreview.Presenters
 				OutsideCheck = this._configuration.ContextualDisable,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,
+				RoutingRequested = this.WizardRoutingNow,
+				IntelRoutingChosen = this.UserEdit<bool>(this.WizardChooseIntelRouting),
+				DotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting),
+				DotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage),
+				DotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey),
 				Storage = this._configurationStorage.StorageSource,
 				FoundPath = this._wizardFound?.Path,
 				FoundAppVersion = this._wizardFound?.AppVersion,
@@ -262,6 +267,51 @@ namespace EveOPreview.Presenters
 				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
 				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
 			};
+		}
+
+		// what the Login screens page's intel and Dotlan sections show, as the profile has it now
+		private WizardRoutingSource WizardRoutingNow()
+		{
+			return new WizardRoutingSource
+			{
+				IntelOn = this._configuration.IntelButtonEnabled,
+				DotlanOn = this._configuration.DotlanButtonEnabled,
+				DotlanPage = this._configuration.DotlanButtonPage,
+				DotlanSystemKey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey),
+				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey)
+			};
+		}
+
+		// The page's intel box, its Dotlan box and its page box write what the Intel page's cards write: the card is made to show it (a push,
+		// so it saves nothing itself) and the card's own save runs. Its two key boxes go through the card's key save (SaveDotlanHotkey)
+		private void WizardChooseIntelRouting(bool on)
+		{
+			using (this.PushingToView())
+			{
+				this.View.IntelButtonEnabled = on;
+			}
+
+			this.SaveIntelButtonEnabled(on);
+		}
+
+		private void WizardChooseDotlanRouting(bool on)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonEnabled = on;
+			}
+
+			this.SaveDotlanButtonEnabled(on);
+		}
+
+		private void WizardChooseDotlanPage(DotlanPage page)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonPage = page;
+			}
+
+			this.SaveDotlanButtonPage(page);
 		}
 
 		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
