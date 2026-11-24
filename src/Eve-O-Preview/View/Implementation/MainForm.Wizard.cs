@@ -35,6 +35,7 @@ namespace EveOPreview.View
 		public Action<bool> WizardPortableChosen { get; set; }
 		public Action<string> WizardLanguageChosen { get; set; }
 		public Action<AppTheme> WizardThemeChosen { get; set; }
+		public Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
 		public Action<int, bool, Keys> WizardCycleKeyChosen { get; set; }
@@ -99,6 +100,7 @@ namespace EveOPreview.View
 			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
 			wizard.CheckForUpdatesChosen = on => this.WizardCheckForUpdatesChosen?.Invoke(on);
+			wizard.GameLogFeaturesDisabledChosen = disabled => this.WizardGameLogFeaturesDisabledChosen?.Invoke(disabled);
 			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
 			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();

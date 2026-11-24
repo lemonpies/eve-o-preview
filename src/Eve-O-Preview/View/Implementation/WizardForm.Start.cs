@@ -189,7 +189,7 @@ namespace EveOPreview.View
 			WizardForm.AddRow(this.StartTopPanel, this.PrivacyNoticeLabel);
 			// The two boxes, in their order: the update notices, then the game log features
 			this.BuildUpdateCheckRow(this.StartTopPanel, state);
-			this.BuildGameLogFeaturesRow(this.StartTopPanel);
+			this.BuildGameLogFeaturesRow(this.StartTopPanel, state);
 			WizardForm.AddRow(this.StartTopPanel, this.OlderConfigsLabel);
 
 			// A heading in the title's font, then the question, then the ways
@@ -229,9 +229,12 @@ namespace EveOPreview.View
 		// The "Disable all game log related features": unticked on a fresh profile, so the features are offered. A tick is saved at once
 		// (GameLogFeaturesDisabledChosen), and the Login screens page further on is left unticked rather than ticked when it is first
 		// shown; the Characters page's lookup follows the setting, which the presenter turns off
-		private void BuildGameLogFeaturesRow(TableLayoutPanel screen)
+		private void BuildGameLogFeaturesRow(TableLayoutPanel screen, WizardState state)
 		{
 			this.DisableGameLogFeaturesCheckBox = this.NewCheckBox("DisableGameLogFeaturesCheckBox");
+			// A saved refusal shows ticked, and the Login screens page then keeps what is set instead of ticking itself
+			this.DisableGameLogFeaturesCheckBox.Checked = state.DisableGameLogFeatures;
+			this._loginPrimed = state.DisableGameLogFeatures;
 			this.DisableGameLogFeaturesCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppress)
