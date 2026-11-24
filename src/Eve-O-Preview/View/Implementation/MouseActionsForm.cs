@@ -5,7 +5,7 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "All mouse actions…" window of the Previews page: every gesture a preview takes and what it does, one row each, and a Close button.
+	// The "Mouse action list…" window of the Previews page: every gesture a preview takes and what it does, one row each, and a Close button.
 	// It changes nothing. The gestures are those of ThumbnailView.MouseDownEventHandler (the clicks and the start of a drag),
 	// ThumbnailView.ProcessCustomMouseMode (what a drag does; Lock preview positions stops all three) and ThumbnailManager.ThumbnailViewFocused
 	// (the pointer resting on a preview). Made when the button is clicked and disposed when it closes (plan 9.2 rules 1 and 8). The texts are

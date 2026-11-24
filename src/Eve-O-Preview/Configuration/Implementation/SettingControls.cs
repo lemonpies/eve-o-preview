@@ -484,7 +484,7 @@ namespace EveOPreview.Configuration
 
 		// Controls the settings search finds that are no setting: they explain something, so they have no key, default or setter (null
 		// PropertyName), and the search shows their page and focuses them as it does a setting's control. Kept out of Entries, which the
-		// completeness, key order, reset and Advanced count read as the settings. the Previews page's "All mouse actions…" button, which its
+		// completeness, key order, reset and Advanced count read as the settings. the Previews page's "Mouse action list…" button, which its
 		// .Search words make found by Shift, click, exclude, minimize, move, resize and the like
 		public static IReadOnlyList<SettingControlEntry> HelpEntries
 		{
