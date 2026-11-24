@@ -14,6 +14,8 @@ namespace EveOPreview.View
 	public sealed partial class WizardForm
 	{
 		private Label _loginTitleLabel;
+		// The login and Dotlan boxes were ticked as the screen was first shown, or are left unticked by the first screen's game log refusal,
+		// which names both features (LeaveLoginScreenUnticked)
 		private bool _loginPrimed;
 		private Label _intelTitleLabel;
 		private Label _intelSingleLabel;
@@ -23,7 +25,7 @@ namespace EveOPreview.View
 		private Label _dotlanSystemKeyLabel;
 		private Label _dotlanClipboardKeyLabel;
 		private Label _dotlanPageLabel;
-		// The intel and Dotlan boxes were ticked as the screen was first shown (they have no game log refusal of their own to wait for)
+		// The intel box was ticked as the screen was first shown (it reads no game log, so the refusal leaves it alone)
 		private bool _routingPrimed;
 
 		// The one login box: ticked, both settings are on; unticked, both are off
@@ -55,6 +57,20 @@ namespace EveOPreview.View
 			this.BuildIntelRoutingRows(screen);
 			this.BuildDotlanRoutingRows(screen);
 			WizardForm.AddRow(screen, WizardForm.NewFill("LoginFill"), true);
+
+			// Before the panel places its rows, each of the long sentences takes the height it needs at the width ApplyWidths gave it
+			CheckBox[] longBoxes = { this.LoginScreensCheckBox, this.IntelRoutingCheckBox, this.DotlanRoutingCheckBox };
+			screen.Layout += (sender, e) =>
+			{
+				foreach (CheckBox box in longBoxes)
+				{
+					this.WrapLongBox(box);
+				}
+			};
+			foreach (CheckBox box in longBoxes)
+			{
+				box.TextChanged += (sender, e) => this.WrapLongBox(box);
+			}
 		}
 
 		// A section's title, in the screen title's font
@@ -236,8 +252,8 @@ namespace EveOPreview.View
 		}
 
 		// Each time the screen is shown its Dotlan keys and page are the profile's now (a profile brought in on the way has its own). The
-		// first time, every box is ticked, whatever was set before, as the page has them; the login box stays as set after the first
-		// screen's game log refusal. The boxes are not written until Next or a click, and keep what the screen showed
+		// first time, every box is ticked, whatever was set before, as the page has them; the login and Dotlan boxes stay as set after the
+		// first screen's game log refusal. The boxes are not written until Next or a click, and keep what the screen showed
 		private void PrimeLoginScreen()
 		{
 			this.ShowRouting(this.RoutingRequested?.Invoke());
@@ -249,13 +265,13 @@ namespace EveOPreview.View
 				{
 					this._routingPrimed = true;
 					this.IntelRoutingCheckBox.Checked = true;
-					this.DotlanRoutingCheckBox.Checked = true;
 				}
 
 				if (!this._loginPrimed)
 				{
 					this._loginPrimed = true;
 					this.LoginScreensCheckBox.Checked = true;
+					this.DotlanRoutingCheckBox.Checked = true;
 				}
 			}
 			finally

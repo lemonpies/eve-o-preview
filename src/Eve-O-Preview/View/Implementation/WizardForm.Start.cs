@@ -244,18 +244,18 @@ namespace EveOPreview.View
 				}
 			};
 			// Before the panel places its rows, the box takes the height its text needs at the width ApplyWidths gave it
-			screen.Layout += (sender, e) => this.WrapGameLogFeaturesBox();
-			this.DisableGameLogFeaturesCheckBox.TextChanged += (sender, e) => this.WrapGameLogFeaturesBox();
+			screen.Layout += (sender, e) => this.WrapLongBox(this.DisableGameLogFeaturesCheckBox);
+			this.DisableGameLogFeaturesCheckBox.TextChanged += (sender, e) => this.WrapLongBox(this.DisableGameLogFeaturesCheckBox);
 
 			WizardForm.AddRow(screen, this.DisableGameLogFeaturesCheckBox);
 		}
 
-		// The sentence is longer than the screen is wide in most languages, and a check box that sizes itself keeps one line and cuts it. So
-		// where it does not fit on one line it wraps under its tick, at the widest size ApplyWidths set, as the settings window wraps its
-		// long boxes (MainForm.UpdateMultilineCheckBox); where it fits, the box sizes itself again
-		private void WrapGameLogFeaturesBox()
+		// The sentences (this box's, and the Login screens page's three boxes') are longer than the screen is wide in most languages, and a
+		// check box that sizes itself keeps one line and cuts it. So where one does not fit on one line it wraps under its tick, at the
+		// widest size ApplyWidths set, as the settings window wraps its long boxes (MainForm.UpdateMultilineCheckBox); where it fits, the box
+		// sizes itself again
+		private void WrapLongBox(CheckBox box)
 		{
-			CheckBox box = this.DisableGameLogFeaturesCheckBox;
 			int width = box.MaximumSize.Width;
 			if (width <= 0)
 			{
@@ -293,8 +293,9 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Disabled: the Login screens page's box shows unticked and is not ticked when it is first shown (PrimeLoginScreen). Enabled again:
-		// it is ticked when it is next shown, as for a player who never ticked the box
+		// Disabled: the Login screens page's login and Dotlan boxes show unticked and are not ticked when it is first shown (PrimeLoginScreen),
+		// so its Next does not turn on again what the refusal turned off. Enabled again: they are ticked when it is next shown, as for a
+		// player who never ticked the box
 		private void LeaveLoginScreenUnticked(bool disabled)
 		{
 			this._loginPrimed = disabled;
@@ -308,6 +309,7 @@ namespace EveOPreview.View
 			try
 			{
 				this.LoginScreensCheckBox.Checked = false;
+				this.DotlanRoutingCheckBox.Checked = false;
 			}
 			finally
 			{
