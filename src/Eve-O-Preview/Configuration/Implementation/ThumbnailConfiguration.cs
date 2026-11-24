@@ -368,9 +368,9 @@ namespace EveOPreview.Configuration.Implementation
 		public string GameLogFolder { get; set; }
 		// The status effects' tick boxes (status-effects design 3.3): the effects on you are on by default. They follow the folder in the file,
 		// as they follow the other boxes in the window. The bleed is no feature of the hub (it gates no marker): the overlay reads it from
-		// here, as it reads GameLogIconSizePercent. (the page spec): the neut and the nosferatu by you went, with GameLogEnergyByYou, and the
-		// neut and the nosferatu on you have a box each. GameLogEnergyOnYou, the box both had, is the neut's, so a profile keeps its choice;
-		// the nosferatu's took the free place 545. The Decloak effect (off by default) comes before the bleed, as in the window, and the bleed
+		// here, as it reads GameLogIconSizePercent. (the page spec): the neut and the nosferatu by you went, with their box, and the neut and
+		// the nosferatu on you have a box each. GameLogEnergyOnYou, the box both had, is the neut's, so a profile keeps its choice; the
+		// nosferatu's took the free place 545. The Decloak effect (off by default) comes before the bleed, as in the window, and the bleed
 		// moved to 547. The bleed is on by default, as Under fire is a bleed only and the spec's Status effects are on
 		[JsonProperty(Order = 541, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogWarpScramble { get; set; }
