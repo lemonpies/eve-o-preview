@@ -23,6 +23,8 @@ namespace EveOPreview.Presenters
 		// The first-run wizard closed on its Found offer without a choice: it is not opened again in this run (every resize and tray
 		// restore of the window calls OnViewShown), the offer comes back at the next start
 		private bool _wizardOfferSkippedThisRun;
+		// The exit has begun (Close took its exiting branch): the wizard's closed handler may still run, after the main window has gone
+		private bool _exitInProgress;
 		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog
 		// can't have its owner's window handle recreated under it)
 		private bool _wizardThemeChanged;
@@ -91,6 +93,14 @@ namespace EveOPreview.Presenters
 			bool showing = this.WizardWindowShowing?.Invoke() ?? this.IsSettingsWindowShowing;
 			if (this._wizardOpen || this._wizardOfferSkippedThisRun || !showing || !this._configurationStorage.ProfileCreatedFromDefaultsAtStart || this._configurationStorage.AppSettings.SetupWizardShown)
 			{
+				// a first start whose only reason for no wizard is the hidden window (minimized to the tray) gets no wizard to wait for, so
+				// the start's held update check is released now. It stays held for a wizard that is open (it asks when it closes)
+				if (!showing && !this._wizardOpen && !this._wizardOfferSkippedThisRun
+					&& this._configurationStorage.ProfileCreatedFromDefaultsAtStart && !this._configurationStorage.AppSettings.SetupWizardShown)
+				{
+					this.RunStartUpdateCheck();
+				}
+
 				return;
 			}
 
@@ -169,6 +179,9 @@ namespace EveOPreview.Presenters
 		// modal, so that close runs inside its loop). Called by the exit, before it saves the window's place
 		private void KeepOpenFoundOfferForNextStart()
 		{
+			// Close calls this, every time, on the branch where the exit goes on (the tray menu's Exit, a close with no tray to minimize to,
+			// Windows shutting down), so it is also where the exit is known: the closed handler that follows sends no update check
+			this._exitInProgress = true;
 			if (this._wizardOpen && this._wizardFound != null && !this._wizardFoundChoiceMade)
 			{
 				this._wizardOfferSkippedThisRun = true;

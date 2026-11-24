@@ -102,7 +102,8 @@ namespace EveOPreview.Presenters
 		// answer, as the check is never sent to a player who has just ticked it off
 		private void RunStartUpdateCheck()
 		{
-			if (!this._startUpdateCheckPending)
+			// never sent into a shutdown (a wizard open at the exit closes after the main window has gone)
+			if (!this._startUpdateCheckPending || this._exitInProgress)
 			{
 				return;
 			}
