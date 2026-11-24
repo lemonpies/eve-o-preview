@@ -134,6 +134,12 @@ namespace EveOPreview.Configuration
 		bool DotlanButtonEnabled { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Point DotlanButtonLocation { get; set; }
+		// Its two actions: the one a click runs (main) and the one only its hotkey runs (side), each the other's opposite, and each
+		// action's hotkey as the profile writes a key (KeyToString), empty for none
+		DotlanAction DotlanMainAction { get; set; }
+		DotlanAction DotlanSideAction { get; set; }
+		string DotlanSystemHotkey { get; set; }
+		string DotlanClipboardHotkey { get; set; }
 
 		string IconName { get; set; }
 

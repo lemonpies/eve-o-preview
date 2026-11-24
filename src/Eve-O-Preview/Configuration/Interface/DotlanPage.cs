@@ -12,4 +12,14 @@ namespace EveOPreview.Configuration
 		NpcKills = 5,
 		NpcDelta = 6
 	}
+
+	// The Dotlan button's two actions: which system a press looks up. The profile keeps the number, so a value is never
+	// renumbered. Beside DotlanPage: the one file both test projects that compile the button's code link
+	public enum DotlanAction
+	{
+		// The system of the client last in front, as the game log shows it on that client's preview
+		FrontSystem = 0,
+		// The system name the player copied to the Windows clipboard, read once at the press and checked against EVE-O's table
+		Clipboard = 1
+	}
 }

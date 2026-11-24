@@ -32,6 +32,7 @@ namespace EveOPreview.View
 		// tooltips of all its boxes, found when the box is in a form
 		private ToolTip _inputHint;
 		private string _hintPrefix;
+		private string _hintSuffix;
 		private static string MouseRefused
 		{
 			get { return LocalizationExtensions.GetString("MainForm.HotkeyInputControl.MouseRefused", "Left and right buttons can't be hotkeys"); }
@@ -118,13 +119,27 @@ namespace EveOPreview.View
 		/// <summary>The ToolTip of the form the box is in, which holds the tooltips of all the form's boxes; null before the box is in a form.</summary>
 		internal ToolTip SharedToolTip => this._inputHint;
 
+		/// <summary>What the box says after the input instruction in its tooltip (the Dotlan key boxes end with their default word, so it comes last).</summary>
+		[Browsable(false)]
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public string HintSuffix
+		{
+			get => this._hintSuffix;
+			set
+			{
+				this._hintSuffix = value;
+				this.ApplyHint();
+			}
+		}
+
 		/// <summary>The tooltip text of the box.</summary>
 		public string HintText
 		{
 			get
 			{
 				string hint = HotkeyInputControl.IsPlainMouse(this._hotkey) ? PlainMouseHintText + "\n" + InputHintText : InputHintText;
-				return string.IsNullOrEmpty(this._hintPrefix) ? hint : this._hintPrefix + "\n" + hint;
+				string text = string.IsNullOrEmpty(this._hintPrefix) ? hint : this._hintPrefix + "\n" + hint;
+				return string.IsNullOrEmpty(this._hintSuffix) ? text : text + "\n" + this._hintSuffix;
 			}
 		}
 

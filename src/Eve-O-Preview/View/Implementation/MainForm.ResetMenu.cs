@@ -821,6 +821,20 @@ namespace EveOPreview.View
 				case "DotlanButtonPage":
 					this.DotlanButtonPageEdited((DotlanPage)entry.DefaultValue);
 					break;
+				// The Dotlan button's actions and their keys: a reset of either action puts the default pair back (the presenter swaps the
+				// other); a key's reset clears it
+				case "DotlanMainAction":
+					this.DotlanMainActionEdited((DotlanAction)entry.DefaultValue);
+					break;
+				case "DotlanSideAction":
+					this.DotlanSideActionEdited((DotlanAction)entry.DefaultValue);
+					break;
+				case "DotlanSystemHotkey":
+					this.DotlanSystemHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
+					break;
+				case "DotlanClipboardHotkey":
+					this.DotlanClipboardHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
+					break;
 			}
 
 			// A reset of a place the open Where things sit window shows

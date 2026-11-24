@@ -14,7 +14,10 @@ namespace EveOPreview.Services.Implementation.Intel
 		FeatureOff,
 		// The feature is on, but no system is known for that client: no jump or Local line seen yet, or the name was lost (the
 		// character logged off, the reader stopped)
-		NoName
+		NoName,
+		// The clipboard action: what the player copied is not one system name EVE-O's table knows: nothing copied, several lines, or a
+		// name not in the table. The reason for the check: no page is asked of Dotlan for a system that does not exist
+		NotASystem
 	}
 
 	public enum DotlanOutcomeKind
@@ -81,15 +84,18 @@ namespace EveOPreview.Services.Implementation.Intel
 		}
 	}
 
-	// One press of the Dotlan button: the system of the client last in front, as EVE-O already shows it on that client's preview, on
-	// the page the player chose. The system's own page is built from that name alone; a map page needs the system's region, which
-	// EVE-O's own table gives (DotlanRegions). A press sends no request: the only network it leads to is the browser opening the page,
-	// and only when the address is on Dotlan's own host (DotlanTargets.IsAllowed). The clipboard has no part in it. A log line says the
-	// page and the outcome. Not thread-safe: the UI thread presses
+	// One press of the Dotlan button, of one of its two actions. The front system's action: the system of the client last in front, as
+	// EVE-O already shows it on that client's preview, on the page the player chose. The system's own page is built from that name alone;
+	// a map page needs the system's region, which EVE-O's own table gives (DotlanRegions). The clipboard's action: the text the player
+	// copied, read once at the press and never kept, trimmed and matched against that table without regard to case, so no page is asked
+	// for a system that does not exist; a text the table does not know opens nothing and says so. A press sends no request: the only
+	// network it leads to is the browser opening the page, and only when the address is on Dotlan's own host (DotlanTargets.IsAllowed). A
+	// log line says the action, the page and the outcome, never the text. Not thread-safe: the UI thread presses
 	public sealed class DotlanPress
 	{
 		private readonly DotlanRegions _regions;
 		private readonly Func<Task<DotlanFront>> _readFront;
+		private readonly Func<string> _readClipboard;
 		private readonly Func<DotlanPage> _page;
 		private readonly Action<Uri> _open;
 		private readonly Action<string> _log;
@@ -97,16 +103,27 @@ namespace EveOPreview.Services.Implementation.Intel
 		private DateTime? _lastPress;
 		private bool _busy;
 
-		// suiteBuild: a build for the test suite, which opens nothing. readFront: the front client's system or why there is none. page:
-		// the profile's page now. open: starts the default browser on an address DotlanTargets.IsAllowed passed. log: one line per press
-		public DotlanPress(bool suiteBuild, Func<Task<DotlanFront>> readFront, Func<DotlanPage> page, Action<Uri> open, Action<string> log, Func<DateTime> utcNow)
+		// suiteBuild: a build for the test suite, which opens nothing. readFront: the front client's system or why there is none.
+		// readClipboard: the text on the Windows clipboard now, null when it holds none (the view's one read; called only by the
+		// clipboard's action, once per press). page: the profile's page now. open: starts the default browser on an address
+		// DotlanTargets.IsAllowed passed. log: one line per press
+		public DotlanPress(bool suiteBuild, Func<Task<DotlanFront>> readFront, Func<string> readClipboard, Func<DotlanPage> page, Action<Uri> open, Action<string> log,
+			Func<DateTime> utcNow)
 		{
 			this._regions = suiteBuild ? null : new DotlanRegions();
 			this._readFront = readFront;
+			this._readClipboard = readClipboard;
 			this._page = page;
 			this._open = open;
 			this._log = log;
 			this._utcNow = utcNow;
+		}
+
+		// A press with nothing to read the clipboard with: its clipboard action finds no text and opens nothing. The tests of the front
+		// system's action alone make one (the region table's and the glow's)
+		public DotlanPress(bool suiteBuild, Func<Task<DotlanFront>> readFront, Func<DotlanPage> page, Action<Uri> open, Action<string> log, Func<DateTime> utcNow)
+			: this(suiteBuild, readFront, () => null, page, open, log, utcNow)
+		{
 		}
 
 		// Test seam: the page's address from its page, system and region (DotlanTargets.Build), so a test can hand an address off the host
@@ -115,7 +132,14 @@ namespace EveOPreview.Services.Implementation.Intel
 		// Test seam: the region table (null in a build for the test suite), so a test can see when it is read
 		internal DotlanRegions Regions => this._regions;
 
-		public async Task<DotlanOutcome> Press()
+		// The front system's action, what the button did earlier
+		public Task<DotlanOutcome> Press()
+		{
+			return this.Press(DotlanAction.FrontSystem);
+		}
+
+		// One activation of the action: a click on the button (its main action) or the action's hotkey, the two being the same thing here
+		public async Task<DotlanOutcome> Press(DotlanAction action)
 		{
 			DateTime now = this._utcNow();
 			if (this._busy || (this._lastPress.HasValue && (now - this._lastPress.Value < IntelPress.Floor)))
@@ -128,8 +152,8 @@ namespace EveOPreview.Services.Implementation.Intel
 			try
 			{
 				DotlanPage page = this._page();
-				DotlanOutcome outcome = await this.Open(page);
-				this._log(FormattableString.Invariant($"dotlan page={page} outcome={outcome.Kind} refusal={outcome.Refusal}"));
+				DotlanOutcome outcome = await this.Open(action, page);
+				this._log(FormattableString.Invariant($"dotlan action={action} page={page} outcome={outcome.Kind} refusal={outcome.Refusal}"));
 				return outcome;
 			}
 			finally
@@ -138,26 +162,40 @@ namespace EveOPreview.Services.Implementation.Intel
 			}
 		}
 
-		private async Task<DotlanOutcome> Open(DotlanPage page)
+		private async Task<DotlanOutcome> Open(DotlanAction action, DotlanPage page)
 		{
 			if (this._regions == null)
 			{
 				return new DotlanOutcome(DotlanOutcomeKind.Unavailable);
 			}
 
-			DotlanFront front = await this._readFront();
-			if (front.System == null)
-			{
-				return new DotlanOutcome(DotlanOutcomeKind.NoSystem, front.Refusal);
-			}
-
+			string system;
 			string region = null;
-			if (DotlanTargets.NeedsRegion(page) && !this._regions.TryKnown(front.System, out region))
+			if (action == DotlanAction.Clipboard)
 			{
-				return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);
+				// Read once, for this press; what it held is not kept past the page's address
+				system = this._readClipboard()?.Trim();
+				if (string.IsNullOrEmpty(system) || !this._regions.TryKnown(system, out region))
+				{
+					return new DotlanOutcome(DotlanOutcomeKind.NoSystem, DotlanRefusal.NotASystem);
+				}
+			}
+			else
+			{
+				DotlanFront front = await this._readFront();
+				if (front.System == null)
+				{
+					return new DotlanOutcome(DotlanOutcomeKind.NoSystem, front.Refusal);
+				}
+
+				system = front.System;
+				if (DotlanTargets.NeedsRegion(page) && !this._regions.TryKnown(system, out region))
+				{
+					return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);
+				}
 			}
 
-			Uri link = this.Build(page, front.System, region);
+			Uri link = this.Build(page, system, region);
 			if (link == null)
 			{
 				return new DotlanOutcome(DotlanOutcomeKind.UnknownSystem);

@@ -165,6 +165,11 @@ namespace EveOPreview.Configuration.Implementation
 			this.DotlanButtonEnabled = false;
 			this.DotlanButtonPage = DotlanPage.System;
 			this.DotlanButtonLocation = new Point(-32000, -32000);
+			// A click looks up the front client's system from the game log, the clipboard is the side action, and neither has a key
+			this.DotlanMainAction = DotlanAction.FrontSystem;
+			this.DotlanSideAction = DotlanAction.Clipboard;
+			this.DotlanSystemHotkey = "";
+			this.DotlanClipboardHotkey = "";
 
 			this.IconName = "";
 
