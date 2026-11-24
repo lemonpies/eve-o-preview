@@ -218,6 +218,9 @@ namespace EveOPreview.View
 			// The Dotlan button's page box and its two action boxes, once its page is built
 			this.FillDotlanPageChoices();
 			this.FillDotlanActionChoices();
+			// The card was measured at each text change above, while the other texts and the boxes still held the old language: measured
+			// again now that they all hold the new one, its height is the new language's (RoundTripTests)
+			this.UpdateIntelLayout();
 
 			if (this.PreviewsIntroLabel != null)
 			{
