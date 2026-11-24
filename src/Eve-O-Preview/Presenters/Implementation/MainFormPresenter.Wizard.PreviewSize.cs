@@ -62,6 +62,8 @@ namespace EveOPreview.Presenters
 				Maximum = maximum,
 				ClientArea = clientArea,
 				Monitor = monitor,
+				// The example draws a preview for each character EVE-O knows: no client need be running in the wizard, and which characters
+				// share an account is not known and not guessed. The Previews page draws the clients running now instead
 				Characters = Math.Max(1, this.CurrentCharacterTitlesOrder().Count),
 				SavedMonitor = this._configuration.ThumbnailSizeMonitor
 			};

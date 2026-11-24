@@ -136,7 +136,9 @@ namespace EveOPreview.View.Controls
 				Size = new Size(this.LogicalToDeviceUnits(200), this.LogicalToDeviceUnits(80)),
 				Margin = new Padding(16, 1, 0, 1)
 			};
-			this.CoverageLabel = new Label { Name = "PreviewCoverageLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
+			// "Hint" in the name is what the Previews page's restyle (MainForm.StyleV6.cs) takes as the sign of a muted label: the grey text
+			// colour alone is only read on the first pass, so after one theme change the label would turn to body text
+			this.CoverageLabel = new Label { Name = "PreviewCoverageHintLabel",AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
 			this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
 
 			this._layout = new TableLayoutPanel
@@ -154,7 +156,8 @@ namespace EveOPreview.View.Controls
 		}
 
 		// The narrow form the Previews page uses: the shape, the slider and the boxes one under the other, in a column about as wide as the
-		// page's other cards, and no example box, no note on the clients' shape and no coverage line. Set once, before the editor is shown
+		// page's other cards, then the example box and the coverage line under them, and no note on the clients' shape. Set once, before the
+		// editor is shown
 		public bool Compact
 		{
 			get => this._compact;
@@ -183,13 +186,13 @@ namespace EveOPreview.View.Controls
 			this._layout.ColumnStyles.Clear();
 			this._layout.RowStyles.Clear();
 			this._layout.ColumnCount = this._compact ? 2 : 4;
-			this._layout.RowCount = 4;
+			this._layout.RowCount = this._compact ? 5 : 4;
 			for (int column = 0; column < this._layout.ColumnCount; column++)
 			{
 				this._layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			}
 
-			for (int row = 0; row < 4; row++)
+			for (int row = 0; row < this._layout.RowCount; row++)
 			{
 				this._layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 			}
@@ -204,6 +207,14 @@ namespace EveOPreview.View.Controls
 			{
 				this._layout.SetColumnSpan(this.ShapeComboBox, 1);
 				this._layout.Controls.Add(this._boxes, 1, 2);
+				// The example under the boxes, as wide as the two columns, and what it says under it, wrapped to the same width
+				this._layout.Controls.Add(this._example, 0, 3);
+				this._layout.SetColumnSpan(this._example, 2);
+				this._layout.SetRowSpan(this._example, 1);
+				this._example.Margin = new Padding(0, 4, 0, 1);
+				this._layout.Controls.Add(this.CoverageLabel, 0, 4);
+				this._layout.SetColumnSpan(this.CoverageLabel, 2);
+				this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(215), 0);
 			}
 			else
 			{
@@ -212,13 +223,14 @@ namespace EveOPreview.View.Controls
 				this._layout.Controls.Add(this.ClientHintLabel, 0, 2);
 				this._layout.SetColumnSpan(this.ClientHintLabel, 3);
 				this._layout.Controls.Add(this._example, 3, 0);
+				this._layout.SetColumnSpan(this._example, 1);
 				this._layout.SetRowSpan(this._example, 3);
+				this._example.Margin = new Padding(16, 1, 0, 1);
 				this._layout.Controls.Add(this.CoverageLabel, 0, 3);
 				this._layout.SetColumnSpan(this.CoverageLabel, 4);
+				this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
 			}
 
-			this._example.Visible = !this._compact;
-			this.CoverageLabel.Visible = !this._compact;
 			this.SizeTrackBar.Width = this.LogicalToDeviceUnits(this._compact ? 140 : 200);
 			this._ticks.Width = this.SizeTrackBar.Width;
 			this._layout.ResumeLayout(true);
@@ -310,7 +322,9 @@ namespace EveOPreview.View.Controls
 			}
 		}
 
-		// The number of characters the example shows previews for (at least one)
+		// The number of previews the example draws (at least one): what the host expects to be on screen. It feeds only the picture and the
+		// coverage line, never the size, the limits or anything that is saved. The Previews page gives the clients running now; the wizard
+		// the characters it knows, as it cannot tell which would run
 		public void SetPreviewCount(int previews)
 		{
 			this._previews = Math.Max(1, previews);
