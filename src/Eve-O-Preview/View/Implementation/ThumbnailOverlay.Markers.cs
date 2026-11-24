@@ -10,7 +10,9 @@ using System.Windows.Forms;
 namespace EveOPreview.View
 {
 	// What the preview needs of the settings to paint the markers: the row's anchor and size (GameLogIconAnchor, GameLogIconSizePercent),
-	// the border's colours and width, and whether the top status effect also tints the preview (GameLogStatusBleed, off by default)
+	// the border's colour and width, and whether the top status effect also tints the preview (GameLogStatusBleed, on by default).
+	// AggressionColour was Under fire's border colour; no border uses it by design, and it stays only while a test outside that task's
+	// paths (OverlayBleedLookTests) builds the style with it
 	public readonly struct MarkerStyle : IEquatable<MarkerStyle>
 	{
 		public MarkerStyle(ZoomAnchor anchor, int sizePercent, Color decloakColour, Color aggressionColour, int borderWidth, bool statusBleed = false)
@@ -47,7 +49,8 @@ namespace EveOPreview.View
 		}
 	}
 
-	// The game log markers on the overlay (game-log design, section 4): the icon row and the border of Under fire and Decloak
+	// The game log markers on the overlay (game-log design, section 4): the icon row and the border of Decloak. Under fire and the Decloak
+	// effect are in the slots for the bleed alone: they have no icon (GameLogMarker.IsBleedOnlyKind) and no border
 	public partial class ThumbnailOverlay
 	{
 		// Whether a border is painted now: the game log markers' (UpdateMarkerBorder), or none
@@ -77,7 +80,9 @@ namespace EveOPreview.View
 		// The cycle group X as it is painted (ShowCycleGroupIndicator)
 		private const int CycleGroupIndicatorSize = 40;
 
+		// Every marker the hub handed, which the bleed chooses from, and those of them that have an icon on the row
 		private MarkerSlot[] _markerSlots = new MarkerSlot[0];
+		private MarkerSlot[] _iconSlots = new MarkerSlot[0];
 		private MarkerStyle _markerStyle;
 		// The palette the icons and the ISK counter's box were last known in (Ui.CurrentPalette): a different one repaints them
 		private UiPalette _markerPalette = Ui.CurrentPalette;
@@ -110,7 +115,7 @@ namespace EveOPreview.View
 				int shown = this.GetMarkerRow().Icons.Count;
 				for (int i = 0; i < shown; i++)
 				{
-					kinds.Add(this._markerSlots[i].Kind);
+					kinds.Add(this._iconSlots[i].Kind);
 				}
 
 				return kinds;
@@ -121,7 +126,7 @@ namespace EveOPreview.View
 		{
 			get
 			{
-				foreach (MarkerSlot slot in this._markerSlots)
+				foreach (MarkerSlot slot in this._iconSlots)
 				{
 					if (slot.Kind == GameLogMarkerKind.Aggression)
 					{
@@ -151,7 +156,7 @@ namespace EveOPreview.View
 			}
 
 			bool changed = !ThumbnailOverlay.SameMarkers(this._markerSlots, slots) || ((slots.Count > 0) && !style.Equals(this._markerStyle));
-			this._markerSlots = slots.ToArray();
+			this.TakeSlots(slots.ToArray());
 			this._markerStyle = style;
 			if (this.UpdateMarkerBorder(markers, style, now))
 			{
@@ -210,8 +215,14 @@ namespace EveOPreview.View
 				}
 			}
 
-			this._markerSlots = left;
+			this.TakeSlots(left);
 			this.PaintVersion++;
+		}
+
+		private void TakeSlots(MarkerSlot[] slots)
+		{
+			this._markerSlots = slots;
+			this._iconSlots = Array.FindAll(slots, slot => !GameLogMarker.IsBleedOnlyKind(slot.Kind));
 		}
 
 		private static bool SameMarkers(MarkerSlot[] old, List<MarkerSlot> slots)
@@ -257,7 +268,7 @@ namespace EveOPreview.View
 				return was;
 			}
 
-			Color colour = (best.Kind == GameLogMarkerKind.UnderFire) ? style.AggressionColour : style.DecloakColour;
+			Color colour = style.DecloakColour;
 			DateTime end = now + best.Remaining;
 			TimeSpan life = (best.Life > best.Remaining) ? best.Life : best.Remaining;
 			int rank = GameLogRanking.OfMarker(best.Kind);
@@ -284,7 +295,7 @@ namespace EveOPreview.View
 				labels.Add(isk);
 			}
 
-			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._markerSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
+			return OverlayLayout.IconRow(this._markerStyle.Anchor, this._iconSlots.Length, this.ClientSize.Width, this.ClientSize.Height,
 				this._showBorderWidth, this._markerStyle.SizePercent, labels);
 		}
 
@@ -325,7 +336,7 @@ namespace EveOPreview.View
 			UiPalette palette = Ui.CurrentPalette;
 			for (int i = 0; i < row.Icons.Count; i++)
 			{
-				MarkerSlot slot = this._markerSlots[i];
+				MarkerSlot slot = this._iconSlots[i];
 				if (row.AsDots)
 				{
 					MarkerIcon.DrawDot(e.Graphics, row.Icons[i], slot.Kind, palette);

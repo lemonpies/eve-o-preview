@@ -151,7 +151,7 @@ namespace EveOPreview.View
 					c => c.Invites, (c, on) => c.Invites = on),
 				new FeatureRow(GameLogFeature.Aggression, "GameLogAggressionCheckBox", "Aggression (stargate denies)", "A marker when a stargate refuses the client because of its recent aggression. Default: On",
 					c => c.Aggression, (c, on) => c.Aggression = on),
-				new FeatureRow(GameLogFeature.UnderFire, "GameLogUnderFireCheckBox", "Under fire (players only)", "A marker and the alert border when another player hits the client; NPC fire gives none. Default: On",
+				new FeatureRow(GameLogFeature.UnderFire, "GameLogUnderFireCheckBox", "Under fire (players only)", "A red color bleed for 10 seconds after another player last hit the client; NPC fire gives none. Default: On",
 					c => c.UnderFire, (c, on) => c.UnderFire = on),
 				new FeatureRow(GameLogFeature.BountyTicks, "GameLogBountyTicksCheckBox", "Bounty ticks", "A marker for a few seconds after each bounty payout line. Default: Off",
 					c => c.BountyTicks, (c, on) => c.BountyTicks = on),
@@ -166,11 +166,13 @@ namespace EveOPreview.View
 					c => c.WarpDisruption, (c, on) => c.WarpDisruption = on, true),
 				new FeatureRow(GameLogFeature.DidntWarp, "GameLogDidntWarpCheckBox", "Didn't warp (fleet warp)", "A marker for a few seconds when the client followed a fleet warp but a bubble held it back. Default: On",
 					c => c.DidntWarp, (c, on) => c.DidntWarp = on, true),
-				new FeatureRow(GameLogFeature.EnergyOnYou, "GameLogEnergyOnYouCheckBox", "Energy neutralizer and nosferatu on you", "A marker while an energy neutralizer or a nosferatu is draining the client's capacitor. Default: On",
-					c => c.EnergyOnYou, (c, on) => c.EnergyOnYou = on, true),
-				new FeatureRow(GameLogFeature.EnergyByYou, "GameLogEnergyByYouCheckBox", "Energy neutralizer and nosferatu by you", "A marker while the client's own energy neutralizer or nosferatu is working on a target. Default: Off",
-					c => c.EnergyByYou, (c, on) => c.EnergyByYou = on, true),
-				new FeatureRow(null, "GameLogStatusBleedCheckBox", "Color bleed for status effects", "Tints the preview in the color of the strongest status effect on the client, as long as it lasts. Default: Off",
+				new FeatureRow(GameLogFeature.NeutralizerOnYou, "GameLogEnergyOnYouCheckBox", "Neuts", "A marker while an energy neutralizer is draining the client's capacitor. Default: On",
+					c => c.NeutralizerOnYou, (c, on) => c.NeutralizerOnYou = on, true),
+				new FeatureRow(GameLogFeature.NosferatuOnYou, "GameLogNosferatuOnYouCheckBox", "Nosferatu", "A marker while a nosferatu is draining the client's capacitor. Default: On",
+					c => c.NosferatuOnYou, (c, on) => c.NosferatuOnYou = on, true),
+				new FeatureRow(GameLogFeature.DecloakEffect, "GameLogDecloakEffectCheckBox", "Decloak", "A blue color bleed when something near the client decloaks it, until the client is brought to the front. Default: Off",
+					c => c.DecloakEffect, (c, on) => c.DecloakEffect = on, true),
+				new FeatureRow(null, "GameLogStatusBleedCheckBox", "Color bleed for status effects", "Tints the preview in the color of the strongest status effect on the client, as long as it lasts. Default: On",
 					c => c.StatusBleed, (c, on) => c.StatusBleed = on, true)
 			};
 		}

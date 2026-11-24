@@ -42,8 +42,9 @@ namespace EveOPreview.Presenters
 				WarpScramble = profile.GameLogWarpScramble,
 				WarpDisruption = profile.GameLogWarpDisruption,
 				DidntWarp = profile.GameLogDidntWarp,
-				EnergyOnYou = profile.GameLogEnergyOnYou,
-				EnergyByYou = profile.GameLogEnergyByYou,
+				NeutralizerOnYou = profile.GameLogEnergyOnYou,
+				NosferatuOnYou = profile.GameLogNosferatuOnYou,
+				DecloakEffect = profile.GameLogDecloakEffect,
 				StatusBleed = profile.GameLogStatusBleed
 			};
 		}
@@ -69,8 +70,9 @@ namespace EveOPreview.Presenters
 			profile.GameLogWarpScramble = choices.WarpScramble;
 			profile.GameLogWarpDisruption = choices.WarpDisruption;
 			profile.GameLogDidntWarp = choices.DidntWarp;
-			profile.GameLogEnergyOnYou = choices.EnergyOnYou;
-			profile.GameLogEnergyByYou = choices.EnergyByYou;
+			profile.GameLogEnergyOnYou = choices.NeutralizerOnYou;
+			profile.GameLogNosferatuOnYou = choices.NosferatuOnYou;
+			profile.GameLogDecloakEffect = choices.DecloakEffect;
 			profile.GameLogStatusBleed = choices.StatusBleed;
 			await this._mediator.Send(new SaveConfiguration());
 		}

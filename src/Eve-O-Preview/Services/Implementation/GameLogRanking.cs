@@ -2,12 +2,12 @@ namespace EveOPreview.Services.Implementation
 {
 	// What wins when several want to show (game-log design, section 4): the one order of the note, for the icon row and for the
 	// border, 1 the most urgent.
-	//
 	// The status effects (status-effects design, 2.1) sit after Disconnected and before Under fire: a scramble, a disruption and a
-	// didn't-warp are equal; the neutralizer and the nosferatu, on you and by you, are equal after Aggression. The places are
-	// 1 Disconnected, 2 the three that stop a warp, 3 Under fire, 5 Decloak, 6 Aggression, 7 the four energy kinds, 10 Out of ammo,
-	// 11 the invites, 12 Autopilot arrived, 14 Ratting idle, 15 Bounty ticks. Places 4, 8, 9 and 13 were the named pipe's alerts'
-	// (Kill, Intel, Faction, Mining over); they stay empty, so no marker's place moved when the pipe went.
+	// didn't-warp are equal; the neutralizer and the nosferatu on you are equal after Aggression. The places are 1 Disconnected, 2 the
+	// three that stop a warp, 3 Under fire, 5 Decloak and the Decloak effect, 6 Aggression, 7 the neutralizer and the nosferatu, 10 Out of
+	// ammo, 11 the invites, 12 Autopilot arrived, 14 Ratting idle, 15 Bounty ticks. Under fire and the Decloak effect are a bleed with no
+	// icon: their places rank the bleed only. Places 4, 8, 9 and 13 were the named pipe's alerts' (Kill, Intel, Faction, Mining over);
+	// they stay empty, so no marker's place moved when the pipe went.
 	public static class GameLogRanking
 	{
 		// A kind that has no place: behind everything in the order
@@ -26,13 +26,12 @@ namespace EveOPreview.Services.Implementation
 				case GameLogMarkerKind.UnderFire:
 					return 3;
 				case GameLogMarkerKind.Decloak:
+				case GameLogMarkerKind.DecloakEffect:
 					return 5;
 				case GameLogMarkerKind.Aggression:
 					return 6;
 				case GameLogMarkerKind.NeutralizerOnYou:
-				case GameLogMarkerKind.NeutralizerByYou:
 				case GameLogMarkerKind.NosferatuOnYou:
-				case GameLogMarkerKind.NosferatuByYou:
 					return 7;
 				case GameLogMarkerKind.OutOfAmmo:
 					return 10;

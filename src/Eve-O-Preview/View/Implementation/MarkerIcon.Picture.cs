@@ -15,15 +15,14 @@ namespace EveOPreview.View
 
 		// The pictures the markers' cells hold instead of their drawn glyphs, owned by MarkerIcon and never disposed by a caller. Only
 		// Decloak has one (CCP's Cloaking Device symbol, Properties/Resources.resx), and so have the warp scramble, the warp disruption
-		// (the Warp Scrambler and Warp Disruptor symbols) and both neutralizer kinds (the Energy Neutralizer symbol). The nosferatu kinds
-		// have no official symbol and draw their own glyph, as do the other markers, and so does a kind whose picture is missing
+		// (the Warp Scrambler and Warp Disruptor symbols) and the neutralizer (the Energy Neutralizer symbol). The nosferatu has no
+		// official symbol and draws its own glyph, as do the other markers, and so does a kind whose picture is missing
 		private static readonly Dictionary<GameLogMarkerKind, Image> Pictures = new Dictionary<GameLogMarkerKind, Image>
 		{
 			{ GameLogMarkerKind.Decloak, Properties.Resources.ResourceManager.GetObject("EveSymbolCloakingDevice") as Image },
 			{ GameLogMarkerKind.WarpScramble, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpScrambler") as Image },
 			{ GameLogMarkerKind.WarpDisruption, Properties.Resources.ResourceManager.GetObject("EveSymbolWarpDisruptor") as Image },
-			{ GameLogMarkerKind.NeutralizerOnYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image },
-			{ GameLogMarkerKind.NeutralizerByYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image }
+			{ GameLogMarkerKind.NeutralizerOnYou, Properties.Resources.ResourceManager.GetObject("EveSymbolEnergyNeutralizer") as Image }
 		};
 
 		private static Image PictureOf(GameLogMarkerKind kind)

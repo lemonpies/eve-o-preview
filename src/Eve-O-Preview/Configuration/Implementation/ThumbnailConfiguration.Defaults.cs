@@ -155,8 +155,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogWarpDisruption = true;
 			this.GameLogDidntWarp = true;
 			this.GameLogEnergyOnYou = true;
-			this.GameLogEnergyByYou = false;
-			this.GameLogStatusBleed = false;
+			this.GameLogNosferatuOnYou = true;
+			this.GameLogStatusBleed = true;
+			this.GameLogDecloakEffect = false;
 			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
 			this.IntelButtonEnabled = false;
 			this.IntelButtonLocation = new Point(-32000, -32000);

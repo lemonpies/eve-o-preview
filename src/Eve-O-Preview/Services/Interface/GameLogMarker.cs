@@ -11,7 +11,6 @@ namespace EveOPreview.Services
 	public enum GameLogMarkerKind
 	{
 		Disconnected,
-		UnderFire,
 		Decloak,
 		Aggression,
 		OutOfAmmo,
@@ -21,20 +20,24 @@ namespace EveOPreview.Services
 		RattingIdle,
 		BountyTicks,
 		// The status effects (status-effects design, sections 1 and 2): a timer from the last line that renewed them, no end line. The
-		// energy four are a neutralizer or a nosferatu, each on you or by you (their symbols differ, their life, rank and tick boxes do not);
-		// GameLogRanking has their places
+		// neutralizer and the nosferatu are those on the client (their symbols and tick boxes differ, their life and rank do not); the ones
+		// the client runs itself give none. GameLogRanking has their places
 		WarpScramble,
 		WarpDisruption,
 		DidntWarp,
 		NeutralizerOnYou,
-		NeutralizerByYou,
 		NosferatuOnYou,
-		NosferatuByYou
+		// Two effects that are a bleed and nothing else (the page spec): no icon, no border. Under fire runs GameLogHub.UnderFireLife
+		// from the last hit that renewed it. The Decloak effect comes from the same line as the Decloak marker, with a tick box of its
+		// own, and ends as that marker does: when its client is brought to the front (GameLogHub.IsUntilFocus, GameLogFocusMarkers)
+		UnderFire,
+		DecloakEffect
 	}
 
 	// The tick boxes of design 4.1. The ISK counter has text and no marker, Ratting idle a marker that is no line of the log; both are
-	// made from the bounty tick lines and are off by default. The last five are the status effects: the hub honours them, but no setting
-	// can turn them on yet (status-effects design, step 4)
+	// made from the bounty tick lines and are off by default. From WarpScramble on they are the status effects, and so is UnderFire.
+	// The neutralizer and the nosferatu have a box each (the Neuts and Nosferatu rows), and DecloakEffect is the Decloak effect's box,
+	// beside the Decloak marker's
 	public enum GameLogFeature
 	{
 		SystemName,
@@ -51,16 +54,16 @@ namespace EveOPreview.Services
 		WarpScramble,
 		WarpDisruption,
 		DidntWarp,
-		EnergyOnYou,
-		EnergyByYou
+		NeutralizerOnYou,
+		NosferatuOnYou,
+		DecloakEffect
 	}
 
 	// One active marker, as the hub gives it to the overlay. Life is how long it stays in all, Remaining what is left of that.
-	// WantsBorder: Under fire and Decloak also ask for the alert border (design 4). UntilFocus: the marker ends when its client is
-	// looked at, not on a clock. The hub hands it for as long as nothing but the client's own news ends it (GameLogHub.IsUntilFocus),
-	// and its Life and Remaining are only what it shows once the client is in front (GameLogHub.FrontLife); GameLogFocusMarkers, in
-	// the preview, makes the times the overlay gets. Serial says which firing it is: the same value is the same news, a new one
-	// restarts the rule.
+	// WantsBorder: Decloak also asks for the alert border (design 4). UntilFocus: the marker ends when its client is looked at, not on
+	// a clock. The hub hands it for as long as nothing but the client's own news ends it (GameLogHub.IsUntilFocus), and its Life and
+	// Remaining are only what it shows once the client is in front (GameLogHub.FrontLife); GameLogFocusMarkers, in the preview, makes
+	// the times the overlay gets. Serial says which firing it is: the same value is the same news, a new one restarts the rule.
 	public readonly struct GameLogMarker
 	{
 		public GameLogMarker(GameLogMarkerKind kind, TimeSpan life, TimeSpan remaining)
@@ -87,7 +90,14 @@ namespace EveOPreview.Services
 
 		public long Serial { get; }
 
-		public bool WantsBorder => (this.Kind == GameLogMarkerKind.UnderFire) || (this.Kind == GameLogMarkerKind.Decloak);
+		public bool WantsBorder => this.Kind == GameLogMarkerKind.Decloak;
+
+		// Under fire and the Decloak effect are a bleed and nothing else, no icon and no border: the overlay keeps them for the bleed and
+		// leaves them off the icon row
+		public static bool IsBleedOnlyKind(GameLogMarkerKind kind)
+		{
+			return (kind == GameLogMarkerKind.UnderFire) || (kind == GameLogMarkerKind.DecloakEffect);
+		}
 	}
 
 	// The preview's half of the until-focus rule: which of the hub's UntilFocus markers show now, by whether the client is in front. The

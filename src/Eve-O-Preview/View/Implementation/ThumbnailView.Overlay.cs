@@ -311,9 +311,9 @@ namespace EveOPreview.View
 
 		private GameLogFocusMarkers FocusMarkers => this._focusMarkers ??= new GameLogFocusMarkers(() => this._overlay.Clock());
 
-		// The game log markers of this client, most urgent first (the hub's list): their icons, and the border of Under fire and
-		// Decloak. The game log reaches it through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The border's
-		// colours and width are the markers' own (MarkerIcon), not settings
+		// The game log markers of this client, most urgent first (the hub's list): their icons, the border of Decloak, and the bleed of
+		// the status effects. The game log reaches it through IGameLogPreview, not IThumbnailView: the L1 fake view has no markers. The
+		// border's colour and width are the markers' own (MarkerIcon), not settings
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
 			this._overlay.SetMarkers(this.FocusMarkers.Take(markers, this.IsFrontClient), this.MarkerStyleNow());
@@ -337,8 +337,8 @@ namespace EveOPreview.View
 
 		private MarkerStyle MarkerStyleNow()
 		{
-			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value,
-				MarkerIcon.BorderColour(GameLogMarkerKind.UnderFire).Value, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed);
+			Color decloak = MarkerIcon.BorderColour(GameLogMarkerKind.Decloak).Value;
+			return new MarkerStyle(this._config.GameLogIconAnchor, this._config.GameLogIconSizePercent, decloak, decloak, MarkerIcon.BorderWidth, this._config.GameLogStatusBleed);
 		}
 
 		// The game log's ISK counter text of this client (empty: none), at the size of the icon row's setting
