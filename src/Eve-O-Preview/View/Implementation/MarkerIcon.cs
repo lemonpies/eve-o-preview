@@ -14,16 +14,15 @@ namespace EveOPreview.View
 	// own; the shape tells the markers apart. The box is opaque, so the icon reads on any client picture
 	public static partial class MarkerIcon
 	{
-		// The markers that ask for attention (design 4: the four with a place at the top of the order, and a border or the old
+		// The markers that ask for attention (design 4: the ones with a place at the top of the order, and a border or the old
 		// aggression dot) are drawn as the GUI draws a checked control: the accent colours. So are the status effects that are on
-		// the client (status-effects design 3.1): the warp effects and a neutralizer or a nosferatu on you. All others, those by you
-		// included, are drawn as a plain button
+		// the client (status-effects design 3.1): the warp effects, the neutralizer and the nosferatu. All others are drawn as a plain
+		// button
 		public static bool IsUrgent(GameLogMarkerKind kind)
 		{
 			switch (kind)
 			{
 				case GameLogMarkerKind.Disconnected:
-				case GameLogMarkerKind.UnderFire:
 				case GameLogMarkerKind.Decloak:
 				case GameLogMarkerKind.Aggression:
 				case GameLogMarkerKind.WarpScramble:
@@ -53,11 +52,16 @@ namespace EveOPreview.View
 		}
 
 		// The colour of the colour bleed (status-effects design 3.2) of a status effect on the client, from GameLogLayout's constants; null
-		// for every other kind: the outgoing neutralizer and nosferatu paint none, and no kind is red, which is Under fire's alone
+		// for every other kind. Under fire's is red, which is its alone, and the Decloak effect's the blue of the Decloak marker's border:
+		// the colours their borders had
 		public static Color? BleedColour(GameLogMarkerKind kind)
 		{
 			switch (kind)
 			{
+				case GameLogMarkerKind.UnderFire:
+					return Color.Red;
+				case GameLogMarkerKind.DecloakEffect:
+					return Color.DeepSkyBlue;
 				case GameLogMarkerKind.WarpScramble:
 					return MarkerIcon.Opaque(GameLogLayout.WarpScrambleRgb);
 				case GameLogMarkerKind.WarpDisruption:
@@ -81,15 +85,7 @@ namespace EveOPreview.View
 
 		public static Color? BorderColour(GameLogMarkerKind kind)
 		{
-			switch (kind)
-			{
-				case GameLogMarkerKind.UnderFire:
-					return Color.Red;
-				case GameLogMarkerKind.Decloak:
-					return Color.DeepSkyBlue;
-				default:
-					return null;
-			}
+			return (kind == GameLogMarkerKind.Decloak) ? Color.DeepSkyBlue : (Color?)null;
 		}
 
 		private static Color Opaque(int rgb)

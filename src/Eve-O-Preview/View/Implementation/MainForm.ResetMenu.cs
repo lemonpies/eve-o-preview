@@ -801,13 +801,16 @@ namespace EveOPreview.View
 					this.GameLogChoicesEdited(choices => choices.DidntWarp = (bool)entry.DefaultValue);
 					break;
 				case "GameLogEnergyOnYou":
-					this.GameLogChoicesEdited(choices => choices.EnergyOnYou = (bool)entry.DefaultValue);
+					this.GameLogChoicesEdited(choices => choices.NeutralizerOnYou = (bool)entry.DefaultValue);
 					break;
-				case "GameLogEnergyByYou":
-					this.GameLogChoicesEdited(choices => choices.EnergyByYou = (bool)entry.DefaultValue);
+				case "GameLogNosferatuOnYou":
+					this.GameLogChoicesEdited(choices => choices.NosferatuOnYou = (bool)entry.DefaultValue);
 					break;
 				case "GameLogStatusBleed":
 					this.GameLogChoicesEdited(choices => choices.StatusBleed = (bool)entry.DefaultValue);
+					break;
+				case "GameLogDecloakEffect":
+					this.GameLogChoicesEdited(choices => choices.DecloakEffect = (bool)entry.DefaultValue);
 					break;
 				case "IntelButtonEnabled":
 					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);

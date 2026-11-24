@@ -32,16 +32,12 @@ namespace EveOPreview.View
 					return MarkerIcon.EnvelopeWithPlus();
 				case GameLogMarkerKind.Aggression:
 					return MarkerIcon.CrossedSwords(ring);
-				case GameLogMarkerKind.UnderFire:
-					return MarkerIcon.Crosshair();
 				case GameLogMarkerKind.BountyTicks:
 					return MarkerIcon.Coin();
 				case GameLogMarkerKind.DidntWarp:
 					return MarkerIcon.BarredChevrons();
 				case GameLogMarkerKind.NeutralizerOnYou:
-				case GameLogMarkerKind.NeutralizerByYou:
 				case GameLogMarkerKind.NosferatuOnYou:
-				case GameLogMarkerKind.NosferatuByYou:
 					return MarkerIcon.DropIntoBolt();
 				default:
 					return MarkerIcon.Hourglass();
@@ -183,20 +179,6 @@ namespace EveOPreview.View
 				MarkerIcon.Line(11.5f, 11.5f, 4.5f, 4.5f, Stroke),
 				MarkerIcon.Line(3.3f, 10.3f, 5.7f, 12.7f, Stroke),
 				MarkerIcon.Line(12.7f, 10.3f, 10.3f, 12.7f, Stroke)
-			};
-		}
-
-		// Under fire: a crosshair
-		private static List<Shape> Crosshair()
-		{
-			return new List<Shape>
-			{
-				MarkerIcon.Ellipse(4f, 4f, 8f, 8f, false, Stroke),
-				MarkerIcon.Line(8f, 2.5f, 8f, 5.8f, Stroke),
-				MarkerIcon.Line(8f, 10.2f, 8f, 13.5f, Stroke),
-				MarkerIcon.Line(2.5f, 8f, 5.8f, 8f, Stroke),
-				MarkerIcon.Line(10.2f, 8f, 13.5f, 8f, Stroke),
-				MarkerIcon.Ellipse(7.2f, 7.2f, 1.6f, 1.6f, true, 0f)
 			};
 		}
 

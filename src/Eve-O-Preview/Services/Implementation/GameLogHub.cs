@@ -33,13 +33,16 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
-		// The lives of Under fire and Aggression: constants and no settings (the design rule, 2026-11-21). The value is the default of
-		// the Alerts and markers card's AgressionSeconds, which went with the card
+		// The life of Aggression: a constant and no setting (the design rule, 2026-11-21). The value is the default of the Alerts and
+		// markers card's AgressionSeconds, which went with the card
 		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
 
-		// four markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22. One that fires
-		// while its client is in the back stays until that client is in front; one that fires while it is in front shows this long. The
-		// preview applies both (GameLogFocusMarkers), as only it knows the front client
+		// Under fire is a status effect (the page spec): its bleed lasts this long after the last hit that renewed it
+		public static readonly TimeSpan UnderFireLife = TimeSpan.FromSeconds(10);
+
+		// the until-focus markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22.
+		// One that fires while its client is in the back stays until that client is in front; one that fires while it is in front shows
+		// this long. The preview applies both (GameLogFocusMarkers), as only it knows the front client
 		public static readonly TimeSpan FrontLife = TimeSpan.FromSeconds(10);
 
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
@@ -72,13 +75,12 @@ namespace EveOPreview.Services.Implementation
 			GameLogMarkerKind.Aggression,
 			GameLogMarkerKind.UnderFire,
 			GameLogMarkerKind.Decloak,
+			GameLogMarkerKind.DecloakEffect,
 			GameLogMarkerKind.WarpScramble,
 			GameLogMarkerKind.WarpDisruption,
 			GameLogMarkerKind.DidntWarp,
 			GameLogMarkerKind.NeutralizerOnYou,
-			GameLogMarkerKind.NeutralizerByYou,
-			GameLogMarkerKind.NosferatuOnYou,
-			GameLogMarkerKind.NosferatuByYou
+			GameLogMarkerKind.NosferatuOnYou
 		};
 
 		private sealed class ActiveMarker
@@ -281,14 +283,16 @@ namespace EveOPreview.Services.Implementation
 				.ToList();
 		}
 
-		// The four markers that end by their client being looked at, not on a clock. Ratting idle is not one: it is a condition (no bounty
-		// tick for a while), so a look at the client must not end it. It keeps its own clock and ends with the next tick
+		// The markers that end by their client being looked at, not on a clock. Ratting idle is not one: it is a condition (no bounty tick for
+		// a while), so a look at the client must not end it. It keeps its own clock and ends with the next tick. The Decloak effect's bleed
+		// ends by this same rule as the Decloak marker
 		public static bool IsUntilFocus(GameLogMarkerKind kind)
 		{
 			switch (kind)
 			{
 				case GameLogMarkerKind.AutopilotArrived:
 				case GameLogMarkerKind.Decloak:
+				case GameLogMarkerKind.DecloakEffect:
 				case GameLogMarkerKind.OutOfAmmo:
 				case GameLogMarkerKind.InviteFleet:
 				case GameLogMarkerKind.InviteConversation:
@@ -397,7 +401,8 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// A bounty tick line counts for the three tick boxes that are made from it
+		// A bounty tick line counts for the three tick boxes that are made from it, and a decloak line for the Decloak marker's and the
+		// Decloak effect's
 		private void CountMatch(GameLogEvent line)
 		{
 			GameLogFeature? feature = GameLogHub.FeatureOf(line);
@@ -409,6 +414,10 @@ namespace EveOPreview.Services.Implementation
 					this.Count(GameLogFeature.IskCounter);
 					this.Count(GameLogFeature.RattingIdle);
 				}
+				else if (line.Kind == GameLogEventKind.Decloaked)
+				{
+					this.Count(GameLogFeature.DecloakEffect);
+				}
 			}
 		}
 
@@ -419,7 +428,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		// The tick box of an event; the kinds with none (a fleet join, a Loading line, a fleet-warp follow line) are no feature of their
-		// own. A neut or a nosferatu counts for the box of its direction, and with no direction for none.
+		// own. A neut or a nosferatu counts only when it is on the client: the client's own gives no marker.
 		private static GameLogFeature? FeatureOf(GameLogEvent line)
 		{
 			switch (line.Kind)
@@ -431,8 +440,9 @@ namespace EveOPreview.Services.Implementation
 				case GameLogEventKind.DidntWarp:
 					return GameLogFeature.DidntWarp;
 				case GameLogEventKind.EnergyNeutralized:
+					return (line.Direction == GameLogEventDirection.Incoming) ? GameLogFeature.NeutralizerOnYou : (GameLogFeature?)null;
 				case GameLogEventKind.EnergyDrained:
-					return GameLogHub.EnergyFeatureOf(line.Direction);
+					return (line.Direction == GameLogEventDirection.Incoming) ? GameLogFeature.NosferatuOnYou : (GameLogFeature?)null;
 				case GameLogEventKind.SystemChanged:
 					return GameLogFeature.SystemName;
 				case GameLogEventKind.Disconnected:
@@ -487,7 +497,9 @@ namespace EveOPreview.Services.Implementation
 					this.Show(client, GameLogMarkerKind.Disconnected);
 					break;
 				case GameLogEventKind.Decloaked:
+					// The marker and the effect each by their own tick box: either, both or neither
 					this.Show(client, GameLogMarkerKind.Decloak);
+					this.Show(client, GameLogMarkerKind.DecloakEffect);
 					break;
 				case GameLogEventKind.AutopilotArrived:
 					this.Show(client, GameLogMarkerKind.AutopilotArrived);
@@ -535,31 +547,14 @@ namespace EveOPreview.Services.Implementation
 					break;
 				case GameLogEventKind.EnergyNeutralized:
 				case GameLogEventKind.EnergyDrained:
-					// A direction is never guessed: a line with none gives no marker (the parser gives none)
-					bool neutralizer = line.Kind == GameLogEventKind.EnergyNeutralized;
+					// Only one on the client gives a marker (omits those by you). A direction is never guessed: a line with none gives
+					// no marker (the parser gives none)
 					if (line.Direction == GameLogEventDirection.Incoming)
 					{
-						this.Show(client, neutralizer ? GameLogMarkerKind.NeutralizerOnYou : GameLogMarkerKind.NosferatuOnYou);
-					}
-					else if (line.Direction == GameLogEventDirection.Outgoing)
-					{
-						this.Show(client, neutralizer ? GameLogMarkerKind.NeutralizerByYou : GameLogMarkerKind.NosferatuByYou);
+						this.Show(client, (line.Kind == GameLogEventKind.EnergyNeutralized) ? GameLogMarkerKind.NeutralizerOnYou : GameLogMarkerKind.NosferatuOnYou);
 					}
 
 					break;
-			}
-		}
-
-		private static GameLogFeature? EnergyFeatureOf(GameLogEventDirection direction)
-		{
-			switch (direction)
-			{
-				case GameLogEventDirection.Incoming:
-					return GameLogFeature.EnergyOnYou;
-				case GameLogEventDirection.Outgoing:
-					return GameLogFeature.EnergyByYou;
-				default:
-					return null;
 			}
 		}
 
@@ -609,11 +604,10 @@ namespace EveOPreview.Services.Implementation
 				case GameLogMarkerKind.DidntWarp:
 					return GameLogHub.DidntWarpLife;
 				case GameLogMarkerKind.NeutralizerOnYou:
-				case GameLogMarkerKind.NeutralizerByYou:
 				case GameLogMarkerKind.NosferatuOnYou:
-				case GameLogMarkerKind.NosferatuByYou:
 					return GameLogHub.EnergyLife;
 				case GameLogMarkerKind.UnderFire:
+					return GameLogHub.UnderFireLife;
 				case GameLogMarkerKind.Aggression:
 					return GameLogHub.AggressionLife;
 				default:
@@ -632,6 +626,8 @@ namespace EveOPreview.Services.Implementation
 					return GameLogFeature.UnderFire;
 				case GameLogMarkerKind.Decloak:
 					return GameLogFeature.Decloak;
+				case GameLogMarkerKind.DecloakEffect:
+					return GameLogFeature.DecloakEffect;
 				case GameLogMarkerKind.Aggression:
 					return GameLogFeature.Aggression;
 				case GameLogMarkerKind.OutOfAmmo:
@@ -650,11 +646,9 @@ namespace EveOPreview.Services.Implementation
 				case GameLogMarkerKind.DidntWarp:
 					return GameLogFeature.DidntWarp;
 				case GameLogMarkerKind.NeutralizerOnYou:
+					return GameLogFeature.NeutralizerOnYou;
 				case GameLogMarkerKind.NosferatuOnYou:
-					return GameLogFeature.EnergyOnYou;
-				case GameLogMarkerKind.NeutralizerByYou:
-				case GameLogMarkerKind.NosferatuByYou:
-					return GameLogFeature.EnergyByYou;
+					return GameLogFeature.NosferatuOnYou;
 				default:
 					return GameLogFeature.BountyTicks;
 			}

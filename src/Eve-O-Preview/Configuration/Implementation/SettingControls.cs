@@ -799,7 +799,9 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("GameLogWarpDisruption", "GameLogWarpDisruptionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpDisruption, c => c.GameLogWarpDisruption, (c, v) => c.GameLogWarpDisruption = (bool)v, windowName: window));
 			Register(new SettingControlEntry("GameLogDidntWarp", "GameLogDidntWarpCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDidntWarp, c => c.GameLogDidntWarp, (c, v) => c.GameLogDidntWarp = (bool)v, windowName: window));
 			Register(new SettingControlEntry("GameLogEnergyOnYou", "GameLogEnergyOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyOnYou, c => c.GameLogEnergyOnYou, (c, v) => c.GameLogEnergyOnYou = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogEnergyByYou", "GameLogEnergyByYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyByYou, c => c.GameLogEnergyByYou, (c, v) => c.GameLogEnergyByYou = (bool)v, windowName: window));
+			Register(new SettingControlEntry("GameLogNosferatuOnYou", "GameLogNosferatuOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogNosferatuOnYou, c => c.GameLogNosferatuOnYou, (c, v) => c.GameLogNosferatuOnYou = (bool)v, windowName: window));
+			// The Decloak effect
+			Register(new SettingControlEntry("GameLogDecloakEffect", "GameLogDecloakEffectCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloakEffect, c => c.GameLogDecloakEffect, (c, v) => c.GameLogDecloakEffect = (bool)v, windowName: window));
 			Register(new SettingControlEntry("GameLogStatusBleed", "GameLogStatusBleedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleed, c => c.GameLogStatusBleed, (c, v) => c.GameLogStatusBleed = (bool)v, windowName: window));
 		}
 

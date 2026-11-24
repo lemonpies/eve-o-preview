@@ -50,12 +50,12 @@ namespace EveOPreview.View
 			LayoutPart.SystemName, LayoutPart.Label, LayoutPart.Name, LayoutPart.CycleGroup, LayoutPart.IconRow
 		};
 
-		// The three markers of the sample row, a sample and not a claim about which markers a player has on: Under fire is urgent (the accent
-		// colours), the warp scramble is a status effect on the client (also accent, with the newest symbol), and Neutralizer by you is a
-		// plain by-you marker (the plain button box)
+		// The three markers of the sample row, a sample and not a claim about which markers a player has on: Disconnected is urgent (the
+		// accent colours), the warp scramble is a status effect on the client (also accent, with the newest symbol), and Autopilot arrived
+		// is a plain marker (the plain button box). Under fire and Neutralizer by you were two of them previously (no icon, and gone)
 		public static readonly IReadOnlyList<GameLogMarkerKind> IconKinds = new[]
 		{
-			GameLogMarkerKind.UnderFire, GameLogMarkerKind.WarpScramble, GameLogMarkerKind.NeutralizerByYou
+			GameLogMarkerKind.Disconnected, GameLogMarkerKind.WarpScramble, GameLogMarkerKind.AutopilotArrived
 		};
 
 		// The parts in the order a click picks one: the one drawn last first

@@ -48,7 +48,8 @@ namespace EveOPreview.Services
 		}
 
 		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'. The markers'
-		// lives are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them
+		// lives are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. GameLogEnergyOnYou is the
+		// neutralizer's box: its key is the one the box for both had earlier, so a profile keeps its choice
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{
 			List<GameLogFeature> features = new List<GameLogFeature>();
@@ -66,8 +67,9 @@ namespace EveOPreview.Services
 			ThumbnailManager.AddFeature(features, configuration.GameLogWarpScramble, GameLogFeature.WarpScramble);
 			ThumbnailManager.AddFeature(features, configuration.GameLogWarpDisruption, GameLogFeature.WarpDisruption);
 			ThumbnailManager.AddFeature(features, configuration.GameLogDidntWarp, GameLogFeature.DidntWarp);
-			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyOnYou, GameLogFeature.EnergyOnYou);
-			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyByYou, GameLogFeature.EnergyByYou);
+			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyOnYou, GameLogFeature.NeutralizerOnYou);
+			ThumbnailManager.AddFeature(features, configuration.GameLogNosferatuOnYou, GameLogFeature.NosferatuOnYou);
+			ThumbnailManager.AddFeature(features, configuration.GameLogDecloakEffect, GameLogFeature.DecloakEffect);
 			return new GameLogHubSettings(configuration.GameLogEnabled, features, app.GameLogOptedOutCharacters);
 		}
 

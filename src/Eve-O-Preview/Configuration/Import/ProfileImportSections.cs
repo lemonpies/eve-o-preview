@@ -122,7 +122,8 @@ namespace EveOPreview.Configuration.Import
 				{ "GameLogWarpDisruption", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogDidntWarp", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogEnergyOnYou", ProfileImportSection.ColorsAndOverlay },
-				{ "GameLogEnergyByYou", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogNosferatuOnYou", ProfileImportSection.ColorsAndOverlay },
+				{ "GameLogDecloakEffect", ProfileImportSection.ColorsAndOverlay },
 				{ "GameLogStatusBleed", ProfileImportSection.ColorsAndOverlay },
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
@@ -165,7 +166,7 @@ namespace EveOPreview.Configuration.Import
 		// Keys an old file can carry that no profile holds any more are listed here, so reading one is no failure: the import drops them and says
 		// so. DarkMode and the four debug mode keys are app-wide settings now. GameLogFolder is a fact about the PC EVE-O runs on, not about a
 		// profile's author: a file's folder, a remote share's included, is never taken, and EVE-O finds its own. The seven keys of the Alerts and
-		// markers card styled only the named pipe's alerts, and went with it
+		// markers card styled only the named pipe's alerts, and went with it. GameLogEnergyByYou went with the neut and the nosferatu by you
 		public static readonly FrozenSet<string> RetiredKeys = new[]
 		{
 			"AlertColors",
@@ -177,6 +178,7 @@ namespace EveOPreview.Configuration.Import
 			"AgressionSize",
 			"DarkMode",
 			"GameLogFolder",
+			"GameLogEnergyByYou",
 			"DebugMode",
 			"DebugModeSince",
 			"DebugModeSessions",
