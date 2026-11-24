@@ -27,9 +27,9 @@ namespace EveOPreview.Configuration.Import
 		}
 
 		// Only through Read, which has refused a folder in EVE's own folders. A file of the folder that is a link into them is skipped.
-		// The top folder is searched for every shape the file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json
-		// (all *.json) and EVE-APM *.ini files. What is found goes into one report, whose profiles are the preview's list: the EVE-O
-		// Preview configs first (the one a player most likely means, and the one preselected), then the EVE-X profiles, then the EVE-APM ones
+		// The picked folder is searched, top level only, and when it holds no profile there, its Profiles subfolder is searched the same
+		// way: EVE-O keeps its profiles in a Profiles folder of its config folder, which is the folder a player calls "where the config is".
+		// That is the one hop made, and only for that one name: no other subfolder is looked into, and nothing below the Profiles folder
 		private static ProfileImportReport ReadDirectory(string directoryPath)
 		{
 			if (!Directory.Exists(directoryPath))
@@ -37,6 +37,38 @@ namespace EveOPreview.Configuration.Import
 				return new ProfileImportReport(directoryPath, false, "Directory does not exist.", null, null, null, null);
 			}
 
+			ProfileImportReport found = ReadFolderLevel(directoryPath);
+			if (found != null)
+			{
+				return found;
+			}
+
+			string profilesPath = Path.Combine(directoryPath, ConfigurationStorage.PROFILES_FOLDER_NAME);
+			if (Directory.Exists(profilesPath))
+			{
+				// The subfolder takes the same check as the pick, before it is listed: it may be a link into EVE's own folders
+				string refusal = EveFolderRefusal(profilesPath);
+				if (refusal != null)
+				{
+					return new ProfileImportReport(directoryPath, false, refusal, null, null, null, null);
+				}
+
+				found = ReadFolderLevel(profilesPath);
+				if (found != null)
+				{
+					return found;
+				}
+			}
+
+			return new ProfileImportReport(directoryPath, false, NoFolderProfilesReason, null, null, null, null);
+		}
+
+		// One folder's own files, as ReadDirectory lists them (the subfolders are not entered). The folder is searched for every shape the
+		// file import takes: EVE-O Preview configs, EVE-X-Preview.json and EVE MultiPreview.json (all *.json) and EVE-APM *.ini files.
+		// What is found goes into one report, whose profiles are the preview's list: the EVE-O Preview configs first (the one a player
+		// most likely means, and the one preselected), then the EVE-X profiles, then the EVE-APM ones. null: the folder holds no profile
+		private static ProfileImportReport ReadFolderLevel(string directoryPath)
+		{
 			string[] iniFiles;
 			string[] jsonFiles;
 			try
@@ -88,7 +120,7 @@ namespace EveOPreview.Configuration.Import
 
 			if (profileReports.Count == 0)
 			{
-				return new ProfileImportReport(directoryPath, false, NoFolderProfilesReason, null, null, null, null);
+				return null;
 			}
 
 			List<string> apmNames = apmReports.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();

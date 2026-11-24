@@ -33,7 +33,7 @@ namespace EveOPreview.Configuration.Import
 		// The most *.json files of a picked folder that are read, for the same reason
 		internal const int MaxFolderJsonFiles = 100;
 
-		internal const string NoFolderProfilesReason = "No profile files found in the folder: looked for EVE-O Preview, EVE-X and EVE MultiPreview .json files and EVE-APM .ini files.";
+		internal const string NoFolderProfilesReason = "No profile files found in the folder: looked for EVE-O Preview, EVE-X and EVE MultiPreview .json files and EVE-APM .ini files, in the folder and in its Profiles subfolder.";
 
 		public static ProfileImportReport Read(string sourcePath)
 		{
