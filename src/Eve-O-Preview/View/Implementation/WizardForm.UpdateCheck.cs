@@ -1,38 +1,36 @@
 using System;
 using System.Windows.Forms;
-using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The start screen's "Check for a newer version when EVE-O starts", under the language and the theme, as the mockup of the
-	// first page has it: the setting of the Preferences window. A tick is saved at once, as Hide advanced options is
+	// The start screen's "Disable notifications about available updates." (the first wizard page; the box turned round), under the
+	// privacy notice: the Preferences window's update check, ticked when it is off. Unticked on a fresh profile, as the check is on by
+	// default. A tick is saved at once, as Hide advanced options is
 	public sealed partial class WizardForm
 	{
-		public CheckBox CheckForUpdatesCheckBox { get; private set; }
+		public CheckBox DisableUpdateNotificationsCheckBox { get; private set; }
 
+		// Raised with the setting's own value (AppSettings.CheckForUpdates): false when the box is ticked
 		public Action<bool> CheckForUpdatesChosen { get; set; }
 
 		private void BuildUpdateCheckRow(TableLayoutPanel screen, WizardState state)
 		{
-			this.CheckForUpdatesCheckBox = this.NewCheckBox("CheckForUpdatesCheckBox");
-			this.CheckForUpdatesCheckBox.Checked = state.CheckForUpdates;
-			this.CheckForUpdatesCheckBox.CheckedChanged += (sender, e) =>
+			this.DisableUpdateNotificationsCheckBox = this.NewCheckBox("DisableUpdateNotificationsCheckBox");
+			this.DisableUpdateNotificationsCheckBox.Checked = !state.CheckForUpdates;
+			this.DisableUpdateNotificationsCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppress)
 				{
-					this.CheckForUpdatesChosen?.Invoke(this.CheckForUpdatesCheckBox.Checked);
+					this.CheckForUpdatesChosen?.Invoke(!this.DisableUpdateNotificationsCheckBox.Checked);
 				}
 			};
 
-			WizardForm.AddRow(screen, this.CheckForUpdatesCheckBox);
+			WizardForm.AddRow(screen, this.DisableUpdateNotificationsCheckBox);
 		}
 
 		private void RefreshUpdateCheckTexts()
 		{
-			this.CheckForUpdatesCheckBox.Text = WizardForm.WizardText("CheckForUpdatesCheckBox", "Check for a newer version when EVE-O starts");
-			// The Preferences window's tooltip of the same setting, with its default
-			FormToolTips.For(this).SetToolTip(this.CheckForUpdatesCheckBox, LocalizationExtensions.GetString("MainForm.ContentTabControl.GeneralTabPage.CheckForUpdatesCheckBox.ToolTip",
-				MainForm.CheckForUpdatesToolTip));
+			this.DisableUpdateNotificationsCheckBox.Text = WizardForm.WizardText("CheckForUpdatesCheckBox", "Disable notifications about available updates.");
 		}
 	}
 }

@@ -846,7 +846,8 @@ namespace EveOPreview.Configuration
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
 			// getter answers the default
 			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			// The name lookup is an opt-out, on by default
+			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
 			// The update check at start, app-wide, in the Preferences window; on by default
 			Register(new SettingControlEntry("CheckForUpdates", "CheckForUpdatesCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.PreferencesWindow));
 		}
