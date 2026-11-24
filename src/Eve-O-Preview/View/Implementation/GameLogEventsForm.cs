@@ -10,7 +10,7 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The "Which events…" window of the game log (game-log design 4.1), which the Overlay page's card and the Setup page open: the language
+	// The "Which events…" window of the game log (game-log design 4.1), which the Overlay page's card opens: the language
 	// note, one tick box per feature with what the reader matched for it, the icon row's corner and size, the counts that show a wrong folder
 	// or a client in another language, and the folder override. The window is made when a button is clicked and disposed when it closes (plan
 	// 9.2 rule 1), so it holds no state: the main window keeps the values (MainForm.GameLog.cs) and the window shows them

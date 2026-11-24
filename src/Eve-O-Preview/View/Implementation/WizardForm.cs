@@ -9,15 +9,15 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2): one modal form on DialogBase with
-	// Back, Next, Skip setup and Finish. The first screen asks for the language, the theme and how to start; the way ticked there
-	// decides which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it
-	// holds no setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes
-	// it through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c as it is. The screens
-	// are in WizardForm.Start.cs (found config, start, bring in), WizardForm.Screens.cs, WizardForm.Login.cs,
-	// WizardForm.CycleGroups.cs and WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme (DialogBase). The Setup page's
-	// "Bring characters in..." shows the same form with only the first screen's ways and the character screen of the way ticked
-	// (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
+	// The setup wizard (settings GUI plan 3.10, step 13b; the ways: wizard redesign step 2): one modal form on DialogBase with Back,
+	// Next, Skip setup and Finish. The first screen asks for the language, the theme and how to start; the way ticked there decides
+	// which screens follow (WizardFlow). It is created when it is needed and disposed after (plan 9.2 rules 1 and 8), and it holds no
+	// setting: every choice is reported to the window (the Action properties), which hands it to the presenter, which writes it
+	// through the same methods the pages use. The Characters screen is the CharacterImportPanel of step 12c, in its mode that lists
+	// on showing. The screens are in WizardForm.Start.cs (found config, start, bring), WizardForm.Screens.cs, WizardForm.Login.cs,
+	// WizardForm.CycleGroups.cs and WizardForm.CycleKeys.cs, the texts in WizardForm.Texts.cs. It follows the settings window's theme
+	// (DialogBase). The Setup page's "Bring characters in..." shows the same form with only the first screen's ways and the character
+	// screen of the way ticked (WizardState.BringCharactersInOnly, WizardForm.Standalone.cs)
 	public sealed partial class WizardForm : DialogBase
 	{
 		public const string KeyPrefix = "MainForm.Wizard.";
@@ -216,7 +216,6 @@ namespace EveOPreview.View
 			this.BuildSwitchingScreen(state);
 			this.BuildCycleKeysScreen(state);
 			this.BuildPreviewsScreen(state);
-			this.BuildGameLogScreen(state);
 			this.BuildDoneScreen(state);
 			if (this._standalone)
 			{
@@ -338,6 +337,12 @@ namespace EveOPreview.View
 				this.PrimeSetupByHand();
 			}
 
+			if (id == WizardScreenId.Characters)
+			{
+				// the wizard's panel lists the characters the first time the screen is shown (the standalone screen's waits for its button)
+				this.ImportPanel.ListOnShow();
+			}
+
 			this.ImportedLabel.Visible = (id == WizardScreenId.Characters) && (this._importedCounted > 0);
 			this.RefreshScreenTexts();
 			this.ApplyWidths();
@@ -391,12 +396,18 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Next: the Characters screen brings in the ticked characters, the Login screens screen hands over what it shows (it starts ticked on the Find my characters way, so Next accepts that),
-		// the Cycle keys screen says it was answered (a group the wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
+		// Next: the first screen on the by-hand way asks first (No stays there), the Characters screen brings in the ticked characters, the
+		// Login screens screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle keys screen says it was answered
+		// (a group the wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
 			WizardScreenId leaving = this.CurrentScreen;
+			if ((leaving == WizardScreenId.Start) && !this.ConfirmSetupLater())
+			{
+				return;
+			}
+
 			if (leaving == WizardScreenId.LoginScreens)
 			{
 				this.ReportLogin();
@@ -419,24 +430,27 @@ namespace EveOPreview.View
 				this.PreviewSizeNext();
 			}
 
-			if (leaving == WizardScreenId.GameLog)
-			{
-				this.ReportGameLogFolder();
-			}
-
 			bool stays = this.RefreshFlow();
 			this.ShowScreen(stays ? this._screen + 1 : this._screen);
 		}
 
-		// Whether a character was brought in, typed or is open: the Cycle groups screen is in the steps from then on
+		// Whether a character was brought in, typed or is open
 		private bool CharactersExist()
 		{
 			return (this._importTitles.Count > 0) || ((this.CharactersRequested?.Invoke()?.Count ?? 0) > 0);
 		}
 
-		// The screens of the way as they are now: the Cycle groups screen comes and goes with the characters. The screen shown stays the
-		// one shown (its place in the steps changes). false: it is not in the steps any more (the characters went while it was shown), and
-		// the place now holds the screen that followed it
+		// Whether the Cycle groups screen has anything to show: a character brought in, typed or open, or (the Decision 15) a cycle group of
+		// the profile brought in on the Bring in settings screen, whose members the screen lists. The Cycle keys rows are one per group of
+		// the profile; asking for them changes nothing, where asking for the groups would place the characters
+		private bool GroupsScreenHasContent()
+		{
+			return this.CharactersExist() || ((this._importedProfile != null) && ((this.CycleKeysRequested?.Invoke()?.Count ?? 0) > 0));
+		}
+
+		// The screens of the way as they are now: the Cycle groups screen comes and goes with what it has to show. The screen shown stays
+		// the one shown (its place in the steps changes). false: it is not in the steps any more (the characters went while it was shown),
+		// and the place now holds the screen that followed it
 		private bool RefreshFlow()
 		{
 			if (this._standalone || (this.Way == WizardWay.None))
@@ -444,7 +458,7 @@ namespace EveOPreview.View
 				return true;
 			}
 
-			IReadOnlyList<WizardScreenId> flow = WizardFlow.Screens(this.Way, this.CharactersExist());
+			IReadOnlyList<WizardScreenId> flow = WizardFlow.Screens(this.Way, this.GroupsScreenHasContent());
 			if (flow.SequenceEqual(this._flow))
 			{
 				return true;
@@ -472,7 +486,9 @@ namespace EveOPreview.View
 			}
 
 			this.Way = way;
-			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way, this.CharactersExist());
+			// Another way ticked: the by-hand way's question is asked again on its next Next
+			this._setupLaterConfirmed = false;
+			this._flow = this._standalone ? WizardFlow.CharactersOnly(way) : WizardFlow.Screens(way, this.GroupsScreenHasContent());
 			this.ShowScreen(0);
 			this.WayChosen?.Invoke(way);
 		}

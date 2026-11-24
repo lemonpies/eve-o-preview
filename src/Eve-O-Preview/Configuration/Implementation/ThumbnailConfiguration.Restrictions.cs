@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services;
 using Newtonsoft.Json;
 
@@ -99,13 +98,6 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelOutlineSize = ThumbnailConfiguration.ApplyRestrictions(this.SystemNameLabelOutlineSize, ThumbnailLimits.SystemNameLabelOutlineSizeMin, ThumbnailLimits.SystemNameLabelOutlineSizeMax);
 			this.ActiveClientHighlightThickness = ThumbnailConfiguration.ApplyRestrictions(this.ActiveClientHighlightThickness, ThumbnailLimits.ActiveClientHighlightThicknessMin, ThumbnailLimits.ActiveClientHighlightThicknessMax);
 
-			// The overlay's marks take at least 1, the settings window's lowest: a hand-edited or imported 0 or less made the mark's
-			// paint throw (a hand-edited 0 for "no alert" becomes a 1-second one). No upper bound: a hand-edited larger value stays
-			this.AlertSeconds = Math.Max(this.AlertSeconds, 1);
-			this.AlertThickness = Math.Max(this.AlertThickness, 1);
-			this.AgressionSeconds = Math.Max(this.AgressionSeconds, 1);
-			this.AgressionSize = Math.Max(this.AgressionSize, 1);
-
 			// A grid cell of 0 (or less) would snap a dropped thumbnail to x or y 0: it takes the default
 			if (this.ThumbnailSnapToGridSizeX < ThumbnailLimits.SnapToGridSizeMin)
 			{
@@ -132,24 +124,12 @@ namespace EveOPreview.Configuration.Implementation
 			this.SystemNameLabelAnchor = ThumbnailConfiguration.DefinedOr(this.SystemNameLabelAnchor, ThumbnailLimits.SystemNameLabelAnchorDefault);
 			this.ClientLabelAnchor = ThumbnailConfiguration.DefinedOr(this.ClientLabelAnchor, ThumbnailLimits.ClientLabelAnchorDefault);
 			this.CycleGroupIndicatorAnchor = ThumbnailConfiguration.DefinedOr(this.CycleGroupIndicatorAnchor, ThumbnailLimits.CycleGroupIndicatorAnchorDefault);
-			this.AgressionAnchor = ThumbnailConfiguration.DefinedOr(this.AgressionAnchor, ThumbnailLimits.AgressionAnchorDefault);
 			this.GameLogIconAnchor = ThumbnailConfiguration.DefinedOr(this.GameLogIconAnchor, ThumbnailLimits.GameLogIconAnchorDefault);
 			// A page a newer EVE-O wrote, or a hand-edited number: the system's own page
 			this.DotlanButtonPage = ThumbnailConfiguration.DefinedOr(this.DotlanButtonPage, DotlanPage.System);
 			this.GameLogIconSizePercent = ThumbnailConfiguration.ApplyRestrictions(this.GameLogIconSizePercent, ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax);
 			// null is what a hand-edited profile can hold: the field shows and the reader asks for an empty text
 			this.GameLogFolder = (this.GameLogFolder ?? string.Empty).Trim();
-
-			if (this.AlertColors == null || this.AlertColors.Length != ThumbnailLimits.AlertColorsCount)
-			{
-				this.AlertColors = new Color[ThumbnailLimits.AlertColorsCount];
-
-				this.AlertColors[PipeAlertClient.AlertTypeIntel] = ThumbnailLimits.AlertColorIntelDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeKill] = ThumbnailLimits.AlertColorKillDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeDecloak] = ThumbnailLimits.AlertColorDecloakDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeFaction] = ThumbnailLimits.AlertColorFactionDefault;
-				this.AlertColors[PipeAlertClient.AlertTypeMiningOver] = ThumbnailLimits.AlertColorMiningOverDefault;
-			}
 		}
 
 		// Converts the legacy fixed CycleGroup1..5 properties into the dynamic CycleGroups list
@@ -250,8 +230,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// A list or dictionary a hand-edited profile holds as null ("ExecutablesToPreview": null) takes its constructor default:
-		// null loads without an error, then fails at every use. Properties that are null by default (AlertColors, which
-		// ApplyRestrictions builds) stay null here
+		// null loads without an error, then fails at every use. Properties that are null by default stay null here
 		private void ReplaceNullCollections()
 		{
 			ThumbnailConfiguration defaults = null;

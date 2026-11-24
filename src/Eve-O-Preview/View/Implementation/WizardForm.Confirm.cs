@@ -9,6 +9,25 @@ namespace EveOPreview.View
 	// WizardForm.cs unchanged to leave that file room for the wizard's own screens and flow
 	public sealed partial class WizardForm
 	{
+		// The player said yes to setting up later (ConfirmSetupLater): Back to the first screen and Next again do not ask a second time
+		private bool _setupLaterConfirmed;
+
+		// (the Decisions 16 and 22): Next on the first screen with the by-hand way ticked says what that way gives up and asks first. On
+		// Next, not when the way is ticked, so arrow keys over the ways ask nothing. Not on the standalone "Bring characters in" screen,
+		// where by hand means typing the names now. true: go on
+		private bool ConfirmSetupLater()
+		{
+			if (this._standalone || (this.Way != WizardWay.SetupByHand) || this._setupLaterConfirmed)
+			{
+				return true;
+			}
+
+			string message = WizardForm.WizardText("SetupLaterConfirm",
+				"Set up manually later? The wizard skips the character and cycle group steps: no cycle keys are set up and no cycle group is made. You can add characters later on the Characters page, or by launching them while EVE-O Preview is running.");
+			this._setupLaterConfirmed = this.AskConfirmation(message, WizardForm.WizardText("SetupLaterConfirmTitle", "Set up manually later"), defaultNo: true);
+			return this._setupLaterConfirmed;
+		}
+
 		internal bool AskConfirmation(string message, string title, bool defaultNo = false)
 		{
 			if (this.ConfirmDialogSeam != null)

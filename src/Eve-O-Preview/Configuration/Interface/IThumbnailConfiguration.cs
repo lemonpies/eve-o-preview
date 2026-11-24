@@ -64,6 +64,7 @@ namespace EveOPreview.Configuration
 
 		Size ThumbnailSize { get; set; }
 		bool LockThumbnailSizeRatio { get; set; }
+		string ThumbnailSizeMonitor { get; set; }
 		Size ThumbnailMinimumSize { get; set; }
 		Size ThumbnailMaximumSize { get; set; }
 
@@ -76,9 +77,6 @@ namespace EveOPreview.Configuration
 		ZoomAnchor SystemNameLabelAnchor { get; set; }
 		ZoomAnchor ClientLabelAnchor { get; set; }
 		ZoomAnchor CycleGroupIndicatorAnchor { get; set; }
-		ZoomAnchor AgressionAnchor { get; set; }
-
-		int AgressionSize { get; set; }
 
 		bool ShowThumbnailOverlays { get; set; }
 		bool ShowThumbnailFrames { get; set; }
@@ -90,14 +88,9 @@ namespace EveOPreview.Configuration
 
 		bool EnableActiveClientHighlight { get; set; }
 		Color ActiveClientHighlightColor { get; set; }
-		Color[] AlertColors { get; set; }
-		Color AgressionColor { get; set; }
 		Color PreventPreviewColor { get; set; }
 		int ActiveClientHighlightThickness { get; set; }
-		int AlertThickness { get; set; }
 		OutlineStyle ActiveClientHighlightDashStyle { get; set; }
-		int AlertSeconds { get; set; }
-		int AgressionSeconds { get; set; }
 		Color OverlayLabelColor { get; set; }
 		Color OverlayLabelOutlineColor { get; set; }
 		int OverlayLabelOutlineSize { get; set; }

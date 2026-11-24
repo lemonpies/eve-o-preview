@@ -23,13 +23,13 @@ namespace EveOPreview.Presenters
 		// The first-run wizard closed on its Found offer without a choice: it is not opened again in this run (every resize and tray
 		// restore of the window calls OnViewShown), the offer comes back at the next start
 		private bool _wizardOfferSkippedThisRun;
+		// The exit has begun (Close took its exiting branch): the wizard's closed handler may still run, after the main window has gone
+		private bool _exitInProgress;
 		// The theme was changed while the wizard was open: the window is recreated once it has closed (a modal dialog
 		// can't have its owner's window handle recreated under it)
 		private bool _wizardThemeChanged;
 		// The page the player chose in the Done screen's "Where next?" list (its key; null: none, Finish goes to the recommended one)
 		private string _wizardNextPage;
-		// The way ticked on the first screen
-		private WizardWay _wizardWay;
 		// The config found at the first start that this wizard offers (null: none), and whether the player used it
 		private FoundConfig _wizardFound;
 		private bool _wizardFoundUsed;
@@ -55,7 +55,6 @@ namespace EveOPreview.Presenters
 		{
 			this.View.SetupWizardRequested = this.UserEdit(this.OpenSetupWizard);
 			this.View.BringCharactersInRequested = this.UserEdit(this.OpenBringCharactersIn);
-			this.View.WizardWayChosen = this.UserEdit<WizardWay>(way => this._wizardWay = way);
 			this.View.WizardBringInRequested = this.UserEdit<string>(this.WizardBringIn);
 			this.View.WizardBringInFolderRequested = this.UserEdit(this.WizardBringInFolder);
 			this.View.WizardImportFilesRequested = this.WizardImportFiles;
@@ -94,6 +93,14 @@ namespace EveOPreview.Presenters
 			bool showing = this.WizardWindowShowing?.Invoke() ?? this.IsSettingsWindowShowing;
 			if (this._wizardOpen || this._wizardOfferSkippedThisRun || !showing || !this._configurationStorage.ProfileCreatedFromDefaultsAtStart || this._configurationStorage.AppSettings.SetupWizardShown)
 			{
+				// a first start whose only reason for no wizard is the hidden window (minimized to the tray) gets no wizard to wait for, so
+				// the start's held update check is released now. It stays held for a wizard that is open (it asks when it closes)
+				if (!showing && !this._wizardOpen && !this._wizardOfferSkippedThisRun
+					&& this._configurationStorage.ProfileCreatedFromDefaultsAtStart && !this._configurationStorage.AppSettings.SetupWizardShown)
+				{
+					this.RunStartUpdateCheck();
+				}
+
 				return;
 			}
 
@@ -127,7 +134,6 @@ namespace EveOPreview.Presenters
 			this._wizardOpen = true;
 			this._wizardThemeChanged = false;
 			this._wizardNextPage = null;
-			this._wizardWay = WizardWay.None;
 			this._wizardFound = found;
 			this._wizardFoundUsed = false;
 			this._wizardFoundChoiceMade = false;
@@ -173,6 +179,9 @@ namespace EveOPreview.Presenters
 		// modal, so that close runs inside its loop). Called by the exit, before it saves the window's place
 		private void KeepOpenFoundOfferForNextStart()
 		{
+			// Close calls this, every time, on the branch where the exit goes on (the tray menu's Exit, a close with no tray to minimize to,
+			// Windows shutting down), so it is also where the exit is known: the closed handler that follows sends no update check
+			this._exitInProgress = true;
 			if (this._wizardOpen && this._wizardFound != null && !this._wizardFoundChoiceMade)
 			{
 				this._wizardOfferSkippedThisRun = true;
@@ -215,6 +224,9 @@ namespace EveOPreview.Presenters
 			}
 
 			this.GiveWizardDefaultKeysOnClose();
+
+			// the start's update check, held until now when this start opened the wizard (a later wizard run finds none held)
+			this.RunStartUpdateCheck();
 		}
 
 		private WizardState WizardStateOf()
@@ -231,8 +243,6 @@ namespace EveOPreview.Presenters
 				PreviewsOnTop = this._configuration.ShowThumbnailsAlwaysOnTop,
 				HideActiveClientPreview = this._configuration.HideActiveClientThumbnail,
 				HighlightActiveClient = this._configuration.EnableActiveClientHighlight,
-				GameLogEnabled = this._configuration.GameLogEnabled,
-				GameLogFolder = this._configuration.GameLogFolder,
 				OutsideCheck = this._configuration.ContextualDisable,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,
@@ -465,18 +475,15 @@ namespace EveOPreview.Presenters
 				this.AddWizardKeysSummary(lines);
 			}
 
-			if (this._wizardWay == WizardWay.FindCharacters)
-			{
-				lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
-					// Tell apart needs keep character (its box is greyed without), so it is only on when both are
-					this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
-			}
+			// The Login screens page is on every way and comes before Done on each, so the line needs no way guard
+			lines.Add(MainFormPresenter.WizardText("SummaryLogin", "Login screens: keep character {0}, tell apart {1}",
+				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff),
+				// Tell apart needs keep character (its box is greyed without), so it is only on when both are
+				this.WizardOnOff(this._configuration.KeepCharacterAfterLogOff && this._configurationStorage.AppSettings.TellLoginScreensApart)));
 
 			Size size = this._configuration.ThumbnailSize;
 			int percent = ThumbnailLimits.OpacityPercentOf(this._configuration.ThumbnailOpacity);
 			lines.Add(MainFormPresenter.WizardText("SummaryPreviews", "Previews: {0} x {1}, opacity {2}%", size.Width, size.Height, percent));
-			lines.Add(MainFormPresenter.WizardText("SummaryGameLog", "Game log: {0}", this.WizardOnOff(this._configuration.GameLogEnabled)));
 			return lines;
 		}
 

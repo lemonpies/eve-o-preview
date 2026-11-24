@@ -1,7 +1,5 @@
 using EveOPreview.Configuration.Implementation;
 using EveOPreview.Mediator.Messages;
-using EveOPreview.NamedPipe;
-using EveOPreview.NamedPipe.Messages;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;

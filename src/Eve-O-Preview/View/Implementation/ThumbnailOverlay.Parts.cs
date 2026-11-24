@@ -16,7 +16,6 @@ namespace EveOPreview.View
 			Border = 8,
 			Alert = 16,
 			CycleGroup = 32,
-			Aggression = 64,
 			OverlayLabel = 128,
 			Markers = 256,
 			IskCounter = 512,
@@ -24,8 +23,8 @@ namespace EveOPreview.View
 		}
 
 		// The overlay switch is off: the overlay window exists only to show the preview's label and the active client's
-		// highlight border ("Highlight active client" works with names off too), so nothing else it was given (alert,
-		// aggression, cycle group, system name, game log markers and their border, ISK counter) is painted
+		// highlight border ("Highlight active client" works with names off too), so nothing else it was given (cycle
+		// group, system name, game log markers and their border, ISK counter) is painted
 		private bool _labelOnly;
 
 		public bool IsLabelOnly => this._labelOnly;
@@ -61,12 +60,11 @@ namespace EveOPreview.View
 
 			if (this._showFakeBackground) parts |= PaintedParts.FakeBackground;
 			if (this.SystemNameLabel.Text != string.Empty) parts |= PaintedParts.SystemName;
-			if (this._showAlert || this._markerBorderOn) parts |= PaintedParts.Alert;
+			if (this._markerBorderOn) parts |= PaintedParts.Alert;
 			if (this._markerSlots.Length > 0) parts |= PaintedParts.Markers;
 			if (this.TopBleedSlot().HasValue) parts |= PaintedParts.Bleed;
 			if (this._iskText.Length > 0) parts |= PaintedParts.IskCounter;
 			if (this._showCycleGroupIndicator) parts |= PaintedParts.CycleGroup;
-			if (this._showAggression) parts |= PaintedParts.Aggression;
 			if (this._showOverlayText) parts |= PaintedParts.OverlayLabel;
 			return parts;
 		}

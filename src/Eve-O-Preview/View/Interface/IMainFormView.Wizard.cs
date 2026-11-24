@@ -18,14 +18,17 @@ namespace EveOPreview.View
 	// What the Previews screen's size editor reports when the player changes something: the size now shown and whether the ratio is locked
 	public readonly struct WizardPreviewSize
 	{
-		public WizardPreviewSize(Size size, bool locked)
+		public WizardPreviewSize(Size size, bool locked, string monitorName = null)
 		{
 			this.Size = size;
 			this.Locked = locked;
+			this.MonitorName = monitorName;
 		}
 
 		public Size Size { get; }
 		public bool Locked { get; }
+		// The device name of the monitor the shown shape is "like"; null when the shape is not one of the monitors'
+		public string MonitorName { get; }
 	}
 
 	// What the Previews screen's size editor opens with, read from the presenter whenever the screen is shown: the settings as they are
@@ -41,6 +44,8 @@ namespace EveOPreview.View
 		public Size? ClientArea { get; set; }
 		public Size? Monitor { get; set; }
 		public int Characters { get; set; } = 1;
+		// The monitor the saved size was chosen for; empty for a profile that has none
+		public string SavedMonitor { get; set; }
 		public bool WriteOnNext { get; set; }
 	}
 
@@ -60,7 +65,7 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
-		// The Game log screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
+		// The first screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
 		public bool CheckForUpdates { get; set; } = true;
 		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
 		public bool MinimizeToTray { get; set; }
@@ -70,11 +75,8 @@ namespace EveOPreview.View
 		public bool HideActiveClientPreview { get; set; }
 		// The Cycle keys screen's "Keys act only while EVE or EVE-O is in front" (ContextualDisable, off by default)
 		public bool OutsideCheck { get; set; }
-		// The Previews screen's Highlight active client (EnableActiveClientHighlight, off by default)
+		// The Previews screen's Highlight active client (EnableActiveClientHighlight, on by default)
 		public bool HighlightActiveClient { get; set; }
-		// The Game log screen: the main switch and the folder (empty: the default one)
-		public bool GameLogEnabled { get; set; } = true;
-		public string GameLogFolder { get; set; } = string.Empty;
 		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }
@@ -131,6 +133,8 @@ namespace EveOPreview.View
 		Func<string> WizardCycleKeysNoticeRequested { get; set; }
 		// Screen 4: the size editor's size and lock
 		Action<WizardPreviewSize> WizardPreviewSizeChosen { get; set; }
+		// The Previews page's saved monitor for the size editor: empty when none
+		string ThumbnailSizeMonitor { get; set; }
 		Action<int> WizardOpacityChosen { get; set; }
 		Action<bool> WizardSnapChosen { get; set; }
 		// Screen 5: Show advanced options, and the "Where next?" choice that closes the wizard as finished and opens that page (the

@@ -16,7 +16,6 @@ namespace EveOPreview.View
 		public GroupBox CharacterLabelGroupBox { get; private set; }
 		public GroupBox HighlightGroupBox { get; private set; }
 		public GroupBox SystemLabelGroupBox { get; private set; }
-		public GroupBox AlertsAndMarkersGroupBox { get; private set; }
 
 		public Label OverlayLabelOutlineSizeLabel { get; private set; }
 		public Label ActiveClientOutlineStyleLabel { get; private set; }
@@ -39,25 +38,6 @@ namespace EveOPreview.View
 		public FontButton SystemNameLabelFontButton { get; private set; }
 		public Label OverlayLabelFontLabel { get; private set; }
 
-		public Label AlertColorsLabel { get; private set; }
-		public Panel AlertColorsPanel { get; private set; }
-		public ColorSwatch[] AlertColorSwatches { get; private set; }
-
-		public Label AgressionColorLabel { get; private set; }
-		public ColorSwatch AgressionColorButton { get; private set; }
-
-		public Label AlertSecondsLabel { get; private set; }
-		public NumericUpDown AlertSecondsNumericEdit { get; private set; }
-
-		public Label AlertThicknessLabel { get; private set; }
-		public NumericUpDown AlertThicknessNumericEdit { get; private set; }
-
-		public Label AgressionSecondsLabel { get; private set; }
-		public NumericUpDown AgressionSecondsNumericEdit { get; private set; }
-
-		public Label AgressionSizeLabel { get; private set; }
-		public NumericUpDown AgressionSizeNumericEdit { get; private set; }
-
 		private ToolTip _overlayToolTip;
 		private TableLayoutPanel _overlayColumnsPanel;
 
@@ -68,20 +48,11 @@ namespace EveOPreview.View
 		public Action<int> SystemNameLabelOutlineSizeChanged { get; set; }
 		public Action<Font> SystemNameLabelFontChanged { get; set; }
 
-		public Action<int, Color> AlertColorSlotChanged { get; set; }
-		public Action<Color> AgressionColorChanged { get; set; }
-		public Action<ZoomAnchor> AgressionAnchorChanged { get; set; }
-		public Action<int> AlertSecondsChanged { get; set; }
-		public Action<int> AlertThicknessChanged { get; set; }
-		public Action<int> AgressionSecondsChanged { get; set; }
-		public Action<int> AgressionSizeChanged { get; set; }
-
 		// The places of the parts the "Where things sit on a preview…" window moves (MainForm.PreviewLayout.cs): the window is where they
 		// are changed, and the Overlay page shows them in a line. Held here, from the profile, whether or not a page is built
 		private ZoomAnchor _overlayLabelAnchor = ZoomAnchor.NW;
 		private ZoomAnchor _cycleGroupIndicatorAnchor = ZoomAnchor.NW;
 		private ZoomAnchor _systemNameLabelAnchor = ZoomAnchor.NE;
-		private ZoomAnchor _agressionAnchor = ZoomAnchor.E;
 
 		public ViewZoomAnchor OverlayLabelAnchor
 		{
@@ -302,176 +273,6 @@ namespace EveOPreview.View
 			}
 		}
 
-		private Color[] _alertColors;
-
-		public Color[] AlertColors
-		{
-			get
-			{
-				if (this._alertColors == null)
-				{
-					this._alertColors = ThumbnailLimits.CreateDefaultAlertColors();
-				}
-				return (Color[])this._alertColors.Clone();
-			}
-			set
-			{
-				if (value == null || value.Length != ThumbnailLimits.AlertColorsCount)
-				{
-					this._alertColors = ThumbnailLimits.CreateDefaultAlertColors();
-				}
-				else
-				{
-					this._alertColors = (Color[])value.Clone();
-				}
-
-				if (this.AlertColorSwatches != null)
-				{
-					bool suppress = this._suppressEvents;
-					this._suppressEvents = true;
-					try
-					{
-						for (int i = 0; i < 5 && i < this.AlertColorSwatches.Length; i++)
-						{
-							if (this.AlertColorSwatches[i] != null)
-							{
-								this.AlertColorSwatches[i].Value = this._alertColors[i];
-							}
-						}
-					}
-					finally
-					{
-						this._suppressEvents = suppress;
-					}
-				}
-			}
-		}
-
-		public Color AgressionColor
-		{
-			get => this.AgressionColorButton?.Value ?? Color.Red;
-			set
-			{
-				if (this.AgressionColorButton == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.AgressionColorButton.Value = value;
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
-			}
-		}
-
-		public ZoomAnchor AgressionAnchor
-		{
-			get => this._agressionAnchor;
-			set
-			{
-				this._agressionAnchor = value;
-				this.RefreshPlaceLines();
-			}
-		}
-
-		public int AlertSeconds
-		{
-			get => (int)(this.AlertSecondsNumericEdit?.Value ?? 20);
-			set
-			{
-				if (this.AlertSecondsNumericEdit == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.AlertSecondsNumericEdit.Value = Math.Max(this.AlertSecondsNumericEdit.Minimum, Math.Min(this.AlertSecondsNumericEdit.Maximum, value));
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
-			}
-		}
-
-		public int AlertThickness
-		{
-			get => (int)(this.AlertThicknessNumericEdit?.Value ?? 2);
-			set
-			{
-				if (this.AlertThicknessNumericEdit == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.AlertThicknessNumericEdit.Value = Math.Max(this.AlertThicknessNumericEdit.Minimum, Math.Min(this.AlertThicknessNumericEdit.Maximum, value));
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
-			}
-		}
-
-		public int AgressionSeconds
-		{
-			get => (int)(this.AgressionSecondsNumericEdit?.Value ?? 60);
-			set
-			{
-				if (this.AgressionSecondsNumericEdit == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.AgressionSecondsNumericEdit.Value = Math.Max(this.AgressionSecondsNumericEdit.Minimum, Math.Min(this.AgressionSecondsNumericEdit.Maximum, value));
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
-			}
-		}
-
-		public int AgressionSize
-		{
-			get => (int)(this.AgressionSizeNumericEdit?.Value ?? 20);
-			set
-			{
-				if (this.AgressionSizeNumericEdit == null)
-				{
-					return;
-				}
-
-				bool suppress = this._suppressEvents;
-				this._suppressEvents = true;
-				try
-				{
-					this.AgressionSizeNumericEdit.Value = Math.Max(this.AgressionSizeNumericEdit.Minimum, Math.Min(this.AgressionSizeNumericEdit.Maximum, value));
-				}
-				finally
-				{
-					this._suppressEvents = suppress;
-				}
-			}
-		}
-
 		private void ActiveClientOutlineStyleCombo_DrawItem(object sender, DrawItemEventArgs e)
 		{
 			if (e.Index < 0 || this.ActiveClientOutlineStyleCombo == null)
@@ -525,15 +326,10 @@ namespace EveOPreview.View
 				this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
 			}
 
-			// The two cards (System label, Alerts and markers) show with the switch off too; they are made on a page started with it off, hidden
+			// The System label card shows with the switch off too; it is made on a page started with it off, hidden
 			if (this.SystemLabelGroupBox != null)
 			{
 				this.SystemLabelGroupBox.Visible = true;
-			}
-
-			if (this.AlertsAndMarkersGroupBox != null)
-			{
-				this.AlertsAndMarkersGroupBox.Visible = true;
 			}
 
 			this.UpdateOverlayLayout();
@@ -566,7 +362,7 @@ namespace EveOPreview.View
 
 			this._overlayToolTip.SetToolTip(this.EnableActiveClientHighlightCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.EnableActiveClientHighlightCheckBox.ToolTip",
-				"Draw a highlighted border around the preview of the currently focused client. Default: Off"));
+				"Draw a highlighted border around the preview of the currently focused client. Default: On"));
 
 			this._overlayToolTip.SetToolTip(this.ActiveClientHighlightColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.ActiveClientHighlightColorButton.ToolTip",
@@ -595,44 +391,6 @@ namespace EveOPreview.View
 			this._overlayToolTip.SetToolTip(this.SystemNameLabelFontButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelFontButton.ToolTip",
 				$"Font used for displaying the solar system name on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
-
-			this._overlayToolTip.SetToolTip(this.AlertColorsPanel, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertColorsPanel.ToolTip",
-				"Border colors for the 5 alert types received from external notifications. Default: Gold, Red, DeepSkyBlue, MediumOrchid, LimeGreen"));
-
-			this._overlayToolTip.SetToolTip(this.AgressionColorButton, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionColorButton.ToolTip",
-				"Color of the combat aggression indicator mark on previews. Default: Red"));
-
-			this._overlayToolTip.SetToolTip(this.AlertSecondsNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertSecondsNumericEdit.ToolTip",
-				"Duration in seconds that an alert border remains visible on the preview. Default: 20"));
-
-			this._overlayToolTip.SetToolTip(this.AlertThicknessNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AlertThicknessNumericEdit.ToolTip",
-				"Border thickness in pixels for preview alerts. Default: 2"));
-
-			this._overlayToolTip.SetToolTip(this.AgressionSecondsNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionSecondsNumericEdit.ToolTip",
-				"Duration in seconds that the combat aggression mark remains visible. Default: 60"));
-
-			this._overlayToolTip.SetToolTip(this.AgressionSizeNumericEdit, LocalizationExtensions.GetString(
-				$"{this.Name}.ContentTabControl.OverlayTabPage.AgressionSizeNumericEdit.ToolTip",
-				"Size in pixels of the combat aggression mark. Default: 20"));
-
-			if (this.AlertColorSwatches != null)
-			{
-				string[] defaultColors = new[] { "Gold", "Red", "DeepSkyBlue", "MediumOrchid", "LimeGreen" };
-				for (int i = 0; i < this.AlertColorSwatches.Length && i < defaultColors.Length; i++)
-				{
-					if (this.AlertColorSwatches[i] != null)
-					{
-						this._overlayToolTip.SetToolTip(this.AlertColorSwatches[i], LocalizationExtensions.Format(LocalizationExtensions.GetString(
-							$"{this.Name}.ContentTabControl.OverlayTabPage.AlertColorSwatch.ToolTip",
-							"Alert {0}: border color for this alert type. Default: {1}"), "Alert {0}: border color for this alert type. Default: {1}", i + 1, defaultColors[i]));
-					}
-				}
-			}
 		}
 
 		private bool _updatingOverlayLayout;
@@ -667,8 +425,8 @@ namespace EveOPreview.View
 				overlayPanel.SuspendLayout();
 				try
 				{
-					// The switch sets the flag of a row on a page behind without laying it out; this layout, run when the page is shown, places it. The two
-					// cards below it show with the switch off too, so the switch's own flag on them (MainForm.Advanced.cs) is put back here
+					// The switch sets the flag of a row on a page behind without laying it out; this layout, run when the page is shown, places it. The System
+					// label card shows with the switch off too, so the switch's own flag on it (MainForm.Advanced.cs) is put back here
 					if (this.HighlightThicknessRow != null)
 					{
 						this.HighlightThicknessRow.Visible = this.ShowAdvancedOptions;
@@ -676,10 +434,6 @@ namespace EveOPreview.View
 					if (this.SystemLabelGroupBox != null)
 					{
 						this.SystemLabelGroupBox.Visible = true;
-					}
-					if (this.AlertsAndMarkersGroupBox != null)
-					{
-						this.AlertsAndMarkersGroupBox.Visible = true;
 					}
 
 					int contentW = Math.Min(groupW - this.LogicalToDeviceUnits(16), this.CardTextMaxWidth);
@@ -692,12 +446,11 @@ namespace EveOPreview.View
 					this.UpdateMultilineCheckBox(this.GameLogEnabledCheckBox, contentW);
 					this.UpdateHintLabel(this.GameLogStatusLabel, contentW);
 
-					// Narrow cards, divided between the two columns so the taller one is shortest All five cards show
+					// Narrow cards, divided between the two columns so the taller one is shortest All four cards show
 					// with the switch off too, and the Preview card with them
 					List<Control> shownCards = new List<Control>
 					{
 						this.CharacterLabelGroupBox,
-						this.AlertsAndMarkersGroupBox,
 						this.SystemLabelGroupBox,
 						this.HighlightGroupBox,
 						this.GameLogGroupBox,
@@ -717,7 +470,6 @@ namespace EveOPreview.View
 					this.CharacterLabelGroupBox,
 					this.HighlightGroupBox,
 					this.SystemLabelGroupBox,
-					this.AlertsAndMarkersGroupBox,
 					this.GameLogGroupBox,
 					this.HostedPreviewGroupBox
 				};

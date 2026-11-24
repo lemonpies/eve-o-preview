@@ -18,8 +18,8 @@ namespace EveOPreview.Services.Implementation
 	// source's first listing gives every file a tail read, so the lines in between are not replayed (design 1.4).
 	//
 	// This is also the wiring to the previews, kept out of the thumbnail manager so that it needs no window to test: which windows are
-	// clients, their start times, and the system names, which go both ways (GameLogSystemLabels). The hub's markers go one way, to the
-	// previews, on the markers' own path (design 4): every read hands each client's list over, and a client that had markers and has
+	// clients, their start times, and the system names, which go to the previews' labels (GameLogSystemLabels). The hub's markers go
+	// one way too, to the previews, on the markers' own path (design 4): every read hands each client's list over, and a client that had markers and has
 	// none now gets an empty list, which takes them off. The ISK counter's text goes the same way: the total as text, and an empty
 	// text to take it off.
 	public sealed class GameLogRunner
@@ -80,7 +80,7 @@ namespace EveOPreview.Services.Implementation
 				this.End();
 				// What the reader put on the previews goes first: the report goes to the settings window, and a failure there must not
 				// leave a name or an icon behind, as nothing would take it off later
-				this._labels.ShowPipeNames();
+				this._labels.Clear();
 				this.HandMarkers(new Dictionary<IntPtr, IReadOnlyList<GameLogMarker>>());
 				this.HandIsk(new Dictionary<IntPtr, string>());
 				this.Report(GameLogReport.NotReading);
@@ -123,8 +123,7 @@ namespace EveOPreview.Services.Implementation
 			GameLogHub hub = this._hub;
 			int generation = this._generation;
 			IReadOnlyCollection<GameLogHubClient> clients = this.ClientsOf(windows());
-			IReadOnlyList<GameLogPipeName> pipeNames = this._labels.PipeNames();
-			this._runInBackground(() => this.Read(hub, generation, settings, clients, pipeNames, list, nowMs));
+			this._runInBackground(() => this.Read(hub, generation, settings, clients, list));
 		}
 
 		// On the UI thread: nothing is read from here on, and a read on its way is not reported. The next Tick that finds the settings on
@@ -138,12 +137,6 @@ namespace EveOPreview.Services.Implementation
 			this._readSettings = null;
 			this._generation++;
 			this._starts.Retain(Array.Empty<int>());
-		}
-
-		// On the UI thread: a pipe message put this name on the window's label. The hub hears of it at the next read, by the time it came
-		public void PipeSystem(IntPtr window, string systemName)
-		{
-			this._labels.Pipe(window, systemName, this._clock.Milliseconds);
 		}
 
 		// On the UI thread: the window's preview is gone
@@ -172,7 +165,7 @@ namespace EveOPreview.Services.Implementation
 			return clients;
 		}
 
-		private void Read(GameLogHub hub, int generation, GameLogHubSettings settings, IReadOnlyCollection<GameLogHubClient> clients, IReadOnlyList<GameLogPipeName> pipeNames, bool list, long askedMs)
+		private void Read(GameLogHub hub, int generation, GameLogHubSettings settings, IReadOnlyCollection<GameLogHubClient> clients, bool list)
 		{
 			GameLogReport report = null;
 			Dictionary<IntPtr, string> systems = null;
@@ -183,11 +176,6 @@ namespace EveOPreview.Services.Implementation
 			{
 				hub.Apply(settings);
 				hub.SetClients(clients);
-				foreach (GameLogPipeName pipeName in pipeNames)
-				{
-					hub.PipeSystem(pipeName.Window, pipeName.Name, pipeName.ReceivedMs);
-				}
-
 				if (list)
 				{
 					hub.List();
@@ -203,7 +191,7 @@ namespace EveOPreview.Services.Implementation
 			finally
 			{
 				// Also after a failure the reader's own catches let through: the next read tries again
-				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, isk, idle, askedMs));
+				this._postToUi(() => this.ReadEnded(generation, report, systems, markers, isk, idle));
 			}
 		}
 
@@ -257,7 +245,7 @@ namespace EveOPreview.Services.Implementation
 		}
 
 		private void ReadEnded(int generation, GameLogReport report, IReadOnlyDictionary<IntPtr, string> systems, IReadOnlyDictionary<IntPtr, IReadOnlyList<GameLogMarker>> markers,
-			IReadOnlyDictionary<IntPtr, string> isk, bool idle, long askedMs)
+			IReadOnlyDictionary<IntPtr, string> isk, bool idle)
 		{
 			if (generation != this._generation)
 			{
@@ -273,7 +261,7 @@ namespace EveOPreview.Services.Implementation
 
 			if (systems != null)
 			{
-				this._labels.Show(systems, askedMs);
+				this._labels.Show(systems);
 			}
 
 			if (markers != null)

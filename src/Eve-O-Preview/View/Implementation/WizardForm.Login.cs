@@ -2,8 +2,8 @@ using System.Windows.Forms;
 
 namespace EveOPreview.View
 {
-	// The Login screens screen (only on the Find my characters way): the two settings that let EVE-O give a login screen its
-	// character's keys and place. They start ticked on this way, and Next takes what is shown
+	// The Login screens screen (on every way, after Cycle groups where the way has it): the two settings that let EVE-O give a login screen its
+	// character's keys and place. They start ticked on every way, and Next takes what is shown
 	public sealed partial class WizardForm
 	{
 		private Label _loginIntroLabel;
@@ -41,7 +41,7 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, WizardForm.NewFill("LoginFill"), true);
 		}
 
-		// The first time the screen is shown both are ticked, whatever was set before (the Find my characters way turns login screens on;
+		// The first time the screen is shown both are ticked, whatever was set before (every way turns login screens on;
 		// the player sees it here and can untick). Not written until Next or a click
 		private void PrimeLoginScreen()
 		{

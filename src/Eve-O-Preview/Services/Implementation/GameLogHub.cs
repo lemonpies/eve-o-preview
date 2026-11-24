@@ -13,10 +13,7 @@ namespace EveOPreview.Services.Implementation
 	// Two opt-ins come from the bounty tick lines and keep a little state per client: the ISK counter adds the amounts up, and Ratting
 	// idle shows once a client that had ticks has none for RattingIdleAfter. Both end with the client's character, and with their tick box.
 	//
-	// Own path: markers don't go through the pipe's preview methods, and the hub keeps no pipe alert, so no log line can clear an
-	// alert a pipe message set, or the other way round. Only the border is shared: BorderOf says which marker asks for it, and
-	// GameLogRanking says who wins against a pipe alert. The one thing of the pipe the hub is told is its system name, as the
-	// newest name wins whichever source gave it (design 5).
+	// Own path: the markers and the system name come from EVE's log files alone. BorderOf says which marker asks for the border.
 	//
 	// Binding (design 1.3): a client is its window and its character. When the name changes or goes, or the window goes, all it had
 	// here goes too. A name that differs only in case or a trailing space is the same character.
@@ -36,18 +33,14 @@ namespace EveOPreview.Services.Implementation
 		public static readonly TimeSpan DisconnectedLife = TimeSpan.FromMinutes(10);
 		public static readonly TimeSpan BountyTicksLife = TimeSpan.FromSeconds(10);
 
-		// The lives of Under fire and Aggression: constants and no settings (the design rule, 2026-11-21). They were the card's
-		// AgressionSeconds, which now times only the pipe's aggression dot; the value is that setting's default
+		// The lives of Under fire and Aggression: constants and no settings (the design rule, 2026-11-21). The value is the default of
+		// the Alerts and markers card's AgressionSeconds, which went with the card
 		public static readonly TimeSpan AggressionLife = TimeSpan.FromSeconds(60);
 
 		// four markers end by their client being looked at, not on a clock (IsUntilFocus), by the design rule of 2026-11-22. One that fires
 		// while its client is in the back stays until that client is in front; one that fires while it is in front shows this long. The
-		// preview applies both (GameLogFocusMarkers), as only it knows the front client. AlertLife and OutOfAmmoLife, the lives of Decloak,
-		// Autopilot arrived and Out of ammo before, end no marker any more; they stay only because tests of other projects still read them
-		// (SettingsWindowTests.GameLog, GameLogHubTestBase, GameLogCostTests) and go with those tests
+		// preview applies both (GameLogFocusMarkers), as only it knows the front client
 		public static readonly TimeSpan FrontLife = TimeSpan.FromSeconds(10);
-		public static readonly TimeSpan AlertLife = TimeSpan.FromSeconds(20);
-		public static readonly TimeSpan OutOfAmmoLife = TimeSpan.FromSeconds(30);
 
 		// The lives of the status effects (status-effects design, section 2): constants and no settings (the go, 2026-11-15), from the
 		// last line that renewed the marker. The values are GameLogLayout's.
@@ -110,12 +103,9 @@ namespace EveOPreview.Services.Implementation
 			public GameLogClient Reader;
 			public readonly Dictionary<GameLogMarkerKind, ActiveMarker> Markers = new Dictionary<GameLogMarkerKind, ActiveMarker>();
 
-			// The newest system of each source, and when it counts from (IClock's Milliseconds). The log's also keeps the newest line's own time
+			// The newest system the log gave, and that line's own time
 			public string LogSystem;
-			public long LogSystemMs;
 			public DateTime LogSystemLineTime;
-			public string PipeSystem;
-			public long PipeSystemMs;
 
 			// The ISK counter: the amounts of the bounty ticks read since the client was bound, and whether any was read
 			public decimal IskTotal;
@@ -262,18 +252,6 @@ namespace EveOPreview.Services.Implementation
 			return true;
 		}
 
-		// A system name a pipe message gave for this client, and when it came (IClock's Milliseconds): the message comes on the UI thread,
-		// and the hub hears of it at the next read
-		public void PipeSystem(IntPtr window, string systemName, long receivedMs)
-		{
-			ClientState client = this.ClientAt(window);
-			if (client != null)
-			{
-				client.PipeSystem = systemName ?? string.Empty;
-				client.PipeSystemMs = receivedMs;
-			}
-		}
-
 		// The client's active markers, most urgent first
 		public IReadOnlyList<GameLogMarker> MarkersOf(IntPtr window)
 		{
@@ -346,7 +324,8 @@ namespace EveOPreview.Services.Implementation
 
 		// Ratting idle has no end of its own: it stays until the next tick, and it is no until-focus marker, so a look at its client does not end
 		// it. The overlay ends an icon at its time, so the marker is handed with an end that is the same at every read and comes round again every
-		// RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end
+		// RattingIdleLife less RattingIdleRenewBefore, so its remaining time never gets near its end Ratting idle's life is set here, not in LifeOf:
+		// this marker never enters client.Markers, so Show never hands it over
 		private static GameLogMarker? RattingIdleOf(ClientState client, long nowMs)
 		{
 			if (!client.LastBountyMs.HasValue)
@@ -379,8 +358,8 @@ namespace EveOPreview.Services.Implementation
 			return null;
 		}
 
-		// The newest system name of the client whichever source gave it (design 5), null when there is none. With the feature off, or
-		// the character opted out, only the pipe's counts: that is today's label.
+		// The client's system name, as its newest log line gave it (design 5), null when there is none. The game log is its one source:
+		// with the system name off, or the character opted out, there is none
 		public string SystemOf(IntPtr window)
 		{
 			ClientState client = this.ClientAt(window);
@@ -389,8 +368,7 @@ namespace EveOPreview.Services.Implementation
 				return null;
 			}
 
-			bool useLog = (client.LogSystem != null) && this._settings.IsOn(GameLogFeature.SystemName, client.Name);
-			return useLog && ((client.PipeSystem == null) || (client.LogSystemMs >= client.PipeSystemMs)) ? client.LogSystem : client.PipeSystem;
+			return this._settings.IsOn(GameLogFeature.SystemName, client.Name) ? client.LogSystem : null;
 		}
 
 		private void Take(ClientState client, IEnumerable<GameLogRead> reads, DateTime nowUtc)
@@ -410,7 +388,7 @@ namespace EveOPreview.Services.Implementation
 				bool old = (nowUtc - line.Time) > GameLogHub.MaxLineAge;
 				if (line.Kind == GameLogEventKind.SystemChanged)
 				{
-					this.TakeSystem(client, line, old, nowUtc);
+					this.TakeSystem(client, line, old);
 				}
 				else if (!old)
 				{
@@ -479,19 +457,15 @@ namespace EveOPreview.Services.Implementation
 			}
 		}
 
-		// A line read now counts from now, so it is newer than any pipe message so far. An old line counts from now minus its age: it
-		// can't beat what came after it. Both go by IClock's Milliseconds, which no change of the PC's clock moves. A line older than
-		// the newest one read is dropped whole: it clears nothing and gives no name. Only a new system clears: the Gamelog and Local
-		// both tell of one jump, and the later of the two must not end a marker of the new system.
-		private void TakeSystem(ClientState client, GameLogEvent line, bool old, DateTime nowUtc)
+		// A line older than the newest one read is dropped whole: it clears nothing and gives no name. Only a new system clears: the
+		// Gamelog and Local both tell of one jump, and the later of the two must not end a marker of the new system. An old line still
+		// gives its name and clears nothing
+		private void TakeSystem(ClientState client, GameLogEvent line, bool old)
 		{
 			if ((client.LogSystem != null) && (line.Time < client.LogSystemLineTime))
 			{
 				return;
 			}
-
-			long nowMs = this._clock.Milliseconds;
-			long ms = old ? nowMs - (long)(nowUtc - line.Time).TotalMilliseconds : nowMs;
 
 			if (!old && (line.Detail != client.LogSystem))
 			{
@@ -503,7 +477,6 @@ namespace EveOPreview.Services.Implementation
 
 			client.LogSystem = line.Detail;
 			client.LogSystemLineTime = line.Time;
-			client.LogSystemMs = ms;
 		}
 
 		private void TakeTimed(ClientState client, GameLogEvent line)
@@ -629,8 +602,6 @@ namespace EveOPreview.Services.Implementation
 					return GameLogHub.DisconnectedLife;
 				case GameLogMarkerKind.BountyTicks:
 					return GameLogHub.BountyTicksLife;
-				case GameLogMarkerKind.RattingIdle:
-					return GameLogHub.RattingIdleLife;
 				case GameLogMarkerKind.WarpScramble:
 					return GameLogHub.WarpScrambleLife;
 				case GameLogMarkerKind.WarpDisruption:

@@ -198,6 +198,7 @@ namespace EveOPreview.Presenters
 			{
 				this._configuration.ThumbnailOpacity = (float)this.View.ThumbnailOpacity;
 				this._configuration.ThumbnailSize = this.View.ThumbnailSize;
+				this._configuration.ThumbnailSizeMonitor = this.View.ThumbnailSizeMonitor;
 				// The lock is the Previews page's own toggle: read only once the page exists. A page not built yet holds none, and reading it
 				// would write "off" over the profile's lock at every other save (the wizard writes the lock before the page is built)
 				this._configuration.LockThumbnailSizeRatio = this.View.LockThumbnailSizeRatio;

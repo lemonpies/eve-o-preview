@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-using EveOPreview.NamedPipe;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 
@@ -62,8 +61,6 @@ namespace EveOPreview.Services.Implementation
 		// Lives for the process, never disposed
 		private readonly MouseReleaseGate _mouseReleaseGate;
 		private readonly PriorityBooster _priorityBooster;
-		// Lives for the process, never disposed
-		private PipeServer _pipeServer;
 
 		public WindowsPlatform() : this(pollThread: true)
 		{
@@ -185,13 +182,6 @@ namespace EveOPreview.Services.Implementation
 			{
 				return process.ProcessName;
 			}
-		}
-
-		public void StartPipe(EventHandler<PipeEnvelope> received)
-		{
-			this._pipeServer = new PipeServer();
-			this._pipeServer.MessageReceived += received;
-			this._pipeServer.Start();
 		}
 
 		public DateTime UtcNow => DateTime.UtcNow;

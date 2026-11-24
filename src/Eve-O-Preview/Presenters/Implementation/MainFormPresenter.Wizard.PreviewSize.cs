@@ -62,7 +62,8 @@ namespace EveOPreview.Presenters
 				Maximum = maximum,
 				ClientArea = clientArea,
 				Monitor = monitor,
-				Characters = Math.Max(1, this.CurrentCharacterTitlesOrder().Count)
+				Characters = Math.Max(1, this.CurrentCharacterTitlesOrder().Count),
+				SavedMonitor = this._configuration.ThumbnailSizeMonitor
 			};
 
 			bool fresh = this._configurationStorage.ProfileCreatedFromDefaultsAtStart
@@ -92,14 +93,17 @@ namespace EveOPreview.Presenters
 				: PreviewShapes.ClampEach(choice.Size, minimum, maximum);
 			bool sizeChanged = this._configuration.ThumbnailSize != size;
 			bool lockChanged = this._configuration.LockThumbnailSizeRatio != choice.Locked;
+			string monitor = choice.MonitorName ?? "";
+			bool monitorChanged = !string.Equals(this._configuration.ThumbnailSizeMonitor ?? "", monitor, StringComparison.OrdinalIgnoreCase);
 			this._wizardPreviewSizeTouched = true;
-			if (!sizeChanged && !lockChanged)
+			if (!sizeChanged && !lockChanged && !monitorChanged)
 			{
 				return;
 			}
 
 			this._configuration.ThumbnailSize = size;
 			this._configuration.LockThumbnailSizeRatio = choice.Locked;
+			this._configuration.ThumbnailSizeMonitor = monitor;
 			this._lastConfiguredThumbnailSize = size;
 			this.WizardSavePreviews();
 			if (sizeChanged)
