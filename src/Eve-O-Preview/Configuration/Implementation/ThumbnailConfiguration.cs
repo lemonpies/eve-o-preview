@@ -419,6 +419,11 @@ namespace EveOPreview.Configuration.Implementation
 		public Color ActiveClientHighlightColor { get; set; }
 		[JsonProperty(Order = 405)]
 		public Color PreventPreviewColor { get; set; }
+		// The overwrite's image: a file the player picked, stretched over the whole preview in place of PreventPreviewColor's fill.
+		// Empty (null in a hand-edited file) is none; a file that is missing or will not decode shows the colour. The last key of
+		// the Previews page: its control is the page's last entry in the registry (SettingControls)
+		[JsonProperty(Order = 418)]
+		public string PreventPreviewImage { get; set; }
 		[JsonProperty(Order = 504)]
 		public Color OverlayLabelColor { get; set; }
 		[JsonProperty(Order = 505)]

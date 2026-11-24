@@ -35,6 +35,7 @@ namespace EveOPreview.Configuration.Import
 				{ "HideLoginClientThumbnail", ProfileImportSection.Previews },
 				{ "PreventPreviews", ProfileImportSection.Previews },
 				{ "PreventPreviewColor", ProfileImportSection.Previews },
+				{ "PreventPreviewImage", ProfileImportSection.Previews },
 				{ "LoginThumbnailLocation", ProfileImportSection.Previews },
 				{ "FlatLayout", ProfileImportSection.Previews },
 				{ "PerClientLayout", ProfileImportSection.Previews },

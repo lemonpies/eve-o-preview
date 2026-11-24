@@ -124,6 +124,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ActiveClientHighlightDashStyle = ThumbnailLimits.ActiveClientHighlightDashStyleDefault;
 
 			this.PreventPreviewColor = Color.Purple;
+			this.PreventPreviewImage = string.Empty;
 			this.ActiveClientHighlightThickness = 4;
 
 			this.OverlayLabelColor = Color.Orange;

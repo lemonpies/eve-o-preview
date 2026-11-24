@@ -89,6 +89,8 @@ namespace EveOPreview.Configuration
 		bool EnableActiveClientHighlight { get; set; }
 		Color ActiveClientHighlightColor { get; set; }
 		Color PreventPreviewColor { get; set; }
+		// The overwrite's image file, or empty: shown in place of PreventPreviewColor's fill
+		string PreventPreviewImage { get; set; }
 		int ActiveClientHighlightThickness { get; set; }
 		OutlineStyle ActiveClientHighlightDashStyle { get; set; }
 		Color OverlayLabelColor { get; set; }

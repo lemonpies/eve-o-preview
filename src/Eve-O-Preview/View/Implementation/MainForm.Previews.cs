@@ -23,6 +23,28 @@ namespace EveOPreview.View
 
 		public CheckBox EnableThumbnailSnapCheckBox { get; private set; }
 
+		// The overwrite's image row of the Display card: Choose... picks the file, its name shows with Remove beside it
+		public Label PreventPreviewImageLabel { get; private set; }
+		public Button PreventPreviewImageButton { get; private set; }
+		public Label PreventPreviewImageNameLabel { get; private set; }
+		public Button PreventPreviewImageClearButton { get; private set; }
+
+		// The image file the page holds (empty: none), saved with the page's other values (MainFormPresenter.SaveSettings)
+		private string _preventPreviewImage = string.Empty;
+
+		// Test seam: answers the file dialog (the file the page holds in, the file picked or null out); the dialog is not shown
+		internal Func<string, string> PreventPreviewImageDialogSeam { get; set; }
+
+		public string PreventPreviewImage
+		{
+			get => this._preventPreviewImage;
+			set
+			{
+				this._preventPreviewImage = value ?? string.Empty;
+				this.UpdatePreventPreviewImageRow();
+			}
+		}
+
 		private ToolTip _previewsToolTip;
 		private TableLayoutPanel _previewsColumnsPanel;
 
@@ -236,11 +258,14 @@ namespace EveOPreview.View
 			this.PreventPreviewsCheckBox.CheckedChanged += (s, e) => this.UpdatePreventPreviewEnabledState();
 			this.UpdatePreventPreviewEnabledState();
 
+			FlowLayoutPanel imageRow = this.BuildPreventPreviewImageRow();
+
 			this.ShowThumbnailFramesCheckBox.AutoSize = true;
 			this.ShowThumbnailFramesCheckBox.Margin = new Padding(2, 1, 2, 1);
 
 			displayFlow.Controls.Add(opacityRow);
 			displayFlow.Controls.Add(preventRow);
+			displayFlow.Controls.Add(imageRow);
 			displayFlow.Controls.Add(this.ShowThumbnailFramesCheckBox);
 			this.DisplayGroupBox.Controls.Add(displayFlow);
 
@@ -482,11 +507,19 @@ namespace EveOPreview.View
 
 			this._previewsToolTip.SetToolTip(this.PreventPreviewsCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewsCheckBox.ToolTip",
-				"Show a solid color instead of the live client picture. Default: Off"));
+				"Overwrite the live client picture with a solid color or an image. Default: Off"));
 
 			this._previewsToolTip.SetToolTip(this.PreventPreviewColorButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewColorButton.ToolTip",
 				"Solid color shown when preview display is disabled. Default: Purple"));
+
+			this._previewsToolTip.SetToolTip(this.PreventPreviewImageButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageButton.ToolTip",
+				"An image file shown in place of the color, stretched to fill the preview: any format Windows can open, animated ones too. A file that will not open shows the color. Default: none"));
+
+			this._previewsToolTip.SetToolTip(this.PreventPreviewImageClearButton, LocalizationExtensions.GetString(
+				$"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageClearButton.ToolTip",
+				"Show the color again in place of the image"));
 			this._previewsToolTip.SetToolTip(this.ShowThumbnailFramesCheckBox, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.ThumbnailTabPage.ShowThumbnailFramesCheckBox.ToolTip",
 				"Show standard window title bars and borders on previews. Default: Off"));
@@ -630,6 +663,130 @@ namespace EveOPreview.View
 			{
 				this._updatingPreviewsLayout = false;
 			}
+		}
+
+		// The overwrite's image row, under the colour: "Image file", Choose..., the file's name and Remove (the last two only while a file
+		// is picked). Like the colour, it is greyed while Overwrite previews is off
+		private FlowLayoutPanel BuildPreventPreviewImageRow()
+		{
+			FlowLayoutPanel imageRow = new FlowLayoutPanel
+			{
+				Name = "PreventPreviewImageRow",
+				FlowDirection = FlowDirection.LeftToRight,
+				WrapContents = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(this.LogicalToDeviceUnits(18), 0, 2, 1)
+			};
+
+			this.PreventPreviewImageLabel = new Label
+			{
+				Name = "PreventPreviewImageLabel",
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageLabel", "Image file"),
+				AutoSize = true,
+				Margin = new Padding(0, this.LogicalToDeviceUnits(5), 4, 0)
+			};
+			this.PreventPreviewImageButton = new Button
+			{
+				Name = "PreventPreviewImageButton",
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageButton", "Choose…"),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(0, 1, 4, 0)
+			};
+			// The file's name, cut with "..." when long; its tooltip is the whole path
+			this.PreventPreviewImageNameLabel = new Label
+			{
+				AutoSize = false,
+				AutoEllipsis = true,
+				Size = new Size(this.LogicalToDeviceUnits(96), this.LogicalToDeviceUnits(22)),
+				TextAlign = ContentAlignment.MiddleLeft,
+				Margin = new Padding(0, 1, 4, 0),
+				Visible = false
+			};
+			this.PreventPreviewImageClearButton = new Button
+			{
+				Name = "PreventPreviewImageClearButton",
+				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageClearButton", "Remove"),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				Margin = new Padding(0, 1, 2, 0),
+				Visible = false
+			};
+
+			this.PreventPreviewImageButton.Click += (s, e) => this.PickPreventPreviewImage();
+			this.PreventPreviewImageClearButton.Click += (s, e) => this.SetPickedPreventPreviewImage(string.Empty);
+			imageRow.Controls.Add(this.PreventPreviewImageLabel);
+			imageRow.Controls.Add(this.PreventPreviewImageButton);
+			imageRow.Controls.Add(this.PreventPreviewImageNameLabel);
+			imageRow.Controls.Add(this.PreventPreviewImageClearButton);
+			this.PreventPreviewsCheckBox.CheckedChanged += (s, e) => this.UpdatePreventPreviewImageRow();
+			this.UpdatePreventPreviewImageRow();
+			return imageRow;
+		}
+
+		// The row shows the file the page holds, and is greyed while Overwrite previews is off. Nothing while the page is not built
+		private void UpdatePreventPreviewImageRow()
+		{
+			if (this.PreventPreviewImageButton == null)
+			{
+				return;
+			}
+
+			bool enabled = this.PreventPreviewsCheckBox.Checked;
+			bool picked = this._preventPreviewImage.Length > 0;
+			this.PreventPreviewImageLabel.Enabled = enabled;
+			this.PreventPreviewImageButton.Enabled = enabled;
+			this.PreventPreviewImageNameLabel.Enabled = enabled;
+			this.PreventPreviewImageClearButton.Enabled = enabled;
+			this.PreventPreviewImageNameLabel.Text = picked ? System.IO.Path.GetFileName(this._preventPreviewImage) : string.Empty;
+			this.PreventPreviewImageNameLabel.Visible = picked;
+			this.PreventPreviewImageClearButton.Visible = picked;
+			this._previewsToolTip?.SetToolTip(this.PreventPreviewImageNameLabel, picked ? this._preventPreviewImage : null);
+		}
+
+		// Choose...: any file may be picked (the filter's second line is every file), as a file is judged by whether it decodes when a
+		// preview shows it, not by its name; one that does not shows the colour, and the cycle log says why
+		private void PickPreventPreviewImage()
+		{
+			string picked;
+			if (this.PreventPreviewImageDialogSeam != null)
+			{
+				picked = this.PreventPreviewImageDialogSeam(this._preventPreviewImage);
+			}
+			else
+			{
+				using (OpenFileDialog dialog = new OpenFileDialog())
+				{
+					dialog.Title = LocalizationExtensions.GetString($"{this.Name}.PreventPreviewImageDialog.Title", "Choose an image for the overwritten previews");
+					dialog.Filter = LocalizationExtensions.GetString($"{this.Name}.PreventPreviewImageDialog.Filter",
+						"Images (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico|All files (*.*)|*.*");
+					dialog.CheckFileExists = true;
+					if (this._preventPreviewImage.Length > 0)
+					{
+						dialog.InitialDirectory = System.IO.Path.GetDirectoryName(this._preventPreviewImage);
+					}
+
+					picked = (CommonDialogOfControl.Show(this.PreventPreviewImageButton, dialog) == DialogResult.OK) ? dialog.FileName : null;
+				}
+			}
+
+			if (!string.IsNullOrEmpty(picked))
+			{
+				this.SetPickedPreventPreviewImage(picked);
+			}
+		}
+
+		// A pick or Remove by the user: the page's file is the setting, and the options are saved (the presenter tells the previews)
+		private void SetPickedPreventPreviewImage(string path)
+		{
+			if (string.Equals(path, this._preventPreviewImage, StringComparison.Ordinal))
+			{
+				return;
+			}
+
+			this.PreventPreviewImage = path;
+			this.OptionChanged_Handler(this.PreventPreviewImageButton, EventArgs.Empty);
 		}
 	}
 }

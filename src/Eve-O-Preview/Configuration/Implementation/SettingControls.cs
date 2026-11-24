@@ -732,6 +732,10 @@ namespace EveOPreview.Configuration
 			// Advanced (1 key): the card Edge snapping. The size limits and the hide delay that were in it have no control any more
 			// (ThumbnailMinimumSize, ThumbnailMaximumSize and HideThumbnailsDelay are JSON-only keys)
 			Register("EnableThumbnailSnap", "EnableThumbnailSnapCheckBox", "ThumbnailTabPage", SettingLevel.Advanced, defaults.EnableThumbnailSnap, c => c.EnableThumbnailSnap, (c, v) => c.EnableThumbnailSnap = (bool)v);
+
+			// The overwrite's image, on the Display card under the colour. Last here, so its key keeps the page's last Order (418) in the
+			// file. No default (none) and no setter: the button opens a file dialog, and the row's Remove takes the image away
+			Register("PreventPreviewImage", "PreventPreviewImageButton", "ThumbnailTabPage", SettingLevel.Normal, null, c => c.PreventPreviewImage, labelControlName: "PreventPreviewImageLabel", contextControlName: "PreventPreviewsCheckBox");
 		}
 
 		private static void RegisterOverlayPageControls()

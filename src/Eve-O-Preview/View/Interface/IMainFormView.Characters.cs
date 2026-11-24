@@ -135,6 +135,10 @@ namespace EveOPreview.View
 
 	public partial interface IMainFormView
 	{
+		// The overwrite's image file of the Previews page (PreventPreviewImage; empty: none), beside its colour (PreventPreviewColor in
+		// IMainFormView.cs). Here with the per-character overrides of the overwrite, which the "Other…" window below edits
+		string PreventPreviewImage { get; set; }
+
 		// The rows of the Characters page and the cycle groups (one column each). The hotkey column reports through
 		// ClientHotkeyChanged, the hide-preview column through ThumbnailStateChanged, a group column through
 		// CycleGroupMembershipChanged (IMainFormView.cs)
