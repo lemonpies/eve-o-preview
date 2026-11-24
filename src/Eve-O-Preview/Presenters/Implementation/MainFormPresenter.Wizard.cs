@@ -284,31 +284,24 @@ namespace EveOPreview.Presenters
 			this._wizardThemeChanged = true;
 		}
 
-		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
+		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs.
+		// The two settings are the page's two choices (minimize, and prewarm under it); the screen leaves prewarm clear when minimize is
+		// picked, so the player ticks it themselves
 		private void WizardChooseSwitching(WizardSwitchingChoice choice)
 		{
-			if (choice == WizardSwitchingChoice.Mixed)
-			{
-				// Never picked by the player: the screen ticks neither radio for a mix
-				return;
-			}
-
-			bool minimize = choice == WizardSwitchingChoice.MinimizeAndPrepare;
 			using (this.PushingToView())
 			{
-				this.View.MinimizeInactiveClients = minimize;
-				this.View.UnminimizeNextInCycle = minimize;
+				this.View.MinimizeInactiveClients = choice.Minimize;
+				this.View.UnminimizeNextInCycle = choice.Prewarm;
 			}
 
 			this.SaveApplicationSettings();
 		}
 
-		// What the two settings are now: both on is Minimize, both off is Keep open, a mix is no choice of the screen's
+		// What the two settings are now, as they are: the screen ticks the first radio for minimize on and the box for prewarm on
 		private WizardSwitchingChoice WizardSwitchingOf()
 		{
-			bool minimize = this._configuration.MinimizeInactiveClients;
-			bool prepare = this._configuration.UnminimizeNextInCycle;
-			return (minimize && prepare) ? WizardSwitchingChoice.MinimizeAndPrepare : (!minimize && !prepare) ? WizardSwitchingChoice.KeepOpen : WizardSwitchingChoice.Mixed;
+			return new WizardSwitchingChoice(this._configuration.MinimizeInactiveClients, this._configuration.UnminimizeNextInCycle);
 		}
 
 		private void WizardChoosePreviewsOnTop(bool onTop)
@@ -461,13 +454,11 @@ namespace EveOPreview.Presenters
 				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardBroughtIn.Count));
 			}
 
-			// Minimize and prepare are two settings; a profile with only one of them (an imported one) is left as it is
-			string switching = (this._configuration.MinimizeInactiveClients != this._configuration.UnminimizeNextInCycle)
-				? MainFormPresenter.WizardText("SummaryMixed", "left as it is: minimize and prepare differ")
-				: this._configuration.MinimizeInactiveClients
-					? MainFormPresenter.WizardText("SummaryMinimize", "minimize inactive clients")
-					: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
-			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: {0}", switching));
+			// Minimize and prewarm are two settings, each told by itself. Prewarm only has an effect with minimize (the Setup page greys its
+			// box without), so it is only on when both are
+			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: minimize inactive clients {0}, prewarm the next client {1}",
+				this.WizardOnOff(this._configuration.MinimizeInactiveClients),
+				this.WizardOnOff(this._configuration.MinimizeInactiveClients && this._configuration.UnminimizeNextInCycle)));
 
 			// The group lines already name the keys
 			if (!this.AddWizardGroupsSummary(lines))

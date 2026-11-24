@@ -7,12 +7,39 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	// How inactive clients are handled (setup wizard screen 3, settings GUI plan 3.10). Mixed is the two settings differing, as an imported profile can have them: neither is ticked
-	public enum WizardSwitchingChoice
+	// How inactive clients are handled (setup wizard Switching page, settings GUI plan 3.10): the page's two choices, which are two settings.
+	// Minimize is MinimizeInactiveClients (the first radio against the second); Prewarm is UnminimizeNextInCycle (the box under the first
+	// radio), which only has an effect with Minimize. A profile with minimize on and prewarm off is a choice of its own
+	public readonly struct WizardSwitchingChoice : IEquatable<WizardSwitchingChoice>
 	{
-		MinimizeAndPrepare,
-		KeepOpen,
-		Mixed
+		public WizardSwitchingChoice(bool minimize, bool prewarm)
+		{
+			this.Minimize = minimize;
+			this.Prewarm = prewarm;
+		}
+
+		public bool Minimize { get; }
+		public bool Prewarm { get; }
+
+		// The second radio: clients are not minimized, and nothing is prewarmed
+		public static WizardSwitchingChoice KeepOpen => new WizardSwitchingChoice(false, false);
+		// The first radio with its box ticked
+		public static WizardSwitchingChoice MinimizeAndPrepare => new WizardSwitchingChoice(true, true);
+
+		public bool Equals(WizardSwitchingChoice other)
+		{
+			return (this.Minimize == other.Minimize) && (this.Prewarm == other.Prewarm);
+		}
+
+		public override bool Equals(object obj)
+		{
+			return (obj is WizardSwitchingChoice other) && this.Equals(other);
+		}
+
+		public override int GetHashCode()
+		{
+			return (this.Minimize ? 2 : 0) | (this.Prewarm ? 1 : 0);
+		}
 	}
 
 	// What the Previews screen's size editor reports when the player changes something: the size now shown and whether the ratio is locked
@@ -73,11 +100,11 @@ namespace EveOPreview.View
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
-		// The Cycle keys screen's "Keys act only while EVE or EVE-O is in front" (ContextualDisable, off by default)
+		// The Switching screen's "Hotkeys should be disabled while I'm using other applications ..." (ContextualDisable, off by default)
 		public bool OutsideCheck { get; set; }
 		// The Previews screen's Highlight active client (EnableActiveClientHighlight, on by default)
 		public bool HighlightActiveClient { get; set; }
-		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)
+		// The Switching screen's choice: the two settings as they are (minimize off and prewarm off by default)
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }
 		public bool TellLoginScreensApart { get; set; }
