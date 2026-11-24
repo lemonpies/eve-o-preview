@@ -92,8 +92,11 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
-		// The first screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
+		// The update check (app-wide, on by default): the first screen's "Disable notifications about available updates." shows ticked
+		// when it is off
 		public bool CheckForUpdates { get; set; } = true;
+		// The first screen's "Disable all game log related features" (AppSettings.DisableGameLogFeatures, off by default)
+		public bool DisableGameLogFeatures { get; set; }
 		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
 		public bool MinimizeToTray { get; set; }
 		// The keys the Cycle keys screen shows for the first cycle group: its first keys (None: an empty box)
@@ -148,6 +151,8 @@ namespace EveOPreview.View
 		// Screen 1: the language (applied at once, so the rest is translated) and the theme
 		Action<string> WizardLanguageChosen { get; set; }
 		Action<AppTheme> WizardThemeChosen { get; set; }
+		// Screen 1: "Disable all game log related features" ticked (true) or unticked
+		Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		// Screen 3: how inactive clients are handled, and the previews' place
 		Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		Action<bool> WizardPreviewsOnTopChosen { get; set; }

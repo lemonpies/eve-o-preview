@@ -67,6 +67,7 @@ namespace EveOPreview.Presenters
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
 			this.View.WizardLanguageChosen = this.UserEdit<string>(this.WizardChooseLanguage);
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
+			this.View.WizardGameLogFeaturesDisabledChosen = this.UserEdit<bool>(this.WizardChooseGameLogFeaturesDisabled);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
 			this.View.WizardCycleKeyChosen = this.UserEdit<int, bool, Keys>(this.WizardChooseCycleKey);
@@ -256,10 +257,45 @@ namespace EveOPreview.Presenters
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
 				CheckForUpdates = app.CheckForUpdates,
+				DisableGameLogFeatures = app.DisableGameLogFeatures,
 				MinimizeToTray = this._configuration.MinimizeToTray,
 				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
 				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
 			};
+		}
+
+		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
+		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active
+		// profile's Keep the character after log-off, status effect and event markers and Dotlan button. An untick only saves the setting:
+		// each feature is the player's to tick again. Whether a feature runs while it is refused is not decided here
+		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (app.DisableGameLogFeatures != disabled)
+			{
+				app.DisableGameLogFeatures = disabled;
+				this.SaveAppSettingsOrWarn();
+			}
+
+			if (!disabled)
+			{
+				return;
+			}
+
+			// The lookup's own save: the app setting, the Login screens… window's box and the wizard's open import panel
+			this.SaveCharacterImportLookup(false);
+			this._configuration.GameLogEnabled = false;
+			this._configuration.DotlanButtonEnabled = false;
+			using (this.PushingToView())
+			{
+				this.View.KeepCharacterAfterLogOff = false;
+				this.View.TellLoginScreensApart = false;
+				this.PushGameLogToView();
+				this.PushDotlanButtonToView();
+			}
+
+			// Writes the login screen settings from the view, as the Login screens page's Next does, and saves the profile
+			this.SaveApplicationSettings();
 		}
 
 		// The first screen, the language: through the window's Language setting (View.Language), as a pick in the Preferences and look
