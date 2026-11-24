@@ -136,7 +136,8 @@ namespace EveOPreview.View
 			clipboardRow.Controls.Add(this.DotlanClipboardKeyBox);
 
 			this._dotlanPageLabel = WizardForm.NewRowLabel("DotlanPageLabel");
-			this.DotlanPageCombo = new ComboBox { Name = "DotlanPageCombo", DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, 2, 0, 0) };
+			// Not the Intel page's DotlanPageCombo, the name SettingControls binds DotlanButtonPage's tooltip to: this box has no tooltip
+			this.DotlanPageCombo = new ComboBox { Name = "WizardDotlanPageCombo", DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, 2, 0, 0) };
 			this.DotlanPageCombo.SelectedIndexChanged += (sender, e) =>
 			{
 				if (!this._suppress && (this.DotlanPageCombo.SelectedItem is MainForm.DotlanPageChoice choice))
