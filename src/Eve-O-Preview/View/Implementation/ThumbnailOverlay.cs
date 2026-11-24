@@ -332,7 +332,7 @@ namespace EveOPreview.View
 
 			if (animate)
 			{
-				ImageAnimator.Animate(this._fakeImage, this._fakeImageFrameChanged);
+				SharedImageAnimation.Start(this._fakeImage, this._fakeImageFrameChanged);
 				this._fakeImageAnimating = true;
 			}
 			else
@@ -345,7 +345,7 @@ namespace EveOPreview.View
 		{
 			if (this._fakeImageAnimating)
 			{
-				ImageAnimator.StopAnimate(this._fakeImage, this._fakeImageFrameChanged);
+				SharedImageAnimation.Stop(this._fakeImage, this._fakeImageFrameChanged);
 				this._fakeImageAnimating = false;
 			}
 		}

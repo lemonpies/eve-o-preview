@@ -729,6 +729,69 @@ namespace EveOPreview.View
 
 	}
 
+	// One ImageAnimator registration per animated image, however many overlays show it: ImageAnimator keeps one entry per call to
+	// Animate and StopAnimate only looks at the first entry of an image, so overlays stopping out of start order would leave entries
+	// behind. The overlays subscribe here, and the animator is started with the first and stopped with the last
+	internal static class SharedImageAnimation
+	{
+		private sealed class Entry
+		{
+			public EventHandler Frames;
+			public EventHandler Registered;
+			public int Subscribers;
+		}
+
+		private static readonly object Gate = new object();
+		private static readonly Dictionary<Image, Entry> ByImage = new Dictionary<Image, Entry>();
+
+		public static void Start(Image image, EventHandler handler)
+		{
+			lock (SharedImageAnimation.Gate)
+			{
+				if (!SharedImageAnimation.ByImage.TryGetValue(image, out Entry entry))
+				{
+					Entry created = new Entry();
+					created.Registered = (sender, args) => created.Frames?.Invoke(sender, args);
+					ImageAnimator.Animate(image, created.Registered);
+					SharedImageAnimation.ByImage[image] = created;
+					entry = created;
+				}
+
+				entry.Frames += handler;
+				entry.Subscribers++;
+			}
+		}
+
+		public static void Stop(Image image, EventHandler handler)
+		{
+			lock (SharedImageAnimation.Gate)
+			{
+				if (!SharedImageAnimation.ByImage.TryGetValue(image, out Entry entry))
+				{
+					return;
+				}
+
+				entry.Frames -= handler;
+				if (--entry.Subscribers > 0)
+				{
+					return;
+				}
+
+				SharedImageAnimation.ByImage.Remove(image);
+				ImageAnimator.StopAnimate(image, entry.Registered);
+			}
+		}
+
+		// Test seam: how many overlays are subscribed to the image's frames
+		internal static int SubscribersOf(Image image)
+		{
+			lock (SharedImageAnimation.Gate)
+			{
+				return SharedImageAnimation.ByImage.TryGetValue(image, out Entry entry) ? entry.Subscribers : 0;
+			}
+		}
+	}
+
 	// The overwrite's images: a file the player picked, read and decoded once, when the first preview asks for it, and shared by every
 	// preview that shows it, until the last lets go. Never read per paint: previews repaint often. Any format GDI+ decodes is taken
 	// (png, jpg, bmp, gif, tiff, ico and the rest), animated ones too; a file is judged by whether it decodes, not by its name. The
