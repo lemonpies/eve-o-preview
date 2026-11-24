@@ -14,7 +14,7 @@ namespace EveOPreview.View
 	{
 		// The setting's tooltip in English, for the Preferences window and the wizard
 		internal const string CheckForUpdatesToolTip =
-			"At each start EVE-O asks for one small file on GitHub (raw.githubusercontent.com) that holds the newest version number, and shows a notice when a newer version is out. Nothing about you, your PC or your characters is sent. Shown only in the first seconds after EVE-O starts; otherwise the next start tries again. Default: On";
+			"At each start EVE-O asks for one small file on GitHub (raw.githubusercontent.com) that holds the newest version number, and shows a notice when a newer version is out. Shown only in the first seconds after EVE-O starts; otherwise the next start tries again. Default: On";
 
 		// The two links of the About page's line
 		private const string UpdatePageLink = "page";
