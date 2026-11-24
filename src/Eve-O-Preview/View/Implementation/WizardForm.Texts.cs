@@ -79,7 +79,7 @@ namespace EveOPreview.View
 					title = WizardForm.WizardText("ScreenFound.Title", "Found your settings");
 					break;
 				case WizardScreenId.BringIn:
-					title = WizardForm.WizardText("ScreenBringIn.Title", "Bring in settings");
+					title = WizardForm.WizardText("ScreenBringIn.Title", "Import configuration");
 					break;
 				case WizardScreenId.Characters:
 					title = WizardForm.WizardText("Screen2.Title", "Find the characters on this PC");
