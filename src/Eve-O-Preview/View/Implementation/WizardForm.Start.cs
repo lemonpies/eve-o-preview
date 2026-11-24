@@ -243,8 +243,54 @@ namespace EveOPreview.View
 					this.GameLogFeaturesDisabledChosen?.Invoke(this.DisableGameLogFeaturesCheckBox.Checked);
 				}
 			};
+			// Before the panel places its rows, the box takes the height its text needs at the width ApplyWidths gave it
+			screen.Layout += (sender, e) => this.WrapGameLogFeaturesBox();
+			this.DisableGameLogFeaturesCheckBox.TextChanged += (sender, e) => this.WrapGameLogFeaturesBox();
 
 			WizardForm.AddRow(screen, this.DisableGameLogFeaturesCheckBox);
+		}
+
+		// The sentence is longer than the screen is wide in most languages, and a check box that sizes itself keeps one line and cuts it. So
+		// where it does not fit on one line it wraps under its tick, at the widest size ApplyWidths set, as the settings window wraps its
+		// long boxes (MainForm.UpdateMultilineCheckBox); where it fits, the box sizes itself again
+		private void WrapGameLogFeaturesBox()
+		{
+			CheckBox box = this.DisableGameLogFeaturesCheckBox;
+			int width = box.MaximumSize.Width;
+			if (width <= 0)
+			{
+				return;
+			}
+
+			int glyph = this.LogicalToDeviceUnits(22);
+			bool wraps = TextRenderer.MeasureText(box.Text, box.Font).Width + glyph > width;
+			ContentAlignment align = wraps ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft;
+			if (box.AutoSize == wraps)
+			{
+				box.AutoSize = !wraps;
+			}
+
+			if (box.CheckAlign != align)
+			{
+				box.CheckAlign = align;
+			}
+
+			if (box.TextAlign != align)
+			{
+				box.TextAlign = align;
+			}
+
+			if (!wraps)
+			{
+				return;
+			}
+
+			Size text = TextRenderer.MeasureText(box.Text, box.Font, new Size(Math.Max(10, width - glyph), int.MaxValue), TextFormatFlags.WordBreak);
+			Size wanted = new Size(width, Math.Max(this.LogicalToDeviceUnits(22), text.Height + this.LogicalToDeviceUnits(8)));
+			if (box.Size != wanted)
+			{
+				box.Size = wanted;
+			}
 		}
 
 		// Disabled: the Login screens page shows both unticked and is not ticked when it is first shown (PrimeLoginScreen). Enabled again:
