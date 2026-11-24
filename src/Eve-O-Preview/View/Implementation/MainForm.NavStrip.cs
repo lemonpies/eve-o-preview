@@ -8,11 +8,12 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// The page list as a collapsing sidebar (plan 10.11 P13 item 4, P16 D). The list is always an icon strip next to the page
-	// (Ui.NavStripWidth); the page keeps the rest of the width. A spacer docked to the left keeps the strip's place in the layout.
-	// The list itself is not docked: on hover (after a short debounce) and on keyboard focus it widens to Ui.NavListWidth over the
-	// page, so the page's bounds never change. It narrows again a grace time after the mouse leaves, at once on Escape, and when a
-	// page is picked. With "Keep menu open" on (MainForm.NavStrip.Pin.cs) it is always wide and the spacer holds that width.
+	// The page list as a collapsing sidebar (plan 10.11 P13 item 4, P16 D). By default the menu is open all the time
+	// (MainForm.NavStrip.Pin.cs): the list is Ui.NavListWidth wide and the spacer holds that width. This file is the menu the
+	// player minimized with "Minimize menu": the list is an icon strip next to the page (Ui.NavStripWidth); the page keeps the rest
+	// of the width. A spacer docked to the left keeps the strip's place in the layout. The list itself is not docked: on hover
+	// (after a short debounce) and on keyboard focus it widens to Ui.NavListWidth over the page, so the page's bounds never change.
+	// It narrows again a grace time after the mouse leaves, at once on Escape, and when a page is picked.
 	//
 	// No timer exists while the strip rests. Opening and closing is always a short ease-out slide (NavSlideMs), whatever the
 	// Animation style is, driven by one timer that is created when the slide starts and disposed when it ends. A close after the

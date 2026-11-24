@@ -7,8 +7,13 @@ namespace EveOPreview.View
 	public static class Ui
 	{
 		public const int Gap = 8;
-		// The nav list is an icon strip of NavStripWidth next to the page and slides out to NavListWidth over the page (MainForm.NavStrip.cs)
-		public const int NavListWidth = 140;
+		// The nav list is open all the time at NavListWidth, with the window wider by the difference to NavStripWidth. A player who minimized it
+		// has an icon strip of NavStripWidth next to the page that slides out to NavListWidth over the page (MainForm.NavStrip.cs). 126 is 10%
+		// narrower than the 140 it was. measured 35 to 40% on English (88 to 91 fits every English name), but checked every language: the Previews
+		// page of Swedish, Danish and Norwegian is one 17-letter word (Förhandsvisningar, Forhåndsvisninger) that needs 99 px of text in the
+		// selected (bold) row after the largest shrink GetNavItemFont allows, which is 124 with the icon and margins; 126 leaves 2 px. Without
+		// those three names the widest is French Renseignement at 83 px of text, which is 108
+		public const int NavListWidth = 126;
 		public const int NavStripWidth = 26;
 		public const int TopBarHeight = 36;
 		public const int FooterHeight = 24;

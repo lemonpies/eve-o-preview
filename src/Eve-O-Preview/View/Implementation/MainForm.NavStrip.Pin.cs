@@ -7,9 +7,12 @@ using EveOPreview.View.Controls;
 
 namespace EveOPreview.View
 {
-	// "Keep menu open": a toggle at the bottom of the page list. On, the list is always as wide as when it is open, the spacer holds
-	// that width so the page starts to the right of it, and the window is wider by the extra width (NavPinExtra) so the page keeps its
-	// size; off again, the window is narrower by the same amount. It is an app-wide setting (AppSettings.KeepMenuOpen).
+	// The open menu and its "Minimize menu" toggle at the bottom of the page list. By default the list is always as wide as when it
+	// is open (AppSettings.KeepMenuOpen, on), the spacer holds that width so the page starts to the right of it, and the window is
+	// wider by the extra width (NavPinExtra) so the page keeps its size. The player can minimize the menu with the toggle (checked:
+	// minimized): the list is then the icon strip that slides out on hover (MainForm.NavStrip.cs), and the window is narrower by the
+	// same amount. It is an app-wide setting. The toggle's control name and locale key keep the old name ("NavKeepOpenToggle"), the
+	// setting's name too: they are the registry's key to the toggle (SettingControls).
 	//
 	// The view's setter (the presenter pushes the saved setting when the window loads) only lays the window out: the window size that
 	// was saved already holds the extra width. A change by the player (the toggle, or Reset to default) also resizes the window.
@@ -21,23 +24,23 @@ namespace EveOPreview.View
 		private bool _navPinned;
 		private bool _suppressNavPinEvents;
 
-		/// <summary>Raised when the player turns "Keep menu open" on or off (the toggle, or Reset to default).</summary>
+		/// <summary>Raised when the player minimizes the menu or opens it again (the toggle, or Reset to default): true is open.</summary>
 		public Action<bool> KeepMenuOpenChanged { get; set; }
 
-		/// <summary>The "Keep menu open" setting as the window shows it.</summary>
+		/// <summary>The "menu stays open" setting as the window shows it (false: the player minimized the menu).</summary>
 		public bool KeepMenuOpen
 		{
 			get => this._navPinned;
 			set => this.SetKeepMenuOpen(value, false);
 		}
 
-		/// <summary>The toggle at the bottom of the page list.</summary>
+		/// <summary>The "Minimize menu" toggle at the bottom of the page list (checked: the menu is minimized).</summary>
 		public NavPinToggle NavPin => this._navPinToggle;
 
-		/// <summary>How much wider the window is with the menu kept open (0 when it is not): the strip's open width less its closed width.</summary>
+		/// <summary>How much wider the window is with the menu open (0 when it is minimized): the strip's open width less its closed width.</summary>
 		internal int NavPinExtra => this._navPinned ? this.NavExpandedWidth - this.NavCollapsedWidth : 0;
 
-		/// <summary>The width the layout holds for the strip: the closed width, or the open width with the menu kept open.</summary>
+		/// <summary>The width the layout holds for the strip: the open width, or the closed width with the menu minimized.</summary>
 		internal int NavSpacerWidth => this._navPinned ? this.NavExpandedWidth : this.NavCollapsedWidth;
 
 		private void InitNavPinToggle()
@@ -45,16 +48,18 @@ namespace EveOPreview.View
 			this._navPinToggle = new NavPinToggle
 			{
 				Name = "NavKeepOpenToggle",
-				Text = LocalizationExtensions.GetString(NavPinKey, "Keep menu open"),
+				Text = LocalizationExtensions.GetString(NavPinKey, "Minimize menu"),
 				Height = this.LogicalToDeviceUnits(Ui.NavItemHeight),
-				Width = this.NavCollapsedWidth
+				Width = this.NavCollapsedWidth,
+				// The window starts as a menu that is minimized, until the presenter shows the saved setting (SetKeepMenuOpen)
+				Checked = true
 			};
 			this._navPinToggle.Paint += (s, e) => this.DrawV6NavPin(e.Graphics, this._navPinToggle);
 			this._navPinToggle.CheckedChanged += (s, e) =>
 			{
 				if (!this._suppressNavPinEvents)
 				{
-					this.SetKeepMenuOpen(this._navPinToggle.Checked, true);
+					this.SetKeepMenuOpen(!this._navPinToggle.Checked, true);
 				}
 			};
 
@@ -75,23 +80,24 @@ namespace EveOPreview.View
 				return;
 			}
 
-			this._navPinToggle.Text = LocalizationExtensions.GetString(NavPinKey, "Keep menu open");
+			this._navPinToggle.Text = LocalizationExtensions.GetString(NavPinKey, "Minimize menu");
 			this._navPinToggle.AccessibleName = this._navPinToggle.Text;
 			FormToolTips.For(this).SetToolTip(this._navPinToggle, LocalizationExtensions.GetString(
-				NavPinKey + ".ToolTip", "Keep the page list open all the time instead of sliding out when the mouse is over it. Default: Off"));
+				NavPinKey + ".ToolTip", "Shrinks the page list to icons that slide out when the mouse is over them. The window gets narrower by the list's width. Default: Off"));
 			this._navPinToggle.Invalidate();
 		}
 
+		// keep: the menu stays open (the toggle is checked when it is minimized)
 		// byPlayer: the player changed it (the window is resized and the change is reported); false: the saved setting is shown
 		private void SetKeepMenuOpen(bool keep, bool byPlayer)
 		{
-			if (this._navPinToggle != null && this._navPinToggle.Checked != keep)
+			if (this._navPinToggle != null && this._navPinToggle.Checked == keep)
 			{
 				bool before = this._suppressNavPinEvents;
 				this._suppressNavPinEvents = true;
 				try
 				{
-					this._navPinToggle.Checked = keep;
+					this._navPinToggle.Checked = !keep;
 				}
 				finally
 				{
@@ -229,7 +235,7 @@ namespace EveOPreview.View
 
 			int iconSize = this.LogicalToDeviceUnits(12);
 			Rectangle icon = new Rectangle(bounds.X + this.LogicalToDeviceUnits(7), bounds.Y + (bounds.Height - iconSize) / 2, iconSize, iconSize);
-			DrawV6PinGlyph(g, icon, toggle.Checked ? pal.Accent : pal.MutedText, toggle.Checked);
+			DrawV6MinimizeGlyph(g, icon, toggle.Checked ? pal.Accent : pal.MutedText, toggle.Checked);
 
 			if (toggle.Focused)
 			{
@@ -250,27 +256,22 @@ namespace EveOPreview.View
 				TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 		}
 
-		// A push pin: a head, a bar and a needle; filled when the menu is kept open
-		private static void DrawV6PinGlyph(Graphics g, Rectangle r, Color color, bool filled)
+		// Two chevrons: pointing left while the menu is open (a click minimizes it), pointing right while it is minimized
+		private static void DrawV6MinimizeGlyph(Graphics g, Rectangle r, Color color, bool minimized)
 		{
 			SmoothingMode previous = g.SmoothingMode;
 			g.SmoothingMode = SmoothingMode.AntiAlias;
-			int mx = r.X + r.Width / 2;
-			Rectangle head = new Rectangle(mx - r.Width / 4, r.Y, r.Width / 2, r.Height / 2);
+			int my = r.Y + r.Height / 2;
+			int half = r.Height / 4;
+			int step = r.Width / 2 - 1;
 			using (Pen pen = new Pen(color, 1.2f))
-			using (SolidBrush brush = new SolidBrush(color))
 			{
-				if (filled)
+				for (int i = 0; i < 2; i++)
 				{
-					g.FillRectangle(brush, head);
+					int tip = minimized ? r.X + step * i + step - 1 : r.X + step * i + 1;
+					int back = minimized ? tip - half : tip + half;
+					g.DrawLines(pen, new[] { new Point(back, my - half), new Point(tip, my), new Point(back, my + half) });
 				}
-				else
-				{
-					g.DrawRectangle(pen, head);
-				}
-
-				g.DrawLine(pen, r.X + r.Width / 6, head.Bottom, r.Right - r.Width / 6, head.Bottom);
-				g.DrawLine(pen, mx, head.Bottom, mx, r.Bottom);
 			}
 
 			g.SmoothingMode = previous;

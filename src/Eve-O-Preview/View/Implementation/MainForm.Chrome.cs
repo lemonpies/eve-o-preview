@@ -744,8 +744,9 @@ namespace EveOPreview.View
 
 			if (leaf == this._navList)
 			{
-				// The open strip is all client: the mouse over its empty part must not hand over to the window (the strip would close)
-				if (this._navExpanded || this._navList.Width > this.NavCollapsedWidth)
+				// The strip that slid open is all client: the mouse over its empty part must not hand over to the window (the strip would
+				// close). The menu that is open all the time has nothing to close: its empty part is a drag area like the strip's
+				if (!this._navPinned && (this._navExpanded || this._navList.Width > this.NavCollapsedWidth))
 				{
 					return false;
 				}
