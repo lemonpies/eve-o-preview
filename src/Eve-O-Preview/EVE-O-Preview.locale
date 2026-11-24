@@ -738,7 +738,7 @@
         "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutNameRow": "Character name",
         "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutLabelRow": "Character label",
         "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutSystemNameRow": "System name",
-        "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutIconRow": "Status Markers",
+        "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutIconRow": "Status markers",
         "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutCycleGroupRow": "Cycle group indicator",
         "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutZoomRow": "Zoom anchor",
         "MainForm.ContentTabControl.OverlayTabPage.PreviewLayoutIconNote": "Corners only: a side cell counts as its corner.",
