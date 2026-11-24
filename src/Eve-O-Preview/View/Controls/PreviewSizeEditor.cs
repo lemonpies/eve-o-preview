@@ -136,7 +136,9 @@ namespace EveOPreview.View.Controls
 				Size = new Size(this.LogicalToDeviceUnits(200), this.LogicalToDeviceUnits(80)),
 				Margin = new Padding(16, 1, 0, 1)
 			};
-			this.CoverageLabel = new Label { Name = "PreviewCoverageLabel", AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
+			// "Hint" in the name is what the Previews page's restyle (MainForm.StyleV6.cs) takes as the sign of a muted label: the grey text
+			// colour alone is only read on the first pass, so after one theme change the label would turn to body text
+			this.CoverageLabel = new Label { Name = "PreviewCoverageHintLabel",AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 4, 0, 0) };
 			this.CoverageLabel.MaximumSize = new Size(this.LogicalToDeviceUnits(680), 0);
 
 			this._layout = new TableLayoutPanel
