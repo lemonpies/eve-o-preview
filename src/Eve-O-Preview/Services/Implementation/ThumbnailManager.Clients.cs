@@ -212,12 +212,15 @@ namespace EveOPreview.Services
 			await this.PublishRowChanges(listedBefore, viewsAdded, viewsRemoved);
 		}
 
-		// The profile's "Clients keep their character after logging off", looked at once per refresh. A change names every
-		// EVE client again: on, each goes by the character its title shows (a window at the login screen has none yet and
-		// goes by "EVE"); off, every binding goes and each window goes by its title, as before
+		// The profile's "Clients keep their character after logging off", looked at once per refresh. A change names every EVE
+		// client again: on, each goes by the character its title shows (a window at the login screen has none yet and goes by
+		// "EVE"); off, every binding goes and each window goes by its title, as before. It is login-screen support, so while
+		// the player has refused the game log features (AppSettings.DisableGameLogFeatures) it is off whatever the profile
+		// says, and the profile's value is left as the player set it. This is the one place: _keepCharacters feeds every
+		// ResolveEve, the restart record and the launcher route
 		private void SyncKeepCharacters(List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			bool keep = this._configuration.KeepCharacterAfterLogOff;
+			bool keep = this._configuration.KeepCharacterAfterLogOff && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
 			if (keep == this._keepCharacters)
 			{
 				return;
