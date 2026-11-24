@@ -800,8 +800,10 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("GameLogDidntWarp", "GameLogDidntWarpCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDidntWarp, c => c.GameLogDidntWarp, (c, v) => c.GameLogDidntWarp = (bool)v, windowName: window));
 			Register(new SettingControlEntry("GameLogEnergyOnYou", "GameLogEnergyOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyOnYou, c => c.GameLogEnergyOnYou, (c, v) => c.GameLogEnergyOnYou = (bool)v, windowName: window));
 			Register(new SettingControlEntry("GameLogNosferatuOnYou", "GameLogNosferatuOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogNosferatuOnYou, c => c.GameLogNosferatuOnYou, (c, v) => c.GameLogNosferatuOnYou = (bool)v, windowName: window));
-			// The Decloak effect
-			Register(new SettingControlEntry("GameLogDecloakEffect", "GameLogDecloakEffectCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloakEffect, c => c.GameLogDecloakEffect, (c, v) => c.GameLogDecloakEffect = (bool)v, windowName: window));
+			// The Decloak effect. Its box says Decloak, as the Decloak marker's does: the search shows it under its block's heading
+			// ("Status effects: Decloak"), so the two stay apart
+			Register(new SettingControlEntry("GameLogDecloakEffect", "GameLogDecloakEffectCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloakEffect, c => c.GameLogDecloakEffect, (c, v) => c.GameLogDecloakEffect = (bool)v,
+				contextControlName: "GameLogStatusEffectsHeaderLabel", windowName: window));
 			Register(new SettingControlEntry("GameLogStatusBleed", "GameLogStatusBleedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleed, c => c.GameLogStatusBleed, (c, v) => c.GameLogStatusBleed = (bool)v, windowName: window));
 		}
 
