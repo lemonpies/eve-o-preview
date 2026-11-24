@@ -670,7 +670,8 @@ namespace EveOPreview.View
 		}
 
 		// The overwrite's image row, under the colour: "Image file", Choose..., the file's name and Remove (the last two only while a file
-		// is picked). Like the colour, it is greyed while Overwrite previews is off
+		// is picked). Like the colour, it is greyed while Overwrite previews is off. A label row of the card, so it starts where the
+		// Opacity row starts and its label joins the card's label column (MainForm.Alignment.cs): Choose... stands under the slider
 		private FlowLayoutPanel BuildPreventPreviewImageRow()
 		{
 			FlowLayoutPanel imageRow = new FlowLayoutPanel
@@ -680,7 +681,7 @@ namespace EveOPreview.View
 				WrapContents = false,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Margin = new Padding(this.LogicalToDeviceUnits(18), 0, 2, 1)
+				Margin = new Padding(2, 1, 2, 1)
 			};
 
 			this.PreventPreviewImageLabel = new Label
@@ -688,7 +689,7 @@ namespace EveOPreview.View
 				Name = "PreventPreviewImageLabel",
 				Text = LocalizationExtensions.GetString($"{this.Name}.ContentTabControl.ThumbnailTabPage.PreventPreviewImageLabel", "Image file"),
 				AutoSize = true,
-				Margin = new Padding(0, this.LogicalToDeviceUnits(5), 4, 0)
+				Margin = new Padding(0, this.LogicalToDeviceUnits(5), 2, 0)
 			};
 			this.PreventPreviewImageButton = new Button
 			{
