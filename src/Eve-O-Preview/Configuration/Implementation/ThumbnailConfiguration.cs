@@ -150,9 +150,11 @@ namespace EveOPreview.Configuration.Implementation
 
 		// A character's own overwrite image, in place of PreventPreviewImage: a file, or the empty text for the colour with no
 		// image. The Characters page's keys before it were moved down by one (CharacterOrder to 200) to give it the place after
-		// the colour's, where the registry has it
+		// the colour's, where the registry has it. Written only when a character has one, so a profile without images keeps the
+		// keys it had before
 		[JsonProperty("PerClientPreventPreviewImage", Order = 209)]
 		public Dictionary<string, string> PerClientPreventPreviewImage { get; set; }
+		public bool ShouldSerializePerClientPreventPreviewImage() => (this.PerClientPreventPreviewImage != null) && (this.PerClientPreventPreviewImage.Count > 0);
 
 		[JsonProperty("PerClientActiveClientHighlightColor", Order = 210)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
@@ -427,9 +429,11 @@ namespace EveOPreview.Configuration.Implementation
 		public Color PreventPreviewColor { get; set; }
 		// The overwrite's image: a file the player picked, stretched over the whole preview in place of PreventPreviewColor's fill.
 		// Empty (null in a hand-edited file) is none; a file that is missing or will not decode shows the colour. The last key of
-		// the Previews page: its control is the page's last entry in the registry (SettingControls)
+		// the Previews page: its control is the page's last entry in the registry (SettingControls). Written only when there is
+		// one, so a profile without an image keeps the keys it had before
 		[JsonProperty(Order = 418)]
 		public string PreventPreviewImage { get; set; }
+		public bool ShouldSerializePreventPreviewImage() => !string.IsNullOrEmpty(this.PreventPreviewImage);
 		[JsonProperty(Order = 504)]
 		public Color OverlayLabelColor { get; set; }
 		[JsonProperty(Order = 505)]
