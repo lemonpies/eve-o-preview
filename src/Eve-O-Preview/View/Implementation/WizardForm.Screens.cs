@@ -13,7 +13,9 @@ namespace EveOPreview.View
 	public sealed partial class WizardForm
 	{
 		private Label _switchingIntroLabel;
+		private Label _switchingDetailLabel;
 		private Label _switchMinimizeHintLabel;
+		private Label _switchPrewarmHintLabel;
 		private Label _switchKeepOpenHintLabel;
 		private Label _previewsIntroLabel;
 		private Label _opacityLabel;
@@ -28,7 +30,13 @@ namespace EveOPreview.View
 
 		// The Switching screen
 		public RadioButton SwitchMinimizeRadio { get; private set; }
+		// Under the first radio: prewarm (UnminimizeNextInCycle), clear and greyed while the second radio is picked
+		public CheckBox SwitchPrewarmCheckBox { get; private set; }
 		public RadioButton SwitchKeepOpenRadio { get; private set; }
+		// The player ticked or unticked "Hotkeys should be disabled while I'm using other applications ..." (the profile's ContextualDisable,
+		// true when ticked): the page's first choice
+		public Action<bool> OutsideCheckChosen { get; set; }
+		public CheckBox OutsideCheckBox { get; private set; }
 		// The Previews screen (its size editor: WizardForm.PreviewSize.cs)
 		public TrackBar OpacityTrackBar { get; private set; }
 		public Label OpacityValueLabel { get; private set; }
@@ -152,40 +160,69 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.ImportPanel, true);
 		}
 
-		// The Switching screen: how inactive clients are handled. The keys are the next screen's
+		// The Switching screen: how inactive clients are handled, and (first on the page) whether the keys stand back while another program is
+		// in front. The cycle keys are the next screen's
 		private void BuildSwitchingScreen(WizardState state)
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.Switching, "SwitchingScreen");
 			this._switchingIntroLabel = this.NewWrappingLabel("SwitchingIntroLabel");
+			this._switchingDetailLabel = this.NewWrappingLabel("SwitchingDetailLabel");
+
+			// whether the keys stand back while another program is in front; unticked by default. It is the page's first choice and has
+			// no hint of its own. A control has one parent: it is added to this screen only
+			this.OutsideCheckBox = this.NewCheckBox("OutsideCheckBox");
+			this.OutsideCheckBox.Checked = state.OutsideCheck;
+			this.OutsideCheckBox.Margin = new Padding(0, 4, 0, 10);
+			this.OutsideCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppress)
+				{
+					this.OutsideCheckChosen?.Invoke(this.OutsideCheckBox.Checked);
+				}
+			};
 
 			this.SwitchMinimizeRadio = this.NewRadio("SwitchMinimizeRadio", true);
 			this._switchMinimizeHintLabel = this.NewHint("SwitchMinimizeHintLabel");
+			// Prewarm sits under the first radio: it means something only with minimize (the Setup page greys its box without). It is
+			// indented to the radio's text, its hint to the box's
+			this.SwitchPrewarmCheckBox = this.NewCheckBox("SwitchPrewarmCheckBox");
+			this.SwitchPrewarmCheckBox.Margin = new Padding(this.LogicalToDeviceUnits(20), 2, 0, 2);
+			this._switchPrewarmHintLabel = this.NewHint("SwitchPrewarmHintLabel");
+			this._switchPrewarmHintLabel.Margin = new Padding(this.LogicalToDeviceUnits(40), 0, 0, 8);
 			this.SwitchKeepOpenRadio = this.NewRadio("SwitchKeepOpenRadio", true);
 			this._switchKeepOpenHintLabel = this.NewHint("SwitchKeepOpenHintLabel");
-			// The screen shows the settings as they are (Keep clients open on a fresh profile), so it writes nothing until the player picks;
-			// a mix of the two settings leaves both unticked
+			// The screen shows the settings as they are (Keep clients open on a fresh profile), so it writes nothing until the player picks
 			this.ShowSwitchingChoice(state.Switching);
-			this.SwitchMinimizeRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchMinimizeRadio, WizardSwitchingChoice.MinimizeAndPrepare);
-			this.SwitchKeepOpenRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchKeepOpenRadio, WizardSwitchingChoice.KeepOpen);
+			this.SwitchMinimizeRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchMinimizeRadio);
+			this.SwitchKeepOpenRadio.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchKeepOpenRadio);
+			this.SwitchPrewarmCheckBox.CheckedChanged += (sender, e) => this.SwitchingPicked(this.SwitchPrewarmCheckBox);
 
 			WizardForm.AddRow(screen, this._switchingIntroLabel);
+			WizardForm.AddRow(screen, this._switchingDetailLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("SwitchingImportedNote"));
+			WizardForm.AddRow(screen, this.OutsideCheckBox);
 			WizardForm.AddRow(screen, this.SwitchMinimizeRadio);
 			WizardForm.AddRow(screen, this._switchMinimizeHintLabel);
+			WizardForm.AddRow(screen, this.SwitchPrewarmCheckBox);
+			WizardForm.AddRow(screen, this._switchPrewarmHintLabel);
 			WizardForm.AddRow(screen, this.SwitchKeepOpenRadio);
 			WizardForm.AddRow(screen, this._switchKeepOpenHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("SwitchingFill"), true);
 		}
 
-		// Ticks the choice without reporting it (the screen shows settings; it writes only when the player picks)
+		// Ticks the choice without reporting it (the screen shows settings; it writes only when the player picks). The box is only usable
+		// under the first radio, where prewarm has an effect: with the second it is clear and greyed (not hidden; its text stays readable,
+		// DisabledBoxText)
 		private void ShowSwitchingChoice(WizardSwitchingChoice choice)
 		{
 			bool previous = this._suppress;
 			this._suppress = true;
 			try
 			{
-				this.SwitchMinimizeRadio.Checked = choice == WizardSwitchingChoice.MinimizeAndPrepare;
-				this.SwitchKeepOpenRadio.Checked = choice == WizardSwitchingChoice.KeepOpen;
+				this.SwitchMinimizeRadio.Checked = choice.Minimize;
+				this.SwitchKeepOpenRadio.Checked = !choice.Minimize;
+				this.SwitchPrewarmCheckBox.Checked = choice.Minimize && choice.Prewarm;
+				this.SwitchPrewarmCheckBox.Enabled = choice.Minimize;
 			}
 			finally
 			{
@@ -193,12 +230,30 @@ namespace EveOPreview.View
 			}
 		}
 
-		private void SwitchingPicked(RadioButton radio, WizardSwitchingChoice choice)
+		// The player picked a radio or ticked the box: the choice the three controls show now is reported. Picking the second radio clears
+		// the box (prewarm without minimize does nothing), and picking the first leaves it as it is, clear after the second
+		private void SwitchingPicked(Control control)
 		{
-			if (radio.Checked && !this._suppress)
+			if (this._suppress)
 			{
-				this.SwitchingChosen?.Invoke(choice);
+				return;
 			}
+
+			if ((control is RadioButton radio) && !radio.Checked)
+			{
+				return;
+			}
+
+			if (control == this.SwitchKeepOpenRadio)
+			{
+				this.ShowSwitchingChoice(WizardSwitchingChoice.KeepOpen);
+			}
+			else if (control == this.SwitchMinimizeRadio)
+			{
+				this.ShowSwitchingChoice(new WizardSwitchingChoice(true, this.SwitchPrewarmCheckBox.Checked));
+			}
+
+			this.SwitchingChosen?.Invoke(new WizardSwitchingChoice(this.SwitchMinimizeRadio.Checked, this.SwitchMinimizeRadio.Checked && this.SwitchPrewarmCheckBox.Checked));
 		}
 
 		// The Previews screen: the size editor, the opacity, on top, snap to a grid, hiding the preview of the client in front, and the
