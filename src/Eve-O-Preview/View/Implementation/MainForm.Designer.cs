@@ -374,7 +374,7 @@ namespace EveOPreview.View
 			PreventPreviewsCheckBox.Name = "PreventPreviewsCheckBox";
 			PreventPreviewsCheckBox.Size = new Size(151, 19);
 			PreventPreviewsCheckBox.TabIndex = 33;
-			PreventPreviewsCheckBox.Text = "Plain previews";
+			PreventPreviewsCheckBox.Text = "Overwrite previews";
 			PreventPreviewsCheckBox.UseVisualStyleBackColor = true;
 			PreventPreviewsCheckBox.CheckedChanged += OptionChanged_Handler;
 			// 

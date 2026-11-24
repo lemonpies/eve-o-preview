@@ -7,10 +7,9 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The Bring in settings screen (wizard redesign, step 3): the settings files found on this PC in a list, "Other file" and "Other
-	// folder", and what comes after a profile was brought in: the screens after it show its settings, each with a line that says whose
-	// they are. The import itself (the preview of what comes over, the saving, making the profile active) is the window's and the
-	// presenter's; this form only asks for it and shows the result
+	// The Import configuration screen (wizard redesign, step 3; page 1b): the settings files found on this PC in a list, one Import configuration button with "Other file…" and "Other folder…" under it,
+	// and what comes after a profile was brought: the screens after it show its settings, each with a line that says whose they are. The import itself (the preview of what comes over, the saving, making
+	// the profile active) is the window's and the presenter's; this form only asks for it and shows the result
 	public sealed partial class WizardForm
 	{
 		private Label _bringInIntroLabel;
@@ -26,8 +25,11 @@ namespace EveOPreview.View
 		public ListBox BringInList { get; private set; }
 		// Opens the preview of the picked file
 		public Button BringInPreviewButton { get; private set; }
-		public Button BringInOtherFileButton { get; private set; }
-		public Button BringInOtherFolderButton { get; private set; }
+		// The one import button: "Other file…" and "Other folder…" are under it, as under the Profiles page's Import button
+		public Button BringInImportButton { get; private set; }
+		// Test seam: shows the import menu in place of ContextMenuStrip.Show (null: shown under the button), so a test can open the menu
+		// and no window is shown
+		internal Action<ContextMenuStrip, Button> BringInMenuShow = null;
 		// What the last try did
 		public Label BringInStatusLabel { get; private set; }
 		// The name of the profile that was brought in and made active, or null
@@ -53,13 +55,10 @@ namespace EveOPreview.View
 			this.BringInPreviewButton = this.NewButton("BringInPreviewButton");
 			this.BringInPreviewButton.Enabled = false;
 			this.BringInPreviewButton.Margin = new Padding(0, 4, 8, 4);
-			this.BringInOtherFileButton = this.NewButton("BringInOtherFileButton");
-			this.BringInOtherFileButton.Margin = new Padding(0, 4, 8, 4);
-			this.BringInOtherFolderButton = this.NewButton("BringInOtherFolderButton");
+			this.BringInImportButton = this.NewButton("BringInImportButton");
 			FlowLayoutPanel buttons = this.NewRow("BringInButtons");
 			buttons.Controls.Add(this.BringInPreviewButton);
-			buttons.Controls.Add(this.BringInOtherFileButton);
-			buttons.Controls.Add(this.BringInOtherFolderButton);
+			buttons.Controls.Add(this.BringInImportButton);
 			this.BringInStatusLabel = this.MarkMuted(this.NewWrappingLabel("BringInStatusLabel"));
 			this.BringInStatusLabel.Visible = false;
 			this._bringInNextLabel = this.MarkMuted(this.NewWrappingLabel("BringInNextLabel"));
@@ -67,8 +66,7 @@ namespace EveOPreview.View
 			this.BringInList.SelectedIndexChanged += (sender, e) => this.BringInPreviewButton.Enabled = this.BringInList.SelectedIndex >= 0;
 			this.BringInList.DoubleClick += (sender, e) => this.PreviewPickedFile();
 			this.BringInPreviewButton.Click += (sender, e) => this.PreviewPickedFile();
-			this.BringInOtherFileButton.Click += (sender, e) => this.BringInRequested?.Invoke(null);
-			this.BringInOtherFolderButton.Click += (sender, e) => this.BringInFolderRequested?.Invoke();
+			this.BringInImportButton.Click += (sender, e) => this.ShowBringInImportMenu();
 
 			WizardForm.AddRow(screen, this._bringInIntroLabel);
 			WizardForm.AddRow(screen, this._bringInFoundLabel);
@@ -78,6 +76,43 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.BringInStatusLabel);
 			WizardForm.AddRow(screen, this._bringInNextLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("BringInFill"), true);
+		}
+
+		// The menu under the import button: Other file… (the window asks for the file) and Other folder… (it asks for the folder). The
+		// files found on this PC are the list's, so they are not in it again. Items are named BringInOtherFileMenuItem and
+		// BringInOtherFolderMenuItem
+		public ContextMenuStrip BuildBringInImportMenu()
+		{
+			ContextMenuStrip menu = new ContextMenuStrip { Name = "BringInImportMenu" };
+			ToolStripMenuItem fileItem = new ToolStripMenuItem
+			{
+				Name = "BringInOtherFileMenuItem",
+				Text = WizardForm.WizardText("BringInOtherFile", "Other file…")
+			};
+			fileItem.Click += (sender, e) => this.BringInRequested?.Invoke(null);
+			ToolStripMenuItem folderItem = new ToolStripMenuItem
+			{
+				Name = "BringInOtherFolderMenuItem",
+				Text = WizardForm.WizardText("BringInOtherFolder", "Other folder…")
+			};
+			folderItem.Click += (sender, e) => this.BringInFolderRequested?.Invoke();
+			menu.Items.Add(fileItem);
+			menu.Items.Add(folderItem);
+			return menu;
+		}
+
+		private void ShowBringInImportMenu()
+		{
+			ContextMenuStrip menu = this.BuildBringInImportMenu();
+			if (this.BringInMenuShow != null)
+			{
+				this.BringInMenuShow(menu, this.BringInImportButton);
+				return;
+			}
+
+			// Disposed once the click on its item has been handled, not inside the Closed event that comes with it
+			menu.Closed += (sender, e) => this.BeginInvoke((Action)menu.Dispose);
+			menu.Show(this.BringInImportButton, new Point(0, this.BringInImportButton.Height));
 		}
 
 		// The picked file of the list goes to the preview (the window's import dialog, over this wizard)
@@ -178,13 +213,11 @@ namespace EveOPreview.View
 		private void RefreshBringInTexts()
 		{
 			this._bringInIntroLabel.Text = WizardForm.WizardText("BringInIntro",
-				"Pick the settings file of your other preview program. EVE-O shows what it can take over and what it can't before anything is saved. Your file is not changed. The settings come in as a new profile.");
-			this._bringInFoundLabel.Text = WizardForm.WizardText("BringInFound", "Found on this PC:");
-			this._bringInNoneLabel.Text = WizardForm.WizardText("BringInNone",
-				"No settings files of other programs or older EVE-O were found on this PC. Use Other file or Other folder to pick one yourself.");
+				"Import configuration from any preview manager and choose what to keep on the next page.");
+			this._bringInFoundLabel.Text = WizardForm.WizardText("BringInFound", "The following configurations were automatically found:");
+			this._bringInNoneLabel.Text = WizardForm.WizardText("BringInNone", "No previous configuration was automatically detected.");
 			this.BringInPreviewButton.Text = WizardForm.WizardText("BringInPreview", "Look at the picked file…");
-			this.BringInOtherFileButton.Text = WizardForm.WizardText("BringInOtherFile", "Other file…");
-			this.BringInOtherFolderButton.Text = WizardForm.WizardText("BringInOtherFolder", "Other folder…");
+			this.BringInImportButton.Text = WizardForm.WizardText("BringInImport", "Import configuration…");
 			this._bringInNextLabel.Text = WizardForm.WizardText("BringInNext",
 				"A profile you bring in becomes the active one, and the next screens show its settings. If you bring nothing in, they show the settings you have now.");
 
