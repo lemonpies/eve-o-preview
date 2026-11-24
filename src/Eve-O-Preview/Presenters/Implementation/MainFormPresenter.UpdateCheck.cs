@@ -10,10 +10,11 @@ using EveOPreview.View;
 namespace EveOPreview.Presenters
 {
 	// EVE-O says once, at start, that a newer version is out. The check starts when MainForm.Show starts EVE-O's message loop
-	// (OnRunStarting), asks every source at once on the thread pool and never holds the start up. A newer version in hand within
-	// UpdateCheckRun.Window of that moment shows the notice; otherwise nothing shows this session and the next start tries again. It
-	// looks at nothing of EVE: the five seconds are the whole test. The Preferences window's update line follows every answer with no
-	// time limit, and its Check now asks again. A build for the test suite never asks
+	// (OnRunStarting, then OnStartUpdateCheckDue: after the setup wizard, on a start that opens it), asks every source at once on the
+	// thread pool and never holds the start up. A newer version in hand within UpdateCheckRun.Window of that moment shows the notice;
+	// otherwise nothing shows this session and the next start tries again. It looks at nothing of EVE: the five seconds are the whole
+	// test. The Preferences window's update line follows every answer with no time limit, and its Check now asks again. A build for the
+	// test suite never asks
 	public partial class MainFormPresenter
 	{
 		// The sources a check asks (test seam). Null until OnRunStarting, which only MainForm.Show reaches and no test does, so a test
@@ -26,8 +27,14 @@ namespace EveOPreview.Presenters
 		// The version a file must pass to be offered: this build's
 		internal Version UpdateCurrentVersion { get; set; } = typeof(MainFormPresenter).Assembly.GetName().Version;
 
+		// EVE's process name the start tells a suite build by (test seam: a test hands a suite build's name)
+		internal string UpdateEveProcessName { get; set; } = EveProcess.Name;
+
 		// The newer version the update line's link opens; null while none is known
 		private UpdateFile _updateNewest;
+
+		// The start's check is not asked yet (RunStartUpdateCheck asks it, once)
+		private bool _startUpdateCheckPending;
 
 		private void InitUpdateCheck()
 		{
@@ -49,7 +56,7 @@ namespace EveOPreview.Presenters
 		{
 			// The suite's builds never reach the network and never count a debug mode start (told by EVE's process name, as
 			// GameLogReader.LogsFolder tells them): a suite profile has debug mode on, and its reminder must not open during a run
-			bool suiteBuild = GameLogReader.IsSuiteBuild(EveProcess.Name);
+			bool suiteBuild = GameLogReader.IsSuiteBuild(this.UpdateEveProcessName);
 
 			// The debug mode reminder asks in the same first seconds as the update notice, never once play has begun. Posted, not called:
 			// MainForm.Show raises RunStarting before FormActivated, whose Activate loads the profile, so it runs once Application.Run
@@ -69,6 +76,38 @@ namespace EveOPreview.Presenters
 				this.UpdateSourceList = () => HttpUpdateSource.For(Services.Implementation.UpdateCheck.UpdateSources.Addresses(this._configurationStorage.AppSettings.UpdateSource));
 			}
 
+			// The start's check is asked for once the profile has loaded (OnStartUpdateCheckDue), and only then is it known whether the setup
+			// wizard opens. A suite build never has one pending, so nothing asks it, whichever sources a test hands
+			if (!suiteBuild)
+			{
+				this._startUpdateCheckPending = true;
+				this._dispatcher.BeginInvoke(new Action(this.OnStartUpdateCheckDue));
+			}
+		}
+
+		// the start's check waits for the setup wizard. Posted from OnRunStarting, so it runs once Application.Run pumps, on the loaded
+		// profile (as OnDebugModeStart does): only then ProfileCreatedFromDefaultsAtStart says whether this start opens the wizard. A start
+		// with no wizard asks now; with one, OnSetupWizardClosed asks when it has closed
+		private void OnStartUpdateCheckDue()
+		{
+			bool wizardDue = this._wizardOpen
+				|| (this._configurationStorage.ProfileCreatedFromDefaultsAtStart && !this._configurationStorage.AppSettings.SetupWizardShown);
+			if (!wizardDue)
+			{
+				this.RunStartUpdateCheck();
+			}
+		}
+
+		// The start's one check, once per start however many wizards run in it: when it is on now, which is after the wizard has saved its
+		// answer, as the check is never sent to a player who has just ticked it off
+		private void RunStartUpdateCheck()
+		{
+			if (!this._startUpdateCheckPending)
+			{
+				return;
+			}
+
+			this._startUpdateCheckPending = false;
 			if (this._configurationStorage.AppSettings.CheckForUpdates)
 			{
 				this.RunUpdateCheck(true);

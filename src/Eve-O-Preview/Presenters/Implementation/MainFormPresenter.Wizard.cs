@@ -211,6 +211,9 @@ namespace EveOPreview.Presenters
 			}
 
 			this.GiveWizardDefaultKeysOnClose();
+
+			// the start's update check, held until now when this start opened the wizard (a later wizard run finds none held)
+			this.RunStartUpdateCheck();
 		}
 
 		private WizardState WizardStateOf()
