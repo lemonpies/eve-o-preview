@@ -29,7 +29,7 @@ namespace EveOPreview.Configuration.Import
 		// Only through Read, which has refused a folder in EVE's own folders. A file of the folder that is a link into them is skipped.
 		// The picked folder is searched, top level only, and when it holds no profile there, its Profiles subfolder is searched the same
 		// way: EVE-O keeps its profiles in a Profiles folder of its config folder, which is the folder a player calls "where the config is".
-		// That is the one hop made, and only for that one name: no other subfolder is looked into, and nothing below the Profiles folder
+		// That is the one hop made, and only for that one name: no other subfolder is looked into, and nothing below the Profiles folder is entered either
 		private static ProfileImportReport ReadDirectory(string directoryPath)
 		{
 			if (!Directory.Exists(directoryPath))
