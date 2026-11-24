@@ -293,12 +293,12 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Disabled: the Login screens page shows both unticked and is not ticked when it is first shown (PrimeLoginScreen). Enabled again:
+		// Disabled: the Login screens page's box shows unticked and is not ticked when it is first shown (PrimeLoginScreen). Enabled again:
 		// it is ticked when it is next shown, as for a player who never ticked the box
 		private void LeaveLoginScreenUnticked(bool disabled)
 		{
 			this._loginPrimed = disabled;
-			if (!disabled || (this.KeepCharacterCheckBox == null))
+			if (!disabled || (this.LoginScreensCheckBox == null))
 			{
 				return;
 			}
@@ -307,9 +307,7 @@ namespace EveOPreview.View
 			this._suppress = true;
 			try
 			{
-				this.KeepCharacterCheckBox.Checked = false;
-				this.TellLoginScreensCheckBox.Checked = false;
-				this.TellLoginScreensCheckBox.Enabled = false;
+				this.LoginScreensCheckBox.Checked = false;
 			}
 			finally
 			{

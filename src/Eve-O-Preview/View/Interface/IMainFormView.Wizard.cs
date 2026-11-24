@@ -76,12 +76,10 @@ namespace EveOPreview.View
 		public bool WriteOnNext { get; set; }
 	}
 
-	// What the Login screens page's intel and Dotlan sections show, read from the presenter whenever the page is shown: the two buttons'
-	// boxes, the Dotlan button's page and its two keys as the profile has them (None: an empty box)
+	// What the Login screens page's Dotlan section shows, read from the presenter whenever the page is shown: the Dotlan button's
+	// page and its two keys as the profile has them (None: an empty box)
 	public sealed class WizardRoutingSource
 	{
-		public bool IntelOn { get; set; }
-		public bool DotlanOn { get; set; }
 		public DotlanPage DotlanPage { get; set; }
 		public Keys DotlanSystemKey { get; set; }
 		public Keys DotlanClipboardKey { get; set; }
@@ -122,13 +120,6 @@ namespace EveOPreview.View
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }
 		public bool TellLoginScreensApart { get; set; }
-		// the Login screens page's intel and Dotlan sections read what they show whenever the page is shown (null: the defaults of
-		// WizardRoutingSource, as a test builds a bare state), and write through these, as the Intel page's cards write (null: not written)
-		public Func<WizardRoutingSource> RoutingRequested { get; set; }
-		public Action<bool> IntelRoutingChosen { get; set; }
-		public Action<bool> DotlanRoutingChosen { get; set; }
-		public Action<DotlanPage> DotlanPageChosen { get; set; }
-		public Action<DotlanAction, Keys> DotlanHotkeyChosen { get; set; }
 		// Where the profiles are kept now (the Done screen offers the opt-out only for the AppData default, and shows it done for next to the exe)
 		public StorageLocationSource Storage { get; set; } = StorageLocationSource.ApplicationDirectory;
 		// The first start's offer: a config of EVE-O 9.x.x.x or newer was found at this path (null: none); the wizard opens on it
@@ -160,6 +151,13 @@ namespace EveOPreview.View
 		Func<bool> WizardFoundDeleteRequested { get; set; }
 		// The Login screens screen: (keep the character after log-off, tell login screens apart)
 		Action<bool, bool> WizardLoginChosen { get; set; }
+		// The Login screens screen's intel and Dotlan sections: what they show, read whenever the screen is shown, and their writes, as
+		// the Intel page's cards write
+		Func<WizardRoutingSource> WizardRoutingRequested { get; set; }
+		Action<bool> WizardIntelRoutingChosen { get; set; }
+		Action<bool> WizardDotlanRoutingChosen { get; set; }
+		Action<DotlanPage> WizardDotlanPageChosen { get; set; }
+		Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
 		Action<bool> WizardHideActiveChosen { get; set; }
 		// The Previews screen: Highlight active client

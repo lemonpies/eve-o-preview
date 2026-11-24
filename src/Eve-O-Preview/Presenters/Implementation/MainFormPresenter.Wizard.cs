@@ -62,6 +62,11 @@ namespace EveOPreview.Presenters
 			this.View.WizardFoundKeepRequested = this.WizardKeepFound;
 			this.View.WizardFoundDeleteRequested = this.WizardDeleteFound;
 			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
+			this.View.WizardRoutingRequested = this.WizardRoutingNow;
+			this.View.WizardIntelRoutingChosen = this.UserEdit<bool>(this.WizardChooseIntelRouting);
+			this.View.WizardDotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting);
+			this.View.WizardDotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage);
+			this.View.WizardDotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
 			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
@@ -247,11 +252,6 @@ namespace EveOPreview.Presenters
 				OutsideCheck = this._configuration.ContextualDisable,
 				KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff,
 				TellLoginScreensApart = app.TellLoginScreensApart,
-				RoutingRequested = this.WizardRoutingNow,
-				IntelRoutingChosen = this.UserEdit<bool>(this.WizardChooseIntelRouting),
-				DotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting),
-				DotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage),
-				DotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey),
 				Storage = this._configurationStorage.StorageSource,
 				FoundPath = this._wizardFound?.Path,
 				FoundAppVersion = this._wizardFound?.AppVersion,
@@ -269,13 +269,11 @@ namespace EveOPreview.Presenters
 			};
 		}
 
-		// what the Login screens page's intel and Dotlan sections show, as the profile has it now
+		// what the Login screens page's Dotlan section shows, as the profile has it now
 		private WizardRoutingSource WizardRoutingNow()
 		{
 			return new WizardRoutingSource
 			{
-				IntelOn = this._configuration.IntelButtonEnabled,
-				DotlanOn = this._configuration.DotlanButtonEnabled,
 				DotlanPage = this._configuration.DotlanButtonPage,
 				DotlanSystemKey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey),
 				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey)

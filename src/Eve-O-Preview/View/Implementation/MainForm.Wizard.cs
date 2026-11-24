@@ -30,6 +30,11 @@ namespace EveOPreview.View
 		public Func<bool> WizardFoundKeepRequested { get; set; }
 		public Func<bool> WizardFoundDeleteRequested { get; set; }
 		public Action<bool, bool> WizardLoginChosen { get; set; }
+		public Func<WizardRoutingSource> WizardRoutingRequested { get; set; }
+		public Action<bool> WizardIntelRoutingChosen { get; set; }
+		public Action<bool> WizardDotlanRoutingChosen { get; set; }
+		public Action<DotlanPage> WizardDotlanPageChosen { get; set; }
+		public Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
 		public Action<bool> WizardHighlightActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
@@ -83,6 +88,11 @@ namespace EveOPreview.View
 			// The wizard builds its own confirm prompt (it has no window to ask), so it takes the fallback look for that too, through this
 			wizard.PopupTheming = this.ThemeSettingsPopup;
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
+			wizard.RoutingRequested = () => this.WizardRoutingRequested?.Invoke();
+			wizard.IntelRoutingChosen = on => this.WizardIntelRoutingChosen?.Invoke(on);
+			wizard.DotlanRoutingChosen = on => this.WizardDotlanRoutingChosen?.Invoke(on);
+			wizard.DotlanPageChosen = page => this.WizardDotlanPageChosen?.Invoke(page);
+			wizard.DotlanHotkeyChosen = (action, key) => this.WizardDotlanHotkeyChosen?.Invoke(action, key);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
 			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
 			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);

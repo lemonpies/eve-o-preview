@@ -7,15 +7,13 @@ using EveOPreview.Services.Implementation.Intel;
 namespace EveOPreview.View
 {
 	// The Login screens screen (on every way, after Cycle groups where the way has it), as drawn on 2026-11-24: three titled sections. Login
-	// Screen Support holds the two settings that let EVE-O give a login screen its character's keys and place; Intel Routing Support the
-	// intel button's box and what a paste opens; Dotlan Routing Support the Dotlan button's box, its two keys and its page. The boxes start
-	// ticked the first time the screen is shown, and Next takes what is shown; the keys and the page are written as they are changed
+	// Screen Support holds one box, the two settings that let EVE-O give a login screen its character's keys and place
+	// (KeepCharacterAfterLogOff and TellLoginScreensApart) as one; Intel Routing Support the intel button's box and what a paste opens;
+	// Dotlan Routing Support the Dotlan button's box, its two keys and its page. The boxes start ticked the first time the screen is shown,
+	// and Next takes what is shown; the keys and the page are written as they are changed
 	public sealed partial class WizardForm
 	{
 		private Label _loginTitleLabel;
-		private Label _loginIntroLabel;
-		private Label _keepHintLabel;
-		private Label _tellHintLabel;
 		private bool _loginPrimed;
 		private Label _intelTitleLabel;
 		private Label _intelSingleLabel;
@@ -28,40 +26,32 @@ namespace EveOPreview.View
 		// The intel and Dotlan boxes were ticked as the screen was first shown (they have no game log refusal of their own to wait for)
 		private bool _routingPrimed;
 
-		public CheckBox KeepCharacterCheckBox { get; private set; }
-		public CheckBox TellLoginScreensCheckBox { get; private set; }
+		// The one login box: ticked, both settings are on; unticked, both are off
+		public CheckBox LoginScreensCheckBox { get; private set; }
 		public CheckBox IntelRoutingCheckBox { get; private set; }
 		public CheckBox DotlanRoutingCheckBox { get; private set; }
 		public HotkeyInputControl DotlanSystemKeyBox { get; private set; }
 		public HotkeyInputControl DotlanClipboardKeyBox { get; private set; }
 		public ComboBox DotlanPageCombo { get; private set; }
 
+		// The intel and Dotlan sections read what they show whenever the screen is shown (null: nothing to show), and write as the Intel
+		// page's cards write
+		public Func<WizardRoutingSource> RoutingRequested { get; set; }
+		public Action<bool> IntelRoutingChosen { get; set; }
+		public Action<bool> DotlanRoutingChosen { get; set; }
+		public Action<DotlanPage> DotlanPageChosen { get; set; }
+		public Action<DotlanAction, Keys> DotlanHotkeyChosen { get; set; }
+
 		private void BuildLoginScreen(WizardState state)
 		{
 			TableLayoutPanel screen = this.NewScreen(WizardScreenId.LoginScreens, "LoginScreensScreen");
 			this._loginTitleLabel = this.NewSectionTitle("LoginTitleLabel");
-			this._loginIntroLabel = this.NewWrappingLabel("LoginIntroLabel");
-			this.KeepCharacterCheckBox = this.NewCheckBox("KeepCharacterCheckBox");
-			this.KeepCharacterCheckBox.Checked = state.KeepCharacterAfterLogOff;
-			this._keepHintLabel = this.NewHint("KeepHintLabel");
-			this.TellLoginScreensCheckBox = this.NewCheckBox("TellLoginScreensCheckBox");
-			this.TellLoginScreensCheckBox.Checked = state.TellLoginScreensApart;
-			this.TellLoginScreensCheckBox.Enabled = state.KeepCharacterAfterLogOff;
-			this._tellHintLabel = this.NewHint("TellHintLabel");
-			this.KeepCharacterCheckBox.CheckedChanged += (sender, e) =>
-			{
-				// The second needs the first
-				this.TellLoginScreensCheckBox.Enabled = this.KeepCharacterCheckBox.Checked;
-				this.ReportLoginIfUserEdit();
-			};
-			this.TellLoginScreensCheckBox.CheckedChanged += (sender, e) => this.ReportLoginIfUserEdit();
+			this.LoginScreensCheckBox = this.NewCheckBox("LoginScreensCheckBox");
+			this.LoginScreensCheckBox.Checked = state.KeepCharacterAfterLogOff && state.TellLoginScreensApart;
+			this.LoginScreensCheckBox.CheckedChanged += (sender, e) => this.ReportLoginIfUserEdit();
 
 			WizardForm.AddRow(screen, this._loginTitleLabel);
-			WizardForm.AddRow(screen, this._loginIntroLabel);
-			WizardForm.AddRow(screen, this.KeepCharacterCheckBox);
-			WizardForm.AddRow(screen, this._keepHintLabel);
-			WizardForm.AddRow(screen, this.TellLoginScreensCheckBox);
-			WizardForm.AddRow(screen, this._tellHintLabel);
+			WizardForm.AddRow(screen, this.LoginScreensCheckBox);
 			this.BuildIntelRoutingRows(screen);
 			this.BuildDotlanRoutingRows(screen);
 			WizardForm.AddRow(screen, WizardForm.NewFill("LoginFill"), true);
@@ -82,7 +72,7 @@ namespace EveOPreview.View
 			{
 				if (!this._suppress)
 				{
-					this._state.IntelRoutingChosen?.Invoke(this.IntelRoutingCheckBox.Checked);
+					this.IntelRoutingChosen?.Invoke(this.IntelRoutingCheckBox.Checked);
 				}
 			};
 			this._intelSingleLabel = this.NewRouteLine("IntelSingleLabel", false);
@@ -113,7 +103,7 @@ namespace EveOPreview.View
 			{
 				if (!this._suppress)
 				{
-					this._state.DotlanRoutingChosen?.Invoke(this.DotlanRoutingCheckBox.Checked);
+					this.DotlanRoutingChosen?.Invoke(this.DotlanRoutingCheckBox.Checked);
 				}
 			};
 
@@ -135,7 +125,7 @@ namespace EveOPreview.View
 			{
 				if (!this._suppress && (this.DotlanPageCombo.SelectedItem is MainForm.DotlanPageChoice choice))
 				{
-					this._state.DotlanPageChosen?.Invoke(choice.Page);
+					this.DotlanPageChosen?.Invoke(choice.Page);
 				}
 			};
 			FlowLayoutPanel pageRow = this.NewRow("DotlanPageRow");
@@ -147,7 +137,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, systemRow);
 			WizardForm.AddRow(screen, clipboardRow);
 			WizardForm.AddRow(screen, pageRow);
-			this.ShowRouting(this._state.RoutingRequested?.Invoke() ?? new WizardRoutingSource(), true);
 		}
 
 		private static Label NewRowLabel(string name)
@@ -164,8 +153,8 @@ namespace EveOPreview.View
 			{
 				if (!this._suppress)
 				{
-					this._state.DotlanHotkeyChosen?.Invoke(action, box.Hotkey);
-					this.ShowRoutingKeys(this._state.RoutingRequested?.Invoke());
+					this.DotlanHotkeyChosen?.Invoke(action, box.Hotkey);
+					this.ShowRoutingKeys(this.RoutingRequested?.Invoke());
 				}
 			};
 			return box;
@@ -208,8 +197,8 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The keys and the page as the profile has them now, and the two boxes too when asked (null: nothing to show). Nothing is written
-		private void ShowRouting(WizardRoutingSource routing, bool boxes)
+		// The keys and the page as the profile has them now (null: nothing to show). Nothing is written
+		private void ShowRouting(WizardRoutingSource routing)
 		{
 			if (routing == null)
 			{
@@ -220,12 +209,6 @@ namespace EveOPreview.View
 			this._suppress = true;
 			try
 			{
-				if (boxes)
-				{
-					this.IntelRoutingCheckBox.Checked = routing.IntelOn;
-					this.DotlanRoutingCheckBox.Checked = routing.DotlanOn;
-				}
-
 				if (this.DotlanPageCombo.Items.Count == 0)
 				{
 					this.FillDotlanPageChoices();
@@ -253,11 +236,11 @@ namespace EveOPreview.View
 		}
 
 		// Each time the screen is shown its Dotlan keys and page are the profile's now (a profile brought in on the way has its own). The
-		// first time, every box is ticked, whatever was set before, as the page has them; the login boxes stay as set after the first
+		// first time, every box is ticked, whatever was set before, as the page has them; the login box stays as set after the first
 		// screen's game log refusal. The boxes are not written until Next or a click, and keep what the screen showed
 		private void PrimeLoginScreen()
 		{
-			this.ShowRouting(this._state.RoutingRequested?.Invoke(), false);
+			this.ShowRouting(this.RoutingRequested?.Invoke());
 			bool previous = this._suppress;
 			this._suppress = true;
 			try
@@ -272,9 +255,7 @@ namespace EveOPreview.View
 				if (!this._loginPrimed)
 				{
 					this._loginPrimed = true;
-					this.KeepCharacterCheckBox.Checked = true;
-					this.TellLoginScreensCheckBox.Checked = true;
-					this.TellLoginScreensCheckBox.Enabled = true;
+					this.LoginScreensCheckBox.Checked = true;
 				}
 			}
 			finally
@@ -291,17 +272,18 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The one box writes both settings
 		private void ReportLoginBoxes()
 		{
-			this.LoginChosen?.Invoke(this.KeepCharacterCheckBox.Checked, this.TellLoginScreensCheckBox.Checked);
+			this.LoginChosen?.Invoke(this.LoginScreensCheckBox.Checked, this.LoginScreensCheckBox.Checked);
 		}
 
-		// Next hands over what the screen shows: the login boxes, and the intel and Dotlan boxes
+		// Next hands over what the screen shows: the login box, and the intel and Dotlan boxes
 		private void ReportLogin()
 		{
 			this.ReportLoginBoxes();
-			this._state.IntelRoutingChosen?.Invoke(this.IntelRoutingCheckBox.Checked);
-			this._state.DotlanRoutingChosen?.Invoke(this.DotlanRoutingCheckBox.Checked);
+			this.IntelRoutingChosen?.Invoke(this.IntelRoutingCheckBox.Checked);
+			this.DotlanRoutingChosen?.Invoke(this.DotlanRoutingCheckBox.Checked);
 		}
 	}
 }
