@@ -232,7 +232,23 @@ namespace EveOPreview.Services
 			this.FreeAllVanished("a setting changed", viewsRemoved);
 			if (!keep)
 			{
-				this._identity.ForgetAllEve();
+				if (this._configurationStorage.AppSettings.DisableGameLogFeatures)
+				{
+					// The refusal came while characters were kept: what the record holds so far is written, and the forgetting does
+					// not rewrite it (a failed write is not tried again: nothing is held to write). Turning the setting off by hand
+					// is the other branch, which does drop the record
+					if (this._identity.TakeRecordChanged())
+					{
+						this._configurationStorage.SaveClientRecord(this._identity.Record());
+					}
+
+					this._identity.ForgetAllEve();
+					this._identity.TakeRecordChanged();
+				}
+				else
+				{
+					this._identity.ForgetAllEve();
+				}
 			}
 
 			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)).ToList())
@@ -244,7 +260,10 @@ namespace EveOPreview.Services
 		}
 
 		// At EVE-O's start the restart record is offered to the windows found in the first pass (rule R8); with the setting
-		// off it is not used, and a record left from an earlier session is emptied, so it can't come back stale later
+		// off (the player's own choice, KeepCharacterAfterLogOff) it is not used, and a record left from an earlier session is
+		// emptied, so it can't come back stale later. With the game log features refused (AppSettings.DisableGameLogFeatures)
+		// it is not used either, but it is left alone, not read, not rewritten and not emptied: the refusal gates the reading,
+		// never what was learned, and lifting it gives the record back at the next start
 		private void HandleRestartRecord()
 		{
 			if (this._recordHandled)
@@ -253,6 +272,11 @@ namespace EveOPreview.Services
 			}
 
 			this._recordHandled = true;
+			if (this._configurationStorage.AppSettings.DisableGameLogFeatures)
+			{
+				return;
+			}
+
 			IReadOnlyList<ClientRecordEntry> record = this._configurationStorage.LoadClientRecord();
 			if (this._keepCharacters)
 			{
