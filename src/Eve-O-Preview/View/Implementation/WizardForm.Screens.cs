@@ -173,6 +173,10 @@ namespace EveOPreview.View
 			this.OutsideCheckBox = this.NewCheckBox("OutsideCheckBox");
 			this.OutsideCheckBox.Checked = state.OutsideCheck;
 			this.OutsideCheckBox.Margin = new Padding(0, 4, 0, 10);
+			// Its text is the longest of any box in the wizard, so in a language that runs longer than English it wraps; an auto-sized box
+			// measures its text at the width the layout offers and was left one line high, with the second line cut off
+			this.OutsideCheckBox.TextChanged += (sender, e) => this.FitWrappedBoxHeight(this.OutsideCheckBox);
+			this.OutsideCheckBox.SizeChanged += (sender, e) => this.FitWrappedBoxHeight(this.OutsideCheckBox);
 			this.OutsideCheckBox.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppress)
@@ -208,6 +212,26 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.SwitchKeepOpenRadio);
 			WizardForm.AddRow(screen, this._switchKeepOpenHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("SwitchingFill"), true);
+		}
+
+		// Gives a box whose text wraps the height of its wrapped text: the text is measured at the box's own width less the check mark and
+		// its gap (a little more than the glyph takes, so the box is never shorter than the text). A box whose text fits one line is left
+		// to its own height. The minimum is set only when it changes, so the layout it starts settles
+		private void FitWrappedBoxHeight(CheckBox box)
+		{
+			if (string.IsNullOrEmpty(box.Text) || (box.Width <= 0))
+			{
+				return;
+			}
+
+			int room = Math.Max(1, box.Width - this.LogicalToDeviceUnits(24));
+			Size text = TextRenderer.MeasureText(box.Text, box.Font, new Size(room, int.MaxValue),
+				TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.WordBreak);
+			int height = (text.Height > (box.Font.Height * 3 / 2)) ? (text.Height + this.LogicalToDeviceUnits(4)) : 0;
+			if (box.MinimumSize.Height != height)
+			{
+				box.MinimumSize = new Size(0, height);
+			}
 		}
 
 		// Ticks the choice without reporting it (the screen shows settings; it writes only when the player picks). The box is only usable
