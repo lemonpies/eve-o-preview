@@ -83,6 +83,9 @@ namespace EveOPreview.View
 		private string _overwriteImagePath;
 		private Image _overwriteImage;
 		private string _overwriteImageFailureLogged;
+		// Title has been set: the preview has its client. Before that the key is the designer's "Preview", which a failure's log
+		// row would name in place of the client
+		private bool _hasClient;
 		private IThumbnailManager _thumbnailManager;
 
 		// The key the preview stands for (a character's title): kept apart from the window's Text, the frame's caption, which
@@ -152,6 +155,7 @@ namespace EveOPreview.View
 			{
 				// The window's own Text is the frame's caption, which SetLabel sets from what the label shows
 				this._title = value;
+				this._hasClient = true;
 
 				this.ClientName = value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 
@@ -397,10 +401,22 @@ namespace EveOPreview.View
 			{
 				// The overwrite's image, read only while the overwrite is on and from the time the preview has its client (Title, which a
 				// failure's log row names); a placeholder alone keeps its colour
-				this.SetOverwriteImage((this._preventPreviews.Value && (this.Title != null)) ? this._config.PreventPreviewImage : null);
+				this.SetOverwriteImage((this._preventPreviews.Value && this._hasClient) ? this.OverwriteImageFile() : null);
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				this._isSizeChanged = true;
 			}
+		}
+
+		// The client's own overwrite image (PerClientPreventPreviewImage; its empty text is the colour with no image), or else the
+		// global one
+		private string OverwriteImageFile()
+		{
+			if ((this._config.PerClientPreventPreviewImage != null) && this._config.PerClientPreventPreviewImage.TryGetValue(this.Title, out string own))
+			{
+				return own;
+			}
+
+			return this._config.PreventPreviewImage;
 		}
 
 		// The overwrite's image of the file (null or empty: none) goes onto the overlay, decoded once and shared with the other

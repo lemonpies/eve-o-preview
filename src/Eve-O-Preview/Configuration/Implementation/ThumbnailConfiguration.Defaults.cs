@@ -35,6 +35,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.PerClientActiveClientHighlightColor = new Dictionary<string, Color>();
 			this.PerClientPreventPreviewColor = new Dictionary<string, Color>();
+			this.PerClientPreventPreviewImage = new Dictionary<string, string>();
 			this.PerClientCoreAffinity = new Dictionary<string, string>();
 			this.PerClientPreventPreviews = new Dictionary<string, bool>();
 			this.PerClientHideName = new Dictionary<string, bool>();

@@ -53,6 +53,8 @@ namespace EveOPreview.View
 				CharacterDetails details = row?.Details ?? new CharacterDetails();
 				this.FillPreviewMode(details.PreviewMode);
 				this.FillOverride(this.PlainColorCheckBox, details.PlainColor.HasValue, this.PlainColorSwatch, details.PlainColor ?? details.GlobalPlainColor);
+				this.SetOverrideState(this.PreventPreviewImageCheckBox, details.PreventPreviewImage != null);
+				this.UpdatePreventPreviewImageRow();
 				this.FillOverride(this.HighlightColorCheckBox, details.HighlightColor.HasValue, this.HighlightColorSwatch, details.HighlightColor ?? details.GlobalHighlightColor);
 
 				Size size = details.PreviewSize ?? details.GlobalPreviewSize;
@@ -293,6 +295,60 @@ namespace EveOPreview.View
 					this.Edit(row => report(row, swatch.Value));
 				}
 			};
+		}
+
+		// The overwrite image's row: the entry's file, or else the global one, by its name (its tooltip is the whole path), or nothing
+		// when there is none and the colour shows. Choose... and Remove work only while the override is on; Remove shows only beside a file
+		private void UpdatePreventPreviewImageRow()
+		{
+			CharacterDetails details = this._row?.Details;
+			string file = details?.PreventPreviewImage ?? details?.GlobalPreventPreviewImage ?? string.Empty;
+			bool on = this.PreventPreviewImageCheckBox.Checked && (this._row != null);
+			bool picked = file.Length > 0;
+			this.PreventPreviewImageButton.Enabled = on;
+			this.PreventPreviewImageClearButton.Enabled = on;
+			this.PreventPreviewImageClearButton.Visible = on && picked;
+			this.PreventPreviewImageNameLabel.Enabled = on;
+			this.PreventPreviewImageNameLabel.Text = picked ? System.IO.Path.GetFileName(file) : string.Empty;
+			this._toolTip.SetToolTip(this.PreventPreviewImageNameLabel, picked ? file : null);
+		}
+
+		// Choose...: the file dialog of the Previews page's image (MainForm.AskPreventPreviewImage), starting at the file shown. A file
+		// picked in a dialog that was opened before the profile changed is dropped, as a colour is (WireColorOverride)
+		private void PickPreventPreviewImage()
+		{
+			CharacterDetails details = this._row?.Details;
+			if ((details == null) || !this.PreventPreviewImageCheckBox.Checked)
+			{
+				return;
+			}
+
+			int epoch = this._epoch;
+			string picked = this._owner.AskPreventPreviewImage(this.PreventPreviewImageButton, details.PreventPreviewImage ?? details.GlobalPreventPreviewImage);
+			if (epoch != this._epoch)
+			{
+				this.Fill();
+			}
+			else if (picked != null)
+			{
+				this.ReportPreventPreviewImage(picked);
+			}
+		}
+
+		// The entry's file (the empty text: the colour with no image), reported while the override is on
+		private void ReportPreventPreviewImage(string file)
+		{
+			if (!this.PreventPreviewImageCheckBox.Checked)
+			{
+				return;
+			}
+
+			this.Edit(row =>
+			{
+				row.Details.PreventPreviewImage = file;
+				this.UpdatePreventPreviewImageRow();
+				this._owner.CharacterPreventPreviewImageChanged?.Invoke(row.Title, file);
+			});
 		}
 
 		// The value controls report only while their override is on: they are greyed otherwise and change only when filled

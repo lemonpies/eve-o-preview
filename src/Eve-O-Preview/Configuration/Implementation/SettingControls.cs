@@ -476,7 +476,7 @@ namespace EveOPreview.Configuration
 		{
 			return controlName switch
 			{
-				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or
+				"CharacterPreviewModePanel" or "CharacterPlainColorCheckBox" or "CharacterPreventPreviewImageCheckBox" or
 				"CharacterHighlightColorCheckBox" or "CharacterSizeCheckBox" or
 				"CharacterZoomAnchorCheckBox" or "CharacterCoreMaskCheckBox" or
 				"CharacterGameLogOptOutCheckBox" => true,
@@ -668,6 +668,7 @@ namespace EveOPreview.Configuration
 			// check box that switches the override on (the preview mode's is the panel with its three option buttons)
 			Register("PerClientPreventPreviews", "CharacterPreviewModePanel", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviews);
 			Register("PerClientPreventPreviewColor", "CharacterPlainColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewColor);
+			Register("PerClientPreventPreviewImage", "CharacterPreventPreviewImageCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientPreventPreviewImage);
 			Register("PerClientActiveClientHighlightColor", "CharacterHighlightColorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientActiveClientHighlightColor);
 			Register("PerClientThumbnailSize", "CharacterSizeCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientThumbnailSize);
 			Register("PerClientZoomAnchor", "CharacterZoomAnchorCheckBox", "CharactersTabPage", SettingLevel.Normal, null, c => c.PerClientZoomAnchor);

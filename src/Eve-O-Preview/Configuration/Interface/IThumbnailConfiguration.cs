@@ -15,6 +15,8 @@ namespace EveOPreview.Configuration
 
 		Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
 		Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
+		// A character's own overwrite image file; the empty text is the colour with no image
+		Dictionary<string, string> PerClientPreventPreviewImage { get; set; }
 		Dictionary<string, string> PerClientCoreAffinity { get; set; }
 		Dictionary<string, bool> PerClientHideName { get; set; }
 		Dictionary<string, string> PerClientLabels { get; set; }

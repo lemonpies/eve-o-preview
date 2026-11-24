@@ -32,8 +32,12 @@ namespace EveOPreview.View
 		// The image file the page holds (empty: none), saved with the page's other values (MainFormPresenter.SaveSettings)
 		private string _preventPreviewImage = string.Empty;
 
-		// Test seam: answers the file dialog (the file the page holds in, the file picked or null out); the dialog is not shown
+		// Test seam: answers the file dialog (the file held now in, the file picked or null out); the dialog is not shown
 		internal Func<string, string> PreventPreviewImageDialogSeam { get; set; }
+
+		// The "Other…" window's overwrite image of a character (IMainFormView.Characters.cs): (title, the file; empty: the colour,
+		// no image), or null when the override is switched off
+		public Action<string, string> CharacterPreventPreviewImageChanged { get; set; }
 
 		public string PreventPreviewImage
 		{
@@ -749,10 +753,21 @@ namespace EveOPreview.View
 		// preview shows it, not by its name; one that does not shows the colour, and the cycle log says why
 		private void PickPreventPreviewImage()
 		{
+			string picked = this.AskPreventPreviewImage(this.PreventPreviewImageButton, this._preventPreviewImage);
+			if (picked != null)
+			{
+				this.SetPickedPreventPreviewImage(picked);
+			}
+		}
+
+		// The file dialog of an overwrite image, opened from the button (the Previews page's, or a character's in its "Other…"
+		// window) and starting in the folder of the file held now: the file picked, or null when cancelled
+		internal string AskPreventPreviewImage(Control button, string current)
+		{
 			string picked;
 			if (this.PreventPreviewImageDialogSeam != null)
 			{
-				picked = this.PreventPreviewImageDialogSeam(this._preventPreviewImage);
+				picked = this.PreventPreviewImageDialogSeam(current ?? string.Empty);
 			}
 			else
 			{
@@ -762,19 +777,16 @@ namespace EveOPreview.View
 					dialog.Filter = LocalizationExtensions.GetString($"{this.Name}.PreventPreviewImageDialog.Filter",
 						"Images (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.ico|All files (*.*)|*.*");
 					dialog.CheckFileExists = true;
-					if (this._preventPreviewImage.Length > 0)
+					if (!string.IsNullOrEmpty(current))
 					{
-						dialog.InitialDirectory = System.IO.Path.GetDirectoryName(this._preventPreviewImage);
+						dialog.InitialDirectory = System.IO.Path.GetDirectoryName(current);
 					}
 
-					picked = (CommonDialogOfControl.Show(this.PreventPreviewImageButton, dialog) == DialogResult.OK) ? dialog.FileName : null;
+					picked = (CommonDialogOfControl.Show(button, dialog) == DialogResult.OK) ? dialog.FileName : null;
 				}
 			}
 
-			if (!string.IsNullOrEmpty(picked))
-			{
-				this.SetPickedPreventPreviewImage(picked);
-			}
+			return string.IsNullOrEmpty(picked) ? null : picked;
 		}
 
 		// A pick or Remove by the user: the page's file is the setting, and the options are saved (the presenter tells the previews)

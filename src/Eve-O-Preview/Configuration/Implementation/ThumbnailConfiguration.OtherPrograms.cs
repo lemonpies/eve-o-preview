@@ -90,7 +90,7 @@ namespace EveOPreview.Configuration.Implementation
 			}
 		}
 
-		// The 15 per-client settings in the exact move order. Both HasClientSettings and MoveClientSettings
+		// The 16 per-client settings in the exact move order. Both HasClientSettings and MoveClientSettings
 		// iterate this table so a setting added here cannot be present in one and missed in the other.
 		// Keys and Remove serve the Characters page (GetAllClientSettings).
 		internal IEnumerable<ClientSettingEntry> GetClientSettings()
@@ -155,6 +155,14 @@ namespace EveOPreview.Configuration.Implementation
 				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewColor, from, to),
 				() => ThumbnailConfiguration.KeysOf(this.PerClientPreventPreviewColor),
 				(client, apply) => ClientKeyRemove.Remove(this.PerClientPreventPreviewColor, client, apply));
+
+			// 7b. PerClientPreventPreviewImage: dictionary mapping client to its overwrite image file (empty: the colour, no image).
+			yield return new ClientSettingEntry(
+				nameof(this.PerClientPreventPreviewImage),
+				client => this.PerClientPreventPreviewImage?.ContainsKey(client) ?? false,
+				(from, to) => ClientKeyMove.Move(this.PerClientPreventPreviewImage, from, to),
+				() => ThumbnailConfiguration.KeysOf(this.PerClientPreventPreviewImage),
+				(client, apply) => ClientKeyRemove.Remove(this.PerClientPreventPreviewImage, client, apply));
 
 			// 8. PerClientCoreAffinity: dictionary mapping client to affinity mask int.
 			yield return new ClientSettingEntry(
@@ -235,7 +243,7 @@ namespace EveOPreview.Configuration.Implementation
 				(client, apply) => (this.CycleGroups ?? new List<CycleGroupConfiguration>()).Sum(group => ClientKeyRemove.RemoveMember(group?.ClientsOrder, client, apply)));
 		}
 
-		// Every per-client setting (16): the 14 above, then the two a move doesn't take along (no Move), since a move of them
+		// Every per-client setting (18): the 16 above, then the two a move doesn't take along (no Move), since a move of them
 		// would change what "New entry from window..." does: the cycle exclusions, and the login-screen preset, whose entries are
 		// character names without "EVE - " (Keys gives their titles; Has and Remove take a title and compare its name in any
 		// case, as MainFormPresenter.ListedFor does). The Characters page's one table (settings GUI plan 4.1): who is known,

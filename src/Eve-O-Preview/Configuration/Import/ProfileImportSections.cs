@@ -48,6 +48,7 @@ namespace EveOPreview.Configuration.Import
 				{ "PerClientZoomAnchor", ProfileImportSection.PerClient },
 				{ "PerClientActiveClientHighlightColor", ProfileImportSection.PerClient },
 				{ "PerClientPreventPreviewColor", ProfileImportSection.PerClient },
+				{ "PerClientPreventPreviewImage", ProfileImportSection.PerClient },
 				{ "PerClientPreventPreviews", ProfileImportSection.PerClient },
 				{ "PerClientCoreAffinity", ProfileImportSection.PerClient },
 				{ "PerClientAliases", ProfileImportSection.PerClient },

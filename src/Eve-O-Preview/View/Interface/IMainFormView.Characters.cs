@@ -74,7 +74,8 @@ namespace EveOPreview.View
 		HighlightColor,
 		PreviewSize,
 		ZoomAnchor,
-		CoreMask
+		CoreMask,
+		PreventPreviewImage
 	}
 
 	// The saved places the "Other…" window can reset
@@ -95,6 +96,9 @@ namespace EveOPreview.View
 		public CharacterPreviewMode PreviewMode { get; set; }
 		public Color? PlainColor { get; set; }
 		public Color GlobalPlainColor { get; set; } = Color.Purple;
+		// The overwrite's image file (PerClientPreventPreviewImage): the empty text is an entry of "the colour, no image"; null is no entry
+		public string PreventPreviewImage { get; set; }
+		public string GlobalPreventPreviewImage { get; set; } = string.Empty;
 		public Color? HighlightColor { get; set; }
 		public Color GlobalHighlightColor { get; set; } = Color.GreenYellow;
 		public Size? PreviewSize { get; set; }
@@ -198,6 +202,8 @@ namespace EveOPreview.View
 		Action<string, CharacterOverride> CharacterOverrideSwitchedOn { get; set; }
 		Action<string, CharacterPreviewMode> CharacterPreviewModeChanged { get; set; }
 		Action<string, Color?> CharacterPlainColorChanged { get; set; }
+		// (title, file): the overwrite's image of the character; the empty text is the colour with no image, null removes the entry
+		Action<string, string> CharacterPreventPreviewImageChanged { get; set; }
 		Action<string, Color?> CharacterHighlightColorChanged { get; set; }
 		Action<string, Size?> CharacterPreviewSizeChanged { get; set; }
 		Action<string, ViewZoomAnchor?> CharacterZoomAnchorChanged { get; set; }
