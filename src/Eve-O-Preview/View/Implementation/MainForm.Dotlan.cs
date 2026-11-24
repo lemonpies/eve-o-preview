@@ -31,8 +31,8 @@ namespace EveOPreview.View
 		// The English name of each action, in the order of both action boxes; the key is DotlanActionCombo.<the action's name>
 		private static readonly Dictionary<DotlanAction, string> DotlanActionWords = new Dictionary<DotlanAction, string>
 		{
-			[DotlanAction.FrontSystem] = "Current system (game log)",
-			[DotlanAction.Clipboard] = "Copied system name (clipboard)"
+			[DotlanAction.FrontSystem] = "Current system",
+			[DotlanAction.Clipboard] = "Clipboard system"
 		};
 
 		private bool _dotlanButtonEnabled;
@@ -628,9 +628,9 @@ namespace EveOPreview.View
 			toolTip.SetToolTip(this.DotlanButtonResetButton, MainForm.IntelCardText("DotlanButtonResetButton.ToolTip",
 				"Moves the button back to the top of the main monitor, for when it ends up off screen. Default: none"));
 			toolTip.SetToolTip(this.DotlanMainActionCombo, MainForm.IntelCardText("DotlanMainActionCombo.ToolTip",
-				"What a click on the button looks up, and the main action's hotkey with it: the system of the client in front, from the game log, or the system name you copied. Picking one makes the other the side action. Default: Current system (game log)"));
+				"What a click on the button looks up, and the main action's hotkey with it. Current system: the system of the client in front, from the game log. Clipboard system: the system name you copied. Picking one makes the other the side action. Default: Current system"));
 			toolTip.SetToolTip(this.DotlanSideActionCombo, MainForm.IntelCardText("DotlanSideActionCombo.ToolTip",
-				"The other lookup, run only by its hotkey, never by a click. Picking one makes the other the main action. Default: Copied system name (clipboard)"));
+				"The other lookup, run only by its hotkey, never by a click. Current system: the system of the client in front, from the game log. Clipboard system: the system name you copied. Picking one makes the other the main action. Default: Clipboard system"));
 			// A key box's tooltip is its own (HotkeyInputControl): these words go after its input instruction, so the default word comes last
 			this.DotlanSystemHotkeyControl.HintSuffix = MainForm.IntelCardText("DotlanSystemHotkeyControl.ToolTip",
 				"A hotkey that opens Dotlan for the system of the client in front, as a click does while that is the main action. Default: none");
