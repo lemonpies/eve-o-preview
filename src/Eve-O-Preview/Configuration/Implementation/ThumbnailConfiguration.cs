@@ -64,6 +64,48 @@ namespace EveOPreview.Configuration.Implementation
 			return this.CycleGroupExclusions.Count > 0;
 		}
 
+		// A character's own refusals, over the profile's game log boxes. Each is empty by default, written only when a character
+		// has an entry, and means the character follows the profile. One way only: an entry switches off what the profile has on,
+		// and nothing here switches on what the profile has off The markers the character does not show: names of GameLogFeature
+		// members (Disconnected, WarpScramble, ...), one per box
+		[JsonProperty("PerClientRefusedMarkers", Order = 910)]
+		public Dictionary<string, List<string>> PerClientRefusedMarkers
+		{
+			get => field ??= new Dictionary<string, List<string>>();
+			set => field = value ?? new Dictionary<string, List<string>>();
+		}
+
+		public bool ShouldSerializePerClientRefusedMarkers()
+		{
+			return this.PerClientRefusedMarkers.Count > 0;
+		}
+
+		// The character's preview leaves out the system name (a title maps to true, as PerClientHideName does for the character's name)
+		[JsonProperty("PerClientHideSystemName", Order = 911)]
+		public Dictionary<string, bool> PerClientHideSystemName
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientHideSystemName()
+		{
+			return this.PerClientHideSystemName.Count > 0;
+		}
+
+		// The character is left out of login screen support: it is not kept after a log-off and its login screen is not told apart
+		[JsonProperty("PerClientNoLoginSupport", Order = 912)]
+		public Dictionary<string, bool> PerClientNoLoginSupport
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientNoLoginSupport()
+		{
+			return this.PerClientNoLoginSupport.Count > 0;
+		}
+
 		[JsonProperty(Order = 217, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 
@@ -599,6 +641,29 @@ namespace EveOPreview.Configuration.Implementation
 		public bool IsClientNameShown(string currentClient)
 		{
 			return string.IsNullOrEmpty(currentClient) || (this.PerClientHideName == null) || !this.PerClientHideName.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// True when the character's set holds the marker (a GameLogFeature name, compared in any case): off for the character whatever the
+		// profile says. False for a character with no entry
+		public bool IsMarkerRefused(string currentClient, string marker)
+		{
+			return !string.IsNullOrEmpty(currentClient) && !string.IsNullOrEmpty(marker)
+				&& this.PerClientRefusedMarkers.TryGetValue(currentClient, out List<string> refused)
+				&& (refused != null) && refused.Any(name => string.Equals(name, marker, StringComparison.OrdinalIgnoreCase));
+		}
+
+		// The system name on the character's preview: on unless the character hides it. The profile's own box (GameLogSystemName) is asked
+		// separately, so a character cannot show a name the profile has off
+		public bool IsSystemNameShown(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideSystemName.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// Login screen support for the character: on unless the character opted out. The app-wide permission and the profile's
+		// KeepCharacterAfterLogOff come before it, so this only matters while the feature is on
+		public bool IsLoginSupportOn(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientNoLoginSupport.TryGetValue(currentClient, out bool refused) || !refused;
 		}
 
 		// The character's label, or an empty string when none is set

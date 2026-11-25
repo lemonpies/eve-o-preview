@@ -54,6 +54,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.ContextualDisable = false;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
+			this.PerClientRefusedMarkers = new Dictionary<string, List<string>>();
+			this.PerClientHideSystemName = new Dictionary<string, bool>();
+			this.PerClientNoLoginSupport = new Dictionary<string, bool>();
 			this.ExcludeLoginScreensTogether = false;
 			this.KeepCharacterAfterLogOff = true;
 			this.PriorityClients = new List<string>();
