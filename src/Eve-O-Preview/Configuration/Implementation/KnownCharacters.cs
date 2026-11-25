@@ -98,8 +98,10 @@ namespace EveOPreview.Configuration
 			return KnownCharacters.CharacterTitlePrefix + name;
 		}
 
-		// The launcher identity store's names are asked for only while the launcher-log route runs, which is while both settings
-		// are on (ThumbnailManager.SyncLaunchRoute: the profile's KeepCharacterAfterLogOff and the app-wide TellLoginScreensApart)
+		// The launcher identity store's names are asked for only while both login-screen settings are on (the profile's
+		// KeepCharacterAfterLogOff and the app-wide TellLoginScreensApart). The route that fills that store also needs the log
+		// features allowed (AppSettings.DisableGameLogFeatures; ThumbnailManager.SyncLaunchRoute), so a refused player learns
+		// no new names, while the names already stored stay listed
 		public static bool LauncherNamesWanted(bool keepCharacterAfterLogOff, bool tellLoginScreensApart)
 		{
 			return keepCharacterAfterLogOff && tellLoginScreensApart;
