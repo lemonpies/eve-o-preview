@@ -95,8 +95,25 @@ namespace EveOPreview.View
 		// The settings window widens itself once so the Characters page fits without dragging the edge
 		private bool _charactersFitWidened;
 		private int _lastFittedGroupCount = -1;
+		// A fit posted to run once the page's layout handlers are back (EnsureCharactersGridFit), one at a time
+		private bool _charactersFitDeferred;
 
 		public bool CharactersFitWidened => this._charactersFitWidened;
+
+		private void DeferCharactersGridFit()
+		{
+			if (this._charactersFitDeferred)
+			{
+				return;
+			}
+
+			this._charactersFitDeferred = true;
+			this.BeginInvoke(new Action(() =>
+			{
+				this._charactersFitDeferred = false;
+				this.FitCharacterColumnsToGrid();
+			}));
+		}
 
 		private void EnsureCharactersGridFit(int deficit)
 		{
@@ -115,6 +132,15 @@ namespace EveOPreview.View
 			// against a stale width would widen the window for nothing
 			if ((this._charactersMiddleColumn == null) || (grid.ClientSize.Width < this._charactersMiddleColumn.ClientSize.Width - this.LogicalToDeviceUnits(40)))
 			{
+				return;
+			}
+
+			// While a page is built, styled or sized the layout handlers are off (WithoutPageLayout): the page would not follow a window
+			// widened now (UpdatePageHostLayout returns while they are off), and the grid would keep its width in a wider window. The fit
+			// runs once more when the handlers are back (the page opened without rows kept its toolbar wrapped)
+			if (this.BatchingPageLayout)
+			{
+				this.DeferCharactersGridFit();
 				return;
 			}
 
