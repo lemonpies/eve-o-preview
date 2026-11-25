@@ -586,8 +586,8 @@ namespace EveOPreview.View
 			this.CycleGroupCreateRequested?.Invoke(new List<string>());
 		}
 
-		// The header menus' "Add new group…" (MainForm.CycleGroupsWindow.cs): the name is asked, then the presenter asks the keys and adds the
-		// group, which the column then picks. Not the button's one question: that menu's test lies outside
+		// The header menus' "Add new group…" (MainForm.CycleGroupsWindow.cs) keeps steps: the name is asked here, then the presenter asks the keys
+		// (AddCycleGroupAsking) and adds the group, which the column then picks. The New group button asks both in one question (RequestNewCycleGroup)
 		private void PromptAddCycleGroup()
 		{
 			int loads = this._charactersProfileLoads;
