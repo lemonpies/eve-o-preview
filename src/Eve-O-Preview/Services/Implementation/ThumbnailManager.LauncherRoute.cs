@@ -378,8 +378,7 @@ namespace EveOPreview.Services
 				return null;
 			}
 
-			string key = ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName;
-			return this._configuration.IsLoginSupportOn(key) ? key : null;
+			return LoginSupportGate.LaunchKey(ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName, this._configuration.IsLoginSupportOn);
 		}
 
 		// The character of a title "EVE - Name", or null for the login screen's title and any other

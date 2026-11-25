@@ -705,3 +705,55 @@ namespace EveOPreview.Configuration.Implementation
 
 	}
 }
+
+namespace EveOPreview.Services
+{
+	// Login screen support for one character (PerClientNoLoginSupport): where a window is identified at the log-in screen.
+	// WindowIdentity.ResolveEve binds a character to a window (so it is kept after a log-off) and gives a login screen the character
+	// its launch line names; ThumbnailManager.ResolveEveWindow and LaunchKeyOf go through here. It sits beside the setting so the
+	// settings' tests (EveoLogic.Tests, which compiles this file and WindowIdentity) run the gate the manager runs
+	internal static class LoginSupportGate
+	{
+		// ResolveEve as it always is first, so a live title still frees the windows that only remembered it (R4) whoever the character
+		// is. Then, when the name is of a character that opted out (its live title, or the one a window remembers or its launch line
+		// names), the window is let go of (WindowIdentity.ForgetEve: the restart record forgets it) and goes by its title as with
+		// keep off. released: the other windows to name again, those of both steps
+		public static WindowName ResolveEve(WindowIdentity identity, Func<string, bool> isLoginSupportOn, long handle, int processId, string liveTitle, bool keep,
+			out IReadOnlyList<long> released, long startTicks)
+		{
+			WindowName name = identity.ResolveEve(handle, processId, liveTitle, keep, out IReadOnlyList<long> freed, startTicks);
+			string character = LoginSupportGate.CharacterOf(name, liveTitle, keep);
+			if ((character == null) || isLoginSupportOn(character))
+			{
+				released = freed;
+				return name;
+			}
+
+			IReadOnlyList<long> waiting = identity.ForgetEve(handle);
+			released = freed.Concat(waiting).Where(other => other != handle).Distinct().ToList();
+			return identity.ResolveEve(handle, processId, liveTitle, false, out _, startTicks);
+		}
+
+		// The key a launch line gives its window: none for a character that opted out, so its login screen is not told apart
+		public static string LaunchKey(string characterKey, Func<string, bool> isLoginSupportOn)
+		{
+			return ((characterKey != null) && isLoginSupportOn(characterKey)) ? characterKey : null;
+		}
+
+		// The character a name identifies the window as, or null: none with keep off, or for a login screen that goes by "EVE"
+		private static string CharacterOf(WindowName name, string liveTitle, bool keep)
+		{
+			if (!keep)
+			{
+				return null;
+			}
+
+			if ((name.Kind == WindowNameKind.Remembered) || (name.Kind == WindowNameKind.Launched))
+			{
+				return name.Key;
+			}
+
+			return WindowIdentity.IsNameless(liveTitle) ? null : liveTitle;
+		}
+	}
+}

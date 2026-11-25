@@ -32,6 +32,7 @@ namespace EveOPreview.Services
 			HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 			this.SyncKeepCharacters(viewsAdded, viewsRemoved);
+			this.SyncLoginOptOuts(viewsAdded, viewsRemoved);
 			this.SyncLaunchRoute(viewsAdded, viewsRemoved);
 			bool firstPass = !this._recordHandled;
 			this.HandleRestartRecord();
@@ -313,32 +314,44 @@ namespace EveOPreview.Services
 		}
 
 		// WindowIdentity.ResolveEve for an EVE client, with the character's own opt out of login screen support (the Characters page's
-		// setting; IThumbnailConfiguration.IsLoginSupportOn). This is where a window is identified at the log-in screen: ResolveEve is what
-		// binds a character to a window (so it is kept after a log-off), and what gives a login screen the character its launch line names.
-		// A character that opted out is bound to no window: its window goes by its title as with the setting off, what it held is let go
-		// (the restart record forgets it), and the windows that were waiting for it are named again. It sits under the app-wide permission
-		// and the profile's setting, as it only matters while keep is on; the other characters are not touched
+		// setting; IThumbnailConfiguration.IsLoginSupportOn), as LoginSupportGate.ResolveEve says: a character that opted out is bound to
+		// no window, and its window goes by its title as with the setting off. It sits under the app-wide permission and the profile's
+		// setting, as it only matters while keep is on; the other characters are not touched
 		private WindowName ResolveEveWindow(long handle, int processId, string liveTitle, bool keep, out IReadOnlyList<long> released, long startTicks)
 		{
-			if (keep && !WindowIdentity.IsNameless(liveTitle) && !this._configuration.IsLoginSupportOn(liveTitle))
-			{
-				return this.ResolveWithoutCharacter(handle, processId, liveTitle, startTicks, out released);
-			}
-
-			WindowName name = this._identity.ResolveEve(handle, processId, liveTitle, keep, out released, startTicks);
-			if (keep && ((name.Kind == WindowNameKind.Remembered) || (name.Kind == WindowNameKind.Launched)) && !this._configuration.IsLoginSupportOn(name.Key))
-			{
-				// A login screen that goes by a character that opted out since (a record, a launch line or a log-off from before)
-				return this.ResolveWithoutCharacter(handle, processId, liveTitle, startTicks, out released);
-			}
-
-			return name;
+			return LoginSupportGate.ResolveEve(this._identity, this._configuration.IsLoginSupportOn, handle, processId, liveTitle, keep, out released, startTicks);
 		}
 
-		private WindowName ResolveWithoutCharacter(long handle, int processId, string liveTitle, long startTicks, out IReadOnlyList<long> released)
+		// The characters opted out of login screen support as of the last look, once per refresh as SyncKeepCharacters does for its
+		// setting. A change (an edit, a profile switch, a reload of the file) names again every EVE client that goes by a character
+		// whose answer changed: a window that remembers a character who opted out since, or goes by its launch line, goes by "EVE"
+		// at once, and a character who opted back in is kept again from its window's title
+		private readonly HashSet<string> _loginOptOuts = new HashSet<string>(StringComparer.Ordinal);
+
+		private void SyncLoginOptOuts(List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			released = this._identity.ForgetEve(handle);
-			return this._identity.ResolveEve(handle, processId, liveTitle, false, out _, startTicks);
+			HashSet<string> optedOut = new HashSet<string>(this._configuration.PerClientNoLoginSupport.Where(pair => pair.Value).Select(pair => pair.Key), StringComparer.Ordinal);
+			if (optedOut.SetEquals(this._loginOptOuts))
+			{
+				return;
+			}
+
+			HashSet<string> changed = new HashSet<string>(optedOut, StringComparer.Ordinal);
+			changed.SymmetricExceptWith(this._loginOptOuts);
+			this._loginOptOuts.Clear();
+			this._loginOptOuts.UnionWith(optedOut);
+			if (!this._keepCharacters)
+			{
+				// Nobody is bound with characters not kept: the windows go by their titles whatever the set says
+				return;
+			}
+
+			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view) && (changed.Contains(view.Title) || changed.Contains(view.WindowTitle))).ToList())
+			{
+				WindowName name = this.ResolveEveWindow(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, true, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+				this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
+				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
+			}
 		}
 
 		// A new EVE client window, named as WindowIdentity.ResolveEve says
