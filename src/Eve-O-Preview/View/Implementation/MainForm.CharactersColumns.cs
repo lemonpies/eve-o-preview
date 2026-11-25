@@ -57,7 +57,11 @@ namespace EveOPreview.View
 			return this._charactersColumns;
 		}
 
-		// A column: a flow that fills its cell, with the card sized to the flow (a flow gives a child no size of its own)
+		// A column: a flow that fills its cell, with the card sized to the flow (a flow gives a child no size of its own). The card's margin is
+		// the column's, put back at every layout of the column: the theme's card style gives every group box the margin of the two-column
+		// pages' cards (StyleV6GroupBox), after the page is built and again on a theme or language change, which stood the left card half a
+		// group gap in from the page's edge (the alignment rule,: the intro line and the left column's card share it) and every card past its
+		// column's right and bottom edges, sized as it was for the margin it had
 		private static FlowLayoutPanel NewCharactersColumn(string name, GroupBox card, Padding cardMargin)
 		{
 			FlowLayoutPanel column = new FlowLayoutPanel
@@ -69,16 +73,22 @@ namespace EveOPreview.View
 				Margin = new Padding(0),
 				Padding = new Padding(0)
 			};
-			card.Margin = cardMargin;
 			column.Controls.Add(card);
-			column.Resize += (sender, e) => MainForm.FitCharactersColumnCard(column, card);
-			MainForm.FitCharactersColumnCard(column, card);
+			// Raised before the flow places the card: by the column's own resize, and by a change of the card's margin or size (the one made
+			// here is deferred while the column lays out and finds nothing more to change)
+			column.Layout += (sender, e) => MainForm.FitCharactersColumnCard(column, card, cardMargin);
+			MainForm.FitCharactersColumnCard(column, card, cardMargin);
 			return column;
 		}
 
-		private static void FitCharactersColumnCard(FlowLayoutPanel column, GroupBox card)
+		private static void FitCharactersColumnCard(FlowLayoutPanel column, GroupBox card, Padding cardMargin)
 		{
-			Size size = new Size(Math.Max(0, column.ClientSize.Width - card.Margin.Horizontal), Math.Max(0, column.ClientSize.Height - card.Margin.Vertical));
+			if (card.Margin != cardMargin)
+			{
+				card.Margin = cardMargin;
+			}
+
+			Size size = new Size(Math.Max(0, column.ClientSize.Width - cardMargin.Horizontal), Math.Max(0, column.ClientSize.Height - cardMargin.Vertical));
 			if (card.Size != size)
 			{
 				card.Size = size;
