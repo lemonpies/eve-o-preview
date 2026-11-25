@@ -68,7 +68,7 @@ namespace EveOPreview.Configuration.Implementation
 		// has an entry, and means the character follows the profile. One way only: an entry switches off what the profile has on,
 		// and nothing here switches on what the profile has off The markers the character does not show: names of GameLogFeature
 		// members (Disconnected, WarpScramble, ...), one per box
-		[JsonProperty("PerClientRefusedMarkers", Order = 910)]
+		[JsonProperty("PerClientRefusedMarkers", Order = 920)]
 		public Dictionary<string, List<string>> PerClientRefusedMarkers
 		{
 			get => field ??= new Dictionary<string, List<string>>();
@@ -81,7 +81,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character's preview leaves out the system name (a title maps to true, as PerClientHideName does for the character's name)
-		[JsonProperty("PerClientHideSystemName", Order = 911)]
+		[JsonProperty("PerClientHideSystemName", Order = 921)]
 		public Dictionary<string, bool> PerClientHideSystemName
 		{
 			get => field ??= new Dictionary<string, bool>();
@@ -94,7 +94,7 @@ namespace EveOPreview.Configuration.Implementation
 		}
 
 		// The character is left out of login screen support: it is not kept after a log-off and its login screen is not told apart
-		[JsonProperty("PerClientNoLoginSupport", Order = 912)]
+		[JsonProperty("PerClientNoLoginSupport", Order = 922)]
 		public Dictionary<string, bool> PerClientNoLoginSupport
 		{
 			get => field ??= new Dictionary<string, bool>();
