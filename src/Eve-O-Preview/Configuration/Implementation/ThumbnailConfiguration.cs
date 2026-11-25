@@ -368,18 +368,19 @@ namespace EveOPreview.Configuration.Implementation
 		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
 		// Its hide box and its paste hotkey, under its box in the card's order: drawn until the player hides it, and no key. The Dotlan
-		// keys' Order numbers moved up by two and three to make room; their order among themselves is as it was
-		[JsonProperty(Order = 651)]
+		// keys' Order numbers moved up by two and three to make room; their order among themselves is as it was. Written only off their
+		// defaults, so a profile that never used them gets no new key (the lab's base profile holds none: ExclusionSaveKeysTests)
+		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool IntelButtonHidden { get; set; }
-		[JsonProperty(Order = 652)]
+		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button, the Intel page's second card, keyed as the intel button is: off until the player turns it on, the system's
 		// own page until the player picks another, and its window's place written only once dragged
 		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonEnabled { get; set; }
-		// Its hide box, under its box: drawn until the player hides it
-		[JsonProperty(Order = 654)]
+		// Its hide box, under its box: drawn until the player hides it, written only once hidden
+		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonHidden { get; set; }
 		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
