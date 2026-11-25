@@ -225,8 +225,8 @@ namespace EveOPreview.View
 				Name = "AddNewGroupMenuItem",
 				Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
 			};
-			// The name is asked first and the keys after (steps), not the first column's New group button's one question (MainForm.CharactersGroupsColumn.cs)
-			addItem.Click += (s, e) => this.PromptAddCycleGroup();
+			// The first column's New group button's one question: the name, the keys and the resume choice (RequestNewCycleGroup)
+			addItem.Click += (s, e) => this.RequestNewCycleGroup();
 
 			menu.Items.Add(configItem);
 			menu.Items.Add(renameItem);
@@ -266,7 +266,7 @@ namespace EveOPreview.View
 					Name = "AddNewGroupMenuItem",
 					Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
 				};
-				addItem.Click += (s, ev) => this.PromptAddCycleGroup();
+				addItem.Click += (s, ev) => this.RequestNewCycleGroup();
 
 				menu.Items.Add(openItem);
 				menu.Items.Add(addItem);

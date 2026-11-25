@@ -579,26 +579,12 @@ namespace EveOPreview.View
 			e.Handled = true;
 		}
 
-		// "New group" (the button): the presenter asks the one question (PromptNewCycleGroup: the name, the keys, the resume choice) and adds the
-		// group, which the column then picks. A drop on the button asks the same question with the dropped characters (DropOnNewGroup)
+		// "New group" (the button) and the header menus' "Add new group…" (MainForm.CycleGroupsWindow.cs): the presenter asks the one question
+		// (PromptNewCycleGroup: the name, the keys, the resume choice) and adds the group, which the column then picks. An empty name gives the
+		// next free "Cycle group N". A drop on the button asks the same question with the dropped characters (DropOnNewGroup)
 		private void RequestNewCycleGroup()
 		{
 			this.CycleGroupCreateRequested?.Invoke(new List<string>());
-		}
-
-		// The header menus' "Add new group…" (MainForm.CycleGroupsWindow.cs) keeps steps: the name is asked here, then the presenter asks the keys
-		// (AddCycleGroupAsking) and adds the group, which the column then picks. The New group button asks both in one question (RequestNewCycleGroup)
-		private void PromptAddCycleGroup()
-		{
-			int loads = this._charactersProfileLoads;
-			string name = this.ShowTextInputDialog(
-				this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-				this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
-				"");
-			if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
-			{
-				this.CycleGroupAddRequested?.Invoke(name);
-			}
 		}
 
 		// the New group question, the keys window with a name box and the resume choice (CycleGroupKeysDialog), modal. A test runs the window
