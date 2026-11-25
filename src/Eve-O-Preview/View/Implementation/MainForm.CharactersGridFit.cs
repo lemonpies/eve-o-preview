@@ -111,7 +111,9 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (grid.ClientSize.Width < this.ClientSize.Width - this.LogicalToDeviceUnits(Ui.NavListWidth + 60))
+			// The grid has not been laid out in its column yet (the middle column of three, not the page's width): a deficit measured
+			// against a stale width would widen the window for nothing
+			if ((this._charactersMiddleColumn == null) || (grid.ClientSize.Width < this._charactersMiddleColumn.ClientSize.Width - this.LogicalToDeviceUnits(40)))
 			{
 				return;
 			}
@@ -160,6 +162,8 @@ namespace EveOPreview.View
 			int deficit = fixedWidth + natural.Sum() - available;
 			int[] widths = (int[])natural.Clone();
 			int remaining = MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
+			// The hint line under the grid shows whole too (the middle column is narrower than the page was)
+			remaining = Math.Max(remaining, this.CharactersHintWantedWidth() - grid.ClientSize.Width);
 			int groupCount = this._cycleGroupNames.Count;
 			bool groupCountChanged = (this._lastFittedGroupCount >= 0) && (groupCount != this._lastFittedGroupCount);
 			bool allowWidening = !this._userResizedWindow && (!this._charactersFitWidened || groupCountChanged) && (this.WindowState == FormWindowState.Normal);
@@ -230,6 +234,18 @@ namespace EveOPreview.View
 
 			// The fill column and the scroll bars follow the new widths now, not at the next paint
 			grid.PerformLayout();
+		}
+
+		// The width the hint under the grid needs for its text in the window's language, 0 without one
+		private int CharactersHintWantedWidth()
+		{
+			Label hint = this._charactersGroupColumnsHint;
+			if ((hint == null) || string.IsNullOrEmpty(hint.Text))
+			{
+				return 0;
+			}
+
+			return TextRenderer.MeasureText(hint.Text, hint.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + hint.Padding.Horizontal + this.LogicalToDeviceUnits(4);
 		}
 
 		// Takes the deficit from the columns other than the name column first, down to their floors; what is left comes from the name

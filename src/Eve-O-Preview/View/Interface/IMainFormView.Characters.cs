@@ -175,10 +175,11 @@ namespace EveOPreview.View
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 		// (title, offset): move the character up (-1) or down (+1) in the custom row order
 		Action<string, int> CharacterOrderMoveRequested { get; set; }
-		// The view the player chose last (true: Groups, false: List), or null when they chose none. The presenter pushes the saved choice;
-		// the page shows Groups while the profile has a cycle group and List while it has none, until a choice is made
+		// The tab the player chose last (true: Cycle groups, the Groups view; false: Available characters, the List view), or null when they
+		// chose none. The presenter pushes the saved choice; the page opens on Cycle groups while the profile has a cycle group and on Available
+		// characters while it has none, until a choice is made
 		bool? CharactersGroupsView { get; set; }
-		// The player picked a view (true: Groups): the presenter saves it with the app settings
+		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
 		Action<bool> CharactersGroupsViewChanged { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
 		Action<int, int> CycleGroupMoveRequested { get; set; }
