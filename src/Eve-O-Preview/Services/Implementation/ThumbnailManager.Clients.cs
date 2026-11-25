@@ -32,6 +32,7 @@ namespace EveOPreview.Services
 			HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 			this.SyncKeepCharacters(viewsAdded, viewsRemoved);
+			this.SyncLoginOptOuts(viewsAdded, viewsRemoved);
 			this.SyncLaunchRoute(viewsAdded, viewsRemoved);
 			bool firstPass = !this._recordHandled;
 			this.HandleRestartRecord();
@@ -137,7 +138,7 @@ namespace EveOPreview.Services
 				if (process.Title != view.WindowTitle) // update thumbnail title
 				{
 					// A log-in or a rename is a new name for the window; a log-off keeps its character's (WindowIdentity.ResolveEve)
-					WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
+					WindowName name = this.ResolveEveWindow(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
 					if (process.Id != 0)
 					{
 						// The registry knows this process now (it takes a window of another process as a new one)
@@ -269,7 +270,7 @@ namespace EveOPreview.Services
 
 			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)).ToList())
 			{
-				WindowName name = this._identity.ResolveEve(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, keep, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+				WindowName name = this.ResolveEveWindow(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, keep, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
 				this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
 				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
 			}
@@ -312,13 +313,54 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// WindowIdentity.ResolveEve for an EVE client, with the character's own opt out of login screen support (the Characters page's
+		// setting; IThumbnailConfiguration.IsLoginSupportOn), as LoginSupportGate.ResolveEve says: a character that opted out is bound to
+		// no window, and its window goes by its title as with the setting off. It sits under the app-wide permission and the profile's
+		// setting, as it only matters while keep is on; the other characters are not touched
+		private WindowName ResolveEveWindow(long handle, int processId, string liveTitle, bool keep, out IReadOnlyList<long> released, long startTicks)
+		{
+			return LoginSupportGate.ResolveEve(this._identity, this._configuration.IsLoginSupportOn, handle, processId, liveTitle, keep, out released, startTicks);
+		}
+
+		// The characters opted out of login screen support as of the last look, once per refresh as SyncKeepCharacters does for its
+		// setting. A change (an edit, a profile switch, a reload of the file) names again every EVE client that goes by a character
+		// whose answer changed: a window that remembers a character who opted out since, or goes by its launch line, goes by "EVE"
+		// at once, and a character who opted back in is kept again from its window's title
+		private readonly HashSet<string> _loginOptOuts = new HashSet<string>(StringComparer.Ordinal);
+
+		private void SyncLoginOptOuts(List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			HashSet<string> optedOut = new HashSet<string>(this._configuration.PerClientNoLoginSupport.Where(pair => pair.Value).Select(pair => pair.Key), StringComparer.Ordinal);
+			if (optedOut.SetEquals(this._loginOptOuts))
+			{
+				return;
+			}
+
+			HashSet<string> changed = new HashSet<string>(optedOut, StringComparer.Ordinal);
+			changed.SymmetricExceptWith(this._loginOptOuts);
+			this._loginOptOuts.Clear();
+			this._loginOptOuts.UnionWith(optedOut);
+			if (!this._keepCharacters)
+			{
+				// Nobody is bound with characters not kept: the windows go by their titles whatever the set says
+				return;
+			}
+
+			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view) && (changed.Contains(view.Title) || changed.Contains(view.WindowTitle))).ToList())
+			{
+				WindowName name = this.ResolveEveWindow(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, true, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+				this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
+				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
+			}
+		}
+
 		// A new EVE client window, named as WindowIdentity.ResolveEve says
 		// The windows that gave the character up (rule R4) go by "EVE" again, and a window of the same process that closed in
 		// this very pass (EVE replaced its main window, rule R6) loses its preview, before the new window takes its name: a
 		// hotkey is held by one preview at a time, and the old holder would refuse it to the new one
 		private void AddEveClient(ProcessInfo process, ICollection<IntPtr> closedHandles, List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
+			WindowName name = this.ResolveEveWindow(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
 			this.OnEveTitle(process.Handle, process.Title);
 			this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
 			if (process.Id != 0)
@@ -389,7 +431,7 @@ namespace EveOPreview.Services
 				}
 
 				string oldKey = view.Title;
-				WindowName name = this._identity.ResolveEve(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out _, this.StartTicksFor(view.ProcessId));
+				WindowName name = this.ResolveEveWindow(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out _, this.StartTicksFor(view.ProcessId));
 				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
 				if ((view.Title != oldKey) && (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Id != this._hoveredThumbnail))
 				{
