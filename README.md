@@ -153,6 +153,7 @@ Everything that is set for one character, in a window with the character's name.
 | Option | Description |
 | --- | --- |
 | Preview mode, Plain-preview color | **Global**, **Plain preview** or **Live** (**PerClientPreventPreviews**), and the plain preview's color (**PerClientPreventPreviewColor**): whether the character's preview shows the client or a plain color, and which color |
+| Overwrite image | The image the character's overwritten preview shows (**PerClientPreventPreviewImage**): **Choose…** gives it a file of its own, **Remove** gives it none, so it shows its color; unticked, it uses the global **Image file** of **Overwrite previews** |
 | Highlight color | The color of the active client highlight for this character (**PerClientActiveClientHighlightColor**) |
 | Preview size | The preview's size for this character (**PerClientThumbnailSize**) |
 | Zoom anchor | Where this character's preview zooms from (**PerClientZoomAnchor**) |
@@ -199,6 +200,7 @@ What the previews look like and where they go. Cards: **Display**, **Snap to gri
 | Size example | Under the size boxes, a picture of the monitor with one rectangle for each EVE client running now (at least one), drawn to scale at the size you set, and a line with the share of the monitor they would cover. It follows clients as they start and close. It is a picture only: it changes no size, limit or setting. The setup wizard's **Previews** screen has the same example, drawn for the characters EVE-O knows, because no client need be running there |
 | Overwrite previews | Overwrite the previews of clients with a solid color, so they show no picture (**PreventPreviews**) - unless overridden by PerClient settings (**Preview mode** in a character's **Other…** window) |
 | Color (of **Overwrite previews**) | (**PreventPreviewColor**) Background colour to use for preview windows if not showing preview (and not overridden by PerClient settings). Do NOT select #000001 else you will be clashing with Transparency settings. |
+| Image file (of **Overwrite previews**) | (**PreventPreviewImage**) An image file shown in place of the color: **Choose…** picks it, **Remove** goes back to the color. Any file Windows decodes as a picture is taken (png, jpg, bmp, gif, tiff, ico and the rest): a file is judged by whether it decodes, not by its name, and an animated one animates. It is stretched to fill the whole preview, so all of it shows, though not at its own ratio. It is read and decoded once, not at every repaint, and previews of the same file share it. A file that is missing, locked or will not decode shows the color instead, and the cycle log says why, once per client |
 | Show frames (**ShowThumbnailFrames**) | Determines whether previews should be displayed with window caption and borders |
 | Snap previews to grid (**ThumbnailSnapToGrid**) | Force Thumbnails to snap to defined grid when moved. Works on borderless previews only (dragging a preview by its window frame when **Show frames** is enabled does not snap to grid) |
 | Snap X / Snap Y | X/Y grid pixels (**ThumbnailSnapToGridSizeX**, **ThumbnailSnapToGridSizeY**) |
@@ -635,6 +637,18 @@ Open the file using any text editor. find the entry **PerClientPreventPreviewCol
 You should modify this entry with a list of each of your clients replacing "Example Toon 1", etc with the name of your character. The values on the right allow you to set a background color for when that client has prevent preview true (either Per Client or global). Do NOT select #000001 else you will be clashing with Transparency settings.
 
 If a client does not appear in this list, then it will use the global Prevent Preview Color by default.
+
+### Per Client Overwrite Image
+Would you like a picture of its own on the overwritten preview of a client, or the plain color for one client while the others show an image ?
+
+These per client overrides are set in the character's **Other…** window on the **Characters** tab (**Overwrite image**). In the configuration file the entry is **PerClientPreventPreviewImage**:
+
+    "PerClientPreventPreviewImage": {
+      "EVE - Example Toon 1": "C:\\Users\\Me\\Pictures\\scout.gif",
+      "EVE - Example Toon 2": ""
+    }
+
+A file is shown as the global **Image file** is (any format that decodes, stretched to fill the preview); an empty text shows the client's color with no image. If a client does not appear in this list, then it will use the global image by default.
 
 ### Per Client Name and Label
 Would you like something other than the character name to appear in the preview window ? Maybe you want Main, Scout, Miner1,Miner2,etc... or just wish to hide your toon names when streaming on Eve-O-Previews....

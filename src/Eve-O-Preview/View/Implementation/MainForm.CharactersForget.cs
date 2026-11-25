@@ -98,7 +98,7 @@ namespace EveOPreview.View
 			return text + "\n" + this.CharactersText("ForgetOtherProfiles", "What other profiles have saved for it stays.");
 		}
 
-		// One setting of the table of 17 (ThumbnailConfiguration.GetAllClientSettings) with the places it held
+		// One setting of the table of 21 (ThumbnailConfiguration.GetAllClientSettings) with the places it held
 		private string ForgetItemText(KeyValuePair<string, int> setting)
 		{
 			string key = (setting.Key == "CycleGroups") ? ((setting.Value == 1) ? "ForgetItem.CycleGroupsOne" : "ForgetItem.CycleGroupsMany") : "ForgetItem." + setting.Key;

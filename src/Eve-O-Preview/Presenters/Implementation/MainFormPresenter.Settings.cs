@@ -256,6 +256,13 @@ namespace EveOPreview.Presenters
 					this._configuration.PreventPreviewColor = this.View.PreventPreviewColor;
 					frameSettingsChanged = true;
 				}
+
+				// The overwrite's image, the same way: this page's own, and the previews take it as they take the colour
+				if (!string.Equals(this._configuration.PreventPreviewImage ?? string.Empty, this.View.PreventPreviewImage, StringComparison.Ordinal))
+				{
+					this._configuration.PreventPreviewImage = this.View.PreventPreviewImage;
+					frameSettingsChanged = true;
+				}
 			}
 
 			// --- OverlayTabPage ---

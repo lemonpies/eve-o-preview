@@ -6,7 +6,7 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Presenters
 {
-	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 17 per-client settings of
+	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 21 per-client settings of
 	// the active profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…", and the imported rows
 	// of the app-wide list (those leave every profile). Settings the title has in other profiles stay; the launcher identity
 	// store is not touched. Refused for an open client, whose settings would be written again as it is used. The view confirms

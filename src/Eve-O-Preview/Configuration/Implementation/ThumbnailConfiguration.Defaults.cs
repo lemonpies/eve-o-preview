@@ -35,6 +35,7 @@ namespace EveOPreview.Configuration.Implementation
 
 			this.PerClientActiveClientHighlightColor = new Dictionary<string, Color>();
 			this.PerClientPreventPreviewColor = new Dictionary<string, Color>();
+			this.PerClientPreventPreviewImage = new Dictionary<string, string>();
 			this.PerClientCoreAffinity = new Dictionary<string, string>();
 			this.PerClientPreventPreviews = new Dictionary<string, bool>();
 			this.PerClientHideName = new Dictionary<string, bool>();
@@ -127,6 +128,7 @@ namespace EveOPreview.Configuration.Implementation
 			this.ActiveClientHighlightDashStyle = ThumbnailLimits.ActiveClientHighlightDashStyleDefault;
 
 			this.PreventPreviewColor = Color.Purple;
+			this.PreventPreviewImage = string.Empty;
 			this.ActiveClientHighlightThickness = 4;
 
 			this.OverlayLabelColor = Color.Orange;

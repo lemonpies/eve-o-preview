@@ -3,9 +3,13 @@ using EveOPreview.Services;
 using EveOPreview.Services.Interop;
 using EveOPreview.UI.Hotkeys;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace EveOPreview.View
@@ -74,6 +78,14 @@ namespace EveOPreview.View
 
 		private Lazy<Color> _preventPreviewColor;
 		private Lazy<bool> _preventPreviews;
+		// The overwrite's image file this preview holds in OverwriteImages (null: none), and the file whose failure to load the cycle
+		// log has for this client, so a file that will not load is logged once and not at every settings change
+		private string _overwriteImagePath;
+		private Image _overwriteImage;
+		private string _overwriteImageFailureLogged;
+		// Title has been set: the preview has its client. Before that the key is the designer's "Preview", which a failure's log
+		// row would name in place of the client
+		private bool _hasClient;
 		private IThumbnailManager _thumbnailManager;
 
 		// The key the preview stands for (a character's title): kept apart from the window's Text, the frame's caption, which
@@ -143,6 +155,7 @@ namespace EveOPreview.View
 			{
 				// The window's own Text is the frame's caption, which SetLabel sets from what the label shows
 				this._title = value;
+				this._hasClient = true;
 
 				this.ClientName = value.Replace("EVE - ", "").Replace("EVE Frontier - ", "*");
 
@@ -386,9 +399,61 @@ namespace EveOPreview.View
 
 			if (this._overlay != null)
 			{
+				// The overwrite's image, read only while the overwrite is on and from the time the preview has its client (Title, which a
+				// failure's log row names); a placeholder alone keeps its colour
+				this.SetOverwriteImage((this._preventPreviews.Value && this._hasClient) ? this.OverwriteImageFile() : null);
 				this._overlay.EnableFakePreview(this.IsPreventPreviews(), this._preventPreviewColor.Value);
 				this._isSizeChanged = true;
 			}
+		}
+
+		// The client's own overwrite image (PerClientPreventPreviewImage; its empty text is the colour with no image), or else the
+		// global one
+		private string OverwriteImageFile()
+		{
+			if ((this._config.PerClientPreventPreviewImage != null) && this._config.PerClientPreventPreviewImage.TryGetValue(this.Title, out string own))
+			{
+				return own;
+			}
+
+			return this._config.PreventPreviewImage;
+		}
+
+		// The overwrite's image of the file (null or empty: none) goes onto the overlay, decoded once and shared with the other
+		// previews of the file (OverwriteImages). A file that will not load leaves the colour, and the cycle log says so once for this
+		// client. The same file again is not read again; one that failed is tried again at the next settings change, never at a paint
+		private void SetOverwriteImage(string path)
+		{
+			path = string.IsNullOrWhiteSpace(path) ? null : path;
+			if (string.Equals(path, this._overwriteImagePath, StringComparison.OrdinalIgnoreCase) && ((path == null) || (this._overwriteImage != null)))
+			{
+				return;
+			}
+
+			Image image = null;
+			if (path != null)
+			{
+				image = OverwriteImages.Acquire(path, out string failure);
+				if (image != null)
+				{
+					this._overwriteImageFailureLogged = null;
+				}
+				else if (!string.Equals(path, this._overwriteImageFailureLogged, StringComparison.OrdinalIgnoreCase))
+				{
+					this._overwriteImageFailureLogged = path;
+					OverwriteImages.LogFailure(this.Title, path, failure);
+				}
+			}
+
+			// The overlay lets go of the old image before it may be freed
+			this._overlay.SetFakePreviewImage(image);
+			if (this._overwriteImage != null)
+			{
+				OverwriteImages.Release(this._overwriteImagePath);
+			}
+
+			this._overwriteImagePath = path;
+			this._overwriteImage = image;
 		}
 		public new void Show()
 		{
@@ -438,6 +503,8 @@ namespace EveOPreview.View
 			{
 				this.StopFlash();
 				this.DropThumbnail();
+				// The shared overwrite image goes once no preview holds it
+				this.SetOverwriteImage(null);
 			}
 			base.Dispose(disposing);
 		}
@@ -660,5 +727,208 @@ namespace EveOPreview.View
 		}
 
 
+	}
+
+	// One ImageAnimator registration per animated image, however many overlays show it: ImageAnimator keeps one entry per call to
+	// Animate and StopAnimate only looks at the first entry of an image, so overlays stopping out of start order would leave entries
+	// behind. The overlays subscribe here, and the animator is started with the first and stopped with the last
+	internal static class SharedImageAnimation
+	{
+		private sealed class Entry
+		{
+			public EventHandler Frames;
+			public EventHandler Registered;
+			public int Subscribers;
+		}
+
+		private static readonly object Gate = new object();
+		private static readonly Dictionary<Image, Entry> ByImage = new Dictionary<Image, Entry>();
+
+		public static void Start(Image image, EventHandler handler)
+		{
+			lock (SharedImageAnimation.Gate)
+			{
+				if (!SharedImageAnimation.ByImage.TryGetValue(image, out Entry entry))
+				{
+					Entry created = new Entry();
+					created.Registered = (sender, args) => created.Frames?.Invoke(sender, args);
+					ImageAnimator.Animate(image, created.Registered);
+					SharedImageAnimation.ByImage[image] = created;
+					entry = created;
+				}
+
+				entry.Frames += handler;
+				entry.Subscribers++;
+			}
+		}
+
+		public static void Stop(Image image, EventHandler handler)
+		{
+			lock (SharedImageAnimation.Gate)
+			{
+				if (!SharedImageAnimation.ByImage.TryGetValue(image, out Entry entry))
+				{
+					return;
+				}
+
+				entry.Frames -= handler;
+				if (--entry.Subscribers > 0)
+				{
+					return;
+				}
+
+				SharedImageAnimation.ByImage.Remove(image);
+				ImageAnimator.StopAnimate(image, entry.Registered);
+			}
+		}
+
+		// Test seam: how many overlays are subscribed to the image's frames
+		internal static int SubscribersOf(Image image)
+		{
+			lock (SharedImageAnimation.Gate)
+			{
+				return SharedImageAnimation.ByImage.TryGetValue(image, out Entry entry) ? entry.Subscribers : 0;
+			}
+		}
+	}
+
+	// The overwrite's images: a file the player picked, read and decoded once, when the first preview asks for it, and shared by every
+	// preview that shows it, until the last lets go. Never read per paint: previews repaint often. Any format GDI+ decodes is taken
+	// (png, jpg, bmp, gif, tiff, ico and the rest), animated ones too; a file is judged by whether it decodes, not by its name. The
+	// file's bytes are kept in memory, as GDI+ reads an image's frames from its stream for as long as the image lives, so the file
+	// itself is not held open
+	internal static class OverwriteImages
+	{
+		private sealed class Decoded
+		{
+			public Image Image;
+			public MemoryStream Stream;
+			public int Users;
+		}
+
+		private static readonly object Gate = new object();
+		private static readonly Dictionary<string, Decoded> ByPath = new Dictionary<string, Decoded>(StringComparer.OrdinalIgnoreCase);
+
+		// Test seam: gets each log row's text instead of the cycle log, so a test reads the rows without a log file. Set only by
+		// the tests of one class, which run one after another
+		internal static Action<string> RowSink { get; set; }
+
+		// The decoded image of the file, held for the caller until it calls Release; or null, with why, when the file is missing,
+		// can't be read (locked by another program, no access) or does not decode as an image
+		public static Image Acquire(string path, out string failure)
+		{
+			lock (OverwriteImages.Gate)
+			{
+				failure = null;
+				if (OverwriteImages.ByPath.TryGetValue(path, out Decoded held))
+				{
+					held.Users++;
+					return held.Image;
+				}
+
+				byte[] bytes;
+				try
+				{
+					bytes = File.ReadAllBytes(path);
+				}
+				// The player's file, read once: gone or moved (FileNotFoundException, DirectoryNotFoundException), locked by another
+				// program (IOException), not readable by this user (UnauthorizedAccessException), or a path Windows refuses
+				// (ArgumentException, NotSupportedException). The preview shows the colour and the view logs why
+				catch (Exception ex) when ((ex is IOException) || (ex is UnauthorizedAccessException) || (ex is ArgumentException) || (ex is NotSupportedException))
+				{
+					failure = ((ex is FileNotFoundException) || (ex is DirectoryNotFoundException)) ? "the file is missing" : "the file can't be read (" + ex.GetType().Name + ")";
+					return null;
+				}
+
+				MemoryStream stream = new MemoryStream(bytes, false);
+				Image image = null;
+				try
+				{
+					image = Image.FromStream(stream);
+					Decoded decoded = OverwriteImages.Decode(image, stream);
+					OverwriteImages.ByPath[path] = decoded;
+					return decoded.Image;
+				}
+				// Image.FromStream's answer to data GDI+ does not decode as an image (Microsoft's note on the call: ArgumentException,
+				// "The stream does not have a valid image format"), and Decode's for a picture whose header reads but whose pixels or
+				// frames don't (a cut-off download: ExternalException, GDI+'s generic error) or that is too large for a bitmap
+				// (ArgumentException). Found here, once, and not at a paint
+				catch (Exception ex) when ((ex is ArgumentException) || (ex is ExternalException))
+				{
+					image?.Dispose();
+					stream.Dispose();
+					failure = "the file does not decode as an image";
+					return null;
+				}
+			}
+		}
+
+		// Every pixel decoded now, so a paint only draws: a still image becomes a premultiplied bitmap (GDI+'s quickest to draw, and
+		// the file's stream can go); an animated one keeps its stream, and each of its frames is decoded once here, ending on the first
+		private static Decoded Decode(Image image, MemoryStream stream)
+		{
+			if (ImageAnimator.CanAnimate(image))
+			{
+				for (int frame = image.GetFrameCount(FrameDimension.Time) - 1; frame >= 0; frame--)
+				{
+					image.SelectActiveFrame(FrameDimension.Time, frame);
+				}
+
+				return new Decoded { Image = image, Stream = stream, Users = 1 };
+			}
+
+			Bitmap still = new Bitmap(image.Width, image.Height, PixelFormat.Format32bppPArgb);
+			bool drawn = false;
+			try
+			{
+				using (Graphics graphics = Graphics.FromImage(still))
+				{
+					graphics.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height));
+				}
+
+				drawn = true;
+			}
+			finally
+			{
+				if (!drawn)
+				{
+					still.Dispose();
+				}
+			}
+
+			image.Dispose();
+			stream.Dispose();
+			return new Decoded { Image = still, Users = 1 };
+		}
+
+		// The caller no longer shows the file's image; the last to let go frees it
+		public static void Release(string path)
+		{
+			lock (OverwriteImages.Gate)
+			{
+				if (!OverwriteImages.ByPath.TryGetValue(path, out Decoded held) || (--held.Users > 0))
+				{
+					return;
+				}
+
+				OverwriteImages.ByPath.Remove(path);
+				held.Image.Dispose();
+				held.Stream?.Dispose();
+			}
+		}
+
+		// One row in the cycle log, in its time,error,"text" form: the client and the file's name, not its folder
+		public static void LogFailure(string client, string path, string failure)
+		{
+			string text = $"overwrite image of '{client}' not shown, its colour instead: {Path.GetFileName(path)}: {failure}";
+			Action<string> sink = OverwriteImages.RowSink;
+			if (sink != null)
+			{
+				sink(text);
+				return;
+			}
+
+			CycleLog.Write(DateTime.Now.ToString("HH:mm:ss.fff") + ",error," + CycleLog.Quote(text));
+		}
 	}
 }
