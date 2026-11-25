@@ -95,6 +95,58 @@ namespace EveOPreview.Configuration.Import
 			return ReadJson(content, sourcePath);
 		}
 
+		// The file EVE-O Preview keeps its app-wide settings in (ConfigurationStorage's APP_SETTINGS_NAME)
+		internal const string AppSettingsFileName = "EVE-O-Preview.app-settings";
+
+		// Read, with the answers the player has now: an EVE-O Preview configuration brings the app-wide answers of the app-settings file
+		// beside it (for a folder, in the folder itself; for a file in a Profiles folder, also in that folder's parent, where EVE-O keeps
+		// it) as the Permissions section. Only a refusal is carried: an answer that disables (the update check off, the game log features
+		// disabled, the name lookup off) is Changed where it differs from the player's and Kept where it doesn't, and an answer that
+		// allows is Dropped and changes nothing, as nothing but the player's own answer turns a feature on. Another manager's file, or no
+		// app-settings file that reads: the report as Read gives it
+		public static ProfileImportReport Read(string sourcePath, IReadOnlyDictionary<string, bool> currentPermissions)
+		{
+			ProfileImportReport report = Read(sourcePath);
+			if (!report.IsValidProfile || currentPermissions == null || !IsEveOPreviewImport(report))
+			{
+				return report;
+			}
+
+			Dictionary<string, bool> imported = ProfileImportSections.ReadPermissionAnswers(sourcePath);
+			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
+			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
+			List<ProfileImportEntry> dropped = new List<ProfileImportEntry>();
+			foreach (string key in ProfileImportSections.PermissionKeys)
+			{
+				if (!imported.TryGetValue(key, out bool value) || !currentPermissions.TryGetValue(key, out bool current))
+				{
+					continue;
+				}
+
+				if (value == ProfileImportSections.PermissionAllowValue(key))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Dropped, null, value.ToString(), "allowing not carried", AppSettingsFileName));
+				}
+				else if (value == current)
+				{
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Kept, null, value.ToString(), null, null));
+				}
+				else
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Changed, current.ToString(), value.ToString(), "app setting", AppSettingsFileName));
+				}
+			}
+
+			return (kept.Count + changed.Count + dropped.Count == 0) ? report : report.WithPermissions(kept, changed, dropped);
+		}
+
+		// An EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
+		private static bool IsEveOPreviewImport(ProfileImportReport report)
+		{
+			bool IsEveO(string dialect) => dialect == ProfileImportDialect.Heavy || dialect == ProfileImportDialect.OlderEveO;
+			return IsEveO(report.Dialect) || report.AvailableProfiles.Any(p => IsEveO(report.GetReportForProfile(p).Dialect));
+		}
+
 		// A font size read as a number, for the shapes that read it by type (EVE-X, the Proopai integer): the size clamped to the
 		// importer's limits, and 12 for one that is infinite, NaN or not above 0, so no Font is built with a size GDI+ refuses
 		internal static float ImportedFontSizeOrDefault(double number)
