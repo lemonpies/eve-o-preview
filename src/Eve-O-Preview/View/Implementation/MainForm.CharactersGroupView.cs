@@ -165,6 +165,8 @@ namespace EveOPreview.View
 
 			bool groups = this.CharactersViewMode == CharactersView.Groups;
 			this.SetCharacterColumnVisible(grid.Columns[MainForm.CharacterPlaceColumn], groups && (this._cycleGroupNames.Count > 0));
+			// The bin takes a member out of the picked group: a column of the Groups layout only
+			this.SetCharacterColumnVisible(grid.Columns[MainForm.CharacterRemoveColumn], groups && (this._cycleGroupNames.Count > 0));
 			foreach (DataGridViewColumn column in grid.Columns.Cast<DataGridViewColumn>().Where(MainForm.IsCycleGroupColumn).ToList())
 			{
 				this.SetCharacterColumnVisible(column, !groups);
@@ -437,6 +439,9 @@ namespace EveOPreview.View
 			}
 
 			this._characterGridGroupsLayout = this.GroupsLayout;
+			// The Available characters tab is multi-select: a selection of several is dragged onto a group. A member's row of the Cycle
+			// groups tab is dragged alone, to reorder its group
+			grid.MultiSelect = !this._characterGridGroupsLayout;
 			this._characterGridItems.Clear();
 			this._characterGridItems.AddRange(this.BuildCharacterGridItems(rows));
 			this._shownCharacterRows.Clear();

@@ -11,7 +11,12 @@ namespace EveOPreview.View
 	// on "Not in a group" takes it out of the group it was dragged. The same requests as Move to group… and the Place cells send:
 	// CharacterCycleGroupsSet for the groups, then CycleGroupMembershipRenumberRequested for the order, which gives the members the group's
 	// positions in the new order (CycleGroupPositions.Reorder), so typed gaps stay. Only the mouse starts a drag; the keyboard has Alt+Up,
-	// Alt+Down and the row menu. A drag stays inside the window and shows only a line between rows
+	// Alt+Down and the row menu. A drag stays inside the window and shows only a line between rows. The Available characters tab (the List
+	// layout) has a drag of its own: the selected characters, or the one under the mouse, go onto a group of the first column or onto New
+	// group (MainForm.CharactersGroupsColumn.cs). The two drags are told apart by what they carry: a reorder drag carries the member's
+	// CharacterGridItem and starts only in the Groups layout; the Available drag carries a CharacterDragSelection and starts only in the
+	// List layout. This grid reads a CharacterGridItem alone and answers None to a selection; the first column reads a
+	// CharacterDragSelection alone and answers None to a grid item
 	public partial class MainForm
 	{
 		// Where a drop would put the character. Order lists the members of To after the drop (null when To is "Not in a group")
@@ -22,9 +27,28 @@ namespace EveOPreview.View
 			public List<string> Order;
 		}
 
+		// What a drag from the Available characters tab carries: the titles of the characters dragged, in the list's order
+		internal sealed class CharacterDragSelection
+		{
+			public CharacterDragSelection(IReadOnlyList<string> titles)
+			{
+				this.Titles = titles ?? Array.Empty<string>();
+			}
+
+			public IReadOnlyList<string> Titles { get; }
+		}
+
+		// The Available characters tab's selection in a drag's data, or null when the data is anything else (a member's reorder drag)
+		internal static CharacterDragSelection DraggedSelection(IDataObject data)
+		{
+			return data?.GetData(typeof(CharacterDragSelection)) as CharacterDragSelection;
+		}
+
 		// The row being dragged, and where the left button went down (null while no button is down on a character's row)
 		private CharacterGridItem _characterDragItem;
 		private Point _characterDragOrigin;
+		// The titles a drag from the Available characters tab would carry (null while no button is down on a row of that tab)
+		private List<string> _availableDragTitles;
 		// True for the length of a drag: the grid then has a "Not in a group" header even with no loose character (BuildCharacterGridItems)
 		private bool _characterDragOffersOut;
 		// The row that shows the drop line, -1 for none, and whether the line is under it
@@ -39,35 +63,72 @@ namespace EveOPreview.View
 			grid.AllowDrop = true;
 			grid.MouseDown += this.CharactersGrid_DragMouseDown;
 			grid.MouseMove += this.CharactersGrid_DragMouseMove;
-			grid.MouseUp += (sender, e) => this._characterDragItem = null;
+			grid.MouseUp += (sender, e) =>
+			{
+				this._characterDragItem = null;
+				this._availableDragTitles = null;
+			};
 			grid.DragOver += this.CharactersGrid_DragOver;
 			grid.DragLeave += (sender, e) => this.ShowCharacterDropMarker(-1, false);
 			grid.DragDrop += this.CharactersGrid_DragDrop;
 			grid.RowPostPaint += this.CharactersGrid_RowPostPaint;
 		}
 
+		// The left button went down on a character's row: in the Groups layout the row may be dragged to reorder its group, in the List
+		// layout (the Available characters tab) the selected characters may be dragged onto a group of the first column. This runs before
+		// the grid's own handling of the click, so the selection read here is the one the player made before the click collapses it
 		private void CharactersGrid_DragMouseDown(object sender, MouseEventArgs e)
 		{
 			this._characterDragItem = null;
-			if ((e.Button != MouseButtons.Left) || !this._characterGridGroupsLayout || this.CharactersTextEditIsOpen())
+			this._availableDragTitles = null;
+			if ((e.Button != MouseButtons.Left) || this.CharactersTextEditIsOpen())
 			{
 				return;
 			}
 
 			DataGridView.HitTestInfo hit = this._charactersGrid.HitTest(e.X, e.Y);
 			CharacterGridItem item = (hit.Type == DataGridViewHitTestType.Cell) ? this.GridItemAt(hit.RowIndex) : null;
-			if ((item != null) && !item.IsHeader)
+			if ((item == null) || item.IsHeader)
+			{
+				return;
+			}
+
+			this._characterDragOrigin = e.Location;
+			if (this._characterGridGroupsLayout)
 			{
 				this._characterDragItem = item;
-				this._characterDragOrigin = e.Location;
 			}
+			else
+			{
+				this._availableDragTitles = this.DraggedAvailableTitles(hit.RowIndex);
+			}
+		}
+
+		// The characters a drag from the Available characters tab carries when it starts on this row: the selected rows (the list is
+		// multi-select there), in the list's order, when the row is one of them; else that row alone. Internal so the tests can read it
+		internal List<string> DraggedAvailableTitles(int hitRow)
+		{
+			HashSet<int> rows = new HashSet<int>(this._charactersGrid.SelectedCells.Cast<DataGridViewCell>().Select(cell => cell.RowIndex));
+			if (!rows.Contains(hitRow))
+			{
+				rows.Clear();
+				rows.Add(hitRow);
+			}
+
+			return rows.OrderBy(row => row)
+				.Select(this.GridItemAt)
+				.Where(item => (item != null) && !item.IsHeader)
+				.Select(item => item.Row.Title)
+				.Distinct(StringComparer.Ordinal)
+				.ToList();
 		}
 
 		// The drag starts once the pointer has gone a few pixels, so a click or a slip of the hand moves nothing
 		private void CharactersGrid_DragMouseMove(object sender, MouseEventArgs e)
 		{
 			CharacterGridItem item = this._characterDragItem;
-			if ((item == null) || ((e.Button & MouseButtons.Left) == 0))
+			List<string> titles = this._availableDragTitles;
+			if (((item == null) && (titles == null)) || ((e.Button & MouseButtons.Left) == 0))
 			{
 				return;
 			}
@@ -79,6 +140,13 @@ namespace EveOPreview.View
 			}
 
 			this._characterDragItem = null;
+			this._availableDragTitles = null;
+			if (item == null)
+			{
+				this.StartAvailableDrag(titles);
+				return;
+			}
+
 			// "Not in a group" is a target for the length of the drag, even when every character is in a group: its header is added at the end
 			this.OfferCharacterDropOut(true);
 			try
@@ -89,6 +157,47 @@ namespace EveOPreview.View
 			{
 				this.ShowCharacterDropMarker(-1, false);
 				this.OfferCharacterDropOut(false);
+			}
+		}
+
+		// The Available characters tab's drag: the characters go onto a group of the first column or onto New group, which show they take the
+		// drop for as long as it lasts (MarkCycleGroupDropTargets). The grid itself takes none of it: its DragOver reads a CharacterGridItem
+		// alone. A drag of several keeps them selected, so what is dragged is what is seen
+		private void StartAvailableDrag(List<string> titles)
+		{
+			if ((titles == null) || (titles.Count == 0))
+			{
+				return;
+			}
+
+			this.SelectAvailableRows(titles);
+			this.MarkCycleGroupDropTargets(true);
+			try
+			{
+				this._charactersGrid.DoDragDrop(new CharacterDragSelection(titles), DragDropEffects.Copy);
+			}
+			finally
+			{
+				this.MarkCycleGroupDropTargets(false);
+			}
+		}
+
+		// The rows of these titles are the selection again (the click that started the drag collapsed it to the one row)
+		private void SelectAvailableRows(List<string> titles)
+		{
+			if (titles.Count < 2)
+			{
+				return;
+			}
+
+			HashSet<string> wanted = new HashSet<string>(titles, StringComparer.Ordinal);
+			for (int rowIndex = 0; rowIndex < this._characterGridItems.Count; rowIndex++)
+			{
+				CharacterGridItem item = this._characterGridItems[rowIndex];
+				if (!item.IsHeader && wanted.Contains(item.Row.Title) && (rowIndex < this._charactersGrid.RowCount))
+				{
+					this._charactersGrid.Rows[rowIndex].Cells[MainForm.CharacterNameColumn].Selected = true;
+				}
 			}
 		}
 
@@ -106,14 +215,21 @@ namespace EveOPreview.View
 
 		private void CharactersGrid_DragOver(object sender, DragEventArgs e)
 		{
-			CharacterGridItem item = e.Data?.GetData(typeof(CharacterGridItem)) as CharacterGridItem;
 			Point point = this._charactersGrid.PointToClient(new Point(e.X, e.Y));
 			this.ScrollGridWhileDragging(point);
 			(int row, bool below) = this.DropRowAt(point);
 			bool copy = (e.KeyState & 8) != 0;
+			e.Effect = this.CharactersGridDropEffect(e.Data, row, below, copy);
+			this.ShowCharacterDropMarker((e.Effect == DragDropEffects.None) ? -1 : row, below);
+		}
+
+		// What a drop on a row of this grid would do: Move (Ctrl: Copy) for a member's row that would change something, None for anything
+		// else, the Available characters tab's selection included (it carries no CharacterGridItem). Internal so the tests can ask without a mouse
+		internal DragDropEffects CharactersGridDropEffect(IDataObject data, int row, bool below, bool copy)
+		{
+			CharacterGridItem item = data?.GetData(typeof(CharacterGridItem)) as CharacterGridItem;
 			CharacterDropPlan plan = this.PlanCharacterDrop(item, row, below, copy);
-			e.Effect = (plan == null) ? DragDropEffects.None : (copy ? DragDropEffects.Copy : DragDropEffects.Move);
-			this.ShowCharacterDropMarker((plan == null) ? -1 : row, below);
+			return (plan == null) ? DragDropEffects.None : (copy ? DragDropEffects.Copy : DragDropEffects.Move);
 		}
 
 		private void CharactersGrid_DragDrop(object sender, DragEventArgs e)
