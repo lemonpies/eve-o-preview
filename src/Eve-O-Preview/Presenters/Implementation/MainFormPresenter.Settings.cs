@@ -123,8 +123,43 @@ namespace EveOPreview.Presenters
 			}));
 		}
 
+		// The Login screens… window's boxes of login-screen support (Clients keep their character, Tell login screens apart, and the name
+		// lookup), ticked by the player while the game log features are refused, ask first. No unticks them again and saves nothing; a
+		// coalesced edit still waiting is left to its own timer. The wizard writes them through this save as well and asks nothing (its boxes
+		// are not asked about), and a window whose values are stale shows none the player ticked
+		private bool ConfirmLoginScreenSupportBack()
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (!app.DisableGameLogFeatures || this._wizardOpen || this._uiSettingsStale)
+			{
+				return true;
+			}
+
+			bool switchedOn = (this.View.KeepCharacterAfterLogOff && !this._configuration.KeepCharacterAfterLogOff)
+				|| (this.View.TellLoginScreensApart && !app.TellLoginScreensApart)
+				|| (this.View.LookUpCharacterNames && !app.LookUpCharacterNames);
+			if (!switchedOn || this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.LoginScreens))
+			{
+				return true;
+			}
+
+			using (this.PushingToView())
+			{
+				this.View.KeepCharacterAfterLogOff = this._configuration.KeepCharacterAfterLogOff;
+				this.View.TellLoginScreensApart = app.TellLoginScreensApart;
+				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
+			}
+
+			return false;
+		}
+
 		private async void SaveApplicationSettings()
 		{
+			if (!this.ConfirmLoginScreenSupportBack())
+			{
+				return;
+			}
+
 			this.CancelPendingCoalescedSave();
 			this.View.CommitActiveNumericUpDown();
 
