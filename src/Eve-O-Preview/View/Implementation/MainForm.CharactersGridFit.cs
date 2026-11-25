@@ -95,7 +95,8 @@ namespace EveOPreview.View
 		// The settings window widens itself once so the Characters page fits without dragging the edge
 		private bool _charactersFitWidened;
 		private int _lastFittedGroupCount = -1;
-		// A fit posted to run once the page's layout handlers are back (EnsureCharactersGridFit), one at a time
+		// A catch-up posted, one at a time, for when the page's layout handlers are back (EnsureCharactersGridFit): the page takes the
+		// window's width, then the grid is measured in it
 		private bool _charactersFitDeferred;
 
 		public bool CharactersFitWidened => this._charactersFitWidened;
@@ -111,6 +112,7 @@ namespace EveOPreview.View
 			this.BeginInvoke(new Action(() =>
 			{
 				this._charactersFitDeferred = false;
+				this.UpdatePageHostLayout();
 				this.FitCharacterColumnsToGrid();
 			}));
 		}
@@ -135,15 +137,6 @@ namespace EveOPreview.View
 				return;
 			}
 
-			// While a page is built, styled or sized the layout handlers are off (WithoutPageLayout): the page would not follow a window
-			// widened now (UpdatePageHostLayout returns while they are off), and the grid would keep its width in a wider window. The fit
-			// runs once more when the handlers are back (the page opened without rows kept its toolbar wrapped)
-			if (this.BatchingPageLayout)
-			{
-				this.DeferCharactersGridFit();
-				return;
-			}
-
 			// The one widening is spent on rows only: a grid without rows widens for its frame and its headers, and keeps the widening for
 			// the rows that come (their names, the Place column of their groups)
 			this._charactersFitWidened = this._shownCharacterRows.Count > 0;
@@ -165,6 +158,16 @@ namespace EveOPreview.View
 				finally
 				{
 					this._updatingAutomaticWindowSize = previousUpdating;
+				}
+
+				// While a page is built, styled or sized the layout handlers are off (WithoutPageLayout) and the page does not follow the
+				// window (UpdatePageHostLayout returns while they are off): it takes the window's width, and the grid is measured in it, once
+				// they are back (the page opened without rows kept its toolbar wrapped in a window wide enough for it; the fit the page's
+				// font change ran had measured the toolbar's controls before they had the font, and the one that saw their width widened a
+				// window the page never followed)
+				if (this.BatchingPageLayout)
+				{
+					this.DeferCharactersGridFit();
 				}
 			}
 		}
