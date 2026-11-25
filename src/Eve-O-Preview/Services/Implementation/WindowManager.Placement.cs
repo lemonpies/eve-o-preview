@@ -8,12 +8,26 @@ namespace EveOPreview.Services.Implementation
 {
 	public partial class WindowManager
 	{
+		// A minimized window shown again without activating it, as it was before. SW_SHOWNOACTIVATE shows it at its restored
+		// size, and a window that restores to maximized it leaves minimized (the lab, r309: a maximized test client was not
+		// restored, still 160x28 at -32000,-32000), so that one is restored maximized by a posted placement instead. Posted
+		// (WPF_ASYNCWINDOWPLACEMENT), as ShowPlaced, so EVE-O never waits for a busy client
 		public void ShowWindowNoActivate(IntPtr handle)
 		{
-			if (User32NativeMethods.IsIconic(handle))
+			if (!User32NativeMethods.IsIconic(handle))
 			{
-				User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWNOACTIVATE);
+				return;
 			}
+
+			if (WindowManager.RestoreCommand(handle, out WINDOWPLACEMENT placement) == User32NativeMethods.SW_SHOWMAXIMIZED)
+			{
+				placement.flags |= WPF_ASYNCWINDOWPLACEMENT;
+				placement.showCmd = User32NativeMethods.SW_SHOWMAXIMIZED;
+				User32NativeMethods.SetWindowPlacement(handle, ref placement);
+				return;
+			}
+
+			User32NativeMethods.ShowWindowAsync(handle, User32NativeMethods.SW_SHOWNOACTIVATE);
 		}
 
 		// The restore ActivateWindow posts at a switch (SW_RESTORE), whether or not the window is minimized now: queued
@@ -29,7 +43,13 @@ namespace EveOPreview.Services.Implementation
 		// second SW_RESTORE would take a maximized window out of maximized, where a second SW_SHOWMAXIMIZED changes nothing
 		private static int RestoreCommand(IntPtr handle)
 		{
-			WINDOWPLACEMENT placement = new WINDOWPLACEMENT();
+			return WindowManager.RestoreCommand(handle, out _);
+		}
+
+		// The same, with the placement it read (its length set, the rest empty when the read failed)
+		private static int RestoreCommand(IntPtr handle, out WINDOWPLACEMENT placement)
+		{
+			placement = new WINDOWPLACEMENT();
 			placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
 			if (User32NativeMethods.GetWindowPlacement(handle, ref placement)
 				&& (((placement.flags & User32NativeMethods.WPF_RESTORETOMAXIMIZED) != 0) || (placement.showCmd == User32NativeMethods.SW_SHOWMAXIMIZED)))
