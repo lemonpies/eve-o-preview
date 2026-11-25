@@ -146,7 +146,7 @@ namespace EveOPreview.Presenters
 			this._characterImport?.Stop();
 			AppSettings app = this._configurationStorage.AppSettings;
 			this._characterImport = new CharacterImportService(app.LauncherIdentity, this._characterImportFound, this.CharacterImportLookup,
-				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, app.LookUpCharacterNames);
+				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, this.CharacterImportLookupAllowed(app.LookUpCharacterNames));
 
 			this.LockKnownImportRows();
 			this.TickCharacterImport();
@@ -295,10 +295,18 @@ namespace EveOPreview.Presenters
 
 			if (this._characterImport != null)
 			{
-				this._characterImport.LookUpCharacterNames = on;
+				this._characterImport.LookUpCharacterNames = this.CharacterImportLookupAllowed(on);
 				this.TickCharacterImport();
 				this.ScheduleCharacterImportTick();
 			}
+		}
+
+		// The import's lookup asks ESI only while its setting is on and the player has not refused the game log features
+		// (AppSettings.DisableGameLogFeatures). The refusal is read here, where the import's lookup is switched, and the setting itself is
+		// left as the player set it
+		private bool CharacterImportLookupAllowed(bool on)
+		{
+			return on && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
 		}
 
 		// One round of the lookup (the scheduler decides whether a request is due), then the panel follows

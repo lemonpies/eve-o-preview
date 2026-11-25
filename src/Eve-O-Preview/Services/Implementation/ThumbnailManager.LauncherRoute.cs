@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EveOPreview.Configuration;
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -42,13 +43,16 @@ namespace EveOPreview.Services
 			ThumbnailManager.IdentityLog.Value.Write(string.Join(",", this._clock.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(detail)));
 		}
 
-		// The route is wanted when both settings are on. A change is taken up here, once per refresh (as SyncKeepCharacters does
-		// for its setting)
+		// The route is wanted when both settings are on and the player has not refused the game log features
+		// (AppSettings.DisableGameLogFeatures): while they are refused no launcher log is read and no name is asked of ESI, whatever the settings
+		// say, and the settings are left as the player set them. A change is taken up here, once per refresh (as SyncKeepCharacters does for its
+		// setting)
 		private void SyncLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			this.RetryAppSettingsSave();
 
-			bool wanted = this._keepCharacters && this._configurationStorage.AppSettings.TellLoginScreensApart;
+			AppSettings app = this._configurationStorage.AppSettings;
+			bool wanted = this._keepCharacters && app.TellLoginScreensApart && !app.DisableGameLogFeatures;
 			if (wanted == (this._launchRoute != null))
 			{
 				return;
