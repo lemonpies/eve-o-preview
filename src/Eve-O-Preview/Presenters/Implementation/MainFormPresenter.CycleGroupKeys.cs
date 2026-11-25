@@ -12,9 +12,9 @@ namespace EveOPreview.Presenters
 	// (CheckFirstOpenCycleGroupSetup) ask right after the name (PromptCycleGroupKeys); the setup wizard's Cycle keys screen is that question
 	// (WizardCycleKeysNext). Skip, or both boxes left empty, gives the lowest free pair of F13 to F24 (CycleGroupDefaultKeys: Fx forward,
 	// Control+Fx back), and the player is told which keys the group got and that they can go on mouse buttons. A key set in a box gives
-	// exactly that key. Imported and existing groups, a profile reset and the legacy CycleGroup1 to 5 entries are not touched. the
-	// Characters page's New group button, its header menus' "Add new group…" and a drop of characters on the button ask one question for the
-	// name, the keys and Keep place (CreateCycleGroupAsking, PromptNewCycleGroup): an empty name gives "Cycle group N" by the next free
+	// exactly that key. Imported and existing groups, a profile reset and the legacy CycleGroup1 to 5 entries are not touched. the Characters
+	// page's New group button and a drop of characters on it ask one question for the name, the keys and Keep place (CreateCycleGroupAsking,
+	// PromptNewCycleGroup); its header menus' "Add new group…" keeps the two steps. An empty name gives "Cycle group N" by the next free
 	// number, the keys are read and refused as above, and the dropped characters are the group's first members in the order they were listed
 	public partial class MainFormPresenter
 	{

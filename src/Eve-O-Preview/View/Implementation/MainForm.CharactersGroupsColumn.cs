@@ -132,7 +132,7 @@ namespace EveOPreview.View
 				Margin = new Padding(0)
 			};
 			this._newCycleGroupButton = this.NewCharactersWindowButton("NewCycleGroupButton", "New group");
-			this._newCycleGroupButton.Click += (sender, e) => this.RunAfterClick(this.PromptAddCycleGroup);
+			this._newCycleGroupButton.Click += (sender, e) => this.RunAfterClick(this.RequestNewCycleGroup);
 			// A drop of characters from the Available characters tab makes the group with them
 			this._newCycleGroupButton.AllowDrop = true;
 			this._newCycleGroupButton.DragEnter += this.NewCycleGroupButton_DragOver;
@@ -579,12 +579,26 @@ namespace EveOPreview.View
 			e.Handled = true;
 		}
 
-		// "New group" (the button, and the header menus' "Add new group…"): the presenter asks the one question (PromptNewCycleGroup: the
-		// name, the keys, the resume choice) and adds the group, which the column then picks. A drop on the button asks the same question
-		// with the dropped characters (DropOnNewGroup)
-		private void PromptAddCycleGroup()
+		// "New group" (the button): the presenter asks the one question (PromptNewCycleGroup: the name, the keys, the resume choice) and adds the
+		// group, which the column then picks. A drop on the button asks the same question with the dropped characters (DropOnNewGroup)
+		private void RequestNewCycleGroup()
 		{
 			this.CycleGroupCreateRequested?.Invoke(new List<string>());
+		}
+
+		// The header menus' "Add new group…" (MainForm.CycleGroupsWindow.cs): the name is asked, then the presenter asks the keys and adds the
+		// group, which the column then picks. Not the button's one question: that menu's test lies outside
+		private void PromptAddCycleGroup()
+		{
+			int loads = this._charactersProfileLoads;
+			string name = this.ShowTextInputDialog(
+				this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+				this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+				"");
+			if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
+			{
+				this.CycleGroupAddRequested?.Invoke(name);
+			}
 		}
 
 		// the New group question, the keys window with a name box and the resume choice (CycleGroupKeysDialog), modal. A test runs the window
