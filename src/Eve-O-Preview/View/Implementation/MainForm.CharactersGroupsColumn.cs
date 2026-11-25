@@ -10,11 +10,17 @@ namespace EveOPreview.View
 	// The "Characters" page, the first column: one row per cycle group with its name, its member count, both cycle keys and whether it
 	// resumes where it left off, and the buttons New group, Import cycle groups and Import characters. The picked row is the group the
 	// middle column's Cycle groups tab shows; the row's gear opens the group's settings in the third column. With no cycle group at all
-	// the column holds its buttons and nothing else: nothing here makes a group for the player
+	// the column holds its buttons and nothing else: nothing here makes a group for the player. The rows and the New group button are the
+	// drop targets of a drag from the Available characters tab (MainForm.CharactersDrag.cs): they take only its CharacterDragSelection (a
+	// member's reorder drag carries a CharacterGridItem, which they refuse), both show they will take the drop for the length of the drag,
+	// a drop on a row adds the characters to that group's end, and a drop on the button asks the New group question with them in the group
+	// it makes
 	public partial class MainForm
 	{
 		private const string CycleGroupNameColumn = "GroupColumn";
 		private const string CycleGroupSettingsColumn = "GroupSettingsColumn";
+		// The frame the drop targets show while a drag is on, in logical pixels
+		private const int DropTargetFrameWidth = 2;
 
 		// What a row of the column carries, as last built from the rows and the headers the presenter pushed
 		internal sealed class CycleGroupListRow
@@ -43,8 +49,20 @@ namespace EveOPreview.View
 		// Above zero while the rows of the column are rebuilt or its selection is set from the page: a selection change then picks nothing
 		private int _cycleGroupsGridSync;
 		private readonly List<CycleGroupListRow> _cycleGroupColumnRows = new List<CycleGroupListRow>();
+		// True for the length of a drag from the Available characters tab: the rows and the New group button show they take the drop
+		private bool _cycleGroupDropTargetsMarked;
+		// The row the drag is over (-1: none), and whether it is over the New group button
+		private int _cycleGroupDropRow = -1;
+		private bool _newGroupDropHover;
 
 		internal IReadOnlyList<CycleGroupListRow> CycleGroupColumnRows => this._cycleGroupColumnRows;
+
+		// New group, and a drop of characters on it: the titles the group starts with, none for the button
+		public Action<List<string>> CycleGroupCreateRequested { get; set; }
+
+		// Whether the drop targets show they take a drop (a drag from the Available characters tab is on), and the row the drag is over
+		internal bool CycleGroupDropTargetsMarked => this._cycleGroupDropTargetsMarked;
+		internal int CycleGroupDropRow => this._cycleGroupDropRow;
 
 		public DataGridView CycleGroupsGrid
 		{
@@ -115,6 +133,17 @@ namespace EveOPreview.View
 			};
 			this._newCycleGroupButton = this.NewCharactersWindowButton("NewCycleGroupButton", "New group");
 			this._newCycleGroupButton.Click += (sender, e) => this.RunAfterClick(this.PromptAddCycleGroup);
+			// A drop of characters from the Available characters tab makes the group with them
+			this._newCycleGroupButton.AllowDrop = true;
+			this._newCycleGroupButton.DragEnter += this.NewCycleGroupButton_DragOver;
+			this._newCycleGroupButton.DragOver += this.NewCycleGroupButton_DragOver;
+			this._newCycleGroupButton.DragLeave += (sender, e) => this.ShowNewGroupDropHover(false);
+			this._newCycleGroupButton.DragDrop += (sender, e) =>
+			{
+				this.ShowNewGroupDropHover(false);
+				this.DropOnNewGroup(e.Data);
+			};
+			this._newCycleGroupButton.Paint += this.NewCycleGroupButton_Paint;
 			toolbar.Controls.Add(this._newCycleGroupButton);
 
 			// The two imports wrap onto a second row when the column is too narrow for both
@@ -232,7 +261,167 @@ namespace EveOPreview.View
 			};
 			// A value a cell can't take is shown as the cell's default, not as a dialog, as the Characters grid does
 			this._cycleGroupsGrid.DataError += (sender, e) => e.ThrowException = false;
+			// A drop of characters from the Available characters tab on a row adds them to that group
+			this._cycleGroupsGrid.AllowDrop = true;
+			this._cycleGroupsGrid.DragEnter += this.CycleGroupsGrid_DragOver;
+			this._cycleGroupsGrid.DragOver += this.CycleGroupsGrid_DragOver;
+			this._cycleGroupsGrid.DragLeave += (sender, e) => this.ShowCycleGroupDropRow(-1);
+			this._cycleGroupsGrid.DragDrop += (sender, e) =>
+			{
+				int row = this.CycleGroupRowAt(e);
+				this.ShowCycleGroupDropRow(-1);
+				this.DropOnCycleGroup(e.Data, row);
+			};
+			this._cycleGroupsGrid.RowPostPaint += this.CycleGroupsGrid_RowPostPaint;
 			return this._cycleGroupsGrid;
+		}
+
+		// --- The drop targets of a drag from the Available characters tab ---
+
+		// The row of the column under a drag's point, or -1
+		private int CycleGroupRowAt(DragEventArgs e)
+		{
+			Point point = this._cycleGroupsGrid.PointToClient(new Point(e.X, e.Y));
+			return this._cycleGroupsGrid.HitTest(point.X, point.Y).RowIndex;
+		}
+
+		private void CycleGroupsGrid_DragOver(object sender, DragEventArgs e)
+		{
+			int row = this.CycleGroupRowAt(e);
+			e.Effect = this.CycleGroupDropEffect(e.Data, row);
+			this.ShowCycleGroupDropRow((e.Effect == DragDropEffects.None) ? -1 : row);
+		}
+
+		private void NewCycleGroupButton_DragOver(object sender, DragEventArgs e)
+		{
+			e.Effect = this.NewGroupDropEffect(e.Data);
+			this.ShowNewGroupDropHover(e.Effect != DragDropEffects.None);
+		}
+
+		// What a drop on a row of the column would do: Copy (the characters join the group, and stay listed as available) for the
+		// Available characters tab's selection over a group; None for anything else, a member's reorder drag (a CharacterGridItem) included
+		internal DragDropEffects CycleGroupDropEffect(IDataObject data, int row)
+		{
+			bool selection = MainForm.DraggedSelection(data) != null;
+			return (selection && (row >= 0) && (row < this._cycleGroupNames.Count)) ? DragDropEffects.Copy : DragDropEffects.None;
+		}
+
+		// What a drop on the New group button would do: Copy for the Available characters tab's selection, None for anything else
+		internal DragDropEffects NewGroupDropEffect(IDataObject data)
+		{
+			return (MainForm.DraggedSelection(data) != null) ? DragDropEffects.Copy : DragDropEffects.None;
+		}
+
+		// A drop on a row: the characters join the end of that group's cycle, in the order they were listed, as "Add member…" adds them
+		// (one request, one save). true: a request was sent. Internal so the tests can drop without a mouse
+		internal bool DropOnCycleGroup(IDataObject data, int groupIndex)
+		{
+			if (this.CycleGroupDropEffect(data, groupIndex) == DragDropEffects.None)
+			{
+				return false;
+			}
+
+			List<string> titles = MainForm.DraggedSelection(data).Titles.ToList();
+			this.InCharactersGridEvent(() => this.CycleGroupMembersAddRequested?.Invoke(groupIndex, titles));
+			return true;
+		}
+
+		// A drop on New group: the New group question, with the characters in the group it makes. Asked after the drop's handler has
+		// returned (RunAfterClick), as the button's click asks it, so the question doesn't open inside the drag. true: it was asked for
+		internal bool DropOnNewGroup(IDataObject data)
+		{
+			if (this.NewGroupDropEffect(data) == DragDropEffects.None)
+			{
+				return false;
+			}
+
+			List<string> titles = MainForm.DraggedSelection(data).Titles.ToList();
+			this.RunAfterClick(() => this.CycleGroupCreateRequested?.Invoke(titles));
+			return true;
+		}
+
+		// Both targets answer the drag as it starts: on for the length of a drag from the Available characters tab,
+		// off when it ends however it ends. Internal so the tests can run the drag's start and end
+		internal void MarkCycleGroupDropTargets(bool marked)
+		{
+			if (this._cycleGroupDropTargetsMarked == marked)
+			{
+				return;
+			}
+
+			this._cycleGroupDropTargetsMarked = marked;
+			this._cycleGroupsGrid?.Invalidate();
+			this._newCycleGroupButton?.Invalidate();
+		}
+
+		// The row the drag is over (-1: none) is shown filled
+		private void ShowCycleGroupDropRow(int row)
+		{
+			if (this._cycleGroupDropRow == row)
+			{
+				return;
+			}
+
+			this._cycleGroupDropRow = row;
+			this._cycleGroupsGrid?.Invalidate();
+		}
+
+		private void ShowNewGroupDropHover(bool over)
+		{
+			if (this._newGroupDropHover == over)
+			{
+				return;
+			}
+
+			this._newGroupDropHover = over;
+			this._newCycleGroupButton?.Invalidate();
+		}
+
+		// While a drag is on, every row wears the accent frame, and the row the drag is over is filled with the accent as well
+		private void CycleGroupsGrid_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+		{
+			if (!this._cycleGroupDropTargetsMarked)
+			{
+				return;
+			}
+
+			int width = this._cycleGroupsGrid.Columns.GetColumnsWidth(DataGridViewElementStates.Visible);
+			Rectangle band = new Rectangle(e.RowBounds.X, e.RowBounds.Y, Math.Min(width, e.RowBounds.Width), e.RowBounds.Height);
+			Color accent = Ui.CurrentPalette.Accent;
+			if (e.RowIndex == this._cycleGroupDropRow)
+			{
+				using (SolidBrush fill = new SolidBrush(Color.FromArgb(56, accent)))
+				{
+					e.Graphics.FillRectangle(fill, band);
+				}
+			}
+
+			MainForm.PaintDropTargetFrame(e.Graphics, band, accent, this.LogicalToDeviceUnits(MainForm.DropTargetFrameWidth));
+		}
+
+		// While a drag is on, the New group button wears the accent frame, thicker while the drag is over it
+		private void NewCycleGroupButton_Paint(object sender, PaintEventArgs e)
+		{
+			if (!this._cycleGroupDropTargetsMarked)
+			{
+				return;
+			}
+
+			int thickness = this.LogicalToDeviceUnits(MainForm.DropTargetFrameWidth) * (this._newGroupDropHover ? 2 : 1);
+			MainForm.PaintDropTargetFrame(e.Graphics, this._newCycleGroupButton.ClientRectangle, Ui.CurrentPalette.Accent, thickness);
+		}
+
+		// A frame of solid pixels along the inside of the bounds, no anti-aliasing, so the corner pixels are the accent itself
+		private static void PaintDropTargetFrame(Graphics graphics, Rectangle bounds, Color color, int thickness)
+		{
+			int t = Math.Max(1, Math.Min(thickness, Math.Min(bounds.Width, bounds.Height) / 2));
+			using (SolidBrush brush = new SolidBrush(color))
+			{
+				graphics.FillRectangle(brush, new Rectangle(bounds.X, bounds.Y, bounds.Width, t));
+				graphics.FillRectangle(brush, new Rectangle(bounds.X, bounds.Bottom - t, bounds.Width, t));
+				graphics.FillRectangle(brush, new Rectangle(bounds.X, bounds.Y, t, bounds.Height));
+				graphics.FillRectangle(brush, new Rectangle(bounds.Right - t, bounds.Y, t, bounds.Height));
+			}
 		}
 
 		// The rows of the column from the groups, the rows and the headers last pushed, with the picked group selected
@@ -390,17 +579,23 @@ namespace EveOPreview.View
 			e.Handled = true;
 		}
 
-		// "New group": the name is asked, then the presenter asks the keys and adds the group, which the column then picks
+		// "New group" (the button, and the header menus' "Add new group…"): the presenter asks the one question (PromptNewCycleGroup: the
+		// name, the keys, the resume choice) and adds the group, which the column then picks. A drop on the button asks the same question
+		// with the dropped characters (DropOnNewGroup)
 		private void PromptAddCycleGroup()
 		{
-			int loads = this._charactersProfileLoads;
-			string name = this.ShowTextInputDialog(
-				this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-				this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
-				"");
-			if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
+			this.CycleGroupCreateRequested?.Invoke(new List<string>());
+		}
+
+		// the New group question, the keys window with a name box and the resume choice (CycleGroupKeysDialog), modal. A test runs the window
+		// through ModalDialogSeam and never shows it. A window that is not shown at all (the settings window is closing) is a Cancel
+		public NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, string emptyKeysHint, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem)
+		{
+			NewCycleGroupQuestion question = new NewCycleGroupQuestion(genericName, memberCount, nameProblem);
+			using (CycleGroupKeysDialog dialog = new CycleGroupKeysDialog(this, genericName, emptyKeysHint, refuse, question))
 			{
-				this.CycleGroupAddRequested?.Invoke(name);
+				this.ThemeSettingsPopup(dialog);
+				return dialog.NewGroupChoiceFor(this.ShowModalDialog(dialog));
 			}
 		}
 
@@ -423,7 +618,7 @@ namespace EveOPreview.View
 		private void InitCycleGroupsColumnToolTips()
 		{
 			this._charactersToolTip.SetToolTip(this._newCycleGroupButton, this.CharactersText("NewCycleGroupButton.ToolTip",
-				"Makes a cycle group: it asks for the name, then for the keys. Default: none"));
+				"Makes a cycle group: it asks for the name, the keys and whether it resumes where it left off. Drop characters from the Available characters tab on it to start the group with them. Default: none"));
 			this._charactersToolTip.SetToolTip(this._importCycleGroupsButton, this.CharactersText("ImportCycleGroupsButton.ToolTip",
 				"Brings cycle groups in from another configuration, beside the ones you have. Not available yet. Default: none"));
 			this._charactersToolTip.SetToolTip(this._charactersImportButton, this.CharactersText("ImportCharactersButton.ToolTip",

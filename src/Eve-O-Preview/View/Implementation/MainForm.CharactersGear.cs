@@ -10,9 +10,67 @@ namespace EveOPreview.View
 	// opens the character's own window (MainForm.CharacterOther.cs), "Cycle groups" ticks the groups the character is in, "Remove from
 	// <group>" (the Groups view only) takes it out of the group its row is listed under, and "Forget…" is greyed while the client is
 	// open. They were the "Other…" button and the Forget button above the grid. The menu is made when the gear is clicked and disposed
-	// when it has been used, as the menus of the group headers are (MainForm.CycleGroupsWindow.cs)
+	// when it has been used, as the menus of the group headers are (MainForm.CycleGroupsWindow.cs). a member's row of the Cycle groups
+	// tab has a bin before its gear, which takes the character out of that group only, with no question (it is one drag away from being
+	// put back), and its gear menu has no Forget: forgetting is done from the Available characters tab, whose rows keep the item
 	public partial class MainForm
 	{
+		private const string CharacterRemoveColumn = "RemoveColumn";
+		private const string RemoveGlyph = "🗑";
+
+		// The bin of a member's row: a button column before the gear, shown in the Groups layout only (ApplyCharactersViewColumns); its glyph
+		// is drawn by CharactersGrid_RemoveCellPainting, its click handled by CharactersGrid_CellContentClick
+		private DataGridViewButtonColumn BuildCharacterRemoveColumn()
+		{
+			return new DataGridViewButtonColumn
+			{
+				Name = MainForm.CharacterRemoveColumn,
+				HeaderText = string.Empty,
+				Width = this.LogicalToDeviceUnits(32),
+				SortMode = DataGridViewColumnSortMode.NotSortable,
+				Text = MainForm.RemoveGlyph,
+				UseColumnTextForButtonValue = true,
+				FlatStyle = FlatStyle.Standard,
+				Visible = false
+			};
+		}
+
+		// The bin was clicked (or Enter, F2 or Space on its cell): the character leaves the group its row is listed under and keeps its
+		// others, as "Remove from <group>" does. Nothing is asked. Internal so the tests can click without a mouse
+		internal void RemoveFromSection(CharacterGridItem item)
+		{
+			if ((item == null) || item.IsHeader || (item.GroupIndex < 0))
+			{
+				return;
+			}
+
+			this.ApplyCharacterGroups(item.Row, this.GroupIndexesOf(item.Row).Where(group => group != item.GroupIndex).ToList());
+		}
+
+		// The look of the bin cell, as the gear's (CharactersGrid_CellPainting): the glyph in the symbol font and the palette's text colour
+		// in place of the grid's own button, which is light in the dark look
+		private void CharactersGrid_RemoveCellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+		{
+			if ((e.RowIndex < 0) || (e.ColumnIndex < 0) || e.Handled || (this._charactersGrid.Columns[e.ColumnIndex].Name != MainForm.CharacterRemoveColumn))
+			{
+				return;
+			}
+
+			e.Paint(e.ClipBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.Border | DataGridViewPaintParts.SelectionBackground);
+			using (Font symbols = new Font("Segoe UI Symbol", MainForm.BodyFont.Size + 2f))
+			{
+				TextRenderer.DrawText(e.Graphics, MainForm.RemoveGlyph, symbols, e.CellBounds, Ui.CurrentPalette.BodyText,
+					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+			}
+
+			if (this._charactersGrid.Focused && ReferenceEquals(this._charactersGrid.CurrentCell, this._charactersGrid[e.ColumnIndex, e.RowIndex]))
+			{
+				ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(e.CellBounds, -2, -2));
+			}
+
+			e.Handled = true;
+		}
+
 		// The row's gear menu. A section header has none
 		internal ContextMenuStrip BuildCharacterGearMenu(CharacterGridItem item)
 		{
@@ -54,7 +112,9 @@ namespace EveOPreview.View
 
 			if (item.GroupIndex >= 0)
 			{
+				// A member's row: remove from this group is enough; Forget is the Available characters tab's
 				menu.Items.Add(this.NewCharacterGroupMenuItem("RemoveFromGroupMenuItem", "RowMenuRemove", "Remove from {0}", item.GroupIndex, row, current.Where(other => other != item.GroupIndex)));
+				return menu;
 			}
 
 			menu.Items.Add(new ToolStripSeparator());

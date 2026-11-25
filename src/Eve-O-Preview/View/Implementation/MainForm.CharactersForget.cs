@@ -9,8 +9,9 @@ namespace EveOPreview.View
 {
 	// The "Characters" page, part 5: Forget (settings GUI plan 4.1, 4.8 item 7) and its confirmation, and the row above the grid that holds the buttons
 	// that move the selected character (the Available characters tab's filter). Forget is an item of the row's gear menu (MainForm.CharactersGear.cs),
-	// offered with the switch on or off (plan 10.11 P12); it acts on the row whose gear was clicked. The presenter takes the settings out; the view asks
-	// first, and says what goes: the settings of the character in this profile by name and number, and the imported rows, which leave every profile.
+	// offered with the switch on or off (plan 10.11 P12); it acts on the row whose gear was clicked, on the Available characters tab (a member's row of
+	// the Cycle groups tab has the bin instead). The presenter takes the settings out; the view asks first, and says what goes: the settings of the
+	// character in this profile by name and number, the cycle groups that still hold it by name, and the imported rows, which leave every profile.
 	public partial class MainForm
 	{
 		private FlowLayoutPanel BuildCharactersViewBar()
@@ -49,19 +50,35 @@ namespace EveOPreview.View
 			}
 		}
 
-		public bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
+		public bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows, IReadOnlyList<string> cycleGroups = null)
 		{
 			return this.ShowConfirmDialog(
-				this.ForgetCharacterMessage(label, removed, importedRows),
+				this.ForgetCharacterMessage(label, removed, importedRows, cycleGroups),
 				this.CharactersText("ForgetTitle", "Forget character"),
 				defaultNo: true);
 		}
 
-		// "Forget EVE - Alpha?", what goes ("hotkey, label, 2 cycle groups, a saved preview place"), the imported rows that leave
-		// every profile, and that other profiles keep theirs
-		internal string ForgetCharacterMessage(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
+		// "Forget EVE - Alpha?", the cycle groups that still hold it by name (nothing with none), what goes ("hotkey, label, 2 cycle groups, a
+		// saved preview place"), the imported rows that leave every profile, and that other profiles keep theirs
+		internal string ForgetCharacterMessage(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows, IReadOnlyList<string> cycleGroups = null)
 		{
-			return LocalizationExtensions.Format(this.CharactersText("ForgetPrompt", "Forget {0}?"), "Forget {0}?", label) + this.ForgetDetailsText(removed, importedRows);
+			return LocalizationExtensions.Format(this.CharactersText("ForgetPrompt", "Forget {0}?"), "Forget {0}?", label)
+				+ this.ForgetStillInGroupsText(cycleGroups)
+				+ this.ForgetDetailsText(removed, importedRows);
+		}
+
+		// "It is still in the cycle group Fleet." or "... the cycle groups Fleet, Scouts.", on its own line; empty with no group
+		private string ForgetStillInGroupsText(IReadOnlyList<string> cycleGroups)
+		{
+			if ((cycleGroups == null) || (cycleGroups.Count == 0))
+			{
+				return string.Empty;
+			}
+
+			string names = string.Join(", ", cycleGroups);
+			return "\n" + ((cycleGroups.Count == 1)
+				? LocalizationExtensions.Format(this.CharactersText("ForgetStillInGroupOne", "It is still in the cycle group {0}."), "It is still in the cycle group {0}.", names)
+				: LocalizationExtensions.Format(this.CharactersText("ForgetStillInGroupMany", "It is still in the cycle groups {0}."), "It is still in the cycle groups {0}.", names));
 		}
 
 		private string ForgetDetailsText(IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows)
