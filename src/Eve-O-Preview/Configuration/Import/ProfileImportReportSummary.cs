@@ -114,9 +114,11 @@ namespace EveOPreview.Configuration.Import
 			}
 
 			items.AddRange(groupItems);
+			// The Permissions section counts only for an import that brings app-wide answers: the preview has no switch for it otherwise
 			List<ProfileImportSection> switchedOff = enabledSections == null
 				? new List<ProfileImportSection>()
-				: Enum.GetValues(typeof(ProfileImportSection)).Cast<ProfileImportSection>().Where(s => !enabledSections.Contains(s)).ToList();
+				: Enum.GetValues(typeof(ProfileImportSection)).Cast<ProfileImportSection>()
+					.Where(s => !enabledSections.Contains(s) && (s != ProfileImportSection.Permissions || report.HasPermissions)).ToList();
 			return new ProfileImportReportSummary(items, report.DroppedCount, switchedOff);
 		}
 

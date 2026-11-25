@@ -47,7 +47,15 @@ namespace EveOPreview.Presenters
 		// before that, and no profile is made active here. The callers tell the player what happened
 		private ProfileImportOutcome ImportProfilesFrom(string path)
 		{
-			ProfileImportReport report = ProfileImportReader.Read(path);
+			// The player's app-wide answers now, so the preview shows which of them the import's Permissions section changes
+			AppSettings app = this._configurationStorage.AppSettings;
+			Dictionary<string, bool> currentPermissions = new Dictionary<string, bool>(StringComparer.Ordinal)
+			{
+				{ nameof(AppSettings.CheckForUpdates), app.CheckForUpdates },
+				{ nameof(AppSettings.DisableGameLogFeatures), app.DisableGameLogFeatures },
+				{ nameof(AppSettings.LookUpCharacterNames), app.LookUpCharacterNames }
+			};
+			ProfileImportReport report = ProfileImportReader.Read(path, currentPermissions);
 			if (!report.IsValidProfile)
 			{
 				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
@@ -106,9 +114,54 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			return (importedNames.Count > 0)
-				? new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames)
-				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved, null, notSavedNames);
+			if (importedNames.Count == 0)
+			{
+				return new ProfileImportOutcome(ProfileImportStatus.NothingSaved, null, notSavedNames);
+			}
+
+			this.ApplyImportedPermissions(report.PermissionsToApply(choice.EnabledSections));
+			return new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames);
+		}
+
+		// The import's Permissions section, once a profile came over: the answers of the imported EVE-O Preview configuration that differ
+		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following
+		private void ApplyImportedPermissions(IReadOnlyDictionary<string, bool> permissions)
+		{
+			if (permissions.Count == 0)
+			{
+				return;
+			}
+
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (permissions.TryGetValue(nameof(AppSettings.CheckForUpdates), out bool checkForUpdates))
+			{
+				app.CheckForUpdates = checkForUpdates;
+			}
+
+			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool disableGameLogFeatures))
+			{
+				app.DisableGameLogFeatures = disableGameLogFeatures;
+			}
+
+			bool lookUpChanged = permissions.TryGetValue(nameof(AppSettings.LookUpCharacterNames), out bool lookUp);
+			if (lookUpChanged)
+			{
+				app.LookUpCharacterNames = lookUp;
+			}
+
+			this.SaveAppSettingsOrWarn();
+			using (this.PushingToView())
+			{
+				this.View.CheckForUpdates = app.CheckForUpdates;
+				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
+			}
+
+			if (lookUpChanged && (this._characterImport != null))
+			{
+				this._characterImport.LookUpCharacterNames = lookUp;
+				this.TickCharacterImport();
+				this.ScheduleCharacterImportTick();
+			}
 		}
 
 		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why, and a

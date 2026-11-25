@@ -95,6 +95,83 @@ namespace EveOPreview.Configuration.Import
 			return ReadJson(content, sourcePath);
 		}
 
+		// The file EVE-O Preview keeps its app-wide settings in (ConfigurationStorage's APP_SETTINGS_NAME)
+		internal const string AppSettingsFileName = "EVE-O-Preview.app-settings";
+
+		// Read, with the answers the player has now: an EVE-O Preview configuration brings the app-wide answers of the app-settings file
+		// beside it (for a folder, in the folder itself) as the Permissions section, Changed where one differs from the player's and Kept
+		// where it doesn't. Another manager's file, or no app-settings file that reads: the report as Read gives it
+		public static ProfileImportReport Read(string sourcePath, IReadOnlyDictionary<string, bool> currentPermissions)
+		{
+			ProfileImportReport report = Read(sourcePath);
+			if (!report.IsValidProfile || currentPermissions == null || !IsEveOPreviewImport(report))
+			{
+				return report;
+			}
+
+			Dictionary<string, bool> imported = ReadAppSettingsPermissions(sourcePath);
+			List<ProfileImportEntry> kept = new List<ProfileImportEntry>();
+			List<ProfileImportEntry> changed = new List<ProfileImportEntry>();
+			foreach (string key in ProfileImportSections.PermissionKeys)
+			{
+				if (!imported.TryGetValue(key, out bool value) || !currentPermissions.TryGetValue(key, out bool current))
+				{
+					continue;
+				}
+
+				if (value == current)
+				{
+					kept.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Kept, null, value.ToString(), null, null));
+				}
+				else
+				{
+					changed.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Changed, current.ToString(), value.ToString(), "app setting", AppSettingsFileName));
+				}
+			}
+
+			return (kept.Count + changed.Count == 0) ? report : report.WithPermissions(kept, changed);
+		}
+
+		// An EVE-O Preview configuration, or a folder holding one: EVE-X, EVE MultiPreview, EVE-APM and EVE-O Plus keep no such file
+		private static bool IsEveOPreviewImport(ProfileImportReport report)
+		{
+			bool IsEveO(string dialect) => dialect == ProfileImportDialect.Heavy || dialect == ProfileImportDialect.OlderEveO;
+			return IsEveO(report.Dialect) || report.AvailableProfiles.Any(p => IsEveO(report.GetReportForProfile(p).Dialect));
+		}
+
+		// The answers of the app-settings file beside the picked file (in the picked folder), those that are true or false. None for a file
+		// that is missing, in EVE's own folders or a link into them, over the size limit, or unreadable: the import goes on without them
+		private static Dictionary<string, bool> ReadAppSettingsPermissions(string sourcePath)
+		{
+			Dictionary<string, bool> values = new Dictionary<string, bool>(StringComparer.Ordinal);
+			try
+			{
+				string folder = Directory.Exists(sourcePath) ? sourcePath : Path.GetDirectoryName(Path.GetFullPath(sourcePath));
+				string path = Path.Combine(folder, AppSettingsFileName);
+				if ((EveFolderRefusal(path) != null) || !File.Exists(path) || (new FileInfo(path).Length > MaxFileSizeBytes))
+				{
+					return values;
+				}
+
+				JObject root = JObject.Parse(File.ReadAllText(path, Encoding.UTF8));
+				foreach (string key in ProfileImportSections.PermissionKeys)
+				{
+					JToken token = root.GetValue(key, StringComparison.OrdinalIgnoreCase);
+					if (token != null && token.Type == JTokenType.Boolean)
+					{
+						values[key] = token.Value<bool>();
+					}
+				}
+			}
+			// A file that can't be read (locked, access denied, a link that loops) or is not a JSON object: no answers, as with no file
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException || ex is JsonException)
+			{
+				values.Clear();
+			}
+
+			return values;
+		}
+
 		// A font size read as a number, for the shapes that read it by type (EVE-X, the Proopai integer): the size clamped to the
 		// importer's limits, and 12 for one that is infinite, NaN or not above 0, so no Font is built with a size GDI+ refuses
 		internal static float ImportedFontSizeOrDefault(double number)

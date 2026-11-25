@@ -216,6 +216,12 @@ namespace EveOPreview.View
 				key = registered;
 			}
 
+			// The game log refusal of the Permissions section has no settings page: the wizard's first page names it
+			if (key == "DisableGameLogFeatures")
+			{
+				return LocalizationExtensions.GetString("MainForm.Wizard.DisableGameLogFeaturesCheckBox", null);
+			}
+
 			List<SettingControlEntry> entries = SettingControls.Entries.Where(e => e.PropertyName == key).ToList();
 			if (entries.Count == 0)
 			{
@@ -278,6 +284,8 @@ namespace EveOPreview.View
 					return LocalizationExtensions.GetString(TextKeyPrefix + "ImportSectionCycleAndHotkeys", "Cycle & Hotkeys");
 				case ProfileImportSection.ColorsAndOverlay:
 					return LocalizationExtensions.GetString(TextKeyPrefix + "ImportSectionColorsAndOverlay", "Colours & Overlay");
+				case ProfileImportSection.Permissions:
+					return LocalizationExtensions.GetString(TextKeyPrefix + "ImportSectionPermissions", "Permissions");
 				default:
 					return LocalizationExtensions.GetString(TextKeyPrefix + "ImportSectionBehaviour", "Behaviour");
 			}
@@ -302,7 +310,8 @@ namespace EveOPreview.View
 			{ "refused", "ImportReasonRefused" },
 			{ "not supported", "ImportReasonNotSupported" },
 			{ "forbidden", "ImportReasonForbidden" },
-			{ "dpi note", "ImportReasonDpiNote" }
+			{ "dpi note", "ImportReasonDpiNote" },
+			{ "app setting", "ImportReasonAppSetting" }
 		};
 
 		// The text for a reason code; a code without a key (or an empty one) is shown as it is

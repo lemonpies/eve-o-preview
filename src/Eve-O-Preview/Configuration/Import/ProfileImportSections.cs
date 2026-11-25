@@ -222,6 +222,15 @@ namespace EveOPreview.Configuration.Import
 			"EVE - Example Char"
 		}.ToFrozenSet(StringComparer.Ordinal);
 
+		// The Permissions section's keys: the app-wide answers read from the app-settings file beside an EVE-O Preview
+		// configuration, by their names there. Nothing else of that file is read
+		public static readonly IReadOnlyList<string> PermissionKeys = new[]
+		{
+			"CheckForUpdates",
+			"DisableGameLogFeatures",
+			"LookUpCharacterNames"
+		};
+
 		public static IReadOnlyDictionary<string, ProfileImportSection> KeyMap => KeyToSectionMap;
 
 		public static bool TryGetSection(string key, out ProfileImportSection section)
