@@ -1,0 +1,167 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace EveOPreview.View
+{
+	// The "Characters" page, the middle column's two tabs: "Cycle groups" shows the members of the group the first column has picked,
+	// "Available characters" every character EVE-O knows, with a tick box that leaves out the picked group's members. The tabs choose which
+	// rows the one grid shows (the Groups layout of MainForm.CharactersGroupView.cs narrowed to one group, or the List layout), not which
+	// columns: the grid under them is the same, so the tab pages hold nothing and the strip is what the player sees. The View box the tabs
+	// replace was remembered with the app settings (CharactersGroupsView): the tab is remembered the same way
+	public partial class MainForm
+	{
+		private TabControl _charactersTabs;
+		private TabPage _cycleGroupsTabPage;
+		private TabPage _availableCharactersTabPage;
+		private CheckBox _excludeSelectedGroupCheckBox;
+		// The player's choice of tab (true: Cycle groups); null until they chose, then the tab follows the groups the profile has
+		private bool? _charactersGroupsChoice;
+
+		public Action<bool> CharactersGroupsViewChanged { get; set; }
+
+		public TabControl CharactersTabs
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersTabs;
+			}
+		}
+
+		public TabPage CycleGroupsTabPage
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._cycleGroupsTabPage;
+			}
+		}
+
+		public TabPage AvailableCharactersTabPage
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._availableCharactersTabPage;
+			}
+		}
+
+		public CheckBox ExcludeSelectedGroupCheckBox
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._excludeSelectedGroupCheckBox;
+			}
+		}
+
+		// The saved choice, pushed by the presenter; the player's pick of a tab reports through CharactersGroupsViewChanged
+		public bool? CharactersGroupsView
+		{
+			get => this._charactersGroupsChoice;
+			set => this._charactersGroupsChoice = value;
+		}
+
+		// How the grid lists now: Groups (the Cycle groups tab) by the player's choice, else while the profile has a cycle group; List (the
+		// Available characters tab) by their choice, else while it has none
+		public CharactersView CharactersViewMode => (this._charactersGroupsChoice ?? (this._cycleGroupNames.Count > 0)) ? CharactersView.Groups : CharactersView.List;
+
+		// The Cycle groups tab lists a group's section only when there is a group to pick
+		private bool GroupsLayout => (this.CharactersViewMode == CharactersView.Groups) && (this._cycleGroupNames.Count > 0);
+
+		// The strip of the two tabs: as high as the tabs, with no page area of its own (the grid under it is both tabs' content)
+		private TabControl BuildCharactersTabs()
+		{
+			this._cycleGroupsTabPage = new TabPage { Name = "CycleGroupsTabPage", UseVisualStyleBackColor = false, BackColor = Ui.CurrentPalette.CardBack };
+			this._availableCharactersTabPage = new TabPage { Name = "AvailableCharactersTabPage", UseVisualStyleBackColor = false, BackColor = Ui.CurrentPalette.CardBack };
+			this._charactersTabs = new TabControl
+			{
+				Name = "CharactersTabs",
+				Dock = DockStyle.Top,
+				Height = this.LogicalToDeviceUnits(26),
+				Multiline = false,
+				SizeMode = TabSizeMode.Normal,
+				Padding = new Point(this.LogicalToDeviceUnits(10), this.LogicalToDeviceUnits(3)),
+				Margin = new Padding(0)
+			};
+			this._charactersTabs.TabPages.Add(this._cycleGroupsTabPage);
+			this._charactersTabs.TabPages.Add(this._availableCharactersTabPage);
+			this._charactersTabs.SelectedIndexChanged += (sender, e) =>
+			{
+				if (!this._suppressCharacterEvents)
+				{
+					this.ChooseCharactersView(this._charactersTabs.SelectedIndex == 0);
+				}
+			};
+			return this._charactersTabs;
+		}
+
+		// The Available characters tab's filter: the characters already in the picked group are left out
+		private CheckBox BuildExcludeSelectedGroupCheckBox()
+		{
+			this._excludeSelectedGroupCheckBox = new CheckBox
+			{
+				Name = "ExcludeSelectedGroupCheckBox",
+				Text = this.CharactersText("ExcludeSelectedGroupCheckBox", "Exclude already in selected cycle group"),
+				AutoSize = true,
+				Margin = new Padding(0, 4, 4, 0),
+				Visible = false
+			};
+			this._excludeSelectedGroupCheckBox.CheckedChanged += (sender, e) => this.RefreshShownCharacterRows();
+			return this._excludeSelectedGroupCheckBox;
+		}
+
+		// Whether the Available characters tab leaves this row out: its box is ticked, the tab is in front and the row is in the picked group
+		private bool ExcludedFromAvailable(CharacterRow row)
+		{
+			int picked = this.PickedCycleGroupIndex;
+			return (this._excludeSelectedGroupCheckBox != null) && this._excludeSelectedGroupCheckBox.Checked && !this.GroupsLayout
+				&& (picked >= 0) && (MainForm.CyclePositionOf(row, picked) > 0);
+		}
+
+		// The player picked a tab: remembered, and the rows are listed again
+		internal void ChooseCharactersView(bool groups)
+		{
+			this._charactersGroupsChoice = groups;
+			this.CharactersGroupsViewChanged?.Invoke(groups);
+			this.RefreshShownCharacterRows();
+		}
+
+		// The strip shows the tab the grid lists for
+		private void SyncCharactersTabs()
+		{
+			if (this._charactersTabs == null)
+			{
+				return;
+			}
+
+			int index = (this.CharactersViewMode == CharactersView.Groups) ? 0 : 1;
+			if (this._charactersTabs.SelectedIndex != index)
+			{
+				bool suppress = this._suppressCharacterEvents;
+				this._suppressCharacterEvents = true;
+				this._charactersTabs.SelectedIndex = index;
+				this._suppressCharacterEvents = suppress;
+			}
+		}
+
+		private void RefreshCharactersTabsTexts()
+		{
+			if (this._charactersTabs == null)
+			{
+				return;
+			}
+
+			this._cycleGroupsTabPage.Text = this.CharactersText("CharactersTabs.CycleGroupsTabPage", "Cycle groups");
+			this._availableCharactersTabPage.Text = this.CharactersText("CharactersTabs.AvailableCharactersTabPage", "Available characters");
+			this._excludeSelectedGroupCheckBox.Text = this.CharactersText("ExcludeSelectedGroupCheckBox", "Exclude already in selected cycle group");
+		}
+
+		private void InitCharactersTabsToolTips()
+		{
+			this._charactersToolTip.SetToolTip(this._excludeSelectedGroupCheckBox, this.CharactersText("ExcludeSelectedGroupCheckBox.ToolTip",
+				"Leaves out the characters that are in the cycle group picked on the left, so the list shows who could still join it. Default: Off"));
+		}
+	}
+}

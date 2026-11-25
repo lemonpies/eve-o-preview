@@ -1,0 +1,433 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using EveOPreview.Configuration.Implementation;
+
+namespace EveOPreview.View
+{
+	// The "Characters" page, the first column: one row per cycle group with its name, its member count, both cycle keys and whether it
+	// resumes where it left off, and the buttons New group, Import cycle groups and Import characters. The picked row is the group the
+	// middle column's Cycle groups tab shows; the row's gear opens the group's settings in the third column. With no cycle group at all
+	// the column holds its buttons and nothing else: nothing here makes a group for the player
+	public partial class MainForm
+	{
+		private const string CycleGroupNameColumn = "GroupColumn";
+		private const string CycleGroupSettingsColumn = "GroupSettingsColumn";
+
+		// What a row of the column carries, as last built from the rows and the headers the presenter pushed
+		internal sealed class CycleGroupListRow
+		{
+			public CycleGroupListRow(string name, int memberCount, Keys forward, Keys backward, bool keepPlace)
+			{
+				this.Name = name;
+				this.MemberCount = memberCount;
+				this.Forward = forward;
+				this.Backward = backward;
+				this.KeepPlace = keepPlace;
+			}
+
+			public string Name { get; }
+			public int MemberCount { get; }
+			public Keys Forward { get; }
+			public Keys Backward { get; }
+			public bool KeepPlace { get; }
+		}
+
+		private GroupBox _cycleGroupsColumnGroupBox;
+		private DataGridView _cycleGroupsGrid;
+		private Button _newCycleGroupButton;
+		private Button _importCycleGroupsButton;
+		private Button _charactersImportButton;
+		// Above zero while the rows of the column are rebuilt or its selection is set from the page: a selection change then picks nothing
+		private int _cycleGroupsGridSync;
+		private readonly List<CycleGroupListRow> _cycleGroupColumnRows = new List<CycleGroupListRow>();
+
+		internal IReadOnlyList<CycleGroupListRow> CycleGroupColumnRows => this._cycleGroupColumnRows;
+
+		public DataGridView CycleGroupsGrid
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._cycleGroupsGrid;
+			}
+		}
+
+		public Button NewCycleGroupButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._newCycleGroupButton;
+			}
+		}
+
+		// gives it its work: until then it is there, and off
+		public Button ImportCycleGroupsButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._importCycleGroupsButton;
+			}
+		}
+
+		public Button CharactersImportButton
+		{
+			get
+			{
+				this.EnsurePageBuilt("CharactersTabPage");
+				return this._charactersImportButton;
+			}
+		}
+
+		// The group the column has picked: the one the presenter selected last (SetCycleGroups) or the player picked here, else the first
+		// while there is one; -1 with no group
+		internal int PickedCycleGroupIndex
+		{
+			get
+			{
+				if ((this._selectedCycleGroupIndex >= 0) && (this._selectedCycleGroupIndex < this._cycleGroupNames.Count))
+				{
+					return this._selectedCycleGroupIndex;
+				}
+
+				return (this._cycleGroupNames.Count > 0) ? 0 : -1;
+			}
+		}
+
+		private GroupBox BuildCharactersGroupsColumn()
+		{
+			this._cycleGroupsColumnGroupBox = this.NewCharactersCard("CycleGroupsColumnGroupBox", "Cycle groups");
+
+			FlowLayoutPanel toolbar = new FlowLayoutPanel
+			{
+				Name = "CycleGroupsToolbarFlowPanel",
+				Dock = DockStyle.Top,
+				MinimumSize = new Size(0, this.LogicalToDeviceUnits(30)),
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = true,
+				Padding = new Padding(0, 2, 0, 2),
+				Margin = new Padding(0)
+			};
+			this._newCycleGroupButton = this.NewCharactersWindowButton("NewCycleGroupButton", "New group");
+			this._newCycleGroupButton.Click += (sender, e) => this.RunAfterClick(this.PromptAddCycleGroup);
+			toolbar.Controls.Add(this._newCycleGroupButton);
+
+			// The two imports wrap onto a second row when the column is too narrow for both
+			FlowLayoutPanel imports = new FlowLayoutPanel
+			{
+				Name = "CycleGroupsImportFlowPanel",
+				Dock = DockStyle.Bottom,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
+				WrapContents = true,
+				Padding = new Padding(0, 4, 0, 0),
+				Margin = new Padding(0)
+			};
+			this._importCycleGroupsButton = this.NewCharactersWindowButton("ImportCycleGroupsButton", "Import cycle groups");
+			this._importCycleGroupsButton.Margin = new Padding(0, 0, 4, 4);
+			this._importCycleGroupsButton.Enabled = false;
+			// The import we ship (the "Characters on this PC…" dialog), as the "+ Add…" menu's item opens it. for a player who refused the log
+			// features goes before it once that task lands; until then the button behaves as the item does
+			this._charactersImportButton = this.NewCharactersWindowButton("CharactersImportButton", "Import characters");
+			this._charactersImportButton.Margin = new Padding(0, 0, 4, 4);
+			this._charactersImportButton.Click += (sender, e) => this.CharacterImportRequested?.Invoke();
+			imports.Controls.Add(this._importCycleGroupsButton);
+			imports.Controls.Add(this._charactersImportButton);
+
+			// Fill first, then the docked rows (the last added docks outermost)
+			this._cycleGroupsColumnGroupBox.Controls.Add(this.BuildCycleGroupsGrid());
+			this._cycleGroupsColumnGroupBox.Controls.Add(imports);
+			this._cycleGroupsColumnGroupBox.Controls.Add(toolbar);
+			return this._cycleGroupsColumnGroupBox;
+		}
+
+		private IEnumerable<Button> GroupsColumnButtons()
+		{
+			return new[] { this._newCycleGroupButton, this._importCycleGroupsButton, this._charactersImportButton };
+		}
+
+		// The rows: one text cell painted as two lines (the name with the member count, then the keys and the resume choice) and the gear
+		private DataGridView BuildCycleGroupsGrid()
+		{
+			this._cycleGroupsGrid = new DataGridView
+			{
+				Name = "CycleGroupsGrid",
+				Dock = DockStyle.Fill,
+				ReadOnly = true,
+				AllowUserToAddRows = false,
+				AllowUserToDeleteRows = false,
+				AllowUserToResizeRows = false,
+				AllowUserToResizeColumns = false,
+				AllowUserToOrderColumns = false,
+				RowHeadersVisible = false,
+				ColumnHeadersVisible = false,
+				MultiSelect = false,
+				SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+				AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
+				ScrollBars = ScrollBars.Vertical,
+				ShowCellToolTips = true,
+				StandardTab = true
+			};
+			MainForm.ApplyGridSystemColors(this._cycleGroupsGrid);
+			this._cycleGroupsGrid.RowTemplate.Height = (2 * MainForm.BodyFont.Height) + this.LogicalToDeviceUnits(8);
+			this._cycleGroupsGrid.Columns.Add(new DataGridViewTextBoxColumn
+			{
+				Name = MainForm.CycleGroupNameColumn,
+				AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+				MinimumWidth = this.LogicalToDeviceUnits(60),
+				ReadOnly = true,
+				SortMode = DataGridViewColumnSortMode.NotSortable
+			});
+			this._cycleGroupsGrid.Columns.Add(new DataGridViewButtonColumn
+			{
+				Name = MainForm.CycleGroupSettingsColumn,
+				HeaderText = string.Empty,
+				Width = this.LogicalToDeviceUnits(32),
+				SortMode = DataGridViewColumnSortMode.NotSortable,
+				Text = MainForm.GroupGearGlyph,
+				UseColumnTextForButtonValue = true,
+				FlatStyle = FlatStyle.Standard
+			});
+
+			this._cycleGroupsGrid.CellPainting += this.CycleGroupsGrid_CellPainting;
+			this._cycleGroupsGrid.CellContentClick += (sender, e) =>
+			{
+				if ((e.RowIndex >= 0) && (e.ColumnIndex == this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].Index))
+				{
+					this.ShowGroupInSettingsPanel(e.RowIndex);
+				}
+			};
+			this._cycleGroupsGrid.SelectionChanged += (sender, e) =>
+			{
+				int row = this._cycleGroupsGrid.CurrentCell?.RowIndex ?? -1;
+				if ((this._cycleGroupsGridSync == 0) && (row >= 0))
+				{
+					this.PickCycleGroup(row);
+				}
+			};
+			// Enter on a row opens the group's settings, as its gear does
+			this._cycleGroupsGrid.KeyDown += (sender, e) =>
+			{
+				int row = this._cycleGroupsGrid.CurrentCell?.RowIndex ?? -1;
+				if ((e.KeyCode == Keys.Enter) && (row >= 0))
+				{
+					this.ShowGroupInSettingsPanel(row);
+					e.Handled = true;
+					e.SuppressKeyPress = true;
+				}
+			};
+			this._cycleGroupsGrid.CellToolTipTextNeeded += (sender, e) =>
+			{
+				if ((e.RowIndex >= 0) && (e.ColumnIndex >= 0))
+				{
+					e.ToolTipText = (e.ColumnIndex == this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].Index)
+						? this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].ToolTipText
+						: this.CycleGroupRowTitleText(e.RowIndex) + Environment.NewLine + this.CycleGroupRowDetailText(e.RowIndex);
+				}
+			};
+			// A value a cell can't take is shown as the cell's default, not as a dialog, as the Characters grid does
+			this._cycleGroupsGrid.DataError += (sender, e) => e.ThrowException = false;
+			return this._cycleGroupsGrid;
+		}
+
+		// The rows of the column from the groups, the rows and the headers last pushed, with the picked group selected
+		private void RefreshCycleGroupsColumn()
+		{
+			if (this._cycleGroupsGrid == null)
+			{
+				return;
+			}
+
+			this._cycleGroupColumnRows.Clear();
+			for (int group = 0; group < this._cycleGroupNames.Count; group++)
+			{
+				int groupIndex = group;
+				int members = this._characterRows.Count(row => MainForm.CyclePositionOf(row, groupIndex) > 0);
+				(Keys forward, Keys backward, bool keepPlace) = (groupIndex < this._cycleGroupHeaders.Count) ? this._cycleGroupHeaders[groupIndex] : (Keys.None, Keys.None, false);
+				this._cycleGroupColumnRows.Add(new CycleGroupListRow(this._cycleGroupNames[groupIndex], members, forward, backward, keepPlace));
+			}
+
+			this._cycleGroupsGridSync++;
+			try
+			{
+				if (this._cycleGroupsGrid.RowCount != this._cycleGroupColumnRows.Count)
+				{
+					this._cycleGroupsGrid.Rows.Clear();
+					foreach (CycleGroupListRow row in this._cycleGroupColumnRows)
+					{
+						this._cycleGroupsGrid.Rows.Add(row.Name);
+					}
+				}
+				else
+				{
+					for (int i = 0; i < this._cycleGroupColumnRows.Count; i++)
+					{
+						this._cycleGroupsGrid.Rows[i].Cells[MainForm.CycleGroupNameColumn].Value = this._cycleGroupColumnRows[i].Name;
+					}
+				}
+
+				this.SyncCycleGroupsGridSelection();
+			}
+			finally
+			{
+				this._cycleGroupsGridSync--;
+			}
+
+			this._cycleGroupsGrid.Invalidate();
+		}
+
+		// The grid's selected row is the picked group
+		private void SyncCycleGroupsGridSelection()
+		{
+			int picked = this.PickedCycleGroupIndex;
+			if ((picked < 0) || (picked >= this._cycleGroupsGrid.RowCount))
+			{
+				return;
+			}
+
+			this._cycleGroupsGridSync++;
+			try
+			{
+				DataGridViewCell cell = this._cycleGroupsGrid.Rows[picked].Cells[MainForm.CycleGroupNameColumn];
+				if (this._cycleGroupsGrid.CurrentCell != cell)
+				{
+					this._cycleGroupsGrid.CurrentCell = cell;
+				}
+
+				this._cycleGroupsGrid.ClearSelection();
+				this._cycleGroupsGrid.Rows[picked].Selected = true;
+			}
+			finally
+			{
+				this._cycleGroupsGridSync--;
+			}
+		}
+
+		// The player picked a group (a click on its row, or a test): the Cycle groups tab shows its members, the presenter's selection
+		// follows (the Cycle groups window opens on it), and the settings column, while it shows a group, shows this one
+		internal void PickCycleGroup(int index)
+		{
+			if ((index < 0) || (index >= this._cycleGroupNames.Count))
+			{
+				return;
+			}
+
+			bool changed = index != this.PickedCycleGroupIndex;
+			this._selectedCycleGroupIndex = index;
+			this.SyncCycleGroupsGridSelection();
+			if (!changed)
+			{
+				return;
+			}
+
+			this.CycleGroupSelected?.Invoke(index);
+			this.RefreshShownCharacterRows();
+			if (this._settingsPanelGroupIndex >= 0)
+			{
+				this.ShowGroupInSettingsPanel(index);
+			}
+		}
+
+		// "Fleet · 2 members"
+		internal string CycleGroupRowTitleText(int index)
+		{
+			if ((index < 0) || (index >= this._cycleGroupColumnRows.Count))
+			{
+				return string.Empty;
+			}
+
+			CycleGroupListRow row = this._cycleGroupColumnRows[index];
+			string members = (row.MemberCount == 1)
+				? this.CharactersText("GroupRowMemberOne", "1 member")
+				: LocalizationExtensions.Format(this.CharactersText("GroupRowMembers", "{0} members"), "{0} members", row.MemberCount);
+			return row.Name + " · " + members;
+		}
+
+		// "F13 / Ctrl+F13 · resumes where it left off", "no keys" for a group without keys
+		internal string CycleGroupRowDetailText(int index)
+		{
+			if ((index < 0) || (index >= this._cycleGroupColumnRows.Count))
+			{
+				return string.Empty;
+			}
+
+			CycleGroupListRow row = this._cycleGroupColumnRows[index];
+			string keys = this.GroupKeysText(index);
+			string text = (keys.Length > 0) ? keys : this.CharactersText("GroupRowNoKeys", "no keys");
+			return row.KeepPlace ? text + " · " + this.CharactersText("GroupRowKeepsPlace", "resumes where it left off") : text;
+		}
+
+		// The name cell as two lines: the title in the body font, the detail under it in the muted colour
+		private void CycleGroupsGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+		{
+			if ((e.RowIndex < 0) || (e.ColumnIndex != this._cycleGroupsGrid.Columns[MainForm.CycleGroupNameColumn].Index))
+			{
+				return;
+			}
+
+			e.PaintBackground(e.ClipBounds, true);
+			UiPalette palette = Ui.CurrentPalette;
+			bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
+			Color text = selected ? e.CellStyle.SelectionForeColor : e.CellStyle.ForeColor;
+			Color muted = selected ? e.CellStyle.SelectionForeColor : palette.HeaderMutedText;
+			int pad = this.LogicalToDeviceUnits(4);
+			int lineHeight = MainForm.BodyFont.Height;
+			Rectangle first = new Rectangle(e.CellBounds.X + pad, e.CellBounds.Y + pad, Math.Max(0, e.CellBounds.Width - (2 * pad)), lineHeight);
+			Rectangle second = new Rectangle(first.X, first.Bottom, first.Width, lineHeight);
+			TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+			TextRenderer.DrawText(e.Graphics, this.CycleGroupRowTitleText(e.RowIndex), MainForm.BodyBoldFont, first, text, flags);
+			TextRenderer.DrawText(e.Graphics, this.CycleGroupRowDetailText(e.RowIndex), MainForm.BodyFont, second, muted, flags);
+			if ((e.State & DataGridViewElementStates.Selected) != 0 && this._cycleGroupsGrid.Focused && (e.PaintParts & DataGridViewPaintParts.Focus) != 0)
+			{
+				ControlPaint.DrawFocusRectangle(e.Graphics, Rectangle.Inflate(e.CellBounds, -1, -1));
+			}
+
+			e.Handled = true;
+		}
+
+		// "New group": the name is asked, then the presenter asks the keys and adds the group, which the column then picks
+		private void PromptAddCycleGroup()
+		{
+			int loads = this._charactersProfileLoads;
+			string name = this.ShowTextInputDialog(
+				this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
+				this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
+				"");
+			if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
+			{
+				this.CycleGroupAddRequested?.Invoke(name);
+			}
+		}
+
+		private void RefreshCycleGroupsColumnTexts()
+		{
+			if (this._cycleGroupsColumnGroupBox == null)
+			{
+				return;
+			}
+
+			this._cycleGroupsColumnGroupBox.Text = this.CharactersText("CycleGroupsColumnGroupBox", "Cycle groups");
+			this._newCycleGroupButton.Text = this.CharactersText("NewCycleGroupButton", "New group");
+			this._importCycleGroupsButton.Text = this.CharactersText("ImportCycleGroupsButton", "Import cycle groups");
+			this._charactersImportButton.Text = this.CharactersText("CharactersImportButton", "Import characters");
+			this._cycleGroupsGrid.Columns[MainForm.CycleGroupSettingsColumn].ToolTipText = this.CharactersText(MainForm.CycleGroupSettingsColumn + ".ToolTip",
+				"Opens this group's settings in the Settings column: its name, its keys and whether it resumes where it left off. Default: none");
+			this.RefreshCycleGroupsColumn();
+		}
+
+		private void InitCycleGroupsColumnToolTips()
+		{
+			this._charactersToolTip.SetToolTip(this._newCycleGroupButton, this.CharactersText("NewCycleGroupButton.ToolTip",
+				"Makes a cycle group: it asks for the name, then for the keys. Default: none"));
+			this._charactersToolTip.SetToolTip(this._importCycleGroupsButton, this.CharactersText("ImportCycleGroupsButton.ToolTip",
+				"Brings cycle groups in from another configuration, beside the ones you have. Not available yet. Default: none"));
+			this._charactersToolTip.SetToolTip(this._charactersImportButton, this.CharactersText("ImportCharactersButton.ToolTip",
+				"Lists the characters EVE knows on this PC (file names only, nothing is opened) and brings the ones you tick onto this page. Default: none"));
+		}
+	}
+}

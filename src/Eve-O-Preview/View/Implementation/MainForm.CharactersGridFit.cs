@@ -38,6 +38,11 @@ namespace EveOPreview.View
 		// The widest the name column grows for the names shown, in logical pixels
 		private const int MaxCharacterNameColumnWidth = 260;
 
+		// The work area of the screen the window is on, which the fit's widening stays within (CharactersFitWorkAreaWidth). A test gives
+		// the smallest screen EVE-O is made for (1280 x 720 at 100 % less the taskbar, the walker's work-area rule), which the PC the tests
+		// run on has not: on a wider screen the window takes the room its columns need
+		internal Func<Rectangle> WorkAreaSeam = null;
+
 		// The width the longest name shown needs (capped), 0 before any row is shown
 		private int _characterNameWantedWidth;
 
@@ -95,8 +100,27 @@ namespace EveOPreview.View
 		// The settings window widens itself once so the Characters page fits without dragging the edge
 		private bool _charactersFitWidened;
 		private int _lastFittedGroupCount = -1;
+		// A catch-up posted, one at a time, for when the page's layout handlers are back (EnsureCharactersGridFit): the page takes the
+		// window's width, then the grid is measured in it
+		private bool _charactersFitDeferred;
 
 		public bool CharactersFitWidened => this._charactersFitWidened;
+
+		private void DeferCharactersGridFit()
+		{
+			if (this._charactersFitDeferred)
+			{
+				return;
+			}
+
+			this._charactersFitDeferred = true;
+			this.BeginInvoke(new Action(() =>
+			{
+				this._charactersFitDeferred = false;
+				this.UpdatePageHostLayout();
+				this.FitCharacterColumnsToGrid();
+			}));
+		}
 
 		private void EnsureCharactersGridFit(int deficit)
 		{
@@ -111,18 +135,40 @@ namespace EveOPreview.View
 				return;
 			}
 
-			if (grid.ClientSize.Width < this.ClientSize.Width - this.LogicalToDeviceUnits(Ui.NavListWidth + 60))
+			// Only the page in front sizes the window: a Characters page built and left behind another page gets its rows and its texts
+			// on a profile switch too, and a window widened then jumps to General (OnResize counts as the window's showing, which shows
+			// the start page once). The page widens the window when it is shown next (ActivatePage lays it out, the grid's Resize runs
+			// the fit)
+			if (this.CurrentPage != this._charactersPage)
 			{
 				return;
 			}
 
-			this._charactersFitWidened = true;
-			int targetWidth = this.ClientSize.Width + deficit;
-			Screen screen = Screen.FromControl(this);
-			if (screen != null)
+			// The grid has not been laid out in its column yet (the middle column of three, not the page's width): a deficit measured
+			// against a stale width would widen the window for nothing
+			if ((this._charactersMiddleColumn == null) || (grid.ClientSize.Width < this._charactersMiddleColumn.ClientSize.Width - this.LogicalToDeviceUnits(40)))
 			{
-				targetWidth = Math.Min(targetWidth, screen.WorkingArea.Width);
+				return;
 			}
+
+			// The window is never sized from inside a page's layout pass or another change of its own size. In a pass (WithoutPageLayout:
+			// the page is built, styled or sized) the page does not follow the window (UpdatePageHostLayout returns while the handlers are
+			// off), so every fit the pass raises would widen again for the same deficit (a page opened without rows went from 780 to 2895
+			// px); and a size set from inside the window's own size change (ApplyAutomaticWindowSize's) is written over in the cached client
+			// size by the outer change, which leaves the window wider than the page knows. The fit is posted instead, for when the pass is
+			// done: the page takes the window's width, and the grid is measured once in it
+			if (this.BatchingPageLayout || this._updatingAutomaticWindowSize)
+			{
+				this.DeferCharactersGridFit();
+				return;
+			}
+
+			// The one widening is spent on rows only: a grid without rows widens for its frame and its headers, and keeps the widening for
+			// the rows that come (their names, the Place column of their groups)
+			this._charactersFitWidened = this._shownCharacterRows.Count > 0;
+			// The window, its frame counted, stays within the work area of its screen; what the columns still lack, the grid scrolls for
+			int frame = this.Width - this.ClientSize.Width;
+			int targetWidth = Math.Min(this.ClientSize.Width + deficit, this.CharactersFitWorkAreaWidth() - frame);
 
 			if (targetWidth > this.ClientSize.Width)
 			{
@@ -137,6 +183,18 @@ namespace EveOPreview.View
 					this._updatingAutomaticWindowSize = previousUpdating;
 				}
 			}
+		}
+
+		// The width of the work area the window may grow to: the seam's, else the screen's the window is on
+		private int CharactersFitWorkAreaWidth()
+		{
+			if (this.WorkAreaSeam != null)
+			{
+				return this.WorkAreaSeam().Width;
+			}
+
+			Screen screen = Screen.FromControl(this);
+			return (screen != null) ? screen.WorkingArea.Width : int.MaxValue;
 		}
 
 		private void FitCharacterColumnsToGrid()
@@ -158,31 +216,29 @@ namespace EveOPreview.View
 			int[] wordFloor = flexible.Select((column, i) => Math.Max(hardFloor[i], Math.Min(natural[i], this._characterColumnWordWidths[column.Name]))).ToArray();
 
 			int deficit = fixedWidth + natural.Sum() - available;
-			int[] widths = (int[])natural.Clone();
-			int remaining = MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
+			// The window widens for the columns at their natural widths, not for what their floors can't absorb (in the middle column of
+			// three the grid is always short of room, and columns squeezed to their floors before the widening would cut every name), and
+			// for the frame around the grid: the toolbar on one row, the hint under the grid whole
+			int wanted = Math.Max(deficit, this.CharactersFrameWantedWidth() - grid.ClientSize.Width);
 			int groupCount = this._cycleGroupNames.Count;
 			bool groupCountChanged = (this._lastFittedGroupCount >= 0) && (groupCount != this._lastFittedGroupCount);
 			bool allowWidening = !this._userResizedWindow && (!this._charactersFitWidened || groupCountChanged) && (this.WindowState == FormWindowState.Normal);
 
-			if (remaining > 0 && allowWidening)
+			if (wanted > 0 && allowWidening)
 			{
-				this.EnsureCharactersGridFit(remaining);
-				if (this._charactersFitWidened)
-				{
-					available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
-					deficit = fixedWidth + natural.Sum() - available;
-					widths = (int[])natural.Clone();
-					MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
-				}
+				this.EnsureCharactersGridFit(wanted);
+				available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+				deficit = fixedWidth + natural.Sum() - available;
 			}
 			else if (groupCountChanged && (groupCount < this._lastFittedGroupCount) && !this._userResizedWindow && this._charactersFitWidened && (this.WindowState == FormWindowState.Normal))
 			{
 				int compactWidth = this.LogicalToDeviceUnits(Ui.CompactWindowWidth) + this.NavPinExtra;
 				if ((this.ClientSize.Width > compactWidth) && (deficit < 0))
 				{
-					int excess = -deficit;
+					// The room the columns leave, as far as the frame leaves it too
+					int excess = Math.Min(-deficit, grid.ClientSize.Width - this.CharactersFrameWantedWidth());
 					int newWidth = Math.Max(compactWidth, this.ClientSize.Width - excess);
-					if (newWidth < this.ClientSize.Width)
+					if ((excess > 0) && (newWidth < this.ClientSize.Width))
 					{
 						bool previousUpdating = this._updatingAutomaticWindowSize;
 						this._updatingAutomaticWindowSize = true;
@@ -191,8 +247,6 @@ namespace EveOPreview.View
 							this.ClientSize = new Size(newWidth, this.ClientSize.Height);
 							available = grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
 							deficit = fixedWidth + natural.Sum() - available;
-							widths = (int[])natural.Clone();
-							MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
 						}
 						finally
 						{
@@ -203,6 +257,10 @@ namespace EveOPreview.View
 			}
 
 			this._lastFittedGroupCount = groupCount;
+
+			// What the grid still lacks comes from the columns, down to their floors; beyond that the grid scrolls sideways
+			int[] widths = (int[])natural.Clone();
+			MainForm.TakeCharacterColumnWidths(flexible, widths, wordFloor, deficit);
 
 			// The columns that get narrower first: the grid is laid out after each column, and with the wider ones set first the widths in
 			// between can pass the grid's width, which shows its horizontal scroll bar for a moment (and leaves it placed there)
@@ -230,6 +288,45 @@ namespace EveOPreview.View
 
 			// The fill column and the scroll bars follow the new widths now, not at the next paint
 			grid.PerformLayout();
+		}
+
+		// The width the frame around the grid needs in the window's language: the toolbar's controls on one row, or the hint under the grid
+		// whole, whichever is wider. Measured against the grid's client width, which the toolbar and the hint share but for the grid's border
+		private int CharactersFrameWantedWidth()
+		{
+			return Math.Max(this.CharactersToolbarWantedWidth(), this.CharactersHintWantedWidth());
+		}
+
+		// The width the toolbar's controls take on one row: each at its width (an AutoSize control at what its text needs, should its
+		// layout still be pending), with its margins, and a little room so a rounding of the flow doesn't wrap the last one
+		private int CharactersToolbarWantedWidth()
+		{
+			FlowLayoutPanel toolbar = this._charactersToolbar;
+			if (toolbar == null)
+			{
+				return 0;
+			}
+
+			int width = toolbar.Padding.Horizontal + this.LogicalToDeviceUnits(4);
+			foreach (Control control in toolbar.Controls)
+			{
+				int own = control.AutoSize ? Math.Max(control.Width, control.GetPreferredSize(Size.Empty).Width) : control.Width;
+				width += own + control.Margin.Horizontal;
+			}
+
+			return width;
+		}
+
+		// The width the hint under the grid needs for its text in the window's language, 0 without one
+		private int CharactersHintWantedWidth()
+		{
+			Label hint = this._charactersGroupColumnsHint;
+			if ((hint == null) || string.IsNullOrEmpty(hint.Text))
+			{
+				return 0;
+			}
+
+			return TextRenderer.MeasureText(hint.Text, hint.Font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine).Width + hint.Padding.Horizontal + this.LogicalToDeviceUnits(4);
 		}
 
 		// Takes the deficit from the columns other than the name column first, down to their floors; what is left comes from the name
