@@ -130,6 +130,15 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// Only the page in front sizes the window: a Characters page built and left behind another page gets its rows and its texts
+			// on a profile switch too, and a window widened then jumps to General (OnResize counts as the window's showing, which shows
+			// the start page once). The page widens the window when it is shown next (ActivatePage lays it out, the grid's Resize runs
+			// the fit)
+			if (this.CurrentPage != this._charactersPage)
+			{
+				return;
+			}
+
 			// The grid has not been laid out in its column yet (the middle column of three, not the page's width): a deficit measured
 			// against a stale width would widen the window for nothing
 			if ((this._charactersMiddleColumn == null) || (grid.ClientSize.Width < this._charactersMiddleColumn.ClientSize.Width - this.LogicalToDeviceUnits(40)))
