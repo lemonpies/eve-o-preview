@@ -34,7 +34,7 @@ namespace EveOPreview.Presenters
 
 		private void InitDotlanButton()
 		{
-			this.View.DotlanButtonEnabledChanged = this.UserEdit<bool>(this.SaveDotlanButtonEnabled);
+			this.View.DotlanButtonEnabledChanged = this.UserEdit<bool>(this.EditDotlanButtonEnabled);
 			this.View.DotlanButtonPageChanged = this.UserEdit<DotlanPage>(this.SaveDotlanButtonPage);
 			this.View.DotlanButtonPositionResetRequested = this.UserEdit(this.ResetDotlanButtonLocation);
 			this.View.DotlanButtonMoved = this.UserEdit<Point>(this.SaveDotlanButtonLocation);
@@ -89,6 +89,23 @@ namespace EveOPreview.Presenters
 			{
 				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonLocation);
 			}
+		}
+
+		// The card's box, ticked by the player. While the game log features are refused a tick asks first; No unticks the box again and
+		// saves nothing. The wizard's Dotlan box saves through SaveDotlanButtonEnabled and asks nothing
+		private void EditDotlanButtonEnabled(bool on)
+		{
+			if (on && !this._configuration.DotlanButtonEnabled && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.Dotlan))
+			{
+				using (this.PushingToView())
+				{
+					this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
+				}
+
+				return;
+			}
+
+			this.SaveDotlanButtonEnabled(on);
 		}
 
 		private async void SaveDotlanButtonEnabled(bool on)
