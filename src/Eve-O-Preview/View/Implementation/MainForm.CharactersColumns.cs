@@ -46,6 +46,10 @@ namespace EveOPreview.View
 			this._charactersColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 			this._charactersColumns.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, this.LogicalToDeviceUnits(MainForm.MinSettingsColumnWidth)));
 			this._charactersColumns.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			// The outer columns are measured again before the table places them: the texts are measured first as the page is built, before
+			// the style pass sets the page's font, the cards' padding and the buttons' flat style, and the widths from then were short of
+			// «Import cycle groups» in the pseudo-locale. A style set here is read by the table's own layout right after
+			this._charactersColumns.Layout += (sender, e) => this.RefreshCharactersColumnWidths();
 
 			int gap = this.LogicalToDeviceUnits(Ui.GroupGap / 2);
 			FlowLayoutPanel groups = MainForm.NewCharactersColumn("CharactersGroupsColumn", this.BuildCharactersGroupsColumn(), new Padding(0, 0, gap, 0));
@@ -109,17 +113,27 @@ namespace EveOPreview.View
 		}
 
 		// The outer columns take the width their widest control needs in the window's language (the buttons on the left, the key box with
-		// its Keys… button and the labels on the right), never less than their floors. Called with the page's texts
+		// its Keys… button and the labels on the right), never less than their floors, plus the room around it: the card's padding as the
+		// theme styled it, the card's margin in its column, and the control's own margin and its flow's padding. Called with the page's
+		// texts, and before every layout of the table; a width that is as it was changes nothing
 		private void RefreshCharactersColumnWidths()
 		{
-			if (this._charactersColumns == null)
+			// The table lays out as its columns are added, before the page's texts are refreshed; the cards are built by then, the measure waits
+			if ((this._charactersColumns == null) || (this._cycleGroupsColumnGroupBox == null) || (this._settingsPanelFlow == null) || (this._charactersImportButton == null))
 			{
 				return;
 			}
 
-			int room = this.LogicalToDeviceUnits(6) * 2 + this.LogicalToDeviceUnits(Ui.GroupGap);
-			int groups = Math.Max(this.LogicalToDeviceUnits(MainForm.MinGroupsColumnWidth), this.GroupsColumnButtons().Max(button => button.GetPreferredSize(Size.Empty).Width) + room);
-			int settings = Math.Max(this.LogicalToDeviceUnits(MainForm.MinSettingsColumnWidth), this.SettingsPanelWantedWidth() + room);
+			int groupsRoom = this._cycleGroupsColumnGroupBox.Padding.Horizontal + this._cycleGroupsColumnGroupBox.Margin.Horizontal;
+			int groups = Math.Max(this.LogicalToDeviceUnits(MainForm.MinGroupsColumnWidth),
+				this.GroupsColumnButtons().Max(button => button.GetPreferredSize(Size.Empty).Width + button.Margin.Horizontal + (button.Parent?.Padding.Horizontal ?? 0)) + groupsRoom);
+			int settingsRoom = this._settingsColumnGroupBox.Padding.Horizontal + this._settingsColumnGroupBox.Margin.Horizontal + this._settingsPanelFlow.Padding.Horizontal;
+			int settings = Math.Max(this.LogicalToDeviceUnits(MainForm.MinSettingsColumnWidth), this.SettingsPanelWantedWidth() + settingsRoom);
+			if (((int)this._charactersColumns.ColumnStyles[0].Width == groups) && ((int)this._charactersColumns.ColumnStyles[2].Width == settings))
+			{
+				return;
+			}
+
 			this._charactersColumns.ColumnStyles[0].Width = groups;
 			this._charactersColumns.ColumnStyles[2].Width = settings;
 			this._charactersColumns.PerformLayout();
