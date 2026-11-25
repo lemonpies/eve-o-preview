@@ -367,22 +367,32 @@ namespace EveOPreview.Configuration.Implementation
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
 		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
+		// Its hide box and its paste hotkey, under its box in the card's order: drawn until the player hides it, and no key. The Dotlan
+		// keys' Order numbers moved up by two and three to make room; their order among themselves is as it was. Written only off their
+		// defaults, so a profile that never used them gets no new key (the lab's base profile holds none: ExclusionSaveKeysTests)
+		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool IntelButtonHidden { get; set; }
+		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		public string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button, the Intel page's second card, keyed as the intel button is: off until the player turns it on, the system's
 		// own page until the player picks another, and its window's place written only once dragged
-		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonEnabled { get; set; }
-		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
+		// Its hide box, under its box: drawn until the player hides it, written only once hidden
+		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool DotlanButtonHidden { get; set; }
+		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
 		// Its two actions, after the page in the card's order: a click runs the main one, the game log's front system until the player swaps
 		// them; the side one is the clipboard then. Each action's hotkey is written as every key is (KeyToString), none by default
-		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
+		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
 		public DotlanAction DotlanMainAction { get; set; }
-		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
+		[JsonProperty(Order = 657, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
 		public DotlanAction DotlanSideAction { get; set; }
-		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 658, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanSystemHotkey { get; set; }
-		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 659, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanClipboardHotkey { get; set; }
 		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }

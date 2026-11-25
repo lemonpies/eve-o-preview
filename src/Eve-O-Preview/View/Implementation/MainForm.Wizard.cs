@@ -35,6 +35,9 @@ namespace EveOPreview.View
 		public Action<bool> WizardDotlanRoutingChosen { get; set; }
 		public Action<DotlanPage> WizardDotlanPageChosen { get; set; }
 		public Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
+		public Action<bool> WizardIntelHideChosen { get; set; }
+		public Action<Keys> WizardIntelHotkeyChosen { get; set; }
+		public Action<bool> WizardDotlanHideChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
 		public Action<bool> WizardHighlightActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
@@ -93,6 +96,9 @@ namespace EveOPreview.View
 			wizard.DotlanRoutingChosen = on => this.WizardDotlanRoutingChosen?.Invoke(on);
 			wizard.DotlanPageChosen = page => this.WizardDotlanPageChosen?.Invoke(page);
 			wizard.DotlanHotkeyChosen = (action, key) => this.WizardDotlanHotkeyChosen?.Invoke(action, key);
+			wizard.IntelHideChosen = hide => this.WizardIntelHideChosen?.Invoke(hide);
+			wizard.IntelHotkeyChosen = key => this.WizardIntelHotkeyChosen?.Invoke(key);
+			wizard.DotlanHideChosen = hide => this.WizardDotlanHideChosen?.Invoke(hide);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
 			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
 			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);

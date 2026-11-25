@@ -135,9 +135,15 @@ namespace EveOPreview.Configuration
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }
 		Point IntelButtonLocation { get; set; }
+		// the button not drawn while the feature stays on (its hotkey still works), and the hotkey that does what a click does, written as
+		// every key is (KeyToString), empty for none
+		bool IntelButtonHidden { get; set; }
+		string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button: shown or not, the page it opens, and where the player dragged its window
 		bool DotlanButtonEnabled { get; set; }
+		// the button not drawn while the feature stays on (its two hotkeys still work)
+		bool DotlanButtonHidden { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Point DotlanButtonLocation { get; set; }
 		// Its two actions: the one a click runs (main) and the one only its hotkey runs (side), each the other's opposite, and each

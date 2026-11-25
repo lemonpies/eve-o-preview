@@ -15,6 +15,10 @@ namespace EveOPreview.View
 		Action<DotlanPage> DotlanButtonPageChanged { get; set; }
 		Action DotlanButtonPositionResetRequested { get; set; }
 
+		// The card's hide box, and an edit of it
+		bool DotlanButtonHidden { get; set; }
+		Action<bool> DotlanButtonHiddenChanged { get; set; }
+
 		// The card's two action boxes and two key boxes: the main action (a click's), the side action (its key's only), the key of the
 		// front system's action and the key of the clipboard's, and an edit of each. Keys.None: no key
 		DotlanAction DotlanMainAction { get; set; }
@@ -30,9 +34,10 @@ namespace EveOPreview.View
 		Action DotlanButtonPressed { get; set; }
 		Action<Point> DotlanButtonMoved { get; set; }
 
-		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), or hides it. A window of its own,
-		// always on top: only once EVE-O's message loop runs, which a test never starts
-		void SetDotlanButton(bool shown, Point location);
+		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), or hides it: hidden while the feature
+		// is off (enabled false), and while it is on but the player hid the button (hidden true). A window of its own, always on top: only
+		// once EVE-O's message loop runs, which a test never starts
+		void SetDotlanButton(bool enabled, bool hidden, Point location);
 
 		// One line by the button saying why nothing opened
 		void ShowDotlanMessage(DotlanOutcome outcome);
