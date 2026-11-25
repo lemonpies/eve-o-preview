@@ -105,7 +105,7 @@ namespace EveOPreview.View
 
 			this._intelPasteKeyLabel = WizardForm.NewRowLabel("IntelPasteKeyLabel");
 			this.IntelPasteKeyBox = this.NewKeyBox("IntelPasteKeyBox", key => this.IntelHotkeyChosen?.Invoke(key));
-			FlowLayoutPanel pasteRow = this.NewRow("IntelPasteKeyRow");
+			FlowLayoutPanel pasteRow = WizardForm.NewKeyRow(this.NewRow("IntelPasteKeyRow"));
 			pasteRow.Controls.Add(this._intelPasteKeyLabel);
 			pasteRow.Controls.Add(this.IntelPasteKeyBox);
 
@@ -122,10 +122,12 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this._intelDscanLabel);
 		}
 
-		// A section's hide box: written at once as it is ticked, as the card's hide box writes it
+		// A section's hide box: written at once as it is ticked, as the card's hide box writes it. It sits close under its section's
+		// box, with no gap above, so the page's three new rows still fit the window's height
 		private CheckBox NewHideBox(string name, Action<bool> chosen)
 		{
 			CheckBox box = this.NewCheckBox(name);
+			box.Margin = new Padding(box.Margin.Left, 0, box.Margin.Right, box.Margin.Bottom);
 			box.CheckedChanged += (sender, e) =>
 			{
 				if (!this._suppress)
@@ -160,13 +162,13 @@ namespace EveOPreview.View
 
 			this._dotlanSystemKeyLabel = WizardForm.NewRowLabel("DotlanSystemKeyLabel");
 			this.DotlanSystemKeyBox = this.NewDotlanKeyBox("DotlanSystemKeyBox", DotlanAction.FrontSystem);
-			FlowLayoutPanel systemRow = this.NewRow("DotlanSystemKeyRow");
+			FlowLayoutPanel systemRow = WizardForm.NewKeyRow(this.NewRow("DotlanSystemKeyRow"));
 			systemRow.Controls.Add(this._dotlanSystemKeyLabel);
 			systemRow.Controls.Add(this.DotlanSystemKeyBox);
 
 			this._dotlanClipboardKeyLabel = WizardForm.NewRowLabel("DotlanClipboardKeyLabel");
 			this.DotlanClipboardKeyBox = this.NewDotlanKeyBox("DotlanClipboardKeyBox", DotlanAction.Clipboard);
-			FlowLayoutPanel clipboardRow = this.NewRow("DotlanClipboardKeyRow");
+			FlowLayoutPanel clipboardRow = WizardForm.NewKeyRow(this.NewRow("DotlanClipboardKeyRow"));
 			clipboardRow.Controls.Add(this._dotlanClipboardKeyLabel);
 			clipboardRow.Controls.Add(this.DotlanClipboardKeyBox);
 
@@ -180,7 +182,7 @@ namespace EveOPreview.View
 					this.DotlanPageChosen?.Invoke(choice.Page);
 				}
 			};
-			FlowLayoutPanel pageRow = this.NewRow("DotlanPageRow");
+			FlowLayoutPanel pageRow = WizardForm.NewKeyRow(this.NewRow("DotlanPageRow"));
 			pageRow.Controls.Add(this._dotlanPageLabel);
 			pageRow.Controls.Add(this.DotlanPageCombo);
 
@@ -190,6 +192,14 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, systemRow);
 			WizardForm.AddRow(screen, clipboardRow);
 			WizardForm.AddRow(screen, pageRow);
+		}
+
+		// A row of a key box or the page box: 2 px under it rather than a screen row's 6, so the rows stand as one block and the page, with
+		// rows, keeps room in the window's height
+		private static FlowLayoutPanel NewKeyRow(FlowLayoutPanel row)
+		{
+			row.Margin = new Padding(row.Margin.Left, row.Margin.Top, row.Margin.Right, 2);
+			return row;
 		}
 
 		private static Label NewRowLabel(string name)
