@@ -137,6 +137,18 @@ namespace EveOPreview.View
 				return;
 			}
 
+			// The window is never sized from inside a page's layout pass or another change of its own size. In a pass (WithoutPageLayout:
+			// the page is built, styled or sized) the page does not follow the window (UpdatePageHostLayout returns while the handlers are
+			// off), so every fit the pass raises would widen again for the same deficit (a page opened without rows went from 780 to 2895
+			// px); and a size set from inside the window's own size change (ApplyAutomaticWindowSize's) is written over in the cached client
+			// size by the outer change, which leaves the window wider than the page knows. The fit is posted instead, for when the pass is
+			// done: the page takes the window's width, and the grid is measured once in it
+			if (this.BatchingPageLayout || this._updatingAutomaticWindowSize)
+			{
+				this.DeferCharactersGridFit();
+				return;
+			}
+
 			// The one widening is spent on rows only: a grid without rows widens for its frame and its headers, and keeps the widening for
 			// the rows that come (their names, the Place column of their groups)
 			this._charactersFitWidened = this._shownCharacterRows.Count > 0;
@@ -158,16 +170,6 @@ namespace EveOPreview.View
 				finally
 				{
 					this._updatingAutomaticWindowSize = previousUpdating;
-				}
-
-				// While a page is built, styled or sized the layout handlers are off (WithoutPageLayout) and the page does not follow the
-				// window (UpdatePageHostLayout returns while they are off): it takes the window's width, and the grid is measured in it, once
-				// they are back (the page opened without rows kept its toolbar wrapped in a window wide enough for it; the fit the page's
-				// font change ran had measured the toolbar's controls before they had the font, and the one that saw their width widened a
-				// window the page never followed)
-				if (this.BatchingPageLayout)
-				{
-					this.DeferCharactersGridFit();
 				}
 			}
 		}
