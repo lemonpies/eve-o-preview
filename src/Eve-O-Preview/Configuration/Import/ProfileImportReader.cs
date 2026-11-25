@@ -98,12 +98,11 @@ namespace EveOPreview.Configuration.Import
 		// The file EVE-O Preview keeps its app-wide settings in (ConfigurationStorage's APP_SETTINGS_NAME)
 		internal const string AppSettingsFileName = "EVE-O-Preview.app-settings";
 
-		// Read, with the answers the player has now: an EVE-O Preview configuration brings the app-wide answers of the app-settings file
-		// beside it (for a folder, in the folder itself; for a file in a Profiles folder, also in that folder's parent, where EVE-O keeps
-		// it) as the Permissions section. Only a refusal is carried: an answer that disables (the update check off, the game log features
-		// disabled, the name lookup off) is Changed where it differs from the player's and Kept where it doesn't, and an answer that
-		// allows is Dropped and changes nothing, as nothing but the player's own answer turns a feature on. Another manager's file, or no
-		// app-settings file that reads: the report as Read gives it
+		// Read, with the answers the player has now: an EVE-O Preview configuration brings the app-wide answers of the app-settings file beside it (for a
+		// folder, in the folder itself; for a file in a Profiles folder, also in that folder's parent, where EVE-O keeps it) as the Permissions section. Only a
+		// refusal is carried: an answer that disables (the update check off, the game log features disabled, the name lookup off) is Changed where it differs
+		// from the player's and Kept where it doesn't, and an answer that allows and differs from the player's is Dropped and changes nothing, as nothing but
+		// the player's own answer turns a feature on. Another manager's file, or no app-settings file that reads: the report as Read gives it
 		public static ProfileImportReport Read(string sourcePath, IReadOnlyDictionary<string, bool> currentPermissions)
 		{
 			ProfileImportReport report = Read(sourcePath);
@@ -123,13 +122,14 @@ namespace EveOPreview.Configuration.Import
 					continue;
 				}
 
-				if (value == ProfileImportSections.PermissionAllowValue(key))
-				{
-					dropped.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Dropped, null, value.ToString(), "allowing not carried", AppSettingsFileName));
-				}
-				else if (value == current)
+				// An answer the player already has changes nothing, allowing or not: Kept. Only an allowing answer that differs is dropped
+				if (value == current)
 				{
 					kept.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Kept, null, value.ToString(), null, null));
+				}
+				else if (value == ProfileImportSections.PermissionAllowValue(key))
+				{
+					dropped.Add(new ProfileImportEntry(ProfileImportSection.Permissions, key, ImportEntryKind.Dropped, null, value.ToString(), "allowing not carried", AppSettingsFileName));
 				}
 				else
 				{
