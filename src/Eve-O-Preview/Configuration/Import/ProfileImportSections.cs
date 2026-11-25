@@ -231,6 +231,12 @@ namespace EveOPreview.Configuration.Import
 			"LookUpCharacterNames"
 		};
 
+		// The value of a permission key that allows its feature: an import never sets it, only the player's own answer does
+		public static bool PermissionAllowValue(string key)
+		{
+			return key != "DisableGameLogFeatures";
+		}
+
 		public static IReadOnlyDictionary<string, ProfileImportSection> KeyMap => KeyToSectionMap;
 
 		public static bool TryGetSection(string key, out ProfileImportSection section)

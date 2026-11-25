@@ -88,7 +88,7 @@ namespace EveOPreview.Configuration.Import
 		public int DroppedCount => this.Dropped.Count;
 
 		// Whether the import brings app-wide answers: only then does the preview show the Permissions section
-		public bool HasPermissions => this.Kept.Concat(this.Changed).Any(e => e.Section == ProfileImportSection.Permissions);
+		public bool HasPermissions => this.Kept.Concat(this.Changed).Concat(this.Dropped).Any(e => e.Section == ProfileImportSection.Permissions);
 
 		internal ThumbnailConfiguration CreateConfiguration(ISet<ProfileImportSection> enabledSections)
 		{
@@ -97,7 +97,7 @@ namespace EveOPreview.Configuration.Import
 
 		// The report with the Permissions section's entries added, to its own lists and to those of each profile of a
 		// multi-profile report: the answers are app-wide, so they come over whichever profiles the player picks
-		internal ProfileImportReport WithPermissions(IReadOnlyList<ProfileImportEntry> kept, IReadOnlyList<ProfileImportEntry> changed)
+		internal ProfileImportReport WithPermissions(IReadOnlyList<ProfileImportEntry> kept, IReadOnlyList<ProfileImportEntry> changed, IReadOnlyList<ProfileImportEntry> dropped)
 		{
 			Dictionary<string, ProfileImportReport> profileReports = null;
 			if (this._profileReports != null)
@@ -105,7 +105,7 @@ namespace EveOPreview.Configuration.Import
 				profileReports = new Dictionary<string, ProfileImportReport>(this._profileReports.Comparer);
 				foreach (KeyValuePair<string, ProfileImportReport> profile in this._profileReports)
 				{
-					profileReports[profile.Key] = profile.Value.WithPermissions(kept, changed);
+					profileReports[profile.Key] = profile.Value.WithPermissions(kept, changed, dropped);
 				}
 			}
 
@@ -116,7 +116,7 @@ namespace EveOPreview.Configuration.Import
 				this.Dialect,
 				this.Kept.Concat(kept).ToList(),
 				this.Changed.Concat(changed).ToList(),
-				this.Dropped,
+				this.Dropped.Concat(dropped).ToList(),
 				this._configFactory,
 				this.AvailableProfiles,
 				this.DefaultProfileName,

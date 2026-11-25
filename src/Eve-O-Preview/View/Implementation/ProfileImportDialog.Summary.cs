@@ -311,7 +311,8 @@ namespace EveOPreview.View
 			{ "not supported", "ImportReasonNotSupported" },
 			{ "forbidden", "ImportReasonForbidden" },
 			{ "dpi note", "ImportReasonDpiNote" },
-			{ "app setting", "ImportReasonAppSetting" }
+			{ "app setting", "ImportReasonAppSetting" },
+			{ "allowing not carried", "ImportReasonAllowNotCarried" }
 		};
 
 		// The text for a reason code; a code without a key (or an empty one) is shown as it is
