@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace EveOPreview.Configuration.Import
 {
@@ -221,6 +225,66 @@ namespace EveOPreview.Configuration.Import
 			"Example Char",
 			"EVE - Example Char"
 		}.ToFrozenSet(StringComparer.Ordinal);
+
+		// The Permissions section's keys: the app-wide answers read from the app-settings file beside an EVE-O Preview
+		// configuration, by their names there. Nothing else of that file is read
+		public static readonly IReadOnlyList<string> PermissionKeys = new[]
+		{
+			"CheckForUpdates",
+			"DisableGameLogFeatures",
+			"LookUpCharacterNames"
+		};
+
+		// The answers of the app-settings file beside the picked file (in the picked folder, or one folder up from a Profiles folder),
+		// those that are true or false. None for a file that is missing, in EVE's own folders or a link into them, over the size limit,
+		// or unreadable: the import goes on without them
+		internal static Dictionary<string, bool> ReadPermissionAnswers(string sourcePath)
+		{
+			Dictionary<string, bool> values = new Dictionary<string, bool>(StringComparer.Ordinal);
+			try
+			{
+				string folder = Directory.Exists(sourcePath) ? sourcePath : Path.GetDirectoryName(Path.GetFullPath(sourcePath));
+				string path = Path.Combine(folder, ProfileImportReader.AppSettingsFileName);
+				string trimmed = folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+				if (!File.Exists(path) && string.Equals(Path.GetFileName(trimmed), "Profiles", StringComparison.OrdinalIgnoreCase))
+				{
+					// EVE-O keeps its profiles in a Profiles folder and the app settings in the folder above it: one hop, that one name
+					string parent = Path.GetDirectoryName(trimmed);
+					if (!string.IsNullOrEmpty(parent))
+					{
+						path = Path.Combine(parent, ProfileImportReader.AppSettingsFileName);
+					}
+				}
+
+				if ((ProfileImportReader.EveFolderRefusal(path) != null) || !File.Exists(path) || (new FileInfo(path).Length > ProfileImportReader.MaxFileSizeBytes))
+				{
+					return values;
+				}
+
+				JObject root = JObject.Parse(File.ReadAllText(path, Encoding.UTF8));
+				foreach (string key in PermissionKeys)
+				{
+					JToken token = root.GetValue(key, StringComparison.OrdinalIgnoreCase);
+					if (token != null && token.Type == JTokenType.Boolean)
+					{
+						values[key] = token.Value<bool>();
+					}
+				}
+			}
+			// A file that can't be read (locked, access denied, a link that loops) or is not a JSON object: no answers, as with no file
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException || ex is JsonException)
+			{
+				values.Clear();
+			}
+
+			return values;
+		}
+
+		// The value of a permission key that allows its feature: an import never sets it, only the player's own answer does
+		public static bool PermissionAllowValue(string key)
+		{
+			return key != "DisableGameLogFeatures";
+		}
 
 		public static IReadOnlyDictionary<string, ProfileImportSection> KeyMap => KeyToSectionMap;
 

@@ -193,6 +193,12 @@ namespace EveOPreview.View
 			this.AddSectionSwitch(switchesLayout, ProfileImportSection.CycleAndHotkeys, LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSectionCycleAndHotkeys", "Cycle & Hotkeys"));
 			this.AddSectionSwitch(switchesLayout, ProfileImportSection.ColorsAndOverlay, LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSectionColorsAndOverlay", "Colours & Overlay"));
 			this.AddSectionSwitch(switchesLayout, ProfileImportSection.Behaviour, LocalizationExtensions.GetString("MainForm.ContentTabControl.ProfilesTabPage.ImportSectionBehaviour", "Behaviour"));
+			// The app-wide answers of an EVE-O Preview configuration's app-settings file, only when the import brings some: ticked like
+			// the others, and unticked the player keeps the answers they have now
+			if (report.HasPermissions)
+			{
+				this.AddSectionSwitch(switchesLayout, ProfileImportSection.Permissions, SectionLabel(ProfileImportSection.Permissions));
+			}
 
 			sectionsGroup.Controls.Add(switchesLayout);
 

@@ -87,9 +87,61 @@ namespace EveOPreview.Configuration.Import
 		public int ChangedCount => this.Changed.Count;
 		public int DroppedCount => this.Dropped.Count;
 
+		// Whether the import brings app-wide answers: only then does the preview show the Permissions section
+		public bool HasPermissions => this.Kept.Concat(this.Changed).Concat(this.Dropped).Any(e => e.Section == ProfileImportSection.Permissions);
+
 		internal ThumbnailConfiguration CreateConfiguration(ISet<ProfileImportSection> enabledSections)
 		{
 			return this._configFactory != null ? this._configFactory(enabledSections) : new ThumbnailConfiguration();
+		}
+
+		// The report with the Permissions section's entries added, to its own lists and to those of each profile of a
+		// multi-profile report: the answers are app-wide, so they come over whichever profiles the player picks
+		internal ProfileImportReport WithPermissions(IReadOnlyList<ProfileImportEntry> kept, IReadOnlyList<ProfileImportEntry> changed, IReadOnlyList<ProfileImportEntry> dropped)
+		{
+			Dictionary<string, ProfileImportReport> profileReports = null;
+			if (this._profileReports != null)
+			{
+				profileReports = new Dictionary<string, ProfileImportReport>(this._profileReports.Comparer);
+				foreach (KeyValuePair<string, ProfileImportReport> profile in this._profileReports)
+				{
+					profileReports[profile.Key] = profile.Value.WithPermissions(kept, changed, dropped);
+				}
+			}
+
+			return new ProfileImportReport(
+				this.SourcePath,
+				this.IsValidProfile,
+				this.RefusalReason,
+				this.Dialect,
+				this.Kept.Concat(kept).ToList(),
+				this.Changed.Concat(changed).ToList(),
+				this.Dropped.Concat(dropped).ToList(),
+				this._configFactory,
+				this.AvailableProfiles,
+				this.DefaultProfileName,
+				profileReports);
+		}
+
+		// The app-wide answers the import sets: those of the Permissions section that differ from the player's, none when the section is
+		// switched off. Only read here: the presenter applies them after the player's Import
+		public IReadOnlyDictionary<string, bool> PermissionsToApply(ISet<ProfileImportSection> enabledSections)
+		{
+			Dictionary<string, bool> values = new Dictionary<string, bool>(StringComparer.Ordinal);
+			if (enabledSections != null && !enabledSections.Contains(ProfileImportSection.Permissions))
+			{
+				return values;
+			}
+
+			foreach (ProfileImportEntry entry in this.Changed.Where(e => e.Section == ProfileImportSection.Permissions))
+			{
+				if (bool.TryParse(entry.NewValue, out bool value))
+				{
+					values[entry.Key] = value;
+				}
+			}
+
+			return values;
 		}
 
 		public string FormatAsText(string targetProfileName, ISet<ProfileImportSection> enabledSections)
@@ -115,6 +167,12 @@ namespace EveOPreview.Configuration.Import
 			sb.AppendLine("Sections enabled:");
 			foreach (ProfileImportSection section in Enum.GetValues(typeof(ProfileImportSection)))
 			{
+				// The Permissions section is listed only for an import that brings app-wide answers
+				if (section == ProfileImportSection.Permissions && !this.HasPermissions)
+				{
+					continue;
+				}
+
 				bool enabled = enabledSections == null || enabledSections.Contains(section);
 				sb.AppendLine($"  - {section}: {(enabled ? "Enabled" : "Disabled (defaults kept)")}");
 			}
