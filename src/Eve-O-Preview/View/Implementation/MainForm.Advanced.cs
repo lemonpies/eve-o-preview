@@ -13,6 +13,8 @@ namespace EveOPreview.View
 		private bool _userResizedWindow;
 		private bool _updatingAutomaticWindowSize;
 		private bool _initialized;
+		// True once the switch has sized the window: its first push gives the built window its automatic size whatever the switch's value
+		private bool _automaticWindowSizeSet;
 
 		public bool UserResizedWindow => this._userResizedWindow;
 
@@ -22,9 +24,19 @@ namespace EveOPreview.View
 			get => this._showAdvancedCheckBox != null ? !this._showAdvancedCheckBox.Checked : this._showAdvancedOptionsFallback;
 			set
 			{
+				// The window is sized at the first push and when the switch's value changes, never for a push that leaves it as it is: a profile
+				// switch pushes the app-wide switch again, unchanged, and the window snapped back to the automatic size, which undid the
+				// widening the Characters page gave it (its grid scrolled sideways) and, as a resize of a shown window counts as its showing
+				// (OnResize), showed the start page over the page the player had open
+				bool sizes = !this._automaticWindowSizeSet || (value != this.ShowAdvancedOptions);
 				this._showAdvancedOptionsFallback = value;
 				this.SyncShowAdvancedCheckBoxes(value);
-				this.ApplyAutomaticWindowSize(value);
+				if (sizes)
+				{
+					this._automaticWindowSizeSet = true;
+					this.ApplyAutomaticWindowSize(value);
+				}
+
 				this.UpdateAdvancedOptionsUi();
 			}
 		}

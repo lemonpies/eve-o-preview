@@ -36,6 +36,7 @@ namespace EveOPreview.View
 		};
 
 		private bool _dotlanButtonEnabled;
+		private bool _dotlanButtonHidden;
 		private DotlanPage _dotlanButtonPage;
 		private DotlanAction _dotlanMainAction;
 		private DotlanAction _dotlanSideAction = DotlanAction.Clipboard;
@@ -48,6 +49,7 @@ namespace EveOPreview.View
 
 		public GroupBox DotlanGroupBox { get; private set; }
 		public CheckBox DotlanButtonCheckBox { get; private set; }
+		public CheckBox DotlanButtonHideCheckBox { get; private set; }
 		public Label DotlanPageLabel { get; private set; }
 		public ComboBox DotlanPageCombo { get; private set; }
 		public Label DotlanMainActionLabel { get; private set; }
@@ -62,6 +64,7 @@ namespace EveOPreview.View
 		public Button DotlanButtonResetButton { get; private set; }
 
 		public Action<bool> DotlanButtonEnabledChanged { get; set; }
+		public Action<bool> DotlanButtonHiddenChanged { get; set; }
 		public Action<DotlanPage> DotlanButtonPageChanged { get; set; }
 		public Action DotlanButtonPositionResetRequested { get; set; }
 		public Action DotlanButtonPressed { get; set; }
@@ -222,6 +225,38 @@ namespace EveOPreview.View
 			this.DotlanButtonEnabledChanged?.Invoke(value);
 		}
 
+		// The hide box, pushed without an event
+		public bool DotlanButtonHidden
+		{
+			get => this._dotlanButtonHidden;
+			set
+			{
+				this._dotlanButtonHidden = value;
+				if ((this.DotlanButtonHideCheckBox == null) || (this.DotlanButtonHideCheckBox.Checked == value))
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.DotlanButtonHideCheckBox.Checked = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		// The hide box was ticked, or its reset menu put the default back: kept, shown and reported (the presenter saves it)
+		internal void DotlanButtonHiddenEdited(bool value)
+		{
+			this.DotlanButtonHidden = value;
+			this.DotlanButtonHiddenChanged?.Invoke(value);
+		}
+
 		// The page box was changed, or its reset menu put the default back
 		internal void DotlanButtonPageEdited(DotlanPage page)
 		{
@@ -279,6 +314,23 @@ namespace EveOPreview.View
 				if (!this._suppressEvents)
 				{
 					this.DotlanButtonEnabledEdited(this.DotlanButtonCheckBox.Checked);
+				}
+			};
+
+			// the hide box under the on/off box, never greyed out
+			this.DotlanButtonHideCheckBox = new CheckBox
+			{
+				Name = "DotlanButtonHideCheckBox",
+				Text = MainForm.IntelCardText("DotlanButtonHideCheckBox", "Hide the button (its hotkeys still work)"),
+				Checked = this._dotlanButtonHidden,
+				AutoSize = true,
+				Margin = new Padding(2, 1, 2, 1)
+			};
+			this.DotlanButtonHideCheckBox.CheckedChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.DotlanButtonHiddenEdited(this.DotlanButtonHideCheckBox.Checked);
 				}
 			};
 
@@ -359,6 +411,7 @@ namespace EveOPreview.View
 			this.DotlanButtonResetButton.Click += (s, e) => this.DotlanButtonPositionResetRequested?.Invoke();
 
 			flow.Controls.Add(this.DotlanButtonCheckBox);
+			flow.Controls.Add(this.DotlanButtonHideCheckBox);
 			flow.Controls.Add(pageRow);
 			foreach (FlowLayoutPanel row in this._dotlanActionRows)
 			{
@@ -461,6 +514,8 @@ namespace EveOPreview.View
 				this.SelectDotlanActionChoice(this.DotlanSideActionCombo, this._dotlanSideAction);
 				this.DotlanSystemHotkeyControl?.RefreshText();
 				this.DotlanClipboardHotkeyControl?.RefreshText();
+				// The intel card's key box follows the language with these
+				this.IntelClipboardHotkeyControl?.RefreshText();
 			}
 			finally
 			{
@@ -623,6 +678,8 @@ namespace EveOPreview.View
 		{
 			toolTip.SetToolTip(this.DotlanButtonCheckBox, MainForm.IntelCardText("DotlanButtonCheckBox.ToolTip",
 				"A second small button, always on top, that you drag where you like. Click it to open Dotlan in your browser for the system your character in front is in. Default: Off"));
+			toolTip.SetToolTip(this.DotlanButtonHideCheckBox, MainForm.IntelCardText("DotlanButtonHideCheckBox.ToolTip",
+				"The button is not drawn, and Dotlan stays on: its two hotkeys still open Dotlan. Turning the Dotlan button off turns its hotkeys off too. Default: Off"));
 			toolTip.SetToolTip(this.DotlanPageCombo, MainForm.IntelCardText("DotlanPageCombo.ToolTip",
 				"Which Dotlan page a click opens: the system's own page, or its region's map with the system marked, plain or with one of the map's overlays. Default: System page"));
 			toolTip.SetToolTip(this.DotlanButtonResetButton, MainForm.IntelCardText("DotlanButtonResetButton.ToolTip",
@@ -638,11 +695,12 @@ namespace EveOPreview.View
 				"A hotkey that opens Dotlan for the system name you copied: EVE-O reads the clipboard once, at the press, and opens nothing for a name it does not know. Default: none");
 		}
 
-		// Shown: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none; never placed, just
-		// right of where the intel button starts), and shown without taking the foreground. Not shown: hidden, and kept for the next time
-		public void SetDotlanButton(bool shown, Point location)
+		// Drawn: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none; never placed, just
+		// right of where the intel button starts), and shown without taking the foreground. Not drawn, the feature off or the button hidden:
+		// hidden, and kept for the next time
+		public void SetDotlanButton(bool enabled, bool hidden, Point location)
 		{
-			if (!shown)
+			if (!enabled || hidden)
 			{
 				this._dotlanButtonWindow?.Hide();
 				return;
@@ -673,12 +731,13 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The line under the button, only while the button is drawn: a hotkey's press while it is hidden shows nothing
 		public void ShowDotlanMessage(DotlanOutcome outcome)
 		{
 			string text = MainForm.DotlanMessage(outcome);
-			if (text != null)
+			if ((text != null) && (this._dotlanButtonWindow?.Visible == true))
 			{
-				this._dotlanButtonWindow?.ShowMessage(text);
+				this._dotlanButtonWindow.ShowMessage(text);
 			}
 		}
 

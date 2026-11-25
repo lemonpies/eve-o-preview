@@ -21,10 +21,11 @@ namespace EveOPreview.View
 	}
 
 	// The "Characters" page, part 6 (B2a of the design note 446): the groups view. The grid is the same virtual grid; its rows are
-	// CharacterGridItems, a section header (painted over the whole row by CharactersGrid_RowPrePaint) or a character's row. In the
-	// Groups view the per-group "#N" columns give way to one Place column, and Move up / Move down move the selected member in its
-	// group's cycle (Alt+Up and Alt+Down too); in the List view they order the list, as before. The "Add member…" picker and the group's
-	// menu are in MainForm.CharactersAddMembers.cs
+	// CharacterGridItems, a section header (painted over the whole row by CharactersGrid_RowPrePaint) or a character's row. In the Groups
+	// view (the Cycle groups tab,: the one section of the group the first column has picked) the per-group "#N" columns give way to one
+	// Place column, and Move up / Move down move the selected member in its group's cycle (Alt+Up and Alt+Down too); in the List view
+	// (the Available characters tab) they order the list, as before. Which view the grid is: MainForm.CharactersTabs.cs. The "Add
+	// member…" picker and the group's menu are in MainForm.CharactersAddMembers.cs
 	public partial class MainForm
 	{
 		private const string CharacterPlaceColumn = "PlaceColumn";
@@ -66,22 +67,11 @@ namespace EveOPreview.View
 		private readonly List<CharacterGridItem> _characterGridItems = new List<CharacterGridItem>();
 		// The rows above were built as sections (the Groups view with at least one group). The mode may change before they are built again
 		private bool _characterGridGroupsLayout;
-		// The player's choice of view (true: Groups); null until they chose, then the view follows the groups the profile has
-		private bool? _charactersGroupsChoice;
-		private ComboBox _charactersViewCombo;
+		// Above zero while RefreshCharactersGrid replaces the rows: the current cell changes it makes are not the player picking a character
+		private int _charactersGridRefreshDepth;
 		private Button _characterMoveToGroupButton;
 
-		public Action<bool> CharactersGroupsViewChanged { get; set; }
 		public Action<int, int> CycleGroupMoveRequested { get; set; }
-
-		public ComboBox CharactersViewCombo
-		{
-			get
-			{
-				this.EnsurePageBuilt("CharactersTabPage");
-				return this._charactersViewCombo;
-			}
-		}
 
 		public Button CharacterMoveToGroupButton
 		{
@@ -94,16 +84,10 @@ namespace EveOPreview.View
 
 		internal IReadOnlyList<CharacterGridItem> CharacterGridItems => this._characterGridItems;
 
-		// The saved choice, pushed by the presenter; the player's pick (the View box) reports through CharactersGroupsViewChanged
-		public bool? CharactersGroupsView
-		{
-			get => this._charactersGroupsChoice;
-			set => this._charactersGroupsChoice = value;
-		}
-
 		private IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> _cycleGroupHeaders = Array.Empty<(Keys, Keys, bool)>();
 
-		// The keys and the resume choice of each group, pushed by the presenter; the section headers show the keys, the gear menu the choice
+		// The keys and the resume choice of each group, pushed by the presenter; the section header and the first column's rows show the
+		// keys, the gear menu and the settings column the choice
 		public IReadOnlyList<(Keys Forward, Keys Backward, bool KeepPlace)> CycleGroupHeaders
 		{
 			get => this._cycleGroupHeaders;
@@ -111,6 +95,8 @@ namespace EveOPreview.View
 			{
 				this._cycleGroupHeaders = value ?? Array.Empty<(Keys, Keys, bool)>();
 				this._charactersGrid?.Invalidate();
+				this.RefreshCycleGroupsColumn();
+				this.RefreshCharactersSettingsPanel();
 			}
 		}
 
@@ -130,31 +116,6 @@ namespace EveOPreview.View
 		internal bool GroupKeepsPlace(int groupIndex)
 		{
 			return (groupIndex >= 0) && (groupIndex < this._cycleGroupHeaders.Count) && this._cycleGroupHeaders[groupIndex].KeepPlace;
-		}
-
-		// The view the page shows now: the player's choice, else Groups while the profile has a cycle group and List while it has none
-		public CharactersView CharactersViewMode => (this._charactersGroupsChoice ?? (this._cycleGroupNames.Count > 0)) ? CharactersView.Groups : CharactersView.List;
-
-		// The Groups view lists sections only when there is a group to make one
-		private bool GroupsLayout => (this.CharactersViewMode == CharactersView.Groups) && (this._cycleGroupNames.Count > 0);
-
-		private Control BuildCharactersViewCombo()
-		{
-			this._charactersViewCombo = new ComboBox
-			{
-				Name = "CharactersViewCombo",
-				DropDownStyle = ComboBoxStyle.DropDownList,
-				Width = this.LogicalToDeviceUnits(120),
-				Margin = new Padding(0, 1, 8, 0)
-			};
-			this._charactersViewCombo.SelectedIndexChanged += (s, e) =>
-			{
-				if (!this._suppressCharacterEvents)
-				{
-					this.ChooseCharactersView(this._charactersViewCombo.SelectedIndex == 0);
-				}
-			};
-			return this._charactersViewCombo;
 		}
 
 		private Button BuildCharactersMoveToGroupButton()
@@ -182,14 +143,6 @@ namespace EveOPreview.View
 			return this._characterMoveToGroupButton;
 		}
 
-		// The player picked a view: remembered, and the rows are listed again
-		internal void ChooseCharactersView(bool groups)
-		{
-			this._charactersGroupsChoice = groups;
-			this.CharactersGroupsViewChanged?.Invoke(groups);
-			this.RefreshShownCharacterRows();
-		}
-
 		// The wiring of the grid for sections: called when the grid is built
 		private void WireCharactersGroupView(DataGridView grid)
 		{
@@ -212,6 +165,8 @@ namespace EveOPreview.View
 
 			bool groups = this.CharactersViewMode == CharactersView.Groups;
 			this.SetCharacterColumnVisible(grid.Columns[MainForm.CharacterPlaceColumn], groups && (this._cycleGroupNames.Count > 0));
+			// The bin takes a member out of the picked group: a column of the Groups layout only
+			this.SetCharacterColumnVisible(grid.Columns[MainForm.CharacterRemoveColumn], groups && (this._cycleGroupNames.Count > 0));
 			foreach (DataGridViewColumn column in grid.Columns.Cast<DataGridViewColumn>().Where(MainForm.IsCycleGroupColumn).ToList())
 			{
 				this.SetCharacterColumnVisible(column, !groups);
@@ -237,26 +192,8 @@ namespace EveOPreview.View
 			column.Visible = visible;
 		}
 
-		// The View box shows the view the page is in
-		private void SyncCharactersViewCombo()
-		{
-			if ((this._charactersViewCombo == null) || (this._charactersViewCombo.Items.Count < 2))
-			{
-				return;
-			}
-
-			int index = (this.CharactersViewMode == CharactersView.Groups) ? 0 : 1;
-			if (this._charactersViewCombo.SelectedIndex != index)
-			{
-				bool suppress = this._suppressCharacterEvents;
-				this._suppressCharacterEvents = true;
-				this._charactersViewCombo.SelectedIndex = index;
-				this._suppressCharacterEvents = suppress;
-			}
-		}
-
-		// The texts of this part, in the window's language: the View box, the Place column, the hint under the grid and the tooltips of the
-		// buttons that differ per view. Called with the grid's texts
+		// The texts of this part, in the window's language: the Place column, the hint under the grid and the tooltips of the buttons that
+		// differ per view. Called with the grid's texts
 		private void RefreshCharactersGroupViewTexts()
 		{
 			DataGridView grid = this._charactersGrid;
@@ -269,19 +206,6 @@ namespace EveOPreview.View
 			place.HeaderText = this.CharactersText(MainForm.CharacterPlaceColumn, "Place");
 			place.ToolTipText = this.CharactersText(MainForm.CharacterPlaceColumn + ".ToolTip",
 				"This character's place in its group's cycle order; the cycle keys skip places nobody holds. Type a number from 1 to 999 to set it; a character that had that number leaves the group (0 or empty removes the character from the group). Default: last in the group");
-
-			if (this._charactersViewCombo != null)
-			{
-				bool suppress = this._suppressCharacterEvents;
-				this._suppressCharacterEvents = true;
-				this._charactersViewCombo.Items.Clear();
-				this._charactersViewCombo.Items.Add(this.CharactersText("CharactersViewCombo.Groups", "View: Groups"));
-				this._charactersViewCombo.Items.Add(this.CharactersText("CharactersViewCombo.List", "View: List"));
-				this._charactersViewCombo.SelectedIndex = (this.CharactersViewMode == CharactersView.Groups) ? 0 : 1;
-				this._suppressCharacterEvents = suppress;
-				int widest = this._charactersViewCombo.Items.Cast<string>().Max(text => TextRenderer.MeasureText(text, this._charactersViewCombo.Font).Width);
-				this._charactersViewCombo.Width = Math.Max(this.LogicalToDeviceUnits(100), widest + this.LogicalToDeviceUnits(30));
-			}
 
 			if (this._characterMoveToGroupButton != null)
 			{
@@ -313,11 +237,6 @@ namespace EveOPreview.View
 				: this.CharactersText("CharacterMoveDownButton.ToolTip", "Moves the selected character down in this list (Alt+Down). Default: alphabetical order"));
 			this._charactersToolTip.SetToolTip(this._characterMoveToGroupButton, this.CharactersText("MoveToGroupButton.ToolTip",
 				"Moves the selected character to another cycle group, adds it to one more, or takes it out of its group. Default: none"));
-			if (this._charactersViewCombo != null)
-			{
-				this._charactersToolTip.SetToolTip(this._charactersViewCombo, this.CharactersText("CharactersViewCombo.ToolTip",
-					"Groups lists the characters under their cycle groups, in cycle order. List lists every character once. Default: Groups when the profile has a cycle group, else List"));
-			}
 		}
 
 		// --- The rows of the grid ---
@@ -374,12 +293,13 @@ namespace EveOPreview.View
 			return rows;
 		}
 
-		// The rows of the sections (the Groups view) or of the list, from the rows the filter and the Show choice leave
+		// The rows of the picked group's section (the Cycle groups tab) or of the list (the Available characters tab), from the rows the
+		// filter and the Show choice leave
 		private List<CharacterGridItem> BuildCharacterGridItems(List<CharacterRow> shown)
 		{
 			List<CharacterGridItem> items = new List<CharacterGridItem>();
-			int groupCount = this._cycleGroupNames.Count;
-			if (!this.GroupsLayout)
+			int groupIndex = this.PickedCycleGroupIndex;
+			if (!this.GroupsLayout || (groupIndex < 0))
 			{
 				items.AddRange(shown.Select(row => CharacterGridItem.Member(row, -1, null)));
 				return items;
@@ -387,31 +307,24 @@ namespace EveOPreview.View
 
 			// A filter or the Show choice that left rows out leaves a section with no row out as well
 			bool narrowed = shown.Count < this._characterRows.Count;
-			for (int group = 0; group < groupCount; group++)
+			List<CharacterRow> members = shown
+				.Select((row, index) => (Row: row, Index: index, Place: MainForm.CyclePositionOf(row, groupIndex)))
+				.Where(entry => entry.Place > 0)
+				.OrderBy(entry => entry.Place)
+				.ThenBy(entry => entry.Index)
+				.Select(entry => entry.Row)
+				.ToList();
+			if ((members.Count > 0) || !narrowed)
 			{
-				int groupIndex = group;
-				List<CharacterRow> members = shown
-					.Select((row, index) => (Row: row, Index: index, Place: MainForm.CyclePositionOf(row, groupIndex)))
-					.Where(entry => entry.Place > 0)
-					.OrderBy(entry => entry.Place)
-					.ThenBy(entry => entry.Index)
-					.Select(entry => entry.Row)
-					.ToList();
-				if ((members.Count == 0) && narrowed)
-				{
-					continue;
-				}
-
 				items.Add(CharacterGridItem.Header(groupIndex, this._characterRows.Count(row => MainForm.CyclePositionOf(row, groupIndex) > 0)));
 				items.AddRange(members.Select(row => CharacterGridItem.Member(row, groupIndex, this.OtherGroupNames(row, groupIndex))));
 			}
 
-			List<CharacterRow> loose = shown.Where(row => !this.GroupIndexesOf(row).Any()).ToList();
-			// An empty one while a character is dragged, so a drop can take it out of its group
-			if ((loose.Count > 0) || this._characterDragOffersOut)
+			// The characters in no group are the Available characters tab's; while a character is dragged an empty "Not in a group" header
+			// stands at the end, so a drop can take it out of its group
+			if (this._characterDragOffersOut)
 			{
-				items.Add(CharacterGridItem.Header(-1, loose.Count));
-				items.AddRange(loose.Select(row => CharacterGridItem.Member(row, -1, null)));
+				items.Add(CharacterGridItem.Header(-1, shown.Count(row => !this.GroupIndexesOf(row).Any())));
 			}
 
 			return items;
@@ -479,12 +392,25 @@ namespace EveOPreview.View
 		// Shows the rows given, keeping the selected cell, the first row shown and the hotkey box on their rows (plan 4.6)
 		private void RefreshCharactersGrid(List<CharacterRow> rows)
 		{
-			DataGridView grid = this._charactersGrid;
-			if (grid == null)
+			if (this._charactersGrid == null)
 			{
 				return;
 			}
 
+			this._charactersGridRefreshDepth++;
+			try
+			{
+				this.ReplaceCharactersGridRows(rows);
+			}
+			finally
+			{
+				this._charactersGridRefreshDepth--;
+			}
+		}
+
+		private void ReplaceCharactersGridRows(List<CharacterRow> rows)
+		{
+			DataGridView grid = this._charactersGrid;
 			List<CharacterGridItem> previous = this._characterGridItems.ToList();
 			CharacterGridItem selected = this.GridItemAt(grid.CurrentCell?.RowIndex ?? -1);
 			string selectedKey = MainForm.GridItemKey(selected);
@@ -513,12 +439,15 @@ namespace EveOPreview.View
 			}
 
 			this._characterGridGroupsLayout = this.GroupsLayout;
+			// The Available characters tab is multi-select: a selection of several is dragged onto a group. A member's row of the Cycle
+			// groups tab is dragged alone, to reorder its group
+			grid.MultiSelect = !this._characterGridGroupsLayout;
 			this._characterGridItems.Clear();
 			this._characterGridItems.AddRange(this.BuildCharacterGridItems(rows));
 			this._shownCharacterRows.Clear();
 			this._shownCharacterRows.AddRange(this._characterGridItems.Where(item => !item.IsHeader).Select(item => item.Row));
 			this.ApplyCharactersViewColumns();
-			this.SyncCharactersViewCombo();
+			this.SyncCharactersTabs();
 			if (grid.RowCount != this._characterGridItems.Count)
 			{
 				grid.RowCount = this._characterGridItems.Count;
@@ -591,9 +520,14 @@ namespace EveOPreview.View
 
 			this._characterMoveUpButton.Enabled = up;
 			this._characterMoveDownButton.Enabled = down;
-			// Move to group… is a Groups view button: the List view's row has no room to spare for it
+			// Move to group… is a Groups view button: the List view's row has no room to spare for it. The Available characters tab's filter
+			// takes its place there
 			this._characterMoveToGroupButton.Visible = this._characterGridGroupsLayout;
 			this._characterMoveToGroupButton.Enabled = moveToGroup;
+			if (this._excludeSelectedGroupCheckBox != null)
+			{
+				this._excludeSelectedGroupCheckBox.Visible = !this._characterGridGroupsLayout && (this._cycleGroupNames.Count > 0);
+			}
 		}
 
 		private bool IsMemberOfGroupAt(int rowIndex, int groupIndex)

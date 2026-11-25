@@ -62,11 +62,20 @@ namespace EveOPreview.Presenters
 			this.View.WizardFoundKeepRequested = this.WizardKeepFound;
 			this.View.WizardFoundDeleteRequested = this.WizardDeleteFound;
 			this.View.WizardLoginChosen = this.UserEdit<bool, bool>(this.WizardChooseLogin);
+			this.View.WizardRoutingRequested = this.WizardRoutingNow;
+			this.View.WizardIntelRoutingChosen = this.UserEdit<bool>(this.WizardChooseIntelRouting);
+			this.View.WizardDotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting);
+			this.View.WizardDotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage);
+			this.View.WizardDotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey);
+			this.View.WizardIntelHideChosen = this.UserEdit<bool>(this.WizardChooseIntelHide);
+			this.View.WizardIntelHotkeyChosen = this.UserEdit<Keys>(this.SaveIntelHotkey);
+			this.View.WizardDotlanHideChosen = this.UserEdit<bool>(this.WizardChooseDotlanHide);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
 			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
 			this.View.WizardLanguageChosen = this.UserEdit<string>(this.WizardChooseLanguage);
 			this.View.WizardThemeChosen = this.UserEdit<AppTheme>(this.WizardChooseTheme);
+			this.View.WizardGameLogFeaturesDisabledChosen = this.UserEdit<bool>(this.WizardChooseGameLogFeaturesDisabled);
 			this.View.WizardSwitchingChosen = this.UserEdit<WizardSwitchingChoice>(this.WizardChooseSwitching);
 			this.View.WizardPreviewsOnTopChosen = this.UserEdit<bool>(this.WizardChoosePreviewsOnTop);
 			this.View.WizardCycleKeyChosen = this.UserEdit<int, bool, Keys>(this.WizardChooseCycleKey);
@@ -256,10 +265,115 @@ namespace EveOPreview.Presenters
 				SnapToGrid = this._configuration.ThumbnailSnapToGrid,
 				ShowAdvancedOptions = app.ShowAdvancedOptions,
 				CheckForUpdates = app.CheckForUpdates,
+				DisableGameLogFeatures = app.DisableGameLogFeatures,
 				MinimizeToTray = this._configuration.MinimizeToTray,
 				ForwardKey = (first != null) ? this.FirstHotkey(first.ForwardHotkeys) : Keys.None,
 				BackwardKey = (first != null) ? this.FirstHotkey(first.BackwardHotkeys) : Keys.None
 			};
+		}
+
+		// what the Login screens page's Dotlan section shows, as the profile has it now
+		private WizardRoutingSource WizardRoutingNow()
+		{
+			return new WizardRoutingSource
+			{
+				DotlanPage = this._configuration.DotlanButtonPage,
+				DotlanSystemKey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey),
+				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey),
+				IntelButtonHidden = this._configuration.IntelButtonHidden,
+				IntelClipboardKey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey),
+				DotlanButtonHidden = this._configuration.DotlanButtonHidden
+			};
+		}
+
+		// the page's two hide boxes write what the cards' hide boxes write, at once; its paste key box goes through the card's key save
+		// (SaveIntelHotkey)
+		private void WizardChooseIntelHide(bool hidden)
+		{
+			using (this.PushingToView())
+			{
+				this.View.IntelButtonHidden = hidden;
+			}
+
+			this.SaveIntelButtonHidden(hidden);
+		}
+
+		private void WizardChooseDotlanHide(bool hidden)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonHidden = hidden;
+			}
+
+			this.SaveDotlanButtonHidden(hidden);
+		}
+
+		// The page's intel box, its Dotlan box and its page box write what the Intel page's cards write: the card is made to show it (a push,
+		// so it saves nothing itself) and the card's own save runs. Its two key boxes go through the card's key save (SaveDotlanHotkey)
+		private void WizardChooseIntelRouting(bool on)
+		{
+			using (this.PushingToView())
+			{
+				this.View.IntelButtonEnabled = on;
+			}
+
+			this.SaveIntelButtonEnabled(on);
+		}
+
+		private void WizardChooseDotlanRouting(bool on)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonEnabled = on;
+			}
+
+			this.SaveDotlanButtonEnabled(on);
+		}
+
+		private void WizardChooseDotlanPage(DotlanPage page)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonPage = page;
+			}
+
+			this.SaveDotlanButtonPage(page);
+		}
+
+		// The first screen's "Disable all game log related features": the player's refusal, saved app-wide. A tick also leaves the four
+		// features' boxes unticked wherever they are shown: the name lookup and Tell login screens apart (app-wide), and the active
+		// profile's Keep the character after log-off, status effect and event markers and Dotlan button. An untick only saves the setting:
+		// each feature is the player's to tick again. Whether a feature runs while it is refused is not decided here
+		private void WizardChooseGameLogFeaturesDisabled(bool disabled)
+		{
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (app.DisableGameLogFeatures != disabled)
+			{
+				app.DisableGameLogFeatures = disabled;
+				this.SaveAppSettingsOrWarn();
+			}
+
+			if (!disabled)
+			{
+				return;
+			}
+
+			// The lookup's own save: the app setting, the Login screens… window's box and the wizard's open import panel
+			this.SaveCharacterImportLookup(false);
+			this._configuration.GameLogEnabled = false;
+			this._configuration.DotlanButtonEnabled = false;
+			// The Dotlan button off takes its hotkeys with it
+			this.SyncDotlanHotkeys();
+			using (this.PushingToView())
+			{
+				this.View.KeepCharacterAfterLogOff = false;
+				this.View.TellLoginScreensApart = false;
+				this.PushGameLogToView();
+				this.PushDotlanButtonToView();
+			}
+
+			// Writes the login screen settings from the view, as the Login screens page's Next does, and saves the profile
+			this.SaveApplicationSettings();
 		}
 
 		// The first screen, the language: through the window's Language setting (View.Language), as a pick in the Preferences and look
@@ -284,31 +398,24 @@ namespace EveOPreview.Presenters
 			this._wizardThemeChanged = true;
 		}
 
-		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs
+		// The Switching screen: the Setup page's check boxes are set (a push, so they save nothing themselves) and the page's own save runs.
+		// The two settings are the page's two choices (minimize, and prewarm under it); the screen leaves prewarm clear when minimize is
+		// picked, so the player ticks it themselves
 		private void WizardChooseSwitching(WizardSwitchingChoice choice)
 		{
-			if (choice == WizardSwitchingChoice.Mixed)
-			{
-				// Never picked by the player: the screen ticks neither radio for a mix
-				return;
-			}
-
-			bool minimize = choice == WizardSwitchingChoice.MinimizeAndPrepare;
 			using (this.PushingToView())
 			{
-				this.View.MinimizeInactiveClients = minimize;
-				this.View.UnminimizeNextInCycle = minimize;
+				this.View.MinimizeInactiveClients = choice.Minimize;
+				this.View.UnminimizeNextInCycle = choice.Prewarm;
 			}
 
 			this.SaveApplicationSettings();
 		}
 
-		// What the two settings are now: both on is Minimize, both off is Keep open, a mix is no choice of the screen's
+		// What the two settings are now, as they are: the screen ticks the first radio for minimize on and the box for prewarm on
 		private WizardSwitchingChoice WizardSwitchingOf()
 		{
-			bool minimize = this._configuration.MinimizeInactiveClients;
-			bool prepare = this._configuration.UnminimizeNextInCycle;
-			return (minimize && prepare) ? WizardSwitchingChoice.MinimizeAndPrepare : (!minimize && !prepare) ? WizardSwitchingChoice.KeepOpen : WizardSwitchingChoice.Mixed;
+			return new WizardSwitchingChoice(this._configuration.MinimizeInactiveClients, this._configuration.UnminimizeNextInCycle);
 		}
 
 		private void WizardChoosePreviewsOnTop(bool onTop)
@@ -461,13 +568,11 @@ namespace EveOPreview.Presenters
 				lines.Add(MainFormPresenter.WizardText("SummaryCharacters", "Characters brought in: {0}", this._wizardBroughtIn.Count));
 			}
 
-			// Minimize and prepare are two settings; a profile with only one of them (an imported one) is left as it is
-			string switching = (this._configuration.MinimizeInactiveClients != this._configuration.UnminimizeNextInCycle)
-				? MainFormPresenter.WizardText("SummaryMixed", "left as it is: minimize and prepare differ")
-				: this._configuration.MinimizeInactiveClients
-					? MainFormPresenter.WizardText("SummaryMinimize", "minimize inactive clients")
-					: MainFormPresenter.WizardText("SummaryKeepOpen", "keep clients open");
-			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: {0}", switching));
+			// Minimize and prewarm are two settings, each told by itself. Prewarm only has an effect with minimize (the Setup page greys its
+			// box without), so it is only on when both are
+			lines.Add(MainFormPresenter.WizardText("SummarySwitching", "Switching: minimize inactive clients {0}, prewarm the next client {1}",
+				this.WizardOnOff(this._configuration.MinimizeInactiveClients),
+				this.WizardOnOff(this._configuration.MinimizeInactiveClients && this._configuration.UnminimizeNextInCycle)));
 
 			// The group lines already name the keys
 			if (!this.AddWizardGroupsSummary(lines))

@@ -7,12 +7,39 @@ using EveOPreview.Configuration.Import;
 
 namespace EveOPreview.View
 {
-	// How inactive clients are handled (setup wizard screen 3, settings GUI plan 3.10). Mixed is the two settings differing, as an imported profile can have them: neither is ticked
-	public enum WizardSwitchingChoice
+	// How inactive clients are handled (setup wizard Switching page, settings GUI plan 3.10): the page's two choices, which are two settings.
+	// Minimize is MinimizeInactiveClients (the first radio against the second); Prewarm is UnminimizeNextInCycle (the box under the first
+	// radio), which only has an effect with Minimize. A profile with minimize on and prewarm off is a choice of its own
+	public readonly struct WizardSwitchingChoice : IEquatable<WizardSwitchingChoice>
 	{
-		MinimizeAndPrepare,
-		KeepOpen,
-		Mixed
+		public WizardSwitchingChoice(bool minimize, bool prewarm)
+		{
+			this.Minimize = minimize;
+			this.Prewarm = prewarm;
+		}
+
+		public bool Minimize { get; }
+		public bool Prewarm { get; }
+
+		// The second radio: clients are not minimized, and nothing is prewarmed
+		public static WizardSwitchingChoice KeepOpen => new WizardSwitchingChoice(false, false);
+		// The first radio with its box ticked
+		public static WizardSwitchingChoice MinimizeAndPrepare => new WizardSwitchingChoice(true, true);
+
+		public bool Equals(WizardSwitchingChoice other)
+		{
+			return (this.Minimize == other.Minimize) && (this.Prewarm == other.Prewarm);
+		}
+
+		public override bool Equals(object obj)
+		{
+			return (obj is WizardSwitchingChoice other) && this.Equals(other);
+		}
+
+		public override int GetHashCode()
+		{
+			return (this.Minimize ? 2 : 0) | (this.Prewarm ? 1 : 0);
+		}
 	}
 
 	// What the Previews screen's size editor reports when the player changes something: the size now shown and whether the ratio is locked
@@ -49,6 +76,18 @@ namespace EveOPreview.View
 		public bool WriteOnNext { get; set; }
 	}
 
+	// What the Login screens page's Dotlan section shows, read from the presenter whenever the page is shown: the Dotlan button's page and
+	// its two keys as the profile has them (None: an empty box). the two hide boxes and the intel paste key too
+	public sealed class WizardRoutingSource
+	{
+		public DotlanPage DotlanPage { get; set; }
+		public Keys DotlanSystemKey { get; set; }
+		public Keys DotlanClipboardKey { get; set; }
+		public bool IntelButtonHidden { get; set; }
+		public Keys IntelClipboardKey { get; set; }
+		public bool DotlanButtonHidden { get; set; }
+	}
+
 	// What the wizard shows when it opens, pushed whole by the presenter: the settings as they are now (every screen starts from
 	// what is set, and writes nothing until the player acts)
 	public sealed class WizardState
@@ -65,19 +104,22 @@ namespace EveOPreview.View
 		public int OpacityPercent { get; set; } = 100;
 		public bool SnapToGrid { get; set; }
 		public bool ShowAdvancedOptions { get; set; }
-		// The first screen's "Check for a newer version when EVE-O starts" (app-wide, on by default)
+		// The update check (app-wide, on by default): the first screen's "Disable notifications about available updates." shows ticked
+		// when it is off
 		public bool CheckForUpdates { get; set; } = true;
+		// The first screen's "Disable all game log related features" (AppSettings.DisableGameLogFeatures, off by default)
+		public bool DisableGameLogFeatures { get; set; }
 		// Minimize to tray (a profile setting, off by default): the Done screen adds that closing the window ends EVE-O only while it is off
 		public bool MinimizeToTray { get; set; }
 		// The keys the Cycle keys screen shows for the first cycle group: its first keys (None: an empty box)
 		public Keys ForwardKey { get; set; }
 		public Keys BackwardKey { get; set; }
 		public bool HideActiveClientPreview { get; set; }
-		// The Cycle keys screen's "Keys act only while EVE or EVE-O is in front" (ContextualDisable, off by default)
+		// The Switching screen's "Hotkeys should be disabled while I'm using other applications ..." (ContextualDisable, off by default)
 		public bool OutsideCheck { get; set; }
 		// The Previews screen's Highlight active client (EnableActiveClientHighlight, on by default)
 		public bool HighlightActiveClient { get; set; }
-		// The Switching screen's ticked choice: the settings as they are (Keep clients open by default)
+		// The Switching screen's choice: the two settings as they are (minimize off and prewarm off by default)
 		public WizardSwitchingChoice Switching { get; set; } = WizardSwitchingChoice.KeepOpen;
 		public bool KeepCharacterAfterLogOff { get; set; }
 		public bool TellLoginScreensApart { get; set; }
@@ -112,6 +154,17 @@ namespace EveOPreview.View
 		Func<bool> WizardFoundDeleteRequested { get; set; }
 		// The Login screens screen: (keep the character after log-off, tell login screens apart)
 		Action<bool, bool> WizardLoginChosen { get; set; }
+		// The Login screens screen's intel and Dotlan sections: what they show, read whenever the screen is shown, and their writes, as
+		// the Intel page's cards write
+		Func<WizardRoutingSource> WizardRoutingRequested { get; set; }
+		Action<bool> WizardIntelRoutingChosen { get; set; }
+		Action<bool> WizardDotlanRoutingChosen { get; set; }
+		Action<DotlanPage> WizardDotlanPageChosen { get; set; }
+		Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
+		// Their hide boxes and the intel paste key's box, written as the Intel page's cards write them
+		Action<bool> WizardIntelHideChosen { get; set; }
+		Action<Keys> WizardIntelHotkeyChosen { get; set; }
+		Action<bool> WizardDotlanHideChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
 		Action<bool> WizardHideActiveChosen { get; set; }
 		// The Previews screen: Highlight active client
@@ -121,6 +174,8 @@ namespace EveOPreview.View
 		// Screen 1: the language (applied at once, so the rest is translated) and the theme
 		Action<string> WizardLanguageChosen { get; set; }
 		Action<AppTheme> WizardThemeChosen { get; set; }
+		// Screen 1: "Disable all game log related features" ticked (true) or unticked
+		Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		// Screen 3: how inactive clients are handled, and the previews' place
 		Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		Action<bool> WizardPreviewsOnTopChosen { get; set; }

@@ -32,6 +32,7 @@ namespace EveOPreview.Services
 			HashSet<string> freedPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 			this.SyncKeepCharacters(viewsAdded, viewsRemoved);
+			this.SyncLoginOptOuts(viewsAdded, viewsRemoved);
 			this.SyncLaunchRoute(viewsAdded, viewsRemoved);
 			bool firstPass = !this._recordHandled;
 			this.HandleRestartRecord();
@@ -137,7 +138,7 @@ namespace EveOPreview.Services
 				if (process.Title != view.WindowTitle) // update thumbnail title
 				{
 					// A log-in or a rename is a new name for the window; a log-off keeps its character's (WindowIdentity.ResolveEve)
-					WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
+					WindowName name = this.ResolveEveWindow(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
 					if (process.Id != 0)
 					{
 						// The registry knows this process now (it takes a window of another process as a new one)
@@ -212,12 +213,19 @@ namespace EveOPreview.Services
 			await this.PublishRowChanges(listedBefore, viewsAdded, viewsRemoved);
 		}
 
-		// The profile's "Clients keep their character after logging off", looked at once per refresh. A change names every
-		// EVE client again: on, each goes by the character its title shows (a window at the login screen has none yet and
-		// goes by "EVE"); off, every binding goes and each window goes by its title, as before
+		// The profile's "Clients keep their character after logging off", looked at once per refresh. A change names every EVE
+		// client again: on, each goes by the character its title shows (a window at the login screen has none yet and goes by
+		// "EVE"); off, every binding goes and each window goes by its title, as before. It is login-screen support, so while
+		// the player has refused the game log features (AppSettings.DisableGameLogFeatures) it is off whatever the profile
+		// says, and the profile's value is left as the player set it. This is the one place: _keepCharacters feeds every
+		// ResolveEve, the restart record and the launcher route The refusal left the restart record alone (not offered at the
+		// start, or kept in the file when the refusal came while characters were kept): when characters are kept again, it is
+		// offered to the windows then, as at a start
+		private bool _recordHeldByRefusal;
+
 		private void SyncKeepCharacters(List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			bool keep = this._configuration.KeepCharacterAfterLogOff;
+			bool keep = this._configuration.KeepCharacterAfterLogOff && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
 			if (keep == this._keepCharacters)
 			{
 				return;
@@ -229,19 +237,57 @@ namespace EveOPreview.Services
 			this.FreeAllVanished("a setting changed", viewsRemoved);
 			if (!keep)
 			{
-				this._identity.ForgetAllEve();
+				if (this._configurationStorage.AppSettings.DisableGameLogFeatures)
+				{
+					// The refusal came while characters were kept: what the record holds so far is written, and the forgetting does
+					// not rewrite it (a failed write is not tried again: nothing is held to write). Turning the setting off by hand
+					// is the other branch, which does drop the record
+					if (this._identity.TakeRecordChanged())
+					{
+						this._configurationStorage.SaveClientRecord(this._identity.Record());
+					}
+
+					this._identity.ForgetAllEve();
+					this._identity.TakeRecordChanged();
+					this._recordHeldByRefusal = true;
+				}
+				else
+				{
+					this._identity.ForgetAllEve();
+				}
+			}
+
+			// Kept again after the refusal (it was lifted, or the profile's setting came back on): the record it left alone is
+			// offered to the windows there are now (R8: handle, process and start time must match, and a live title wins), so a
+			// window at the login screen gets its character back and the next write keeps its entry. At the first refresh the
+			// record is not handled yet: HandleRestartRecord offers it then
+			bool offered = keep && this._recordHeldByRefusal;
+			if (offered)
+			{
+				this._recordHeldByRefusal = false;
+				this._identity.OfferRecord(this._configurationStorage.LoadClientRecord());
 			}
 
 			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view)).ToList())
 			{
-				WindowName name = this._identity.ResolveEve(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, keep, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+				WindowName name = this.ResolveEveWindow(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, keep, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
 				this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
 				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
+			}
+
+			if (offered)
+			{
+				// Every window there is now was offered the record: what it still holds is of windows that are gone
+				this._identity.EndRecordOffer();
 			}
 		}
 
 		// At EVE-O's start the restart record is offered to the windows found in the first pass (rule R8); with the setting
-		// off it is not used, and a record left from an earlier session is emptied, so it can't come back stale later
+		// off (the player's own choice, KeepCharacterAfterLogOff) it is not used, and a record left from an earlier session is
+		// emptied, so it can't come back stale later. With the game log features refused (AppSettings.DisableGameLogFeatures)
+		// it is not used either, but it is left alone, not read, not rewritten and not emptied: the refusal gates the reading,
+		// never what was learned. When characters are kept again in this session, SyncKeepCharacters offers it then; otherwise
+		// it comes back at the next start
 		private void HandleRestartRecord()
 		{
 			if (this._recordHandled)
@@ -250,6 +296,12 @@ namespace EveOPreview.Services
 			}
 
 			this._recordHandled = true;
+			if (this._configurationStorage.AppSettings.DisableGameLogFeatures)
+			{
+				this._recordHeldByRefusal = true;
+				return;
+			}
+
 			IReadOnlyList<ClientRecordEntry> record = this._configurationStorage.LoadClientRecord();
 			if (this._keepCharacters)
 			{
@@ -261,13 +313,54 @@ namespace EveOPreview.Services
 			}
 		}
 
+		// WindowIdentity.ResolveEve for an EVE client, with the character's own opt out of login screen support (the Characters page's
+		// setting; IThumbnailConfiguration.IsLoginSupportOn), as LoginSupportGate.ResolveEve says: a character that opted out is bound to
+		// no window, and its window goes by its title as with the setting off. It sits under the app-wide permission and the profile's
+		// setting, as it only matters while keep is on; the other characters are not touched
+		private WindowName ResolveEveWindow(long handle, int processId, string liveTitle, bool keep, out IReadOnlyList<long> released, long startTicks)
+		{
+			return LoginSupportGate.ResolveEve(this._identity, this._configuration.IsLoginSupportOn, handle, processId, liveTitle, keep, out released, startTicks);
+		}
+
+		// The characters opted out of login screen support as of the last look, once per refresh as SyncKeepCharacters does for its
+		// setting. A change (an edit, a profile switch, a reload of the file) names again every EVE client that goes by a character
+		// whose answer changed: a window that remembers a character who opted out since, or goes by its launch line, goes by "EVE"
+		// at once, and a character who opted back in is kept again from its window's title
+		private readonly HashSet<string> _loginOptOuts = new HashSet<string>(StringComparer.Ordinal);
+
+		private void SyncLoginOptOuts(List<string> viewsAdded, List<string> viewsRemoved)
+		{
+			HashSet<string> optedOut = new HashSet<string>(this._configuration.PerClientNoLoginSupport.Where(pair => pair.Value).Select(pair => pair.Key), StringComparer.Ordinal);
+			if (optedOut.SetEquals(this._loginOptOuts))
+			{
+				return;
+			}
+
+			HashSet<string> changed = new HashSet<string>(optedOut, StringComparer.Ordinal);
+			changed.SymmetricExceptWith(this._loginOptOuts);
+			this._loginOptOuts.Clear();
+			this._loginOptOuts.UnionWith(optedOut);
+			if (!this._keepCharacters)
+			{
+				// Nobody is bound with characters not kept: the windows go by their titles whatever the set says
+				return;
+			}
+
+			foreach (IThumbnailView view in this._thumbnailViews.Values.Where(view => !this.IsOtherProgramWindow(view) && (changed.Contains(view.Title) || changed.Contains(view.WindowTitle))).ToList())
+			{
+				WindowName name = this.ResolveEveWindow(view.Id.ToInt64(), view.ProcessId, view.WindowTitle, true, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+				this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
+				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
+			}
+		}
+
 		// A new EVE client window, named as WindowIdentity.ResolveEve says
 		// The windows that gave the character up (rule R4) go by "EVE" again, and a window of the same process that closed in
 		// this very pass (EVE replaced its main window, rule R6) loses its preview, before the new window takes its name: a
 		// hotkey is held by one preview at a time, and the old holder would refuse it to the new one
 		private void AddEveClient(ProcessInfo process, ICollection<IntPtr> closedHandles, List<string> viewsAdded, List<string> viewsRemoved)
 		{
-			WindowName name = this._identity.ResolveEve(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
+			WindowName name = this.ResolveEveWindow(process.Handle.ToInt64(), process.Id, process.Title, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(process.Id));
 			this.OnEveTitle(process.Handle, process.Title);
 			this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
 			if (process.Id != 0)
@@ -338,7 +431,7 @@ namespace EveOPreview.Services
 				}
 
 				string oldKey = view.Title;
-				WindowName name = this._identity.ResolveEve(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out _, this.StartTicksFor(view.ProcessId));
+				WindowName name = this.ResolveEveWindow(handle, view.ProcessId, view.WindowTitle, this._keepCharacters, out _, this.StartTicksFor(view.ProcessId));
 				this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
 				if ((view.Title != oldKey) && (view.Title == ThumbnailManager.DEFAULT_CLIENT_TITLE) && (view.Id != this._hoveredThumbnail))
 				{

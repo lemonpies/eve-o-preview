@@ -49,7 +49,10 @@ namespace EveOPreview.Services
 
 		// The settings as the hub takes them: the tick boxes are the profile's, the opted out characters the app settings'. The markers'
 		// lives are the hub's own constants (GameLogHub.AggressionLife and the others); no setting changes them. GameLogEnergyOnYou is the
-		// neutralizer's box: its key is the one the box for both had earlier, so a profile keeps its choice
+		// neutralizer's box: its key is the one the box for both had earlier, so a profile keeps its choice. While the player has refused the
+		// game log features (AppSettings.DisableGameLogFeatures) the main switch is off whatever the profile says: the runner then starts no
+		// reader, so no game log is read, and it takes off the system names and markers a reader showed. The profile's own boxes are left as
+		// they are, so lifting the refusal gives exactly what the profile says
 		internal static GameLogHubSettings GameLogSettingsOf(IThumbnailConfiguration configuration, AppSettings app)
 		{
 			List<GameLogFeature> features = new List<GameLogFeature>();
@@ -70,7 +73,7 @@ namespace EveOPreview.Services
 			ThumbnailManager.AddFeature(features, configuration.GameLogEnergyOnYou, GameLogFeature.NeutralizerOnYou);
 			ThumbnailManager.AddFeature(features, configuration.GameLogNosferatuOnYou, GameLogFeature.NosferatuOnYou);
 			ThumbnailManager.AddFeature(features, configuration.GameLogDecloakEffect, GameLogFeature.DecloakEffect);
-			return new GameLogHubSettings(configuration.GameLogEnabled, features, app.GameLogOptedOutCharacters);
+			return new GameLogHubSettings(configuration.GameLogEnabled && !app.DisableGameLogFeatures, features, app.GameLogOptedOutCharacters);
 		}
 
 		private static void AddFeature(List<GameLogFeature> features, bool on, GameLogFeature feature)

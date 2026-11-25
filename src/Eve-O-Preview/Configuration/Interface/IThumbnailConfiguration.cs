@@ -24,6 +24,12 @@ namespace EveOPreview.Configuration
 		Dictionary<string, Size> PerClientThumbnailSize { get; set; }
 		Dictionary<string, ZoomAnchor> PerClientZoomAnchor { get; set; }
 		Dictionary<string, bool> CycleGroupExclusions { get; set; }
+		// What a character refuses on top of the profile's own game log boxes: the markers it does not show (names of GameLogFeature
+		// members), whether its preview leaves out the system name, and whether it is left out of login screen support. Never null; a
+		// character that is not in them follows the profile
+		Dictionary<string, List<string>> PerClientRefusedMarkers { get; set; }
+		Dictionary<string, bool> PerClientHideSystemName { get; set; }
+		Dictionary<string, bool> PerClientNoLoginSupport { get; set; }
 		bool ExcludeLoginScreensTogether { get; set; }
 		// A client that logs off to character selection keeps its character until it closes (see WindowIdentity.ResolveEve)
 		bool KeepCharacterAfterLogOff { get; set; }
@@ -133,9 +139,15 @@ namespace EveOPreview.Configuration
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }
 		Point IntelButtonLocation { get; set; }
+		// the button not drawn while the feature stays on (its hotkey still works), and the hotkey that does what a click does, written as
+		// every key is (KeyToString), empty for none
+		bool IntelButtonHidden { get; set; }
+		string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button: shown or not, the page it opens, and where the player dragged its window
 		bool DotlanButtonEnabled { get; set; }
+		// the button not drawn while the feature stays on (its two hotkeys still work)
+		bool DotlanButtonHidden { get; set; }
 		DotlanPage DotlanButtonPage { get; set; }
 		Point DotlanButtonLocation { get; set; }
 		// Its two actions: the one a click runs (main) and the one only its hotkey runs (side), each the other's opposite, and each
@@ -175,6 +187,11 @@ namespace EveOPreview.Configuration
 		// Show name (on unless the profile hides this character's name) and the character's label (empty when none)
 		bool IsClientNameShown(string currentClient);
 		string GetClientLabel(string currentClient);
+
+		// The character's refusals, each one way: they switch off what the profile has on and never switch on what it has off
+		bool IsMarkerRefused(string currentClient, string marker);
+		bool IsSystemNameShown(string currentClient);
+		bool IsLoginSupportOn(string currentClient);
 
 		Keys GetClientHotkey(string currentClient);
 		void SetClientHotkey(string currentClient, Keys hotkey);

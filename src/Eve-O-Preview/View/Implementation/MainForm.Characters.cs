@@ -7,9 +7,10 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.View
 {
-	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line, the group "Known characters" with the
-	// filter box, the Show filter, "+ Add character…" and the grid, which takes the page's height), the rows the presenter pushes and the
-	// filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
+	// The "Characters" page, part 1 (settings GUI plan 4, step 8): the page itself (its intro line and its three columns,: the cycle groups
+	// on the left, the group "Known characters" in the middle with the filter box, the Show filter, "+ Add character…", the two tabs and the
+	// grid, which takes the page's height, and the settings of the picked character or group on the right), the rows the presenter pushes and
+	// the filter over them. The grid, its columns and its edits are in MainForm.CharactersGrid.cs; each row's gear opens its menu
 	// (MainForm.CharactersGear.cs), whose first item opens the character's own window (MainForm.CharacterOther.cs); the Cores and Login
 	// screens windows open from the General page. It replaces the Active Clients tab (its Hide preview ticks), the Hotkeys page's per-client
 	// rows and the ticks of the group member list
@@ -240,15 +241,8 @@ namespace EveOPreview.View
 			// "N characters added" after an import, in the intro's place (MainForm.CharacterImport.cs)
 			this._charactersTopPanel.Controls.Add(this.BuildCharactersImportedLabel());
 
-			// --- Group "Known characters": the toolbar row and the grid ---
-			this._charactersGroupBox = new GroupBox
-			{
-				Name = "CharactersGroupBox",
-				Text = this.CharactersText("CharactersGroupBox", "Known characters"),
-				Dock = DockStyle.Fill,
-				Padding = new Padding(this.LogicalToDeviceUnits(6), this.LogicalToDeviceUnits(2), this.LogicalToDeviceUnits(6), this.LogicalToDeviceUnits(6)),
-				Margin = new Padding(2, 0, 2, 2)
-			};
+			// --- Group "Known characters", the middle column: the toolbar row, the two tabs and the grid ---
+			this._charactersGroupBox = this.NewCharactersCard("CharactersGroupBox", "Known characters");
 
 			this._charactersToolbar = new FlowLayoutPanel
 			{
@@ -356,14 +350,15 @@ namespace EveOPreview.View
 			this._charactersToolbar.Controls.Add(this._addCharacterButton);
 			this._charactersToolbar.Controls.Add(this._cycleGroupsButton);
 
-			// Fill first, then the docked top row (the last added docks outermost)
+			// Fill first, then the docked rows (the last added docks outermost): the toolbar, the tabs, the row of move buttons
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGroupColumnsHint());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersViewBar());
+			this._charactersGroupBox.Controls.Add(this.BuildCharactersTabs());
 			this._charactersGroupBox.Controls.Add(this._charactersToolbar);
 
-			this._charactersPanel.Controls.Add(this._charactersGroupBox);
+			this._charactersPanel.Controls.Add(this.BuildCharactersColumns(this._charactersGroupBox));
 			this._charactersPanel.Controls.Add(this._charactersTopPanel);
 			this._charactersTopPanel.SendToBack();
 
@@ -500,7 +495,9 @@ namespace EveOPreview.View
 
 			this._charactersDirty = false;
 			this.RebuildCycleGroupColumns();
+			this.RefreshCycleGroupsColumn();
 			this.RefreshShownCharacterRows();
+			this.RefreshCharactersSettingsPanel();
 		}
 
 		// The Show filter on "Other programs": the search's results of other programs' settings show their rows (GUI G7 step 3)
@@ -549,7 +546,8 @@ namespace EveOPreview.View
 			List<CharacterRow> rows = new List<CharacterRow>();
 			foreach (CharacterRow row in this._characterRows)
 			{
-				if (MainForm.CharacterRowShown(row, filter, shown))
+				// The Available characters tab's own filter leaves out the picked group's members (MainForm.CharactersTabs.cs)
+				if (MainForm.CharacterRowShown(row, filter, shown) && !this.ExcludedFromAvailable(row))
 				{
 					rows.Add(row);
 				}
@@ -626,9 +624,14 @@ namespace EveOPreview.View
 			this._characterMoveDownButton.Text = this.CharactersText("CharacterMoveDownButton", "Move down");
 			this._cycleGroupsButton.Text = this.CharactersText("CycleGroupsWindowButton", "Cycle groups…");
 			this.RefreshCharactersGridTexts();
+			this.RefreshCharactersTabsTexts();
+			this.RefreshCycleGroupsColumnTexts();
+			this.RefreshCharactersSettingsPanelTexts();
 			this.InitCharactersToolTips();
 			this.RefreshCharactersPlaceholderTexts();
 			this.RefreshCharacterImportTexts();
+			// The outer columns follow their texts' widths in the new language
+			this.RefreshCharactersColumnWidths();
 			this._charactersGrid?.Invalidate();
 		}
 
@@ -663,7 +666,10 @@ namespace EveOPreview.View
 				"Adds a row: Character… for a character that hasn't logged in yet, Application… for another program's window. Default: none"));
 			this._charactersToolTip.SetToolTip(this._cycleGroupsButton, this.CharactersText("CycleGroupsWindowButton.ToolTip",
 				"Opens the cycle groups window to manage groups, keys, and order. Default: None"));
-			// The hint under the grid and the tooltips of Move up, Move down and the View box say what they do in the view the page is in
+			this.InitCharactersTabsToolTips();
+			this.InitCycleGroupsColumnToolTips();
+			this.InitCharactersSettingsPanelToolTips();
+			// The hint under the grid and the tooltips of Move up and Move down say what they do in the tab the page is on
 			this.RefreshCharactersViewHints();
 		}
 

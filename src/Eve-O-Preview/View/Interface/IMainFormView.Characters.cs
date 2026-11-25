@@ -137,6 +137,23 @@ namespace EveOPreview.View
 		public OtherProgramPreview Preview { get; set; }
 	}
 
+	// The answer of the New group question (IMainFormView.PromptNewCycleGroup): the name typed (trimmed; empty: the generic name the
+	// question offered), the keys as the keys window answers them (CycleGroupKeysChoice: two empty boxes take the default pair) and whether
+	// the group resumes where it left off
+	public sealed class NewCycleGroupChoice
+	{
+		public NewCycleGroupChoice(string name, CycleGroupKeysChoice keys, bool keepPlace)
+		{
+			this.Name = (name ?? string.Empty).Trim();
+			this.Keys = keys ?? CycleGroupKeysChoice.Skip;
+			this.KeepPlace = keepPlace;
+		}
+
+		public string Name { get; }
+		public CycleGroupKeysChoice Keys { get; }
+		public bool KeepPlace { get; }
+	}
+
 	public partial interface IMainFormView
 	{
 		// The overwrite's image file of the Previews page (PreventPreviewImage; empty: none), beside its colour (PreventPreviewColor in
@@ -174,8 +191,13 @@ namespace EveOPreview.View
 		// (WindowTitle and AppWindow null, MoveSettings false); null if cancelled. nameProblem: why a name can't be an entry's,
 		// or null
 		NewEntryChoice PromptApplicationEntry(string program, string suggestedName, Func<string, string> nameProblem);
-		// The group editor's "Add member…": (groupIndex, the titles picked, in the order they go to the end of the group)
+		// The group editor's "Add member…", and a drop of characters from the Available characters tab on a group of the first column:
+		// (groupIndex, the titles picked or dropped, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
+		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…" keeps
+		// CycleGroupAddRequested: the name, then the keys). The titles the group starts with, in the order they go in (none for the button):
+		// the presenter asks the one question (PromptNewCycleGroup) and makes the group
+		Action<List<string>> CycleGroupCreateRequested { get; set; }
 		// The "Groups" checklist (more than MaxCycleGroupColumns groups) and the group's "Add member…" picker: (title, the indexes
 		// of the groups the client is to be in); every group changed goes in one request
 		Action<string, List<int>> CharacterCycleGroupsSet { get; set; }
@@ -183,10 +205,11 @@ namespace EveOPreview.View
 		Action<int, string, int> CharacterCycleGroupPositionChanged { get; set; }
 		// (title, offset): move the character up (-1) or down (+1) in the custom row order
 		Action<string, int> CharacterOrderMoveRequested { get; set; }
-		// The view the player chose last (true: Groups, false: List), or null when they chose none. The presenter pushes the saved choice;
-		// the page shows Groups while the profile has a cycle group and List while it has none, until a choice is made
+		// The tab the player chose last (true: Cycle groups, the Groups view; false: Available characters, the List view), or null when they
+		// chose none. The presenter pushes the saved choice; the page opens on Cycle groups while the profile has a cycle group and on Available
+		// characters while it has none, until a choice is made
 		bool? CharactersGroupsView { get; set; }
-		// The player picked a view (true: Groups): the presenter saves it with the app settings
+		// The player picked a tab (true: Cycle groups): the presenter saves it with the app settings
 		Action<bool> CharactersGroupsViewChanged { get; set; }
 		// (groupIndex, offset): move a cycle group earlier (-1) or later (+1) in the list of groups
 		Action<int, int> CycleGroupMoveRequested { get; set; }
@@ -236,8 +259,9 @@ namespace EveOPreview.View
 		Action<string> CharacterForgetRequested { get; set; }
 
 		// The confirmation of Forget: names the character and counts what goes (the settings of the profile, by the name of the
-		// per-client setting and the places it holds; importedRows is the app-wide imported rows, which leave every profile)
-		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows);
+		// per-client setting and the places it holds; importedRows is the app-wide imported rows, which leave every profile). cycleGroups
+		// names the cycle groups that still hold the character, which the question names; none or null leaves the question as it was
+		bool PromptForgetCharacter(string label, IReadOnlyList<KeyValuePair<string, int>> removed, int importedRows, IReadOnlyList<string> cycleGroups = null);
 
 		// First-open prompt for cycle groups on the Characters page
 		string PromptCycleGroupSetup();
@@ -246,5 +270,11 @@ namespace EveOPreview.View
 		// gives. refuse is called for every key pressed into a box with (isForward, the key, the other box's key): true when the key
 		// is refused (the presenter has said why) and the box keeps the key it had
 		CycleGroupKeysChoice PromptCycleGroupKeys(string groupName, string skipHint, Func<bool, Keys, Keys, bool> refuse);
+		// the one question of a new cycle group, from New group or a drop of characters on it: its name (empty gives genericName, the next
+		// free "Cycle group N"), its keys (the boxes and the refuse check of PromptCycleGroupKeys, no second way to read a key) and whether
+		// it resumes where it left off. memberCount is how many dropped characters it starts with (0 for the button); emptyKeysHint says
+		// what two empty boxes give. nameProblem says why a typed name can't be the group's (null: it can), and the window keeps asking
+		// until the name passes. Null: cancelled, and no group is made
+		NewCycleGroupChoice PromptNewCycleGroup(string genericName, int memberCount, string emptyKeysHint, Func<bool, Keys, Keys, bool> refuse, Func<string, string> nameProblem);
 	}
 }

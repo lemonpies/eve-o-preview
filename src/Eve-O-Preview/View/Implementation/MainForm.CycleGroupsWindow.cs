@@ -64,9 +64,12 @@ namespace EveOPreview.View
 			this._cycleGroupsDialog?.SetGroups(groups, selectedIndex);
 		}
 
+		// The selected group's detail, pushed by the presenter: the window shows it, and so does the page's settings column while it shows
+		// that group
 		internal void UpdateCycleGroupDetailDialog(Keys forward, Keys backward, bool keepPlace)
 		{
 			this._cycleGroupsDialog?.SetGroupDetail(forward, backward, keepPlace);
+			this.ShowGroupDetailInSettingsPanel(forward, backward, keepPlace);
 		}
 
 		public string PromptCycleGroupSetup()
@@ -222,18 +225,8 @@ namespace EveOPreview.View
 				Name = "AddNewGroupMenuItem",
 				Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
 			};
-			addItem.Click += (s, e) =>
-			{
-				int loads = this._charactersProfileLoads;
-				string name = this.ShowTextInputDialog(
-					this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-					this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
-					"");
-				if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
-				{
-					this.CycleGroupAddRequested?.Invoke(name);
-				}
-			};
+			// The name is asked first and the keys after (steps), not the first column's New group button's one question (MainForm.CharactersGroupsColumn.cs)
+			addItem.Click += (s, e) => this.PromptAddCycleGroup();
 
 			menu.Items.Add(configItem);
 			menu.Items.Add(renameItem);
@@ -273,18 +266,7 @@ namespace EveOPreview.View
 					Name = "AddNewGroupMenuItem",
 					Text = this.CharactersText("CycleGroupMenuAddNew", "Add new group…")
 				};
-				addItem.Click += (s, ev) =>
-				{
-					int loads = this._charactersProfileLoads;
-					string name = this.ShowTextInputDialog(
-						this.TabText("CharactersTabPage", "AddCycleGroupPrompt", "Cycle group name:"),
-						this.TabText("CharactersTabPage", "AddCycleGroupTitle", "Add Cycle Group"),
-						"");
-					if (!string.IsNullOrWhiteSpace(name) && (loads == this._charactersProfileLoads))
-					{
-						this.CycleGroupAddRequested?.Invoke(name);
-					}
-				};
+				addItem.Click += (s, ev) => this.PromptAddCycleGroup();
 
 				menu.Items.Add(openItem);
 				menu.Items.Add(addItem);

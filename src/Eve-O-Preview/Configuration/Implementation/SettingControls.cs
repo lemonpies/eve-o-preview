@@ -768,9 +768,14 @@ namespace EveOPreview.Configuration
 
 			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
 			Register("IntelButtonEnabled", "IntelButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonEnabled, c => c.IntelButtonEnabled, (c, v) => c.IntelButtonEnabled = (bool)v);
+			// Its hide box and its paste hotkey, under its box in the card's order
+			Register("IntelButtonHidden", "IntelButtonHideCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.IntelButtonHidden, c => c.IntelButtonHidden, (c, v) => c.IntelButtonHidden = (bool)v, contextControlName: "IntelGroupBox");
+			Register("IntelClipboardHotkey", "IntelClipboardHotkeyControl", "IntelTabPage", SettingLevel.Normal, defaults.IntelClipboardHotkey, c => c.IntelClipboardHotkey, (c, v) => c.IntelClipboardHotkey = (string)v, labelControlName: "IntelClipboardHotkeyLabel", contextControlName: "IntelGroupBox");
 
 			// The Intel page's card "Dotlan button": its on/off box and its page. Its window's place is JSON-only, as the intel button's
 			Register("DotlanButtonEnabled", "DotlanButtonCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonEnabled, c => c.DotlanButtonEnabled, (c, v) => c.DotlanButtonEnabled = (bool)v);
+			// Its hide box, under its box
+			Register("DotlanButtonHidden", "DotlanButtonHideCheckBox", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonHidden, c => c.DotlanButtonHidden, (c, v) => c.DotlanButtonHidden = (bool)v, contextControlName: "DotlanGroupBox");
 			Register("DotlanButtonPage", "DotlanPageCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanButtonPage, c => c.DotlanButtonPage, (c, v) => c.DotlanButtonPage = (DotlanPage)v, labelControlName: "DotlanPageLabel", contextControlName: "DotlanGroupBox");
 			// Its two actions and their hotkeys, in the card's order under the page
 			Register("DotlanMainAction", "DotlanMainActionCombo", "IntelTabPage", SettingLevel.Normal, defaults.DotlanMainAction, c => c.DotlanMainAction, (c, v) => c.DotlanMainAction = (DotlanAction)v, labelControlName: "DotlanMainActionLabel", contextControlName: "DotlanGroupBox");
@@ -866,7 +871,8 @@ namespace EveOPreview.Configuration
 			// App-wide settings (the app settings file, not the profile): the registry reads the profile, so, as for DarkMode, the
 			// getter answers the default
 			Register(new SettingControlEntry("TellLoginScreensApart", "TellLoginScreensApartCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
-			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, false, c => false, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
+			// The name lookup is an opt-out, on by default
+			Register(new SettingControlEntry("LookUpCharacterNames", "LookUpCharacterNamesCheckBox", "ProfileGeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.LoginScreensWindow, localePageName: "CharactersTabPage"));
 			// The update check at start, app-wide, in the Preferences window; on by default
 			Register(new SettingControlEntry("CheckForUpdates", "CheckForUpdatesCheckBox", "GeneralTabPage", SettingLevel.Normal, true, c => true, (c, v) => { }, windowName: SettingControlEntry.PreferencesWindow));
 		}

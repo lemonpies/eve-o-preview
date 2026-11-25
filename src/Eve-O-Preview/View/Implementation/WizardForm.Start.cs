@@ -8,7 +8,8 @@ using EveOPreview.Configuration.Implementation;
 namespace EveOPreview.View
 {
 	// The first screens of the setup wizard (wizard redesign, step 2): the offer of a config found at the first start, the start
-	// screen (language, theme, the update check and the three ways); the Bring in settings screen is in WizardForm.BringIn.cs
+	// screen (language, theme, the privacy notice, the two boxes that disable things and the three ways); the Bring in settings screen
+	// is in WizardForm.BringIn.cs
 	public sealed partial class WizardForm
 	{
 		private Label _foundIntroLabel;
@@ -35,12 +36,16 @@ namespace EveOPreview.View
 		public RadioButton WaySetupByHandRadio => this.WayStepRadio;
 		public RadioButton WayBringInRadio { get; private set; }
 		public RadioButton WayCharactersRadio { get; private set; }
+		// The second of the two boxes: ticked, the game log features are off and their boxes further on are left unticked
+		public CheckBox DisableGameLogFeaturesCheckBox { get; private set; }
+		public Action<bool> GameLogFeaturesDisabledChosen { get; set; }
 		// Names the older configs found (FirstStartDecision.OlderConfigs); not shown when there are none
 		public Label OlderConfigsLabel { get; private set; }
-		// Under the update check: what leaves the PC, in four paragraphs (Decision 26)
-		public Label PrivacyLabel { get; private set; }
-		// The top of the start screen, which belongs to the whole wizard: the language and the theme, the update check, what leaves the
-		// PC and the older configs
+		// Under the language and the theme: the privacy notice, a heading and one paragraph
+		public Label PrivacyNoticeHeadingLabel { get; private set; }
+		public Label PrivacyNoticeLabel { get; private set; }
+		// The top of the start screen, which belongs to the whole wizard: the language and the theme, the privacy notice, the two boxes
+		// that disable things and the older configs
 		public TableLayoutPanel StartTopPanel { get; private set; }
 
 		private string _foundPath;
@@ -117,8 +122,8 @@ namespace EveOPreview.View
 			this.ShowScreen(0);
 		}
 
-		// The start screen: the language (applied at once, so the rest is translated), the theme, the update check, what leaves the PC,
-		// and how to start. No way is ticked to start with, and Next waits for one
+		// The start screen: the language (applied at once, so the rest is translated), the theme, the privacy notice, the two boxes that
+		// disable things, and how to start. No way is ticked to start with, and Next waits for one
 		private void BuildStartScreen(WizardState state)
 		{
 			this._olderConfigs = state.OlderConfigs ?? Array.Empty<string>();
@@ -164,7 +169,9 @@ namespace EveOPreview.View
 
 			this.OlderConfigsLabel = this.MarkMuted(this.NewWrappingLabel("OlderConfigsLabel"));
 			this.OlderConfigsLabel.Visible = this._olderConfigs.Count > 0;
-			this.PrivacyLabel = this.MarkMuted(this.NewWrappingLabel("PrivacyLabel"));
+			this.PrivacyNoticeHeadingLabel = this.NewWrappingLabel("PrivacyNoticeHeadingLabel");
+			this.PrivacyNoticeHeadingLabel.Margin = new Padding(0, 8, 0, 0);
+			this.PrivacyNoticeLabel = this.MarkMuted(this.NewWrappingLabel("PrivacyNoticeLabel"));
 
 			// The top of the screen in one panel, so the standalone screen hides all of it at once (ConfigureStandalone)
 			this.StartTopPanel = new TableLayoutPanel
@@ -178,8 +185,11 @@ namespace EveOPreview.View
 			};
 			this.StartTopPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			WizardForm.AddRow(this.StartTopPanel, languageRow);
+			WizardForm.AddRow(this.StartTopPanel, this.PrivacyNoticeHeadingLabel);
+			WizardForm.AddRow(this.StartTopPanel, this.PrivacyNoticeLabel);
+			// The two boxes, in their order: the update notices, then the game log features
 			this.BuildUpdateCheckRow(this.StartTopPanel, state);
-			WizardForm.AddRow(this.StartTopPanel, this.PrivacyLabel);
+			this.BuildGameLogFeaturesRow(this.StartTopPanel, state);
 			WizardForm.AddRow(this.StartTopPanel, this.OlderConfigsLabel);
 
 			// A heading in the title's font, then the question, then the ways
@@ -214,6 +224,97 @@ namespace EveOPreview.View
 			Panel fill = WizardForm.NewFill("StartFill");
 			fill.Visible = false;
 			WizardForm.AddRow(screen, fill, true);
+		}
+
+		// The "Disable all game log related features": unticked on a fresh profile, so the features are offered. A tick is saved at once
+		// (GameLogFeaturesDisabledChosen), and the Login screens page further on is left unticked rather than ticked when it is first
+		// shown; the Characters page's lookup follows the setting, which the presenter turns off
+		private void BuildGameLogFeaturesRow(TableLayoutPanel screen, WizardState state)
+		{
+			this.DisableGameLogFeaturesCheckBox = this.NewCheckBox("DisableGameLogFeaturesCheckBox");
+			// A saved refusal shows ticked, and the Login screens page then keeps what is set instead of ticking itself
+			this.DisableGameLogFeaturesCheckBox.Checked = state.DisableGameLogFeatures;
+			this._loginPrimed = state.DisableGameLogFeatures;
+			this.DisableGameLogFeaturesCheckBox.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppress)
+				{
+					this.LeaveLoginScreenUnticked(this.DisableGameLogFeaturesCheckBox.Checked);
+					this.GameLogFeaturesDisabledChosen?.Invoke(this.DisableGameLogFeaturesCheckBox.Checked);
+				}
+			};
+			// Before the panel places its rows, the box takes the height its text needs at the width ApplyWidths gave it
+			screen.Layout += (sender, e) => this.WrapLongBox(this.DisableGameLogFeaturesCheckBox);
+			this.DisableGameLogFeaturesCheckBox.TextChanged += (sender, e) => this.WrapLongBox(this.DisableGameLogFeaturesCheckBox);
+
+			WizardForm.AddRow(screen, this.DisableGameLogFeaturesCheckBox);
+		}
+
+		// The sentences (this box's, and the Login screens page's three boxes') are longer than the screen is wide in most languages, and a
+		// check box that sizes itself keeps one line and cuts it. So where one does not fit on one line it wraps under its tick, at the
+		// widest size ApplyWidths set, as the settings window wraps its long boxes (MainForm.UpdateMultilineCheckBox); where it fits, the box
+		// sizes itself again
+		private void WrapLongBox(CheckBox box)
+		{
+			int width = box.MaximumSize.Width;
+			if (width <= 0)
+			{
+				return;
+			}
+
+			int glyph = this.LogicalToDeviceUnits(22);
+			bool wraps = TextRenderer.MeasureText(box.Text, box.Font).Width + glyph > width;
+			ContentAlignment align = wraps ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft;
+			if (box.AutoSize == wraps)
+			{
+				box.AutoSize = !wraps;
+			}
+
+			if (box.CheckAlign != align)
+			{
+				box.CheckAlign = align;
+			}
+
+			if (box.TextAlign != align)
+			{
+				box.TextAlign = align;
+			}
+
+			if (!wraps)
+			{
+				return;
+			}
+
+			Size text = TextRenderer.MeasureText(box.Text, box.Font, new Size(Math.Max(10, width - glyph), int.MaxValue), TextFormatFlags.WordBreak);
+			Size wanted = new Size(width, Math.Max(this.LogicalToDeviceUnits(22), text.Height + this.LogicalToDeviceUnits(8)));
+			if (box.Size != wanted)
+			{
+				box.Size = wanted;
+			}
+		}
+
+		// Disabled: the Login screens page's login and Dotlan boxes show unticked and are not ticked when it is first shown (PrimeLoginScreen),
+		// so its Next does not turn on again what the refusal turned off. Enabled again: they are ticked when it is next shown, as for a
+		// player who never ticked the box
+		private void LeaveLoginScreenUnticked(bool disabled)
+		{
+			this._loginPrimed = disabled;
+			if (!disabled || (this.LoginScreensCheckBox == null))
+			{
+				return;
+			}
+
+			bool previous = this._suppress;
+			this._suppress = true;
+			try
+			{
+				this.LoginScreensCheckBox.Checked = false;
+				this.DotlanRoutingCheckBox.Checked = false;
+			}
+			finally
+			{
+				this._suppress = previous;
+			}
 		}
 
 		private void WayPicked(RadioButton radio, WizardWay way)

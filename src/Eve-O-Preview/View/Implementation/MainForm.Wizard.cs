@@ -30,11 +30,20 @@ namespace EveOPreview.View
 		public Func<bool> WizardFoundKeepRequested { get; set; }
 		public Func<bool> WizardFoundDeleteRequested { get; set; }
 		public Action<bool, bool> WizardLoginChosen { get; set; }
+		public Func<WizardRoutingSource> WizardRoutingRequested { get; set; }
+		public Action<bool> WizardIntelRoutingChosen { get; set; }
+		public Action<bool> WizardDotlanRoutingChosen { get; set; }
+		public Action<DotlanPage> WizardDotlanPageChosen { get; set; }
+		public Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
+		public Action<bool> WizardIntelHideChosen { get; set; }
+		public Action<Keys> WizardIntelHotkeyChosen { get; set; }
+		public Action<bool> WizardDotlanHideChosen { get; set; }
 		public Action<bool> WizardHideActiveChosen { get; set; }
 		public Action<bool> WizardHighlightActiveChosen { get; set; }
 		public Action<bool> WizardPortableChosen { get; set; }
 		public Action<string> WizardLanguageChosen { get; set; }
 		public Action<AppTheme> WizardThemeChosen { get; set; }
+		public Action<bool> WizardGameLogFeaturesDisabledChosen { get; set; }
 		public Action<WizardSwitchingChoice> WizardSwitchingChosen { get; set; }
 		public Action<bool> WizardPreviewsOnTopChosen { get; set; }
 		public Action<int, bool, Keys> WizardCycleKeyChosen { get; set; }
@@ -82,6 +91,14 @@ namespace EveOPreview.View
 			// The wizard builds its own confirm prompt (it has no window to ask), so it takes the fallback look for that too, through this
 			wizard.PopupTheming = this.ThemeSettingsPopup;
 			wizard.LoginChosen = (keep, tell) => this.WizardLoginChosen?.Invoke(keep, tell);
+			wizard.RoutingRequested = () => this.WizardRoutingRequested?.Invoke();
+			wizard.IntelRoutingChosen = on => this.WizardIntelRoutingChosen?.Invoke(on);
+			wizard.DotlanRoutingChosen = on => this.WizardDotlanRoutingChosen?.Invoke(on);
+			wizard.DotlanPageChosen = page => this.WizardDotlanPageChosen?.Invoke(page);
+			wizard.DotlanHotkeyChosen = (action, key) => this.WizardDotlanHotkeyChosen?.Invoke(action, key);
+			wizard.IntelHideChosen = hide => this.WizardIntelHideChosen?.Invoke(hide);
+			wizard.IntelHotkeyChosen = key => this.WizardIntelHotkeyChosen?.Invoke(key);
+			wizard.DotlanHideChosen = hide => this.WizardDotlanHideChosen?.Invoke(hide);
 			wizard.HideActiveChosen = hide => this.WizardHideActiveChosen?.Invoke(hide);
 			wizard.HighlightActiveChosen = highlight => this.WizardHighlightActiveChosen?.Invoke(highlight);
 			wizard.PortableChosen = wanted => this.WizardPortableChosen?.Invoke(wanted);
@@ -99,6 +116,7 @@ namespace EveOPreview.View
 			wizard.SnapChosen = snap => this.WizardSnapChosen?.Invoke(snap);
 			wizard.ShowAdvancedChosen = show => this.WizardShowAdvancedChosen?.Invoke(show);
 			wizard.CheckForUpdatesChosen = on => this.WizardCheckForUpdatesChosen?.Invoke(on);
+			wizard.GameLogFeaturesDisabledChosen = disabled => this.WizardGameLogFeaturesDisabledChosen?.Invoke(disabled);
 			wizard.OpenPageRequested = page => this.WizardOpenPageRequested?.Invoke(page);
 			wizard.RecommendedPageRequested = () => this.WizardRecommendedPageRequested?.Invoke();
 			wizard.SummaryRequested = () => this.WizardSummaryRequested?.Invoke() ?? Array.Empty<string>();

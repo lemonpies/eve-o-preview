@@ -29,12 +29,7 @@ namespace EveOPreview.View
 		private Label _keysIntroLabel;
 		private Label _keysNoteLabel;
 		private Label _keysMoreLabel;
-		private Label _outsideHintLabel;
 
-		// The player ticked or unticked "Keys act only while EVE or EVE-O is in front" (the profile's ContextualDisable)
-		public Action<bool> OutsideCheckChosen { get; set; }
-
-		public CheckBox OutsideCheckBox { get; private set; }
 		// The first row's boxes (the only row of a profile with one group)
 		public HotkeyInputControl ForwardKeyBox => this._keyRows[0].ForwardBox;
 		public HotkeyInputControl BackKeyBox => this._keyRows[0].BackBox;
@@ -53,18 +48,6 @@ namespace EveOPreview.View
 			this._keysMoreLabel = this.NewWrappingLabel("KeysMoreLabel");
 			this._keysMoreLabel.Visible = false;
 
-			// whether the keys stand back while another program is in front; unticked by default
-			this.OutsideCheckBox = this.NewCheckBox("OutsideCheckBox");
-			this.OutsideCheckBox.Checked = state.OutsideCheck;
-			this._outsideHintLabel = this.NewHint("OutsideHintLabel");
-			this.OutsideCheckBox.CheckedChanged += (sender, e) =>
-			{
-				if (!this._suppress)
-				{
-					this.OutsideCheckChosen?.Invoke(this.OutsideCheckBox.Checked);
-				}
-			};
-
 			WizardForm.AddRow(screen, this._keysIntroLabel);
 			WizardForm.AddRow(screen, this.NewImportedNote("CycleKeysImportedNote"));
 			for (int index = 0; index < WizardFlow.MaxGroups; index++)
@@ -78,8 +61,6 @@ namespace EveOPreview.View
 			WizardForm.AddRow(screen, this.KeysHintLabel);
 			WizardForm.AddRow(screen, this._keysNoteLabel);
 			WizardForm.AddRow(screen, this._keysMoreLabel);
-			WizardForm.AddRow(screen, this.OutsideCheckBox);
-			WizardForm.AddRow(screen, this._outsideHintLabel);
 			WizardForm.AddRow(screen, WizardForm.NewFill("CycleKeysFill"), true);
 		}
 

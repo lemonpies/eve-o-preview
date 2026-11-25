@@ -448,9 +448,8 @@ namespace EveOPreview.View
 		}
 
 		// The wizard's Characters screen is shown: in the wizard's mode the characters are listed now, without a click, the first time
-		// only; Back and Next into the screen again find the list as it was. The way ticked on the wizard's first screen says EVE-O reads
-		// the file names and asks CCP's ESI for the names, and Next there was the player starting it, so the lookup is turned on with it,
-		// through the panel's own box as a tick would (the box is not shown in this mode). Raises nothing in the other mode
+		// only; Back and Next into the screen again find the list as it was. The name lookup is left as the setting has it: on by
+		// default, off when the player refused it on the first page, and nothing here turns it on. Raises nothing in the other mode
 		public void ListOnShow()
 		{
 			if (!this.ScansOnShow || this._listedOnShow)
@@ -459,11 +458,6 @@ namespace EveOPreview.View
 			}
 
 			this._listedOnShow = true;
-			if (!this.LookupCheckBox.Checked)
-			{
-				this.LookupCheckBox.Checked = true;
-			}
-
 			this.LookRequested?.Invoke();
 		}
 

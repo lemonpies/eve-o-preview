@@ -35,15 +35,38 @@ namespace EveOPreview.View
 		}
 
 		// The look of the form as the theme gives it: the fallback colours where the system's can't dark the controls, the system colours of
-		// its grids (the fallback pass is a no-op where the system's colours serve, so the header row would stay light), the muted greys,
-		// and the caption (the handle's own creation does the caption when the form is not shown yet). Every screen is built with the form
-		// and sits in its host, so the walk reaches the Characters screen's grid whether or not that screen is the one shown
+		// its grids (the fallback pass is a no-op where the system's colours serve, so the header row would stay light), the palette's header
+		// row over them, the muted greys, and the caption (the handle's own creation does the caption when the form is not shown yet). Every
+		// screen is built with the form and sits in its host, so the walk reaches the Characters screen's grid whether or not that screen is
+		// the one shown
 		internal void ApplyLook()
 		{
 			this.PopupTheming?.Invoke(this);
 			MainForm.ApplyGridsSystemColorsIn(this);
+			WizardForm.ApplyGridHeaderPalette(this);
 			this.ApplyMutedColors();
 			this.ApplyCaptionTheme();
+		}
+
+		// The column headers of the wizard's grids take the palette's header colours, as the settings window's grids do (MainForm.StyleV6Grid).
+		// The system's Control grey stayed the header row's colour on the dark theme, so this pass comes after the system colours. It is the
+		// wizard's own: MainForm.ApplyGridsSystemColorsIn has other callers that keep the system colours
+		private static void ApplyGridHeaderPalette(Control parent)
+		{
+			UiPalette pal = Ui.CurrentPalette;
+			foreach (Control control in parent.Controls)
+			{
+				if (control is DataGridView grid)
+				{
+					grid.ColumnHeadersDefaultCellStyle.BackColor = pal.GridHeaderBack;
+					grid.ColumnHeadersDefaultCellStyle.ForeColor = pal.BodyText;
+					grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = pal.GridHeaderBack;
+				}
+				if (control.HasChildren)
+				{
+					WizardForm.ApplyGridHeaderPalette(control);
+				}
+			}
 		}
 
 		// The theme changed while the wizard is open (the Start screen's own picker, the tray's Dark Mode, the Preferences window)

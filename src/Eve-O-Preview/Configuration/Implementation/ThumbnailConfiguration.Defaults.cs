@@ -55,6 +55,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.ContextualDisable = false;
 			this.DisableThumbnail = new Dictionary<string, bool>();
 			this.CycleGroupExclusions = new Dictionary<string, bool>();
+			this.PerClientRefusedMarkers = new Dictionary<string, List<string>>();
+			this.PerClientHideSystemName = new Dictionary<string, bool>();
+			this.PerClientNoLoginSupport = new Dictionary<string, bool>();
 			this.ExcludeLoginScreensTogether = false;
 			this.KeepCharacterAfterLogOff = true;
 			this.PriorityClients = new List<string>();
@@ -163,8 +166,12 @@ namespace EveOPreview.Configuration.Implementation
 			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
 			this.IntelButtonEnabled = false;
 			this.IntelButtonLocation = new Point(-32000, -32000);
+			// Drawn whenever it is on, and no paste hotkey
+			this.IntelButtonHidden = false;
+			this.IntelClipboardHotkey = "";
 			// The same for the Dotlan button, which opens the system's own page until the player picks another
 			this.DotlanButtonEnabled = false;
+			this.DotlanButtonHidden = false;
 			this.DotlanButtonPage = DotlanPage.System;
 			this.DotlanButtonLocation = new Point(-32000, -32000);
 			// A click looks up the front client's system from the game log, the clipboard is the side action, and neither has a key

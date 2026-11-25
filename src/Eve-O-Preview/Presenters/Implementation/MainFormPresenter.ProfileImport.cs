@@ -47,7 +47,15 @@ namespace EveOPreview.Presenters
 		// before that, and no profile is made active here. The callers tell the player what happened
 		private ProfileImportOutcome ImportProfilesFrom(string path)
 		{
-			ProfileImportReport report = ProfileImportReader.Read(path);
+			// The player's app-wide answers now, so the preview shows which of them the import's Permissions section changes
+			AppSettings app = this._configurationStorage.AppSettings;
+			Dictionary<string, bool> currentPermissions = new Dictionary<string, bool>(StringComparer.Ordinal)
+			{
+				{ nameof(AppSettings.CheckForUpdates), app.CheckForUpdates },
+				{ nameof(AppSettings.DisableGameLogFeatures), app.DisableGameLogFeatures },
+				{ nameof(AppSettings.LookUpCharacterNames), app.LookUpCharacterNames }
+			};
+			ProfileImportReport report = ProfileImportReader.Read(path, currentPermissions);
 			if (!report.IsValidProfile)
 			{
 				ProfileImportLog.WriteRefusal(path, report.RefusalReason);
@@ -63,6 +71,25 @@ namespace EveOPreview.Presenters
 			if (choice == null)
 			{
 				return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
+			}
+
+			// the player refused the game log features and this configuration's answers allow them (the reader drops an allowing answer):
+			// asked before anything is applied, in the words of every other door. Going back applies nothing; going on takes the imported
+			// answers of the game log features (the refusal lifted, and the name lookup as the file has it) with the rest below. An import
+			// that leaves the refusal alone, or that only refuses where the player allowed, asks nothing
+			Dictionary<string, bool> permissions = new Dictionary<string, bool>(report.PermissionsToApply(choice.EnabledSections), StringComparer.Ordinal);
+			Dictionary<string, bool> allowing = MainFormPresenter.AllowingGameLogAnswersOf(report, choice.EnabledSections);
+			if (allowing.ContainsKey(nameof(AppSettings.DisableGameLogFeatures)))
+			{
+				if (!this.AskGameLogFeaturesBack(GameLogFeatureDoor.ImportConfiguration))
+				{
+					return new ProfileImportOutcome(ProfileImportStatus.Cancelled);
+				}
+
+				foreach (KeyValuePair<string, bool> answer in allowing)
+				{
+					permissions[answer.Key] = answer.Value;
+				}
 			}
 
 			List<string> importedNames = new List<string>();
@@ -106,9 +133,77 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			return (importedNames.Count > 0)
-				? new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames)
-				: new ProfileImportOutcome(ProfileImportStatus.NothingSaved, null, notSavedNames);
+			if (importedNames.Count == 0)
+			{
+				return new ProfileImportOutcome(ProfileImportStatus.NothingSaved, null, notSavedNames);
+			}
+
+			this.ApplyImportedPermissions(permissions);
+			return new ProfileImportOutcome(ProfileImportStatus.Imported, importedNames, notSavedNames);
+		}
+
+		// The allowing answers of the game log features the reader dropped (the refusal lifted, the name lookup on), while the Permissions
+		// section is on: carried only after the player's Yes to the game log question. The update check's is not the question's, and stays
+		// dropped
+		private static Dictionary<string, bool> AllowingGameLogAnswersOf(ProfileImportReport report, ISet<ProfileImportSection> enabledSections)
+		{
+			Dictionary<string, bool> answers = new Dictionary<string, bool>(StringComparer.Ordinal);
+			if ((enabledSections != null) && !enabledSections.Contains(ProfileImportSection.Permissions))
+			{
+				return answers;
+			}
+
+			foreach (ProfileImportEntry entry in report.Dropped)
+			{
+				bool gameLogAnswer = (entry.Key == nameof(AppSettings.DisableGameLogFeatures)) || (entry.Key == nameof(AppSettings.LookUpCharacterNames));
+				if ((entry.Section == ProfileImportSection.Permissions) && gameLogAnswer && bool.TryParse(entry.NewValue, out bool value))
+				{
+					answers[entry.Key] = value;
+				}
+			}
+
+			return answers;
+		}
+
+		// The import's Permissions section, once a profile came over: the answers of the imported EVE-O Preview configuration that differ
+		// from the player's, set app-wide, saved once, with the boxes that show them and the name lookup following
+		private void ApplyImportedPermissions(IReadOnlyDictionary<string, bool> permissions)
+		{
+			if (permissions.Count == 0)
+			{
+				return;
+			}
+
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (permissions.TryGetValue(nameof(AppSettings.CheckForUpdates), out bool checkForUpdates))
+			{
+				app.CheckForUpdates = checkForUpdates;
+			}
+
+			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool disableGameLogFeatures))
+			{
+				app.DisableGameLogFeatures = disableGameLogFeatures;
+			}
+
+			bool lookUpChanged = permissions.TryGetValue(nameof(AppSettings.LookUpCharacterNames), out bool lookUp);
+			if (lookUpChanged)
+			{
+				app.LookUpCharacterNames = lookUp;
+			}
+
+			this.SaveAppSettingsOrWarn();
+			using (this.PushingToView())
+			{
+				this.View.CheckForUpdates = app.CheckForUpdates;
+				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
+			}
+
+			if (lookUpChanged && (this._characterImport != null))
+			{
+				this._characterImport.LookUpCharacterNames = lookUp;
+				this.TickCharacterImport();
+				this.ScheduleCharacterImportTick();
+			}
 		}
 
 		// The message for an import that saved nothing (the Profiles page and the wizard): a pick in EVE's own folders says why, and a

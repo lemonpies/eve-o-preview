@@ -64,6 +64,9 @@ namespace EveOPreview.View
 			this.BringInList.AccessibleName = WizardForm.NameFromLabel(this._bringInFoundLabel.Text);
 			this.LiveClientsList.AccessibleName = WizardForm.NameFromLabel(this._liveClientsLabel.Text);
 			this.SummaryList.AccessibleName = WizardForm.NameFromLabel(this._doneIntroLabel.Text);
+			this.DotlanSystemKeyBox.AccessibleName = WizardForm.NameFromLabel(this._dotlanSystemKeyLabel.Text);
+			this.DotlanClipboardKeyBox.AccessibleName = WizardForm.NameFromLabel(this._dotlanClipboardKeyLabel.Text);
+			this.DotlanPageCombo.AccessibleName = WizardForm.NameFromLabel(this._dotlanPageLabel.Text);
 			this.GroupsList.AccessibleName = WizardForm.NameFromLabel(WizardForm.WizardText("ScreenGroups.Title", "Cycle groups"));
 			this.LaunchGroupsList.AccessibleName = WizardForm.NameFromLabel(LocalizationExtensions.GetString(WizardForm.CharactersKeyPrefix + "LaunchGroupsTitle", "Add from launcher"));
 			this.RefreshKeyBoxNames();

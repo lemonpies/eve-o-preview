@@ -396,14 +396,15 @@ namespace EveOPreview.View
 			}
 		}
 
-		// Next: the first screen on the by-hand way asks first (No stays there), the Characters screen brings in the ticked characters, the
-		// Login screens screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle keys screen says it was answered
-		// (a group the wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
+		// Next: the first screen on the by-hand way asks first (No stays there), and so does the first screen on the character import's way
+		// while the game log features are refused (No stays there), the Characters screen brings in the ticked characters, the Login screens
+		// screen hands over what it shows (it starts ticked, so Next accepts that), the Cycle keys screen says it was answered (a group the
+		// wizard made with both boxes empty is Skip), and the Previews screen of a fresh profile writes the size it showed
 		private void GoNext()
 		{
 			this.CommitActiveNumericUpDown();
 			WizardScreenId leaving = this.CurrentScreen;
-			if ((leaving == WizardScreenId.Start) && !this.ConfirmSetupLater())
+			if ((leaving == WizardScreenId.Start) && (!this.ConfirmSetupLater() || !this.ConfirmGameLogImport()))
 			{
 				return;
 			}

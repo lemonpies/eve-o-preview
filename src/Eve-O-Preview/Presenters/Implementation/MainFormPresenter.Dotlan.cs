@@ -34,7 +34,8 @@ namespace EveOPreview.Presenters
 
 		private void InitDotlanButton()
 		{
-			this.View.DotlanButtonEnabledChanged = this.UserEdit<bool>(this.SaveDotlanButtonEnabled);
+			this.View.DotlanButtonEnabledChanged = this.UserEdit<bool>(this.EditDotlanButtonEnabled);
+			this.View.DotlanButtonHiddenChanged = this.UserEdit<bool>(this.SaveDotlanButtonHidden);
 			this.View.DotlanButtonPageChanged = this.UserEdit<DotlanPage>(this.SaveDotlanButtonPage);
 			this.View.DotlanButtonPositionResetRequested = this.UserEdit(this.ResetDotlanButtonLocation);
 			this.View.DotlanButtonMoved = this.UserEdit<Point>(this.SaveDotlanButtonLocation);
@@ -46,15 +47,17 @@ namespace EveOPreview.Presenters
 			using (this.PushingToView())
 			{
 				this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
+				this.View.DotlanButtonHidden = this._configuration.DotlanButtonHidden;
 				this.View.DotlanButtonPage = this._configuration.DotlanButtonPage;
 				this.PushDotlanActionsToView();
 			}
 		}
 
-		// Each load of a profile: its box, page, actions and keys, and its window shown or hidden
+		// Each load of a profile: its boxes, page, actions and keys, and its window shown or hidden
 		private void PushDotlanButtonToView()
 		{
 			this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
+			this.View.DotlanButtonHidden = this._configuration.DotlanButtonHidden;
 			this.View.DotlanButtonPage = this._configuration.DotlanButtonPage;
 			this.PushDotlanActionsToView();
 			this.ShowDotlanButton();
@@ -69,8 +72,9 @@ namespace EveOPreview.Presenters
 			this.View.DotlanClipboardHotkey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey);
 		}
 
-		// MainForm.Show started the message loop (OnRunStarting): the press's logic, which opens nothing in a suite build
-		private void StartDotlanButton(bool suiteBuild)
+		// MainForm.Show started the message loop (OnRunStarting): the press's logic, which opens nothing in a suite build. Internal for the
+		// tests, which hand their own press first and answer the view's SetDotlanButton
+		internal void StartDotlanButton(bool suiteBuild)
 		{
 			if (this.DotlanPress == null)
 			{
@@ -83,17 +87,45 @@ namespace EveOPreview.Presenters
 			this.ShowDotlanButton();
 		}
 
+		// The view is told the feature's state and the hide box's apart: off, or on and not drawn
 		private void ShowDotlanButton()
 		{
 			if (this._dotlanButtonLive)
 			{
-				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonLocation);
+				this.View.SetDotlanButton(this._configuration.DotlanButtonEnabled, this._configuration.DotlanButtonHidden, this._configuration.DotlanButtonLocation);
 			}
 		}
 
+		// The card's box, ticked by the player. While the game log features are refused a tick asks first; No unticks the box again and
+		// saves nothing. The wizard's Dotlan box saves through SaveDotlanButtonEnabled and asks nothing
+		private void EditDotlanButtonEnabled(bool on)
+		{
+			if (on && !this._configuration.DotlanButtonEnabled && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.Dotlan))
+			{
+				using (this.PushingToView())
+				{
+					this.View.DotlanButtonEnabled = this._configuration.DotlanButtonEnabled;
+				}
+
+				return;
+			}
+
+			this.SaveDotlanButtonEnabled(on);
+		}
+
+		// The box switches the whole feature: the button, and its two hotkeys with it (WantedDotlanHotkeys has none while it is off)
 		private async void SaveDotlanButtonEnabled(bool on)
 		{
 			this._configuration.DotlanButtonEnabled = on;
+			this.ShowDotlanButton();
+			this.SyncDotlanHotkeys();
+			await this._mediator.Send(new SaveConfiguration());
+		}
+
+		// The hide box: the window only. The feature, its hotkeys and its box stay as they are
+		private async void SaveDotlanButtonHidden(bool hidden)
+		{
+			this._configuration.DotlanButtonHidden = hidden;
 			this.ShowDotlanButton();
 			await this._mediator.Send(new SaveConfiguration());
 		}
@@ -184,10 +216,16 @@ namespace EveOPreview.Presenters
 			}
 		}
 
-		// The keys the profile gives the two actions, by action; an action with no key has none
+		// The keys the profile gives the two actions, by action; an action with no key has none, and neither has one while the Dotlan button
+		// is off, whatever its hide box says
 		private Dictionary<DotlanAction, Keys> WantedDotlanHotkeys()
 		{
 			Dictionary<DotlanAction, Keys> wanted = new Dictionary<DotlanAction, Keys>();
+			if (!this._configuration.DotlanButtonEnabled)
+			{
+				return wanted;
+			}
+
 			foreach ((DotlanAction action, string text) in MainFormPresenter.DotlanHotkeyTexts(this._configuration))
 			{
 				Keys hotkey = this._configuration.StringToKey(text);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EveOPreview.Configuration;
 using EveOPreview.Services.Implementation;
 using EveOPreview.UI.Hotkeys;
 using EveOPreview.View;
@@ -42,13 +43,16 @@ namespace EveOPreview.Services
 			ThumbnailManager.IdentityLog.Value.Write(string.Join(",", this._clock.Now.ToString("HH:mm:ss.fff"), eventName, CsvLog.Quote(detail)));
 		}
 
-		// The route is wanted when both settings are on. A change is taken up here, once per refresh (as SyncKeepCharacters does
-		// for its setting)
+		// The route is wanted when both settings are on and the player has not refused the game log features
+		// (AppSettings.DisableGameLogFeatures): while they are refused no launcher log is read and no name is asked of ESI, whatever the settings
+		// say, and the settings are left as the player set them. A change is taken up here, once per refresh (as SyncKeepCharacters does for its
+		// setting)
 		private void SyncLaunchRoute(List<string> viewsAdded, List<string> viewsRemoved)
 		{
 			this.RetryAppSettingsSave();
 
-			bool wanted = this._keepCharacters && this._configurationStorage.AppSettings.TellLoginScreensApart;
+			AppSettings app = this._configurationStorage.AppSettings;
+			bool wanted = this._keepCharacters && app.TellLoginScreensApart && !app.DisableGameLogFeatures;
 			if (wanted == (this._launchRoute != null))
 			{
 				return;
@@ -171,7 +175,7 @@ namespace EveOPreview.Services
 				return;
 			}
 
-			WindowName name = this._identity.ResolveEve(handle.ToInt64(), view.ProcessId, view.WindowTitle, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
+			WindowName name = this.ResolveEveWindow(handle.ToInt64(), view.ProcessId, view.WindowTitle, this._keepCharacters, out IReadOnlyList<long> released, this.StartTicksFor(view.ProcessId));
 			this.RenameReleasedClients(released, viewsAdded, viewsRemoved);
 			this.ApplyEveName(view, name, view.WindowTitle, viewsAdded, viewsRemoved);
 		}
@@ -276,8 +280,7 @@ namespace EveOPreview.Services
 				}
 
 				LaunchIdentity identity = route.Lookup(pair.Value);
-				IReadOnlyList<long> others = this._identity.SetLaunch(pair.Key, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
-					identity.Kind == LaunchIdentityKind.Account);
+				IReadOnlyList<long> others = this._identity.SetLaunch(pair.Key, this.LaunchKeyOf(identity), identity.Kind == LaunchIdentityKind.Account);
 				this.NameEveWindowAgain(new IntPtr(pair.Key), viewsAdded, viewsRemoved);
 				foreach (long other in others)
 				{
@@ -306,11 +309,10 @@ namespace EveOPreview.Services
 			}
 
 			LaunchIdentity identity = route.Lookup(match.Launch);
-			IReadOnlyList<long> others = this._identity.SetLaunch(match.Handle, (identity.Kind == LaunchIdentityKind.Unknown) ? null : ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName,
-				identity.Kind == LaunchIdentityKind.Account);
+			IReadOnlyList<long> others = this._identity.SetLaunch(match.Handle, this.LaunchKeyOf(identity), identity.Kind == LaunchIdentityKind.Account);
 
 			string name = ThumbnailManager.CharacterOfTitle(view.WindowTitle);
-			if (name != null)
+			if ((name != null) && this._configuration.IsLoginSupportOn(view.WindowTitle))
 			{
 				// Shown already when the line was found: it says whose account this is, but not that it was the first title
 				route.Store.LearnTitle(match.Launch.Tenant, match.Launch.UserId, name, this._clock.UtcNow);
@@ -340,8 +342,9 @@ namespace EveOPreview.Services
 			}
 
 			string name = ThumbnailManager.CharacterOfTitle(title);
-			if (name == null)
+			if ((name == null) || !this._configuration.IsLoginSupportOn(title))
 			{
+				// No title, or a character that opted out of login screen support: the route learns nothing of it
 				return;
 			}
 
@@ -364,6 +367,18 @@ namespace EveOPreview.Services
 			{
 				route.Store.LearnTitle(launch.Tenant, launch.UserId, name, this._clock.UtcNow);
 			}
+		}
+
+		// The key a launch line gives its window, or null when it names no one or names a character that opted out of login screen
+		// support: that login screen is not told apart, so it goes by "EVE" as one the route knows nothing of does
+		private string LaunchKeyOf(LaunchIdentity identity)
+		{
+			if (identity.Kind == LaunchIdentityKind.Unknown)
+			{
+				return null;
+			}
+
+			return LoginSupportGate.LaunchKey(ThumbnailManager.CHARACTER_TITLE_PREFIX + identity.CharacterName, this._configuration.IsLoginSupportOn);
 		}
 
 		// The character of a title "EVE - Name", or null for the login screen's title and any other

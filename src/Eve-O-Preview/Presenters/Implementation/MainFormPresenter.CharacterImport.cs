@@ -55,7 +55,7 @@ namespace EveOPreview.Presenters
 		{
 			this.View.CharacterImportRequested = this.UserEdit(this.OpenCharacterImport);
 			this.View.CharacterImportLookRequested = this.UserEdit(this.LookForCharacters);
-			this.View.CharacterImportLookupChanged = this.UserEdit<bool>(this.SaveCharacterImportLookup);
+			this.View.CharacterImportLookupChanged = this.UserEdit<bool>(this.EditCharacterImportLookup);
 			this.View.CharacterImportTicksChanged = this.UserEdit<IReadOnlyList<ImportedCharacterEntry>>(this.SetCharacterImportTicks);
 			this.View.CharacterImportNameTyped = this.UserEdit<long, string, string>(this.SetCharacterImportName);
 			this.View.CharacterImportBringInRequested = this.UserEdit(this.BringInCharacters);
@@ -63,9 +63,16 @@ namespace EveOPreview.Presenters
 			this.View.CharacterImportClosed = this.EndCharacterImport;
 		}
 
-		// "Import characters…": the dialog, with nothing listed. Modal: returns when it closes
+		// "Import characters…": the dialog, with nothing listed. Modal: returns when it closes. Every "Import characters…" of the settings
+		// window comes here (the Start page, the Characters page and its column's button): while the game log features are refused it asks
+		// first, and going back opens nothing
 		private void OpenCharacterImport()
 		{
+			if (!this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.ImportCharacters))
+			{
+				return;
+			}
+
 			this.View.ShowCharacterImport(this.CharacterImportStateOf());
 		}
 
@@ -146,7 +153,7 @@ namespace EveOPreview.Presenters
 			this._characterImport?.Stop();
 			AppSettings app = this._configurationStorage.AppSettings;
 			this._characterImport = new CharacterImportService(app.LauncherIdentity, this._characterImportFound, this.CharacterImportLookup,
-				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, app.LookUpCharacterNames);
+				() => this.CharacterImportClock(), this.PostToUi, this.CharacterImportLog, this.CharacterImportLookupAllowed(app.LookUpCharacterNames));
 
 			this.LockKnownImportRows();
 			this.TickCharacterImport();
@@ -278,6 +285,19 @@ namespace EveOPreview.Presenters
 			return state;
 		}
 
+		// The panel's ESI box, ticked by the player: while the game log features are refused it asks first (the panel opens only after its
+		// own door asked, but the wizard's first page can refuse them again behind it). No unticks the box and saves nothing
+		private void EditCharacterImportLookup(bool on)
+		{
+			if (on && !this._configurationStorage.AppSettings.LookUpCharacterNames && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.ImportCharacters))
+			{
+				this.View.SetCharacterImport(this.CharacterImportStateOf());
+				return;
+			}
+
+			this.SaveCharacterImportLookup(on);
+		}
+
 		// The panel's ESI box: the app-wide setting, saved at once, the Login screens… window's box set to it (the view's value, set under a push, so its
 		// own save path doesn't run), and the lookup asked when it went on
 		private void SaveCharacterImportLookup(bool on)
@@ -295,10 +315,18 @@ namespace EveOPreview.Presenters
 
 			if (this._characterImport != null)
 			{
-				this._characterImport.LookUpCharacterNames = on;
+				this._characterImport.LookUpCharacterNames = this.CharacterImportLookupAllowed(on);
 				this.TickCharacterImport();
 				this.ScheduleCharacterImportTick();
 			}
+		}
+
+		// The import's lookup asks ESI only while its setting is on and the player has not refused the game log features
+		// (AppSettings.DisableGameLogFeatures). The refusal is read here, where the import's lookup is switched, and the setting itself is
+		// left as the player set it
+		private bool CharacterImportLookupAllowed(bool on)
+		{
+			return on && !this._configurationStorage.AppSettings.DisableGameLogFeatures;
 		}
 
 		// One round of the lookup (the scheduler decides whether a request is due), then the panel follows

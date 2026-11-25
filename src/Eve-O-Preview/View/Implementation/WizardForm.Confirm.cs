@@ -28,6 +28,38 @@ namespace EveOPreview.View
 			return this._setupLaterConfirmed;
 		}
 
+		// Next on the first screen with the character import's way ticked, while the first page's "Disable all game log related features" is
+		// ticked (now, or saved before the wizard opened), asks before the character screen opens, in the words the settings window asks with
+		// (MainForm.GameLogFeaturesBackPrompt). On the standalone "Bring characters in" screen too, whose hidden first page holds the same
+		// box. Yes opts the player: the box is unticked and the lifted refusal saved (GameLogFeaturesDisabledChosen), and the Login screens
+		// page stays as the refusal left it (_loginPrimed is kept). No stays on the first screen and changes nothing. true: go on
+		private bool ConfirmGameLogImport()
+		{
+			if ((this.Way != WizardWay.FindCharacters) || !this.DisableGameLogFeaturesCheckBox.Checked)
+			{
+				return true;
+			}
+
+			if (!this.AskConfirmation(MainForm.GameLogFeaturesBackPrompt(GameLogFeatureDoor.ImportCharacters), MainForm.GameLogFeaturesBackTitle()))
+			{
+				return false;
+			}
+
+			bool previous = this._suppress;
+			this._suppress = true;
+			try
+			{
+				this.DisableGameLogFeaturesCheckBox.Checked = false;
+			}
+			finally
+			{
+				this._suppress = previous;
+			}
+
+			this.GameLogFeaturesDisabledChosen?.Invoke(false);
+			return true;
+		}
+
 		internal bool AskConfirmation(string message, string title, bool defaultNo = false)
 		{
 			if (this.ConfirmDialogSeam != null)
