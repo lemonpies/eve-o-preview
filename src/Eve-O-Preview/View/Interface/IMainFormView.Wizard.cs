@@ -76,13 +76,16 @@ namespace EveOPreview.View
 		public bool WriteOnNext { get; set; }
 	}
 
-	// What the Login screens page's Dotlan section shows, read from the presenter whenever the page is shown: the Dotlan button's
-	// page and its two keys as the profile has them (None: an empty box)
+	// What the Login screens page's Dotlan section shows, read from the presenter whenever the page is shown: the Dotlan button's page and
+	// its two keys as the profile has them (None: an empty box). the two hide boxes and the intel paste key too
 	public sealed class WizardRoutingSource
 	{
 		public DotlanPage DotlanPage { get; set; }
 		public Keys DotlanSystemKey { get; set; }
 		public Keys DotlanClipboardKey { get; set; }
+		public bool IntelButtonHidden { get; set; }
+		public Keys IntelClipboardKey { get; set; }
+		public bool DotlanButtonHidden { get; set; }
 	}
 
 	// What the wizard shows when it opens, pushed whole by the presenter: the settings as they are now (every screen starts from
@@ -158,6 +161,10 @@ namespace EveOPreview.View
 		Action<bool> WizardDotlanRoutingChosen { get; set; }
 		Action<DotlanPage> WizardDotlanPageChosen { get; set; }
 		Action<DotlanAction, Keys> WizardDotlanHotkeyChosen { get; set; }
+		// Their hide boxes and the intel paste key's box, written as the Intel page's cards write them
+		Action<bool> WizardIntelHideChosen { get; set; }
+		Action<Keys> WizardIntelHotkeyChosen { get; set; }
+		Action<bool> WizardDotlanHideChosen { get; set; }
 		// The Previews screen: hide the preview of the client in front
 		Action<bool> WizardHideActiveChosen { get; set; }
 		// The Previews screen: Highlight active client

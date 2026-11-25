@@ -815,8 +815,18 @@ namespace EveOPreview.View
 				case "IntelButtonEnabled":
 					this.IntelButtonEnabledEdited((bool)entry.DefaultValue);
 					break;
+				// The hide boxes and the intel paste key: a box's reset unticks it, the key's clears it
+				case "IntelButtonHidden":
+					this.IntelButtonHiddenEdited((bool)entry.DefaultValue);
+					break;
+				case "IntelClipboardHotkey":
+					this.IntelClipboardHotkeyEdited(HotkeyText.Parse((string)entry.DefaultValue));
+					break;
 				case "DotlanButtonEnabled":
 					this.DotlanButtonEnabledEdited((bool)entry.DefaultValue);
+					break;
+				case "DotlanButtonHidden":
+					this.DotlanButtonHiddenEdited((bool)entry.DefaultValue);
 					break;
 				case "DotlanButtonPage":
 					this.DotlanButtonPageEdited((DotlanPage)entry.DefaultValue);

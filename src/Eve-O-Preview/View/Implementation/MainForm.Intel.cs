@@ -16,14 +16,23 @@ namespace EveOPreview.View
 	public partial class MainForm
 	{
 		private bool _intelButtonEnabled;
+		private bool _intelButtonHidden;
+		private Keys _intelClipboardHotkey;
 		private IntelButtonForm _intelButtonWindow;
+		// The paste hotkey's row: its label and its box, fitted to the card's line (FitIntelKeyRow)
+		private FlowLayoutPanel _intelKeyRow;
 
 		public GroupBox IntelGroupBox { get; private set; }
 		public CheckBox IntelButtonCheckBox { get; private set; }
+		public CheckBox IntelButtonHideCheckBox { get; private set; }
+		public Label IntelClipboardHotkeyLabel { get; private set; }
+		public HotkeyInputControl IntelClipboardHotkeyControl { get; private set; }
 		public Label IntelButtonHintLabel { get; private set; }
 		public Button IntelButtonResetButton { get; private set; }
 
 		public Action<bool> IntelButtonEnabledChanged { get; set; }
+		public Action<bool> IntelButtonHiddenChanged { get; set; }
+		public Action<Keys> IntelClipboardHotkeyChanged { get; set; }
 		public Action IntelButtonPositionResetRequested { get; set; }
 		public Action IntelButtonPressed { get; set; }
 		public Action<Point> IntelButtonMoved { get; set; }
@@ -60,6 +69,57 @@ namespace EveOPreview.View
 		{
 			this.IntelButtonEnabled = value;
 			this.IntelButtonEnabledChanged?.Invoke(value);
+		}
+
+		// The hide box, pushed without an event
+		public bool IntelButtonHidden
+		{
+			get => this._intelButtonHidden;
+			set
+			{
+				this._intelButtonHidden = value;
+				if ((this.IntelButtonHideCheckBox == null) || (this.IntelButtonHideCheckBox.Checked == value))
+				{
+					return;
+				}
+
+				bool suppress = this._suppressEvents;
+				this._suppressEvents = true;
+				try
+				{
+					this.IntelButtonHideCheckBox.Checked = value;
+				}
+				finally
+				{
+					this._suppressEvents = suppress;
+				}
+			}
+		}
+
+		// The hide box was ticked, or its reset menu put the default back: kept, shown and reported (the presenter saves it)
+		internal void IntelButtonHiddenEdited(bool value)
+		{
+			this.IntelButtonHidden = value;
+			this.IntelButtonHiddenChanged?.Invoke(value);
+		}
+
+		// The paste hotkey's box, pushed without an event
+		public Keys IntelClipboardHotkey
+		{
+			get => this._intelClipboardHotkey;
+			set
+			{
+				this._intelClipboardHotkey = value;
+				this.IntelClipboardHotkeyControl?.SetHotkeySilently(value);
+			}
+		}
+
+		// The key box took a key (or was cleared), or its reset menu cleared it: kept, shown and reported (the presenter refuses a key another
+		// hotkey has, and pushes the old one back)
+		internal void IntelClipboardHotkeyEdited(Keys hotkey)
+		{
+			this.IntelClipboardHotkey = hotkey;
+			this.IntelClipboardHotkeyChanged?.Invoke(hotkey);
 		}
 
 		internal static string IntelCardText(string key, string fallback)
@@ -113,6 +173,27 @@ namespace EveOPreview.View
 				}
 			};
 
+			// the hide box under the on/off box, never greyed out, and the paste hotkey's row under it, a row like the Dotlan card's
+			this.IntelButtonHideCheckBox = new CheckBox
+			{
+				Name = "IntelButtonHideCheckBox",
+				Text = MainForm.IntelCardText("IntelButtonHideCheckBox", "Hide the button (its hotkey still works)"),
+				Checked = this._intelButtonHidden,
+				AutoSize = true,
+				Margin = new Padding(2, 1, 2, 1)
+			};
+			this.IntelButtonHideCheckBox.CheckedChanged += (s, e) =>
+			{
+				if (!this._suppressEvents)
+				{
+					this.IntelButtonHiddenEdited(this.IntelButtonHideCheckBox.Checked);
+				}
+			};
+
+			this.IntelClipboardHotkeyLabel = MainForm.DotlanRowLabel("IntelClipboardHotkeyLabel", "Paste hotkey:");
+			this.IntelClipboardHotkeyControl = this.DotlanKeyBox("IntelClipboardHotkeyControl", this._intelClipboardHotkey, this.IntelClipboardHotkeyEdited);
+			this._intelKeyRow = MainForm.DotlanRow("IntelClipboardHotkeyRow", this.IntelClipboardHotkeyLabel, this.IntelClipboardHotkeyControl);
+
 			this.IntelButtonHintLabel = new Label
 			{
 				Name = "IntelButtonHintLabel",
@@ -136,6 +217,8 @@ namespace EveOPreview.View
 			this.IntelButtonResetButton.Click += (s, e) => this.IntelButtonPositionResetRequested?.Invoke();
 
 			flow.Controls.Add(this.IntelButtonCheckBox);
+			flow.Controls.Add(this.IntelButtonHideCheckBox);
+			flow.Controls.Add(this._intelKeyRow);
 			flow.Controls.Add(this.IntelButtonHintLabel);
 			flow.Controls.Add(this.IntelButtonResetButton);
 			this.IntelGroupBox.Controls.Add(flow);
@@ -148,13 +231,36 @@ namespace EveOPreview.View
 				"A small button, always on top, that you drag where you like. Copy a character name, a local list or a d-scan in EVE, then click it: the matching site opens in your browser with what you copied. Default: Off"));
 			toolTip.SetToolTip(this.IntelButtonResetButton, MainForm.IntelCardText("IntelButtonResetButton.ToolTip",
 				"Moves the button back to the top of the main monitor, for when it ends up off screen. Default: none"));
+			toolTip.SetToolTip(this.IntelButtonHideCheckBox, MainForm.IntelCardText("IntelButtonHideCheckBox.ToolTip",
+				"The button is not drawn, and the intel lookup stays on: its paste hotkey does what a click does. Turning the intel button off turns the hotkey off too. Default: Off"));
+			// A key box's tooltip is its own (HotkeyInputControl): these words go after its input instruction, so the default word comes last
+			this.IntelClipboardHotkeyControl.HintSuffix = MainForm.IntelCardText("IntelClipboardHotkeyControl.ToolTip",
+				"A hotkey that does what a click on the intel button does: EVE-O reads the clipboard once, at the press, and sends what you copied. It works only while the intel button is on. Default: none");
 		}
 
-		// Shown: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none), and shown without
-		// taking the foreground. Not shown: hidden, and kept for the next time
-		public void SetIntelButton(bool shown, Point location)
+		// The paste hotkey's row no wider than the card's line, its box as wide as the Dotlan card's key boxes (HotkeyInputControl.DialogBoxWidth)
+		private void FitIntelKeyRow(int width)
 		{
-			if (!shown)
+			Size max = new Size(width, 0);
+			if (this._intelKeyRow.MaximumSize != max)
+			{
+				this._intelKeyRow.MaximumSize = max;
+			}
+
+			HotkeyInputControl key = this.IntelClipboardHotkeyControl;
+			int wanted = this.LogicalToDeviceUnits(HotkeyInputControl.DialogBoxWidth);
+			int fitted = Math.Min(wanted, Math.Max(1, width - key.Margin.Horizontal));
+			if (key.Width != fitted)
+			{
+				key.Width = fitted;
+			}
+		}
+
+		// Drawn: made the first time, placed where the profile has it (moved onto the nearest monitor when it is on none), and shown without
+		// taking the foreground. Not drawn, the feature off or the button hidden: hidden, and kept for the next time
+		public void SetIntelButton(bool enabled, bool hidden, Point location)
+		{
+			if (!enabled || hidden)
 			{
 				this._intelButtonWindow?.Hide();
 				return;
@@ -195,12 +301,13 @@ namespace EveOPreview.View
 			}
 		}
 
+		// The line under the button, only while the button is drawn: a hotkey's press while it is hidden shows nothing
 		public void ShowIntelMessage(IntelOutcome outcome)
 		{
 			string text = MainForm.IntelMessage(outcome);
-			if (text != null)
+			if ((text != null) && (this._intelButtonWindow?.Visible == true))
 			{
-				this._intelButtonWindow?.ShowMessage(text);
+				this._intelButtonWindow.ShowMessage(text);
 			}
 		}
 
