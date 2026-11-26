@@ -417,7 +417,8 @@ namespace EveOPreview.Configuration.Implementation
 		public bool GameLogOutOfAmmo { get; set; }
 		[JsonProperty(Order = 532, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogInvites { get; set; }
-		[JsonProperty(Order = 533, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
+		// Off by default by design (the Overlay page's mock-up draws it off): the attribute's default is what a profile leaves out
+		[JsonProperty(Order = 533, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool GameLogAggression { get; set; }
 		[JsonProperty(Order = 534, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(true)]
 		public bool GameLogUnderFire { get; set; }
@@ -551,6 +552,19 @@ namespace EveOPreview.Configuration.Implementation
 		public Font OverlayLabelFont { get; set; }
 		[JsonProperty(Order = 517)]
 		public Font SystemNameLabelFont { get; set; }
+
+		// The Custom Label's own look: the per-character text of PerClientLabels is drawn only while this is on, in this font,
+		// colour and outline. A label set while it is off is kept, not drawn
+		[JsonProperty(Order = 518)]
+		public bool ClientLabelEnabled { get; set; }
+		[JsonProperty(Order = 519)]
+		public Color ClientLabelColor { get; set; }
+		[JsonProperty(Order = 520)]
+		public Color ClientLabelOutlineColor { get; set; }
+		[JsonProperty(Order = 521)]
+		public int ClientLabelOutlineSize { get; set; }
+		[JsonProperty(Order = 522)]
+		public Font ClientLabelFont { get; set; }
 		[JsonProperty(Order = 701)]
 		public string IconName { get; set; }
 

@@ -251,7 +251,7 @@ namespace EveOPreview.View
 
 		// The name the character label shows: the key, or for a program's windows that share an entry their own title; "EVE
 		// (Name)" for a logged-off window that goes by its character; nothing (or "EVE") when the character's Show name is off.
-		// Then the character's own label, which is drawn at its own place whenever it is set
+		// Then the character's own label, which is drawn at its own place when it is set and its switch (ClientLabelEnabled) is on
 		private void SetLabel()
 		{
 			string title = this.Title ?? "";
@@ -281,9 +281,7 @@ namespace EveOPreview.View
 				this._isSettingCaption = false;
 			}
 
-			string clientLabel = this._config.GetClientLabel(title);
-			this._hasClientLabel = clientLabel.Length > 0;
-			this._overlay.SetClientLabel(clientLabel);
+			this.ApplyClientLabel();
 		}
 
 		public bool IsActive { get; set; }

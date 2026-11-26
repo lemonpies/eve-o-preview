@@ -391,6 +391,8 @@ namespace EveOPreview.View
 			this._overlayToolTip.SetToolTip(this.SystemNameLabelFontButton, LocalizationExtensions.GetString(
 				$"{this.Name}.ContentTabControl.OverlayTabPage.SystemNameLabelFontButton.ToolTip",
 				$"Font used for displaying the solar system name on preview overlays. Default: {FontFamily.GenericSansSerif.Name}, 10pt, Bold"));
+
+			this.InitClientLabelToolTips();
 		}
 
 		private bool _updatingOverlayLayout;
@@ -452,6 +454,7 @@ namespace EveOPreview.View
 					{
 						this.CharacterLabelGroupBox,
 						this.SystemLabelGroupBox,
+						this.ClientLabelGroupBox,
 						this.HighlightGroupBox,
 						this.GameLogGroupBox,
 						this.HostedPreviewGroupBox
@@ -470,6 +473,7 @@ namespace EveOPreview.View
 					this.CharacterLabelGroupBox,
 					this.HighlightGroupBox,
 					this.SystemLabelGroupBox,
+					this.ClientLabelGroupBox,
 					this.GameLogGroupBox,
 					this.HostedPreviewGroupBox
 				};
