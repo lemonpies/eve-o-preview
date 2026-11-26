@@ -155,12 +155,22 @@ namespace EveOPreview.View
 				return;
 			}
 
+			if (this._openWindowsFilling)
+			{
+				// A fill is under way (the list raised an event that came back here): it looks at the rows again when it is done
+				return;
+			}
+
 			IReadOnlyList<OpenWindowRow> rows = this._openWindowRows;
 			bool same = list.Items.Count == rows.Count;
 			for (int i = 0; same && (i < rows.Count); i++)
 			{
-				OpenWindowRow shown = (OpenWindowRow)list.Items[i].Tag;
-				same = (shown.Program == rows[i].Program) && (shown.Title == rows[i].Title) && (shown.EntryName == rows[i].EntryName) && (list.Items[i].Checked == rows[i].Ticked);
+				ListViewItem item = list.Items[i];
+				OpenWindowRow shown = item.Tag as OpenWindowRow;
+				OpenWindowRow wanted = rows[i];
+				bool listed = (shown != null) && (shown.Program == wanted.Program) && (shown.Title == wanted.Title) && (shown.EntryName == wanted.EntryName);
+				bool checkedNow = item.Checked;
+				same = listed && (checkedNow == wanted.Ticked);
 			}
 
 			if (same)
@@ -189,6 +199,10 @@ namespace EveOPreview.View
 			}
 
 			this.FitOpenWindowsColumns();
+			if (!ReferenceEquals(rows, this._openWindowRows))
+			{
+				this.FillOpenWindowsList();
+			}
 		}
 
 		// The player ticked or unticked a window: the presenter makes or removes the entry, then pushes the rows again, so a refused tick
