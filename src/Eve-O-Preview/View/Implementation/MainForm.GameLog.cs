@@ -68,6 +68,11 @@ namespace EveOPreview.View
 				c => c.IskCounter, (c, on) => c.IskCounter = on)
 		};
 
+		// Ratting idle: a status event the mock-up does not show, whose setting stays; its box follows the list's eight
+		internal static readonly GameLogBoxRow RattingIdleRow = new GameLogBoxRow("GameLogRattingIdleCheckBox", "Ratting idle",
+			"A status event, an hourglass, when a client that was getting bounty payout lines has had none for 3 minutes; the next one ends it. Default: Off",
+			c => c.RattingIdle, (c, on) => c.RattingIdle = on);
+
 		// The list "Status effects (bleed effects)", in the mock-up's order: the four that last while they act, a gap, then the three that
 		// end by themselves
 		internal static readonly IReadOnlyList<StatusEffectRow> StatusEffectRows = new[]
@@ -186,7 +191,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			foreach (GameLogBoxRow row in MainForm.StatusEventRows)
+			foreach (GameLogBoxRow row in MainForm.StatusEventRows.Append(MainForm.RattingIdleRow))
 			{
 				this.SetEnabled(this.GameLogBox(row.Name), read);
 			}
@@ -224,6 +229,7 @@ namespace EveOPreview.View
 				yield return row;
 			}
 
+			yield return MainForm.RattingIdleRow;
 			foreach (StatusEffectRow row in MainForm.StatusEffectRows)
 			{
 				yield return row;

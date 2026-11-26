@@ -14,7 +14,12 @@ namespace EveOPreview.View
 	{
 		public Label OverlayIntroLabel { get; private set; }
 
-		public Label OverlayLabelOutlineSizeLabel { get; private set; }
+		// The components' column headings over the three text rows: Font, Font color, Edge color and Edge thickness
+		public Label FontHeaderLabel { get; private set; }
+		public Label FontColorHeaderLabel { get; private set; }
+		public Label EdgeColorHeaderLabel { get; private set; }
+		public Label EdgeThicknessHeaderLabel { get; private set; }
+
 		public Label ActiveClientOutlineStyleLabel { get; private set; }
 		public ComboBox ActiveClientOutlineStyleComboControl => this.ActiveClientOutlineStyleCombo;
 
@@ -22,18 +27,10 @@ namespace EveOPreview.View
 		public NumericUpDown ActiveClientHighlightThicknessNumericEdit { get; private set; }
 		public FlowLayoutPanel HighlightThicknessRow { get; private set; }
 
-		public Label SystemNameLabelColorLabel { get; private set; }
 		public ColorSwatch SystemNameLabelColorButton { get; private set; }
-
-		public Label SystemNameLabelOutlineColorLabel { get; private set; }
 		public ColorSwatch SystemNameLabelOutlineColorButton { get; private set; }
-
-		public Label SystemNameLabelOutlineSizeLabel { get; private set; }
 		public NumericUpDown SystemNameLabelOutlineSizeNumericEdit { get; private set; }
-
-		public Label SystemNameLabelFontLabel { get; private set; }
 		public FontButton SystemNameLabelFontButton { get; private set; }
-		public Label OverlayLabelFontLabel { get; private set; }
 
 		private ToolTip _overlayToolTip;
 

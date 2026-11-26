@@ -274,7 +274,7 @@ namespace EveOPreview.View
 				}
 			}
 
-			if (!string.IsNullOrEmpty(entry.LabelControlName))
+			if (!string.IsNullOrEmpty(entry.LabelControlName) && !MainForm.SharedOverlayHeaders.Contains(entry.LabelControlName))
 			{
 				Control[] labels = control.Parent != null ? control.Parent.Controls.Find(entry.LabelControlName, true) : Array.Empty<Control>();
 				if (labels.Length == 0)
@@ -383,7 +383,7 @@ namespace EveOPreview.View
 					this.AttachResetMenu(ctrl, entry);
 				}
 
-				if (!string.IsNullOrEmpty(entry.LabelControlName))
+				if (!string.IsNullOrEmpty(entry.LabelControlName) && !MainForm.SharedOverlayHeaders.Contains(entry.LabelControlName))
 				{
 					foreach (Control lbl in this.FindControlsByName(entry.LabelControlName))
 					{

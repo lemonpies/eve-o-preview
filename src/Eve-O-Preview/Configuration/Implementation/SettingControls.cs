@@ -63,12 +63,8 @@ namespace EveOPreview.Configuration
 		// entry (debug mode) is on the Setup page, whose locale keys the card took
 		public const string FilesAndLogsWindow = "FilesAndLogs";
 
-		// The "Which events…" window of the game log (GameLogEventsForm), which the Overlay page's card opens; its entries
-		// are on the Overlay page
-		public const string GameLogEventsWindow = "GameLogEvents";
-
-		// The "Where things sit on a preview…" window (PreviewLayoutForm), which the Overlay page's button opens; one row per place, its
-		// entries are on the Overlay page (the zoom anchor's text is on the Previews page's block)
+		// The "Where things sit on a preview…" window (PreviewLayoutForm), which the Previews page's zoom anchor line opens; one row per
+		// place, its entries are on the Overlay page (the zoom anchor's text is on the Previews page's block)
 		public const string PreviewLayoutWindow = "PreviewLayout";
 
 		public bool IsOtherWindow => SettingControls.IsOtherWindowControl(this.ControlName);
@@ -469,10 +465,6 @@ namespace EveOPreview.Configuration
 		public static IReadOnlyList<SettingControlEntry> PreferencesWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.PreferencesWindow).ToList();
 
-		// The settings inside the game log's "Which events…" window
-		public static IReadOnlyList<SettingControlEntry> GameLogEventsWindowControls =>
-			Entries.Where(e => e.WindowName == SettingControlEntry.GameLogEventsWindow).ToList();
-
 		public static IReadOnlyList<SettingControlEntry> PreviewLayoutWindowControls =>
 			Entries.Where(e => e.WindowName == SettingControlEntry.PreviewLayoutWindow).ToList();
 
@@ -749,35 +741,36 @@ namespace EveOPreview.Configuration
 		{
 			ThumbnailConfiguration defaults = new ThumbnailConfiguration();
 
-			// Visible (10 keys)
+			// The page as drawn: the components' rows, each setting's label the column's heading and its context the row's box ("Character
+			// name: Font color"). The order is the profile file's (SettingsWindowTests.KeyOrder): the keys keep their places from the cards
+			// the page had before. The places are the rows of the Preview layout window, below; the Position dropdowns set the same keys
 			Register("ShowThumbnailOverlays", "ShowThumbnailOverlaysCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ShowThumbnailOverlays, c => c.ShowThumbnailOverlays, (c, v) => c.ShowThumbnailOverlays = (bool)v);
-			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v, labelControlName: "OverlayLabelColourLabel", contextControlName: "CharacterLabelGroupBox");
-			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, labelControlName: "OverlayLabelOutlineColourLabel", contextControlName: "CharacterLabelGroupBox");
-			Register("OverlayLabelOutlineSize", "OverlayLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, labelControlName: "OverlayLabelOutlineSizeLabel", contextControlName: "CharacterLabelGroupBox");
-			Register("OverlayLabelFont", "btnLabelFont", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v, labelControlName: "OverlayLabelFontLabel", contextControlName: "CharacterLabelGroupBox");
+			Register("OverlayLabelColor", "OverlayLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelColor, c => c.OverlayLabelColor, (c, v) => c.OverlayLabelColor = (Color)v, labelControlName: "FontColorHeaderLabel", contextControlName: "ShowThumbnailOverlaysCheckBox");
+			Register("OverlayLabelOutlineColor", "OverlayLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineColor, c => c.OverlayLabelOutlineColor, (c, v) => c.OverlayLabelOutlineColor = (Color)v, labelControlName: "EdgeColorHeaderLabel", contextControlName: "ShowThumbnailOverlaysCheckBox");
+			Register("OverlayLabelOutlineSize", "OverlayLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelOutlineSize, c => c.OverlayLabelOutlineSize, (c, v) => c.OverlayLabelOutlineSize = (int)v, labelControlName: "EdgeThicknessHeaderLabel", contextControlName: "ShowThumbnailOverlaysCheckBox");
+			Register("OverlayLabelFont", "btnLabelFont", "OverlayTabPage", SettingLevel.Normal, defaults.OverlayLabelFont, c => c.OverlayLabelFont, (c, v) => c.OverlayLabelFont = (Font)v, labelControlName: "FontHeaderLabel", contextControlName: "ShowThumbnailOverlaysCheckBox");
 			Register("EnableActiveClientHighlight", "EnableActiveClientHighlightCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.EnableActiveClientHighlight, c => c.EnableActiveClientHighlight, (c, v) => c.EnableActiveClientHighlight = (bool)v);
-			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, labelControlName: "HighlightColorLabel", contextControlName: "HighlightGroupBox");
-			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, labelControlName: "ActiveClientOutlineStyleLabel", contextControlName: "HighlightGroupBox");
+			Register("ActiveClientHighlightColor", "ActiveClientHighlightColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightColor, c => c.ActiveClientHighlightColor, (c, v) => c.ActiveClientHighlightColor = (Color)v, labelControlName: "HighlightColorLabel");
+			Register("ActiveClientHighlightDashStyle", "ActiveClientOutlineStyleCombo", "OverlayTabPage", SettingLevel.Normal, defaults.ActiveClientHighlightDashStyle, c => c.ActiveClientHighlightDashStyle, (c, v) => c.ActiveClientHighlightDashStyle = (OutlineStyle)v, labelControlName: "ActiveClientOutlineStyleLabel");
 
-			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel", contextControlName: "HighlightGroupBox");
+			Register("ActiveClientHighlightThickness", "ActiveClientHighlightThicknessNumericEdit", "OverlayTabPage", SettingLevel.Advanced, defaults.ActiveClientHighlightThickness, c => c.ActiveClientHighlightThickness, (c, v) => c.ActiveClientHighlightThickness = (int)v, labelControlName: "HighlightThicknessLabel");
 
-			// The card "System label" (4 keys here), shown with the switch off too, so Normal
-			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "SystemNameLabelColorLabel", contextControlName: "SystemLabelGroupBox");
-			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "SystemNameLabelOutlineColorLabel", contextControlName: "SystemLabelGroupBox");
-			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "SystemNameLabelOutlineSizeLabel", contextControlName: "SystemLabelGroupBox");
-			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "SystemNameLabelFontLabel", contextControlName: "SystemLabelGroupBox");
+			// The System name's row (4 keys here), shown with the switch off too, so Normal
+			Register("SystemNameLabelColor", "SystemNameLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelColor, c => c.SystemNameLabelColor, (c, v) => c.SystemNameLabelColor = (Color)v, labelControlName: "FontColorHeaderLabel", contextControlName: "GameLogSystemNameCheckBox");
+			Register("SystemNameLabelOutlineColor", "SystemNameLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineColor, c => c.SystemNameLabelOutlineColor, (c, v) => c.SystemNameLabelOutlineColor = (Color)v, labelControlName: "EdgeColorHeaderLabel", contextControlName: "GameLogSystemNameCheckBox");
+			Register("SystemNameLabelOutlineSize", "SystemNameLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelOutlineSize, c => c.SystemNameLabelOutlineSize, (c, v) => c.SystemNameLabelOutlineSize = (int)v, labelControlName: "EdgeThicknessHeaderLabel", contextControlName: "GameLogSystemNameCheckBox");
+			Register("SystemNameLabelFont", "SystemNameLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.SystemNameLabelFont, c => c.SystemNameLabelFont, (c, v) => c.SystemNameLabelFont = (Font)v, labelControlName: "FontHeaderLabel", contextControlName: "GameLogSystemNameCheckBox");
 
-			// The card "Custom label": the per-character label of the Characters page, with its own switch and look. The place is a row of
-			// the Preview layout window (ClientLabelAnchor), as the system label's
-			Register("ClientLabelEnabled", "ClientLabelEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v, contextControlName: "ClientLabelGroupBox");
-			Register("ClientLabelColor", "ClientLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelColor, c => c.ClientLabelColor, (c, v) => c.ClientLabelColor = (Color)v, labelControlName: "ClientLabelColorLabel", contextControlName: "ClientLabelGroupBox");
-			Register("ClientLabelOutlineColor", "ClientLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelOutlineColor, c => c.ClientLabelOutlineColor, (c, v) => c.ClientLabelOutlineColor = (Color)v, labelControlName: "ClientLabelOutlineColorLabel", contextControlName: "ClientLabelGroupBox");
-			Register("ClientLabelOutlineSize", "ClientLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelOutlineSize, c => c.ClientLabelOutlineSize, (c, v) => c.ClientLabelOutlineSize = (int)v, labelControlName: "ClientLabelOutlineSizeLabel", contextControlName: "ClientLabelGroupBox");
-			Register("ClientLabelFont", "ClientLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, labelControlName: "ClientLabelFontLabel", contextControlName: "ClientLabelGroupBox");
+			// The Custom label's row: the per-character label of the Characters page, with its own switch and look
+			Register("ClientLabelEnabled", "ClientLabelEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelEnabled, c => c.ClientLabelEnabled, (c, v) => c.ClientLabelEnabled = (bool)v);
+			Register("ClientLabelColor", "ClientLabelColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelColor, c => c.ClientLabelColor, (c, v) => c.ClientLabelColor = (Color)v, labelControlName: "FontColorHeaderLabel", contextControlName: "ClientLabelEnabledCheckBox");
+			Register("ClientLabelOutlineColor", "ClientLabelOutlineColorButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelOutlineColor, c => c.ClientLabelOutlineColor, (c, v) => c.ClientLabelOutlineColor = (Color)v, labelControlName: "EdgeColorHeaderLabel", contextControlName: "ClientLabelEnabledCheckBox");
+			Register("ClientLabelOutlineSize", "ClientLabelOutlineSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelOutlineSize, c => c.ClientLabelOutlineSize, (c, v) => c.ClientLabelOutlineSize = (int)v, labelControlName: "EdgeThicknessHeaderLabel", contextControlName: "ClientLabelEnabledCheckBox");
+			Register("ClientLabelFont", "ClientLabelFontButton", "OverlayTabPage", SettingLevel.Normal, defaults.ClientLabelFont, c => c.ClientLabelFont, (c, v) => c.ClientLabelFont = (Font)v, labelControlName: "FontHeaderLabel", contextControlName: "ClientLabelEnabledCheckBox");
 
-			// The card "Game log": the main switch. The rest is in its "Which events…" window, which the search opens
+			// Status events' box: the game log's main switch, which the setup wizard's refusal turns off
 			Register("GameLogEnabled", "GameLogEnabledCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnabled, c => c.GameLogEnabled, (c, v) => c.GameLogEnabled = (bool)v);
-			RegisterGameLogEventsWindow(defaults);
+			RegisterGameLogControls(defaults);
 			RegisterPreviewLayoutWindow(defaults);
 
 			// The Intel page's card "Intel button": its on/off box. Its window's place is JSON-only; the card's button resets it
@@ -812,34 +805,39 @@ namespace EveOPreview.Configuration
 			Register(new SettingControlEntry("ThumbnailZoomAnchor", "PreviewLayoutZoomRow", "OverlayTabPage", SettingLevel.Normal, defaults.ThumbnailZoomAnchor, c => c.ThumbnailZoomAnchor, (c, v) => c.ThumbnailZoomAnchor = (ZoomAnchor)v, contextControlName: title, windowName: window, textsKey: "ThumbnailTabPage.ZoomAnchorPicker"));
 		}
 
-		private static void RegisterGameLogEventsWindow(ThumbnailConfiguration defaults)
+		// The game log's settings on the Overlay page: the System name's box, the two lists' boxes under their titles ("Status events
+		// (symbols): Disconnected"), the status events' size and corner and the alternative logs location. In the order the "Which
+		// events…" window had them, which the profile file keeps
+		private static void RegisterGameLogControls(ThumbnailConfiguration defaults)
 		{
-			const string window = SettingControlEntry.GameLogEventsWindow;
-			Register(new SettingControlEntry("GameLogSystemName", "GameLogSystemNameCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogDisconnected", "GameLogDisconnectedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDisconnected, c => c.GameLogDisconnected, (c, v) => c.GameLogDisconnected = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogDecloak", "GameLogDecloakCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloak, c => c.GameLogDecloak, (c, v) => c.GameLogDecloak = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogAutopilotArrived", "GameLogAutopilotArrivedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogAutopilotArrived, c => c.GameLogAutopilotArrived, (c, v) => c.GameLogAutopilotArrived = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogOutOfAmmo", "GameLogOutOfAmmoCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogOutOfAmmo, c => c.GameLogOutOfAmmo, (c, v) => c.GameLogOutOfAmmo = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogInvites", "GameLogInvitesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogInvites, c => c.GameLogInvites, (c, v) => c.GameLogInvites = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogAggression", "GameLogAggressionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogAggression, c => c.GameLogAggression, (c, v) => c.GameLogAggression = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogUnderFire", "GameLogUnderFireCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogUnderFire, c => c.GameLogUnderFire, (c, v) => c.GameLogUnderFire = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogBountyTicks", "GameLogBountyTicksCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogBountyTicks, c => c.GameLogBountyTicks, (c, v) => c.GameLogBountyTicks = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogIskCounter", "GameLogIskCounterCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIskCounter, c => c.GameLogIskCounter, (c, v) => c.GameLogIskCounter = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogRattingIdle", "GameLogRattingIdleCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogRattingIdle, c => c.GameLogRattingIdle, (c, v) => c.GameLogRattingIdle = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogIconAnchor", "GameLogIconAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, labelControlName: "GameLogIconAnchorLabel", windowName: window));
-			Register(new SettingControlEntry("GameLogIconSizePercent", "GameLogIconSizeNumericEdit", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, labelControlName: "GameLogIconSizeLabel", windowName: window));
-			Register(new SettingControlEntry("GameLogFolder", "GameLogFolderTextBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, labelControlName: "GameLogFolderLabel", windowName: window));
-			// The block "Status effects" (status-effects design 3.3)
-			Register(new SettingControlEntry("GameLogWarpScramble", "GameLogWarpScrambleCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpScramble, c => c.GameLogWarpScramble, (c, v) => c.GameLogWarpScramble = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogWarpDisruption", "GameLogWarpDisruptionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpDisruption, c => c.GameLogWarpDisruption, (c, v) => c.GameLogWarpDisruption = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogDidntWarp", "GameLogDidntWarpCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDidntWarp, c => c.GameLogDidntWarp, (c, v) => c.GameLogDidntWarp = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogEnergyOnYou", "GameLogEnergyOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyOnYou, c => c.GameLogEnergyOnYou, (c, v) => c.GameLogEnergyOnYou = (bool)v, windowName: window));
-			Register(new SettingControlEntry("GameLogNosferatuOnYou", "GameLogNosferatuOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogNosferatuOnYou, c => c.GameLogNosferatuOnYou, (c, v) => c.GameLogNosferatuOnYou = (bool)v, windowName: window));
-			// The Decloak effect. Its box says Decloak, as the Decloak marker's does: the search shows it under its block's heading
-			// ("Status effects: Decloak"), so the two stay apart
+			const string events = "StatusEventsTitleLabel";
+			const string effects = "StatusEffectsTitleLabel";
+			Register(new SettingControlEntry("GameLogSystemName", "GameLogSystemNameCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogSystemName, c => c.GameLogSystemName, (c, v) => c.GameLogSystemName = (bool)v));
+			Register(new SettingControlEntry("GameLogDisconnected", "GameLogDisconnectedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDisconnected, c => c.GameLogDisconnected, (c, v) => c.GameLogDisconnected = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogDecloak", "GameLogDecloakCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloak, c => c.GameLogDecloak, (c, v) => c.GameLogDecloak = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogAutopilotArrived", "GameLogAutopilotArrivedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogAutopilotArrived, c => c.GameLogAutopilotArrived, (c, v) => c.GameLogAutopilotArrived = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogOutOfAmmo", "GameLogOutOfAmmoCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogOutOfAmmo, c => c.GameLogOutOfAmmo, (c, v) => c.GameLogOutOfAmmo = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogInvites", "GameLogInvitesCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogInvites, c => c.GameLogInvites, (c, v) => c.GameLogInvites = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogAggression", "GameLogAggressionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogAggression, c => c.GameLogAggression, (c, v) => c.GameLogAggression = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogUnderFire", "GameLogUnderFireCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogUnderFire, c => c.GameLogUnderFire, (c, v) => c.GameLogUnderFire = (bool)v, contextControlName: effects));
+			Register(new SettingControlEntry("GameLogBountyTicks", "GameLogBountyTicksCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogBountyTicks, c => c.GameLogBountyTicks, (c, v) => c.GameLogBountyTicks = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogIskCounter", "GameLogIskCounterCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIskCounter, c => c.GameLogIskCounter, (c, v) => c.GameLogIskCounter = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogRattingIdle", "GameLogRattingIdleCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogRattingIdle, c => c.GameLogRattingIdle, (c, v) => c.GameLogRattingIdle = (bool)v, contextControlName: events));
+			Register(new SettingControlEntry("GameLogIconAnchor", "GameLogIconAnchorPicker", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconAnchor, c => c.GameLogIconAnchor, (c, v) => c.GameLogIconAnchor = (ZoomAnchor)v, labelControlName: "StatusPositionHeaderLabel", contextControlName: "GameLogEnabledCheckBox"));
+			Register(new SettingControlEntry("GameLogIconSizePercent", "GameLogIconSizeSlider", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogIconSizePercent, c => c.GameLogIconSizePercent, (c, v) => c.GameLogIconSizePercent = (int)v, labelControlName: "StatusSizeHeaderLabel", contextControlName: "GameLogEnabledCheckBox"));
+			Register(new SettingControlEntry("GameLogFolder", "GameLogFolderTextBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogFolder, c => c.GameLogFolder, (c, v) => c.GameLogFolder = (string)v, labelControlName: "GameLogFolderCheckBox"));
+			// The list "Status effects (bleed effects)" (status-effects design 3.3)
+			Register(new SettingControlEntry("GameLogWarpScramble", "GameLogWarpScrambleCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpScramble, c => c.GameLogWarpScramble, (c, v) => c.GameLogWarpScramble = (bool)v, contextControlName: effects));
+			Register(new SettingControlEntry("GameLogWarpDisruption", "GameLogWarpDisruptionCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogWarpDisruption, c => c.GameLogWarpDisruption, (c, v) => c.GameLogWarpDisruption = (bool)v, contextControlName: effects));
+			Register(new SettingControlEntry("GameLogDidntWarp", "GameLogDidntWarpCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDidntWarp, c => c.GameLogDidntWarp, (c, v) => c.GameLogDidntWarp = (bool)v, contextControlName: effects));
+			Register(new SettingControlEntry("GameLogEnergyOnYou", "GameLogEnergyOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogEnergyOnYou, c => c.GameLogEnergyOnYou, (c, v) => c.GameLogEnergyOnYou = (bool)v, contextControlName: effects));
+			Register(new SettingControlEntry("GameLogNosferatuOnYou", "GameLogNosferatuOnYouCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogNosferatuOnYou, c => c.GameLogNosferatuOnYou, (c, v) => c.GameLogNosferatuOnYou = (bool)v, contextControlName: effects));
+			// The Decloak effect, under the list's title ("Status effects (bleed effects): Decloak"), apart from the Decloaked status
+			// event
 			Register(new SettingControlEntry("GameLogDecloakEffect", "GameLogDecloakEffectCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogDecloakEffect, c => c.GameLogDecloakEffect, (c, v) => c.GameLogDecloakEffect = (bool)v,
-				contextControlName: "GameLogStatusEffectsHeaderLabel", windowName: window));
-			Register(new SettingControlEntry("GameLogStatusBleed", "GameLogStatusBleedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleed, c => c.GameLogStatusBleed, (c, v) => c.GameLogStatusBleed = (bool)v, windowName: window));
+				contextControlName: effects));
+			// Status effects' box, the colour bleed's switch
+			Register(new SettingControlEntry("GameLogStatusBleed", "GameLogStatusBleedCheckBox", "OverlayTabPage", SettingLevel.Normal, defaults.GameLogStatusBleed, c => c.GameLogStatusBleed, (c, v) => c.GameLogStatusBleed = (bool)v));
 		}
 
 		// The General page: Switching, Performance, EVE windows and the Advanced card Compatibility and timing

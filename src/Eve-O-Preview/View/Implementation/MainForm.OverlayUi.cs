@@ -25,6 +25,10 @@ namespace EveOPreview.View
 		internal const int EdgeThicknessColumn = 6;
 		internal const int DummyColumn = 7;
 
+		// The column headings the three text rows share: the registry names them as the label of each row's setting (the search shows
+		// "Character name: Font color"), but a right click on one resets nothing, as it would reset only the first row's
+		internal static readonly string[] SharedOverlayHeaders = { "FontHeaderLabel", "FontColorHeaderLabel", "EdgeColorHeaderLabel", "EdgeThicknessHeaderLabel" };
+
 		// The smallest and largest point size a component's size slider gives its font
 		internal const int FontSizeMinimum = 6;
 		internal const int FontSizeMaximum = 36;
@@ -203,19 +207,16 @@ namespace EveOPreview.View
 			table.Dock = DockStyle.Top;
 			table.Padding = new Padding(2, 0, 2, 0);
 
-			// Block 1: Character name, System name, Custom label. The headings of the font and outline columns are the captions the system
-			// label's card had (their names and texts), and the character name's captions are the same headings
-			this.SystemNameLabelFontLabel = this.NewHeader("SystemNameLabelFontLabel", "Font:");
-			this.SystemNameLabelColorLabel = this.NewHeader("SystemNameLabelColorLabel", "Color:");
-			this.SystemNameLabelOutlineColorLabel = this.NewHeader("SystemNameLabelOutlineColorLabel", "Outline color:");
-			this.SystemNameLabelOutlineSizeLabel = this.NewHeader("SystemNameLabelOutlineSizeLabel", "Outline size (px):");
-			this.OverlayLabelFontLabel = this.SystemNameLabelFontLabel;
-			this.OverlayLabelOutlineSizeLabel = this.SystemNameLabelOutlineSizeLabel;
-			Label dummyHeader = this.NewHeader("DummyPreviewHeaderLabel", "Dummy preview:");
+			// Block 1: Character name, System name, Custom label, under the mock-up's headings (one heading per column for the three rows)
+			this.FontHeaderLabel = this.NewHeader("FontHeaderLabel", "Font");
+			this.FontColorHeaderLabel = this.NewHeader("FontColorHeaderLabel", "Font color");
+			this.EdgeColorHeaderLabel = this.NewHeader("EdgeColorHeaderLabel", "Edge color");
+			this.EdgeThicknessHeaderLabel = this.NewHeader("EdgeThicknessHeaderLabel", "Edge thickness");
+			Label dummyHeader = this.NewHeader("DummyPreviewHeaderLabel", "Dummy preview");
 			dummyHeader.Margin = new Padding(this.LogicalToDeviceUnits(8), 2, 2, 0);
 			MainForm.AddGridRow(table,
-				this.NewHeader("ComponentHeaderLabel", "Component:"), this.NewHeader("SizeHeaderLabel", "Size:"), this.NewHeader("PositionHeaderLabel", "Position:"),
-				this.SystemNameLabelFontLabel, this.SystemNameLabelColorLabel, this.SystemNameLabelOutlineColorLabel, this.SystemNameLabelOutlineSizeLabel, dummyHeader);
+				this.NewHeader("ComponentHeaderLabel", "Component"), this.NewHeader("SizeHeaderLabel", "Size"), this.NewHeader("PositionHeaderLabel", "Position"),
+				this.FontHeaderLabel, this.FontColorHeaderLabel, this.EdgeColorHeaderLabel, this.EdgeThicknessHeaderLabel, dummyHeader);
 
 			this.ShowThumbnailOverlaysCheckBox.AutoSize = true;
 			this.ShowThumbnailOverlaysCheckBox.Margin = new Padding(2, 2, 2, 1);
@@ -248,8 +249,8 @@ namespace EveOPreview.View
 				this.ClientLabelColorButton, this.ClientLabelOutlineColorButton, this.StyleThickness(this.ClientLabelOutlineSizeNumericEdit));
 
 			// Block 2: Status events (the main switch, the icons' size and corner) and Status effects (the bleed's box)
-			MainForm.AddGridRow(table, this.NewHeader("StatusComponentHeaderLabel", "Component:", true), this.NewHeader("StatusSizeHeaderLabel", "Size:", true),
-				this.NewHeader("StatusPositionHeaderLabel", "Position:", true));
+			MainForm.AddGridRow(table, this.NewHeader("StatusComponentHeaderLabel", "Component", true), this.NewHeader("StatusSizeHeaderLabel", "Size", true),
+				this.NewHeader("StatusPositionHeaderLabel", "Position", true));
 			this.GameLogEnabledCheckBox = this.BuildGameLogBox(MainForm.StatusEventsRow);
 			this.GameLogIconSizeSlider = this.NewSlider("GameLogIconSizeSlider", ThumbnailLimits.GameLogIconSizePercentMin, ThumbnailLimits.GameLogIconSizePercentMax, 72);
 			this.GameLogIconSizeSlider.SmallChange = 10;
@@ -267,10 +268,10 @@ namespace EveOPreview.View
 
 			// Block 3: Highlight active client, its name over the size and position columns, its style under the font's heading, its colour
 			// under the edge colour's and its thickness under the edge thickness'
-			this.ActiveClientOutlineStyleLabel.Text = MainForm.GameLogText("ActiveClientOutlineStyleLabel", "Highlight style:");
-			this.HighlightColorLabel.Text = MainForm.GameLogText("HighlightColorLabel", "Highlight color:");
-			this.HighlightThicknessLabel = new Label { Name = "HighlightThicknessLabel", Text = MainForm.GameLogText("HighlightThicknessLabel", "Highlight thickness (px):") };
-			MainForm.AddGridRow(table, this.NewHeader("HighlightComponentHeaderLabel", "Component:", true), null, null,
+			this.ActiveClientOutlineStyleLabel.Text = MainForm.GameLogText("ActiveClientOutlineStyleLabel", "Highlight style");
+			this.HighlightColorLabel.Text = MainForm.GameLogText("HighlightColorLabel", "Highlight color");
+			this.HighlightThicknessLabel = new Label { Name = "HighlightThicknessLabel", Text = MainForm.GameLogText("HighlightThicknessLabel", "Highlight thickness") };
+			MainForm.AddGridRow(table, this.NewHeader("HighlightComponentHeaderLabel", "Component", true), null, null,
 				this.StyleHeader(this.ActiveClientOutlineStyleLabel, true), null, this.StyleHeader(this.HighlightColorLabel, true),
 				this.StyleHeader(this.HighlightThicknessLabel, true));
 			this.EnableActiveClientHighlightCheckBox.AutoSize = true;
@@ -319,18 +320,21 @@ namespace EveOPreview.View
 			this.StatusEventsList.Margin = new Padding(0, 0, this.LogicalToDeviceUnits(24), 0);
 			this.StatusEventsTitleLabel = this.NewTitle("StatusEventsTitleLabel", "Status events (symbols)");
 			MainForm.AddGridRow(this.StatusEventsList, this.StatusEventsTitleLabel);
-			MainForm.AddGridRow(this.StatusEventsList, this.NewHeader("StatusEventsEventHeaderLabel", "Event:"));
+			MainForm.AddGridRow(this.StatusEventsList, this.NewHeader("StatusEventsEventHeaderLabel", "Event"));
 			foreach (GameLogBoxRow row in MainForm.StatusEventRows)
 			{
 				MainForm.AddGridRow(this.StatusEventsList, this.BuildGameLogBox(row));
 			}
 
+			// Ratting idle, which the mock-up does not show: its setting stays, and its box with it, after the mock-up's eight
+			MainForm.AddGridRow(this.StatusEventsList, this.BuildGameLogBox(MainForm.RattingIdleRow));
+
 			this.StatusEffectsList = this.NewGrid("StatusEffectsList", 4);
 			this.StatusEffectsTitleLabel = this.NewTitle("StatusEffectsTitleLabel", "Status effects (bleed effects)");
 			MainForm.AddGridRow(this.StatusEffectsList, this.StatusEffectsTitleLabel);
 			this.StatusEffectsList.SetColumnSpan(this.StatusEffectsTitleLabel, 4);
-			MainForm.AddGridRow(this.StatusEffectsList, this.NewHeader("StatusEffectsEffectHeaderLabel", "Effect:"), this.NewHeader("StatusEffectsIntensityXHeaderLabel", "Intensity X:"),
-				this.NewHeader("StatusEffectsIntensityYHeaderLabel", "Intensity Y:"), this.NewHeader("StatusEffectsColorHeaderLabel", "Color:"));
+			MainForm.AddGridRow(this.StatusEffectsList, this.NewHeader("StatusEffectsEffectHeaderLabel", "Effect"), this.NewHeader("StatusEffectsIntensityXHeaderLabel", "Intensity X"),
+				this.NewHeader("StatusEffectsIntensityYHeaderLabel", "Intensity Y"), this.NewHeader("StatusEffectsColorHeaderLabel", "Color"));
 			foreach (StatusEffectRow row in MainForm.StatusEffectRows)
 			{
 				// The mock-up's gap: the effects that last while they act, then those that end by themselves

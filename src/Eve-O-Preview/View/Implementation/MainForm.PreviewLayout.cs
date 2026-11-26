@@ -325,6 +325,20 @@ namespace EveOPreview.View
 				return;
 			}
 
+			DummyPreviewForm window = this.BuildDummyPreviewWindow();
+			if (this.DummyPreviewWindowShow != null)
+			{
+				this.DummyPreviewWindowShow(window);
+			}
+			else
+			{
+				window.Show(this);
+			}
+		}
+
+		// The window as the button makes it: built, placed, registered as the open one until it is disposed
+		internal DummyPreviewForm BuildDummyPreviewWindow()
+		{
 			DummyPreviewForm window = new DummyPreviewForm(this);
 			this.ThemeSettingsPopup(window);
 			this._dummyPreviewWindow = window;
@@ -338,15 +352,7 @@ namespace EveOPreview.View
 					this._dummyPreviewWindow = null;
 				}
 			};
-
-			if (this.DummyPreviewWindowShow != null)
-			{
-				this.DummyPreviewWindowShow(window);
-			}
-			else
-			{
-				window.Show(this);
-			}
+			return window;
 		}
 
 		// The window goes with the page: when another page is shown, the settings window is hidden, or it closes (KeptOpenWindows)
