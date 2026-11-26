@@ -163,7 +163,9 @@ namespace EveOPreview.Configuration.Implementation
 			this.GameLogNosferatuOnYou = true;
 			this.GameLogStatusBleed = true;
 			this.GameLogDecloakEffect = false;
-			// Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
+			// Each effect's bleed reach, strength and colour start unset (null, a nullable's own default, so nothing is assigned here): the
+			// painter then draws the look all of them had before, from GameLogLayout's constants (BleedLooks.LookOf), which stay the
+			// defaults' one source Off until the player turns it on, and never placed: IntelButtonPlacement.Unplaced
 			this.IntelButtonEnabled = false;
 			this.IntelButtonLocation = new Point(-32000, -32000);
 			// Drawn whenever it is on, and no paste hotkey

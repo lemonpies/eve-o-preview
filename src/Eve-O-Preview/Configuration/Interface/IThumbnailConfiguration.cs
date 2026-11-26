@@ -135,6 +135,29 @@ namespace EveOPreview.Configuration
 		bool GameLogNosferatuOnYou { get; set; }
 		bool GameLogStatusBleed { get; set; }
 		bool GameLogDecloakEffect { get; set; }
+		// Each status effect's own bleed: the reach (the Intensity X), the strength (Intensity Y) and the colour; null is the default
+		// look, GameLogLayout's constants
+		double? GameLogUnderFireBleedReach { get; set; }
+		double? GameLogUnderFireBleedStrength { get; set; }
+		Color? GameLogUnderFireBleedColor { get; set; }
+		double? GameLogWarpScrambleBleedReach { get; set; }
+		double? GameLogWarpScrambleBleedStrength { get; set; }
+		Color? GameLogWarpScrambleBleedColor { get; set; }
+		double? GameLogWarpDisruptionBleedReach { get; set; }
+		double? GameLogWarpDisruptionBleedStrength { get; set; }
+		Color? GameLogWarpDisruptionBleedColor { get; set; }
+		double? GameLogDidntWarpBleedReach { get; set; }
+		double? GameLogDidntWarpBleedStrength { get; set; }
+		Color? GameLogDidntWarpBleedColor { get; set; }
+		double? GameLogNeutralizerOnYouBleedReach { get; set; }
+		double? GameLogNeutralizerOnYouBleedStrength { get; set; }
+		Color? GameLogNeutralizerOnYouBleedColor { get; set; }
+		double? GameLogNosferatuOnYouBleedReach { get; set; }
+		double? GameLogNosferatuOnYouBleedStrength { get; set; }
+		Color? GameLogNosferatuOnYouBleedColor { get; set; }
+		double? GameLogDecloakEffectBleedReach { get; set; }
+		double? GameLogDecloakEffectBleedStrength { get; set; }
+		Color? GameLogDecloakEffectBleedColor { get; set; }
 
 		// The intel button: shown or not, and where the player dragged its window
 		bool IntelButtonEnabled { get; set; }

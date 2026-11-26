@@ -38,10 +38,10 @@ namespace EveOPreview.View
 		// The widest the name column grows for the names shown, in logical pixels
 		private const int MaxCharacterNameColumnWidth = 260;
 
-		// The work area of the screen the window is on, which the fit's widening stays within (CharactersFitWorkAreaWidth). A test gives
-		// the smallest screen EVE-O is made for (1280 x 720 at 100 % less the taskbar, the walker's work-area rule), which the PC the tests
-		// run on has not: on a wider screen the window takes the room its columns need
-		internal Func<Rectangle> WorkAreaSeam = null;
+		// The widest the Characters page widens the settings window, in logical pixels: the smallest screen EVE-O is made for (1280 x 720,
+		// the walker's work-area rule). What the columns still lack beyond it, the grid scrolls sideways for. The width comes from the
+		// columns, not from the characters, which are rows and scroll down
+		internal const int CharactersFitMaxWidth = 1280;
 
 		// The width the longest name shown needs (capped), 0 before any row is shown
 		private int _characterNameWantedWidth;
@@ -166,9 +166,9 @@ namespace EveOPreview.View
 			// The one widening is spent on rows only: a grid without rows widens for its frame and its headers, and keeps the widening for
 			// the rows that come (their names, the Place column of their groups)
 			this._charactersFitWidened = this._shownCharacterRows.Count > 0;
-			// The window, its frame counted, stays within the work area of its screen; what the columns still lack, the grid scrolls for
+			// The window, its frame counted, stays within the smallest screen's width; what the columns still lack, the grid scrolls for
 			int frame = this.Width - this.ClientSize.Width;
-			int targetWidth = Math.Min(this.ClientSize.Width + deficit, this.CharactersFitWorkAreaWidth() - frame);
+			int targetWidth = Math.Min(this.ClientSize.Width + deficit, this.LogicalToDeviceUnits(MainForm.CharactersFitMaxWidth) - frame);
 
 			if (targetWidth > this.ClientSize.Width)
 			{
@@ -183,18 +183,6 @@ namespace EveOPreview.View
 					this._updatingAutomaticWindowSize = previousUpdating;
 				}
 			}
-		}
-
-		// The width of the work area the window may grow to: the seam's, else the screen's the window is on
-		private int CharactersFitWorkAreaWidth()
-		{
-			if (this.WorkAreaSeam != null)
-			{
-				return this.WorkAreaSeam().Width;
-			}
-
-			Screen screen = Screen.FromControl(this);
-			return (screen != null) ? screen.WorkingArea.Width : int.MaxValue;
 		}
 
 		private void FitCharacterColumnsToGrid()
@@ -256,7 +244,12 @@ namespace EveOPreview.View
 				}
 			}
 
-			this._lastFittedGroupCount = groupCount;
+			// The group count is kept only while the page is in front: a fit run behind another page widens nothing (EnsureCharactersGridFit), so
+			// the first fit with the page shown must still see the change
+			if (this.CurrentPage == this._charactersPage)
+			{
+				this._lastFittedGroupCount = groupCount;
+			}
 
 			// What the grid still lacks comes from the columns, down to their floors; beyond that the grid scrolls sideways
 			int[] widths = (int[])natural.Clone();

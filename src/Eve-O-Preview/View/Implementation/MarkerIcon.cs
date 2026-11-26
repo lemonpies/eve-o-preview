@@ -51,31 +51,23 @@ namespace EveOPreview.View
 			return MarkerIcon.IsUrgent(kind) ? palette.Accent : palette.BodyText;
 		}
 
-		// The colour of the colour bleed (status-effects design 3.2) of a status effect on the client, from GameLogLayout's constants; null
-		// for every other kind. Under fire's is red, which is its alone, and the Decloak effect's the blue of the Decloak marker's border:
-		// the colours their borders had
+		// The default colour of the colour bleed (status-effects design 3.2) of a status effect on the client, from GameLogLayout's constants
+		// (BleedLooks.DefaultRgb); null for every other kind. Under fire's is red, which is its alone, and the Decloak effect's the blue of
+		// the Decloak marker's border: the colours their borders had. The profile may give each effect another
 		public static Color? BleedColour(GameLogMarkerKind kind)
 		{
-			switch (kind)
-			{
-				case GameLogMarkerKind.UnderFire:
-					return Color.Red;
-				case GameLogMarkerKind.DecloakEffect:
-					return Color.DeepSkyBlue;
-				case GameLogMarkerKind.WarpScramble:
-					return MarkerIcon.Opaque(GameLogLayout.WarpScrambleRgb);
-				case GameLogMarkerKind.WarpDisruption:
-					return MarkerIcon.Opaque(GameLogLayout.WarpDisruptionRgb);
-				case GameLogMarkerKind.DidntWarp:
-					return MarkerIcon.Opaque(GameLogLayout.DidntWarpRgb);
-				case GameLogMarkerKind.NeutralizerOnYou:
-					return MarkerIcon.Opaque(GameLogLayout.EnergyNeutralizedRgb);
-				case GameLogMarkerKind.NosferatuOnYou:
-					return MarkerIcon.Opaque(GameLogLayout.NosferatuRgb);
-				default:
-					return null;
-			}
+			int? rgb = BleedLooks.DefaultRgb(kind);
+			return rgb.HasValue ? MarkerIcon.Opaque(rgb.Value) : (Color?)null;
 		}
+
+		// The predefined colours a bleed can be given beside a free picker (the "from a predefined set or a color picker, I'd like to see
+		// both versions"): one setting per effect holds either, written by its name for one of these and as "r, g, b" for any other colour.
+		// A convenience for the Overlay page's control, not a setting of its own
+		public static readonly IReadOnlyList<Color> BleedColourChoices = Array.AsReadOnly(new[]
+		{
+			Color.Red, Color.OrangeRed, Color.Orange, Color.Gold, Color.Yellow, Color.LimeGreen,
+			Color.Cyan, Color.DeepSkyBlue, Color.RoyalBlue, Color.BlueViolet, Color.Magenta, Color.White
+		});
 
 		// The width of the border a marker asks for (GameLogMarker.WantsBorder), and its colour per kind: null for a kind that asks for none.
 		// Constants and no settings (the design rule, 2026-11-21): the Alerts and markers card's colours and width style only the pipe's

@@ -4,7 +4,7 @@ namespace EveOPreview.Services.Implementation
 {
 	// THE LINE SHAPES AND THE VALUES OF THE STATUS EFFECTS (status-effects design, sections 1 to 3), the same rules as the rest of
 	// GameLogLayout: English only, every pattern anchored at both ends with a match timeout, names matched and never read out. The
-	// colours and the bleed numbers are read by the painter (MarkerIcon.BleedColour, OverlayLayout.Bleed.cs), the lives by the hub: set here once.
+	// colours and the bleed numbers are the painter's defaults (BleedLooks in OverlayLayout.Bleed.cs), the lives the hub's: set here once.
 	public static partial class GameLogLayout
 	{
 		// "<pilot>[corp](ship)": the [corp] tag must be there and not empty, as in IncomingPlayerHit. Matched, never kept.
@@ -73,6 +73,10 @@ namespace EveOPreview.Services.Implementation
 		public const int DidntWarpRgb = WarpDisruptionRgb;
 		public const int EnergyNeutralizedRgb = 0xE6C229;
 		public const int NosferatuRgb = 0xE8A82E;
+		// Under fire's red and the Decloak effect's blue (the DeepSkyBlue of the Decloak marker's border), the colours their borders had earlier
+		// made them bleeds. Constants by design, as the others are, so every effect's colour setting has its default here
+		public const int UnderFireRgb = 0xFF0000;
+		public const int DecloakEffectRgb = 0x00BFFF;
 
 		// The bleed's look at the reference preview of 230 x 129 (design 3.2): every width is a fraction of the shorter side, so the
 		// look is the same at every size. Strength and tint are opacities and do not scale.
@@ -91,5 +95,10 @@ namespace EveOPreview.Services.Implementation
 		public const int BleedFadeFloorPixels = 3;
 		// Half of the old quarter, in step with the fade; 0.125 is exact in binary, so a floor-sized fade fits from 24 px up
 		public const double BleedFadeCeilingFraction = 0.125;
+		// every effect has its own reach and strength (the Intensity X and Y), and the two numbers above are their defaults. The
+		// reach is held from the floor at the reference preview (3 of its 129 px) up to the ceiling, so no setting asks for a fade
+		// the painter would cut; the strength is held to whole cells of the dither, from 1 of 64 to all of them
+		public const double BleedReachMinFraction = (double)BleedFadeFloorPixels / BleedReferenceHeight;
+		public const int BleedDitherCells = 64;
 	}
 }
