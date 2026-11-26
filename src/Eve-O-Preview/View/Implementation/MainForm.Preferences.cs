@@ -18,7 +18,8 @@ namespace EveOPreview.View
 		private string _language = string.Empty;
 		private bool _minimizeToTray;
 
-		// A theme picked while the window was open asked for the window to be recreated (RecreateWindow), which waits for it to close
+		// A theme picked while the Preferences window or the files and logs window was open asked for the window to be recreated
+		// (RecreateWindow), which waits for the last of them to close
 		private bool _recreateAfterPreferences;
 
 		// Test seam: runs the window in place of ShowDialog (null: shown modally). A test acts on the window while it is open, and no
@@ -67,16 +68,22 @@ namespace EveOPreview.View
 					this._preferencesWindow = null;
 				}
 
-				if (this._recreateAfterPreferences)
-				{
-					this._recreateAfterPreferences = false;
-					this.RecreateAfterPreferencesClosed();
-				}
+				this.RecreateIfWaiting();
 			};
 			return window;
 		}
 
-		// The recreation a theme pick left waiting for the window, done on the next turn of the message loop and not inside the window's
+		// A window that defers the recreation has closed: the recreation a theme pick left waiting is done once neither is open
+		private void RecreateIfWaiting()
+		{
+			if (this._recreateAfterPreferences && (this._preferencesWindow == null) && (this._filesAndLogsWindow == null))
+			{
+				this._recreateAfterPreferences = false;
+				this.RecreateAfterPreferencesClosed();
+			}
+		}
+
+		// The recreation a theme pick left waiting for the windows, done on the next turn of the message loop and not inside the window's
 		// disposal: that disposal also happens when the main window itself closes (FormClosing runs CloseOpenPopups, for Exit from the tray
 		// menu with the window open), and a handle recreation then would give a window that is going away a new handle, or throw. A main
 		// window that has been disposed by then is left alone; a window opened again in the meantime defers the recreation again
@@ -101,11 +108,11 @@ namespace EveOPreview.View
 			}
 		}
 
-		// True while the window is open: the recreation of the main window (a theme was picked, here or from the tray) is then done when
-		// the window has closed
+		// True while the Preferences window or the files and logs window is open (both are owned by this window): the recreation of the
+		// main window (a theme was picked, here or from the tray) is then done when the last of them has closed
 		private bool DeferRecreateWhilePreferencesOpen()
 		{
-			if (this._preferencesWindow == null)
+			if ((this._preferencesWindow == null) && (this._filesAndLogsWindow == null))
 			{
 				return false;
 			}

@@ -262,7 +262,7 @@ namespace EveOPreview.Presenters
 			switch (this._configurationStorage.EnablePortable())
 			{
 				case PortableResult.Done:
-					// EnablePortable has switched the running EVE-O to the exe folder: the Profiles page shows the new place
+					// EnablePortable has switched the running EVE-O to the exe folder: the Setup page's EVE-O files and logs window shows the new place
 					this.View.SetStorageDetails(
 						this._configurationStorage.ProfilesDirectory,
 						this._configurationStorage.AppSettingsDirectory,
