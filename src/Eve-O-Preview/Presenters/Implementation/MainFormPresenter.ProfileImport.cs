@@ -180,8 +180,10 @@ namespace EveOPreview.Presenters
 				app.CheckForUpdates = checkForUpdates;
 			}
 
+			bool refusalLifted = false;
 			if (permissions.TryGetValue(nameof(AppSettings.DisableGameLogFeatures), out bool disableGameLogFeatures))
 			{
+				refusalLifted = app.DisableGameLogFeatures && !disableGameLogFeatures;
 				app.DisableGameLogFeatures = disableGameLogFeatures;
 			}
 
@@ -196,6 +198,11 @@ namespace EveOPreview.Presenters
 			{
 				this.View.CheckForUpdates = app.CheckForUpdates;
 				this.View.LookUpCharacterNames = app.LookUpCharacterNames;
+				// A lift shows the Keep box with the profile's value at once
+				if (refusalLifted)
+				{
+					this.ShowKeepCharacterAfterLift();
+				}
 			}
 
 			if (lookUpChanged && (this._characterImport != null))

@@ -71,7 +71,7 @@ namespace EveOPreview.Presenters
 		// cleared and saved, and nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks in the
 		// settings window reach it (UserEdit handlers), so a profile switch, a push or EVE-O's own writes never ask. The wizard asks before
 		// its character screen opens with the same words (WizardForm.ConfirmGameLogImport), and its Yes clears the refusal through the first
-		// page's box (WizardChooseGameLogFeaturesDisabled)
+		// page's box (WizardChooseGameLogFeaturesDisabled). A lift shows the Keep box with the profile's value at once
 		private bool ConfirmGameLogFeaturesBack(GameLogFeatureDoor door)
 		{
 			if (!this.AskGameLogFeaturesBack(door))
@@ -84,6 +84,10 @@ namespace EveOPreview.Presenters
 			{
 				app.DisableGameLogFeatures = false;
 				this.SaveAppSettingsOrWarn();
+				using (this.PushingToView())
+				{
+					this.ShowKeepCharacterAfterLift();
+				}
 			}
 
 			return true;
