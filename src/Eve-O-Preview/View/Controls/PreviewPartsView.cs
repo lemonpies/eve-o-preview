@@ -21,8 +21,7 @@ namespace EveOPreview.View
 		public Color Fore { get; set; } = Color.Orange;
 		public Color Outline { get; set; } = Color.Black;
 		public int OutlineSize { get; set; } = 1;
-		// The Custom Label's own look, drawn only while it is on
-		public bool LabelEnabled { get; set; } = true;
+		// The Custom Label's own look; the dummy always shows the label's place, so the window can place it while it is off
 		public Font LabelFont { get; set; } = SystemFonts.DefaultFont;
 		public Color LabelFore { get; set; } = Color.Orange;
 		public Color LabelOutline { get; set; } = Color.Black;
@@ -131,9 +130,7 @@ namespace EveOPreview.View
 				case LayoutPart.Name:
 					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.NameSample, style.Font, style.Fore, style.Outline, style.OutlineSize, anchor);
 				case LayoutPart.Label:
-					return style.LabelEnabled
-						? PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.LabelSample, style.LabelFont, style.LabelFore, style.LabelOutline, style.LabelOutlineSize, anchor)
-						: null;
+					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.LabelSample, style.LabelFont, style.LabelFore, style.LabelOutline, style.LabelOutlineSize, anchor);
 				case LayoutPart.SystemName:
 					return PreviewDummyPainter.PaintLabel(g, size, PreviewDummyPainter.SystemSample, style.SystemFont, style.SystemFore, style.SystemOutline, style.SystemOutlineSize, anchor);
 				case LayoutPart.CycleGroup:

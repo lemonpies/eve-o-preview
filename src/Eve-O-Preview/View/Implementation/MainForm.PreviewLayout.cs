@@ -162,8 +162,6 @@ namespace EveOPreview.View
 			this.SystemNameLabelOutlineColorButton.ColorChanged += this.HostedPreviewSourceChanged;
 			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged -= this.HostedPreviewSourceChanged;
 			this.SystemNameLabelOutlineSizeNumericEdit.ValueChanged += this.HostedPreviewSourceChanged;
-			this.ClientLabelEnabledCheckBox.CheckedChanged -= this.HostedPreviewSourceChanged;
-			this.ClientLabelEnabledCheckBox.CheckedChanged += this.HostedPreviewSourceChanged;
 			this.ClientLabelFontButton.ValueChanged -= this.HostedPreviewSourceChanged;
 			this.ClientLabelFontButton.ValueChanged += this.HostedPreviewSourceChanged;
 			this.ClientLabelColorButton.ColorChanged -= this.HostedPreviewSourceChanged;
@@ -359,7 +357,6 @@ namespace EveOPreview.View
 				Fore = this.OverlayLabelColor,
 				Outline = this.OverlayLabelOutlineColor,
 				OutlineSize = this.OverlayLabelOutlineSize,
-				LabelEnabled = this.ClientLabelEnabled,
 				LabelFont = this.ClientLabelFont ?? SystemFonts.DefaultFont,
 				LabelFore = this.ClientLabelColor,
 				LabelOutline = this.ClientLabelOutlineColor,
