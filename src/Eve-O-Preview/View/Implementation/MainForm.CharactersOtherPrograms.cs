@@ -34,6 +34,8 @@ namespace EveOPreview.View
 		private bool _openWindowsFilling;
 		// Above zero while the list's ItemChecked is handed to the presenter
 		private int _openWindowsEventDepth;
+		// The thread the form was made on, the only one that fills the list
+		private readonly int _windowThreadId = Environment.CurrentManagedThreadId;
 
 		public Action OpenWindowsRefreshRequested { get; set; }
 		public Action<string, string, bool> OpenWindowTicked { get; set; }
@@ -73,7 +75,16 @@ namespace EveOPreview.View
 			set
 			{
 				this._openWindowRows = value ?? Array.Empty<OpenWindowRow>();
-				if ((this._openWindowsEventDepth > 0) && this.IsHandleCreated)
+				if (Environment.CurrentManagedThreadId != this._windowThreadId)
+				{
+					// A push from a continuation that resumed off the window thread (a presenter with no synchronization context, as in
+					// a test): the list is touched on its own thread only, so it is filled there, or when the tab is next shown
+					if (this.IsHandleCreated && !this.IsDisposed)
+					{
+						this.BeginInvoke(new Action(this.FillOpenWindowsList));
+					}
+				}
+				else if ((this._openWindowsEventDepth > 0) && this.IsHandleCreated)
 				{
 					// The push came from inside the list's own event (an untick answered No puts the tick back): the items are replaced once
 					// the event is done with them
@@ -286,6 +297,7 @@ namespace EveOPreview.View
 			if (shown)
 			{
 				this._charactersPlaceholderPanel.Visible = false;
+				this.FillOpenWindowsList();
 			}
 			else
 			{
