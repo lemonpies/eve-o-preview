@@ -114,6 +114,8 @@ namespace EveOPreview.View
 					this._filesAndLogsWindow = null;
 					this.ForgetFilesAndLogsCard();
 				}
+
+				this.RecreateIfWaiting();
 			};
 
 			// The folder's size is read again whenever the card is made, so a player sees what has built up since
