@@ -352,6 +352,8 @@ namespace EveOPreview.View
 
 			// Fill first, then the docked rows (the last added docks outermost): the toolbar, the tabs, the row of move buttons
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGrid());
+			// The Other programs tab's list takes the grid's place while its tab is in front (MainForm.CharactersOtherPrograms.cs)
+			this._charactersGroupBox.Controls.Add(this.BuildOpenWindowsList());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersGroupColumnsHint());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersPlaceholder());
 			this._charactersGroupBox.Controls.Add(this.BuildCharactersViewBar());
@@ -408,6 +410,11 @@ namespace EveOPreview.View
 		{
 			this.CharactersRefreshRequested?.Invoke();
 			this.RefreshCharactersIfDirty();
+			if (this._otherProgramsTabShown)
+			{
+				// The page was left on the Other programs tab: what was open then may not be now
+				this.OpenWindowsRefreshRequested?.Invoke();
+			}
 		}
 
 		// The window was activated while the page is shown: the same refresh
@@ -503,6 +510,12 @@ namespace EveOPreview.View
 		// The Show filter on "Other programs": the search's results of other programs' settings show their rows (GUI G7 step 3)
 		internal void ShowOtherProgramRows()
 		{
+			if (this._otherProgramsTabShown)
+			{
+				// The rows the search found are the grid's: its tab comes back (the strip's change shows the grid)
+				this._charactersTabs.SelectedIndex = (this.CharactersViewMode == CharactersView.Groups) ? 0 : 1;
+			}
+
 			if ((this._charactersShowCombo != null) && (this._charactersShowCombo.Items.Count > (int)CharactersShown.OtherPrograms))
 			{
 				this._charactersShowCombo.SelectedIndex = (int)CharactersShown.OtherPrograms;

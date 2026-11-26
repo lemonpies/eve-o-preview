@@ -8,7 +8,9 @@ namespace EveOPreview.View
 	// "Available characters" every character EVE-O knows, with a tick box that leaves out the picked group's members. The tabs choose which
 	// rows the one grid shows (the Groups layout of MainForm.CharactersGroupView.cs narrowed to one group, or the List layout), not which
 	// columns: the grid under them is the same, so the tab pages hold nothing and the strip is what the player sees. The View box the tabs
-	// replace was remembered with the app settings (CharactersGroupsView): the tab is remembered the same way
+	// replace was remembered with the app settings (CharactersGroupsView): the tab is remembered the same way. A third tab, Other programs
+	// (MainForm.CharactersOtherPrograms.cs), shows a list of the open windows in the grid's place; it is not remembered, the page opens on
+	// one of the two
 	public partial class MainForm
 	{
 		private TabControl _charactersTabs;
@@ -87,12 +89,24 @@ namespace EveOPreview.View
 			};
 			this._charactersTabs.TabPages.Add(this._cycleGroupsTabPage);
 			this._charactersTabs.TabPages.Add(this._availableCharactersTabPage);
+			// The third tab (MainForm.CharactersOtherPrograms.cs) is no view of the grid: it takes the grid's place, and the choice of the two
+			// tabs before it is the one that is remembered
+			this._charactersTabs.TabPages.Add(this.BuildOtherProgramsTabPage());
 			this._charactersTabs.SelectedIndexChanged += (sender, e) =>
 			{
-				if (!this._suppressCharacterEvents)
+				if (this._suppressCharacterEvents)
 				{
-					this.ChooseCharactersView(this._charactersTabs.SelectedIndex == 0);
+					return;
 				}
+
+				if (this._charactersTabs.SelectedTab == this._otherProgramsTabPage)
+				{
+					this.ChooseOtherProgramsTab();
+					return;
+				}
+
+				this.LeaveOtherProgramsTab();
+				this.ChooseCharactersView(this._charactersTabs.SelectedIndex == 0);
 			};
 			return this._charactersTabs;
 		}
@@ -128,10 +142,10 @@ namespace EveOPreview.View
 			this.RefreshShownCharacterRows();
 		}
 
-		// The strip shows the tab the grid lists for
+		// The strip shows the tab the grid lists for; the Other programs tab stays in front while the player has it there
 		private void SyncCharactersTabs()
 		{
-			if (this._charactersTabs == null)
+			if ((this._charactersTabs == null) || this._otherProgramsTabShown)
 			{
 				return;
 			}
@@ -156,10 +170,12 @@ namespace EveOPreview.View
 			this._cycleGroupsTabPage.Text = this.CharactersText("CharactersTabs.CycleGroupsTabPage", "Cycle groups");
 			this._availableCharactersTabPage.Text = this.CharactersText("CharactersTabs.AvailableCharactersTabPage", "Available characters");
 			this._excludeSelectedGroupCheckBox.Text = this.CharactersText("ExcludeSelectedGroupCheckBox", "Exclude already in selected cycle group");
+			this.RefreshOtherProgramsTexts();
 		}
 
 		private void InitCharactersTabsToolTips()
 		{
+			this.InitOtherProgramsToolTips();
 			this._charactersToolTip.SetToolTip(this._excludeSelectedGroupCheckBox, this.CharactersText("ExcludeSelectedGroupCheckBox.ToolTip",
 				"Leaves out the characters that are in the cycle group picked on the left, so the list shows who could still join it. Default: Off"));
 		}

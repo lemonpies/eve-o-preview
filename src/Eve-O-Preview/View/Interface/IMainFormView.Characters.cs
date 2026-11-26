@@ -154,8 +154,43 @@ namespace EveOPreview.View
 		public bool KeepPlace { get; }
 	}
 
+	// One window of another program that is open now, as the Characters page's Other programs tab lists it: the program (its
+	// process name), the window's title, and the name of the entry that takes the window (the tick), or null while none does. The
+	// tab is a picker of what is open: the list is read afresh, not kept
+	public sealed class OpenWindowRow
+	{
+		// What a drag from the tab carries for a window with no entry yet: the title behind this mark, which the presenter turns into
+		// an entry before it adds it to the group dropped on. A window with an entry carries the entry's name, a row of the page
+		public const string DragKeyOfUntickedPrefix = "\u0001window\u0001";
+
+		public OpenWindowRow(string program, string title, string entryName)
+		{
+			this.Program = program ?? string.Empty;
+			this.Title = title ?? string.Empty;
+			this.EntryName = entryName;
+		}
+
+		public string Program { get; }
+		public string Title { get; }
+		public string EntryName { get; }
+		public bool Ticked => this.EntryName != null;
+		public string DragKey => this.Ticked ? this.EntryName : (OpenWindowRow.DragKeyOfUntickedPrefix + this.Title);
+	}
+
 	public partial interface IMainFormView
 	{
+		// The Other programs tab: the windows open now, pushed after each read. The view lists them by title, each with a tick. A property,
+		// as the view's other pushes of plain data are: a method here would be classed as a dialog by the test view
+		IReadOnlyList<OpenWindowRow> OpenWindows { get; set; }
+		// The tab is in front (it was picked, the page was shown again, or its timer ticked): the presenter reads the open windows and
+		// pushes them
+		Action OpenWindowsRefreshRequested { get; set; }
+		// (program, window title, ticked): the player ticked a window, which makes it an entry, or unticked it, which takes its entry away
+		Action<string, string, bool> OpenWindowTicked { get; set; }
+		// The question before an unticked window's entry is removed while cycle groups hold it: says what the groups keep. lastOfProgram
+		// is the program that leaves the list with its last entry, else null. true: remove it
+		bool PromptUntickOpenWindow(string entryName, IReadOnlyList<string> groupNames, string lastOfProgram);
+
 		// The overwrite's image file of the Previews page (PreventPreviewImage; empty: none), beside its colour (PreventPreviewColor in
 		// IMainFormView.cs). Here with the per-character overrides of the overwrite, which the "Other…" window below edits
 		string PreventPreviewImage { get; set; }
