@@ -165,7 +165,12 @@ namespace EveOPreview.Presenters
 		// program's windows gets a preview, and the program would have no row left whose window shows its settings heldByGroups: the cycle
 		// groups that hold the entry, when the Other programs tab's untick asks: the question then says what they keep
 		// (PromptUntickOpenWindow) in place of the two above
-		private async void RemoveApplicationEntry(string title, IReadOnlyList<string> heldByGroups = null)
+		private void RemoveApplicationEntry(string title)
+		{
+			this.RemoveApplicationEntry(title, null);
+		}
+
+		private async void RemoveApplicationEntry(string title, IReadOnlyList<string> heldByGroups)
 		{
 			(string program, OtherProgramEntry entry) = this.ApplicationEntryOf(title);
 			if (entry == null)

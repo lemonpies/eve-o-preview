@@ -150,7 +150,7 @@ namespace EveOPreview.View
 		private void FillOpenWindowsList()
 		{
 			ListView list = this._openWindowsList;
-			if ((list == null) || list.IsDisposed || this.IsDisposed)
+			if ((list == null) || list.IsDisposed || list.Disposing || this.IsDisposed || this.Disposing)
 			{
 				return;
 			}
