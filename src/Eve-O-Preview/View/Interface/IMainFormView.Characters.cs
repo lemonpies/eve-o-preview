@@ -194,9 +194,10 @@ namespace EveOPreview.View
 		// The group editor's "Add member…", and a drop of characters from the Available characters tab on a group of the first column:
 		// (groupIndex, the titles picked or dropped, in the order they go to the end of the group)
 		Action<int, List<string>> CycleGroupMembersAddRequested { get; set; }
-		// New group: the first column's button, or a drop of characters on it (the header menus' "Add new group…" keeps
-		// CycleGroupAddRequested: the name, then the keys). The titles the group starts with, in the order they go in (none for the button):
-		// the presenter asks the one question (PromptNewCycleGroup) and makes the group
+		// New group: the first column's button, or a drop of characters on it. The header menus' "Add new group…" raise it too, with no
+		// titles. Only the Cycle groups window's Add still raises CycleGroupAddRequested: the name, then the keys. The titles the group
+		// starts with, in the order they go in (none for the button and the menus): the presenter asks the one question
+		// (PromptNewCycleGroup) and makes the group
 		Action<List<string>> CycleGroupCreateRequested { get; set; }
 		// The "Groups" checklist (more than MaxCycleGroupColumns groups) and the group's "Add member…" picker: (title, the indexes
 		// of the groups the client is to be in); every group changed goes in one request
