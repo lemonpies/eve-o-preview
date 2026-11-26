@@ -164,6 +164,9 @@ namespace EveOPreview.View
 		string PromptForProfileDuplicate(string activeName);
 		string PromptForProfileRename(string currentName);
 		bool PromptResetToDefaults();
+		// the player refused the game log features on the setup wizard's first page, and this (door) would use them: go on, which
+		// allows them again? (Yes/No)
+		bool PromptGameLogFeaturesBack(GameLogFeatureDoor door);
 		void ShowMessage(string message);
 		void ShowNotice(string message);
 
@@ -186,5 +189,16 @@ namespace EveOPreview.View
 
 		bool IsPageBuilt(string pageName);
 		Action<string> PageShown { get; set; }
+	}
+
+	// What asks the player before the game log features they refused are allowed again: the four features the wizard's first page
+	// names, switched on in the settings window, and an imported configuration whose answers allow them
+	public enum GameLogFeatureDoor
+	{
+		ImportCharacters,
+		StatusMarkers,
+		Dotlan,
+		LoginScreens,
+		ImportConfiguration
 	}
 }

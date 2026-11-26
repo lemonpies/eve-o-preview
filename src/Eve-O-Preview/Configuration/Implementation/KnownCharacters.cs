@@ -35,7 +35,7 @@ namespace EveOPreview.Configuration
 		public KnownCharacterKind Kind { get; }
 		// A client with this title is open now
 		public bool IsOpen { get; }
-		// One of the 17 per-client settings of the profile holds the title (ThumbnailConfiguration.HasAnyClientSetting)
+		// One of the 21 per-client settings of the profile holds the title (ThumbnailConfiguration.HasAnyClientSetting)
 		public bool HasSettings { get; }
 	}
 
@@ -120,7 +120,7 @@ namespace EveOPreview.Configuration
 				? appSettings.ImportedCharacters.Select(entry => appSettings.LauncherIdentity.TryGetCharacterName(entry.Tenant, entry.Id, out string name) ? name : null)
 				: Enumerable.Empty<string>();
 
-			// The login-screen preset's keys are names, compared in any case (entry 17); every other setting keys a title exactly
+			// The login-screen preset's keys are names, compared in any case (entry 19); every other setting keys a title exactly
 			List<string> open = (openTitles ?? Enumerable.Empty<string>()).ToList();
 			List<ThumbnailConfiguration.ClientSettingEntry> settings = profile.GetAllClientSettings().ToList();
 			bool ByName(ThumbnailConfiguration.ClientSettingEntry setting) => setting.Name == nameof(ThumbnailConfiguration.LoginScreenCharacters);

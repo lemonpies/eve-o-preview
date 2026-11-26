@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Windows.Forms;
 using EveOPreview.Services.Implementation.Intel;
 
 namespace EveOPreview.View
@@ -11,13 +12,20 @@ namespace EveOPreview.View
 		Action<bool> IntelButtonEnabledChanged { get; set; }
 		Action IntelButtonPositionResetRequested { get; set; }
 
+		// The card's hide box and paste hotkey box, and an edit of each. Keys.None: no key
+		bool IntelButtonHidden { get; set; }
+		Action<bool> IntelButtonHiddenChanged { get; set; }
+		Keys IntelClipboardHotkey { get; set; }
+		Action<Keys> IntelClipboardHotkeyChanged { get; set; }
+
 		// The button's own window: a press (not a drag), and where a drag left it
 		Action IntelButtonPressed { get; set; }
 		Action<Point> IntelButtonMoved { get; set; }
 
-		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), or hides it. A window of its own,
-		// always on top: only once EVE-O's message loop runs, which a test never starts
-		void SetIntelButton(bool shown, Point location);
+		// Shows the button's window at the profile's place (moved onto a monitor when it is on none), or hides it: hidden while the feature
+		// is off (enabled false), and while it is on but the player hid the button (hidden true). A window of its own, always on top: only
+		// once EVE-O's message loop runs, which a test never starts
+		void SetIntelButton(bool enabled, bool hidden, Point location);
 
 		// The clipboard's text, read once for a press, never written; null when it holds no text or could not be read
 		string ReadIntelClipboard();

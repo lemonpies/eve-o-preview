@@ -10,7 +10,9 @@ namespace EveOPreview.View
 	// Screen Support holds one box, the two settings that let EVE-O give a login screen its character's keys and place
 	// (KeepCharacterAfterLogOff and TellLoginScreensApart) as one; Intel Routing Support the intel button's box and what a paste opens;
 	// Dotlan Routing Support the Dotlan button's box, its two keys and its page. The boxes start ticked the first time the screen is shown,
-	// and Next takes what is shown; the keys and the page are written as they are changed
+	// and Next takes what is shown; the keys and the page are written as they are changed. each section's hide box under its box, and the
+	// intel paste key under the intel one, where drew them; the hide boxes show and write the profile's own value as they are changed,
+	// unticked by default, and are never greyed out
 	public sealed partial class WizardForm
 	{
 		private Label _loginTitleLabel;
@@ -25,13 +27,17 @@ namespace EveOPreview.View
 		private Label _dotlanSystemKeyLabel;
 		private Label _dotlanClipboardKeyLabel;
 		private Label _dotlanPageLabel;
+		private Label _intelPasteKeyLabel;
 		// The intel box was ticked as the screen was first shown (it reads no game log, so the refusal leaves it alone)
 		private bool _routingPrimed;
 
 		// The one login box: ticked, both settings are on; unticked, both are off
 		public CheckBox LoginScreensCheckBox { get; private set; }
 		public CheckBox IntelRoutingCheckBox { get; private set; }
+		public CheckBox IntelHideCheckBox { get; private set; }
+		public HotkeyInputControl IntelPasteKeyBox { get; private set; }
 		public CheckBox DotlanRoutingCheckBox { get; private set; }
+		public CheckBox DotlanHideCheckBox { get; private set; }
 		public HotkeyInputControl DotlanSystemKeyBox { get; private set; }
 		public HotkeyInputControl DotlanClipboardKeyBox { get; private set; }
 		public ComboBox DotlanPageCombo { get; private set; }
@@ -43,6 +49,9 @@ namespace EveOPreview.View
 		public Action<bool> DotlanRoutingChosen { get; set; }
 		public Action<DotlanPage> DotlanPageChosen { get; set; }
 		public Action<DotlanAction, Keys> DotlanHotkeyChosen { get; set; }
+		public Action<bool> IntelHideChosen { get; set; }
+		public Action<Keys> IntelHotkeyChosen { get; set; }
+		public Action<bool> DotlanHideChosen { get; set; }
 
 		private void BuildLoginScreen(WizardState state)
 		{
@@ -79,7 +88,8 @@ namespace EveOPreview.View
 			return new Label { Name = name, AutoSize = true, Font = this._titleFont, Margin = new Padding(0, 6, 0, 4) };
 		}
 
-		// The intel button's box, and the three routes of a paste under it (what IntelPaste tells apart)
+		// The intel button's box, its hide box and its paste key, and the three routes of a paste under them (what IntelPaste tells
+		// apart)
 		private void BuildIntelRoutingRows(TableLayoutPanel screen)
 		{
 			this._intelTitleLabel = this.NewSectionTitle("IntelTitleLabel");
@@ -91,15 +101,41 @@ namespace EveOPreview.View
 					this.IntelRoutingChosen?.Invoke(this.IntelRoutingCheckBox.Checked);
 				}
 			};
+			this.IntelHideCheckBox = this.NewHideBox("IntelHideCheckBox", hide => this.IntelHideChosen?.Invoke(hide));
+
+			this._intelPasteKeyLabel = WizardForm.NewRowLabel("IntelPasteKeyLabel");
+			this.IntelPasteKeyBox = this.NewKeyBox("IntelPasteKeyBox", key => this.IntelHotkeyChosen?.Invoke(key));
+			FlowLayoutPanel pasteRow = WizardForm.NewKeyRow(this.NewRow("IntelPasteKeyRow"));
+			pasteRow.Controls.Add(this._intelPasteKeyLabel);
+			pasteRow.Controls.Add(this.IntelPasteKeyBox);
+
 			this._intelSingleLabel = this.NewRouteLine("IntelSingleLabel", false);
 			this._intelLocalLabel = this.NewRouteLine("IntelLocalLabel", false);
 			this._intelDscanLabel = this.NewRouteLine("IntelDscanLabel", true);
 
 			WizardForm.AddRow(screen, this._intelTitleLabel);
 			WizardForm.AddRow(screen, this.IntelRoutingCheckBox);
+			WizardForm.AddRow(screen, this.IntelHideCheckBox);
+			WizardForm.AddRow(screen, pasteRow);
 			WizardForm.AddRow(screen, this._intelSingleLabel);
 			WizardForm.AddRow(screen, this._intelLocalLabel);
 			WizardForm.AddRow(screen, this._intelDscanLabel);
+		}
+
+		// A section's hide box: written at once as it is ticked, as the card's hide box writes it. It sits close under its section's
+		// box, with no gap above, so the page's three new rows still fit the window's height
+		private CheckBox NewHideBox(string name, Action<bool> chosen)
+		{
+			CheckBox box = this.NewCheckBox(name);
+			box.Margin = new Padding(box.Margin.Left, 0, box.Margin.Right, box.Margin.Bottom);
+			box.CheckedChanged += (sender, e) =>
+			{
+				if (!this._suppress)
+				{
+					chosen(box.Checked);
+				}
+			};
+			return box;
 		}
 
 		// One of the three lines on what a paste opens: a hint, the three set as one block (only the last keeps the gap under it)
@@ -122,16 +158,17 @@ namespace EveOPreview.View
 					this.DotlanRoutingChosen?.Invoke(this.DotlanRoutingCheckBox.Checked);
 				}
 			};
+			this.DotlanHideCheckBox = this.NewHideBox("DotlanHideCheckBox", hide => this.DotlanHideChosen?.Invoke(hide));
 
 			this._dotlanSystemKeyLabel = WizardForm.NewRowLabel("DotlanSystemKeyLabel");
 			this.DotlanSystemKeyBox = this.NewDotlanKeyBox("DotlanSystemKeyBox", DotlanAction.FrontSystem);
-			FlowLayoutPanel systemRow = this.NewRow("DotlanSystemKeyRow");
+			FlowLayoutPanel systemRow = WizardForm.NewKeyRow(this.NewRow("DotlanSystemKeyRow"));
 			systemRow.Controls.Add(this._dotlanSystemKeyLabel);
 			systemRow.Controls.Add(this.DotlanSystemKeyBox);
 
 			this._dotlanClipboardKeyLabel = WizardForm.NewRowLabel("DotlanClipboardKeyLabel");
 			this.DotlanClipboardKeyBox = this.NewDotlanKeyBox("DotlanClipboardKeyBox", DotlanAction.Clipboard);
-			FlowLayoutPanel clipboardRow = this.NewRow("DotlanClipboardKeyRow");
+			FlowLayoutPanel clipboardRow = WizardForm.NewKeyRow(this.NewRow("DotlanClipboardKeyRow"));
 			clipboardRow.Controls.Add(this._dotlanClipboardKeyLabel);
 			clipboardRow.Controls.Add(this.DotlanClipboardKeyBox);
 
@@ -145,15 +182,24 @@ namespace EveOPreview.View
 					this.DotlanPageChosen?.Invoke(choice.Page);
 				}
 			};
-			FlowLayoutPanel pageRow = this.NewRow("DotlanPageRow");
+			FlowLayoutPanel pageRow = WizardForm.NewKeyRow(this.NewRow("DotlanPageRow"));
 			pageRow.Controls.Add(this._dotlanPageLabel);
 			pageRow.Controls.Add(this.DotlanPageCombo);
 
 			WizardForm.AddRow(screen, this._dotlanTitleLabel);
 			WizardForm.AddRow(screen, this.DotlanRoutingCheckBox);
+			WizardForm.AddRow(screen, this.DotlanHideCheckBox);
 			WizardForm.AddRow(screen, systemRow);
 			WizardForm.AddRow(screen, clipboardRow);
 			WizardForm.AddRow(screen, pageRow);
+		}
+
+		// A row of a key box or the page box: 2 px under it rather than a screen row's 6, so the rows stand as one block and the page, with
+		// rows, keeps room in the window's height
+		private static FlowLayoutPanel NewKeyRow(FlowLayoutPanel row)
+		{
+			row.Margin = new Padding(row.Margin.Left, row.Margin.Top, row.Margin.Right, 2);
+			return row;
 		}
 
 		private static Label NewRowLabel(string name)
@@ -165,12 +211,18 @@ namespace EveOPreview.View
 		// shows what the profile kept
 		private HotkeyInputControl NewDotlanKeyBox(string name, DotlanAction action)
 		{
+			return this.NewKeyBox(name, key => this.DotlanHotkeyChosen?.Invoke(action, key));
+		}
+
+		// A key box of the page, the Dotlan keys' and the intel paste's: the key is written, then every box shows what the profile kept
+		private HotkeyInputControl NewKeyBox(string name, Action<Keys> chosen)
+		{
 			HotkeyInputControl box = new HotkeyInputControl { Name = name, Width = this.LogicalToDeviceUnits(190), Margin = new Padding(0, 2, 0, 0) };
 			box.HotkeyChanged += (sender, e) =>
 			{
 				if (!this._suppress)
 				{
-					this.DotlanHotkeyChosen?.Invoke(action, box.Hotkey);
+					chosen(box.Hotkey);
 					this.ShowRoutingKeys(this.RoutingRequested?.Invoke());
 				}
 			};
@@ -232,6 +284,8 @@ namespace EveOPreview.View
 				}
 
 				this.SelectDotlanPage(routing.DotlanPage);
+				this.IntelHideCheckBox.Checked = routing.IntelButtonHidden;
+				this.DotlanHideCheckBox.Checked = routing.DotlanButtonHidden;
 			}
 			finally
 			{
@@ -248,6 +302,7 @@ namespace EveOPreview.View
 				return;
 			}
 
+			this.IntelPasteKeyBox.SetHotkeySilently(routing.IntelClipboardKey);
 			this.DotlanSystemKeyBox.SetHotkeySilently(routing.DotlanSystemKey);
 			this.DotlanClipboardKeyBox.SetHotkeySilently(routing.DotlanClipboardKey);
 		}

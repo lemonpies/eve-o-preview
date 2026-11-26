@@ -39,6 +39,7 @@ namespace EveOPreview.Configuration.Import
 				{ "HideLoginClientThumbnail", ProfileImportSection.Previews },
 				{ "PreventPreviews", ProfileImportSection.Previews },
 				{ "PreventPreviewColor", ProfileImportSection.Previews },
+				{ "PreventPreviewImage", ProfileImportSection.Previews },
 				{ "LoginThumbnailLocation", ProfileImportSection.Previews },
 				{ "FlatLayout", ProfileImportSection.Previews },
 				{ "PerClientLayout", ProfileImportSection.Previews },
@@ -51,11 +52,15 @@ namespace EveOPreview.Configuration.Import
 				{ "PerClientZoomAnchor", ProfileImportSection.PerClient },
 				{ "PerClientActiveClientHighlightColor", ProfileImportSection.PerClient },
 				{ "PerClientPreventPreviewColor", ProfileImportSection.PerClient },
+				{ "PerClientPreventPreviewImage", ProfileImportSection.PerClient },
 				{ "PerClientPreventPreviews", ProfileImportSection.PerClient },
 				{ "PerClientCoreAffinity", ProfileImportSection.PerClient },
 				{ "PerClientAliases", ProfileImportSection.PerClient },
 				{ "PerClientHideName", ProfileImportSection.PerClient },
 				{ "PerClientLabels", ProfileImportSection.PerClient },
+				{ "PerClientRefusedMarkers", ProfileImportSection.PerClient },
+				{ "PerClientHideSystemName", ProfileImportSection.PerClient },
+				{ "PerClientNoLoginSupport", ProfileImportSection.PerClient },
 				{ "DisableThumbnail", ProfileImportSection.PerClient },
 				{ "PriorityClients", ProfileImportSection.PerClient },
 				{ "LoginScreenCharacters", ProfileImportSection.PerClient },
@@ -132,8 +137,12 @@ namespace EveOPreview.Configuration.Import
 				// The Intel page's intel button: the import has no section of that page's own, so it comes with this one
 				{ "IntelButtonEnabled", ProfileImportSection.ColorsAndOverlay },
 				{ "IntelButtonLocation", ProfileImportSection.ColorsAndOverlay },
+				// Its hide box and its paste hotkey, with it
+				{ "IntelButtonHidden", ProfileImportSection.ColorsAndOverlay },
+				{ "IntelClipboardHotkey", ProfileImportSection.ColorsAndOverlay },
 				// Its Dotlan button, with it
 				{ "DotlanButtonEnabled", ProfileImportSection.ColorsAndOverlay },
+				{ "DotlanButtonHidden", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonPage", ProfileImportSection.ColorsAndOverlay },
 				{ "DotlanButtonLocation", ProfileImportSection.ColorsAndOverlay },
 				// Its two actions and their hotkeys, with it: the card's settings stay together

@@ -5,6 +5,7 @@ using EveOPreview.UI.Hotkeys;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace EveOPreview.View
 {
@@ -155,6 +156,7 @@ namespace EveOPreview.View
 		// (2N+1)^2 text passes
 		private bool IsOverlayStale()
 		{
+			this.KeepRefusals();
 			this._overlay.EnableOverlayLabel((this.IsOverlayEnabled || this._placeholder) && this.Visible);
 			this._overlay.SetLabelOnly(this.IsLabelOnlyOverlay());
 			this._overlay.SetPropertiesOverlayLabel(_config.OverlayLabelFont, _config.OverlayLabelColor, _config.OverlayLabelOutlineColor, _config.OverlayLabelOutlineSize, _config.OverlayLabelAnchor);
@@ -316,7 +318,65 @@ namespace EveOPreview.View
 		// border's colour and width are the markers' own (MarkerIcon), not settings
 		public void SetMarkers(IReadOnlyList<GameLogMarker> markers)
 		{
-			this._overlay.SetMarkers(this.FocusMarkers.Take(markers, this.IsFrontClient), this.MarkerStyleNow());
+			this._hubMarkers = markers;
+			this._overlay.SetMarkers(this.FocusMarkers.Take(this.WithoutRefused(markers), this.IsFrontClient), this.MarkerStyleNow());
+		}
+
+		// What the game log handed this preview before the character's own refusals took anything out, and the system name the same way.
+		// The refusals are the character's settings (IThumbnailConfiguration.IsMarkerRefused, IsSystemNameShown) and are asked again at
+		// each refresh, so an edit shows at once and not at the hub's next hand-over. They only take away what the profile's boxes let
+		// through: the hub has already left out every marker whose box is off
+		private IReadOnlyList<GameLogMarker> _hubMarkers;
+		private int _refusedMarkerCount;
+		private string _hubSystem = string.Empty;
+
+		private IReadOnlyList<GameLogMarker> WithoutRefused(IReadOnlyList<GameLogMarker> markers)
+		{
+			this._refusedMarkerCount = 0;
+			if ((markers == null) || (markers.Count == 0))
+			{
+				return markers;
+			}
+
+			List<GameLogMarker> kept = markers.Where(marker => !this.IsRefused(marker)).ToList();
+			this._refusedMarkerCount = markers.Count - kept.Count;
+			return kept;
+		}
+
+		private bool IsRefused(GameLogMarker marker)
+		{
+			return this._config.IsMarkerRefused(this.Title, ThumbnailView.FeatureNameOf(marker.Kind));
+		}
+
+		// The name of the profile's box a marker belongs to, which is how a character's set holds it (GameLogHub's own mapping has the
+		// same boxes: both invite markers are Invites, every other kind has the box of its own name)
+		internal static string FeatureNameOf(GameLogMarkerKind kind)
+		{
+			return ((kind == GameLogMarkerKind.InviteFleet) || (kind == GameLogMarkerKind.InviteConversation)) ? nameof(GameLogFeature.Invites) : kind.ToString();
+		}
+
+		// At each refresh: a refusal edited since the game log last handed over its markers and system name takes effect now
+		private void KeepRefusals()
+		{
+			if ((this._hubMarkers != null) && (this._hubMarkers.Count > 0) && (this._hubMarkers.Count(this.IsRefused) != this._refusedMarkerCount))
+			{
+				this.SetMarkers(this._hubMarkers);
+			}
+
+			if (this._hubSystem.Length > 0)
+			{
+				this.ShowSystemName();
+			}
+		}
+
+		private void ShowSystemName()
+		{
+			string wanted = this._config.IsSystemNameShown(this.Title) ? this._hubSystem : string.Empty;
+			if (this._overlay.SystemNameText != wanted)
+			{
+				this._overlay.SetSystemNameLabel(wanted);
+				this._isLocationChanged = true;
+			}
 		}
 
 		// While the hub's list holds an until-focus marker, each refresh looks at whether its client came to the front, or left it, or its
@@ -350,7 +410,8 @@ namespace EveOPreview.View
 		// The game log's calls (IGameLogPreview): the system name goes on the preview's system name label
 		void IGameLogPreview.ShowSystem(string systemName)
 		{
-			this._overlay.SetSystemNameLabel(systemName);
+			this._hubSystem = systemName ?? string.Empty;
+			this._overlay.SetSystemNameLabel(this._config.IsSystemNameShown(this.Title) ? this._hubSystem : string.Empty);
 			this._isLocationChanged = true;
 		}
 

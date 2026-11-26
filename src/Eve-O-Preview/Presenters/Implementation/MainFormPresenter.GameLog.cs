@@ -13,7 +13,7 @@ namespace EveOPreview.Presenters
 	{
 		private void InitGameLog()
 		{
-			this.View.GameLogChoicesChanged = this.UserEdit<GameLogChoices>(this.SaveGameLogChoices);
+			this.View.GameLogChoicesChanged = this.UserEdit<GameLogChoices>(this.EditGameLogChoices);
 			this.View.CharacterGameLogOptOutChanged = this.UserEdit<string, bool>(this.SaveCharacterGameLogOptOut);
 			// The window starts from the settings, also before the first load
 			this.PushGameLogToView();
@@ -47,6 +47,52 @@ namespace EveOPreview.Presenters
 				DecloakEffect = profile.GameLogDecloakEffect,
 				StatusBleed = profile.GameLogStatusBleed
 			};
+		}
+
+		// The player's own edit of the card or its window. Switching the main switch on while the game log features are refused asks
+		// first; No shows the profile's choices again and saves nothing
+		private void EditGameLogChoices(GameLogChoices choices)
+		{
+			if (choices.Enabled && !this._configuration.GameLogEnabled && !this.ConfirmGameLogFeaturesBack(GameLogFeatureDoor.StatusMarkers))
+			{
+				using (this.PushingToView())
+				{
+					this.PushGameLogToView();
+				}
+
+				return;
+			}
+
+			this.SaveGameLogChoices(choices);
+		}
+
+		// the one helper every door asks through. While the player has refused the game log features (the wizard's first page,
+		// AppSettings.DisableGameLogFeatures) it asks with the view's one question; Yes is the player allowing them again, so the refusal is
+		// cleared and saved, and nothing else is switched on. Not refused: nothing is asked. true: go on. Only the player's own clicks in the
+		// settings window reach it (UserEdit handlers), so a profile switch, a push or EVE-O's own writes never ask. The wizard asks before
+		// its character screen opens with the same words (WizardForm.ConfirmGameLogImport), and its Yes clears the refusal through the first
+		// page's box (WizardChooseGameLogFeaturesDisabled)
+		private bool ConfirmGameLogFeaturesBack(GameLogFeatureDoor door)
+		{
+			if (!this.AskGameLogFeaturesBack(door))
+			{
+				return false;
+			}
+
+			AppSettings app = this._configurationStorage.AppSettings;
+			if (app.DisableGameLogFeatures)
+			{
+				app.DisableGameLogFeatures = false;
+				this.SaveAppSettingsOrWarn();
+			}
+
+			return true;
+		}
+
+		// The question alone, for the profile import, whose own answers lift the refusal once a profile came over (ApplyImportedPermissions)
+		private bool AskGameLogFeaturesBack(GameLogFeatureDoor door)
+		{
+			return !this._configurationStorage.AppSettings.DisableGameLogFeatures || this.View.PromptGameLogFeaturesBack(door);
 		}
 
 		private async void SaveGameLogChoices(GameLogChoices choices)

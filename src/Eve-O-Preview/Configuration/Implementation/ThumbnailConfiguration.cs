@@ -64,6 +64,48 @@ namespace EveOPreview.Configuration.Implementation
 			return this.CycleGroupExclusions.Count > 0;
 		}
 
+		// A character's own refusals, over the profile's game log boxes. Each is empty by default, written only when a character
+		// has an entry, and means the character follows the profile. One way only: an entry switches off what the profile has on,
+		// and nothing here switches on what the profile has off The markers the character does not show: names of GameLogFeature
+		// members (Disconnected, WarpScramble, ...), one per box
+		[JsonProperty("PerClientRefusedMarkers", Order = 920)]
+		public Dictionary<string, List<string>> PerClientRefusedMarkers
+		{
+			get => field ??= new Dictionary<string, List<string>>();
+			set => field = value ?? new Dictionary<string, List<string>>();
+		}
+
+		public bool ShouldSerializePerClientRefusedMarkers()
+		{
+			return this.PerClientRefusedMarkers.Count > 0;
+		}
+
+		// The character's preview leaves out the system name (a title maps to true, as PerClientHideName does for the character's name)
+		[JsonProperty("PerClientHideSystemName", Order = 921)]
+		public Dictionary<string, bool> PerClientHideSystemName
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientHideSystemName()
+		{
+			return this.PerClientHideSystemName.Count > 0;
+		}
+
+		// The character is left out of login screen support: it is not kept after a log-off and its login screen is not told apart
+		[JsonProperty("PerClientNoLoginSupport", Order = 922)]
+		public Dictionary<string, bool> PerClientNoLoginSupport
+		{
+			get => field ??= new Dictionary<string, bool>();
+			set => field = value ?? new Dictionary<string, bool>();
+		}
+
+		public bool ShouldSerializePerClientNoLoginSupport()
+		{
+			return this.PerClientNoLoginSupport.Count > 0;
+		}
+
 		[JsonProperty(Order = 217, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ExcludeLoginScreensTogether { get; set; }
 
@@ -121,7 +163,7 @@ namespace EveOPreview.Configuration.Implementation
 
 		// New dynamic, named cycle groups. The legacy CycleGroup1..5 properties above are kept
 		// for one-time migration of old configs only and are no longer serialized.
-		[JsonProperty("CycleGroups", Order = 206)]
+		[JsonProperty("CycleGroups", Order = 205)]
 		public List<CycleGroupConfiguration> CycleGroups { get; set; }
 
 		public bool ShouldSerializeCycleGroup1ForwardHotkeys() => false;
@@ -141,27 +183,35 @@ namespace EveOPreview.Configuration.Implementation
 		public bool ShouldSerializeCycleGroup5ClientsOrder() => false;
 
 		// The custom row order of the Characters page: titles of known characters in order. Empty = default order
-		[JsonProperty("CharacterOrder", Order = 201)]
+		[JsonProperty("CharacterOrder", Order = 200)]
 		public List<string> CharacterOrder { get; set; } = new List<string>();
 		public bool ShouldSerializeCharacterOrder() => (this.CharacterOrder != null) && (this.CharacterOrder.Count > 0);
 
-		[JsonProperty("PerClientPreventPreviewColor", Order = 209)]
+		[JsonProperty("PerClientPreventPreviewColor", Order = 208)]
 		public Dictionary<string, Color> PerClientPreventPreviewColor { get; set; }
+
+		// A character's own overwrite image, in place of PreventPreviewImage: a file, or the empty text for the colour with no
+		// image. The Characters page's keys before it were moved down by one (CharacterOrder to 200) to give it the place after
+		// the colour's, where the registry has it. Written only when a character has one, so a profile without images keeps the
+		// keys it had before
+		[JsonProperty("PerClientPreventPreviewImage", Order = 209)]
+		public Dictionary<string, string> PerClientPreventPreviewImage { get; set; }
+		public bool ShouldSerializePerClientPreventPreviewImage() => (this.PerClientPreventPreviewImage != null) && (this.PerClientPreventPreviewImage.Count > 0);
 
 		[JsonProperty("PerClientActiveClientHighlightColor", Order = 210)]
 		public Dictionary<string, Color> PerClientActiveClientHighlightColor { get; set; }
-		[JsonProperty("PerClientPreventPreviews", Order = 208)]
+		[JsonProperty("PerClientPreventPreviews", Order = 207)]
 		public Dictionary<string, bool> PerClientPreventPreviews { get; set; }
 		[JsonProperty("PerClientCoreAffinity", Order = 213)]
 		public Dictionary<string, string> PerClientCoreAffinity { get; set; }
 
 		// Characters whose name the preview does not show (Show name off): a title maps to true. Empty by default = every name
 		// is shown
-		[JsonProperty("PerClientHideName", Order = 202)]
+		[JsonProperty("PerClientHideName", Order = 201)]
 		public Dictionary<string, bool> PerClientHideName { get; set; }
 
 		// A label per character (a role: "Scout"), drawn on the preview at ClientLabelAnchor only when set
-		[JsonProperty("PerClientLabels", Order = 203)]
+		[JsonProperty("PerClientLabels", Order = 202)]
 		public Dictionary<string, string> PerClientLabels { get; set; }
 
 		// The old Alias column (PerClientAliases): read from a profile that still has it and never written (it has no getter).
@@ -325,22 +375,32 @@ namespace EveOPreview.Configuration.Implementation
 		// Written only once placed: a profile that never had the button writes no key for it, as older profiles and the lab's hold none
 		[JsonProperty(Order = 918, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point IntelButtonLocation { get; set; }
+		// Its hide box and its paste hotkey, under its box in the card's order: drawn until the player hides it, and no key. The Dotlan
+		// keys' Order numbers moved up by two and three to make room; their order among themselves is as it was. Written only off their
+		// defaults, so a profile that never used them gets no new key (the lab's base profile holds none: ExclusionSaveKeysTests)
+		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool IntelButtonHidden { get; set; }
+		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		public string IntelClipboardHotkey { get; set; }
 
 		// The Dotlan button, the Intel page's second card, keyed as the intel button is: off until the player turns it on, the system's
 		// own page until the player picks another, and its window's place written only once dragged
-		[JsonProperty(Order = 651, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool DotlanButtonEnabled { get; set; }
-		[JsonProperty(Order = 652, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
+		// Its hide box, under its box: drawn until the player hides it, written only once hidden
+		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
+		public bool DotlanButtonHidden { get; set; }
+		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanPage.System)]
 		public DotlanPage DotlanButtonPage { get; set; }
 		// Its two actions, after the page in the card's order: a click runs the main one, the game log's front system until the player swaps
 		// them; the side one is the clipboard then. Each action's hotkey is written as every key is (KeyToString), none by default
-		[JsonProperty(Order = 653, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
+		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.FrontSystem)]
 		public DotlanAction DotlanMainAction { get; set; }
-		[JsonProperty(Order = 654, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
+		[JsonProperty(Order = 657, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(DotlanAction.Clipboard)]
 		public DotlanAction DotlanSideAction { get; set; }
-		[JsonProperty(Order = 655, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 658, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanSystemHotkey { get; set; }
-		[JsonProperty(Order = 656, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
+		[JsonProperty(Order = 659, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue("")]
 		public string DotlanClipboardHotkey { get; set; }
 		[JsonProperty(Order = 919, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(typeof(Point), "-32000, -32000")]
 		public Point DotlanButtonLocation { get; set; }
@@ -419,6 +479,13 @@ namespace EveOPreview.Configuration.Implementation
 		public Color ActiveClientHighlightColor { get; set; }
 		[JsonProperty(Order = 405)]
 		public Color PreventPreviewColor { get; set; }
+		// The overwrite's image: a file the player picked, stretched over the whole preview in place of PreventPreviewColor's fill.
+		// Empty (null in a hand-edited file) is none; a file that is missing or will not decode shows the colour. The last key of
+		// the Previews page: its control is the page's last entry in the registry (SettingControls). Written only when there is
+		// one, so a profile without an image keeps the keys it had before
+		[JsonProperty(Order = 418)]
+		public string PreventPreviewImage { get; set; }
+		public bool ShouldSerializePreventPreviewImage() => !string.IsNullOrEmpty(this.PreventPreviewImage);
 		[JsonProperty(Order = 504)]
 		public Color OverlayLabelColor { get; set; }
 		[JsonProperty(Order = 505)]
@@ -493,7 +560,7 @@ namespace EveOPreview.Configuration.Implementation
 		private Dictionary<string, Point> FlatLayout { get; set; }
 		[JsonProperty(Order = 908)]
 		private Dictionary<string, ClientLayout> ClientLayout { get; set; }
-		[JsonProperty(Order = 204)]
+		[JsonProperty(Order = 203)]
 		private Dictionary<string, string> ClientHotkey { get; set; }
 		[JsonProperty(Order = 301)]
 		public List<string> MinimizeAllClientsHotkeys { get; set; }
@@ -509,9 +576,9 @@ namespace EveOPreview.Configuration.Implementation
 		public bool CaretDisable { get; set; }
 		[JsonProperty(Order = 305, DefaultValueHandling = DefaultValueHandling.Ignore), System.ComponentModel.DefaultValue(false)]
 		public bool ContextualDisable { get; set; }
-		[JsonProperty(Order = 205)]
+		[JsonProperty(Order = 204)]
 		private Dictionary<string, bool> DisableThumbnail { get; set; }
-		[JsonProperty(Order = 207)]
+		[JsonProperty(Order = 206)]
 		private List<string> PriorityClients { get; set; }
 		[JsonProperty(Order = 601)]
 		private List<string> ExecutablesToPreview { get; set; }
@@ -601,6 +668,29 @@ namespace EveOPreview.Configuration.Implementation
 			return string.IsNullOrEmpty(currentClient) || (this.PerClientHideName == null) || !this.PerClientHideName.TryGetValue(currentClient, out bool hidden) || !hidden;
 		}
 
+		// True when the character's set holds the marker (a GameLogFeature name, compared in any case): off for the character whatever the
+		// profile says. False for a character with no entry
+		public bool IsMarkerRefused(string currentClient, string marker)
+		{
+			return !string.IsNullOrEmpty(currentClient) && !string.IsNullOrEmpty(marker)
+				&& this.PerClientRefusedMarkers.TryGetValue(currentClient, out List<string> refused)
+				&& (refused != null) && refused.Any(name => string.Equals(name, marker, StringComparison.OrdinalIgnoreCase));
+		}
+
+		// The system name on the character's preview: on unless the character hides it. The profile's own box (GameLogSystemName) is asked
+		// separately, so a character cannot show a name the profile has off
+		public bool IsSystemNameShown(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientHideSystemName.TryGetValue(currentClient, out bool hidden) || !hidden;
+		}
+
+		// Login screen support for the character: on unless the character opted out. The app-wide permission and the profile's
+		// KeepCharacterAfterLogOff come before it, so this only matters while the feature is on
+		public bool IsLoginSupportOn(string currentClient)
+		{
+			return string.IsNullOrEmpty(currentClient) || !this.PerClientNoLoginSupport.TryGetValue(currentClient, out bool refused) || !refused;
+		}
+
 		// The character's label, or an empty string when none is set
 		public string GetClientLabel(string currentClient)
 		{
@@ -638,5 +728,57 @@ namespace EveOPreview.Configuration.Implementation
 			this.DisableThumbnail[currentClient] = isDisabled;
 		}
 
+	}
+}
+
+namespace EveOPreview.Services
+{
+	// Login screen support for one character (PerClientNoLoginSupport): where a window is identified at the log-in screen.
+	// WindowIdentity.ResolveEve binds a character to a window (so it is kept after a log-off) and gives a login screen the character
+	// its launch line names; ThumbnailManager.ResolveEveWindow and LaunchKeyOf go through here. It sits beside the setting so the
+	// settings' tests (EveoLogic.Tests, which compiles this file and WindowIdentity) run the gate the manager runs
+	internal static class LoginSupportGate
+	{
+		// ResolveEve as it always is first, so a live title still frees the windows that only remembered it (R4) whoever the character
+		// is. Then, when the name is of a character that opted out (its live title, or the one a window remembers or its launch line
+		// names), the window is let go of (WindowIdentity.ForgetEve: the restart record forgets it) and goes by its title as with
+		// keep off. released: the other windows to name again, those of both steps
+		public static WindowName ResolveEve(WindowIdentity identity, Func<string, bool> isLoginSupportOn, long handle, int processId, string liveTitle, bool keep,
+			out IReadOnlyList<long> released, long startTicks)
+		{
+			WindowName name = identity.ResolveEve(handle, processId, liveTitle, keep, out IReadOnlyList<long> freed, startTicks);
+			string character = LoginSupportGate.CharacterOf(name, liveTitle, keep);
+			if ((character == null) || isLoginSupportOn(character))
+			{
+				released = freed;
+				return name;
+			}
+
+			IReadOnlyList<long> waiting = identity.ForgetEve(handle);
+			released = freed.Concat(waiting).Where(other => other != handle).Distinct().ToList();
+			return identity.ResolveEve(handle, processId, liveTitle, false, out _, startTicks);
+		}
+
+		// The key a launch line gives its window: none for a character that opted out, so its login screen is not told apart
+		public static string LaunchKey(string characterKey, Func<string, bool> isLoginSupportOn)
+		{
+			return ((characterKey != null) && isLoginSupportOn(characterKey)) ? characterKey : null;
+		}
+
+		// The character a name identifies the window as, or null: none with keep off, or for a login screen that goes by "EVE"
+		private static string CharacterOf(WindowName name, string liveTitle, bool keep)
+		{
+			if (!keep)
+			{
+				return null;
+			}
+
+			if ((name.Kind == WindowNameKind.Remembered) || (name.Kind == WindowNameKind.Launched))
+			{
+				return name.Key;
+			}
+
+			return WindowIdentity.IsNameless(liveTitle) ? null : liveTitle;
+		}
 	}
 }

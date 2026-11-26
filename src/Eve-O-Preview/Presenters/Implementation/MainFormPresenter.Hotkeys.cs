@@ -128,8 +128,10 @@ namespace EveOPreview.Presenters
 				}
 			}
 
-			// The Dotlan button's two actions' keys: one key each, in no list, so a box refuses a key the other action has
+			// The Dotlan button's two actions' keys: one key each, in no list, so a box refuses a key the other action has. The intel
+			// button's paste key the same way. Each is held whether its button is on or off, so turning it on finds it free
 			foreach ((string key, string name, string english) in new[] {
+				(configuration.IntelClipboardHotkey, "UseIntelClipboard", "Intel, the copied text"),
 				(configuration.DotlanSystemHotkey, "UseDotlanSystem", "Dotlan, the current system"),
 				(configuration.DotlanClipboardHotkey, "UseDotlanClipboard", "Dotlan, the copied system name") })
 			{
@@ -168,8 +170,10 @@ namespace EveOPreview.Presenters
 				this._profileHotkeyHandlers.Remove(profileName);
 			}
 
-			// The Dotlan actions' keys that changed go the same way, before the manager registers; SyncProfileHotkeys registers the new ones
+			// The Dotlan actions' keys and the intel paste's key that changed go the same way, before the manager registers; SyncProfileHotkeys
+			// registers the new ones
 			this.ReleaseChangedDotlanHotkeys();
+			this.ReleaseChangedIntelHotkey();
 			await this._mediator.Send(new RefreshHotkeys());
 			this.SyncProfileHotkeys();
 		}
@@ -248,8 +252,10 @@ namespace EveOPreview.Presenters
 				this._profileHotkeyHandlers[profileName] = handler;
 			}
 
-			// The Dotlan button's two actions' keys, the profile's own, registered with the profile keys' every sync
+			// The Dotlan button's two actions' keys and the intel button's paste key, the profile's own, registered with the profile keys'
+			// every sync
 			this.SyncDotlanHotkeys();
+			this.SyncIntelHotkey();
 		}
 
 		// Why Register refused a profile key. It refuses only for EVE-O's own reasons: a key another application holds is
@@ -276,6 +282,7 @@ namespace EveOPreview.Presenters
 
 			this._profileHotkeyHandlers.Clear();
 			this.UnregisterDotlanHotkeys();
+			this.UnregisterIntelHotkey();
 		}
 
 		// Keys another application holds, of every kind of hotkey (the profile's, the profile hotkeys, the clients'): told once

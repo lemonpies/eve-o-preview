@@ -6,11 +6,11 @@ using EveOPreview.Configuration.Implementation;
 
 namespace EveOPreview.Presenters
 {
-	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 17
-	// per-client settings of the active profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…",
-	// and the imported rows of the app-wide list (those leave every profile). Settings the title has in other profiles stay;
-	// the launcher identity store is not touched. Refused for an open client, whose settings would be written again as it is
-	// used. The view confirms first and names what goes.
+	// Forget on the Characters page (settings GUI plan 4.1, 4.8 item 7): the selected row leaves all 21 per-client settings of
+	// the active profile (ThumbnailConfiguration.ForgetClient), the rows added with "+ Add character…", and the imported rows
+	// of the app-wide list (those leave every profile). Settings the title has in other profiles stay; the launcher identity
+	// store is not touched. Refused for an open client, whose settings would be written again as it is used. The view confirms
+	// first and names what goes, the cycle groups that still hold the character among it.
 	public partial class MainFormPresenter
 	{
 		// How many times a profile was loaded (LoadApplicationSettings: a switch, a reloaded file). A Forget question that was open
@@ -65,8 +65,13 @@ namespace EveOPreview.Presenters
 				return;
 			}
 
+			// The cycle groups that still hold the character, named in the question: with none, the question is as it was
+			List<string> stillIn = this.CycleGroups
+				.Where(group => (group.ClientsOrder != null) && group.ClientsOrder.ContainsKey(title))
+				.Select(group => group.Name ?? string.Empty)
+				.ToList();
 			int loads = this._profileLoads;
-			if (!this.View.PromptForgetCharacter(this.ClientLabelOf(title), counted.Removed, importedRows)
+			if (!this.View.PromptForgetCharacter(this.ClientLabelOf(title), counted.Removed, importedRows, stillIn)
 				|| (loads != this._profileLoads))
 			{
 				// No, or a profile was loaded while the box was up (a profile hotkey): the answer was for the counts of the profile

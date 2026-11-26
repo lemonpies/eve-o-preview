@@ -67,6 +67,9 @@ namespace EveOPreview.Presenters
 			this.View.WizardDotlanRoutingChosen = this.UserEdit<bool>(this.WizardChooseDotlanRouting);
 			this.View.WizardDotlanPageChosen = this.UserEdit<DotlanPage>(this.WizardChooseDotlanPage);
 			this.View.WizardDotlanHotkeyChosen = this.UserEdit<DotlanAction, Keys>(this.SaveDotlanHotkey);
+			this.View.WizardIntelHideChosen = this.UserEdit<bool>(this.WizardChooseIntelHide);
+			this.View.WizardIntelHotkeyChosen = this.UserEdit<Keys>(this.SaveIntelHotkey);
+			this.View.WizardDotlanHideChosen = this.UserEdit<bool>(this.WizardChooseDotlanHide);
 			this.View.WizardHideActiveChosen = this.UserEdit<bool>(this.WizardChooseHideActive);
 			this.View.WizardHighlightActiveChosen = this.UserEdit<bool>(this.WizardChooseHighlightActive);
 			this.View.WizardPortableChosen = this.UserEdit<bool>(wanted => this._wizardPortableWanted = wanted);
@@ -276,8 +279,33 @@ namespace EveOPreview.Presenters
 			{
 				DotlanPage = this._configuration.DotlanButtonPage,
 				DotlanSystemKey = this._configuration.StringToKey(this._configuration.DotlanSystemHotkey),
-				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey)
+				DotlanClipboardKey = this._configuration.StringToKey(this._configuration.DotlanClipboardHotkey),
+				IntelButtonHidden = this._configuration.IntelButtonHidden,
+				IntelClipboardKey = this._configuration.StringToKey(this._configuration.IntelClipboardHotkey),
+				DotlanButtonHidden = this._configuration.DotlanButtonHidden
 			};
+		}
+
+		// the page's two hide boxes write what the cards' hide boxes write, at once; its paste key box goes through the card's key save
+		// (SaveIntelHotkey)
+		private void WizardChooseIntelHide(bool hidden)
+		{
+			using (this.PushingToView())
+			{
+				this.View.IntelButtonHidden = hidden;
+			}
+
+			this.SaveIntelButtonHidden(hidden);
+		}
+
+		private void WizardChooseDotlanHide(bool hidden)
+		{
+			using (this.PushingToView())
+			{
+				this.View.DotlanButtonHidden = hidden;
+			}
+
+			this.SaveDotlanButtonHidden(hidden);
 		}
 
 		// The page's intel box, its Dotlan box and its page box write what the Intel page's cards write: the card is made to show it (a push,
@@ -334,6 +362,8 @@ namespace EveOPreview.Presenters
 			this.SaveCharacterImportLookup(false);
 			this._configuration.GameLogEnabled = false;
 			this._configuration.DotlanButtonEnabled = false;
+			// The Dotlan button off takes its hotkeys with it
+			this.SyncDotlanHotkeys();
 			using (this.PushingToView())
 			{
 				this.View.KeepCharacterAfterLogOff = false;

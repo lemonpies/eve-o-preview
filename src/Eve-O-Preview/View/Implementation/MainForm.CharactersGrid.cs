@@ -113,6 +113,9 @@ namespace EveOPreview.View
 			placeColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 			placeColumn.Visible = false;
 			this._charactersGrid.Columns.Add(placeColumn);
+			// The bin of a member's row (MainForm.CharactersGear.cs) follows the Place column, before the cycle group columns, so the gear stays
+			// the last column; the Groups layout shows it with the Place column
+			this._charactersGrid.Columns.Add(this.BuildCharacterRemoveColumn());
 			// The gear of every row is the last column, after the cycle group columns (RebuildCycleGroupColumns keeps it there): narrow,
 			// with no header text (CharactersGrid_CellPainting draws the glyph; its click opens the row's menu, MainForm.CharactersGear.cs)
 			this._charactersGrid.Columns.Add(new DataGridViewButtonColumn
@@ -133,6 +136,7 @@ namespace EveOPreview.View
 			this._charactersGrid.CellClick += this.CharactersGrid_CellClick;
 			this._charactersGrid.CellContentClick += this.CharactersGrid_CellContentClick;
 			this._charactersGrid.CellPainting += this.CharactersGrid_CellPainting;
+			this._charactersGrid.CellPainting += this.CharactersGrid_RemoveCellPainting;
 			// The move buttons follow the selected row
 			this._charactersGrid.CurrentCellChanged += (sender, e) => this.UpdateCharactersSelection();
 			// Rows the presenter pushed while a cell was being edited wait for the edit to end (SetCharacters)
@@ -220,7 +224,10 @@ namespace EveOPreview.View
 				"A dot marks a character listed as a login-screen character. It is set in the Login screens… window on the General page. Default: none");
 			// The gear column has no header text; its tooltip, on the header and on the cells, says what the menu holds
 			columns[MainForm.CharacterGearColumn].ToolTipText = this.CharactersText(MainForm.CharacterGearColumn + ".ToolTip",
-				"Opens this character's menu: its settings window (preview mode, colors, preview size, zoom anchor, core mask, saved places), its cycle groups and Forget. Default: no overrides");
+				"Opens this character's menu: its settings window (preview mode, colors, preview size, zoom anchor, core mask, saved places), its cycle groups and, on the Available characters tab, Forget. Default: no overrides");
+			// The bin column has no header text either; its tooltip says what a click does, and that nothing is asked
+			columns[MainForm.CharacterRemoveColumn].ToolTipText = this.CharactersText(MainForm.CharacterRemoveColumn + ".ToolTip",
+				"Takes this character out of this cycle group only, with no question: its settings and its other groups stay, and a drag from the Available characters tab puts it back. Default: none");
 
 			foreach (DataGridViewColumn column in columns)
 			{
@@ -530,9 +537,9 @@ namespace EveOPreview.View
 			{
 				e.ToolTipText = this.CharactersText("LoginMarkCellText", "Listed as a login-screen character (set in the Login screens… window on the General page).");
 			}
-			else if (column == MainForm.CharacterGearColumn)
+			else if ((column == MainForm.CharacterGearColumn) || (column == MainForm.CharacterRemoveColumn))
 			{
-				e.ToolTipText = this._charactersGrid.Columns[MainForm.CharacterGearColumn].ToolTipText;
+				e.ToolTipText = this._charactersGrid.Columns[column].ToolTipText;
 			}
 		}
 
@@ -560,22 +567,31 @@ namespace EveOPreview.View
 			}
 		}
 
-		// The gear is a button cell: a click on the button and Space on the focused cell both raise this event, and so does the cell's
-		// accessible default action (Gear_AccessibleDefaultAction_OpensTheMenuOnce), so the menu opens once per click
+		// The gear and the bin are button cells: a click on the button and Space on the focused cell both raise this event, and so does the
+		// cell's accessible default action (Gear_AccessibleDefaultAction_OpensTheMenuOnce), so the menu opens once per click, and the bin
+		// takes the character out of its group once
 		private void CharactersGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
 		{
-			if ((e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount)
-				|| (this._charactersGrid.Columns[e.ColumnIndex].Name != MainForm.CharacterGearColumn))
+			if ((e.ColumnIndex < 0) || (e.ColumnIndex >= this._charactersGrid.ColumnCount))
 			{
 				return;
 			}
 
-			this.HideCharacterHotkeyEditor();
-			this.ShowCharacterGearMenu(this.GridItemAt(e.RowIndex));
+			string column = this._charactersGrid.Columns[e.ColumnIndex].Name;
+			if (column == MainForm.CharacterGearColumn)
+			{
+				this.HideCharacterHotkeyEditor();
+				this.ShowCharacterGearMenu(this.GridItemAt(e.RowIndex));
+			}
+			else if (column == MainForm.CharacterRemoveColumn)
+			{
+				this.HideCharacterHotkeyEditor();
+				this.RemoveFromSection(this.GridItemAt(e.RowIndex));
+			}
 		}
 
-		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on a gear cell they open its menu (Space
-		// does, as the cell is a button)
+		// F2 or Enter on a hotkey cell opens the hotkey box, as a click does; on a gear cell they open its menu, on a bin cell they take the
+		// character out of its group (Space does both, as the cells are buttons)
 		private void CharactersGrid_KeyDown(object sender, KeyEventArgs e)
 		{
 			DataGridViewCell current = this._charactersGrid.CurrentCell;
@@ -593,6 +609,10 @@ namespace EveOPreview.View
 			else if (column == MainForm.CharacterGearColumn)
 			{
 				this.ShowCharacterGearMenu(this.GridItemAt(current.RowIndex));
+			}
+			else if (column == MainForm.CharacterRemoveColumn)
+			{
+				this.RemoveFromSection(this.GridItemAt(current.RowIndex));
 			}
 			else
 			{

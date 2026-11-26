@@ -30,6 +30,11 @@ namespace EveOPreview.View
 		private int _showBorderWidth = 1;
 		private Color _fakeBackground = Color.Red;
 		private bool _showFakeBackground = false;
+		// The overwrite's image (SetFakePreviewImage), drawn in place of the colour's fill while the fill is on; null: the colour.
+		// The view owns it (decoded once, shared by the previews of the same file); an animated one runs only while it is shown
+		private Image _fakeImage;
+		private bool _fakeImageAnimating;
+		private readonly EventHandler _fakeImageFrameChanged;
 		private DashStyle _showBorderDashStyle = DashStyle.Solid;
 		#endregion
 
@@ -66,6 +71,7 @@ namespace EveOPreview.View
 			this._areaMouseDownAction = areaMouseDownAction;
 			this._areaMouseUpAction = areaMouseUpAction;
 			this._areaMouseMoveAction = areaMouseMoveAction;
+			this._fakeImageFrameChanged = this.FakeImageFrameChanged;
 
 			this.DoubleBuffered = true;
 
@@ -284,6 +290,84 @@ namespace EveOPreview.View
 				this.OverlayAreaPictureBox.BackColor = bgColor;
 				_showFakeBackground = true;
 			}
+
+			this.UpdateFakeImageAnimation();
+		}
+
+		// The overwrite's image in place of the colour (null: the colour again). The caller keeps it alive while it is set here
+		public void SetFakePreviewImage(Image image)
+		{
+			if (ReferenceEquals(this._fakeImage, image))
+			{
+				return;
+			}
+
+			this.StopFakeImageAnimation();
+			this._fakeImage = image;
+			this.PaintVersion++;
+			this.UpdateFakeImageAnimation();
+		}
+
+		// Test seam: the image the fill shows now, or null
+		internal Image FakePreviewImage => this._fakeImage;
+
+		// Test seam: an animated image is running (its frames are painted as they change)
+		internal bool IsFakeImageAnimating => this._fakeImageAnimating;
+
+		// Where the image goes: stretched over the whole overlay (the preview's client area), from the whole image, so all of it
+		// is shown, just not at its own ratio ("if image user uploads is made to fit that is fine too")
+		internal (Rectangle Destination, Rectangle Source) FakePreviewImageRectangles()
+		{
+			return (new Rectangle(Point.Empty, this.ClientSize), new Rectangle(Point.Empty, this._fakeImage.Size));
+		}
+
+		// An animated image runs while the fill shows it, and stops while the live picture is shown or another image is set
+		private void UpdateFakeImageAnimation()
+		{
+			bool animate = this._showFakeBackground && (this._fakeImage != null) && ImageAnimator.CanAnimate(this._fakeImage);
+			if (animate == this._fakeImageAnimating)
+			{
+				return;
+			}
+
+			if (animate)
+			{
+				SharedImageAnimation.Start(this._fakeImage, this._fakeImageFrameChanged);
+				this._fakeImageAnimating = true;
+			}
+			else
+			{
+				this.StopFakeImageAnimation();
+			}
+		}
+
+		private void StopFakeImageAnimation()
+		{
+			if (this._fakeImageAnimating)
+			{
+				SharedImageAnimation.Stop(this._fakeImage, this._fakeImageFrameChanged);
+				this._fakeImageAnimating = false;
+			}
+		}
+
+		// The animator's own thread says the image has a new frame: the overlay is painted again on its own thread, as PictureBox does
+		// for its animated image. Only the frame's paint: nothing else the overlay paints changed (PaintVersion stays)
+		private void FakeImageFrameChanged(object sender, EventArgs e)
+		{
+			if (this.IsDisposed || this.Disposing || !this.IsHandleCreated)
+			{
+				return;
+			}
+
+			try
+			{
+				this.BeginInvoke(new Action(() => this.OverlayAreaPictureBox.Invalidate()));
+			}
+			// The handle went between the check above and the post (the overlay closes on the UI thread while the animator's thread
+			// runs): Control.BeginInvoke throws InvalidOperationException without a handle, and a closed overlay has no frame to paint
+			catch (InvalidOperationException)
+			{
+			}
 		}
 
 		// How a label's text is laid out in its rectangle: the side its alignment names (a centred label is centred, the rest
@@ -358,6 +442,12 @@ namespace EveOPreview.View
 
 		private void ShowFakeBackground(PaintEventArgs e)
 		{
+			if (this._fakeImage != null)
+			{
+				this.ShowFakeImage(e);
+				return;
+			}
+
 			Rectangle rect = ClientRectangle;
 
 			Color top = ControlPaint.Light(_fakeBackground, 0.2f);
@@ -368,6 +458,18 @@ namespace EveOPreview.View
 
 			using (Pen p = new Pen(Color.FromArgb(40, Color.White)))
 				e.Graphics.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+		}
+
+		// The image, its frame of now for an animated one, over the whole overlay; no frame line on top, which would hide its edge
+		private void ShowFakeImage(PaintEventArgs e)
+		{
+			if (this._fakeImageAnimating)
+			{
+				ImageAnimator.UpdateFrames(this._fakeImage);
+			}
+
+			(Rectangle destination, Rectangle source) = this.FakePreviewImageRectangles();
+			e.Graphics.DrawImage(this._fakeImage, destination, source, GraphicsUnit.Pixel);
 		}
 
 		private void ShowBorder(PaintEventArgs e)
