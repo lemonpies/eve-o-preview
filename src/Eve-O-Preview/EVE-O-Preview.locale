@@ -7583,7 +7583,7 @@
         "MainForm.ContentTabControl.CharactersTabPage.CharactersTabs.AvailableCharactersTabPage": "Dostępne postacie",
         "MainForm.ContentTabControl.CharactersTabPage.CharactersTabs.OtherProgramsTabPage": "Inne programy",
         "MainForm.ContentTabControl.CharactersTabPage.OpenWindowTitleColumn": "Okno",
-        "MainForm.ContentTabControl.CharactersTabPage.OpenWindowProgramColumn": "Program",
+        "MainForm.ContentTabControl.CharactersTabPage.OpenWindowProgramColumn": "Aplikacja",
         "MainForm.ContentTabControl.CharactersTabPage.OpenWindowsList.ToolTip": "Okna innych programów otwarte teraz. Zaznacz okno, aby zachować je jako wpis: pojawi się wtedy w Dostępnych postaciach i w grupach cyklu, które go zawierają. Odznaczenie usuwa wpis. Przeciągnij okno na grupę cyklu, aby je tam dodać. Klienty samej EVE to postacie i nie są tu wymienione. Domyślnie: nic nie zaznaczono",
         "MainForm.ContentTabControl.CharactersTabPage.OpenWindowsHintLabel": "Otwarte okna: zaznacz okno, aby je zachować, lub przeciągnij je na grupę cyklu.",
         "MainForm.ContentTabControl.CharactersTabPage.UntickOpenWindowPrompt": "Usunąć wpis „{0}”? Zawierają go te grupy cyklu: {1}. Zachowają go pod tą nazwą wraz z jego ustawieniami, ale żadne okno nie będzie miało tej nazwy, dopóki okno nie zostanie ponownie zaznaczone.",
