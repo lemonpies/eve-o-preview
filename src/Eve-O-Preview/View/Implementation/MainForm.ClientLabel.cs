@@ -183,7 +183,7 @@ namespace EveOPreview.View
 			};
 
 			this.ClientLabelColorLabel = this.NewClientLabelCaption("ClientLabelColorLabel", "Color:");
-			this.ClientLabelColorButton = this.NewClientLabelSwatch("ClientLabelColorButton", Color.Orange, "ClientLabelColor", "Custom label color");
+			this.ClientLabelColorButton = this.NewClientLabelSwatch("ClientLabelColorButton", Color.Orange, "MainForm.Accessible.ClientLabelColor", "Custom label color");
 			this.ClientLabelColorButton.ColorChanged += (s, e) =>
 			{
 				if (this._suppressEvents) return;
@@ -191,7 +191,7 @@ namespace EveOPreview.View
 			};
 
 			this.ClientLabelOutlineColorLabel = this.NewClientLabelCaption("ClientLabelOutlineColorLabel", "Outline color:");
-			this.ClientLabelOutlineColorButton = this.NewClientLabelSwatch("ClientLabelOutlineColorButton", Color.Black, "ClientLabelOutlineColor", "Custom label outline color");
+			this.ClientLabelOutlineColorButton = this.NewClientLabelSwatch("ClientLabelOutlineColorButton", Color.Black, "MainForm.Accessible.ClientLabelOutlineColor", "Custom label outline color");
 			this.ClientLabelOutlineColorButton.ColorChanged += (s, e) =>
 			{
 				if (this._suppressEvents) return;
@@ -235,7 +235,7 @@ namespace EveOPreview.View
 			};
 		}
 
-		private ColorSwatch NewClientLabelSwatch(string name, Color value, string accessibleId, string accessibleEnglish)
+		private ColorSwatch NewClientLabelSwatch(string name, Color value, string accessibleKey, string accessibleEnglish)
 		{
 			return new ColorSwatch
 			{
@@ -245,7 +245,7 @@ namespace EveOPreview.View
 				Value = value,
 				Size = new Size(this.LogicalToDeviceUnits(48), this.LogicalToDeviceUnits(20)),
 				Margin = new Padding(0, 1, 2, 0),
-				AccessibleName = LocalizationExtensions.GetString("MainForm.Accessible." + accessibleId, accessibleEnglish)
+				AccessibleName = LocalizationExtensions.GetString(accessibleKey, accessibleEnglish)
 			};
 		}
 
